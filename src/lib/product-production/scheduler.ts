@@ -6452,6 +6452,7 @@ async function reconcileAbandonedTaskRunsV1(input: {
 }
 
 async function compileTerminalBuild(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   productionId: number
   buildId: number
@@ -6638,11 +6639,15 @@ async function compileTerminalBuild(input: {
   }
   // Rebinding an existing imported seal retains its recoverable verification
   // checkpoints and original receipt. Only a new seal joins mutable fees.
-  if (input.restoreImportedProofs) await finishRoot(input.root, append)
+  if (input.restoreImportedProofs) {
+    await input.assertCommitAuthority?.()
+    await finishRoot(input.root, append)
+  }
   const commit = () => db.transaction('rw', input.restoreImportedProofs
     ? scopeTransactionTables(db.productBuilds, db.productProductions, db.productBuildArtifacts)
     : agentRunScopeTransactionTablesV1(input.root.run.id, db.productBuilds, db.productProductions, db.productBuildArtifacts,
         db.agentRuns, db.agentRunEvents, db.worlds, db.works), async () => {
+    await input.assertCommitAuthority?.()
     const current = await db.productBuilds.get(build.id!)
     const currentProduction = await db.productProductions.get(production.id!)
     if (!current || !currentProduction || current.controlEpoch !== build.controlEpoch || current.planHash !== build.planHash
@@ -6985,6 +6990,7 @@ async function revalidateImportedCarriedTaskV1(input: {
 }
 
 async function revalidateImportedProductionTasksV1(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   current: Awaited<ReturnType<typeof currentProductionBuild>>
   plan: ProductProductionPlanV3
@@ -7014,7 +7020,7 @@ async function revalidateImportedProductionTasksV1(input: {
       await assertProductBuildArtifactContentHashV1(row)
     }
   }
-  if (current.production.productType === 'ttrpg') await recoverImportedTtrpgOriginProducersV1({ scope,buildId: current.build.id!,controlEpoch: current.build.controlEpoch,plan })
+  if (current.production.productType === 'ttrpg') await recoverImportedTtrpgOriginProducersV1({ assertCommitAuthority: input.assertCommitAuthority, scope,buildId: current.build.id!,controlEpoch: current.build.controlEpoch,plan })
   let progressed = true
   while (progressed) {
     progressed = false
@@ -7028,6 +7034,7 @@ async function revalidateImportedProductionTasksV1(input: {
       if (!snapshot || snapshot.projection.state === 'completed'
         || (importedOnly && !importedScopeReboundReceiptV1(snapshot))
         || task.dependsOn.some(dependency => !completed.has(dependency))) continue
+      await input.assertCommitAuthority?.()
       const outputs = (await db.productBuildArtifacts
         .where('buildId').equals(current.build.id!).toArray())
         .filter(row => row.controlEpoch === proofControlEpoch
@@ -7126,6 +7133,7 @@ export async function recoverImportedChatProductionPrefixV1(input: {
 }
 
 async function revalidateImportedChatHistoricalProducersV1(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   current: Awaited<ReturnType<typeof currentProductionBuild>>
   plan: ProductProductionPlanV3
@@ -7160,6 +7168,7 @@ async function revalidateImportedChatHistoricalProducersV1(input: {
     verified.push({snapshot, receiptHash})
   }
   for (const proof of verified) {
+    await input.assertCommitAuthority?.()
     const snapshot = await append(scope, proof.snapshot, 'verification.started', {
       verifierSetVersion: 'product-production-task-import-rebind-v1',
     })
@@ -7196,6 +7205,7 @@ async function verifiedLegacyChatAuthorGateNoChargeV1(input: {
 }
 
 async function recoverImportedChatProductionProofsV1(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   productionId: number
 }): Promise<ProductProductionSchedulerProjectionV1> {
@@ -7240,9 +7250,9 @@ async function recoverImportedChatProductionProofsV1(input: {
       throw new SfProjectCopyError("/source_bdf8c453837556c6470283f0", '[product-production-scheduler] 导入复验的 Plan/epoch 不一致')
     }
     await readProductProductionBuildWorldScopeV1({...input, scope, buildId: current.build.id!, brief: current.brief})
-    await revalidateImportedChatHistoricalProducersV1({scope, current, plan, ledger})
+    await revalidateImportedChatHistoricalProducersV1({scope, current, plan, ledger, assertCommitAuthority: input.assertCommitAuthority})
   }
-  await revalidateImportedProductionTasksV1({scope, current, plan, children, importedOnly: false})
+  await revalidateImportedProductionTasksV1({scope, current, plan, children, importedOnly: false, assertCommitAuthority: input.assertCommitAuthority})
   root = await readAgentRunV1(scope, root.run.id)
   await compileTerminalBuild({
     scope,
@@ -7251,7 +7261,7 @@ async function recoverImportedChatProductionProofsV1(input: {
     root,
     plan,
     brief: current.brief,
-    restoreImportedProofs: true,
+    restoreImportedProofs: true, assertCommitAuthority: input.assertCommitAuthority,
   })
   return projectProductProductionSchedulerV1({ scope, productionId: input.productionId })
 }
@@ -7259,6 +7269,7 @@ async function recoverImportedChatProductionProofsV1(input: {
 
 /** Reconfirm the actual historical byte producer before the imported current reuse Run. */
 async function recoverImportedTtrpgOriginProducersV1(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope; buildId: number; controlEpoch: number; plan: ProductProductionPlanV3
 }): Promise<void> {
   const rows = await db.productBuildArtifacts.where('buildId').equals(input.buildId).toArray()
@@ -7274,6 +7285,7 @@ async function recoverImportedTtrpgOriginProducersV1(input: {
       || originRows.length !== task.outputArtifactKeys.length) throw new SfProjectCopyError("/source_d68719ffb950762701552fe8", '[product-production-scheduler] 导入跑团原始生产来源不完整，保留备份等待复核')
     const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope,runId)
     if (!checkpoint?.resumePayload) throw new SfProjectCopyError("/source_83399220963ec819972e850d", '[product-production-scheduler] 导入跑团原始生产候选缺失，不能重造来源')
+    await input.assertCommitAuthority?.()
     await revalidateImportedCheckpointedTaskV1({ ...input,expectedBuildControlEpoch: input.controlEpoch,controlEpoch: boundary.controlEpoch,task,snapshot,
       candidate: parseResumeCandidate(checkpoint.resumePayload,task,boundary.controlEpoch),historicalOrigin: true })
   }
@@ -7286,6 +7298,7 @@ async function recoverImportedTtrpgOriginProducersV1(input: {
  * Neither path executes pending tasks or changes their budget reservations.
  */
 export async function recoverImportedProductProductionProofsV1(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   productionId: number
 }): Promise<ProductProductionSchedulerProjectionV1> {
@@ -7299,7 +7312,7 @@ export async function recoverImportedProductProductionProofsV1(input: {
 }
 
 async function recoverImportedProductProductionBuildProofsV1(
-  input: { scope: WorkspaceScope; productionId: number },
+  input: { scope: WorkspaceScope; productionId: number; assertCommitAuthority?: () => Promise<void> },
   current: Awaited<ReturnType<typeof currentProductionBuild>>,
 ): Promise<ProductProductionSchedulerProjectionV1> {
   const { scope } = input
@@ -7454,6 +7467,7 @@ async function recoverImportedProductProductionBuildProofsV1(
       .map(([runId]) => runId)
     for await (const verified of verifyImportedTextOpenWorldHistoricalTasksV1({ scope, buildId: current.build.id!, runIds })) {
       if (!verified) continue
+      await input.assertCommitAuthority?.()
       const verifying = await append(scope, verified.snapshot, 'verification.started', {
         verifierSetVersion: verified.carried
           ? 'product-production-carried-task-import-rebind-v1' : 'product-production-task-import-rebind-v1',
@@ -7485,7 +7499,7 @@ async function recoverImportedProductProductionBuildProofsV1(
     }
   }
   await revalidateImportedProductionTasksV1({
-    scope, current, plan, children, importedOnly: false,
+    scope, current, plan, children, importedOnly: false, assertCommitAuthority: input.assertCommitAuthority,
     ...(partial ? { requiredTaskKeys: signedTaskKeys } : {}),
   })
   // Only completed imported prefixes were revalidated above. Check the full
@@ -7509,7 +7523,7 @@ async function recoverImportedProductProductionBuildProofsV1(
     root,
     plan,
     brief: current.brief,
-    restoreImportedProofs: true,
+    restoreImportedProofs: true, assertCommitAuthority: input.assertCommitAuthority,
   })
   return projectProductProductionSchedulerV1({ scope, productionId: input.productionId })
 }

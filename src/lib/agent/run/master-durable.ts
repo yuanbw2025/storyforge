@@ -16,6 +16,7 @@ import { parseHistoryEventCreationRequestV1 } from '../../history/event-creation
 import { parseHistoryEventCreationSnapshotV1 } from '../../history/event-creation-adoption'
 import { parseHistoryTextRequestV1, parseHistoryTextSnapshotV1 } from '../history-text-copilot'
 import { parsePowerAuthoringRequestV1, parsePowerAuthoringSnapshotV1 } from '../power-authoring-copilot'
+import { readMasterCopilotStopFingerprintV1 } from '../master-copilot-session'
 import { usePromptStore } from '../../../stores/prompt'
 import { freezePromptExecutionOptionsV1 } from '../prompt-execution'
 import { INSPIRATION_PREPARATION_MODULES, inspirationPreparationModeFromRequest, inspirationReverseModeFromRequest } from '../../inspiration/preparation'
@@ -52,6 +53,7 @@ import {
   structuredOutputFailureEvidenceV1,
 } from '../structured-output-pipeline'
 import { parseNarrativeBriefV1 } from '../narrative-brief'
+import type { AgentContextEvidence } from '../context-policy'
 import { parseInformationBoundaryManifestV1 } from '../information-boundary'
 import {
   getAgentSkillV1,
@@ -216,6 +218,13 @@ export interface RunDurableMasterAgentInputV1 {
   /** Explicit creation-time policy. The choice is frozen into the durable Run Contract. */
   candidateSemanticReview?: 'required' | 'disabled'
   signal?: AbortSignal
+  authority?: {
+    onRunPrepared?(runId: number): Promise<void>
+    assertMayDispatch(): Promise<void>
+  }
+  storyCoreModelAuthority?: import('../story-core-copilot').StoryCoreCopilotInput['modelAuthority']
+  storyArcModelAuthority?: import('../story-arc-copilot').StoryArcModelAuthorityV1
+  characterLifecycleModelAuthority?: import('../character-lifecycle-copilot').CharacterLifecycleModelAuthorityV1
   onDurableBoundary?: (boundary: MasterAgentDurableBoundaryV1) => void | Promise<void>
   onTask?: (
     task: MasterAgentTask,
@@ -863,6 +872,10 @@ function requiredContextGatewayWriteTargetForTaskV1(task: MasterAgentTask): stri
   return skill.writeTargets
     .flatMap(target => target.fields.map(field => `${target.table}.${field}`))
     .find(target => isContextGatewayRequiredForWriteTargetV1(skill, target))
+}
+
+function registeredMasterContextManifest(runId: number, stepId: string, attempt: number, contextEvidence: AgentContextEvidence) {
+  return { version: 1, runId, stepId, attempt, contextSources: contextEvidence.included, contextEvidence }
 }
 
 export function buildMasterAgentRunContractV1(input: {
@@ -2080,7 +2093,8 @@ export async function runDurableMasterAgentPlanV1(
   if (dependencies.disableAutomaticReplanForTest && import.meta.env.MODE !== 'test') {
     fail(new SfProjectCopyText("/source_48a79e67963799300952c25a",'disableAutomaticReplanForTest 仅允许隔离测试环境'))
   }
-  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest
+  const automaticReplanEnabled = !dependencies.disableAutomaticReplanForTest && !input.authority && !input.storyCoreModelAuthority &&
+    !input.storyArcModelAuthority && !input.characterLifecycleModelAuthority
   let snapshot: AgentRunSnapshotV1
   let plan: MasterAgentPlan
   let budget: AgentTeamBudgetTracker
@@ -2092,6 +2106,15 @@ export async function runDurableMasterAgentPlanV1(
     plan = parseMasterAgentPlanV1(input.plan)
     for (const task of plan.tasks) if (task.proseInstructionLanguage !== undefined) await assertCurrentProseInstructionLanguageV1(task.proseInstructionLanguage)
     for (const task of plan.tasks) if (task.storyArcMutationRequest?.instructionLanguage) await assertCurrentStoryArcInstructionLanguageV1(task.storyArcMutationRequest.instructionLanguage)
+    if (input.storyCoreModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'world-origin.story-core')) {
+      fail('受作者授权的故事核心运行必须固定为单字段任务。')
+    }
+    if (input.storyArcModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'outline.story-arcs')) {
+      fail('受作者授权的故事线运行必须固定为单个故事线任务。')
+    }
+    if (input.characterLifecycleModelAuthority && (plan.tasks.length !== 1 || plan.tasks[0].skillId !== 'character.lifecycle')) {
+      throw new Error('授权的角色状态模型只可用于此角色状态任务。')
+    }
     if (plan.tasks.some(task => resolveAgentSkillV1(task.agentId, task.skillId).executionMode === 'story-core' && !task.promptExecution) && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
     // Freeze defaults for newly started story-core tasks before creating the run.
     // Recovery keeps the historical plan and its original prompt evidence.
@@ -2115,6 +2138,7 @@ export async function runDurableMasterAgentPlanV1(
       includeCandidateSemanticReviewPolicy: input.candidateSemanticReview === 'required',
     })
     await assertConversationScope(input)
+    await input.authority?.assertMayDispatch()
     snapshot = await createAgentRunV1({
       scope: input.scope,
       worldGroupId: input.worldGroupId,
@@ -2150,6 +2174,7 @@ export async function runDurableMasterAgentPlanV1(
     })
     snapshot = saved.snapshot
     await notify(input.onDurableBoundary, 'checkpoint.created', snapshot)
+    await input.authority?.onRunPrepared?.(snapshot.run.id)
   } else {
     snapshot = await readAgentRunV1(input.scope, input.runId)
     const latest = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
@@ -2357,7 +2382,9 @@ export async function runDurableMasterAgentPlanV1(
     await notify(input.onDurableBoundary, 'model.requested', snapshot)
   }
   const trace: MasterAgentExecutionTrace = {
+    assertMayDispatch: input.authority?.assertMayDispatch,
     async taskStarted(task) {
+      await input.authority?.assertMayDispatch()
       const stepId = taskStepId(task.id)
       let step = snapshot.projection.steps[stepId]
       if (!step) fail(((sfDetailP0127)=>new SfProjectCopyText("/source_b00be3ef94edb9481f80ffbc",`主 Agent durable run 缺少步骤 ${sfDetailP0127}`,{p0:sfDetailP0127}))(sfCopyParameter(stepId)))
@@ -2474,18 +2501,37 @@ export async function runDurableMasterAgentPlanV1(
       await queued
     },
     async modelCallRequested(task, call) {
+      await input.authority?.assertMayDispatch()
       await queueModelEvidence(async () => {
         if (modelEvidenceFailure) throw modelEvidenceFailure.error
         const gateway = gatewayAttempts.get(task.id)
         const stepId = taskStepId(task.id)
         const step = snapshot.projection.steps[stepId]
         const previous = modelCalls.get(task.id)
-        if (!activeTasks.has(task.id) || !gateway || step?.status !== 'running'
+        if (!activeTasks.has(task.id) || step?.status !== 'running'
           || call.callIndex !== (previous?.callIndex ?? 0) + 1
           || previous?.completed === false) fail(((sfDetailP0134)=>new SfProjectCopyText("/source_dac3db12febe0a2e675736e2",`主 Agent 模型调用 ${sfDetailP0134} 缺少原任务/attempt 或前次响应边界`,{p0:sfDetailP0134}))(sfCopyParameter(task.id)))
+        let contextManifestHash = gateway?.baseManifest.manifestHash
+        if (!contextManifestHash) {
+          const skill = resolveAgentSkillV1(task.agentId, task.skillId)
+          const readsRegisteredContext = ['character-driven', 'character-revision', 'creative-rules', 'storyline-progress'].includes(skill.executionMode)
+            || skill.id === 'inspiration.prepare' || skill.id === 'inspiration.reverse'
+          if (!readsRegisteredContext || !call.registeredContextEvidence || requiredContextGatewayWriteTargetForTaskV1(task)) {
+            fail(`主 Agent 模型调用 ${task.id} 缺少登记的上下文证据`)
+          }
+          validateAgentSkillContextEvidenceV1(skill, call.registeredContextEvidence)
+          const manifest = registeredMasterContextManifest(snapshot.run.id, stepId, step.attempt, call.registeredContextEvidence)
+          contextManifestHash = await hashCanonicalValue(manifest)
+          if (!previous) {
+            const recorded = await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, stepId,
+              attempt: step.attempt, artifactKind: 'tool-result', content: JSON.stringify({ kind: 'master-registered-context-v1', contextManifestHash, manifest }),
+              expectedLastSequence: snapshot.projection.lastSequence, now: now() })
+            snapshot = recorded.snapshot
+          }
+        }
         const saved = await recordCreationModelRequestV1({
           scope: input.scope, snapshot, stepId, attempt: step.attempt,
-          contextManifestHash: gateway.baseManifest.manifestHash, messages: call.messages,
+          contextManifestHash, messages: call.messages,
         })
         snapshot = saved.snapshot
         modelCalls.set(task.id, { callIndex: call.callIndex, request: saved.request, completed: false,
@@ -2725,14 +2771,7 @@ export async function runDurableMasterAgentPlanV1(
         }
       } else {
         contextManifestHash = payload.contextEvidence
-          ? await hashCanonicalValue({
-              version: 1,
-              runId: snapshot.run.id,
-              stepId,
-              attempt: snapshot.projection.steps[stepId].attempt,
-              contextSources: payload.contextSources,
-              contextEvidence: payload.contextEvidence,
-            })
+          ? await hashCanonicalValue(registeredMasterContextManifest(snapshot.run.id, stepId, snapshot.projection.steps[stepId].attempt, payload.contextEvidence))
           : null
         if (contextManifestHash) payload.contextManifestHash = contextManifestHash
       }
@@ -3004,6 +3043,8 @@ export async function runDurableMasterAgentPlanV1(
   }
 
   try {
+    input.signal?.throwIfAborted()
+    await input.authority?.assertMayDispatch()
     await execute({
       projectId: input.scope.projectId,
       scope: input.scope,
@@ -3011,6 +3052,9 @@ export async function runDurableMasterAgentPlanV1(
       plan,
       budget,
       signal: input.signal,
+      storyCoreModelAuthority: input.storyCoreModelAuthority,
+      storyArcModelAuthority: input.storyArcModelAuthority,
+      characterLifecycleModelAuthority: input.characterLifecycleModelAuthority,
       completedTaskOutputs: restored.outputs,
       authorConfirmedTaskIds: plan.tasks
         .filter(task => snapshot.projection.steps[taskStepId(task.id)]?.status === 'succeeded')
@@ -3064,7 +3108,7 @@ export async function runDurableMasterAgentPlanV1(
           scope: input.scope,
           runId: snapshot.run.id,
           type: 'run.cancelled',
-          payload: { reason: 'master_agent_aborted' },
+          payload: { reason: 'master_agent_aborted', operationFingerprint: readMasterCopilotStopFingerprintV1(input.signal) },
           expectedLastSequence: snapshot.projection.lastSequence,
           now: now(),
         })

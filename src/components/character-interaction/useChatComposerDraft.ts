@@ -4,12 +4,13 @@ import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i
 import {useEffect, useRef, useState} from 'react'
 import type {WorkspaceScope, ChatComposerDraftV1} from '../../lib/types'
 import {readChatComposerDraftV1, saveChatComposerDraftV1, type ChatComposerSendBindingV1} from '../../lib/character-interaction/runtime-api'
+import type { ChatComposerDraftAuthorizationV1 } from '../../lib/character-interaction/runtime-commands'
 import {ChatComposerConflictError, chatComposerContentEqualV1} from '../../lib/character-interaction/composer-draft-contract'
 
 type Entry = {
   scope: WorkspaceScope; sessionId: number; text: string; saved: ChatComposerDraftV1 | null
   audienceKeys?: string[] | null
-  loading: boolean; pending: number; sending: boolean; error: ProjectUiMessage
+  loading: boolean; pending: number; sending: boolean; reviewedWrite?: boolean; error: ProjectUiMessage
   conflict: ChatComposerDraftV1 | null | undefined; queue: Promise<void>; writeEpoch: number
 }
 const message = (cause: unknown) => preserveProjectUiMessage(cause, cause instanceof Error ? cause.message
@@ -58,9 +59,32 @@ export function useChatComposerDraft(scope: WorkspaceScope | undefined, sessionI
     }).finally(() => {row.pending--; notify()})
     notify()
   }
-  const change = (text: string) => {if (entry && !entry.loading && !entry.sending) {entry.text = text; enqueue(entry)}}
+  const change = (text: string) => {if (entry && !entry.loading && !entry.sending && !entry.reviewedWrite) {entry.text = text; enqueue(entry)}}
   const changeAudience = (audienceKeys: string[] | null) => {
-    if (entry && !entry.loading && !entry.sending) {entry.audienceKeys = audienceKeys === null ? null : [...audienceKeys]; enqueue(entry)}
+    if (entry && !entry.loading && !entry.sending && !entry.reviewedWrite) {entry.audienceKeys = audienceKeys === null ? null : [...audienceKeys]; enqueue(entry)}
+  }
+  const inspectReviewedDraft = () => {
+    if (!entry || entry.loading || entry.sending || entry.reviewedWrite || entry.pending
+      || entry.error || entry.conflict !== undefined || !chatComposerContentEqualV1(entry, entry.saved)) return undefined
+    return { revision: entry.saved?.revision ?? 0, text: entry.text, audienceKeys: entry.audienceKeys }
+  }
+  const saveReviewedDraft = async (text: string, expectedRevision: number, host: ChatComposerDraftAuthorizationV1) => {
+    const current = inspectReviewedDraft()
+    if (!entry || !current || expectedRevision !== current.revision) throw new ChatComposerConflictError(entry?.saved ?? null)
+    entry.reviewedWrite = true
+    entry.pending++
+    notify()
+    try {
+      const saved = await saveChatComposerDraftV1({ scope: entry.scope, sessionId: entry.sessionId, expectedRevision, text,
+        audienceKeys: current.audienceKeys }, host)
+      entry.saved = saved
+      entry.text = saved.text
+      return saved
+    } finally {
+      entry.reviewedWrite = false
+      entry.pending--
+      notify()
+    }
   }
   const resolve = (keepLocal: boolean) => {
     if (!entry || entry.conflict === undefined) return
@@ -87,7 +111,7 @@ export function useChatComposerDraft(scope: WorkspaceScope | undefined, sessionI
   }
   const prepareSend = async () => {
     const row = entry
-    if (!row || row.loading || row.sending) throw new SfProjectCopyError("/source_46443db25b4ebcae2a299b45", '请等待输入草稿读取或保存完成。')
+    if (!row || row.loading || row.sending || row.reviewedWrite) throw new SfProjectCopyError("/source_46443db25b4ebcae2a299b45", '请等待输入草稿读取或保存完成。')
     row.sending = true; notify()
     try {
       await row.queue
@@ -105,6 +129,7 @@ export function useChatComposerDraft(scope: WorkspaceScope | undefined, sessionI
     } catch (cause) {row.sending = false; notify(); throw cause}
   }
   return {text: entry?.text ?? '', audienceKeys: entry?.audienceKeys, loading: !entry || entry.loading, saving: !!entry?.pending, sending: !!entry?.sending,
+    reviewedWrite: !!entry?.reviewedWrite, inspectReviewedDraft, saveReviewedDraft,
     saved: !!entry?.saved && !entry.error && entry.conflict === undefined && !entry.pending && chatComposerContentEqualV1(entry, entry.saved),
     error: entry?.error ? renderProjectUiMessage(entry.error)() : '', conflict: entry?.conflict, change, changeAudience, retry, resolve, prepareSend}
 }

@@ -21,7 +21,7 @@ import { useOutlineStore } from '../../stores/outline'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveRequestConfig } from '../../lib/ai/client'
 import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
-import { aggregateInventory } from '../../lib/types/item-ledger'
+import { aggregateInventory, manualItemMovement } from '../../lib/types/item-ledger'
 import type { CharacterRoleWeight } from '../../lib/types/character'
 import type { Project, ItemLedgerAction } from '../../lib/types'
 import {
@@ -315,15 +315,10 @@ export default function InventoryPanel({ project, initialEntryId }: Props) {
       setExtractError(new SfFixedText("/source_7da998209755c0e8d8575bac", "请先选择一个角色，再手动添加其物品"))
       return
     }
-    await addEntry({
-      projectId: project.id!,
+    await addEntry(manualItemMovement(project.id!, selectedCharacter, {
       itemName: getSfFixedCopy().text("/source_b66f478587fb63a6029d3873"),
-      heldByName: selectedCharacter.name,
-      characterId: selectedCharacter.id ?? null,
-      action: 'gain',
-      quantity: 1,
       note: getSfFixedCopy().text("/source_ddfe2c796c7eb71b8ac250d3"),
-    })
+    }))
   }
 
   const handleUpdateQuantity = (id: number, value: string, fallback: number) => {

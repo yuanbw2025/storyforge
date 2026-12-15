@@ -13,6 +13,7 @@ import type {
   ProductQualityGateReceiptStatusV1,
   ProductRuntimeEvent,
   ProductRuntimeKind,
+  ProductRuntimeSession,
   WorkspaceScope,
 } from '../types'
 import { PRODUCT_RUNTIME_KINDS } from '../types'
@@ -1204,7 +1205,8 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   measurement: ProductBrowserPerformanceMeasurementV1
-}): Promise<VerifiedProductBrowserPerformanceGateV1> {
+  expectedPriorReceiptHash?: string | null
+}, authority?: ProductQualityGateCommitAuthorityV1): Promise<VerifiedProductBrowserPerformanceGateV1> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_c2bcd22febfe76cb0b4104fc",'Build 不存在或跨 Work'))
@@ -1271,10 +1273,10 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
     buildId: build.id!, gateId: gateReceipt.gateId, gateVersion: gateReceipt.gateVersion,
     verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
     status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
-    receiptHash: gateReceipt.receiptHash, createdAt,
+    receiptHash: gateReceipt.receiptHash, createdAt, ...(authority && { authorOperationId: authority.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productProductionBriefs, db.productQualityGateReceipts,
+    db.productProductions, db.productBuilds, db.productProductionBriefs, db.productQualityGateReceipts,
   ), async () => {
     const current = await db.productBuilds.get(build.id!)
     if (!current || current.packageHash !== build.packageHash || current.previewHash !== build.previewHash) {
@@ -1284,14 +1286,23 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
       .where('[productionId+revision]').equals([current.productionId, current.briefRevision]).first()
     if (!currentBrief || currentBrief.briefHash !== current.briefHash
       || currentBrief.briefHash !== briefRow.briefHash) fail(new SfProjectCopyText("/source_7af40ca1e1b72c586a91c93b",'Build 对应 Brief 在写入回执前已变化'))
+    if (input.expectedPriorReceiptHash !== undefined) {
+      const prior = await readLatestProductBrowserPerformanceGateV1({ scope, productBuildId: build.id! })
+      if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash
+        || prior && createdAt < prior.gateReceipt.createdAt) fail('浏览器性能回执在审核后已变化')
+    }
+    await authority?.assertMayCommit()
     let stored = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([
         current.id!, gateReceipt.gateId, gateReceipt.receiptHash,
       ]).first()
-    if (!stored) {
+    if (stored) {
+      if (authority && stored.authorOperationId !== authority.operationId) fail('浏览器性能回执已由另一操作保存')
+    } else {
       const id = await db.productQualityGateReceipts.add(pendingRow) as number
       stored = { ...pendingRow, id }
     }
+    await authority?.assertMayCommit()
     return stored
   })
   const verified = await verifyBrowserGateReceipt(row, {
@@ -1304,12 +1315,15 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
 export async function readLatestProductBrowserPerformanceGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
+  authorOperationId?: string
 }): Promise<VerifiedProductBrowserPerformanceGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_c2bcd22febfe76cb0b4104fc",'Build 不存在或跨 Work'))
   const rows = await db.productQualityGateReceipts
-    .where('[buildId+gateId]').equals([build.id!, PRODUCT_BROWSER_PERFORMANCE_GATE_ID_V1]).toArray()
+    .where('[buildId+gateId]').equals([build.id!, PRODUCT_BROWSER_PERFORMANCE_GATE_ID_V1])
+    .filter(row => input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId).toArray()
+  if (input.authorOperationId !== undefined && rows.length > 1) fail('浏览器性能操作对应多个回执')
   rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = rows[0]
   if (!latest) return null
@@ -1332,11 +1346,21 @@ export async function requirePassedProductBrowserPerformanceGateV1(input: {
   return latest
 }
 
+export interface ProductQualityGateCommitAuthorityV1 {
+  operationId: string
+  assertMayCommit: () => Promise<void>
+}
+
+export class ProductMediaRuntimeReceiptChangedV1 extends Error {}
+
 export async function recordProductMediaRuntimeMeasurementV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   measurement: ProductMediaRuntimeMeasurementV1
-}): Promise<VerifiedProductMediaRuntimeGateV1> {
+  expectedPriorReceiptHash?: string | null
+  signal?: AbortSignal
+}, authority?: ProductQualityGateCommitAuthorityV1): Promise<VerifiedProductMediaRuntimeGateV1> {
+  input.signal?.throwIfAborted()
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_c2bcd22febfe76cb0b4104fc",'Build 不存在或跨 Work'))
@@ -1413,10 +1437,10 @@ export async function recordProductMediaRuntimeMeasurementV1(input: {
     buildId: build.id!, gateId: gateReceipt.gateId, gateVersion: gateReceipt.gateVersion,
     verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
     status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
-    receiptHash: gateReceipt.receiptHash, createdAt,
+    receiptHash: gateReceipt.receiptHash, createdAt, ...(authority && { authorOperationId: authority.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productProductionBriefs, db.productBuildArtifacts, db.productQualityGateReceipts,
+    db.productProductions, db.productBuilds, db.productProductionBriefs, db.productBuildArtifacts, db.productQualityGateReceipts,
   ), async () => {
     const current = await db.productBuilds.get(build.id!)
     if (!current || current.packageHash !== build.packageHash || current.previewHash !== build.previewHash) {
@@ -1426,14 +1450,25 @@ export async function recordProductMediaRuntimeMeasurementV1(input: {
       .where('[productionId+revision]').equals([current.productionId, current.briefRevision]).first()
     if (!currentBrief || currentBrief.briefHash !== briefRow.briefHash) fail(new SfProjectCopyText("/source_7af40ca1e1b72c586a91c93b",'Build 对应 Brief 在写入回执前已变化'))
     await assertAvgPrototypeBuildWriteEnabledV1(scope, build.id!, brief)
+    if (input.expectedPriorReceiptHash !== undefined) {
+      const prior = await readLatestProductMediaRuntimeGateV1({ scope, productBuildId: build.id! })
+      if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash
+        || prior && createdAt < prior.gateReceipt.createdAt) throw new ProductMediaRuntimeReceiptChangedV1('媒资运行回执在审核后已变化')
+    }
+    input.signal?.throwIfAborted()
+    await authority?.assertMayCommit()
     let stored = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([
         current.id!, gateReceipt.gateId, gateReceipt.receiptHash,
       ]).first()
-    if (!stored) {
+    if (stored) {
+      if (authority && stored.authorOperationId !== authority.operationId) throw new ProductMediaRuntimeReceiptChangedV1('媒资运行回执已由另一操作保存')
+    } else {
       const id = await db.productQualityGateReceipts.add(pendingRow) as number
       stored = { ...pendingRow, id }
     }
+    await authority?.assertMayCommit()
+    input.signal?.throwIfAborted()
     return stored
   })
   const verified = await verifyMediaRuntimeGateReceipt(row, {
@@ -1446,13 +1481,18 @@ export async function recordProductMediaRuntimeMeasurementV1(input: {
 export async function readLatestProductMediaRuntimeGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
+  authorOperationId?: string
+  receiptHash?: string
 }): Promise<VerifiedProductMediaRuntimeGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_c2bcd22febfe76cb0b4104fc",'Build 不存在或跨 Work'))
   const rows = await db.productQualityGateReceipts
     .where('[buildId+gateId]').equals([build.id!, PRODUCT_MEDIA_RUNTIME_GATE_ID_V1]).toArray()
-  const currentRows = rows.filter(row => row.gateVersion === '2')
+  const currentRows = rows.filter(row => row.gateVersion === '2' &&
+    (input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId) &&
+    (input.receiptHash === undefined || row.receiptHash === input.receiptHash))
+  if (input.authorOperationId !== undefined && currentRows.length > 1) fail('媒资验收操作对应多个回执')
   currentRows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = currentRows[0]
   if (!latest) return null
@@ -1876,11 +1916,32 @@ export async function verifyTextAdventureHumanVisualReviewReceiptV1(input: {
   return verifyTextAdventureHumanVisualReviewGateV1(rows[0], resolved)
 }
 
+async function latestTextAdventureVisualReviewRow(buildId: number, authorOperationId?: string) {
+  const rows = (await db.productQualityGateReceipts
+    .where('[buildId+gateId]').equals([buildId, TEXT_ADVENTURE_HUMAN_VISUAL_REVIEW_GATE_ID_V1]).toArray())
+    .filter(row => row.gateVersion === '1' && (authorOperationId === undefined || row.authorOperationId === authorOperationId))
+  if (authorOperationId !== undefined && rows.length > 1) fail('逐图审查操作对应多个回执')
+  return rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))[0]
+}
+
+export async function readTextAdventureHumanVisualReviewWorkspaceV1(input: { scope: WorkspaceScope; productBuildId: number }) {
+  const scope = await resolveScope({ scope: input.scope })
+  const build = await db.productBuilds.get(input.productBuildId)
+  if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail('Build 不存在或跨 Work')
+  const resolved = await resolveTextAdventureHumanVisualInputsV1({ scope, build })
+  const latest = await latestTextAdventureVisualReviewRow(build.id!)
+  if (latest && !await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) fail('人工审图回执跨 Work')
+  const receipt = latest ? await verifyTextAdventureHumanVisualReviewGateV1(latest, resolved) : null
+  return { ...resolved, receipt }
+}
+
 export async function recordTextAdventureHumanVisualReviewV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   decisions: TextAdventureHumanVisualDecisionV1[]
+  authority?: { operationId: string; priorReceiptHash: string | null; assertMayCommit: () => Promise<void> }
 }): Promise<VerifiedTextAdventureHumanVisualReviewGateV1> {
+  const { authority } = input
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_c2bcd22febfe76cb0b4104fc",'Build 不存在或跨 Work'))
@@ -1946,15 +2007,16 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
     buildId: build.id!, gateId: gateReceipt.gateId, gateVersion: gateReceipt.gateVersion,
     verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
     status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
-    receiptHash: gateReceipt.receiptHash, createdAt: confirmedAt,
+    receiptHash: gateReceipt.receiptHash, createdAt: confirmedAt, ...(authority && { authorOperationId: authority.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productBuildArtifacts, db.mediaBlobObjects, db.productQualityGateReceipts,
+    db.productProductions, db.productBuilds, db.productBuildArtifacts, db.mediaBlobObjects, db.productQualityGateReceipts,
   ), async () => {
     const current = await db.productBuilds.get(build.id!)
     if (!current || current.buildNumber !== build.buildNumber || current.controlEpoch !== build.controlEpoch
       || current.packageHash !== resolved.packageHash || current.previewHash !== resolved.previewHash
-      || current.briefHash !== resolved.briefHash) fail(new SfProjectCopyText("/source_368916d9dfc0cc798b261ed0",'Build 在写入人工审图回执前已变化'))
+      || current.briefHash !== resolved.briefHash || !['preview-ready', 'release-ready'].includes(current.status)
+      || current.releasedProductReleaseId != null) fail(new SfProjectCopyText("/source_368916d9dfc0cc798b261ed0",'Build 在写入人工审图回执前已变化'))
     for (const expected of resolved.assets) {
       const [artifact, blob] = await Promise.all([
         db.productBuildArtifacts.get(expected.artifactId),
@@ -1981,10 +2043,9 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
         fail(((sfDetailP076)=>new SfProjectCopyText("/source_658a06147bbaba3274e495c6",`${sfDetailP076} 在写入人工审图回执前已变化`,{p0:sfDetailP076}))(sfCopyParameter(artifactKey)))
       }
     }
-    const latest = (await db.productQualityGateReceipts
-      .where('[buildId+gateId]').equals([build.id!, TEXT_ADVENTURE_HUMAN_VISUAL_REVIEW_GATE_ID_V1]).toArray())
-      .filter(item => item.gateVersion === '1')
-      .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))[0]
+    await authority?.assertMayCommit()
+    const latest = await latestTextAdventureVisualReviewRow(build.id!)
+    if (authority && (latest?.receiptHash ?? null) !== authority.priorReceiptHash) fail('前一份人工审图回执已变化')
     if (latest) {
       if (!await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) {
         fail(new SfProjectCopyText("/source_4c9bfe56a7c75838a4b0ef08",'人工审图回执跨 Work'))
@@ -1994,13 +2055,20 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
         assetKey: asset.assetKey, decision: asset.decision, note: asset.note,
       }))
       if (canonicalProductProductionJsonV2(latestDecisions) === canonicalProductProductionJsonV2(decisions)) {
+        if (authority && latest.authorOperationId !== authority.operationId) fail('人工审图决定已经保存')
+        await authority?.assertMayCommit()
         return latest
       }
     }
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([build.id!, gateReceipt.gateId, gateReceipt.receiptHash]).first()
-    if (existing) return existing
+    if (existing) {
+      if (authority && existing.authorOperationId !== authority.operationId) fail('人工审图回执与另一操作重复')
+      await authority?.assertMayCommit()
+      return existing
+    }
     const id = await db.productQualityGateReceipts.add(pendingRow) as number
+    await authority?.assertMayCommit()
     return { ...pendingRow, id }
   })
   const verified = await verifyTextAdventureHumanVisualReviewGateV1(row, resolved)
@@ -2011,15 +2079,12 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
 export async function readLatestTextAdventureHumanVisualReviewGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
+  authorOperationId?: string
 }): Promise<VerifiedTextAdventureHumanVisualReviewGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_c2bcd22febfe76cb0b4104fc",'Build 不存在或跨 Work'))
-  const rows = (await db.productQualityGateReceipts
-    .where('[buildId+gateId]').equals([build.id!, TEXT_ADVENTURE_HUMAN_VISUAL_REVIEW_GATE_ID_V1]).toArray())
-    .filter(row => row.gateVersion === '1')
-    .sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
-  const latest = rows[0]
+  const latest = await latestTextAdventureVisualReviewRow(build.id!, input.authorOperationId)
   if (!latest) return null
   if (!await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) fail(new SfProjectCopyText("/source_4c9bfe56a7c75838a4b0ef08",'人工审图回执跨 Work'))
   const resolved = await resolveTextAdventureHumanVisualInputsV1({ scope, build })
@@ -2084,13 +2149,57 @@ export async function listCompletedProductBuildPlaythroughsV1(input: {
   return completed.sort((left, right) => right.completedAt - left.completedAt || right.sessionId - left.sessionId)
 }
 
+async function prepareMainRouteReceipt(input: {
+  scope: WorkspaceScope
+  build: ProductBuildRecordV1
+  session: Pick<ProductRuntimeSession, 'runtimeSourceHash' | 'kind'>
+  routeEvents: ProductMainRouteEventEvidenceV1[]
+  environment: ProductPlaythroughBrowserEnvironmentV1
+  confirmedAt: number
+}, authority?: ProductQualityGateCommitAuthorityV1) {
+  const { scope, build, session, routeEvents, environment, confirmedAt } = input
+  const endingKey = routeEvents[routeEvents.length - 1].endingKey!
+  const eventStreamHash = await hashProductProductionValueV2(routeEvents)
+  const evidence: ProductMainRoutePlaythroughEvidenceV1 = {
+    schema: 'storyforge.product-main-route-playthrough-evidence', version: 1,
+    packageHash: build.packageHash, previewHash: build.previewHash,
+    runtimeSourceHash: session.runtimeSourceHash!, sessionKind: session.kind,
+    routeEvents, eventStreamHash,
+    choiceCount: routeEvents.filter(event => event.kind === 'choice').length,
+    endingKey, environment,
+    confirmation: { kind: 'author-confirmed-main-route', confirmedAt },
+  }
+  const body = {
+    schema: 'storyforge.product-quality-gate-receipt' as const, version: 1 as const,
+    gateId: PRODUCT_MAIN_ROUTE_PLAYTHROUGH_GATE_ID_V1, gateVersion: '1',
+    verifierId: 'storyforge.author-main-route-confirmation', verifierVersion: '1',
+    verifierKind: 'human-evidence' as const,
+    inputHashes: [build.packageHash, build.previewHash, eventStreamHash],
+    environmentHash: await hashProductProductionValueV2(environment),
+    measuredJson: canonicalProductProductionJsonV2(evidence),
+    status: 'passed' as const,
+    thresholdProfileId: PRODUCT_MAIN_ROUTE_PLAYTHROUGH_POLICY_ID_V1,
+    thresholdProfileVersion: '1', evidenceRefs: [eventStreamHash], createdAt: confirmedAt,
+  }
+  const gateReceipt: ProductQualityGateReceiptV1 = { ...body, receiptHash: await hashProductProductionValueV2(body) }
+  return stampNewRecord(scope, 'productQualityGateReceipts', {
+    projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId,
+    buildId: build.id!, gateId: gateReceipt.gateId, gateVersion: gateReceipt.gateVersion,
+    verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
+    status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
+    receiptHash: gateReceipt.receiptHash, createdAt: confirmedAt, ...(authority && { authorOperationId: authority.operationId }),
+  } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
+}
+
 export async function recordProductBuildMainRoutePlaythroughV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   productRuntimeSessionId: number
+  expectedReviewedStreamHash?: string
+  expectedPriorReceiptHash?: string | null
   authorConfirmation: 'author-confirmed-main-route'
   environment: ProductPlaythroughBrowserEnvironmentV1
-}): Promise<VerifiedProductMainRoutePlaythroughGateV1> {
+}, authority?: ProductQualityGateCommitAuthorityV1): Promise<VerifiedProductMainRoutePlaythroughGateV1> {
   if (input.authorConfirmation !== 'author-confirmed-main-route') fail(new SfProjectCopyText("/source_19cc0bead51dcddf7881f920",'必须由作者明确确认已完成主路线试玩'))
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
@@ -2126,40 +2235,14 @@ export async function recordProductBuildMainRoutePlaythroughV1(input: {
   if (endingKey !== state.narrative.endingKey) fail(new SfProjectCopyText("/source_b5d6f1c8c7c2ff9985c7aeeb",'事件路线与重放终态结局不一致'))
   const environment = parsePlaythroughEnvironment(input.environment)
   const confirmedAt = Math.max(Date.now(), routeEvents[routeEvents.length - 1].createdAt)
-  const eventStreamHash = await hashProductProductionValueV2(routeEvents)
-  const evidence: ProductMainRoutePlaythroughEvidenceV1 = {
-    schema: 'storyforge.product-main-route-playthrough-evidence', version: 1,
-    packageHash: build.packageHash, previewHash: build.previewHash,
-    runtimeSourceHash: session.runtimeSourceHash!, sessionKind: session.kind,
-    routeEvents, eventStreamHash,
-    choiceCount: routeEvents.filter(event => event.kind === 'choice').length,
-    endingKey, environment,
-    confirmation: { kind: 'author-confirmed-main-route', confirmedAt },
+  if (input.expectedReviewedStreamHash !== undefined) {
+    const actionEvents = session.kind === 'text-adventure' ? await createHumanPlaytestActionEvidence(events) : []
+    const reviewedHash = await hashProductProductionValueV2(humanPlaytestEventStreamProjection(routeEvents, actionEvents))
+    if (reviewedHash !== input.expectedReviewedStreamHash) fail('试玩路线与作者审核版本不一致')
   }
-  const body = {
-    schema: 'storyforge.product-quality-gate-receipt' as const, version: 1 as const,
-    gateId: PRODUCT_MAIN_ROUTE_PLAYTHROUGH_GATE_ID_V1, gateVersion: '1',
-    verifierId: 'storyforge.author-main-route-confirmation', verifierVersion: '1',
-    verifierKind: 'human-evidence' as const,
-    inputHashes: [build.packageHash, build.previewHash, eventStreamHash],
-    environmentHash: await hashProductProductionValueV2(environment),
-    measuredJson: canonicalProductProductionJsonV2(evidence),
-    status: 'passed' as const,
-    thresholdProfileId: PRODUCT_MAIN_ROUTE_PLAYTHROUGH_POLICY_ID_V1,
-    thresholdProfileVersion: '1', evidenceRefs: [eventStreamHash], createdAt: confirmedAt,
-  }
-  const gateReceipt: ProductQualityGateReceiptV1 = {
-    ...body, receiptHash: await hashProductProductionValueV2(body),
-  }
-  const pendingRow = stampNewRecord(scope, 'productQualityGateReceipts', {
-    projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId,
-    buildId: build.id!, gateId: gateReceipt.gateId, gateVersion: gateReceipt.gateVersion,
-    verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
-    status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
-    receiptHash: gateReceipt.receiptHash, createdAt: confirmedAt,
-  } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
+  const pendingRow = await prepareMainRouteReceipt({ scope, build, session, routeEvents, environment, confirmedAt }, authority)
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productProductionBriefs, db.productRuntimeSessions,
+    db.productProductions, db.productBuilds, db.productProductionBriefs, db.productRuntimeSessions,
     db.productRuntimeEvents, db.productBuildArtifacts, db.productQualityGateReceipts,
   ), async () => {
     const [currentBuild, currentBrief, currentSession] = await Promise.all([
@@ -2171,20 +2254,35 @@ export async function recordProductBuildMainRoutePlaythroughV1(input: {
       || !currentBrief || currentBrief.briefHash !== briefRow.briefHash
       || !currentSession || currentSession.productBuildId !== build.id
       || currentSession.runtimeSourceHash !== build.packageHash) fail(new SfProjectCopyText("/source_94c77a7ce142392e87e7867d",'Build/Brief/试玩会话在写入回执前已变化'))
-    const currentRouteEvents = (await db.productRuntimeEvents.where('sessionId').equals(session.id!).toArray())
+    const currentEvents = await db.productRuntimeEvents.where('sessionId').equals(session.id!).toArray()
+    const currentRouteEvents = currentEvents
       .filter(event => ['narrative.started', 'narrative.choice.committed', 'narrative.ending.reached'].includes(event.type))
       .sort((left, right) => left.sequence - right.sequence)
     if (currentRouteEvents.length !== routeEvents.length
       || currentRouteEvents.some((event, index) => event.sequence !== routeEvents[index].sequence)) {
       fail(new SfProjectCopyText("/source_a3825da20adbfadaaa67ab39",'试玩路线在写入回执前已变化'))
     }
+    if (input.expectedReviewedStreamHash !== undefined) {
+      const currentActionEvidence = session.kind === 'text-adventure' ? await createHumanPlaytestActionEvidence(currentEvents) : []
+      const currentStream = humanPlaytestEventStreamProjection(await createRouteEvidence(currentRouteEvents), currentActionEvidence)
+      if (await hashProductProductionValueV2(currentStream) !== input.expectedReviewedStreamHash) fail('试玩路线在写入回执前已变化')
+    }
     await assertAvgPrototypeBuildWriteEnabledV1(scope, build.id!, brief)
+    if (input.expectedPriorReceiptHash !== undefined) {
+      const prior = await readLatestProductBuildMainRouteGateV1({ scope, productBuildId: build.id! })
+      if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash) fail('主路线回执在审核后已变化')
+    }
+    await authority?.assertMayCommit()
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([
-        build.id!, gateReceipt.gateId, gateReceipt.receiptHash,
+        build.id!, pendingRow.gateId, pendingRow.receiptHash,
       ]).first()
-    if (existing) return existing
+    if (existing) {
+      if (authority && existing.authorOperationId !== authority.operationId) fail('试玩路线回执已由另一操作保存')
+      return existing
+    }
     const id = await db.productQualityGateReceipts.add(pendingRow) as number
+    await authority?.assertMayCommit()
     return { ...pendingRow, id }
   })
   const verified = await verifyPlaythroughGateReceipt(row, {
@@ -2197,12 +2295,15 @@ export async function recordProductBuildMainRoutePlaythroughV1(input: {
 export async function readLatestProductBuildMainRouteGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
+  authorOperationId?: string
 }): Promise<VerifiedProductMainRoutePlaythroughGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
   if (!build || !await assertRecordInScope(scope, 'productBuilds', build, { owner: 'work' })) fail(new SfProjectCopyText("/source_c2bcd22febfe76cb0b4104fc",'Build 不存在或跨 Work'))
   const rows = await db.productQualityGateReceipts
-    .where('[buildId+gateId]').equals([build.id!, PRODUCT_MAIN_ROUTE_PLAYTHROUGH_GATE_ID_V1]).toArray()
+    .where('[buildId+gateId]').equals([build.id!, PRODUCT_MAIN_ROUTE_PLAYTHROUGH_GATE_ID_V1])
+    .filter(row => input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId).toArray()
+  if (input.authorOperationId !== undefined && rows.length > 1) fail('试玩验收操作对应多个回执')
   rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = rows[0]
   if (!latest) return null
@@ -2226,13 +2327,17 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
   scope: WorkspaceScope
   productBuildId: number
   productRuntimeSessionId: number
+  expectedReviewedStreamHash?: string
+  expectedPriorReceiptHash?: string | null
+  confirmMainRoute?: boolean
   participantRole: TextAdventureHumanPlaytestParticipantRoleV1
   participantLabel: string
   participantDeclaration: 'author-self-attestation' | 'not-involved-in-production'
   assessment: TextAdventureHumanPlaytestAssessmentV1
   environment: ProductPlaythroughBrowserEnvironmentV1
-}): Promise<VerifiedTextAdventureHumanPlaytestGateV1> {
+}, authority?: ProductQualityGateCommitAuthorityV1): Promise<VerifiedTextAdventureHumanPlaytestGateV1> {
   if (!['author', 'independent-player'].includes(input.participantRole)) fail(new SfProjectCopyText("/source_ff8fd8430263e65cb8c9337f",'真人试玩参与者角色无效'))
+  if (input.confirmMainRoute && input.participantRole !== 'author') fail('只有作者可以确认主路线试玩')
   const participant = {
     label: boundedText(input.participantLabel, new SfProjectCopyText("/source_5c9f95323e296e564648992d",'真人试玩参与者标识'), 200),
     declaration: input.participantDeclaration,
@@ -2307,10 +2412,19 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
   }
   const environment = parsePlaythroughEnvironment(input.environment)
   const assessment = parseHumanPlaytestAssessment(input.assessment)
-  const confirmedAt = Math.max(Date.now(), completedAt)
   const eventStreamHash = await hashProductProductionValueV2(
     humanPlaytestEventStreamProjection(routeEvents, actionEvents),
   )
+  if (input.expectedReviewedStreamHash !== undefined && eventStreamHash !== input.expectedReviewedStreamHash) {
+    fail('真人试玩路线与审核版本不一致')
+  }
+  const address = { scope, productBuildId: build.id! }
+  const prior = await readLatestTextAdventureHumanPlaytestGateV1(address)
+  if (input.expectedPriorReceiptHash !== undefined && (prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash) {
+    fail('真人试玩回执在审核后已变化')
+  }
+  const needsMainRoute = input.confirmMainRoute && !await readLatestProductBuildMainRouteGateV1(address)
+  const confirmedAt = Math.max(Date.now(), completedAt, prior?.gateReceipt.createdAt ?? 0)
   const sessionWithoutHash: Omit<TextAdventureHumanPlaytestSessionEvidenceV1, 'sessionEvidenceHash'> = {
     participantRole: input.participantRole, participant, sessionKind: 'text-adventure', routeEvents, actionEvents,
     eventStreamHash, endingKey, startedAt, completedAt, elapsedMs: completedAt - startedAt,
@@ -2326,16 +2440,18 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
     ...sessionWithoutHash,
     sessionEvidenceHash: await humanPlaytestSessionEvidenceHash(sessionWithoutHash),
   }
-  const prior = await readLatestTextAdventureHumanPlaytestGateV1({ scope, productBuildId: build.id! })
   const priorSameStream = prior?.evidence.sessions.find(item => item.eventStreamHash === eventStreamHash) ?? null
   if (priorSameStream && priorSameStream.participantRole !== input.participantRole) {
     fail(new SfProjectCopyText("/source_83413497d91ba659953c1243",'同一个事件流不能同时冒充作者与独立玩家试玩'))
   }
-  if (priorSameStream && canonicalProductProductionJsonV2({
+  if (!needsMainRoute && priorSameStream && canonicalProductProductionJsonV2({
     ...priorSameStream, confirmedAt: 0, sessionEvidenceHash: '',
   }) === canonicalProductProductionJsonV2({
     ...candidateSession, confirmedAt: 0, sessionEvidenceHash: '',
-  })) return prior!
+  })) {
+    if (authority && prior?.row.authorOperationId !== authority.operationId) fail('该真人试玩评价已保存')
+    return prior!
+  }
   const sessions = [
     ...(prior?.evidence.sessions.filter(item => item.eventStreamHash !== eventStreamHash) ?? []),
     candidateSession,
@@ -2379,13 +2495,17 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
     verifierId: gateReceipt.verifierId, verifierVersion: gateReceipt.verifierVersion,
     status: gateReceipt.status, receiptJson: canonicalProductProductionJsonV2(gateReceipt),
     receiptHash: gateReceipt.receiptHash, createdAt: gateReceipt.createdAt,
+    ...(authority && { authorOperationId: authority.operationId }),
   } satisfies ProductQualityGateReceiptRecordV1, { owner: 'work' })
-  const relevantSequences = new Set([...routeEvents, ...actionEvents].map(event => event.sequence))
-  const frozenRelevantEvents = events.filter(event => relevantSequences.has(event.sequence))
+  const mainRouteRow = needsMainRoute
+    ? await prepareMainRouteReceipt({ scope, build, session, routeEvents, environment, confirmedAt }, authority) : null
+  const relevantEventTypes = ['narrative.started', 'narrative.choice.committed', 'narrative.ending.reached', 'adventure.action.committed']
+  const snapshotRelevantEvents = (source: ProductRuntimeEvent[]) => source.filter(event => relevantEventTypes.includes(event.type))
     .map(event => ({ sequence: event.sequence, type: event.type, payloadJson: event.payloadJson, createdAt: event.createdAt }))
     .sort((left, right) => left.sequence - right.sequence)
+  const frozenRelevantEvents = snapshotRelevantEvents(events)
   const row = await db.transaction('rw', scopeTransactionTables(
-    db.productBuilds, db.productProductionBriefs, db.productRuntimeSessions,
+    db.productProductions, db.productBuilds, db.productProductionBriefs, db.productRuntimeSessions,
     db.productRuntimeEvents, db.productQualityGateReceipts,
   ), async () => {
     const [currentBuild, currentBrief, currentSession] = await Promise.all([
@@ -2394,20 +2514,24 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
       db.productRuntimeSessions.get(session.id!),
     ])
     if (!currentBuild || currentBuild.packageHash !== build.packageHash || currentBuild.previewHash !== build.previewHash
+      || !['preview-ready', 'release-ready'].includes(currentBuild.status)
       || !currentBrief || currentBrief.briefHash !== briefRow.briefHash
       || !currentSession || currentSession.productBuildId !== build.id
-      || currentSession.runtimeSourceHash !== build.packageHash) fail(new SfProjectCopyText("/source_1286beace2167bf391676a95",'Build/Brief/真人试玩会话在写入回执前已变化'))
-    const currentRelevantEvents = (await db.productRuntimeEvents.where('sessionId').equals(session.id!).toArray())
-      .filter(event => relevantSequences.has(event.sequence))
-      .map(event => ({ sequence: event.sequence, type: event.type, payloadJson: event.payloadJson, createdAt: event.createdAt }))
-      .sort((left, right) => left.sequence - right.sequence)
+      || currentSession.runtimeSourceHash !== build.packageHash || currentSession.productReleaseId != null
+      || currentSession.projectId !== scope.projectId || currentSession.worldId !== scope.worldId
+      || currentSession.workId !== scope.workId) fail(new SfProjectCopyText("/source_1286beace2167bf391676a95",'Build/Brief/真人试玩会话在写入回执前已变化'))
+    const currentRelevantEvents = snapshotRelevantEvents(await db.productRuntimeEvents.where('sessionId').equals(session.id!).toArray())
     if (canonicalProductProductionJsonV2(currentRelevantEvents) !== canonicalProductProductionJsonV2(frozenRelevantEvents)) {
       fail(new SfProjectCopyText("/source_eb21c31e5ea06d96e3a99e87",'真人试玩事件流在写入回执前已变化'))
     }
-    const existing = await db.productQualityGateReceipts
-      .where('[buildId+gateId+receiptHash]').equals([build.id!, gateReceipt.gateId, gateReceipt.receiptHash]).first()
-    if (existing) return existing
+    const latest = await latestTextAdventureHumanPlaytestRow(build.id!)
+    if (latest?.receiptJson !== prior?.row.receiptJson) fail('真人试玩回执在写入前已变化')
+    await authority?.assertMayCommit()
+    if (mainRouteRow && !await readLatestProductBuildMainRouteGateV1(address)) {
+      await db.productQualityGateReceipts.add(mainRouteRow)
+    }
     const id = await db.productQualityGateReceipts.add(pendingRow) as number
+    await authority?.assertMayCommit()
     return { ...pendingRow, id }
   })
   const verified = await verifyTextAdventureHumanPlaytestGateReceiptV1(row, {
@@ -2418,9 +2542,18 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
   return verified
 }
 
+async function latestTextAdventureHumanPlaytestRow(buildId: number, authorOperationId?: string) {
+  const rows = await db.productQualityGateReceipts
+    .where('[buildId+gateId]').equals([buildId, TEXT_ADVENTURE_HUMAN_PLAYTEST_GATE_ID_V1])
+    .filter(row => authorOperationId === undefined || row.authorOperationId === authorOperationId).toArray()
+  if (authorOperationId !== undefined && rows.length > 1) fail('真人试玩操作对应多个回执')
+  return rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))[0]
+}
+
 export async function readLatestTextAdventureHumanPlaytestGateV1(input: {
   scope: WorkspaceScope
   productBuildId: number
+  authorOperationId?: string
 }): Promise<VerifiedTextAdventureHumanPlaytestGateV1 | null> {
   const scope = await resolveScope({ scope: input.scope })
   const build = await db.productBuilds.get(input.productBuildId)
@@ -2431,10 +2564,7 @@ export async function readLatestTextAdventureHumanPlaytestGateV1(input: {
     || briefRow.briefHash !== build.briefHash) fail(new SfProjectCopyText("/source_086155d273a74627366972b5",'Build 对应 Brief 不存在或 hash 不一致'))
   const brief = parseProductProductionBriefV3(briefRow.briefJson)
   if (await hashProductProductionValueV2(brief) !== build.briefHash) fail(new SfProjectCopyText("/source_fb9bb4d888b4d8f69e0d02fd",'Build 对应 Brief hash 校验失败'))
-  const rows = await db.productQualityGateReceipts
-    .where('[buildId+gateId]').equals([build.id!, TEXT_ADVENTURE_HUMAN_PLAYTEST_GATE_ID_V1]).toArray()
-  rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
-  const latest = rows[0]
+  const latest = await latestTextAdventureHumanPlaytestRow(build.id!, input.authorOperationId)
   if (!latest) return null
   if (!await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) fail(new SfProjectCopyText("/source_3ab801f03d181b9ed5a312fa",'质量回执跨 Work'))
   return verifyTextAdventureHumanPlaytestGateReceiptV1(latest, {

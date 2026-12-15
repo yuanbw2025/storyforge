@@ -23,7 +23,11 @@ import FailureFeedbackPanel from './components/shared/FailureFeedbackPanel'
 import StartupFailure from './components/system/StartupFailure'
 import { getLang, initializeLanguage } from './i18n'
 import { syncClientLanguage } from './lib/platform/client-language'
+import { canConnectStoryForgeMcp, canPairRemoteStoryForgeMcp } from './lib/storyforge-mcp/channel'
+import StoryForgeRemoteMcpHost from './components/settings/StoryForgeRemoteMcpHost'
 import './index.css'
+
+const StoryForgeMcpProvider = React.lazy(() => import('./components/settings/StoryForgeMcp'))
 
 initializeLanguage()
 // Restore preferences without making restricted browser storage a startup failure.
@@ -54,6 +58,12 @@ async function requestPersistentStorage() {
 }
 
 async function bootstrap() {
+  if (window.storyforgeClient?.onRestartPreparation) {
+    const { McpAuthorWindow } = await import('./lib/storyforge-mcp/author-window')
+    const restartWindow = new McpAuthorWindow()
+    const unsubscribe = restartWindow.listenForDesktopRestart()
+    import.meta.hot?.dispose(() => { unsubscribe(); restartWindow.close() })
+  }
   if (window.storyforgeClient?.http) {
     const { installDesktopFetch } = await import('./lib/platform/desktop-fetch')
     installDesktopFetch()
@@ -105,7 +115,12 @@ async function bootstrap() {
         <ErrorBoundary>
           <BrowserRouter basename="/storyforge/">
             <ToastProvider>
-              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate><App /><ClientUpdatePanel notice /><FeedbackInbox monitor /></ClientAccountGate>}
+              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate mcpLogin={canConnectStoryForgeMcp()} mcpRemoteLogin={canPairRemoteStoryForgeMcp()}>
+                {canConnectStoryForgeMcp()
+                  ? <React.Suspense fallback={null}><StoryForgeMcpProvider><App /></StoryForgeMcpProvider></React.Suspense>
+                  : canPairRemoteStoryForgeMcp() ? <StoryForgeRemoteMcpHost><App /></StoryForgeRemoteMcpHost> : <App />}
+                <ClientUpdatePanel notice /><FeedbackInbox monitor />
+              </ClientAccountGate>}
             </ToastProvider>
           </BrowserRouter>
         </ErrorBoundary>

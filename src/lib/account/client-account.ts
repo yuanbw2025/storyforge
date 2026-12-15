@@ -16,6 +16,20 @@ export const clientAccountRequired = () => !IS_MODEL_DISABLED_BUILD
   && !(import.meta.env.DEV && import.meta.env.VITE_STORYFORGE_ACCOUNT_TEST_BYPASS === '1')
 
 export interface ClientAccount { token: string; userId: string; email: string; verifiedAt: number }
+
+export interface ClientAccountWindowState {
+  required: boolean
+  signedIn: boolean
+  workbenchOpen: boolean
+  loginVisible: boolean
+  canOpenExistingWork: boolean
+}
+
+export interface ClientAccountWindow {
+  read(): ClientAccountWindowState
+  openLogin(): void
+  openExistingWork(beforeEnter?: () => void): Promise<boolean>
+}
 declare global {
   interface Window { __storyforgeLocalAccount?: { ready: Promise<void>; flush: () => Promise<void> } }
 }
@@ -121,10 +135,11 @@ export async function verifyClientCode(code: string, nonce: string) {
   saveClientLoginAttempt(null)
   return account
 }
-export async function signOutClient() {
+export async function signOutClient(onLocalSignOut?: () => void) {
   const previous = readClientAccount()
   saveClientAccount(null)
   window.dispatchEvent(new Event(LOGOUT))
+  onLocalSignOut?.()
   await window.__storyforgeLocalAccount?.flush()
   if (previous) await request('logout', {}, previous.token).catch(() => {})
 }

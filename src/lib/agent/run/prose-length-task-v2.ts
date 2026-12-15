@@ -27,7 +27,10 @@ import { getAgentSkillV1 } from '../skill-registry'
 import { assertAgentSkillExecutionBindingIntegrityV2, projectFrozenAgentSkillDefinitionV1 } from '../execution-binding'
 import { createChapterGenerationNode } from '../../generation/chapter-generation-node'
 import { recordAgentRunArtifactV1, readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
-import { appendAgentRunEventV1, createAgentRunV1, readAgentRunV1, reviseAgentRunContractV1, type AgentRunSnapshotV1 } from './event-store'
+import { agentRunScopeTransactionTablesV1, appendAgentRunEventV1, appendAgentRunEventWithSettlementInTransactionV1,
+  createAgentRunV1, readAgentRunV1, readVerifiedAgentRunInTransactionV1, reviseAgentRunContractV1, withAgentRunMutationLockV1,
+  type AgentRunSnapshotV1 } from './event-store'
+import { parseAgentRunEventV1 } from './event-schema'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { parseAgentRunContractV3 } from './contract'
@@ -87,6 +90,8 @@ export interface StartProseLengthTaskV2 {
 }
 export interface RunProseLengthTaskV2 {
   scope: WorkspaceScope; task?: StartProseLengthTaskV2; runId?: number; ai: Pick<UseAIStreamReturn, 'start'>; signal?: AbortSignal
+  onRunPrepared?: (runId: number) => Promise<void>
+  assertMayDispatch?: () => Promise<void>
   onProgress?: (value: { runId: number; rounds: number; words: number; status: string }) => void
 }
 function exact(value: unknown, keys: string[], label: string | SfProjectCopyFragment): asserts value is Record<string, unknown> {
@@ -334,6 +339,7 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
         let attempt: ProseGatewayAttemptV1 | undefined, deltaHead: string | null = null
         const bound = bindPreparedRequestObserversV2(prepared.prepared.handle, {
           beforeDispatch: async () => {
+            await input.assertMayDispatch?.()
             input.signal?.throwIfAborted(); prepared!.assertCurrent(); await assertFresh(root, context); prepared!.assertCurrent()
             const actual = await readAgentRunV1(input.scope, cursor.snapshot.run.id)
             if (actual.projection.lastSequence !== cursor.snapshot.projection.lastSequence || !['planned', 'running'].includes(actual.projection.state)) throw new SfProjectCopyError("/source_f5c916d1c7e6b0c1f330e22f", '正文运行已变化，不派发原请求。')
@@ -346,6 +352,7 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
             })
             state.callRef = await cursor.record('tool-result', canonicalStringify({ planHash: plan.planHash, generation: cursor.snapshot.projection.generation, attempt }))
             await cursor.checkpoint(state)
+            await input.assertMayDispatch?.()
             input.signal?.throwIfAborted(); prepared!.assertCurrent(); await assertFresh(root, context); prepared!.assertCurrent()
           },
           onPublicDelta: async delta => { const ref = await cursor.record('raw-response', canonicalStringify({ version: 'prose-task-delta-v2',
@@ -527,6 +534,7 @@ async function runProseLengthTaskCoreV2(input: RunProseLengthTaskV2): Promise<Pr
       await cursor.record('source-snapshot', contextText); await cursor.record('rendered-request', messagesText)
       await cursor.record('source-snapshot', baselineText)
       const state = await savePrepared(cursor, root, rootRef, prepared)
+      await input.onRunPrepared?.(cursor.snapshot.run.id)
       input.onProgress?.({ runId: cursor.snapshot.run.id, rounds: 0, words: 0, status: 'prepared' })
       return execute(input, cursor, root, context, task.messages, state, prepared)
     })
@@ -555,7 +563,8 @@ export function stopProseLengthTaskV2(scope: WorkspaceScope, runId: number): boo
   if (!task || task.scope.projectId !== scope.projectId || task.scope.worldId !== scope.worldId || task.scope.workId !== scope.workId) return false
   task.controller.abort(); return true
 }
-export async function endProseLengthTaskV2(input: { scope: WorkspaceScope; runId: number; expectedLastSequence: number }) {
+export async function endProseLengthTaskV2(input: { scope: WorkspaceScope; runId: number; expectedLastSequence: number;
+  authority?: { operationId: string; assertCommitAuthority: () => Promise<void> } }) {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!isProseGenerationRunV4(snapshot)) throw new SfProjectCopyError("/source_331eb7e5c1d6e3a091fa3c68", '不是当前作品的正文 V4 运行。')
   if (snapshot.projection.lastSequence !== input.expectedLastSequence) throw new SfProjectCopyError("/source_91043ae93663d33e1ddfb9da", '正文任务已推进，请先刷新核对。')
@@ -566,6 +575,22 @@ export async function endProseLengthTaskV2(input: { scope: WorkspaceScope; runId
   return navigator.locks.request(`storyforge:prose-length-v2:${db.name}:${input.scope.projectId}:${input.scope.worldId}:${input.scope.workId}:${chapterId}`,
     { mode: 'exclusive', ifAvailable: true }, async lock => {
       if (!lock) throw new SfProjectCopyError("/source_fe694b946fbb6050cfeafce3", '原正文任务仍由另一执行页面占用，请先停止原任务。')
+      const authority = input.authority
+      if (authority) {
+        return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
+          agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents), async () => {
+          const current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+          if (current.projection.lastSequence !== input.expectedLastSequence) throw new Error('正文任务已推进，请先刷新核对。')
+          await authority.assertCommitAuthority()
+          const event = parseAgentRunEventV1({ version: 1, runId: input.runId, sequence: input.expectedLastSequence + 1,
+            generation: current.projection.generation, projectId: input.scope.projectId, worldGroupId: current.run.worldGroupId ?? null,
+            contractHash: current.projection.contractHash, createdAt: Date.now(), type: 'run.cancelled',
+            payload: { reason: 'author-ended-prose-length-v2:' + authority.operationId } })
+          const ended = await appendAgentRunEventWithSettlementInTransactionV1({ snapshot: current, event, scope: input.scope })
+          await authority.assertCommitAuthority()
+          return ended
+        }))
+      }
       return appendAgentRunEventV1({ scope: input.scope, runId: input.runId, expectedLastSequence: input.expectedLastSequence,
         type: 'run.cancelled', payload: { reason: 'author-ended-prose-length-v2' } })
     })

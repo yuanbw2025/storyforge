@@ -12,6 +12,7 @@ import { useTtrpgRuntimePlayerStore } from '../../stores/ttrpg-runtime-player'
 import { useDialog } from '../shared/Dialog'
 import TtrpgCampaignGuide from './TtrpgCampaignGuide'
 import TtrpgPlayTable from './TtrpgPlayTable'
+import { localTtrpgTablePath } from '../../lib/ttrpg/local-table-navigation'
 import TtrpgOpenSavePanel from './TtrpgOpenSavePanel'
 
 /**
@@ -29,6 +30,7 @@ export default function TtrpgRuntimePanel(props: {
   workspaceScope: WorkspaceScope
   initialSessionId?: number | null
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null
+  keepOnlineRoomOpen?: boolean
   onOnlineHandoffConsumed?: () => void
 }) {
   const sfProjectCopy2 = useSfProjectCopy2()
@@ -123,7 +125,7 @@ export default function TtrpgRuntimePanel(props: {
           <TtrpgPlayTable key={selected.id} session={selected} state={store.runtimeState}
             scope={props.workspaceScope} onChanged={() => store.select(selected.id!)} onCheckpoint={name => store.checkpoint(name)} onBusyChange={setPlaying} />
         </fieldset>}
-        <Link to={`/play/session/${selected.id}`} className="inline-flex text-sm text-accent"><SfProjectMessage id="/source_83fc44c458de87e53daaa586" /></Link>
+        {selected.id != null && <Link to={localTtrpgTablePath(selected.id)} className="inline-flex text-sm text-accent"><SfProjectMessage id="/source_83fc44c458de87e53daaa586" /></Link>}
         {(!openRun || openPreview) && <button className="text-xs text-text-muted underline underline-offset-4" onClick={() => setToolsOpen(value => !value)}>{openRun ? (toolsOpen ? <SfProjectMessage2 id="/source_3415a4e8e45c06814c535037" /> : <SfProjectMessage2 id="/source_4bcf87f2210688df0accd759" />) : (toolsOpen ? <SfProjectMessage2 id="/source_89e07000b2d1ffb4b1d8c7ca" /> : <SfProjectMessage2 id="/source_e076d17241e13c5a30600576" />)}</button>}
         {openRun ? <>
           {(props.authorPanel === 'room' || props.initialOnlineHandoff) && <section role="status"><p><SfProjectMessage id="/source_62f1fd57489be1332394c880" /></p></section>}
@@ -143,6 +145,7 @@ export default function TtrpgRuntimePanel(props: {
           onRestoreCheckpoint={checkpointId => selectChild(store.restoreCheckpoint(checkpointId))}
           onChanged={() => store.select(selected.id!)}
           initialOnlineHandoff={props.initialOnlineHandoff}
+          keepOnlineRoomOpen={props.keepOnlineRoomOpen}
           onOnlineHandoffConsumed={props.onOnlineHandoffConsumed}
         />}
       </div> : <div className="rounded border border-danger/30 bg-danger/10 p-4 text-sm text-danger"><SfProjectMessage id="/source_8bec2489e296f6bcfe76a0ee" /></div>}

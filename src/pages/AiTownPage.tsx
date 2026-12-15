@@ -10,6 +10,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-val
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
+import { useMountedProjectSection } from "../lib/workspace/mounted-project-section";
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import BrandIcon from '../components/shared/BrandIcon'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -40,6 +41,7 @@ import {
 import { consultProductProductionStartV1, productStartingPointContentV1 } from "../lib/product-production/service";
 import { listLocalWorldReferenceChoicesV1 } from "../lib/world-engine/reference-cache";
 import { updateWorkspace } from "../lib/workspace/works";
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import { scopeTransactionTables } from "../lib/workspace/scope";
 import { exportProjectJSON, downloadJSON } from "../lib/export/json-export";
 import { saveFile } from "../lib/platform/save-file";
@@ -203,6 +205,7 @@ export default function AiTownPage() {
       : null,
     [rowProjectId, rowWorldId, rowWorkId],
   );
+  useMountedProjectSection(scope, page[0] === "library" ? null : page[0]);
   const viewKey = scope && row?.draft?.id != null
     ? editingKey(scope, row.draft.id)
     : projectId ? `unavailable:${projectId}:${workId ?? ""}` : "new";
@@ -364,16 +367,7 @@ export default function AiTownPage() {
       active = false;
     };
   }, [scope, row?.draft?.worldReleaseId, row?.draft?.selectionJson, row?.draft?.suggestionKey, viewKey, sourceReload, setError]);
-  useEffect(() => {
-    const handler = (e: BeforeUnloadEvent) => {
-      if (dirty || sourceDirty || hasRetainedEdits) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty,sourceDirty,hasRetainedEdits]);
+  useBeforeUnload(dirty || sourceDirty || hasRetainedEdits);
   const path = (id: string, target = row, extra = "") =>
     `/town/${id}${target ? `?project=${target.project.id}&work=${target.work.id}${target.project.id === row?.project.id && target.work.id === row?.work.id && productionId && !extra.includes("production=") ? `&production=${productionId}` : ""}${extra}` : ""}`;
   const run = async (action: () => Promise<void>) => {

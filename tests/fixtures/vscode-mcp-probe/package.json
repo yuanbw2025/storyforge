@@ -1,0 +1,7 @@
+{
+  "name": "storyforge-mcp-probe",
+  "publisher": "storyforge-verification",
+  "version": "0.0.0",
+  "engines": { "vscode": "^1.137.0" },
+  "main": "./probe.cjs"
+}

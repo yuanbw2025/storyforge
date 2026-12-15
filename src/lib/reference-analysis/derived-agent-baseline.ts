@@ -2,6 +2,8 @@ import type { LangCode } from '../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { Transaction } from 'dexie'
+import { db } from '../db/schema'
 import type {
   AnalysisDimension,
   Reference,
@@ -10,7 +12,7 @@ import type {
   WorkspaceScope,
 } from '../types'
 import { ANALYSIS_DIMENSIONS, DIMENSION_LABELS, HISTORY_DIMENSIONS } from '../types/reference'
-import { readOwnedRows } from '../workspace/scope'
+import { assertRecordInScope } from '../workspace/scope'
 import {
   collectCharacterCraftTexts,
 } from './merge-analysis'
@@ -129,22 +131,24 @@ export async function readReferenceDerivedBaselineV1(input: {
   scope: WorkspaceScope
   runId: number
   mode: ReferenceDerivedModeV1
+  transaction?: Transaction
 }): Promise<ReferenceDerivedBaselineV1> {
   if (!Number.isInteger(input.runId) || input.runId <= 0) throw new SfProjectCopyError("/source_03321f2bdf98d7cba2495786", '参考派生 Agent 版本 ID 无效。')
-  const [references, runs, chunks] = await Promise.all([
-    readOwnedRows<Reference>(input.scope, 'references', { owner: 'work' }),
-    readOwnedRows<ReferenceAnalysisRun>(input.scope, 'referenceAnalysisRuns', { owner: 'work' }),
-    readOwnedRows<ReferenceChunkAnalysis>(input.scope, 'referenceChunkAnalysis', { owner: 'work' }),
-  ])
-  const run = runs.find(row => row.id === input.runId)
-  if (!run?.id || !['ready', 'active', 'superseded'].includes(run.status)) {
+  const { scope, transaction } = input
+  const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
+  const runs = transaction?.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name) ?? db.referenceAnalysisRuns
+  const chunks = transaction?.table<ReferenceChunkAnalysis, number>(db.referenceChunkAnalysis.name) ?? db.referenceChunkAnalysis
+  const run = await runs.get(input.runId)
+  if (!run?.id || !['ready', 'active', 'superseded'].includes(run.status) || !await assertRecordInScope(scope, 'referenceAnalysisRuns', run, { owner: 'work' })) {
     throw new SfProjectCopyError("/source_e801ac2bc9b38ba85b2e2ca8", '参考分析版本不存在、未完成或不属于当前 Work。')
   }
-  const reference = references.find(row => row.id === run.referenceId)
-  if (!reference?.id) throw new SfProjectCopyError("/source_6225170bca1e5934daee9294", '参考分析版本的来源资料不存在或不属于当前 Work。')
-  const runChunks = chunks
-    .filter(row => row.analysisRunId === run.id && row.referenceId === reference.id)
-    .sort((left, right) => left.chunkIndex - right.chunkIndex)
+  const [reference, rows] = await Promise.all([references.get(run.referenceId),
+    chunks.where('analysisRunId').equals(run.id).filter(row => row.referenceId === run.referenceId).sortBy('chunkIndex')])
+  if (!reference?.id || !await assertRecordInScope(scope, 'references', reference, { owner: 'work' })) {
+    throw new SfProjectCopyError("/source_6225170bca1e5934daee9294", '参考分析版本的来源资料不存在或不属于当前 Work。')
+  }
+  const chunkOwners = await Promise.all(rows.map(row => assertRecordInScope(scope, 'referenceChunkAnalysis', row, { owner: 'work' })))
+  const runChunks = rows.filter((_, index) => chunkOwners[index])
   if (!runChunks.length) throw new SfProjectCopyError("/source_ba326a7d18a8b845f0d65954", '参考分析版本没有可用分块结果。')
   const derivedInput = input.mode === 'summary'
     ? summaryInput(runChunks, reference.type === 'historical')

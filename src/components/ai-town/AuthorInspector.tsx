@@ -1,7 +1,6 @@
 import { useTranslation } from '../../i18n'
 import { productMediaKindLabel } from '../../i18n/product-production'
 import { getProjectCopy as getSfPanelCopy } from "../../i18n/project-copy-browser"
-import { ProjectCopyText as SfPanelText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfPanelMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -11,12 +10,10 @@ import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useState } from "react";
 import type { WorkspaceScope, ProductRuntimePackageV1 } from "../../lib/types";
-import {
-  readProductProductionDetailsV1,
-  beginProductProductionEvolutionV1,
-} from "../../lib/product-production/service";
-import { verifyProductBuildPreviewManifestV1 } from "../../lib/product-production/preview-manifest";
+import { beginProductProductionEvolutionV1 } from "../../lib/product-production/service";
 import { createBuildProductMediaResolver } from "../../lib/product-production/media-resolver";
+import { aiTownAuthorBuildCollectionsV1, aiTownAuthorBuildShowsMediaV1, aiTownAuthorEvolutionLanesV1,
+  readAiTownAuthorBuildV1 } from "../../lib/ai-town/author-build";
 export default function AuthorInspector({
   scope,
   productionId,
@@ -36,8 +33,8 @@ export default function AuthorInspector({
 
   const [pkg, setPkg] = useState<ProductRuntimePackageV1 | null>(null),
     [details, setDetails] = useState<Awaited<
-      ReturnType<typeof readProductProductionDetailsV1>
-    > | null>(null),
+      ReturnType<typeof readAiTownAuthorBuildV1>
+    >['details'] | null>(null),
     [error, setError] = useSfProjectMessageState(''),
     [request, setRequest] = useState(""),
     [busy, setBusy] = useState(false),
@@ -51,25 +48,19 @@ export default function AuthorInspector({
     setUrls({});
     if (scope && productionId)
       void (async () => {
-        const d = await readProductProductionDetailsV1(scope, productionId, [
-          "ai-town",
-        ]);
+        const { details: d, preview: p } = await readAiTownAuthorBuildV1(scope, productionId);
         if (!active) return;
         setDetails(d);
-        if (!d.build?.previewManifestJson) return;
-        const p = await verifyProductBuildPreviewManifestV1(
-          d.build.previewManifestJson,
-        );
-        if (!active) return;
+        if (!p) return;
         setPkg(p.runtimePackage);
         const resolver = await createBuildProductMediaResolver({
           scope,
-          productBuildId: d.build.id!,
+          productBuildId: d.build!.id!,
           preview: p,
         });
         const result: Record<string, string> = {};
         try {
-        for (const asset of p.runtimePackage.presentation?.assets ?? []) {
+        for (const asset of aiTownAuthorBuildShowsMediaV1(page) ? p.runtimePackage.presentation?.assets ?? [] : []) {
           const blob = await resolver.read(asset.assetKey);
           if (blob) {
             const url = URL.createObjectURL(blob);
@@ -89,7 +80,7 @@ export default function AuthorInspector({
     };
   }, [scope, productionId, page, setError]);
   const campaign = pkg?.town;
-  const collections: Array<[string | SfPanelText, unknown[]]> = campaign ? page==='characters' ? [[new SfPanelText("/source_22aed2fc142d29f07ccc9bf4", "居民"),campaign.residents],[new SfPanelText("/source_d2633435f1d72d3fb3975724", "初始关系"),campaign.relationships.map(edge=>({...edge,title:`${campaign.residents.find(r=>r.residentKey===edge.fromResidentKey)?.name??edge.fromResidentKey} → ${edge.toResidentKey==='player'?getSfPanelCopy().text("/source_991e63fe292063b64ae00e6a"):campaign.residents.find(r=>r.residentKey===edge.toResidentKey)?.name??edge.toResidentKey}`}))]] : page==='schedule' ? [[new SfPanelText("/source_b165461dc293f478f56529e9", "居民日程"),campaign.residents.map(r=>({name:r.name,schedule:r.schedule}))],[new SfPanelText("/source_161b6b665def0efaf4cd21ad", "生活事件"),campaign.eventSeeds],[new SfPanelText("/source_37d6147c13bd28619eddeace", "生活线"),campaign.lifeThreads]] : page==='media' ? [[new SfPanelText("/source_55b8aaed71d132f626a13a11", "地点"),campaign.map.locations],[new SfPanelText("/source_a44c7ba211320a43e426a379", "道路"),campaign.map.routes],[new SfPanelText("/source_401b2c6e82811a11363fdeaf", "共同项目"),[campaign.economy.sharedProject]]] : [] : [];
+  const collections = campaign ? aiTownAuthorBuildCollectionsV1(campaign, page, lang) : [];
   return (
     <>
       <section className="lf-paper">
@@ -160,7 +151,7 @@ export default function AuthorInspector({
                 )}
               </section>
             ))}
-            {["media", "media-all"].includes(page) && (
+            {aiTownAuthorBuildShowsMediaV1(page) && (
               <div className="lf-library-grid">
                 {(pkg.presentation?.assets ?? []).map((a) => (
                   <article key={a.assetKey}>
@@ -203,8 +194,7 @@ export default function AuthorInspector({
                 productionId,
                 expectedStateRevision: details.production.stateRevision,
                 userText: request,
-                affectedLanes:
-                  page === "media-all" ? ["visual", "audio"] : ["content", "product", "visual"],
+                affectedLanes: aiTownAuthorEvolutionLanesV1(page),
               })
                 .then(onProduction)
                 .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")))

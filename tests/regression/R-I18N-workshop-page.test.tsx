@@ -12,7 +12,8 @@ import type {ExtensionPackage, ExtensionProfile} from '../../src/lib/extensions/
 const fixture = vi.hoisted(() => ({packages: [] as ExtensionPackage[], profiles: [] as ExtensionProfile[], failure: null as unknown,
   confirmEnable: vi.fn(), uninstall: vi.fn(), upgrade: vi.fn(), load: vi.fn(), install: vi.fn()}))
 vi.mock('../../src/lib/db/schema', () => ({db: {
-  extensionPackages: {each: async (visit: (pkg: ExtensionPackage) => void) => fixture.packages.forEach(visit), get: async () => fixture.packages[0]},
+  extensionPackages: {each: async (visit: (pkg: ExtensionPackage) => void) => fixture.packages.forEach(visit),
+    get: async (id: number) => fixture.packages.find(pkg => pkg.id === id)},
   extensionProfiles: {toArray: async () => fixture.profiles},
   projects: {toArray: async () => [{id:7, activeWorkId:9, name:'Auteur / 作者'}]},
   works: {toArray: async () => [{id:9, projectId:7, code:'author-code', title:'Auteur / 作者'}]},
@@ -21,9 +22,13 @@ vi.mock('../../src/lib/db/schema', () => ({db: {
 vi.mock('dexie', () => ({liveQuery: (read: () => Promise<unknown>) => ({subscribe: (observer: {next:(value:unknown)=>void}) => {
   let active=true;void read().then(value => {if(active)observer.next(value)});return {unsubscribe: () => {active=false}}
 }})}))
-vi.mock('../../src/lib/extensions/catalog', () => ({defaultCatalogUrl: () => 'https://catalog.example.test/local.json',
+vi.mock('../../src/lib/extensions/catalog', async importOriginal => ({
+  ...await importOriginal<typeof import('../../src/lib/extensions/catalog')>(),
+  defaultCatalogUrl: () => 'https://catalog.example.test/local.json',
   readCatalog: vi.fn(async () => {if(fixture.failure)throw fixture.failure;return {format:1,name:'fixture',entries:[]}}), installFromCatalog: fixture.install}))
-vi.mock('../../src/lib/extensions/store', () => ({disablePackage:vi.fn(), enablePackage:fixture.confirmEnable,
+vi.mock('../../src/lib/extensions/store', async importOriginal => ({
+  ...await importOriginal<typeof import('../../src/lib/extensions/store')>(),
+  disablePackage:vi.fn(), enablePackage:fixture.confirmEnable,
   extensionScope:async () => ({projectId:7,workId:9,worldId:null,ownerKey:'work:author-code'}), installPackage:vi.fn(),
   uninstallPackage:fixture.uninstall, upgradePackage:fixture.upgrade}))
 vi.mock('../../src/lib/extensions/runtime', () => ({safeStartup: () => false, setSafeStartup:vi.fn(), loadDefinition:fixture.load}))

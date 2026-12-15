@@ -3,58 +3,74 @@ import { editorUiTextV1 } from '../../i18n/editor-ui'
 import type { LangCode } from '../../i18n/catalog'
 import { getLang, useTranslation } from '../../i18n'
 import type { MouseEventHandler } from 'react'
-import { Bold as BoldIcon, Heading2, Heading3, Italic as ItalicIcon, List as ListIcon, ListOrdered, Minus, PaintBucket, Palette, Quote, Redo2, Strikethrough, Undo2 } from 'lucide-react'
-import type { EditorTypography } from '../../lib/editor-typography'
+import {
+  Bold as BoldIcon,
+  Heading2,
+  Heading3,
+  Italic as ItalicIcon,
+  List as ListIcon,
+  ListOrdered,
+  Minus,
+  PaintBucket,
+  Palette,
+  Quote,
+  Redo2,
+  Strikethrough,
+  Undo2,
+} from 'lucide-react'
+import { EDITOR_TYPOGRAPHY_OPTIONS, type EditorTypography } from '../../lib/editor-typography'
+import { BACKGROUND_COLOR_PRESETS, TEXT_COLOR_PRESETS } from '../../lib/editor/rich-editor-format'
 
-const FONT_FAMILY_OPTIONS = (ownedLocale: LangCode) => ([
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_8953927c'), value: '', preview: 'var(--font-serif)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_bcce34b0'), value: '"SimSun", "Songti SC", "Noto Serif CJK SC", serif', preview: '"SimSun", "Songti SC", serif' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_4e7617fd'), value: '"SimHei", "Microsoft YaHei", "PingFang SC", "Heiti SC", sans-serif', preview: '"SimHei", "Microsoft YaHei", sans-serif' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_0e8f1514'), value: '"FangSong", "FangSong_GB2312", "STFangsong", serif', preview: '"FangSong", "STFangsong", serif' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_bba1d780'), value: '"KaiTi", "Kaiti SC", "STKaiti", serif', preview: '"KaiTi", "Kaiti SC", serif' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_f18e498d'), value: '"Microsoft YaHei", "PingFang SC", sans-serif', preview: '"Microsoft YaHei", "PingFang SC", sans-serif' },
-] as const)
+const FONT_FAMILY_OPTIONS_LABELS = (ownedLocale: LangCode) => [
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_8953927c'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_bcce34b0'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_4e7617fd'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_0e8f1514'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_bba1d780'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_f18e498d')
+]
 
-const FONT_SIZE_OPTIONS = ['12px', '14px', '16px', '18px', '20px', '22px', '24px', '28px', '32px'] as const
-const LINE_HEIGHT_OPTIONS = (ownedLocale: LangCode) => ([
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_1074c015'), value: '' },
-  { label: '1.0', value: '1' },
-  { label: '1.15', value: '1.15' },
-  { label: '1.5', value: '1.5' },
-  { label: '2.0', value: '2' },
-  { label: '2.5', value: '2.5' },
-  { label: '3.0', value: '3' },
-] as const)
-const PARAGRAPH_SPACING_OPTIONS = (ownedLocale: LangCode) => ([
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_08d7621d'), value: '' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_2bae1397'), value: '0' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_e1725e9c'), value: '0.5em' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_c375f6c2'), value: '1em' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_40406d09'), value: '1.5em' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_6879e75f'), value: '2em' },
-] as const)
+const LINE_HEIGHT_OPTIONS_LABELS = (ownedLocale: LangCode) => [
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_1074c015'),
+  '1.0',
+  '1.15',
+  '1.5',
+  '2.0',
+  '2.5',
+  '3.0'
+]
 
-const TEXT_COLOR_PRESETS = (ownedLocale: LangCode) => ([
-  { label: editorUiTextV1(ownedLocale, 'ChapterEditor_d661c3d9'), value: 'var(--editor-ink-primary)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_5887640f'), value: 'var(--editor-ink-strong)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_cee22052'), value: 'var(--editor-ink-cream)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_e6da54c1'), value: 'var(--editor-ink-gold)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_db3d0389'), value: 'var(--editor-ink-orange)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_52f354ec'), value: 'var(--editor-ink-blue)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_84b34ffb'), value: 'var(--editor-ink-green)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_72d6fb12'), value: 'var(--editor-ink-red)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_3d0158cb'), value: 'var(--editor-ink-purple)' },
-] as const)
-const BACKGROUND_COLOR_PRESETS = (ownedLocale: LangCode) => ([
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_982f5fed'), value: '#00000000' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_7370c4e2'), value: 'var(--editor-mark-yellow)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_40b931e4'), value: 'var(--editor-mark-red)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_cc0d3631'), value: 'var(--editor-mark-blue)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_8ea1fcb0'), value: 'var(--editor-mark-green)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_696e9dca'), value: 'var(--editor-mark-purple)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_dbe8bb74'), value: 'var(--editor-mark-brown)' },
-  { label: editorUiTextV1(ownedLocale, 'RichEditorToolbar_764ba6f6'), value: 'var(--editor-mark-ink)' },
-] as const)
+const PARAGRAPH_SPACING_OPTIONS_LABELS = (ownedLocale: LangCode) => [
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_08d7621d'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_2bae1397'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_e1725e9c'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_c375f6c2'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_40406d09'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_6879e75f')
+]
+
+const TEXT_COLOR_PRESETS_LABELS = (ownedLocale: LangCode) => [
+  editorUiTextV1(ownedLocale, 'ChapterEditor_d661c3d9'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_5887640f'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_cee22052'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_e6da54c1'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_db3d0389'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_52f354ec'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_84b34ffb'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_72d6fb12'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_3d0158cb')
+]
+
+const BACKGROUND_COLOR_PRESETS_LABELS = (ownedLocale: LangCode) => [
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_982f5fed'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_7370c4e2'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_40b931e4'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_cc0d3631'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_8ea1fcb0'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_696e9dca'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_dbe8bb74'),
+  editorUiTextV1(ownedLocale, 'RichEditorToolbar_764ba6f6')
+]
 
 interface Props {
   typography: EditorTypography
@@ -132,25 +148,24 @@ export default function RichEditorToolbar({
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_078838da')} value={typography.fontFamily}
         onChange={event => onTypographyChange({ fontFamily: event.target.value })}
         className={`${selectCls} w-32`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_6a7e2a0d')}>
-        {FONT_FAMILY_OPTIONS(getLang()).map(option => (
+        {EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.map((option, index) => ({ ...option, label: FONT_FAMILY_OPTIONS_LABELS(getLang())[index] })).map(option => (
           <option key={option.label} value={option.value} style={{ fontFamily: option.preview }}>{option.label}</option>
         ))}
       </select>
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_f71561b5')} value={typography.fontSize}
         onChange={event => onTypographyChange({ fontSize: event.target.value })}
         className={`${selectCls} w-20`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_a607f10b')}>
-        <option value="">{editorUiTextV1(getLang(), 'RichEditorToolbar_844b8cc8')}</option>
-        {FONT_SIZE_OPTIONS.map(size => <option key={size} value={size}>{Number.parseInt(size, 10)}</option>)}
+        {EDITOR_TYPOGRAPHY_OPTIONS.fontSize.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_40026aad')} value={typography.lineHeight}
         onChange={event => onTypographyChange({ lineHeight: event.target.value })}
         className={`${selectCls} w-24`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_394cf7c0')}>
-        {LINE_HEIGHT_OPTIONS(getLang()).map(option => <option key={option.label} value={option.value}>{option.label}</option>)}
+        {EDITOR_TYPOGRAPHY_OPTIONS.lineHeight.map((option, index) => ({ ...option, label: LINE_HEIGHT_OPTIONS_LABELS(getLang())[index] })).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_84cf04d6')} value={typography.paragraphSpacing}
         onChange={event => onTypographyChange({ paragraphSpacing: event.target.value })}
         className={`${selectCls} w-24`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_3bf544ab')}>
-        {PARAGRAPH_SPACING_OPTIONS(getLang()).map(option => <option key={option.label} value={option.value}>{option.label}</option>)}
+        {EDITOR_TYPOGRAPHY_OPTIONS.paragraphSpacing.map((option, index) => ({ ...option, label: PARAGRAPH_SPACING_OPTIONS_LABELS(getLang())[index] })).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <div className="flex items-center gap-1 rounded-md border border-border bg-bg-surface px-1.5 py-1" title={editorUiTextV1(getLang(), 'RichEditorToolbar_02c08bf9')}>
         <Palette className="h-3.5 w-3.5 text-text-muted" />
@@ -158,7 +173,7 @@ export default function RichEditorToolbar({
           onChange={event => onTextColorChange(event.target.value)}
           className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0" />
         <div className="hidden items-center gap-0.5 md:flex">
-          {TEXT_COLOR_PRESETS(getLang()).map(color => (
+          {TEXT_COLOR_PRESETS.map((option, index) => ({ ...option, label: TEXT_COLOR_PRESETS_LABELS(getLang())[index] })).map(color => (
             <button key={color.label} type="button" aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_5010383f', { p0: String(color.label) })}
               onClick={() => onTextColorChange(color.value)}
               className="h-4 w-4 rounded border border-border hover:border-accent"
@@ -174,7 +189,7 @@ export default function RichEditorToolbar({
           onChange={event => onBackgroundColorChange(event.target.value)}
           className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0" />
         <div className="hidden items-center gap-0.5 md:flex">
-          {BACKGROUND_COLOR_PRESETS(getLang()).map(color => (
+          {BACKGROUND_COLOR_PRESETS.map((option, index) => ({ ...option, label: BACKGROUND_COLOR_PRESETS_LABELS(getLang())[index] })).map(color => (
             <button key={color.label} type="button" aria-label={color.label}
               onClick={() => onBackgroundColorChange(color.value)}
               className="h-4 w-4 rounded border border-border hover:border-accent"

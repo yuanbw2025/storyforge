@@ -5,7 +5,7 @@ import { evaluateCurrentProductEntryV1 } from '../../lib/product/product-catalog
 import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import type { AuthoringNodeInstance } from '../../lib/node-authoring/contracts'
-import { resolveQualityAuthoringChapterV1, qualityAuthoringModeV1 } from '../../lib/node-authoring/quality-execution'
+import { bindQualityAuthoringRevisionV1, resolveQualityAuthoringChapterV1, qualityAuthoringModeV1 } from '../../lib/node-authoring/quality-execution'
 import { readLatestWholeChapterQualityReviewV1, type DurableQualityReviewV1 } from '../../lib/agent/run/quality-review-durable'
 import { readLatestQualityRevisionV1, abandonQualityRevisionV1, type QualityRevisionViewV1 } from '../../lib/agent/run/quality-revision-durable'
 import { WholeQualityReportView, QualityRevisionScopeControls, QualityRevisionComparisonView } from '../editor/QualityReviewViews'
@@ -55,9 +55,9 @@ export default function RevisionNodeSelection({ projectId, worldGroupId, node, o
   const selected = bound && Array.isArray(node.config.selectedIssueIds) ? node.config.selectedIssueIds.filter((value): value is string => typeof value === 'string') : []
   const extra = bound && Array.isArray(node.config.additionalParagraphs) ? node.config.additionalParagraphs.filter((value): value is number => typeof value === 'number') : []
   const protectedText = bound && typeof node.config.protectedText === 'string' ? node.config.protectedText : ''
-  const update = (values: Record<string, unknown>) => {
-    if (!evaluateCurrentProductEntryV1('authoring.nodes').enterable) return
-    onConfigChange({ ...node.config, ...(!bound ? { selectedIssueIds: [], additionalParagraphs: [], protectedText: '' } : {}), ...values, reportHash: data?.report?.report.artifactHash })
+  const update = (values: Parameters<typeof bindQualityAuthoringRevisionV1>[2]) => {
+    if (!evaluateCurrentProductEntryV1('authoring.nodes').enterable || !data?.report) return
+    onConfigChange(bindQualityAuthoringRevisionV1(node.config, data.report.report.artifactHash, values))
   }
   return <section className="mt-4 space-y-3 rounded border border-border p-3" data-testid="node-revision-selection">
     <p className="text-xs text-text-muted">{nw('revisionHint')}</p>

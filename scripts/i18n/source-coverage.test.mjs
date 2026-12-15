@@ -127,3 +127,28 @@ test('locale rule closure requires current source and independent evidence rathe
   token.localeRuleReview.sourceHash='d'.repeat(64)
   assert.equal(inspectSourceCoverage(input).summary.localeRulesPending,1)
 })
+
+test('only identical pending discoveries from the merge base carry over, never registered lookups or duplicates', async () => {
+  const {matchPendingDiscoveries} = await import('./merge-discoveries.mjs')
+  const original = {binding:'requires-review',reusedExistingTranslation:false,kind:'string',
+    purpose:'project-fixed-text',textHash:hash,references:[['domain:project-source',key]]}
+  const file = (occurrences, path='src/Card.tsx') => ({path,disposition:'project-source',occurrences})
+  const before = [file([original])]
+  const check = (after, known = new Set()) => inspectSourceCoverage({
+    table:{rows:[]}, resources:new Map(), files:after, inherited:matchPendingDiscoveries(before,after,known),
+  })
+  const result = check([file([{...original}])])
+  assert.equal(result.errors.length,0)
+  assert.equal(result.summary.inheritedPendingOccurrences,1)
+  assert.equal(result.pending.length,1)
+  assert.equal(result.complete,false)
+  assert.equal(result.acceptedSourceKeys.size,0)
+  for (const other of [{textHash:'b'.repeat(64)}, {binding:'bound-table-lookup'}, {reusedExistingTranslation:true},
+    {purpose:'changed'}, {lookupKey:key}, {references:[['core','/missing']]}, {references:[]}]) {
+    assert.ok(check([file([{...original,...other}])]).errors.length)
+  }
+  assert.ok(check([file([{...original}])],new Set([key])).errors.length)
+  assert.ok(check([file([{...original},{...original}])]).errors.length)
+  assert.ok(check([file([{...original}],'src/Other.tsx')]).errors.length)
+  assert.ok(check([file([{...original}])]).summary.unresolvedOccurrences)
+})

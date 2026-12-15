@@ -1,11 +1,15 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
+import { projectCopyTranslator, prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import { buildPostAdoptionAuthorizationSnapshotV1, invalidateChapterPostAdoptionDerivativesV1, preflightPostAdoptionAutoV1, readWorkPostAdoptionSettingsV1 } from './post-adoption-policy'
+import { buildPostAdoptionAuthorizationSnapshotV1, invalidateChapterPostAdoptionDerivativesV1, preflightPostAdoptionAutoV1,
+  readWorkPostAdoptionSettingsV1, type ChapterPostAdoptionPlanV1 } from './post-adoption-policy'
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
-import type { Project, AIConfig, Character, CharacterRelation, Foreshadow, StoryArc, ItemLedgerEntry } from '../types'
+import type { Project, AIConfig, Character, CharacterRelation, EmbeddingConfig, Foreshadow, StoryArc, ItemLedgerEntry, WorkspaceScope } from '../types'
 import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../workspace/scope'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { assembleContext } from '../registry/assemble-context'
-import { resolveRequestConfig, describeResolvedAIRequestSettingsV1 } from '../ai/client'
+import { resolveRequestConfig, describeResolvedAIRequestSettingsV1, type ChatResult } from '../ai/client'
 import { chapterOrganizationRequestOptionsV1, CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4 } from '../agent/chapter-organization-model'
 import { recordAgentRunArtifactV1 } from '../memory/artifact-store'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
@@ -17,6 +21,7 @@ import { runBackgroundConsistencyAgent, persistConsistencyAgentCandidate, hashCo
 import { AgentTeamBudgetTracker } from '../agent/team-budget'
 import { createContextManifestFromAssemblyV1 } from '../agent/run/context-manifest'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
+import { hashCanonicalValue } from '../agent/run/hash'
 import { classifyAgentRunFailureV1 } from '../agent/run/failure-policy'
 import { buildChapterPostAdoptionResumePlanV1, isChapterPostAdoptionStepRunnableV1 } from '../agent/run/chapter-post-adoption-resume'
 import { nextChapterPostAdoptionAttemptV1, beginChapterPostAdoptionStepV1, createChapterPostAdoptionDurableRunV1, failChapterPostAdoptionStepV1, recordChapterPostAdoptionOutputV1, scheduleChapterPostAdoptionStepsV1, succeedChapterPostAdoptionStepV1, verifyChapterPostAdoptionRunV1, CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1, CHAPTER_POST_ADOPTION_STEP_IDS_V1, type ChapterPostAdoptionStepIdV1 } from '../agent/run/chapter-post-adoption-durable'
@@ -49,15 +54,19 @@ export interface ChapterPostAdoptionCallbacksV1 {
 /** Shared execution chain. Both editor and master Agent keep the same durable evidence and author gates. */
 export async function runChapterPostAdoptionV1(input: {
   project: Project
+  scope?: WorkspaceScope
   aiConfig: AIConfig
   task: ChapterPostAdoptionTaskV1
   extraStateIds?: number[]
   signal?: AbortSignal
+  assertMayDispatch?: () => Promise<void>
+  assertMayCommitMemory?: () => Promise<void>
+  assertMayEmbed?: (settings: EmbeddingConfig) => Promise<void>
   callbacks?: ChapterPostAdoptionCallbacksV1
 }): Promise<void> {
   const { project, aiConfig, task, signal, extraStateIds = [], callbacks = {} } = input
   const requestedLocale = task.instructionLocale ?? getLang()
-    const scope = await resolveScopeLike(project.id!)
+    const scope = input.scope ?? await resolveScopeLike(project.id!)
     const transitionChapter = await db.chapters.get(task.chapterId)
     if (!await assertRecordInScope(scope, 'chapters', transitionChapter, { owner: 'work' })) throw new SfProjectCopyError("/source_1204f5994834faac4b21f145", '章后处理目标不属于当前作品。')
     const [characters, itemEntries, foreshadows, storyArcs] = await Promise.all([
@@ -69,18 +78,20 @@ export async function runChapterPostAdoptionV1(input: {
     const transitionOutline = transitionChapter?.outlineNodeId != null
       ? await db.outlineNodes.get(transitionChapter.outlineNodeId)
       : null
-    const transitionWorldGroupId = transitionOutline?.worldGroupId ?? null
     const expectedSourceTextHash = await hashChapterText(task.chapterContent)
     const organizationResolution = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
     const organizationRequestConfig = organizationResolution.config
     const organizationOptions = chapterOrganizationRequestOptionsV1(organizationRequestConfig)
     const organizationRequestSettings = describeResolvedAIRequestSettingsV1(organizationResolution, false, organizationOptions)
-    const memoryRequestConfig = resolveRequestConfig(aiConfig, { category: 'chapter.memory' }).config
+    const memoryResolution = resolveRequestConfig(aiConfig, { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
+    const memoryRequestConfig = memoryResolution.config
+    const memoryOptions = { responseFormat: 'json_object' } as const
+    const memoryRequestSettings = describeResolvedAIRequestSettingsV1(memoryResolution, false, memoryOptions)
     let snapshot = task.resumeRunId != null
       ? await readAgentRunV1(scope, task.resumeRunId)
       : await createChapterPostAdoptionDurableRunV1({
           scope,
-          worldGroupId: transitionWorldGroupId,
+          worldGroupId: transitionOutline?.worldGroupId ?? null,
           chapterId: task.chapterId,
           parent: task.parent,
           memoryInstructions: await captureChapterMemoryInstructionsV1(requestedLocale),
@@ -90,6 +101,7 @@ export async function runChapterPostAdoptionV1(input: {
     const memoryLocale = memoryBinding?.version === 1 ? memoryBinding.instructionLocale : undefined
     const memoryPromptExecution = memoryBinding?.version === 1 ? memoryBinding.promptExecution : undefined
     if (memoryLocale !== undefined && (!memoryPromptExecution || memoryPromptExecution.moduleKey !== 'chapter.memory')) throw new Error(chapterMemoryTextV1(getLang(), 'changed'))
+    const transitionWorldGroupId = snapshot.run.worldGroupId ?? null
     if (snapshot.contract.scope.chapterIds?.length !== 1 || snapshot.contract.scope.chapterIds[0] !== task.chapterId) {
       throw new SfProjectCopyError("/source_6d278342ac32b2f157008e72", '章节后处理恢复运行与当前章节不匹配。')
     }
@@ -136,6 +148,7 @@ export async function runChapterPostAdoptionV1(input: {
       readerVersion: 'chapter-post-adoption-context-v1',
     })
     const ensureFresh = async () => {
+      await input.assertMayDispatch?.()
       const latest = await db.chapters.get(task.chapterId)
       if (signal?.aborted) throw new DOMException('已取消章后处理', 'AbortError')
       if (!latest || await hashChapterText(latest.content ?? '') !== expectedSourceTextHash) {
@@ -174,6 +187,7 @@ export async function runChapterPostAdoptionV1(input: {
         CHAPTER_POST_ADOPTION_STEP_SOURCE_KEYS_V1.organization,
         organizationAssembly,
       )
+      await input.assertMayDispatch?.()
       updateSnapshot(await beginChapterPostAdoptionStepV1({
         scope,
         snapshot,
@@ -224,6 +238,7 @@ export async function runChapterPostAdoptionV1(input: {
           const attempt = snapshot.projection.steps[stepId].attempt
           const rendered = await recordAgentRunArtifactV1({ scope, runId: snapshot.run.id, stepId, attempt, expectedLastSequence: snapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ promptVersion: CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, messages, requestSettings: organizationRequestSettings }) })
           updateSnapshot(rendered.snapshot)
+          await input.assertMayDispatch?.()
           const raw = await executeRegisteredAIEntryV1('prose.chapter.organize.v2', messages, aiConfig, {
             category: 'chapter.organize', projectId: project.id!,
             contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
@@ -277,6 +292,8 @@ export async function runChapterPostAdoptionV1(input: {
     }
 
     // 2. summary + handoff 仍只调用一次模型，并由原子 CAS 写回 chapters。
+    const memoryTransport: ChatResult = { beforeModelDispatch: input.assertMayDispatch }
+    let memoryAnswerStored = false
     if (shouldRunStep(CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory)) try {
       callbacks.onPhase?.('memory')
       await ensureFresh()
@@ -305,7 +322,23 @@ export async function runChapterPostAdoptionV1(input: {
         projectId: project.id!,
         instructionLocale: memoryLocale,
         expectedPromptExecution: memoryPromptExecution,
-        call: (messages, beforeModelDispatch) => executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig, { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject' }, signal, beforeModelDispatch ? { beforeModelDispatch } : undefined, { responseFormat: 'json_object' }),
+        assertMayCommit: input.assertMayCommitMemory,
+        call: async (messages, beforeModelDispatch) => {
+          withModelDispatchCheckV1(memoryTransport, beforeModelDispatch)
+          const stepId = CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory
+          const attempt = snapshot.projection.steps[stepId].attempt
+          const rendered = await recordAgentRunArtifactV1({ scope, runId: snapshot.run.id, stepId, attempt,
+            expectedLastSequence: snapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ messages, requestSettings: memoryRequestSettings }) })
+          updateSnapshot(rendered.snapshot)
+          await input.assertMayDispatch?.()
+          const raw = await executeRegisteredAIEntryV1('prose.chapter.memory.v2', messages, aiConfig,
+            { category: 'chapter.memory', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' }, signal, memoryTransport, memoryOptions, memoryResolution)
+          const original = await recordAgentRunArtifactV1({ scope, runId: snapshot.run.id, stepId, attempt,
+            expectedLastSequence: snapshot.projection.lastSequence, artifactKind: 'raw-response', content: raw })
+          updateSnapshot(original.snapshot)
+          memoryAnswerStored = true
+          return raw
+        },
         chapterId: task.chapterId,
         chapterTitle: task.chapterTitle,
         chapterContent: task.chapterContent,
@@ -326,7 +359,11 @@ export async function runChapterPostAdoptionV1(input: {
         output: { status: result, sourceTextHash: expectedSourceTextHash },
       }))
     } catch (error) {
-      const failure = await classifyAgentRunFailureV1(error)
+      const status = memoryTransport.requestLifecycle?.responseStatus ?? 0
+      const replyUnrecoverable = !memoryAnswerStored && (memoryTransport.requestLifecycle?.phase === 'request-dispatched' || (status >= 200 && status < 300))
+      const failure = { ...await classifyAgentRunFailureV1(error), ...(replyUnrecoverable && {
+        code: 'memory_response_not_recoverable', retryable: false, category: 'unknown' as const, action: 'pause-for-author' as const,
+      }) }
       updateSnapshot(await failChapterPostAdoptionStepV1({
         scope,
         snapshot,
@@ -366,8 +403,13 @@ export async function runChapterPostAdoptionV1(input: {
       const summaries = await rebuildProjectNarrativeSummaries({ projectId: project.id!, scope })
       const embCfg = useAIConfigStore.getState().embedding
       if (isEmbeddingReady(embCfg)) {
-        void ensureChunkEmbeddings({ projectId: project.id!, cfg: embCfg, scope, chapterIds: [task.chapterId] })
+        const assertMayEmbed = input.assertMayEmbed
+        const embeddings = ensureChunkEmbeddings({ projectId: project.id!, cfg: embCfg, scope, chapterIds: [task.chapterId],
+          ...(assertMayEmbed && { signal, assertMayDispatch: async () => { await ensureFresh(); await assertMayEmbed(embCfg) } }) })
           .catch(e => console.warn('[ChapterPostAdoption] 语义索引补建失败（关键词检索仍可用）:', e))
+        // With an external connection, keep optional provider calls within
+        // the original action lifetime and its dispatch authorization.
+        if (assertMayEmbed) await embeddings
       }
       updateSnapshot(await succeedChapterPostAdoptionStepV1({
         scope,
@@ -476,29 +518,59 @@ export async function runChapterPostAdoptionV1(input: {
 
 /** Prepare the existing Work policy before any post-adoption model call. */
 export async function prepareChapterPostAdoptionV1(input: {
-  project: Project; aiConfig: AIConfig; task: ChapterPostAdoptionTaskV1
+  project: Project; scope?: WorkspaceScope; aiConfig: AIConfig; task: ChapterPostAdoptionTaskV1
 }) {
   const { project, aiConfig, task } = input
   const instructionLocale = task.instructionLocale ?? getLang()
-  const scope = await resolveScopeLike(project.id!)
+  const scope = input.scope ?? await resolveScopeLike(project.id!)
   const invalidation = await invalidateChapterPostAdoptionDerivativesV1({ scope, chapterId: task.chapterId })
+  const plan = await inspectChapterPostAdoptionPlanV1({ scope, aiConfig, task: { ...task, instructionLocale } })
+  const snapshot = await linkChapterPostAdoptionPlanV1({ scope, task: { ...task, instructionLocale }, plan })
+  return { settings: plan.settings, invalidation, snapshot, reason: plan.reason }
+}
+
+/** Use the exact reviewed manuscript for budget estimates, including before it is saved. */
+export async function inspectChapterPostAdoptionPlanV1(input: {
+  scope: WorkspaceScope; aiConfig: AIConfig; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'chapterContent' | 'instructionLocale'>
+}): Promise<ChapterPostAdoptionPlanV1> {
+  const { scope, aiConfig, task } = input
+  const locale = task.instructionLocale ?? getLang()
+  await prepareProjectCopyLocale(locale)
+  const copy = projectCopyTranslator(locale)
   const settings = await readWorkPostAdoptionSettingsV1(scope)
-  if (settings.policy === 'off') return { settings, invalidation, snapshot: null, reason: '当前作品已关闭章后 AI 任务。' }
-  const organization = resolveRequestConfig(aiConfig, { category: 'chapter.organize' }).config
-  const memory = resolveRequestConfig(aiConfig, { category: 'chapter.memory' }).config
+  if (settings.policy === 'off') return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: copy.text('/source_676be63730ff9ece375db5bf') }
+  const organization = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: scope.projectId }).config
+  const memory = resolveRequestConfig(aiConfig, { category: 'chapter.memory', projectId: scope.projectId }).config
+  if ((settings.taskTypes.includes('organization') && !organization.model.trim())
+    || (settings.taskTypes.includes('memory') && !memory.model.trim())) {
+    return { settings, settingsHash: await hashCanonicalValue(settings), authorization: null, reason: copy.text('/source_6720f37182f2e0100a60ed98') }
+  }
   const authorization = await buildPostAdoptionAuthorizationSnapshotV1({
-    scope, chapterId: task.chapterId, sourceTextHash: await hashChapterText(task.chapterContent), settings,
+    scope, chapterId: task.chapterId, sourceTextHash: await hashChapterText(task.chapterContent), settings, reviewedContent: task.chapterContent,
     modelRoutes: [
       { taskType: 'organization', provider: organization.provider, model: organization.model },
       { taskType: 'memory', provider: memory.provider, model: memory.model },
     ],
   })
-  const preflight = preflightPostAdoptionAutoV1(authorization)
-  if (settings.policy === 'auto-with-budget' && !preflight.allowed) return { settings, invalidation, snapshot: null, reason: preflight.reason }
+  const reason = settings.policy === 'auto-with-budget' ? preflightPostAdoptionAutoV1(authorization).reason : null
+  return { settings, settingsHash: authorization.settingsHash, authorization, reason }
+}
+
+/** Reuse the native parent relation, including after an interrupted author action. */
+export async function linkChapterPostAdoptionPlanV1(input: {
+  scope: WorkspaceScope; task: Pick<ChapterPostAdoptionTaskV1, 'chapterId' | 'parent' | 'instructionLocale'>; plan: ChapterPostAdoptionPlanV1
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}): Promise<AgentRunSnapshotV1 | null> {
+  const { scope, task, plan, assertCommitAuthority } = input
+  if (plan.reason || !plan.authorization) return null
+  const locale = task.instructionLocale ?? getLang()
+  const [memoryInstructions, organizationInstructions] = await Promise.all([
+    plan.settings.taskTypes.includes('memory') ? captureChapterMemoryInstructionsV1(locale) : undefined,
+    plan.settings.taskTypes.includes('organization') ? captureChapterOrganizationInstructionsV1(locale) : undefined,
+  ])
   const chapter = await db.chapters.get(task.chapterId)
   const outline = chapter?.outlineNodeId == null ? null : await db.outlineNodes.get(chapter.outlineNodeId)
-  const memoryInstructions = settings.taskTypes.includes('memory') ? await captureChapterMemoryInstructionsV1(instructionLocale) : undefined
-  const organizationInstructions = settings.taskTypes.includes('organization') ? await captureChapterOrganizationInstructionsV1(instructionLocale) : undefined
-  const snapshot = await createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: outline?.worldGroupId ?? null, chapterId: task.chapterId, parent: task.parent, authorization, memoryInstructions, organizationInstructions })
-  return { settings, invalidation, snapshot, reason: null }
+  const parentRun = task.parent ? await readAgentRunV1(scope, task.parent.runId) : null
+  return createChapterPostAdoptionDurableRunV1({ scope, worldGroupId: parentRun ? parentRun.run.worldGroupId ?? null : outline?.worldGroupId ?? null,
+    chapterId: task.chapterId, parent: task.parent, authorization: plan.authorization, memoryInstructions, organizationInstructions, assertCommitAuthority })
 }

@@ -10,6 +10,7 @@ import { hasFrozenImportIdentityV1, readImportSessionAuthorityV1, useImportSessi
 import { hasChunkTexts, registerChunkTexts } from '../../../lib/import/pipeline'
 
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../../../lib/import/blob-text-source'
+import { readPastedImportTextV1 } from '../../../lib/import/pasted-text-source'
 
 export default function useImportSessionRecovery(projectId: number, activeWorldId?: number | null, activeWorkId?: number | null) {
   const [unfinished, setUnfinished] = useState<ImportSession | null>(null)
@@ -67,7 +68,8 @@ export default function useImportSessionRecovery(projectId: number, activeWorldI
           return
         }
         const file = new File([row.blob], row.filename, { type: row.blob.type })
-        if (isLargeImportTextFileV1(file)) {
+        const pasted = frozen.sourceInput === 'pasted-text'
+        if (!pasted && isLargeImportTextFileV1(file)) {
           const source = await openImportBlobTextSourceV1(file, { signal: controller.signal })
           await verifyBlobImportSourceV1(source, frozen, controller.signal)
           await readImportSessionAuthorityV1(session.id, projectId, frozen)
@@ -78,9 +80,9 @@ export default function useImportSessionRecovery(projectId: number, activeWorldI
           setBlobRestored(true)
           return
         }
-        const result = await extractTextFromFile(file, { signal: controller.signal, includeDocxStructure: true })
+        const result = pasted ? undefined : await extractTextFromFile(file, { signal: controller.signal, includeDocxStructure: true })
         if (cancelled) return
-        if (result.status === 'empty') {
+        if (result?.status === 'empty') {
           // 不切块、不登记块文本、不产生候选：扫描件恢复只能停在原件。
           const notice = textLayerReportMessageV1({ filename: row.filename, sizeBytes: row.blob.size, pageCount: result.pageCount, status: result.status })
           setTextLayerBlocked(notice)
@@ -93,14 +95,15 @@ export default function useImportSessionRecovery(projectId: number, activeWorldI
         setTextLayerBlocked(null)
         publishTextLayerNoticeV1(null)
         // 032-L1-c：仅 csv 且非 empty 时记录只读侧车；不改变 registerChunkTexts 输入（仍是 plainText）。
-        setCsvGrid(result.csvGrid ?? null)
-        publishCsvGridViewV1(result.csvGrid ?? null)
-        const plans = await recoverFrozenImportSourceV1(result.text, frozen)
+        setCsvGrid(result?.csvGrid ?? null)
+        publishCsvGridViewV1(result?.csvGrid ?? null)
+        const text = result?.text ?? await readPastedImportTextV1(row.blob, controller.signal)
+        const plans = await recoverFrozenImportSourceV1(text, frozen)
         if (cancelled) return
         await readImportSessionAuthorityV1(session.id, projectId, frozen)
         if (cancelled) return
         registerChunkTexts(session.id, plans.map(plan => ({ index: plan.index, text: plan.text })))
-        setDocxPreview({ key: scopeKey, value: result.docxStructure ?? null })
+        setDocxPreview({ key: scopeKey, value: result?.docxStructure ?? null })
         setBlobRestored(true)
       } catch (error) {
         console.error('[import] 从 Blob 恢复失败：', error)

@@ -15,7 +15,7 @@ import type {
 } from '../../lib/types'
 import type { ComicQualityReportV1 } from '../../lib/comic/qa'
 import { listComicReleasesV1, publishComicReleaseV1 } from '../../lib/comic/release'
-import { renderComicStoryboardTextV1 } from '../../lib/comic/renderers'
+import { comicDraftExportFilenameV1, renderComicDraftTextV1, type ComicDraftTextFormatV1 } from '../../lib/comic/draft-export'
 import type { ComicPageGroup, ComicStudioAction } from './studio-model'
 
 interface Props {
@@ -30,8 +30,7 @@ interface Props {
   runQuality: () => Promise<void>
   exportArchive: (format: 'png-zip' | 'webp-zip' | 'cbz') => Promise<void>
   exportPdf: () => Promise<void>
-  downloadText: (filename: string, content: string, type?: string) => void
-  safeName: (value: string) => string
+  downloadBlob: (filename: string, blob: Blob) => void
   act: ComicStudioAction
 }
 
@@ -47,8 +46,7 @@ export default function ComicQaPanel({
   runQuality,
   exportArchive,
   exportPdf,
-  downloadText,
-  safeName,
+  downloadBlob,
   act,
 }: Props) {
   useTranslation()
@@ -61,6 +59,13 @@ const ownedRequestLocale=getLang()
 
     await act(() => publishComicReleaseV1({ locale:ownedRequestLocale, scope, expectedAdaptationRevision: adaptation.revision, tier }), comicUiNoticeV1(tier === 'visual' ? 'msg_92b3a8d324' : 'msg_481dbc6581'))
     await reloadReleases()
+  }
+  const downloadDraftText = (format: ComicDraftTextFormatV1) => {
+    const { text, mimeType } = renderComicDraftTextV1({
+      title: work.title, targetSpec: adaptation.targetSpec, sourceManifestHash: adaptation.activeSourceManifestHash,
+      groups, subjects, assets,
+    }, format)
+    downloadBlob(comicDraftExportFilenameV1(work.title, format), new Blob([text], { type: mimeType }))
   }
   return (
     <section className="comic-qa">
@@ -111,36 +116,11 @@ const ownedRequestLocale=getLang()
       )}
       <div className="comic-export-heading"><span>{comicUiTextV1(getLang(), 'msg_9f4029f12d')}</span><strong>{comicUiTextV1(getLang(), 'msg_59f00ac5fe')}</strong><small>{comicUiTextV1(getLang(), 'msg_6e606f6620')}</small></div>
       <div className="comic-export-grid">
-        <button
-          onClick={() => downloadText(
-            comicUiTextV1(getLang(), 'msg_93b5c528c1', { p0: String(safeName(work.title)) }),
-            renderComicStoryboardTextV1({
-              locale: getLang(),
-              title: work.title,
-              targetSpec: adaptation.targetSpec,
-              pages: groups.map((group) => ({ ...group, assetDataUrls: {} })),
-            }),
-          )}
-        >
+        <button onClick={() => downloadDraftText('storyboard-markdown')}>
           <Download />
-          {comicUiTextV1(getLang(), 'msg_4b81fe4792')}</button>
-        <button
-          onClick={() => downloadText(
-            comicUiTextV1(getLang(), 'msg_0837987bbc', { p0: String(safeName(work.title)) }),
-            JSON.stringify({
-              version: 1,
-              work: { title: work.title },
-              adaptation: {
-                targetSpec: adaptation.targetSpec,
-                sourceManifestHash: adaptation.activeSourceManifestHash,
-              },
-              pages: groups,
-              visualSubjects: subjects,
-              mediaAssets: assets.map(({ blobObjectId: _blobObjectId, ...asset }) => asset),
-            }, null, 2),
-            'application/json;charset=utf-8',
-          )}
-        >
+          分镜脚本
+        </button>
+        <button onClick={() => downloadDraftText('structure-json')}>
           <FileJson />
           {comicUiTextV1(getLang(), 'msg_7345322e1b')}</button>
         <button onClick={() => void exportArchive('png-zip')} disabled={busy}>

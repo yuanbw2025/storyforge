@@ -4,7 +4,7 @@ import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
 import type { AdaptationProject, ScreenplayBlock, ScreenplayScene, ScreenplaySceneStatus, WorkspaceScope } from '../types'
-import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
+import { inspectAdaptationFreshness, listActiveSourceUnits } from '../adaptation/source-manifest'
 import { assertRecordInScope, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { effectiveWorkKind } from '../workspace/work-kind'
 import { assertValidScreenplaySceneV1 } from './contracts'
@@ -99,9 +99,11 @@ export async function updateScreenplayScene(input: {
   sceneId: number
   expectedRevision: number
   patch: Partial<Pick<ScreenplayScene, 'planSectionKey' | 'episodeNumber' | 'sceneNumber' | 'intExt' | 'location' | 'timeOfDay' | 'summary' | 'estimatedSeconds' | 'sourceUnitIds' | 'blocks' | 'status'>>
+  recordUpdate?: (scene: ScreenplayScene) => Promise<void>
 }): Promise<ScreenplayScene> {
   const { scope, adaptation } = await requireScreenplay(input.scope, true)
-  return db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.screenplayScenes, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings,
+    ...(input.recordUpdate ? [db.snapshots] : [])), async () => {
     await requireScreenplay(input.scope, true)
     const scene = await db.screenplayScenes.get(input.sceneId)
     if (!scene || !await assertRecordInScope(scope, 'screenplayScenes', scene, { owner: 'work' }) || scene.adaptationProjectId !== adaptation.id) throw new ScreenplayMessageErrorV1('msg_275fef20e1')
@@ -125,6 +127,7 @@ export async function updateScreenplayScene(input: {
     const collisions = await db.screenplayScenes.where('[adaptationProjectId+episodeNumber+sceneNumber]').equals([adaptation.id!, next.episodeNumber, next.sceneNumber]).toArray()
     if (collisions.some(row => row.id !== scene.id)) throw new ScreenplayMessageErrorV1('msg_1f22b54e6a')
     await db.screenplayScenes.put(next)
+    await input.recordUpdate?.(next)
     return next
   })
 }
@@ -160,8 +163,39 @@ export async function reorderScreenplayScenes(input: { scope: WorkspaceScope; or
 }
 
 
-function structureTables() {
-  return scopeTransactionTables(db.screenplayScenes, db.screenplaySceneCards, db.screenplayReviewIssues, db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.outlineNodes, db.chapters, db.storyCores)
+export function screenplaySceneStructureTablesV1() {
+  return scopeTransactionTables(db.screenplayScenes, db.screenplayBeats, db.screenplaySceneCards, db.screenplayReviewIssues,
+    db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.outlineNodes, db.chapters, db.storyCores)
+}
+
+export async function readNextScreenplaySceneCardV1(scopeInput: WorkspaceScope) {
+  const { scope, adaptation } = await requireScreenplay(scopeInput, true)
+  const versionKey = [adaptation.id!, adaptation.activeSourceManifestVersion]
+  const [cards, scenes, units] = await Promise.all([
+    db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals(versionKey).sortBy('order'),
+    listScreenplayScenes(scope), listActiveSourceUnits(adaptation.id!),
+  ])
+  const written = new Set(scenes.map(scene => scene.stableKey))
+  const card = cards.find(item => !written.has(item.stableKey))
+  if (!card) throw new Error('没有尚未写作的 Scene Card。')
+  const beat = await db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(versionKey).filter(item => item.stableKey === card.beatKey).first()
+  if (!beat) throw new Error('Scene Card 对应的 Beat 已缺失。')
+  const unitByKey = new Map(units.map(unit => [unit.sourceUnitKey, unit.id]))
+  const sourceUnitIds = card.sourceUnitKeys.map(key => unitByKey.get(key)).filter((id): id is number => Number.isInteger(id))
+  return { card, beat, sourceUnitIds }
+}
+
+export async function createScreenplaySceneFromNextCardV1(scope: WorkspaceScope, expectedCardKey?: string) {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
+    const { card, beat, sourceUnitIds } = await readNextScreenplaySceneCardV1(scope)
+    if (expectedCardKey && expectedCardKey !== card.stableKey) throw new Error('下一张 Scene Card 已变化。')
+    return createScreenplayScene(scope, {
+      stableKey: card.stableKey, planSectionKey: beat.sectionKey, episodeNumber: card.episodeNumber,
+      sceneNumber: card.sceneNumber, order: card.order, intExt: 'INT', location: '待确认地点', timeOfDay: '日',
+      summary: card.purpose, estimatedSeconds: card.estimatedSeconds, sourceUnitIds,
+      blocks: [{ id: `block_${nanoid(12)}`, type: 'action', text: card.visibleAction }],
+    })
+  })
 }
 
 async function copySceneCard(scope: WorkspaceScope, original: ScreenplayScene, next: ScreenplayScene) {
@@ -174,7 +208,7 @@ async function copySceneCard(scope: WorkspaceScope, original: ScreenplayScene, n
 }
 
 export async function duplicateScreenplayScene(input: { scope: WorkspaceScope; sceneId: number; locale?: LangCode }): Promise<ScreenplayScene> {
-  return db.transaction('rw', structureTables(), async () => {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     const scenes = await listScreenplayScenes(input.scope)
     const scene = scenes.find(row => row.id === input.sceneId)
     if (!scene) throw new ScreenplayMessageErrorV1('msg_275fef20e1')
@@ -194,7 +228,7 @@ export async function duplicateScreenplayScene(input: { scope: WorkspaceScope; s
 }
 
 export async function splitScreenplayScene(input: { scope: WorkspaceScope; sceneId: number; blockIndex: number; expectedRevision: number; locale?: LangCode }): Promise<[ScreenplayScene, ScreenplayScene]> {
-  return db.transaction('rw', structureTables(), async () => {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     const scenes = await listScreenplayScenes(input.scope)
     const scene = scenes.find(row => row.id === input.sceneId)
     if (!scene || scene.revision !== input.expectedRevision) throw new ScreenplayMessageErrorV1('msg_8da5a87cb7')
@@ -221,7 +255,7 @@ export async function splitScreenplayScene(input: { scope: WorkspaceScope; scene
 
 export async function mergeScreenplayScenes(input: { scope: WorkspaceScope; firstSceneId: number; secondSceneId: number; expectedFirstRevision: number; expectedSecondRevision: number }): Promise<ScreenplayScene> {
   const { adaptation } = await requireScreenplay(input.scope, true)
-  return db.transaction('rw', structureTables(), async () => {
+  return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     await requireScreenplay(input.scope, true)
     const rows = await db.screenplayScenes.where('adaptationProjectId').equals(adaptation.id!).sortBy('order')
     const firstIndex = rows.findIndex(row => row.id === input.firstSceneId)

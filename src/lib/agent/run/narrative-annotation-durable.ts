@@ -179,6 +179,9 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
   runAI?: (messages: ChatMessage[]) => Promise<CreativeRawModelResultV1>
   modelIdentity?: { provider: string; model: string }
   qualityMode?: CreativeQualityModeV1
+  signal?: AbortSignal
+  expectedBaselineHash?: string
+  assertModelAuthority?: (model: AIConfig) => Promise<void>
   onBoundary?: (boundary: NarrativeAnnotationBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: NarrativeAnnotationCandidateV1 }> {
   const locale = input.locale ?? getLang()
@@ -188,6 +191,7 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
   if (!input.instruction.trim()) fail(new ProjectCopyText('/source_4ca9785928b46c0d71730019', '请提供不超过 4000 字的抽取要求'))
   await prepareProjectCopyLocale(locale)
   const prepared = await prepareNarrativeCandidateV1({ ...input, locale })
+  if (input.expectedBaselineHash && input.expectedBaselineHash !== prepared.baselineHash) fail('叙事注释来源已变化，请重新确认')
   const config = input.aiConfig ? resolveRequestConfig(input.aiConfig, { category: 'canon.narrative.extract' }).config : null
   if (input.aiConfig?.provider === 'codex' && config?.provider !== 'codex') fail(new ProjectCopyText('/source_17f7a900b0adfd23a448b077', '本次已选择 Codex 订阅通道，任务路由不能改用其他提供商'))
   const model = config ? { provider: config.provider, model: config.model } : input.modelIdentity ?? { provider: 'fixture', model: 'injected-test' }
@@ -227,9 +231,12 @@ export async function generateNarrativeAnnotationCandidateV1(input: {
       try {
         await input.onBoundary?.('model.requested', snapshot)
         const started = performance.now(), result: ChatResult = {}
+        const resolution = config && resolveRequestConfig(config, { category: 'canon.narrative.extract', projectId: input.scope.projectId,
+          configOverrides: { maxTokens: 0 } })
+        if (resolution && input.assertModelAuthority) await input.assertModelAuthority(resolution.config)
         const response = input.runAI ? await input.runAI(callMessages) : {
           output: await chat(callMessages, config!, { category: 'canon.narrative.extract', projectId: input.scope.projectId,
-            configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' }, undefined, result),
+            configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' }, input.signal, result, undefined, resolution ?? undefined),
           usage: result.usage, durationMs: Math.round(performance.now() - started),
         }
 
@@ -296,7 +303,9 @@ export async function listNarrativeAnnotationRunsV1(scope: WorkspaceScope) {
     .map(row => ({ id: row.id!, status: row.status })).reverse()
 }
 
-export async function reviseNarrativeAnnotationCandidateV1(input: { scope: WorkspaceScope; runId: number; expectedCandidateHash: string; draft: string }) {
+type CommitGuard = Pick<NonNullable<AdoptInput['narrativeCandidate']>, 'assertCommitAuthority'>
+
+export async function reviseNarrativeAnnotationCandidateV1(input: CommitGuard & { scope: WorkspaceScope; runId: number; expectedCandidateHash: string; draft: string; onPrepared?: (hash: string) => Promise<void> }) {
   const loaded = await readNarrativeAnnotationRunV1(input.scope, input.runId)
   if (loaded.staleReason) {
     await markNarrativeAnnotationStaleV1({ ...input, candidateHash: input.expectedCandidateHash })
@@ -314,7 +323,9 @@ export async function reviseNarrativeAnnotationCandidateV1(input: { scope: Works
     artifact: parseCreativeArtifactV1({ ...loaded.candidate.artifact, status: 'ready', editableText: canonicalNarrativeJsonV1(compiled.proposal),
       issues: [], validFragments: [], rejectedFragments: [] }), proposal: compiled.proposal, portableAnnotations: compiled.portableAnnotations,
     subKeys: compiled.subKeys })
+  await input.onPrepared?.(candidate.candidateHash)
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw', [...narrativeDomainCaptureTablesV1(), db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints], async () => {
+    await input.assertCommitAuthority?.(Dexie.currentTransaction!)
     let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
     if (snapshot.projection.steps[NARRATIVE_ANNOTATION_STEP_V1]?.candidateHash !== input.expectedCandidateHash || snapshot.projection.state !== 'awaiting_confirmation') fail(new ProjectCopyText('/source_b4e9d0c7acf8479659a6de5b', '候选已被另一窗口修改'))
     const capture = await captureNarrativeDomainInTransactionV1({ scope: input.scope, owner: loaded.state.selection.owner })
@@ -335,6 +346,7 @@ export async function commitNarrativeAnnotationFromAdoptV1(input: AdoptInput): P
   const scope = input.scope
   return withAgentRunMutationLockV1(proof.runId, () => db.transaction('rw', [...narrativeDomainCaptureTablesV1(), db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints], async () => {
     const transaction = Dexie.currentTransaction!
+    await proof.assertCommitAuthority?.(transaction)
     const assertAtomic = (phase: string) => {
       if (!transaction.active || Dexie.currentTransaction !== transaction) {
         if (transaction.active) transaction.abort()
@@ -411,13 +423,13 @@ async function finishInTransaction(scope: WorkspaceScope, snapshot: AgentRunSnap
   return await appendInTransaction(scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
 }
 
-export async function adoptNarrativeAnnotationCandidateV1(input: { scope: WorkspaceScope; runId: number; candidateHash: string }) {
+export async function adoptNarrativeAnnotationCandidateV1(input: CommitGuard & { scope: WorkspaceScope; runId: number; candidateHash: string }) {
   const loaded = await readNarrativeAnnotationRunV1(input.scope, input.runId)
   let result: AdoptResult
   try {
     if (loaded.staleReason) fail(loaded.staleReason)
     result = await adopt({ projectId: input.scope.projectId, scope: input.scope, target: loaded.state.selection.table,
-      mode: 'replace', data: {}, narrativeCandidate: { runId: input.runId, candidateHash: input.candidateHash } })
+      mode: 'replace', data: {}, narrativeCandidate: { runId: input.runId, candidateHash: input.candidateHash, assertCommitAuthority: input.assertCommitAuthority } })
   } catch (error) {
     if (isSourceStale(error)) {
       await markNarrativeAnnotationStaleV1(input).catch(() => { /* A racing revision wins; never overwrite it. */ })
@@ -427,8 +439,9 @@ export async function adoptNarrativeAnnotationCandidateV1(input: { scope: Worksp
   if (result.written.length !== 1) fail(new ProjectCopyText('/source_b367db8a7869a02ed0671c33', '候选未能采纳'))
   return { result, snapshot: await readAgentRunV1(input.scope, input.runId) }
 }
-export async function rejectNarrativeAnnotationCandidateV1(input: { scope: WorkspaceScope; runId: number; candidateHash: string }) {
+export async function rejectNarrativeAnnotationCandidateV1(input: CommitGuard & { scope: WorkspaceScope; runId: number; candidateHash: string }) {
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw', [...narrativeDomainCaptureTablesV1(), db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints], async () => {
+    await input.assertCommitAuthority?.(Dexie.currentTransaction!)
     const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
     const state = await stateFromCheckpoint(input.scope, input.runId)
     assertRun(snapshot, state)

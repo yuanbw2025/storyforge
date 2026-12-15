@@ -13,7 +13,7 @@ import { DEFAULT_BOOK_CHAPTER_WORDS, DEFAULT_BOOK_WORDS, planBookSize } from '..
 import { downloadTextFile } from '../../lib/export/text-export'
 import { adoptLongformDraftV1, endLongformDraftV1 } from '../../lib/agent/run/longform-draft-adoption'
 import {
-  continueLongformDraftV1, listLongformDraftsV1, readLongformDraftV1, type LongformDraftTarget, type LongformDraftView,
+  continueLongformDraftV1, formatLongformDraftTextV1, listLongformDraftsV1, readLongformDraftV1, type LongformDraftTarget, type LongformDraftView,
 } from '../../lib/agent/run/longform-draft-durable'
 
 interface Props {
@@ -240,8 +240,7 @@ const STATUS: Record<LongformDraftView['state'], string> = {
             {draft.state === 'adopted' && onOpenChapters && <button type="button" className={BUTTON} onClick={onOpenChapters}><SfProjectMessage id="/source_23d1a165fd7acfa947ffbc9b" /></button>}
             {draft.chapters.length > 0 && (
               <button type="button" className={BUTTON} onClick={() => {
-                const text = draft.chapters.map((row, index) => sfProjectCopy.text("/source_2025e6b99ed8e96b0ca4b7ca", { p0: index + 1, p1: row.title, p2: row.text })).join('\n\n')
-                void downloadTextFile(text, draft.title + '.txt').catch(cause => setError(message(cause)))
+                void downloadTextFile(formatLongformDraftTextV1(draft.chapters), draft.title + '.txt').catch(cause => setError(message(cause)))
               }}><SfProjectMessage id="/source_9d86f1b0bf2a9c7940957151" /></button>
             )}
             {!ENDED.has(draft.state) && (

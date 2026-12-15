@@ -5,13 +5,13 @@ import type { LangCode } from '../../../i18n/catalog'
 import { codexGenerationTranslator } from '../../../i18n/codex-generation'
 import { captureCodexInstructionLanguageV1, assertCurrentCodexInstructionLanguageV1 } from './codex-instruction-language'
 import { assertCodexProductionPolicyV1, consolidateCodexDraftsV1, readSentCodexProgressNamesV1 } from './codex-extraction-v2-source-units'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import { readOwnedRows } from '../../workspace/scope'
 import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
 import { agentRunScopeTransactionTablesV1, readVerifiedAgentRunInTransactionV1, withAgentRunMutationLockV1,
-  appendPrivilegedAgentRunEventInTransactionV1, appendAgentRunEventWithSettlementInTransactionV1 } from './event-store'
-import { parseAgentRunEventV1 } from './event-schema'
+  appendPrivilegedAgentRunEventInTransactionV1, type AppendAgentRunEventV1Input } from './event-store'
+import { cancelCodexRunInTransactionV1, codexRunCommitRecordV1, codexRunEventV1, type CodexRunOperationAuthorityV1 } from './codex-run-operation'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import type { CodexExtractionIntentV2, CodexExtractionReviewV2, CodexExtractionAuthorDraftV2 } from './codex-extraction-v2-contract'
 import type { AIConfig } from '../../types'
@@ -99,9 +99,10 @@ export class CodexExtractionEvidenceCursorV2 {
       throw new CodexEvidenceCursorStoppedV2(this.snapshot, cause)
     } finally { this.busy = false }
   }
-  async append<T extends AgentRunEventTypeV1>(type: T, payload: AgentRunEventPayloadByTypeV1[T]): Promise<void> {
+  async append<T extends AgentRunEventTypeV1>(type: T, payload: AgentRunEventPayloadByTypeV1[T],
+    options?: Pick<AppendAgentRunEventV1Input<T>, 'assertCommitAuthority' | 'commitRecord'>): Promise<void> {
     await this.write(async snapshot => ({ value: undefined, snapshot: await appendAgentRunEventV1({ scope: this.scope,
-      runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence, type, payload }) }))
+      runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence, type, payload, ...options }) }))
   }
   async checkpoint(resumePayload: unknown): Promise<void> {
     await this.write(async snapshot => {
@@ -462,11 +463,13 @@ async function saveFrontierV2(cursor: CodexExtractionEvidenceCursorV2, frontier:
   return { materialRef, planRef, frameRefs }
 }
 
-interface CodexExtractionGenerationInputV2 {
+interface CodexExtractionGenerationInputV2 extends CodexRunOperationAuthorityV1 {
   scope: WorkspaceScope
   request: { categoryId: number; worldGroupId: number | null; sourceText: string; supplementTags: boolean }
   aiConfig: AIConfig
   signal?: AbortSignal
+  assertDispatchAuthority?: () => Promise<void>
+  onRunPrepared?: (runId: number) => Promise<void>
 }
 
 /** Same-origin tabs must share the target admission, not merely a Panel flag.
@@ -502,6 +505,7 @@ async function admitCodexExtractionV2(input: CodexExtractionGenerationInputV2 & 
   const activeProject = await db.projects.get(scope.projectId)
   input.signal?.throwIfAborted()
   if (activeProject?.activeWorldId !== scope.worldId || activeProject.activeWorkId !== scope.workId) throw new SfProjectCopyError("/source_1620c12e1d42a2e8a120d32e", '原作品已切换；不创建提取运行。')
+  await input.assertDispatchAuthority?.()
   const created = await createAgentRunV1({ scope, worldGroupId: request.worldGroupId, contract })
   const cursor = await CodexExtractionEvidenceCursorV2.open(scope, created.run.id)
   const { rootHash: _rootHash, ...rootBody } = materials.root
@@ -517,16 +521,20 @@ async function admitCodexExtractionV2(input: CodexExtractionGenerationInputV2 & 
   await cursor.checkpoint(state)
   await cursor.append('step.scheduled', { stepId: CODEX_EXTRACTION_STEP_V2 })
   await cursor.append('step.started', { stepId: CODEX_EXTRACTION_STEP_V2, attempt: 1 })
-  return { cursor, materials, config, state, completed: [], predecessorHashes: [], frontier, signal: input.signal }
+  await input.onRunPrepared?.(created.run.id)
+  return { cursor, materials, config, state, completed: [], predecessorHashes: [], frontier,
+    signal: input.signal, assertDispatchAuthority: input.assertDispatchAuthority,
+    assertCommitAuthority: input.assertCommitAuthority, operationReceipt: input.operationReceipt }
 }
 
 type RuntimeFrontierV2 = Omit<Awaited<ReturnType<typeof prepareFrontierV2>>, 'request'> & {
   request?: Awaited<ReturnType<typeof prepareCodexExtractionRequestV2>>
 }
-interface CodexExtractionContinuationInputV2 {
+interface CodexExtractionContinuationInputV2 extends CodexRunOperationAuthorityV1 {
   cursor: CodexExtractionEvidenceCursorV2; materials: RuntimeMaterialsV2; config?: AIConfig;
   state: RuntimeStateV2; completed: RuntimeCompletedV2[]; predecessorHashes: string[];
   frontier: RuntimeFrontierV2; signal?: AbortSignal
+  assertDispatchAuthority?: () => Promise<void>
 }
 async function continueCodexExtractionV2(input: CodexExtractionContinuationInputV2): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV2 }> {
   const { cursor, materials, config, state, completed, predecessorHashes } = input
@@ -549,6 +557,7 @@ async function continueCodexExtractionV2(input: CodexExtractionContinuationInput
     } } : {}) }
     const bound = bindPreparedRequestObserversV2(selected.handle, {
       beforeDispatch: async () => {
+        await input.assertDispatchAuthority?.()
         await assertFreshMaterialsV2(materials)
         input.signal?.throwIfAborted()
         if (materials.root.productionPolicy) {
@@ -588,6 +597,7 @@ async function continueCodexExtractionV2(input: CodexExtractionContinuationInput
         callRef = await cursor.record({ artifactKind: 'tool-result', content: canonicalStringify(call), stepId: CODEX_EXTRACTION_STEP_V2, attempt: 1 })
         state.callRefs.push(callRef)
         await cursor.checkpoint(state)
+        await input.assertDispatchAuthority?.()
         await cursor.append('model.requested', { stepId: CODEX_EXTRACTION_STEP_V2, attempt: 1, bindingHash: callId })
         if (materials.root.productionPolicy) {
           // Persistence above yields to author changes. Recheck the existing
@@ -601,6 +611,8 @@ async function continueCodexExtractionV2(input: CodexExtractionContinuationInput
           input.signal?.throwIfAborted()
           frozenRequest.assertCurrent()
         }
+        await input.assertDispatchAuthority?.()
+        input.signal?.throwIfAborted()
       },
       onPublicDelta: async delta => {
         const ref = await cursor.record({ artifactKind: 'raw-response', stepId: CODEX_EXTRACTION_STEP_V2, attempt: 1,
@@ -692,7 +704,8 @@ async function continueCodexExtractionV2(input: CodexExtractionContinuationInput
   const candidate = { ...body, candidateHash: await hashCanonicalValue(body) }
   state.candidateRef = await cursor.record({ artifactKind: 'tool-result', content: canonicalStringify(body), stepId: CODEX_EXTRACTION_STEP_V2, attempt: 1 })
   await cursor.append('candidate.persisted', { stepId: CODEX_EXTRACTION_STEP_V2, attempt: 1,
-    candidateHash: candidate.candidateHash, requiresConfirmation: true })
+    candidateHash: candidate.candidateHash, requiresConfirmation: true }, { assertCommitAuthority: input.assertCommitAuthority,
+    commitRecord: codexRunCommitRecordV1(input.operationReceipt, { kind: 'candidate', candidateHash: candidate.candidateHash }) })
   await cursor.checkpoint(state)
   return { snapshot: cursor.snapshot, candidate }
 }
@@ -981,7 +994,7 @@ export async function readCodexExtractionStateV2(input: { scope: WorkspaceScope;
     intentRef: intent?.ref ?? null, selectionFrozen: Boolean(intent || confirmation), results, calls, responses }
 }
 
-export async function saveCodexExtractionAuthorDraftV2(input: {
+export async function saveCodexExtractionAuthorDraftV2(input: CodexRunOperationAuthorityV1 & {
   scope: WorkspaceScope; runId: number; expectedLastSequence: number;
   entries: ExtractedCodexEntry[]; selectedIndexes: readonly number[]
 }) {
@@ -995,16 +1008,30 @@ export async function saveCodexExtractionAuthorDraftV2(input: {
   const cursor = await CodexExtractionEvidenceCursorV2.open(input.scope, input.runId)
   cursor.assertPrefix(read.snapshot)
   const { draftHash: _hash, ...body } = compiled.draft
-  const draftRef = await cursor.record({ artifactKind: 'tool-result', content: canonicalStringify(body) })
+  const content = canonicalStringify(body)
+  const authorize = input.assertCommitAuthority
+  const receipt = input.operationReceipt
+  const draftRef = authorize || receipt ? await cursor.write(async original => {
+    const result = await withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
+      agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, ...(receipt?.tables ?? [])),
+      async transaction => {
+        await authorize?.(transaction)
+        const saved = await recordAgentRunArtifactV1({ scope: input.scope, runId: input.runId,
+          artifactKind: 'tool-result', content, expectedLastSequence: original.projection.lastSequence, transaction })
+        if (receipt) {
+          if (!saved.eventCreated) throw new Error('作者稿已经保存，请读取当前原件。')
+          await receipt.record(transaction, saved.snapshot, saved.snapshot.projection.lastSequence,
+            { kind: 'draft', draftHash: compiled.draft.draftHash, candidateHash: compiled.draft.modelCandidateHash })
+        }
+        await authorize?.(transaction)
+        return saved
+      }))
+    return { snapshot: result.snapshot, value: { artifactKind: 'tool-result' as const,
+      contentHash: result.artifact.contentHash, byteLength: result.artifact.byteLength } }
+  }) : await cursor.record({ artifactKind: 'tool-result', content })
   return { snapshot: cursor.snapshot, draft: compiled.draft, draftRef }
 }
 
-function localEventV2<T extends AgentRunEventTypeV1>(snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) {
-  return parseAgentRunEventV1({ version: 1, runId: snapshot.run.id, projectId: snapshot.run.projectId,
-    worldGroupId: snapshot.run.worldGroupId ?? null, generation: snapshot.projection.generation,
-    contractHash: snapshot.projection.contractHash, sequence: snapshot.projection.lastSequence + 1,
-    type, payload, createdAt: Date.now() })
-}
 async function hasCommittedIntentV2(snapshot: AgentRunSnapshotV1): Promise<boolean> {
   if (snapshot.projection.steps[CODEX_EXTRACTION_STEP_V2]?.confirmation === 'adopt') return true
   for (const event of snapshot.events) {
@@ -1015,21 +1042,19 @@ async function hasCommittedIntentV2(snapshot: AgentRunSnapshotV1): Promise<boole
   }
   return false
 }
-export async function abandonCodexExtractionV2(input: { scope: WorkspaceScope; runId: number }): Promise<AgentRunSnapshotV1> {
+export async function abandonCodexExtractionV2(input: CodexRunOperationAuthorityV1 & {
+  scope: WorkspaceScope; runId: number; expectedLastSequence?: number; draftHash?: string | null
+}): Promise<AgentRunSnapshotV1> {
   const scope = { ...input.scope }
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
-    agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, db.worlds, db.works), async () => {
-      let snapshot = await readVerifiedAgentRunInTransactionV1(scope, input.runId)
+    agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, ...(input.operationReceipt?.tables ?? [])), async transaction => {
+      const snapshot = await readVerifiedAgentRunInTransactionV1(scope, input.runId)
+      if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
       if (snapshot.contract.version !== 3 || !snapshot.contract.executionBindings.some(binding => binding.skillId === CODEX_EXTRACTION_SKILL_V2)) throw new SfProjectCopyError("/source_55616cbc56a9645a451cdd5f", '该运行不是V2提取。')
       if (['completed','cancelled','failed'].includes(snapshot.projection.state)) return snapshot
       if (await hasCommittedIntentV2(snapshot)) throw new SfProjectCopyError("/source_2df7d13ed2f961adc76c9761", '作者意图已提交，不能取消或再生成；请沿同一意图恢复写入与终验。')
-      const step = snapshot.projection.steps[CODEX_EXTRACTION_STEP_V2]
-      if (snapshot.projection.state === 'awaiting_confirmation' && step?.candidateHash) {
-        snapshot = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, localEventV2(snapshot, 'confirmation.recorded', {
-          stepId: CODEX_EXTRACTION_STEP_V2, candidateHash: step.candidateHash, decision: 'reject' }))
-      }
-      return appendAgentRunEventWithSettlementInTransactionV1({ snapshot, scope,
-        event: localEventV2(snapshot, 'run.cancelled', { reason: 'author-abandoned-codex-extraction-v2' }) })
+      return cancelCodexRunInTransactionV1({ ...input, scope, snapshot, transaction,
+        stepId: CODEX_EXTRACTION_STEP_V2, reason: 'author-abandoned-codex-extraction-v2' })
     }))
 }
 function matchesFormalV2(item: Record<string, unknown>, row: import('../../codex/extraction').CodexExtractionEntryV1 | undefined): boolean {
@@ -1042,6 +1067,7 @@ async function commitCodexIntentAtomicV2(input: {
   read: Awaited<ReturnType<typeof readCodexExtractionStateV2>>
   intent: CodexExtractionIntentV2
   intentRef: CodexExactRefV2
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
 }): Promise<void> {
   const scope = { ...input.cursor.scope }, intent = structuredClone(input.intent), expected = input.cursor.snapshot
   await input.cursor.write(async original => {
@@ -1076,6 +1102,7 @@ async function commitCodexIntentAtomicV2(input: {
         }
         const transaction = Dexie.currentTransaction
         if (!transaction?.active || transaction.mode !== 'readwrite') throw new SfProjectCopyError("/source_ae611e3e1f4c7e983508511d", '缺少同一原生调用方写事务。')
+        await input.assertCommitAuthority?.(transaction)
         const adopted = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope,
           worldGroupId: input.read.materials.root.worldGroupId, target: 'codexEntries', mode: 'add-many', data: intent.formalItems }, { transaction }))
         if (!transaction.active || Dexie.currentTransaction !== transaction) throw new SfProjectCopyError("/source_f2e6a7c5effcfa962817cf39", '采用后原调用方事务不再有效，禁止分离提交事件。')
@@ -1086,22 +1113,24 @@ async function commitCodexIntentAtomicV2(input: {
         const selectedRows = adopted.written.map(row => actual.entries.find(entry => entry.id === row.id))
         if (selectedRows.some((row, index) => !matchesFormalV2(intent.formalItems[index], row))) throw new SfProjectCopyError("/source_c3435981d7c569dbb3894004", '采用后真实字段/origin/producer链不一致，整个事务回滚。')
         const adoptionHash = await Dexie.waitFor(hashCanonicalValue({ intentHash: intent.intentHash, formal: selectedRows }))
-        return Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current, localEventV2(current, 'adoption.committed', {
-          stepId: CODEX_EXTRACTION_STEP_V2, candidateHash: intent.modelCandidateHash, adoptionHash }))).then(next => {
-          current = next
-          if (!transaction.active || Dexie.currentTransaction !== transaction) throw new SfProjectCopyError("/source_9bad2a83c5588552b1040c14", '提交事件未与采用留在同一原生事务。')
-          return current
-        })
+        current = await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current, codexRunEventV1(current, 'adoption.committed', {
+          stepId: CODEX_EXTRACTION_STEP_V2, candidateHash: intent.modelCandidateHash, adoptionHash })))
+        if (!transaction.active || Dexie.currentTransaction !== transaction) throw new SfProjectCopyError("/source_9bad2a83c5588552b1040c14", '提交事件未与采用留在同一原生事务。')
+        await input.assertCommitAuthority?.(transaction)
+        return current
       }))
     return { snapshot, value: undefined }
   })
 }
 
-export async function adoptCodexExtractionCandidateV2(input: {
+export async function adoptCodexExtractionCandidateV2(input: CodexRunOperationAuthorityV1 & {
   scope: WorkspaceScope; runId: number; selectedIndexes: readonly number[]; entries?: ExtractedCodexEntry[]
+  expectedLastSequence?: number
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   const scope = { ...input.scope }, selectedIndexes = [...input.selectedIndexes], suppliedEntries = input.entries && structuredClone(input.entries)
   const read = await readCodexExtractionStateV2({ scope, runId: input.runId })
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== read.snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+  await input.assertCommitAuthority?.()
   if (!read.candidate || !read.candidateRef) throw new SfProjectCopyError("/source_2567b26806de57d1e9b4e23e", '缺少当前模型候选原件。')
   const cursor = await CodexExtractionEvidenceCursorV2.open(scope, input.runId)
   cursor.assertPrefix(read.snapshot)
@@ -1128,6 +1157,7 @@ export async function adoptCodexExtractionCandidateV2(input: {
     intent = { ...body, intentHash: await hashCanonicalValue(body) }
     // Successful intent artifact is the durable cancellation barrier even if
     // the next checkpoint or confirmation write fails.
+    await input.assertCommitAuthority?.()
     intentRef = await cursor.record({ artifactKind: 'tool-result', content: canonicalStringify(body) })
     await cursor.checkpoint({ version: 'codex-extraction-intent-ref-v2', rootRef: read.rootRef, candidateRef: read.candidateRef, intentRef })
   }
@@ -1138,7 +1168,7 @@ export async function adoptCodexExtractionCandidateV2(input: {
       await cursor.append('confirmation.recorded', { stepId: CODEX_EXTRACTION_STEP_V2, candidateHash: intent.modelCandidateHash, decision: 'adopt' })
       await cursor.append('adoption.started', { stepId: CODEX_EXTRACTION_STEP_V2, candidateHash: intent.modelCandidateHash, intentHash: intent.intentHash })
     }
-    await commitCodexIntentAtomicV2({ cursor, read, intent, intentRef })
+    await commitCodexIntentAtomicV2({ cursor, read, intent, intentRef, assertCommitAuthority: input.assertCommitAuthority })
   }
   const actual = await readCodexExtractionBaselineV1({ scope, categoryId: read.materials.root.categoryId, worldGroupId: read.materials.root.worldGroupId })
   const selectedRows = intent.formalItems.map(item => actual.entries.find(row => row.producerRunId === input.runId
@@ -1161,19 +1191,23 @@ export async function adoptCodexExtractionCandidateV2(input: {
       { id: 'codex.v2.candidate', status: 'passed', evidenceRefs: [`candidate:${intent.modelCandidateHash}`] },
       { id: 'codex.v2.author', status: 'passed', evidenceRefs: [`review:${intent.review.confirmedCandidateHash}`, `intent:${intent.intentHash}`] },
       { id: 'codex.v2.post-state', status: 'passed', evidenceRefs: [`adoption:${adoptionHash}`] } ], acceptedAt: Date.now() })
-  await cursor.append('verification.accepted', { receiptHash: receipt.receiptHash })
+  await cursor.append('verification.accepted', { receiptHash: receipt.receiptHash }, { assertCommitAuthority: input.assertCommitAuthority,
+    commitRecord: codexRunCommitRecordV1(input.operationReceipt, { kind: 'adopted', candidateHash: intent.modelCandidateHash,
+      draftHash: intent.draftRef.contentHash, receiptHash: receipt.receiptHash, adoptionHash, written: selectedRows.length }) })
   return { snapshot: cursor.snapshot, receiptHash: receipt.receiptHash, written: selectedRows.length }
 }
 
 /** Explicit recovery never repeats a paid call. Reliable already-saved raw is
  * reused without another save/settlement; native unknown is one exact GET. */
-export async function resumeCodexExtractionCandidateV2(input: {
+export async function resumeCodexExtractionCandidateV2(input: CodexRunOperationAuthorityV1 & {
   scope: WorkspaceScope; runId: number; aiConfig?: AIConfig; signal?: AbortSignal
+  expectedLastSequence?: number; assertDispatchAuthority?: () => Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV2; receiptHash?: string }> {
   const scope = { ...input.scope }, config = input.aiConfig && structuredClone(input.aiConfig)
   const read = await readCodexExtractionStateV2({ scope, runId: input.runId })
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== read.snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
   if (read.intent) {
-    const adopted = await adoptCodexExtractionCandidateV2({ scope, runId: input.runId, selectedIndexes: read.intent.review.selectedIndexes })
+    const adopted = await adoptCodexExtractionCandidateV2({ ...input, scope, selectedIndexes: read.intent.review.selectedIndexes })
     return { snapshot: adopted.snapshot, candidate: read.candidate!, receiptHash: adopted.receiptHash }
   }
   if (read.candidate) return { snapshot: read.snapshot, candidate: read.candidate }
@@ -1226,6 +1260,8 @@ export async function resumeCodexExtractionCandidateV2(input: {
     }
     if (!envelope) {
       if (!call.nativeRequest) throw new SfProjectCopyError("/source_cc17741dca671ee9789dfb99", '原HTTP请求结果未知，不能重发；原输入与意图已保留。')
+      await input.assertDispatchAuthority?.()
+      input.signal?.throwIfAborted()
       const native = await readBoundCodexReceiptV1(call.nativeRequest)
       if (native.status !== 'completed') throw new SfProjectCopyError("/source_d4b747b611c7a3473dbf7ee9", '原本机请求尚无可靠完整结果；此次仅回读原ID，没有再发送。')
       const current = await readAgentRunV1(scope, input.runId)
@@ -1293,5 +1329,7 @@ export async function resumeCodexExtractionCandidateV2(input: {
     await cursor.append('step.started', { stepId: CODEX_EXTRACTION_STEP_V2, attempt: 1 })
   }
   return continueCodexExtractionV2({ cursor, materials: read.materials, config, state,
-    completed, predecessorHashes: [...new Set(predecessors)], frontier, signal: input.signal })
+    completed, predecessorHashes: [...new Set(predecessors)], frontier, signal: input.signal,
+    assertDispatchAuthority: input.assertDispatchAuthority,
+    assertCommitAuthority: input.assertCommitAuthority, operationReceipt: input.operationReceipt })
 }

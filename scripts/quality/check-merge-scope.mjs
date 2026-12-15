@@ -155,6 +155,9 @@ export function plan(paths, exists = existsSync) {
     const sibling = path.replace(/(\.[cm]?js)$/, '.test$1')
     if (exists(sibling)) nodeTests.add(sibling)
   }
+  if (paths.some(path => path === 'src/lib/storyforge-mcp/application.ts' || path === 'scripts/storyforge-mcp/catalog.d.mts')) {
+    nodeTests.add('scripts/storyforge-mcp/catalog.test.mjs')
+  }
   if (paths.some(path => workflow.test(path) || path === scopeChecker || path === mediaList)) nodeTests.add(routingTest)
   const previewCatalog = paths.some(path => ['i18n/translations.json', 'ui-preview/src/catalog.ts', 'ui-preview/src/catalog.generated.ts', 'ui-preview/src/catalog-localized.ts', 'scripts/i18n/project-preview-catalog.mjs', 'scripts/i18n/project-preview-catalog.test.mjs'].includes(path))
   if (previewCatalog) nodeTests.add('scripts/i18n/project-preview-catalog.test.mjs')
@@ -1645,7 +1648,7 @@ async function main() {
     // Keep full discovery and integrity checks, and compare the actual application
     // and player bundles to the master table. Discovery also indexes non-product files.
     if (!checks.scripts.includes('check:i18n:documents')) run('node', ['scripts/i18n/project-documents.mjs', '--check'])
-    run('node', ['scripts/i18n/translation-table.mjs', '--check-catalogs'])
+    run('node', ['scripts/i18n/translation-table.mjs', '--check-catalogs', '--base', sha])
     run('node', ['scripts/i18n/project-source-projection.mjs', '--check'])
   }
   if (checks.workflowFiles.length) run('ruby', ['-rpsych', '-e', 'ARGV.each { |f| Psych.parse_file(f) }', ...checks.workflowFiles])

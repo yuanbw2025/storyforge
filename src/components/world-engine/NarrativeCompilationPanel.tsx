@@ -98,7 +98,10 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
     </select>)}} /></label>}
     <button className="sf-button sf-button-secondary" disabled={busy || disabled || selectedTables.length === 0} onClick={() => compile(true)}><SfProjectMessage id="/source_96919d9c8baf98d5d6b41668" /></button>
     {tasks.length > 0 && <label className="sf-world-pipeline-field"><SfProjectMessage id="/source_150c2934158d795c0878d47d" params={{p0: (<select value={task?.snapshot.run.id ?? ''} disabled={busy || disabled}
-      onChange={event => void act(() => reload(Number(event.target.value)))}>{tasks.map(row => <option key={row.id} value={row.id}><SfProjectMessage3 id="/source_b5533164f818e20ca26b0f2d" params={{p0: (row.id), p1: (labels[row.status] ?? row.status)}} /></option>)}</select>)}} /></label>}
+      onChange={event => {
+        const selectedRunId = Number(event.currentTarget.value)
+        void act(() => reload(selectedRunId))
+      }}>{tasks.map(row => <option key={row.id} value={row.id}><SfProjectMessage3 id="/source_b5533164f818e20ca26b0f2d" params={{p0: (row.id), p1: (labels[row.status] ?? row.status)}} /></option>)}</select>)}} /></label>}
     {task && <>
       <p data-testid="narrative-compilation-state"><SfProjectMessage id="/source_3f52d09e9920b91cad2ab99e" params={{p0: (labels[state!] ?? state), p1: (task.snapshot.projection.steps['world.narrative.compile-v4']?.attempt ?? 0)}} /></p>
       {sealed && <p><SfProjectMessage id="/source_e654419bd32d109f3283d1b3" params={{p0: (sealed.revision)}} /></p>}

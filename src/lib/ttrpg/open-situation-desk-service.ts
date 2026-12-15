@@ -1,4 +1,5 @@
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { TtrpgOpenDeskAuthorityV1 } from './open-request-cancellation'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 /** Human situation desk. Reading never sends, repairs, confirms or activates. */
 import type { WorkspaceScope } from '../types'
@@ -21,7 +22,7 @@ import { acceptTtrpgOpenSituationV1, activateTtrpgOpenSessionSituationV1, startT
 import { createTtrpgOpenRuntimeEntityReferencesV1, type TtrpgOpenSituationRuntimeReferencePolicyV1 } from './open-runtime-entity-references'
 import { ttrpgOpenEntityIdentityCatalogV1 } from './open-entity-catalog'
 
-export interface TtrpgOpenSituationDeskInputV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
+export interface TtrpgOpenSituationDeskInputV1 extends TtrpgOpenDeskAuthorityV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
 type Transport = Pick<Parameters<typeof generateTtrpgOpenSituationCandidateV1>[0], 'aiConfig' | 'runAI' | 'signal'>
 const DECLINED = 'human-declined-situation:'
 async function envelope(sessionId: number, commandId: string) {
@@ -113,7 +114,7 @@ export async function requestTtrpgOpenSituationDeskV1(input: TtrpgOpenSituationD
     runtimeEntityReferencePolicy = { schema: 'storyforge.ttrpg-open-situation-runtime-reference-policy', version: 1, consumer: 'private-gm', references }
   }
   const maximumOutputTokens = Math.min(requireFixedBudgetValueV1(getAgentSkillV1('prose.ttrpg-open-situation-propose').maxOutputTokens), loaded.content.campaign.runtimePolicy.maximumOutputTokens)
-  await startTtrpgOpenEpochV1({ ...await envelope(input.sessionId, 'situation.desk.' + key), viewerKey: input.viewerKey, triggerKind: 'request-situation', rawInput: input.rawInput,
+  await startTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, 'situation.desk.' + key), viewerKey: input.viewerKey, triggerKind: 'request-situation', rawInput: input.rawInput,
     ...(runtimeEntityReferencePolicy ? { runtimeEntityReferencePolicy } : {}) })
   return generateTtrpgOpenSituationCandidateV1({ ...input, ...await envelope(input.sessionId, 'situation.prepare.' + key), maximumOutputTokens })
 }
@@ -159,7 +160,7 @@ export async function declineTtrpgOpenSituationDeskV1(input: TtrpgOpenSituationD
   const { page } = await original(input)
   if (page.adopted || page.candidate?.candidateHash !== input.candidateHash || !page.epochKey || !page.currentWindow && !page.declined) throw new SfProjectCopyError("/source_4b692e7fb1dd83429145b490", '已采用、其他版本或已结束的候选不能改写为放弃。')
   // Closing competes atomically with adoption before cancelling an unadopted Run.
-  if (!page.declined) await closeTtrpgOpenEpochV1({ ...await envelope(input.sessionId, 'situation.decline.' + input.candidateHash),
+  if (!page.declined) await closeTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, 'situation.decline.' + input.candidateHash),
     viewerKey: input.viewerKey, epochKey: page.epochKey, reason: DECLINED + input.candidateHash })
   return reconcileTtrpgOpenStoppedSituationV1({ ...input, epochKey: page.epochKey })
 }
@@ -176,6 +177,6 @@ export async function finishTtrpgOpenSituationDeskV1(input: TtrpgOpenSituationDe
 export async function enableTtrpgOpenSituationDeskV1(input: TtrpgOpenSituationDeskInputV1 & { templateKey: string; submissionKey: string }) {
   const page = await readTtrpgOpenSituationDeskV1(input)
   if (!page?.canEnable || !page.accepted.some(r => r.templateKey === input.templateKey)) throw new SfProjectCopyError("/source_25098b6ac7797bea021f711a", '请先结束生成窗口和待结算业务，再由真人 GM 启用已采用定义。')
-  return activateTtrpgOpenSessionSituationV1({ ...await envelope(input.sessionId, 'situation.enable.' + submissionKey(input.submissionKey)),
+  return activateTtrpgOpenSessionSituationV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, 'situation.enable.' + submissionKey(input.submissionKey)),
     viewerKey: input.viewerKey, templateKey: input.templateKey })
 }

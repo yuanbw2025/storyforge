@@ -6,6 +6,12 @@ import {
 } from './schema'
 
 export const REQUIRED_TABLES = [
+  'workNoteOperationReceipts',
+  'usageClearReceipts',
+  'codexRunOperationReceipts',
+  'extensionScopeActionReceipts',
+  'worldWorkSelectionReceipts',
+  'workspaceDeletionReceipts',
   'workCoverDrafts',
   'workCoverAssets',
   'workCoverAdoptions',

@@ -7,8 +7,9 @@ import { readWorldInstructionLocaleV1 } from './world-instruction-language'
 import { parseAgentRunContractV1 } from './contract'
 import { prepareWorkIntentLocale } from '../../../i18n/work-intent'
 import { formatWorldSuggestManual } from '../../ai/world-generation-request-text'
+import type { Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
-import { chat } from '../../ai/client'
+import type { ChatResult } from '../../ai/client'
 import {
   buildWorldSuggestPromptFromRegisteredContextV1,
   parseWorldSuggestOutputStrictV1,
@@ -16,6 +17,7 @@ import {
   type SuggestedWorld,
 } from '../../ai/world-group-ai'
 import { db } from '../../db/schema'
+import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import { adopt } from '../../registry/adopt'
 import { assembleContext } from '../../registry/assemble-context'
 import type { AIConfig, ChatMessage, Project, Work, WorkspaceScope, WorldGroup, WorldGroupLink } from '../../types'
@@ -33,6 +35,8 @@ import {
 } from './event-store'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { createVerificationReceiptV1 } from './verification-receipt'
+import { assertWorldGroupDecisionV1, assertWorldGroupRunWritingV1, sendWorldGroupModelRequestV1,
+  type WorldGroupDecisionAuthorityV1, type WorldGroupModelControlV1 } from './world-group-authority'
 
 export const WORLD_SUGGEST_STEP_ID_V1 = 'world-origin:world-suggest' as const
 export const WORLD_SUGGEST_VERIFIER_SET_V1 = 'world-suggest-terminal-v1' as const
@@ -135,6 +139,7 @@ interface WorldSuggestAdoptionIntentV1 {
   formalItems: WorldSuggestFormalItemV1[]
   formalItemsHash: string
   intentHash: string
+  operationFingerprint?: string
 }
 
 export type WorldSuggestBoundaryV1 =
@@ -167,6 +172,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: WorldGroupDecisionAuthorityV1['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -174,6 +180,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -464,9 +471,11 @@ async function parseState(value: unknown, locale: LangCode): Promise<{
     const row = value as Record<string, any>
     assertExactKeys(row, [
       'version', 'kind', 'portable', 'candidate', 'selectedIndexes', 'formalItems', 'formalItemsHash', 'intentHash',
+      ...(row.operationFingerprint !== undefined ? ['operationFingerprint'] : []),
     ], 'errorSuggestIntentFields', locale)
     if (
       row.version !== 1 || row.portable !== false || !isHash(row.formalItemsHash) || !isHash(row.intentHash)
+      || row.operationFingerprint !== undefined && !isHash(row.operationFingerprint)
       || !Array.isArray(row.selectedIndexes) || row.selectedIndexes.some((index: unknown) => !Number.isInteger(index))
     ) throw new WorldGenerationError(locale, 'errorSuggestIntentInvalid')
     const candidate = await parseCandidate(row.candidate, locale)
@@ -502,6 +511,7 @@ async function parseState(value: unknown, locale: LangCode): Promise<{
       selectedIndexes,
       formalItems,
       formalItemsHash: row.formalItemsHash,
+      ...(row.operationFingerprint !== undefined && { operationFingerprint: row.operationFingerprint }),
     }
     if (await hashCanonicalValue(body) !== row.intentHash) throw new WorldGenerationError(locale, 'errorSuggestIntentHash')
     return { candidate, intent: row as WorldSuggestAdoptionIntentV1 }
@@ -591,7 +601,27 @@ async function assertFreshBeforeWrite(
   throw Object.assign(new WorldGenerationError(locale, 'errorSuggestStale'), { snapshot: next })
 }
 
-export async function generateWorldSuggestCandidateV1(input: {
+export async function readWorldSuggestSourceV1(scope: WorkspaceScope) {
+  const baseline = await readBaseline(scope, getLang())
+  return { title: baseline.work.title, worldCount: baseline.groups.length, enabled: baseline.work.multiWorldEnabled,
+    revision: await hashCanonicalValue({ baseline, template: readWorldSuggestPromptTemplateSnapshotV1() }) }
+}
+
+export async function readWorldSuggestRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.run.worldGroupId != null
+    || !snapshot.contract.executionBindings?.some(binding => binding.stepId === WORLD_SUGGEST_STEP_ID_V1 && binding.skillId === 'world-origin.world-suggest')
+    || !snapshot.contract.verificationPlan.some(plan => plan.verifier === WORLD_SUGGEST_VERIFIER_SET_V1)) {
+    throw new Error('世界创作任务类型或范围不匹配。')
+  }
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
+  const state = checkpoint ? await parseState(checkpoint.resumePayload, locale) : null
+  if (state) assertCandidateTarget(scope, snapshot, state.candidate)
+  return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
+}
+
+export async function generateWorldSuggestCandidateV1(input: WorldGroupModelControlV1 & {
   scope: WorkspaceScope
   locale?: LangCode
   authorConcept: string
@@ -606,6 +636,7 @@ export async function generateWorldSuggestCandidateV1(input: {
   await Promise.all([prepareBuiltinPromptLocale(locale), prepareRegisteredContextLocale(locale), prepareWorkIntentLocale(locale)])
   const baseline = await readBaseline(input.scope, locale)
   let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: null, contract: contract(input.scope, locale) })
+  await input.onRunPrepared?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: WORLD_SUGGEST_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: WORLD_SUGGEST_STEP_ID_V1, attempt: 1 })
 
@@ -633,20 +664,25 @@ export async function generateWorldSuggestCandidateV1(input: {
     bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
   })
   let raw: string
+  const transport: ChatResult = {}
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
     raw = await (input.runAI
       ? input.runAI(prompt.messages)
-      : chat(prompt.messages, input.aiConfig!, {
-          category: 'world-group.suggest',
-          projectId: input.scope.projectId,
-          configOverrides: { maxTokens: 0 },
-          contextOverflowPolicy: 'reject',
-        }))
+      : sendWorldGroupModelRequestV1({ ...input, projectId: input.scope.projectId, aiConfig: input.aiConfig! },
+        'world-group.suggest', prompt.messages, transport))
   } catch (error) {
-    await pauseUnsafeRun(input.scope, snapshot, 'world-suggest-model-outcome-unknown')
+    if (input.beforeModelDispatch && (!transport.requestLifecycle || transport.requestLifecycle.phase === 'pre-dispatch')) {
+      await append(input.scope, snapshot, 'run.cancelled', { reason: 'world-suggest-model-not-dispatched' })
+    } else {
+      await pauseUnsafeRun(input.scope, snapshot, 'world-suggest-model-outcome-unknown')
+    }
     throw error
   }
+  snapshot = (await recordAgentRunArtifactV1({
+    scope: input.scope, runId: snapshot.run.id, stepId: WORLD_SUGGEST_STEP_ID_V1, attempt: 1,
+    artifactKind: 'raw-response', content: raw, expectedLastSequence: snapshot.projection.lastSequence,
+  })).snapshot
   snapshot = await append(input.scope, snapshot, 'model.responded', {
     stepId: WORLD_SUGGEST_STEP_ID_V1,
     attempt: 1,
@@ -721,6 +757,7 @@ async function repairCandidateEventIfNeeded(
   scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1,
   candidate: WorldSuggestCandidateV1,
+  assertCommitAuthority?: WorldGroupDecisionAuthorityV1['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   const step = snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]
@@ -731,7 +768,7 @@ async function repairCandidateEventIfNeeded(
     attempt: 1,
     candidateHash: candidate.candidateHash,
     requiresConfirmation: true,
-  })
+  }, assertCommitAuthority)
 }
 
 export async function readPendingWorldSuggestCandidateV1(input: {
@@ -771,7 +808,7 @@ export async function readRecoverableWorldSuggestRunV1(input: {
 } | null> {
   const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => (
-      ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status)
+      ['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status)
       && (row.worldGroupId ?? null) === null
       && isWorldSuggestContract(row.contractJson)
     ))
@@ -801,15 +838,32 @@ export async function readRecoverableWorldSuggestRunV1(input: {
   return null
 }
 
+export async function recoverWorldSuggestCandidateV1(input: {
+  scope: WorkspaceScope
+  runId: number
+  authority: WorldGroupDecisionAuthorityV1
+}) {
+  const run = await readWorldSuggestRunV1(input.scope, input.runId)
+  await assertWorldGroupDecisionV1(run.snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
+  if (!run.candidate || run.intent || run.snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]?.candidateHash) {
+    throw new Error('没有可恢复为待审的世界候选。')
+  }
+  return repairCandidateEventIfNeeded(input.scope, run.snapshot, run.candidate, input.authority.assertCommitAuthority)
+}
+
 async function writeFormalItems(
   scope: WorkspaceScope,
   intent: WorldSuggestAdoptionIntentV1,
   locale: LangCode,
+  snapshot: AgentRunSnapshotV1,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<void> {
   await db.transaction(
     'rw',
-    scopeTransactionTables(db.worldGroups, db.worldGroupLinks, db.storyCores),
-    async () => {
+    scopeTransactionTables(db.agentRuns, db.worldGroups, db.worldGroupLinks, db.storyCores),
+    async transaction => {
+      if (assertCommitAuthority) await assertCommitAuthority(transaction)
+      await assertWorldGroupRunWritingV1(transaction, snapshot)
       const baseline = await readBaseline(scope, locale)
       if (
         canonicalStringify(baseline.work) !== canonicalStringify(intent.candidate.workSnapshot)
@@ -839,6 +893,7 @@ async function writeFormalItems(
         || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length
         || result.written.some(written => !expectedFields.every(field => written.fields.includes(field)))
       ) throw new WorldGenerationError(locale, 'errorSuggestAdoptionRejected', undefined, { originalDiagnostic: result.skipped[0]?.reason, useOriginalChineseMessage: true })
+      if (assertCommitAuthority) await assertCommitAuthority(transaction)
     },
   )
 }
@@ -847,9 +902,11 @@ export async function adoptWorldSuggestCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes?: readonly number[]
+  authority?: WorldGroupDecisionAuthorityV1
   onDurableBoundary?: (boundary: WorldSuggestBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldSuggestCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  await assertWorldGroupDecisionV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
   const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   const state = await latestState(input.scope, input.runId, locale)
   const candidate = state.candidate
@@ -868,7 +925,7 @@ export async function adoptWorldSuggestCandidateV1(input: {
         stepId: WORLD_SUGGEST_STEP_ID_V1,
         candidateHash: candidate.candidateHash,
         reason: 'world-suggest-terminal-evidence-stale',
-      })
+      }, input.authority?.assertCommitAuthority)
       throw new WorldGenerationError(locale, 'errorSuggestReceiptStale')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
@@ -894,9 +951,11 @@ export async function adoptWorldSuggestCandidateV1(input: {
         selectedIndexes,
         formalItems,
         formalItemsHash,
+        ...(input.authority?.operationFingerprint && { operationFingerprint: input.authority.operationFingerprint }),
       }
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
-      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent })
+      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent,
+        expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: input.authority?.assertCommitAuthority })
       snapshot = saved.snapshot
       await input.onDurableBoundary?.('intent.checkpoint', snapshot)
     }
@@ -904,13 +963,13 @@ export async function adoptWorldSuggestCandidateV1(input: {
       stepId: WORLD_SUGGEST_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: WORLD_SUGGEST_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       intentHash: intent.intentHash,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[WORLD_SUGGEST_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
     throw new WorldGenerationError(locale, 'errorSuggestResumeInvalid')
@@ -921,7 +980,7 @@ export async function adoptWorldSuggestCandidateV1(input: {
     evidence = await currentEvidence(input.scope, candidate, locale, intent)
     if (!evidence.expectedMatches) {
       snapshot = await assertFreshBeforeWrite(input.scope, snapshot, candidate)
-      await writeFormalItems(input.scope, intent, locale)
+      await writeFormalItems(input.scope, intent, locale, snapshot, input.authority?.assertCommitAuthority)
       evidence = await currentEvidence(input.scope, candidate, locale, intent)
     }
     if (!evidence.expectedMatches) {
@@ -934,7 +993,7 @@ export async function adoptWorldSuggestCandidateV1(input: {
       stepId: WORLD_SUGGEST_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       adoptionHash,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
 
@@ -948,13 +1007,13 @@ export async function adoptWorldSuggestCandidateV1(input: {
       stepId: WORLD_SUGGEST_STEP_ID_V1,
       attempt: 1,
       outputHash: adoptionHash,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('step.succeeded', snapshot)
   }
   if (snapshot.projection.state === 'running') {
     snapshot = await append(input.scope, snapshot, 'verification.started', {
       verifierSetVersion: WORLD_SUGGEST_VERIFIER_SET_V1,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('verification.started', snapshot)
   }
   const postStateHash = await hashCanonicalValue({
@@ -980,7 +1039,7 @@ export async function adoptWorldSuggestCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.authority?.assertCommitAuthority)
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
 }
@@ -988,8 +1047,10 @@ export async function adoptWorldSuggestCandidateV1(input: {
 export async function rejectWorldSuggestCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: WorldGroupDecisionAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  await assertWorldGroupDecisionV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
   const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
   const { candidate, intent } = await latestState(input.scope, input.runId, locale)
   assertCandidateTarget(input.scope, snapshot, candidate)
@@ -998,18 +1059,22 @@ export async function rejectWorldSuggestCandidateV1(input: {
     stepId: WORLD_SUGGEST_STEP_ID_V1,
     candidateHash: candidate.candidateHash,
     decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-world-suggest' })
+  }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-world-suggest',
+    operationFingerprint: input.authority?.operationFingerprint }, input.authority?.assertCommitAuthority)
 }
 
 export async function abandonWorldSuggestRunV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: WorldGroupDecisionAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
-  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  const { snapshot } = await readWorldSuggestRunV1(input.scope, input.runId)
   const locale = readWorldInstructionLocaleV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, 'world-origin.world-suggest')
-  if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
+  await assertWorldGroupDecisionV1(snapshot, WORLD_SUGGEST_STEP_ID_V1, input.authority)
+  if (!['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new WorldGenerationError(locale, 'errorSuggestNotAbandonable')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-world-suggest' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-world-suggest',
+    operationFingerprint: input.authority?.operationFingerprint }, input.authority?.assertCommitAuthority)
 }

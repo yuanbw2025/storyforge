@@ -7,11 +7,12 @@ import { assertModelDispatchGuardV1, modelDispatchWasCancelledV1, ModelDispatchG
 import type { LangCode } from '../../i18n/catalog'
 import { captureStoryArcInstructionLanguageV1, restoreStoryArcInstructionsV1, assertCurrentStoryArcInstructionLanguageV1, storyArcInputGuidanceV1, type StoryArcRenderedInstructionsV1 } from '../../i18n/story-arc-generation'
 import { parseStoryArcInstructionLanguageV1, storyArcGenerationTranslatorV1, StoryArcInstructionErrorV1, STORY_ARC_NATIVE_KIND_PATTERNS_V1, type StoryArcInstructionLanguageV1 } from '../../i18n/story-arc-generation-source'
+import type { Table, Transaction } from 'dexie'
 import { buildCreativeCallEvidenceV1, checkCreativeRepairAdmissionV1, creativeRepairRefusalIssueV1 } from './creative-execution'
 import { canonRowResourceKeysV1 } from '../context-gateway/canon-provider'
 import { nanoid } from 'nanoid'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
+import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../ai/client'
 import { supportsVerifiedJsonObjectResponseV1 } from '../ai/provider-capabilities'
 import { db } from '../db/schema'
 import type {
@@ -22,12 +23,13 @@ import type {
 import { prepareGenerationNode } from '../generation/generation-node'
 import { adopt } from '../registry/adopt'
 import { assembleContext } from '../registry/assemble-context'
-import type { AssembleContextResult } from '../registry/types'
+import type { AdoptResult, AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage, StoryArc, StoryArcType, StoryCore, WorkspaceScope } from '../types'
 import { inspectStages, parseStages, parseAuthorStoryStagesV1, stringifyStages, type StoryStage } from '../types/story-arc'
 import type { StorylineCrossing, StorylineProgress } from '../types/storyline-progress'
 import {
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScope,
   scopeTransactionTables,
@@ -97,6 +99,11 @@ export interface StoryArcMutationRequestV1 {
   targetArcId?: number
   stageEvents?: StoryArcStageEventRequestV1
   instructionLanguage?: StoryArcInstructionLanguageV1
+}
+
+export interface StoryArcModelAuthorityV1 {
+  config: AIConfig
+  assertMayDispatch: () => Promise<void>
 }
 
 export interface StoryArcCopilotStageCandidate {
@@ -170,13 +177,14 @@ export interface PreparedStoryArcCopilot {
   label: string
   modelIdentity: { provider: string; model: string }
   contextGatewayExecution?: ContextGatewayExecutionV1
-  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<StoryArcRawModelResultV1>
+  runRaw: (messages: ChatMessage[], result?: ChatResult, authorize?: (config: AIConfig) => Promise<void>) => Promise<StoryArcRawModelResultV1>
 }
 
 export interface StoryArcRawModelResultV1 {
   output: string
   usage?: { inputTokens: number; outputTokens: number; totalTokens: number }
   durationMs: number
+  modelIdentity?: { provider: string; model: string }
 }
 
 export interface StoryArcCreativeRunResultV1 {
@@ -262,12 +270,13 @@ async function readSnapshot(
 async function readSnapshotForAtomicAdoption(
   scope: WorkspaceScope,
   expectedIntent: StoryCoreIntentSnapshotV1,
+  transaction?: Transaction,
 ): Promise<StoryArcCopilotSnapshot> {
+  const read = <T>(name: 'storyArcs' | 'storyCores' | 'storylineProgress' | 'storylineCrossings') => transaction
+    ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, scope, name, { owner: 'work' }) : readOwnedRows<T>(scope, name, { owner: 'work' })
   const [rows, storyCores, progress, crossings] = await Promise.all([
-    readOwnedRows<StoryArc & { ragDocumentId?: string }>(scope, 'storyArcs', { owner: 'work' }),
-    readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }),
-    readOwnedRows<StorylineProgress & { ragDocumentId?: string }>(scope, 'storylineProgress', { owner: 'work' }),
-    readOwnedRows<StorylineCrossing & { ragDocumentId?: string }>(scope, 'storylineCrossings', { owner: 'work' }),
+    read<StoryArc & { ragDocumentId?: string }>('storyArcs'), read<StoryCore>('storyCores'),
+    read<StorylineProgress & { ragDocumentId?: string }>('storylineProgress'), read<StorylineCrossing & { ragDocumentId?: string }>('storylineCrossings'),
   ])
   const storyCore = storyCores.sort((left, right) => (right.updatedAt ?? 0) - (left.updatedAt ?? 0))[0] ?? null
   const currentIntentIdentity = {
@@ -1047,6 +1056,7 @@ export async function runStoryArcCreativeReliabilityV1(input: {
   budget: AgentTeamBudgetTracker
   qualityMode: CreativeQualityModeV1
   assertBeforeModelCall?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig, callIndex: 0 | 1) => Promise<void>
   validate?: (candidates: StoryArcCopilotCandidate[]) => Promise<GenerationGateIssue[]> | GenerationGateIssue[]
 }): Promise<StoryArcCreativeRunResultV1> {
   const language = input.prepared.input.mutation.instructionLanguage
@@ -1065,8 +1075,11 @@ export async function runStoryArcCreativeReliabilityV1(input: {
   const firstMessages = input.prepared.prepared.messages
   const dispatchResult = (): ChatResult | undefined => input.assertBeforeModelCall
     ? { beforeModelDispatch: input.assertBeforeModelCall } : undefined
-  const runRaw = (messages: ChatMessage[], result?: ChatResult) => result
-    ? input.prepared.runRaw(messages, result) : input.prepared.runRaw(messages)
+  const runRaw = (messages: ChatMessage[], callIndex: 0 | 1, result?: ChatResult) => {
+    const authorize = input.authorizeModelDispatch
+    if (authorize) return input.prepared.runRaw(messages, result, config => authorize(config, callIndex))
+    return result ? input.prepared.runRaw(messages, result) : input.prepared.runRaw(messages)
+  }
   if (input.assertBeforeModelCall) await input.assertBeforeModelCall()
   const firstReservation = input.budget.reserveCall({
     label: t('callGenerate'),
@@ -1076,7 +1089,7 @@ export async function runStoryArcCreativeReliabilityV1(input: {
   let first: StoryArcRawModelResultV1
   const firstDispatch = dispatchResult()
   try {
-    first = await runRaw(firstMessages, firstDispatch)
+    first = await runRaw(firstMessages, 0, firstDispatch)
     input.budget.settleCall(firstReservation, first.output)
   } catch (error) {
     if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(firstDispatch)) input.budget.releaseUnsentCall(firstReservation)
@@ -1087,7 +1100,7 @@ export async function runStoryArcCreativeReliabilityV1(input: {
     callIndex: 1,
     purpose: 'generate',
     messages: firstMessages,
-    modelIdentity: input.prepared.modelIdentity,
+    modelIdentity: first.modelIdentity ?? input.prepared.modelIdentity,
     result: first,
   })]
   let outcome = storyArcCreativeParseOutcomeV1(
@@ -1144,13 +1157,13 @@ export async function runStoryArcCreativeReliabilityV1(input: {
     let repairRefused = false
     const repairDispatch = dispatchResult()
     try {
-      repaired = await runRaw(repairMessages, repairDispatch)
+      repaired = await runRaw(repairMessages, 1, repairDispatch)
       input.budget.settleCall(reservation, repaired.output)
       calls.push(await buildCreativeCallEvidenceV1({
         callIndex: 2,
         purpose: 'repair',
         messages: repairMessages,
-        modelIdentity: input.prepared.modelIdentity,
+        modelIdentity: repaired.modelIdentity ?? input.prepared.modelIdentity,
         result: repaired,
       }))
       const next = storyArcCreativeParseOutcomeV1(
@@ -1300,6 +1313,12 @@ function toStoredStages(
   })
 }
 
+interface StoryArcAuthoringAdoptionAuthorityV1 {
+  tables: readonly Table[]
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(rows: StoryArc[], adopted: AdoptResult, transaction: Transaction): Promise<void>
+}
+
 async function adoptCandidates(input: {
   projectId: number
   scope?: WorkspaceScope
@@ -1309,20 +1328,27 @@ async function adoptCandidates(input: {
   mutation?: StoryArcMutationRequestV1
   producerRunId?: number
   producerCandidateHash?: string
+  assertCommitAuthority?: () => Promise<void>
+  authority?: StoryArcAuthoringAdoptionAuthorityV1
 }): Promise<{ writtenCount: number; ids: number[] }> {
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const mutation = input.mutation ?? { operation: 'create' }
+  const { authority } = input
+  if (authority && mutation.operation !== 'create') throw new Error('画布故事线采纳只接受新增候选。')
   return db.transaction('rw', scopeTransactionTables(
     db.storyArcs,
     db.storyCores,
     db.storylineProgress,
     db.storylineCrossings,
     db.agentRuns,
-  ), async () => {
+    ...(authority?.tables ?? []),
+  ), async transaction => {
+    await authority?.assertCurrent(transaction)
+    await input.assertCommitAuthority?.()
     // Do not run WebCrypto in the IndexedDB write transaction. The transactional
     // reader compares the exact intent identity/values and then reuses the
     // already verified frozen hash, keeping stale validation and adoption atomic.
-    const current = await readSnapshotForAtomicAdoption(scope, input.snapshot.storyIntent)
+    const current = await readSnapshotForAtomicAdoption(scope, input.snapshot.storyIntent, authority && transaction)
     if (current.serialized !== input.snapshot.serialized) throw new StoryArcCopilotStaleError()
     const issues = candidateIssues(input.candidates, current, 'mixed', mutation)
       .filter(issue => issue.code !== 'story-arc-kind-mismatch')
@@ -1362,6 +1388,7 @@ async function adoptCandidates(input: {
         stages: stringifyStages(storedStages),
         validStageIds: storedStages.map(stage => stage.id),
       })
+      await input.assertCommitAuthority?.()
       return { writtenCount: 1, ids: [target.id] }
     }
     const result = await adopt({
@@ -1377,7 +1404,7 @@ async function adoptCandidates(input: {
         stages: stringifyStages(toStoredStages(candidate)),
         ...projectionMetadata,
       })),
-    })
+    }, authority && { transaction, bindStoryArcCreationTransaction: true })
     if (
       result.written.length !== input.candidates.length
       || result.unknown.length
@@ -1385,6 +1412,17 @@ async function adoptCandidates(input: {
       || result.fkErrors.length
       || result.skipped.length
     ) throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_01cc15126dc1fbc8761c94e6", `故事线候选只写入 ${sfErrorP0}/${sfErrorP1} 项，已回滚。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(result.written.length)}`, `${(input.candidates.length)}`)
+    if (authority) {
+      const table = transaction.table<StoryArc, number>(db.storyArcs.name)
+      const rows = await table.bulkGet(result.written.map(row => row.id))
+      if (rows.some(row => !row || row.projectId !== scope.projectId || row.workId !== scope.workId
+        || (row.worldGroupId ?? null) !== input.worldGroupId)
+        || input.candidates.some(candidate => !rows.some(row => row && storyArcCandidateMatchesRowV1(candidate, row)))) {
+        throw new Error('未能回读原作品中新增的故事线及各阶段。')
+      }
+      await authority.record(rows as StoryArc[], result, transaction)
+    }
+    await input.assertCommitAuthority?.()
     return { writtenCount: result.written.length, ids: result.written.map(row => row.id) }
   })
 }
@@ -1398,6 +1436,8 @@ export async function adoptRestoredStoryArcCandidate(input: {
   producerRunId?: number
   producerCandidateHash?: string
   mutation?: StoryArcMutationRequestV1
+  assertCommitAuthority?: () => Promise<void>
+  authority?: StoryArcAuthoringAdoptionAuthorityV1
 }): Promise<{ writtenCount: number; ids: number[] }> {
   return adoptCandidates({
     ...input,
@@ -1429,6 +1469,14 @@ export function storyArcCandidateMatchesRowV1(
   })
 }
 
+export function storyArcModelRouteV1(input: { projectId: number; routingCategory?: string;
+  generationOverrides?: { temperature?: number; maxTokens?: number } }): AICallMeta {
+  return { category: input.routingCategory ?? 'agent.outline.story-arcs', projectId: input.projectId, contextOverflowPolicy: 'reject', configOverrides: {
+    ...(input.generationOverrides?.maxTokens != null ? { maxTokens: input.generationOverrides.maxTokens } : {}),
+    temperature: input.generationOverrides?.temperature ?? 0.55,
+  } }
+}
+
 export async function prepareStoryArcCopilot(
   input: {
     locale?: LangCode
@@ -1441,6 +1489,7 @@ export async function prepareStoryArcCopilot(
     routingCategory?: string
     contextProfile?: AgentContextProfile
     configOverride?: AIConfig
+    modelAuthority?: StoryArcModelAuthorityV1
     generationOverrides?: { temperature?: number; maxTokens?: number }
     contextCompressionRuntime?: AgentContextCompressionRuntimeV1
     inheritedAssumptions?: readonly CreativeAssumptionV1[]
@@ -1485,7 +1534,7 @@ export async function prepareStoryArcCopilot(
   }
   if (mutation.stageEvents) readStoryArcStageEventTargetV1(before, mutation)
   const routingCategory = input.routingCategory ?? 'agent.outline.story-arcs'
-  const config = input.configOverride ?? resolveRequestConfig(
+  const config = input.modelAuthority?.config ?? input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
     { category: routingCategory },
   ).config
@@ -1621,7 +1670,8 @@ export async function prepareStoryArcCopilot(
     signal: input.signal,
     ...(instructionResources ? { instructionResources } : {}),
   }
-  const runRaw = async (messages: ChatMessage[], result: ChatResult = {}): Promise<StoryArcRawModelResultV1> => {
+  const route = storyArcModelRouteV1({ projectId: input.projectId, routingCategory, generationOverrides: input.generationOverrides })
+  const runRaw: PreparedStoryArcCopilot['runRaw'] = async (messages, result = {}, authorize) => {
     if (language) {
       const previous = result.beforeModelDispatch
       result.beforeModelDispatch = async () => { await previous?.(); await assertCurrentStoryArcInstructionLanguageV1(language) }
@@ -1637,28 +1687,21 @@ export async function prepareStoryArcCopilot(
       }
     }
     const startedAt = Date.now()
+    if (input.modelAuthority) result.beforeModelDispatch = input.modelAuthority.assertMayDispatch
+    const resolution = authorize ? resolveRequestConfig(config, route) : undefined
+    if (authorize && resolution) {
+      const upstream = result.beforeModelDispatch
+      result.beforeModelDispatch = async () => { await upstream?.(); await authorize(resolution.config) }
+      if (dependencies.runAI) throw new Error('授权的故事线节点需要可核验的模型连接。')
+    }
     const output = dependencies.runAI
       ? await dependencies.runAI(messages)
-      : await chat(messages, config, {
-          category: routingCategory,
-          projectId: input.projectId,
-          // B20a: only an explicit author limit caps the wire output; without
-          // one, dispatch follows the bound connection's evidenced capacity
-          // (the old fixed 10k application quota is gone). The team-budget
-          // reservation (runStoryArcCreativeReliabilityV1) stays a forecast.
-          configOverrides: {
-            ...(input.generationOverrides?.maxTokens != null
-              ? { maxTokens: input.generationOverrides.maxTokens }
-              : {}),
-            temperature: input.generationOverrides?.temperature ?? 0.55,
-          },
-          contextOverflowPolicy: 'reject',
-        }, input.signal, result, supportsVerifiedJsonObjectResponseV1(config.provider)
-          ? { responseFormat: 'json_object' }
-          : undefined)
+      : await chat(messages, config, route, input.signal, result,
+        supportsVerifiedJsonObjectResponseV1(resolution?.config.provider ?? config.provider) ? { responseFormat: 'json_object' } : undefined, resolution)
     return {
       output,
       ...(result.usage ? { usage: result.usage } : {}),
+      ...(resolution && { modelIdentity: { provider: resolution.config.provider, model: resolution.config.model } }),
       durationMs: Math.max(0, Date.now() - startedAt),
     }
   }

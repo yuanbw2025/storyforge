@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type FocusEventHandler, type ReactNode, type RefObject } from 'react'
 import {
-  clampInputAreaBoxV1, isInputAreaLayoutKeyV1, readInputAreaBoxV1, normalizeInputAreaDesiredBoxV1, saveInputAreaBoxV1,
+  clampInputAreaBoxV1, onInputAreaResizeV1, isInputAreaLayoutKeyV1, readInputAreaBoxV1, normalizeInputAreaDesiredBoxV1, saveInputAreaBoxV1,
   type InputAreaBoundsV1, type InputAreaDesiredBoxV1, type InputAreaLayoutOptionsV1,
 } from '../../lib/input-area-layout'
 import { parseCssPixels } from './textarea-scroll'
@@ -67,6 +67,11 @@ export default function ResizableInputArea({ options, children, autoHeight, onEx
     desiredRef.current = box
     setDesired(previous => sameBox(previous, box) ? previous : box)
   }, [])
+  useEffect(() => onInputAreaResizeV1(key => {
+    if (key !== persistKey() || drag.current || pendingPersist.current) return
+    const preference = readInputAreaBoxV1(key)
+    if (preference.persistable) updateDesired(preference.box)
+  }), [persistKey, updateDesired])
   const finishDrag = useCallback((cancel: boolean, update = true) => {
     const active = drag.current
     if (!active) return

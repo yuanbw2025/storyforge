@@ -26,9 +26,9 @@ const reviewedConsumers={
   {path:'src/i18n/chat-action-instructions.ts',sha256:'017c75b11e4a7aec4beb52252d5cff201ed309a5d8e3cdcdf41bd9defd8b8510'},
   {path:'src/i18n/runtime-instructions.ts',sha256:'d9a7034cc97aa7dac79f1f747fdf9e636fa293e7cf14b95f2ff6ac450b4f20ea'},
   {path:'src/i18n/chat-review-instructions.ts',sha256:'7208db2bd9af6762cfe7058e0814d5d7e0ef89fc42b47df9626ade0de2c1b4a5'},
-  {path:'src/lib/character-interaction/harness.ts',sha256:'1c261a30a9fd99db6346b58163c070e9dc06f52b110c41412247db380ddf6380'},
+  {path:'src/lib/character-interaction/harness.ts',sha256:'5fe79209af2edbdb8605878a0c51a40ff19226bf189a843cfc42a61c5a0cbade'},
   {path:'src/lib/character-interaction/action-choice-contract.ts',sha256:'2bddf14a3048ea76f7d53be4678c24e416ad63eafe2a1703239160c1689040a6'},
-  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'46c731c462a43e03222fd1b17ca97166a34c4d2b53a001ab07f1bf6ee76a37f4'},
+  {path:'src/lib/character-interaction/situation-harness.ts',sha256:'d7774e0aa494126d812bef92cab66a433e63e5f59f5006add30d7336cbe79416'},
   {path:'src/lib/character-interaction/action-choice-harness.ts',sha256:'912c200a152a098d8990d260593c144839858f04676aa605403832f8a069e3ca'},
   {path:'src/lib/character-interaction/action-choice-message-evidence.ts',sha256:'8b9bb9b8c4cf100388a498b897d20afce2d086a38db73c10d6f14beefa4002f9'},
  ],
@@ -61,19 +61,19 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
-    "sha256": "906c9e9cb27f43a552c2b2de75d6dd2f951640145dc1974966bcf036b3e34f53"
+    "sha256": "1207a53777da4774f8dcb65c5e58016806a379c946677fdbd23ca6f6ce77e0ca"
   },
   {
     "path": "src/lib/node-authoring/executor.ts",
-    "sha256": "e45dfbe3cda79eb411e2a85bcfda0758e8a181e2c0ea33a993992f0bb352a576"
+    "sha256": "ec76cc5fe89e6b3657778d734884d5165d7d7bea2601516fb8076d6fa7ce0e29"
   },
   {
     "path": "src/lib/node-authoring/domain-execution.ts",
-    "sha256": "4548409b9a6852b5ddcd2e3d0c0c971323db60b34299d33ee4efff05c408bf6a"
+    "sha256": "0066be9dd6372453e90375bb3f016f40e43d42a8ca5af6e14f90fc0586f51f74"
   },
   {
     "path": "src/lib/node-authoring/field-producer.ts",
-    "sha256": "5f61eda0e1b43979310563249ac53e904de2e7e97648a9f7a48ff07b6ece26ba"
+    "sha256": "1e496471125e31852d1679302d1ddd6cd5ac984ba01da48e262a5cdcce9235d0"
   }
 ],
 
@@ -102,7 +102,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
-    "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+    "sha256": "1cd7bd3731d8c5b4389c48157d3ab59a13b7dfbdf3f94a77e88d60c3dab78041"
   },
   {
     "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
@@ -124,7 +124,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/components/text-game/TextOpenWorldScenePanel.tsx",
-    "sha256": "dc3171d9f0f1369ac62d57d398667b04b20cd7e24ab731f6db0d83c89b1e4989"
+    "sha256": "1cd7bd3731d8c5b4389c48157d3ab59a13b7dfbdf3f94a77e88d60c3dab78041"
   },
   {
     "path": "src/components/text-game/TextOpenWorldCraftingEconomyPanel.tsx",
@@ -176,7 +176,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/agent/run/history-agent-durable.ts",
-      "sha256": "956cd39988bae1fdd8c1b14e138c9609f6bcd7b0bac23fe24438d3eedd551577"
+      "sha256": "6982dcd088c36d131d78f7047c881716a98489084cdceba78dad1c485a558f3e"
     }
   ],
   "artifactCaptions": [
@@ -200,7 +200,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/components/worldview/WorldRulesPanel.tsx",
-      "sha256": "6dec65378fde9f57f5cc38703754beaeb87e18e6415cce2e17e200aa644a6cb5"
+      "sha256": "d0a1c1ea20e13e94c257d6807aecfda4045cddda0509edd51a9522492377870a"
     },
     {
       "path": "src/lib/ai/world-rules-manifest.ts",
@@ -208,7 +208,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/registry/context-sources.ts",
-      "sha256": "df2c346b8ff9bb88bbe225b62d5b463a0d36cfeb0ec08a52c815f852828adc5b"
+      "sha256": "38685ddefc4a0d28fbef0ca08ad06a78bc51da4cff185adb7be3fc24a91ac06f"
     }
   ]
 }

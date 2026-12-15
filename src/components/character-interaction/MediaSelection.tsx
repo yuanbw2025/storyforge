@@ -1,41 +1,22 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { useTranslation } from '../../i18n'
+import { projectUiFailure, projectUiMessageText, type ProjectUiMessage } from '../../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import {useEffect, useState} from 'react'
 import type {ProductBuildRecordV1, WorkspaceScope} from '../../lib/types'
 import {readCurrentChatMediaReviewV1} from '../../lib/product-production/chat-media-authority'
-import {parseChatMediaBindingsV1} from '../../lib/character-interaction/media-contract'
-import type {ChatMediaProductionDecisionV1, ChatMediaReviewSourceV1} from '../../lib/character-interaction/media-selection'
-
-/** Suggestions are presentation bindings only; a successful explicit command
- * is still required before any package may use them. */
-function suggestedBindings(source: ChatMediaReviewSourceV1) {
-  return parseChatMediaBindingsV1({schema: 'storyforge.chat-media', version: 1,
-    participants: source.interaction.profiles.flatMap(profile => {
-      const assets = source.assets.filter(asset => ['character-pose', 'character-expression'].includes(asset.kind)
-        && [profile.characterKey, profile.participantKey].includes(asset.characterTag))
-      if (!assets.length) return []
-      if (assets.length !== 1) throw new SfProjectCopyError("/source_5e82bfa6f6e0865cb149aa61", '同一角色有多张图片，需要重新检查当前制作')
-      return [{participantKey: profile.participantKey, avatarAssetKey: assets[0].assetKey, portraitAssetKey: assets[0].assetKey}]
-    }),
-    scenes: source.interaction.sceneTemplates.flatMap(scene => {
-      const assets = source.assets.filter(asset => asset.kind === 'background' && asset.sceneTag === scene.sceneKey)
-      if (!assets.length) return []
-      if (assets.length !== 1) throw new SfProjectCopyError("/source_ded06c9405016212be55fa47", '同一场景有多张背景，需要重新检查当前制作')
-      return [{sceneKey: scene.sceneKey, location: scene.location, backgroundAssetKey: assets[0].assetKey}]
-    }),
-  }, source.interaction, source.assets)
-}
+import {suggestChatMediaBindingsV1, type ChatMediaProductionDecisionV1} from '../../lib/character-interaction/media-selection'
 
 export default function MediaSelection({scope, build, disabled, onConfirm}: {
   scope: WorkspaceScope; build: ProductBuildRecordV1; disabled: boolean
   onConfirm: (decision: ChatMediaProductionDecisionV1) => void
 }) {
+  const { lang } = useTranslation()
   const identity = JSON.stringify({scope, id: build.id, buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, planHash: build.planHash})
   const [loaded, setLoaded] = useState<{identity: string; review: Awaited<ReturnType<typeof readCurrentChatMediaReviewV1>>;
     decision: ChatMediaProductionDecisionV1; urls: Record<string, string>; ready: string[]; failed: string[]} | null>(null)
-  const [failure, setFailure] = useState<{identity: string; message: string} | null>(null)
+  const [failure, setFailure] = useState<{identity: string; message: ProjectUiMessage} | null>(null)
   const current = loaded?.identity === identity ? loaded : null
   useEffect(() => {
     let active = true
@@ -43,7 +24,7 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
     void (async () => {
       const review = await readCurrentChatMediaReviewV1({scope, build})
       if (!active) return
-      const decision = {buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, sourceHash: review.sourceHash, bindings: suggestedBindings(review.source)}
+      const decision = {buildNumber: build.buildNumber, controlEpoch: build.controlEpoch, sourceHash: review.sourceHash, bindings: suggestChatMediaBindingsV1(review.source)}
       const byAsset: Record<string, string> = {}
       for (const image of review.images) {
         const url = URL.createObjectURL(new Blob([image.bytes], {type: image.asset.mimeType}))
@@ -52,7 +33,7 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
       setLoaded({identity, review, decision, urls: byAsset, ready: [], failed: []})
     })().catch(cause => {
       urls.splice(0).forEach(url => URL.revokeObjectURL(url))
-      if (active) setFailure({identity, message: cause instanceof Error ? cause.message : String(cause)})
+      if (active) setFailure({identity, message: projectUiFailure(cause)})
     })
     return () => {active = false; urls.splice(0).forEach(url => URL.revokeObjectURL(url))}
   }, [identity]) // eslint-disable-line react-hooks/exhaustive-deps -- exact Build/epoch identity; command rechecks current original bytes
@@ -64,7 +45,7 @@ export default function MediaSelection({scope, build, disabled, onConfirm}: {
   return <section className="mt-3 rounded border border-accent/40 bg-accent/5 p-4 text-xs" data-testid="chat-media-selection">
     <h3 className="font-semibold"><SfProjectMessage id="/source_6b058356ecbc76cdd5b4e6ed" /></h3>
     <p className="mt-2 text-text-muted"><SfProjectMessage id="/source_9a495582c85361f799137eb1" /></p>
-    {failure?.identity === identity && <p role="alert" className="mt-2 text-error"><SfProjectMessage id="/source_27f5080c962fd6c7819652bf" params={{p0: (failure.message)}} /></p>}
+    {failure?.identity === identity && <p role="alert" className="mt-2 text-error"><SfProjectMessage id="/source_27f5080c962fd6c7819652bf" params={{p0: projectUiMessageText(failure.message, lang)}} /></p>}
     {!current && failure?.identity !== identity && <p role="status"><SfProjectMessage id="/source_1d7bfee3abe11063000f2f07" /></p>}
     {current?.review.source.interaction.chatVisualDesign && <details className="mt-3" open><summary><SfProjectMessage id="/source_eb0068cdb9ade038adfc194a" /></summary>
       <p>{current.review.source.interaction.chatVisualDesign.style}</p>

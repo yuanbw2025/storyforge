@@ -164,7 +164,7 @@ export async function prepareProseGatewayAssemblyV1(input: {
   })
   const previous = [...sequence].reverse().find(entry => {
     const index = entry.outlineNode?.id == null ? undefined : outlineIndex.get(entry.outlineNode.id)
-    return index != null && index < targetIndex && (!taskRequestV2 || entry.worldGroupId === input.worldGroupId)
+    return index != null && index < targetIndex && entry.worldGroupId === input.worldGroupId
       && String(entry.chapter.content ?? '').trim()
   })
 
@@ -232,7 +232,15 @@ export async function prepareProseGatewayAssemblyV1(input: {
   const futureLedgerKeys = await Promise.all(futureLedgerRows.map(async ({ table, row }) => (
     (await canonRowResourceKeysV1(table, { ...row, projectId: scope.projectId }, locale)).record ?? ''
   )))
+  // Plans and their nested field/scene projections share the same canonical
+  // chapter boundary as the manuscript. Database ids are not reading order.
+  const visibleOutlineIds = new Set(outlineSequence.slice(0, targetIndex + 1)
+    .map(entry => entry.outlineNode.id).filter((id): id is number => id != null))
   const excludedRecordResourceKeys = unique([
+    ...outlines.filter(row => row.ragDocumentId && row.type === 'chapter'
+      && (row.id == null || !visibleOutlineIds.has(row.id))).map(row => `outline-node:${row.ragDocumentId}`),
+    ...details.filter(row => row.ragDocumentId && (typeof row.outlineNodeId !== 'number'
+      || !visibleOutlineIds.has(row.outlineNodeId))).map(row => `detailed-outline:${row.ragDocumentId}`),
     ...futureLedgerKeys,
     ...facts.filter(row => row.ragDocumentId && !visibleFacts.includes(row)).map(row => `fact:${row.ragDocumentId}`),
     ...knowledge.filter(row => row.ragDocumentId && !visibleKnowledge.includes(row)).map(row => `fact:${row.ragDocumentId}`),

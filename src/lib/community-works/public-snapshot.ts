@@ -29,6 +29,13 @@ export interface BookAnalysisPublicSnapshotV1 {
 
 export type CommunityPublicSnapshotV1 = NovelPublicSnapshotV1 | BookAnalysisPublicSnapshotV1
 
+export type CommunitySnapshotPreviewAccess = { publicRightsConfirmed: boolean } | { localReview: true }
+
+function assertPreviewAccess(input: CommunitySnapshotPreviewAccess) {
+  if (('localReview' in input && input.localReview === true) || ('publicRightsConfirmed' in input && input.publicRightsConfirmed === true)) return
+  throw new CommunitySharingError('errorRights')
+}
+
 function requireUniqueIds(ids: readonly number[], key: 'errorChapterIds' | 'errorChunkIndices'): void {
   if (ids.length === 0 || new Set(ids).size !== ids.length || ids.some(id => !Number.isSafeInteger(id) || id < 0)) {
     throw new CommunitySharingError(key)
@@ -47,10 +54,9 @@ export function projectSelectedNovelV1(input: {
   selectedChapterIds: readonly number[]
   includeDescription?: boolean
   includeGenres?: boolean
-  publicRightsConfirmed: boolean
-}): NovelPublicSnapshotV1 {
+} & CommunitySnapshotPreviewAccess): NovelPublicSnapshotV1 {
   const { work, chapters, ownedOutlineNodeIds, selectedChapterIds } = input
-  if (!input.publicRightsConfirmed) throw new CommunitySharingError('errorRights')
+  assertPreviewAccess(input)
   if (work.kind !== 'novel' || !work.id) throw new CommunitySharingError('errorNovelWork')
   requireUniqueIds(selectedChapterIds, 'errorChapterIds')
 
@@ -84,12 +90,11 @@ export function projectSelectedBookAnalysisV1(input: {
   selectedChunkIndices: readonly number[]
   selectedDimensions: readonly FictionDimension[]
   authorCommentary: string
-  publicRightsConfirmed: boolean
   /** Owned default for newly created snapshot content; legacy callers retain the canonical label. */
   partLabel?: (ordinal: number) => string
-}): BookAnalysisPublicSnapshotV1 {
+}& CommunitySnapshotPreviewAccess): BookAnalysisPublicSnapshotV1 {
   const { reference, run, chunks, selectedChunkIndices, selectedDimensions } = input
-  if (!input.publicRightsConfirmed) throw new CommunitySharingError('errorRights')
+  assertPreviewAccess(input)
   if (!reference.id || !run.id || run.referenceId !== reference.id || run.projectId !== reference.projectId || run.workId !== reference.workId) {
     throw new CommunitySharingError('errorAnalysisOwner')
   }

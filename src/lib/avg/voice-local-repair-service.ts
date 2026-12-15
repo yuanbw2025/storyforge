@@ -5,7 +5,7 @@ import { assertRecordInScope, scopeTransactionTables } from '../workspace/scope'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import { readProductProductionDetailsV1 } from '../product-production/service'
-import { readAvgDraftV1 } from './draft-service'
+import { readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from './draft-service'
 import { saveAvgAuthorWorkspaceV1 } from './editor-service'
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { readAvgAdoptedGeneratedVoice } from './generated-voice-source'
@@ -22,10 +22,12 @@ const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) ===
 
 /** An explicit editable proposal based on the displayed frozen preview.
  * No request, Build, candidate, Blob, adoption or old-version rewrite occurs. */
-export async function saveAvgVoiceLocalRepairDraftV2(input: {
+type AvgVoiceLocalRepairDraftInputV2 = {
   scope: WorkspaceScope; expectedDraftRevision: number; expectedBuildId: number; expectedBuildRevision: number
   expectedPreviewHash: string; assetKey: string; recipe: AvgAudioProcessingRecipe
-}) {
+}
+
+export async function prepareAvgVoiceLocalRepairDraftV2(input: AvgVoiceLocalRepairDraftInputV2) {
   const draft = await readAvgDraftV1(input.scope), workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   if (draft.revision !== input.expectedDraftRevision || !draft.productionId) throw new SfProjectCopyError("/source_b80f3becca2f41f7b9fb5325", '[avg-voice-repair] 返修草稿或制作指针已变化')
   if (workspace.voiceProduction || workspace.mediaBatch || workspace.soundProduction) throw new SfProjectCopyError("/source_aa1a2b9840ea956dfdf37928", '[avg-voice-repair] 请先明确结束原媒资批次，再保存单句返修要求')
@@ -67,21 +69,26 @@ export async function saveAvgVoiceLocalRepairDraftV2(input: {
   workspace.basePreviewHash = parent.previewHash
   workspace.voiceProduction = await encodeAvgVoiceDraftV1(voice)
   workspace.voiceProcessing = processing; workspace.voiceLocalRepair = repair
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
+  return { draft, workspace, parent, production: details.production, selected, processing, repair }
+}
+
+export async function saveAvgVoiceLocalRepairDraftV2(input: AvgVoiceLocalRepairDraftInputV2, authority?: AvgDraftCommitAuthorityV1) {
+  const { draft, workspace, parent, production: approvedProduction } = await prepareAvgVoiceLocalRepairDraftV2(input)
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
     const current = await readAvgDraftV1(input.scope), production = await db.productProductions.get(draft.productionId!), build = await db.productBuilds.get(parent.id!)
     if (current.revision !== draft.revision || current.productionId !== draft.productionId || !production || !build
-      || production.stateRevision !== details.production.stateRevision || production.currentBuildNumber !== parent.buildNumber
+      || production.stateRevision !== approvedProduction.stateRevision || production.currentBuildNumber !== parent.buildNumber
       || build.stateRevision !== parent.stateRevision || build.previewHash !== parent.previewHash || build.manifestHash !== parent.manifestHash) {
       throw new SfProjectCopyError("/source_a7592d27b3f918e3052ec495", '[avg-voice-repair] 保存返修要求期间草稿或预览已变化')
     }
     await assertAvgMediaProductionDraftEditableV1(input.scope, current, 'voice')
-    return saveAvgAuthorWorkspaceV1(input.scope, current.revision, workspace)
+    return saveAvgAuthorWorkspaceV1(input.scope, current.revision, workspace, authority)
   })
 }
 
 /** Explicitly abandon only the editable proposal. Once the new voice has
  * replaced its old slot, use the normal retained-result workflow instead. */
-export async function clearAvgVoiceLocalRepairDraftV2(input: { scope: WorkspaceScope; expectedDraftRevision: number }) {
+export async function clearAvgVoiceLocalRepairDraftV2(input: { scope: WorkspaceScope; expectedDraftRevision: number }, authority?: AvgDraftCommitAuthorityV1) {
   const draft = await readAvgDraftV1(input.scope), workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   if (draft.revision !== input.expectedDraftRevision || !draft.productionId || !workspace.voiceLocalRepair || !workspace.voiceProduction) throw new SfProjectCopyError("/source_b258dbe7d500043f6faf31a5", '[avg-voice-repair] 本地返修要求已变化')
   await assertAvgMediaProductionDraftEditableV1(input.scope, draft, 'voice')
@@ -94,10 +101,10 @@ export async function clearAvgVoiceLocalRepairDraftV2(input: { scope: WorkspaceS
     && e.source.productionKey === workspace.voiceLocalRepair!.sourceProductionKey && same(e.source.choice, expectedChoice))
   if (!old || !source.recovery.retained.some(r => r.requirementKey === key)) throw new SfProjectCopyError("/source_4da0270befcdfc99c8e80278", '[avg-voice-repair] 已配置新配音，请保留新结果，不能还原覆盖已采用版本')
   delete workspace.voiceProduction; delete workspace.voiceProcessing; delete workspace.voiceLocalRepair
-  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
     const current = await readAvgDraftV1(input.scope)
     if (current.revision !== draft.revision || current.productionId !== draft.productionId) throw new SfProjectCopyError("/source_ca649c3e7e385d572f5ce5d4", '[avg-voice-repair] 撤销期间草稿已变化')
     await assertAvgMediaProductionDraftEditableV1(input.scope, current, 'voice')
-    return saveAvgAuthorWorkspaceV1(input.scope, current.revision, workspace)
+    return saveAvgAuthorWorkspaceV1(input.scope, current.revision, workspace, authority)
   })
 }

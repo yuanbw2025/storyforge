@@ -8,7 +8,7 @@ import {
   chat, resolveRequestConfig, describeResolvedAIRequestSettingsV1,
 } from '../ai/client'
 import { db } from '../db/schema'
-import type { WorkspaceScope, NodeRunRecord, AgentRunRecord, AgentRunEventRecord, AgentRunCheckpointRecord,
+import type { AIConfig, WorkspaceScope, NodeRunRecord, AgentRunRecord, AgentRunEventRecord, AgentRunCheckpointRecord,
   AgentRunArtifactRecordV1, ExactRunArtifactKindV1 } from '../types'
 import type { AgentRunEventPayloadByTypeV1, AgentRunEventTypeV1 } from '../types/agent-run'
 import type { AssembleContextResult } from '../registry/types'
@@ -55,6 +55,7 @@ type FieldProducerInput = {
   gateway: ContextGatewayExecutionV1 | undefined
   targetSnapshot: unknown
   assertResumeSourcesCurrent?: () => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
 }
 
 type NodeFieldPayloadV1 = WorldviewFieldCopilotCandidate | StoryCoreCopilotCandidate
@@ -292,9 +293,10 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
     }
     if (frozenResolution.config.provider === 'codex') result.onCodexRequestPrepared = onPrepared
     const originalBeforeDispatch = result.beforeModelDispatch
-    const beforeModelDispatch = fixed.assertResumeSourcesCurrent ? async () => {
+    const beforeModelDispatch = fixed.assertResumeSourcesCurrent || fixed.authorizeFieldDispatch ? async () => {
       if (originalBeforeDispatch) await originalBeforeDispatch()
-      await fixed.assertResumeSourcesCurrent!()
+      await fixed.assertResumeSourcesCurrent?.()
+      await fixed.authorizeFieldDispatch?.(frozenResolution.config, fixed.variantIndex)
     } : undefined
     if (beforeModelDispatch) result.beforeModelDispatch = beforeModelDispatch
     let raw: string

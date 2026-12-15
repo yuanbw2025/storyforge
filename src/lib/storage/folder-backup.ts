@@ -23,6 +23,7 @@ interface WindowWithFSA extends Window {
 }
 
 export interface PickFolderOptions {
+  mode?: 'read' | 'readwrite'
   /** Lets the browser remember the last picker location for this purpose. */
   id?: string
   /** Opens a relocation picker at the currently bound project folder when supported. */
@@ -34,7 +35,7 @@ export function isFSASupported(): boolean {
   return typeof window !== 'undefined' && 'showDirectoryPicker' in window
 }
 
-/** 弹出系统选择框让用户挑一个文件夹（readwrite）。取消返回 null，其它失败交由入口提示。 */
+/** 弹出系统选择框。默认请求读写；取消返回 null，其它失败由入口处理。 */
 export async function pickFolder(options: PickFolderOptions = {}): Promise<FileSystemDirectoryHandle | null> {
   const picker = (window as WindowWithFSA).showDirectoryPicker
   if (!picker) return null
@@ -98,14 +99,21 @@ export function backupFilename(workspaceUid: string): string {
   return `storyforge-uid%${encoded}.json`
 }
 
-async function readSnapshotText(handle: FileSystemDirectoryHandle, filename: string): Promise<string | null> {
+async function readSnapshotFile(handle: FileSystemDirectoryHandle, filename: string): Promise<File | null> {
   try {
     const file = await handle.getFileHandle(filename)
-    return await (await file.getFile()).text()
+    return await file.getFile()
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'NotFoundError') return null
     throw cause
   }
+}
+
+export async function readProjectFolderSnapshot(handle: FileSystemDirectoryHandle, workspaceUid: string) {
+  const file = await readSnapshotFile(handle, backupFilename(workspaceUid))
+  if (!file?.size) return null
+  assertSnapshotOwner(await file.text(), workspaceUid)
+  return file
 }
 
 function assertSnapshotOwner(text: string, workspaceUid: string): void {
@@ -125,6 +133,8 @@ function assertSnapshotOwner(text: string, workspaceUid: string): void {
 export async function writeProjectSnapshotToFolder(
   handle: FileSystemDirectoryHandle,
   projectId: number,
+  options?: { assertOriginal?: (file: File | null) => Promise<void>; assertCommitAuthority?: () => Promise<void>;
+    readBack?: (file: File) => Promise<void> },
 ): Promise<boolean> {
   const project = await db.projects.get(projectId)
   if (!project) return false
@@ -132,10 +142,13 @@ export async function writeProjectSnapshotToFolder(
   const data = await exportProjectJSON(projectId)
   if (data.project.workspaceUid !== project.workspaceUid) throw new SfProjectCopyError("/source_92852e55dfc915e8bc51cb65", '工作区身份已变化，请重新保存快照。')
   const payload = JSON.stringify(data, null, 2)
-  const original = await readSnapshotText(handle, filename)
+  const originalFile = await readSnapshotFile(handle, filename)
+  const original = originalFile ? await originalFile.text() : null
   // Creating the first writable handle can leave an empty file if the staged
   // write fails. Only this UID-specific path is eligible for the next attempt.
   if (original !== null && original !== '') assertSnapshotOwner(original, project.workspaceUid)
+  await options?.assertOriginal?.(originalFile?.size ? originalFile : null)
+  await options?.assertCommitAuthority?.()
   const fileHandle = await handle.getFileHandle(filename, { create: true })
   const writable = await fileHandle.createWritable()
   // FSA stages data until close(). Recheck the visible file after opening and
@@ -150,10 +163,16 @@ export async function writeProjectSnapshotToFolder(
     await assertUnchanged()
     await writable.write(payload)
     await assertUnchanged()
+    await options?.assertCommitAuthority?.()
     await writable.close()
   } catch (cause) {
     try { await writable.abort() } catch { /* The stream may already be closed. */ }
     throw cause
+  }
+  if (options?.readBack) {
+    const persisted = await fileHandle.getFile()
+    if (await persisted.text() !== payload) throw new Error('未能读回原样保存的工作区快照。')
+    await options.readBack(persisted)
   }
   return true
 }
@@ -163,30 +182,35 @@ export interface FolderBackupFile {
   data: ProjectExportData
 }
 
+export async function* listStoryforgeBackupFiles(handle: FileSystemDirectoryHandle) {
+  const dir = handle as unknown as {
+    entries: () => AsyncIterableIterator<[string, FileSystemHandle]>
+  }
+  for await (const [name, entry] of dir.entries()) {
+    if (entry.kind === 'file' && /^storyforge-.*\.json$/i.test(name)) {
+      yield { name, entry: entry as FileSystemFileHandle }
+    }
+  }
+}
+
 /** 读回文件夹里所有 storyforge-*.json（解析失败的单个文件跳过，不阻断）。 */
 export async function readStoryforgeBackups(
   handle: FileSystemDirectoryHandle,
 ): Promise<FolderBackupFile[]> {
   const out: FolderBackupFile[] = []
-  // entries() 是异步迭代器（FileSystemDirectoryHandle）
-  const dir = handle as unknown as {
-    entries: () => AsyncIterableIterator<[string, { kind: string; getFile: () => Promise<File> }]>
-  }
-  for await (const [name, entry] of dir.entries()) {
-    if (entry.kind === 'file' && /^storyforge-.*\.json$/i.test(name)) {
-      try {
-        const file = await entry.getFile()
-        const text = await file.text()
-        const parsed = JSON.parse(text) as ProjectExportData
-        const report = inspectProjectBackup(parsed)
-        if (!report.valid) {
-          console.warn('[folder] 跳过非当前格式的备份文件:', name, report.errors.join('；'))
-          continue
-        }
-        out.push({ name, data: parsed })
-      } catch (e) {
-        console.warn('[folder] 跳过无法解析的备份文件:', name, e)
+  for await (const { name, entry } of listStoryforgeBackupFiles(handle)) {
+    try {
+      const file = await entry.getFile()
+      const text = await file.text()
+      const parsed = JSON.parse(text) as ProjectExportData
+      const report = inspectProjectBackup(parsed)
+      if (!report.valid) {
+        console.warn('[folder] 跳过非当前格式的备份文件:', name, report.errors.join('；'))
+        continue
       }
+      out.push({ name, data: parsed })
+    } catch (e) {
+      console.warn('[folder] 跳过无法解析的备份文件:', name, e)
     }
   }
   return out

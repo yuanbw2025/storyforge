@@ -55,7 +55,8 @@ import { readWorldviewCandidateV2, parseWorldviewResponseV2, worldviewExpansionO
 import { projectLegacyCandidateVersionHistoryV1 } from '../candidate-version-history'
 import { computeMasterCandidateHashV1 } from './master-candidate-hash'
 
-const CATEGORY = 'agent.world-origin.worldview-field.v2'
+export const WORLDVIEW_FIELD_MODEL_CATEGORY_V2 = 'agent.world-origin.worldview-field.v2'
+const CATEGORY = WORLDVIEW_FIELD_MODEL_CATEGORY_V2
 const VERIFIER = 'worldview-field-terminal-v2'
 interface StateV2 {
   version: 'worldview-field-state-v2'
@@ -91,6 +92,7 @@ export interface WorldviewMasterInputV2 extends RunDurableMasterAgentInputV1 {
   onLengthPlan?: (plan: TaskLengthPlanV1) => void
   onLengthProgress?: (progress: { rounds: number; words: number; status: string }) => void
 }
+type WorldviewCandidateAuthorityV2 = { candidateHash: string; operationId: string; expectedLastSequence?: number; assertMayCommit: () => Promise<void> }
 function stepId(root: WorldviewFieldRootV2) { return `master:${root.task.id}` }
 export function isWorldviewFieldRunV2(snapshot: AgentRunSnapshotV1): snapshot is AgentRunSnapshotV1 & {contract:import('../../types/agent-run').AgentRunContractV3} {
   return snapshot.contract.version === 3 && snapshot.contract.executionBindings.length === 1
@@ -420,6 +422,7 @@ export async function runWorldviewFieldMasterV2(input: WorldviewMasterInputV2): 
     for (const text of sourceTexts) await cursor.record('source-snapshot', text)
     await cursor.record('source-snapshot', baselineText)
     const state = await savePrepared(cursor, prepared, rootRef, [])
+    await input.authority?.onRunPrepared?.(cursor.snapshot.run.id)
     await input.onTask?.(task, 'running')
     return continueWorldviewV2({ input, cursor, root, baseline, captures, state, prepared, rounds: [] })
   })
@@ -462,6 +465,7 @@ async function dispatchRound(input: {
         || final.projection.generation !== cursor.snapshot.projection.generation
         || final.projection.contractHash !== cursor.snapshot.projection.contractHash
         || final.projection.state !== 'running') throw new SfProjectCopyError("/source_707d24cac2c7327885fb6ea6", '实际运行已推进或停止，不发送原请求。')
+      await input.input.authority?.assertMayDispatch()
       input.input.signal?.throwIfAborted()
       prepared.assertCurrent()
     },
@@ -737,38 +741,49 @@ async function resumeWorldviewFieldV2(input:WorldviewMasterInputV2,read:Awaited<
 }
 /** Candidate edits are an author decision. Count and retain the complete new
  * draft; never send it to the model or erase the AI rounds. */
-export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceScope;eventId:number;draft:string}):Promise<string> {
+export async function reviseWorldviewMasterCandidateV2(input:{scope:WorkspaceScope;eventId:number;draft:string;authority?:WorldviewCandidateAuthorityV2}):Promise<string> {
   const event=await db.agentEvents.get(input.eventId)
   if(!event||event.durableRunId==null)throw new SfProjectCopyError("/source_19ca832238d7a62bb9bc267f", '候选已不存在。')
   const read=await restoreWorldviewFieldMasterV2(input.scope,event.durableRunId)
   const previous=read.candidates.find(item=>item.event.id===input.eventId)
-  if(!previous)throw new SfProjectCopyError("/source_ebcc7435a003928b55c4f4b1", '候选不属于原运行。')
+  if(!previous||input.authority&&previous.payload.candidateHash!==input.authority.candidateHash
+    ||input.authority?.expectedLastSequence!==undefined&&read.snapshot.projection.lastSequence!==input.authority.expectedLastSequence)throw new SfProjectCopyError("/source_456e7110080092d1587f95b2", '候选不属于原运行或已变化。')
   const candidate=readWorldviewCandidateV2(read.root,input.draft)
   if(candidate.field!==read.root.task.targetField)throw new SfProjectCopyError("/source_256a171fec67c9994e2f13df", '作者编辑不能改写其他字段。')
   const observation=observeAuthorLengthV1({plan:read.root.lengthPlan,text:worldviewTargetTextV2(candidate.value),representation:'plain-text',candidateKind:'complete-replacement',
     baseline:{text:worldviewTargetTextV2(read.baseline.values[candidate.field]),representation:'plain-text'}})
   const cursor=new CursorV2(input.scope,read.snapshot)
-  const draftRef=await cursor.record('tool-result',input.draft)
   const {candidateHash:_old,...body}=previous.payload
-  const payload={...body,worldviewFieldV2:{...body.worldviewFieldV2!,draftRef,lengthObservation:observation,disposition:'author-edited' as const,reason:worldFieldGenerationTranslator(read.root.task.worldviewFieldPromptV2.instructionLanguage?.locale ?? 'zh-CN')('reason_authorEdited')}}
-  const candidateHash=await hashCanonicalValue({draft:input.draft,payload})
-  const encoded=JSON.stringify({...payload,candidateHash})
-  await cursor.write(async expected=>withAgentRunMutationLockV1(expected.run.id,()=>db.transaction('rw',
-    agentRunScopeTransactionTablesV1(expected.run.id,db.agentRuns,db.agentRunEvents,db.agentEvents),async()=>{
-      let snapshot=await readVerifiedAgentRunInTransactionV1(input.scope,expected.run.id)
+  return cursor.write(expected=>withAgentRunMutationLockV1(expected.run.id,()=>db.transaction('rw',
+    agentRunScopeTransactionTablesV1(expected.run.id,db.agentRuns,db.agentRunEvents,db.agentRunArtifacts,db.agentEvents,...(input.authority?[db.agentConversations]:[])),async transaction=>{
+      const current=await readVerifiedAgentRunInTransactionV1(input.scope,expected.run.id)
       const actual=await db.agentEvents.get(input.eventId)
-      if(snapshot.projection.lastSequence!==expected.projection.lastSequence||actual?.payload!==event.payload||actual.content!==event.content)throw new SfProjectCopyError("/source_0c8c6131ca07008312803388", '候选被其他页面修改；不覆盖。')
-      snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'candidate.revised',{stepId:stepId(read.root),attempt:1,
+      if(current.projection.lastSequence!==expected.projection.lastSequence||actual?.payload!==event.payload||actual.content!==event.content)throw new SfProjectCopyError("/source_0c8c6131ca07008312803388", '候选被其他页面修改；不覆盖。')
+      if(input.authority)await Dexie.Promise.resolve(input.authority.assertMayCommit())
+      const saved=await Dexie.Promise.resolve(recordAgentRunArtifactV1({scope:input.scope,runId:expected.run.id,expectedLastSequence:current.projection.lastSequence,
+        artifactKind:'tool-result',content:input.draft,transaction}))
+      const draftRef:WorldviewExactRefV2={artifactKind:'tool-result',contentHash:saved.artifact.contentHash,byteLength:saved.artifact.byteLength}
+      const payload={...body,worldviewFieldV2:{...body.worldviewFieldV2!,draftRef,lengthObservation:observation,disposition:'author-edited' as const,reason:'作者已编辑；显示实测字数，采用仍由作者决定。'}}
+      const candidateHash=await Dexie.waitFor(hashCanonicalValue({draft:input.draft,payload}))
+      const encoded=JSON.stringify({...payload,candidateHash})
+      const snapshot=await appendPrivilegedAgentRunEventInTransactionV1(saved.snapshot,localEvent(saved.snapshot,'candidate.revised',{stepId:stepId(read.root),attempt:1,
         previousCandidateHash:previous.payload.candidateHash!,candidateHash}))
       await db.agentEvents.update(input.eventId,{content:input.draft,payload:encoded})
-      return {snapshot,value:undefined}
+      if(input.authority){
+        await Dexie.Promise.resolve(appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,
+          conversationId:read.root.conversationId,durableRunId:expected.run.id,kind:'task',content:'作者已编辑世界基座候选。',
+          payload:{candidateEventId:input.eventId,decision:'revised',candidateHash,operationId:input.authority.operationId}}))
+        await Dexie.Promise.resolve(input.authority.assertMayCommit())
+      }
+      return {snapshot,value:encoded}
     })))
-  return encoded
 }
-export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope }):Promise<MasterAgentCandidateAdoptionResultV1> {
+export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope; authority?:WorldviewCandidateAuthorityV2 }):Promise<MasterAgentCandidateAdoptionResultV1> {
   const read=await restoreWorldviewFieldMasterV2(input.scope,input.runId)
   const candidate=read.candidates.find(item=>item.event.id===input.candidateEventId)
-  if(!candidate||input.worldGroupId!==undefined&&input.worldGroupId!==read.root.worldGroupId)throw new SfProjectCopyError("/source_5ce2cb03106c55caea1f4418", '作者采用目标不匹配。')
+  if(!candidate||input.worldGroupId!==undefined&&input.worldGroupId!==read.root.worldGroupId
+    ||input.authority&&candidate.payload.candidateHash!==input.authority.candidateHash
+    ||input.authority?.expectedLastSequence!==undefined&&read.snapshot.projection.lastSequence!==input.authority.expectedLastSequence)throw new SfProjectCopyError("/source_5ce2cb03106c55caea1f4418", '作者采用目标不匹配。')
   const step=read.snapshot.projection.steps[stepId(read.root)]
   if(step?.adoptionHash)return {message:'该候选已采用。',adoptionHash:step.adoptionHash,snapshot:read.snapshot}
   const metadata=candidate.payload.worldviewFieldV2!
@@ -783,6 +798,7 @@ export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidate
       let current=await Dexie.Promise.resolve(readVerifiedAgentRunInTransactionV1(input.scope,input.runId))
       const actual=await db.agentEvents.get(input.candidateEventId)
       if(current.projection.lastSequence!==read.snapshot.projection.lastSequence||actual?.payload!==candidate.event.payload||actual.content!==candidate.draft)throw new SfProjectCopyError("/source_dfbc005b67946aa1a21b3fb1", '作者确认前候选或 Run 已变化。')
+      if(input.authority)await Dexie.Promise.resolve(input.authority.assertMayCommit())
       current=await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current,localEvent(current,'confirmation.recorded',{
         stepId:stepId(read.root),candidateHash:candidate.payload.candidateHash!,decision:'adopt'})))
       current=await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current,localEvent(current,'adoption.started',{
@@ -799,33 +815,45 @@ export async function adoptWorldviewMasterCandidateV2(input:MasterAgentCandidate
         stepId:stepId(read.root),candidateHash:candidate.payload.candidateHash!,adoptionHash})))
       current=await Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(current,localEvent(current,'step.succeeded',{stepId:stepId(read.root),attempt:1,outputHash:adoptionHash})))
       await Dexie.Promise.resolve(appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,conversationId:read.root.conversationId,durableRunId:input.runId,
-        kind:'confirmation',content:'作者已采用世界基座候选。',payload:{candidateEventId:input.candidateEventId,decision:'adopted',candidateHash:candidate.payload.candidateHash}}))
+        kind:'confirmation',content:'作者已采用世界基座候选。',payload:{candidateEventId:input.candidateEventId,decision:'adopted',candidateHash:candidate.payload.candidateHash,
+          ...(input.authority?{operationId:input.authority.operationId}:{})}}))
       if(!transaction.active||Dexie.currentTransaction!==transaction)throw new SfProjectCopyError("/source_feb94915d0eaa770c371e6e8", '确认日志未留在原采用事务。')
+      if(input.authority)await Dexie.Promise.resolve(input.authority.assertMayCommit())
       return current
     }))
   return {message:'已沿原字段注册表采用世界基座候选。',adoptionHash:snapshot.projection.steps[stepId(read.root)].adoptionHash!,snapshot}
 }
-export async function rejectWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope }):Promise<AgentRunSnapshotV1> {
+export async function rejectWorldviewMasterCandidateV2(input:MasterAgentCandidateAdoptionRefV1 & { scope: WorkspaceScope; authority?:WorldviewCandidateAuthorityV2 }, reason?: string):Promise<AgentRunSnapshotV1> {
   const read=await restoreWorldviewFieldMasterV2(input.scope,input.runId)
   const candidate=read.candidates.find(item=>item.event.id===input.candidateEventId)
-  if(!candidate)throw new SfProjectCopyError("/source_35de3ad0e409dad26940d5cf", '候选不存在或不属于本运行。')
+  if(!candidate||input.authority&&candidate.payload.candidateHash!==input.authority.candidateHash
+    ||input.authority?.expectedLastSequence!==undefined&&read.snapshot.projection.lastSequence!==input.authority.expectedLastSequence)throw new SfProjectCopyError("/source_2f8e79f361d03bfe914e565f", '候选不存在、不属于本运行或已变化。')
   return withAgentRunMutationLockV1(input.runId,()=>db.transaction('rw',agentRunScopeTransactionTablesV1(input.runId,
     db.agentRuns,db.agentRunEvents,db.agentConversations,db.agentEvents),async()=>{
       let snapshot=await readVerifiedAgentRunInTransactionV1(input.scope,input.runId)
       if(snapshot.projection.lastSequence!==read.snapshot.projection.lastSequence)throw new SfProjectCopyError("/source_8bd58d63382dd926a181aaf8", '候选已变化。')
+      if(input.authority)await Dexie.Promise.resolve(input.authority.assertMayCommit())
       snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'confirmation.recorded',{stepId:stepId(read.root),candidateHash:candidate.payload.candidateHash!,decision:'reject'}))
       await appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,conversationId:read.root.conversationId,durableRunId:input.runId,
-        kind:'confirmation',content:'作者已拒绝世界基座候选。',payload:{candidateEventId:input.candidateEventId,decision:'rejected'}})
-      return appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'run.cancelled',{reason:'author-rejected-worldview-field-v2'}))
+        kind:'confirmation',content:reason?.trim().slice(0,1000)||'作者已拒绝世界基座候选。',payload:{candidateEventId:input.candidateEventId,decision:'rejected',
+          ...(input.authority?{operationId:input.authority.operationId}:{})}})
+      const cancelled=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'run.cancelled',{reason:'author-rejected-worldview-field-v2'}))
+      if(input.authority)await Dexie.Promise.resolve(input.authority.assertMayCommit())
+      return cancelled
     }))
 }
+export async function isWorldviewMasterCandidateBusinessStateMatchingV2(root: WorldviewFieldRootV2, draft: string): Promise<boolean> {
+  const row = (await readOwnedRows<Worldview>(root.scope, 'worldviews', { owner: 'world' }))
+    .find(item => (item.worldGroupId ?? null) === root.worldGroupId)
+  return worldviewFieldCandidateMatchesRowV1(readWorldviewCandidateV2(root, draft), row)
+}
+
 export async function verifyWorldviewMasterV2(input:{scope:WorkspaceScope;runId:number;now?:number}):Promise<MasterAgentVerificationResultV1> {
   const read=await restoreWorldviewFieldMasterV2(input.scope,input.runId)
   if(read.snapshot.projection.state==='completed')return {accepted:true,codes:[],snapshot:read.snapshot}
   const step=read.snapshot.projection.steps[stepId(read.root)],candidate=read.candidates[0]
   if(!candidate||!step||step.status!=='succeeded'||!step.adoptionHash)return {accepted:false,codes:['run-not-ready'],snapshot:read.snapshot}
-  const row=(await readOwnedRows<Worldview>(input.scope,'worldviews',{owner:'world'})).find(item=>(item.worldGroupId??null)===read.root.worldGroupId)
-  if(!worldviewFieldCandidateMatchesRowV1(readWorldviewCandidateV2(read.root,candidate.draft),row))return {accepted:false,codes:['worldview-post-state-mismatch'],snapshot:read.snapshot}
+  if(!await isWorldviewMasterCandidateBusinessStateMatchingV2(read.root,candidate.draft))return {accepted:false,codes:['worldview-post-state-mismatch'],snapshot:read.snapshot}
   const cursor=new CursorV2(input.scope,read.snapshot)
   await cursor.append('verification.started',{verifierSetVersion:VERIFIER})
   const current=cursor.snapshot
@@ -914,7 +942,7 @@ export async function findEndableWorldviewRunV2(input:{scope:WorkspaceScope;conv
  * proves no other page is still dispatching; CAS prevents cancelling changed work.
  * Full sources/raw/drafts/receipts stay untouched, including unknown requests. */
 export async function endWorldviewMasterRunV2(input:{scope:WorkspaceScope;runId:number;conversationId:number;locale:LangCode;
-  worldGroupId:number|null;expectedLastSequence:number}):Promise<AgentRunSnapshotV1> {
+  worldGroupId:number|null;expectedLastSequence:number;authority?:{operationId:string;assertMayCommit:()=>Promise<void>}}):Promise<AgentRunSnapshotV1> {
   const before=await readAgentRunV1(input.scope,input.runId)
   if(isWorldviewImportedHistoryV2(before))throw new SfProjectCopyError("/source_a86cea274b98871ccd4f6d6f", '导入的冻结世界基座历史只读；不能结束或重新授权旧运行。')
   if(!isWorldviewFieldRunV2(before)||isWorldviewImportedHistoryV2(before)
@@ -933,12 +961,13 @@ export async function endWorldviewMasterRunV2(input:{scope:WorkspaceScope;runId:
         ||snapshot.run.conversationId!==input.conversationId||snapshot.projection.lastSequence!==input.expectedLastSequence
         ||!['planned','running','paused','recovering'].includes(snapshot.projection.state)
         ||Object.values(snapshot.projection.steps).some(step=>step.adoptionHash))throw new SfProjectCopyError("/source_1a09aa5c0eca1f706e291f45", '原任务已推进或停止，未结束新的工作；请刷新后重新确认。')
+      if(input.authority)await Dexie.Promise.resolve(input.authority.assertMayCommit())
       snapshot=await appendPrivilegedAgentRunEventInTransactionV1(snapshot,localEvent(snapshot,'run.cancelled',{reason:'author-ended-worldview-field-v2'}))
       await appendAgentEvent({scope:input.scope,projectId:input.scope.projectId,conversationId:input.conversationId,durableRunId:input.runId,
-        kind: 'message', role: 'assistant',
-        ...ownedMasterMessageV1(input.locale, [{ key: '/source_ecf9dd5dd3c49f81898a3f75', params: {} }],
-          { type: 'worldview-field-author-ended-v2', runId: input.runId }),
+        kind:'message',role:'assistant',...ownedMasterMessageV1(input.locale, [{ key:'/source_ecf9dd5dd3c49f81898a3f75',params:{} }],
+          {type:'worldview-field-author-ended-v2',runId:input.runId,...(input.authority?{operationId:input.authority.operationId}:{})}),
       })
+if(input.authority)await Dexie.Promise.resolve(input.authority.assertMayCommit())
       return snapshot
     })))
 }

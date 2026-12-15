@@ -11,6 +11,7 @@ import type { Project, WorkspaceScope } from '../../lib/types'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { coordinatePendingEditV1, flushPendingEditsV1, registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
+import { WORK_INFO_WORD_TARGET, type WorkInfoFields } from '../../lib/authoring/work-info'
 import { db } from '../../lib/db/schema'
 import { communityClientConfig } from '../../lib/community-works/client'
 import NovelSharePanel from '../community-works/NovelSharePanel'
@@ -29,11 +30,11 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
     map.get(option.group)!.push(option)
     return map
   }, new Map<string, typeof genreOptions>())), [genreOptions])
-  const { updateWorkspace, updateActiveWork } = useProjectStore()
+  const { updateActiveWork } = useProjectStore()
   const activeWork = useActiveWork(project)
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<WorkInfoFields>({
     title: '',
-    genres: [] as string[],
+    genres: [],
     description: '',
     targetWordCount: 500_000,
   })
@@ -182,7 +183,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
       await flushPendingEditsV1()
       if (next) {
         if (!await useWorldGroupStore.getState().enableMultiWorld(owner.scope)) return
-      } else await updateWorkspace(owner.scope.projectId, { enableMultiWorld: false })
+      } else await useWorldGroupStore.getState().disableMultiWorld(owner.scope)
       if (projectIdRef.current === owner.scope.projectId) {
         const latest = await db.projects.get(owner.scope.projectId)
         if (latest) onUpdate(latest)
@@ -294,7 +295,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
 
         <div>
           <label className="block text-sm text-text-secondary mb-1.5">{text('descriptionLabel')}</label>
-          <MarkdownDraftField key={formOwner?.scope.workId ?? 'loading'} labelKey="workDescription" value={form.description}
+          <MarkdownDraftField key={formOwner?.scope.workId ?? 'loading'} labelKey="workDescription" value={form.description} sourceScope={formOwner?.scope ?? null}
             disabled={!ownerIsActive || !activeWork || activeWork.id !== project.activeWorkId} onCommit={handleSave}>
           <CTextarea
             aria-label={text('workDescriptionLabel')}
@@ -313,9 +314,7 @@ export default function ProjectInfoPanel({ project, onUpdate }: ProjectInfoPanel
           <input
             aria-label={text('targetLabel')}
             type="range"
-            min={100000}
-            max={5000000}
-            step={100000}
+            {...WORK_INFO_WORD_TARGET}
             value={form.targetWordCount}
             onChange={(e) => changeForm({ ...formRef.current, targetWordCount: Number(e.target.value) })}
             className="w-full accent-accent"

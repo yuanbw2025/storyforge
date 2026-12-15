@@ -5,11 +5,13 @@ import { validateAuthoringGraph, type AuthoringGraphIssue } from './graph'
 import { compileWorkflowGraph } from '../workflow/graph'
 import type { PromptWorkflow, SaveTarget } from '../types/workflow'
 import { db } from '../db/schema'
+import type { Table, Transaction } from 'dexie'
 import { resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { canonicalStringify } from '../agent/run/hash'
 import type { LangCode } from '../../i18n/catalog'
 import { translateWorkflowUi, workflowFailureText, WorkflowUiError, type WorkflowUiKey } from '../../i18n/workflow-ui'
 import { prepareBuiltinWorkflowLocale, resolveBuiltinWorkflow } from '../../i18n/builtin-workflows'
+import type { NodeFlow, WorkspaceScope } from '../types'
 
 function sameTarget(template: AuthoringNodeTemplate, target: SaveTarget | undefined): boolean {
   if (!target) return true
@@ -164,21 +166,40 @@ export function previewLegacyWorkflowMigrationV1(workflow: PromptWorkflow, local
   return result()
 }
 
-/** Copy only. Compare the raw source for CAS; localize only the new author's copy. */
-export async function migrateLegacyWorkflowV1(workflow: PromptWorkflow, projectId: number, worldGroupId: number | null, locale: LangCode = 'zh-CN') {
+export interface LegacyWorkflowMigrationAuthorityV1 {
+  signal: AbortSignal
+  transactionTables: Table[]
+  assertCurrent: (scope: WorkspaceScope, transaction: Transaction) => Promise<void>
+  record: (saved: NodeFlow & { id: number }, transaction: Transaction) => Promise<void>
+}
+
+/** Copy only. Never remove or rewrite a legacy template, run output, or Canon record. */
+export async function migrateLegacyWorkflowV1(workflow: PromptWorkflow, projectId: number, worldGroupId: number | null,
+  authority?: LegacyWorkflowMigrationAuthorityV1, locale: LangCode = 'zh-CN') {
   const original = structuredClone(workflow)
   const scope = await resolveScope({ projectId })
   await prepareBuiltinWorkflowLocale(locale)
   const view = resolveBuiltinWorkflow(original, locale)
   const preview = previewLegacyWorkflowMigrationV1(view, locale)
   if (preview.failures.length) throw new WorkflowUiError('graphInvalid', undefined, preview.failures)
-  return db.transaction('rw', scopeTransactionTables(db.promptWorkflows, db.nodeFlows), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.promptWorkflows, db.nodeFlows, ...(authority?.transactionTables ?? [])), async transaction => {
     if (original.id == null || canonicalStringify(await db.promptWorkflows.get(original.id)) !== canonicalStringify(original)) throw new WorkflowUiError('conversion_changed')
     if (canonicalStringify(await resolveScope({ projectId })) !== canonicalStringify(scope)) throw new WorkflowUiError('conversion_scope')
-    const now = Date.now()
-    return db.nodeFlows.add(stampNewRecord(scope, 'nodeFlows', { projectId, worldGroupId,
-      name: translateWorkflowUi(locale, 'conversion_name', { name: view.name }),
+    const abort = () => transaction.abort()
+    authority?.signal.addEventListener('abort', abort, { once: true })
+    try {
+      await authority?.assertCurrent(scope, transaction)
+      const now = Date.now()
+      const row = stampNewRecord(scope, 'nodeFlows', { projectId, worldGroupId,
+        name: translateWorkflowUi(locale, 'conversion_name', { name: view.name }),
       description: translateWorkflowUi(locale, 'conversion_description', { id: original.id, description: view.description }),
-      graphJson: JSON.stringify(preview.graph), createdAt: now, updatedAt: now }, { owner: 'work' }))
+        graphJson: JSON.stringify(preview.graph), createdAt: now, updatedAt: now }, { owner: 'work' })
+      const id = await db.nodeFlows.add(row)
+      await authority?.record({ ...row, id }, transaction)
+      await authority?.assertCurrent(scope, transaction)
+      return id
+    } finally {
+      authority?.signal.removeEventListener('abort', abort)
+    }
   })
 }

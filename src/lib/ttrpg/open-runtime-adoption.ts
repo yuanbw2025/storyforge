@@ -22,7 +22,7 @@ export async function finalizeTtrpgOpenRuntimeAdoptionV1(input: TtrpgOpenCandida
     try {
       const snapshot = await readInstanceAgentRunV1(input.scope, input.runId), call = args.call, step = snapshot.projection.steps[call.stepId]
       if (!step) throw new SfProjectCopyError("/source_a8cc8a3fc134423d72e5bb22", '[ttrpg-runtime-adoption] 运行步骤缺失')
-      const append = (type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) => appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: input.runId, type, payload, expectedLastSequence: snapshot.projection.lastSequence } as Parameters<typeof appendAgentRunEventV1>[0])
+      const append = (type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) => appendAgentRunEventV1({ scope: input.scope, assertCommitAuthority: input.assertRunCommit, productRuntimeSessionId: input.sessionId, runId: input.runId, type, payload, expectedLastSequence: snapshot.projection.lastSequence } as Parameters<typeof appendAgentRunEventV1>[0])
       // Generic adopt status contains no human identity or review claim. Actual
       // authority is in the committed runtime receipt and exact verifier artifact.
       if (!step.confirmation) { await append('confirmation.recorded', { stepId: call.stepId, candidateHash: input.candidateHash, decision: 'adopt' }); continue }

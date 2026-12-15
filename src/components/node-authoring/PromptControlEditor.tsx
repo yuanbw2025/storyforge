@@ -3,9 +3,10 @@ import { usePromptLibraryTranslation } from '../../i18n/use-prompt-library'
 import { builtinPromptView } from '../../i18n/builtin-prompts'
 import { translate } from '../../i18n/core'
 import { promptParameterValue, validatePromptParameterLabels } from '../../lib/ai/prompt-parameter-labels'
-import type { PromptTemplate } from '../../lib/types'
 import { isRetiredPromptModuleKey } from '../../lib/types/prompt'
 import type { AuthoringNodeInstance } from '../../lib/node-authoring/contracts'
+import { bindAuthoringPromptControl, editAuthoringPromptControl, readAuthoringPromptControlSnapshot,
+  type AuthoringPromptControlEdit } from '../../lib/node-authoring/prompt-control-config'
 import { usePromptStore } from '../../stores/prompt'
 import PromptFailure from '../shared/PromptFailure'
 
@@ -20,11 +21,11 @@ export default function PromptControlEditor(props: { node: AuthoringNodeInstance
     void usePromptStore.getState().init().catch(cause => { if (active) setFailure(cause) })
     return () => { active = false }
   }, [])
-  const snapshot = props.node.config.promptSnapshot as PromptTemplate | undefined
+  const snapshot = readAuthoringPromptControlSnapshot(props.node.config)
   const selectedId = String(props.node.config.templateId ?? '')
   const selected = views.find(view => String(view.original.id) === selectedId && view.template && (!snapshot || view.template.name === snapshot.name))?.template
   const value = selected ? selectedId : snapshot ? 'snapshot' : ''
-  const update = (patch: Record<string, unknown>) => props.onChange({ ...props.node.config, ...patch })
+  const update = (edit: AuthoringPromptControlEdit) => props.onChange(editAuthoringPromptControl(props.node.config, edit))
   const parameterValues = (props.node.config.parameterValues ?? {}) as Record<string, unknown>
   let parameterFailure: unknown
   try { for (const parameter of snapshot?.parameters ?? []) validatePromptParameterLabels(parameter, lang) }
@@ -32,8 +33,8 @@ export default function PromptControlEditor(props: { node: AuthoringNodeInstance
   return <section className="space-y-3 text-xs">
     <label className="block">{pt('searchNodePrompts')}<input aria-label={pt('searchNodePrompts')} value={query} onChange={event => setQuery(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>
     <label className="block">{pt('promptTemplate')}<select aria-label={pt('promptTemplate')} value={value} onChange={event => {
-      const template = views.find(item => String(item.original.id) === event.target.value)?.template
-      if (template) update({ templateId: String(template.id), promptSnapshot: structuredClone(template), promptLocale: lang, parameterValues: {}, manualValues: {} })
+      const template = templates.find(item => String(item.id) === event.target.value)
+      if (template) props.onChange(bindAuthoringPromptControl(props.node.config, template))
     }} className="mt-1 w-full rounded border border-border bg-bg-base p-2">
       <option value="">{pt('selectPrompt')}</option>
       {snapshot && !selected && <option value="snapshot">{pt('snapshotName', { name: snapshot.name })}</option>}
@@ -45,7 +46,7 @@ export default function PromptControlEditor(props: { node: AuthoringNodeInstance
       <p className="leading-5 text-text-muted">{pt('snapshotHelp')}</p>
       {parameterFailure !== undefined ? <PromptFailure cause={parameterFailure} /> : (snapshot.parameters ?? []).map(parameter => {
         const current = parameterValues[parameter.key] ?? parameter.default
-        const set = (next: unknown) => update({ parameterValues: { ...parameterValues, [parameter.key]: next } })
+        const set = (next: string | number | boolean) => update({ parameters: { [parameter.key]: next } })
         return <label key={parameter.key} className="block">{parameter.label}
           {parameter.type === 'select' ? <select aria-label={parameter.label} value={String(current)} onChange={event => set(event.target.value)} className="mt-1 w-full rounded border border-border bg-bg-base p-2">
             {!parameter.options?.includes(String(current)) && <option value={String(current)}>{String(current)}</option>}
@@ -55,10 +56,10 @@ export default function PromptControlEditor(props: { node: AuthoringNodeInstance
               : <input aria-label={parameter.label} type={parameter.type === 'text' ? 'text' : 'number'} min={parameter.min} max={parameter.max} step={parameter.step} value={String(current)} onChange={event => set(parameter.type === 'text' ? event.target.value : Number(event.target.value))} className="mt-1 w-full rounded border border-border bg-bg-base p-2" />}
         </label>
       })}
-      {(snapshot.variableBindings ?? []).filter(binding => binding.manual || binding.required).map(binding => <label key={binding.variable} className="block">{binding.label}{binding.required ? pt('requiredBinding') : ''}<textarea aria-label={pt('variableAria', { name: binding.label })} value={String((props.node.config.manualValues as Record<string, string> | undefined)?.[binding.variable] ?? '')} onChange={event => update({ manualValues: { ...(props.node.config.manualValues as Record<string, string> | undefined), [binding.variable]: event.target.value } })} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>)}
+      {(snapshot.variableBindings ?? []).filter(binding => binding.manual || binding.required).map(binding => <label key={binding.variable} className="block">{binding.label}{binding.required ? pt('requiredBinding') : ''}<textarea aria-label={pt('variableAria', { name: binding.label })} value={String((props.node.config.manualValues as Record<string, string> | undefined)?.[binding.variable] ?? '')} onChange={event => update({ variables: { [binding.variable]: event.target.value } })} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>)}
       <details><summary className="cursor-pointer">{pt('inspectNodePrompt')}</summary>
-        <label className="mt-2 block">{pt('systemPrompt')}<textarea aria-label={pt('nodeSystemAria')} rows={5} value={snapshot.systemPrompt} onChange={event => update({ promptSnapshot: { ...snapshot, systemPrompt: event.target.value } })} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>
-        <label className="mt-2 block">{pt('userPrompt')}<textarea aria-label={pt('nodeUserAria')} rows={5} value={snapshot.userPromptTemplate} onChange={event => update({ promptSnapshot: { ...snapshot, userPromptTemplate: event.target.value } })} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>
+        <label className="mt-2 block">{pt('systemPrompt')}<textarea aria-label={pt('nodeSystemAria')} rows={5} value={snapshot.systemPrompt} onChange={event => update({ system: event.target.value })} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>
+        <label className="mt-2 block">{pt('userPrompt')}<textarea aria-label={pt('nodeUserAria')} rows={5} value={snapshot.userPromptTemplate} onChange={event => update({ user: event.target.value })} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>
       </details>
     </>}
     <label className="block">{pt('supplement')}<textarea aria-label={pt('supplementAria')} value={String(props.node.config.supplement ?? '')} onChange={event => update({ supplement: event.target.value })} className="mt-1 w-full rounded border border-border bg-bg-base p-2" /></label>

@@ -5,8 +5,9 @@ import { getLang, type LangCode } from '../../../i18n'
 import { isLangCode } from '../../../i18n/catalog'
 import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
 import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
-import Dexie from 'dexie'
-import { chat } from '../../ai/client'
+import Dexie, { type Transaction } from 'dexie'
+import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
+import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import {
   buildForeshadowSuggestionMessagesV1,
   parseForeshadowSuggestionsStrictV1,
@@ -23,6 +24,7 @@ import {
   type ForeshadowSuggestionFormalItemV1,
 } from '../../foreshadow/suggestions'
 import { assembleContext } from '../../registry/assemble-context'
+import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import type { AIConfig, ChatMessage, WorkspaceScope } from '../../types'
 import { readOwnedRows } from '../../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
@@ -48,6 +50,19 @@ export const FORESHADOW_SUGGESTION_CONTEXT_SOURCE_KEYS_V1 = [
 ] as const
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
+type ForeshadowDecisionAuthority = {
+  candidateHash: string
+  lastSequence: number
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+}
+
+async function assertForeshadowDecision(snapshot: AgentRunSnapshotV1, candidateHash: string | undefined, authority?: ForeshadowDecisionAuthority) {
+  if (!authority) return
+  if (snapshot.projection.lastSequence !== authority.lastSequence || candidateHash !== authority.candidateHash) {
+    throw new ForeshadowUpstreamStaleError('伏笔候选或原运行审批位置已变化。')
+  }
+  await authority.assertCommitAuthority()
+}
 
 export interface ForeshadowSuggestionRequestV1 {
   /** Existing V1 checkpoints used the original Chinese context. */
@@ -163,6 +178,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: ForeshadowDecisionAuthority['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -170,6 +186,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    ...(assertCommitAuthority && { assertCommitAuthority }),
   } as any)
 }
 
@@ -544,6 +561,8 @@ export async function generateForeshadowSuggestionCandidateV1(input: {
   options?: RunOptions
   aiConfig?: AIConfig
   runAI?: RunAI
+  signal?: AbortSignal
+  authority?: { sourceHash: string; assertDispatch: (actual: AIConfig) => Promise<void> }
   onDurableBoundary?: (
     boundary: ForeshadowSuggestionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -552,6 +571,9 @@ export async function generateForeshadowSuggestionCandidateV1(input: {
   if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_80fccc92e72fac5a68993c21", '伏笔建议缺少 AI 配置。')
   const request = normalizedRequest(input)
   const prepared = await prepareInput(input.scope, request)
+  if (input.authority && await foreshadowSourceHash(prepared) !== input.authority.sourceHash) {
+    throw new ForeshadowUpstreamStaleError('待确认的伏笔建议来源已变化。')
+  }
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -580,20 +602,32 @@ export async function generateForeshadowSuggestionCandidateV1(input: {
     bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
   })
   let raw: string
+  const meta = { category: 'foreshadow.suggest' as const, projectId: input.scope.projectId,
+    configOverrides: { maxTokens: 0 }, contextOverflowPolicy: 'reject' as const }
+  const approvedRoute = input.authority && input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : undefined
+  const dispatch: ChatResult | undefined = input.authority && approvedRoute ? { beforeModelDispatch: async () => {
+    await input.authority!.assertDispatch(approvedRoute.config)
+    if ((await unfinishedForeshadowRunIds(input.scope)).some(id => id < snapshot.run.id)) {
+      throw new ForeshadowUpstreamStaleError('本作品另有更早的未完成伏笔建议。')
+    }
+    if (await foreshadowSourceHash(await prepareInput(input.scope, request)) !== input.authority!.sourceHash) {
+      throw new ForeshadowUpstreamStaleError('原伏笔建议来源在派发前已变化。')
+    }
+    await input.authority!.assertDispatch(approvedRoute.config)
+  } } : undefined
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
+    if (input.authority && input.runAI) throw new ModelDispatchGuardRejectedV1(new Error('受控伏笔建议须通过应用原生模型入口。'))
     raw = await (input.runAI
       ? input.runAI(prepared.messages)
-      : chat(prepared.messages, input.aiConfig!, {
-          category: 'foreshadow.suggest',
-          projectId: input.scope.projectId,
-          configOverrides: { maxTokens: 0 },
-          contextOverflowPolicy: 'reject',
-        }))
+      : chat(prepared.messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))
   } catch (error) {
-    await pauseUnsafeRun(input.scope, snapshot, 'foreshadow-suggestions-model-outcome-unknown')
+    const prevented = error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch)
+    await pauseUnsafeRun(input.scope, snapshot, prevented ? 'foreshadow-suggestions-dispatch-prevented' : 'foreshadow-suggestions-model-outcome-unknown')
     throw error
   }
+  snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
+    stepId: FORESHADOW_SUGGESTION_STEP_ID_V1, attempt: 1, artifactKind: 'raw-response', content: raw })).snapshot
   snapshot = await append(input.scope, snapshot, 'model.responded', {
     stepId: FORESHADOW_SUGGESTION_STEP_ID_V1,
     attempt: 1,
@@ -658,6 +692,34 @@ export async function generateForeshadowSuggestionCandidateV1(input: {
   })
   await input.onDurableBoundary?.('candidate.persisted', snapshot)
   return { snapshot, candidate }
+}
+
+function foreshadowSourceHash(input: PreparedInputV1) {
+  const { baselineHash, contextInputHash, promptTemplateHash, promptHash } = input
+  return hashCanonicalValue({ baselineHash, contextInputHash, promptTemplateHash, promptHash })
+}
+
+async function unfinishedForeshadowRunIds(scope: WorkspaceScope) {
+  const runs = (await readOwnedRows<{ id?: number; status: string; contractJson: string }>(scope, 'agentRuns', { owner: 'work' }))
+    .filter(run => ['running', 'awaiting_confirmation', 'paused', 'verifying'].includes(run.status) && isForeshadowSuggestionRun(run.contractJson))
+  return runs.flatMap(run => run.id === undefined ? [] : [run.id])
+}
+
+export async function readForeshadowSuggestionSourceV1(input: { scope: WorkspaceScope; worldGroupId: number | null; options?: RunOptions }) {
+  const prepared = await prepareInput(input.scope, normalizedRequest(input))
+  return { sourceHash: await foreshadowSourceHash(prepared), baselineHash: prepared.baselineHash,
+    sources: prepared.assembled.included, count: prepared.baseline.foreshadows.length,
+    unfinishedRunIds: await unfinishedForeshadowRunIds(input.scope) }
+}
+
+export async function readForeshadowSuggestionRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new Error('运行不属于原生伏笔建议。')
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const state = checkpoint ? await parseState(checkpoint.resumePayload) : undefined
+  if (state) assertCandidateScope(scope, snapshot, state.candidate)
+  return { snapshot, candidate: state?.candidate, selectedIndexes: state?.intent?.selectedIndexes,
+    written: state?.intent?.formalItems.length }
 }
 
 async function repairCandidateEventIfNeeded(
@@ -735,6 +797,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes?: readonly number[]
+  authority?: ForeshadowDecisionAuthority
   onDurableBoundary?: (
     boundary: ForeshadowSuggestionAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -745,6 +808,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
   const candidate = state.candidate
   let intent = state.intent
   assertCandidateScope(input.scope, snapshot, candidate)
+  await assertForeshadowDecision(snapshot, candidate.candidateHash, input.authority)
   const indexes = intent?.selectedIndexes
     ?? [...new Set(input.selectedIndexes ?? [])].sort((left, right) => left - right)
   const emptySelectionIsValid = candidate.suggestions.length === 0 && indexes.length === 0
@@ -805,7 +869,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
       stepId: FORESHADOW_SUGGESTION_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: FORESHADOW_SUGGESTION_STEP_ID_V1,
@@ -832,6 +896,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
           worldGroupId: candidate.request.worldGroupId,
           baseline: candidate.baseline,
           formalItems: intent.formalItems,
+          ...(input.authority && { assertCommitAuthority: input.authority.assertCommitAuthority }),
           assertFrozenUpstream: async () => {
             const assembled = await assembleForeshadowSuggestionContext(input.scope, candidate.request)
             const [template, upstream] = await Dexie.waitFor(Promise.all([
@@ -906,7 +971,7 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.authority?.assertCommitAuthority)
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, candidate, receiptHash: receipt.receiptHash, written: intent.formalItems.length }
 }
@@ -914,10 +979,13 @@ export async function adoptForeshadowSuggestionCandidateV1(input: {
 export async function rejectForeshadowSuggestionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  operationFingerprint?: string
+  authority?: ForeshadowDecisionAuthority
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   const { candidate, intent } = await latestState(input.scope, input.runId)
   assertCandidateScope(input.scope, snapshot, candidate)
+  await assertForeshadowDecision(snapshot, candidate.candidateHash, input.authority)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
     throw new SfProjectCopyError("/source_7a7a07fea3febeb28b64c3b7", '伏笔建议候选不在可拒绝状态。')
   }
@@ -925,15 +993,19 @@ export async function rejectForeshadowSuggestionCandidateV1(input: {
     stepId: FORESHADOW_SUGGESTION_STEP_ID_V1,
     candidateHash: candidate.candidateHash,
     decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-foreshadow-suggestions' })
+  }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-foreshadow-suggestions', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }
 
 export async function abandonForeshadowSuggestionRunV1(input: {
   scope: WorkspaceScope
   runId: number
+  operationFingerprint?: string
+  authority?: Pick<ForeshadowDecisionAuthority, 'lastSequence' | 'assertCommitAuthority'>
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (!isForeshadowSuggestionRun(snapshot.run.contractJson)) throw new Error('只能放弃原生伏笔建议运行。')
+  if (input.authority && snapshot.projection.lastSequence !== input.authority.lastSequence) throw new ForeshadowUpstreamStaleError('伏笔建议运行已变化。')
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new SfProjectCopyError("/source_a70f2980dfac1f558b36a9d1", '伏笔建议运行不在可放弃状态。')
   }
@@ -941,5 +1013,5 @@ export async function abandonForeshadowSuggestionRunV1(input: {
   if (state?.intent || snapshot.projection.steps[FORESHADOW_SUGGESTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new SfProjectCopyError("/source_ccb9c1c435bae814a6915002", '伏笔建议采纳选择已冻结，不能取消；请继续写入与终验。')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-foreshadow-suggestions' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-foreshadow-suggestions', operationFingerprint: input.operationFingerprint }, input.authority?.assertCommitAuthority)
 }

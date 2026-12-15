@@ -3,6 +3,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 /** Device preferences, not Work content or a portable voice license. No text,
  * microphone data, service endpoints or credentials belong in this record. */
 export const CHAT_VOICE_PREFERENCES_KEY = 'storyforge-chat-voice-preferences-v1'
+export const CHAT_VOICE_PREFERENCES_CHANGED = 'storyforge:chat-voice-preferences-changed'
 const MAX_ROLE_VOICES = 256
 export interface ChatVoicePreferencesV1 {
   version: 1

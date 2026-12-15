@@ -9,11 +9,7 @@ import type { Project, WorkspaceScope } from '../../lib/types'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { AlertTriangle, CheckCircle2, Eye, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useBackupStore } from '../../stores/backup'
-import { useChapterStore } from '../../stores/chapter'
-import { useCharacterStore } from '../../stores/character'
-import { useCodexStore } from '../../stores/codex'
-import { useLocationStore } from '../../stores/location'
-import { useStateCardStore } from '../../stores/state-card'
+import { refreshEntityRenameStoresV1 } from '../../lib/editor/registered-text-replacement-stores'
 import { buildEntityRenamePreview, renderRenameMessages, executeEntityRename, listRenamableEntities, undoEntityRename, type EntityRenamePreview, type EntityRenameTarget, type EntityRenameUndoPatch, type RenamableEntity, type RenamableEntityKind } from '../../lib/editor/entity-rename'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
@@ -51,11 +47,6 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
   const dialog = useDialog()
   const { toast } = useToast()
   const createSnapshot = useBackupStore(state => state.createSnapshot)
-  const loadChapters = useChapterStore(state => state.loadAll)
-  const loadCharacters = useCharacterStore(state => state.loadAll)
-  const loadLocations = useLocationStore(state => state.loadAll)
-  const loadCodex = useCodexStore(state => state.loadExisting)
-  const loadStateCards = useStateCardStore(state => state.loadAll)
   const [roots, setRoots] = useState<Project>()
   useEffect(() => {
     setRoots(undefined)
@@ -101,13 +92,7 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
 
   const refreshProjectStores = async (owner: WorkspaceScope) => {
     if (!isCurrent(owner)) return
-    await Promise.all([
-      loadChapters(owner),
-      loadCharacters(owner),
-      loadLocations(owner),
-      loadCodex(owner),
-      loadStateCards(owner),
-    ])
+    await refreshEntityRenameStoresV1(owner)
   }
 
   useEffect(() => {

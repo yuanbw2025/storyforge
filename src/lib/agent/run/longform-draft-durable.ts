@@ -1,12 +1,12 @@
 import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
 import { prepareLocale } from "../../../i18n"
 import { ProjectCopyText as SfMainDiagnosticText } from "../../../i18n/project-copy-value"
-import { getLang } from "../../../i18n"
+import { getLang, type LangCode } from "../../../i18n"
 import { formatProjectCopyText as sfMainText } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
-import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
+import { assertWorkspaceContentRevisionFreshV1, captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, type WorkspaceContentRevisionVectorV1 } from '../../authoring/content-revision'
 import { db } from '../../db/schema'
 import type { OutlineNode, WorkspaceScope } from '../../types'
 import type { AgentRunContractV1 } from '../../types/agent-run'
@@ -16,14 +16,14 @@ import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { parseOutlineCandidateDraft } from '../outline-copilot'
 import { getAgentSkillV1 } from '../skill-registry'
 import {
-  beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1,
+  beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointInTransactionV1, createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1,
 } from './checkpoint'
 import { createAgentRunV1, readAgentRunV1, type AgentRunSnapshotV1 } from './event-store'
 import { hashCanonicalValue } from './hash'
 import {
   appendLongformDraftEventV1, chapterStep, freezeLongformDraftModelV1, hasUnresolvedLongformDraftRequestV1, LONGFORM_DRAFT_MODELS,
   LongformDraftStepError, MAX_DRAFT_ATTEMPTS, MAX_DRAFT_CHAPTERS, PLAN_STEP, readLongformDraftStepV1, REVIEW_STEP,
-  runLongformDraftStepV1, type LongformDraftModelV1,
+  runLongformDraftStepV1, type LongformDraftModelReviewV1, type LongformDraftModelV1,
 } from './longform-draft-writing'
 
 export const DEFAULT_LONGFORM_DRAFT_CHAPTERS = 24
@@ -51,6 +51,7 @@ interface DraftAuthorization {
   workHash: string
   revision: WorkspaceContentRevisionVectorV1
   models: { plan: LongformDraftModelV1; chapter: LongformDraftModelV1 }
+  operationFingerprint?: string
 }
 
 export interface LongformDraftView {
@@ -67,15 +68,62 @@ type DraftControls = {
   shouldPause?: () => boolean
   onProgress?: (ready: number, total: number) => void
   signal?: AbortSignal
+  expectedLastSequence?: number
+  operationId?: string
+  assertAuthority?: (transaction?: Transaction) => Promise<void>
+  assertModelAuthority?: (model: LongformDraftModelReviewV1) => Promise<void>
+}
+
+const activeDrafts = new Map<string, { controller: AbortController; pause: boolean; token: string }>()
+const draftKey = (target: LongformDraftTarget, runId: number) => [target.scope.projectId, target.scope.workId, target.conversationId, runId].join(':')
+
+export function longformDraftOperationFingerprintV1(operationId: string) {
+  return hashCanonicalValue({ purpose: 'longform-draft-operation', operationId })
+}
+
+export function hasActiveLongformDraftInWindowV1(target: LongformDraftTarget, runId: number) {
+  return activeDrafts.has(draftKey(target, runId))
+}
+
+export function longformDraftControlTokenV1(target: LongformDraftTarget, runId: number) {
+  return activeDrafts.get(draftKey(target, runId))?.token
+}
+
+export function controlLongformDraftInWindowV1(target: LongformDraftTarget, runId: number, action: 'pause-after-step' | 'stop-current-request', token?: string) {
+  const active = activeDrafts.get(draftKey(target, runId))
+  if (!active || (token !== undefined && active.token !== token)) return false
+  if (action === 'stop-current-request') active.controller.abort()
+  else active.pause = true
+  return true
+}
+
+export async function withLongformDraftControlsV1<T extends Pick<DraftControls, 'shouldPause' | 'signal'>>(
+  target: LongformDraftTarget, runId: number, controls: T, write: (active: T) => Promise<void>,
+) {
+  const key = draftKey(target, runId)
+  const active = { controller: new AbortController(), pause: false, token: crypto.randomUUID() }
+  const abort = () => active.controller.abort()
+  if (controls.signal?.aborted) abort()
+  controls.signal?.addEventListener('abort', abort, { once: true })
+  activeDrafts.set(key, active)
+  try {
+    await write({ ...controls, signal: active.controller.signal, shouldPause: () => active.pause || controls.shouldPause?.() === true })
+  } finally {
+    activeDrafts.delete(key)
+    controls.signal?.removeEventListener('abort', abort)
+  }
 }
 
 export async function withLongformDraftLockV1<T>(target: LongformDraftTarget, action: () => Promise<T>): Promise<T> {
   if (!globalThis.navigator?.locks?.request) throw new SfProjectCopyError("/source_bb253d8e19bca0e08e52dbde", '当前浏览器无法协调多个页面的一键写作。请使用支持 Web Locks 的浏览器。')
-  const key = 'storyforge:longform-draft:' + [db.name, target.scope.projectId, target.scope.workId, target.conversationId].join(':')
-  return navigator.locks.request(key, { ifAvailable: true }, lock => {
+  return navigator.locks.request(longformDraftLockKey(target), { ifAvailable: true }, lock => {
     if (!lock) throw new SfProjectCopyError("/source_b9f3aa83b5a497a8471d8eba", '已有页面正在处理同一份初稿。')
     return action()
   })
+}
+
+function longformDraftLockKey(target: LongformDraftTarget) {
+  return 'storyforge:longform-draft:' + [db.name, target.scope.projectId, target.scope.workId, target.conversationId].join(':')
 }
 
 export async function readTargetWork(target: LongformDraftTarget) {
@@ -195,35 +243,79 @@ export function pausedReason(snapshot: AgentRunSnapshotV1) {
   return event?.type === 'run.paused' ? event.payload : null
 }
 
-export async function readLongformDraftV1(target: LongformDraftTarget, runId: number): Promise<LongformDraftView> {
+export async function readLongformDraftOverviewV1(target: LongformDraftTarget, runId: number) {
   const initial = await readAgentRunV1(target.scope, runId)
   if (isLongformDraft(initial, target) && !initial.projection.lastCheckpointHash && Object.keys(initial.projection.steps).length === 0) {
     return {
-      runId, title: sfMainText(getLang(), "/source_5865d8756bbd17592ec6a0c0", "炉娘初稿"), chapterCount: 0, chapters: [],
-      state: initial.projection.state === 'cancelled' ? 'ended' : 'unresolved',
-      notice: '启动未完成，可结束此任务后重新开始。',
+      snapshot: initial,
+      view: { runId, title: sfMainText(getLang(), "/source_5865d8756bbd17592ec6a0c0", "炉娘初稿"), chapterCount: 0, readyCount: 0,
+        state: initial.projection.state === 'cancelled' ? 'ended' as const : 'unresolved' as const,
+        notice: sfMainText(getLang(), '/source_303092494ae6b415e2ef2ea0', '启动未完成，可结束此任务后重新开始。') },
     }
   }
   const { snapshot, authorization, local } = await readLongformDraftStateV1(target, runId)
   const { projection } = snapshot
-  const { chapters } = await readLongformDraftContentV1(snapshot, authorization)
+  let readyCount = 0
+  while (readyCount < authorization.chapterCount && projection.steps[chapterStep(readyCount)]?.status === 'succeeded') readyCount++
   const pause = pausedReason(snapshot)
-  const unknown = Object.keys(projection.steps).some(step => hasUnresolvedLongformDraftRequestV1(snapshot, step))
-  const state = !local ? 'history'
+  const unresolvedRequest = Object.keys(projection.steps).some(step => hasUnresolvedLongformDraftRequestV1(snapshot, step))
+  const locks = unresolvedRequest && projection.state === 'running' && !hasActiveLongformDraftInWindowV1(target, runId)
+    && typeof globalThis.navigator?.locks?.query === 'function' ? await navigator.locks.query().catch(() => undefined) : undefined
+  const isWriting = projection.state === 'running' && (hasActiveLongformDraftInWindowV1(target, runId)
+    || !!locks?.held?.some(lock => lock.name === longformDraftLockKey(target)))
+  const unknown = unresolvedRequest && !isWriting
+  const state: LongformDraftView['state'] = !local ? 'history'
     : projection.state === 'completed' ? 'adopted'
     : projection.state === 'cancelled' || projection.state === 'failed' ? 'ended'
     : projection.state === 'awaiting_confirmation' ? 'review'
     : unknown || (projection.state === 'paused' && pause?.recoverable === false) ? 'unresolved'
     : projection.state === 'paused' || projection.state === 'recovering' ? 'paused' : 'in-progress'
   return {
-    runId, title: authorization.volumeTitle, chapterCount: authorization.chapterCount, chapters, state,
-    ...(state === 'paused' || state === 'unresolved' ? { notice: pause?.reason } : {}),
-    ...(state === 'review' ? { candidateHash: projection.steps[REVIEW_STEP]?.candidateHash } : {}),
+    snapshot, authorization,
+    view: { runId, title: authorization.volumeTitle, chapterCount: authorization.chapterCount, readyCount, state,
+      ...(state === 'paused' || state === 'unresolved' ? { notice: pause?.reason } : {}),
+      ...(state === 'review' ? { candidateHash: projection.steps[REVIEW_STEP]?.candidateHash } : {}) },
   }
+}
+
+export async function describeLongformDraftV1(target: LongformDraftTarget, runId: number) {
+  const { snapshot, view } = await readLongformDraftOverviewV1(target, runId)
+  return { ...view, lastSequence: snapshot.projection.lastSequence, generation: snapshot.projection.generation }
+}
+
+export async function readLongformDraftV1(target: LongformDraftTarget, runId: number): Promise<LongformDraftView> {
+  const { snapshot, authorization, view } = await readLongformDraftOverviewV1(target, runId)
+  const chapters = authorization ? (await readLongformDraftContentV1(snapshot, authorization)).chapters : []
+  return { ...view, chapters }
+}
+
+export function formatLongformDraftTextV1(chapters: LongformDraftView['chapters']) {
+  const locale = getLang()
+  return chapters.map((row, index) => sfMainText(locale, '/source_2025e6b99ed8e96b0ca4b7ca',
+    `第 ${index + 1} 章 ${row.title}\n\n${row.text}`, { p0: String(index + 1), p1: row.title, p2: row.text })).join('\n\n')
+}
+
+export async function readLongformDraftDialogueV1(scope: WorkspaceScope, conversationId?: number, locale?: LangCode) {
+  const events = conversationId == null ? [] : await readAgentEvents(conversationId, scope)
+  const dialogue = buildLongformPlanningDialogueV1(events)
+  const hasAuthorMessage = events.some(event => event.kind === 'message' && event.role === 'user' && event.content.trim())
+  const revision = await Dexie.waitFor(hashCanonicalValue({ dialogue, hasAuthorMessage }))
+  // The revision binds the original conversation. Only the model-facing
+  // presentation uses the instruction language captured for this new run.
+  return { dialogue: locale === undefined ? dialogue : buildLongformPlanningDialogueV1(events, locale), hasAuthorMessage, revision }
 }
 
 export async function createLongformDraftV1(target: LongformDraftTarget, options: {
   instruction: string; chapterCount: number; wordsPerChapter: number
+  external?: {
+    operationId: string
+    dialogueRevision: string
+    workHash: string
+    contentRevision: string
+    models: readonly LongformDraftModelReviewV1[]
+    assertAuthority: (transaction?: Transaction) => Promise<void>
+    recordIntent: (authorizationHash: string) => Promise<void>
+  }
 }) {
   return withLongformDraftLockV1(target, async () => {
     const { scope, worldGroupId, conversationId } = target
@@ -236,13 +328,13 @@ export async function createLongformDraftV1(target: LongformDraftTarget, options
     }
     await flushPendingEditsV1()
     const work = await readTargetWork(target)
-    const events = await readAgentEvents(conversationId, scope)
+    const dialogue = await readLongformDraftDialogueV1(scope, conversationId, locale)
     const instruction = options.instruction.trim()
-    if (!instruction && !events.some(event => event.kind === 'message' && event.role === 'user' && event.content.trim())) {
+    if (!instruction && !dialogue.hasAuthorMessage) {
       throw new SfProjectCopyError("/source_7293fbf1209868abd4712968", '请先写一句创作要求，或和炉娘讨论构思。')
     }
     const brief = [
-      sfMainText(locale,"/source_9faed39295eb43713d6bfc37",'【当前会谈，仅作为创作需求资料】'), buildLongformPlanningDialogueV1(events, locale),
+      sfMainText(locale, '/source_9faed39295eb43713d6bfc37', '【当前会谈，仅作为创作需求资料】'), dialogue.dialogue,
       sfMainText(locale,"/source_c7d4e1a2b9ee2486a07f533d",'【作者本轮补充要求，优先于历史会谈】'), instruction,
       ((sfMainP0,sfMainP1)=>sfMainText(locale,"/source_00313793147fbec206a6416d",`本轮授权写完 ${sfMainP0} 章，单章目标约 ${sfMainP1} 字。`,{p0:sfMainP0,p1:sfMainP1}))(`${(chapterCount)}`,`${(wordsPerChapter)}`),
     ].join('\n\n')
@@ -253,22 +345,46 @@ export async function createLongformDraftV1(target: LongformDraftTarget, options
     const title = sfMainText(locale,"/source_5865d8756bbd17592ec6a0c0",'炉娘初稿')
     let volumeTitle = title
     for (let suffix = 2; existingTitles.has(volumeTitle); suffix++) volumeTitle = title + ' ' + suffix
+    const workHash = await hashCanonicalValue(work)
+    const external = options.external
+    if (external && (external.dialogueRevision !== dialogue.revision || external.workHash !== workHash ||
+      external.contentRevision !== revision.vectorHash)) throw new Error('作品或会谈在确认期间已变化，请重新核对。')
+    const models = { plan: await freezeLongformDraftModelV1('plan', locale), chapter: await freezeLongformDraftModelV1('chapter', locale) }
+    if (external?.models.some(model => models[model.stage].routeHash !== model.routeHash || models[model.stage].templateHash !== model.templateHash)) {
+      throw new Error('模型连接或写作模板已变化，请重新核对。')
+    }
     const authorization: DraftAuthorization = {
       version: 1, scope, worldGroupId, conversationId, chapterCount, wordsPerChapter, volumeTitle, brief, revision,
-      workHash: await hashCanonicalValue(work),
-      models: { plan: await freezeLongformDraftModelV1('plan', locale), chapter: await freezeLongformDraftModelV1('chapter', locale) },
+      workHash,
+      models,
+      ...(external && { operationFingerprint: await longformDraftOperationFingerprintV1(external.operationId) }),
     }
-    const contract = buildContract(authorization, await hashCanonicalValue(authorization))
+    const authorizationHash = await hashCanonicalValue(authorization)
+    const contract = buildContract(authorization, authorizationHash)
     const previous = (await listLongformDraftsV1(target))[0]
     if (previous && !['cancelled', 'completed', 'failed'].includes(previous.status)) {
       const prior = await readAgentRunV1(scope, previous.id)
       if (!isImportedDraft(prior)) throw new SfProjectCopyError("/source_1283587d9ba4b8e446359c92", '请先继续、采纳或结束会谈中已有的初稿。')
     }
-    const snapshot = await createAgentRunV1({ scope, worldGroupId, conversationId, contract })
-    await createAgentRunCheckpointV1({
-      scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
-      resumePayload: { portable: false, authorization },
-    })
+    if (external) {
+      await external.assertAuthority()
+      await external.recordIntent(authorizationHash)
+    }
+    const snapshot = await createAgentRunV1({ scope, worldGroupId, conversationId, contract, initialize: {
+      tables: [db.agentRunCheckpoints, ...(external ? [db.agentEvents, ...contentRevisionTableSpecsV1().map(spec => spec.table)] : [])],
+      record: async (initial, transaction) => {
+        if (external) {
+          await assertLongformDraftFreshV1(target, authorization)
+          if ((await readLongformDraftDialogueV1(scope, conversationId)).revision !== external.dialogueRevision) {
+            throw new Error('创作会谈已变化，请重新核对。')
+          }
+          await external.assertAuthority(transaction)
+        }
+        const saved = await createAgentRunCheckpointInTransactionV1({ snapshot: initial, resumePayload: { portable: false, authorization } })
+        if (external) await external.assertAuthority(transaction)
+        return saved.snapshot
+      },
+    } })
     return snapshot.run.id
   })
 }
@@ -282,8 +398,8 @@ export async function startLongformDraftStepV1(target: LongformDraftTarget, snap
   return appendLongformDraftEventV1(scope, snapshot, 'step.started', { stepId, attempt: (step?.attempt ?? 0) + 1 })
 }
 
-export async function continueLongformDraftV1(target: LongformDraftTarget, runId: number, controls: DraftControls = {}) {
-  return withLongformDraftLockV1(target, async () => {
+export async function continueLongformDraftV1(target: LongformDraftTarget, runId: number, options: DraftControls = {}) {
+  return withLongformDraftLockV1(target, () => withLongformDraftControlsV1(target, runId, options, async controls => {
     await flushPendingEditsV1()
     const saved = await readLongformDraftStateV1(target, runId)
     const { authorization, local } = saved
@@ -291,11 +407,16 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
     const { scope } = target
     let snapshot = saved.snapshot
     const state = snapshot.projection.state
+    if (controls.expectedLastSequence !== undefined && controls.expectedLastSequence !== snapshot.projection.lastSequence) {
+      throw new Error('初稿状态已变化，请重新核对。')
+    }
+    if (controls.assertAuthority) await controls.assertAuthority()
     if (!local || !['planned', 'paused', 'recovering', 'running'].includes(state)
       || (state === 'paused' && pausedReason(snapshot)?.recoverable === false)) {
       throw new SfProjectCopyError("/source_f0415c69eca7692312c85c5c", '当前初稿无法继续生成。')
     }
     const assertFresh = async () => {
+      if (controls.assertAuthority) await controls.assertAuthority()
       try { await assertLongformDraftFreshV1(target, authorization) } catch (error) {
         throw new LongformDraftStepError(new SfMainDiagnosticText("/source_4db5aa73a6438c3bbc2b4194", `作品资料已变更或不再属于原会谈。已生成的初稿可查看和导出。`), false, error)
       }
@@ -304,6 +425,12 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
       await assertFresh()
       const recovery = await beginAgentRunRecoveryV1({ scope, runId, expectedLastSequence: snapshot.projection.lastSequence })
       snapshot = await completeAgentRunRecoveryV1({ scope, runId, checkpointHash: recovery.checkpointHash })
+    }
+    if (controls.operationId) {
+      snapshot = (await createAgentRunCheckpointV1({ scope, runId, expectedLastSequence: snapshot.projection.lastSequence,
+        resumePayload: { portable: false, authorization, continuationFingerprint: await longformDraftOperationFingerprintV1(controls.operationId) },
+        assertCommitAuthority: controls.assertAuthority,
+      })).snapshot
     }
     const { chapterCount, wordsPerChapter, volumeTitle, brief, models } = authorization
     const existing = await readLongformDraftContentV1(snapshot, authorization)
@@ -325,6 +452,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
         const written = await runLongformDraftStepV1({
           scope, snapshot, stepId: activeStep, stage, model: models[stage], chapterCount, wordsPerChapter, volumeTitle, brief, assertFresh,
           signal: controls.signal,
+          assertModelAuthority: controls.assertModelAuthority,
           ...(stage === 'chapter' ? { chapter: { index, outline, previousText } } : {}),
         })
         snapshot = written.snapshot
@@ -357,7 +485,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
       await appendLongformDraftEventV1(scope, next, 'run.paused', { reason: message, recoverable: retryable })
       throw error
     }
-  })
+  }))
 }
 
 export function hashLongformDraftCandidateV1(content: Awaited<ReturnType<typeof readLongformDraftContentV1>>, chapterCount: number) {

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import {getLang as getSfDisplayLocale} from "../../i18n"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -22,6 +23,7 @@ import ReferenceDeepAnalysisTab from './ReferenceDeepAnalysisTab'
 import { useAuthorRecordSavesV1 } from '../shared/AuthorRecordSaveScope'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../../lib/authoring/local-save-evidence'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
+import { projectImportedReferenceV1, type ImportedReferenceOutlineNodeV1, type ImportedReferenceViewV1 } from '../../lib/reference-analysis/imported-reference-view'
 import {
   REFERENCE_GLYPH_COLORS,
   REFERENCE_TYPE_CONFIG,
@@ -41,16 +43,12 @@ interface Props {
 export default function ReferenceDetailCard({ reference, referenceIndex, onUpdate, onDelete }: Props) {
   const sfProjectCopy = useSfProjectCopy()
 
+  const { lang } = useTranslation()
   const data = reference.importedData
   const glyphColor = REFERENCE_GLYPH_COLORS[referenceIndex % REFERENCE_GLYPH_COLORS.length]
   const config = REFERENCE_TYPE_CONFIG[reference.type]
-  const worldviewEntries = [
-    ...(data?.worldview ? Object.entries(data.worldview) : []),
-    ...(data?.geography?.overview ? [['geographyOverview', data.geography.overview] as [string, string]] : []),
-    ...(data?.history?.overview ? [['historyOverview', data.history.overview] as [string, string]] : []),
-  ].filter(([, value]) => value?.trim())
-  const characters = data?.characters || []
-  const outline = data?.outline || []
+  const { worldview: worldviewEntries = [], characters = [], outline = [] } =
+    useMemo(() => projectImportedReferenceV1(data, undefined, lang), [data, lang])
 
   const availableTabs = useMemo(() => {
     const tabs: { key: DetailTab; label: string; icon: React.ComponentType<{ className?: string }>; count?: number }[] = [
@@ -193,8 +191,8 @@ const WORLDVIEW_LABELS: Record<string, string> = {
 
   return (
     <div className="space-y-0 divide-y divide-border/40">
-      {entries.map(([key, value]) => (
-        <div key={key} className="flex gap-4 py-3">
+      {entries.map(([key, value], index) => (
+        <div key={index} className="flex gap-4 py-3">
           <span className="w-24 shrink-0 text-xs text-accent pt-0.5 text-right font-medium">{WORLDVIEW_LABELS[key] || key}</span>
           <div className="flex-1 min-w-0 text-sm text-text-primary leading-relaxed whitespace-pre-wrap">{value}</div>
         </div>
@@ -203,19 +201,11 @@ const WORLDVIEW_LABELS: Record<string, string> = {
   )
 }
 
-function ReferenceCharactersTab({ characters }: { characters: Array<Record<string, unknown>> }) {
-  const sfProjectCopy = useSfProjectCopy()
+function ReferenceCharactersTab({ characters }: { characters: ImportedReferenceViewV1['characters'] }) {
   const [expanded, setExpanded] = useState<number | null>(null)
   return (
     <div className="space-y-0.5">
-      {characters.map((character, index) => {
-        const name = String(character.name || sfProjectCopy.text("/source_86bd1698c33380e330e27064"))
-        const role = String(character.role || '')
-        const description = character.shortDescription ? String(character.shortDescription) : ''
-        const details = [
-          [sfProjectCopy.text("/source_b5dc5087577b341126c8c9c8"), character.appearance], [sfProjectCopy.text("/source_60aa84bb4ccb405283e099ce"), character.personality], [sfProjectCopy.text("/source_86e680b4050db8a4c104b5cd"), character.background],
-          [sfProjectCopy.text("/source_72cc836becb7f86d33f99f7d"), character.motivation], [sfProjectCopy.text("/source_e17b900728b82b05f55d3b41"), character.abilities], [sfProjectCopy.text("/source_e29c6b2a2801e659afab62a6"), character.relationships], [sfProjectCopy.text("/source_dfb26d8e6a117528c2207411"), character.arc],
-        ].filter(([, value]) => value && String(value).trim()) as [string, unknown][]
+      {characters.map(({ name, role, shortDescription, details }, index) => {
         const isExpanded = expanded === index
         return (
           <div key={index}>
@@ -224,17 +214,17 @@ function ReferenceCharactersTab({ characters }: { characters: Array<Record<strin
               <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${REFERENCE_GLYPH_COLORS[index % REFERENCE_GLYPH_COLORS.length]}`}>{name.charAt(0)}</span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-text-primary">{name}</p>
-                {description && <p className="text-[10px] text-text-muted truncate">{description}</p>}
+                {shortDescription && <p className="text-[10px] text-text-muted truncate">{shortDescription}</p>}
               </div>
               {role && <span className="text-[10px] px-1.5 py-0.5 rounded border border-border text-text-muted shrink-0">{role}</span>}
               {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-text-muted shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 text-text-muted shrink-0" />}
             </button>
             {isExpanded && details.length > 0 && (
               <div className="ml-12 space-y-0 divide-y divide-border/30 mb-2">
-                {details.map(([label, value]) => (
-                  <div key={label} className="flex gap-4 py-2">
+                {details.map(({ field, label, value }) => (
+                  <div key={field} className="flex gap-4 py-2">
                     <span className="w-12 shrink-0 text-xs text-text-muted text-right">{label}</span>
-                    <div className="flex-1 text-sm text-text-primary leading-relaxed whitespace-pre-wrap">{String(value)}</div>
+                    <div className="flex-1 text-sm text-text-primary leading-relaxed whitespace-pre-wrap">{value}</div>
                   </div>
                 ))}
               </div>
@@ -246,15 +236,11 @@ function ReferenceCharactersTab({ characters }: { characters: Array<Record<strin
   )
 }
 
-function ReferenceOutlineTab({ outline }: { outline: Array<Record<string, unknown>> }) {
+function ReferenceOutlineTab({ outline }: { outline: ImportedReferenceOutlineNodeV1[] }) {
   return <div className="space-y-1">{outline.map((node, index) => <ReferenceOutlineNode key={index} node={node} depth={0} />)}</div>
 }
 
-function ReferenceOutlineNode({ node, depth }: { node: Record<string, unknown>; depth: number }) {
-  const sfProjectCopy = useSfProjectCopy()
-  const title = String(node.title || sfProjectCopy.text("/source_86bd1698c33380e330e27064"))
-  const summary = node.summary ? String(node.summary) : ''
-  const children = Array.isArray(node.children) ? node.children : []
+function ReferenceOutlineNode({ node: { title, summary, children }, depth }: { node: ImportedReferenceOutlineNodeV1; depth: number }) {
   const [collapsed, setCollapsed] = useState(depth > 1)
   return (
     <div style={{ paddingLeft: depth * 16 }}>
@@ -267,7 +253,7 @@ function ReferenceOutlineNode({ node, depth }: { node: Record<string, unknown>; 
       </button>
       {summary && <p className="text-xs text-text-muted pl-8 pb-1">{summary}</p>}
       {!collapsed && children.map((child, index) => (
-        <ReferenceOutlineNode key={index} node={child as Record<string, unknown>} depth={depth + 1} />
+        <ReferenceOutlineNode key={index} node={child} depth={depth + 1} />
       ))}
     </div>
   )

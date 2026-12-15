@@ -11,8 +11,10 @@ import { formatStoryProgressContext, type StoryProgressPresentationV1 } from './
  * StoryArc / StoryStage 是作者维护的静态闭集；模型只能把一章正文映射到闭集，
  * 结果先停留在内存候选，作者调用 accept* 后才经 adopt() 写入权威表。
  */
+import type { Transaction } from 'dexie'
 import type {
   ChatMessage,
+  Chapter,
   StoryArc,
   StoryStage,
   StorylineCrossing,
@@ -27,12 +29,14 @@ import { htmlToPlainText } from '../utils/html'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
 import {
   assertRecordInScope,
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScope,
   scopeTransactionTables,
 } from '../workspace/scope'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 
 export interface StorylineProgressCandidate {
   kind: 'progress'
@@ -400,15 +404,16 @@ export async function adoptStorylineAnalysisCandidates(args: {
   snapshot: { serialized: string; chapterContentHash: string; arcs: ArcBoundary[] }
   candidate: StorylineAnalysisCandidates
   scope?: WorkspaceScope
-}): Promise<Awaited<ReturnType<typeof adopt>>> {
-  const scope = await resolveScope({ projectId: args.projectId, scope: args.scope })
-  const chapter = await assertChapterEvidence(scope, args.chapterId, firstEvidenceQuote(args.candidate))
-  const content = htmlToPlainText(chapter.content || '')
-  const contentHash = await hashStorylineContent(content)
+}, transaction?: Transaction): Promise<Awaited<ReturnType<typeof adopt>>> {
+  const scope = await resolveScope({ projectId: args.projectId, scope: args.scope }, transaction)
+  const chapter = await assertChapterEvidence(scope, args.chapterId, firstEvidenceQuote(args.candidate), transaction)
+  const content = htmlToPlainText(chapter.content || '').trim()
+  const contentHash = transaction ? hashCanonicalValueInTransactionV1(content) : await hashStorylineContent(content)
   if (contentHash !== args.snapshot.chapterContentHash) {
     throw new SfProjectCopyError("/source_cb7f5a0910f19f77727f1a4e", '正文已变化，候选证据不再成立，请重新映射')
   }
-  const arcs = await readOwnedRows<StoryArc>(scope, 'storyArcs', { owner: 'work' })
+  const arcs = await (transaction ? readWorkContentRevisionRowsInTransactionV1<StoryArc>(transaction, scope, 'storyArcs', { owner: 'work' })
+    : readOwnedRows<StoryArc>(scope, 'storyArcs', { owner: 'work' }))
   const parsed = validateCanonicalStorylineCandidateV1({
     candidate: args.candidate,
     chapterContent: content,
@@ -417,76 +422,75 @@ export async function adoptStorylineAnalysisCandidates(args: {
   if (
     parsed.progress.length + parsed.crossings.length + parsed.newArcs.length === 0
   ) throw new SfProjectCopyError("/source_e3e9d52d5e84325f6ec3af81", '故事线候选没有通过确定性证据校验。')
-  return db.transaction(
-    'rw',
-    scopeTransactionTables(db.storylineProgress, db.storylineCrossings, db.storyArcs, db.chapters),
-    async () => {
-      const results: Awaited<ReturnType<typeof adopt>>[] = []
-      for (const candidate of parsed.progress) {
-        await assertArcStageBoundary(scope, candidate.arcId, candidate.currentStageId)
-        const existing = (await readOwnedRows<StorylineProgress>(scope, 'storylineProgress', { owner: 'work' }))
-          .find(row => row.arcId === candidate.arcId)
-        results.push(assertCommittedAdoptResult(await adopt({
-          projectId: args.projectId,
-          scope,
-          target: 'storylineProgress',
-          mode: existing?.id != null ? 'replace' : 'add',
-          ...(existing?.id != null ? { recordId: existing.id } : {}),
-          data: {
-            arcId: candidate.arcId,
-            currentStageId: candidate.currentStageId,
-            status: candidate.status,
-            progressNote: candidate.progressNote,
-            lastActiveChapterId: args.chapterId,
-            lastActiveChapterTitle: chapter.title,
-            involvedEntities: candidate.involvedEntities,
-            evidenceQuote: candidate.evidenceQuote,
-          },
-        }), new SfProjectCopyText("/source_3a54c8a9474f7d42e52d16dd",'故事线进度')))
-      }
-      for (const candidate of parsed.crossings) {
-        if (candidate.arcIdA === candidate.arcIdB) throw new SfProjectCopyError("/source_97c4f880c4612c9784bde85c", '故事线不能与自身交汇')
-        await assertArcStageBoundary(scope, candidate.arcIdA, null)
-        await assertArcStageBoundary(scope, candidate.arcIdB, null)
-        const [arcIdA, arcIdB] = candidate.arcIdA < candidate.arcIdB
-          ? [candidate.arcIdA, candidate.arcIdB]
-          : [candidate.arcIdB, candidate.arcIdA]
-        results.push(assertCommittedAdoptResult(await adopt({
-          projectId: args.projectId,
-          scope,
-          target: 'storylineCrossings',
-          mode: 'add',
-          data: {
-            arcIdA,
-            arcIdB,
-            chapterId: args.chapterId,
-            chapterTitle: chapter.title,
-            note: candidate.note,
-            evidenceQuote: candidate.evidenceQuote,
-          },
-        }), new SfForwardedCopy("/source_c7ec94d7d53a7cc91289ff18",'故事线交汇')))
-      }
-      const existingNames = new Set(arcs.map(arc => normalizeName(arc.name)))
-      for (const candidate of parsed.newArcs) {
-        const key = normalizeName(candidate.name)
-        if (existingNames.has(key)) throw ((sfErrorP03) => new SfProjectCopyError("/source_27b3ac81f78909f8cf3290a3", `同名故事线“${sfErrorP03}”已登记，请重新映射。`, {p0: sfErrorP03}))(`${(candidate.name)}`)
-        existingNames.add(key)
-        results.push(assertCommittedAdoptResult(await adopt({
-          projectId: args.projectId,
-          scope,
-          target: 'storyArcs',
-          mode: 'add',
-          data: {
-            name: candidate.name,
-            type: candidate.arcType,
-            description: candidate.description,
-            stages: [],
-          },
-        }), new SfProjectCopyText("/source_31238cb6ae55686913d7cf46",'新故事线')))
-      }
-      return mergeAdoptResults(results)
-    },
-  )
+  const caller = transaction && { transaction, bindChapterOrganizationTransaction: true as const }
+  const write = async () => {
+    const results: Awaited<ReturnType<typeof adopt>>[] = []
+    for (const candidate of parsed.progress) {
+      await assertArcStageBoundary(scope, candidate.arcId, candidate.currentStageId, transaction)
+      const existing = (await (transaction ? readWorkContentRevisionRowsInTransactionV1<StorylineProgress>(transaction, scope, 'storylineProgress', { owner: 'work' })
+        : readOwnedRows<StorylineProgress>(scope, 'storylineProgress', { owner: 'work' })))
+        .find(row => row.arcId === candidate.arcId)
+      results.push(assertCommittedAdoptResult(await adopt({
+        projectId: args.projectId,
+        scope,
+        target: 'storylineProgress',
+        mode: existing?.id != null ? 'replace' : 'add',
+        ...(existing?.id != null ? { recordId: existing.id } : {}),
+        data: {
+          arcId: candidate.arcId,
+          currentStageId: candidate.currentStageId,
+          status: candidate.status,
+          progressNote: candidate.progressNote,
+          lastActiveChapterId: args.chapterId,
+          lastActiveChapterTitle: chapter.title,
+          involvedEntities: candidate.involvedEntities,
+          evidenceQuote: candidate.evidenceQuote,
+        },
+      }, caller), new SfProjectCopyText("/source_3a54c8a9474f7d42e52d16dd",'故事线进度')))
+    }
+    for (const candidate of parsed.crossings) {
+      if (candidate.arcIdA === candidate.arcIdB) throw new SfProjectCopyError("/source_97c4f880c4612c9784bde85c", '故事线不能与自身交汇')
+      await assertArcStageBoundary(scope, candidate.arcIdA, null, transaction)
+      await assertArcStageBoundary(scope, candidate.arcIdB, null, transaction)
+      const [arcIdA, arcIdB] = candidate.arcIdA < candidate.arcIdB
+        ? [candidate.arcIdA, candidate.arcIdB]
+        : [candidate.arcIdB, candidate.arcIdA]
+      results.push(assertCommittedAdoptResult(await adopt({
+        projectId: args.projectId,
+        scope,
+        target: 'storylineCrossings',
+        mode: 'add',
+        data: {
+          arcIdA,
+          arcIdB,
+          chapterId: args.chapterId,
+          chapterTitle: chapter.title,
+          note: candidate.note,
+          evidenceQuote: candidate.evidenceQuote,
+        },
+      }, caller), new SfForwardedCopy("/source_c7ec94d7d53a7cc91289ff18",'故事线交汇')))
+    }
+    const existingNames = new Set(arcs.map(arc => normalizeName(arc.name)))
+    for (const candidate of parsed.newArcs) {
+      const key = normalizeName(candidate.name)
+      if (existingNames.has(key)) throw ((sfErrorP03) => new SfProjectCopyError("/source_27b3ac81f78909f8cf3290a3", `同名故事线“${sfErrorP03}”已登记，请重新映射。`, {p0: sfErrorP03}))(`${(candidate.name)}`)
+      existingNames.add(key)
+      results.push(assertCommittedAdoptResult(await adopt({
+        projectId: args.projectId,
+        scope,
+        target: 'storyArcs',
+        mode: 'add',
+        data: {
+          name: candidate.name,
+          type: candidate.arcType,
+          description: candidate.description,
+          stages: [],
+        },
+      }, caller), new SfProjectCopyText("/source_31238cb6ae55686913d7cf46",'新故事线')))
+    }
+    return mergeAdoptResults(results)
+  }
+  return transaction ? write() : db.transaction('rw', scopeTransactionTables(db.storylineProgress, db.storylineCrossings, db.storyArcs, db.chapters), write)
 }
 
 export async function readStorylineProgressContext(
@@ -545,9 +549,11 @@ export async function readStorylineProgressContext(
   return formatStoryProgressContext(presentation, t)
 }
 
-async function assertArcStageBoundary(scope: WorkspaceScope, arcId: number, stageId: string | null): Promise<void> {
-  const arc = await db.storyArcs.get(arcId)
-  if (!arc || !await assertRecordInScope(scope, 'storyArcs', arc, { owner: 'work' })) {
+async function assertArcStageBoundary(scope: WorkspaceScope, arcId: number, stageId: string | null, transaction?: Transaction): Promise<void> {
+  const table = transaction?.table<StoryArc, number>(db.storyArcs.name) ?? db.storyArcs
+  const arc = await table.get(arcId)
+  if (!arc || !(transaction ? await assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'storyArcs', arc, { owner: 'work' })
+    : await assertRecordInScope(scope, 'storyArcs', arc, { owner: 'work' }))) {
     throw new SfProjectCopyError("/source_1528e08634d265c43cd26ad2", '故事线不存在或不属于当前作品')
   }
   if (stageId != null && !parseStages(arc.stages).some(stage => stage.id === stageId)) {
@@ -555,9 +561,11 @@ async function assertArcStageBoundary(scope: WorkspaceScope, arcId: number, stag
   }
 }
 
-async function assertChapterEvidence(scope: WorkspaceScope, chapterId: number, quote: string) {
-  const chapter = await db.chapters.get(chapterId)
-  if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+async function assertChapterEvidence(scope: WorkspaceScope, chapterId: number, quote: string, transaction?: Transaction) {
+  const table = transaction?.table<Chapter, number>(db.chapters.name) ?? db.chapters
+  const chapter = await table.get(chapterId)
+  if (!chapter || !(transaction ? await assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'chapters', chapter, { owner: 'work' })
+    : await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))) {
     throw new SfProjectCopyError("/source_85a633104574224b87bbbb7d", '章节不存在或不属于当前作品')
   }
   const content = htmlToPlainText(chapter.content || '')

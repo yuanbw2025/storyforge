@@ -10,7 +10,7 @@
   ],
   "generator": {
     "path": "scripts/i18n/project-readmes.mjs",
-    "sha256": "44342d242b71d0d26e604447ef60f0d88da59d43b56c7c71dcccd23c946c99aa"
+    "sha256": "9cf56b998986cff08a255d67727861beff2167d98f7a8a297262db547b9dbdf8"
   },
   "media": [
     {
@@ -24,13 +24,24 @@
   ],
   "source": {
     "path": "README.md",
-    "sha256": "f542368d1926f9f6579d73d8994958f58982519dd37af9a6f61be6418f3c4c0d"
+    "sha256": "51d27cc5972bda01bfa93b044d8d27acf8859a8987f0c1d4857ba6b59c35a1c8"
   },
   "aliases": {
     "path": "i18n/readme-anchor-identities.json",
     "sha256": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1"
   },
   "referencesHash": "e4f8a9780512813100726c7a5cd87495f412b8fb7065af5c1d0c3f931ff021a7",
+  "bilingualSupplement": {
+    "section": "StoryForge MCP",
+    "zh": "9a23a3ec1587902e2dd9900208bebdac58283dfe3c141c5ac4e3c367c50b5156",
+    "en": "4903c28d2d25e088b4a34cac4b3d6092e29d20b062903825e124d150ff86a4cd",
+    "pending": [
+      "fr",
+      "de",
+      "it",
+      "es"
+    ]
+  },
   "origins": [
     {
       "start": 0,
@@ -1913,8 +1924,8 @@
       }
     },
     {
-      "start": 11043,
-      "end": 11055,
+      "start": 26325,
+      "end": 26337,
       "textHash": "59f454fd22f737de36341d1eea70ead7661545f30f8ffc99aad0c0ef2d270eef",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -1933,8 +1944,8 @@
       }
     },
     {
-      "start": 11057,
-      "end": 11312,
+      "start": 26339,
+      "end": 26594,
       "textHash": "c97852d7319eb7b19a253800128d6ec537586190cd779d9d3379d2c939912ea3",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -1953,8 +1964,8 @@
       }
     },
     {
-      "start": 11314,
-      "end": 11337,
+      "start": 26596,
+      "end": 26619,
       "textHash": "1d332762067713bb8a758204167a44bcf7f70fa72c2489fb89e916f5ba04cb85",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -1973,8 +1984,8 @@
       }
     },
     {
-      "start": 11339,
-      "end": 11349,
+      "start": 26621,
+      "end": 26631,
       "textHash": "772bc82ab65bec5afc2b7b79038443032d4c9c133e29a1ae564ad87ea6dd35f9",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -1993,8 +2004,8 @@
       }
     },
     {
-      "start": 11351,
-      "end": 11425,
+      "start": 26633,
+      "end": 26707,
       "textHash": "6b169a3760244007a9058194327de5ab90e33ada8aeabe76c66542f453d6dc5f",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2013,8 +2024,8 @@
       }
     },
     {
-      "start": 11427,
-      "end": 12058,
+      "start": 26709,
+      "end": 27340,
       "textHash": "c8947acc0a946153cdc7dfb0c9aef373fcff1d56da360bcce492449157b5af89",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2033,8 +2044,8 @@
       }
     },
     {
-      "start": 12060,
-      "end": 12134,
+      "start": 27342,
+      "end": 27416,
       "textHash": "ff61a9aa2a2c5ebd0b74c8570d3e9f0a6c4444dd16c5db37e30fd67478d76949",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2053,8 +2064,8 @@
       }
     },
     {
-      "start": 12136,
-      "end": 12144,
+      "start": 27418,
+      "end": 27426,
       "textHash": "4c6cf47a7f82860ba97af3d98eb68b0ecfc1f44c2f052d093c3f69c47e3f07db",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2073,8 +2084,8 @@
       }
     },
     {
-      "start": 12146,
-      "end": 12217,
+      "start": 27428,
+      "end": 27499,
       "textHash": "cae53185c14892b4d551f5a31c13873f8b5b4df57913852ac61f208a42a91cc4",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2093,8 +2104,8 @@
       }
     },
     {
-      "start": 12219,
-      "end": 12236,
+      "start": 27501,
+      "end": 27518,
       "textHash": "17dabac5b0eb7bb49ea5985ae6f24f3e3d8e344151c12f0d67cc702551492001",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2113,8 +2124,8 @@
       }
     },
     {
-      "start": 12238,
-      "end": 12614,
+      "start": 27520,
+      "end": 27896,
       "textHash": "39740f16440746a252157c734e542b118f8abfbc8ad21470660e35fe637925d3",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2133,8 +2144,8 @@
       }
     },
     {
-      "start": 12616,
-      "end": 12670,
+      "start": 27898,
+      "end": 27952,
       "textHash": "1c36fac2b8e34207ea3a6dc1ddd04f08f9113f6358ce048d40d4d13a409a3604",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2153,8 +2164,8 @@
       }
     },
     {
-      "start": 12672,
-      "end": 12694,
+      "start": 27954,
+      "end": 27976,
       "textHash": "58154a5554716dcedc294d4c5e38e528ec2ef1cde2665037e6521e097e4d2365",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2173,8 +2184,8 @@
       }
     },
     {
-      "start": 12696,
-      "end": 12816,
+      "start": 27978,
+      "end": 28098,
       "textHash": "f2373bdec140cdec68092472da3c8ec89dc58e8920f9bc82ff107c692233358f",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2193,8 +2204,8 @@
       }
     },
     {
-      "start": 12818,
-      "end": 12862,
+      "start": 28100,
+      "end": 28144,
       "textHash": "8de5262203db4256fb4ca98f6c2e124a3a9aaba879042e60641d06d913ca0a06",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2213,8 +2224,8 @@
       }
     },
     {
-      "start": 12864,
-      "end": 13391,
+      "start": 28146,
+      "end": 28673,
       "textHash": "04e777f2a44047381942049731987ec4f1c2acdbbd9b4153176b3acd91add8ab",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2233,8 +2244,8 @@
       }
     },
     {
-      "start": 13393,
-      "end": 13465,
+      "start": 28675,
+      "end": 28747,
       "textHash": "585e1f799b7c3de23522a05df48e097327d427e4fcf1928002165882e4a7dea1",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2253,8 +2264,8 @@
       }
     },
     {
-      "start": 13479,
-      "end": 13487,
+      "start": 28761,
+      "end": 28769,
       "textHash": "5f4d89f50ba38f4f155d69ebf886a1a0c1c5b1cdc81c66360eaf9f8119a56f9c",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2273,8 +2284,8 @@
       }
     },
     {
-      "start": 13489,
-      "end": 13505,
+      "start": 28771,
+      "end": 28787,
       "textHash": "79e834729393e2237bc1af521c385fe98bf998d87fd76e943b539c1c9e94b7e9",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2293,8 +2304,8 @@
       }
     },
     {
-      "start": 13507,
-      "end": 13582,
+      "start": 28789,
+      "end": 28864,
       "textHash": "664fcfc22d6dd5e7a338cb190ca9c76dff91034f6963a2f924a0e0bdaadddeee",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2313,8 +2324,8 @@
       }
     },
     {
-      "start": 13584,
-      "end": 13609,
+      "start": 28866,
+      "end": 28891,
       "textHash": "18574c44e2608d966b57e77fba15a0e75fef26b371d788fe8a18dc3afb031ded",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2333,8 +2344,8 @@
       }
     },
     {
-      "start": 13611,
-      "end": 14064,
+      "start": 28893,
+      "end": 29346,
       "textHash": "3ed8ec32270f302bd7b15e12743406d5dd40f31d281067475e3012ec121689c6",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2353,8 +2364,8 @@
       }
     },
     {
-      "start": 14066,
-      "end": 14090,
+      "start": 29348,
+      "end": 29372,
       "textHash": "18756b6149a039691ca919b089a68d59afa55f9903fbe9f99b0077f9a48f5600",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2373,8 +2384,8 @@
       }
     },
     {
-      "start": 14092,
-      "end": 14246,
+      "start": 29374,
+      "end": 29528,
       "textHash": "583e77061a0d5c5d336e272e43de1a9e89757750a2d297305cb5845593e48d17",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2393,8 +2404,8 @@
       }
     },
     {
-      "start": 14248,
-      "end": 14357,
+      "start": 29530,
+      "end": 29639,
       "textHash": "24e95cd9b77753e8bbe4469e80536da0403332d2384fde937af81748e6f4f53f",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2413,8 +2424,8 @@
       }
     },
     {
-      "start": 14359,
-      "end": 14485,
+      "start": 29641,
+      "end": 29767,
       "textHash": "b34e4f81c21527d8b3a3083c33a58370a53fcb38d32bc169a6d95aadffc2713a",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2433,8 +2444,8 @@
       }
     },
     {
-      "start": 14487,
-      "end": 14575,
+      "start": 29769,
+      "end": 29857,
       "textHash": "15a84ccf3381473d48f61d0cae36f8a289a6903b1c57a40863d2f466cbf9c2b0",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2453,8 +2464,8 @@
       }
     },
     {
-      "start": 14577,
-      "end": 14749,
+      "start": 29859,
+      "end": 30031,
       "textHash": "c6e7242841faddd3b3b27cb9d5a074d5792077da4c4352f36e2072838c699313",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2473,8 +2484,8 @@
       }
     },
     {
-      "start": 14751,
-      "end": 14856,
+      "start": 30033,
+      "end": 30138,
       "textHash": "8df1b5ff1bdb1c582bf0682341a0bb8ba467454bd9263a6c344e189917804964",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2493,8 +2504,8 @@
       }
     },
     {
-      "start": 14858,
-      "end": 14877,
+      "start": 30140,
+      "end": 30159,
       "textHash": "f8301b992afa13f35f9cfefd15cadaced183bb80321d2b77463215763f69166e",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2513,8 +2524,8 @@
       }
     },
     {
-      "start": 14879,
-      "end": 14981,
+      "start": 30161,
+      "end": 30263,
       "textHash": "3d7d2d4f69b97d381175a10a2e4c11f2d82e26ebe56da752430e4a1a973739e0",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2533,8 +2544,8 @@
       }
     },
     {
-      "start": 14983,
-      "end": 15074,
+      "start": 30265,
+      "end": 30356,
       "textHash": "7642318fb793b9137d9b167872f6caaca285ba99bd653703c3af01238419936d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2553,8 +2564,8 @@
       }
     },
     {
-      "start": 15076,
-      "end": 15127,
+      "start": 30358,
+      "end": 30409,
       "textHash": "9e99859fde7963bdb36c27098bdd4a3e2a37d5c49369500c5d94c4b9f166fbde",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2573,8 +2584,8 @@
       }
     },
     {
-      "start": 15129,
-      "end": 15140,
+      "start": 30411,
+      "end": 30422,
       "textHash": "e99dd7c0d70bfe8abb1853b2ca5800835a710ece4ca64ad289ade6603594d109",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2593,8 +2604,8 @@
       }
     },
     {
-      "start": 15142,
-      "end": 15175,
+      "start": 30424,
+      "end": 30457,
       "textHash": "e1c08a94d3233d7ef37f6b342f53bbe5ab992dd714918d8e9b08e75dc8f84901",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2613,8 +2624,8 @@
       }
     },
     {
-      "start": 15177,
-      "end": 15185,
+      "start": 30459,
+      "end": 30467,
       "textHash": "635212205dee3846eb11d71182d1b22d5e2b5147ff576fcf31f269e7b493766f",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2633,8 +2644,8 @@
       }
     },
     {
-      "start": 15187,
-      "end": 15260,
+      "start": 30469,
+      "end": 30542,
       "textHash": "4a440108aa407bd1036725c414a2089b7e3615294d2589c60eaca8ca8efd2f7e",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2653,8 +2664,8 @@
       }
     },
     {
-      "start": 15262,
-      "end": 15521,
+      "start": 30544,
+      "end": 30803,
       "textHash": "c811e81540743d6b6b9001461e057e47bf14e922e8adc744d70a666a85f4c56f",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2673,8 +2684,8 @@
       }
     },
     {
-      "start": 15523,
-      "end": 15671,
+      "start": 30805,
+      "end": 30953,
       "textHash": "f809eb0c47213456fe4020bb75a0a4db95f0deec0f6b4c12438ac8ee771227ae",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2693,8 +2704,8 @@
       }
     },
     {
-      "start": 15673,
-      "end": 15682,
+      "start": 30955,
+      "end": 30964,
       "textHash": "7e574697c8f64b057cab1d4f0ff605e5132c6ef4ff9b090852b6c2bbd3e844d2",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2713,8 +2724,8 @@
       }
     },
     {
-      "start": 15684,
-      "end": 15751,
+      "start": 30966,
+      "end": 31033,
       "textHash": "fc400bcc75f043514cf2578415e9ab2489ec0fc353d53235f8d751f2fb2f17bc",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2733,8 +2744,8 @@
       }
     },
     {
-      "start": 15753,
-      "end": 16038,
+      "start": 31035,
+      "end": 31320,
       "textHash": "699b07fa4350e8809e4257e81184bd6cfaf87ae7de5e21866edbb2bd6ac66f2e",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2753,8 +2764,8 @@
       }
     },
     {
-      "start": 16040,
-      "end": 16128,
+      "start": 31322,
+      "end": 31410,
       "textHash": "3e8d3e9439f1df34ea0fd5f52ce704b9d6fa2fd1682f27b427fab7783838acac",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2773,8 +2784,8 @@
       }
     },
     {
-      "start": 16130,
-      "end": 16265,
+      "start": 31412,
+      "end": 31547,
       "textHash": "817da61173c9cb9b8790a8171dc4ce0d1b9061621d6913ae3138b7af0137cd88",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2793,8 +2804,8 @@
       }
     },
     {
-      "start": 16267,
-      "end": 16276,
+      "start": 31549,
+      "end": 31558,
       "textHash": "9f025606ac735e22d18f09f59423f1a0466151d824a2284156b5c0eef6fde50d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2813,8 +2824,8 @@
       }
     },
     {
-      "start": 16278,
-      "end": 16347,
+      "start": 31560,
+      "end": 31629,
       "textHash": "5b07f9d495d361180e6641c1ace29f00c91a87629831adad39082e89a1e1ad94",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2833,8 +2844,8 @@
       }
     },
     {
-      "start": 16349,
-      "end": 16774,
+      "start": 31631,
+      "end": 32056,
       "textHash": "ebadffa004af19ee239b1c44bab2d6a95a8cd20e416855c00b24f604a961d7fd",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2853,8 +2864,8 @@
       }
     },
     {
-      "start": 16776,
-      "end": 16915,
+      "start": 32058,
+      "end": 32197,
       "textHash": "a7184408a0a91f517ed9bf5a96f189edcef7b5449f64fc2f1ef60d71f1c68e45",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2873,8 +2884,8 @@
       }
     },
     {
-      "start": 16917,
-      "end": 17074,
+      "start": 32199,
+      "end": 32356,
       "textHash": "8651c16168e20e8de461627d8972f45d190de23c41acd51e9c375d855b39f324",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2893,8 +2904,8 @@
       }
     },
     {
-      "start": 17076,
-      "end": 17135,
+      "start": 32358,
+      "end": 32417,
       "textHash": "5ea51f1efaaef91ad6c3a23c3900fa6d663857457311b9fb5f49df01519b1845",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2913,8 +2924,8 @@
       }
     },
     {
-      "start": 17137,
-      "end": 17147,
+      "start": 32419,
+      "end": 32429,
       "textHash": "7aef1547f4991a4580dda8567d77075192d20532acb69fcbe1bdc58c6a3c480d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2933,8 +2944,8 @@
       }
     },
     {
-      "start": 17149,
-      "end": 17221,
+      "start": 32431,
+      "end": 32503,
       "textHash": "e68950b26cb0375983654b11720039722c88014c5ef41dd721c3e5fb609be77d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2953,8 +2964,8 @@
       }
     },
     {
-      "start": 17223,
-      "end": 17431,
+      "start": 32505,
+      "end": 32713,
       "textHash": "eda7ac06a49a634ef3db5a5471f6c14ae8d65f5358e0889f73a670ea12c25f25",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2973,8 +2984,8 @@
       }
     },
     {
-      "start": 17433,
-      "end": 17492,
+      "start": 32715,
+      "end": 32774,
       "textHash": "70d1667b1680a9e7e334b61fef38bf06eed00cedc544089990d756663baa1619",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -2993,8 +3004,8 @@
       }
     },
     {
-      "start": 17494,
-      "end": 17514,
+      "start": 32776,
+      "end": 32796,
       "textHash": "29003f436b0fe6fa46c6d5ce6bbd19c2b5283926cf839c88367aaea87f74dd17",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3013,8 +3024,8 @@
       }
     },
     {
-      "start": 17516,
-      "end": 17614,
+      "start": 32798,
+      "end": 32896,
       "textHash": "7260b61b37460ded2e0ef5a6967079e261b53fdd5c4c14997ea35dc23b232c81",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3033,8 +3044,8 @@
       }
     },
     {
-      "start": 17616,
-      "end": 17807,
+      "start": 32898,
+      "end": 33089,
       "textHash": "a2a91291c9a5836925474e40aaa61c2e73a0042b505532a52edbc3d2dc55b1dd",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3053,8 +3064,8 @@
       }
     },
     {
-      "start": 17809,
-      "end": 17900,
+      "start": 33091,
+      "end": 33182,
       "textHash": "e70815b2f8841781040dafa489ea8d6a5f1fcec611103df929dfce0271583cd9",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3073,8 +3084,8 @@
       }
     },
     {
-      "start": 17902,
-      "end": 18011,
+      "start": 33184,
+      "end": 33293,
       "textHash": "5c122018c3251c994a40221097414ac8988f537038e1ddc4c2ca0408219274b1",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3093,8 +3104,8 @@
       }
     },
     {
-      "start": 18013,
-      "end": 18035,
+      "start": 33295,
+      "end": 33317,
       "textHash": "6098c6397087d30b26b2a9c762d796af64051594eeedb23b4408990db3f34a28",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3113,8 +3124,8 @@
       }
     },
     {
-      "start": 18037,
-      "end": 18083,
+      "start": 33319,
+      "end": 33365,
       "textHash": "7c823b4653f15c415ed8f376e1d8b967b1e43685f9d2ebe6024d3dd69a0b1e59",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3133,8 +3144,8 @@
       }
     },
     {
-      "start": 18085,
-      "end": 18762,
+      "start": 33367,
+      "end": 34044,
       "textHash": "2716f7032379d7c898be2c06ec2f5446011393833447a1877dd6cb93dbe55b99",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3153,8 +3164,8 @@
       }
     },
     {
-      "start": 18764,
-      "end": 18881,
+      "start": 34046,
+      "end": 34163,
       "textHash": "be78c5886505cbe4d0686488fa8316e6fae9f5d2b46532e87d78b5f8b5b35fb7",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3173,8 +3184,8 @@
       }
     },
     {
-      "start": 18883,
-      "end": 19138,
+      "start": 34165,
+      "end": 34420,
       "textHash": "c1049c9477c7a655d9d4008aa431f98d70785790d3f977e892cc94ab80f36781",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3193,8 +3204,8 @@
       }
     },
     {
-      "start": 19140,
-      "end": 19179,
+      "start": 34422,
+      "end": 34461,
       "textHash": "b553c24c02f3400aae8dd0a4f5691ed4afbb58c17b79c8837fc536c59d6476c0",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3213,8 +3224,8 @@
       }
     },
     {
-      "start": 19181,
-      "end": 19617,
+      "start": 34463,
+      "end": 34899,
       "textHash": "0cc2dba6d355c1d58a2d8cbbbdd833ae4e7305119af92b65d2c1c50f1cad3246",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3233,8 +3244,8 @@
       }
     },
     {
-      "start": 19631,
-      "end": 19763,
+      "start": 34913,
+      "end": 35045,
       "textHash": "38760d28ded2e61f2c5d3880fb238501cb89cf9ca57c1f3e4a4a8a13c0111c3d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3253,8 +3264,8 @@
       }
     },
     {
-      "start": 19765,
-      "end": 19774,
+      "start": 35047,
+      "end": 35056,
       "textHash": "48bfec7f5d924ebb83741f476e8697050747c5255b5854fce8270cf951efb48a",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3273,8 +3284,8 @@
       }
     },
     {
-      "start": 19776,
-      "end": 19804,
+      "start": 35058,
+      "end": 35086,
       "textHash": "11437689e08413c3928b56ce7c56bd30e48b17d779bb1fd1bac01e33d64cd83f",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3293,8 +3304,8 @@
       }
     },
     {
-      "start": 19806,
-      "end": 19906,
+      "start": 35088,
+      "end": 35188,
       "textHash": "b2777600de692150f035ce9a9832dabd5089efeb81aa69c0a556c6be58d66b01",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3313,8 +3324,8 @@
       }
     },
     {
-      "start": 19908,
-      "end": 20685,
+      "start": 35190,
+      "end": 35967,
       "textHash": "0073d1c06ba91724b0ffdc7cafd3f1a6870913e20ee1537dcbc7c6e71f6d4ad7",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3333,8 +3344,8 @@
       }
     },
     {
-      "start": 20687,
-      "end": 20783,
+      "start": 35969,
+      "end": 36065,
       "textHash": "e89771e44b4cd4f9f33e865c737f430589124847e8a78a5195a35e80f79b089f",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3353,8 +3364,8 @@
       }
     },
     {
-      "start": 20785,
-      "end": 20806,
+      "start": 36067,
+      "end": 36088,
       "textHash": "0e117065b2913f26457690dc3304f545d77ddb867d17194118f5066e1ce3ccd5",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3373,8 +3384,8 @@
       }
     },
     {
-      "start": 20808,
-      "end": 20885,
+      "start": 36090,
+      "end": 36167,
       "textHash": "68beb1a833e61d9e0d58dc2450a94fbb7285355e37f82f3a44ea1035ae194d27",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3393,8 +3404,8 @@
       }
     },
     {
-      "start": 20887,
-      "end": 21540,
+      "start": 36169,
+      "end": 36822,
       "textHash": "8914d3c9001e7314703d3f6cf728bfc7c25ff940b41bc2cdd41a75552730528d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3413,8 +3424,8 @@
       }
     },
     {
-      "start": 21542,
-      "end": 21612,
+      "start": 36824,
+      "end": 36894,
       "textHash": "23639873999e1afad81274d1fed275a323bfb2ee0d6c41129a88e5aff20a5ce5",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3433,8 +3444,8 @@
       }
     },
     {
-      "start": 21614,
-      "end": 22162,
+      "start": 36896,
+      "end": 37444,
       "textHash": "300f530583c33aa40f9812a83a02c790c02001ab3ee10a2280065239420e822e",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3453,8 +3464,8 @@
       }
     },
     {
-      "start": 22164,
-      "end": 22317,
+      "start": 37446,
+      "end": 37599,
       "textHash": "8275aef1cdf16c8f363410d850ca64637d819f1c00778e07418e12635ffe2696",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3473,8 +3484,8 @@
       }
     },
     {
-      "start": 22319,
-      "end": 22331,
+      "start": 37601,
+      "end": 37613,
       "textHash": "c63a510bc4f87a5899525ea543a297e30fc11703e00a1fc0b466c9b17a847cf8",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3493,8 +3504,8 @@
       }
     },
     {
-      "start": 22333,
-      "end": 22381,
+      "start": 37615,
+      "end": 37663,
       "textHash": "ce2c252ccfa216da53aa2967712d4acccd40e3f966e633c1306265513221f720",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3513,8 +3524,8 @@
       }
     },
     {
-      "start": 22383,
-      "end": 23051,
+      "start": 37665,
+      "end": 38333,
       "textHash": "efead8e3c58e1398ee41d24b014b590896113424243fa8334aa97efd144707a6",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3533,8 +3544,8 @@
       }
     },
     {
-      "start": 23053,
-      "end": 23252,
+      "start": 38335,
+      "end": 38534,
       "textHash": "8a9f91f52c016b929b3f9f1adac5ed5a7201bfebb57fb0900039ed87b3bd9a22",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3553,8 +3564,8 @@
       }
     },
     {
-      "start": 23254,
-      "end": 23410,
+      "start": 38536,
+      "end": 38692,
       "textHash": "6abc49def3bc310f09da49d8714e14e46ec3729e301889b368cb983663a42afd",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3573,8 +3584,8 @@
       }
     },
     {
-      "start": 23412,
-      "end": 23420,
+      "start": 38694,
+      "end": 38702,
       "textHash": "266e4fbaf26330d75d9b3cb7378602f0c97b27f9337608cd4922bd043bbd9fbe",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3593,8 +3604,8 @@
       }
     },
     {
-      "start": 23422,
-      "end": 23481,
+      "start": 38704,
+      "end": 38763,
       "textHash": "52f755849f92410db9e79da4dbf5286224d120dccab76c6774063e793eff64aa",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3613,8 +3624,8 @@
       }
     },
     {
-      "start": 23483,
-      "end": 23779,
+      "start": 38765,
+      "end": 39061,
       "textHash": "69a14d4e513324fc77988299dbf43de0b834bb511fb4b9cde334d7d02ae932c4",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3633,8 +3644,8 @@
       }
     },
     {
-      "start": 23781,
-      "end": 23905,
+      "start": 39063,
+      "end": 39187,
       "textHash": "b6353e4bd8c06e83c30cd0e289dee2810b02498a691614a66eeb3e1f2d27b266",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3653,8 +3664,8 @@
       }
     },
     {
-      "start": 23907,
-      "end": 24093,
+      "start": 39189,
+      "end": 39375,
       "textHash": "0dbd22b715cad12048b028ef1fe680025ad1ed14c23bb06397652067bfcb615d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3673,8 +3684,8 @@
       }
     },
     {
-      "start": 24095,
-      "end": 24103,
+      "start": 39377,
+      "end": 39385,
       "textHash": "09527f200fa55527888dc6dbd2bb9f14ae3af18a3b15214c42e1906cea6f4d6d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3693,8 +3704,8 @@
       }
     },
     {
-      "start": 24105,
-      "end": 24167,
+      "start": 39387,
+      "end": 39449,
       "textHash": "9fde7b908c21aeaf489bb2f7a02f3e1ac751d156c6bd9a9f53873ab5765796e2",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3713,8 +3724,8 @@
       }
     },
     {
-      "start": 24169,
-      "end": 24492,
+      "start": 39451,
+      "end": 39774,
       "textHash": "52b81738757549b9c96eddaec718f3be08c9a61a053878059e297120c3176b3e",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3733,8 +3744,8 @@
       }
     },
     {
-      "start": 24494,
-      "end": 24601,
+      "start": 39776,
+      "end": 39883,
       "textHash": "2135474b190faf1851b87f0d71465e4325f58c2d5722325f04cde63955571f93",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3753,8 +3764,8 @@
       }
     },
     {
-      "start": 24603,
-      "end": 24699,
+      "start": 39885,
+      "end": 39981,
       "textHash": "398ef208386fceeb5ebc0b667beefff907b3a31783e5ebb59d72116d966234d2",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3773,8 +3784,8 @@
       }
     },
     {
-      "start": 24701,
-      "end": 24708,
+      "start": 39983,
+      "end": 39990,
       "textHash": "3b30b685be5af364d8dcb66b9fbc097db7f4cf15e31d3c5289c2690594213ffb",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3793,8 +3804,8 @@
       }
     },
     {
-      "start": 24710,
-      "end": 24725,
+      "start": 39992,
+      "end": 40007,
       "textHash": "e75a4319b2e6a8d7683e1d9055af182d95162f12e631db013b3aa9a06a970c0d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3813,8 +3824,8 @@
       }
     },
     {
-      "start": 24727,
-      "end": 24801,
+      "start": 40009,
+      "end": 40083,
       "textHash": "6ba8229c22c8cef4390451df1834cc4def9e78766794cae2acfb2dc9a88391ef",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3833,8 +3844,8 @@
       }
     },
     {
-      "start": 24803,
-      "end": 24831,
+      "start": 40085,
+      "end": 40113,
       "textHash": "adc29826a166c2e28dc25c4e5ccc4c041002224405cdb05985a2855f0be96a89",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3853,8 +3864,8 @@
       }
     },
     {
-      "start": 24833,
-      "end": 24973,
+      "start": 40115,
+      "end": 40255,
       "textHash": "40f55405033cd720bd30741f41d05bdf7bf2aa5a502d17fc1dabc537d649a877",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3873,8 +3884,8 @@
       }
     },
     {
-      "start": 24975,
-      "end": 25000,
+      "start": 40257,
+      "end": 40282,
       "textHash": "7d0250c7c195459ff96db880b998786762ee4de34ba509acc55a477096a85598",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3893,8 +3904,8 @@
       }
     },
     {
-      "start": 25002,
-      "end": 25090,
+      "start": 40284,
+      "end": 40372,
       "textHash": "b817e123114017d6240eb6cf8632da7615f1a7804a8d9e42ccfa5a345ac90e39",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3913,8 +3924,8 @@
       }
     },
     {
-      "start": 25092,
-      "end": 25111,
+      "start": 40374,
+      "end": 40393,
       "textHash": "8ff67f166f23ca4337ebbb8843096a4d618b2d5b261f662b30f830da93de13bc",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3933,8 +3944,8 @@
       }
     },
     {
-      "start": 25113,
-      "end": 25185,
+      "start": 40395,
+      "end": 40467,
       "textHash": "a073faed54b1ca2b590064cea2275083609a0f2e41a4ae864daf6153ba411264",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3953,8 +3964,8 @@
       }
     },
     {
-      "start": 25187,
-      "end": 25209,
+      "start": 40469,
+      "end": 40491,
       "textHash": "5671355d284f31805c32fad7cc573d69f9fd325cfc8d5e7967760d73e09e291e",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3973,8 +3984,8 @@
       }
     },
     {
-      "start": 25211,
-      "end": 25244,
+      "start": 40493,
+      "end": 40526,
       "textHash": "c38003684c1e159df0c68d7534b1061bbdd7271fc0faffc61d2e697e687e2697",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -3993,8 +4004,8 @@
       }
     },
     {
-      "start": 25246,
-      "end": 25267,
+      "start": 40528,
+      "end": 40549,
       "textHash": "5f3226341b9d121d064a9e0eef76396a9b83b0062fce052e033076bad7b266de",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4013,8 +4024,8 @@
       }
     },
     {
-      "start": 25269,
-      "end": 25326,
+      "start": 40551,
+      "end": 40608,
       "textHash": "28b52e4ae3ede896b0bbde4cdac93a77c9095a411ae3ef7033b35a1be4b369ca",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4033,8 +4044,8 @@
       }
     },
     {
-      "start": 25328,
-      "end": 25341,
+      "start": 40610,
+      "end": 40623,
       "textHash": "61f656b58327a4fa08ee3fdbe28a1854f389c38ff6b07ebedde31f4cf18f0318",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4053,8 +4064,8 @@
       }
     },
     {
-      "start": 25343,
-      "end": 25403,
+      "start": 40625,
+      "end": 40685,
       "textHash": "3e8a9f8eff874580a124d65192cb4003d0585f20281be730dc8b1e248bfca5fc",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4073,8 +4084,8 @@
       }
     },
     {
-      "start": 25405,
-      "end": 25413,
+      "start": 40687,
+      "end": 40695,
       "textHash": "6304ab73d853019df72701abdb4e2fbd4e020c484bd6982c1fea098f81803af8",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4093,8 +4104,8 @@
       }
     },
     {
-      "start": 25415,
-      "end": 25881,
+      "start": 40697,
+      "end": 41163,
       "textHash": "5a81507d2ded40253d492e3c2d456080098f06b1ba4e27b12867a92d3ab139dc",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4113,8 +4124,8 @@
       }
     },
     {
-      "start": 25883,
-      "end": 25983,
+      "start": 41165,
+      "end": 41265,
       "textHash": "c4e69628a845ea2650d0287cc5f620beeaa69da5f7fd66da341917ee53229f62",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4133,8 +4144,8 @@
       }
     },
     {
-      "start": 25985,
-      "end": 26024,
+      "start": 41267,
+      "end": 41306,
       "textHash": "1e52a73a0c9e2bcfd7993b650939c9481b7fa673ac951e7626be9d5b8bda5391",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4153,8 +4164,8 @@
       }
     },
     {
-      "start": 26026,
-      "end": 26033,
+      "start": 41308,
+      "end": 41315,
       "textHash": "acb402bf4352d7df9fb2444bc857fe1b88ee5818daacffd348e834a5c312cde6",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4173,8 +4184,8 @@
       }
     },
     {
-      "start": 26035,
-      "end": 26165,
+      "start": 41317,
+      "end": 41447,
       "textHash": "b5d24978c0a4b0987ecc52038f87a611e410c3fc351295bcfb224511d96748a8",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4193,8 +4204,8 @@
       }
     },
     {
-      "start": 26167,
-      "end": 26363,
+      "start": 41449,
+      "end": 41645,
       "textHash": "e3ca17c0d4031303962605a88d021d767437fb6ea6eed8ec14c47e80ea34d4a3",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4213,8 +4224,8 @@
       }
     },
     {
-      "start": 26365,
-      "end": 26429,
+      "start": 41647,
+      "end": 41711,
       "textHash": "cfcac0e1a5518997130f07591f5ac37b2d99049f6614c46ba567ecf1b5a2e0de",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4233,8 +4244,8 @@
       }
     },
     {
-      "start": 26431,
-      "end": 26516,
+      "start": 41713,
+      "end": 41798,
       "textHash": "659b878d2eda9ecbc5a8c97919727421726fc43d261fd938167f878f409aacb2",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4253,8 +4264,8 @@
       }
     },
     {
-      "start": 26518,
-      "end": 26526,
+      "start": 41800,
+      "end": 41808,
       "textHash": "a519ba2d1827079bc3dbe97aa55bf2415f091da3377996a826683f755ca0e67d",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4273,8 +4284,8 @@
       }
     },
     {
-      "start": 26571,
-      "end": 26710,
+      "start": 41853,
+      "end": 41992,
       "textHash": "e3ca316cc4dd9ac7469434b3c60c708bd62046504ac8180662603c852a6002c0",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4293,8 +4304,8 @@
       }
     },
     {
-      "start": 26712,
-      "end": 26753,
+      "start": 41994,
+      "end": 42035,
       "textHash": "c4c5df426f713a67cc8e8ab008b3240ffdff85d955730c13b31acb39430f4dbe",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4313,8 +4324,8 @@
       }
     },
     {
-      "start": 26755,
-      "end": 27387,
+      "start": 42037,
+      "end": 42669,
       "textHash": "3debc93338ab66dd6a15ffbcf573b3945bbb448238fba66569ccb0a338d5aca9",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4333,8 +4344,8 @@
       }
     },
     {
-      "start": 27401,
-      "end": 27408,
+      "start": 42683,
+      "end": 42690,
       "textHash": "0935ebcab913ec03f9dac50be0cc81952970b1376d29a701fb414994706de97e",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4353,8 +4364,8 @@
       }
     },
     {
-      "start": 27410,
-      "end": 27624,
+      "start": 42692,
+      "end": 42906,
       "textHash": "f45803bebe65f6b2a3dfc2ca378a4863056f3d332400e0d13f823b35321d54fb",
       "sourceLanguage": "en",
       "references": [
@@ -4373,8 +4384,8 @@
       }
     },
     {
-      "start": 27626,
-      "end": 27750,
+      "start": 42908,
+      "end": 43032,
       "textHash": "909c2e82e5e700a9ee64fb897e3f854996f34c4ad1a3f1e7d60081e307866cfe",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4393,8 +4404,8 @@
       }
     },
     {
-      "start": 27752,
-      "end": 27759,
+      "start": 43034,
+      "end": 43041,
       "textHash": "e7005faa9c74d826d42887aea1f568f68a1a26c3883aa18d3f0dfbf2945a0ac4",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4413,8 +4424,8 @@
       }
     },
     {
-      "start": 27761,
-      "end": 27830,
+      "start": 43043,
+      "end": 43112,
       "textHash": "0edf0d02973f7babde8c0ac3ae7d913bd04d8763058352f2b8c8b3bf634ec601",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4433,8 +4444,8 @@
       }
     },
     {
-      "start": 27832,
-      "end": 27906,
+      "start": 43114,
+      "end": 43188,
       "textHash": "66434621576a332b549b725a1dd94fbb5c50afba67c79624bb41be2e4f64c716",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4453,8 +4464,8 @@
       }
     },
     {
-      "start": 27908,
-      "end": 28028,
+      "start": 43190,
+      "end": 43310,
       "textHash": "f841de4688a1b3de8a40c9392d9646fb51171609c3feb7f67615867d566a5b8a",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4473,8 +4484,8 @@
       }
     },
     {
-      "start": 28030,
-      "end": 28035,
+      "start": 43312,
+      "end": 43317,
       "textHash": "bc4f910aa9eb7eafe7030cd1061c3dc48d517c6e0875ba6794550d3b09c8f8a2",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4493,8 +4504,8 @@
       }
     },
     {
-      "start": 28037,
-      "end": 28158,
+      "start": 43319,
+      "end": 43440,
       "textHash": "05cb95605405b15c222d0c26b974af55d5c07cb1dd64349f141afcc684a3dedf",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4521,8 +4532,8 @@
       "role": "machine-command-example"
     },
     {
-      "start": 26528,
-      "end": 26569,
+      "start": 41810,
+      "end": 41851,
       "textHash": "7fda62caf3a96731a125c62256b7b923e79782d77cbf66a62631ee289bc4aeab",
       "role": "machine-command-example"
     }
@@ -4530,8 +4541,8 @@
   "targets": [
     {
       "path": "README.en.md",
-      "sha256": "ec5c16d94f0436740ad514976facbd016a8cefc372e433c8485c6fcf0a6d168c",
-      "links": 140
+      "sha256": "ed49e38c536b93fb71c15b382f35623f2f26a016a4fd91c464c6fd92f24634b4",
+      "links": 143
     },
     {
       "path": "README.fr.md",

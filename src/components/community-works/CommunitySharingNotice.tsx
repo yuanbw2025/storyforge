@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import { Fragment } from 'react'
 import type { LangCode } from '../../i18n/catalog'
 import type { MessageParams } from '../../i18n/types'
@@ -24,6 +25,9 @@ export function CommunityOriginalDiagnostic({ locale, text }: { locale: LangCode
 export function CommunitySharingNotice({ locale, notice }: { locale: LangCode; notice: CommunityNotice | null }) {
   if (!notice) return null
   const failure = 'cause' in notice
+  if (failure && notice.cause instanceof ProjectCopyDiagnosticError) {
+    return <p role="alert" className="text-xs break-words">{notice.cause.formatNative(locale)}</p>
+  }
   const diagnostic = failure ? communitySharingOriginalDiagnostic(notice.cause) : undefined
   return <>
     <p role={failure ? 'alert' : 'status'} className="text-xs break-words">{failure ? communitySharingFailureText(locale, notice) : displayCommunitySharing(locale, notice.key, notice.params)}</p>

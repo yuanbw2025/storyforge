@@ -3,6 +3,7 @@ import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
+import type { Transaction } from 'dexie'
 import { parseStructuredOutputV1, StructuredOutputPipelineErrorV1 } from '../agent/structured-output-pipeline';
 import { assertTtrpgNoRestrictedTextV1 } from './information-boundary';
 import { assertTtrpgCompleteContextV1 } from './prompt-context';
@@ -37,6 +38,7 @@ import {
   commitTtrpgGmNarrationFromHarnessV1,
   readProductRuntimeState,
   readProductRuntimeStateVersion,
+  type FormalTtrpgCommandEnvelope,
 } from "./runtime-api";
 import type {
   AIConfig,
@@ -372,6 +374,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]["type"],
   payload: unknown,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ) {
   return appendAgentRunEventV1({
     scope,
@@ -381,6 +384,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as Parameters<typeof appendAgentRunEventV1>[0]);
 }
 
@@ -443,6 +447,8 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
   runAI?: RunAI;
   signal?: AbortSignal;
   onRunCreated?: (runId: number) => void | Promise<void>;
+  requireHumanConfirmation?: boolean;
+  assertModelAuthority?: (config: AIConfig, runId: number) => Promise<void>;
 }): Promise<{
   snapshot: AgentRunSnapshotV1;
   candidate: TtrpgGmNarrationCandidateV1;
@@ -456,8 +462,8 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
     fail(new SfProjectCopyText("/source_80105aa4d24b30bc7c3ca1bf","战役已由安全工具暂停，禁止调用模型"));
   const gmSeat = (await readTtrpgSessionParticipantsV2(input.productRuntimeSessionId)).find(seat => seat.role === 'gm')
     ?? fail(new SfProjectCopyText("/source_ec32ece32311b25c393d8b3e",'会话缺少 GM 席位'));
-  const requiresHumanConfirmation = gmSeat.controller !== 'ai';
-  if (!requiresHumanConfirmation && (!gmSeat.consent.aiIdentityDisclosed || !gmSeat.consent.safetyBoundariesAccepted))
+  const requiresHumanConfirmation = input.requireHumanConfirmation === true || gmSeat.controller !== 'ai';
+  if (gmSeat.controller === 'ai' && (!gmSeat.consent.aiIdentityDisclosed || !gmSeat.consent.safetyBoundariesAccepted))
     fail(new SfProjectCopyText("/source_e2b39557a794703e36fe441d",'AI KP 尚未获得 Session Zero 授权'));
   const skill = getAgentSkillV1("prose.ttrpg-gm-narrator");
   const boundary = await captureTtrpgGmRuntimeHarnessBoundaryV1(input);
@@ -488,15 +494,15 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
     contract: contract({ objective, boundary, runtimeBindingHash, requiresHumanConfirmation }),
   });
   let activeAttempt: 1 | 2 = 1;
-  await input.onRunCreated?.(snapshot.run.id);
-  snapshot = await append(input.scope, snapshot, "step.scheduled", {
-    stepId: TTRPG_GM_RUNTIME_STEP_ID_V1,
-  });
-  snapshot = await append(input.scope, snapshot, "step.started", {
-    stepId: TTRPG_GM_RUNTIME_STEP_ID_V1,
-    attempt: 1,
-  });
   try {
+    await input.onRunCreated?.(snapshot.run.id);
+    snapshot = await append(input.scope, snapshot, "step.scheduled", {
+      stepId: TTRPG_GM_RUNTIME_STEP_ID_V1,
+    });
+    snapshot = await append(input.scope, snapshot, "step.started", {
+      stepId: TTRPG_GM_RUNTIME_STEP_ID_V1,
+      attempt: 1,
+    });
     const assembled = await assembleContext({
       locale,
       projectId: input.scope.projectId,
@@ -553,6 +559,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
       const startedAt = Date.now();
       let output: string;
       try {
+        if (input.assertModelAuthority) await input.assertModelAuthority(resolvedConfig?.config ?? fail("缺少真实模型连接"), snapshot.run.id);
         output = input.runAI
           ? await input.runAI(attemptPrompt, input.signal)
           : await chat(
@@ -644,6 +651,7 @@ export async function generateTtrpgGmNarrationCandidateV1(input: {
         repairedOutputHash: await hashCanonicalValue(secondCall.output),
       };
     }
+    if (input.assertModelAuthority) await input.assertModelAuthority(resolvedConfig?.config ?? fail("缺少真实模型连接"), snapshot.run.id);
     const modelEvidence = aggregateModelEvidence(modelCalls);
     const synthesisFrame =
       draft.synthesisFrame ?? fail(new SfProjectCopyText("/source_b8fafc92298bf52ada0bac8a","正式候选缺少 GmSynthesisFrame"));
@@ -744,14 +752,10 @@ function commandId(candidate: TtrpgGmNarrationCandidateV1): string {
   return `ttrpg-ai-gm:${candidate.runId}:${candidate.candidateHash.slice(0, 32)}`;
 }
 
-export async function adoptTtrpgGmNarrationCandidateV1(input: {
+export async function readTtrpgGmNarrationCandidateV1(input: {
   scope: WorkspaceScope;
   runId: number;
-}): Promise<{
-  snapshot: AgentRunSnapshotV1;
-  candidate: TtrpgGmNarrationCandidateV1;
-  receiptHash: string;
-}> {
+}) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(
     input.scope,
     input.runId,
@@ -759,7 +763,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
   );
   if (!saved || !isCandidate(saved.resumePayload))
     fail(new SfProjectCopyText("/source_959bbe278ba9da7b42e7177f","运行缺少可恢复的 AI GM 候选"));
-  let { snapshot } = saved;
+  const { snapshot } = saved;
   const candidate = saved.resumePayload;
   if (
     candidate.runId !== input.runId ||
@@ -768,6 +772,25 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
   ) {
     fail(new SfProjectCopyText("/source_e21ca89b43ea9a8a26c07422","候选哈希或运行绑定不匹配"));
   }
+  return { snapshot, candidate };
+}
+
+export async function adoptTtrpgGmNarrationCandidateV1(input: {
+  scope: WorkspaceScope;
+  runId: number;
+  expectedCandidate?: { hash: string; lastSequence: number };
+  assertRunCommit?: (transaction?: Transaction) => Promise<void>;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'];
+}): Promise<{
+  snapshot: AgentRunSnapshotV1;
+  candidate: TtrpgGmNarrationCandidateV1;
+  receiptHash: string;
+}> {
+  const saved = await readTtrpgGmNarrationCandidateV1(input);
+  let { snapshot } = saved;
+  const { candidate } = saved;
+  if (input.expectedCandidate && (candidate.candidateHash !== input.expectedCandidate.hash
+    || snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail("主持候选确认期间已变化");
   const priorAdoption = snapshot.events.find(
     (event) => event.type === "runtime.candidate.adopted",
   );
@@ -824,7 +847,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
       if (step?.status === "awaiting_confirmation") {
         snapshot = await append(input.scope, snapshot, "confirmation.recorded", {
           stepId: TTRPG_GM_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: "adopt",
-        });
+        }, input.assertRunCommit);
       } else if (step?.confirmation !== "adopt") fail(new SfProjectCopyText("/source_9429f513e7b1b8fce28ea235","AI GM 候选当前不等待作者确认"));
     } else if (step?.status !== 'running') fail(new SfProjectCopyText("/source_f9d70ae2f5ef2b61e7f5e129",'AI KP 自动叙述候选状态无效'));
     committed = await commitTtrpgGmNarrationFromHarnessV1({
@@ -837,6 +860,7 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
       actionSequence: candidate.actionSequence,
       text: candidate.narration,
       synthesisFrame: candidate.synthesisFrame,
+      assertCurrentCommit: input.assertCurrentCommit,
     });
   }
   const payload = JSON.parse(committed.payloadJson) as Record<string, unknown>;
@@ -963,24 +987,22 @@ export async function adoptTtrpgGmNarrationCandidateV1(input: {
 export async function rejectTtrpgGmNarrationCandidateV1(input: {
   scope: WorkspaceScope;
   runId: number;
-  note?: string;
+  expectedCandidate?: { hash: string; lastSequence: number };
+  assertRunCommit?: (transaction?: Transaction) => Promise<void>;
 }): Promise<AgentRunSnapshotV1> {
-  const saved = await readLatestVerifiedAgentRunCheckpointV1(
-    input.scope,
-    input.runId,
-    { owner: "instance" },
-  );
-  if (!saved || !isCandidate(saved.resumePayload))
-    fail(new SfProjectCopyText("/source_959bbe278ba9da7b42e7177f","运行缺少可恢复的 AI GM 候选"));
-  const step = saved.snapshot.projection.steps[TTRPG_GM_RUNTIME_STEP_ID_V1];
-  if (step?.status === "failed" && step.confirmation === "reject")
-    return saved.snapshot;
-  if (step?.status !== "awaiting_confirmation")
-    fail(new SfProjectCopyText("/source_9429f513e7b1b8fce28ea235","AI GM 候选当前不等待作者确认"));
-  return append(input.scope, saved.snapshot, "confirmation.recorded", {
-    stepId: TTRPG_GM_RUNTIME_STEP_ID_V1,
-    candidateHash: saved.resumePayload.candidateHash,
-    decision: "reject",
-    note: input.note?.trim().slice(0, 1_000) || "真人 GM 拒绝该叙事候选",
-  });
+  const saved = await readTtrpgGmNarrationCandidateV1(input);
+  if (input.expectedCandidate && (saved.candidate.candidateHash !== input.expectedCandidate.hash
+    || saved.snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail(new SfProjectCopyText("/source_e420af2de683de483d6e13c7","主持候选确认期间已变化"));
+  let { snapshot } = saved;
+  const step = snapshot.projection.steps[TTRPG_GM_RUNTIME_STEP_ID_V1];
+  if (step?.confirmation !== "reject") {
+    if (step?.status !== "awaiting_confirmation") fail(new SfProjectCopyText("/source_9429f513e7b1b8fce28ea235","AI GM 候选当前不等待作者确认"));
+    snapshot = await append(input.scope, snapshot, "confirmation.recorded", {
+      stepId: TTRPG_GM_RUNTIME_STEP_ID_V1,
+      candidateHash: saved.candidate.candidateHash,
+      decision: "reject",
+    }, input.assertRunCommit);
+  }
+  if (snapshot.projection.state === "cancelled") return snapshot;
+  return append(input.scope, snapshot, "run.cancelled", { reason: "author-rejected-ttrpg-gm-narration" }, input.assertRunCommit);
 }

@@ -105,7 +105,7 @@ export default function CandidateDraftEditor({
         </button>
       )}
       {textField && !raw ? (
-        onCommit ? <CandidateMarkdownField value={textField.value} disabled={disabled} onCommit={onCommit}>
+        onCommit ? <CandidateMarkdownField value={textField.value} label={`${payload.label} · 候选内容`} disabled={disabled} onCommit={onCommit}>
           <CTextarea
             inputAreaLayout={inputAreaLayoutV1(resizableInputs, inputAreaField, 'candidate')}
             aria-label={contentLabel}
@@ -158,7 +158,7 @@ export default function CandidateDraftEditor({
                       </select>
                     ) : (
                       spec.type === 'longtext' && onCommit
-                        ? <CandidateMarkdownField value={text} disabled={disabled} onCommit={onCommit}>{textarea}</CandidateMarkdownField>
+                        ? <CandidateMarkdownField value={text} label={`${label} · 候选 ${index + 1}`} disabled={disabled} onCommit={onCommit}>{textarea}</CandidateMarkdownField>
                         : textarea
                     )}
                   </label>

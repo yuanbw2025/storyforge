@@ -61,8 +61,8 @@ export function recordTextSaveRequestV1(table: RecordTextTableV1, id: number, pa
     || Object.keys(patch).length !== 1 || typeof patch[identity.entryId === undefined ? identity.field : identity.field.split('.')[1]] !== 'string') throw new SfProjectCopyError("/source_9d2d72e0ad00cf61b83e4bba", '文字保存字段或记录凭据无效。')
   return { identity, raw: patch[identity.entryId === undefined ? identity.field : identity.field.split('.')[1]] as string }
 }
-async function buildWitness(row: RecordTextRowV1 | undefined, identity: LocalSaveRecordIdentityV1,
-  source: LocalSaveWitnessV1['source'], selected?: object): Promise<LocalSaveWitnessV1> {
+function readRecordValue(row: RecordTextRowV1 | undefined, identity: LocalSaveRecordIdentityV1,
+  source: LocalSaveWitnessV1['source'], selected?: object): Omit<LocalSaveWitnessV1, 'valueHash'> {
   if (!row || row.id !== identity.recordId || row.projectId !== identity.projectId
     || (['characters', 'characterRelations', 'powerSystems', 'cultivationSystems'].includes(identity.table) ? row.worldId !== identity.worldId : row.workId !== identity.workId)
     || (identity.table !== 'characters' && (row.worldGroupId ?? null) !== identity.worldGroupId)
@@ -73,26 +73,51 @@ async function buildWitness(row: RecordTextRowV1 | undefined, identity: LocalSav
   const { value, present } = selected ? { value: Reflect.get(selected, leaf), present: Object.prototype.hasOwnProperty.call(selected, leaf) } : addressedValue(row, identity)
   if (value !== undefined && typeof value !== 'string') throw new SfProjectCopyError("/source_7c9120c52df95472e992c75a", '文字字段格式异常，不能确认本机保存。')
   return { version: 1, source, identity: { ...identity }, recordId: row.id!, resourceUid: identity.table === 'notes' ? null : row.ragDocumentId!,
-    value: value as string | undefined, present,
-    valueHash: await hashAdoptFieldValueV1(value), confirmedAt: Date.now() }
+    value: value as string | undefined, present, confirmedAt: Date.now() }
+}
+async function buildWitness(row: RecordTextRowV1 | undefined, identity: LocalSaveRecordIdentityV1,
+  source: LocalSaveWitnessV1['source'], selected?: object): Promise<LocalSaveWitnessV1> {
+  const data = readRecordValue(row, identity, source, selected)
+  return { ...data, valueHash: await hashAdoptFieldValueV1(data.value) }
 }
 export function recordTextWitnessV1(row: RecordTextRowV1 | undefined, identity: LocalSaveRecordIdentityV1,
   source: LocalSaveWitnessV1['source']): Promise<LocalSaveWitnessV1> {
   return buildWitness(row, identity, source)
 }
-export async function assertRecordTextSaveExpectedV1(row: RecordTextRowV1 | undefined, intent: LocalSaveIntentV1, transaction: Transaction) {
+async function checkRecordTextBefore(row: RecordTextRowV1 | undefined, intent: LocalSaveIntentV1,
+  transaction: Transaction, expectedHash?: string) {
   const identity = intent.expected.identity as LocalSaveRecordIdentityV1
   await resolveHistoryWorkAuthorScopeV1({ projectId: identity.projectId, worldId: identity.worldId, workId: identity.workId }, transaction)
   const [project, work] = await Promise.all([transaction.table<Project, number>('projects').get(identity.projectId), transaction.table<Work, number>('works').get(identity.workId)])
   if (project?.workspacePurpose !== 'independent-work' || work?.kind !== 'novel' || work.novelProfile !== 'long') throw new SfProjectCopyError("/source_649d0c0ed669a9345f59d7c4", '文字保存确认仅开放独立长篇。')
-  const actual = await recordTextWitnessV1(row, identity, 'database-read'), expected = intent.expected
+  const actual = readRecordValue(row, identity, 'database-read'), expected = intent.expected
   if (actual.resourceUid !== expected.resourceUid || actual.present !== expected.present || actual.value !== expected.value
-    || actual.valueHash !== expected.valueHash) throw new SfProjectCopyError("/source_13ce9e793795dd03dd512f56", '文字字段已被修改，当前输入已保留，请核对后保存。')
+    || (expectedHash ?? await hashAdoptFieldValueV1(actual.value)) !== expected.valueHash) throw new SfProjectCopyError("/source_13ce9e793795dd03dd512f56", '文字字段已被修改，当前输入已保留，请核对后保存。')
 }
-export async function recordTextSaveAckV1(row: RecordTextRowV1 | undefined, intent: LocalSaveIntentV1, raw: string): Promise<LocalSaveAckV1> {
-  const witness = await recordTextWitnessV1(row, intent.expected.identity as LocalSaveRecordIdentityV1, 'committed-write')
+export function assertRecordTextSaveExpectedV1(row: RecordTextRowV1 | undefined, intent: LocalSaveIntentV1, transaction: Transaction) {
+  return checkRecordTextBefore(row, intent, transaction)
+}
+function checkRecordTextAfter(row: RecordTextRowV1 | undefined, intent: LocalSaveIntentV1, raw: string) {
+  const witness = readRecordValue(row, intent.expected.identity as LocalSaveRecordIdentityV1, 'committed-write')
   if (witness.resourceUid !== intent.expected.resourceUid || witness.value !== raw || !witness.present)
     throw new SfProjectCopyError("/source_a5fc939dee15a5c55d0505eb", '保存后未读到相同身份与原文，输入已保留。')
+  return witness
+}
+
+// Compute the digest from a private copy before opening the write transaction.
+// The locked row still has to match that exact text, field, presence and owner.
+// WebCrypto must not outlive the rollback window after the physical update.
+export async function prepareRecordTextChecksV1(input: LocalSaveIntentV1, raw: string) {
+  const intent = structuredClone(input)
+  const hash = await hashAdoptFieldValueV1(intent.expected.value)
+  return {
+    before: (row: RecordTextRowV1 | undefined, transaction: Transaction) => checkRecordTextBefore(row, intent, transaction, hash),
+    after: (row: RecordTextRowV1 | undefined) => { checkRecordTextAfter(row, intent, raw) },
+  }
+}
+export async function recordTextSaveAckV1(row: RecordTextRowV1 | undefined, intent: LocalSaveIntentV1, raw: string): Promise<LocalSaveAckV1> {
+  const data = checkRecordTextAfter(row, intent, raw)
+  const witness = { ...data, valueHash: await hashAdoptFieldValueV1(data.value) }
   return { kind: 'natural-field-local-save-ack-v1', session: intent.session, generation: intent.generation, witness }
 }
 export async function readRecordTextWitnessesV1(table: RecordTextTableV1, id: number, scope: WorkspaceScope) {

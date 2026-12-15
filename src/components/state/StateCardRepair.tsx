@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react'
 import { getLang } from '../../i18n'
 import { stateFieldsFailureText, stateFieldsPresentationCause } from '../../i18n/state-card'
 import type { StateCard } from '../../lib/types'
-import { parseFields, StateFieldsParseError } from '../../lib/types/state-card'
+import { parseFields, StateFieldsParseError, stateFieldsOriginalText } from '../../lib/types/state-card'
 import { CInput, CTextarea } from '../shared/CompositionInput'
 
 /** A damaged record is editable only through explicit, validated author repair. */
@@ -28,7 +28,7 @@ export default function StateCardRepair({ card, error, onSave }: {
   const [saveError, setSaveError] = useSfProjectMessageState('')
   const [saving, setSaving] = useState(false)
   const [rawMode, setRawMode] = useState(false)
-  const originalText = typeof card.fields === 'string' ? card.fields : JSON.stringify(card.fields, null, 2) ?? ''
+  const originalText = stateFieldsOriginalText(card.fields)
   const warningCause = useMemo(() => {
     if (error === null) return null
     try { parseFields(card.fields) } catch (cause) {

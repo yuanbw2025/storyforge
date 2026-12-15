@@ -137,6 +137,20 @@ describe('NS-1 T3 · single-call chapter memory task', () => {
     expect(chapter?.continuityHandoff).toBeUndefined()
   })
 
+  it('rolls back the native summary and handoff if authority changes during the write', async () => {
+    const { projectId, chapterId, content } = await seed()
+    let assertions = 0
+    await expect(runChapterMemoryTask({ projectId, chapterId, chapterTitle: '第一章', chapterContent: content,
+      call: async () => validOutput, assertMayCommit: async () => {
+        if (++assertions === 2) throw Error('author authority ended')
+      },
+    })).rejects.toThrow('author authority ended')
+    const chapter = await db.chapters.get(chapterId)
+    expect(chapter?.summary).toBeUndefined()
+    expect(chapter?.continuityHandoff).toBeUndefined()
+    expect(chapter?.planReconciliation).toBeUndefined()
+  })
+
   it('fails soft on malformed output without writing partial memory', async () => {
     const { projectId, chapterId, content } = await seed()
     const result = await runChapterMemoryTask({

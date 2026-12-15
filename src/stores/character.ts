@@ -1,7 +1,7 @@
 import { CharacterUiGuardErrorV1 } from '../i18n/character-ui'
 import type { AuthorSaveFailure } from '../i18n/author-save'
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { Character, WorkspaceScope } from '../lib/types'
 import { applyCharacterReferenceRemap } from '../lib/registry/character-references'
@@ -12,10 +12,22 @@ import { assertRecordInScope, readOwnedRows, resolveReadScopeLike, resolveScopeL
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
 import { FIELD_BY_TARGET } from '../lib/registry/field-registry'
 
-import { assertRecordTextSaveExpectedV1, recordTextSaveRequestV1, recordTextSaveAckV1 } from '../lib/authoring/record-text-save-evidence'
+import { prepareRecordTextChecksV1, recordTextSaveRequestV1, recordTextSaveAckV1 } from '../lib/authoring/record-text-save-evidence'
 import type { LocalSaveIntentV1, LocalSaveAckV1 } from '../lib/authoring/local-save-evidence'
+export interface CharacterWriteAuthority {
+  scope: WorkspaceScope
+  referenceTables: ReturnType<typeof scopeTransactionTables>
+  assertCurrent: () => Promise<void>
+  record: (row: Character & { id: number }) => Promise<void>
+}
+export interface CharacterRemovalAuthority {
+  scope: WorkspaceScope
+  assertCurrent: (row: Character, transaction: Transaction) => Promise<void>
+  record: (transaction: Transaction) => Promise<void>
+}
+type CharacterUpdateOptions = { scope?: WorkspaceScope; expected?: Partial<Character>; authority?: CharacterWriteAuthority }
 interface CharacterTextUpdateV1 {
-  (id: number, data: Partial<Character>, options?: { scope?: WorkspaceScope; expected?: Partial<Character> }): Promise<void>
+  (id: number, data: Partial<Character>, options?: CharacterUpdateOptions): Promise<void>
   (id: number, data: Partial<Character>, options: { scope: WorkspaceScope; expected?: Partial<Character>; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
 }
 // 势力由 Codex「势力」词条管理，本 store 只管理角色主档。
@@ -29,15 +41,30 @@ interface CharacterStore {
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
 
-  addCharacter: (char: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>) => Promise<number>
+  addCharacter: (char: Omit<Character, 'id' | 'createdAt' | 'updatedAt'>, options?: { authority: CharacterWriteAuthority }) => Promise<number>
   updateCharacter: CharacterTextUpdateV1
-  deleteCharacter: (id: number) => Promise<void>
+  deleteCharacter: (id: number, authority?: CharacterRemovalAuthority) => Promise<void>
 }
 
 const now = () => Date.now()
 const sameWorld = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId
 const authorFields = new Map((FIELD_BY_TARGET.get('characters') ?? []).filter(field => !field.adoptionPolicy && !field.field.startsWith('statusProducer')).map(field => [field.field, field]))
 let loadSequence = 0, confirmedWriteRevision = 0
+
+export function assertCharacterAuthorFieldsV1(data: Partial<Character>) {
+  for (const [key, value] of Object.entries(data)) {
+    const spec = authorFields.get(key)
+    if (!spec) throw new Error('角色更新包含非作者字段。')
+    if (key === 'name' && (typeof value !== 'string' || !value.trim())) throw new Error('角色姓名格式异常，不能为空。')
+    if (value == null) {
+      if (!['homeWorldGroupId', 'raceEntryId', 'cultivationSystemId', 'powerSystemId', 'cultivationStageId', 'importantLocationId', 'firstAppearChapterId', 'exitChapterId', 'statusEvidenceChapterId', 'statusEvidenceStoryArcId'].includes(key)) throw new Error(`角色 ${key} 格式异常。`)
+    } else if ((['string', 'longtext', 'json'].includes(spec.type) && typeof value !== 'string')
+      || (spec.type === 'enum' && !spec.enums?.includes(value as string))
+      || (spec.type === 'boolean' && typeof value !== 'boolean')
+      || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new Error(`角色 ${key} 格式异常。`)
+    spec.validate?.(value)
+  }
+}
 
 export const useCharacterStore = create<CharacterStore>((set, get) => ({
   characters: [],
@@ -67,23 +94,33 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     }
   },
 
-  addCharacter: async (char) => {
+  addCharacter: async (char, options) => {
     const normalized = normalizeCharacterAxes(char as unknown as Record<string, unknown>)
-    const scope = await resolveScopeLike(char.projectId)
+    const authority = options?.authority
+    const scope = await resolveScopeLike(authority?.scope ?? char.projectId)
     const newChar: Character = stampNewRecord(
       scope,
       'characters',
       { ...char, ...normalized, createdAt: now(), updatedAt: now() } as Character,
       { owner: 'world' },
     )
-    const id = await db.characters.add(newChar) as number
+    const id = authority ? await db.transaction('rw', scopeTransactionTables(db.characters, db.snapshots, ...authority.referenceTables), async () => {
+      await resolveScopeLike(scope)
+      await authority.assertCurrent()
+      const inserted = await db.characters.add(newChar) as number
+      const saved = await db.characters.get(inserted)
+      if (!saved) throw Error('原生角色记录未能回读。')
+      await Dexie.Promise.resolve(authority.record({ ...saved, id: inserted }))
+      return inserted
+    }) : await db.characters.add(newChar) as number
     if (sameWorld(get().loadedScope, scope)) set({ characters: [...get().characters, { ...newChar, id }] })
     return id
   },
 
-  updateCharacter: ((id: number, data: Partial<Character>, options?: { scope?: WorkspaceScope; expected?: Partial<Character>; confirmation?: LocalSaveIntentV1 }) => {
+  updateCharacter: ((id: number, data: Partial<Character>, options?: CharacterUpdateOptions & { confirmation?: LocalSaveIntentV1 }) => {
     data = structuredClone(data)
     const confirmation = options?.confirmation ? structuredClone(options.confirmation) : undefined
+    const authority = options?.authority
     if (confirmation && Dexie.currentTransaction) return Promise.reject(new CharacterUiGuardErrorV1('errorIndependentCommit'))
     let proof: ReturnType<typeof recordTextSaveRequestV1> | undefined
     try { proof = confirmation ? recordTextSaveRequestV1('characters', id, data, options?.scope, confirmation) : undefined }
@@ -92,7 +129,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     const cached = get().characters.find(row => row.id === id)
     const expected = structuredClone(options?.expected ?? cached)
     const loaded = get().loadedScope
-    const selected = options?.scope ? { ...options.scope } : (cached?.projectId === loaded?.projectId ? loaded ?? undefined : undefined)
+    const selected = authority?.scope ?? (options?.scope ? { ...options.scope } : (cached?.projectId === loaded?.projectId ? loaded ?? undefined : undefined))
     const scopePromise = selected ? Promise.resolve(selected) : db.characters.get(id).then(row => {
       if (!row) throw new CharacterUiGuardErrorV1('errorDeleted')
       return resolveScopeLike(row.projectId)
@@ -101,35 +138,34 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     const operation = coordinatePendingEditV1({
       key: `character:${id}`,
       persist: async () => {
-        for (const [key, value] of Object.entries(data)) {
-          const spec = authorFields.get(key)
-          if (!spec) throw new CharacterUiGuardErrorV1('errorNonAuthorField')
-          if (key === 'name' && (typeof value !== 'string' || !value.trim())) throw new CharacterUiGuardErrorV1('errorInvalidName')
-          if (value == null) {
-            if (!['homeWorldGroupId', 'raceEntryId', 'cultivationSystemId', 'powerSystemId', 'cultivationStageId', 'importantLocationId', 'firstAppearChapterId', 'exitChapterId', 'statusEvidenceChapterId', 'statusEvidenceStoryArcId'].includes(key)) throw new CharacterUiGuardErrorV1('errorInvalidField', { field: key })
-          } else if ((['string', 'longtext', 'json'].includes(spec.type) && typeof value !== 'string')
-            || (spec.type === 'enum' && !spec.enums?.includes(value as string))
-            || (spec.type === 'boolean' && typeof value !== 'boolean')
-            || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw new CharacterUiGuardErrorV1('errorInvalidField', { field: key })
-          spec.validate?.(value)
-        }
+        assertCharacterAuthorFieldsV1(data)
         const scope = await scopePromise
-        let next = await db.transaction('rw', scopeTransactionTables(db.characters, db.temporalFacts), async () => {
-          await resolveScopeLike(scope)
+        const checks = confirmation && proof ? await prepareRecordTextChecksV1(confirmation, proof.raw) : undefined
+        const tables = scopeTransactionTables(db.characters, db.temporalFacts, ...(authority ? [db.snapshots, ...authority.referenceTables] : []))
+        let next = await db.transaction('rw', tables, async () => {
           const transaction = Dexie.currentTransaction!
+          await resolveScopeLike(scope)
+          // The native authority keeps its own digest waits alive inside this
+          // transaction. Nesting another waitFor around it can block the inner wait.
+          if (authority) await authority.assertCurrent()
           const table = transaction.table<Character, number>('characters')
           const update = db.characters.update.bind(table)
           const current = await table.get(id)
           if (!current || !await assertRecordInScope(scope, 'characters', current, { owner: 'world' })) throw new CharacterUiGuardErrorV1('errorOriginalWorld')
           if (expected && Object.keys(data).some(key => JSON.stringify(current[key as keyof Character]) !== JSON.stringify(expected[key as keyof Character]))) throw new CharacterUiGuardErrorV1('errorConcurrent')
-          if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
+          if (checks) await checks.before(current, transaction)
           const patch = normalizeCharacterAxes(data as Record<string, unknown>, current as unknown as Record<string, unknown>) as Partial<Character>
           const updatedAt = Math.max(now(), (Number.isFinite(current.updatedAt) ? current.updatedAt : 0) + 1)
           if (await update(id, { ...patch, updatedAt }) !== 1) throw new CharacterUiGuardErrorV1('errorDeleted')
-          await refreshSettingAssertionSourceStatus({ projectId: current.projectId, table: 'characters', recordId: id, changedFields: Object.keys(patch) })
-          if (confirmation && proof) {
+          await refreshSettingAssertionSourceStatus({ projectId: current.projectId, table: 'characters', recordId: id, changedFields: Object.keys(patch) }, transaction)
+          if (authority) {
             const actual = await table.get(id)
-            await Dexie.waitFor(recordTextSaveAckV1(actual, confirmation, proof.raw))
+            if (!actual) throw Error('原生角色变更未能回读。')
+            await Dexie.Promise.resolve(authority.record({ ...actual, id }))
+          }
+          if (checks) {
+            const actual = await table.get(id)
+            checks.after(actual)
             return actual!
           }
           return { ...current, ...patch, updatedAt }
@@ -146,22 +182,27 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     return operation.then(() => ack)
   }) as CharacterTextUpdateV1,
 
-  deleteCharacter: async (id) => {
-    const existingCharacter = await db.characters.get(id)
-    if (!existingCharacter) return
-    const projectId = existingCharacter.projectId
-    const scope = await resolveScopeLike(projectId)
-    const preChar = await db.characters.get(id)
-    if (!preChar) return
-    if (!await assertRecordInScope(scope, 'characters', preChar, { owner: 'world' })) return
-    await db.transaction('rw', transactionTablesFor('importProject'), async () => {
+  deleteCharacter: async (id, authority) => {
+    const existingCharacter = authority ? undefined : await db.characters.get(id)
+    if (!authority && !existingCharacter) return
+    const scope = authority?.scope ?? await resolveScopeLike(existingCharacter!.projectId)
+    const removed = await db.transaction('rw', transactionTablesFor('importProject'), async transaction => {
+      await resolveScopeLike(scope)
+      const current = await db.characters.get(id)
+      if (!current || !await assertRecordInScope(scope, 'characters', current, { owner: 'world' })) return false
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(current, transaction))
       await applyCharacterReferenceRemap({
-        projectId,
+        projectId: scope.projectId,
         fromCharacterId: id,
-        fromName: preChar.name,
+        fromName: current.name,
       })
       await db.characters.delete(id)
+      if (authority) await Dexie.Promise.resolve(authority.record(transaction))
+      return true
     })
-    set({ characters: get().characters.filter(c => c.id !== id) })
+    if (removed) {
+      confirmedWriteRevision++
+      set({ characters: get().characters.filter(c => c.id !== id) })
+    }
   },
 }))

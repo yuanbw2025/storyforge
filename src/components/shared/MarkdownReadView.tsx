@@ -1,13 +1,21 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useTranslation } from '../../i18n'
 import { displayMarkdown, type MarkdownKey } from '../../i18n/markdown'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Lexer, type MarkedToken, type Token } from 'marked'
+import type { LocalSaveIdentityV1 } from '../../lib/authoring/local-save-evidence'
 import { markdownReadHrefV1, markdownReadTextV1 } from '../../lib/authoring/markdown-read-safety'
+import { writeNativeClipboardText } from '../../lib/clipboard'
+import { MarkdownProjectScope, registerMountedMarkdownSource, type MarkdownSourceMode } from '../../lib/editor/mounted-markdown-source'
+import type { WorkspaceScope } from '../../lib/types'
 
 export interface MarkdownReadViewProps {
   value: string
   readOnly?: boolean
+  label?: string
+  sourceField?: LocalSaveIdentityV1
+  sourceScope?: WorkspaceScope | null
+  readEditor?: () => HTMLTextAreaElement | null
   /** Notification only. This component neither saves nor changes the source. */
   onRequestEdit?: (original: string) => void
 }
@@ -73,15 +81,31 @@ function renderMarkdown(value: string, text: (key: MarkdownKey, params?: import(
 
 /** Stateless source authority: rendering, selection, source view/copy and edit
  * requests never infer field admission, a saved state, or persistence rights. */
-export default function MarkdownReadView({ value, readOnly = false, onRequestEdit }: MarkdownReadViewProps) {
+export default function MarkdownReadView({ value, readOnly = false, label, sourceField, sourceScope, readEditor, onRequestEdit }: MarkdownReadViewProps) {
+  const projectScope = useContext(MarkdownProjectScope)
   const { lang } = useTranslation()
   const text = (key: MarkdownKey, params?: import('../../i18n/types').MessageParams) => displayMarkdown(lang, key, params)
   const content = useMemo(() => renderMarkdown(value, (key, params) => displayMarkdown(lang, key, params)), [value, lang])
+  const root = useRef<HTMLElement>(null)
+  const sourceId = useRef<string>(null)
   const [sourceVisible, setSourceVisible] = useState(false)
   const [copyResult, setCopyResult] = useState<{ value: string; status: 'copySuccess' | 'copyFailure' } | null>(null)
   const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pointer = useRef({ x: 0, y: 0, moved: false })
   const cancelClick = useCallback(() => { if (clickTimer.current != null) clearTimeout(clickTimer.current); clickTimer.current = null }, [])
+  const setMode = useCallback((mode: MarkdownSourceMode) => { cancelClick(); setSourceVisible(mode === 'source') }, [cancelClick])
+  const openEditor = useCallback(() => {
+    cancelClick()
+    if (!readOnly) onRequestEdit?.(value)
+  }, [cancelClick, onRequestEdit, readOnly, value])
+  useLayoutEffect(() => {
+    const scope = sourceScope === null ? null : sourceField ?? sourceScope ?? projectScope
+    if (!scope || !root.current) return
+    sourceId.current ??= crypto.randomUUID()
+    return registerMountedMarkdownSource({ id: sourceId.current, scope, element: root.current, field: sourceField,
+      label: label ?? sourceField?.field ?? 'Markdown 源码', value, mode: sourceVisible ? 'source' : 'reading', setMode,
+      ...(!readOnly && onRequestEdit && readEditor && { editor: { open: openEditor, read: readEditor } }) })
+  }, [label, onRequestEdit, openEditor, projectScope, readEditor, readOnly, setMode, sourceField, sourceScope, sourceVisible, value])
   useEffect(() => () => cancelClick(), [value, readOnly, onRequestEdit, cancelClick])
   const request = (event: MouseEvent<HTMLDivElement>) => {
     cancelClick()
@@ -97,14 +121,14 @@ export default function MarkdownReadView({ value, readOnly = false, onRequestEdi
   }
   const copy = async () => {
     setCopyResult(null)
-    try { await navigator.clipboard.writeText(value); setCopyResult({ value, status: 'copySuccess' }) }
+    try { await writeNativeClipboardText(value); setCopyResult({ value, status: 'copySuccess' }) }
     catch { setCopyResult({ value, status: 'copyFailure' }) }
   }
-  return <section data-markdown-read-view style={{ minWidth: 0, maxWidth: '100%' }}>
+  return <section ref={root} data-markdown-read-view style={{ minWidth: 0, maxWidth: '100%' }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '.75em', fontSize: '.8em' }}>
-      <button type="button" aria-label={text(sourceVisible ? 'returnRead' : 'viewSource')} aria-expanded={sourceVisible} onClick={() => { cancelClick(); setSourceVisible(current => !current) }}>{text(sourceVisible ? 'returnRead' : 'viewSource')}</button>
+      <button type="button" aria-label={text(sourceVisible ? 'returnRead' : 'viewSource')} aria-expanded={sourceVisible} onClick={() => setMode(sourceVisible ? 'reading' : 'source')}>{text(sourceVisible ? 'returnRead' : 'viewSource')}</button>
       <button type="button" onClick={() => { cancelClick(); void copy() }}>{text('copySource')}</button>
-      {!readOnly && onRequestEdit && <button type="button" onClick={() => { cancelClick(); onRequestEdit(value) }}>{text('editSource')}</button>}
+      {!readOnly && onRequestEdit && <button type="button" onClick={openEditor}>{text('editSource')}</button>}
       <span role="status">{copyResult?.value === value ? text(copyResult.status) : ''}</span>
     </div>
     <div data-markdown-body onClick={request} onDoubleClick={cancelClick}

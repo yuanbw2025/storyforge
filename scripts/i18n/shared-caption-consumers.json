@@ -3,12 +3,12 @@
   "consumers": [
     {
       "path": "src/lib/import/codex-classification.ts",
-      "sha256": "74614020a2b1be81f4bc90f0f94bd63f69b7f0801250f134ea99d9aa156c0925",
+      "sha256": "3e5ed9259cb156f51c8c6ca2b12ed77bdd0c487b1f6913985d6071e06b20849c",
       "role": "Import prompts localize built-in choices and preserve stored values and references. Only the review UI requests the original category path to update labels on a language change."
     },
     {
       "path": "src/stores/codex.ts",
-      "sha256": "29aa5af75c6f1d61b33b03f5a7d04eec2c6fc6d29435cb5be1abf3eaac9ca0fe",
+      "sha256": "a2d516eb8ced900425bd9c943a4585666ca23b489664e0c1dac41c55f035370c",
       "role": "canonical seed identity and source schema; no translated writes"
     },
     {
@@ -55,6 +55,21 @@
       "path": "src/lib/types/index.ts",
       "sha256": "c30a958d78648a6c14c225d5eee443182c1f232a0f4b44c5c3ca5ce7efac3446",
       "role": "canonical metadata/type reexports; concrete value readers are independently reviewed"
+    },
+    {
+      "path": "src/lib/storyforge-mcp/codex-categories.ts",
+      "sha256": "1b99baefa6102f4448fe7a2b8aa6d954aa140910997346896bec6c7fccfe314e",
+      "role": "MCP verifies the original built-in category identity and schema before allowing a change."
+    },
+    {
+      "path": "src/lib/storyforge-mcp/codex.ts",
+      "sha256": "00d23b2686c2fe6b75e27a7239cb1e96be75ab1ce797a50109b1843676065cec",
+      "role": "MCP compares canonical categories when resolving a permitted record in its original workspace."
+    },
+    {
+      "path": "src/lib/storyforge-mcp/work-info.ts",
+      "sha256": "d003f830edea7ef1e9ed5eb002751a0038d6ea7e402b94c12139d8da6a66b09c",
+      "role": "MCP reads canonical genre options to verify the existing work record and action fields."
     }
   ]
 }

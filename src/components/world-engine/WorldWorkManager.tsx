@@ -3,21 +3,22 @@ import { worldEngineTranslator, displayWorldEngine, type WorldEngineFailure } fr
 import { workStatusLabel } from '../../i18n/work-info'
 import WorldEngineIssueMessage from './WorldEngineIssueMessage'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { liveQuery } from 'dexie'
 import { BookOpenText, Check, Plus, Trash2, X } from 'lucide-react'
-import type { Work } from '../../lib/types/world-ownership'
-import { createWorldWork, listWorldWorks, switchActiveWork } from '../../lib/workspace/works'
+import type { Work, WorkspaceScope } from '../../lib/types/world-ownership'
+import { listWorldWorks, selectWorldWork } from '../../lib/workspace/works'
 import { deleteWork } from '../../lib/workspace/lifecycle'
 import { useDialog } from '../shared/Dialog'
 import WorkKindBadge from '../work/WorkKindBadge'
 
 interface Props {
-  projectId: number
-  activeWorkId?: number | null
+  scope: WorkspaceScope
   onChanged: () => Promise<void> | void
 }
 
-export default function WorldWorkManager({ projectId, activeWorkId, onChanged }: Props) {
+export default function WorldWorkManager({ scope, onChanged }: Props) {
+  const { projectId, worldId, workId: activeWorkId } = scope
   const dialog = useDialog()
   const { lang } = useTranslation(), t = worldEngineTranslator(lang)
   const [works, setWorks] = useState<Work[]>([])
@@ -26,20 +27,21 @@ export default function WorldWorkManager({ projectId, activeWorkId, onChanged }:
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<WorldEngineFailure | null>(null)
 
-  const reload = useCallback(async () => {
-    setWorks(await listWorldWorks(projectId))
-  }, [projectId])
-
-  useEffect(() => { void reload().catch(cause => setError({ cause, fallback: 'loadFailed' })) }, [reload])
+  useEffect(() => {
+    const subscription = liveQuery(() => listWorldWorks(projectId, worldId)).subscribe({
+      next: setWorks,
+      error: cause => setError({ cause, fallback: 'loadFailed' }),
+    })
+    return () => subscription.unsubscribe()
+  }, [projectId, worldId])
 
   const choose = async (workId: number) => {
     if (workId === activeWorkId || busy) return
     setBusy(true); setError(null)
     try {
       await flushPendingEditsV1()
-      await switchActiveWork(projectId, workId)
+      await selectWorldWork(scope, { kind: 'activate', workId })
       await onChanged()
-      await reload()
     } catch (cause) {
       setError({ cause, fallback: 'switchFailed' })
     } finally { setBusy(false) }
@@ -50,11 +52,9 @@ export default function WorldWorkManager({ projectId, activeWorkId, onChanged }:
     setBusy(true); setError(null)
     try {
       await flushPendingEditsV1()
-      const work = await createWorldWork(projectId, { title })
-      await switchActiveWork(projectId, work.id!)
+      await selectWorldWork(scope, { kind: 'create', title })
       setTitle(''); setCreating(false)
       await onChanged()
-      await reload()
     } catch (cause) {
       setError({ cause, fallback: 'createFailed' })
     } finally { setBusy(false) }
@@ -74,7 +74,6 @@ export default function WorldWorkManager({ projectId, activeWorkId, onChanged }:
       await flushPendingEditsV1()
       await deleteWork(work.id)
       await onChanged()
-      await reload()
     } catch (cause) {
       setError({ cause, fallback: 'deleteFailed' })
     } finally { setBusy(false) }

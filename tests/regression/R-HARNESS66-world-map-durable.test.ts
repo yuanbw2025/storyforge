@@ -12,6 +12,7 @@ import { FIELD_BY_TARGET } from '../../src/lib/registry/field-registry'
 import { ADOPTION_BY_TARGET } from '../../src/lib/registry/adoption-schema'
 import { assembleContext } from '../../src/lib/registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../src/lib/registry/adopt'
+import { saveAtlasReferenceV1 } from '../../src/lib/world-map/atlas/reference'
 import { parseVoronoiMapConfig } from '../../src/lib/ai/adapters/voronoi-map-adapter'
 import * as mapAdapter from '../../src/lib/ai/adapters/voronoi-map-adapter'
 import {
@@ -21,8 +22,11 @@ import {
   generateWorldMapConfigCandidateV1,
   readPendingWorldMapConfigCandidateV1,
   readRecoverableWorldMapConfigRunV1,
+  readWorldMapConfigAdoptionV1,
+  readWorldMapConfigRejectionV1,
   rejectWorldMapConfigCandidateV1,
 } from '../../src/lib/agent/run/world-map-config-durable'
+import { appendAgentRunEventV1, readAgentRunV1 } from '../../src/lib/agent/run/event-store'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { stampCurrentFixtureResourceUidsV1 } from '../helpers/current-resource-identity'
 
@@ -122,6 +126,99 @@ async function generate(fixture: Awaited<ReturnType<typeof seed>>, options: {
 describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点采纳', () => {
   beforeEach(async () => { await db.delete(); await db.open() })
   afterEach(() => { vi.restoreAllMocks(); db.close() })
+
+  it.each(['voronoi', 'atlas'] as const)('requests direct JSON from Agnes for the native %s map', async mode => {
+    const fixture = await seed()
+    const atlasDraft = mode === 'atlas'
+    const expectedBody = {
+      response_format: { type: 'json_object' },
+      chat_template_kwargs: { enable_thinking: false },
+    }
+    const authorizeModelDispatch = vi.fn(async () => undefined)
+    const fetchMap = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, request) => {
+      const body = JSON.parse(String(request?.body))
+      expect(body).toMatchObject(expectedBody)
+      expect(body).not.toHaveProperty('max_tokens')
+      expect(authorizeModelDispatch).toHaveBeenCalledOnce()
+      const content = atlasDraft
+        ? JSON.stringify({ mapName: '潮钟界', features: [['land', '陆地', 0, '0,0 120,0 100,80'], ['city', '旧潮港', 1, '88,40']] })
+        : response()
+      return Response.json({ choices: [{ message: { content }, finish_reason: 'stop' }] })
+    })
+
+    const generated = await generateWorldMapConfigCandidateV1({
+      scope: fixture.scope,
+      worldGroupId: fixture.worldGroupId,
+      worldNodeId: fixture.worldNodeId,
+      atlasDraft,
+      aiConfig: { provider: 'agnes', model: 'agnes-2.5-flash', apiKey: 'fixture-key',
+        baseUrl: 'https://apihub.agnes-ai.com/v1', temperature: 0, maxTokens: 0 },
+      authorizeModelDispatch,
+    })
+
+    expect(fetchMap).toHaveBeenCalledOnce()
+    expect(generated.snapshot.projection.state).toBe('awaiting_confirmation')
+    expect(generated.candidate.mapConfig.mapName).toBe('潮钟界')
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('starts one run for concurrent native requests to the same map', async () => {
+    const fixture = await seed('并发生成')
+    const runAI = vi.fn(async () => response())
+    const target = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, worldNodeId: fixture.worldNodeId }
+    const attempts = await Promise.allSettled([
+      generateWorldMapConfigCandidateV1({ ...target, runAI }),
+      generateWorldMapConfigCandidateV1({ ...target, runAI }),
+    ])
+    expect(runAI).toHaveBeenCalledTimes(1)
+    const accepted = attempts.find(result => result.status === 'fulfilled')
+    const blocked = attempts.find(result => result.status === 'rejected')
+    expect(blocked?.reason).toMatchObject({ message: expect.stringContaining('已有地图运行或待确认候选') })
+    expect(accepted?.value.snapshot.projection.state).toBe('awaiting_confirmation')
+    const runId = accepted!.value.snapshot.run.id
+    expect(await db.agentRuns.toCollection().primaryKeys()).toEqual([runId])
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+    const other = await generateWorldMapConfigCandidateV1({ ...target, worldNodeId: fixture.siblingNodeId,
+      runAI: async () => response('雾海层') })
+    expect(other.candidate.worldNodeId).toBe(fixture.siblingNodeId)
+    await rejectWorldMapConfigCandidateV1({ scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId })
+    const retry = await generateWorldMapConfigCandidateV1({ ...target, runAI })
+    expect(retry.snapshot.run.id).not.toBe(runId)
+    expect(runAI).toHaveBeenCalledTimes(2)
+  })
+
+  it('提交时撤销外部授权会回滚正式地图写入', async () => {
+    const fixture = await seed()
+    const generated = await generate(fixture)
+    const revoke = vi.fn(() => { throw Error('authorization revoked') })
+    await expect(adoptWorldMapConfigCandidateV1({
+      scope: fixture.scope,
+      worldGroupId: fixture.worldGroupId,
+      runId: generated.snapshot.run.id,
+      assertCommitAuthority: revoke,
+    })).rejects.toThrow('authorization revoked')
+    expect(revoke).toHaveBeenCalledOnce()
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('rolls back a reference layout at the commit boundary and preserves the map configuration', async () => {
+    const fixture = await seed()
+    const mapConfigJSON = JSON.stringify({ seed: 'original-map', landRatio: 0.7 })
+    await db.worldNodes.update(fixture.worldNodeId, { mapConfigJSON })
+    const target = { id: fixture.worldNodeId, mapConfigJSON }
+    const layout = {
+      version: 1 as const, width: 600, height: 400,
+      features: [{ kind: 'land' as const, name: '冻雨岛', rank: 1, points: [[20, 30], [560, 100], [220, 370]] as [number, number][] }],
+    }
+    const revoked = async () => { throw Error('reference authorization revoked') }
+    await expect(saveAtlasReferenceV1(fixture.scope, target, layout, revoked)).rejects.toThrow('reference authorization revoked')
+    expect((await db.worldNodes.get(target.id))?.mapConfigJSON).toBe(mapConfigJSON)
+    await expect(saveAtlasReferenceV1(fixture.scope, target, layout)).resolves.toBe(true)
+    const saved = JSON.parse((await db.worldNodes.get(target.id))!.mapConfigJSON!)
+    expect(saved).toEqual({ seed: 'original-map', landRatio: 0.7, atlasReference: layout })
+    await expect(saveAtlasReferenceV1(fixture.scope, target, layout)).resolves.toBe(false)
+    expect((await db.worldNodes.get(fixture.siblingNodeId))?.mapConfigJSON).toBeUndefined()
+  })
 
   it('三注册表与 Skill 闭合，四个登记来源进入模型而候选确认前零正式写入', async () => {
     expect(CONTEXT_SOURCE_BY_KEY.get('geography')).toMatchObject({ scope: 'world', ownerFrom: 'world' })
@@ -360,6 +457,44 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
   })
 
+  it('撤销权限回滚两条拒绝事件，原操作重试只留下自己的拒绝凭据', async () => {
+    const fixture = await seed()
+    const { snapshot, candidate } = await generate(fixture)
+    const address = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: snapshot.run.id }
+    const binding = { worldNodeId: fixture.worldNodeId, candidateHash: candidate.candidateHash, operationId: 'op_native-map-reject' }
+    let checks = 0
+    const assertMayCommit = async () => {
+      if (++checks === 2) throw new Error('late-revocation')
+    }
+    await expect(rejectWorldMapConfigCandidateV1({ ...address, authority: { ...binding, assertMayCommit } }))
+      .rejects.toThrow('late-revocation')
+    expect(checks).toBe(2)
+    expect((await readAgentRunV1(address.scope, address.runId)).events).toEqual(snapshot.events)
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding })).toBeUndefined()
+
+    const authority = { ...binding, assertMayCommit: async () => undefined }
+    const rejected = await rejectWorldMapConfigCandidateV1({ ...address, authority })
+    expect(rejected.events.slice(snapshot.events.length).map(event => event.type)).toEqual([
+      'confirmation.recorded', 'run.cancelled', 'memory.settlement.recorded',
+    ])
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding })).toMatchObject({ candidateHash: binding.candidateHash })
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding, operationId: 'op_another' })).toBeUndefined()
+    expect(await readWorldMapConfigRejectionV1({ ...address, ...binding, worldNodeId: fixture.worldNodeId + 1 })).toBeUndefined()
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBeUndefined()
+  })
+
+  it('旧版只记录拒绝确认的运行可以补齐终态', async () => {
+    const fixture = await seed()
+    const { snapshot, candidate } = await generate(fixture)
+    const address = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: snapshot.run.id }
+    await appendAgentRunEventV1({ ...address, type: 'confirmation.recorded', payload: {
+      stepId: 'world-origin:map-config', candidateHash: candidate.candidateHash, decision: 'reject',
+    } })
+    const recovered = await rejectWorldMapConfigCandidateV1(address)
+    expect(recovered.projection.state).toBe('cancelled')
+    expect(recovered.events.filter(event => event.type === 'confirmation.recorded')).toHaveLength(1)
+  })
+
   it.each<WorldMapConfigBoundaryV1>([
     'intent.checkpoint', 'confirmation.recorded', 'adoption.started', 'formal.written',
     'adoption.committed', 'step.succeeded', 'verification.started', 'verification.accepted',
@@ -376,6 +511,26 @@ describe.sequential('R-HARNESS66 · 世界地图 durable 配置候选与定点�
     expect(completed.snapshot.projection.state).toBe('completed')
     expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBe(generated.candidate.mapConfigJSON)
     expect(completed.snapshot.events.filter(event => event.type === 'adoption.committed')).toHaveLength(1)
+  })
+
+  it('采纳中断后仍可核对原作者意图及正式回执，不接受不同操作标识', async () => {
+    const fixture = await seed()
+    const { snapshot, candidate } = await generate(fixture)
+    const address = { scope: fixture.scope, worldGroupId: fixture.worldGroupId, runId: snapshot.run.id }
+    const authorOperationId = 'op_original-map-adoption'
+    const lookup = { ...address, worldNodeId: fixture.worldNodeId, operationId: authorOperationId }
+    await expect(adoptWorldMapConfigCandidateV1({ ...address, authorOperationId, onDurableBoundary: boundary => {
+      if (boundary === 'confirmation.recorded') throw new Error('confirmation-reply-lost')
+    } })).rejects.toThrow('confirmation-reply-lost')
+    expect(await readWorldMapConfigAdoptionV1(lookup)).toBeUndefined()
+    expect(await readPendingWorldMapConfigCandidateV1({ ...lookup, repairCheckpoint: false }))
+      .toMatchObject({ adoptionOperationId: authorOperationId, candidate: { candidateHash: candidate.candidateHash } })
+    await expect(adoptWorldMapConfigCandidateV1({ ...address, authorOperationId: 'op_different-adoption' })).rejects.toThrow('原操作不符')
+    const actual = await adoptWorldMapConfigCandidateV1({ ...address, authorOperationId })
+    expect(await readWorldMapConfigAdoptionV1(lookup)).toMatchObject({ receiptHash: actual.receiptHash,
+      candidate: { candidateHash: candidate.candidateHash } })
+    expect(await readWorldMapConfigAdoptionV1({ ...lookup, operationId: 'op_different-adoption' })).toBeUndefined()
+    expect((await db.worldNodes.get(fixture.worldNodeId))?.mapConfigJSON).toBe(candidate.mapConfigJSON)
   })
 
   it('终验后正式配置改变会撤销旧 receipt，不冒充当前完成', async () => {

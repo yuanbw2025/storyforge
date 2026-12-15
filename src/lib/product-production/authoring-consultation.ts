@@ -1,6 +1,8 @@
 import type { LangCode } from '../../i18n/catalog'
 import { productProductionText, parseProductInstructionLocaleV1, productProductionMessage as notice, ProductProductionUiError, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
+import type { Transaction } from 'dexie'
+import { recordAgentRunArtifactV1 } from '../memory/artifact-store'
 import { chat, resolveRequestConfig } from "../ai/client";
 import { assertCurrentProductEntryV1, type StoryForgeProductIdV1 } from '../product/product-catalog'
 import { assembleContext } from "../registry/assemble-context";
@@ -28,6 +30,12 @@ export interface AuthoringConsultationInput {
     question: string;
     config?: AIConfig;
     signal?: AbortSignal;
+    authority?: {
+        expectedRevision: number;
+        onRunCreated: (runId: number) => Promise<void>;
+        assertCommit: (transaction: Transaction) => Promise<void>;
+        assertDispatch: (config: AIConfig, revision: number, runId: number) => Promise<void>;
+    };
     runAI?: (messages: ChatMessage[]) => Promise<string>;
 }
 export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, port: {
@@ -40,7 +48,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
     read: (scope: WorkspaceScope) => Promise<{
         revision: number;
     }>;
-    save: (scope: WorkspaceScope, revision: number, turn: AuthoringConversationTurn<S>) => Promise<{
+    save: (scope: WorkspaceScope, revision: number, turn: AuthoringConversationTurn<S>, assertCommit?: (transaction: Transaction) => Promise<void>) => Promise<{
         revision: number;
     }>;
     parse: (value: unknown) => S;
@@ -56,6 +64,8 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
     if (!question)
         throw new ProductProductionUiError(notice('direction54'));
     const initial = await readDraft(input.scope);
+    const authority = input.authority;
+    if (authority && initial.revision !== authority.expectedRevision) throw new Error("方案已变化，请重新核对本轮问题。");
     const skill = getAgentSkillV1(port.skillId);
     const assembled = await assembleContext({
         projectId: input.scope.projectId,
@@ -64,6 +74,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         inputBudgetMaxTokens: 20000,
         locale,
     });
+    if (authority && assembled.overBudgetAfterTrim) throw new Error("会谈超出上下文容量，请先归档会谈并缩短本轮问题。");
     const binding = createAgentSkillExecutionBindingV1(skill);
     const resolved = input.config
         ? resolveRequestConfig({ ...input.config }, {
@@ -150,7 +161,11 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         error: "",
         createdAt: Date.now(),
     };
-    const saved = await saveConversation(input.scope, initial.revision, turn);
+    if (authority) await authority.onRunCreated(snapshot.run.id);
+    const saved = await saveConversation(input.scope, initial.revision, turn, authority?.assertCommit);
+    const dispatch = authority && resolved
+        ? { beforeModelDispatch: () => authority.assertDispatch(resolved.config, saved.revision, snapshot.run.id) }
+        : undefined;
     try {
         await append("step.scheduled", { stepId: STEP });
         await append("step.started", { stepId: STEP, attempt: 1 });
@@ -182,7 +197,12 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
                 category: port.category,
                 projectId: input.scope.projectId,
                 contextOverflowPolicy: "reject",
-            }, input.signal, undefined, undefined, resolved!);
+                ...(authority && { transportRetryPolicy: "none" as const }),
+            }, input.signal, dispatch, undefined, resolved!);
+        if (authority) snapshot = (await recordAgentRunArtifactV1({
+            scope: input.scope, runId: snapshot.run.id, artifactKind: "raw-response", content: output,
+            stepId: STEP, attempt: 1, expectedLastSequence: snapshot.projection.lastSequence,
+        })).snapshot;
         await append("model.responded", {
             stepId: STEP,
             attempt: 1,
@@ -237,7 +257,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
             acceptedAt: Date.now(),
         });
         await append("verification.accepted", { receiptHash: receipt.receiptHash });
-        await saveConversation(input.scope, saved.revision, candidate);
+        await saveConversation(input.scope, saved.revision, candidate, authority?.assertCommit);
         return candidate;
     }
     catch (cause) {
@@ -259,7 +279,7 @@ export async function consultAuthoringV1<S>(input: AuthoringConsultationInput, p
         await saveConversation(input.scope, saved.revision, {
             ...turn,
             error,
-        }).catch(() => { });
+        }, authority?.assertCommit).catch(() => { });
         throw cause;
     }
 }

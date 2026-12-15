@@ -12,6 +12,7 @@ import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { createContextManifestFromAssemblyV1 } from '../agent/run/context-manifest'
+import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from '../agent/run/creation-response-evidence'
 import {
   appendAgentRunEventV1,
   appendRuntimeCandidateAdoptedV1,
@@ -25,11 +26,11 @@ import {
   captureTtrpgPlayerRuntimeHarnessBoundaryV1,
 } from '../agent/run/runtime-scope'
 import { createVerificationReceiptV1 } from '../agent/run/verification-receipt'
+import { hashStateJson } from '../product/runtime-core'
 import { assembleContext } from '../registry/assemble-context'
 import {
   commitTtrpgPlayerActionFromHarnessV1,
   readProductRuntimeState,
-  readProductRuntimeStateVersion,
 } from './runtime-api'
 import type {
   AIConfig,
@@ -39,6 +40,8 @@ import type {
   WorkspaceScope,
 } from '../types'
 import { loadTtrpgPlayerRuntimeViewV1, type TtrpgPlayerRuntimeViewV1 } from './player-context'
+import { assertReviewedTtrpgCandidateV1, rejectReviewedTtrpgCandidateV1,
+  type TtrpgCandidateAdoptionV1, type TtrpgCandidateAuthorityV1, type TtrpgCandidateReviewV1 } from './decision-harness'
 
 export const TTRPG_PLAYER_RUNTIME_STEP_ID_V1 = 'ttrpg:player-action-candidate' as const
 export const TTRPG_PLAYER_RUNTIME_VERIFIER_SET_V1 = 'ttrpg-player-runtime-terminal-v1' as const
@@ -208,6 +211,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: unknown,
+  assertCommitAuthority?: TtrpgCandidateReviewV1['assertRunCommit'],
 ) {
   return appendAgentRunEventV1({
     scope,
@@ -216,6 +220,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
@@ -243,7 +248,7 @@ function aggregateEvidence(calls: TtrpgRuntimeModelEvidenceV1[]): TtrpgRuntimeMo
   }
 }
 
-export async function generateTtrpgPlayerActionCandidateV1(input: {
+export async function generateTtrpgPlayerActionCandidateV1(input: TtrpgCandidateAuthorityV1 & {
   locale?: LangCode
   scope: WorkspaceScope
   productRuntimeSessionId: number
@@ -259,6 +264,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
   if (!objective) fail(new SfProjectCopyText("/source_b136f36bbafe5a35e78b4008",'行动目标无效'))
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const view = await loadTtrpgPlayerRuntimeViewV1(input)
+  const requiresHumanConfirmation = input.requireHumanConfirmation === true || view.seat.requiresHumanConfirmation
   const skill = getAgentSkillV1('prose.ttrpg-player-intent')
   const boundary = await captureTtrpgPlayerRuntimeHarnessBoundaryV1(input)
   const resolvedConfig = input.aiConfig ? resolveRequestConfig(input.aiConfig, {
@@ -274,13 +280,13 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
     scope: input.scope,
     productRuntimeSessionId: input.productRuntimeSessionId,
     worldGroupId: boundary.scope.worldGroupId,
-    contract: contract({ objective, boundary, runtimeBindingHash, requiresHumanConfirmation: view.seat.requiresHumanConfirmation }),
+    contract: contract({ objective, boundary, runtimeBindingHash, requiresHumanConfirmation }),
   })
   let activeAttempt: 1 | 2 = 1
-  await input.onRunCreated?.(snapshot.run.id)
-  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1 })
-  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, attempt: 1 })
   try {
+    await input.onRunCreated?.(snapshot.run.id)
+    snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1 })
+    snapshot = await append(input.scope, snapshot, 'step.started', { stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, attempt: 1 })
     const assembled = await assembleContext({
       locale,
       projectId: input.scope.projectId, scope: input.scope,
@@ -307,17 +313,27 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
     })
     const prompt = messages(objective, assembled.text, locale)
     const call = async (attemptPrompt: ChatMessage[], attempt: 1 | 2) => {
+      const prepared = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1,
+        attempt, contextManifestHash: manifest.manifestHash, messages: attemptPrompt })
+      snapshot = prepared.snapshot
       snapshot = await append(input.scope, snapshot, 'model.requested', {
         stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, attempt,
         bindingHash: await hashCanonicalValue({ runtimeBindingHash, manifestHash: manifest.manifestHash, messages: attemptPrompt }),
       })
       const chatResult: ChatResult = {}
       const startedAt = Date.now()
-      const output = input.runAI
-        ? await input.runAI(attemptPrompt, input.signal)
-        : await chat(attemptPrompt, input.aiConfig!, {
+      let output: string
+      try {
+        if (input.assertModelAuthority) await input.assertModelAuthority(resolvedConfig?.config ?? fail('缺少真实模型连接'), snapshot.run.id)
+        output = input.runAI ? await input.runAI(attemptPrompt, input.signal) : await chat(attemptPrompt, input.aiConfig!, {
             category: 'runtime.ttrpg-player', projectId: input.scope.projectId, contextOverflowPolicy: 'reject',
           }, input.signal, chatResult, undefined, resolvedConfig!)
+      } catch (error) {
+        const unavailable = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result: chatResult, error })
+        snapshot = unavailable.snapshot
+        throw unavailable.report
+      }
+      snapshot = await recordCreationModelResponseV1({ snapshot, request: prepared.request, raw: output, result: chatResult })
       const estimatedInputTokens = attemptPrompt.reduce((sum, message) => sum + estimateTokens(message.content), 0)
       const inputTokens = chatResult.usage?.inputTokens ?? estimatedInputTokens
       const outputTokens = chatResult.usage?.outputTokens ?? estimateTokens(output)
@@ -358,6 +374,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
         repairedOutputHash: await hashCanonicalValue(second.output),
       }
     }
+    await assertTtrpgPlayerRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope, actorKey: view.seat.actorKey })
     const body = {
       schema: 'storyforge.ttrpg-player-action-candidate' as const,
       version: 1 as const, portable: false as const, runId: snapshot.run.id,
@@ -366,7 +383,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: {
       coordinatorKey: `ttrpg-player:${input.productRuntimeSessionId}:${boundary.scope.runtime.baseSequence}:${view.seat.actorKey}`,
       seatKey: view.seat.seatKey, actorKey: view.seat.actorKey, viewerKey: view.seat.viewerKey,
       controller: view.seat.controller, activation: view.seat.activation,
-      requiresHumanConfirmation: view.seat.requiresHumanConfirmation,
+      requiresHumanConfirmation,
       ...draft,
       modelEvidence: aggregateEvidence(calls), modelCalls: calls,
       ...(repairEvidence ? { repairEvidence } : {}),
@@ -415,17 +432,22 @@ function isCandidate(value: unknown): value is TtrpgPlayerActionCandidateV1 {
     && typeof row.approach === 'string' && typeof row.candidateHash === 'string'
 }
 
-export async function adoptTtrpgPlayerActionCandidateV1(input: {
-  scope: WorkspaceScope
-  runId: number
-}): Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgPlayerActionCandidateV1; event: ProductRuntimeEvent; receiptHash: string }> {
+export async function readTtrpgPlayerActionCandidateV1(input: Pick<TtrpgCandidateReviewV1, 'scope' | 'runId'>) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
   if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_7572518cb0d2ec9f18824947",'运行缺少可恢复的 AI 玩家候选'))
-  let { snapshot } = saved
   const candidate = saved.resumePayload
   if (candidate.runId !== input.runId || await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) {
     fail(new SfProjectCopyText("/source_e21ca89b43ea9a8a26c07422",'候选哈希或运行绑定不匹配'))
   }
+  return { snapshot: saved.snapshot, candidate }
+}
+
+export async function adoptTtrpgPlayerActionCandidateV1(input: TtrpgCandidateAdoptionV1):
+Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgPlayerActionCandidateV1; event: ProductRuntimeEvent; receiptHash: string }> {
+  const saved = await readTtrpgPlayerActionCandidateV1(input)
+  assertReviewedTtrpgCandidateV1(saved, input)
+  const { candidate } = saved
+  let { snapshot } = saved
   const priorAdoption = snapshot.events.find(event => event.type === 'runtime.candidate.adopted')
   let committed = await import('../db/schema').then(({ db }) => db.productRuntimeEvents.where('sessionId')
     .equals(candidate.productRuntimeSessionId).and(event => event.commandId === `ttrpg-ai-player:${candidate.runId}:${candidate.candidateHash.slice(0, 32)}`).first())
@@ -447,7 +469,7 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
         snapshot = await append(input.scope, snapshot, 'candidate.staled', {
           stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash,
           reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
-        })
+        }, input.assertRunCommit)
       }
       throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_d007ebcdd55cf921b2c44c55", 'AI 玩家候选已过期'), { snapshot })
     }
@@ -456,13 +478,14 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
       if (step?.status === 'awaiting_confirmation') {
         snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
           stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'adopt',
-        })
+        }, input.assertRunCommit)
       } else if (step?.confirmation !== 'adopt') fail(new SfProjectCopyText("/source_2625ff2e9e47a751ff0760ab",'混合席位候选当前不等待真人确认'))
     } else if (candidate.controller !== 'ai' || step?.status !== 'running') {
       fail(new SfProjectCopyText("/source_f81bc8801175779ef483369e",'自动 AI 席位候选状态无效'))
     }
     committed = await commitTtrpgPlayerActionFromHarnessV1({
       sessionId: candidate.productRuntimeSessionId, runId: candidate.runId, candidateHash: candidate.candidateHash,
+      assertCurrentCommit: input.assertCurrentCommit,
     })
   }
   const payload = JSON.parse(committed.payloadJson) as Record<string, any>
@@ -473,22 +496,23 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
     || payload.result?.actorAuthority?.runId !== candidate.runId) {
     fail(new SfProjectCopyText("/source_16c67b24353b7f997cc0a137",'已提交规则行动与 AI 玩家候选不一致'))
   }
-  const version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
-  const state = await readProductRuntimeState(candidate.productRuntimeSessionId)
+  const state = await readProductRuntimeState(candidate.productRuntimeSessionId, committed.sequence)
   const result = state.ttrpg?.product?.actionHistory.find(item => item.eventSequence === committed.sequence)
   if (!result || result.actorAuthority?.candidateHash !== candidate.candidateHash) fail(new SfProjectCopyText("/source_56a4e97ad1173d7b12f03098",'AI 玩家行动提交后状态验证失败'))
+  const stateHash = await hashStateJson(JSON.stringify(state))
   const adoptionHash = await hashCanonicalValue({
     candidateHash: candidate.candidateHash, eventId: committed.id,
-    resultingSequence: version.sequence, resultingStateHash: version.stateHash,
+    resultingSequence: committed.sequence, resultingStateHash: stateHash,
   })
   snapshot = await readInstanceAgentRunV1(input.scope, snapshot.run.id)
   if (!priorAdoption && !snapshot.events.some(event => event.type === 'runtime.candidate.adopted')) {
     snapshot = await appendRuntimeCandidateAdoptedV1({
       scope: input.scope, runId: snapshot.run.id, expectedLastSequence: snapshot.projection.lastSequence,
+      assertCommitAuthority: input.assertRunCommit,
       payload: {
         stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash,
         adoptionHash, commandIds: [committed.commandId ?? fail(new SfProjectCopyText("/source_854f93f0b1a81b27d16431dd",'AI 玩家规则事件缺少 commandId'))], baseSequence: candidate.baseSequence,
-        resultingSequence: version.sequence,
+        resultingSequence: committed.sequence,
       },
     })
   }
@@ -497,10 +521,10 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
       stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1,
       attempt: snapshot.projection.steps[TTRPG_PLAYER_RUNTIME_STEP_ID_V1]?.attempt ?? 1,
       outputHash: adoptionHash,
-    })
+    }, input.assertRunCommit)
   }
   if (snapshot.projection.state !== 'verifying' && snapshot.projection.state !== 'completed') {
-    snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: TTRPG_PLAYER_RUNTIME_VERIFIER_SET_V1 })
+    snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: TTRPG_PLAYER_RUNTIME_VERIFIER_SET_V1 }, input.assertRunCommit)
   }
   if (snapshot.projection.state === 'completed') {
     return { snapshot, candidate, event: committed, receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_b71f2d2122ba32d40fdf5e07",'完成运行缺少回执')) }
@@ -509,7 +533,7 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
   const receipt = await createVerificationReceiptV1({
     version: 1, runId: snapshot.run.id, generation: snapshot.projection.generation,
     contractHash: snapshot.run.contractHash, contextManifestHashes: [candidate.contextManifestHash],
-    candidateHashes: [candidate.candidateHash], adoptionEventIds: [], postStateHash: version.stateHash,
+    candidateHashes: [candidate.candidateHash], adoptionEventIds: [], postStateHash: stateHash,
     verifierSetVersion: TTRPG_PLAYER_RUNTIME_VERIFIER_SET_V1,
     criteria: [
       { id: 'runtime.player-candidate', status: 'passed', evidenceRefs: [`candidate:${candidate.candidateHash}`] },
@@ -519,23 +543,11 @@ export async function adoptTtrpgPlayerActionCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.assertRunCommit)
   return { snapshot, candidate, event: committed, receiptHash: receipt.receiptHash }
 }
 
-export async function rejectTtrpgPlayerActionCandidateV1(input: {
-  scope: WorkspaceScope
-  runId: number
-  note?: string
-}): Promise<AgentRunSnapshotV1> {
-  const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
-  if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_7572518cb0d2ec9f18824947",'运行缺少可恢复的 AI 玩家候选'))
-  if (!saved.resumePayload.requiresHumanConfirmation) fail(new SfProjectCopyText("/source_9ad92f294988c702829e6e90",'纯 AI 席位候选不能走真人拒绝分支'))
-  const step = saved.snapshot.projection.steps[TTRPG_PLAYER_RUNTIME_STEP_ID_V1]
-  if (step?.status === 'failed' && step.confirmation === 'reject') return saved.snapshot
-  if (step?.status !== 'awaiting_confirmation') fail(new SfProjectCopyText("/source_2625ff2e9e47a751ff0760ab",'混合席位候选当前不等待真人确认'))
-  return append(input.scope, saved.snapshot, 'confirmation.recorded', {
-    stepId: TTRPG_PLAYER_RUNTIME_STEP_ID_V1, candidateHash: saved.resumePayload.candidateHash,
-    decision: 'reject', note: input.note?.trim().slice(0, 1_000) || '真人玩家拒绝 AI 行动建议',
-  })
+export async function rejectTtrpgPlayerActionCandidateV1(input: TtrpgCandidateReviewV1 & { note?: string }): Promise<AgentRunSnapshotV1> {
+  const saved = await readTtrpgPlayerActionCandidateV1(input)
+  return rejectReviewedTtrpgCandidateV1(input, saved, TTRPG_PLAYER_RUNTIME_STEP_ID_V1, input.note?.trim().slice(0, 1_000) || '真人玩家拒绝 AI 行动建议')
 }

@@ -4,7 +4,6 @@ import { preserveProjectUiMessage, projectUiMessageText, useProjectMessageState 
 import { useTranslation } from '../../i18n'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
-import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage5, useProjectCopy as useSfProjectCopy4 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -12,7 +11,7 @@ import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProject
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useDialog } from '../shared/Dialog'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays,
   Check,
@@ -41,9 +40,19 @@ import { isAIConfigReady } from '../../lib/ai/config-readiness'
 import type { FrozenRuntimeMediaAssetV2, ProductMediaResolverV1, Project, WorkspaceScope } from '../../lib/types'
 import type { AiTownPlayerActionKindV1 } from '../../lib/ai-town/runtime-api'
 import { aiTownMajorChangeEligibilityV1, availableAiTownEventSeedsV1 } from '../../lib/ai-town/runtime'
+import { projectAiTownObservableRelationshipsV1 } from '../../lib/ai-town/runtime-view'
 import { productRuntimeSourceForSessionV1, resolveProductRuntimeSource } from '../../lib/product-production/preview-source'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useAiTownPlayerStore } from '../../stores/ai-town-player'
+import { useBeforeUnload } from '../../hooks/useBeforeUnload'
+
+const emptyTownMedia = { assets: [] as FrozenRuntimeMediaAssetV2[], urls: {} as Record<string, string>,
+  failures: [] as Array<{ assetKey: string; reason: string }> }
+
+function ownsTownPlayerView(state: ReturnType<typeof useAiTownPlayerStore.getState>, scope: WorkspaceScope | undefined, groupId: number | null) {
+  return scope != null && state.scope?.projectId === scope.projectId && state.scope.worldId === scope.worldId
+    && state.scope.workId === scope.workId && state.worldGroupId === groupId
+}
 
 
 
@@ -97,9 +106,16 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
   const [checkpointName, setCheckpointName] = useState('')
   const [branchName, setBranchName] = useState('')
   const [localError, setLocalError] = useProjectMessageState('')
-  const [mediaAssets, setMediaAssets] = useState<FrozenRuntimeMediaAssetV2[]>([])
-  const [mediaUrls, setMediaUrls] = useState<Record<string, string>>({})
-  const [mediaFailures, setMediaFailures] = useState<Array<{ assetKey: string; reason: string }>>([])
+  const [media, setMedia] = useState<(typeof emptyTownMedia & { sessionId: number }) | null>(null)
+  const mounted = useRef(false)
+  const viewKey = `${props.workspaceScope?.projectId}:${props.workspaceScope?.worldId}:${props.workspaceScope?.workId}:${props.worldGroupId}:${props.initialSessionId}`
+  const latestView = useRef(viewKey)
+  latestView.current = viewKey
+  useBeforeUnload(Boolean(message.trim() || actionNote.trim()))
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
 
   useEffect(() => {
     if (props.workspaceScope) void store.load(props.workspaceScope, props.worldGroupId, props.initialSessionId)
@@ -107,9 +123,10 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
   }, [props.workspaceScope?.projectId, props.workspaceScope?.worldId, props.workspaceScope?.workId, props.worldGroupId, props.initialSessionId])
 
 
-  const selectedSession = store.sessions.find(session => session.id === store.selectedSessionId) ?? null
-  const town = store.runtimeState.town
-  const interaction = store.runtimeState.interaction
+  const ownsView = ownsTownPlayerView(store, props.workspaceScope, props.worldGroupId)
+  const selectedSession = ownsView && !store.loading ? store.sessions.find(session => session.id === store.selectedSessionId) ?? null : null
+  const town = selectedSession ? store.runtimeState.town : null
+  const interaction = selectedSession ? store.runtimeState.interaction : null
   const currentResidents = useMemo(() => town ? Object.values(town.residents)
     .filter(resident => resident.residencyStatus === 'resident' && resident.locationKey === town.player.locationKey) : [], [town])
   const selectedResident = selectedResidentKey && town ? town.content.residents.find(resident => resident.residentKey === selectedResidentKey) ?? null : null
@@ -130,11 +147,12 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
   const mediaWorldId = props.workspaceScope?.worldId
   const mediaWorkId = props.workspaceScope?.workId
   const mediaSessionId = selectedSession?.id
+  const { assets: mediaAssets, urls: mediaUrls, failures: mediaFailures } = media && media.sessionId === mediaSessionId ? media : emptyTownMedia
 
   useEffect(() => {
     let cancelled = false
     let resolver: ProductMediaResolverV1 | null = null
-    setMediaAssets([]); setMediaUrls({}); setMediaFailures([])
+    setMedia(null)
     if (mediaProjectId == null || mediaWorldId == null || mediaWorkId == null || mediaSessionId == null) return () => undefined
     const session = useAiTownPlayerStore.getState().sessions.find(item => item.id === mediaSessionId)
     if (!session) return () => undefined
@@ -151,9 +169,10 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
         maximumBytes: Math.min(128 * 1024 * 1024, assets.reduce((sum, asset) => sum + asset.byteSize, 0)),
       })
       if (cancelled) { resolver.dispose(); return }
-      setMediaAssets(assets); setMediaUrls(catalog.urls); setMediaFailures(catalog.failures)
+      setMedia({ sessionId: mediaSessionId, assets, urls: catalog.urls, failures: catalog.failures })
     })().catch(reason => {
-      if (!cancelled) setMediaFailures([captureMediaFailure('town.presentation', reason)])
+      if (!cancelled) setMedia({ ...emptyTownMedia, sessionId: mediaSessionId,
+        failures: [captureMediaFailure('town.presentation', reason)] })
     })
     return () => { cancelled = true; resolver?.dispose() }
   }, [mediaProjectId, mediaSessionId, mediaWorkId, mediaWorldId])
@@ -180,11 +199,20 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
 
   const run = async (operation: () => Promise<void>) => {
     setLocalError('')
-    try { await operation(); const id=useAiTownPlayerStore.getState().selectedSessionId; if(id!=null && id!==props.initialSessionId)props.onSessionSelected?.(id) }
-    catch (reason) { setLocalError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason))) }
+    const isCurrent = () => mounted.current && latestView.current === viewKey
+      && ownsTownPlayerView(useAiTownPlayerStore.getState(), props.workspaceScope, props.worldGroupId)
+    try {
+      await operation()
+      if (!isCurrent()) return
+      const id = useAiTownPlayerStore.getState().selectedSessionId
+      if (id != null && id !== props.initialSessionId) props.onSessionSelected?.(id)
+    } catch (reason) {
+      if (isCurrent()) setLocalError(preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)))
+    }
   }
 
   if (!props.workspaceScope) return <div className="product-runtime-empty"><ShieldCheck className="h-8 w-8" /><h2><SfProjectMessage id="/source_6114c88fc1072e67a1932e84" /></h2><p><SfProjectMessage id="/source_de4cffefb22c46a4ae9cd204" /></p></div>
+  if (!ownsView || store.loading) return <div className="product-runtime-empty" role="status"><Loader2 className="h-8 w-8 animate-spin" /><p><SfProjectMessage id="/source_7c8d93d9aeeafbfaa14a1900" /></p></div>
 
   return <div className="flex min-h-[46rem] flex-col bg-bg-base xl:flex-row" data-testid="ai-town-player">
     <aside className="w-full shrink-0 border-b border-border bg-bg-surface p-4 xl:w-72 xl:border-b-0 xl:border-r">
@@ -226,7 +254,14 @@ const ACTIONS: Array<{ kind: AiTownPlayerActionKindV1; label: string; icon: type
         {selectedResident && <section hidden={!!props.view && props.view!=="play"} className="rounded-lg border border-border bg-bg-surface"><div className="flex items-center gap-3 border-b border-border px-4 py-3">{selectedResidentArtwork && mediaUrls[selectedResidentArtwork.assetKey] && <img src={mediaUrls[selectedResidentArtwork.assetKey]} alt={selectedResidentArtwork.altText || selectedResident.name} className="h-12 w-12 shrink-0 rounded-full object-cover" />}<div><h2 className="text-sm font-semibold"><SfProjectMessage id="/source_4be2c36b379e7d4beba41d1e" params={{p0: (selectedResident.name)}} /></h2><p className="mt-1 text-[10px] text-text-muted">{selectedResident.summary} · {selectedResidentState?.activity}</p></div></div><div className="max-h-72 space-y-2 overflow-y-auto p-4">{messages.map(item => <div key={item.eventSequence} className={`flex ${item.role === 'player' ? 'justify-end' : 'justify-start'}`}><article className={`max-w-[85%] rounded-lg px-3 py-2 text-xs ${item.role === 'player' ? 'bg-accent/15' : 'bg-bg-base'}`}><span className="mb-1 block text-[9px] text-text-muted">{item.role === 'player' ? <SfProjectMessage5 id="/source_b759182aa16e08708bd19acb" /> : interaction?.profiles.find(profile => profile.participantKey === item.speakerKey)?.name ?? item.speakerKey} · #{item.eventSequence}</span><p className="whitespace-pre-wrap">{item.text}</p></article></div>)}{store.generatingRunId != null && <p className="flex items-center gap-2 text-xs text-text-muted"><SfProjectMessage id="/source_39d64c570a9865842582ea52" params={{p0: (<Loader2 className="h-3 w-3 animate-spin" />)}} /></p>}</div><div className="border-t border-border p-3"><textarea rows={2} value={message} onChange={event => setMessage(event.target.value)} placeholder={sfProjectCopy2.text("/source_1f2c38b3dc691672148c07ab", {p0: (`${(selectedResident.name)}`)})} className="w-full rounded border border-border bg-bg-base px-3 py-2 text-sm" /><div className="mt-2 flex items-center justify-between gap-2"><span className="text-[10px] text-text-muted">{aiReady ? <SfProjectMessage2 id="/source_e67c6e41cb5354e6b8b6e5fd" /> : <SfProjectMessage2 id="/source_f178d7a968395a469242c6cc" />}</span><button disabled={!message.trim() || store.busy} onClick={() => void run(async () => { const value = message.trim(); setMessage(''); await store.sendMessage(value, selectedResident.residentKey, aiReady ? resolvedAi.config : undefined) })} className="flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"><Send className="h-3 w-3" />{aiReady ? <SfProjectMessage2 id="/source_ca7c15c7cba41ffb44b58096" /> : <SfProjectMessage2 id="/source_0adada7d466c8e0ddad6fc35" />}</button></div></div></section>}
 
         <section hidden={props.view==="play"} className="grid gap-4 town-history-grid"><article hidden={props.view==="relationships"} className="rounded border border-border bg-bg-surface p-4"><h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_4958f396a52f335a847edb54" params={{p0: (<CalendarDays className="h-4 w-4 text-accent" />)}} /></h2><div className="space-y-2">{town.dailyDigests.slice(-5).reverse().map(digest => <details key={`${digest.day}:${digest.throughSequence}`} className="rounded bg-bg-base p-2 text-xs"><summary><SfProjectMessage id="/source_28300414838dc3da271eb2dc" params={{p0: (digest.day)}} /></summary><ul className="mt-2 list-disc space-y-1 pl-4 text-text-muted">{digest.publicSummary.map((line, index) => <li key={index}>{line}</li>)}</ul></details>)}{!town.dailyDigests.length && <p className="text-xs text-text-muted"><SfProjectMessage id="/source_05f5792631520fdd4b5a9fc1" /></p>}</div>{town.content.offline.enabled ? <div className="mt-3 flex gap-2"><button disabled={store.busy} onClick={() => void run(async () => { await store.offline(1) })} className="rounded border border-border px-2 py-1 text-[10px]"><SfProjectMessage id="/source_756b04d7ee22d0490ca35ad8" /></button>{town.content.offline.maximumDays > 1 && <button disabled={store.busy} onClick={() => void run(async () => { await store.offline(town.content.offline.maximumDays) })} className="rounded border border-border px-2 py-1 text-[10px]"><SfProjectMessage id="/source_e3bd49a88cd9845b2d867f53" params={{p0: (town.content.offline.maximumDays)}} /></button>}</div> : <p className="mt-3 text-[10px] text-text-muted"><SfProjectMessage id="/source_976f094854fa5fa1e216c666" /></p>}</article>
-          <article hidden={props.view==="history"} className="rounded border border-border bg-bg-surface p-4"><h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_51d8eb836bf0bc7c10444064" params={{p0: (<HeartHandshake className="h-4 w-4 text-accent" />)}} /></h2><div className="space-y-2">{Object.values(town.relationships).filter(edge => edge.toResidentKey === 'player').map(edge => { const resident = town.content.residents.find(item => item.residentKey === edge.fromResidentKey); return <div key={edge.key} className="rounded bg-bg-base p-2 text-xs"><strong>{resident?.name ?? edge.fromResidentKey}</strong><p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_2f8dc7764f26af1a6ce6dc14" params={{p0: (edge.trust >= 60 ? getSfHelperCopy().text("/source_13a33ae5bd1ea1b383fff45f") : edge.trust < 35 ? getSfHelperCopy().text("/source_37dd4c91d1c5b6d94680715d") : getSfHelperCopy().text("/source_6ea21c41b38cc6fb4112b33b")), p1: (edge.intimacy >= 50 ? getSfHelperCopy().text("/source_963d09bf058cc2f561dbd247") : getSfHelperCopy().text("/source_870deb16fb2b01e75e959768")), p2: (edge.wariness >= 50 ? getSfHelperCopy().text("/source_9b73fe330c676e25b3550b94") : getSfHelperCopy().text("/source_608b6423e0d483fe060b47d3"))}} /></p>{edge.evidenceSequences.length > 0 && <span className="text-[9px] text-text-muted"><SfProjectMessage id="/source_5d58726f15fc056a07eca1fc" params={{p0: (edge.evidenceSequences.slice(-3).join('、#'))}} /></span>}</div>})}</div></article>
+          <article hidden={props.view === 'history'} className="rounded border border-border bg-bg-surface p-4">
+            <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_51d8eb836bf0bc7c10444064" params={{ p0: <HeartHandshake className="h-4 w-4 text-accent" /> }} /></h2>
+            <div className="space-y-2">{projectAiTownObservableRelationshipsV1(town, lang).map(edge => <div key={edge.key} className="rounded bg-bg-base p-2 text-xs">
+              <strong>{edge.name}</strong>
+              <p className="mt-1 text-[10px] text-text-muted"><SfProjectMessage id="/source_2f8dc7764f26af1a6ce6dc14" params={{ p0: edge.trust, p1: edge.intimacy, p2: edge.wariness }} /></p>
+              {edge.evidenceSequences.length > 0 && <span className="text-[9px] text-text-muted"><SfProjectMessage id="/source_5d58726f15fc056a07eca1fc" params={{ p0: edge.evidenceSequences.join(lang === 'zh-CN' ? '、#' : ', #') }} /></span>}
+            </div>)}</div>
+          </article>
           <article hidden={props.view==="relationships"} className="rounded border border-border bg-bg-surface p-4"><h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><SfProjectMessage id="/source_f362f84c2080bbbca2b1b366" params={{p0: (<Save className="h-4 w-4 text-accent" />)}} /></h2><div className="flex gap-2"><input value={checkpointName} onChange={event => setCheckpointName(event.target.value)} placeholder={sfProjectCopy.text("/source_a9ba27e74ab5a0b7374806b4")} className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-xs" /><button disabled={!checkpointName.trim()} onClick={() => void run(async () => { await store.saveCheckpoint(checkpointName); setCheckpointName('') })} className="rounded border border-border px-2 text-[10px]"><Save className="h-3 w-3" /></button></div><div className="mt-2 space-y-1">{store.checkpoints.slice(0, 4).map(item => <button key={item.id} onClick={() => void run(async () => { await store.forkCheckpoint(item.id!) })} className="block w-full rounded bg-bg-base px-2 py-1 text-left text-[10px] text-text-muted">{item.name} · #{item.throughSequence}</button>)}</div><div className="mt-3 flex gap-2"><input value={branchName} onChange={event => setBranchName(event.target.value)} placeholder={sfProjectCopy3.text("/source_3145419fc75893a392a6e592")} className="min-w-0 flex-1 rounded border border-border bg-bg-base px-2 py-1 text-xs" /><button disabled={!branchName.trim()} onClick={() => void run(async () => { await store.forkCurrent(branchName); setBranchName('') })} className="rounded border border-border px-2 text-[10px]"><GitBranch className="h-3 w-3" /></button></div></article>
         </section>
 

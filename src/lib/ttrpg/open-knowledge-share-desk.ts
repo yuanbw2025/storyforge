@@ -1,5 +1,7 @@
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
+import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
+type CommitAuthority = FormalTtrpgCommandEnvelope['assertCurrentCommit']
 import { assertTtrpgOpenKnowledgeSourceCompatibleV1 } from './open-release-compatibility'
 /** An explicit human review grants attributed clue text, never implicit identity or mechanical access. */
 import { db } from '../db/schema'
@@ -64,7 +66,7 @@ export async function prepareTtrpgOpenClueShareV1(input: TtrpgOpenConsultationIn
 }
 export async function confirmTtrpgOpenClueShareV1(input: TtrpgOpenConsultationInputV1 & {
   review: TtrpgOpenClueShareReviewV1; decision: 'share-this-exact-clue-with-these-recipients'
-}) {
+}, assertCurrentCommit?: CommitAuthority) {
   p.literal(input.decision, 'share-this-exact-clue-with-these-recipients', new SfForwardedCopy2("/source_3946f694e6010e95af179189",'clue sharing confirmation'))
   const saved = reviews.get(input.review)
   if (!saved || saved.body !== stable(input.review) || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey })) p.fail(new SfForwardedCopy("/source_e0b7fc453253e714c27d0855",'请在本人页面重新审阅线索和接收者；复制或刷新不保留待确认权限'))
@@ -73,5 +75,5 @@ export async function confirmTtrpgOpenClueShareV1(input: TtrpgOpenConsultationIn
   if (!prior && (loaded.state.lastSequence !== saved.envelope.baseSequence || loaded.stateHash !== saved.envelope.baseStateHash
     || !ttrpgOpenConsultationAvailabilityV1(loaded, input.viewerKey).canShare)) p.fail(new SfForwardedCopy("/source_66974a61b0a6ee1f4fe6c95b",'原线索审阅基线已变化，请重新读取并审阅'))
   await loaded.assertCurrent()
-  return shareTtrpgOpenKnowledgeV1({ ...saved.envelope, viewerKey: input.viewerKey, request: saved.request, confirmationHash: saved.confirmationHash })
+  return shareTtrpgOpenKnowledgeV1({ ...saved.envelope, assertCurrentCommit, viewerKey: input.viewerKey, request: saved.request, confirmationHash: saved.confirmationHash })
 }

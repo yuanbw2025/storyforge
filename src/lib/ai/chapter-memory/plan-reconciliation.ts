@@ -1,14 +1,15 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { editorUiTextV1 } from '../../../i18n/editor-ui'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
 import type { AdoptResult } from '../../registry/types'
 import { canonicalStringify } from '../../agent/run/hash'
-import type { Chapter, ChapterPlanReconciliation, DetailedOutline, OutlineNode, WorkspaceScope } from '../../types'
+import type { Chapter, ChapterPlanReconciliation, DetailedOutline, Foreshadow, OutlineNode, WorkspaceScope } from '../../types'
 import { assertRecordInScope, readOwnedRows, resolveReadScopeLike, resolveScopeLike, scopeTransactionTables } from '../../workspace/scope'
 import { hashChapterText, sha256Text } from './text-normalization'
 import { resolveCanonicalChapterSequence } from './canonical-chapter-sequence'
-import type { LangCode } from '../../../i18n/catalog'
 import { chapterMemoryTextV1 } from '../../../i18n/chapter-memory-source'
 
 export interface ChapterPlanSnapshot {
@@ -92,10 +93,18 @@ export async function isPlanReconciliationCurrent(
   return reconciliation.planSourceHash === plan.planSourceHash
 }
 
-const reconciliationSections = [
+export const CHAPTER_RECONCILIATION_SECTIONS_V1 = [
   'completedGoals', 'unfinishedGoals', 'deviations', 'newConstraints', 'nextChapterImpacts',
   'foreshadowingRevealed', 'delayedPlot',
 ] as const
+export type ChapterReconciliationSectionV1 = typeof CHAPTER_RECONCILIATION_SECTIONS_V1[number]
+
+export function chapterReconciliationForeshadowDraftV1(projectId: number, chapterId: number | null,
+  item: { section: string; index: number; text: string }, locale: LangCode = 'zh-CN'): Omit<Foreshadow, 'id' | 'createdAt' | 'updatedAt'> {
+  return { projectId, name: item.text.slice(0, 80) || editorUiTextV1(locale, 'ChapterEditor_a19cce25'), type: 'callback', status: 'planned', description: item.text,
+    plantChapterId: chapterId, echoChapterIds: '[]', resolveChapterId: null, notes: editorUiTextV1(locale, 'ChapterEditor_c10eaec9', { p0: String(item.section), p1: String(item.index + 1) }),
+    importance: 5 }
+}
 
 function hasLegacyOutlineClaim(report: ChapterPlanReconciliation): boolean {
   return !report.outlineSync && (report.reviewStatus === 'applied-outline'
@@ -133,15 +142,23 @@ export async function saveChapterPlanReconciliationReview(input: {
   expected: ChapterPlanReconciliation
   outline: Pick<OutlineNode, 'id' | 'summary' | 'updatedAt'>
   actions: NonNullable<ChapterPlanReconciliation['actions']>
+  authority?: {
+    tables?: Table[]
+    assertCommitAuthority: () => Promise<void>
+    record: (result: { chapter: Chapter; outline: OutlineNode; outlineChanged: boolean }, transaction: Transaction) => Promise<void>
+  }
 }): Promise<{ chapter: Chapter; outline: OutlineNode }> {
-  const { scope, expected, outline, actions } = structuredClone(input)
+  const { authority, ...request } = input
+  const { scope, expected, outline, actions } = structuredClone(request)
   if (!outline.id) throw new SfProjectCopyError("/source_ca05234e1f93b61046cddd13", '原章纲已不存在，对账未保存。')
   return db.transaction('rw', scopeTransactionTables(
     ...adoptionTransactionTablesV1('outlineNodes', { summary: '' }),
-    ...adoptionTransactionTablesV1('chapters', { planReconciliation: expected }),
-    db.detailedOutlines,
-  ), async () => {
+    ...adoptionTransactionTablesV1('chapters', { planReconciliation: expected }), db.detailedOutlines,
+    ...(authority ? [db.snapshots, ...(authority.tables ?? [])] : []),
+  ), async transaction => {
+    const adoptionOwner = authority ? { transaction } : undefined
     await resolveScopeLike(scope)
+    if (authority) await Dexie.Promise.resolve(authority.assertCommitAuthority())
     const [chapter, target] = await Promise.all([db.chapters.get(expected.chapterId), db.outlineNodes.get(outline.id!)])
     if (!chapter?.planReconciliation || !target || target.type !== 'chapter' || chapter.outlineNodeId !== target.id
       || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })
@@ -152,7 +169,7 @@ export async function saveChapterPlanReconciliationReview(input: {
     if (hasLegacyOutlineClaim(current)) throw new SfProjectCopyError("/source_e12e4673a164946806e9d502", '旧对账缺少同步凭证，请先重新生成并复核。')
     if (!sameReconciliationReport(current, expected)) throw new SfProjectCopyError("/source_0450f31a1e11711e7d268255", '对账报告已更新，请核对当前报告。')
     const bodyHash = await Dexie.waitFor(hashChapterText(chapter.content))
-    const plan = await loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope)
+    const plan = await Dexie.Promise.resolve(loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope))
     if (bodyHash !== current.sourceTextHash || plan.planSourceHash !== (current.outlineSync?.planSourceHash ?? current.planSourceHash)) {
       throw new SfProjectCopyError("/source_2282f8fff2ae9f6659783333", '正文或章纲已变化，请刷新对账并复核，输入尚未保存。')
     }
@@ -169,7 +186,7 @@ export async function saveChapterPlanReconciliationReview(input: {
     let hasApply = false
     let hasAccept = false
     for (const [key, { action, indices }] of Object.entries(actions)) {
-      const section = reconciliationSections.find(section => key === `${section}:${action}`)
+      const section = CHAPTER_RECONCILIATION_SECTIONS_V1.find(section => key === `${section}:${action}`)
       if (!section || !['apply', 'confirm', 'dismiss', 'foreshadow'].includes(action)) throw new SfProjectCopyError("/source_f7b4d987bbe41da1478ba1c5", '对账操作无效。')
       hasApply ||= action === 'apply'
       hasAccept ||= action === 'confirm' || action === 'foreshadow'
@@ -196,22 +213,23 @@ export async function saveChapterPlanReconciliationReview(input: {
       // Append only the new governed text, preserving the author's existing
       // summary bytes instead of normalizing the whole prior manuscript.
       const summary = target.summary ? `[基于对账更新]\n${additionsText}` : additionsText
-      const result = await adopt({ projectId: scope.projectId, scope, target: 'outlineNodes',
-        recordId: target.id!, data: { summary }, mode: 'append' })
+      const result = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope, target: 'outlineNodes',
+        recordId: target.id!, data: { summary }, mode: 'append' }, adoptionOwner))
       assertReviewFieldWritten(result, target.id!, 'summary')
       const saved = await db.outlineNodes.get(target.id!)
       if (!saved) throw new SfProjectCopyError("/source_58fa8a1bf2bdbea0fcc456fe", '章纲已删除，对账未保存。')
       savedOutline = saved
-      planSourceHash = (await loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope)).planSourceHash
+      planSourceHash = (await Dexie.Promise.resolve(loadChapterPlanSnapshot(scope.projectId, expected.chapterId, scope))).planSourceHash
     }
     const planReconciliation: ChapterPlanReconciliation = { ...current, actions, reviewedAt,
       reviewStatus: hasApply ? 'applied-outline' : hasAccept ? 'confirmed-constraint' : 'dismissed',
       outlineSync: { appliedItemKeys: [...applied], planSourceHash } }
-    const result = await adopt({ projectId: scope.projectId, scope, target: 'chapters',
-      recordId: chapter.id!, data: { planReconciliation }, mode: 'replace' })
+    const result = await Dexie.Promise.resolve(adopt({ projectId: scope.projectId, scope, target: 'chapters',
+      recordId: chapter.id!, data: { planReconciliation }, mode: 'replace' }, adoptionOwner))
     assertReviewFieldWritten(result, chapter.id!, 'planReconciliation')
     const savedChapter = await db.chapters.get(chapter.id!)
     if (!savedChapter) throw new SfProjectCopyError("/source_744f6e66ddb007933b2918b1", '章节已删除，对账未保存。')
+    if (authority) await Dexie.Promise.resolve(authority.record({ chapter: savedChapter, outline: savedOutline, outlineChanged: additions.length > 0 }, transaction))
     return { chapter: savedChapter, outline: savedOutline }
   })
 }

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import type { PromptWorkflow } from '../lib/types/workflow'
 import { SYSTEM_WORKFLOW_SEEDS } from '../lib/ai/workflow-seeds'
+import { parseImportedWorkflows } from '../lib/workflow/import-export'
 import { BuiltinWorkflowIdentityError, indexBuiltinWorkflows } from '../lib/ai/builtin-workflow-identity'
 import { createLinearWorkflowGraph, validateWorkflowGraph } from '../lib/workflow/graph'
 import { builtinWorkflowContentSignature } from '../lib/ai/builtin-workflow-signature'
@@ -9,6 +10,9 @@ import { getLang, translate } from '../i18n'
 import { WorkflowUiError } from '../i18n/workflow-ui'
 import { LocalizedMessageError } from '../i18n/message-error'
 import { prepareBuiltinWorkflowLocale, resolveBuiltinWorkflow } from '../i18n/builtin-workflows'
+import { writeLocalAuthorAsset, type LocalAuthorAssetWrite } from './local-author-asset'
+
+export type WorkflowWriteAuthority = LocalAuthorAssetWrite<PromptWorkflow>
 
 interface WorkflowStore {
   workflows: PromptWorkflow[]
@@ -17,9 +21,10 @@ interface WorkflowStore {
   initializationDiagnostic: string | null
   init(): Promise<void>
   reload(): Promise<void>
-  save(w: PromptWorkflow): Promise<number>
-  remove(id: number): Promise<void>
-  clone(id: number, newName?: string): Promise<number>
+  importWorkflows(json: string, authority?: WorkflowWriteAuthority): Promise<number>
+  save(w: PromptWorkflow, authority?: WorkflowWriteAuthority): Promise<number>
+  remove(id: number, authority?: WorkflowWriteAuthority): Promise<void>
+  clone(id: number, newName?: string, authority?: WorkflowWriteAuthority): Promise<number>
 }
 
 let initializing: Promise<void> | null = null
@@ -76,35 +81,56 @@ export const useWorkflowStore = create<WorkflowStore>((set, get) => ({
     set({ workflows: await db.promptWorkflows.toArray() })
   },
 
-  save: async w => {
+  importWorkflows: async (json, authority) => {
+    const rows = parseImportedWorkflows(JSON.parse(json))
+    await writeLocalAuthorAsset(db.promptWorkflows, authority, async () => {
+      if (rows.length) await db.promptWorkflows.bulkAdd(rows.map(row => ({ ...row, lastAuthorOperationId: authority?.operationId })))
+    })
+    await get().reload()
+    return rows.length
+  },
+
+  save: async (w, authority) => {
     const graphIssues = validateWorkflowGraph(w)
     if (graphIssues.length) throw new WorkflowUiError('graphInvalid', undefined, graphIssues.map(issue => issue.failure))
     const now = Date.now()
-    const row: PromptWorkflow = { ...w, updatedAt: now, createdAt: w.createdAt || now }
-    const id = await db.promptWorkflows.put(row)
+    const row: PromptWorkflow = { ...w, updatedAt: now, createdAt: w.createdAt || now, lastAuthorOperationId: authority?.operationId }
+    const id = await writeLocalAuthorAsset(db.promptWorkflows, authority, async () => {
+      if (authority) authority.assertCurrent(row.id === undefined ? undefined : await db.promptWorkflows.get(row.id))
+      return db.promptWorkflows.put(row)
+    })
     await get().reload()
     return id as number
   },
 
-  remove: async id => {
-    await db.promptWorkflows.delete(id)
+  remove: async (id, authority) => {
+    await writeLocalAuthorAsset(db.promptWorkflows, authority, async () => {
+      if (authority) authority.assertCurrent(await db.promptWorkflows.get(id))
+      await db.promptWorkflows.delete(id)
+    })
     await get().reload()
   },
 
-  clone: async (id, newName) => {
+  clone: async (id, newName, authority) => {
     const locale = getLang()
-    const original = await db.promptWorkflows.get(id)
-    if (!original) throw new LocalizedMessageError(locale, 'workflowLibrary.notFound', { id })
     await prepareBuiltinWorkflowLocale(locale)
-    const source = resolveBuiltinWorkflow(original, locale)
-    const { id: _drop, ...rest } = source
-    void _drop
-    const now = Date.now()
-    const cloneRow: PromptWorkflow = {
-      ...rest, scope: 'user', name: newName || translate(locale, 'promptLibrary.copyName', { name: source.name }),
-      isDefault: false, createdAt: now, updatedAt: now,
-    }
-    const newId = await db.promptWorkflows.add(cloneRow)
+    const newId = await writeLocalAuthorAsset(db.promptWorkflows, authority, async () => {
+      const src = await db.promptWorkflows.get(id)
+      if (!src) throw new LocalizedMessageError(locale, 'workflowLibrary.notFound', { id })
+      authority?.assertCurrent(src)
+      const now = Date.now()
+      const source = resolveBuiltinWorkflow(src, locale)
+      const { id: _id, ...rest } = source
+      return db.promptWorkflows.add({
+        ...rest,
+        scope: 'user',
+        name: newName || translate(locale, 'promptLibrary.copyName', { name: source.name }),
+        isDefault: false,
+        createdAt: now,
+        updatedAt: now,
+        lastAuthorOperationId: authority?.operationId,
+      })
+    })
     await get().reload()
     return newId as number
   },

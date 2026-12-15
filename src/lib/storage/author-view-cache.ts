@@ -15,7 +15,9 @@ function open(): Promise<IDBDatabase> {
     request.onblocked = () => { blocked = true; reject(new SfProjectCopyError("/source_e1f9e60cb4cb8751454b8843", '本机查看缓存被其他页面占用')) }
   })
 }
-async function transaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore, result: (value: T) => void) => void): Promise<T> {
+async function transaction<T>(mode: IDBTransactionMode, run: (
+  store: IDBObjectStore, result: (value: T) => void, abort: (cause: unknown) => void,
+) => void): Promise<T> {
   const db = await open()
   try {
     return await new Promise<T>((resolve, reject) => {
@@ -24,8 +26,9 @@ async function transaction<T>(mode: IDBTransactionMode, run: (store: IDBObjectSt
       tx.oncomplete = () => resolve(value)
       tx.onerror = () => reject(tx.error)
       tx.onabort = () => reject(tx.error ?? new SfProjectCopyError("/source_808cca8ca63bcf7d419e00fb", '本机查看缓存事务已中止'))
-      try { run(tx.objectStore('entries'), next => { value = next }) }
-      catch (cause) { tx.abort(); reject(cause) }
+      const abort = (cause: unknown) => { reject(cause); tx.abort() }
+      try { run(tx.objectStore('entries'), next => { value = next }, abort) }
+      catch (cause) { abort(cause) }
     })
   } finally { db.close() }
 }
@@ -35,6 +38,20 @@ export const authorViewCache = {
   },
   put(key: string, value: unknown): Promise<void> {
     return transaction('readwrite', store => { store.put(value, key) })
+  },
+  compareAndUpdate(key: string, value: unknown, assertCurrent: (current: unknown) => void,
+    receipt?: { key: string; value: unknown }): Promise<void> {
+    return transaction('readwrite', (store, _result, abort) => {
+      const request = store.get(key)
+      request.onsuccess = () => {
+        try {
+          assertCurrent(request.result)
+          if (value === undefined) store.delete(key)
+          else store.put(value, key)
+          if (receipt) store.put(receipt.value, receipt.key)
+        } catch (cause) { abort(cause) }
+      }
+    })
   },
   remove(key: string): Promise<void> {
     return transaction('readwrite', store => { store.delete(key) })

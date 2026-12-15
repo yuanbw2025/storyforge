@@ -88,7 +88,8 @@ export default function HistoryKeywordRefineAuthoring({ project, worldGroupId, o
             return <fieldset key={field} disabled={copilot.busy} className="mb-4 text-xs">
               <label><input type="checkbox" aria-label={t('adoptKeywordField', { label })} checked={!!data!.selectedFields?.includes(field)} onChange={event => { const selected = event.target.checked; edit(current => ({ ...current, selectedFields: selected ? [...current.selectedFields ?? [], field] : (current.selectedFields ?? []).filter(value => value !== field) })) }}/>{t('fieldPending', { label })}</label>
               <CTextarea aria-label={t('keywordFieldCandidate', { label })} value={data!.values[field] ?? ''} rows={5} className="mt-2 w-full" onChange={event => { const value = event.target.value; edit(current => ({ ...current, values: { ...current.values, [field]: value } })) }}/>
-              <details className="mt-2"><summary>{t('compareChanges')}</summary><WorldviewTextDiff left={snapshot!.baseline[field] ?? ''} right={data!.values[field] ?? ''} identityKey={`history-keyword:${candidate.event.id}:${field}`} baselineHash={snapshot!.baselineHash} rightRevision={candidate.event.createdAt} sourceKind="field-value"/></details>
+              <details className="mt-2"><summary>{t('compareChanges')}</summary><WorldviewTextDiff left={snapshot!.baseline[field] ?? ''} right={data!.values[field] ?? ''} identityKey={`history-keyword:${candidate.event.id}:${field}`} baselineHash={snapshot!.baselineHash} rightRevision={candidate.event.createdAt} sourceKind="field-value"
+                comparison={{ scope: candidate.payload.workspaceScope, eventId: candidate.event.id, kind: 'history-keyword', label }}/></details>
             </fieldset>
           })}
         </CandidateSaveFeedback>

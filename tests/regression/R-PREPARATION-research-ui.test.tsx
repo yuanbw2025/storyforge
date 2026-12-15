@@ -3,9 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '../../src/lib/types'
 import { changeLanguage, setLang } from '../../src/i18n'
+import { useAIGenerationSessionStore } from '../../src/stores/ai-generation-session'
 const mocks = vi.hoisted(() => ({ assemble: vi.fn(), start: vi.fn() }))
 vi.mock('../../src/lib/registry/assemble-context', () => ({ assembleContext: mocks.assemble }))
-vi.mock('../../src/hooks/useAIStream', () => ({ useAIStream: () => ({ start: mocks.start, stop: vi.fn(), output: '', isStreaming: false, error: null }) }))
+vi.mock('../../src/lib/agent/formal-ai-entry', () => ({ streamRegisteredAIEntryV1: mocks.start }))
+vi.mock('../../src/lib/ai/config-readiness', () => ({ isAIConfigReady: () => true }))
+vi.mock('../../src/lib/workspace/scope', async importOriginal => ({ ...await importOriginal<object>(), resolveReadScopeLike: async (scope: unknown) => scope }))
 vi.mock('../../src/stores/world-group', () => ({ useWorldGroupStore: (selector: (state: { activeGroupId: null }) => unknown) => selector({ activeGroupId: null }) }))
 vi.mock('../../src/components/shared/AutoResizeTextarea', () => ({ default: ({ minRows: _minRows, ...props }: Record<string, unknown>) => createElement('textarea', props) }))
 import SceneVerifyPanel from '../../src/components/scene/SceneVerifyPanel'
@@ -18,7 +21,15 @@ function change(element: HTMLTextAreaElement, value: string) {
   element.dispatchEvent(new Event('input', { bubbles: true }))
 }
 async function mount(value = project) { await act(async () => root.render(createElement(SceneVerifyPanel, { project: value }))) }
-beforeEach(() => { localStorage.clear(); mocks.start.mockReset(); mocks.assemble.mockReset(); mocks.assemble.mockResolvedValue(assembled); host = document.createElement('div'); document.body.append(host); root = createRoot(host) })
+beforeEach(() => {
+  localStorage.clear()
+  useAIGenerationSessionStore.setState({ sessions: {} })
+  mocks.start.mockReset().mockReturnValue((async function* () {})())
+  mocks.assemble.mockReset().mockResolvedValue(assembled)
+  host = document.createElement('div')
+  document.body.append(host)
+  root = createRoot(host)
+})
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); setLang('zh-CN') })
 describe('研究入口的实际资料状态与作用域', () => {
   it('uses the selected language for the whole scene request and leaves supplied material untouched', async () => {

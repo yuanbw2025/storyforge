@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { staticPropertyKey } from './static-guard-bindings.mjs'
+import { staticPropertyKey, unwrapStaticExpression } from './static-guard-bindings.mjs'
 
 // Resolve only a direct local const metadata object in this very function.
 // The compiler binder handles shadow parameters/blocks. No alias, import,
@@ -69,10 +69,11 @@ export function localConstChatMetaHasCategory(call, meta, resolveDeclaration) {
   }
   const declaration = resolveDeclaration(meta)
   const scope = owner(call)
-  return !!declaration && ts.isVariableDeclaration(declaration)
+  if (!(declaration && ts.isVariableDeclaration(declaration)
     && ts.isVariableDeclarationList(declaration.parent) && !!(declaration.parent.flags & ts.NodeFlags.Const)
-    && scope !== null && owner(declaration) === scope && declaration.end < call.getStart()
-    && !!declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)
-    && declaration.initializer.properties.some(property => ts.isPropertyAssignment(property)
+    && scope !== null && owner(declaration) === scope && declaration.end < call.getStart())) return false
+  const initializer = unwrapStaticExpression(declaration.initializer)
+  return !!initializer && ts.isObjectLiteralExpression(initializer)
+    && initializer.properties.some(property => (ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property))
       && staticPropertyKey(property.name) === 'category')
 }

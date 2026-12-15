@@ -6,7 +6,7 @@ import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { backupOwnerKey, readBackupOwner, useBackupStore, type BackupOwner } from '../../stores/backup'
+import { backupOwnerKey, readBackupOwner, retryAutoBackupV1, useBackupStore, type BackupOwner } from '../../stores/backup'
 import type { Project } from '../../lib/types'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 
@@ -42,7 +42,6 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
   const sfProjectCopy = useSfProjectCopy()
 
   const status = useBackupStore(state => state.autoStatus[backupOwnerKey(owner)])
-  const createSnapshot = useBackupStore(state => state.createSnapshot)
   const problem = status?.problem
   const maintenance = status?.maintenance ?? []
   const navigate = useNavigate()
@@ -72,7 +71,7 @@ function Status({ owner, compact = false }: { owner: BackupOwner; compact?: bool
   }
   if (compact && !problem && maintenance.length === 0) return null
   const retry = () => {
-    void createSnapshot(owner.projectId, sfProjectCopy.text('/source_faa71814486db0a0d9a62658'), 'auto', owner.workspaceUid).catch(() => {
+    void retryAutoBackupV1(owner, undefined, sfProjectCopy.text('/source_faa71814486db0a0d9a62658')).catch(() => {
       // The original owner retains a safe failure; another owner is never used.
     })
   }

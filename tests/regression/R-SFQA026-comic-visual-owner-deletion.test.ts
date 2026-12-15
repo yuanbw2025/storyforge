@@ -115,8 +115,11 @@ describe('SFQA-026 comic visual deletion ownership', () => {
   })
   it('rolls back all metadata when the final subject deletion fails; GC never removes its bytes', async () => {
     const a = await fixture('A'); const before = await allBytes()
-    vi.spyOn(db.comicVisualSubjects, 'delete').mockImplementationOnce(() => { throw new Error('synthetic final transaction failure') })
-    await expect(deleteComicVisualSubject({ scope: a.scope, subjectId: a.subject.id!, clearReferences: true })).rejects.toThrow('synthetic final transaction failure')
+    const fail = () => { throw new Error('synthetic final transaction failure') }
+    db.comicVisualSubjects.hook('deleting').subscribe(fail)
+    try {
+      await expect(deleteComicVisualSubject({ scope: a.scope, subjectId: a.subject.id!, clearReferences: true })).rejects.toThrow('synthetic final transaction failure')
+    } finally { db.comicVisualSubjects.hook('deleting').unsubscribe(fail) }
     expect(await allBytes()).toBe(before)
   })
   it.each([true, false])('clears real page-linked continuity and subject states; continuity=%s', async continuity => {

@@ -11,13 +11,14 @@ import { readTextOpenWorldQuestFinalizeRepairCandidatesV1 } from '../../src/lib/
 import { prepareProductProductionAdoption } from '../../src/lib/product-production/adoption'
 import { inspectTextOpenWorldCreatorMediaWorkspaceV1, prepareTextOpenWorldCreatorMediaV1 } from '../../src/lib/open-world/creator-media'
 import { readTextOpenWorldCreatorMediaExecutionAuthorityV1 } from '../../src/lib/open-world/creator-media-authority'
+import { previewMcpProductionBlocker, readMcpProductionBlocker, readMcpProductionRepairCandidates } from '../../src/lib/storyforge-mcp/production-blocker'
 
 import { prepareTextOpenWorldCreatorArtifactEditV1, createTextOpenWorldCreatorDirectEditOperationsV1, generateTextOpenWorldCreatorArtifactEditCandidateV1, confirmTextOpenWorldCreatorArtifactEditIntentV1 } from '../../src/lib/open-world/creator-artifact-edit'
 import { prepareTextOpenWorldCreatorArtifactRepairV1 } from '../../src/lib/open-world/creator-artifact-repair'
 import { readTextOpenWorldCreatorRepairExecutionAuthorityV1 } from '../../src/lib/open-world/creator-artifact-repair-authority'
 import { runProductProductionSchedulerCycleV1 } from '../../src/lib/product-production/scheduler'
 import { setProductProductionPausedV1 } from '../../src/lib/product-production/service'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { estimateTokens } from '../../src/lib/ai/context-budget'
 import { unpackTextOpenWorldItemSourceChoicesV1, unpackTextOpenWorldRewardDemandsV1 } from '../../src/lib/open-world/item-source-production'
 import { db } from '../../src/lib/db/schema'
@@ -2037,6 +2038,11 @@ function questSkeletonsRunner(options: {
               requirement,
               ...(ordinaryDelivery ? [deliveryPickup] : []),
               ...mainlineRecognition,
+              // A quest cannot require its own reward. Make a teacher available before its skill check.
+              ...(kind === 'skill' ? [{
+                kind: 'actor', title: source.title + '授课人', description: '在任务完成前教会玩家所需技能。',
+                requestedTraits: ['教学', '服务' + source.title], minimumCount: 1, criticality,
+              }] : []),
               ...(kind === 'faction' ? [{
                 kind: 'actor', title: `${source.title}对话代表`,
                 description: `向${source.title}代表核对事实。`,
@@ -3030,10 +3036,11 @@ function sceneScriptsRunner(options: {
       bodyText: `玩家在${demand.locationKey}推进${demand.sourceKey}，叙事严格服从已冻结任务与行动结果。`,
       successText: `行动完成后，场景按照既定结果继续。`,
       failureText: demand.sourceKind === 'quest-objective' ? '这次尝试没有成功，玩家可以按任务合同继续尝试。' : null,
-      choiceLabels: demand.actionKeys.map((actionKey, actionIndex) => (
+      // The key is an opaque binding and can exceed the native 100-character display limit.
+      choiceLabels: demand.actionKeys.map((_, actionIndex) => (
         options.missingChoiceLabel && index === 0 && actionIndex === demand.actionKeys.length - 1
           ? ''
-          : `执行选项${index + 1}-${actionIndex + 1}:${actionKey}`
+          : `执行选项${index + 1}-${actionIndex + 1}`
       )),
       attitudeOpenings: demand.sourceKind === 'actor-dialogue' && !(options.missingAttitude && index === context.sceneDemands.findIndex(item => item.sourceKind === 'actor-dialogue'))
         ? {
@@ -6306,6 +6313,43 @@ describe('R-OPEN-WORLD3 · P8F QuestFinalize / EncounterFinalize', () => {
     const second = await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...input, page: 1,
       expectedContextSelectionHash: page.contextSelectionHash })
     expect(second.rows).toEqual(demands.slice(5, 10))
+    if (state === 'terminal') {
+      const owner = await resolveWorkspaceOwnership(f.scope.projectId)
+      const exact = { productionId: input.productionId, buildId: input.expectedBuildId }
+      const options = await readMcpProductionBlocker(owner, exact)
+      expect(options).toMatchObject({ taskKey, canSupplyDraft: true, accounting: null })
+      const current = { ...exact, blockerHash: options.blockerHash }
+      const selector = { section: 'objectives', page: 1 }
+      // Check that the published operation and its client page numbering
+      // expose exactly the registered repair page, under the actual grant.
+      const [{ McpApplication }, { McpAuthorWindow }, { prepareMcpGrant }] = await Promise.all([
+        import('../../src/lib/storyforge-mcp/application'), import('../../src/lib/storyforge-mcp/author-window'),
+        import('../../src/lib/storyforge-mcp/authorization'),
+      ])
+      const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId),
+        signal: new AbortController().signal, expiresAt: Date.now() + 30_000 }
+      const actor = new McpAuthorWindow()
+      const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+      try {
+        const listing = await app.dispatch('storyforge_product_production_repair_candidates', { ...current, ...selector })
+        expect(listing.state, JSON.stringify(listing)).toBe('available')
+        expect(listing.result).toEqual(second)
+      } finally {
+        app.dispose()
+        actor.close()
+      }
+      await expect(readMcpProductionRepairCandidates(owner, { ...current, ...selector, section: 'unknown' })).rejects.toThrow(/registered/)
+      await expect(readMcpProductionRepairCandidates(owner, { ...current, ...selector, blockerHash: 'f'.repeat(64) })).rejects.toThrow()
+      const change = { kind: 'author-edit' as const, authorDraftJson: '{"objectives":[]}', candidates: {
+        ...selector, contextSelectionHash: page.contextSelectionHash,
+      } }
+      const request = { ...current, requestKey: 'inspect-original-quest-repair', change }
+      const review = await previewMcpProductionBlocker(owner, request)
+      expect(JSON.parse(review.review.draft!)).toEqual({ objectives: [], authorContextSelectionHash: page.contextSelectionHash })
+      await expect(previewMcpProductionBlocker(owner, { ...request, change: { ...change,
+        candidates: { ...change.candidates, contextSelectionHash: 'f'.repeat(64) },
+      } })).rejects.toThrow()
+    }
     const allObjectives = f.questFinalizeContext.questSkeletons.objectives
     const lastPage = Math.floor((allObjectives.length - 1) / 5)
     const descriptions = await readTextOpenWorldQuestFinalizeRepairCandidatesV1({ ...input,
@@ -9002,6 +9046,66 @@ describe('R-OPEN-WORLD3 · V3运行包装配与QA', () => {
       })
     expect(createInitialTextOpenWorldSessionProjectionV1(runtimePackage.textOpenWorldVNext!))
       .toMatchObject({ lastEventSequence: 0 })
+
+    // Only the independently assembled author preview above is used. Exercise
+    // the client handoff with a deterministic intent, without a shipped game.
+    const [{ seedCurrentProductBuild }, { generateTextOpenWorldRuntimeIntentV1 }, { McpApplication },
+      { McpAuthorWindow }, { prepareMcpGrant }] = await Promise.all([
+      import('../helpers/current-product-build'), import('../../src/lib/open-world/runtime-intent'),
+      import('../../src/lib/storyforge-mcp/application'), import('../../src/lib/storyforge-mcp/author-window'),
+      import('../../src/lib/storyforge-mcp/authorization'),
+    ])
+    const { session } = await seedCurrentProductBuild({ scope: input.scope, runtimePackage,
+      worldRelease: { ...input.release, id: input.release.id! }, title: '作者场景选择校样' })
+    const sessionId = session.id!
+    const auth = { ...await prepareMcpGrant('workspace-author', input.scope.projectId),
+      signal: new AbortController().signal, expiresAt: Date.now() + 45_000 }
+    const actor = new McpAuthorWindow()
+    vi.spyOn(actor, 'withSavedAuthorState').mockImplementation(run => run())
+    const app = new McpApplication(auth, actor, vi.fn(), vi.fn(), vi.fn(), { start: vi.fn() })
+    try {
+      const view = await app.dispatch('storyforge_open_world_player_view', { sessionId })
+      expect(view.state, JSON.stringify(view)).toBe('available')
+      const { data, runtimeSourceHash, baseSequence, baseStateHash } = view.result as {
+        runtimeSourceHash: string; baseSequence: number; baseStateHash: string
+        data: { scenes: { scenes: { key: string; actionKeys: string[] }[] }
+          actions: { actionKey: string; label: string; targetKey: string | null }[] }
+      }
+      const offer = data.scenes.scenes.flatMap(scene => data.actions.filter(action => scene.actionKeys.includes(action.actionKey))
+        .map(action => ({ ...action, sceneKey: scene.key })))[0]
+      if (!offer) throw new Error('Authored scene lacks a current action')
+      const runAI = vi.fn(async () => JSON.stringify({ kind: 'mapped-action', actionKeys: [offer.actionKey],
+        confidence: 0.98, choiceKeys: [], extractedArguments: { targetKey: offer.targetKey }, requiresConfirmation: true,
+        rationale: '映射到校样当前已经允许的选项。', boundaryExplanation: null, replyText: '请核对这项选择。' }))
+      const intent = await generateTextOpenWorldRuntimeIntentV1({ scope: input.scope, productRuntimeSessionId: sessionId,
+        selectedSceneKey: offer.sceneKey, utterance: offer.label, runAI })
+      const args = { sessionId, runtimeSourceHash, baseSequence, baseStateHash,
+        runId: intent.runId, candidateHash: intent.candidateHash, optionKey: intent.options[0]!.optionKey }
+      const apply = (requestKey: string, changes = {}) =>
+        app.dispatch('storyforge_open_world_player_model_apply', { ...args, requestKey, ...changes })
+      expect((await apply('refuse-another-intent', { candidateHash: 'f'.repeat(64) })).state).toBe('conflict')
+      const pending = await apply('accept-authored-intent')
+      expect(pending.state, JSON.stringify(pending)).toBe('awaiting_author')
+      expect((await app.dispatch('storyforge_open_world_player_view', { sessionId })).result)
+        .toMatchObject({ baseSequence, baseStateHash })
+      await app.approve(pending.operationId!)
+      const result = await app.dispatch('storyforge_operation_get', { operationId: pending.operationId })
+      expect(result).toMatchObject({ state: 'committed', result: { sessionId, baseSequence, phase: 'terminal', outcomeCommitted: true } })
+      const { commandId, resultingSequence, resultingStateHash, receiptHash, observedSaveHead } = result.result as {
+        commandId: string; resultingSequence: number; resultingStateHash: string; receiptHash: string
+        observedSaveHead: { baseSequence: number; baseStateHash: string }
+      }
+      const { readTextOpenWorldFeedbackV1 } = await import('../../src/lib/open-world/feedback')
+      expect(await readTextOpenWorldFeedbackV1({ sessionId, commandId })).toMatchObject({ resultingSequence, resultingStateHash, receiptHash })
+      expect(resultingSequence).toBeGreaterThan(baseSequence)
+      expect(observedSaveHead.baseSequence).toBeGreaterThan(resultingSequence)
+      expect((await app.dispatch('storyforge_open_world_player_view', { sessionId })).result).toMatchObject(observedSaveHead)
+      expect((await apply('accept-authored-intent')).result).toEqual(result.result)
+      expect(runAI).toHaveBeenCalledTimes(1)
+    } finally {
+      app.dispose()
+      actor.close()
+    }
 
     const missingRightsInputs = structuredClone(inputArtifacts)
     missingRightsInputs.find(row => row.artifactKey.startsWith('text-open-world.media.'))!.rightsJson = '{}'

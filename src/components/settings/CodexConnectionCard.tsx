@@ -6,9 +6,10 @@ import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-va
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { codexRequest, isLocalCodexHost, type CodexModel, type CodexReceipt, type CodexStatus } from '../../lib/ai/codex-transport'
+import { clearLocalCodexHandoff, disconnectLocalCodex, readLocalCodexHandoff, startLocalCodexLogin, subscribeLocalCodexHandoff } from '../../lib/ai/codex-connection'
 
 export default function CodexConnectionCard() {
   const { lang } = useTranslation()
@@ -21,17 +22,18 @@ export default function CodexConnectionCard() {
   const [records, setRecords] = useState<CodexReceipt[]>([])
   const [error, setError] = useSfProjectMessageState('')
   const [busy, setBusy] = useState(false)
-  const [loginUrl, setLoginUrl] = useState('')
-  const [disconnected, setDisconnected] = useState(false)
+  const handoff = useSyncExternalStore(subscribeLocalCodexHandoff, readLocalCodexHandoff)
+  const disconnected = handoff.kind === 'disconnected'
   const refresh = useCallback(async () => {
-    setBusy(true); setError(''); setDisconnected(false)
+    setBusy(true); setError('')
+    if (readLocalCodexHandoff().kind === 'disconnected') clearLocalCodexHandoff()
     try {
       const account = await codexRequest<CodexStatus>('/status')
       setStatus(account)
       const recent = await codexRequest<{ records: CodexReceipt[] }>('/requests')
       setRecords(recent.records)
       if (account.state === 'ready') {
-        setLoginUrl('')
+        clearLocalCodexHandoff()
         setModels((await codexRequest<{ models: CodexModel[] }>('/models')).models)
       } else setModels([])
     } catch (e) { setStatus(null); setModels([]); setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : new SfProjectCopyText("/source_89c4766afc85125fd76d094d", '连接失败'))) }
@@ -42,11 +44,9 @@ export default function CodexConnectionCard() {
     setBusy(true); setError('')
     try {
       if (kind === 'login') {
-        const { url } = await codexRequest<{ url: string }>('/login', {})
-        setLoginUrl(url)
+        await startLocalCodexLogin()
       } else {
-        await codexRequest('/disconnect', {})
-        setDisconnected(true); setStatus(null); setLoginUrl(''); setRecords([])
+        await disconnectLocalCodex()
       }
     } catch (e) { setError(preserveSfProjectMessage(e, e instanceof Error ? e.message : new SfPendingText("/source_54364c9bbbc33b94e1081f90", "操作失败"))) }
     finally { setBusy(false) }
@@ -60,16 +60,16 @@ export default function CodexConnectionCard() {
       <div className="flex flex-wrap gap-2">
         <button type="button" className={button} disabled={busy} onClick={() => void refresh()}><SfProjectMessage id="/source_36b9504747f4ef00bbea72fe" /></button>
         {status && status.state !== 'ready' && <button type="button" className={button} disabled={busy} onClick={() => void action('login')}><SfProjectMessage id="/source_88c526b7a08a03f880ebe148" /></button>}
-        {status?.state === 'ready' && <button type="button" className={button} disabled={busy} onClick={() => void action('disconnect')}><SfProjectMessage id="/source_c1553dca9e94fa401c689c1d" /></button>}
+        {!disconnected && status?.state === 'ready' && <button type="button" className={button} disabled={busy} onClick={() => void action('disconnect')}><SfProjectMessage id="/source_c1553dca9e94fa401c689c1d" /></button>}
       </div>
-      {loginUrl && <p><SfProjectMessage id="/source_15dcdf9a5bbce85be9cf0c3f" params={{p0: (<a href={loginUrl} target="_blank" rel="noreferrer" className="text-accent underline"><SfProjectMessage id="/source_468004879924d2aa11f604c9" /></a>)}} /></p>}
+      {handoff.kind === 'login-ready' && <p><SfProjectMessage id="/source_15dcdf9a5bbce85be9cf0c3f" params={{p0: (<a href={handoff.url} target="_blank" rel="noreferrer" className="text-accent underline"><SfProjectMessage id="/source_468004879924d2aa11f604c9" /></a>)}} /></p>}
       <label className="block"><SfProjectMessage id="/source_64b4c281186c3c613a1b7c91" params={{p0: (<select aria-label={sfProjectCopy.text("/source_a67942b2283ba739dff2a26f")} className="mt-1 w-full rounded border border-border bg-bg-surface p-2" value={model} onChange={e => setConfig({ model: e.target.value })}>
           <option value=""><SfProjectMessage id="/source_9e034fe69cb739000b9daae1" /></option>
           {model && !models.some(m => m.id === model) && <option value={model}><SfProjectMessage id="/source_617afc193a0eda356e3c1d8b" params={{p0: (model)}} /></option>}
           {models.map(m => <option key={m.id} value={m.id}>{m.label} · {m.id}{m.isDefault ? <SfProjectMessage2 id="/source_017101c3228676252a845535" /> : ''}</option>)}
         </select>)}} /></label>
       <p className="text-xs text-text-muted"><SfProjectMessage id="/source_6b61c746f4053d657e337ccc" /></p>
-      {records.length > 0 && <details>
+      {!disconnected && records.length > 0 && <details>
         <summary className="cursor-pointer"><SfProjectMessage id="/source_d06fc88dad0e70b00038e386" /></summary>
         <p className="my-2 text-xs"><SfProjectMessage id="/source_91e35167bf693e8210580f14" /></p>
         <div className="max-h-96 space-y-2 overflow-auto">{records.map(r => <article key={r.id} className="rounded border border-border p-2 text-xs">

@@ -27,6 +27,8 @@ import { changeTtrpgSafetyStatus, completeTtrpgCampaignEnding, completeTtrpgSess
   recordTtrpgHumanResponseV2, resolveTtrpgEffectChoiceV2, readProductRuntimeStateVersion, submitTtrpgActionIntentV2 } from '../../lib/ttrpg/runtime-api'
 import { runTtrpgKpCycleV1, type TtrpgKpPhaseV1 } from '../../lib/ttrpg/kp-coordinator'
 import { useTtrpgMediaUrls } from './useTtrpgMediaUrls'
+import { localTtrpgTablePath, useMountedTtrpgTable } from '../../lib/ttrpg/local-table-navigation'
+import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import './ttrpg-play.css'
 
 const phaseLabels: Record<TtrpgKpPhaseV1, SfMappedCopyFragment> = { opening: new SfMappedCopyText("/source_6fc8209988e88b32543f8e99", '灯亮了，故事即将开始'), directing: new SfMappedCopyText("/source_75052048b403049a5858f1d6", 'KP 正在回应你的行动'), narrating: new SfMappedCopyText("/source_31a9e7e9d871ec512a8d873e", '故事正在发生'), npc: new SfMappedCopyText("/source_aaf4be932ce91320e75de1ee", '场景中的人物正在行动'), companion: new SfMappedCopyText("/source_3ddacd7f1cde14241f7a5185", '你的 AI 同伴正在行动') }
@@ -93,6 +95,8 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     state: props.state, campaign: content.campaign, rulePack: content.rulePack, role: product.sessionZero.completed && hasHumanSeat ? 'player' : 'spectator', actorKey: product.sessionZero.completed && hasHumanSeat ? heroKey : null,
     participantControllers: Object.fromEntries(seats.filter(seat => seat.actorKey).map(seat => [seat.actorKey!, seat.controller])),
   }), [content, props.state, heroKey, seats, product.sessionZero.completed, hasHumanSeat])
+  useMountedTtrpgTable(props.scope, props.session, content && projection ? props.state.lastSequence : null)
+  useBeforeUnload(Boolean(draft.trim() || privateQuestion.trim() || responseText.trim()))
   const actions = projection?.availableActions.filter(action => action.phase !== 'reaction') ?? []
   const action = actions.find(item => item.actionKey === actionKey) ?? actions[0]
   const hero = projection?.actors.find(actor => actor.actorKey === heroKey)
@@ -311,6 +315,6 @@ const outcomeLabels: Record<string, string> = { automatic: sfDisplayCopy.text("/
     </>}
     {busy && <div className="sf-ttrpg-progress" role="status"><span className="sf-ttrpg-spinner" />{phase || <SfProjectMessage3 id="/source_c83727cc0cca66363484da53" />}<button onClick={() => controller.current?.abort()} aria-label={sfProjectCopy.text("/source_b8d57d308307be0e482c7a95")}><X size={16} /></button></div>}
     {notice && !privacyGate && <p className="sf-ttrpg-notice" role="status">{notice}</p>}
-    {error && !privacyGate && <div className="sf-ttrpg-error" role="alert"><strong><SfProjectMessage id="/source_3eafe10ff3f5a7c902cd74d9" /></strong><p>{error}</p><span><SfProjectMessage id="/source_870b62903984eb4ae53d2f14" /></span><a href={`${import.meta.env.BASE_URL}settings?returnTo=${encodeURIComponent(`/play/session/${sessionId}`)}`}><SfProjectMessage id="/source_ebf3a62038fdcabc85eb68dc" /></a>{product.sessionZero.completed && product.safety.status === 'active' && <button disabled={busy} onClick={() => void perform(signal => coordinate(signal))}><SfProjectMessage id="/source_76a5390c289f794b7a4d5435" /></button>}</div>}
+    {error && !privacyGate && <div className="sf-ttrpg-error" role="alert"><strong><SfProjectMessage id="/source_3eafe10ff3f5a7c902cd74d9" /></strong><p>{error}</p><span><SfProjectMessage id="/source_870b62903984eb4ae53d2f14" /></span><a href={`${import.meta.env.BASE_URL}settings?returnTo=${encodeURIComponent(localTtrpgTablePath(sessionId))}`}><SfProjectMessage id="/source_ebf3a62038fdcabc85eb68dc" /></a>{product.sessionZero.completed && product.safety.status === 'active' && <button disabled={busy} onClick={() => void perform(signal => coordinate(signal))}><SfProjectMessage id="/source_76a5390c289f794b7a4d5435" /></button>}</div>}
   </section>
 }

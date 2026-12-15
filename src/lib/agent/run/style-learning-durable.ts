@@ -39,6 +39,7 @@ import {
 } from './event-store'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { createVerificationReceiptV1 } from './verification-receipt'
+import { readAgentRunArtifactExactV1, recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 
 export const STYLE_LEARNING_STEP_ID_V1 = 'prose:style-learn' as const
 export const STYLE_LEARNING_SKILL_ID_V1 = 'prose.style-learn' as const
@@ -190,6 +191,18 @@ async function prepareInput(
     promptHash: await hashCanonicalValue(messages),
     messages,
   }
+}
+
+function reviewedStyleInput(prepared: PreparedStyleLearningInputV1) {
+  const { baselineHash, contextInputHash, promptTemplateHash, promptHash } = prepared
+  return hashCanonicalValue({ baselineHash, contextInputHash, promptTemplateHash, promptHash })
+}
+
+export async function previewStyleLearningInputV1(scope: WorkspaceScope, chapterIds: readonly number[]) {
+  const request = { chapterIds: normalizeStyleLearningChapterIdsV1(chapterIds) }
+  assertRequest(request)
+  const prepared = await prepareInput(scope, request)
+  return { baseline: prepared.baseline, inputHash: await reviewedStyleInput(prepared) }
 }
 
 async function append(
@@ -463,6 +476,10 @@ export async function generateStyleLearningCandidateV1(input: {
   chapterIds: readonly number[]
   aiConfig?: AIConfig
   runAI?: RunAI
+  expectedInputHash?: string
+  signal?: AbortSignal
+  onRunCreated?: (runId: number) => Promise<void>
+  assertBeforeModel?: (config?: AIConfig) => Promise<void>
   onDurableBoundary?: (
     boundary: StyleLearningBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -476,14 +493,19 @@ export async function generateStyleLearningCandidateV1(input: {
     configOverrides: { maxTokens: 0 },
     contextOverflowPolicy: 'reject' as const,
   }
-  if (!input.runAI) {
-    const effective = resolveRequestConfig(input.aiConfig!, requestMeta).config
-    if (!isAIConfigReady(effective)) throw getAIConfigRequiredError(effective)
+  const resolution = input.runAI ? undefined : resolveRequestConfig(input.aiConfig!, requestMeta)
+  if (resolution && !isAIConfigReady(resolution.config)) {
+    throw getAIConfigRequiredError(resolution.config)
   }
   const request: StyleLearningRequestV1 = { chapterIds: normalizeStyleLearningChapterIdsV1(input.chapterIds) }
   assertRequest(request)
   const prepared = await prepareInput(input.scope, request, locale)
+  if (input.expectedInputHash && await reviewedStyleInput(prepared) !== input.expectedInputHash) {
+    throw new Error('文风学习选定的语料、画像或 Prompt 已变化；未调用模型。')
+  }
+  await input.assertBeforeModel?.(resolution?.config)
   let snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, request, locale) })
+  await input.onRunCreated?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: STYLE_LEARNING_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: STYLE_LEARNING_STEP_ID_V1, attempt: 1 })
   const manifest = await createContextManifestFromAssemblyV1({
@@ -509,6 +531,7 @@ export async function generateStyleLearningCandidateV1(input: {
   let raw: string
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
+    await input.assertBeforeModel?.(resolution?.config)
     raw = await (input.runAI
       ? input.runAI(prepared.messages)
       : chat(prepared.messages, input.aiConfig!, {
@@ -516,7 +539,7 @@ export async function generateStyleLearningCandidateV1(input: {
           projectId: input.scope.projectId,
           configOverrides: { maxTokens: 0 },
           contextOverflowPolicy: 'reject',
-        }))
+        }, input.signal, undefined, undefined, resolution))
   } catch (error) {
     await pauseUnsafeRun(input.scope, snapshot, 'style-learning-model-outcome-unknown')
     throw error
@@ -526,6 +549,12 @@ export async function generateStyleLearningCandidateV1(input: {
     attempt: 1,
     outputHash: await hashCanonicalValue({ raw }),
   })
+  if (input.expectedInputHash) {
+    snapshot = (await recordAgentRunArtifactV1({
+      scope: input.scope, runId: snapshot.run.id, stepId: STYLE_LEARNING_STEP_ID_V1, attempt: 1,
+      artifactKind: 'raw-response', content: raw, expectedLastSequence: snapshot.projection.lastSequence,
+    })).snapshot
+  }
   try {
     await input.onDurableBoundary?.('model.responded', snapshot)
   } catch (error) {
@@ -606,6 +635,23 @@ export async function readPendingStyleLearningCandidateV1(input: {
   return null
 }
 
+export async function readStyleLearningRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (!isStyleLearningRun(snapshot.run.contractJson)) throw new Error('这不是文风学习运行。')
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const state = checkpoint ? await parseState(checkpoint.resumePayload) : undefined
+  if (state) assertCandidateScope(scope, snapshot, state.candidate)
+  const original = snapshot.events.find(event => event.type === 'evidence.artifact.recorded' &&
+    event.payload.stepId === STYLE_LEARNING_STEP_ID_V1 && event.payload.artifactKind === 'raw-response')
+  return { snapshot, candidate: state?.candidate, adoptionPending: Boolean(state?.intent), original }
+}
+
+export async function readStyleLearningOriginalV1(scope: WorkspaceScope, runId: number, contentHash: string) {
+  const { original } = await readStyleLearningRunV1(scope, runId)
+  if (original?.type !== 'evidence.artifact.recorded' || original.payload.contentHash !== contentHash) throw new Error('原模型答复已变化或没有留存。')
+  return readAgentRunArtifactExactV1({ projectId: scope.projectId, artifactKind: 'raw-response', contentHash })
+}
+
 export async function readRecoverableStyleLearningRunV1(input: {
   scope: WorkspaceScope
 }): Promise<{
@@ -645,23 +691,32 @@ async function writeFormalFieldsAtomic(
   scope: WorkspaceScope,
   candidate: StyleLearningCandidateV1,
   intent: StyleLearningAdoptionIntentV1,
+  authority?: { signal: AbortSignal; assertCurrent: () => Promise<void> },
 ): Promise<void> {
-  await db.transaction('rw', scopeTransactionTables(db.chapters, db.userStyleProfiles), async () => {
+  await db.transaction('rw', scopeTransactionTables(db.chapters, db.userStyleProfiles), async transaction => {
     const current = await readStyleLearningBaselineV1({ scope, chapterIds: candidate.request.chapterIds })
     if (!sameValue(styleLearningSourceStateV1(current), styleLearningSourceStateV1(candidate.baseline))
       || !sameValue(styleLearningTargetStateV1(current.profile), styleLearningTargetStateV1(candidate.baseline.profile))) {
       throw new SfProjectCopyError("/source_d84a3c4722c4066ebe9d0e9a", '文风学习 CAS 失败：样本、反馈或原画像已变化。')
     }
-    const result = await adopt({
-      projectId: scope.projectId,
-      scope,
-      target: 'userStyleProfiles',
-      mode: 'replace',
-      data: { ...intent.formalFields },
-    })
-    if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
-      || result.fkErrors.length || result.skipped.length) {
-      throw ((sfErrorP02: ReturnType<typeof captureProjectCopyParameter>) => new SfProjectCopyError("/source_a0b13a75cf499f67df06a27e", `文风画像未完整通过注册表校验：${sfErrorP02}。`, {p0: sfErrorP02}))(captureProjectCopyParameter(result.skipped[0]?.reason ?? new ProjectCopyText('/source_c828a5b6e19d78017fb94724', '字段校验失败')))
+    const abort = () => transaction.abort()
+    authority?.signal.addEventListener('abort', abort, { once: true })
+    try {
+      await authority?.assertCurrent()
+      const result = await adopt({
+        projectId: scope.projectId,
+        scope,
+        target: 'userStyleProfiles',
+        mode: 'replace',
+        data: { ...intent.formalFields },
+      })
+      if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
+        || result.fkErrors.length || result.skipped.length) {
+        throw ((sfErrorP02: ReturnType<typeof captureProjectCopyParameter>) => new SfProjectCopyError("/source_a0b13a75cf499f67df06a27e", `文风画像未完整通过注册表校验：${sfErrorP02}。`, {p0: sfErrorP02}))(captureProjectCopyParameter(result.skipped[0]?.reason ?? new ProjectCopyText('/source_c828a5b6e19d78017fb94724', '字段校验失败')))
+      }
+      await authority?.assertCurrent()
+    } finally {
+      authority?.signal.removeEventListener('abort', abort)
     }
   })
 }
@@ -669,14 +724,20 @@ async function writeFormalFieldsAtomic(
 export async function adoptStyleLearningCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  expectedCandidateHash?: string
+  expectedLastSequence?: number
+  authority?: { signal: AbortSignal; assertCurrent: () => Promise<void> }
   onDurableBoundary?: (
     boundary: StyleLearningAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StyleLearningCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('文风学习运行已变化。')
   const state = await latestState(input.scope, input.runId, snapshot)
   const candidate = state.candidate
+  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) throw new Error('文风学习候选已变化。')
+  await input.authority?.assertCurrent()
   let intent = state.intent
   assertCandidateScope(input.scope, snapshot, candidate)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
@@ -745,7 +806,7 @@ export async function adoptStyleLearningCandidateV1(input: {
       await pauseUnsafeRun(input.scope, snapshot, 'style-learning-target-diverged')
       throw new SfProjectCopyError("/source_7ffdd3f6c8eadf9c82feedd2", '文风画像目标字段已变化，正式写入已停止。')
     }
-    await writeFormalFieldsAtomic(input.scope, candidate, intent)
+    await writeFormalFieldsAtomic(input.scope, candidate, intent, input.authority)
     await input.onDurableBoundary?.('formal.written', snapshot)
   }
   if (!hasEvent(snapshot, 'adoption.committed')) {
@@ -811,9 +872,13 @@ export async function adoptStyleLearningCandidateV1(input: {
 export async function rejectStyleLearningCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  expectedCandidateHash?: string
+  expectedLastSequence?: number
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('文风学习运行已变化。')
   const { candidate, intent } = await latestState(input.scope, input.runId, snapshot)
+  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) throw new Error('文风学习候选已变化。')
   assertCandidateScope(input.scope, snapshot, candidate)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
@@ -830,8 +895,10 @@ export async function rejectStyleLearningCandidateV1(input: {
 export async function abandonStyleLearningRunV1(input: {
   scope: WorkspaceScope
   runId: number
+  expectedLastSequence?: number
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('文风学习运行已变化。')
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new SfProjectCopyError("/source_7c7f80e43e9dcaa7e3950a2b", '文风学习运行不在可放弃状态。')
   }

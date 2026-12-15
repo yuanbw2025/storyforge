@@ -14,6 +14,7 @@ import { listWorldReleases } from '../../lib/world-engine/releases'
 import { resolveScopeLike } from '../../lib/workspace/scope'
 import { openWorldReleaseAuthorBrowserV1, listWorldReleaseV1, searchWorldReleaseV1, readWorldResourceV1, readWorldOriginalEvidenceV1, closeWorldQueryAccessV1, WORLD_RELEASE_RESOURCE_KINDS_V1, type OpenWorldReleaseV1 } from '../../lib/context-gateway/world-release-client'
 import type { ContextResourceDescriptorV1, ContextResourceKind, ContextSourceRefV1 } from '../../lib/registry/types'
+import { worldNarrativePreviewEnabled } from '../../lib/world-engine/narrative-preview'
 import type { WorldRelease } from '../../lib/types'
 import type { WorldQueryAccessV1 } from '../../lib/types/world-query'
 const NarrativeResourceBrowser = lazy(() => import('./NarrativeResourceBrowser'))
@@ -44,7 +45,7 @@ function readableContent(content:string):string {
 
 
  const [narrativeAccess,setNarrativeAccess]=useState<WorldQueryAccessV1|null>(null)
- const narrativePreview=import.meta.env.DEV&&new URLSearchParams(window.location.search).has('narrative-preview')
+ const narrativePreview=worldNarrativePreviewEnabled()
  const [releases,setReleases]=useState<WorldRelease[]>([]),[releaseId,setReleaseId]=useState<number|null>(null),[opened,setOpened]=useState<OpenWorldReleaseV1|null>(null),[query,setQuery]=useState(''),[search,setSearch]=useState(''),[kind,setKind]=useState(''),[items,setItems]=useState<ContextResourceDescriptorV1[]>([]),[cursor,setCursor]=useState<string|null>(null),[selected,setSelected]=useState<ContextResourceDescriptorV1|null>(null),[content,setContent]=useSfProjectMessageState(''),[refs,setRefs]=useState<ContextSourceRefV1[]>([]),[error,setError]=useSfProjectMessageState(''),[busy,setBusy]=useState(false)
  const request=useRef(0),detailRequest=useRef(0)
  useEffect(()=>{let active=true;void resolveScopeLike(projectId).then(scope=>listWorldReleases(scope)).then(rows=>{if(active){setReleases(rows);setReleaseId(initialReleaseId??rows[0]?.id??null)}}).catch(c=>{if(active)setError(preserveSfProjectMessage(c, String(c), "string"))});return()=>{active=false}},[projectId, initialReleaseId, setError])

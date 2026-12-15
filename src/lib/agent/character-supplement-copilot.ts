@@ -1,24 +1,29 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { Table, Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../ai/client'
 import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
 import { characterAuthoringTranslator, characterDimensionLabel, characterInputGuidance, prepareCharacterAuthoringLocale, assertCurrentCharacterInstructionLanguageV1, CharacterAuthoringErrorV1 } from '../../i18n/character-authoring'
 import { parseCharacterInstructionLanguageV1, type CharacterInstructionLanguageV1 } from '../character/instruction-language'
 import { CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../character/character-dimensions'
 import { db } from '../db/schema'
+import { captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, verifyWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import {
   prepareGenerationNode,
   type GenerationGateIssue,
   type GenerationNode,
   type PreparedGenerationNode,
 } from '../generation/generation-node'
-import { adopt } from '../registry/adopt'
-import type { AssembleContextResult } from '../registry/types'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
+import type { AdoptResult, AssembleContextResult } from '../registry/types'
 import type { AIConfig, Character, ChatMessage, WorkspaceScope } from '../types'
 import {
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
   resolveReadScopeLike,
+  scopeTransactionTables,
 } from '../workspace/scope'
 import {
   attachAgentContextInputStateV1,
@@ -92,6 +97,7 @@ interface CharacterSupplementCopilotInputV1 {
   generationOverrides?: { temperature?: number; maxTokens?: number }
   signal?: AbortSignal
   beforeModelDispatch?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig) => Promise<void>
 }
 
 export interface PreparedCharacterSupplementCopilotV1 {
@@ -108,6 +114,7 @@ export interface PreparedCharacterSupplementCopilotV1 {
   label: string
   modelIdentity: MasterCandidateModelIdentityV1
   contextGatewayExecution?: ContextGatewayExecutionV1
+  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
 }
 
 interface CharacterSupplementCopilotDependenciesV1 {
@@ -331,17 +338,24 @@ async function readTargetCharacter(
   scope: WorkspaceScope | undefined,
   worldGroupId: number | null,
   characterId: number,
+  transaction?: Transaction,
 ): Promise<Character> {
   const readScope = scope ?? await resolveReadScopeLike(projectId)
-  const rows = await readOwnedRows<Character>(readScope, 'characters', { owner: 'world' })
-  const character = rows.find(row => row.id === characterId)
-  if (!character) throw new SfProjectCopyError("/source_89279b688acdf508766c541b", '目标角色不存在或不属于当前世界。')
+  const character = transaction ? await transaction.table<Character, number>(db.characters.name).get(characterId)
+    : (await readOwnedRows<Character>(readScope, 'characters', { owner: 'world' })).find(row => row.id === characterId)
+  if (!character || transaction && !await assertWorkContentRevisionRowInTransactionV1(transaction, readScope, 'characters', character, { owner: 'world' })) {
+    throw new SfProjectCopyError("/source_89279b688acdf508766c541b", '目标角色不存在或不属于当前世界。')
+  }
   if (
     worldGroupId != null
     && !character.isCrossWorld
     && (character.homeWorldGroupId ?? null) !== worldGroupId
   ) throw new SfProjectCopyError("/source_a43b1f793e3ce952ac8b2543", '目标角色不属于本次执行世界。')
   return character
+}
+
+export function readCharacterSupplementTargetV1(scope: WorkspaceScope, worldGroupId: number | null, characterId: number) {
+  return readTargetCharacter(scope.projectId, scope, worldGroupId, characterId)
 }
 
 function buildMessages(input: CharacterSupplementCopilotInputV1): ChatMessage[] {
@@ -375,59 +389,57 @@ function candidateIssues(
   }
 }
 
-async function applyCandidate(input: {
+interface CharacterSupplementCandidateAdoptionV1 {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
   snapshot: CharacterSupplementCopilotSnapshotV1
   draft: string
   readCurrentSourceBindings?: () => Promise<CharacterSupplementSourceBindingV1[]>
-}): Promise<{ characterId: number; fields: CharacterDimensionKey[] }> {
+  authority?: { tables: readonly Table[]; assertCurrent: (transaction: Transaction) => Promise<void>;
+    record: (result: { character: Character; fields: CharacterDimensionKey[]; adopted: AdoptResult }, transaction: Transaction) => Promise<void> }
+}
+
+async function applyCandidate(input: CharacterSupplementCandidateAdoptionV1): Promise<{ characterId: number; fields: CharacterDimensionKey[] }> {
   const snapshot = parseSnapshot(input.snapshot)
   const candidate = parseCharacterSupplementCandidateDraftV1(input.draft, snapshot.request)
+  const scope = input.scope ?? await resolveReadScopeLike(input.projectId)
+  const { authority, worldGroupId } = input
+  const revision = authority ? await captureWorkspaceContentRevisionV1({ scope, worldGroupId }) : undefined
   const currentBindings = input.readCurrentSourceBindings
     ? await input.readCurrentSourceBindings()
-    : await (async () => {
-        const resolved = input.scope ?? await resolveReadScopeLike(input.projectId)
-        return currentGatewaySourceBindings({
-          scope: resolved,
-          worldGroupId: input.worldGroupId,
-          expected: snapshot.sourceBindings,
-        })
-      })()
+    : await currentGatewaySourceBindings({ scope, worldGroupId, expected: snapshot.sourceBindings })
   if (JSON.stringify(currentBindings) !== JSON.stringify(snapshot.sourceBindings)) {
     throw new CharacterSupplementCopilotStaleError()
   }
-  const result = await adopt({
-    projectId: input.projectId,
-    scope: input.scope,
-    worldGroupId: input.worldGroupId,
-    target: 'characters',
-    recordId: snapshot.request.characterId,
-    mode: 'merge-diffs',
-    data: candidate.patch,
-  })
-  if (result.unknown.length || result.typeErrors.length || result.fkErrors.length) {
-    throw new SfProjectCopyError("/source_3d277c9fd48d882b4d18aa7e", '角色补全候选未能通过统一写回层。')
+  const { characterId, dimensions: fields } = snapshot.request
+  const write = async (transaction?: Transaction) => {
+    const adopted = await adopt({ projectId: scope.projectId, scope, worldGroupId,
+      target: 'characters', recordId: characterId, mode: 'merge-diffs', data: candidate.patch },
+    transaction && { transaction, bindCharacterSupplementTransaction: true })
+    if (adopted.unknown.length || adopted.typeErrors.length || adopted.fkErrors.length) {
+      throw new SfProjectCopyError("/source_3d277c9fd48d882b4d18aa7e", '角色补全候选未能通过统一写回层。')
+    }
+    const character = await readTargetCharacter(scope.projectId, scope, worldGroupId, characterId, transaction)
+    if (!fields.every(key => character[key] === candidate.patch[key])) throw new SfProjectCopyError("/source_c940879a0b6931e1addda07d", '角色补全写回后的正式数据与候选不一致。')
+    return { character, fields, adopted }
   }
-  const character = await readTargetCharacter(
-    input.projectId,
-    input.scope,
-    input.worldGroupId,
-    snapshot.request.characterId,
-  )
-  const matches = snapshot.request.dimensions.every(key => character[key] === candidate.patch[key])
-  if (!matches) throw new SfProjectCopyError("/source_c940879a0b6931e1addda07d", '角色补全写回后的正式数据与候选不一致。')
-  return { characterId: snapshot.request.characterId, fields: snapshot.request.dimensions }
+  if (authority && revision) {
+    const tables = scopeTransactionTables(...contentRevisionTableSpecsV1().map(spec => spec.table),
+      ...adoptionTransactionTablesV1('characters', candidate.patch), ...authority.tables)
+    await db.transaction('rw', tables, async transaction => {
+      await authority.assertCurrent(transaction)
+      if (!(await verifyWorkspaceContentRevisionV1(revision, { scope, worldGroupId, transaction })).fresh) {
+        throw new CharacterSupplementCopilotStaleError()
+      }
+      const result = await write(transaction)
+      await authority.record(result, transaction)
+    })
+  } else await write()
+  return { characterId, fields }
 }
 
-export async function adoptRestoredCharacterSupplementCandidateV1(input: {
-  projectId: number
-  scope?: WorkspaceScope
-  worldGroupId: number | null
-  snapshot: CharacterSupplementCopilotSnapshotV1
-  draft: string
-}) {
+export async function adoptRestoredCharacterSupplementCandidateV1(input: Omit<CharacterSupplementCandidateAdoptionV1, 'readCurrentSourceBindings'>) {
   return applyCandidate(input)
 }
 
@@ -458,6 +470,7 @@ export async function prepareCharacterSupplementCopilotV1(
     contextCompressionRuntime?: AgentContextCompressionRuntimeV1
     signal?: AbortSignal
     beforeModelDispatch?: () => Promise<void>
+    authorizeModelDispatch?: (config: AIConfig) => Promise<void>
   },
   dependencies: CharacterSupplementCopilotDependenciesV1 = {},
 ): Promise<PreparedCharacterSupplementCopilotV1> {
@@ -556,8 +569,11 @@ export async function prepareCharacterSupplementCopilotV1(
       await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage!)
       await input.beforeModelDispatch?.()
     } : input.beforeModelDispatch,
+    authorizeModelDispatch: input.authorizeModelDispatch,
   }
-  const node = createCharacterSupplementCopilotNodeV1(nodeInput, dependencies)
+  const runRaw: PreparedCharacterSupplementCopilotV1['runRaw'] = dependencies.runAI
+    ?? ((messages, result) => runCharacterSupplementModelV1(nodeInput, messages, result))
+  const node = createCharacterSupplementCopilotNodeV1(nodeInput, { ...dependencies, runAI: runRaw })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
@@ -568,14 +584,13 @@ export async function prepareCharacterSupplementCopilotV1(
     label: t('generation_supplementLabel', { name: character.name, count: request.dimensions.length }),
     modelIdentity: { provider: config.provider, model: config.model },
     contextGatewayExecution,
+    runRaw,
   }
 }
 
-export function createCharacterSupplementCopilotNodeV1(
-  input: CharacterSupplementCopilotInputV1,
-  dependencies: CharacterSupplementCopilotDependenciesV1 = {},
-): PreparedCharacterSupplementCopilotV1['node'] {
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
+export function characterSupplementModelRouteV1(input: Pick<CharacterSupplementCopilotInputV1,
+  'routingCategory' | 'projectId' | 'generationOverrides'>): AICallMeta {
+  return {
     category: input.routingCategory,
     projectId: input.projectId,
     // B20a: only an explicit author limit caps the wire output; without one,
@@ -588,8 +603,32 @@ export function createCharacterSupplementCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.35,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal, ...(input.beforeModelDispatch
-    ? [{ beforeModelDispatch: input.beforeModelDispatch }] as const : [] as const)))
+  }
+}
+
+function runCharacterSupplementModelV1(input: CharacterSupplementCopilotInputV1, messages: ChatMessage[], result?: ChatResult) {
+  const route = characterSupplementModelRouteV1(input)
+  const meta = { ...route, category: route.category }
+  const authorize = input.authorizeModelDispatch
+  const receipt = withModelDispatchCheckV1(result, input.beforeModelDispatch)
+  const resolution = authorize ? resolveRequestConfig(input.config, route) : undefined
+  if (authorize && resolution) {
+    const evidence = receipt ?? {}
+    const upstream = evidence.beforeModelDispatch
+    evidence.beforeModelDispatch = async () => {
+      await upstream?.()
+      await authorize(resolution.config)
+    }
+    return chat(messages, input.config, meta, input.signal, evidence, undefined, resolution)
+  }
+  return chat(messages, input.config, meta, input.signal, receipt)
+}
+
+export function createCharacterSupplementCopilotNodeV1(
+  input: CharacterSupplementCopilotInputV1,
+  dependencies: CharacterSupplementCopilotDependenciesV1 = {},
+): PreparedCharacterSupplementCopilotV1['node'] {
+  const runAI = dependencies.runAI ?? (messages => runCharacterSupplementModelV1(input, messages))
   return {
     id: `agent.character.supplement:${input.projectId}:${input.snapshot.request.characterId}`,
     kind: 'character.supplement',

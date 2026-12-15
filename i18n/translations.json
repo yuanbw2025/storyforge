@@ -838541,6 +838541,1556 @@
       "Andere Arbeitsverzeichnisse wurden nur gelesen. Dort wurden keine Änderungen eingecheckt, übertragen, zusammengeführt oder bereinigt. Die Bedienungsanleitungen richten sich weiter nach dem Hauptzweig. Es folgen frühere Bestandsaufnahmen.",
       "Gli altri alberi di lavoro sono stati consultati in sola lettura. Questa manutenzione non vi esegue commit, invii, fusioni o pulizie. Le guide operative continuano a seguire il ramo principale. Seguono le rilevazioni precedenti.",
       "Los demás árboles de trabajo se consultaron en modo de solo lectura. Este mantenimiento no confirma, envía, fusiona ni elimina cambios en ellos. Las guías de uso siguen la rama principal. A continuación se recogen las revisiones anteriores."
+    ],
+    [
+      "domain:project-source",
+      "/source_9627d5f4bbcd1ba1616f047a",
+      "的导入凭据缺少原合同",
+      "the import record lacks the original contract",
+      "le justificatif d’importation ne contient pas le contrat d’origine",
+      "Im Importnachweis fehlt der ursprüngliche Vertrag",
+      "nella ricevuta di importazione manca il contratto originale",
+      "al comprobante de importación le falta el contrato original"
+    ],
+    [
+      "domain:project-source",
+      "/source_55983778d3ee31a33711cf67",
+      "同时绑定普通导入和私有参考",
+      "both a regular import and a private reference are linked",
+      "un import standard et une référence privée sont liés en même temps",
+      "ein regulärer Import und eine private Referenz sind gleichzeitig verknüpft",
+      "sono collegati sia un’importazione normale sia un riferimento privato",
+      "están vinculadas a la vez una importación normal y una referencia privada"
+    ],
+    [
+      "domain:project-source",
+      "/source_27e3c5aa105e97c71a908c95",
+      "请填写需要分析的场景。",
+      "Enter the scene you want to analyze.",
+      "Saisissez la scène à analyser.",
+      "Gib die Szene ein, die du analysieren möchtest.",
+      "Inserisci la scena da analizzare.",
+      "Introduce la escena que quieres analizar."
+    ],
+    [
+      "domain:project-source",
+      "/source_c9ab3dbde554c142f243a71e",
+      "场景考证的世界分组已变化或不属于当前作品。",
+      "The world group for this scene check has changed or belongs to another work.",
+      "Le groupe de mondes de cette vérification a changé ou appartient à une autre œuvre.",
+      "Die Weltengruppe für diese Szenenprüfung hat sich geändert oder gehört zu einem anderen Werk.",
+      "Il gruppo di mondi per questa verifica è cambiato o appartiene a un’altra opera.",
+      "El grupo de mundos de esta verificación ha cambiado o pertenece a otra obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_05de59acb30aec0fe3204915",
+      "当前作品的这组场景考证正在运行。",
+      "This scene check is already running for the current work.",
+      "Cette vérification de scène est déjà en cours pour l’œuvre actuelle.",
+      "Diese Szenenprüfung läuft für das aktuelle Werk bereits.",
+      "Questa verifica della scena è già in corso per l’opera attuale.",
+      "Esta verificación de escena ya está en curso para la obra actual."
+    ],
+    [
+      "domain:project-source",
+      "/source_66ea245db371393d6ab6f648",
+      "独立播放器模板不可用，无法导出网页包。",
+      "The standalone player template is unavailable. The web package cannot be exported.",
+      "Le modèle du lecteur autonome est indisponible. Impossible d’exporter le paquet web.",
+      "Die Vorlage für den eigenständigen Player ist nicht verfügbar. Das Webpaket kann nicht exportiert werden.",
+      "Il modello del lettore autonomo non è disponibile. Impossibile esportare il pacchetto web.",
+      "La plantilla del reproductor independiente no está disponible. No se puede exportar el paquete web."
+    ],
+    [
+      "domain:project-source",
+      "/source_c404ada9f98c7f12dbfcbd86",
+      "未能核对作品完稿记录。",
+      "Could not verify the completion record for this work.",
+      "Impossible de vérifier l’enregistrement de fin de rédaction de cette œuvre.",
+      "Der Abschlussvermerk für dieses Werk konnte nicht überprüft werden.",
+      "Impossibile verificare la registrazione del completamento dell’opera.",
+      "No se pudo verificar el registro de finalización de la obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_1f235ac283563dd649b76bd6",
+      "完稿备份的作品归属已变化。",
+      "The final manuscript backup now points to a different work.",
+      "La sauvegarde du manuscrit final renvoie désormais à une autre œuvre.",
+      "Die Sicherung des fertigen Manuskripts verweist jetzt auf ein anderes Werk.",
+      "Il backup del manoscritto finale ora fa riferimento a un’altra opera.",
+      "La copia de seguridad del manuscrito final ahora corresponde a otra obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_fd53c0ee152f9a3c0f2ca2ee",
+      "本章已保存情感节拍卡，请读取现有卡后明确修改。",
+      "This chapter already has an emotional beat card. Open the saved card and edit it directly.",
+      "Ce chapitre possède déjà une fiche de temps forts émotionnels. Ouvrez la fiche enregistrée pour la modifier.",
+      "Für dieses Kapitel gibt es bereits eine Karte der emotionalen Wendepunkte. Öffne die gespeicherte Karte und bearbeite sie direkt.",
+      "Questo capitolo ha già una scheda dei momenti emotivi. Apri la scheda salvata e modificala direttamente.",
+      "Este capítulo ya tiene una ficha de momentos emocionales. Abre la ficha guardada y edítala directamente."
+    ],
+    [
+      "domain:project-source",
+      "/source_3857bc8fb8698a918ac03edb",
+      "情感节拍卡未保存。",
+      "The emotional beat card was not saved.",
+      "La fiche de temps forts émotionnels n’a pas été enregistrée.",
+      "Die Karte der emotionalen Wendepunkte wurde nicht gespeichert.",
+      "La scheda dei momenti emotivi non è stata salvata.",
+      "No se ha guardado la ficha de momentos emocionales."
+    ],
+    [
+      "domain:project-source",
+      "/source_77bae2fac2d199b63f31e036",
+      "未读到保存的情感节拍卡。",
+      "Could not read the saved emotional beat card.",
+      "Impossible de lire la fiche de temps forts émotionnels enregistrée.",
+      "Die gespeicherte Karte der emotionalen Wendepunkte konnte nicht gelesen werden.",
+      "Impossibile leggere la scheda dei momenti emotivi salvata.",
+      "No se pudo leer la ficha de momentos emocionales guardada."
+    ],
+    [
+      "domain:project-source",
+      "/source_521a7ba3119373fdc38ff347",
+      "只能保存情感节拍字段。",
+      "Only emotional beat fields can be saved.",
+      "Seuls les champs relatifs aux temps forts émotionnels peuvent être enregistrés.",
+      "Nur Felder für emotionale Wendepunkte können gespeichert werden.",
+      "Si possono salvare solo i campi relativi ai momenti emotivi.",
+      "Solo se pueden guardar los campos de momentos emocionales."
+    ],
+    [
+      "domain:project-source",
+      "/source_60ebfeb0991bbe087bd8b409",
+      "原情感节拍卡已变化。",
+      "The original emotional beat card has changed.",
+      "La fiche de temps forts émotionnels d’origine a changé.",
+      "Die ursprüngliche Karte der emotionalen Wendepunkte hat sich geändert.",
+      "La scheda originale dei momenti emotivi è cambiata.",
+      "La ficha original de momentos emocionales ha cambiado."
+    ],
+    [
+      "domain:project-source",
+      "/source_6720f37182f2e0100a60ed98",
+      "章后任务缺少已配置的模型。",
+      "A model required for post-chapter tasks has not been configured.",
+      "Un modèle requis pour les tâches de fin de chapitre n’est pas configuré.",
+      "Ein für die Kapitel-Nachbearbeitung benötigtes Modell ist nicht eingerichtet.",
+      "Un modello richiesto per le attività di fine capitolo non è configurato.",
+      "Falta configurar un modelo necesario para las tareas de fin de capítulo."
+    ],
+    [
+      "domain:project-source",
+      "/source_0f0b92be028a8acbb1c306d0",
+      "漫剧提示词历史内容无法验证。",
+      "Could not verify the motion comic’s prompt history.",
+      "Impossible de vérifier l’historique des prompts de la BD animée.",
+      "Der Prompt-Verlauf des animierten Comics konnte nicht überprüft werden.",
+      "Impossibile verificare la cronologia dei prompt del fumetto animato.",
+      "No se pudo verificar el historial de instrucciones del cómic animado."
+    ],
+    [
+      "domain:project-source",
+      "/source_51c297296ed896e428a61038",
+      "GitHub 未返回可核对的备份身份。",
+      "GitHub did not return a verifiable backup ID.",
+      "GitHub n’a pas renvoyé d’identifiant de sauvegarde vérifiable.",
+      "GitHub hat keine überprüfbare Sicherungs-ID zurückgegeben.",
+      "GitHub non ha restituito un ID di backup verificabile.",
+      "GitHub no devolvió un identificador de copia de seguridad verificable."
+    ],
+    [
+      "domain:project-source",
+      "/source_43429b7ece8b785a62f8d6f4",
+      "GitHub 未返回可核对的账户。",
+      "GitHub did not return verifiable account information.",
+      "GitHub n’a pas renvoyé d’informations de compte vérifiables.",
+      "GitHub hat keine überprüfbaren Kontodaten zurückgegeben.",
+      "GitHub non ha restituito dati verificabili sull’account.",
+      "GitHub no devolvió información verificable de la cuenta."
+    ],
+    [
+      "domain:project-source",
+      "/source_f0cb30b12248d3563e62efcb",
+      "云备份原件不完整。",
+      "The original cloud backup is incomplete.",
+      "La sauvegarde cloud d’origine est incomplète.",
+      "Die ursprüngliche Cloud-Sicherung ist unvollständig.",
+      "Il backup originale nel cloud è incompleto.",
+      "La copia de seguridad original en la nube está incompleta."
+    ],
+    [
+      "domain:project-source",
+      "/source_e2514586ca9f863729c545c4",
+      "云备份原件地址与该 Gist 不符。",
+      "The original cloud backup URL does not match this Gist.",
+      "L’URL de la sauvegarde cloud d’origine ne correspond pas à ce Gist.",
+      "Die URL der ursprünglichen Cloud-Sicherung passt nicht zu diesem Gist.",
+      "L’URL del backup originale nel cloud non corrisponde a questo Gist.",
+      "La URL de la copia de seguridad original en la nube no coincide con este Gist."
+    ],
+    [
+      "domain:project-source",
+      "/source_e002d52c1e962c34b82ce893",
+      "未能确认该云备份的身份或归属。",
+      "Could not verify the identity or owner of this cloud backup.",
+      "Impossible de vérifier l’identité ou le propriétaire de cette sauvegarde cloud.",
+      "Identität oder Eigentümer dieser Cloud-Sicherung konnten nicht überprüft werden.",
+      "Impossibile verificare l’identità o il proprietario di questo backup nel cloud.",
+      "No se pudo verificar la identidad o la propiedad de esta copia de seguridad en la nube."
+    ],
+    [
+      "domain:project-source",
+      "/source_25d45339a4d86e02e7a346f0",
+      "无法确认 GitHub 云备份上传结果（{p0}）。",
+      "Could not confirm the GitHub cloud backup upload ({p0}).",
+      "Impossible de confirmer l’envoi de la sauvegarde cloud vers GitHub ({p0}).",
+      "Der Upload der Cloud-Sicherung auf GitHub konnte nicht bestätigt werden ({p0}).",
+      "Impossibile confermare il caricamento del backup nel cloud su GitHub ({p0}).",
+      "No se pudo confirmar la subida de la copia de seguridad a GitHub ({p0})."
+    ],
+    [
+      "domain:project-source",
+      "/source_3364b9bb5100c81a887aa75f",
+      "无法读取云备份原件（{p0}）。",
+      "Could not read the original cloud backup ({p0}).",
+      "Impossible de lire la sauvegarde cloud d’origine ({p0}).",
+      "Die ursprüngliche Cloud-Sicherung konnte nicht gelesen werden ({p0}).",
+      "Impossibile leggere il backup originale nel cloud ({p0}).",
+      "No se pudo leer la copia de seguridad original en la nube ({p0})."
+    ],
+    [
+      "domain:project-source",
+      "/source_c8382e9ec45012194a7eb98e",
+      "原方案不存在或不属于当前作品。",
+      "The original plan is missing or belongs to another work.",
+      "Le plan d’origine est introuvable ou appartient à une autre œuvre.",
+      "Der ursprüngliche Plan fehlt oder gehört zu einem anderen Werk.",
+      "Il piano originale non esiste o appartiene a un’altra opera.",
+      "El plan original no existe o pertenece a otra obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_2a5f02a148ce65b63f28ad5b",
+      "原角色驱动方案仍存在。",
+      "The original character-driven plan still exists.",
+      "Le plan d’origine axé sur les personnages existe toujours.",
+      "Der ursprüngliche figurenorientierte Plan ist noch vorhanden.",
+      "Il piano originale basato sui personaggi esiste ancora.",
+      "El plan original basado en los personajes aún existe."
+    ],
+    [
+      "domain:project-source",
+      "/source_a67a3c6800bced1f1f1d2bff",
+      "原角色驱动方案名称未能回读。",
+      "Could not read back the name of the original character-driven plan.",
+      "Impossible de relire le nom du plan d’origine axé sur les personnages.",
+      "Der Name des ursprünglichen figurenorientierten Plans konnte nicht erneut gelesen werden.",
+      "Impossibile rileggere il nome del piano originale basato sui personaggi.",
+      "No se pudo volver a leer el nombre del plan original basado en los personajes."
+    ],
+    [
+      "domain:project-source",
+      "/source_4a932cc09d059b4ad12be641",
+      "当前作品的角色驱动方案未能核对。",
+      "Could not verify the character-driven plan for this work.",
+      "Impossible de vérifier le plan axé sur les personnages de cette œuvre.",
+      "Der figurenorientierte Plan für dieses Werk konnte nicht überprüft werden.",
+      "Impossibile verificare il piano basato sui personaggi di quest’opera.",
+      "No se pudo verificar el plan basado en los personajes de esta obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_c5eb16f8a002093b2e222123",
+      "无法保存原角色驱动方案名称。",
+      "Could not save the name of the original character-driven plan.",
+      "Impossible d’enregistrer le nom du plan d’origine axé sur les personnages.",
+      "Der Name des ursprünglichen figurenorientierten Plans konnte nicht gespeichert werden.",
+      "Impossibile salvare il nome del piano originale basato sui personaggi.",
+      "No se pudo guardar el nombre del plan original basado en los personajes."
+    ],
+    [
+      "domain:project-source",
+      "/source_ea929c8718645beeeb2909fb",
+      "未能解除作品的活动方案。",
+      "Could not detach the active plan from this work.",
+      "Impossible de dissocier le plan actif de cette œuvre.",
+      "Der aktive Plan konnte nicht von diesem Werk gelöst werden.",
+      "Impossibile scollegare il piano attivo da quest’opera.",
+      "No se pudo desvincular el plan activo de esta obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_e3138e2ebbcfa81b67c6b3ab",
+      "未能解除原角色驱动方案的子版本引用。",
+      "Could not remove references to the original character-driven plan from its child versions.",
+      "Impossible de supprimer les références au plan d’origine axé sur les personnages dans les versions dérivées.",
+      "Die Verweise auf den ursprünglichen figurenorientierten Plan konnten aus den Folgeversionen nicht entfernt werden.",
+      "Impossibile rimuovere dalle versioni derivate i riferimenti al piano originale basato sui personaggi.",
+      "No se pudieron eliminar las referencias al plan original basado en los personajes de las versiones derivadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_9a8aa3ab7e487253442f484a",
+      "角色驱动方案的作者核对与作品归属不一致。",
+      "The author’s confirmation for the character-driven plan does not match the work it belongs to.",
+      "La confirmation de l’auteur pour le plan axé sur les personnages ne correspond pas à l’œuvre concernée.",
+      "Die Bestätigung für den figurenorientierten Plan passt nicht zum zugehörigen Werk.",
+      "La conferma dell’autore per il piano basato sui personaggi non corrisponde all’opera a cui appartiene.",
+      "La confirmación del autor para el plan basado en los personajes no coincide con la obra a la que pertenece."
+    ],
+    [
+      "domain:project-source",
+      "/source_7bca4c005fe1de9ab77efce0",
+      "读取章后跳过回执失败",
+      "Could not read the record of skipped post-chapter steps.",
+      "Impossible de lire le relevé des étapes ignorées après le chapitre.",
+      "Das Protokoll der nach dem Kapitel übersprungenen Schritte konnte nicht gelesen werden.",
+      "Impossibile leggere il registro dei passaggi saltati dopo il capitolo.",
+      "No se pudo leer el registro de pasos omitidos tras el capítulo."
+    ],
+    [
+      "domain:project-source",
+      "/source_8bfbfd2489aecc1e181b9ce1",
+      "当前作品已变化，请重新打开章后策略。",
+      "The active work changed. Reopen the post-chapter settings.",
+      "L’œuvre active a changé. Rouvrez les réglages de fin de chapitre.",
+      "Das aktive Werk hat sich geändert. Öffnen Sie die Einstellungen für den Kapitelabschluss erneut.",
+      "L’opera attiva è cambiata. Riapri le impostazioni di fine capitolo.",
+      "La obra activa ha cambiado. Vuelve a abrir los ajustes de fin de capítulo."
+    ],
+    [
+      "domain:project-source",
+      "/source_4f3e43cf100dcf91b26de9b9",
+      "正文已变化，请重新选择需要处理的原文。",
+      "The text changed. Select the passage again.",
+      "Le texte a changé. Sélectionnez à nouveau le passage.",
+      "Der Text wurde geändert. Wählen Sie die Passage erneut aus.",
+      "Il testo è cambiato. Seleziona di nuovo il brano.",
+      "El texto ha cambiado. Vuelve a seleccionar el fragmento."
+    ],
+    [
+      "domain:project-source",
+      "/source_f7c1772a7955bdd807a58234",
+      "本机底图已变更或无法确认归属，请重新打开地图核对。",
+      "The local base map changed or could not be matched to this map. Reopen the map to check.",
+      "Le fond de carte local a changé ou son association à cette carte est incertaine. Rouvrez la carte pour vérifier.",
+      "Die lokale Grundkarte hat sich geändert oder lässt sich nicht zuordnen. Öffnen Sie die Karte erneut und prüfen Sie sie.",
+      "La mappa di base locale è cambiata o non è possibile confermarne l’associazione. Riapri la mappa per verificare.",
+      "El mapa base local ha cambiado o no se puede confirmar su asociación. Vuelve a abrir el mapa para comprobarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_bf9a3046784ca0bb01c74fb8",
+      "清除本机查看缓存失败。",
+      "Could not clear the local preview cache.",
+      "Impossible de vider le cache d’aperçu local.",
+      "Der lokale Vorschau-Cache konnte nicht geleert werden.",
+      "Impossibile svuotare la cache locale dell’anteprima.",
+      "No se pudo vaciar la caché de vista previa local."
+    ],
+    [
+      "domain:project-source",
+      "/source_d4d9e918dfd28d8f2c9b389f",
+      "旧版底图的山林和水面已合在图片内，只在当前窗口查看。可导出保留，移除后恢复独立图层。",
+      "This older base map includes mountains, forests and water in one image. It is visible only in this window. Export it to keep a copy or remove it to restore separate layers.",
+      "Sur cet ancien fond de carte, montagnes, forêts et plans d’eau sont intégrés à l’image. Il est visible uniquement dans cette fenêtre. Exportez-le pour en garder une copie ou retirez-le pour rétablir les calques séparés.",
+      "Bei dieser älteren Grundkarte sind Berge, Wälder und Gewässer ins Bild integriert. Sie ist nur in diesem Fenster sichtbar. Exportieren Sie sie, um eine Kopie zu behalten, oder entfernen Sie sie, um die einzelnen Ebenen wiederherzustellen.",
+      "In questa vecchia mappa di base monti, boschi e specchi d’acqua fanno parte dell’immagine. È visibile solo in questa finestra. Esportala per conservarne una copia o rimuovila per ripristinare i livelli separati.",
+      "En este mapa base antiguo, las montañas, los bosques y el agua forman parte de la imagen. Solo se ve en esta ventana. Expórtalo para guardar una copia o elimínalo para recuperar las capas separadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_18d06cb6fb0ca5f6ce087726",
+      "待确认底图",
+      "Base maps awaiting approval",
+      "Fonds de carte à confirmer",
+      "Grundkarten zur Bestätigung",
+      "Mappe di base da confermare",
+      "Mapas base pendientes de confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_26c963fc9a630433c97c9428",
+      "地图页",
+      "Map page",
+      "Page de la carte",
+      "Kartenseite",
+      "Pagina della mappa",
+      "Página del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_eb1e7539e04740fb34179ecb",
+      "{p0}候选 {p1}",
+      "{p0} · Candidate {p1}",
+      "{p0} · Proposition {p1}",
+      "{p0} · Entwurf {p1}",
+      "{p0} · Proposta {p1}",
+      "{p0} · Propuesta {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_27d0a6f9ebef4ff34a420ac4",
+      "无法导出地图 PNG。",
+      "Could not export the map as a PNG.",
+      "Impossible d’exporter la carte au format PNG.",
+      "Die Karte konnte nicht als PNG-Datei exportiert werden.",
+      "Impossibile esportare la mappa in formato PNG.",
+      "No se pudo exportar el mapa en formato PNG."
+    ],
+    [
+      "domain:project-source",
+      "/source_b5639e1b3b3f751de4604a46",
+      "选中的地图已改变，请重新打开核对。",
+      "The selected map changed. Reopen it to check.",
+      "La carte sélectionnée a changé. Rouvrez-la pour vérifier.",
+      "Die ausgewählte Karte wurde geändert. Öffnen Sie sie erneut und prüfen Sie sie.",
+      "La mappa selezionata è cambiata. Riaprila per verificare.",
+      "El mapa seleccionado ha cambiado. Vuelve a abrirlo para comprobarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_b8fe1eb85b8f43d8ba79fe96",
+      "地图尚未生成。",
+      "The map has not been generated yet.",
+      "La carte n’a pas encore été générée.",
+      "Die Karte wurde noch nicht erstellt.",
+      "La mappa non è ancora stata generata.",
+      "El mapa aún no se ha generado."
+    ],
+    [
+      "domain:project-source",
+      "/source_f4505ef54d60828e2ced6f06",
+      "地图渲染信息",
+      "Map rendering details",
+      "Détails du rendu de la carte",
+      "Details zur Kartendarstellung",
+      "Dettagli del rendering della mappa",
+      "Detalles de renderizado del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_8de8e6bf35170723cdc6a09c",
+      "细纲复核未保存，请重新核对。",
+      "The detailed outline review was not saved. Please check it again.",
+      "La révision du plan détaillé n’a pas été enregistrée. Vérifiez-la à nouveau.",
+      "Die Prüfung der Feingliederung wurde nicht gespeichert. Bitte prüfen Sie sie erneut.",
+      "La revisione della scaletta dettagliata non è stata salvata. Verificala di nuovo.",
+      "No se guardó la revisión del esquema detallado. Vuelve a comprobarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_985722162b792b6b91ecfb40",
+      "保存收藏失败：{p0}",
+      "Could not save favorites. {p0}",
+      "Impossible d’enregistrer les favoris. {p0}",
+      "Favoriten konnten nicht gespeichert werden. {p0}",
+      "Impossibile salvare i preferiti. {p0}",
+      "No se pudieron guardar los favoritos. {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_689a99a69a1378323e232555",
+      "未确认当前作品与世界。",
+      "The current work and world have not been confirmed.",
+      "L’œuvre et le monde actifs n’ont pas été confirmés.",
+      "Das aktuelle Werk und die Welt wurden nicht bestätigt.",
+      "L’opera e il mondo attivi non sono stati confermati.",
+      "No se han confirmado la obra y el mundo actuales."
+    ],
+    [
+      "domain:project-source",
+      "/source_11b70b08ee181d47b0581104",
+      "采纳多世界灵感方案",
+      "Apply the multi-world concept",
+      "Adopter la proposition à plusieurs mondes",
+      "Konzept mit mehreren Welten übernehmen",
+      "Applica la proposta con più mondi",
+      "Aplicar la propuesta de varios mundos"
+    ],
+    [
+      "domain:project-source",
+      "/source_4917a7d8012a55793371ef29",
+      "将保存世界分组、世界观、历史、故事核心和角色。建议先导出备份。",
+      "This will save world groups, worldbuilding, history, the story core and characters. We recommend exporting a backup first.",
+      "Les groupes de mondes, l’univers, l’histoire, le cœur du récit et les personnages seront enregistrés. Nous vous conseillons d’abord d’exporter une sauvegarde.",
+      "Weltengruppen, Weltenbau, Geschichte, Erzählkern und Figuren werden gespeichert. Exportieren Sie am besten zuerst eine Sicherung.",
+      "Verranno salvati i gruppi di mondi, l’ambientazione, la storia, il nucleo narrativo e i personaggi. Ti consigliamo di esportare prima un backup.",
+      "Se guardarán los grupos de mundos, la ambientación, la historia, el núcleo del relato y los personajes. Te recomendamos exportar antes una copia de seguridad."
+    ],
+    [
+      "domain:project-source",
+      "/source_cd31da60229c6ef4af2ae7fe",
+      "多世界灵感方案保存失败。",
+      "Could not save the multi-world concept.",
+      "Impossible d’enregistrer la proposition à plusieurs mondes.",
+      "Das Konzept mit mehreren Welten konnte nicht gespeichert werden.",
+      "Impossibile salvare la proposta con più mondi.",
+      "No se pudo guardar la propuesta de varios mundos."
+    ],
+    [
+      "domain:project-source",
+      "/source_b14d08ef3a4019addd6eee96",
+      "灵感结果保存失败。",
+      "Could not save the brainstorming results.",
+      "Impossible d’enregistrer les idées proposées.",
+      "Die Ergebnisse der Ideenfindung konnten nicht gespeichert werden.",
+      "Impossibile salvare i risultati dell’ideazione.",
+      "No se pudieron guardar las ideas generadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_cd36120a180400d53daf7a0f",
+      "本次只留下了部分报告。",
+      "Only part of this report was retained.",
+      "Seule une partie de ce rapport a été conservée.",
+      "Nur ein Teil dieses Berichts wurde gespeichert.",
+      "È stata conservata solo una parte del rapporto.",
+      "Solo se conservó parte del informe."
+    ],
+    [
+      "domain:project-source",
+      "/source_9b5f64955f2881f4660f8db5",
+      "题材包切换未完成。{p0}",
+      "Could not switch genre packs. {p0}",
+      "Le changement de pack de genre a échoué. {p0}",
+      "Das Genre-Paket konnte nicht gewechselt werden. {p0}",
+      "Impossibile cambiare pacchetto di genere. {p0}",
+      "No se pudo cambiar el paquete de género. {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_fa8a660f4c4300ba6ba64168",
+      "请核对模板列表。",
+      "Check the list of templates.",
+      "Vérifiez la liste des modèles.",
+      "Prüfen Sie die Vorlagenliste.",
+      "Controlla l’elenco dei modelli.",
+      "Comprueba la lista de plantillas."
+    ],
+    [
+      "domain:project-source",
+      "/source_287f62f8bb36a6c5d2d406ae",
+      "原文字编辑事务已结束。",
+      "The original text editing transaction has ended.",
+      "La transaction de modification du texte d’origine est terminée.",
+      "Die ursprüngliche Transaktion zur Textbearbeitung ist beendet.",
+      "La transazione di modifica del testo originale è terminata.",
+      "La transacción de edición del texto original ha finalizado."
+    ],
+    [
+      "domain:project-source",
+      "/source_66a72ddff8c4b2b86b759b3a",
+      "核对原稿",
+      "checking the original text",
+      "la vérification du texte d’origine",
+      "Prüfung des Originaltexts",
+      "verifica del testo originale",
+      "verificación del texto original"
+    ],
+    [
+      "domain:project-source",
+      "/source_88d462705439ac9c7e5cefde",
+      "核对对照结果",
+      "checking the comparison",
+      "la vérification de la comparaison",
+      "Prüfung des Vergleichs",
+      "verifica del confronto",
+      "verificación de la comparación"
+    ],
+    [
+      "domain:project-source",
+      "/source_9e276c74e7aaae1cb4b0e283",
+      "核对作者确认",
+      "checking the author’s approval",
+      "la vérification de l’accord de l’auteur",
+      "Prüfung der Freigabe durch den Autor",
+      "verifica dell’approvazione dell’autore",
+      "verificación de la aprobación del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_ab9adda5d3d4dc8f51be64bd",
+      "写入正文",
+      "saving the text",
+      "l’enregistrement du texte",
+      "Speichern des Texts",
+      "salvataggio del testo",
+      "guardado del texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_f35407510f03a2b9ccfb1e92",
+      "保存恢复凭据",
+      "saving the recovery record",
+      "l’enregistrement des données de récupération",
+      "Speichern des Wiederherstellungsnachweises",
+      "salvataggio dei dati di ripristino",
+      "guardado del registro de recuperación"
+    ],
+    [
+      "domain:project-source",
+      "/source_40aa103366549e3eaad00a34",
+      "未找到本次编辑的原生备份快照。",
+      "The application backup snapshot for this edit was not found.",
+      "L’instantané de sauvegarde créé par l’application pour cette modification est introuvable.",
+      "Der Sicherungsstand der Anwendung für diese Bearbeitung wurde nicht gefunden.",
+      "Impossibile trovare l’istantanea di backup dell’app per questa modifica.",
+      "No se encontró la instantánea de respaldo de la aplicación para esta edición."
+    ],
+    [
+      "domain:project-source",
+      "/source_56c458416a62844c65269aae",
+      "没有保存本次编辑凭据。",
+      "The edit record was not saved.",
+      "Le relevé de cette modification n’a pas été enregistré.",
+      "Der Bearbeitungsnachweis wurde nicht gespeichert.",
+      "Il registro della modifica non è stato salvato.",
+      "No se guardó el registro de esta edición."
+    ],
+    [
+      "domain:project-source",
+      "/source_cf741721e3eb1936abe6452d",
+      "对照润色",
+      "Side-by-side revision",
+      "Révision en parallèle",
+      "Überarbeitung im Vergleich",
+      "Revisione affiancata",
+      "Revisión en paralelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_870556acd0bda4273c90643a",
+      "{p0}在{p1}时事务结束，请读取原稿及恢复快照后重试。",
+      "The transaction for “{p0}” ended while {p1}. Reload the original text and recovery snapshot before trying again.",
+      "La transaction « {p0} » s’est terminée pendant {p1}. Rechargez le texte d’origine et l’instantané de récupération avant de réessayer.",
+      "Die Transaktion „{p0}“ wurde im Schritt „{p1}“ beendet. Laden Sie den Originaltext und den Wiederherstellungsstand vor dem nächsten Versuch erneut.",
+      "La transazione «{p0}» è terminata durante la fase di {p1}. Ricarica il testo originale e l’istantanea di ripristino prima di riprovare.",
+      "La transacción «{p0}» finalizó durante el paso de {p1}. Vuelve a cargar el texto original y la instantánea de recuperación antes de intentarlo de nuevo."
+    ],
+    [
+      "domain:project-source",
+      "/source_393df37b95f3c06a455e026c",
+      "原替换凭据已变化，请重新核对。",
+      "The original replacement record changed. Check it again.",
+      "Le relevé du remplacement initial a changé. Vérifiez-le à nouveau.",
+      "Der ursprüngliche Ersetzungsnachweis hat sich geändert. Prüfen Sie ihn erneut.",
+      "Il registro della sostituzione originale è cambiato. Verificalo di nuovo.",
+      "El registro de sustitución original ha cambiado. Vuelve a comprobarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_00ec7525397bfeda054c6dac",
+      "原替换字段凭据无效。",
+      "The field record for the original replacement is invalid.",
+      "Le relevé des champs du remplacement initial est invalide.",
+      "Der Feldnachweis der ursprünglichen Ersetzung ist ungültig.",
+      "Il registro dei campi della sostituzione originale non è valido.",
+      "El registro de campos de la sustitución original no es válido."
+    ],
+    [
+      "domain:project-source",
+      "/source_d1c7bf0c29ecbb80b92a27bf",
+      "词条分类或字段定义已变化，请先核对原快照。",
+      "The entry category or field definitions changed. Check the original snapshot first.",
+      "La catégorie de l’entrée ou les définitions des champs ont changé. Vérifiez d’abord l’instantané d’origine.",
+      "Die Eintragskategorie oder die Felddefinitionen haben sich geändert. Prüfen Sie zuerst den ursprünglichen Sicherungsstand.",
+      "La categoria della voce o le definizioni dei campi sono cambiate. Controlla prima l’istantanea originale.",
+      "La categoría de la entrada o las definiciones de los campos han cambiado. Comprueba primero la instantánea original."
+    ],
+    [
+      "domain:project-source",
+      "/source_9e94a15eb358a027546f4b18",
+      "原替换恢复凭据已变化。",
+      "The recovery record for the original replacement changed.",
+      "Les données de récupération du remplacement initial ont changé.",
+      "Der Wiederherstellungsnachweis der ursprünglichen Ersetzung hat sich geändert.",
+      "I dati di ripristino della sostituzione originale sono cambiati.",
+      "El registro de recuperación de la sustitución original ha cambiado."
+    ],
+    [
+      "domain:project-source",
+      "/source_874cf9315ebd86fa6af99315",
+      "原替换凭据不可用。",
+      "The original replacement record is unavailable.",
+      "Le relevé du remplacement initial est indisponible.",
+      "Der ursprüngliche Ersetzungsnachweis ist nicht verfügbar.",
+      "Il registro della sostituzione originale non è disponibile.",
+      "El registro de la sustitución original no está disponible."
+    ],
+    [
+      "domain:project-source",
+      "/source_315bf83330c7b9e93be70a6f",
+      "没有保存本次撤销凭据。",
+      "The undo record was not saved.",
+      "Le relevé de cette annulation n’a pas été enregistré.",
+      "Der Nachweis für das Rückgängigmachen wurde nicht gespeichert.",
+      "Il registro dell’annullamento non è stato salvato.",
+      "No se guardó el registro de esta acción de deshacer."
+    ],
+    [
+      "domain:project-source",
+      "/source_c7d2d6797743350b1561aea4",
+      "原角色驱动候选或归属已变化，请重新核对。",
+      "The original character-driven proposal or its ownership changed. Check it again.",
+      "La proposition initiale centrée sur les personnages ou son rattachement a changé. Vérifiez-la à nouveau.",
+      "Der ursprüngliche figurenbasierte Vorschlag oder seine Zuordnung hat sich geändert. Prüfen Sie ihn erneut.",
+      "La proposta originale incentrata sui personaggi o la sua associazione è cambiata. Controllala di nuovo.",
+      "La propuesta original centrada en los personajes o su vinculación ha cambiado. Vuelve a comprobarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_51b4b824cf525956ebdc741a",
+      "应选择原角色驱动候选中的一个或多个卷。",
+      "Select one or more volumes from the original character-driven proposal.",
+      "Choisissez au moins un tome de la proposition initiale centrée sur les personnages.",
+      "Wählen Sie einen oder mehrere Bände des ursprünglichen figurenbasierten Vorschlags aus.",
+      "Seleziona uno o più volumi della proposta originale incentrata sui personaggi.",
+      "Selecciona uno o más volúmenes de la propuesta original centrada en los personajes."
+    ],
+    [
+      "domain:project-source",
+      "/source_7a957ce4556162609cbfcbf5",
+      "角色驱动卷章未通过原生大纲校验。",
+      "The proposed volumes and chapters failed the outline check.",
+      "Les tomes et chapitres proposés ont échoué à la vérification du plan.",
+      "Die vorgeschlagenen Bände und Kapitel haben die Gliederungsprüfung nicht bestanden.",
+      "I volumi e i capitoli proposti non hanno superato la verifica della scaletta.",
+      "Los volúmenes y capítulos propuestos no superaron la comprobación del esquema."
+    ],
+    [
+      "domain:project-source",
+      "/source_16a759517c4069e6a444d617",
+      "角色驱动方案采纳状态未能核对。",
+      "Could not verify whether the character-driven plan was applied.",
+      "Impossible de vérifier si le plan centré sur les personnages a été adopté.",
+      "Es ließ sich nicht bestätigen, ob der figurenbasierte Plan übernommen wurde.",
+      "Impossibile verificare se il piano incentrato sui personaggi è stato applicato.",
+      "No se pudo confirmar si se aplicó el plan centrado en los personajes."
+    ],
+    [
+      "domain:project-source",
+      "/source_0937a4bda8310edc537fca05",
+      "审批后的状态卡仅允许按原记录修改状态字段。",
+      "Approval allows changes only to state fields in the original state card record.",
+      "L’approbation permet uniquement de modifier les champs d’état de la fiche d’origine.",
+      "Die Freigabe erlaubt nur Änderungen an den Statusfeldern der ursprünglichen Statuskarte.",
+      "L’approvazione consente di modificare solo i campi di stato della scheda originale.",
+      "La aprobación permite modificar solo los campos de estado de la ficha original."
+    ],
+    [
+      "domain:project-source",
+      "/source_d601f8ba781e6001efb885fc",
+      "转写加入后超过输入框的文字上限。",
+      "Adding the transcript would exceed the text limit for this field.",
+      "L’ajout de la transcription dépasserait la limite de caractères de ce champ.",
+      "Mit dem Transkript würde die Zeichenbegrenzung dieses Felds überschritten.",
+      "Aggiungendo la trascrizione si supererebbe il limite di caratteri del campo.",
+      "Añadir la transcripción superaría el límite de caracteres de este campo."
+    ],
+    [
+      "domain:project-source",
+      "/source_80aab8cbdb75a2a98f521c61",
+      "在线房间已有操作正在处理。",
+      "An action is already in progress in the online room.",
+      "Une opération est déjà en cours dans le salon en ligne.",
+      "Im Online-Raum läuft bereits ein Vorgang.",
+      "È già in corso un’operazione nella stanza online.",
+      "Ya hay una operación en curso en la sala en línea."
+    ],
+    [
+      "domain:project-source",
+      "/source_ce193dbe601ac2d471ac216c",
+      "在线房间资料已变化，请重新核对。",
+      "The online room details have changed. Review them again.",
+      "Les informations du salon en ligne ont changé. Vérifiez-les à nouveau.",
+      "Die Angaben zum Online-Raum haben sich geändert. Bitte erneut prüfen.",
+      "I dati della stanza online sono cambiati. Verificali di nuovo.",
+      "Los datos de la sala en línea han cambiado. Vuelve a revisarlos."
+    ],
+    [
+      "domain:project-source",
+      "/source_779fdaac5fde102529be4f9e",
+      "托管服务返回了其他房间或发行版本。",
+      "The hosting service returned a different room or release.",
+      "Le service d’hébergement a renvoyé un autre salon ou une autre version publiée.",
+      "Der Hosting-Dienst hat einen anderen Raum oder eine andere veröffentlichte Version zurückgegeben.",
+      "Il servizio di hosting ha restituito un’altra stanza o un’altra versione pubblicata.",
+      "El servicio de alojamiento devolvió otra sala u otra versión publicada."
+    ],
+    [
+      "domain:project-source",
+      "/source_fbe0ad482aba76ad3ad2da2b",
+      "请先连接在线房间。",
+      "Connect to the online room first.",
+      "Connectez-vous d’abord au salon en ligne.",
+      "Bitte zuerst mit dem Online-Raum verbinden.",
+      "Collegati prima alla stanza online.",
+      "Conéctate primero a la sala en línea."
+    ],
+    [
+      "domain:project-source",
+      "/source_342d6f0c69cde4694ac30137",
+      "只有当前主持人可以查看房间成员。",
+      "Only the current game master can view room members.",
+      "Seul le maître de jeu en fonction peut voir les membres du salon.",
+      "Nur die aktuelle Spielleitung kann die Mitglieder des Raums sehen.",
+      "Solo chi conduce la partita può vedere i membri della stanza.",
+      "Solo quien dirige la partida puede ver los miembros de la sala."
+    ],
+    [
+      "domain:project-source",
+      "/source_4aab924029d736d6885f88f2",
+      "房间或主持席位已变化。",
+      "The room or game master seat has changed.",
+      "Le salon ou la place du maître de jeu a changé.",
+      "Der Raum oder der Platz der Spielleitung hat sich geändert.",
+      "La stanza o il posto del master sono cambiati.",
+      "La sala o el puesto de dirección de la partida han cambiado."
+    ],
+    [
+      "domain:project-source",
+      "/source_8a841e2bc0d0a583f6f5cee3",
+      "当前房间席位没有此项权限。",
+      "Your current seat in the room does not have this permission.",
+      "Votre place actuelle dans le salon ne vous donne pas cette autorisation.",
+      "Ihr aktueller Platz im Raum hat diese Berechtigung nicht.",
+      "Il tuo posto attuale nella stanza non dispone di questa autorizzazione.",
+      "Tu puesto actual en la sala no tiene este permiso."
+    ],
+    [
+      "domain:project-source",
+      "/source_533085f116f94ad38c0b5e0c",
+      "选择该房间发行版本内的玩家角色，或签发观战邀请。",
+      "Choose a player character from the room’s release or issue a spectator invitation.",
+      "Choisissez un personnage joueur dans la version publiée utilisée par ce salon ou envoyez une invitation à assister à la partie.",
+      "Wählen Sie einen Spielercharakter aus der veröffentlichten Version dieses Raums oder stellen Sie eine Zuschauereinladung aus.",
+      "Scegli un personaggio giocante dalla versione pubblicata in uso nella stanza o invia un invito da spettatore.",
+      "Elige un personaje jugador de la versión publicada que usa la sala o emite una invitación para asistir como espectador."
+    ],
+    [
+      "domain:project-source",
+      "/source_aa40a9f4bbda5d53c0b8b133",
+      "回执与原邀请范围不一致。",
+      "The receipt does not match the scope of the original invitation.",
+      "Le reçu ne correspond pas à la portée de l’invitation initiale.",
+      "Die Bestätigung entspricht nicht dem Umfang der ursprünglichen Einladung.",
+      "La ricevuta non corrisponde all’ambito dell’invito originale.",
+      "El comprobante no coincide con el alcance de la invitación original."
+    ],
+    [
+      "domain:project-source",
+      "/source_3cdc90bf1573d8d7e7fa47ad",
+      "这份内容已有未结束的投稿，请使用原投稿选项查看结果。",
+      "A submission for this content is still pending. Use the original submission options to check the result.",
+      "Une soumission de ce contenu est toujours en attente. Reprenez les options de soumission initiales pour consulter le résultat.",
+      "Für diesen Inhalt ist noch eine Einreichung offen. Rufen Sie das Ergebnis über die ursprünglichen Einreichungsoptionen ab.",
+      "C’è ancora un invio in sospeso per questo contenuto. Usa le opzioni dell’invio originale per verificarne l’esito.",
+      "Hay un envío pendiente de este contenido. Usa las opciones del envío original para consultar el resultado."
+    ],
+    [
+      "domain:project-source",
+      "/source_885a2a744ecc3b53e1a2f7ea",
+      "插件任务声明或目标记录已变化",
+      "The plugin task declaration or target record has changed",
+      "La déclaration de tâche du module ou l’enregistrement cible a changé",
+      "Die Aufgabendeklaration des Plugins oder der Zieldatensatz hat sich geändert",
+      "La dichiarazione dell’attività del plugin o il record di destinazione sono cambiati",
+      "La declaración de la tarea del complemento o el registro de destino han cambiado"
+    ],
+    [
+      "domain:project-source",
+      "/source_37cabd8424331b91e0e29fc9",
+      "采纳的插件记录无法回读",
+      "Could not read back the accepted plugin record",
+      "Impossible de relire l’enregistrement du module après son acceptation",
+      "Der übernommene Plugin-Datensatz konnte nicht erneut gelesen werden",
+      "Impossibile rileggere il record del plugin accettato",
+      "No se pudo volver a leer el registro aceptado del complemento"
+    ],
+    [
+      "domain:project-source",
+      "/source_7fddebfb3aff87d190a50782",
+      "目录地址不能携带凭证",
+      "The catalog URL cannot contain credentials",
+      "L’adresse du catalogue ne doit pas contenir d’identifiants",
+      "Die Katalogadresse darf keine Anmeldedaten enthalten",
+      "L’indirizzo del catalogo non può contenere credenziali",
+      "La dirección del catálogo no puede contener credenciales"
+    ],
+    [
+      "domain:project-source",
+      "/source_837f47d2e3dec0559bb675dd",
+      "目录条目已变化，请重新查看",
+      "The catalog entry has changed. Review it again.",
+      "L’entrée du catalogue a changé. Consultez-la à nouveau.",
+      "Der Katalogeintrag hat sich geändert. Bitte erneut prüfen.",
+      "La voce del catalogo è cambiata. Rivedila.",
+      "La entrada del catálogo ha cambiado. Vuelve a revisarla."
+    ],
+    [
+      "domain:project-source",
+      "/source_abe99dbb2ba80d8128e4b2f7",
+      "插件流程与当前授权作品不匹配",
+      "The plugin workflow does not match the currently authorized work",
+      "Le flux de travail du module ne correspond pas à l’œuvre actuellement autorisée",
+      "Der Plugin-Workflow passt nicht zum aktuell autorisierten Werk",
+      "Il flusso di lavoro del plugin non corrisponde all’opera attualmente autorizzata",
+      "El flujo de trabajo del complemento no coincide con la obra autorizada actualmente"
+    ],
+    [
+      "domain:project-source",
+      "/source_bed1d80a7369b48c572aa183",
+      "工坊安全模式下不能执行外部工具",
+      "External tools cannot run while Workshop is in safe mode",
+      "Les outils externes ne peuvent pas s’exécuter lorsque l’atelier est en mode sans échec",
+      "Im abgesicherten Modus der Werkstatt können keine externen Werkzeuge ausgeführt werden",
+      "Non puoi eseguire strumenti esterni quando il laboratorio è in modalità provvisoria",
+      "No se pueden ejecutar herramientas externas mientras el taller esté en modo seguro"
+    ],
+    [
+      "domain:project-source",
+      "/source_bb0b374595e1920b0b550c23",
+      "选中的记录包含重复词条标题，请先区分名称",
+      "Selected records contain duplicate entry titles. Give each entry a distinct name first.",
+      "Plusieurs entrées sélectionnées portent le même titre. Donnez d’abord un nom distinct à chacune.",
+      "Mehrere ausgewählte Einträge haben denselben Titel. Vergeben Sie zuerst eindeutige Namen.",
+      "Alcune voci selezionate hanno lo stesso titolo. Assegna prima un nome distinto a ciascuna.",
+      "Algunas entradas seleccionadas tienen el mismo título. Asigna primero un nombre distinto a cada una."
+    ],
+    [
+      "domain:project-source",
+      "/source_90f022e33dba1f029e880f87",
+      "已发布语义词条无法回读",
+      "Could not read back the published semantic entry",
+      "Impossible de relire l’entrée sémantique publiée",
+      "Der veröffentlichte semantische Eintrag konnte nicht erneut gelesen werden",
+      "Impossibile rileggere la voce semantica pubblicata",
+      "No se pudo volver a leer la entrada semántica publicada"
+    ],
+    [
+      "domain:project-source",
+      "/source_cc78ecb0b6702a3a1680224a",
+      "确认期间插件规则或作品已改变",
+      "The plugin rules or the work changed during confirmation",
+      "Les règles du module ou l’œuvre ont changé pendant la confirmation",
+      "Die Plugin-Regeln oder das Werk haben sich während der Bestätigung geändert",
+      "Le regole del plugin o l’opera sono cambiate durante la conferma",
+      "Las reglas del complemento o la obra cambiaron durante la confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_c44d84a92f2ec0bbccf14c09",
+      "下载内容与已核对的哈希不一致",
+      "The downloaded content does not match the verified hash",
+      "Le contenu téléchargé ne correspond pas à l’empreinte vérifiée",
+      "Der heruntergeladene Inhalt stimmt nicht mit dem geprüften Hashwert überein",
+      "Il contenuto scaricato non corrisponde all’hash verificato",
+      "El contenido descargado no coincide con el hash verificado"
+    ],
+    [
+      "domain:project-source",
+      "/source_a69fc7b62427b98baee0ec79",
+      "目录与安装包身份、归属或依赖不一致",
+      "The catalog and installation package differ in identity, ownership or dependencies",
+      "Le catalogue et le paquet d’installation diffèrent par leur identité, leur propriétaire ou leurs dépendances",
+      "Katalog und Installationspaket unterscheiden sich bei Identität, Zuordnung oder Abhängigkeiten",
+      "Il catalogo e il pacchetto di installazione differiscono per identità, titolarità o dipendenze",
+      "El catálogo y el paquete de instalación difieren en identidad, titularidad o dependencias"
+    ],
+    [
+      "domain:project-source",
+      "/source_fe32aee8ddd7ee6d1e4c9e17",
+      "原生小镇世界选择未保存",
+      "The world selection in the town editor was not saved",
+      "La sélection du monde dans l’éditeur de ville n’a pas été enregistrée",
+      "Die Weltauswahl im Stadt-Editor wurde nicht gespeichert",
+      "La selezione del mondo nell’editor della città non è stata salvata",
+      "No se guardó la selección del mundo en el editor de la ciudad"
+    ],
+    [
+      "domain:project-source",
+      "/source_cd19a643515a358aa0e561d6",
+      "方案所属作品不存在",
+      "The work this plan belongs to does not exist",
+      "L’œuvre à laquelle appartient ce plan n’existe pas",
+      "Das Werk, zu dem dieser Plan gehört, existiert nicht",
+      "L’opera a cui appartiene questo piano non esiste",
+      "La obra a la que pertenece este plan no existe"
+    ],
+    [
+      "domain:project-source",
+      "/source_551249129f419670fb0c161e",
+      "图片读取中断",
+      "Image reading was interrupted",
+      "La lecture de l’image a été interrompue",
+      "Das Lesen des Bildes wurde unterbrochen",
+      "La lettura dell’immagine è stata interrotta",
+      "Se interrumpió la lectura de la imagen"
+    ],
+    [
+      "domain:project-source",
+      "/source_92dce5350cc75d14d2a87581",
+      "原生封面格式无效。",
+      "The native cover format is invalid.",
+      "Le format natif de la couverture n’est pas valide.",
+      "Das native Coverformat ist ungültig.",
+      "Il formato nativo della copertina non è valido.",
+      "El formato nativo de la portada no es válido."
+    ],
+    [
+      "domain:project-source",
+      "/source_d607d0c84ed1c5c073f9fd8c",
+      "该制作版本没有可验证的小镇内容",
+      "This build has no verifiable town content",
+      "Cette version de production ne contient aucun contenu de ville vérifiable",
+      "Diese Produktionsversion enthält keine überprüfbaren Stadtinhalte",
+      "Questa versione di produzione non contiene dati verificabili della città",
+      "Esta versión de producción no contiene datos verificables de la ciudad"
+    ],
+    [
+      "domain:project-source",
+      "/source_7c8d93d9aeeafbfaa14a1900",
+      "正在读取当前小镇存档…",
+      "Loading the current town save…",
+      "Chargement de la sauvegarde actuelle de la ville…",
+      "Aktueller Spielstand der Stadt wird geladen…",
+      "Caricamento del salvataggio attuale della città…",
+      "Cargando la partida guardada actual de la ciudad…"
+    ],
+    [
+      "domain:project-source",
+      "/source_ecdb815b20477ac3126442ad",
+      "你是一位奇幻世界地图参数设计师。你需要根据用户的世界观文字描述，输出一组地图生成引擎的配置参数（JSON），引擎会用 Voronoi 细分算法自动生成完整的地形、河流、生态群落和城市。\n\n**你的任务**：\n分析用户的世界设定文字，将其转化为以下参数。你不需要指定具体的坐标或多边形——本地约束求解器会计算坐标，引擎会自动生成地形。你只需要控制宏观参数、命名和定性空间关系。\n\n**严格要求**：\n1. 返回**纯 JSON**，不要用 markdown 包裹，不要添加解释文字\n2. JSON 必须能被 JSON.parse() 直接解析\n3. 必须遵守以下引擎数值范围。说明中带证据的可选字段仅在资料支持时输出。\n\n{p0}\n\n**参数说明**：\n{{\n  \"seed\": \"随机种子字符串\",\n  \"mapName\": \"世界名称\",\n  \"pointCount\": 10000,\n  \"landRatio\": 0.45,\n  \"continentCount\": 2,\n  \"stateCount\": 8,\n  \"burgDensity\": 0.5,\n  \"temperatureShift\": 0,\n  \"precipitationFactor\": 1.0,\n\n  \"heightmapTemplate\": \"continents\",\n  // 地形模板，从以下选一个：\n  // \"continents\"    — 多大陆（默认，多块独立大陆+海洋）\n  // \"pangea\"        — 盘古大陆（一整块超级大陆）\n  // \"archipelago\"   — 群岛（大量分散小岛）\n  // \"volcano\"       — 火山岛（中心高峰的单体岛屿）\n  // \"isthmus\"       — 地峡（两块大陆以窄桥相连）\n  // \"peninsula\"     — 半岛（从大陆延伸出的狭长半岛）\n  // \"mediterranean\" — 内海/地中海（大陆环绕中心海域）\n  // \"atoll\"         — 环礁（环状珊瑚岛链）\n  // \"shattered\"     — 碎裂大陆（原本一体后来碎裂）\n  // \"highland\"      — 高原（大面积平坦高地+边缘山脉）\n\n  \"namingStyle\": \"chinese\",\n  // 命名风格，从以下选一个：\n  // \"chinese\"     — 中文古风（修仙/武侠/东方奇幻）\n  // \"japanese\"    — 日式和风（和风/忍者/阴阳师）\n  // \"european\"    — 欧洲中世纪（骑士/城堡/剑与魔法）\n  // \"arabic\"      — 阿拉伯/沙漠（一千零一夜风格）\n  // \"highFantasy\" — 高魔奇幻（精灵/矮人/龙）\n  // \"darkFantasy\" — 暗黑奇幻（末世/亡灵/恐怖）\n\n  \"stateNames\": [\"国家1\", \"国家2\", ...],\n  \"burgNames\":  [\"首都1\", \"首都2\", ..., \"城镇1\", \"城镇2\", ...],\n  \"riverNames\": [\"河流1\", \"河流2\", ...],\n  \"mapWidthKm\": 3000,\n  \"mapWidthEvidenceQuote\": \"东西横跨三千公里\",\n  \"spatialEntities\": [\n    {{\n      \"name\": \"天南帝国\",\n      \"kind\": \"state\",\n      \"scaleTier\": \"empire\",\n      \"capitalName\": \"天南城\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"天南帝国以天南城为都\"\n    }},\n    {{\n      \"name\": \"落雁镇\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"town\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"边陲·落雁镇\"\n    }},\n    {{\n      \"name\": \"天南城\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"metropolis\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"天南城\"\n    }}\n  ],\n  \"spatialRelations\": [\n    {{\n      \"from\": \"落雁镇\",\n      \"to\": \"天南城\",\n      \"direction\": \"north-west\",\n      \"distanceTier\": \"far\",\n      \"distanceValue\": 100,\n      \"distanceUnit\": \"li\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"落雁镇在天南城西北百里\"\n    }}\n  ]\n}}\n\n**空间约束枚举**：\n- kind 只能是 state / settlement / fortress / mountain / river / region / landmark\n- scaleTier 可省略，只能是 supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark。仅在资料明确给出其中一种规模时使用。河流、海湾等只有类别的实体省略 scaleTier，不能把 kind 或地貌名称当作 scaleTier。\n- direction 表示 from 位于 to 的哪个方向，只能是 north / north-east / east / south-east / south / south-west / west / north-west\n- distanceTier 只能是 adjacent / near / medium / far / very-far\n- distanceUnit 只能是 km（公里）/ li（里）/ day（日程）/ month（月程）\n\n**【铁律 · 必须尊重用户已设定的内容】**：\n- 用户在上文写明的**势力 / 国家名**，必须原样放进 stateNames；写明的**城池 / 重镇 / 重要地点名**（含「城池重镇」「已登记词条」「已设定地点」里的），必须原样放进 burgNames；写明的**山川 / 河流名**（含「山川水系」「词条」里的），必须原样放进 riverNames。**一个都不许漏、不许改名。**\n- **数量以用户为准**：stateCount 在允许范围内按已登记势力的数量填写。少于 {p1} 个时，保留已有名称，补足程序地图需要的显示项，补充的空间实体用 source=\"inferred\"。超出显示上限的名称仍保留在 spatialEntities。stateNames 和 burgNames 的条目数均不得少于 stateCount，城池优先保留原有名称。\n- 用户没给、但地图需要的元素（还缺多少城镇名、地形走向、温湿度档、大陆数等），你**在不与用户已给内容冲突的前提下合理补全**——这是补全，不是覆盖。\n- 用户明确写出的国家、聚落、要塞、山脉、河流、区域和地标放入 spatialEntities；明确写出的相对方位、远近或里程放入 spatialRelations。关系两端必须先出现在 spatialEntities 中。\n- source=\"explicit\" 时 evidenceQuote 必须是下方用户资料里可以逐字搜索到的连续原文，保留原标点和空格，不得改写、拼接或伪造。没有逐字证据时标记 source=\"inferred\"，直接省略 evidenceQuote 键。\n- 一条空间关系至少提供 direction、distanceTier 或成对的 distanceValue 与 distanceUnit。只有归属或流入关系而没有可填写的方向或距离时，将地点保留在实体列表中，省略该关系。没有值的可选属性直接省略，不能填 null 或空字符串。没有空间实体或空间关系时，对应数组填 []。\n- 用户明确提供世界/疆域横向尺寸时才输出 mapWidthKm，并同时给出逐字 mapWidthEvidenceQuote；不要把面积、人口或你的推测当成横向尺寸。\n- 不要输出 x/y、经纬度、数据库 ID 或多边形；不要为了凑关系而覆盖用户设定。冲突关系都保留给本地诊断。\n\n**参数设计指导**：\n- **遵循历史地理学 · 人地互动常识**：城镇 / 国家依水土而聚——大河流域、海岸、河口、绿洲、平原、交通要冲（渡口 / 关隘 / 港口 / 商路）与矿盐良田是人口与城池密集区；沙漠、极地、高山、密林地广人稀。据此推断：① burgDensity（水土丰美的世界设高，荒漠极地世界设低）；② stateCount 与国界——大山脉 / 宽河 / 沙海是天然疆界，国家依地形分块而非均分；③ 生态配色随气候带。整体让\"哪里该有城、哪里该荒、国界沿何处\"符合地理逻辑，避免把城镇均匀撒满或撒进不毛之地。\n- 根据世界观风格选择 heightmapTemplate：比如\"诸岛\"用 archipelago，\"一块大陆\"用 pangea，\"高原\"用 highland\n- 根据世界观文化氛围选择 namingStyle：中式修仙/武侠 → chinese；和风 → japanese；西方奇幻 → european 或 highFantasy\n- 如果世界观提到\"北方寒冷\"，设 temperatureShift 为负值；\"干旱沙漠\"，设 precipitationFactor < 0.6；\"群岛\"，设 landRatio=0.25-0.35 + heightmapTemplate=\"archipelago\"\n- burgNames 的前 stateCount 个会作为首都名，之后的作为普通城镇名；burgNames 长度至少为 stateCount 的 2-3 倍\n- 补全的名字（用户没给的）必须符合所选 namingStyle 风格",
+      "You design map parameters for fantasy worlds. Based on the user's written description of their world, output a set of configuration parameters (JSON) for a map generation engine. The engine uses Voronoi subdivision to automatically generate the full terrain, rivers, biomes, and cities.\n\n**Your task**:\nAnalyze the user's worldbuilding text and turn it into the parameters below. You do not need to specify coordinates or polygons—the local constraint solver will calculate the coordinates, and the engine will generate the terrain automatically. You only need to control broad map parameters, naming, and qualitative spatial relationships.\n\n**Strict requirements**:\n1. Return **only JSON**, without wrapping it in Markdown or adding explanatory text.\n2. The JSON must be directly parseable by JSON.parse().\n3. Respect the numeric limits below. Include optional fields that require evidence only when the source material supports them.\n\n{p0}\n\n**Parameter reference**:\n{{\n  \"seed\": \"Random seed string\",\n  \"mapName\": \"World name\",\n  \"pointCount\": 10000,\n  \"landRatio\": 0.45,\n  \"continentCount\": 2,\n  \"stateCount\": 8,\n  \"burgDensity\": 0.5,\n  \"temperatureShift\": 0,\n  \"precipitationFactor\": 1.0,\n\n  \"heightmapTemplate\": \"continents\",\n  // Terrain template. Choose one of the following:\n  // \"continents\"    — Multiple continents (default: several separate continents and an ocean)\n  // \"pangea\"        — Pangaea (one continuous supercontinent)\n  // \"archipelago\"   — Archipelago (many scattered small islands)\n  // \"volcano\"       — Volcanic island (a single island with a high central peak)\n  // \"isthmus\"       — Isthmus (two continents joined by a narrow land bridge)\n  // \"peninsula\"     — Peninsula (a long, narrow peninsula extending from a continent)\n  // \"mediterranean\" — Inland sea, Mediterranean style (continents surround a central sea)\n  // \"atoll\"         — Atoll (a ring-shaped chain of coral islands)\n  // \"shattered\"     — Shattered continent (a once-unified landmass that later broke apart)\n  // \"highland\"      — Plateau (a broad, flat upland with mountain ranges along its edges)\n\n  \"namingStyle\": \"chinese\",\n  // Naming style. Choose one of the following:\n  // \"chinese\"     — Classical Chinese (immortality cultivation, wuxia, or Eastern fantasy)\n  // \"japanese\"    — Traditional Japanese (traditional aesthetics, ninja, or onmyōji)\n  // \"european\"    — Medieval European (knights, castles, and sword and sorcery)\n  // \"arabic\"      — Arabian desert style (in the vein of One Thousand and One Nights)\n  // \"highFantasy\" — High-magic fantasy (elves, dwarves, and dragons)\n  // \"darkFantasy\" — Dark fantasy (the apocalypse, the undead, and horror)\n\n  \"stateNames\": [\"Country 1\", \"Country 2\", ...],\n  \"burgNames\":  [\"Capital 1\", \"Capital 2\", ..., \"Town 1\", \"Town 2\", ...],\n  \"riverNames\": [\"River 1\", \"River 2\", ...],\n  \"mapWidthKm\": 3000,\n  \"mapWidthEvidenceQuote\": \"spans three thousand kilometers from east to west\",\n  \"spatialEntities\": [\n    {{\n      \"name\": \"Tiannan Empire\",\n      \"kind\": \"state\",\n      \"scaleTier\": \"empire\",\n      \"capitalName\": \"Tiannan City\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Tiannan City is the capital of the Tiannan Empire\"\n    }},\n    {{\n      \"name\": \"Luoyan Town\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"town\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Frontier · Luoyan Town\"\n    }},\n    {{\n      \"name\": \"Tiannan City\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"metropolis\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Tiannan City\"\n    }}\n  ],\n  \"spatialRelations\": [\n    {{\n      \"from\": \"Luoyan Town\",\n      \"to\": \"Tiannan City\",\n      \"direction\": \"north-west\",\n      \"distanceTier\": \"far\",\n      \"distanceValue\": 100,\n      \"distanceUnit\": \"li\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Luoyan Town lies a hundred li northwest of Tiannan City\"\n    }}\n  ]\n}}\n\n**Spatial constraint enums**:\n- kind must be one of: state / settlement / fortress / mountain / river / region / landmark\n- scaleTier is optional. Allowed values are supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark. Use it only if the source explicitly gives one of these scales. Omit scaleTier for entities such as rivers or bays whose only known attribute is their type. Never use kind or a landform name as scaleTier.\n- direction indicates which direction from lies in relative to to and must be one of: north / north-east / east / south-east / south / south-west / west / north-west\n- distanceTier must be one of: adjacent / near / medium / far / very-far\n- distanceUnit must be one of: km (kilometers), li (Chinese li), day (days of travel), or month (months of travel)\n\n**【Iron rule: Respect what the user has already established】**:\n- Put all **faction and country names** the user explicitly specified above into stateNames exactly as written. Put all explicitly specified **city, major town, and important place names** into burgNames exactly as written, including those under “Cities and Major Towns,” “Registered Entries,” and “Established Locations.” Put all explicitly specified **mountain and river names** into riverNames exactly as written, including those under “Mountains and Waterways” and “Entries.” **Do not omit or rename a single one.**\n- **Use the user’s counts**. Set stateCount to the number of registered factions within the allowed range. If there are fewer than {p1}, keep the existing names, add the entries needed to display the generated map, and mark added spatial entities with source=\"inferred\". Keep names beyond the display limit in spatialEntities. Both stateNames and burgNames must contain at least stateCount entries. Give priority to existing city names.\n- For elements the map needs that the user did not provide (such as additional town names, the direction of terrain features, temperature and moisture levels, or the number of continents), **fill in the gaps reasonably without contradicting anything the user provided**. Fill in what is missing; do not overwrite what is there.\n- Put countries, settlements, fortresses, mountain ranges, rivers, regions, and landmarks that the user explicitly mentions into spatialEntities. Put explicitly stated relative directions, proximity, or distances into spatialRelations. Both endpoints of a relationship must already appear in spatialEntities.\n- When source=\"explicit\", evidenceQuote must be a continuous, verbatim passage searchable in the user’s material below. Keep the original punctuation and spacing. Never paraphrase, splice or fabricate it. Without verbatim evidence, use source=\"inferred\" and omit the evidenceQuote key entirely.\n- Each spatial relation must include at least direction, distanceTier, or the pair distanceValue and distanceUnit. If the only known relation is membership or flow into another feature and no direction or distance is available, keep the locations in the entity list and omit the relation. Omit optional properties without values. Never use null or empty strings. Use [] for an array with no spatial entities or relations.\n- Output mapWidthKm only when the user explicitly gives the horizontal extent of the world or territory, and include a verbatim mapWidthEvidenceQuote alongside it. Do not treat area, population, or your own estimates as a horizontal measurement.\n- Do not output x/y, latitude or longitude, database IDs, or polygons. Do not override the user's worldbuilding just to add relationships. Retain all conflicting relationships for local diagnostics.\n\n**Parameter design guidance**:\n- **Follow basic principles of historical geography and human–environment interaction**: Towns and countries cluster where water and land can support them. Major river basins, coasts, river mouths, oases, plains, strategic transit points (ferry crossings, passes, ports, and trade routes), and areas rich in minerals, salt, or fertile farmland have dense populations and many cities. Deserts, polar regions, high mountains, and dense forests are vast and sparsely populated. Use this to infer: ① burgDensity (set it high in worlds with abundant water and fertile land, and low in desert or polar worlds); ② stateCount and national borders (major mountain ranges, wide rivers, and seas of sand form natural borders, so divide countries along terrain features rather than into equal areas); ③ biome colors, which should follow climate zones. Let geography guide where cities belong, where land should remain wild, and where borders should run. Avoid scattering towns evenly across the map or placing them on barren ground.\n- Choose heightmapTemplate based on the shape of the world described. For example, use archipelago for “many islands,” pangea for “one continent,” and highland for “a plateau.”\n- Choose namingStyle based on the world's cultural atmosphere: Chinese immortality cultivation or wuxia → chinese; traditional Japanese → japanese; Western fantasy → european or highFantasy.\n- If the setting mentions a “cold north,” set temperatureShift to a negative value; for an “arid desert,” set precipitationFactor < 0.6; for an “archipelago,” set landRatio=0.25-0.35 + heightmapTemplate=\"archipelago\".\n- The first stateCount entries in burgNames are used as capital names, and the remaining entries as ordinary town names. The length of burgNames should be at least 2–3 times stateCount.\n- Any names you add that the user did not provide must fit the chosen namingStyle.",
+      "Tu conçois les paramètres de cartes de mondes fantastiques. À partir de la description écrite de l’univers de l’utilisateur, tu dois produire un ensemble de paramètres de configuration (JSON) pour un moteur de génération de cartes. Le moteur utilisera un algorithme de subdivision de Voronoï pour générer automatiquement l’ensemble du relief, des cours d’eau, des biomes et des villes.\n\n**Ta mission** :\nAnalyse le texte décrivant l’univers de l’utilisateur et traduis-le en paramètres ci-dessous. Tu n’as pas à spécifier de coordonnées précises ni de polygones : le solveur de contraintes local calculera les coordonnées et le moteur générera automatiquement le relief. Tu n’as à définir que les paramètres globaux, les noms et les relations spatiales qualitatives.\n\n**Exigences strictes** :\n1. Renvoie uniquement du **JSON brut**, sans balisage Markdown ni texte explicatif.\n2. Le JSON doit pouvoir être analysé directement par JSON.parse().\n3. Respecte les limites numériques ci-dessous. Ne renseigne les champs facultatifs exigeant une preuve que si les sources les justifient.\n\n{p0}\n\n**Description des paramètres** :\n{{\n  \"seed\": \"Chaîne servant de graine aléatoire\",\n  \"mapName\": \"Nom du monde\",\n  \"pointCount\": 10000,\n  \"landRatio\": 0.45,\n  \"continentCount\": 2,\n  \"stateCount\": 8,\n  \"burgDensity\": 0.5,\n  \"temperatureShift\": 0,\n  \"precipitationFactor\": 1.0,\n\n  \"heightmapTemplate\": \"continents\",\n  // Modèle de relief, à choisir parmi les suivants :\n  // \"continents\"    — Plusieurs continents (par défaut : plusieurs continents distincts et des océans)\n  // \"pangea\"        — Pangée (un seul supercontinent d’un seul tenant)\n  // \"archipelago\"   — Archipel (de nombreuses petites îles dispersées)\n  // \"volcano\"       — Île volcanique (une île unique avec un haut sommet au centre)\n  // \"isthmus\"       — Isthme (deux continents reliés par une étroite bande de terre)\n  // \"peninsula\"     — Péninsule (une longue et étroite avancée d’un continent)\n  // \"mediterranean\" — Mer intérieure de type méditerranéen (une mer centrale entourée de continents)\n  // \"atoll\"         — Atoll (une chaîne d’îles coralliennes en anneau)\n  // \"shattered\"     — Continent fragmenté (initialement d’un seul tenant, puis morcelé)\n  // \"highland\"      — Plateau (de vastes hautes terres planes bordées de montagnes)\n\n  \"namingStyle\": \"chinese\",\n  // Style des noms, à choisir parmi les suivants :\n  // \"chinese\"     — Style chinois ancien (quête d’immortalité, wuxia et fantasy orientale)\n  // \"japanese\"    — Style japonais traditionnel (esthétique japonaise, ninjas et onmyōji)\n  // \"european\"    — Europe médiévale (chevaliers, châteaux, épée et sorcellerie)\n  // \"arabic\"      — Univers arabe ou désertique (dans le style des Mille et Une Nuits)\n  // \"highFantasy\" — Fantasy à la magie omniprésente (elfes, nains et dragons)\n  // \"darkFantasy\" — Fantasy sombre (fin du monde, morts-vivants et horreur)\n\n  \"stateNames\": [\"Pays 1\", \"Pays 2\", ...],\n  \"burgNames\":  [\"Capitale 1\", \"Capitale 2\", ..., \"Ville 1\", \"Ville 2\", ...],\n  \"riverNames\": [\"Cours d’eau 1\", \"Cours d’eau 2\", ...],\n  \"mapWidthKm\": 3000,\n  \"mapWidthEvidenceQuote\": \"s’étend sur trois mille kilomètres d’est en ouest\",\n  \"spatialEntities\": [\n    {{\n      \"name\": \"Empire de Tiannan\",\n      \"kind\": \"state\",\n      \"scaleTier\": \"empire\",\n      \"capitalName\": \"Cité de Tiannan\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"L’Empire de Tiannan a pour capitale la Cité de Tiannan\"\n    }},\n    {{\n      \"name\": \"Bourg de Luoyan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"town\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Frontière · Bourg de Luoyan\"\n    }},\n    {{\n      \"name\": \"Cité de Tiannan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"metropolis\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Cité de Tiannan\"\n    }}\n  ],\n  \"spatialRelations\": [\n    {{\n      \"from\": \"Bourg de Luoyan\",\n      \"to\": \"Cité de Tiannan\",\n      \"direction\": \"north-west\",\n      \"distanceTier\": \"far\",\n      \"distanceValue\": 100,\n      \"distanceUnit\": \"li\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Le Bourg de Luoyan se trouve à cent li au nord-ouest de la Cité de Tiannan\"\n    }}\n  ]\n}}\n\n**Valeurs autorisées pour les contraintes spatiales** :\n- kind ne peut avoir que l’une des valeurs suivantes : state / settlement / fortress / mountain / river / region / landmark\n- scaleTier est facultatif. Valeurs autorisées : supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark. Ne le renseigne que si la source indique explicitement cette échelle. Omets scaleTier pour les entités telles que les cours d’eau ou les baies dont seule la catégorie est connue. N’utilise jamais kind ni un nom de relief comme scaleTier.\n- direction indique dans quelle direction from se situe par rapport à to et ne peut avoir que l’une des valeurs suivantes : north / north-east / east / south-east / south / south-west / west / north-west\n- distanceTier ne peut avoir que l’une des valeurs suivantes : adjacent / near / medium / far / very-far\n- distanceUnit ne peut avoir que l’une des valeurs suivantes : km (kilomètres) / li (li) / day (jours de trajet) / month (mois de trajet)\n\n**【Règle absolue : respecte impérativement ce que l’utilisateur a déjà établi】** :\n- Les **noms de factions et de pays** indiqués par l’utilisateur ci-dessus doivent être repris à l’identique dans stateNames ; les **noms de cités, de places fortes et de lieux importants** (y compris ceux des rubriques « Cités et places fortes », « Entrées enregistrées » et « Lieux déjà définis ») doivent être repris à l’identique dans burgNames ; les **noms de montagnes et de cours d’eau** (y compris ceux des rubriques « Montagnes et réseaux hydrographiques » et « Entrées ») doivent être repris à l’identique dans riverNames. **N’en omets aucun et ne change aucun nom.**\n- **Respecte les quantités indiquées par l’utilisateur**. Renseigne stateCount selon le nombre de factions enregistrées, dans les limites autorisées. S’il y en a moins de {p1}, garde les noms existants et complète les entrées nécessaires à l’affichage de la carte générée. Marque les entités spatiales ajoutées avec source=\"inferred\". Conserve dans spatialEntities les noms au-delà de la limite d’affichage. Les listes stateNames et burgNames doivent contenir chacune au moins stateCount entrées. Privilégie les noms de villes existants.\n- Pour les éléments nécessaires à la carte que l’utilisateur n’a pas fournis (noms de villes manquants, orientation du relief, niveaux de température et d’humidité, nombre de continents, etc.), **complète les données de façon plausible sans contredire ce que l’utilisateur a fourni** : il s’agit de compléter, pas de remplacer.\n- Place dans spatialEntities les pays, localités, forteresses, chaînes de montagnes, cours d’eau, régions et points de repère explicitement mentionnés. Place dans spatialRelations les orientations relatives, les indications de proximité ou d’éloignement et les distances explicitement indiquées. Les deux entités liées doivent d’abord figurer dans spatialEntities.\n- Si source=\"explicit\", evidenceQuote doit être un extrait continu que l’on peut retrouver mot pour mot dans les documents de l’utilisateur ci-dessous. Conserve la ponctuation et les espaces d’origine. Ne reformule pas, ne juxtapose pas d’extraits et n’invente rien. Faute de citation exacte, indique source=\"inferred\" et omets la clé evidenceQuote.\n- Chaque relation spatiale doit indiquer au moins direction, distanceTier ou la paire distanceValue et distanceUnit. Si seuls l’appartenance ou le fait de se jeter dans un autre cours d’eau sont connus, sans indication de direction ou de distance, conserve les lieux dans la liste des entités et omets la relation. Omets les propriétés facultatives sans valeur. N’utilise ni null ni chaîne vide. En l’absence d’entités ou de relations spatiales, écris [] dans le tableau correspondant.\n- Ne fournis mapWidthKm que si l’utilisateur donne explicitement la largeur du monde ou du territoire, et fournis en même temps la citation exacte dans mapWidthEvidenceQuote. Ne prends ni la superficie, ni la population, ni tes propres suppositions pour une largeur.\n- Ne fournis ni coordonnées x/y, ni latitude ou longitude, ni identifiants de base de données, ni polygones. N’écrase pas les éléments établis par l’utilisateur pour compléter les relations. Conserve toutes les relations contradictoires pour le diagnostic local.\n\n**Conseils pour la conception des paramètres** :\n- **Suis les principes de la géographie historique et tiens compte des interactions entre les populations et leur milieu** : les villes et les pays se forment là où l’eau et les terres sont propices. Les bassins des grands fleuves, les littoraux, les estuaires, les oasis, les plaines, les carrefours stratégiques (points de traversée, cols, ports et routes commerciales), les sites riches en minerais ou en sel et les terres fertiles concentrent les populations et les cités. Les déserts, les régions polaires, la haute montagne et les forêts denses sont peu peuplés. Déduis-en : ① burgDensity (élevé dans les mondes aux terres fertiles et à l’eau abondante, bas dans les mondes désertiques ou polaires) ; ② stateCount et les frontières : les grandes chaînes de montagnes, les larges cours d’eau et les étendues désertiques forment des frontières naturelles, et les pays se découpent selon le relief plutôt qu’en parts égales ; ③ la palette des biomes, qui suit les zones climatiques. Dans l’ensemble, veille à ce que la géographie explique où se trouvent les villes, quelles zones restent inhabitées et où passent les frontières. Évite de répartir les villes uniformément ou d’en placer dans des terres stériles.\n- Choisis heightmapTemplate selon le style de l’univers : par exemple, pour « des îles », utilise archipelago ; pour « un seul continent », pangea ; pour « un plateau », highland.\n- Choisis namingStyle selon l’ambiance culturelle de l’univers : quête d’immortalité à la chinoise ou wuxia → chinese ; style japonais traditionnel → japanese ; fantasy occidentale → european ou highFantasy.\n- Si l’univers mentionne un « nord froid », donne à temperatureShift une valeur négative ; pour un « désert aride », fixe precipitationFactor à moins de 0.6 ; pour un « archipel », fixe landRatio=0.25-0.35 et choisis \"archipelago\" pour heightmapTemplate.\n- Les stateCount premiers noms de burgNames serviront de noms de capitales ; les suivants serviront de noms de villes ordinaires. La longueur de burgNames doit être au minimum de 2 à 3 fois stateCount.\n- Les noms ajoutés (ceux que l’utilisateur n’a pas fournis) doivent respecter le style choisi dans namingStyle.",
+      "Du entwirfst Kartenparameter für Fantasywelten. Erstelle anhand der schriftlichen Weltbeschreibung des Nutzers einen Satz Konfigurationsparameter (JSON) für den Kartengenerator. Dieser verwendet eine Voronoi-Zerlegung, um automatisch das vollständige Gelände samt Flüssen, Biomen und Städten zu erzeugen.\n\n**Deine Aufgabe**:\nAnalysiere die Weltbeschreibung des Nutzers und überführe sie in die folgenden Parameter. Du musst keine konkreten Koordinaten oder Polygone angeben – der lokale Constraint-Solver berechnet die Koordinaten, und der Generator erzeugt das Gelände automatisch. Du legst nur die großräumigen Parameter, die Namen und die qualitativen räumlichen Beziehungen fest.\n\n**Strikte Anforderungen**:\n1. Gib **reines JSON** zurück, ohne Markdown-Umrahmung und ohne erklärenden Text.\n2. Das JSON muss sich direkt mit JSON.parse() parsen lassen.\n3. Halte die folgenden Zahlenbereiche ein. Gib optionale Felder, die einen Beleg erfordern, nur an, wenn das Material sie belegt.\n\n{p0}\n\n**Beschreibung der Parameter**:\n{{\n  \"seed\": \"Zeichenfolge als Zufallsstartwert\",\n  \"mapName\": \"Name der Welt\",\n  \"pointCount\": 10000,\n  \"landRatio\": 0.45,\n  \"continentCount\": 2,\n  \"stateCount\": 8,\n  \"burgDensity\": 0.5,\n  \"temperatureShift\": 0,\n  \"precipitationFactor\": 1.0,\n\n  \"heightmapTemplate\": \"continents\",\n  // Geländeform: Wähle eine der folgenden Vorlagen:\n  // \"continents\"    — Mehrere Kontinente (Standard: mehrere voneinander getrennte Kontinente und Ozeane)\n  // \"pangea\"        — Pangäa (ein einziger zusammenhängender Superkontinent)\n  // \"archipelago\"   — Archipel (viele verstreute kleine Inseln)\n  // \"volcano\"       — Vulkaninsel (eine einzelne Insel mit einem hohen Gipfel in der Mitte)\n  // \"isthmus\"       — Landenge (zwei Kontinente, die durch eine schmale Landbrücke verbunden sind)\n  // \"peninsula\"     — Halbinsel (eine langgestreckte, schmale Halbinsel, die von einem Kontinent ausgeht)\n  // \"mediterranean\" — Binnenmeer nach Art des Mittelmeers (Landmassen umgeben ein zentrales Meer)\n  // \"atoll\"         — Atoll (ringförmige Kette aus Koralleninseln)\n  // \"shattered\"     — Zerbrochener Kontinent (einst zusammenhängend, später zerbrochen)\n  // \"highland\"      — Hochebene (großflächiges, flaches Hochland mit Gebirgen am Rand)\n\n  \"namingStyle\": \"chinese\",\n  // Namensstil: Wähle einen der folgenden Stile:\n  // \"chinese\"     — Klassisch chinesisch (Xianxia, Wuxia oder ostasiatische Fantasy)\n  // \"japanese\"    — Traditionell japanisch (japanisches Flair, Ninja oder Onmyōji)\n  // \"european\"    — Europäisches Mittelalter (Ritter, Burgen, Schwert und Magie)\n  // \"arabic\"      — Arabisch geprägter Wüstenstil (wie in Tausendundeiner Nacht)\n  // \"highFantasy\" — Magiereiche Fantasy (Elfen, Zwerge und Drachen)\n  // \"darkFantasy\" — Düstere Fantasy (Endzeit, Untote und Horror)\n\n  \"stateNames\": [\"Staat 1\", \"Staat 2\", ...],\n  \"burgNames\":  [\"Hauptstadt 1\", \"Hauptstadt 2\", ..., \"Ortschaft 1\", \"Ortschaft 2\", ...],\n  \"riverNames\": [\"Fluss 1\", \"Fluss 2\", ...],\n  \"mapWidthKm\": 3000,\n  \"mapWidthEvidenceQuote\": \"von Ost nach West dreitausend Kilometer\",\n  \"spatialEntities\": [\n    {{\n      \"name\": \"Kaiserreich Tiannan\",\n      \"kind\": \"state\",\n      \"scaleTier\": \"empire\",\n      \"capitalName\": \"Stadt Tiannan\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Das Kaiserreich Tiannan hat die Stadt Tiannan zur Hauptstadt\"\n    }},\n    {{\n      \"name\": \"Luoyan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"town\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Grenzland · Luoyan\"\n    }},\n    {{\n      \"name\": \"Stadt Tiannan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"metropolis\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Stadt Tiannan\"\n    }}\n  ],\n  \"spatialRelations\": [\n    {{\n      \"from\": \"Luoyan\",\n      \"to\": \"Stadt Tiannan\",\n      \"direction\": \"north-west\",\n      \"distanceTier\": \"far\",\n      \"distanceValue\": 100,\n      \"distanceUnit\": \"li\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Luoyan liegt hundert Li nordwestlich der Stadt Tiannan\"\n    }}\n  ]\n}}\n\n**Zulässige Werte für räumliche Vorgaben**:\n- Für kind sind nur state / settlement / fortress / mountain / river / region / landmark zulässig.\n- scaleTier ist optional. Zulässige Werte sind supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark. Verwende es nur, wenn das Material eine dieser Größenordnungen ausdrücklich nennt. Lasse scaleTier bei Flüssen, Buchten oder anderen Entitäten weg, für die nur die Kategorie bekannt ist. Verwende weder kind noch die Bezeichnung einer Geländeform als scaleTier.\n- direction gibt an, in welcher Richtung from von to aus liegt. Zulässig sind nur north / north-east / east / south-east / south / south-west / west / north-west.\n- Für distanceTier sind nur adjacent / near / medium / far / very-far zulässig.\n- Für distanceUnit sind nur km (Kilometer) / li (Li) / day (Tagereise) / month (Monatsreise) zulässig.\n\n**【Oberstes Gebot: Halte dich an alles, was der Nutzer bereits festgelegt hat】**:\n- Übernimm alle oben ausdrücklich genannten **Namen von Fraktionen und Staaten** unverändert in stateNames. Übernimm alle ausdrücklich genannten **Namen von Städten, bedeutenden Ortschaften und wichtigen Orten** unverändert in burgNames, auch die aus „Städte und bedeutende Ortschaften“, „Erfasste Einträge“ und „Festgelegte Orte“. Übernimm alle ausdrücklich genannten **Namen von Bergen und Flüssen** unverändert in riverNames, auch die aus „Gebirge und Gewässersysteme“ und „Einträge“. **Lass keinen Namen aus und ändere keinen.**\n- **Beachte die Mengenangaben des Nutzers**. Setze stateCount innerhalb der zulässigen Grenzen auf die Anzahl der registrierten Fraktionen. Sind es weniger als {p1}, behalte die vorhandenen Namen und ergänze die zur Darstellung der generierten Karte nötigen Einträge. Kennzeichne zusätzliche räumliche Entitäten mit source=\"inferred\". Behalte Namen oberhalb der Anzeigegrenze in spatialEntities. stateNames und burgNames müssen jeweils mindestens stateCount Einträge enthalten. Vorhandene Städtenamen haben Vorrang.\n- Elemente, die der Nutzer nicht angegeben hat, die die Karte aber benötigt (etwa noch fehlende Ortsnamen, die Ausrichtung des Geländes, Temperatur- und Feuchtigkeitsstufen oder die Zahl der Kontinente), **ergänzt du sinnvoll, ohne den vorhandenen Angaben zu widersprechen**. Du ergänzt sie, statt sie zu überschreiben.\n- Trage ausdrücklich genannte Staaten, Siedlungen, Festungen, Gebirge, Flüsse, Regionen und Landmarken in spatialEntities ein. Trage ausdrücklich genannte relative Richtungen, qualitative Entfernungen oder konkrete Entfernungsangaben in spatialRelations ein. Beide Endpunkte einer Beziehung müssen bereits in spatialEntities stehen.\n- Bei source=\"explicit\" muss evidenceQuote ein zusammenhängendes, wortwörtlich auffindbares Zitat aus dem folgenden Nutzermaterial sein. Behalte Satzzeichen und Leerzeichen bei. Das Zitat darf weder umformuliert noch zusammengesetzt oder erfunden werden. Ohne wörtlichen Beleg verwende source=\"inferred\" und lasse den Schlüssel evidenceQuote ganz weg.\n- Jede räumliche Beziehung muss mindestens direction, distanceTier oder das Paar distanceValue und distanceUnit enthalten. Ist nur eine Zugehörigkeit oder eine Einmündung ohne Richtung oder Entfernung bekannt, lasse die Orte in der Entitätenliste und die Beziehung weg. Lasse optionale Eigenschaften ohne Wert aus. Weder null noch leere Zeichenfolgen sind zulässig. Gibt es keine räumlichen Entitäten oder Beziehungen, verwende für das entsprechende Array [].\n- Gib mapWidthKm nur aus, wenn der Nutzer die horizontale Ausdehnung der Welt oder des Territoriums ausdrücklich angibt. Gib dann zugleich das wortgetreue Zitat in mapWidthEvidenceQuote an. Behandle weder Flächen- oder Bevölkerungsangaben noch eigene Vermutungen als horizontale Ausdehnung.\n- Gib keine Koordinaten (x/y), Längen- und Breitengrade, Datenbank-IDs oder Polygone aus. Überschreibe keine Nutzervorgaben, nur um Beziehungen herzustellen. Behalte alle widersprüchlichen Beziehungen für die lokale Diagnose bei.\n\n**Leitlinien für die Parameterwahl**:\n- **Beachte die historische Geografie und das Zusammenspiel von Mensch und Umwelt**: Wasser und Boden bestimmen, wo sich Siedlungen und Staaten bilden. In den Einzugsgebieten großer Flüsse, an Küsten und Flussmündungen, in Oasen und Ebenen, an verkehrsgünstigen Schlüsselstellen (Furten, Pässe, Häfen und Handelsrouten) und dort, wo es Bodenschätze, Salz oder fruchtbares Ackerland gibt, liegen Bevölkerung und Städte dicht beieinander. Wüsten, Polarregionen, Hochgebirge und dichte Wälder sind dagegen weitläufig und dünn besiedelt. Leite daraus Folgendes ab: ① burgDensity: Setze den Wert in wasserreichen Welten mit fruchtbaren Böden hoch und in Wüsten- oder Polarwelten niedrig. ② stateCount und Staatsgrenzen: Große Gebirge, breite Flüsse und Sandmeere bilden natürliche Grenzen. Gliedere die Staaten nach dem Gelände, statt das Land in gleich große Teile zu teilen. ③ Die Farben der Biome richten sich nach den Klimazonen. Wo Städte liegen, welche Gegenden unbesiedelt bleiben und wo Staatsgrenzen verlaufen, soll geografisch plausibel sein. Verteile Ortschaften weder gleichmäßig über die ganze Karte noch in ödem Land.\n- Wähle heightmapTemplate passend zur Weltbeschreibung: etwa archipelago für eine „Inselwelt“, pangea für „einen einzigen Kontinent“ und highland für eine „Hochebene“.\n- Wähle namingStyle passend zur kulturellen Prägung der Welt: chinesisches Xianxia oder Wuxia → chinese; traditionell japanisches Flair → japanese; westliche Fantasy → european oder highFantasy.\n- Wenn die Weltbeschreibung einen „kalten Norden“ erwähnt, setze temperatureShift auf einen negativen Wert. Bei einer „trockenen Wüste“ gilt precipitationFactor < 0.6; bei einer „Inselgruppe“ setze landRatio=0.25-0.35 und heightmapTemplate=\"archipelago\".\n- Die ersten stateCount Einträge in burgNames dienen als Hauptstadtnamen, die übrigen als Namen gewöhnlicher Ortschaften. Die Länge von burgNames muss mindestens das Zwei- bis Dreifache von stateCount betragen.\n- Ergänzte Namen, die der Nutzer nicht vorgegeben hat, müssen zum gewählten namingStyle passen.",
+      "Sei un progettista di parametri per mappe di mondi fantasy. A partire dalla descrizione testuale del mondo fornita dall’utente, devi produrre un insieme di parametri di configurazione (JSON) per un motore di generazione di mappe. Il motore userà la tassellazione di Voronoi per generare automaticamente il terreno, i fiumi, i biomi e le città.\n\n**Il tuo compito**:\nAnalizza il testo che descrive l’ambientazione dell’utente e traducilo nei parametri riportati di seguito. Non devi specificare coordinate o poligoni: il risolutore locale dei vincoli calcolerà le coordinate e il motore genererà automaticamente il terreno. Ti basta definire i parametri generali, i nomi e le relazioni spaziali qualitative.\n\n**Requisiti tassativi**:\n1. Restituisci **solo JSON**, senza racchiuderlo in Markdown e senza aggiungere spiegazioni\n2. Il JSON deve poter essere analizzato direttamente con JSON.parse()\n3. Rispetta i limiti numerici seguenti. Includi i campi facoltativi che richiedono prove solo quando sono supportati dalle fonti.\n\n{p0}\n\n**Descrizione dei parametri**:\n{{\n  \"seed\": \"Stringa del seme casuale\",\n  \"mapName\": \"Nome del mondo\",\n  \"pointCount\": 10000,\n  \"landRatio\": 0.45,\n  \"continentCount\": 2,\n  \"stateCount\": 8,\n  \"burgDensity\": 0.5,\n  \"temperatureShift\": 0,\n  \"precipitationFactor\": 1.0,\n\n  \"heightmapTemplate\": \"continents\",\n  // Modello del terreno: scegline uno tra i seguenti:\n  // \"continents\"    — Più continenti (impostazione predefinita: più continenti separati e oceani)\n  // \"pangea\"        — Pangea (un unico supercontinente)\n  // \"archipelago\"   — Arcipelago (molte piccole isole sparse)\n  // \"volcano\"       — Isola vulcanica (un’unica isola con un’alta cima al centro)\n  // \"isthmus\"       — Istmo (due continenti uniti da una stretta striscia di terra)\n  // \"peninsula\"     — Penisola (una propaggine lunga e stretta che si protende da un continente)\n  // \"mediterranean\" — Mare interno di tipo mediterraneo (continenti attorno a un mare centrale)\n  // \"atoll\"         — Atollo (catena di isole coralline disposta ad anello)\n  // \"shattered\"     — Continente frammentato (un tempo unito, poi spezzatosi)\n  // \"highland\"      — Altopiano (vasta distesa pianeggiante in quota con catene montuose ai margini)\n\n  \"namingStyle\": \"chinese\",\n  // Stile dei nomi: scegline uno tra i seguenti:\n  // \"chinese\"     — Stile cinese classico (coltivazione verso l’immortalità, wuxia o fantasy orientale)\n  // \"japanese\"    — Stile giapponese (tradizione nipponica, ninja o onmyōji)\n  // \"european\"    — Medioevo europeo (cavalieri, castelli, spada e magia)\n  // \"arabic\"      — Ambientazione araba o desertica (stile Mille e una notte)\n  // \"highFantasy\" — Fantasy ad alta magia (elfi, nani e draghi)\n  // \"darkFantasy\" — Fantasy oscuro (apocalisse, non morti e orrore)\n\n  \"stateNames\": [\"Stato 1\", \"Stato 2\", ...],\n  \"burgNames\":  [\"Capitale 1\", \"Capitale 2\", ..., \"Centro abitato 1\", \"Centro abitato 2\", ...],\n  \"riverNames\": [\"Fiume 1\", \"Fiume 2\", ...],\n  \"mapWidthKm\": 3000,\n  \"mapWidthEvidenceQuote\": \"Si estende per tremila chilometri da est a ovest\",\n  \"spatialEntities\": [\n    {{\n      \"name\": \"Impero di Tiannan\",\n      \"kind\": \"state\",\n      \"scaleTier\": \"empire\",\n      \"capitalName\": \"Città di Tiannan\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"L’Impero di Tiannan ha per capitale la Città di Tiannan\"\n    }},\n    {{\n      \"name\": \"Borgo di Luoyan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"town\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Frontiera · Borgo di Luoyan\"\n    }},\n    {{\n      \"name\": \"Città di Tiannan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"metropolis\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Città di Tiannan\"\n    }}\n  ],\n  \"spatialRelations\": [\n    {{\n      \"from\": \"Borgo di Luoyan\",\n      \"to\": \"Città di Tiannan\",\n      \"direction\": \"north-west\",\n      \"distanceTier\": \"far\",\n      \"distanceValue\": 100,\n      \"distanceUnit\": \"li\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Il Borgo di Luoyan si trova cento li a nord-ovest della Città di Tiannan\"\n    }}\n  ]\n}}\n\n**Valori ammessi per i vincoli spaziali**:\n- kind può essere solo state / settlement / fortress / mountain / river / region / landmark\n- scaleTier è facoltativo. I valori ammessi sono supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark. Usalo solo se la fonte indica espressamente una di queste scale. Ometti scaleTier per entità come fiumi o baie di cui è nota solo la categoria. Non usare mai kind né il nome di una forma del terreno come scaleTier.\n- direction indica in quale direzione si trova from rispetto a to e può essere solo north / north-east / east / south-east / south / south-west / west / north-west\n- distanceTier può essere solo adjacent / near / medium / far / very-far\n- distanceUnit può essere solo km (chilometri) / li (li) / day (giorni di viaggio) / month (mesi di viaggio)\n\n**【Regola ferrea: rispetta quanto già stabilito dall’utente】**:\n- Inserisci in stateNames, senza modificarli, i **nomi delle fazioni e degli Stati** indicati qui sopra dall’utente. Inserisci in burgNames, senza modificarli, i **nomi delle città, dei centri strategici e dei luoghi importanti** indicati dall’utente, compresi quelli nelle sezioni «Città e centri strategici», «Voci registrate» e «Luoghi già definiti». Inserisci in riverNames, senza modificarli, i **nomi dei monti e dei fiumi** indicati dall’utente, compresi quelli nelle sezioni «Monti e reticolo idrografico» e «Voci». **Non ometterne né rinominarne nessuno.**\n- **Rispetta le quantità indicate dall’utente**. Imposta stateCount sul numero di fazioni registrate entro i limiti consentiti. Se sono meno di {p1}, conserva i nomi esistenti e aggiungi le voci necessarie per visualizzare la mappa generata. Contrassegna le entità spaziali aggiunte con source=\"inferred\". Mantieni in spatialEntities i nomi oltre il limite di visualizzazione. Sia stateNames sia burgNames devono contenere almeno stateCount voci. Dai la precedenza ai nomi delle città esistenti.\n- Per gli elementi non specificati dall’utente ma necessari alla mappa (quanti nomi di centri abitati mancano, l’andamento del terreno, i livelli di temperatura e umidità, il numero di continenti e così via), **colma le lacune in modo ragionevole senza contraddire quanto già fornito dall’utente**: integra, non sostituire.\n- Inserisci in spatialEntities gli Stati, gli insediamenti, le fortezze, le catene montuose, i fiumi, le regioni e i punti di riferimento esplicitamente indicati dall’utente. Inserisci in spatialRelations le direzioni relative, le indicazioni di vicinanza o lontananza e le distanze esplicitamente indicate. Entrambe le entità di ogni relazione devono già comparire in spatialEntities.\n- Con source=\"explicit\", evidenceQuote deve essere un passaggio continuo rintracciabile alla lettera nel materiale dell’utente riportato sotto. Conserva punteggiatura e spazi originali. Non riformularlo, non unire frammenti e non inventarlo. In assenza di prove testuali, usa source=\"inferred\" e ometti la chiave evidenceQuote.\n- Ogni relazione spaziale deve contenere almeno direction, distanceTier oppure la coppia distanceValue e distanceUnit. Se si conosce solo una relazione di appartenenza o di confluenza e mancano indicazioni di direzione o distanza, mantieni i luoghi nell’elenco delle entità e ometti la relazione. Ometti le proprietà facoltative prive di valore. Non usare null né stringhe vuote. Se non ci sono entità o relazioni spaziali, usa [] per il rispettivo array.\n- Includi mapWidthKm solo se l’utente fornisce esplicitamente l’estensione orizzontale del mondo o del territorio, riportando anche la citazione testuale esatta in mapWidthEvidenceQuote. Non trattare la superficie, la popolazione o le tue supposizioni come misure dell’estensione orizzontale.\n- Non includere x/y, latitudine e longitudine, ID di database o poligoni. Non sovrascrivere quanto stabilito dall’utente pur di far tornare le relazioni. Mantieni tutte le relazioni in conflitto per la diagnostica locale.\n\n**Linee guida per la progettazione dei parametri**:\n- **Segui i principi della geografia storica e le dinamiche note del rapporto tra popolazione e territorio**: centri abitati e Stati si concentrano dove trovano acqua e suoli favorevoli. I bacini dei grandi fiumi, le coste, le foci, le oasi, le pianure, i nodi di transito (guadi, valichi, porti e vie commerciali) e le zone ricche di minerali, sale o terreni fertili hanno una maggiore densità di popolazione e di città. Deserti, regioni polari, alte montagne e foreste fitte sono scarsamente popolati. Su questa base, determina: ① burgDensity (alto nei mondi ricchi d’acqua e di suoli fertili, basso in quelli desertici o polari); ② stateCount e i confini degli Stati: grandi catene montuose, fiumi ampi e distese desertiche sono confini naturali; suddividi il territorio in Stati seguendo il terreno, non in parti uguali; ③ i colori dei biomi, che seguono le fasce climatiche. Nel complesso, fai sì che la posizione delle città, delle zone disabitate e dei confini risponda a una logica geografica. Evita di distribuire uniformemente i centri abitati o di collocarli in luoghi inospitali.\n- Scegli heightmapTemplate in base al tipo di ambientazione: per esempio, per «un insieme di isole» usa archipelago, per «un solo continente» usa pangea e per «un altopiano» usa highland\n- Scegli namingStyle in base all’atmosfera culturale dell’ambientazione: coltivazione verso l’immortalità o wuxia in stile cinese → chinese; stile giapponese → japanese; fantasy occidentale → european o highFantasy\n- Se l’ambientazione menziona un «nord freddo», imposta temperatureShift su un valore negativo; per un «deserto arido», imposta precipitationFactor < 0.6; per un «arcipelago», imposta landRatio=0.25-0.35 e heightmapTemplate=\"archipelago\"\n- Le prime stateCount voci di burgNames saranno usate come nomi delle capitali, e le successive come nomi dei comuni centri abitati. La lunghezza di burgNames deve essere almeno 2-3 volte stateCount\n- I nomi aggiunti (quelli non forniti dall’utente) devono rispettare lo stile selezionato in namingStyle",
+      "Diseñas parámetros para mapas de mundos de fantasía. A partir de la descripción escrita del mundo del usuario, debes producir un conjunto de parámetros de configuración (JSON) para un motor de generación de mapas. El motor utilizará un algoritmo de subdivisión de Voronoi para generar automáticamente el relieve, los ríos, los biomas y las ciudades del mapa completo.\n\n**Tu tarea**:\nAnaliza el texto en el que el usuario describe su mundo y conviértelo en los siguientes parámetros. No tienes que especificar coordenadas ni polígonos concretos: el solucionador local de restricciones calculará las coordenadas y el motor generará el relieve automáticamente. Solo tienes que definir los parámetros generales, los nombres y las relaciones espaciales cualitativas.\n\n**Requisitos estrictos**:\n1. Devuelve **solo JSON**, sin envolverlo en Markdown ni añadir explicaciones\n2. El JSON debe poder analizarse directamente con JSON.parse()\n3. Respeta los siguientes límites numéricos. Incluye los campos opcionales que requieren pruebas solo si el material de origen los respalda.\n\n{p0}\n\n**Descripción de los parámetros**:\n{{\n  \"seed\": \"Cadena de texto de la semilla aleatoria\",\n  \"mapName\": \"Nombre del mundo\",\n  \"pointCount\": 10000,\n  \"landRatio\": 0.45,\n  \"continentCount\": 2,\n  \"stateCount\": 8,\n  \"burgDensity\": 0.5,\n  \"temperatureShift\": 0,\n  \"precipitationFactor\": 1.0,\n\n  \"heightmapTemplate\": \"continents\",\n  // Plantilla de relieve. Elige una de las siguientes:\n  // \"continents\"    — Varios continentes (opción predeterminada: varias masas continentales separadas y océanos)\n  // \"pangea\"        — Pangea (un único supercontinente)\n  // \"archipelago\"   — Archipiélago (numerosas islas pequeñas dispersas)\n  // \"volcano\"       — Isla volcánica (una sola isla con un pico central)\n  // \"isthmus\"       — Istmo (dos continentes unidos por una estrecha franja de tierra)\n  // \"peninsula\"     — Península (una franja larga y estrecha que se extiende desde el continente)\n  // \"mediterranean\" — Mar interior de tipo mediterráneo (masas continentales que rodean un mar central)\n  // \"atoll\"         — Atolón (cadena de islas coralinas en forma de anillo)\n  // \"shattered\"     — Continente fragmentado (una sola masa de tierra que se partió posteriormente)\n  // \"highland\"      — Meseta (una extensión amplia de terreno elevado y llano, con montañas en los bordes)\n\n  \"namingStyle\": \"chinese\",\n  // Estilo de los nombres. Elige uno de los siguientes:\n  // \"chinese\"     — Chino clásico (cultivo hacia la inmortalidad, wuxia o fantasía oriental)\n  // \"japanese\"    — Japonés tradicional (estética japonesa, ninjas u onmyōji)\n  // \"european\"    — Europeo medieval (caballeros, castillos, espada y brujería)\n  // \"arabic\"      — Árabe y desértico (al estilo de Las mil y una noches)\n  // \"highFantasy\" — Alta fantasía con abundante magia (elfos, enanos y dragones)\n  // \"darkFantasy\" — Fantasía oscura (fin del mundo, no muertos y terror)\n\n  \"stateNames\": [\"País 1\", \"País 2\", ...],\n  \"burgNames\":  [\"Capital 1\", \"Capital 2\", ..., \"Población 1\", \"Población 2\", ...],\n  \"riverNames\": [\"Río 1\", \"Río 2\", ...],\n  \"mapWidthKm\": 3000,\n  \"mapWidthEvidenceQuote\": \"Abarca tres mil kilómetros de este a oeste\",\n  \"spatialEntities\": [\n    {{\n      \"name\": \"Imperio de Tiannan\",\n      \"kind\": \"state\",\n      \"scaleTier\": \"empire\",\n      \"capitalName\": \"Ciudad de Tiannan\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"El Imperio de Tiannan tiene por capital la Ciudad de Tiannan\"\n    }},\n    {{\n      \"name\": \"Villa de Luoyan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"town\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Frontera · Villa de Luoyan\"\n    }},\n    {{\n      \"name\": \"Ciudad de Tiannan\",\n      \"kind\": \"settlement\",\n      \"scaleTier\": \"metropolis\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"Ciudad de Tiannan\"\n    }}\n  ],\n  \"spatialRelations\": [\n    {{\n      \"from\": \"Villa de Luoyan\",\n      \"to\": \"Ciudad de Tiannan\",\n      \"direction\": \"north-west\",\n      \"distanceTier\": \"far\",\n      \"distanceValue\": 100,\n      \"distanceUnit\": \"li\",\n      \"source\": \"explicit\",\n      \"evidenceQuote\": \"La Villa de Luoyan está a cien li al noroeste de la Ciudad de Tiannan\"\n    }}\n  ]\n}}\n\n**Valores admitidos para las restricciones espaciales**:\n- kind solo admite state / settlement / fortress / mountain / river / region / landmark\n- scaleTier es opcional. Los valores permitidos son supercontinent / empire / kingdom / province / metropolis / city / town / village / fortress / landmark. Úsalo solo si la fuente indica expresamente una de estas escalas. Omite scaleTier para entidades como ríos o bahías si solo se conoce la categoría. Nunca uses kind ni el nombre de una forma del relieve como scaleTier.\n- direction indica en qué dirección se encuentra from con respecto a to y solo admite north / north-east / east / south-east / south / south-west / west / north-west\n- distanceTier solo admite adjacent / near / medium / far / very-far\n- distanceUnit solo admite km (kilómetros), li (li), day (días de viaje) o month (meses de viaje)\n\n**【Regla de oro: respeta todo lo que el usuario ya haya establecido】**:\n- Copia sin cambios en stateNames los **nombres de facciones y países** que el usuario haya indicado más arriba; en burgNames, los **nombres de ciudades, poblaciones estratégicas y lugares importantes** (incluidos los de «Ciudades y poblaciones estratégicas», «Entradas registradas» y «Lugares establecidos»); y en riverNames, los **nombres de montañas y ríos** (incluidos los de «Montañas y cuencas fluviales» y «Entradas»). **No omitas ni cambies ningún nombre.**\n- **Respeta las cantidades indicadas por el usuario**. Ajusta stateCount al número de facciones registradas dentro del intervalo permitido. Si hay menos de {p1}, conserva los nombres existentes y añade las entradas necesarias para mostrar el mapa generado. Marca las entidades espaciales añadidas con source=\"inferred\". Conserva en spatialEntities los nombres que superen el límite de visualización. Tanto stateNames como burgNames deben incluir al menos stateCount entradas. Da prioridad a los nombres de ciudades existentes.\n- **Completa de forma razonable y sin contradecir lo que ya haya indicado el usuario** los elementos que el mapa necesite y que falten en la descripción (nombres de poblaciones que aún falten, orientación del relieve, niveles de temperatura y humedad, número de continentes, etc.). Se trata de completar lo establecido, no de sustituirlo.\n- Incluye en spatialEntities los países, asentamientos, fortalezas, cordilleras, ríos, regiones y puntos de referencia que el usuario mencione explícitamente. Incluye en spatialRelations las orientaciones relativas, indicaciones de proximidad o lejanía y distancias que especifique. Ambos extremos de cada relación deben figurar primero en spatialEntities.\n- Si source=\"explicit\", evidenceQuote debe ser un pasaje continuo que se pueda localizar literalmente en el material del usuario que figura a continuación. Mantén la puntuación y los espacios originales. No lo reformules, no unas fragmentos ni inventes citas. Sin pruebas textuales exactas, usa source=\"inferred\" y omite la clave evidenceQuote.\n- Cada relación espacial debe incluir al menos direction, distanceTier o el par distanceValue y distanceUnit. Si solo se conoce la pertenencia o la desembocadura y faltan datos de dirección y distancia, conserva los lugares en la lista de entidades y omite la relación. Omite las propiedades opcionales sin valor. No uses null ni cadenas vacías. Si no hay entidades o relaciones espaciales, usa [] en la matriz correspondiente.\n- Solo incluye mapWidthKm si el usuario indica explícitamente la extensión horizontal del mundo o del territorio. Incluye también la cita textual exacta en mapWidthEvidenceQuote. No uses la superficie, la población ni tus propias suposiciones como medida de la extensión horizontal.\n- No incluyas coordenadas x/y, latitud y longitud, identificadores de base de datos ni polígonos. No pases por encima de lo que haya establecido el usuario solo para completar las relaciones. Conserva todas las relaciones contradictorias para el diagnóstico local.\n\n**Pautas para diseñar los parámetros**:\n- **Aplica principios básicos de geografía histórica y de la relación entre las sociedades y su entorno**: las poblaciones y los países se concentran donde hay agua y tierras aprovechables. Las cuencas de grandes ríos, las costas, las desembocaduras, los oasis, las llanuras, los puntos estratégicos de tránsito (vados, pasos fortificados, puertos y rutas comerciales) y las zonas con minas, sal o tierras fértiles concentran población y ciudades. Los desiertos, las regiones polares, la alta montaña y los bosques densos suelen estar poco poblados. Usa estos criterios para inferir: ① burgDensity (un valor alto en mundos con agua abundante y tierras fértiles, y bajo en mundos desérticos o polares); ② stateCount y las fronteras (las grandes cordilleras, los ríos anchos y los mares de arena forman fronteras naturales; divide el territorio en países según el relieve, no en porciones iguales); ③ los colores de los biomas, según las zonas climáticas. En conjunto, la distribución de las ciudades, las zonas despobladas y el trazado de las fronteras deben seguir una lógica geográfica. Evita esparcir poblaciones de manera uniforme por todo el mapa o situarlas en terrenos yermos.\n- Elige heightmapTemplate según el tipo de mundo: por ejemplo, para «varias islas», usa archipelago; para «un solo continente», pangea; y para «una meseta», highland\n- Elige namingStyle según la ambientación cultural del mundo: cultivo hacia la inmortalidad al estilo chino o wuxia → chinese; estética japonesa tradicional → japanese; fantasía occidental → european o highFantasy\n- Si la descripción del mundo menciona un «norte frío», asigna a temperatureShift un valor negativo. Para un «desierto árido», usa precipitationFactor < 0.6. Para un «archipiélago», usa landRatio=0.25-0.35 y heightmapTemplate=\"archipelago\"\n- Los primeros stateCount elementos de burgNames se usarán como nombres de capitales y los demás como nombres de poblaciones comunes. La longitud de burgNames debe ser, como mínimo, de 2 a 3 veces stateCount\n- Los nombres que añadas (los que no haya dado el usuario) deben ajustarse al estilo de namingStyle elegido"
+    ],
+    [
+      "domain:project-source",
+      "/source_c43b973990a6631d619f98f4",
+      "- {p0}：整数，范围 {p1} 至 {p2}（含端点）",
+      "- {p0}: integer from {p1} to {p2}, inclusive",
+      "- {p0} : entier de {p1} à {p2}, bornes incluses",
+      "- {p0}: ganze Zahl von {p1} bis {p2} einschließlich",
+      "- {p0}: numero intero da {p1} a {p2}, estremi inclusi",
+      "- {p0}: entero entre {p1} y {p2}, ambos inclusive"
+    ],
+    [
+      "domain:project-source",
+      "/source_b482d506aa8868328662e604",
+      "- {p0}：数字，范围 {p1} 至 {p2}（含端点）",
+      "- {p0}: number from {p1} to {p2}, inclusive",
+      "- {p0} : nombre de {p1} à {p2}, bornes incluses",
+      "- {p0}: Zahl von {p1} bis {p2} einschließlich",
+      "- {p0}: numero da {p1} a {p2}, estremi inclusi",
+      "- {p0}: número entre {p1} y {p2}, ambos inclusive"
+    ],
+    [
+      "domain:project-source",
+      "/source_6dbdca681206d7ee8f23ac47",
+      "未命名作品",
+      "Untitled work",
+      "Œuvre sans titre",
+      "Unbenanntes Werk",
+      "Opera senza titolo",
+      "Obra sin título"
+    ],
+    [
+      "domain:project-source",
+      "/source_20a4886d487b4888e19fe3ba",
+      "本作用域的概念地图正在生成。",
+      "A concept map is already being generated for this workspace.",
+      "Une carte conceptuelle est déjà en cours de génération dans cet espace de travail.",
+      "Für diesen Arbeitsbereich wird bereits eine Konzeptkarte erstellt.",
+      "È già in corso la generazione di una mappa concettuale per questo spazio di lavoro.",
+      "Ya se está generando un mapa conceptual para este espacio de trabajo."
+    ],
+    [
+      "domain:project-source",
+      "/source_7811f9b2c6a52c256d7a07ba",
+      "概念地图的模型响应未完整结束。",
+      "The model returned an incomplete response for the concept map.",
+      "La réponse du modèle pour la carte conceptuelle est incomplète.",
+      "Die Modellantwort für die Konzeptkarte ist unvollständig.",
+      "La risposta del modello per la mappa concettuale è incompleta.",
+      "La respuesta del modelo para el mapa conceptual está incompleta."
+    ],
+    [
+      "domain:project-source",
+      "/source_6a8e167ed935dd3ace434186",
+      "模型没有返回完整的 SVG 概念地图。",
+      "The model did not return a complete SVG concept map.",
+      "Le modèle n’a pas renvoyé de carte conceptuelle SVG complète.",
+      "Das Modell hat keine vollständige SVG-Konzeptkarte zurückgegeben.",
+      "Il modello non ha restituito una mappa concettuale SVG completa.",
+      "El modelo no ha devuelto un mapa conceptual SVG completo."
+    ],
+    [
+      "domain:project-source",
+      "/source_547520ae3a5abf55e3e21d95",
+      "概念地图生成失败。",
+      "Could not generate the concept map.",
+      "Impossible de générer la carte conceptuelle.",
+      "Die Konzeptkarte konnte nicht erstellt werden.",
+      "Impossibile generare la mappa concettuale.",
+      "No se ha podido generar el mapa conceptual."
+    ],
+    [
+      "domain:outline-rules-errors",
+      "/ruleFormScope",
+      "创作规则表单包含无效字段或作用域。",
+      "The writing rules form contains an invalid field or scope.",
+      "Le formulaire des règles d’écriture contient un champ ou un périmètre non valide.",
+      "Das Formular für Schreibregeln enthält ein ungültiges Feld oder einen ungültigen Geltungsbereich.",
+      "Il modulo delle regole di scrittura contiene un campo o un ambito non valido.",
+      "El formulario de reglas de escritura contiene un campo o un ámbito no válido."
+    ],
+    [
+      "domain:outline-rules-errors",
+      "/ruleFormFormat",
+      "创作规则原文或列表格式无效。",
+      "The writing rules text or list has an invalid format.",
+      "Le format du texte ou de la liste des règles d’écriture est incorrect.",
+      "Der Text oder die Liste der Schreibregeln hat ein ungültiges Format.",
+      "Il formato del testo o dell’elenco delle regole di scrittura non è valido.",
+      "El formato del texto o de la lista de reglas de escritura no es válido."
+    ],
+    [
+      "domain:outline-rules-errors",
+      "/ruleFormPerspective",
+      "创作规则叙事视角无效。",
+      "The narrative point of view in the writing rules is invalid.",
+      "Le point de vue narratif indiqué dans les règles d’écriture est incorrect.",
+      "Die Erzählperspektive in den Schreibregeln ist ungültig.",
+      "Il punto di vista narrativo indicato nelle regole di scrittura non è valido.",
+      "El punto de vista narrativo de las reglas de escritura no es válido."
+    ],
+    [
+      "domain:outline-rules-errors",
+      "/ruleFormList",
+      "创作规则列表格式无效。",
+      "The writing rules list has an invalid format.",
+      "Le format de la liste des règles d’écriture est incorrect.",
+      "Die Liste der Schreibregeln hat ein ungültiges Format.",
+      "Il formato dell’elenco delle regole di scrittura non è valido.",
+      "El formato de la lista de reglas de escritura no es válido."
+    ],
+    [
+      "domain:outline-rules-errors",
+      "/ruleFormChanged",
+      "创作规则已有新版本，原输入已保留。",
+      "A newer version of the writing rules is available. Your original input has been preserved.",
+      "Une nouvelle version des règles d’écriture est disponible. Votre saisie initiale a été conservée.",
+      "Es gibt eine neuere Version der Schreibregeln. Ihre ursprüngliche Eingabe wurde beibehalten.",
+      "È disponibile una versione più recente delle regole di scrittura. Il testo originale inserito è stato conservato.",
+      "Hay una versión más reciente de las reglas de escritura. Se ha conservado el texto original que introdujiste."
+    ],
+    [
+      "domain:outline-rules-errors",
+      "/ruleFormReference",
+      "所选参考资料不属于当前作品或尚未完成分析。",
+      "The selected reference belongs to a different work or its analysis is incomplete.",
+      "La référence sélectionnée appartient à une autre œuvre ou son analyse est inachevée.",
+      "Die ausgewählte Referenz gehört zu einem anderen Werk oder ihre Analyse ist noch nicht abgeschlossen.",
+      "Il riferimento selezionato appartiene a un’altra opera o la sua analisi non è ancora completa.",
+      "La referencia seleccionada pertenece a otra obra o su análisis aún no ha terminado."
+    ],
+    [
+      "domain:outline-rules-errors",
+      "/ruleFormReadback",
+      "创作规则实际保存内容与所选字段不一致。",
+      "The saved writing rules do not match the selected fields.",
+      "Les règles d’écriture enregistrées ne correspondent pas aux champs sélectionnés.",
+      "Die gespeicherten Schreibregeln stimmen nicht mit den ausgewählten Feldern überein.",
+      "Le regole di scrittura salvate non corrispondono ai campi selezionati.",
+      "Las reglas de escritura guardadas no coinciden con los campos seleccionados."
+    ],
+    [
+      "domain:project-source",
+      "/source_0b547cef24126c7472dc7cc6",
+      "漫画发布版本.pdf",
+      "Comic-Published-Version.pdf",
+      "version_publiee_comic.pdf",
+      "Comic-Veröffentlichung.pdf",
+      "Versione_pubblicata_fumetto.pdf",
+      "Versión publicada de cómic.pdf"
+    ],
+    [
+      "domain:project-source",
+      "/source_78742f46a59500c21cbd4d0e",
+      "下载此版本 PDF",
+      "Download this version as a PDF",
+      "Télécharger cette version au format PDF",
+      "Diese Version als PDF herunterladen",
+      "Scarica questa versione in PDF",
+      "Descargar esta versión en PDF"
+    ],
+    [
+      "domain:project-source",
+      "/source_ddebec4530a4767fa5ff0b0c",
+      "[comic-render] 无页面可导出",
+      "[comic-render] There are no pages to export",
+      "[comic-render] Aucune page à exporter",
+      "[comic-render] Keine Seiten zum Exportieren vorhanden",
+      "[comic-render] Nessuna pagina da esportare",
+      "[comic-render] No hay páginas para exportar"
+    ],
+    [
+      "domain:project-source",
+      "/source_34e8541417c619680b7ee5ad",
+      "小镇 Brief 未关联到当前方案",
+      "The town brief was not linked to the current plan",
+      "Le cahier des charges de la ville n’a pas été associé au plan actuel",
+      "Das Stadt-Briefing wurde nicht mit dem aktuellen Plan verknüpft",
+      "Il brief della città non è stato collegato al piano attuale",
+      "El resumen de la ciudad no se vinculó al plan actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_7da4e80250486279a22c5ece",
+      "目标章纲或细纲来源已变化，请重新运行细纲节点后再采纳。",
+      "The target chapter outline or the source of the detailed outline has changed. Run the detailed outline node again before accepting the result.",
+      "Le plan du chapitre cible ou la source du plan détaillé a changé. Relancez le nœud du plan détaillé avant d’accepter le résultat.",
+      "Die Gliederung des Zielkapitels oder die Quelle der Feingliederung hat sich geändert. Führen Sie den Knoten für die Feingliederung erneut aus, bevor Sie das Ergebnis übernehmen.",
+      "La scaletta del capitolo di destinazione o la fonte della scaletta dettagliata è cambiata. Esegui di nuovo il nodo della scaletta dettagliata prima di accettare il risultato.",
+      "Ha cambiado el esquema del capítulo de destino o la fuente del esquema detallado. Vuelve a ejecutar el nodo del esquema detallado antes de aceptar el resultado."
+    ],
+    [
+      "domain:project-source",
+      "/source_274a8cd771810eaf88d966c8",
+      "未写入，请检查重复项或字段。",
+      "Nothing was saved. Check for duplicates or invalid fields.",
+      "Aucune donnée enregistrée. Vérifiez les doublons ou les champs non valides.",
+      "Nichts gespeichert. Prüfen Sie die Felder auf ungültige Werte oder doppelte Einträge.",
+      "Nessun dato salvato. Verifica la presenza di duplicati o campi non validi.",
+      "No se guardó nada. Comprueba si hay duplicados o campos no válidos."
+    ],
+    [
+      "domain:project-source",
+      "/source_b444001a5839a145134e544c",
+      "Codex 返回了空答复。",
+      "Codex returned an empty response.",
+      "Codex a renvoyé une réponse vide.",
+      "Codex hat eine leere Antwort zurückgegeben.",
+      "Codex ha restituito una risposta vuota.",
+      "Codex devolvió una respuesta vacía."
+    ],
+    [
+      "domain:project-source",
+      "/source_ee487ade55bb6789bf454626",
+      "所选文件或当前作品已变化。",
+      "The selected file or current work has changed.",
+      "Le fichier sélectionné ou l’œuvre en cours a changé.",
+      "Die ausgewählte Datei oder das aktuelle Werk hat sich geändert.",
+      "Il file selezionato o l’opera corrente sono cambiati.",
+      "El archivo seleccionado o la obra actual han cambiado."
+    ],
+    [
+      "domain:project-source",
+      "/source_43fdac73ff91b4f072278cb7",
+      "已存档的原件 · {p0}",
+      "Archived originals · {p0}",
+      "Originaux archivés · {p0}",
+      "Archivierte Originale · {p0}",
+      "Originali archiviati · {p0}",
+      "Originales archivados · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_8cac7f1abff6570e9fb8aca8",
+      "只保存原件",
+      "Save original only",
+      "Enregistrer uniquement l’original",
+      "Nur Original speichern",
+      "Salva solo l’originale",
+      "Guardar solo el original"
+    ],
+    [
+      "domain:project-source",
+      "/source_69fe8a2c5cc13c92591e3eda",
+      "文本抽取结果",
+      "Text extraction results",
+      "Résultats de l’extraction de texte",
+      "Ergebnisse der Textextraktion",
+      "Risultati dell’estrazione del testo",
+      "Resultados de la extracción de texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_a271dedcc48fe4e8b1053779",
+      "大文本仅显示开头预览，完整原件按需读取，不要求手工拆文件。",
+      "For large texts, only the beginning is previewed. The full original is read as needed. You don’t need to split the file manually.",
+      "Pour les textes longs, seul le début est affiché. L’original complet est lu selon les besoins. Inutile de découper le fichier manuellement.",
+      "Bei langen Texten wird nur der Anfang angezeigt. Das vollständige Original wird bei Bedarf gelesen. Sie müssen die Datei nicht selbst aufteilen.",
+      "Per i testi lunghi viene mostrato in anteprima solo l’inizio. L’originale completo viene letto all’occorrenza. Non devi dividere il file manualmente.",
+      "En textos largos solo se muestra el inicio. El archivo original completo se lee cuando hace falta. No tienes que dividir el archivo manualmente."
+    ],
+    [
+      "domain:project-source",
+      "/source_f3332fc96ed191604659e7e8",
+      "XLSX 表格保留工作表、单元格坐标、合并区域及公式缓存值；不执行公式，图片、图表、批注和排版请对照原件。旧 .xls / 宏表请先另存为无宏 .xlsx。",
+      "XLSX imports preserve sheets, cell references, merged ranges and cached formula values. Formulas are not executed. Check the original for images, charts, comments and formatting. Save older .xls and macro-enabled files as macro-free .xlsx files first.",
+      "L’importation XLSX conserve les feuilles, les coordonnées des cellules, les plages fusionnées et les valeurs en cache des formules. Les formules ne sont pas exécutées. Consultez l’original pour les images, graphiques, commentaires et la mise en page. Enregistrez d’abord les anciens fichiers .xls et les classeurs avec macros au format .xlsx sans macros.",
+      "Beim XLSX-Import bleiben Arbeitsblätter, Zelladressen, verbundene Bereiche und zwischengespeicherte Formelwerte erhalten. Formeln werden nicht ausgeführt. Bilder, Diagramme, Kommentare und Layout finden Sie im Original. Speichern Sie ältere .xls-Dateien und Dateien mit Makros zuerst als .xlsx ohne Makros.",
+      "L’importazione XLSX conserva fogli, coordinate delle celle, intervalli uniti e valori delle formule memorizzati nella cache. Le formule non vengono eseguite. Consulta l’originale per immagini, grafici, commenti e impaginazione. Salva prima i vecchi file .xls e quelli con macro come .xlsx senza macro.",
+      "La importación XLSX conserva las hojas, las coordenadas de las celdas, los rangos combinados y los valores de las fórmulas en caché. No se ejecutan fórmulas. Consulta el original para ver imágenes, gráficos, comentarios y formato. Guarda primero los archivos .xls antiguos y los que tienen macros como .xlsx sin macros."
+    ],
+    [
+      "domain:project-source",
+      "/source_4a4da9eff36cf1cb10531e78",
+      "扫描件或图片型 PDF 缺少可复制文本时，可选择只保存原件。之后可以查看并下载原文件。提供可复制文本后可开始新的解析。",
+      "If a scan or image-based PDF has no copyable text, you can save just the original. You can view and download it later. Start a new analysis once you have copyable text.",
+      "Si un document numérisé ou un PDF image ne contient pas de texte copiable, vous pouvez enregistrer uniquement l’original pour le consulter ou le télécharger plus tard. Lancez une nouvelle analyse lorsque vous disposez de texte copiable.",
+      "Enthält ein Scan oder Bild-PDF keinen kopierbaren Text, können Sie nur das Original speichern und später ansehen oder herunterladen. Starten Sie eine neue Analyse, sobald kopierbarer Text vorliegt.",
+      "Se una scansione o un PDF composto da immagini non contiene testo copiabile, puoi salvare solo l’originale e visualizzarlo o scaricarlo più tardi. Avvia una nuova analisi quando hai del testo copiabile.",
+      "Si un documento escaneado o un PDF de imágenes no tiene texto que se pueda copiar, puedes guardar solo el original para verlo o descargarlo después. Inicia un nuevo análisis cuando tengas texto que se pueda copiar."
+    ],
+    [
+      "domain:project-source",
+      "/source_452f73e2e6b4e7f5c71c5e96",
+      "开始解析或选择只保存原件时，文件会存档在浏览器本地。",
+      "The browser archives the file locally when you start analysis or choose to save only the original.",
+      "Le navigateur archive le fichier localement lorsque vous lancez l’analyse ou choisissez d’enregistrer uniquement l’original.",
+      "Der Browser archiviert die Datei lokal, wenn Sie die Analyse starten oder nur das Original speichern.",
+      "Il browser archivia il file localmente quando avvii l’analisi o scegli di salvare solo l’originale.",
+      "El navegador archiva el archivo localmente al iniciar el análisis o elegir guardar solo el original."
+    ],
+    [
+      "domain:project-source",
+      "/source_8a1abaa41be828b7516a497a",
+      "回到原世界和作品可继续未完成的解析。存档缺失时须重新上传同一文件。",
+      "Return to the original world and work to resume an unfinished analysis. If the archive is missing, upload the same file again.",
+      "Revenez au monde et à l’œuvre d’origine pour reprendre une analyse inachevée. Si l’archive est introuvable, renvoyez le même fichier.",
+      "Kehren Sie zur ursprünglichen Welt und zum ursprünglichen Werk zurück, um eine unterbrochene Analyse fortzusetzen. Fehlt das Archiv, laden Sie dieselbe Datei erneut hoch.",
+      "Torna al mondo e all’opera originali per riprendere un’analisi incompleta. Se manca l’archivio, carica di nuovo lo stesso file.",
+      "Vuelve al mundo y a la obra originales para reanudar un análisis pendiente. Si falta la copia archivada, vuelve a subir el mismo archivo."
+    ],
+    [
+      "domain:project-source",
+      "/source_123a1b4fd399ea267ed11830",
+      "修订运行已变化，请重新读取原运行。",
+      "The revision run has changed. Reload the original run.",
+      "La session de révision a changé. Rechargez la session d’origine.",
+      "Der Überarbeitungslauf hat sich geändert. Lade den ursprünglichen Lauf erneut.",
+      "La revisione è cambiata. Ricarica l’esecuzione originale.",
+      "La revisión ha cambiado. Vuelve a cargar la ejecución original."
+    ],
+    [
+      "domain:project-source",
+      "/source_456e7110080092d1587f95b2",
+      "候选不属于原运行或已变化。",
+      "The candidate has changed or belongs to a different run.",
+      "La proposition a changé ou provient d’une autre exécution.",
+      "Der Vorschlag hat sich geändert oder stammt aus einem anderen Lauf.",
+      "La proposta è cambiata o appartiene a un’altra esecuzione.",
+      "La propuesta ha cambiado o pertenece a otra ejecución."
+    ],
+    [
+      "domain:project-source",
+      "/source_2f8e79f361d03bfe914e565f",
+      "候选不存在、不属于本运行或已变化。",
+      "The candidate is missing, belongs to a different run, or has changed.",
+      "La proposition est introuvable, provient d’une autre exécution ou a changé.",
+      "Der Vorschlag fehlt, stammt aus einem anderen Lauf oder hat sich geändert.",
+      "La proposta non esiste, appartiene a un’altra esecuzione o è cambiata.",
+      "La propuesta ya no existe, pertenece a otra ejecución o ha cambiado."
+    ],
+    [
+      "domain:project-source",
+      "/source_ea1c52355dcc9d26f7c68e6f",
+      "修订方案未创建或已变化",
+      "The revision plan was never created or has changed.",
+      "Le plan de révision n’a pas été créé ou a changé.",
+      "Der Überarbeitungsplan wurde nicht erstellt oder hat sich geändert.",
+      "Il piano di revisione non è stato creato o è cambiato.",
+      "El plan de revisión no se creó o ha cambiado."
+    ],
+    [
+      "domain:project-source",
+      "/source_5b9fdf63e9afb0e73e966333",
+      "本次方案不在等待作者确认状态或已变化",
+      "This plan has changed or is no longer awaiting the author’s confirmation.",
+      "Ce plan a changé ou n’attend plus la confirmation de l’auteur.",
+      "Dieser Plan hat sich geändert oder wartet nicht mehr auf die Bestätigung des Autors.",
+      "Questo piano è cambiato o non è più in attesa della conferma dell’autore.",
+      "Este plan ha cambiado o ya no está pendiente de confirmación por parte del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_8098d5c7faf392fd1fdfd660",
+      "本次人物整理不在等待作者确认状态或已变化",
+      "This character profile has changed or is no longer awaiting the author’s confirmation.",
+      "Cette fiche de personnage a changé ou n’attend plus la confirmation de l’auteur.",
+      "Dieses Figurenprofil hat sich geändert oder wartet nicht mehr auf die Bestätigung des Autors.",
+      "Questo profilo del personaggio è cambiato o non è più in attesa della conferma dell’autore.",
+      "Esta ficha de personaje ha cambiado o ya no está pendiente de confirmación por parte del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_ff29a5bd1f1e55a99eff9ffd",
+      "本次复核不在等待作者确认状态或已变化",
+      "This review has changed or is no longer awaiting the author’s confirmation.",
+      "Cette vérification a changé ou n’attend plus la confirmation de l’auteur.",
+      "Diese Prüfung hat sich geändert oder wartet nicht mehr auf die Bestätigung des Autors.",
+      "Questa verifica è cambiata o non è più in attesa della conferma dell’autore.",
+      "Esta revisión ha cambiado o ya no está pendiente de confirmación por parte del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_87a894f0318a3765f8aa46e5",
+      "Canon 来源状态缺少原生事务",
+      "The canon source status requires a native transaction.",
+      "L’état de la source du canon nécessite une transaction native.",
+      "Für den Status der Kanonquelle ist eine native Transaktion erforderlich.",
+      "Lo stato della fonte del canone richiede una transazione nativa.",
+      "El estado de la fuente del canon requiere una transacción nativa."
+    ],
+    [
+      "domain:project-source",
+      "/source_1b035e4cfc5d8ef099fac79d",
+      "没有可采纳的完整章纲候选。",
+      "There is no complete chapter outline to adopt.",
+      "Aucun plan de chapitre complet à adopter.",
+      "Es liegt keine vollständige Kapitelübersicht zur Übernahme vor.",
+      "Non è disponibile una scaletta di capitolo completa da adottare.",
+      "No hay ningún esquema de capítulo completo que adoptar."
+    ],
+    [
+      "domain:project-source",
+      "/source_22bd2244b18bc0bf14905dbe",
+      "[product-production-service] 商业候选的作者图片必须确认商用与再分发权利",
+      "[product-production-service] For a commercial release candidate, confirm the rights to use and redistribute the author’s images commercially.",
+      "[product-production-service] Pour une version commerciale candidate, confirmez les droits d’utilisation commerciale et de redistribution des images de l’auteur.",
+      "[product-production-service] Bestätige für einen kommerziellen Veröffentlichungskandidaten die Rechte zur kommerziellen Nutzung und Weitergabe der Bilder des Autors.",
+      "[product-production-service] Per una versione commerciale candidata, conferma i diritti di utilizzo commerciale e ridistribuzione delle immagini dell’autore.",
+      "[product-production-service] Para una versión comercial candidata, confirma los derechos de uso comercial y redistribución de las imágenes del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_a0d9b29b6576fac87fc275e9",
+      "主持候选哈希无效",
+      "Invalid hash for the proposed game master response.",
+      "Empreinte de la proposition du meneur de jeu non valide.",
+      "Ungültiger Hash des Spielleitungsvorschlags.",
+      "Hash non valido per la proposta del narratore.",
+      "El hash de la propuesta del director de juego no es válido."
+    ],
+    [
+      "domain:project-source",
+      "/source_e420af2de683de483d6e13c7",
+      "主持候选确认期间已变化",
+      "The game master’s proposal changed during confirmation.",
+      "La proposition du meneur de jeu a changé pendant la confirmation.",
+      "Der Vorschlag der Spielleitung hat sich während der Bestätigung geändert.",
+      "La proposta del narratore è cambiata durante la conferma.",
+      "La propuesta del director de juego cambió durante la confirmación."
+    ],
+    [
+      "domain:project-source",
+      "/source_fa3a8a3a8ec931bd6df29265",
+      "[ttrpg] 已登记为须确认的行动候选尚未获得真人确认。",
+      "[ttrpg] This proposed action still requires human confirmation.",
+      "[ttrpg] Cette action proposée attend encore la confirmation d’une personne.",
+      "[ttrpg] Dieser Aktionsvorschlag muss noch von einer Person bestätigt werden.",
+      "[ttrpg] Questa azione proposta richiede ancora una conferma umana.",
+      "[ttrpg] Esta acción propuesta aún requiere confirmación humana."
+    ],
+    [
+      "domain:project-source",
+      "/source_e6460938b62fffd10d364f46",
+      "[ttrpg] 已登记为须确认的主持行动候选尚未获得真人确认。",
+      "[ttrpg] This proposed game master action still requires human confirmation.",
+      "[ttrpg] Cette action proposée par le meneur de jeu attend encore la confirmation d’une personne.",
+      "[ttrpg] Dieser Aktionsvorschlag der Spielleitung muss noch von einer Person bestätigt werden.",
+      "[ttrpg] Questa azione proposta dal narratore richiede ancora una conferma umana.",
+      "[ttrpg] Esta acción propuesta por el director de juego aún requiere confirmación humana."
+    ],
+    [
+      "domain:project-source",
+      "/source_0737704efd112c54cdab1f15",
+      "原事务读取只开放已登记的作者工作表",
+      "Only registered authoring tables can be read in the original transaction.",
+      "Seules les tables de création enregistrées sont accessibles en lecture dans la transaction d’origine.",
+      "In der ursprünglichen Transaktion können nur registrierte Autorentabellen gelesen werden.",
+      "Nella transazione originale si possono leggere solo le tabelle di creazione registrate.",
+      "En la transacción original solo pueden leerse las tablas de creación registradas."
+    ],
+    [
+      "domain:project-source",
+      "/source_cfe5a5119e47c4efe710d303",
+      "领域读取的原事务已失效或缺少注册表",
+      "The original transaction for this domain query has expired or lacks a required table.",
+      "La transaction d’origine de cette requête de domaine a expiré ou ne contient pas une table requise.",
+      "Die ursprüngliche Transaktion für diese Bereichsabfrage ist abgelaufen oder enthält eine erforderliche Tabelle nicht.",
+      "La transazione originale per questa query di dominio è scaduta o non include una tabella necessaria.",
+      "La transacción original de esta consulta de dominio ha caducado o le falta una tabla necesaria."
+    ],
+    [
+      "domain:project-source",
+      "/source_58f85ea59c95807c3fbc4e7d",
+      "章节保存确认需要独立提交。",
+      "Confirmation of the chapter save must be committed separately.",
+      "La confirmation de l’enregistrement du chapitre doit être validée séparément.",
+      "Die Bestätigung der Kapitelspeicherung muss separat gespeichert werden.",
+      "La conferma del salvataggio del capitolo deve essere registrata separatamente.",
+      "La confirmación del guardado del capítulo debe registrarse por separado."
+    ],
+    [
+      "domain:project-source",
+      "/source_4e09a17ef3a2f6b421deb3b2",
+      "章节写入0行，输入已保留。",
+      "No chapter rows were written. Your input has been preserved.",
+      "Aucune ligne de chapitre n’a été enregistrée. Votre saisie a été conservée.",
+      "Es wurden keine Kapitelzeilen gespeichert. Deine Eingabe wurde beibehalten.",
+      "Nessuna riga del capitolo è stata salvata. Il testo inserito è stato conservato.",
+      "No se guardó ninguna fila del capítulo. Se ha conservado el texto introducido."
+    ],
+    [
+      "domain:project-source",
+      "/source_943ea7011df1229f125ed37f",
+      "只能把当前 World 的重要地点关联到城池词条。",
+      "Only important locations in the current world can be linked to a city entry.",
+      "Seuls les lieux importants du monde actuel peuvent être liés à une fiche de ville.",
+      "Nur wichtige Orte der aktuellen Welt können mit einem Stadteintrag verknüpft werden.",
+      "Solo i luoghi importanti del mondo attuale possono essere collegati a una voce di città.",
+      "Solo se pueden vincular a una entrada de ciudad los lugares importantes del mundo actual."
+    ],
+    [
+      "domain:project-source",
+      "/source_48890659d8e17633fc3f8667",
+      "原生分类写入后的身份或内容不一致。",
+      "The saved native category has a different identity or content.",
+      "L’identifiant ou le contenu de la catégorie native enregistrée ne correspond pas.",
+      "Kennung oder Inhalt der gespeicherten nativen Kategorie stimmen nicht überein.",
+      "L’identità o il contenuto della categoria nativa salvata non corrisponde.",
+      "La identidad o el contenido de la categoría nativa guardada no coincide."
+    ],
+    [
+      "domain:project-source",
+      "/source_22c74df2b27011216adeddcc",
+      "[WorldNode] 无法创建世界节点",
+      "[WorldNode] Could not create a world node",
+      "[WorldNode] Impossible de créer un nœud de monde",
+      "[WorldNode] Der Weltknoten konnte nicht erstellt werden",
+      "[WorldNode] Impossibile creare un nodo del mondo",
+      "[WorldNode] No se pudo crear un nodo de mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_11eb56a7dbb495241499751d",
+      "\n\nmapName 必须逐字等于 {p0}。资料中的岛屿或地区名称用于地理要素。",
+      "\n\nmapName must match {p0} exactly. Use the island and region names in the source material for geographic features.",
+      "\n\nmapName doit correspondre exactement à {p0}. Utilisez les noms d’îles et de régions du texte source pour les éléments géographiques.",
+      "\n\nmapName muss exakt {p0} entsprechen. Verwende die Insel- und Regionsnamen aus dem Quellmaterial für geografische Objekte.",
+      "\n\nmapName deve corrispondere esattamente a {p0}. Usa i nomi delle isole e delle regioni del materiale di origine per gli elementi geografici.",
+      "\n\nmapName debe coincidir exactamente con {p0}. Utiliza los nombres de islas y regiones del material de origen para los elementos geográficos."
     ]
   ]
 }

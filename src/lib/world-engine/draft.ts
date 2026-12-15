@@ -1,18 +1,33 @@
 import { WorkspaceSafetyError } from '../../i18n/workspace-safety'
+import type { Table, Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { resolveScopeLike, scopeTransactionTables } from '../workspace/scope'
-import type { WorkspaceScope } from '../types'
+import type { World, WorkspaceScope } from '../types'
 import { isShareableWorld } from './world-identity'
 
 /** World identity metadata belongs to the World root, never its narrative Work. */
-export async function updateWorldDraftMetadata(scope:WorkspaceScope, input:{name:string;description:string}, expectedUpdatedAt:number):Promise<void> {
-  const name=input.name.trim()
-  if (!name || name.length>200 || input.description.length>20000) throw new WorkspaceSafetyError('errorMetadataLength')
-  await db.transaction('rw',scopeTransactionTables(),async()=>{
+export async function updateWorldDraftMetadata(
+  scope: WorkspaceScope, input: { name?: string; description?: string }, expectedUpdatedAt: number,
+  assertCommitAuthority?: (world: World, transaction: Transaction) => Promise<void>,
+  evidence?: { tables: Table[]; record: (transaction: Transaction) => Promise<void> },
+): Promise<void> {
+  const name = input.name?.trim()
+  if ((name !== undefined && (!name || name.length > 200)) || (input.description?.length ?? 0) > 20_000) {
+    throw new WorkspaceSafetyError('errorMetadataLength')
+  }
+  const patch = {
+    ...(name !== undefined && { name }),
+    ...(input.description !== undefined && { description: input.description.trim() }),
+  }
+  if (!Object.keys(patch).length) throw new Error('请选择需要修改的世界信息')
+  await db.transaction('rw', scopeTransactionTables(...(evidence?.tables ?? [])), async transaction => {
     await resolveScopeLike(scope)
-    const world=await db.worlds.get(scope.worldId)
+    const world = await db.worlds.get(scope.worldId)
     if (!world || !isShareableWorld(world)) throw new WorkspaceSafetyError('errorEditableWorld')
-    if (world.updatedAt!==expectedUpdatedAt) throw new WorkspaceSafetyError('errorMetadataStale')
-    await db.worlds.update(world.id!,{name,description:input.description.trim(),updatedAt:Math.max(Date.now(),world.updatedAt+1)})
+    await assertCommitAuthority?.(world, transaction)
+    if (world.updatedAt !== expectedUpdatedAt) throw new WorkspaceSafetyError('errorMetadataStale')
+    const updatedAt = Math.max(Date.now(), world.updatedAt + 1)
+    if (await db.worlds.update(scope.worldId, { ...patch, updatedAt }) !== 1) throw new Error('原世界信息未保存')
+    await evidence?.record(transaction)
   })
 }

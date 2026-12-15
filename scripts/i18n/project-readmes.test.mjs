@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createMarkdownRenderer} from 'vitepress'
-import {documentControls,plainCommandFence,stabilizeReadme} from './project-readmes.mjs'
+import {readFileSync} from 'node:fs'
+import {nativeMcpReadmeSections,documentControls,plainCommandFence,stabilizeReadme} from './project-readmes.mjs'
 
 const md = await createMarkdownRenderer(process.cwd() + '/website-docs')
 const source = '# 快速开始\n\n[开始](#快速开始) · [安装](https://docs.storyforge-lab.com/getting-started/install)\n\n```bash\nnpm ci\n```\n'
@@ -52,4 +53,14 @@ test('Markdown and HTML screenshot URLs select native editions after source-link
   assert.ok(result.text.includes('](./website-docs/public/assets/current/fr/home-current.png)'))
   assert.ok(result.text.includes('src="./website-docs/public/assets/current/fr/data-current.png"'))
   assert.throws(()=>stabilizeReadme(a,b.replace('data-current.png','home-current.png'),'fr',md,{}),/TRANSLATED_LINK_CHANGED/)
+})
+
+test('the upstream MCP supplement retains both native sections and refuses changes on either side', () => {
+  const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8')
+  const zh = read('README.md'), en = read('README.en.md')
+  const pair = nativeMcpReadmeSections(zh, en)
+  assert.match(pair.original.body, /storyforge_comic_draft_export/)
+  assert.match(pair.english.body, /storyforge_comic_draft_export/)
+  assert.throws(() => nativeMcpReadmeSections(zh.replace(pair.original.body, ''), en), /MCP_SECTION_CHANGED/)
+  assert.throws(() => nativeMcpReadmeSections(zh, en.replace(pair.english.body, pair.english.body + 'new text')), /MCP_SECTION_CHANGED/)
 })

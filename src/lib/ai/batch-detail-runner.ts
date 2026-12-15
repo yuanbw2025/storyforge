@@ -7,6 +7,7 @@
  */
 
 import { useAIConfigStore } from '../../stores/ai-config'
+import type { Transaction } from 'dexie'
 import { buildEnhancedDetailPrompt } from './adapters/detail-scene-adapter'
 import type { OutlineNode, DetailedOutline, WorkspaceScope } from '../types'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -25,8 +26,13 @@ import {
   rejectDetailedOutlineBatchCandidateV1,
   verifyDetailedOutlineBatchRunV1,
   DETAILED_OUTLINE_BATCH_GENERATION_CANDIDATE_TYPE_V1,
+  type DetailedOutlineBatchAuthorityV1,
   type DetailedOutlineBatchCandidateV1,
+  type DetailedOutlineBatchDecisionProofV1,
 } from '../agent/run/detailed-outline-batch-durable'
+import type { AgentRunSnapshotV1 } from '../agent/run/event-store'
+import type { ChatResult } from './client'
+import { withOutlineBatchWorkLockV1 } from './batch-outline-runner'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
 import { getAgentSkillV1 } from '../agent/skill-registry'
 import { projectContextGatewayInputStateV1 } from '../agent/context-gateway-input'
@@ -61,6 +67,12 @@ export interface BatchProgress {
 
 // ── 批量细纲 ─────────────────────────────────────────────────────
 
+export type ReviewedBatchDetailDecision = {
+  kind: 'adopt' | 'reject' | 'pause'
+  proof: DetailedOutlineBatchDecisionProofV1
+  settle: (snapshot: AgentRunSnapshotV1 | undefined, error?: unknown) => void
+}
+
 export interface BatchDetailOptions {
   locale?: LangCode
   /** 需要生成细纲的章节节点列表（按 order 排好序） */
@@ -68,19 +80,24 @@ export interface BatchDetailOptions {
   /** 已有细纲列表（用于跳过） */
   existingDetails: DetailedOutline[]
   /** 保存回调：把生成的细纲数据写入 store/DB */
-  onSave: (outlineNodeId: number, data: Partial<DetailedOutline>) => Promise<void>
+  onSave: (outlineNodeId: number, data: Partial<DetailedOutline>, transaction?: Transaction) => Promise<void>
   /** H10：批量任务必须绑定当前 Work，不允许以 projectId 猜测写入范围。 */
   scope: WorkspaceScope
   /** 候选落入 durable ledger 后等待作者逐章确认；未确认绝不调用 onSave。 */
   onCandidate: (input: {
     chapter: OutlineNode
     candidate: DetailedOutlineBatchCandidateV1
-  }) => Promise<'adopt' | 'reject' | 'pause'>
+  }) => Promise<'adopt' | 'reject' | 'pause' | ReviewedBatchDetailDecision>
   /** 采纳后读取正式表，用于父任务终态验证。 */
-  onPostState: (outlineNodeId: number) => Promise<unknown>
+  onPostState: (outlineNodeId: number, transaction?: Transaction) => Promise<unknown>
   onRunCreated?: (runId: number) => void
   onProgress?: (p: BatchProgress) => void
   signal?: AbortSignal
+  authority?: DetailedOutlineBatchAuthorityV1
+  targetRevisions?: Readonly<Record<number, string>>
+  assertMayStart?: () => Promise<void>
+  assertMayDispatch?: (chapter: OutlineNode) => Promise<void>
+  cancellationAuthority?: () => DetailedOutlineBatchAuthorityV1 | undefined
 }
 
 export interface BatchDetailResult {
@@ -93,9 +110,12 @@ export interface BatchDetailResult {
 }
 
 /** 批量生成细纲：跳过已有、串行调用 AI、逐章确认后受控采纳。 */
-export async function batchGenerateDetails(
-  opts: BatchDetailOptions,
-): Promise<BatchDetailResult> {
+export function batchGenerateDetails(opts: BatchDetailOptions): Promise<BatchDetailResult> {
+  return withOutlineBatchWorkLockV1(opts.scope, () => runBatchDetails(opts),
+    () => new Error('当前作品已有正在运行的批量细纲任务。'), 'detailed-outline-batch')
+}
+
+async function runBatchDetails(opts: BatchDetailOptions): Promise<BatchDetailResult> {
   const {
     chapters,
     existingDetails,
@@ -112,6 +132,7 @@ export async function batchGenerateDetails(
   const instructions = await captureDetailSceneInstructionsV1(opts.locale ?? getLang())
   const t = detailGenerationTranslatorV1(instructions.locale, instructions.messages)
   await flushPendingEditsV1()
+  await opts.assertMayStart?.()
   const [characters, foreshadows] = await Promise.all([
     readOwnedRows<{ id?: number }>(scope, 'characters', { owner: 'work' }),
     readOwnedRows<{ id?: number }>(scope, 'foreshadows', { owner: 'work' }),
@@ -137,11 +158,15 @@ export async function batchGenerateDetails(
   let processed = 0
 
   for (const [worldGroupId, group] of groups) {
+    if (signal?.aborted) return { generated, skipped: chapters.length - todo.length, failed, cancelled: true, elapsed: Date.now() - start, runIds }
     let snapshot = await createDetailedOutlineBatchDurableRunV1({
       scope,
       worldGroupId,
       outlineNodeIds: group.map(chapter => chapter.id!),
       instructionLocale: instructions.locale,
+      authority: opts.authority,
+      targetRevisions: opts.targetRevisions,
+      requestedNodeIds: chapters.map(chapter => chapter.id!),
     })
     runIds.push(snapshot.run.id)
     onRunCreated?.(snapshot.run.id)
@@ -151,7 +176,7 @@ export async function batchGenerateDetails(
 
     for (const ch of group) {
       if (signal?.aborted) {
-        snapshot = await cancelDetailedOutlineBatchRunV1({ scope, snapshot })
+        snapshot = await cancelDetailedOutlineBatchRunV1({ scope, snapshot, authority: opts.cancellationAuthority?.() })
         return {
           generated,
           skipped: chapters.length - todo.length,
@@ -172,6 +197,15 @@ export async function batchGenerateDetails(
         failures,
       })
 
+      let reviewed: ReviewedBatchDetailDecision | undefined
+      let admissionFailed = false
+      const transport: ChatResult = { beforeModelDispatch: async () => {
+        try {
+          await assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced')
+          await opts.assertMayDispatch?.(ch)
+        }
+        catch (error) { admissionFailed = true; throw error }
+      } }
       try {
         const currentScenes = existingDetails.find(detail => detail.outlineNodeId === ch.id)?.scenes ?? []
         const assembled = await prepareDetailedOutlineGatewayAssemblyV1({
@@ -228,10 +262,10 @@ export async function batchGenerateDetails(
           config,
           { category: 'detail.enhance', projectId: ch.projectId, contextOverflowPolicy: 'reject' },
           signal,
-          { beforeModelDispatch: () => assertDetailSceneInstructionsCurrentV1(instructions, 'enhanced') },
+          transport,
         )
         if (signal?.aborted) {
-          snapshot = await cancelDetailedOutlineBatchRunV1({ scope, snapshot })
+          snapshot = await cancelDetailedOutlineBatchRunV1({ scope, snapshot, authority: opts.cancellationAuthority?.() })
           return {
             generated,
             skipped: chapters.length - todo.length,
@@ -298,9 +332,13 @@ export async function batchGenerateDetails(
           completed: processed,
           failures,
         })
-        const decision = await onCandidate({ chapter: ch, candidate })
+        const selected = await onCandidate({ chapter: ch, candidate })
+        reviewed = typeof selected === 'string' ? undefined : selected
+        const decision = typeof selected === 'string' ? selected : selected.kind
         if (decision === 'pause' || signal?.aborted) {
-          await pauseDetailedOutlineBatchRunV1({ scope, snapshot, reason: '批量细纲已暂停；当前候选保留，等待作者明确采纳或放弃。' })
+          snapshot = await pauseDetailedOutlineBatchRunV1({ scope, snapshot, reason: '批量细纲已暂停；当前候选保留，等待作者明确采纳或放弃。',
+            authority: reviewed?.proof ?? opts.cancellationAuthority?.() })
+          reviewed?.settle(snapshot)
           return { generated, skipped: chapters.length - todo.length, failed, cancelled: true, elapsed: Date.now() - start, runIds }
         }
         if (decision === 'reject') {
@@ -308,7 +346,9 @@ export async function batchGenerateDetails(
             scope,
             runId: snapshot.run.id,
             candidate,
+            proof: reviewed?.proof,
           })
+          reviewed?.settle(snapshot)
           failed++
           failures.push(ch.title)
           return {
@@ -329,14 +369,29 @@ export async function batchGenerateDetails(
             const current = await db.outlineNodes.get(ch.id!)
             return hashDetailedOutlineSourceSummaryV1(current?.summary || '')
           },
-          adopt: () => onSave(ch.id!, data),
-          postState: () => onPostState(ch.id!),
+          adopt: transaction => onSave(ch.id!, data, transaction),
+          postState: transaction => onPostState(ch.id!, transaction),
           postStateMatches: state => detailedOutlinePostStateMatchesPatchV1(state, ch.id!, data),
+          proof: reviewed?.proof,
         })
+        reviewed?.settle(snapshot)
         acceptedCandidates.push(candidate)
         postStates.push(await onPostState(ch.id!))
         generated++
       } catch (err) {
+        if (reviewed) reviewed.settle(undefined, err)
+        if (reviewed || admissionFailed || signal?.aborted
+          || transport?.requestLifecycle?.phase === 'request-dispatched') {
+          if (signal?.aborted && !reviewed) {
+            await cancelDetailedOutlineBatchRunV1({ scope, snapshot, authority: opts.cancellationAuthority?.() })
+          } else if (!reviewed) {
+            const unknown = transport?.requestLifecycle?.phase === 'request-dispatched'
+            snapshot = await failDetailedOutlineBatchStepV1({ scope, snapshot, outlineNodeId: ch.id!,
+              code: unknown ? 'detailed_outline_batch_model_result_unknown' : 'detailed_outline_batch_dispatch_denied', retryable: false })
+            await pauseDetailedOutlineBatchRunV1({ scope, snapshot, reason: unknown ? '原模型回复未知。' : '生成授权或来源已变化。' })
+          }
+          return { generated, skipped: chapters.length - todo.length, failed: failed + 1, cancelled: !!signal?.aborted, elapsed: Date.now() - start, runIds }
+        }
         console.error(`[BatchDetail] 「${ch.title}」生成失败:`, err)
         const step = snapshot.projection.steps[detailedOutlineBatchStepIdV1(ch.id!)]
         if (!step || ['scheduled', 'running'].includes(step.status)) {

@@ -25,6 +25,7 @@ import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinato
 import { useToast } from '../shared/Toast'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveScopeLike } from '../../lib/workspace/scope'
+import { selectRelationshipGraphRowsV1 } from '../../lib/relations/relationship-graph'
 import {
   adoptCharacterRelationshipCandidateV1,
   generateCharacterRelationshipCandidateV1,
@@ -121,27 +122,8 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
   const [savedId, setSavedId] = useState<number | null>(null)
   const metadataRequest = useRef(0)
 
-  const projectCharacters = useMemo(
-    () => characters.filter((c) => (
-      c.projectId === projectId
-      && (c.isCrossWorld || (c.homeWorldGroupId ?? null) === worldGroupId)
-    )),
-    [characters, projectId, worldGroupId],
-  )
-  const projectRelations = useMemo(
-    () => relations.filter((r) => r.projectId === projectId),
-    [relations, projectId],
-  )
-  const projectCharacterIds = useMemo(
-    () => new Set(projectCharacters.map((c) => c.id).filter((id): id is number => id != null)),
-    [projectCharacters],
-  )
-  const validProjectRelations = useMemo(
-    () => projectRelations.filter((r) =>
-      projectCharacterIds.has(r.fromCharacterId) && projectCharacterIds.has(r.toCharacterId),
-    ),
-    [projectRelations, projectCharacterIds],
-  )
+  const { characters: projectCharacters, relations: validProjectRelations, relationCount } = useMemo(
+    () => selectRelationshipGraphRowsV1(projectId, worldGroupId, characters, relations), [projectId, worldGroupId, characters, relations])
 
   useEffect(() => {
     if (validProjectRelations.some(relation => relation.id === initialRelationId)) setView('list')
@@ -304,7 +286,7 @@ function ScopedCharacterRelationPanel({ project, worldGroupId, initialRelationId
         <div className="flex items-center gap-3">
           <Users className="w-6 h-6 text-accent" />
           <h1 className="text-2xl font-bold text-text-primary"><SfProjectMessage4 id="/source_d2e234f6b5c35621e789a2da" /></h1>
-          <span className="text-sm text-text-muted"><SfProjectMessage id="/source_62522fd3704b65501b3a836e" params={{p0: (projectRelations.length)}} /></span>
+          <span className="text-sm text-text-muted"><SfProjectMessage id="/source_62522fd3704b65501b3a836e" params={{p0: (relationCount)}} /></span>
         </div>
         <div className="flex items-center gap-2">
           {/* 视图切换 */}

@@ -10,15 +10,18 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { liveQuery } from 'dexie'
 import { ArrowRight, BookOpen, CheckCircle2, Database, Globe2, Layers, Map, ScrollText, Sparkles, Users, Waypoints } from 'lucide-react'
 import { db } from '../lib/db/schema'
+import { matchesLocalWorldLibrary } from '../lib/home/catalog'
 import type { Project, World, Work, ProductProductionHandoffV1 } from '../lib/types'
 import { isShareableWorld } from '../lib/world-engine/world-identity'
 import { createWorkspace } from '../lib/workspace/create-workspace'
 import { updateWorldDraftMetadata } from '../lib/world-engine/draft'
+import { worldProductionHandoffPathV1 } from '../lib/product-production/handoff'
 import { useWorldGroupStore } from '../stores/world-group'
 import { useProjectStore } from '../stores/project'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { useDialog } from '../components/shared/Dialog'
-import { worldPrimaryPage, worldModulePath } from '../components/world-engine/navigation'
+import { worldPrimaryPage, worldModulePath, worldPagePath } from '../components/world-engine/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import { useProductNavigation } from '../components/navigation/product-navigation'
 import WorldWorkManager from '../components/world-engine/WorldWorkManager'
 import { useAutoBackup } from '../hooks/useAutoBackup'
@@ -47,8 +50,10 @@ export default function WorldEnginePage(){
  const module=definition.modules?.find(([id])=>id===canonicalPowerModule(params.get('module')))?.[0]??definition.modules?.[0]?.[0]
  const [rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState<WorldEngineFailure|null>(null),[busy,setBusy]=useState(false),[choosing,setChoosing]=useState(params.has('create')),[menu,setMenu]=useState(false),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[search,setSearch]=useState(''),[revision,setRevision]=useState(0)
  const [contentMenu,setContentMenu]=useState(false)
- const visibleRows=rows.filter(r=>`${r.world.name} ${r.world.code} ${r.world.description}`.toLowerCase().includes(search.toLowerCase()))
+ const visibleRows=rows.filter(r=>matchesLocalWorldLibrary(r.world,search))
  const row=rows.find(r=>r.project.id===projectId)
+ useMountedProjectSection(!loading && row && projectId != null && row.world.id != null && row.work.id != null
+   ? { projectId, worldId: row.world.id, workId: row.work.id } : null, definition.id === 'worlds' ? null : module ?? definition.id)
  useEffect(()=>{contentRef.current?.scrollTo(0,0)},[definition.id,module,projectId])
  useAutoBackup(row?.project.id??null);useGistAutoBackup(row?.project.id??null)
  useEffect(()=>{const sub=liveQuery(async()=>{
@@ -59,7 +64,7 @@ export default function WorldEnginePage(){
    return world&&work?[{project,world,work}]:[]
   })
  }).subscribe({next:value=>{setRows(value);setLoading(false)},error:c=>{setError({cause:c,fallback:'loadFailed'});setLoading(false)}});return()=>sub.unsubscribe()},[])
- const path=(id:string,pid:number|null=projectId)=>`/world/${id}${pid?`?project=${pid}`:''}`
+ const path = (id: string, pid = projectId) => worldPagePath(id, pid)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setChoosing(false);setMenu(false);setContentMenu(false);setError(null);navigate(url)}catch(c){setError({cause:c,fallback:'operationFailed'})}}
  const refresh=async()=>{await useProjectStore.getState().loadProjects();setRevision(value=>value+1)}
  const create=async()=>{if(busy||!title.trim())return;setBusy(true);setError(null);try{
@@ -74,7 +79,7 @@ export default function WorldEnginePage(){
  }catch(c){setError({cause:c,fallback:'operationFailed'})}}
  const enableMultiWorld=async()=>{if(!row||busy)return;setBusy(true);try{await flushPendingEditsV1();if(await useWorldGroupStore.getState().enableMultiWorld(row.project.id!)){await refresh()}}catch(c){setError({cause:c,fallback:'operationFailed'})}finally{setBusy(false)}}
  const remove=async(target:Row)=>{try{await flushPendingEditsV1();await useProjectStore.getState().deleteProject(target.project.id!);if(projectId===target.project.id&&!(await db.projects.get(projectId!)))await go('/world/worlds')}catch(c){setError({cause:c,fallback:'operationFailed'})}}
- const handoff=(value:ProductProductionHandoffV1)=>{const base=value.productType==='ttrpg'?'ttrpg/source':value.productType==='avg'?'avg/source':value.productType==='text-open-world'?'openworld/runtime':'adventure/runtime';void go(`/${base}?worldHandoff=${encodeURIComponent(JSON.stringify(value))}`)}
+ const handoff=(value:ProductProductionHandoffV1)=>{void go(worldProductionHandoffPathV1(value))}
  const modules=definition.modules??[]
  const primaryId=worldPrimaryPage(definition.id)
  const isWorldbuilding=primaryId==='worldbuilding'
@@ -107,8 +112,8 @@ export default function WorldEnginePage(){
      </aside>
     </div>:<Suspense fallback={<p role="status">{t('openingFeature')}</p>}>
      {['sharing','community'].includes(definition.id)?<>{definition.id==='community'&&<section className="lf-paper"><h3>{t('sharingPreparation')}</h3><p>{t('sharingHelp')}</p><button className="lf-action" onClick={()=>void go(path('versions'))}>{t('manageVersions')}</button></section>}<Sharing key={projectId??'empty'} project={row?.project} worldReleaseRevision={revision} onImported={async id=>{await refresh();await go(path('basics',id))}}/></>:definition.id==='settings'&&!row?<Settings/>:!row?<section className="lf-paper"><h3>{module?modules.find(([id])=>id===module)?.[1]:definition.label}</h3>{!isWorldbuilding&&<p>{definition.description}</p>}<p>{projectId?t('worldUnavailable'):t('noSelection')}</p><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>{t('chooseWorld')}</button></section>:<>
-      {definition.id==='versions'?<Versions key={`${projectId}:${row.work.id}`} projectId={projectId!} activeWorkId={row.work.id} onChanged={refresh} onOpenProductProduction={handoff}/>:definition.id==='outlet'?<Outlet key={`${projectId}:${revision}`} projectId={projectId!} worldId={row.world.id!} onEdit={()=>void go(path('basics'))} onVersions={()=>void go(path('versions'))}/>:module?<>
-       {definition.id==='story'&&module==='info'&&<section className="lf-paper"><p>{t('narrativeHelp')}</p><WorldWorkManager projectId={projectId!} activeWorkId={row.work.id} onChanged={refresh}/></section>}
+      {definition.id==='versions'?<Versions key={`${projectId}:${row.work.id}`} projectId={projectId!} activeWorkId={row.work.id} onChanged={refresh} onOpenProductProduction={handoff}/>:definition.id==='outlet'?<Outlet key={`${projectId}:${revision}`} projectId={projectId!} worldId={row.world.id!} initialReleaseId={Number(params.get('release'))||undefined} onEdit={()=>void go(path('basics'))} onVersions={()=>void go(path('versions'))}/>:module?<>
+       {definition.id==='story'&&module==='info'&&<section className="lf-paper"><p>{t('narrativeHelp')}</p><WorldWorkManager scope={{projectId:projectId!,worldId:row.world.id!,workId:row.work.id!}} onChanged={refresh}/></section>}
        {definition.id==='multiverse'&&!row.project.enableMultiWorld?<section className="lf-paper"><h3>{t('enableMultiHeading')}</h3><p>{t('enableMultiHelp')}</p><button className="lf-action lf-action-primary" disabled={busy} onClick={()=>void enableMultiWorld()}>{t('enableMulti')}</button></section>:<div className={`we-editor we-module-${module} ${definition.id==='map'?'we-map-editor':''}`}><Workspace key={`${projectId}:${row.work.id}`} embeddedProjectId={projectId!} embeddedModule={module} embeddedToolsTarget={toolsTarget}/></div>}
       </>:null}
      </>}

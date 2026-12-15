@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createLatestSnapshotReadQueue } from './latest-snapshot-read'
 import { AlertTriangle, CheckCircle2, Download, Play, RefreshCw, ShieldCheck } from 'lucide-react'
 import type { WorkspaceScope } from '../../lib/types'
+import { captureTextOpenWorldCreatorBrowserEnvironment } from '../../lib/open-world/creator-quality-environment'
 import {
   calibrationDisplayChecks,
   updateReadinessCopy,
@@ -44,6 +45,7 @@ import {
 } from '../../lib/open-world/creator-quality-contract'
 import { downloadTextFile } from '../../lib/export/text-export'
 import {
+  serializeTextOpenWorldCreatorCalibrationFailuresV1,
   TextOpenWorldCreatorCalibrationOutputErrorV1,
   type TextOpenWorldCreatorCalibrationOutputFailureV1,
 } from '../../lib/open-world/creator-quality-calibration'
@@ -94,18 +96,6 @@ function compactHash(value: string): string {
 
 function lines(value: string): string[] {
   return [...new Set(value.split(/\r?\n/).map(line => line.trim()).filter(Boolean))]
-}
-
-function browserEnvironment() {
-  const clientHints = (navigator as Navigator & {
-    userAgentData?: { brands?: Array<{ brand: string }>; platform?: string }
-  }).userAgentData
-  return {
-    browserName: clientHints?.brands?.map(brand => brand.brand).join(', ') || 'browser',
-    browserVersion: navigator.userAgent,
-    platform: clientHints?.platform || navigator.platform || 'unknown',
-    viewport: { width: window.innerWidth, height: window.innerHeight },
-  }
 }
 
 export default function TextOpenWorldCreatorQualityStudio(props: {
@@ -314,7 +304,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
   const confirmGraybox = () => run(async () => {
     await recordTextOpenWorldCreatorGrayboxV1({
       scope: props.scope, productionId: props.productionId, buildId: props.buildId,
-      sessionIds: selectedSessionIds, environment: browserEnvironment(),
+      sessionIds: selectedSessionIds, environment: captureTextOpenWorldCreatorBrowserEnvironment(),
       humanChecks: grayboxChecks as TextOpenWorldCreatorGrayboxHumanChecksV1,
       authorNote: grayboxNote,
     })
@@ -326,7 +316,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
       routes: playtestSessionIds.map(sessionId => ({
         sessionId, reportedActiveMinutes: Number(playtestMinutes[sessionId]),
       })),
-      environment: browserEnvironment(),
+      environment: captureTextOpenWorldCreatorBrowserEnvironment(),
       humanChecks: playtestChecks as TextOpenWorldCreatorFullPlaytestHumanChecksV1,
       assessments: TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1.map(criterionKey => ({
         criterionKey, rating: playtestAssessments[criterionKey].rating,
@@ -471,7 +461,7 @@ const PLAYTEST_CRITERION_LABELS: Record<TextOpenWorldCreatorFullPlaytestCriterio
         {calibrationFailures.length > 0 && <div className="mt-3 rounded border border-error/30 p-3 text-xs">
           <p><SfProjectMessage id="/source_f7c575d909b6287a490f89bd" params={{p0: (calibrationFailures.length)}} /></p>
           <button type="button" disabled={disabled} className="mt-2 rounded border border-border px-3 py-2" onClick={() => void run(async () => {
-            await downloadTextFile(JSON.stringify(calibrationFailures, null, 2), 'text-open-world-calibration-failures.json', 'application/json')
+            await downloadTextFile(serializeTextOpenWorldCreatorCalibrationFailuresV1(calibrationFailures), 'text-open-world-calibration-failures.json', 'application/json')
           }, new SfFeedbackText("/source_2a0b2a5844d0b3f1054138ed", '校准失败响应已导出。'))}><SfProjectMessage id="/source_3413bd2dcc64e770e32cc9e2" /></button>
           {calibrationFailures.map((failure, index) => <details key={`${index}:${failure.outputHash}`} className="mt-2">
             <summary><SfProjectMessage id="/source_c8c9866e53bc1f270d525b82" params={{p0: (index + 1), p1: (failure.provider), p2: (failure.model), p3: (failure.inputTokens ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880")), p4: (failure.outputTokens ?? getSfHelperCopy().text("/source_f1632d9b47563ba85c183880"))}} /></summary>

@@ -9,7 +9,7 @@ import {executeFrozenFormalAIEntryV1} from '../agent/formal-ai-entry'
 import {hashCanonicalValue, canonicalStringify} from '../agent/run/hash'
 import {createVerificationReceiptV1} from '../agent/run/verification-receipt'
 import {readAgentRunV1, type AgentRunSnapshotV1} from '../agent/run/event-store'
-import {createChatSourceRunHarnessV1, type ChatSourceRunPayloadV1} from './source-run-harness'
+import {createChatSourceRunHarnessV1, type ChatSourceAdoptionAuthorityV1, type ChatSourceRunPayloadV1, type ChatSourceRunRecoveryV1} from './source-run-harness'
 import {CHAT_ROLE_PROFILE_PROMPT_V1, createChatRoleProfileArtifactV1} from './role-profile-candidate'
 import {parseChatRoleProfileCandidateV1, parseChatRoleProfileSetV1, validateChatRoleProfileEvidenceV1, type ChatRoleProfileCandidateV1, type ChatRoleProfileSetV1} from './role-profile'
 import {prepareChatRoleProfileWriteV1, commitChatRoleProfileWriteV1} from './role-profile-store'
@@ -32,7 +32,7 @@ const harness = createChatSourceRunHarnessV1({
 })
 type Payload = ChatSourceRunPayloadV1<ReturnType<typeof createChatRoleProfileArtifactV1>> & {adoption?: {
   candidate: ChatRoleProfileCandidateV1; originalCandidateHash: string; candidateHash: string; profileSet: ChatRoleProfileSetV1
-  revision: number; postStateHash: string; adoptionHash: string
+  revision: number; postStateHash: string; adoptionHash: string; operationId?: string
 }}
 
 async function checked(scope: WorkspaceScope, runId: number) {
@@ -46,7 +46,7 @@ async function checked(scope: WorkspaceScope, runId: number) {
     const originalCandidateHash = await hash(payload.result)
     const candidateHash = await hash({originalCandidateHash, candidate: saved.candidate})
     const postStateHash = await hash({profiles: saved.profileSet, revision: saved.revision})
-    const adoptionHash = await hash({candidateHash, postStateHash})
+    const adoptionHash = await hash({candidateHash, postStateHash, operationId: saved.operationId})
     if (!profile || canonicalStringify(profile.candidate) !== canonicalStringify(saved.candidate)
       || saved.originalCandidateHash !== originalCandidateHash || saved.candidateHash !== candidateHash || saved.postStateHash !== postStateHash || saved.adoptionHash !== adoptionHash
       || adopted.length !== 1 || adopted[0].type !== 'adoption.committed' || adopted[0].payload.candidateHash !== candidateHash || adopted[0].payload.adoptionHash !== adoptionHash
@@ -87,44 +87,58 @@ export async function readLatestChatRoleProfileRunV1(scope: WorkspaceScope) {
   return view ? readChatRoleProfileRunV1(scope, view.runId) : null
 }
 export type ChatRoleProfileRunViewV1 = Awaited<ReturnType<typeof readChatRoleProfileRunV1>>
-export async function recoverChatRoleProfileRunV1(scope: WorkspaceScope, runId: number) {
+export async function readChatRoleProfileAdoptionV1(scope: WorkspaceScope, runId: number) {
+  const {snapshot, payload} = await checked(scope, runId)
+  const receiptHash = snapshot.projection.terminalReceiptHash
+  if (!payload.adoption || !receiptHash || snapshot.projection.state !== 'completed') return undefined
+  const {operationId, revision, candidateHash, postStateHash} = payload.adoption
+  return {operationId, revision, candidateHash, postStateHash, receiptHash, actorKey: payload.context.perspective!.actorKey}
+}
+export async function recoverChatRoleProfileRunV1(scope: WorkspaceScope, runId: number, options?: ChatSourceRunRecoveryV1) {
   return harness.withLock(scope, true, async () => {
     const {snapshot, payload} = await checked(scope, runId)
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原人物整理已变化')
+    await options?.assertCurrent()
     if (payload.adoption) await verify(scope, snapshot, payload)
     else if (!['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) await harness.finish(scope, snapshot, payload)
     return readChatRoleProfileRunV1(scope, runId)
   })
 }
-export async function cancelChatRoleProfileRunV1(scope: WorkspaceScope, runId: number) {
+export async function cancelChatRoleProfileRunV1(scope: WorkspaceScope, runId: number, options?: Parameters<typeof harness.cancel>[2]) {
   const snapshot = await readAgentRunV1(scope, runId)
   if (snapshot.events.some(row => row.type === 'adoption.committed')) throw new SfProjectCopyError("/source_2d938ed49e734de45cb89114", '人物整理已采纳，请恢复回执，不能取消已保存内容')
-  return harness.cancel(scope, runId)
+  return harness.cancel(scope, runId, options)
 }
 
 export async function adoptChatRoleProfileCandidateV1(input: {
   scope: WorkspaceScope; runId: number; expectedCandidateHash: string; candidate: unknown
   onBoundary?: (boundary: 'before-commit' | 'written-in-transaction' | 'committed') => void | Promise<void>
+  authority?: ChatSourceAdoptionAuthorityV1
 }) {
-  const scope = structuredClone(input.scope), candidate = parseChatRoleProfileCandidateV1(input.candidate), {runId, expectedCandidateHash} = input
+  const scope = structuredClone(input.scope), candidate = parseChatRoleProfileCandidateV1(input.candidate), {runId, expectedCandidateHash, authority} = input
   return harness.withLock(scope, true, async () => {
     const loaded = await checked(scope, runId), payload = loaded.payload
     if (await hash(payload.result) !== expectedCandidateHash || !payload.result?.candidate) throw new SfProjectCopyError("/source_761b635d7c2e24b54a9d908a", '本次人物候选已变化或不能采纳')
     if (payload.adoption) {
       if (canonicalStringify(candidate) !== canonicalStringify(payload.adoption.candidate)) throw new SfProjectCopyError("/source_b5da8f53285125664ca5d551", '本次运行已经采纳其他修订，请在已保存人物整理中编辑')
+      if (authority && payload.adoption.operationId !== authority.operationId) throw new Error('本次候选已由另一项操作采纳')
       await verify(scope, loaded.snapshot, payload)
       return readChatRoleProfileRunV1(scope, runId)
     }
-    if (loaded.snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_2f9d335829f9e9c57c79e66c", '本次人物整理不在等待作者确认状态')
+    if (loaded.snapshot.projection.state !== 'awaiting_confirmation'
+      || authority && loaded.snapshot.projection.lastSequence !== authority.expectedLastSequence) throw new SfProjectCopyError("/source_8098d5c7faf392fd1fdfd660", '本次人物整理不在等待作者确认状态或已变化')
     validateChatRoleProfileEvidenceV1(candidate, payload.context)
     const prepared = await prepareChatRoleProfileWriteV1(scope, payload.request, candidate)
     const candidateHash = await hash({originalCandidateHash: expectedCandidateHash, candidate})
     const postStateHash = await hash({profiles: prepared.set, revision: prepared.expected.revision + 1})
-    const adoptionHash = await hash({candidateHash, postStateHash})
-    payload.adoption = {candidate, originalCandidateHash: expectedCandidateHash, candidateHash, profileSet: prepared.set, revision: prepared.expected.revision + 1, postStateHash, adoptionHash}
+    const operationId = authority?.operationId
+    const adoptionHash = await hash({candidateHash, postStateHash, operationId})
+    payload.adoption = {candidate, originalCandidateHash: expectedCandidateHash, candidateHash, profileSet: prepared.set, revision: prepared.expected.revision + 1, postStateHash, adoptionHash, operationId}
     await input.onBoundary?.('before-commit')
-    await db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async () => {
+    await db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...(authority?.tables ?? [])), async transaction => {
       let snapshot = await readAgentRunV1(scope, runId)
       if (snapshot.projection.lastSequence !== loaded.snapshot.projection.lastSequence || snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_77f1898b533e59162ae4c205", '人物整理任务已变化，本次没有写入')
+      await authority?.assertCommit(transaction)
       snapshot = await harness.append(scope, snapshot, 'candidate.revised', {stepId: STEP, attempt: 1, previousCandidateHash: expectedCandidateHash, candidateHash})
       snapshot = await harness.append(scope, snapshot, 'confirmation.recorded', {stepId: STEP, candidateHash, decision: 'adopt'})
       snapshot = await harness.append(scope, snapshot, 'adoption.started', {stepId: STEP, candidateHash, intentHash: adoptionHash})
@@ -135,6 +149,7 @@ export async function adoptChatRoleProfileCandidateV1(input: {
       snapshot = await harness.checkpoint(scope, snapshot, payload)
       snapshot = await harness.append(scope, snapshot, 'step.succeeded', {stepId: STEP, attempt: 1, outputHash: candidateHash})
       await verify(scope, snapshot, payload)
+      await authority?.assertCommit(transaction)
     })
     await input.onBoundary?.('committed')
     return readChatRoleProfileRunV1(scope, runId)

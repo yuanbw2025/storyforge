@@ -18,7 +18,7 @@ import { appendCoverEvidenceOnceV1, failCoverRunV1 } from './run-evidence'
 import { assertLiveRepairedCoverAssetV1, captureCoverSourceV1, coverLedgerWitnessV1, coverRepairBindingV1,
   coverRepairContractV1, coverRepairPostStateV1, COVER_REPAIR_DECODER_V1, COVER_REPAIR_STEP_V1 as STEP,
   type CoverRepairDescriptorV1 } from './repair-proof'
-import type { WorkCoverAssetV1, WorkCoverLocalRepairIntentV1, WorkCoverRepairedImageCandidateV1, WorkCoverResponseBufferV1 } from './types'
+import type { WorkCoverAssetV1, WorkCoverCommitAuthorityV1, WorkCoverLocalRepairIntentV1, WorkCoverRepairedImageCandidateV1, WorkCoverResponseBufferV1 } from './types'
 
 function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_8737f1eb2a12c506e11d6e94", `[work-cover] ${sfErrorP0}；不会重新发送。`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 export function readCoverRepairIntentV1(raw: string | null | undefined): WorkCoverLocalRepairIntentV1 | null {
@@ -51,7 +51,9 @@ function event<T extends AnyAgentRunEventV1['type']>(snapshot: AgentRunSnapshotV
  * model permit or parent FK can enter this API. Lock lifetime covers settlement. */
 export async function repairSavedWorkCoverImageV1(input: {
   scope: WorkspaceScope; sourceRunId: number; draftId: number; expectedDraftRevision: number; expectedWorkUpdatedAt: number
+  assertCommitAuthority?: WorkCoverCommitAuthorityV1
 }): Promise<WorkCoverAssetV1 & { id: number }> {
+  await input.assertCommitAuthority?.()
   if (typeof navigator === 'undefined' || !navigator.locks?.request) fail(new SfProjectCopyText("/source_472e4c93fcb7420fb44490bb",'当前环境不支持跨标签页恢复锁'))
   const scope = await resolveScope({ scope: input.scope })
   const initial = await db.workCoverResponseBuffers.where('runId').equals(input.sourceRunId).first()
@@ -106,7 +108,7 @@ export async function repairSavedWorkCoverImageV1(input: {
         || source.contractJson !== frozen.source.ledger.contractJson || source.contractHash !== frozen.source.ledger.contractHash
         || source.projectionHash !== frozen.source.ledger.projectionHash) fail(new SfProjectCopyText("/source_028f3e1c25cb1fc3389a42da",'准备期间作品、草稿或原运行已变化'))
     }
-    let intent = await db.transaction('rw', tables(), async () => {
+    let intent = await db.transaction('rw', tables(), async transaction => {
       const buffer = await db.workCoverResponseBuffers.get(initial.id!)
       eligible(buffer, scope)
       if (buffer.localRepairJson !== frozen.buffer.localRepairJson || buffer.rawResponseHash !== initial.rawResponseHash) fail(new SfProjectCopyText("/source_3f1e8b73ac3a67daa04d714d",'恢复意图已由另一处修改'))
@@ -118,12 +120,13 @@ export async function repairSavedWorkCoverImageV1(input: {
         return priorIntent
       }
       await db.workCoverResponseBuffers.update(buffer.id, { localRepairJson: canonicalStringify(proposed) })
+      await input.assertCommitAuthority?.(transaction)
       return proposed
     })
     const contract = coverRepairContractV1(scope.projectId, await coverRepairBindingV1(descriptor))
     const contractHash = await hashCanonicalValue(contract)
     const changeIntent = async (next: WorkCoverLocalRepairIntentV1) => {
-      await db.transaction('rw', tables(), async () => {
+      await db.transaction('rw', tables(), async transaction => {
         const row = await db.workCoverResponseBuffers.get(initial.id!)
         if (!row || row.localRepairJson !== canonicalStringify(intent)) fail(new SfProjectCopyText("/source_daef7b4cd2b4f29eaeab1971",'恢复意图 CAS 失败'))
         eligible(row, scope)
@@ -131,6 +134,7 @@ export async function repairSavedWorkCoverImageV1(input: {
         await Dexie.Promise.resolve(assertFrozenInputs())
         if (intent.phase === 'reserved' && await db.agentRuns.where('workId').equals(scope.workId).filter(run => run.contractHash === contractHash).count()) fail(new SfProjectCopyText("/source_362e49a3ad2e9c633f6af1e0",'保留意图已有运行，创建结果待检查'))
         await db.workCoverResponseBuffers.update(initial.id!, { localRepairJson: canonicalStringify(next) })
+        await input.assertCommitAuthority?.(transaction)
       })
       intent = next
     }
@@ -170,7 +174,7 @@ export async function repairSavedWorkCoverImageV1(input: {
       ['tool-result', canonicalStringify(descriptor)], ['tool-result', canonicalStringify(candidate)]] as const) {
       await recordAgentRunArtifactV1({ scope, runId, artifactKind, content, stepId: STEP, attempt: 1 })
     }
-    return withAgentRunMutationLockV1(runId, () => db.transaction('rw', tables(), async () => {
+    return withAgentRunMutationLockV1(runId, () => db.transaction('rw', tables(), async transaction => {
       const buffer = await db.workCoverResponseBuffers.get(initial.id!)
       eligible(buffer, scope)
       if (buffer.localRepairJson !== canonicalStringify(intent) || buffer.rawResponseHash !== initial.rawResponseHash
@@ -213,6 +217,7 @@ export async function repairSavedWorkCoverImageV1(input: {
       await db.workCoverDrafts.update(input.draftId, { selectedAssetId: asset.id, revision: draft.revision + 1,
         pendingAdoptionJson: null, renderManifestHash: null, updatedAt: Date.now() })
       await db.workCoverResponseBuffers.update(initial.id!, { localRepairJson: canonicalStringify({ ...intent, phase: 'candidate-ready', assetId: asset.id }), payload: null })
+      await input.assertCommitAuthority?.(transaction)
       return asset
     }))
   })

@@ -529,7 +529,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
       selectedVol.id, undefined, locale,
     )
     reviewContext.current = { text: contextResult.text, locale, volumeId: selectedVol.id!, worldGroupId: selectedVol.worldGroupId ?? null }
-    return reviewChapterOutlines(reviewChapters, userQuestion, contextResult.text, locale)
+    return reviewChapterOutlines(reviewChapters, userQuestion, contextResult.text, undefined, locale)
   }
 
   const handleRewriteIssue = async (issue: ChapterReviewIssue, customSuggestion?: string): Promise<RewriteResult> => {
@@ -543,7 +543,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     const text = context.locale === locale ? context.text : (await buildOutlineAssembledContext(
       { kind: 'chapters', volumeId: context.volumeId }, context.worldGroupId, context.volumeId, undefined, locale,
     )).text
-    const result = await rewriteChapterOutline(reviewChapters, issue, text, customSuggestion, locale)
+    const result = await rewriteChapterOutline(reviewChapters, issue, text, customSuggestion, undefined, locale)
     return { ...result, target: frozenTarget }
   }
 
@@ -609,6 +609,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     {authorCommandError && <div role="alert" className="mb-2 p-2 text-sm text-error border border-error/30 rounded"><SfProjectMessage id="/source_0e41766930d208be9ae99bb0" params={{p0: (authorCommandError)}} /></div>}
     <fieldset className="contents" disabled={authorCommandPending}>
     <PanelLayout
+      project={project}
+      layoutKind="outline"
       mobileStack
       sidebar={sidebarContent}
       sidebarTitle={sfProjectCopy.text("/source_39b3c994bf5172650366548c")}

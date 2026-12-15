@@ -35,6 +35,47 @@ export interface ClientFeedback {
   followup?: { token: string }
   attachments?: FeedbackImage[]
 }
+export type FeedbackContents = Omit<ClientFeedback, 'id' | 'version' | 'followup'>
+export interface FeedbackFormFields {
+  title: string
+  description: string
+  expected: string
+  module: string
+  steps?: string
+  browser?: string
+  actual?: string
+  model?: string
+  requestType?: string
+  workflow?: string
+  workaround?: string
+  references?: string
+  extra?: string
+}
+
+export function buildFeedbackContents(kind: ClientFeedback['kind'], fields: FeedbackFormFields,
+  attachments: FeedbackImage[] = [], errors?: FailureEvent[]): FeedbackContents {
+  return {
+    kind, title: fields.title.trim(), description: fields.description.trim(),
+    steps: kind === 'bug' ? fields.steps?.trim() ?? '' : '', expected: fields.expected.trim(),
+    details: {
+      module: fields.module, browser: fields.browser ?? '', actual: fields.actual ?? '', model: fields.model ?? '',
+      requestType: kind === 'feature' ? fields.requestType ?? '功能改进' : '', workflow: fields.workflow ?? '',
+      workaround: fields.workaround ?? '', references: fields.references ?? '', extra: fields.extra ?? '',
+    },
+    client: clientMetadata(), ...(attachments.length ? { attachments } : {}),
+    ...(kind === 'bug' && errors ? { diagnostics: feedbackDiagnostics(errors) } : {}),
+  }
+}
+
+interface FeedbackSubmissionOptions {
+  signal?: AbortSignal
+  assertMaySend?: () => void
+  beforePost?: (wire: string) => Promise<void>
+}
+
+export class FeedbackSubmissionRejection extends Error {
+  constructor(readonly reason: 'credentials' | 'conflict' | 'rate-limit', message: string) { super(message) }
+}
 export function clientMetadata(): ClientMetadata {
   const ua = navigator.userAgent
   return {
@@ -47,12 +88,15 @@ export function feedbackDiagnostics(rows: FailureEvent[]): FailureEvent[] {
   return rows.map(row => parseFailureEvent(row)).filter((row): row is FailureEvent => !!row)
     .slice(-5).map(row => ({ ...row, frames: row.frames.slice(0, 3), build: safeFailureBuild(row.build) }))
 }
-export async function submitClientFeedback(body: ClientFeedback): Promise<string> {
+export async function submitClientFeedback(body: ClientFeedback, options?: FeedbackSubmissionOptions): Promise<string> {
+  options?.assertMaySend?.()
+  const signal = (timeout: number) => options?.signal
+    ? AbortSignal.any([options.signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout)
   let wire = feedbackWires.get(body)
   if (!wire) {
     wire = (async () => {
       if (body.details || body.attachments?.length || body.followup) {
-        const response = await fetch(CLIENT_SUPPORT_URL + '/capabilities', { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(2000) })
+        const response = await fetch(CLIENT_SUPPORT_URL + '/capabilities', { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: signal(2000) })
         const capabilities = response.ok ? await response.json() as { feedbackForm?: number; feedbackImages?: number; feedbackFollowup?: number } : null
         if (((body.details || body.attachments?.length) && capabilities?.feedbackForm !== 2) || (body.attachments?.length && capabilities?.feedbackImages !== 1)) throw new FeedbackError('formUnsupported')
         if (body.followup && capabilities?.feedbackFollowup !== 1) throw new FeedbackError('followupUnsupported')
@@ -65,10 +109,14 @@ export async function submitClientFeedback(body: ClientFeedback): Promise<string
   const negotiated = await wire.catch(error => { feedbackWires.delete(body); throw error })
   const prepared = { ...negotiated, ...(negotiated.diagnostics ? { diagnostics: negotiated.diagnostics.map(row => diagnosticWireError(row, true)) } : {}) }
   // Manual reports are sent once per click. An unknown outcome retains the same id on retry.
+  options?.assertMaySend?.()
   if (body.followup) await rememberFeedback(body.id, body.followup.token, body.title)
+  const wireBody = JSON.stringify(prepared)
+  await options?.beforePost?.(wireBody)
+  options?.assertMaySend?.()
   const response = await fetch(CLIENT_SUPPORT_URL + '/feedback', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
-    referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(15_000), body: JSON.stringify(prepared),
+    referrerPolicy: 'no-referrer', redirect: 'error', signal: signal(15_000), body: wireBody,
   })
   const result: unknown = await response.json().catch(() => null)
   if (response.ok && result && typeof result === 'object' && 'accepted' in result && result.accepted === true
@@ -80,9 +128,9 @@ export async function submitClientFeedback(body: ClientFeedback): Promise<string
     return body.id
   }
   const code = result && typeof result === 'object' && 'error' in result ? result.error : ''
-  if (code === 'REMOVE_CREDENTIALS') throw new FeedbackError('removeCredentials')
-  if (response.status === 429) throw new FeedbackError('rateLimited')
-  if (response.status === 409) throw new FeedbackError('receiptConflict')
+  if (code === 'REMOVE_CREDENTIALS') throw new FeedbackSubmissionRejection('credentials', '内容中可能包含密钥，请删除凭证后重新提交。')
+  if (response.status === 429) throw new FeedbackSubmissionRejection('rate-limit', '提交次数较多，请稍后重试；填写内容已保留。')
+  if (response.status === 409) throw new FeedbackSubmissionRejection('conflict', '回执与本次内容不一致，请修改内容后重新提交。')
   throw new FeedbackError('receiptMissing')
 }
 const feedbackWires = new WeakMap<ClientFeedback, Promise<ClientFeedback>>()

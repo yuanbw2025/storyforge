@@ -129,12 +129,15 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
         // The public Boolean confirm API intentionally does not expose this.
         const wantBackup = await open('confirm', {
           title: () => displayBackupSafety(getLang(), 'backupQuestion'),
-          message: () => displayBackupSafety(getLang(), 'backupDialogHelp'),
+          message: options.allowWithoutBackup
+            ? '建议先下载备份。选择「不备份，继续」会按你的确认继续。关闭此窗口将取消当前操作。'
+            : () => displayBackupSafety(getLang(), 'backupDialogHelp'),
           confirmText: () => displayBackupSafety(getLang(), 'backupNow'),
-          cancelText: () => displayBackupSafety(getLang(), 'backedUpContinue'),
+          cancelText: options.allowWithoutBackup ? '不备份，继续' : () => displayBackupSafety(getLang(), 'backedUpContinue'),
         })
         if (wantBackup === true) return 'proceed-backup-now'
-        return wantBackup === false ? 'proceed-already-backed-up' : 'cancel'
+        if (wantBackup !== false) return 'cancel'
+        return options.allowWithoutBackup ? 'proceed-without-backup' : 'proceed-already-backed-up'
       },
       confirm: api.confirm,
     })

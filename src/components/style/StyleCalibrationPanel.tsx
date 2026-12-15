@@ -1,22 +1,13 @@
-import { useTranslation } from '../../i18n'
-import { useProjectMessageState as useReadinessErrorState, preserveProjectUiMessage as preserveReadinessMessage, projectUiMessageParameter as readinessErrorParameter } from '../../i18n/project-message-state'
-import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
-import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
-import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
-import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
+import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
+import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
+import { ProjectCopyText as ReadinessUiText } from '../../i18n/project-copy-value'
+import { getProjectCopy as getReadinessUiCopy } from '../../i18n/project-copy-browser'
+import { useProjectMessageState as useReadinessErrorState, preserveProjectUiMessage as preserveReadinessMessage, projectUiMessageParameter as readinessErrorParameter } from '../../i18n/project-message-state'
+import { useTranslation } from '../../i18n'
 import { useState } from 'react'
 import { Check, Loader2, MessageSquareText, Save, Sparkles, Wrench } from 'lucide-react'
-import { buildStyleCalibrationPrompt } from '../../lib/ai/adapters/style-adapter'
-import { resolveRequestConfig } from '../../lib/ai/client'
-import { executeRegisteredAIEntryV1 } from '../../lib/agent/formal-ai-entry'
-import { getAIConfigRequiredCopy, isAIConfigReady } from '../../lib/ai/config-readiness'
-import {
-  formatStyleCalibrationFeedback,
-  formatStyleFewShotPairs,
-  parseStyleCalibrationFeedback,
-  parseStyleRevisionPairs,
-} from '../../lib/style/style-learning'
+import { prepareStyleCalibrationPreviewV1, runStyleCalibrationPreviewV1 } from '../../lib/style/calibration-preview'
 import type { StyleCalibrationVerdict, UserStyleProfile } from '../../lib/types/user-style'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useUserStyleStore } from '../../stores/user-style'
@@ -48,29 +39,12 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
 
   const generate = async () => {
     if (!sourceText.trim() || running) return
-    const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'style.calibrate' }).config
-    if (!isAIConfigReady(effectiveConfig)) {
-      setError(getAIConfigRequiredCopy(effectiveConfig))
-      return
-    }
     setRunning(true)
     setError('')
     try {
-      const messages = buildStyleCalibrationPrompt({
-        profile: profile.profile,
-        revisionPairs: formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs), undefined, lang),
-        calibrationFeedback: formatStyleCalibrationFeedback(parseStyleCalibrationFeedback(profile.calibrationFeedback), undefined, lang),
-        sourceText: sourceText.trim(),
-      }, { locale: lang })
-      const output = await executeRegisteredAIEntryV1('style.calibration.preview', messages, aiConfig, {
-        category: 'style.calibrate',
-        projectId,
-      })
-      if (!output.trim()) {
-        setError(new ReadinessUiText("/source_d07e0d70251f3c30029ced54", 'AI 未返回校准稿，请重试。'))
-        return
-      }
-      setResultText(output.trim())
+      const messages = prepareStyleCalibrationPreviewV1(profile, sourceText)
+      const output = await runStyleCalibrationPreviewV1({ messages, projectId, config: aiConfig })
+      setResultText(output.draft)
     } catch (generateError) {
       console.error('[StyleCalibration] 生成失败:', generateError)
       setError(preserveReadinessMessage(generateError, generateError instanceof Error ? generateError.message : new ReadinessUiText("/source_7f5c47a5f4483ad5a00cb7ec", '生成失败，请重试。')))

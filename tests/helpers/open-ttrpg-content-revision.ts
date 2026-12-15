@@ -1,15 +1,21 @@
 /** Isolated governed production with a genuine downstream parser failure.
  * All three model outputs below are fixtures; no provider or author data. */
 import { db } from '../../src/lib/db/schema'
-import { openProductionFixtureV1 } from './open-ttrpg-production'
+import { openProductionFixtureV1, openProductionFromBriefV1 } from './open-ttrpg-production'
 import { openProductionCompilerFixtureV1 } from './open-ttrpg-production-artifacts'
 import { executeProductProductionCommand } from '../../src/lib/product-production/commands'
 import { createConfiguredProductProductionExecutorV1, type ProductionTextRunnerV1 } from '../../src/lib/product-production/production-executor'
 import { runProductProductionUntilBlockedV1 } from '../../src/lib/product-production/scheduler'
 import { CONTEXT_SOURCE_BY_KEY } from '../../src/lib/registry/context-sources'
 
-export async function openContentRevisionFixtureV1(options: { pause?: boolean; legacyNoDispatch?: boolean; situationFailure?: boolean } = {}) {
-  const f = await openProductionFixtureV1(), { brief, scope, productionId } = f
+export async function openContentRevisionFixtureV1(options: {
+  pause?: boolean
+  legacyNoDispatch?: boolean
+  situationFailure?: boolean
+  authored?: Parameters<typeof openProductionFromBriefV1>[0]
+} = {}) {
+  const f = options.authored ? await openProductionFromBriefV1(options.authored) : await openProductionFixtureV1()
+  const { brief, scope, productionId } = f
   Object.assign(brief.productionBudget, { maximumModelCalls: 16, maximumInputTokens: 384000,
     maximumOutputTokens: 120000, maximumDurationMs: 3600000, maximumMediaCalls: 0 })
   const data = await openProductionCompilerFixtureV1(true, { brief, scope, productionId })

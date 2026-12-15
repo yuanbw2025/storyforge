@@ -1,6 +1,6 @@
 import { useTranslation } from '../../i18n'
-import { characterUiTranslator, characterUiFailureText, characterRoleLabel, characterMoralLabel, characterAxesSummary, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
-import { characterDimensionLabel, characterAuthoringTranslator } from '../../i18n/character-authoring'
+import { characterUiTranslator, characterUiFailureText, characterRoleLabel, characterMoralLabel, CharacterUiGuardErrorV1 } from '../../i18n/character-ui'
+import { characterAuthoringTranslator } from '../../i18n/character-authoring'
 import { masterCandidateLabelV1 } from '../../i18n/master-candidate-label'
 import type { AuthorSaveFailure } from '../../i18n/author-save'
 import MasterFailure from '../agent/MasterFailure'
@@ -23,7 +23,7 @@ import CharacterDimensionPicker from './CharacterDimensionPicker'
 import { CHARACTER_DIMENSIONS, type CharacterDimensionKey } from '../../lib/character/character-dimensions'
 import CharacterAxesPicker from './CharacterAxesPicker'
 import CharacterDetailCard from './CharacterDetailCard'
-import { formatCharacterGenerationRequestV1, parseCharacterCandidateDraft } from '../../lib/agent/character-copilot'
+import { buildCharacterGenerationRequestV1, parseCharacterCandidateDraft } from '../../lib/agent/character-copilot'
 import {
   filterCharactersByRoleWeight,
 } from '../../lib/character/character-axes'
@@ -147,32 +147,9 @@ export default function CharacterPanel({ project, view = 'generator', initialCha
   }
 
   const handleAIGenerate = async () => {
-    setActionError(null)
-    // 统计阵容缺口
-    const weightCounts: Record<CharacterRoleWeight, number> = {
-      main: 0, secondary: 0, npc: 0, extra: 0,
-    }
-    characters.forEach(c => { weightCounts[c.roleWeight]++ })
-    const rosterGap = t('generation_roster', Object.fromEntries(Object.entries(weightCounts).map(([key, value]) => [key, String(value)])))
-    const existing = characters.map(c =>
-      t('generation_rosterItem', { name: c.name, axes: characterAxesSummary(lang, c) }),
-    ).join(lang === 'zh-CN' ? '、' : ', ')
-    // B：维度指令——始终告诉 AI 要设计哪些维度(基础提示词只覆盖老字段,新维度靠这里点名才会生成)。
-    // 全选→"完整设计全部"；部分→"只设计这些、其余留空"。走 CHARACTER_DIMENSIONS 单源,不动脆弱的基础模板。
-    const allKeys = CHARACTER_DIMENSIONS.map(d => d.key)
-    const selectedLabels = CHARACTER_DIMENSIONS.filter(d => genDims.has(d.key)).map(d => characterDimensionLabel(lang, d.key)).join(lang === 'zh-CN' ? '、' : ', ')
-    const dimInstruction = genDims.size === 0
-      ? ''
-      : genDims.size < allKeys.length
-        ? t('generation_partialDimensions', { labels: selectedLabels })
-        : t('generation_allDimensions', { labels: selectedLabels })
     if (project.enableMultiWorld && (worldFilter === 'cross' || activeGroupId == null)) return
-    const enrichedHint = [hint, rosterGap, dimInstruction, t('generation_existing', { characters: existing || t('generation_none') })]
-      .filter(Boolean)
-      .join('\n')
-    const request = formatCharacterGenerationRequestV1({
-      hint: enrichedHint,
-    }, lang)
+    setActionError(null)
+    const request = buildCharacterGenerationRequestV1({ hint, characters, dimensions: genDims }, lang)
     await copilot.submitTargetedRequest(request, {
       agentId: 'character',
       skillId: 'character.create',

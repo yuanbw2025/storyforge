@@ -6,10 +6,8 @@ import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectC
 import {useEffect, useState} from 'react'
 import {liveQuery} from 'dexie'
 import type {WorkspaceScope} from '../../lib/types'
-import {readProductProductionDetailsV1} from '../../lib/product-production/service'
-import {parseProductProductionBriefV3} from '../../lib/product-production/contracts'
-import {parseProductProductionSourcePlanV1} from '../../lib/product-production/source-contracts'
-import {readChatConsultationProductionEvidenceV1, type ChatConsultationProductionEvidenceV1} from '../../lib/character-interaction/consultation-harness'
+import {readSavedChatConsultationEvidenceV1} from '../../lib/character-interaction/consultation-evidence'
+import type {ChatConsultationProductionEvidenceV1} from '../../lib/character-interaction/consultation-harness'
 
 /** Author-only inspection of the saved production, never current draft provenance inferred as frozen evidence. */
 export default function ConsultationEvidence({scope, productionId}: {scope: WorkspaceScope; productionId: number}) {
@@ -21,12 +19,8 @@ export default function ConsultationEvidence({scope, productionId}: {scope: Work
   const [error, setError] = useSfProjectMessageState('')
   useEffect(() => {
     setResult(null); setError('')
-    const subscription = liveQuery(async () => {
-      const details = await readProductProductionDetailsV1(scope, productionId, ['character-interaction'])
-      if (!details.brief) return null
-      const brief = parseProductProductionBriefV3(details.brief.briefJson), source = await parseProductProductionSourcePlanV1(details.brief)
-      return {total: source.consultationContextManifests.length, rows: await readChatConsultationProductionEvidenceV1(scope, brief, source.consultationContextManifests)}
-    }).subscribe({next: setResult, error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string"))})
+    const subscription = liveQuery(() => readSavedChatConsultationEvidenceV1(scope, productionId))
+      .subscribe({next: setResult, error: cause => setError(preserveSfProjectMessage(cause, String(cause), "string"))})
     return () => subscription.unsubscribe()
   }, [scope, productionId, setError])
   if (!result && !error) return null

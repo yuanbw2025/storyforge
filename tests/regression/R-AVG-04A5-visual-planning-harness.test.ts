@@ -4,6 +4,7 @@ import { db } from '../../src/lib/db/schema'
 import { scopeTransactionTables } from '../../src/lib/workspace/scope'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import * as readiness from '../../src/lib/avg/visual-planning-brief'
+import { seedCurrentProductWorld } from '../helpers/current-product-world'
 import { avgVisualPlanningFixtureV4 } from '../helpers/avg-visual-planning-fixture'
 import { avgProfessionalFamilyScopeFixtureV4 } from '../helpers/avg-professional-family-scope-fixture'
 import { resolveConfiguredTextCapabilityV1 } from '../../src/lib/product-production/capabilities'
@@ -81,7 +82,7 @@ beforeEach(async () => {
 })
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); db.close() })
 
-async function setup(options: { processing?:boolean;secondImage?:boolean; fenced?:boolean; malformed?: boolean; wrongBinding?: boolean; visualShape?: 'combined-schema-key' | 'string-palette' | 'extra-root-fields'; unknown?: boolean; reference?: 'valid' | 'missing' | 'tampered'; image?: 'valid' | 'unknown' | 'malformed' | 'corrupt-json' | 'busy' } = {}) {
+async function setup(options: { sourceReleaseId?: number; processing?:boolean;secondImage?:boolean; fenced?:boolean; malformed?: boolean; wrongBinding?: boolean; visualShape?: 'combined-schema-key' | 'string-palette' | 'extra-root-fields'; unknown?: boolean; reference?: 'valid' | 'missing' | 'tampered'; image?: 'valid' | 'unknown' | 'malformed' | 'corrupt-json' | 'busy' } = {}) {
   vi.stubEnv('VITE_STORYFORGE_AVG_MEDIA_PRODUCTION', '1')
   const imageBytes = await deterministicRegionMapPngV1({ width: 576, height: 324, palette: ['#18213b', '#39506b', '#c8dce8'] })
   const view = new Uint8Array(imageBytes); let binary = ''
@@ -94,7 +95,7 @@ async function setup(options: { processing?:boolean;secondImage?:boolean; fenced
       { headers: { 'content-type': 'application/json', 'x-request-id': 'controlled-v4-image' } })
   })
   vi.stubGlobal('fetch', imageFetcher)
-  const fixture = await avgVisualPlanningFixtureV4(), { owner, source } = fixture
+  const fixture = await avgVisualPlanningFixtureV4('evidence', options.sourceReleaseId), { owner, source } = fixture
   const brief = structuredClone(fixture.brief)
   if (brief.avgVisualPlanning?.scope.version !== 1) throw new Error('V4 fixture must retain its V1 visual scope')
   if(options.secondImage){
@@ -215,9 +216,9 @@ async function sources(s: Setup) {
 
 /** Actual producer/adoption chain; only browser image decoding is unavailable
  * in jsdom. Controlled observations below never stand for human art review. */
-async function generatedImage(reference?:'valid') {
+async function generatedImage(reference?:'valid', sourceReleaseId?: number) {
   vi.spyOn(imageDecoder, 'inspectAvgImageBytesV1').mockResolvedValue({ width: 576, height: 324, hasAlpha: false })
-  const s = await setup({ image: 'valid',reference }); await sources(s); await run(s)
+  const s = await setup({ image: 'valid', reference, sourceReleaseId }); await sources(s); await run(s)
   await adopt(s, await stage(s, 'avg.media.visual-bible', s.bible)); await run(s)
   await adopt(s, await stage(s, `avg.media.environment-brief.${s.media.subjectKey}`, s.media))
   await cycle(s); await cycle(s)
@@ -988,7 +989,11 @@ describe('AVG V4 actual visual planning Harness and explicit author boundary', (
 
   describe('explicit V4 image to new zero-provider author-stage handoff',()=>{
     let generated:Awaited<ReturnType<typeof generatedImage>>
-    beforeEach(async()=>{generated=await generatedImage('valid');await adoptedImageStage(generated)})
+    beforeEach(async () => {
+      const world = await seedCurrentProductWorld('视觉小说独立来源')
+      generated = await generatedImage('valid', world.release.id!)
+      await adoptedImageStage(generated)
+    })
     async function continuation(frozen=false){
       const {s}=generated
       if(frozen)await run(s)
@@ -1071,8 +1076,22 @@ describe('AVG V4 actual visual planning Harness and explicit author boundary', (
       expect(s.runText).toHaveBeenCalledTimes(2);expect(s.imageFetcher).toHaveBeenCalledTimes(1)
     },60_000)
     it.each([false,true])('explicitly prepares, starts and adopts a new offline image-preserving Preview after frozen=%s',async frozen=>{
-      const {s,raw}=generated,input=await continuation(frozen),old=await current(s),oldRaw=await db.productBuildArtifacts.get(raw.id!)
-      const beforeRuns=await db.agentRuns.where('productBuildId').equals(s.buildId).count(),details=await prepareAvgAssemblyBriefV1(input)
+      const {s,raw}=generated
+      await continuation(frozen)
+      const old=await current(s),oldRaw=await db.productBuildArtifacts.get(raw.id!)
+      const beforeRuns=await db.agentRuns.where('productBuildId').equals(s.buildId).count()
+      const owner = await resolveWorkspaceOwnership(s.scope.projectId)
+      const auth = { ...await prepareMcpGrant('workspace-author', s.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 25_000 }
+      const retain = { productionId: s.productionId, buildId: s.buildId, buildRevision: old.stateRevision,
+        expectedRevision: (await readMcpAvgDraft(owner)).summary.expectedRevision, previewHash: old.previewHash || null, requestKey: 'retain-verified-professional-stage' }
+      await expect(previewMcpAvgVisualRetention(owner, { ...retain, previewHash: 'f'.repeat(64) })).rejects.toThrow()
+      const review = await previewMcpAvgVisualRetention(owner, retain)
+      expect(review.review.retainedStageImages).toMatchObject({ buildNumber: old.buildNumber, preparesBrief: true, images: [expect.any(Object)] })
+      const receipt = await retainMcpAvgVisualStage(owner, auth, retain, retain.requestKey, review.expectedHash)
+      expect(await recoverMcpAvgVisualRetention(owner, retain.requestKey)).toEqual(receipt)
+      expect(receipt.budget).toMatchObject({ maximumMediaCalls: 0, maximumModelCalls: 0 })
+      const details = await readProductProductionDetailsV1(s.scope, s.productionId, ['avg'])
+      expect(details.brief!.briefHash).toBe(receipt.briefHash)
       expect(details.production.status).toBe('brief-ready');expect(details.build!.id).toBe(s.buildId)
       expect(details.brief!.status).toBe('draft')
       const brief=parseProductProductionBriefV3(details.brief!.briefJson)
@@ -2763,3 +2782,7 @@ describe('AVG V4 actual visual planning Harness and explicit author boundary', (
     },60_000)
   })
 })
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { readMcpAvgDraft } from '../../src/lib/storyforge-mcp/avg-authoring'
+import { previewMcpAvgVisualRetention, recoverMcpAvgVisualRetention, retainMcpAvgVisualStage } from '../../src/lib/storyforge-mcp/avg-visual-preparation'

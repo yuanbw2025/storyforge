@@ -320,16 +320,14 @@ describe('SFQA-035 · every registered adoption update checks references', () =>
       // adoption has no write transaction locking the referenced parent.
       if (!holdsWriteLock) await removal
     }
-    const add = db.chapters.add.bind(db.chapters)
-    vi.spyOn(db.chapters, 'add').mockImplementation((row, key) => Dexie.Promise.resolve().then(async () => {
-      await deleteParentAtBoundary()
-      return add(row, key)
-    }))
-    const update = db.chapters.update.bind(db.chapters)
-    vi.spyOn(db.chapters, 'update').mockImplementation((key, changes) => Dexie.Promise.resolve().then(async () => {
-      await deleteParentAtBoundary()
-      return update(key, changes)
-    }))
+    const prototype = Object.getPrototypeOf(db.chapters) as typeof db.chapters
+    const { add, update } = prototype
+    vi.spyOn(prototype, 'add').mockImplementation(function (this: typeof db.chapters, ...args: Parameters<typeof add>) {
+      return this.name !== 'chapters' ? add.apply(this, args) : Dexie.Promise.resolve(deleteParentAtBoundary()).then(() => add.apply(this, args))
+    })
+    vi.spyOn(prototype, 'update').mockImplementation(function (this: typeof db.chapters, ...args: Parameters<typeof update>) {
+      return this.name !== 'chapters' ? update.apply(this, args) : Dexie.Promise.resolve(deleteParentAtBoundary()).then(() => update.apply(this, args))
+    })
     const result = writer === 'add'
       ? await adopt({ projectId: f.a.scope.projectId, scope: f.a.scope, target: 'chapters', mode: 'add',
         data: { outlineNodeId: f.ownOutlineId, title: 'concurrent child' } })
@@ -346,18 +344,20 @@ describe('SFQA-035 · every registered adoption update checks references', () =>
     let removal: Promise<void> | undefined
     let started = false
     const affected: number[] = []
-    const update = db.chapters.update.bind(db.chapters)
-    vi.spyOn(db.chapters, 'update').mockImplementation((key, changes) => Dexie.Promise.resolve().then(async () => {
+    const prototype = Object.getPrototypeOf(db.chapters) as typeof db.chapters
+    const update = prototype.update
+    vi.spyOn(prototype, 'update').mockImplementation(async function (this: typeof db.chapters, key, changes) {
+      if (this.name !== 'chapters') return update.call(this, key, changes)
       if (key === f.chapter.id && !started) {
         started = true
         const holdsWriteLock = Dexie.currentTransaction?.mode === 'readwrite'
         removal = Dexie.ignoreTransaction(() => cascadeDeleteChapterRecords([f.chapter.id!]))
         if (!holdsWriteLock) await removal
       }
-      const count = await update(key, changes)
+      const count = await update.call(this, key, changes)
       affected.push(count)
       return count
-    }))
+    })
     const result = await adopt({ projectId: f.a.scope.projectId, scope: f.a.scope, target: 'chapters', recordId: f.chapter.id!,
       mode: 'replace', data: { title: 'linearized author edit' } })
     await removal
@@ -374,7 +374,12 @@ describe('SFQA-035 · every registered adoption update checks references', () =>
       status: 'verified' as const, generatedBy: 'system-rollup' as const, createdAt: 1, updatedAt: 1,
     }, { owner: 'work' }))
     const before = { chapter: await db.chapters.get(f.chapter.id!), summary: await db.narrativeSummaryNodes.get(summaryId) }
-    vi.spyOn(db.narrativeSummaryNodes, 'update').mockRejectedValueOnce(new Error('synthetic summary write failure'))
+    const prototype = Object.getPrototypeOf(db.narrativeSummaryNodes) as typeof db.narrativeSummaryNodes
+    const update = prototype.update
+    vi.spyOn(prototype, 'update').mockImplementation(function (this: typeof db.narrativeSummaryNodes, ...args: Parameters<typeof update>) {
+      if (this.name === 'narrativeSummaryNodes') throw new Error('synthetic summary write failure')
+      return update.apply(this, args)
+    })
     await expect(writeChapter(f, writer, { content: '<p>synthetic changed prose</p>', wordCount: 7,
       outlineNodeId: f.ownOutlineId })).rejects.toThrow('synthetic summary write failure')
     expect({ chapter: await db.chapters.get(f.chapter.id!), summary: await db.narrativeSummaryNodes.get(summaryId) }).toEqual(before)

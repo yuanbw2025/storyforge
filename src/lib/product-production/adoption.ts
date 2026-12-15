@@ -1033,7 +1033,9 @@ export async function publishProductProductionBuild(input: {
   command: PublishCommandV1
   label?: string
   creatorReleaseAuthorization?: TextOpenWorldCreatorReleaseAuthorizationV1
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ProductProductionPublishReceiptV1> {
+  const assertCommitAuthority = input.assertCommitAuthority
   input = structuredClone({
     scope: { projectId: input.scope.projectId, worldId: input.scope.worldId, workId: input.scope.workId },
     productionId: input.productionId,
@@ -1220,6 +1222,7 @@ export async function publishProductProductionBuild(input: {
     ), async () => {
       const verified = prepared
       transactionStage = 'cas-authorities'
+      if (assertCommitAuthority) await assertCommitAuthority()
       await assertProductBuildTerminalReadSetUnchangedV1({
         readSet: verified.terminalVerification.casReadSet,
       })
@@ -1284,6 +1287,7 @@ export async function publishProductProductionBuild(input: {
       await db.productProductionCommands.update(claimId, {
         status: 'succeeded', resultJson: canonicalProductProductionJsonV2(receipt), completedAt: now,
       })
+      if (assertCommitAuthority) await assertCommitAuthority()
       return receipt
     })
   } catch (cause) {

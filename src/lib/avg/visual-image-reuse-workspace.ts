@@ -1,9 +1,8 @@
-import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgPendingVisualWorldSourceV4 } from './visual-pending-source'
 import type { ProductProductionBriefV3,WorkspaceScope } from '../types'
 import { readProductProductionDetailsV1 } from '../product-production/service'
-import { executeProductProductionCommand } from '../product-production/commands'
+import { commitAvgVisualBriefV1, type AvgVisualBriefAuthorityV1 } from './visual-brief-update'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import { avgVisualPlanningExecutionReadyV4 } from './visual-planning-brief'
@@ -39,7 +38,11 @@ export async function assertAvgVisualRawReuseSourcesV4(scope:WorkspaceScope,prod
 /** Explicit reviewable source selection; no provider resolution, Run or old
  * author approval is copied. Empty selection clears only this new field. */
 export async function prepareAvgVisualRawReuseV4(input:{scope:WorkspaceScope;productionId:number;expectedBriefHash:string;
-  expectedDraftRevision:number;expectedBuildId:number;expectedBuildRevision:number;sources:AvgVisualRawReuseSourceV4[]}){
+  expectedDraftRevision:number;expectedBuildId:number;expectedBuildRevision:number;sources:AvgVisualRawReuseSourceV4[]}, authority?: AvgVisualBriefAuthorityV1){
+  return commitAvgVisualBriefV1(input, await previewAvgVisualRawReuseV4(input), authority)
+}
+
+export async function previewAvgVisualRawReuseV4(input:Parameters<typeof prepareAvgVisualRawReuseV4>[0]){
   const details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),build=details.build
   const brief=details.brief?parseProductProductionBriefV3(details.brief.briefJson):null,draft=await readAvgDraftV1(input.scope)
   if(!avgVisualPlanningExecutionReadyV4()||brief?.avgVisualPlanning?.version!==4||!build||build.id!==input.expectedBuildId||build.stateRevision!==input.expectedBuildRevision
@@ -60,11 +63,7 @@ export async function prepareAvgVisualRawReuseV4(input:{scope:WorkspaceScope;pro
   const latest=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),currentDraft=await readAvgDraftV1(input.scope)
   if(currentDraft.revision!==draft.revision||!same(latest.build,build)||latest.production.stateRevision!==details.production.stateRevision
     ||latest.brief?.briefHash!==input.expectedBriefHash)throw new SfProjectCopyError("/source_b8e5c26cbc617b2983badea6", '[avg-visual-raw-reuse] 核对期间方案或草稿已变化')
-  if(same(parsed,brief))return latest
-  const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
-    commandId:`avg.visual.raw-reuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})
-  if(!receipt.ok)throw productionCommandError(receipt)
-  return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
+  return { details: latest, draft, parsed, unchanged: same(parsed,brief), prefix: 'avg.visual.raw-reuse.' }
 }
 
 /** V5 source identity and all model/provider cost claims remain historical.
@@ -87,7 +86,11 @@ export async function assertAvgVisualRawReuseSourcesV5(scope:WorkspaceScope,prod
 }
 
 export async function prepareAvgVisualRawReuseV5(input:{scope:WorkspaceScope;productionId:number;expectedBriefHash:string;
-  expectedDraftRevision:number;expectedBuildId:number;expectedBuildRevision:number;sources:AvgVisualRawReuseSourceV5[]}){
+  expectedDraftRevision:number;expectedBuildId:number;expectedBuildRevision:number;sources:AvgVisualRawReuseSourceV5[]}, authority?: AvgVisualBriefAuthorityV1){
+  return commitAvgVisualBriefV1(input, await previewAvgVisualRawReuseV5(input), authority)
+}
+
+export async function previewAvgVisualRawReuseV5(input:Parameters<typeof prepareAvgVisualRawReuseV5>[0]){
   const details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),build=details.build
   const brief=details.brief?parseProductProductionBriefV3(details.brief.briefJson):null,draft=await readAvgDraftV1(input.scope)
   if(!avgVisualPlanningExecutionReadyV5()||brief?.avgVisualPlanning?.version!==5||!build||build.id!==input.expectedBuildId||build.stateRevision!==input.expectedBuildRevision
@@ -110,9 +113,5 @@ export async function prepareAvgVisualRawReuseV5(input:{scope:WorkspaceScope;pro
   const latest=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),currentDraft=await readAvgDraftV1(input.scope)
   if(currentDraft.revision!==draft.revision||!same(latest.build,build)||latest.production.stateRevision!==details.production.stateRevision
     ||latest.brief?.briefHash!==input.expectedBriefHash)throw new SfProjectCopyError("/source_9506a5787b3ab42cc55ebb01", '[avg-visual-raw-reuse] V5 来源核对期间方案或草稿已变化')
-  if(same(parsed,brief))return latest
-  const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
-    commandId:`avg.visual.v5-raw-reuse.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})
-  if(!receipt.ok)throw productionCommandError(receipt)
-  return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
+  return { details: latest, draft, parsed, unchanged: same(parsed,brief), prefix: 'avg.visual.v5-raw-reuse.' }
 }

@@ -18,7 +18,7 @@ export async function remapTemporalFactCharacterRefs(args: {
   fromCharacterId: number
   toCharacterId?: number
   toName?: string
-}): Promise<{ touched: number }> {
+}, inspect?: (row: TemporalFact, fields: string[]) => void): Promise<{ touched: number }> {
   const rows = await db.temporalFacts.where('projectId').equals(args.projectId).toArray()
   let touched = 0
   for (const fact of rows) {
@@ -45,7 +45,8 @@ export async function remapTemporalFactCharacterRefs(args: {
       patch.status = markReviewStatus(fact.status, 'source-missing')
     }
     patch.updatedAt = now()
-    await db.temporalFacts.update(fact.id, patch)
+    if (inspect) inspect(fact, Object.keys(patch))
+    else await db.temporalFacts.update(fact.id, patch)
     touched++
   }
   return { touched }

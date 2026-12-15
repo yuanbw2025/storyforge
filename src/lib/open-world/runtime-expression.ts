@@ -4,7 +4,7 @@ import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sf
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertTextOpenWorldSessionNewWorkV1 } from './source-admission'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
-import { createAgentRunCheckpointV1 } from '../agent/run/checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import {
   appendAgentRunEventV1,
   appendRuntimeCandidateAdoptedV1,
@@ -352,6 +352,40 @@ async function append(
   } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
+function presentationFromCandidate(candidate: RuntimeExpressionCandidateV1): TextOpenWorldRuntimeExpressionPresentationV1 {
+  return {
+    version: 1, source: 'ai-candidate', status: 'generated', commandId: candidate.commandId, receiptHash: candidate.receiptHash,
+    kind: candidate.kind, text: candidate.text, dialogue: '', evidenceEventSequences: [...candidate.evidenceEventSequences],
+    assertedReferences: structuredClone(candidate.assertedReferences), baseSequence: candidate.baseSequence, candidateHash: candidate.candidateHash,
+    contextManifestHash: candidate.contextManifestHash, runId: candidate.runId,
+  }
+}
+
+export async function readTextOpenWorldRuntimeExpressionPresentationV1(input: {
+  scope: WorkspaceScope
+  productRuntimeSessionId: number
+  runId: number
+}) {
+  const verified = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
+  if (!verified || verified.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId
+    || verified.snapshot.projection.state !== 'completed' || !verified.snapshot.projection.terminalReceiptHash) return undefined
+  const candidate = record(verified.resumePayload, '结果演绎检查点') as unknown as RuntimeExpressionCandidateV1
+  const { candidateHash, contextManifestHash, ...body } = candidate
+  const step = verified.snapshot.projection.steps[TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1]
+  const binding = verified.snapshot.contract.version === 3 ? verified.snapshot.contract.scope.runtime : undefined
+  const manifest = verified.snapshot.events.some(event => event.type === 'context.assembled'
+    && event.payload.stepId === TEXT_OPEN_WORLD_RUNTIME_EXPRESSION_STEP_ID_V1 && event.payload.manifestHash === contextManifestHash)
+  if (!binding || candidate.schema !== 'storyforge.text-open-world.runtime-expression-candidate' || candidate.version !== 1 || candidate.portable !== false
+    || candidate.runId !== input.runId || candidate.productRuntimeSessionId !== input.productRuntimeSessionId
+    || candidate.baseSequence !== binding.baseSequence || candidate.releaseHash !== binding.releaseHash
+    || candidate.stateHash !== binding.stateHash || candidate.visibilityHash !== binding.visibilityHash
+    || step?.candidateHash !== candidateHash || !manifest
+    || await hashCanonicalValue(body) !== candidateHash) return undefined
+  const receipt = await readTextOpenWorldFeedbackV1({ sessionId: input.productRuntimeSessionId, commandId: candidate.commandId })
+  if (candidate.receiptHash !== receipt.receiptHash) return undefined
+  return presentationFromCandidate(candidate)
+}
+
 export async function generateTextOpenWorldRuntimeExpressionV1(input: {
   locale?: LangCode
   scope: WorkspaceScope
@@ -361,6 +395,7 @@ export async function generateTextOpenWorldRuntimeExpressionV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
+  assertBeforeModel?: (actual: AIConfig) => Promise<void>
 }): Promise<TextOpenWorldRuntimeExpressionPresentationV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }), receipt: structuredClone(input.receipt) }
   const locale = input.locale ?? 'zh-CN'
@@ -445,6 +480,10 @@ export async function generateTextOpenWorldRuntimeExpressionV1(input: {
           aiConfig: input.aiConfig!,
           projectId: input.scope.projectId,
           signal: input.signal,
+          assertBeforeModel: input.assertBeforeModel && (async actual => {
+            await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: contract.scope })
+            await input.assertBeforeModel!(actual)
+          }),
         })
     providerResponseObserved = true
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'model.responded', {
@@ -563,22 +602,7 @@ export async function generateTextOpenWorldRuntimeExpressionV1(input: {
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'verification.accepted', {
       receiptHash: receipt.receiptHash,
     })
-    return {
-      version: 1,
-      source: 'ai-candidate',
-      status: 'generated',
-      commandId: candidate.commandId,
-      receiptHash: candidate.receiptHash,
-      kind: candidate.kind,
-      text: candidate.text,
-      dialogue: '',
-      evidenceEventSequences: [...candidate.evidenceEventSequences],
-      assertedReferences: structuredClone(candidate.assertedReferences),
-      baseSequence: candidate.baseSequence,
-      candidateHash,
-      contextManifestHash: candidate.contextManifestHash,
-      runId: snapshot.run.id,
-    }
+    return presentationFromCandidate(candidate)
   } catch (error) {
     const { failTextOpenWorldRuntimeAIRunV1 } = await import('./runtime-ai-resilience')
     throw await failTextOpenWorldRuntimeAIRunV1({

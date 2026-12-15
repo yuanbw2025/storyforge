@@ -2,8 +2,9 @@ import { getLang } from '../i18n'
 import { projectCopyTranslator } from '../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
-import Dexie, { type Transaction } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
+import { documentReferenceTitleV1 } from '../lib/import/dedup'
 import type { Reference, CreateReferenceInput, ReferenceChunkAnalysis, WorkspaceScope, ImportSession } from '../lib/types'
 import {
   deleteReferenceWithAnalysis,
@@ -14,9 +15,19 @@ import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinat
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../lib/authoring/local-save-evidence'
 import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequestV1 } from '../lib/authoring/record-text-save-evidence'
 
+interface ReferenceAuthorUpdateOptions {
+  scope?: WorkspaceScope
+  expected?: Partial<Reference>
+  review?: {
+    tables: Table[]
+    assertBeforeChange: (reference: Reference, transaction: Transaction) => Promise<void>
+    recordChange: (reference: Reference, transaction: Transaction) => Promise<void>
+  }
+}
+
 interface ReferenceAuthorUpdateV1 {
-  (id: number, data: Partial<Reference>, options?: { scope?: WorkspaceScope; expected?: Partial<Reference> }): Promise<void>
-  (id: number, data: Partial<Reference>, options: { scope: WorkspaceScope; expected?: Partial<Reference>; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
+  (id: number, data: Partial<Reference>, options?: ReferenceAuthorUpdateOptions): Promise<void>
+  (id: number, data: Partial<Reference>, options: ReferenceAuthorUpdateOptions & { scope: WorkspaceScope; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
 }
 const authorFields = new Set(['title', 'author', 'type', 'note', 'url'])
 const sameWork = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId
@@ -60,7 +71,7 @@ export async function addReferenceInTransactionV1(data: CreateReferenceInput, in
 export function importedReferenceDataV1(session: ImportSession & { id: number }, depth: 'quick' | 'deep'): CreateReferenceInput {
   const locale = getLang()
   return {
-    projectId: session.projectId, title: session.filename.replace(/\.[^.]+$/, ''), author: '', type: 'story',
+    projectId: session.projectId, title: documentReferenceTitleV1(session.filename), author: '', type: 'story',
     note: projectCopyTranslator(locale).text('/source_9bc0af909eb5314529dfde3c', {
       p0: session.filename, p1: session.totalChars.toLocaleString(locale),
     }), url: '', fileHash: session.fileHash,
@@ -112,7 +123,7 @@ export const useReferenceStore = create<ReferenceStore>((set, get) => ({
     return id as number
   },
 
-  updateReference: ((id: number, input: Partial<Reference>, options?: { scope?: WorkspaceScope; expected?: Partial<Reference>; confirmation?: LocalSaveIntentV1 }) => {
+  updateReference: ((id: number, input: Partial<Reference>, options?: ReferenceAuthorUpdateOptions & { confirmation?: LocalSaveIntentV1 }) => {
     const data = structuredClone(input), expected = structuredClone(options?.expected ?? get().references.find(row => row.id === id))
     const confirmation = options?.confirmation ? structuredClone(options.confirmation) : undefined
     if (confirmation && Dexie.currentTransaction) return Promise.reject(new SfProjectCopyError("/source_a3215ae48c5292f4264c5ff1", '参考保存确认需要独立提交。'))
@@ -132,16 +143,18 @@ export const useReferenceStore = create<ReferenceStore>((set, get) => ({
           if (!authorFields.has(field) || typeof value !== 'string' || (field === 'type' && !['story', 'style', 'historical'].includes(value))) throw new SfProjectCopyError("/source_9fdf057c1e51681c7e1e6bcf", '参考修改包含身份、分析结果或未登记的作者字段。')
         }
         const proof = confirmation ? recordTextSaveRequestV1('references', id, data, explicitScope, confirmation) : undefined
-        let saved = await db.transaction('rw', referenceCreationTablesV1(), async transaction => {
+        let saved = await db.transaction('rw', scopeTransactionTables(...referenceCreationTablesV1(), ...options?.review?.tables ?? []), async transaction => {
           const table = transaction.table<Reference, number>('references'), update = db.references.update.bind(table)
           const current = await table.get(id)
           if (!current || !await assertRecordInScope(scope, 'references', current, { owner: 'work' })) throw new SfProjectCopyError("/source_52f04486e2025932605b7489", '参考不属于当前作品或已删除，输入尚未保存。')
           if (expected && Object.keys(data).some(field => Reflect.get(current, field) !== Reflect.get(expected, field))) throw new SfProjectCopyError("/source_49a5e636ba56e14f7b09ef09", '参考字段已被其他页面修改，输入已保留。')
           if (confirmation) await Dexie.waitFor(assertRecordTextSaveExpectedV1(current, confirmation, transaction))
+          if (options?.review) await Dexie.waitFor(options.review.assertBeforeChange(current, transaction))
           if (await update(id, { ...data, updatedAt: Math.max(Date.now(), current.updatedAt + 1) }) !== 1) throw new SfProjectCopyError("/source_7a6d021b59e79d8a7bca1e31", '参考写入0行，输入尚未保存。')
           const actual = await table.get(id)
           if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(actual, confirmation, proof.raw))
           if (!actual || !await assertRecordInScope(scope, 'references', actual, { owner: 'work' })) throw new SfProjectCopyError("/source_65b1b26ca2a3fd83afe358a7", '保存后的参考归属异常，输入已保留。')
+          if (options?.review) await Dexie.waitFor(options.review.recordChange(actual, transaction))
           return actual
         })
         const revision = ++writeRevision

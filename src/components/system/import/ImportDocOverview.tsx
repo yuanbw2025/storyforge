@@ -47,7 +47,6 @@ export function useCsvGridViewV1() {
 
 export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStructure }: { chunkSize: number; automaticChunking?: boolean; docxStructure?: DocxStructureV1 | null }) {
   const { lang } = useSfHelperLocale()
-
   const textLayerNotice = useTextLayerNoticeV1()
   const csvGrid = useCsvGridViewV1()
   return (
@@ -73,14 +72,20 @@ export function ImportDocIntro({ chunkSize, automaticChunking = false, docxStruc
             </div>
           ))}
         </div>
-        <div className="mt-2 text-[11px] text-text-muted leading-relaxed"><SfProjectMessage id="/source_abc9abbcf562a42890a8c245" params={{p0: (automaticChunking ? getSfHelperCopy().text("/source_8a6de7eceb66486ac6c9acf1")
-            : <><SfProjectMessage id="/source_bd57ffc5b1ea814ed29a1cdd" params={{p0: (chunkSize.toLocaleString(lang))}} /></>), p1: (<br />), p2: (<br />), p3: (<br />), p4: (<br />), p5: (<strong><SfProjectMessage id="/source_6514f5cce0660b59fc75df96" /></strong>)}} /></div>
+        <div className="mt-2 text-[11px] text-text-muted leading-relaxed">
+          {automaticChunking ? <SfProjectMessage id="/source_8a6de7eceb66486ac6c9acf1" />
+            : <SfProjectMessage id="/source_bd57ffc5b1ea814ed29a1cdd" params={{ p0: chunkSize.toLocaleString(lang) }} />}<br />
+          <SfProjectMessage id="/source_a271dedcc48fe4e8b1053779" /><br />
+          <SfProjectMessage id="/source_f3332fc96ed191604659e7e8" /><br />
+          <SfProjectMessage id="/source_4a4da9eff36cf1cb10531e78" /><br />
+          <strong><SfProjectMessage id="/source_452f73e2e6b4e7f5c71c5e96" /></strong> <SfProjectMessage id="/source_8a1abaa41be828b7516a497a" />
+        </div>
       </div>
     </div>
   )
 }
 
-function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
+export function DocxPreviewCardV1({ structure }: { structure: DocxStructureV1 }) {
   const { lang } = useSfHelperLocale()
   const sfProjectCopy2 = useSfProjectCopy2()
 
@@ -164,7 +169,7 @@ export function ImportReusableSessionBanner({
 }
 
 /** 032-L1-c：CSV 行列只读对照卡片（仅展示，不写入任何持久化或 AI 链）。最多前 10 行 + 列数/ragged 提示。 */
-function CsvPreviewCardV1({ grid }: { grid: import('../../../lib/import/csv-grid').CsvGridV1 }) {
+export function CsvPreviewCardV1({ grid }: { grid: CsvGridV1 }) {
   const previewRows = grid.rows.slice(0, 10)
   return (
     <div role="status" className="mb-2 rounded-lg border border-border bg-bg-surface p-3 text-xs">

@@ -3,16 +3,18 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
  * 当前表生命周期派生 API。所有事务表集合从 PROJECT_TABLES 派生，
  * 禁止在 Store 或 service 中维护第二份手写清单。
  */
-import Dexie, { type Collection, type Table } from 'dexie'
+import Dexie, { type Collection, type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
-import { removeCodexEntryReferences } from '../codex/references'
-import { clearCultivationSystemReferences } from '../cultivation/lifecycle'
+import { previewCodexEntryReferenceRemovalsV1, removeCodexEntryReferences } from '../codex/references'
+import { clearCultivationSystemReferences, previewCultivationSystemReferenceRemovalsV1 } from '../cultivation/lifecycle'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from './project-tables'
 import { markAndSweepAgentRunArtifactsV1 } from '../memory/artifact-retention-store'
 import type { TableSpec } from './types'
-import { remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
-import { readOwnedRows } from '../workspace/scope'
-import { clearRegisteredArrayReferences, includeReferenceOwnerTables, registeredArrayReferencesTo } from './array-references'
+import { previewNarrativeReferenceRemovalV1, remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
+import { canonicalStringify } from '../agent/run/hash'
+import { assertLifecycleRecordInTransactionV1 } from '../workspace/scope'
+import type { WorkspaceScope } from '../types'
+import { clearRegisteredArrayReferences, includeReferenceOwnerTables, registeredArrayReferencesTo, visitRegisteredArrayReferenceRemovalV1 } from './array-references'
 
 // ─────────────────────────────────────────────────────────────
 // 派生选择器
@@ -57,6 +59,7 @@ export function transactionTablesFor(
     set.add(db.outlineNodes)
     set.add(db.worldGroups)
     set.add(db.worldGroupLinks)
+    for (const table of transactionTablesForReferences('cultivationSystems')) set.add(table)
     const refs = registeredArrayReferencesTo('worldGroups')
     const owners = new Set(refs.map(({ holder }) => holder.name))
     if (refs.length) includeReferenceOwnerTables(owners)
@@ -152,17 +155,26 @@ async function deleteScopedRows(table: Table, rows: Collection): Promise<void> {
   }
 }
 
-export async function cascadeDeleteProject(projectId: number): Promise<void> {
-  const atlasWorkspace = await db.projects.get(projectId)
-  if (atlasWorkspace?.workspaceUid) {
-    const cleanup = import('../authoring/atlas-view-cache')
-      .then(({ clearAtlasWorkspaceViews }) => clearAtlasWorkspaceViews(atlasWorkspace.workspaceUid!))
-    // Eval rollback can call this cascade while holding the root-identity locks.
-    // Separate IDB work/imports must not let that enclosing transaction expire.
-    if (Dexie.currentTransaction) await Dexie.waitFor(cleanup)
-    else await cleanup
-  }
-  await db.transaction('rw', transactionTablesFor('deleteProject'), async () => {
+export interface WorkspaceDeletionBoundaryV1 {
+  tables: readonly Table[]
+  assertBefore(transaction: Transaction): Promise<void>
+  recordAfter(transaction: Transaction): Promise<void>
+}
+
+async function clearDeletedWorkspaceAtlasViews(workspaceUid: string) {
+  const cleanup = import('../authoring/atlas-view-cache')
+    .then(({ clearAtlasWorkspaceViews }) => clearAtlasWorkspaceViews(workspaceUid))
+  // Eval rollback can call this cascade while holding the root-identity locks.
+  // Separate IDB work/imports must not let that enclosing transaction expire.
+  if (Dexie.currentTransaction) await Dexie.waitFor(cleanup)
+  else await cleanup
+}
+
+export async function cascadeDeleteProject(projectId: number, boundary?: WorkspaceDeletionBoundaryV1): Promise<void> {
+  const workspaceUid = (await db.projects.get(projectId))?.workspaceUid
+  if (!boundary && workspaceUid) await clearDeletedWorkspaceAtlasViews(workspaceUid)
+  await db.transaction('rw', [...transactionTablesFor('deleteProject'), ...(boundary?.tables ?? [])], async transaction => {
+    if (boundary) await boundary.assertBefore(transaction)
     // 同一写事务内先固定全部父键，再删任何父行；并发新导入不得漏入快照。
     // 写入端也在相同父表锁内复验根，删除提交后的旧任务不能再建子项。
     const indirectKeys = new Map<string, number[]>()
@@ -197,7 +209,13 @@ export async function cascadeDeleteProject(projectId: number): Promise<void> {
       }
     }
     await db.projects.delete(projectId) // 根表最后删
+    if (boundary) await boundary.recordAfter(transaction)
   })
+  if (boundary && workspaceUid) {
+    await clearDeletedWorkspaceAtlasViews(workspaceUid).catch(error => {
+      console.warn('[workspace-lifecycle] 删除项目后清理地图视图失败', error)
+    })
+  }
 }
 
 /** 取间接归属表的关联字段名(从 indirect ref 里读;direct-child 用约定) */
@@ -232,62 +250,99 @@ async function deleteBlobsInTransaction(
 // cascadeDeleteGroup - 删世界组级联清理(派生自注册表)
 // ─────────────────────────────────────────────────────────────
 
-export async function cascadeDeleteGroup(projectId: number, wgId: number): Promise<void> {
-  await db.transaction('rw', transactionTablesFor('deleteGroup'), async () => {
-    const group = await db.worldGroups.get(wgId)
-    if (group?.projectId === projectId) await clearRegisteredArrayReferences('worldGroups', wgId)
-    for (const spec of worldScopedTables()) {
-      const wgField = spec.worldGroupField ?? 'worldGroupId'
+type GroupRow = Record<string, unknown> & { id: number }
+export type WorldGroupDeletionRecordV1 = { table: string; key: number; row: GroupRow; action: 'delete' | 'detach'; fields: string[]; fieldsSetNull: string[] }
 
-      // outlineNodes 特殊:不删,只 setNull(卷脱离该世界)
-      if (spec.name === 'outlineNodes') {
-        const all = await spec.table.where('projectId').equals(projectId).toArray()
-        for (const row of all as any[]) {
-          if (row[wgField] === wgId) await spec.table.update(row.id, { [wgField]: null })
+async function readWorldGroupDeletionRows(projectId: number, groupId: number, transaction?: Transaction) {
+  const table = (name: string) => transaction?.table<GroupRow, number>(name) ?? db.table<GroupRow, number>(name)
+  const group = await table('worldGroups').get(groupId)
+  if (!group || group.projectId !== projectId) throw new Error('原世界分组不存在或已不属于该项目。')
+  const [scoped, characters, fromLinks, toLinks] = await Dexie.Promise.all([
+    Dexie.Promise.all(worldScopedTables().map(async spec => {
+      const field = spec.worldGroupField ?? 'worldGroupId'
+      const rows = await table(spec.name).where('projectId').equals(projectId).filter(row => row[field] === groupId).toArray()
+      return { name: spec.name, field, rows }
+    })),
+    table('characters').where('projectId').equals(projectId).filter(row => row.homeWorldGroupId === groupId).toArray(),
+    table('worldGroupLinks').where('fromGroupId').equals(groupId).toArray(),
+    table('worldGroupLinks').where('toGroupId').equals(groupId).toArray(),
+  ])
+  const links = [...new Map([...fromLinks, ...toLinks].map(row => [row.id, row])).values()]
+  return { table, group, scoped, characters, links }
+}
+
+export async function previewWorldGroupDeletionV1(projectId: number, groupId: number, transaction?: Transaction): Promise<WorldGroupDeletionRecordV1[]> {
+  const { group, scoped, characters, links } = await readWorldGroupDeletionRows(projectId, groupId, transaction)
+  const changes = new Map<string, WorldGroupDeletionRecordV1>()
+  const remove = (table: string, row: GroupRow) => changes.set(`${table}:${row.id}`, { table, key: row.id, row, action: 'delete', fields: [], fieldsSetNull: [] })
+  const detach = (table: string, record: object, patch: object) => {
+    const row = record as GroupRow
+    const key = `${table}:${row.id}`
+    const existing = changes.get(key)
+    if (existing?.action === 'delete') return
+    const fields = Object.keys(patch).filter(field => canonicalStringify(Reflect.get(patch, field)) !== canonicalStringify(row[field]))
+    const fieldsSetNull = fields.filter(field => Reflect.get(patch, field) === null)
+    if (!fields.length) return
+    changes.set(key, { table, key: row.id, row, action: 'detach', fields: [...new Set([...(existing?.fields ?? []), ...fields])].sort(),
+      fieldsSetNull: [...new Set([...(existing?.fieldsSetNull ?? []), ...fieldsSetNull])].sort() })
+  }
+  const collectNarrative = async (table: string, id: number) => {
+    for (const change of await previewNarrativeReferenceRemovalV1({ table, fromId: id }, transaction)) detach(change.table, change.row, change.patch)
+  }
+  await visitRegisteredArrayReferenceRemovalV1('worldGroups', groupId, ({ table, row, patch }) => detach(table, row, patch), transaction)
+  for (const { name, field, rows: linkedRows } of scoped) {
+    const rows = linkedRows.filter(row => !changes.get(`${name}:${row.id}`)?.fieldsSetNull.includes(field))
+    if (name === 'outlineNodes') {
+      for (const row of rows) detach(name, row, { [field]: null })
+      continue
+    }
+    const ids = new Set(rows.map(row => row.id))
+    if (name === 'codexEntries' || name === 'cultivationSystems') {
+      const references = name === 'codexEntries' ? await previewCodexEntryReferenceRemovalsV1(projectId, ids, transaction)
+        : await previewCultivationSystemReferenceRemovalsV1(projectId, ids, transaction)
+      for (const change of references) detach(change.table, change.row, change.patch)
+    } else {
+      for (const row of rows) await collectNarrative(name, row.id)
+    }
+    for (const row of rows) remove(name, row)
+  }
+  for (const row of characters) detach('characters', row, { homeWorldGroupId: null })
+  for (const row of links) remove('worldGroupLinks', row)
+  await collectNarrative('worldGroups', groupId)
+  remove('worldGroups', group)
+  return [...changes.values()].sort((left, right) => left.table.localeCompare(right.table) || left.key - right.key)
+}
+
+export async function cascadeDeleteGroup(projectId: number, wgId: number, boundary?: { tables: Table[];
+  assertCurrent(transaction: Transaction): Promise<void>; recordAfter(transaction: Transaction): Promise<void> }): Promise<void> {
+  const tables = [...transactionTablesFor('deleteGroup'), ...(boundary?.tables ?? [])]
+  await db.transaction('rw', tables, async transaction => {
+    if (boundary) await Dexie.Promise.resolve(boundary.assertCurrent(transaction))
+    if ((await transaction.table('worldGroups').get(wgId))?.projectId !== projectId) throw new Error('原世界分组不存在或已不属于该项目。')
+    await clearRegisteredArrayReferences('worldGroups', wgId, transaction)
+    const { table, scoped, characters, links } = await readWorldGroupDeletionRows(projectId, wgId, transaction)
+    for (const { name, field, rows } of scoped) {
+      if (name === 'outlineNodes') {
+        for (const row of rows) await table(name).update(row.id, { [field]: null })
+        continue
+      }
+      const ids = new Set(rows.map(row => row.id))
+      if (name === 'codexEntries') await removeCodexEntryReferences(projectId, ids, transaction)
+      else if (name === 'cultivationSystems') await clearCultivationSystemReferences(projectId, ids, transaction)
+      else {
+        for (const row of rows) {
+          await remapNarrativeDomainReferencesV1({ table: name, fromId: row.id }, transaction)
+          await table(name).delete(row.id)
         }
         continue
       }
-      if (spec.name === 'codexEntries') {
-        const rows = await db.codexEntries.where('projectId').equals(projectId).toArray()
-        const deletedIds = new Set(rows
-          .filter(row => row.worldGroupId === wgId)
-          .map(row => row.id)
-          .filter((id): id is number => id != null))
-        await removeCodexEntryReferences(projectId, deletedIds)
-        if (deletedIds.size) await db.codexEntries.bulkDelete([...deletedIds])
-        continue
-      }
-      if (spec.name === 'cultivationSystems') {
-        const rows = await db.cultivationSystems.where('projectId').equals(projectId).toArray()
-        const deletedIds = new Set(rows
-          .filter(row => row.worldGroupId === wgId)
-          .map(row => row.id)
-          .filter((id): id is number => id != null))
-        await clearCultivationSystemReferences(projectId, deletedIds)
-        if (deletedIds.size) await db.cultivationSystems.bulkDelete([...deletedIds])
-        continue
-      }
-
-      const rows = await spec.table.where('projectId').equals(projectId).toArray()
-      for (const row of rows as any[]) {
-        if (row[wgField] === wgId) {
-          await remapNarrativeDomainReferencesV1({ table: spec.name, fromId: row.id })
-          await spec.table.delete(row.id)
-        }
-      }
+      if (ids.size) await table(name).bulkDelete([...ids])
     }
-
-    // 角色 homeWorldGroupId setNull
-    const chars = await db.characters.where('projectId').equals(projectId).toArray()
-    for (const c of chars as any[]) {
-      if (c.homeWorldGroupId === wgId) await db.characters.update(c.id, { homeWorldGroupId: null })
-    }
-
-    // 世界关系链接 + 世界组本身
-    await db.worldGroupLinks.where('fromGroupId').equals(wgId).delete()
-    await db.worldGroupLinks.where('toGroupId').equals(wgId).delete()
-    await remapNarrativeDomainReferencesV1({ table: 'worldGroups', fromId: wgId })
-    await db.worldGroups.delete(wgId)
+    for (const row of characters) await table('characters').update(row.id, { homeWorldGroupId: null })
+    if (links.length) await table('worldGroupLinks').bulkDelete(links.map(row => row.id))
+    await remapNarrativeDomainReferencesV1({ table: 'worldGroups', fromId: wgId }, transaction)
+    await table('worldGroups').delete(wgId)
+    if (boundary) await Dexie.Promise.resolve(boundary.recordAfter(transaction))
   })
   await markAndSweepAgentRunArtifactsV1(projectId)
 }
@@ -296,8 +351,53 @@ export async function cascadeDeleteGroup(projectId: number, wgId: number): Promi
 // assignUnscopedRecordsToPrimaryWorld - 开启多世界时归属无主记录
 // ─────────────────────────────────────────────────────────────
 
+type UnscopedWorldRow = Record<string, unknown> & { id: number }
+export type UnscopedWorldAssignmentV1 = {
+  table: string
+  field: string
+  rows: { worldId: number; row: UnscopedWorldRow }[]
+  unresolvedCount: number
+}
+
+/** Freeze the existing registered owner before assigning a group. A World-owned
+ * row can match several Works in that World, but never two different Worlds. */
+export async function readUnscopedWorldAssignmentsV1(
+  projectId: number, scopes: readonly WorkspaceScope[], transaction: Transaction,
+): Promise<UnscopedWorldAssignmentV1[]> {
+  return Dexie.Promise.all(worldScopedTables().map(async spec => {
+    const field = spec.worldGroupField ?? 'worldGroupId'
+    const table = transaction.table<UnscopedWorldRow, number>(spec.name)
+    const unassigned = (await table.where('projectId').equals(projectId).toArray())
+      .filter(row => row[field] == null).sort((left, right) => left.id - right.id)
+    const matchingWorlds = await Dexie.Promise.all(unassigned.map(row =>
+      Dexie.Promise.all(scopes.map(scope => assertLifecycleRecordInTransactionV1(transaction, scope, spec.name, row)))
+        .then(matches => [...new Set(scopes.filter((_, index) => matches[index]).map(scope => scope.worldId))]),
+    ))
+    const rows = unassigned.flatMap((row, index) => {
+      const worlds = matchingWorlds[index]
+      if (worlds.length > 1) throw new Error(`无法唯一确认 ${spec.name} 的原 World；未调整任何归属。`)
+      return worlds.length === 1 ? [{ worldId: worlds[0], row }] : []
+    })
+    return { table: spec.name, field, rows, unresolvedCount: unassigned.length - rows.length }
+  }))
+}
+
+export async function applyUnscopedWorldAssignmentsV1(
+  plan: readonly UnscopedWorldAssignmentV1[], primaryGroups: ReadonlyMap<number, number>, transaction: Transaction,
+) {
+  for (const { table, field, rows } of plan) {
+    const records = transaction.table<UnscopedWorldRow, number>(table)
+    for (const { worldId, row } of rows) {
+      const groupId = primaryGroups.get(worldId)
+      if (groupId == null || await records.update(row.id, { [field]: groupId }) !== 1) {
+        throw new Error(`无法保存 ${table} 的主世界归属；已撤销本次调整。`)
+      }
+    }
+  }
+}
+
 export async function assignUnscopedRecordsToPrimaryWorld(projectId: number, primaryId: number): Promise<void> {
-  await db.transaction('rw', transactionTablesFor('assignPrimaryWorld'), async () => {
+  await db.transaction('rw', transactionTablesFor('assignPrimaryWorld'), async transaction => {
     const primary = await db.worldGroups.get(primaryId)
     const primaryWorldId = primary?.worldId
     const world = typeof primaryWorldId === 'number' ? await db.worlds.get(primaryWorldId) : undefined
@@ -305,17 +405,8 @@ export async function assignUnscopedRecordsToPrimaryWorld(projectId: number, pri
       throw new SfProjectCopyError("/source_4a58f9fedcb8d02b1c52e5fb", '主世界归属无效；未调整任何记录。')
     }
     const works = await db.works.where('projectId').equals(projectId).filter(work => work.worldId === primaryWorldId).toArray()
-    for (const spec of worldScopedTables()) {
-      const wgField = spec.worldGroupField ?? 'worldGroupId'
-      const owned = new Map<number, Record<string, unknown>>()
-      for (const work of works) {
-        for (const row of await readOwnedRows<Record<string, unknown>>({ projectId, worldId: primaryWorldId, workId: work.id! }, spec.name)) {
-          if (row[wgField] == null) owned.set(row.id as number, row)
-        }
-      }
-      for (const id of owned.keys()) {
-        await spec.table.update(id, { [wgField]: primaryId })
-      }
-    }
+    const scopes = works.map(work => ({ projectId, worldId: primaryWorldId, workId: work.id! }))
+    const plan = await readUnscopedWorldAssignmentsV1(projectId, scopes, transaction)
+    await applyUnscopedWorldAssignmentsV1(plan, new Map([[primaryWorldId, primaryId]]), transaction)
   })
 }

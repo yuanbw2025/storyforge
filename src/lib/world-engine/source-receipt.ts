@@ -1,11 +1,12 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { World, WorldDerivationV1, WorldOwnerScope, WorldRelease, WorldSourceReceiptV1 } from '../types'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import { canonicalStringify } from '../agent/run/hash'
 import { resolveWorldOwnerScopeLike, scopeTransactionTables } from '../workspace/scope'
-import { cacheFrozenWorldReleaseInTransactionV1 } from './reference-cache'
+import { cacheFrozenWorldReleaseInTransactionV1, type WorldReferenceCacheCommitV1 } from './reference-cache'
 import { assertCapturedWorldSourceWireV1, captureWorldSourceWireV1, type CapturedWorldSourceWireV1 } from './world-package'
 import { assertWorldSourceReceiptBindingV1, assertWorldSourceReceiptRowV1 } from './source-receipt-contract'
 import { inspectCommunityWorldOriginV1 } from './source-declaration'
@@ -137,12 +138,18 @@ export async function installCapturedWorldSourceInTransactionV1(scopeInput: Worl
     releaseUid: captured.frozenRelease.releaseUid, status: 'stored-unselected' as const }
 }
 
-export async function installWorldSourcePackageV1(scopeInput: WorldOwnerScope, input: unknown) {
+export async function installWorldSourcePackageV1(
+  scopeInput: WorldOwnerScope, input: unknown, assertCommitAuthority?: () => Promise<void>,
+) {
   const selectedOwner = captureOwner(scopeInput)
   const captured = await captureWorldSourceWireV1(input)
   const scope = await resolveWorldOwnerScopeLike(selectedOwner)
-  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts),
-    () => installCapturedWorldSourceInTransactionV1(scope, captured))
+  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts), async () => {
+    if (assertCommitAuthority) await assertCommitAuthority()
+    const result = await installCapturedWorldSourceInTransactionV1(scope, captured)
+    if (assertCommitAuthority) await assertCommitAuthority()
+    return result
+  })
 }
 
 export async function readWorldSourceReceiptV1(scopeInput: WorldOwnerScope, declarationHash: string) {
@@ -161,22 +168,29 @@ export async function readWorldSourceReceiptV1(scopeInput: WorldOwnerScope, decl
   return { row, captured }
 }
 
-export async function copyWorldSourceReceiptV1(targetInput: WorldOwnerScope, sourceInput: WorldOwnerScope, declarationHash: string) {
+export async function copyWorldSourceReceiptV1(targetInput: WorldOwnerScope, sourceInput: WorldOwnerScope, declarationHash: string,
+  commit?: WorldReferenceCacheCommitV1) {
   const selectedTarget = captureOwner(targetInput), selectedSource = captureOwner(sourceInput)
   const target = await resolveWorldOwnerScopeLike(selectedTarget), source = await resolveWorldOwnerScopeLike(selectedSource)
   const evidence = await readWorldSourceReceiptV1(source, declarationHash)
-  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.worldReleases, db.worldRevisions, db.worldSourceReceipts, ...(commit?.tables ?? [])), async transaction => {
     await resolveWorldOwnerScopeLike(source)
     if (canonicalStringify(await db.worldSourceReceipts.get(evidence.row.id!)) !== canonicalStringify(evidence.row)) fail(new SfProjectCopyText("/source_df2609d46693d8d23cd152e6",'复制期间所选来源变化'))
-    return installCapturedWorldSourceInTransactionV1(target, evidence.captured)
+    if (commit) await Dexie.waitFor(commit.verify(transaction))
+    const result = await installCapturedWorldSourceInTransactionV1(target, evidence.captured)
+    if (commit) await Dexie.waitFor(commit.finalize(result.worldReleaseId, transaction))
+    return result
   })
 }
 
 /** Explicit variants, never releaseUid-only dedup or a merged permission set.
  * Existing R-only references remain unknown for a newly selected purpose. */
-export async function listWorldSourceReceiptsV1(scopeInput: WorldOwnerScope) {
+export async function listWorldSourceReceiptsV1(
+  scopeInput: WorldOwnerScope, page?: { afterReceiptId?: number; limit: number },
+) {
   const scope = await resolveWorldOwnerScopeLike(captureOwner(scopeInput))
-  const rows = await db.worldSourceReceipts.where('worldId').equals(scope.worldId).toArray()
+  const query = db.worldSourceReceipts.where('worldId').equals(scope.worldId)
+  const rows = await (page ? query.filter(row => row.id! > (page.afterReceiptId ?? 0)).limit(page.limit) : query).toArray()
   const choices = []
   for (const row of rows) {
     const evidence = await readWorldSourceReceiptV1(scope, row.declarationHash)
@@ -190,6 +204,14 @@ export async function listWorldSourceReceiptsV1(scopeInput: WorldOwnerScope) {
 /** Local original-wire export, not repackaging or a new redistribution grant. */
 export async function exportOriginalWorldSourceWireV1(scope: WorldOwnerScope, declarationHash: string): Promise<string> {
   return (await readWorldSourceReceiptV1(scope, declarationHash)).row.wireJson
+}
+
+export function worldSourceDownloadFilenameV1(declaration: Pick<WorldSourceReceiptV1, 'declarationHash'> & {
+  sourceWorldCode: string
+  sourceWorldVersion: number
+}) {
+  return 'storyforge-source-' + declaration.sourceWorldCode + '-v' + declaration.sourceWorldVersion
+    + '-' + declaration.declarationHash.slice(0, 12) + '.json'
 }
 
 export async function resolveWorldEditingSourceV1(scopeInput: WorldOwnerScope) {

@@ -538,6 +538,7 @@ async function append(
 export async function readTextOpenWorldRuntimeQuestPackagingPresentationsV1(input: {
   scope: WorkspaceScope
   productRuntimeSessionId: number
+  runId?: number
 }): Promise<Record<string, TextOpenWorldRuntimeQuestPackagingPresentationV1>> {
   const session = await db.productRuntimeSessions.get(input.productRuntimeSessionId)
   if (!session || session.projectId !== input.scope.projectId || session.worldId !== input.scope.worldId
@@ -547,7 +548,8 @@ export async function readTextOpenWorldRuntimeQuestPackagingPresentationsV1(inpu
   const [binding, state, rows] = await Promise.all([
     verifyTextOpenWorldVNextSessionBindingV1(session),
     readProductRuntimeState(input.productRuntimeSessionId),
-    db.agentRuns.where('productRuntimeSessionId').equals(input.productRuntimeSessionId).toArray(),
+    input.runId == null ? db.agentRuns.where('productRuntimeSessionId').equals(input.productRuntimeSessionId).toArray()
+      : db.agentRuns.get(input.runId).then(row => row?.productRuntimeSessionId === input.productRuntimeSessionId ? [row] : []),
   ])
   const projection = parseTextOpenWorldSessionProjectionV1(state.textOpenWorld)
   const result: Record<string, TextOpenWorldRuntimeQuestPackagingPresentationV1> = {}
@@ -608,6 +610,7 @@ export async function generateTextOpenWorldRuntimeQuestPackagingV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
+  assertBeforeModel?: (actual: AIConfig) => Promise<void>
 }): Promise<TextOpenWorldRuntimeQuestPackagingPresentationV1> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   const locale = input.locale ?? 'zh-CN'
@@ -692,6 +695,10 @@ export async function generateTextOpenWorldRuntimeQuestPackagingV1(input: {
           aiConfig: input.aiConfig!,
           projectId: input.scope.projectId,
           signal: input.signal,
+          assertBeforeModel: input.assertBeforeModel && (async actual => {
+            await assertOpenWorldRuntimeHarnessFreshV1({ scope: input.scope, contractScope: contract.scope })
+            await input.assertBeforeModel!(actual)
+          }),
         })
     providerResponseObserved = true
     snapshot = await append(input.scope, input.productRuntimeSessionId, snapshot, 'model.responded', {

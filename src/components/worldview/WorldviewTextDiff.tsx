@@ -3,6 +3,8 @@ import { textDiffTranslator, type TextDiffKey } from '../../i18n/text-diff'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { assertWorldviewDiffExactV2, DIFF_BUDGET_V2, validateDiffBudgetV2, isSafeDiffBoundaryV2, type DiffResultV2, type DiffRowV2, type DiffCellRefV2 } from '../../lib/agent/worldview-text-diff-v2'
 import { hashCanonicalValue, canonicalStringify } from '../../lib/agent/run/hash'
+import { writeNativeClipboardText } from '../../lib/clipboard'
+import { registerMountedTextComparison, type TextComparisonOrigin } from '../../lib/editor/mounted-text-comparison'
 import { WORLDVIEW_DIFF_JOB_V1, exactDiffObjectV1, diffJobBindingV1, computeWorldviewDiffJobV1, type WorldviewDiffJobV1, type WorldviewDiffReplyV1 } from './worldview-diff.worker'
 import './worldview-text-diff.css'
 
@@ -169,7 +171,7 @@ export function projectWorldviewDiffRowsV1(result:DiffResultV2,left:string,right
 }
 type ViewItem={kind:'row';row:DiffRowV2;index:number}|{kind:'fold';start:number;end:number;id:string;lines:number}
 type TextMapping={sourceKey:string;side:Side;start:number;end:number;map:ReturnType<typeof worldviewLFMap>}
-export interface WorldviewTextDiffProps {left:string;right:string;identityKey:string;baselineHash:string;rightRevision:number;sourceKind:'field-value'|'raw-artifact';onEditRange?:(start:number,end:number)=>void}
+export interface WorldviewTextDiffProps {left:string;right:string;identityKey:string;baselineHash:string;rightRevision:number;sourceKind:'field-value'|'raw-artifact';onEditRange?:(start:number,end:number)=>void;comparison?:TextComparisonOrigin}
 type DiffStatusKey = Extract<TextDiffKey, 'updating' | 'partialCoarse' | 'detailUnavailable' | 'workerUnavailable' | 'workerUnreadable' | 'workerTimeout' | 'detailFallbackPreserved'>
 type DiffStatus = { key: DiffStatusKey; whole?: boolean } | null
 type DiffNoticeKey = Extract<TextDiffKey, 'selectionTooLarge' | 'sameSideSelection' | 'hiddenSelection' | 'selectionCopied' | 'originalCopied' | 'candidateCopied' | 'copyIncomplete' | 'selectionChanged'>
@@ -177,6 +179,19 @@ export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
   const { lang } = useTranslation(), t = textDiffTranslator(lang)
   const {left,right,identityKey,baselineHash,rightRevision,sourceKind}=props
   const sourceKey=canonicalStringify({identityKey,baselineHash,rightRevision,left,right,sourceKind})
+  const surface = useRef<HTMLElement>(null)
+  const comparisonId = useRef<string | null>(null)
+  const { projectId, worldId, workId } = props.comparison?.scope ?? {}
+  const { eventId, kind, label } = props.comparison ?? {}
+  useLayoutEffect(() => {
+    const element = surface.current
+    if (!element || projectId == null || worldId == null || eventId == null || !kind || !label) return
+    comparisonId.current ??= crypto.randomUUID()
+    return registerMountedTextComparison({
+      id: comparisonId.current, scope: { projectId, worldId, workId }, eventId, kind, label, sourceKind, sourceKey,
+      text: { original: left, candidate: right }, element,
+    })
+  }, [projectId, worldId, workId, eventId, kind, label, sourceKind, sourceKey, left, right])
   const active=useRef(0),[answer,setAnswer]=useState<{key:string;result:DiffResultV2}|null>(null),[status,setStatus]=useState<DiffStatus>({key:'updating'})
   const [notice,setNotice]=useState<DiffNoticeKey|null>(null),[changesOnly,setChangesOnly]=useState(false),[expanded,setExpanded]=useState<Set<string>>(new Set())
   const viewport=useRef<HTMLDivElement>(null),nodes=useRef(new Map<string,HTMLDivElement>()),textMap=useRef(new WeakMap<Node,TextMapping>()),sideLock=useRef<Side|null>(null)
@@ -296,7 +311,7 @@ export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
     if(cursor<to){setNotice('hiddenSelection');return}
     event.clipboardData.setData('text/plain',(a.side==='left'?left:right).slice(from,to));setNotice('selectionCopied')
   }
-  const copyFull=async(side:Side)=>{try{if(!navigator.clipboard?.writeText)throw new Error();await navigator.clipboard.writeText(side==='left'?left:right);setNotice(side==='left'?'originalCopied':'candidateCopied')}catch{setNotice('copyIncomplete')}}
+  const copyFull=async(side:Side)=>{try{await writeNativeClipboardText(side==='left'?left:right);setNotice(side==='left'?'originalCopied':'candidateCopied')}catch{setNotice('copyIncomplete')}}
   const forgetSelection=()=>{selectionWindow.current=null;const selection=window.getSelection();if(selection?.anchorNode&&viewport.current?.contains(selection.anchorNode)&&!selection.isCollapsed){selection.removeAllRanges();setNotice('selectionChanged')}}
   const editAnchor=(id:string)=>changes[changeIndex]?.groupId===id?changes[changeIndex]:anchorsByGroup.get(id)?.[0]
   const cell=(row:DiffRowV2,side:Side)=>{
@@ -319,7 +334,7 @@ export default function WorldviewTextDiff(props:WorldviewTextDiffProps) {
       {refs.some(ref=>result!.ops[ref.op].kind!=='equal'&&raw.slice(...ref.range).trim()==='')&&<span className="wv-diff-decoration">{t('whitespaceChanges')}</span>}
     </div>
   }
-  return <section className="worldview-exact-diff" aria-label={t('comparisonLabel')} data-current-change={changes[changeIndex]?.id}>
+  return <section ref={surface} className="worldview-exact-diff" aria-label={t('comparisonLabel')} data-current-change={changes[changeIndex]?.id}>
     <div className="wv-diff-toolbar"><span>{t('changeCount',{count:changes.length})}</span><button type="button" onClick={()=>go(-1)} disabled={!changes.length}>{t('previousChange')}</button><button type="button" onClick={()=>go(1)} disabled={!changes.length}>{t('nextChange')}</button>
       <label><input type="checkbox" checked={changesOnly} onChange={event=>{forgetSelection();setChangesOnly(event.target.checked);setScrollTop(0);if(viewport.current)viewport.current.scrollTop=0}}/>{t('changesOnly')}</label>
       <button type="button" onClick={()=>void copyFull('left')}>{t('copyOriginal')}</button><button type="button" onClick={()=>void copyFull('right')}>{t('copyCandidate')}</button></div>

@@ -8,10 +8,12 @@ export function registerStoryForgeServiceWorker() {
   if (!shouldRegisterStoryForgeServiceWorker()) return
   if (!('serviceWorker' in navigator)) return
 
-  window.addEventListener('load', () => {
+  const register = () => {
     navigator.serviceWorker.register('/storyforge/sw.js', { scope: '/storyforge/' })
       .catch(error => {
         console.warn('[pwa] service worker 注册失败:', error)
       })
-  })
+  }
+  if (document.readyState === 'complete') register()
+  else window.addEventListener('load', register, { once: true })
 }

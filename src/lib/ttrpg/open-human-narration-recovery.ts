@@ -65,7 +65,7 @@ export async function readTtrpgOpenHumanNarrationRepairKeysV1(input: NarrationOw
   }
   return keys
 }
-export async function reconcileTtrpgOpenHumanNarrationV1(input: { scope: WorkspaceScope; sessionId: number; operationKey: string; viewerKey: string }) {
+export async function reconcileTtrpgOpenHumanNarrationV1(input: import('./open-request-cancellation').TtrpgOpenDeskAuthorityV1 & { scope: WorkspaceScope; sessionId: number; operationKey: string; viewerKey: string }) {
   await assertInstanceBinding(input.sessionId, input.scope)
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg), receipt = runtime?.openRun?.narrations?.find(r => r.binding.operationKey === input.operationKey)
   if (!runtime?.authorization || !receipt || isTtrpgOpenModelNarrationReceiptV1(receipt) || receipt.sourceRef.sessionKey !== runtime.sessionKey || receipt.binding.viewerKey !== input.viewerKey) throw new SfProjectCopyError("/source_0dc49ec61557d7d6826210cd", '缺少本人在本团局实际保存的人工叙述')
@@ -100,10 +100,10 @@ export async function reconcileTtrpgOpenHumanNarrationV1(input: { scope: Workspa
         }
         if (await readAgentRunArtifactExactV1({ projectId: input.scope.projectId, artifactKind: 'source-snapshot', contentHash }) !== content) throw new SfProjectCopyError("/source_cb96323d5759759fb1c9bba3", '人工替代的停止依据缺失或已变化')
         if (candidateHash && step.candidateHash === candidateHash && step.status === 'awaiting_confirmation' && !step.confirmation) {
-          await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: owner.runId, type: 'confirmation.recorded',
+          await appendAgentRunEventV1({ scope: input.scope, assertCommitAuthority: input.assertRunCommit, productRuntimeSessionId: input.sessionId, runId: owner.runId, type: 'confirmation.recorded',
             payload: { stepId: call.stepId, candidateHash, decision: 'reject' }, expectedLastSequence: snapshot.projection.lastSequence });continue
         }
-        await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: owner.runId, type: 'run.failed', payload: { code: 'human-narration-replaced-model', retryable: false }, expectedLastSequence: snapshot.projection.lastSequence })
+        await appendAgentRunEventV1({ scope: input.scope, assertCommitAuthority: input.assertRunCommit, productRuntimeSessionId: input.sessionId, runId: owner.runId, type: 'run.failed', payload: { code: 'human-narration-replaced-model', retryable: false }, expectedLastSequence: snapshot.projection.lastSequence })
         break
       } catch (error) {
         if (!(error instanceof AgentRunStoreError && error.code === 'sequence_conflict') && !(error instanceof AgentRunArtifactStoreError && error.code === 'sequence-conflict')) throw error

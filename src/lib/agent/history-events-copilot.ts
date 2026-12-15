@@ -23,6 +23,14 @@ import { prepareGenerationNode, type GenerationNode } from '../generation/genera
 import type { AgentContextProfile } from './context-policy'
 import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, resolvePromptExecutionInstructionLocaleV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 
+export function historyEventModelCategoryV1(mode: HistoryEventCreationRequestV1['mode']) {
+  return mode === 'refine' ? 'agent.world-foundation.history-event-refine' : 'agent.world-foundation.history-events'
+}
+
+export function historyEventPromptModuleV1(mode: HistoryEventCreationRequestV1['mode']) {
+  return mode === 'refine' ? 'history.event-refine' : 'history.timeline'
+}
+
 interface CandidateInput {
   scope: HistoryAuthorScopeV1; worldGroupId: number | null; snapshot: HistoryEventCreationSnapshotV1; draft: string
 }
@@ -64,7 +72,8 @@ export async function prepareHistoryEventsCopilotV1(input: {
   const snapshot = await readHistoryEventCreationSnapshotV1({ ...scope, worldGroupId: input.worldGroupId }, request)
   const refining = request.mode === 'refine'
   const skill = resolveAgentSkillV1('world-origin', refining ? 'world-origin.history-event-refine' : 'world-origin.history-events')
-  const resolution = refining ? resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-event-refine' }) : resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-events' })
+  const category = historyEventModelCategoryV1(request.mode)
+  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category })
   const config = resolution.config
   const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ locale, scope, worldGroupId: input.worldGroupId,
     skill, config, label: t('labelEvents'), authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })
@@ -84,7 +93,7 @@ export async function prepareHistoryEventsCopilotV1(input: {
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
-    if (input.promptExecution.moduleKey !== (refining ? 'history.event-refine' : 'history.timeline')) throw new HistoryGuardErrorV1('eventTemplateMismatch')
+    if (input.promptExecution.moduleKey !== historyEventPromptModuleV1(request.mode)) throw new HistoryGuardErrorV1('eventTemplateMismatch')
     const rendered = await renderFrozenPromptExecutionV1({ locale, options: input.promptExecution, context: {
       worldContext: assembled.text, userHint: input.authorRequest, generationMode: request.mode,
     }, hardSystem, authorInstruction: input.authorRequest,

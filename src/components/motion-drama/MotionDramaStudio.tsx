@@ -10,7 +10,8 @@ import { motionPromptMetadataV1 } from '../../i18n/motion-metadata'
 import { liveQuery } from 'dexie'
 import { Link, useNavigate } from 'react-router'
 import { useDialog } from '../shared/Dialog'
-import { readMotionAuthorDraft, saveMotionAuthorDraft } from '../../lib/motion-drama/author-drafts'
+import { motionCandidateDraftKeyV1, motionInstructionDraftKeyV1, motionManualDraftKeyV1, motionPromptHistoryKeyV1, readMotionAuthorDraft,
+  readMotionPromptHistoryV1, saveMotionAuthorDraft } from '../../lib/motion-drama/author-drafts'
 import { exportMotionMaterialBundle } from '../../lib/motion-drama/delivery'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { downloadJSON, exportProjectJSON } from '../../lib/export/json-export'
@@ -42,12 +43,14 @@ import {
   commitMotionDramaAssetReferenceV1,
   commitMotionDramaShotReferenceV1,
   loadMotionDramaStudioV1,
+  motionDramaRebuildsDownstreamV1,
   resyncMotionDramaSourceV1,
   setCurrentMotionDramaEpisodeV1,
   updateMotionDramaReviewIssueStatusV1,
   type MotionDramaStudioSnapshotV1,
 } from '../../lib/motion-drama/service'
-import { compileMotionDramaPromptPackV1, SEEDANCE_PROVIDER_PROFILE_IDS, verifyMotionDramaPromptPackV1, type MotionDramaPromptPackManifest, type SeedanceProviderProfileId } from '../../lib/motion-drama/prompt-pack'
+import { compileMotionDramaPromptPackV1, SEEDANCE_PROVIDER_PROFILE_IDS, selectLatestMotionDramaPromptPacksV1, verifyMotionDramaPromptPackV1, type MotionDramaPromptPackManifest, type SeedanceProviderProfileId } from '../../lib/motion-drama/prompt-pack'
+import { writeNativeClipboardText } from '../../lib/clipboard'
 import { inspectMotionDramaQualityV1, type MotionDramaQualityReportV1 } from '../../lib/motion-drama/quality'
 import { listMotionDramaReleasesV1, publishMotionDramaReleaseV1, readMotionDramaReleaseManifestV1 } from '../../lib/motion-drama/release'
 import { deleteMotionDramaPromptOverrideV1, listMotionDramaPromptOverridesV1, resolveMotionDramaPromptV1, saveMotionDramaPromptOverrideV1, type ResolvedMotionDramaPromptV1 } from '../../lib/motion-drama/prompts'
@@ -161,11 +164,8 @@ export default function MotionDramaStudio({ scope, project, page }: Props) {
       inspectMotionDramaQualityV1({ scope: taskScope, episodeNumber: studio.production.currentEpisodeNumber }),
       listMotionDramaReleasesV1(taskScope), listMotionDramaPromptOverridesV1(taskScope),
     ])
-    const latestByProvider = [...studio.promptPacks]
-      .filter(pack => pack.episodeNumber === studio.production.currentEpisodeNumber)
-      .sort((a, b) => b.version - a.version)
-      .filter((pack, index, rows) => rows.findIndex(row => row.provider === pack.provider) === index)
-    const verified = await Promise.all(latestByProvider.map(async pack => {
+    const latestByProvider = selectLatestMotionDramaPromptPacksV1(studio.promptPacks, studio.production.currentEpisodeNumber)
+    const verified = await Promise.all([...latestByProvider.values()].map(async pack => {
       try { return [pack.provider, await verifyMotionDramaPromptPackV1(pack)] as const } catch { return null }
     }))
     const manifests = Object.fromEntries(verified.filter((value): value is NonNullable<typeof value> => value !== null)) as Partial<Record<MotionDramaProviderTargetV1, MotionDramaPromptPackManifest>>
@@ -191,7 +191,7 @@ const ownedRequestLocale=getLang()
 
     const detail = await readMotionDramaTaskV1(taskScope, runId)
     if (!detail.candidate || (!detail.task.resuming && detail.task.status !== 'awaiting_confirmation')) throw new MotionUiErrorV1('msg_e07db11d34')
-    const saved = detail.task.resuming ? null : await readMotionAuthorDraft(taskScope, `candidate:${runId}`, ownedRequestLocale)
+    const saved = detail.task.resuming ? null : await readMotionAuthorDraft(taskScope, motionCandidateDraftKeyV1(runId), ownedRequestLocale)
     if (!isCurrentScope(key) || selectionSerial.current !== serial) return
     if (visibleEpisode.current !== detail.candidate.episodeNumber) throw new MotionUiErrorV1('msg_dd5ac562c6', { p0: String(detail.candidate.episodeNumber) })
     setCandidate({ scopeKey: key, runId, stage: detail.candidate.stage, resuming: detail.task.resuming,
@@ -270,7 +270,9 @@ const ownedRequestLocale=getLang()
   useEffect(() => {
     if (!snapshot || !showPromptLibrary) return
     let active = true; const key = scopeKey
-    void readMotionAuthorDraft(taskScope, `prompt-history:${promptEditorStage}:${promptEditorScope}:${snapshot.production.currentEpisodeNumber}`, getLang()).then(value=>{if(active&&isCurrentScope(key))setPromptHistory(JSON.parse(value??'[]'))}).catch(c=>{if(active&&isCurrentScope(key))setError(c)})
+    const historyKey = motionPromptHistoryKeyV1(promptEditorStage,  promptEditorScope, snapshot.production.currentEpisodeNumber)
+    void readMotionPromptHistoryV1(taskScope, historyKey, getLang()).then(value => { if (active && isCurrentScope(key)) setPromptHistory(value) })
+      .catch(c => { if (active && isCurrentScope(key)) setError(c) })
     void resolveMotionDramaPromptV1(taskScope, promptEditorStage, snapshot.production.currentEpisodeNumber, getLang()).then(value => {
       if (!active || !isCurrentScope(key)) return
       const definition = value.definition
@@ -335,7 +337,7 @@ const ownedRequestLocale=getLang()
 
     if (!candidate||!snapshot||busy) return
     const key = scopeKey; const selected = candidate; const capturedScope = { ...taskScope }
-    if(!selected.resuming&&['episode-outline','episode-script','shot-design'].includes(selected.stage)&&(snapshot.shots.some(row=>row.episodeNumber===selected.episodeNumber)||(selected.stage==='episode-outline'&&snapshot.scenes.some(row=>row.episodeNumber===selected.episodeNumber)))){
+    if (!selected.resuming && motionDramaRebuildsDownstreamV1(snapshot, selected.stage, selected.episodeNumber)) {
       if(!await dialog.confirm({title:motionDialogNoticeV1('msg_4dd53ec940'),message:motionDialogNoticeV1('msg_2443a46157'),confirmText:motionDialogNoticeV1('msg_6faac0647a')}))return
       if (!isCurrentScope(key)) return
       try{await downloadJSON(await exportProjectJSON(capturedScope.projectId),motionUiTextV1(ownedRequestLocale, 'msg_2d77f3fc27', { p0: String(snapshot.work.title) }))}catch(c){if(isCurrentScope(key))setError(c);return}
@@ -354,7 +356,7 @@ const ownedRequestLocale=getLang()
     if(!candidate||candidate.resuming)return
     const currentScope = scopeKey; const capturedScope = { ...taskScope }
     setCandidate({...candidate,text});setDraftStatus(motionUiNoticeV1('msg_7e37ab22ad'))
-    const key=candidate.runId?`candidate:${candidate.runId}`:`manual:${candidate.stage}:${candidate.episodeNumber}:${candidate.productionRevision}`
+    const key = candidate.runId ? motionCandidateDraftKeyV1(candidate.runId) : motionManualDraftKeyV1(candidate.stage, candidate.episodeNumber, candidate.productionRevision!)
     void saveMotionAuthorDraft(capturedScope, key, text, getLang()).then(()=>{if(isCurrentScope(currentScope))setDraftStatus(motionUiNoticeV1('msg_16af4a6624'))}).catch(c=>{if(isCurrentScope(currentScope)){setDraftStatus(motionUiNoticeV1('msg_c8c1b1792a'));setError(c)}})
   }
   const openManual=async(stage:MotionDramaPromptStageV1)=>{
@@ -362,7 +364,7 @@ const ownedRequestLocale=getLang()
 
     if(!snapshot)return
     const currentScope = scopeKey; const serial = ++selectionSerial.current
-    const key=`manual:${stage}:${snapshot.production.currentEpisodeNumber}:${snapshot.production.revision}`
+    const key=motionManualDraftKeyV1(stage,snapshot.production.currentEpisodeNumber,snapshot.production.revision)
     try{const text=await readMotionAuthorDraft(taskScope, key, ownedRequestLocale)??JSON.stringify(motionStageDraft(snapshot,stage,units.map(row=>row.sourceUnitKey)),null,2);if(isCurrentScope(currentScope)&&selectionSerial.current===serial&&visibleEpisode.current===snapshot.production.currentEpisodeNumber)setCandidate({scopeKey:currentScope,runId:0,stage,text,productionRevision:snapshot.production.revision,adaptationRevision:snapshot.adaptation.revision,episodeNumber:snapshot.production.currentEpisodeNumber})}catch(c){if(isCurrentScope(currentScope))setError(c)}
   }
   const syncSource=async()=>{
@@ -383,21 +385,16 @@ const ownedRequestLocale=getLang()
   }
 
   const savePrompt = async () => {
-const ownedRequestLocale=getLang()
 
     if (!snapshot) return
-    await act(async () => {
-      const historyKey=`prompt-history:${promptEditorStage}:${promptEditorScope}:${snapshot.production.currentEpisodeNumber}`
-      const history=JSON.parse(await readMotionAuthorDraft(scope, historyKey, ownedRequestLocale)??'[]') as Array<{key:string;text:string}>
-      const existing=await resolveMotionDramaPromptV1(scope, promptEditorStage, snapshot.production.currentEpisodeNumber, ownedRequestLocale)
-      await saveMotionAuthorDraft(scope, historyKey, JSON.stringify([...history,{key:String(Date.now()),text:existing.instruction}]), ownedRequestLocale)
-      await saveMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope, episodeNumber: snapshot.production.currentEpisodeNumber, instruction: promptEditorText })
-    })
+    await act(() => saveMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope,
+      episodeNumber: snapshot.production.currentEpisodeNumber, expectedProductionRevision: snapshot.production.revision, instruction: promptEditorText, trackHistory: true }))
   }
 
   const resetPrompt = async () => {
     if (!snapshot) return
-    await act(async () => { await deleteMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope, episodeNumber: snapshot.production.currentEpisodeNumber }) })
+    await act(() => deleteMotionDramaPromptOverrideV1({ scope, stage: promptEditorStage, overrideScope: promptEditorScope,
+      episodeNumber: snapshot.production.currentEpisodeNumber, expectedProductionRevision: snapshot.production.revision }))
   }
 
   const uploadRights = () => ({ version: 1 as const, source: 'author-upload' as const, commercialUse: 'allowed' as const, redistribution: 'allowed' as const, attribution: '', declaration: motionUiTextV1(getLang(), 'msg_b399320558'), declaredAt: Date.now() })
@@ -420,15 +417,15 @@ const ownedRequestLocale=getLang()
   const exportLatestPack = async (provider: MotionDramaProviderTargetV1) => {
 
     if (!snapshot) return
-    const rows = snapshot.promptPacks.filter(pack => pack.episodeNumber === snapshot.production.currentEpisodeNumber && pack.provider === provider).sort((a, b) => b.version - a.version)
-    if (!rows[0]) { setError(motionUiNoticeV1('msg_4e36bd93b5', { p0: String(provider) })); return }
-    try { const manifest = await verifyMotionDramaPromptPackV1(rows[0]); download(`${safeName(snapshot.work.title)}-EP${snapshot.production.currentEpisodeNumber}-${provider}-v${rows[0].version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_6e4445df69')) }
+    const pack = selectLatestMotionDramaPromptPacksV1(snapshot.promptPacks, snapshot.production.currentEpisodeNumber).get(provider)
+    if (!pack) { setError(motionUiNoticeV1('msg_4e36bd93b5', { p0: String(provider) })); return }
+    try { const manifest = await verifyMotionDramaPromptPackV1(pack); download(`${safeName(snapshot.work.title)}-EP${snapshot.production.currentEpisodeNumber}-${provider}-v${pack.version}.json`, JSON.stringify(manifest, null, 2)) } catch (cause) { setError(cause instanceof Error ? cause : motionUiNoticeV1('msg_6e4445df69')) }
   }
 
   const copyProviderPrompt = async (shotKey: string, content: string) => {
 
     try {
-      await navigator.clipboard.writeText(content)
+      await writeNativeClipboardText(content)
       setCopiedShotKey(shotKey)
       window.setTimeout(() => setCopiedShotKey(current => current === shotKey ? null : current), 1_500)
     } catch { setError(motionUiNoticeV1('msg_d3196cc753')) }
@@ -447,7 +444,7 @@ const ownedRequestLocale=getLang()
   }
 
   const currentStage = page==='image'?'image-prompts':page==='video'?'video-prompts':page==='frames'||page==='pack'||page==='versions'||page==='episodes'||page==='prompts'?null:generationStage(view,promptKind)
-  useEffect(()=>{let cancelled=false;const key=scopeKey;setAuthorInstruction('');if(currentStage&&snapshot)void readMotionAuthorDraft(taskScope, `instruction:${currentStage}:${snapshot.production.currentEpisodeNumber}`, getLang()).then(value=>{if(!cancelled&&isCurrentScope(key))setAuthorInstruction(value??'')}).catch(c=>{if(!cancelled&&isCurrentScope(key))setError(c)});return()=>{cancelled=true}
+  useEffect(()=>{let cancelled=false;const key=scopeKey;setAuthorInstruction('');if(currentStage&&snapshot)void readMotionAuthorDraft(taskScope, motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber), getLang()).then(value=>{if(!cancelled&&isCurrentScope(key))setAuthorInstruction(value??'')}).catch(c=>{if(!cancelled&&isCurrentScope(key))setError(c)});return()=>{cancelled=true}
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[currentStage,snapshot?.production.currentEpisodeNumber,taskScope])
   const sourceWork = snapshot?.sourceWork ?? null
@@ -455,6 +452,7 @@ const ownedRequestLocale=getLang()
   const scenes = snapshot?.scenes.filter(row => row.episodeNumber === snapshot.production.currentEpisodeNumber) ?? []
   const shots = snapshot?.shots.filter(row => row.episodeNumber === snapshot.production.currentEpisodeNumber) ?? []
   const targetSpec = snapshot?.adaptation.targetSpec as import('../../lib/types').MotionDramaTargetSpecV1 | undefined
+  const latestPacks = snapshot && selectLatestMotionDramaPromptPacksV1(snapshot.promptPacks, snapshot.production.currentEpisodeNumber)
   const seedanceManifest = packManifests.seedance?.version === 2 ? packManifests.seedance : null
   const sourceReady = snapshot?.adaptation.sourceCoverage === 'full-text'
   const stageDone = useMemo(() => new Set<View>([
@@ -523,7 +521,7 @@ const ownedRequestLocale=getLang()
           <div className="motion-ir-switch"><button className={promptKind === 'image' ? 'active' : ''} onClick={() => setPromptKind('image')}>{motionUiTextV1(getLang(), 'msg_32fb20f50a')}</button><button className={promptKind === 'video' ? 'active' : ''} onClick={() => setPromptKind('video')}>{motionUiTextV1(getLang(), 'msg_16008556dc')}</button><span>{motionUiTextV1(getLang(), 'msg_062ec038f5', { p0: motionJsxParamV1(shots.filter(shot => promptKind === 'image' ? shot.imagePrompt : shot.videoPrompt).length), p1: motionJsxParamV1(shots.length) })}</span></div>
           <p className="motion-pack-intro">{motionUiTextV1(getLang(), 'msg_9bd5f47fe0')}</p>
           <div className="motion-provider-grid">{(targetSpec?.providerTargets ?? []).map(provider => {
-            const pack = snapshot.promptPacks.filter(row => row.episodeNumber === snapshot.production.currentEpisodeNumber && row.provider === provider).sort((a, b) => b.version - a.version)[0]
+            const pack = latestPacks?.get(provider)
             const manifest = packManifests[provider]
             const direct = manifest?.version === 2 && manifest.directUseReady
             return <article key={provider}><span>{provider.toUpperCase()}</span><h4>{provider === 'seedance' ? motionUiTextV1(getLang(), 'msg_5ac3a14f07') : provider === 'runway' ? motionUiTextV1(getLang(), 'msg_87b97700ae') : provider === 'ltx' ? motionUiTextV1(getLang(), 'msg_7dc3e8b7a5') : motionUiTextV1(getLang(), 'msg_e96bbcbf9f')}</h4><p>{pack ? `v${pack.version} · ${direct ? motionUiTextV1(getLang(), 'msg_72d9ac09f2') : pack.maturity === 'reference-ready' ? motionUiTextV1(getLang(), 'msg_4bf85f3c3d') : motionUiTextV1(getLang(), 'msg_a0c3aead74')}` : motionUiTextV1(getLang(), 'msg_8b000f7365')}</p>{provider === 'seedance' && <select aria-label={motionUiTextV1(getLang(), 'msg_bc05aaa1c7')} value={seedanceProfileId} onChange={event => setSeedanceProfileId(event.target.value as SeedanceProviderProfileId)}><option value="seedance-2.5-2026-07">{motionUiTextV1(getLang(), 'msg_73fd29ae36')}</option><option value="seedance-2.0-2026-02">{motionUiTextV1(getLang(), 'msg_060f2c88b6')}</option></select>}<div><button onClick={() => compilePack(provider)} disabled={busy || shots.some(shot => !shot.imagePrompt || !shot.videoPrompt)}><RefreshCw />{pack ? motionUiTextV1(getLang(), 'msg_dca14abb77') : motionUiTextV1(getLang(), 'msg_25cdb4b176')}</button><button onClick={() => void exportLatestPack(provider)} disabled={!pack}><Download />{motionUiTextV1(getLang(), 'msg_76420433f2')}</button></div></article>
@@ -546,7 +544,7 @@ const ownedRequestLocale=getLang()
         {(page==='image'||page==='video')&&<section className="mm-ir-list">{shots.length?shots.map(shot=><article key={shot.stableKey}><h4>{motionUiTextV1(getLang(), 'msg_9bd31d9d85', { p0: motionJsxParamV1(shot.shotNumber), p1: motionJsxParamV1(shot.visibleAction) })}</h4>{(page==='image'?[[motionUiTextV1(getLang(), 'msg_c8d0115ae6'),shot.imagePrompt],[motionUiTextV1(getLang(), 'msg_a331dc303a'),shot.negativeImagePrompt],[motionUiTextV1(getLang(), 'msg_5b028a656e'),shot.firstFramePrompt],[motionUiTextV1(getLang(), 'msg_178fd037ae'),shot.keyFramePrompt],[motionUiTextV1(getLang(), 'msg_4e332402a4'),shot.lastFramePrompt]]:[[motionUiTextV1(getLang(), 'msg_1be8110ec8'),shot.videoPrompt],[motionUiTextV1(getLang(), 'msg_bad6dff298'),shot.negativeVideoPrompt]]).map(([label,text])=><div key={label}><h5>{label}</h5><p>{text||motionUiTextV1(getLang(), 'msg_1c64182187')}</p></div>)}</article>):<p>{motionUiTextV1(getLang(), 'msg_d0c6121169')}</p>}</section>}
         {view === 'quality-review' && <section className="motion-review"><div className={`motion-quality-score ${quality?.ready ? 'ready' : ''}`}><div><small>{motionUiTextV1(getLang(), 'msg_02652e8864')}</small><strong>{Math.round((quality?.metrics.promptCoverage ?? 0) * 100)}%</strong></div><dl><div><dt>{motionUiTextV1(getLang(), 'msg_7f72f06a88')}</dt><dd>{quality?.metrics.sceneCount ?? 0}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_bec5dd6e90')}</dt><dd>{quality?.metrics.shotCount ?? 0}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_04a95e0654')}</dt><dd><SfProjectMessage id="/source_4ac6f84c7be8cfb65dc92849" params={{p0: (quality?.metrics.totalSeconds ?? 0)}} /></dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_887be00e82')}</dt><dd>{quality?.metrics.providerPackCount ?? 0}</dd></div><div><dt>{motionUiTextV1(getLang(), 'msg_4a8051a689')}</dt><dd>{quality?.metrics.directUseReadyProviderCount ?? 0}</dd></div></dl><span>{motionChoiceTextV1(lang,quality?.achievableTier ?? 'prompt-only')}</span></div>{quality?.blockers.length ? <div className="motion-issues blockers"><h4>{motionUiTextV1(getLang(), 'msg_8499714b3b')}</h4>{quality.blockers.map(item => <p key={item}><AlertTriangle />{motionOwnedDiagnosticTextV1(lang,item)}</p>)}</div> : <div className="motion-quality-pass"><PackageCheck /><div><strong>{motionUiTextV1(getLang(), 'msg_ba9e96dfe2')}</strong><p>{motionUiTextV1(getLang(), 'msg_a6aa74af9c')}</p></div></div>}{quality?.warnings.length? <div className="motion-warning"><div><h4>{motionUiTextV1(getLang(), 'msg_e1b0492354')}</h4>{quality.warnings.map(w=><p key={w}>{motionOwnedDiagnosticTextV1(lang,w)}</p>)}</div></div>:null}{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).length > 0 && <div className="motion-issue-list">{snapshot.reviewIssues.filter(issue => issue.episodeNumber === snapshot.production.currentEpisodeNumber).map(issue => <article key={issue.stableKey} className={issue.severity}><span>{motionChoiceTextV1(lang,issue.severity)} · {motionChoiceTextV1(lang,issue.category)}</span><h4>{issue.problem}</h4><p>{issue.evidence}</p><em>{issue.suggestion}</em>{issue.status === 'open' && <div><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'resolved', expectedProductionRevision: snapshot.production.revision }))}>{motionUiTextV1(getLang(), 'msg_38acfccbbc')}</button><button onClick={() => void act(() => updateMotionDramaReviewIssueStatusV1({ scope, issueId: issue.id!, status: 'dismissed', expectedProductionRevision: snapshot.production.revision }))}>{motionUiTextV1(getLang(), 'msg_6e90ac9407')}</button></div>}</article>)}</div>}<div className="motion-release-actions"><label>{motionUiTextV1(getLang(), 'msg_3cb6214672')}<select aria-label={motionUiTextV1(getLang(), 'msg_3cb6214672')} value={deliveryRange} onChange={e=>setDeliveryRange(e.target.value)}><option value="current">{motionUiTextV1(getLang(), 'msg_240028d67d')}</option><option value="all">{motionUiTextV1(getLang(), 'msg_3c230c98d9')}</option></select></label><button className="motion-primary" disabled={!quality?.ready || busy} onClick={() => publish('prompt-only')}><PackageCheck />{motionUiTextV1(getLang(), 'msg_3e7a581808')}</button><button className="motion-primary accent" disabled={!quality?.ready || quality?.achievableTier !== 'reference-ready' || busy} onClick={() => publish('reference-ready')}><Image />{motionUiTextV1(getLang(), 'msg_ed0fa0a65f')}</button></div>{releases.length > 0 && <div className="motion-releases"><h4>{motionUiTextV1(getLang(), 'msg_e452cff93e')}</h4>{releases.map(release=><article className="mm-release" key={release.id}><strong><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (release.version), p1: (release.label)}} /></strong><small>{new Date(release.createdAt).toLocaleString(lang)}</small><button onClick={()=>void exportRelease(release)}>{motionUiTextV1(getLang(), 'msg_478e8b0980')}</button><button onClick={()=>void exportBundle(release)}>{motionUiTextV1(getLang(), 'msg_0f28f9d148')}</button><button onClick={()=>void readMotionDramaReleaseManifestV1(scope,release.id!).then(value=>setReleasePreview(JSON.stringify(value,null,2))).catch(c=>setError(c))}>{motionUiTextV1(getLang(), 'msg_b1ac8df33f')}</button></article>)}</div>}</section>}
 
-        {currentStage && <section className="motion-author-note"><label>{motionUiTextV1(getLang(), 'msg_d80a3fd47b')}<textarea value={authorInstruction} onChange={event=>{setAuthorInstruction(event.target.value);void saveMotionAuthorDraft(scope, `instruction:${currentStage}:${snapshot.production.currentEpisodeNumber}`, event.target.value, getLang()).catch(c=>setError(c))}} placeholder={motionUiTextV1(getLang(), 'msg_1d07c2d542')} /></label><button onClick={() => { setPromptEditorStage(currentStage); setShowPromptLibrary(true) }}><Library />{motionUiTextV1(getLang(), 'msg_59de5d519e')}</button></section>}
+        {currentStage && <section className="motion-author-note"><label>{motionUiTextV1(getLang(), 'msg_d80a3fd47b')}<textarea value={authorInstruction} onChange={event=>{setAuthorInstruction(event.target.value);void saveMotionAuthorDraft(scope, motionInstructionDraftKeyV1(currentStage,snapshot.production.currentEpisodeNumber), event.target.value, getLang()).catch(c=>setError(c))}} placeholder={motionUiTextV1(getLang(), 'msg_1d07c2d542')} /></label><button onClick={() => { setPromptEditorStage(currentStage); setShowPromptLibrary(true) }}><Library />{motionUiTextV1(getLang(), 'msg_59de5d519e')}</button></section>}
       </main>
     </div>
 

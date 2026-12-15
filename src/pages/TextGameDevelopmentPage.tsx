@@ -5,6 +5,8 @@ import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMe
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
+import { ADVENTURE_PAGE, textGameAuthorSectionId, type PageMode } from '../components/text-game/author-navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import '../components/text-game/adventure-showcase.css'
 import '../components/text-game/open-world-layout.css'
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -36,6 +38,7 @@ import {
   type TextOpenWorldSettingsReturnV1,
 } from '../lib/open-world/creator-settings-navigation'
 import type { TextOpenWorldCreatorBriefResumeTargetV1 } from '../lib/open-world/creator-brief'
+import { textOpenWorldPlayerPath } from '../lib/open-world/player-navigation'
 
 const AdventureGamePlayer = lazy(() => import('../components/text-game/AdventureGamePlayer'))
 const TextOpenWorldPlayer = lazy(() => import('../components/text-game/TextOpenWorldPlayer'))
@@ -43,32 +46,10 @@ const ProductProductionStudio = lazy(() => import('../components/product/Product
 const TextOpenWorldCreatorWorkflow = lazy(() => import('../components/text-game/TextOpenWorldCreatorWorkflow')
   .then(module => ({ default: module.TextOpenWorldCreatorWorkflow })))
 
-type StudioView = 'confirm' | 'production' | 'review' | 'release'
-type PageMode = 'play' | 'production'
-
 function scopeForProject(project: Project | undefined): WorkspaceScope | undefined {
   return project?.id != null && project.activeWorldId != null && project.activeWorkId != null
     ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }
     : undefined
-}
-
-function adventurePages(): Record<string, { label: string; mode: PageMode; studioView?: StudioView }> {
-  return {
-  library: { label: getSfHelperCopy().text("/source_6ab5652fbfff81843dc2bf57"), mode: 'play' },
-  vision: { label: getSfHelperCopy().text("/source_d7bd687377a48355dbbb6926"), mode: 'production', studioView: 'confirm' },
-  systems: { label: getSfHelperCopy().text("/source_1fa2d34fd604e87f8c0f14da"), mode: 'production', studioView: 'confirm' },
-  production: { label: getSfHelperCopy().text("/source_ec4f5ed75dbb4999ee011c6c"), mode: 'production', studioView: 'production' },
-  map: { label: getSfHelperCopy().text("/source_91aaf06885b8006009139da3"), mode: 'production', studioView: 'production' },
-  actions: { label: getSfHelperCopy().text("/source_3abd7d43e08ff0fcde313c8a"), mode: 'production', studioView: 'production' },
-  quests: { label: getSfHelperCopy().text("/source_71afec48f7eb4638c402b6bd"), mode: 'production', studioView: 'production' },
-  review: { label: getSfHelperCopy().text("/source_2ee6b1b555b6058bff91bfdc"), mode: 'production', studioView: 'review' },
-  'media-all': { label: getSfHelperCopy().text("/source_510ec32a3e89dce4aeef37a1"), mode: 'production', studioView: 'review' },
-  release: { label: getSfHelperCopy().text("/source_644617290bd69c33dff723e5"), mode: 'production', studioView: 'release' },
-  play: { label: getSfHelperCopy().text("/source_63659616a8117949d9b35659"), mode: 'play' },
-  playmap: { label: getSfHelperCopy().text("/source_e0b21549b37a930e90df16de"), mode: 'play' },
-  history: { label: getSfHelperCopy().text("/source_b99bfe596bb3b285467e94b5"), mode: 'play' },
-  runtime: { label: getSfHelperCopy().text("/source_7cab2814af6027be3e6ad9ba"), mode: 'play' },
-}
 }
 
 /** Product-owned S2/S3 production and runtime entry for the two text-game products. */
@@ -186,6 +167,10 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
     aiGmBetaGatePassed: currentAiGmBetaGatePassedV1(),
   })
 
+  const authorScope = openWorld ? worldScope ?? novelScope : scope
+  useMountedProjectSection(mode === 'production' && !error && decision.enterable ? authorScope ?? null : null,
+    textGameAuthorSectionId(openWorld, pageId))
+
   const workspacePath = (nextPage: string, extra?: {
     session?: number | null; mode?: PageMode; scope?: WorkspaceScope
   }) => {
@@ -203,7 +188,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
 
   const navigation = openWorld
     ? [
-        { label: getSfHelperCopy().text("/source_991e63fe292063b64ae00e6a"), path: workspacePath('runtime', { mode: 'play' }), active: mode === 'play' },
+        { label: getSfHelperCopy().text("/source_991e63fe292063b64ae00e6a"), path: textOpenWorldPlayerPath({ projectId, workId, sessionId: session }), active: mode === 'play' },
         { label: getSfHelperCopy().text("/source_da2dadcd3ff9c5bc455a1fb2"), path: workspacePath('runtime', { mode: 'production' }), active: mode === 'production' },
         { label: getSfHelperCopy().text("/source_6f0841bfad97cb0b2b72b8ba"), path: '/settings' },
       ]
@@ -226,11 +211,11 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   }
 
   const openPlayer = (nextSession: number | null, playerScope?: WorkspaceScope) => {
-    navigate(workspacePath(openWorld ? 'runtime' : 'play', {
-      session: nextSession,
-      mode: 'play',
-      scope: playerScope,
-    }))
+    navigate(openWorld ? textOpenWorldPlayerPath({
+      projectId: playerScope?.projectId ?? projectId,
+      workId: playerScope?.workId ?? workId,
+      sessionId: nextSession,
+    }) : workspacePath('play', { session: nextSession, scope: playerScope }))
   }
 
   const openCreatorSettings = (target: TextOpenWorldCreatorBriefResumeTargetV1) => {
@@ -351,4 +336,25 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   return openWorld
     ? <ProductFrame product={base} title={title} page={page.label} navigation={navigation} className="open-world-product-page">{studio}</ProductFrame>
     : adventureFrame(<ErrorBoundary key={`${pageId}:${projectId}:${workId}`}>{studio}</ErrorBoundary>)
+}
+
+function adventurePages(): typeof ADVENTURE_PAGE {
+  const copy = getSfHelperCopy()
+  const labels: Record<string, string> = {
+    library: copy.text("/source_6ab5652fbfff81843dc2bf57"),
+    vision: copy.text("/source_d7bd687377a48355dbbb6926"),
+    systems: copy.text("/source_1fa2d34fd604e87f8c0f14da"),
+    production: copy.text("/source_ec4f5ed75dbb4999ee011c6c"),
+    map: copy.text("/source_91aaf06885b8006009139da3"),
+    actions: copy.text("/source_3abd7d43e08ff0fcde313c8a"),
+    quests: copy.text("/source_71afec48f7eb4638c402b6bd"),
+    review: copy.text("/source_2ee6b1b555b6058bff91bfdc"),
+    'media-all': copy.text("/source_510ec32a3e89dce4aeef37a1"),
+    release: copy.text("/source_644617290bd69c33dff723e5"),
+    play: copy.text("/source_63659616a8117949d9b35659"),
+    playmap: copy.text("/source_e0b21549b37a930e90df16de"),
+    history: copy.text("/source_b99bfe596bb3b285467e94b5"),
+    runtime: copy.text("/source_7cab2814af6027be3e6ad9ba"),
+  }
+  return Object.fromEntries(Object.entries(ADVENTURE_PAGE).map(([id, page]) => [id, { ...page, label: labels[id] }]))
 }

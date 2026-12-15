@@ -3,6 +3,7 @@ import { WorldRulesGuardErrorV1 } from '../i18n/world-rules-ui'
  * 世界规则由 World 拥有，按 worldGroupId 区分同一世界的规则记录。
  */
 import { create } from 'zustand'
+import type { Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
 import type { WorkspaceScope } from '../lib/types'
 import type {
@@ -11,33 +12,40 @@ import type {
   CustomWorldRuleNode,
   ConflictPriority,
 } from '../lib/types/world-rules'
-import { createEmptyEntry, isEntryEmpty, countFilledEntries } from '../lib/types/world-rules'
-import { assertRecordInScope, getTableSpec, readOwnedRows, resolveScopeLike, scopeTransactionTables, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+import { countFilledEntries } from '../lib/types/world-rules'
+import { assertRecordInScope, resolveScope, resolveScopeLike, scopeTransactionTables, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { isPortableResourceUidV1 } from '../lib/context-gateway/resource-uid'
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1, coordinatePendingEditV1, type PendingEditFailureTokenV1 } from '../lib/authoring/pending-edit-coordinator'
+import { applyWorldRulesChangeV1, createWorldRulesProfileV1, newWorldRuleNodeIdV1, readWorldRulesGroupV1,
+  readWorldRulesProfilesV1, saveWorldRulesProfileV1, serializeWorldRulesContentV1 as ruleContent, worldRulesProfileIdentityV1,
+  type WorldRulesChangeV1 } from '../lib/world-rules/authoring'
 
 let profileReadRequest = 0
 let profileEditRevision = 0
 // The store edits one loaded record. Advance this witness only when its transaction commits.
 let lastSavedContent: string | undefined
+const composingWorldRulesEditors = new Set<symbol>()
 
-function ruleContent(profile: Pick<WorldRulesProfile, 'entries' | 'customNodes' | 'globalNote'>) {
-  return JSON.stringify({ entries: profile.entries, customNodes: profile.customNodes, globalNote: profile.globalNote })
+export function setWorldRulesCompositionV1(editor: symbol, active: boolean) {
+  if (active) composingWorldRulesEditors.add(editor)
+  else composingWorldRulesEditors.delete(editor)
 }
+
+export const isWorldRulesCompositionActiveV1 = () => composingWorldRulesEditors.size > 0
 
 export interface WorldRulesLocalSaveEvidenceV1 {
   scope: WorkspaceScope; recordId: number; resourceUid: string; worldGroupId: number | null
   content: string; updatedAt: number
 }
 async function nativeRuleEvidence(profile: WorldRulesProfile, scope: WorkspaceScope): Promise<WorldRulesLocalSaveEvidenceV1> {
-  const identity = getTableSpec('worldRulesProfiles').resourceIdentity!, uid = Reflect.get(profile, identity.field)
+  const identity = worldRulesProfileIdentityV1(), uid = Reflect.get(profile, identity.field)
   if (profile.id == null || !isPortableResourceUidV1(uid, identity.resourceKind)
     || !await assertRecordInScope(scope, 'worldRulesProfiles', profile, { owner: 'world' })) throw new WorldRulesGuardErrorV1('errorIdentityUnconfirmed')
   return { scope: { ...scope }, recordId: profile.id, resourceUid: uid, worldGroupId: profile.worldGroupId ?? null,
     content: ruleContent(profile), updatedAt: profile.updatedAt }
 }
 export function matchesWorldRulesLocalSaveV1(profile: WorldRulesProfile, scope: WorkspaceScope, evidence: WorldRulesLocalSaveEvidenceV1 | null) {
-  const identity = getTableSpec('worldRulesProfiles').resourceIdentity!
+  const identity = worldRulesProfileIdentityV1()
   return evidence != null && sameScope(evidence.scope, scope) && profile.id === evidence.recordId
     && profile.projectId === scope.projectId && Reflect.get(profile, 'worldId') === scope.worldId
     && Reflect.get(profile, identity.field) === evidence.resourceUid && (profile.worldGroupId ?? null) === evidence.worldGroupId
@@ -46,12 +54,9 @@ export function matchesWorldRulesLocalSaveV1(profile: WorldRulesProfile, scope: 
 
 const sameScope = (a: WorkspaceScope | null, b: WorkspaceScope) => a?.projectId === b.projectId && a.worldId === b.worldId && a.workId === b.workId
 
-async function verifyWorldGroup(scope: WorkspaceScope, groupId?: number | null) {
-  if (groupId == null) return
-  const group = await db.worldGroups.get(groupId)
-  if (!await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-    throw new WorldRulesGuardErrorV1('errorGroupChanged')
-  }
+export interface WorldRulesWriteAuthorityV1 {
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(profile: WorldRulesProfile, transaction: Transaction): Promise<void>
 }
 
 interface WorldRulesState {
@@ -71,7 +76,8 @@ interface WorldRulesState {
   loadProfile: (scope: WorkspaceScopeLike, worldGroupId?: number | null) => Promise<void>
 
   /** 保存整个 profile（内部使用） */
-  _persist: (profile?: WorldRulesProfile | null, scope?: WorkspaceScope | null) => Promise<void>
+  _persist: (profile?: WorldRulesProfile | null, scope?: WorkspaceScope | null, authority?: WorldRulesWriteAuthorityV1) => Promise<void>
+  acceptCommittedProfile: (scope: WorkspaceScope, profile: WorldRulesProfile) => Promise<void>
   discardDraft: () => void
 
   /** 获取某节点的 entry（不存在则返回 undefined） */
@@ -99,6 +105,14 @@ interface WorldRulesState {
   filledCount: () => number
 }
 
+async function editWorldRulesDraft(change: WorldRulesChangeV1, newNodeId?: string) {
+  const { profile, loadedScope, _persist } = useWorldRulesStore.getState()
+  if (!profile) throw new Error('规则尚未加载，输入未保存。')
+  const next = { ...profile, ...applyWorldRulesChangeV1(profile, change, newNodeId) }
+  useWorldRulesStore.setState({ profile: next, dirty: true })
+  await _persist(next, loadedScope)
+}
+
 export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
   profile: null,
   activeWorldGroupId: null,
@@ -117,33 +131,19 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
     try {
       const targetWorldGroupId = worldGroupId ?? null
       const scope = await resolveScopeLike(scopeInput)
-      const profile = await db.transaction('rw', scopeTransactionTables(db.worldRulesProfiles, db.worldGroups), async () => {
-        await resolveScopeLike(scope)
-        await verifyWorldGroup(scope, targetWorldGroupId)
-        const profiles = await readOwnedRows<WorldRulesProfile>(scope, 'worldRulesProfiles', { owner: 'world' })
-        const existing = profiles.find(p => (p.worldGroupId ?? null) === targetWorldGroupId)
-        if (existing) return existing
-
-        // 首次访问，创建当前架构的空 profile。
-        const now = Date.now()
-        const id = await db.worldRulesProfiles.add(stampNewRecord(scope, 'worldRulesProfiles', {
-          projectId: scope.projectId,
-          worldGroupId: targetWorldGroupId,
-          entries: {},
-          customNodes: [],
-          globalNote: '',
-          createdAt: now,
-          updatedAt: now,
-        }, { owner: 'world' }))
-        return await db.worldRulesProfiles.get(id) ?? null
+      const profile = await db.transaction('rw', scopeTransactionTables(db.worldRulesProfiles, db.worldGroups), async transaction => {
+        await resolveScope({ scope }, transaction)
+        await readWorldRulesGroupV1(scope, targetWorldGroupId, transaction)
+        const [existing] = await readWorldRulesProfilesV1(scope, targetWorldGroupId, transaction)
+        return existing ?? createWorldRulesProfileV1(scope, targetWorldGroupId, transaction)
       })
 
       if (request !== profileReadRequest) return
       const actual = profile?.id != null ? await db.worldRulesProfiles.get(profile.id) : undefined
       if (!profile || !actual || (actual.worldGroupId ?? null) !== targetWorldGroupId || ruleContent(actual) !== ruleContent(profile)
-        || Reflect.get(actual, getTableSpec('worldRulesProfiles').resourceIdentity!.field) !== Reflect.get(profile, getTableSpec('worldRulesProfiles').resourceIdentity!.field)) throw new WorldRulesGuardErrorV1('errorReadbackChanged')
+        || Reflect.get(actual, worldRulesProfileIdentityV1().field) !== Reflect.get(profile, worldRulesProfileIdentityV1().field)) throw new WorldRulesGuardErrorV1('errorReadbackChanged')
       if (!await assertRecordInScope(scope, 'worldRulesProfiles', actual, { owner: 'world' })) throw new WorldRulesGuardErrorV1('errorOwnerChangedReload')
-      const identity = getTableSpec('worldRulesProfiles').resourceIdentity!
+      const identity = worldRulesProfileIdentityV1()
       const evidence = isPortableResourceUidV1(Reflect.get(actual, identity.field), identity.resourceKind) ? await nativeRuleEvidence(actual, scope) : null
       if (request !== profileReadRequest) return
       if (get().dirty || get().pendingSaves) throw new WorldRulesGuardErrorV1('errorInputDuringLoad')
@@ -154,7 +154,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
     }
   },
 
-  _persist: async (profile = get().profile, frozenScope = get().loadedScope) => {
+  _persist: async (profile = get().profile, frozenScope = get().loadedScope, authority) => {
     if (!profile?.id || !frozenScope) {
       const error = new WorldRulesGuardErrorV1('errorTargetNotLoaded')
       set({ saveError: error.message, failureCause: error, dirty: profile != null })
@@ -162,7 +162,7 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
     }
     const scope = { ...frozenScope }, id = profile.id
     const revision = ++profileEditRevision
-    const identity = getTableSpec('worldRulesProfiles').resourceIdentity!
+    const identity = worldRulesProfileIdentityV1()
     const uid = Reflect.get(profile, identity.field)
     set({ pendingSaves: get().pendingSaves + 1, dirty: true, saveError: '', failureCause: null })
     try {
@@ -170,27 +170,12 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
       await coordinatePendingEditV1({
         key: `world-rules:${scope.projectId}:${scope.worldId}:${id}:${String(uid)}`,
         persist: async () => {
-          const savedContent = await db.transaction('rw', scopeTransactionTables(db.worldRulesProfiles, db.worldGroups), async () => {
-            await resolveScopeLike(scope)
-            const current = await db.worldRulesProfiles.get(id)
-            if (!current) throw new WorldRulesGuardErrorV1('errorTargetDeleted')
-            if (snapshot.projectId !== scope.projectId || !await assertRecordInScope(scope, 'worldRulesProfiles', current, { owner: 'world' })
-              || (current.worldGroupId ?? null) !== (snapshot.worldGroupId ?? null)) {
-              throw new WorldRulesGuardErrorV1('errorTargetOwnerChanged')
-            }
-            if (!isPortableResourceUidV1(uid, identity.resourceKind) || Reflect.get(current, identity.field) !== uid) {
-              throw new WorldRulesGuardErrorV1('errorTargetIdentityChanged')
-            }
-            await verifyWorldGroup(scope, snapshot.worldGroupId)
-            if (ruleContent(current) !== lastSavedContent) {
-              throw new WorldRulesGuardErrorV1('errorConcurrentEdit')
-            }
-            const patch = { entries: snapshot.entries, customNodes: snapshot.customNodes, globalNote: snapshot.globalNote, updatedAt: Date.now() }
-            if (await db.worldRulesProfiles.update(id, patch) !== 1) throw new WorldRulesGuardErrorV1('errorNoRowUpdated')
-            const saved = await db.worldRulesProfiles.get(id)
-            if (!saved || ruleContent(saved) !== ruleContent(patch)) {
-              throw new WorldRulesGuardErrorV1('errorSaveReadback')
-            }
+          const tables = scopeTransactionTables(db.worldRulesProfiles, db.worldGroups, ...(authority ? [db.snapshots] : []))
+          const savedContent = await db.transaction('rw', tables, async transaction => {
+            await resolveScope({ scope }, transaction)
+            if (authority) await authority.assertCurrent(transaction)
+            const saved = await saveWorldRulesProfileV1(scope, transaction, { ...snapshot, id }, lastSavedContent, snapshot)
+            if (authority) await authority.record(saved, transaction)
             return ruleContent(saved)
           })
           lastSavedContent = savedContent
@@ -212,6 +197,16 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
     } finally { set({ pendingSaves: Math.max(0, get().pendingSaves - 1) }) }
   },
 
+  acceptCommittedProfile: async (scope, profile) => {
+    const active = get()
+    if (active.profile?.id !== profile.id || !sameScope(active.loadedScope, scope) || active.pendingSaves || active.dirty || active.loading) return
+    const localSaveEvidence = await nativeRuleEvidence(profile, scope)
+    const current = get()
+    if (current.profile !== active.profile || !sameScope(current.loadedScope, scope) || current.pendingSaves || current.dirty || current.loading) return
+    lastSavedContent = ruleContent(profile)
+    set({ profile, localSaveEvidence })
+  },
+
   discardDraft: () => {
     if (get().pendingSaves) throw new WorldRulesGuardErrorV1('errorStillSaving')
     const token = get().failureToken
@@ -225,93 +220,16 @@ export const useWorldRulesStore = create<WorldRulesState>((set, get) => ({
     return get().profile?.entries[nodeId]
   },
 
-  updateEntry: async (nodeId, field, value) => {
-    const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
-
-    const existing = profile.entries[nodeId] || createEmptyEntry()
-    const updated = { ...existing, [field]: value }
-
-    // 如果更新后变空了，移除该 entry
-    const entries = { ...profile.entries }
-    if (isEntryEmpty(updated)) {
-      delete entries[nodeId]
-    } else {
-      entries[nodeId] = updated
-    }
-
-    const next = { ...profile, entries }
-    set({ profile: next, dirty: true })
-    await _persist(next, loadedScope)
-  },
-
-  deleteEntry: async (nodeId) => {
-    const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
-
-    const entries = { ...profile.entries }
-    delete entries[nodeId]
-    const next = { ...profile, entries }
-    set({ profile: next, dirty: true })
-    await _persist(next, loadedScope)
-  },
-
-  updateGlobalNote: async (note) => {
-    const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
-    const next = { ...profile, globalNote: note }
-    set({ profile: next, dirty: true })
-    await _persist(next, loadedScope)
-  },
-
-  addCustomNode: async (nodeData) => {
-    const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
-
-    const id = `custom_${Date.now()}`
-    const node: CustomWorldRuleNode = { ...nodeData, id }
-    const customNodes = [...profile.customNodes, node]
-    const next = { ...profile, customNodes }
-    set({ profile: next, dirty: true })
-    await _persist(next, loadedScope)
+  updateEntry: (nodeId, field, value) => editWorldRulesDraft({ action: 'set-entry', nodeId, fields: { [field]: value } }),
+  deleteEntry: nodeId => editWorldRulesDraft({ action: 'clear-entry', nodeId }),
+  updateGlobalNote: note => editWorldRulesDraft({ action: 'set-note', note }),
+  addCustomNode: async node => {
+    const id = newWorldRuleNodeIdV1()
+    await editWorldRulesDraft({ action: 'add-node', node }, id)
     return id
   },
-
-  updateCustomNode: async (id, updates) => {
-    const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
-
-    const customNodes = profile.customNodes.map(n =>
-      n.id === id ? { ...n, ...updates } : n
-    )
-    const next = { ...profile, customNodes }
-    set({ profile: next, dirty: true })
-    await _persist(next, loadedScope)
-  },
-
-  deleteCustomNode: async (id) => {
-    const { profile, loadedScope, _persist } = get()
-    if (!profile) throw new WorldRulesGuardErrorV1('errorNotLoaded')
-
-    // 删除节点本身 + 所有以它为 parent 的子节点
-    const toDelete = new Set<string>([id])
-    // 收集子节点
-    for (const n of profile.customNodes) {
-      if (n.parentId === id) toDelete.add(n.id)
-    }
-
-    const customNodes = profile.customNodes.filter(n => !toDelete.has(n.id))
-
-    // 清空对应的 entries
-    const entries = { ...profile.entries }
-    for (const nid of toDelete) {
-      delete entries[nid]
-    }
-
-    const next = { ...profile, customNodes, entries }
-    set({ profile: next, dirty: true })
-    await _persist(next, loadedScope)
-  },
+  updateCustomNode: (nodeId, fields) => editWorldRulesDraft({ action: 'edit-node', nodeId, fields }),
+  deleteCustomNode: nodeId => editWorldRulesDraft({ action: 'remove-node', nodeId }),
 
   filledCount: () => {
     const { profile } = get()

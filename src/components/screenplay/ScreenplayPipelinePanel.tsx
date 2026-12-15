@@ -6,8 +6,8 @@ import type { LangCode } from '../../i18n/catalog'
 import { screenplayUiTextV1, screenplayFailureTextV1, screenplayUiNoticeV1 } from '../../i18n/screenplay-ui'
 import ScreenplayFields from './ScreenplayFields'
 import { useDialog } from '../shared/Dialog'
-import { readScreenplayAuthorDraft, saveScreenplayAuthorDraft } from '../../lib/screenplay/author-drafts'
-import { queueCandidateDraftV1, flushCandidateDraftsV1 } from '../../lib/agent/candidate-draft-coordinator'
+import { encodeScreenplayCandidateDraftV1, readScreenplayAuthorDraft, readScreenplayCandidateDraftV1, saveScreenplayAuthorDraft, screenplayCandidateDraftKeyV1 } from '../../lib/screenplay/author-drafts'
+import { candidateDraftItemKeysV1, queueCandidateDraftV1, flushCandidateDraftsV1, selectCandidateDraftItemsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { listScreenplayTasksV1, closeScreenplayTaskV1 } from '../../lib/screenplay/durable-production'
 import { downloadJSON, exportProjectJSON } from '../../lib/export/json-export'
@@ -44,10 +44,6 @@ const STAGE_LABELS = (ownedLocale: LangCode): Record<ScreenplayProfessionalStage
   'scene-draft': screenplayUiTextV1(ownedLocale, 'msg_5a7bb387c9'), 'grounding-review': screenplayUiTextV1(ownedLocale, 'msg_05ffc96711'), 'dramaturgy-review': screenplayUiTextV1(ownedLocale, 'msg_d5dca57894'),
   'targeted-rewrite': screenplayUiTextV1(ownedLocale, 'msg_9759a17c09'),
 })
-
-function payloadKeys(payload: unknown): string[] {
-  return Array.isArray(payload) ? payload.flatMap(item => item && typeof item === 'object' && typeof item.stableKey === 'string' ? [item.stableKey] : []) : []
-}
 
 export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits, scenes, onChanged, allowedStages, beforeAction }: Props) {
   useTranslation()
@@ -106,19 +102,18 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
     let cancelled = false
     void readPendingScreenplayProfessionalCandidateV1(scope).then(async pending => {
       if (!pending || cancelled) return
-      const draftKey=`candidate:${pending.candidate.stage}:${pending.candidate.modelOutputHash}:${pending.candidate.adaptationRevision}`
+      const draftKey = screenplayCandidateDraftKeyV1(pending.candidate)
       const savedText = pending.recovering ? null : await readScreenplayAuthorDraft(scope, draftKey)
       if(cancelled)return
-      const saved = savedText ? JSON.parse(savedText) : null
-      const text = saved?.text ?? JSON.stringify(pending.authorPayload ?? pending.candidate.payload, null, 2)
+      const { text, keys } = readScreenplayCandidateDraftV1(savedText, pending.authorPayload ?? pending.candidate.payload)
       setCandidate({ runId: pending.snapshot.run.id, stage: pending.candidate.stage, text, draftKey, recovering: pending.recovering })
-      setAcceptedKeys(new Set(saved?.keys ?? payloadKeys(pending.authorPayload ?? pending.candidate.payload)))
+      setAcceptedKeys(new Set(keys))
     }).catch(() => undefined)
     return () => { cancelled = true; activeGeneration.current?.abort() }
   }, [scope])
 
   useEffect(()=>{
-    if(candidate && !candidate.recovering)queueCandidateDraftV1({key:draftPrefix+candidate.draftKey,draft:JSON.stringify({text:candidate.text,keys:[...acceptedKeys]}),debounceMs:250,persist:content=>saveScreenplayAuthorDraft(scope,candidate.draftKey,content),onError:c=>setError(c)})
+    if(candidate && !candidate.recovering)queueCandidateDraftV1({key:draftPrefix+candidate.draftKey,draft:encodeScreenplayCandidateDraftV1(candidate.text,[...acceptedKeys]),debounceMs:250,persist:content=>saveScreenplayAuthorDraft(scope,candidate.draftKey,content),onError:c=>setError(c)})
   },[candidate,acceptedKeys,draftPrefix,scope])
 
   const openIssuesForTarget = useMemo(() => issues.filter(issue => issue.status === 'open' && issue.sceneKey === targetSceneKey), [issues, targetSceneKey])
@@ -149,8 +144,8 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
         targetIssueKeys: stage === 'targeted-rewrite' ? openIssuesForTarget.filter(issue=>!excludedIssues.has(issue.stableKey)).map(issue => issue.stableKey) : undefined,
         signal: controller.signal,
       })
-      setCandidate({ runId: generated.snapshot.run.id, stage, draftKey:`candidate:${stage}:${generated.candidate.modelOutputHash}:${generated.candidate.adaptationRevision}`, text: JSON.stringify(generated.candidate.payload, null, 2) })
-      setAcceptedKeys(new Set(payloadKeys(generated.candidate.payload)))
+      setCandidate({ runId: generated.snapshot.run.id, stage, draftKey: screenplayCandidateDraftKeyV1(generated.candidate), text: JSON.stringify(generated.candidate.payload, null, 2) })
+      setAcceptedKeys(new Set(candidateDraftItemKeysV1(generated.candidate.payload)))
     } catch (cause) {
       if (controller.signal.aborted) setError(timedOut ? screenplayUiNoticeV1('msg_417c560fa6') : screenplayUiNoticeV1('msg_41a7402579'))
       else setError(cause instanceof Error ? cause : screenplayUiNoticeV1('msg_0e5277b276'))
@@ -168,8 +163,7 @@ export default function ScreenplayPipelinePanel({ scope, adaptation, sourceUnits
     setBusy(true); setError('')
     try {
       beforeAction?.(); await flushPendingEditsV1()
-      const parsed = JSON.parse(candidate.text) as ScreenplayProfessionalPayloadV1
-      const authorPayload = Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object' && acceptedKeys.has((item as { stableKey: string }).stableKey)) : parsed
+      const authorPayload = selectCandidateDraftItemsV1(candidate.text, acceptedKeys)
       if(!candidate.recovering&&candidate.stage==='source-analysis'&&(counts.edges||counts.decisions)){
         if(!await dialog.confirm({title:screenplayDialogNoticeV1('msg_03273ef74a'),message:screenplayDialogNoticeV1('msg_4892158052'),confirmText:screenplayDialogNoticeV1('msg_dae7465520')}))return
         await downloadJSON(await exportProjectJSON(scope.projectId),screenplayUiTextV1(ownedRequestLocale, 'msg_815dd66dba'))

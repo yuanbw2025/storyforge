@@ -8,8 +8,8 @@ import { liveQuery } from 'dexie'
 import {useDialog} from '../shared/Dialog'
 import {downloadJSON,exportProjectJSON} from '../../lib/export/json-export'
 import ComicFields from './ComicFields'
-import {readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring'
-import {queueCandidateDraftV1,flushCandidateDraftsV1} from '../../lib/agent/candidate-draft-coordinator'
+import { comicCandidateDraftKeyV1, comicCandidateKeysAfterEditV1, encodeComicCandidateDraftV1, readComicAuthorDraft, readComicCandidateDraftV1, saveComicAuthorDraft } from '../../lib/comic/authoring'
+import { candidateDraftItemKeysV1, flushCandidateDraftsV1, queueCandidateDraftV1, selectCandidateDraftItemsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import {registerPendingDraftFlusherV1,flushPendingEditsV1} from '../../lib/authoring/pending-edit-coordinator'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Play, RefreshCw, Sparkles, X } from 'lucide-react'
@@ -48,8 +48,6 @@ function comicTaskStatus(task: ComicProfessionalTaskV1): string {
   if (task.status === 'awaiting_confirmation') return task.stoppedWaiting ? comicUiTextV1(getLang(), 'msg_07c67d0d51') : comicUiTextV1(getLang(), 'msg_9095d4d282')
   return ({ completed: comicUiTextV1(getLang(), 'msg_f28461bb49'), failed: comicUiTextV1(getLang(), 'msg_7e53786684'), cancelled: comicUiTextV1(getLang(), 'msg_dfc15f22f0'), paused: comicUiTextV1(getLang(), 'msg_5af9648afd'), planned: comicUiTextV1(getLang(), 'msg_b53be09930'), running: comicUiTextV1(getLang(), 'msg_694b71bc80'), verifying: comicUiTextV1(getLang(), 'msg_8166208078'), recovering: comicUiTextV1(getLang(), 'msg_21de2814fb'), recovery_required: comicUiTextV1(getLang(), 'msg_708e0ac42e') } as Record<string, string>)[task.status] ?? task.status
 }
-function payloadKeys(payload: unknown): string[] { return Array.isArray(payload) ? payload.flatMap(item => item && typeof item === 'object' && typeof item.stableKey === 'string' ? [item.stableKey] : []) : [] }
-
 export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pages, panels, subjectCount, onChanged, stages }: Props) {
   useTranslation()
 
@@ -100,14 +98,13 @@ export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pag
   const showTaskCandidate = useCallback(async (runId: number, key: string, serial: number) => {
     const detail = await readComicProfessionalTaskV1(taskScope, runId)
     if (!detail.candidate || (!detail.task.resuming && detail.task.status !== 'awaiting_confirmation')) throw new ComicUiErrorV1('msg_e07db11d34')
-    const saved = detail.task.resuming ? null : await readComicAuthorDraft(taskScope, `candidate:${runId}`,getLang())
-    let draft: { text?: string; accepted?: string[]; visualConfirmed?: boolean } | null = null
-    try { const parsed = saved ? JSON.parse(saved) : null; if (parsed?.comicAuthorCandidate === 1) draft = parsed } catch { /* Existing raw author drafts remain readable. */ }
+    const saved = detail.task.resuming ? null : await readComicAuthorDraft(taskScope, comicCandidateDraftKeyV1(runId),getLang())
+    const draft = readComicCandidateDraftV1(saved, detail.authorPayload ?? detail.candidate.payload, detail.candidate.payload)
     if (!isCurrentScope(key) || selectionSerial.current !== serial) return
     setCandidate({ scopeKey: key, runId, stage: detail.candidate.stage, recovering: detail.task.resuming,
-      text: draft?.text ?? saved ?? JSON.stringify(detail.authorPayload ?? detail.candidate.payload, null, 2) })
-    setAccepted(new Set(draft?.accepted ?? payloadKeys(detail.candidate.payload)))
-    setAuthorVisualInspectionConfirmed(draft?.visualConfirmed === true)
+      text: draft.text })
+    setAccepted(new Set(draft.keys))
+    setAuthorVisualInspectionConfirmed(draft.visualConfirmed)
     setExpanded(true)
   }, [isCurrentScope, taskScope])
   useEffect(() => {
@@ -179,8 +176,14 @@ export default function ComicPipelinePanel({ scope, adaptation, sourceUnits, pag
 
   const openIssues = useMemo(() => issues.filter(row => row.status === 'open' && (!row.panelKey || row.panelKey === panelKey) && row.pageKey === pageKey), [issues, pageKey, panelKey])
   const candidateRows = useMemo(() => { if (!candidate) return []; try { const parsed = JSON.parse(candidate.text); return Array.isArray(parsed) ? parsed : [] } catch { return [] } }, [candidate])
-  const persistCandidateState=(text:string,selected:Set<string>,visualConfirmed:boolean)=>{if(!candidate||candidate.recovering)return;queueCandidateDraftV1({key:draftPrefix+candidate.runId,draft:JSON.stringify({comicAuthorCandidate:1,text,accepted:[...selected],visualConfirmed}),debounceMs:200,persist:body=>saveComicAuthorDraft({ ...taskScope },`candidate:${candidate.runId}`,body,getLang()),onError:c=>{if(isCurrentScope(scopeKey))setError(c)}})}
-  const editCandidate=(text:string)=>{if(!candidate||candidate.recovering)return;setCandidate({...candidate,text});let next=accepted;try{const old=payloadKeys(JSON.parse(candidate.text));next=new Set(payloadKeys(JSON.parse(text)).filter(k=>accepted.has(k)||!old.includes(k)));setAccepted(next)}catch{/* keep incomplete draft */}persistCandidateState(text,next,authorVisualInspectionConfirmed)}
+  const persistCandidateState=(text:string,selected:ReadonlySet<string>,visualConfirmed:boolean)=>{if(!candidate||candidate.recovering)return;queueCandidateDraftV1({key:draftPrefix+candidate.runId,draft:encodeComicCandidateDraftV1(text,[...selected],visualConfirmed),debounceMs:200,persist:body=>saveComicAuthorDraft({ ...taskScope },comicCandidateDraftKeyV1(candidate.runId),body,getLang()),onError:c=>{if(isCurrentScope(scopeKey))setError(c)}})}
+  const editCandidate = (text: string) => {
+    if (!candidate || candidate.recovering) return
+    const selected = comicCandidateKeysAfterEditV1(candidate.text, text, accepted)
+    setCandidate({ ...candidate, text })
+    if (selected !== accepted) setAccepted(new Set(selected))
+    persistCandidateState(text, selected, authorVisualInspectionConfirmed)
+  }
   const run = async (stage: ComicProfessionalStageV1) => {
 const ownedRequestLocale=getLang()
 
@@ -206,7 +209,7 @@ const ownedRequestLocale=getLang()
       })
       if (isCurrentScope(operation.key) && activeGeneration.current === operation && !operation.stopped) {
         setCandidate({ scopeKey: operation.key, runId: generated.snapshot.run.id, stage, text: JSON.stringify(generated.candidate.payload, null, 2) })
-        setAccepted(new Set(payloadKeys(generated.candidate.payload))); setAuthorVisualInspectionConfirmed(false)
+        setAccepted(new Set(candidateDraftItemKeysV1(generated.candidate.payload))); setAuthorVisualInspectionConfirmed(false)
       }
     } catch (cause) {
       if (isCurrentScope(operation.key) && activeGeneration.current === operation && !operation.stopped) setError(cause)
@@ -233,8 +236,7 @@ const ownedRequestLocale=getLang()
         await downloadJSON(await exportProjectJSON(capturedScope.projectId), comicUiTextV1(ownedRequestLocale, 'msg_9052bbc80c')); allowReplaceDownstream = true
       }
       if (!isCurrentScope(key)) return
-      const parsed = JSON.parse(selected.text) as ComicProfessionalPayloadV1
-      const authorPayload = Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object' && accepted.has((item as { stableKey: string }).stableKey)) : parsed
+      const authorPayload = selectCandidateDraftItemsV1(selected.text, accepted)
       await adoptComicProfessionalCandidateV1({ scope: capturedScope, runId: selected.runId, allowReplaceDownstream, authorPayload: selected.recovering ? undefined : authorPayload as ComicProfessionalPayloadV1, authorVisualInspectionConfirmed })
       if (isCurrentScope(key)) { setCandidate(null); setAccepted(new Set()); setAuthorVisualInspectionConfirmed(false); await reload(); if (isCurrentScope(key)) await onChanged() }
     } catch (cause) {

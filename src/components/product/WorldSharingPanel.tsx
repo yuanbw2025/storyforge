@@ -8,7 +8,7 @@ import {
   createWorldPackage, downloadWorldPackage, importWorldPackage, inspectWorldPackage,
   type WorldPackageManifest, type WorldPackageTrustReport, type WorldPackageUse,
 } from '../../lib/world-engine/world-package'
-import { exportOriginalWorldSourceWireV1, installWorldSourcePackageV1, listWorldSourceReceiptsV1 } from '../../lib/world-engine/source-receipt'
+import { exportOriginalWorldSourceWireV1, installWorldSourcePackageV1, listWorldSourceReceiptsV1, worldSourceDownloadFilenameV1 } from '../../lib/world-engine/source-receipt'
 import { downloadTextFile } from '../../lib/export/text-export'
 import { resolveWorkspaceScope } from '../../lib/workspace/ownership'
 import { listWorldReleases } from '../../lib/world-engine/releases'
@@ -107,7 +107,7 @@ export default function WorldSharingPanel({ project, worldReleaseRevision = 0, o
     try {
       const pkg = await createWorldPackage(selectedReleaseId, options)
       if (!current()) return
-      downloadWorldPackage(pkg, 'storyforge-world-' + pkg.manifest.sourceWorldCode + '-v' + pkg.manifest.sourceWorldVersion + '.json')
+      downloadWorldPackage(pkg)
       setMessage(notice('panels95'))
     } catch (error) { if (current()) setMessage(errorText(error)) }
     finally { if (current()) setBusy(false) }
@@ -156,8 +156,7 @@ export default function WorldSharingPanel({ project, worldReleaseRevision = 0, o
     try {
       const wire = await exportOriginalWorldSourceWireV1(owner, choice.declarationHash)
       if (!current()) return
-      await downloadTextFile(wire, 'storyforge-source-' + choice.declaration.sourceWorldCode + '-v'
-        + choice.declaration.sourceWorldVersion + '-' + choice.declarationHash.slice(0, 12) + '.json', 'application/json')
+      await downloadTextFile(wire, worldSourceDownloadFilenameV1(choice.declaration), 'application/json')
       if (current()) setMessage(notice('panels100'))
     } catch (error) { if (current()) setMessage(errorText(error)) }
     finally { if (current()) setBusy(false) }

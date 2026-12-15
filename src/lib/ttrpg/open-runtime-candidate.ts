@@ -19,6 +19,7 @@ import { verifyTtrpgOpenModelCallEvidenceV1 } from './open-model-call-evidence'
 import { ttrpgOpenModelPurposeForSkillV1, type TtrpgOpenModelPurposeV1 } from './open-model-purpose'
 import { db } from '../db/schema'
 export interface TtrpgOpenCandidateReadV1 {
+  assertRunCommit?: import('./open-request-cancellation').TtrpgOpenDeskAuthorityV1['assertRunCommit']
   scope: WorkspaceScope; sessionId: number; runId: number; requestKey: string; viewerKey: string
 }
 export type TtrpgOpenRuntimeCandidateV1 = TtrpgOpenIntentCandidateV1 | TtrpgOpenOracleCandidateV1 | TtrpgOpenCommonOracleCandidateV1 | TtrpgOpenKpCandidateV1 | TtrpgOpenBriefCandidateV1 | TtrpgOpenSituationCandidateV1 | TtrpgOpenPublicSituationCandidateV1 | TtrpgOpenEntityCandidateV1

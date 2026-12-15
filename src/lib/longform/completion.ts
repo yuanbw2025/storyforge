@@ -1,10 +1,13 @@
+import type { LangCode } from '../../i18n/catalog'
+import { getLang } from '../../i18n'
+import { projectCopyTranslator, prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import Dexie from 'dexie'
-import { scopeTransactionTables } from '../workspace/scope'
+import Dexie, { type Table, type Transaction } from 'dexie'
+import { readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { recordLongformWorkCompletionV1 } from '../workspace/works'
 import { db } from '../db/schema'
-import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
-import { readOwnedRows } from '../workspace/scope'
+import { downloadJSON, exportProjectJSON } from '../export/json-export'
+import type { Chapter, OutlineNode, Work, WorkspaceScope } from '../types'
 import { walkOutlineChaptersInCanonicalOrder } from '../outline/canonical-outline-walk'
 import { buildBestChapterByOutlineMap } from '../chapters/selectors'
 import { countWords, htmlToPlainText } from '../utils/html'
@@ -60,10 +63,51 @@ export async function readLongformCompletionV1(scope: WorkspaceScope) {
   return { work, chapterCount: canonical.chapters.length, words, missing, unfinishedRuns, problems, notices, contentHash, ready: problems.length === 0 }
 }
 
-export async function commitLongformCompletionV1(scope: WorkspaceScope, expectedContentHash: string): Promise<void> {
-  await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.chapters, db.agentRuns, db.agentRunEvents), async () => {
+export class LongformCompletionConflict extends SfProjectCopyError {}
+
+function assertReviewedCompletion(report: Awaited<ReturnType<typeof readLongformCompletionV1>>, expectedContentHash: string) {
+  if (!report.ready || report.contentHash !== expectedContentHash) {
+    throw new LongformCompletionConflict('/source_98e5354ff94b7fbac232fa2a', '作品或运行状态已变化，请重新检查并确认。')
+  }
+}
+
+interface CompletionEvidence {
+  tables: Table[]
+  record(work: Work, transaction: Transaction): Promise<void>
+}
+
+type CompletionAuthority = (transaction?: Transaction) => Promise<void>
+
+export async function commitLongformCompletionV1(scope: WorkspaceScope, expectedContentHash: string,
+  options?: { authorize?: CompletionAuthority; evidence?: CompletionEvidence }): Promise<void> {
+  await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.chapters, db.agentRuns, db.agentRunEvents,
+    ...(options?.evidence?.tables ?? [])), async transaction => {
+    await options?.authorize?.(transaction)
     const report = await readLongformCompletionV1(scope)
-    if (!report.ready || report.contentHash !== expectedContentHash) throw new SfProjectCopyError("/source_98e5354ff94b7fbac232fa2a", '作品或运行状态已变化，请重新检查并确认。')
+    assertReviewedCompletion(report, expectedContentHash)
     await recordLongformWorkCompletionV1(scope)
+    if (options?.evidence) {
+      const completed = await db.works.get(scope.workId)
+      if (completed?.status !== 'completed') throw new SfProjectCopyError('/source_c404ada9f98c7f12dbfcbd86', '未能核对作品完稿记录。')
+      await options.evidence.record(completed, transaction)
+    }
   })
+}
+
+export async function downloadAndCommitLongformCompletionV1(scope: WorkspaceScope, expectedContentHash: string,
+  options?: { locale?: LangCode; authorize?: CompletionAuthority; prepareEvidence?(blob: Blob, filename: string): Promise<CompletionEvidence> }) {
+  const locale = options?.locale ?? getLang()
+  await prepareProjectCopyLocale(locale)
+  const report = await readLongformCompletionV1(scope)
+  assertReviewedCompletion(report, expectedContentHash)
+  const backup = await exportProjectJSON(scope.projectId)
+  const activeWork = backup.works.find(work => work._exportId === backup.ownership.workExportId)
+  if (activeWork?.code !== report.work.code) throw new LongformCompletionConflict('/source_1f235ac283563dd649b76bd6', '完稿备份的作品归属已变化。')
+  let evidence: CompletionEvidence | undefined
+  const filename = projectCopyTranslator(locale).text('/source_5c253d8972a60bf244ed4107', { p0: report.work.title })
+  await downloadJSON(backup, filename, async blob => {
+    evidence = await options?.prepareEvidence?.(blob, filename)
+    await options?.authorize?.()
+  })
+  await commitLongformCompletionV1(scope, expectedContentHash, { authorize: options?.authorize, evidence })
 }

@@ -1,5 +1,5 @@
 import { useNullableProjectMessageState, projectUiMessageParameter, preserveProjectUiMessage } from '../../i18n/project-message-state'
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import {getProjectCopy as getSfHelperCopy2} from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -13,10 +13,13 @@ import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectC
  * 调用 generateMap + renderMap，支持缩放/拖拽 + 渲染配置
  */
 
-import { useRef, useEffect, useState, useCallback, useMemo } from 'react'
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, useMemo } from 'react'
 import { Loader2, RefreshCw, Download, Info, Settings2, Map } from 'lucide-react'
 import { generateMap, renderMap } from '../../lib/world-map/engine'
 import { BIOMES } from '../../lib/world-map/engine/climate'
+import { createVoronoiPng, DEFAULT_VORONOI_MAP_LAYERS } from '../../lib/world-map/png-export'
+import type { WorldMapConfigurationChange } from '../../lib/world-map/authoring-commands'
+import type { RegisterMapRenderer, VoronoiRenderSummary } from '../../lib/world-map/mounted-map-view'
 import type {
   MapGenConfig, VoronoiMapData, MapStylePreset, LayerVisibility,
 } from '../../lib/world-map/engine'
@@ -24,8 +27,9 @@ import type {
 interface Props {
   config?: Partial<MapGenConfig>
   onMapGenerated?: (data: VoronoiMapData) => void
-  onConfigChange?: (patch: Partial<MapGenConfig>) => void | Promise<void>
+  onConfigChange?: (change: WorldMapConfigurationChange) => void | Promise<void>
   readOnly?: boolean
+  registerRenderer?: RegisterMapRenderer
 }
 
 // ── 图层名称 ──
@@ -60,21 +64,21 @@ export function mapBiomeLabels(copy: ReturnType<typeof useSfProjectCopy>): Recor
   }
 }
 
-export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange, readOnly = false }: Props) {
- const sfDisplayCopy=useSfDisplayCopy()
-const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
-  terrain: sfDisplayCopy.text("/source_51695ad45a11d6030e6efb49"),
-  coastlines: sfDisplayCopy.text("/source_037369f94b5643be466b8d3a"),
-  rivers: sfDisplayCopy.text('/source_e28da30a4b861361688fae9c'),
-  borders: sfDisplayCopy.text("/source_0ed7a68bdf78f3137ebbb840"),
-  provinces: sfDisplayCopy.text("/source_d3f458378bfae5dae87e0fb1"),
-  roads: sfDisplayCopy.text("/source_a44c7ba211320a43e426a379"),
-  stateLabels: sfDisplayCopy.text("/source_1827f7e73c38bc16a3c2c0ba"),
-  burgIcons: sfDisplayCopy.text("/source_f8e6a6ef09fbb523502c1cde"),
-  burgLabels: sfDisplayCopy.text("/source_e47de72febe37374e86c0bbc"),
-  scaleBar: sfDisplayCopy.text("/source_3b308313144c1bbaf261e2ff"),
-  vignette: sfDisplayCopy.text("/source_da89443e202bc4778ed34de4"),
-}
+export default function WorldMapVoronoi({ config, onMapGenerated, onConfigChange, readOnly = false, registerRenderer }: Props) {
+  const sfDisplayCopy = useSfDisplayCopy()
+  const LAYER_LABELS = useMemo<Record<keyof LayerVisibility, string>>(() => ({
+    terrain: sfDisplayCopy.text("/source_51695ad45a11d6030e6efb49"),
+    coastlines: sfDisplayCopy.text("/source_037369f94b5643be466b8d3a"),
+    rivers: sfDisplayCopy.text('/source_e28da30a4b861361688fae9c'),
+    borders: sfDisplayCopy.text("/source_0ed7a68bdf78f3137ebbb840"),
+    provinces: sfDisplayCopy.text("/source_d3f458378bfae5dae87e0fb1"),
+    roads: sfDisplayCopy.text("/source_a44c7ba211320a43e426a379"),
+    stateLabels: sfDisplayCopy.text("/source_1827f7e73c38bc16a3c2c0ba"),
+    burgIcons: sfDisplayCopy.text("/source_f8e6a6ef09fbb523502c1cde"),
+    burgLabels: sfDisplayCopy.text("/source_e47de72febe37374e86c0bbc"),
+    scaleBar: sfDisplayCopy.text("/source_3b308313144c1bbaf261e2ff"),
+    vignette: sfDisplayCopy.text("/source_da89443e202bc4778ed34de4"),
+  }), [sfDisplayCopy])
 
   const { lang } = useSfHelperLocale()
   const renderLocale = useRef(lang)
@@ -82,9 +86,20 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const offscreenRef = useRef<HTMLCanvasElement | null>(null)
+  const viewIdentity = useRef({})
+  const renderedConfig = useRef<MapGenConfig | undefined>(undefined)
 
   const [mapData, setMapData] = useState<VoronoiMapData | null>(null)
   const mapDataRef = useRef<VoronoiMapData | null>(null)
+  const mapSummary = useMemo<VoronoiRenderSummary | null>(() => mapData && {
+    mapName: mapData.name,
+    stateCount: mapData.states.filter(state => state.i > 0).length,
+    settlementCount: mapData.burgs.filter(burg => burg.i > 0).length,
+    riverCount: mapData.rivers.length,
+    roadCount: mapData.roads.length,
+    scaleResolution: mapData.scaleResolution ?? null,
+    spatialIssueCount: mapData.spatialDiagnostics?.violations.length ?? 0,
+  }, [mapData])
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useNullableProjectMessageState(null)
   const [saving, setSaving] = useState(false)
@@ -95,7 +110,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     try {
       // Persist the exact random seed before rendering it, so refresh reproduces
       // the author's confirmed map. Failed writes keep the previous map visible.
-      await onConfigChange({seed: crypto.randomUUID()})
+      await onConfigChange({ action: 'regenerate' })
     } catch (cause) { setError(new ProjectCopyText('/source_aa608abee0a66960b33bfcd4', `保存地图失败：${cause instanceof Error ? cause.message : String(cause)}`, { p0: projectUiMessageParameter(cause, cause instanceof Error ? cause.message : String(cause)) })) }
     finally { setSaving(false) }
   }
@@ -112,9 +127,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
   // ── 渲染配置（不影响生成，只影响画面） ──
   const [stylePreset, setStylePreset] = useState<MapStylePreset>(config?.stylePreset || 'topographic')
   const [layers, setLayers] = useState<LayerVisibility>({
-    terrain: true, coastlines: true, rivers: true, borders: true,
-    provinces: false, roads: true, stateLabels: true, burgIcons: true,
-    burgLabels: true, scaleBar: true, vignette: true,
+    ...DEFAULT_VORONOI_MAP_LAYERS,
   })
 
   const stylePresetRef = useRef(stylePreset)
@@ -130,12 +143,36 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     [configKey],
   )
 
+  const renderAttempt = useRef(0)
+  const scheduledRender = useRef<{ frame?: number; timer?: number } | undefined>(undefined)
+  const retrySettlement = useRef<((applied: boolean) => void) | undefined>(undefined)
+  const settleRetry = useCallback((applied: boolean) => {
+    const resolve = retrySettlement.current
+    retrySettlement.current = undefined
+    resolve?.(applied)
+  }, [])
+  const cancelScheduledRender = useCallback(() => {
+    const scheduled = scheduledRender.current
+    scheduledRender.current = undefined
+    if (scheduled?.frame !== undefined) cancelAnimationFrame(scheduled.frame)
+    if (scheduled?.timer !== undefined) clearTimeout(scheduled.timer)
+  }, [])
+  useLayoutEffect(() => () => {
+    cancelScheduledRender()
+    settleRetry(false)
+  }, [cancelScheduledRender, settleRetry, mergedConfig, registerRenderer])
+
   // ── 生成地图 ──
   const doGenerate = useCallback(
     (cfg: MapGenConfig) => {
+      cancelScheduledRender()
       setGenerating(true)
       setError(null)
-      requestAnimationFrame(() => setTimeout(() => {
+      const scheduled: { frame?: number; timer?: number } = {}
+      scheduledRender.current = scheduled
+      const render = () => {
+        scheduledRender.current = undefined
+        renderAttempt.current++
         try {
           const t0 = performance.now()
           const data = generateMap(cfg)
@@ -155,6 +192,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
             layers: layersRef.current,
           })
           offscreenRef.current = offscreen
+          renderedConfig.current = cfg
           mapDataRef.current = data
           setMapData(data)
           setGenerating(false)
@@ -164,16 +202,22 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
           setError(preserveProjectUiMessage(e, e instanceof Error ? e.message : String(e)))
           setGenerating(false)
         }
-      }, 50))
+      }
+      scheduled.frame = requestAnimationFrame(() => { scheduled.timer = window.setTimeout(render, 50) })
     },
-    [onMapGenerated, setError],
+    [onMapGenerated, cancelScheduledRender, setError],
   )
+  const retryRender = useCallback(() => {
+    if (!scheduledRender.current) doGenerate(mergedConfig)
+  }, [doGenerate, mergedConfig])
 
   // 仅在有 AI 生成的配置时才自动生成地图
   // 没有配置（首次打开、尚未点 AI 生成）时显示空状态
   useEffect(() => {
     if (config && Object.keys(config).length > 0) {
       doGenerate(mergedConfig)
+    } else {
+      setGenerating(false)
     }
   }, [configKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -224,7 +268,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     paint()
   }, [paint])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (lang === renderLocale.current) return
     renderLocale.current = lang
     if (layersRef.current.scaleBar) rerender()
@@ -247,6 +291,28 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     return () => window.removeEventListener('resize', onResize)
   }, [paint])
 
+  const panBy = useCallback((x: number, y: number) => {
+    const view = vpRef.current
+    view.offsetX -= x / view.scale
+    view.offsetY -= y / view.scale
+    paint()
+  }, [paint])
+
+  const zoomAt = useCallback((factor: number, x: number, y: number) => {
+    const view = vpRef.current
+    const worldX = view.offsetX + x / view.scale
+    const worldY = view.offsetY + y / view.scale
+    const scale = Math.max(0.2, Math.min(8, view.scale * factor))
+    view.scale = scale
+    view.offsetX = worldX - x / scale
+    view.offsetY = worldY - y / scale
+    setScalePercent(Math.round(scale * 100))
+    paint()
+  }, [paint])
+  const wheelZoomAt = useCallback((direction: 'in' | 'out', x: number, y: number) => {
+    zoomAt(direction === 'in' ? 1.15 : 1 / 1.15, x, y)
+  }, [zoomAt])
+
   // ── 交互 ──
   useEffect(() => {
     const canvas = canvasRef.current
@@ -255,20 +321,14 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
-      const vp = vpRef.current
       const rect = canvas.getBoundingClientRect()
-      const mx = e.clientX - rect.left, my = e.clientY - rect.top
-      const wx = vp.offsetX + mx / vp.scale, wy = vp.offsetY + my / vp.scale
-      const newScale = Math.max(0.2, Math.min(8, vp.scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15)))
-      vp.scale = newScale; vp.offsetX = wx - mx / newScale; vp.offsetY = wy - my / newScale
-      setScalePercent(Math.round(newScale * 100)); paint()
+      wheelZoomAt(e.deltaY < 0 ? 'in' : 'out', e.clientX - rect.left, e.clientY - rect.top)
     }
     const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId) }
     const onMove = (e: PointerEvent) => {
       if (!dragging) return
-      const vp = vpRef.current
-      vp.offsetX -= (e.clientX - lastX) / vp.scale; vp.offsetY -= (e.clientY - lastY) / vp.scale
-      lastX = e.clientX; lastY = e.clientY; paint()
+      panBy(e.clientX - lastX, e.clientY - lastY)
+      lastX = e.clientX; lastY = e.clientY
     }
     const onUp = () => { dragging = false }
 
@@ -284,17 +344,13 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
     }
-  }, [paint])
+  }, [panBy, wheelZoomAt])
 
   const handleZoom = useCallback((delta: number) => {
-    const vp = vpRef.current; const container = containerRef.current
+    const container = containerRef.current
     if (!container) return
-    const cw = container.clientWidth, ch = container.clientHeight
-    const cx = vp.offsetX + cw / (2 * vp.scale), cy = vp.offsetY + ch / (2 * vp.scale)
-    const newScale = Math.max(0.2, Math.min(8, vp.scale * (delta > 0 ? 1.3 : 1 / 1.3)))
-    vp.scale = newScale; vp.offsetX = cx - cw / (2 * newScale); vp.offsetY = cy - ch / (2 * newScale)
-    setScalePercent(Math.round(newScale * 100)); paint()
-  }, [paint])
+    zoomAt(delta > 0 ? 1.3 : 1 / 1.3, container.clientWidth / 2, container.clientHeight / 2)
+  }, [zoomAt])
 
   const handleFitView = useCallback(() => {
     if (!mapData) return
@@ -309,7 +365,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     if (saving || generating) return
     setSaving(true)
     try {
-    await onConfigChange?.({ kmPerPixel: newVal })
+    await onConfigChange?.({ action: 'scale', kmPerPixel: newVal })
     kmPerPixelRef.current = newVal
     setKmPerPixel(newVal)
     const current = mapDataRef.current
@@ -331,9 +387,9 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
     finally {setSaving(false)}
   }, [onConfigChange, rerender, saving, generating, setError])
 
-  const toggleLayer = useCallback((key: keyof LayerVisibility) => {
+  const changeLayer = useCallback((key: keyof LayerVisibility, visible: boolean) => {
     setLayers(prev => {
-      const next = { ...prev, [key]: !prev[key] }
+      const next = { ...prev, [key]: visible }
       layersRef.current = next
       requestAnimationFrame(() => rerender())
       return next
@@ -346,29 +402,82 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
   }, [rerender])
 
   // ── 导出 ──
+  const exportPng = useCallback(() => {
+    const data = mapDataRef.current
+    if (!data) return undefined
+    return createVoronoiPng(data, { kmPerPixel: kmPerPixelRef.current, stylePreset: stylePresetRef.current, layers: layersRef.current })
+  }, [])
+
   const [exporting, setExporting] = useState(false)
   const handleExportHD = useCallback(() => {
     if (!mapData || exporting) return
     setExporting(true)
     requestAnimationFrame(() => setTimeout(() => {
-      try {
-        const exportCanvas = document.createElement('canvas')
-        renderMap(exportCanvas, mapData, {
-          locale: lang,
-          scale: 5, kmPerPixel: kmPerPixelRef.current,
-          stylePreset: stylePresetRef.current, layers: layersRef.current,
-        })
-        exportCanvas.toBlob((blob) => {
-          if (!blob) { setExporting(false); return }
+      void Promise.resolve().then(exportPng).then(result => {
+          if (!result) throw new ProjectCopyError('/source_b8fe1eb85b8f43d8ba79fe96', '地图尚未生成。')
+          const { blob, filename } = result
           const url = URL.createObjectURL(blob)
           const a = document.createElement('a')
           a.href = url
-          a.download = `${mapData.name || 'map'}_${mapData.width * 5}x${mapData.height * 5}.png`
-          a.click(); URL.revokeObjectURL(url); setExporting(false)
-        }, 'image/png')
-      } catch { setExporting(false) }
+          a.download = filename
+          a.click()
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+        }).catch(() => setError(new ProjectCopyText('/source_27d0a6f9ebef4ff34a420ac4', '无法导出地图 PNG。'))).finally(() => setExporting(false))
     }, 50))
-  }, [mapData, exporting, lang])
+  }, [mapData, exporting, exportPng, setError])
+
+  useLayoutEffect(() => {
+    if (!registerRenderer) return
+    const ready = Boolean(mapData && !generating && !saving && !error && renderedConfig.current === mergedConfig)
+    const phase = generating ? 'rendering' : error ? 'failed' : ready ? 'ready' : 'empty'
+    const attempt = renderAttempt.current
+    const unregister = registerRenderer({
+      identity: viewIdentity.current,
+      source: mapData ?? undefined,
+      read() {
+        const { scale, offsetX, offsetY } = vpRef.current
+        const bounds = canvasRef.current?.getBoundingClientRect()
+        return { kind: 'voronoi', ready, phase, renderAttempt: attempt, style: stylePreset, layers, summary: ready ? mapSummary : null,
+          panels: { settings: showSettings, legend: showLegend },
+          viewport: { zoom: scale, x: -offsetX * scale, y: -offsetY * scale,
+            width: bounds?.width ?? 0, height: bounds?.height ?? 0 } }
+      },
+      prepare(change) {
+        if (change.action === 'retry-render') {
+          if (phase !== 'failed') return
+          return () => {
+            if (renderAttempt.current !== attempt || scheduledRender.current || retrySettlement.current) return Promise.resolve(false)
+            return new Promise<boolean>(resolve => {
+              retrySettlement.current = resolve
+              retryRender()
+            })
+          }
+        }
+        if (!ready) return
+        switch (change.action) {
+          case 'zoom': return () => handleZoom(change.direction === 'in' ? 1 : -1)
+          case 'zoom-at': {
+            const bounds = canvasRef.current?.getBoundingClientRect()
+            if (!bounds?.width || !bounds.height) return
+            return () => wheelZoomAt(change.direction, change.anchorX * bounds.width, change.anchorY * bounds.height)
+          }
+          case 'pan': return () => panBy(change.x, change.y)
+          case 'fit': return handleFitView
+          case 'style': return Object.prototype.hasOwnProperty.call(mapStyleLabels(sfDisplayCopy), change.style)
+            ? () => handleStyleChange(change.style as MapStylePreset) : undefined
+          case 'layer': return Object.prototype.hasOwnProperty.call(LAYER_LABELS, change.layer)
+            ? () => changeLayer(change.layer as keyof LayerVisibility, change.visible) : undefined
+          case 'panel':
+            if (change.panel === 'settings') return () => setShowSettings(change.open)
+            if (change.panel === 'legend') return () => setShowLegend(change.open)
+        }
+      },
+      exportPng: () => ready ? exportPng() : undefined,
+    })
+    if (!generating) settleRetry(true)
+    return unregister
+  }, [registerRenderer, LAYER_LABELS, sfDisplayCopy, mapData, mapSummary, generating, saving, error, mergedConfig, stylePreset, layers, showSettings, showLegend,
+    exportPng, handleZoom, wheelZoomAt, panBy, handleFitView, handleStyleChange, changeLayer, retryRender, settleRetry])
 
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[400px] bg-[#1a1f2e] overflow-hidden">
@@ -397,7 +506,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
           <div className="text-center text-red-400 max-w-sm">
             <p className="text-sm mb-3"><SfProjectMessage3 id="/source_be5303a3d96fa17bcd075e0f" /></p>
             <p className="text-xs text-text-muted mb-4">{error}</p>
-            <button onClick={() => doGenerate(mergedConfig)} className="px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover"><SfProjectMessage3 id="/source_7289463a8bb3a4474c4451af" /></button>
+            <button onClick={retryRender} className="px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accent-hover"><SfProjectMessage3 id="/source_7289463a8bb3a4474c4451af" /></button>
           </div>
         </div>
       )}
@@ -405,15 +514,15 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
       <canvas ref={canvasRef} className="block w-full h-full" />
 
       {/* 信息栏 */}
-      {mapData && !generating && (
-        <div className="absolute top-3 left-3 text-xs bg-[#1e2230] text-gray-300 rounded-lg px-2.5 py-1.5 shadow-lg border border-gray-700/50 space-y-0.5">
-          <div className="font-medium text-white">{mapData.name}</div>
-          <div className="text-gray-400"><SfProjectMessage id="/source_18145ab2ee7c7e6adb33a32a" params={{p0: (mapData.states.filter(s => s.i > 0).length), p1: (' '), p2: (mapData.burgs.filter(b => b.i > 0).length), p3: (' '), p4: (mapData.rivers.length), p5: (' '), p6: (mapData.roads.length)}} /></div>
-          {mapData.scaleResolution && (
-            <div className="text-gray-500"><SfProjectMessage id="/source_98a77bde3276d3997b1a1eaf" params={{p0: (scaleSourceLabel(mapData.scaleResolution.source)), p1: (mapData.scaleResolution.travelEstimate ? getSfHelperCopy2().text("/source_0063f969c5a34e19d60ee356") : '')}} /></div>
+      {mapSummary && !generating && (
+        <div role="region" aria-label={sfDisplayCopy.text('/source_f4505ef54d60828e2ced6f06')} className="absolute top-3 left-3 text-xs bg-[#1e2230] text-gray-300 rounded-lg px-2.5 py-1.5 shadow-lg border border-gray-700/50 space-y-0.5">
+          <div className="font-medium text-white">{mapSummary.mapName}</div>
+          <div className="text-gray-400"><SfProjectMessage id="/source_18145ab2ee7c7e6adb33a32a" params={{p0: (mapSummary.stateCount), p1: (' '), p2: (mapSummary.settlementCount), p3: (' '), p4: (mapSummary.riverCount), p5: (' '), p6: (mapSummary.roadCount)}} /></div>
+          {mapSummary.scaleResolution && (
+            <div className="text-gray-500"><SfProjectMessage id="/source_98a77bde3276d3997b1a1eaf" params={{p0: (scaleSourceLabel(mapSummary.scaleResolution.source)), p1: (mapSummary.scaleResolution.travelEstimate ? getSfHelperCopy2().text("/source_0063f969c5a34e19d60ee356") : '')}} /></div>
           )}
-          {(mapData.spatialDiagnostics?.violations.length ?? 0) > 0 && (
-            <div className="text-amber-400"><SfProjectMessage id="/source_b404876782a2b7954d6b22de" params={{p0: (mapData.spatialDiagnostics!.violations.length)}} /></div>
+          {mapSummary.spatialIssueCount > 0 && (
+            <div className="text-amber-400"><SfProjectMessage id="/source_b404876782a2b7954d6b22de" params={{p0: (mapSummary.spatialIssueCount)}} /></div>
           )}
         </div>
       )}
@@ -422,6 +531,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
       {mapData && !generating && (
         <div className="absolute top-3 right-3 flex items-center gap-1.5">
           <button
+            aria-expanded={showSettings}
             onClick={() => setShowSettings(v => !v)}
             className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg shadow-lg border transition-colors ${
               showSettings
@@ -460,6 +570,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
               {(Object.entries(mapStyleLabels(sfDisplayCopy)) as [MapStylePreset, string][]).map(([k, v]) => (
                 <button
                   key={k}
+                  aria-pressed={stylePreset === k}
                   onClick={() => handleStyleChange(k)}
                   className={`text-[10px] px-2 py-1 rounded border transition-colors ${
                     stylePreset === k
@@ -482,7 +593,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
                   <input
                     type="checkbox"
                     checked={layers[key] ?? true}
-                    onChange={() => toggleLayer(key)}
+                    onChange={event => changeLayer(key, event.target.checked)}
                     className="accent-accent w-3 h-3"
                   />
                   <span className="text-[10px] text-gray-400 group-hover:text-gray-200">{label}</span>
@@ -507,6 +618,7 @@ const LAYER_LABELS: Record<keyof LayerVisibility, string> = {
         <div className="absolute bottom-3 left-3 flex items-end gap-2">
           <div className="flex flex-col gap-1.5">
             <button
+              aria-expanded={showLegend}
               onClick={() => setShowLegend(v => !v)}
               className={`flex items-center gap-1 px-2 py-1 text-[10px] rounded-lg border shadow-lg transition-colors ${
                 showLegend

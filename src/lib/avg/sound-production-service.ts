@@ -19,6 +19,7 @@ import { createConfiguredAvgSoundTransportV1 } from './sound-transport'
 export async function runAvgSoundProductionV1(input: {
   scope: WorkspaceScope; productionId: number; expectedBuildId?: number; signal?: AbortSignal
   onProgress?: (projection: ProductProductionSchedulerProjectionV1) => void | Promise<void>
+  assertMayExecute?: () => Promise<void>
 }) {
   const scope = await resolveScope({ scope: input.scope })
   const details = await readProductProductionDetailsV1(scope, input.productionId, ['avg'])
@@ -63,8 +64,12 @@ export async function runAvgSoundProductionV1(input: {
     const current = await db.productBuilds.get(build.id), production = await db.productProductions.get(input.productionId)
     if (canonicalProductProductionJsonV2(current) !== canonicalProductProductionJsonV2(build)
       || canonicalProductProductionJsonV2(production) !== canonicalProductProductionJsonV2(details.production)) throw new SfProjectCopyError("/source_de4b123625984b5e5752b40c", '[avg-sound] 解析期间制作来源已变化')
-    result = await runProductProductionUntilBlockedV1({ ...input, scope, capabilityBindings,
-      executor: createConfiguredProductProductionExecutorV1({ production: details.production, brief }) })
+    const executor = createConfiguredProductProductionExecutorV1({ production: details.production, brief })
+    const { assertMayExecute } = input
+    result = await runProductProductionUntilBlockedV1({ ...input, scope, capabilityBindings, executor: assertMayExecute ? async task => {
+      await assertMayExecute()
+      return executor(task)
+    } : executor })
   }
   await input.onProgress?.(result)
   return result

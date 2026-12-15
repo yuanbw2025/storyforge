@@ -32,5 +32,12 @@
   "label_systemMechanism": "系统机制",
   "label_rewardGrowth": "奖励与成长",
   "label_limitsCosts": "限制与代价",
-  "label_oppositionRelations": "对抗力量与人物关系"
+  "label_oppositionRelations": "对抗力量与人物关系",
+  "ruleFormScope": "创作规则表单包含无效字段或作用域。",
+  "ruleFormFormat": "创作规则原文或列表格式无效。",
+  "ruleFormPerspective": "创作规则叙事视角无效。",
+  "ruleFormList": "创作规则列表格式无效。",
+  "ruleFormChanged": "创作规则已有新版本，原输入已保留。",
+  "ruleFormReference": "所选参考资料不属于当前作品或尚未完成分析。",
+  "ruleFormReadback": "创作规则实际保存内容与所选字段不一致。"
 }

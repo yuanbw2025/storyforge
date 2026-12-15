@@ -19,12 +19,14 @@ import { createWorkspace } from '../lib/workspace/create-workspace'
 import { effectiveNovelProfile, effectiveWorkKind } from '../lib/workspace/work-kind'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { requireBackupBefore } from '../lib/safety/require-backup-before'
-import { switchActiveWork, switchNovelProfile } from '../lib/workspace/works'
+import { switchActiveWork } from '../lib/workspace/works'
+import { downloadAndExpandShortNovelV1 } from '../lib/short-novel/expansion'
 import { useProjectStore } from '../stores/project'
 import { useDialog } from '../components/shared/Dialog'
 import { useProductNavigation } from '../components/navigation/product-navigation'
+import { shortformPagePath } from '../components/short-novel/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
-import { downloadJSON, exportProjectJSON } from '../lib/export/json-export'
 import type { Stage } from '../components/short-novel/ShortNovelStudio'
 import '../components/longform/longform.css'
 import '../components/short-novel/shortform.css'
@@ -33,9 +35,6 @@ const Studio = lazy(() => import('../components/short-novel/ShortNovelStudio'))
 const Worlds = lazy(() => import('../components/longform/LongformWorlds'))
 const DataManagement = lazy(() => import('../components/data/DataManagementPanel'))
 const Settings = lazy(() => import('../components/settings/SettingsPage'))
-
-const dialogLabel = (key: ShortNovelMessageKey) => () => shortNovelTranslatorV1(getLang())(key)
-
 const stages: Record<string,Stage> = {intent:'brief',story:'design',chapters:'plan',editor:'draft',review:'review',versions:'release'}
 const PAGE_DESCRIPTIONS: Record<string,string> = {
   get intent() { return getSfPanelCopy().text("/source_1186a874e6a2c74379976e7f") },
@@ -47,6 +46,7 @@ const PAGE_DESCRIPTIONS: Record<string,string> = {
   get derive() { return getSfPanelCopy().text("/source_31010557a47b4e1c1388d24b") },
   get community() { return getSfPanelCopy().text("/source_d0b369e95a5722263ff52f72") },
 }
+const dialogLabel = (key: ShortNovelMessageKey) => () => shortNovelTranslatorV1(getLang())(key)
 export default function ShortformPage() {
   const { lang } = useTranslation(), t = shortNovelTranslatorV1(lang)
 const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610edfa825")],['intent',getSfPanelCopy().text("/source_57e500d6b6ec7d52c5e70cee")],['story',getSfPanelCopy().text("/source_a4b297949d88da35cc5df7a5")],['chapters',getSfPanelCopy().text("/source_2f5d8988a80f67e54204b14b")],['editor',getSfPanelCopy().text("/source_7e2474c0a253d41e8bafb560")],['review',getSfPanelCopy().text("/source_4920b795793added40d785eb")],['versions',getSfPanelCopy().text("/source_2caa932a21ab2adc452c1818")],['derive',getSfPanelCopy().text("/source_310dc97b342c1ec7e67b32f7")],['community',getSfPanelCopy().text("/source_ee82eca57a98435ceef60e8d")],['settings',getSfPanelCopy().text("/source_bc9dc0b7a613a2eb8ecf0efb")]] as const
@@ -57,6 +57,10 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
   const current = pages.some(([id])=>id===pageId) ? pageId : 'library'
   const [params] = useSearchParams()
   const projectId = Number(params.get('project')) || null
+  const workParam = Number(params.get('work'))
+  const requestedWorkId = Number.isSafeInteger(workParam) && workParam > 0 ? workParam : null
+  const chapterParam = Number(params.get('chapter'))
+  const initialOutlineNodeId = current === 'editor' && Number.isSafeInteger(chapterParam) && chapterParam > 0 ? chapterParam : null
   const navigate = useNavigate()
   const dialog = useDialog()
   const [rows,setRows] = useState<{project:Project;work:Work}[]>([])
@@ -72,24 +76,26 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
   const [count,setCount] = useState(4)
   const [search,setSearch] = useState('')
   const [selected,setSelected] = useState('')
-  const row = rows.find(item=>item.project.id===projectId)
+  const row = rows.find(item=>item.project.id===projectId && (requestedWorkId===null || item.work.id===requestedWorkId))
   const [readyWorkId,setReadyWorkId] = useState<number|null>(null)
   useAutoBackup(row?.project.id ?? null)
   useGistAutoBackup(row?.project.id ?? null)
   const selectedWorkId = row?.work.id
   const selectedWorldId = row?.work.worldId
   const scope = useMemo(()=>projectId && selectedWorkId && selectedWorldId ? {projectId,workId:selectedWorkId,worldId:selectedWorldId} : null,[projectId,selectedWorkId,selectedWorldId])
+  useMountedProjectSection(!loading && readyWorkId === selectedWorkId ? scope : null, current === 'library' ? null : current)
   useEffect(()=>{
     const subscription = liveQuery(async()=>{
       const projects = await db.projects.toArray()
       const works = await db.works.toArray()
       return projects.flatMap(project=>{
-        const work=works.find(item=>item.projectId===project.id&&effectiveWorkKind(item)==='novel'&&effectiveNovelProfile(item)==='short')
+        const work=works.find(item=>item.projectId===project.id&&effectiveWorkKind(item)==='novel'&&effectiveNovelProfile(item)==='short'
+          && (project.id!==projectId || requestedWorkId===null || item.id===requestedWorkId))
         return project.workspacePurpose==='independent-work'&&work&&effectiveWorkKind(work)==='novel'&&effectiveNovelProfile(work)==='short' ? [{project,work}] : []
       }).sort((a,b)=>b.work.updatedAt-a.work.updatedAt)
     }).subscribe({next:value=>{setRows(value);setLoading(false)},error:cause=>{setError(cause);setLoading(false)}})
     return ()=>subscription.unsubscribe()
-  },[])
+  },[projectId,requestedWorkId])
   useEffect(()=>{
     let cancelled=false
     if(projectId&&selectedWorkId)void switchActiveWork(projectId,selectedWorkId).then(()=>{if(!cancelled)setReadyWorkId(selectedWorkId)}).catch(cause=>{if(!cancelled)setError(cause)})
@@ -100,8 +106,12 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
     try { await flushPendingEditsV1();setChoosing(false);setMenu(false);setError('');navigate(path) }
     catch(cause){setError(cause)}
   },[navigate])
-  const pagePath = (id:string, targetProject:number|null=projectId)=>`/short/${id}${targetProject?`?project=${targetProject}`:''}`
-  const onStageChange = useCallback((stage:Stage)=>{ const id=Object.keys(stages).find(key=>stages[key]===stage)!;navigate(`/short/${id}?project=${projectId}`) },[navigate,projectId])
+  const pagePath = (id: string, targetProject = projectId) =>
+    shortformPagePath(id, targetProject, targetProject === projectId ? requestedWorkId : null)
+  const onStageChange = useCallback((stage: Stage) => {
+    const id = Object.keys(stages).find(key => stages[key] === stage)!
+    navigate(shortformPagePath(id, projectId, requestedWorkId))
+  }, [navigate, projectId, requestedWorkId])
   const create = async()=>{
     const locale = getLang()
     if(busy||!title.trim())return
@@ -137,9 +147,7 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
     setBusy(true);setError('')
     try{
       await flushPendingEditsV1()
-      const backup=await exportProjectJSON(row.project.id!)
-      await downloadJSON(backup,`${row.work.title}${t('conversionBackupSuffix')}`)
-      await switchNovelProfile({projectId:row.project.id!,workId:row.work.id!,profile:'long',targetWordCount:Math.max(100000,row.work.targetWordCount)})
+      await downloadAndExpandShortNovelV1({ projectId: row.project.id!, worldId: row.work.worldId, workId: row.work.id! })
       await useProjectStore.getState().loadProjects()
       navigate(`/workspace/${row.project.id}?module=info`)
     }catch(cause){setError(cause)}finally{setBusy(false)}
@@ -152,7 +160,7 @@ const PAGE_LABELS = [['library',getSfPanelCopy().text("/source_2c365332399254610
       {choosing&&<section className="lf-paper" aria-label={t("chooseOrCreate")}><h3>{t("needsWork")}</h3>{rows.length>0&&<div className="short-choose"><select aria-label={t("chooseWork")} value={selected} onChange={event=>setSelected(event.target.value)}><option value="">{t("selectWork")}</option>{rows.map(item=><option key={item.project.id} value={item.project.id}>{item.work.title}</option>)}</select><button className="lf-action" disabled={!rows.some(item=>String(item.project.id)===selected)} onClick={()=>void go(pagePath(current==='library'?'intent':current,Number(selected)))}>{t("useWork")}</button></div>}<form onSubmit={event=>{event.preventDefault();void create()}}><div className="short-fields"><label>{t("workName")}<input aria-label={t("newWorkName")} value={title} onChange={event=>setTitle(event.target.value)} maxLength={200}/></label><label>{t("pageTargetLength")}<input aria-label={t("newTargetLength")} type="number" value={target} onChange={event=>setTarget(Number(event.target.value))}/></label><label>{t("pageChapterCount")}<input aria-label={t("newChapterCount")} type="number" value={count} onChange={event=>setCount(Number(event.target.value))}/></label></div><button className="lf-action lf-action-primary" disabled={busy||!title.trim()}>{busy?t("creating"):t("createAndOpen")}</button><button type="button" className="lf-action" onClick={()=>setChoosing(false)}>{t("keepBrowsing")}</button></form></section>}
       {(loading||(current!=='library'&&row&&readyWorkId!==row.work.id))?<p role="status">{t("loadingWorks")}</p>:current==='library'?<><section className="lf-paper"><div className="short-between"><h3>{t("myShortStories")}</h3><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>{t("newShortStory")}</button></div><input aria-label={t("searchShortStories")} placeholder={t("searchTitleDescription")} value={search} onChange={event=>setSearch(event.target.value)}/></section><div className="lf-library-grid">{rows.filter(item=>`${item.work.title} ${item.work.description}`.includes(search)).map(item=><article className="lf-paper" key={item.work.id}><h3>{item.work.title}</h3><p>{item.work.description||t("descriptionMissing")}</p><p>{item.work.currentWordCount} {t("charactersSeparator")}{item.work.status==='completed'?t("completed"):t("writing")}</p><button className="lf-action lf-action-primary" onClick={()=>void go(pagePath('intent',item.project.id!))}>{t("continueWriting")}</button><div className="short-row-actions"><button onClick={()=>void rename(item.project,item.work)}>{t("rename")}</button><button onClick={()=>void go(pagePath('versions',item.project.id!))}>{t("versionsBackup")}</button><button onClick={()=>void remove(item.project,item.work)}>{t("deleteWork")}</button></div></article>)}</div>{rows.length===0&&<section className="lf-paper"><h3>{t("beginWithIdea")}</h3><p>{t("browseBeforeCreate")}</p></section>}<ExampleLibrary kind="short"/></>:current==='settings'?<Suspense fallback={<p>{t("loadingSettings")}</p>}><div className="short-settings"><Settings project={row?.project}/></div></Suspense>:!row||!scope?<section className="lf-paper" aria-label={t("unselectedPage")}><h3>{pages.find(([id])=>id===current)?.[1]}</h3><p>{descriptions[current]}</p><p>{projectId?t("workNotFound"):t("browseWithoutWork")}</p><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>{t("chooseOrCreate")}</button></section>:<Suspense fallback={<p role="status">{t("openingFeature")}</p>}>
 
-        {stages[current]&&<Studio key={`${scope.workId}:${metadataRevision}`} project={row.project} scope={scope} activeStage={stages[current]} onStageChange={onStageChange} structured/>}
+        {stages[current]&&<Studio key={`${scope.workId}:${metadataRevision}:${initialOutlineNodeId??''}`} project={row.project} scope={scope} activeStage={stages[current]} onStageChange={onStageChange} initialOutlineNodeId={initialOutlineNodeId} structured/>}
         {current==='versions'&&<details className="lf-paper"><summary>{t("fullBackupRestore")}</summary><DataManagement project={row.project} onImported={async id=>{const imported=await db.projects.get(id);const work=imported?.activeWorkId?await db.works.get(imported.activeWorkId):null;navigate(work&&effectiveWorkKind(work)==='novel'&&effectiveNovelProfile(work)==='short'?`/short/intent?project=${id}`:`/workspace/${id}`)}} onOpenStorageSettings={()=>void go(pagePath('settings'))}/></details>}
         {(current==='derive'||current==='community')&&<>{current==='derive'&&<section className="lf-paper"><h3>{t("expandToNovel")}</h3><p>{t("expandHelp")}</p><button className="lf-action lf-action-primary" disabled={busy} onClick={()=>void expand()}>{t("expandToNovel")}</button></section>}<Worlds project={row.project} community={current==='community'} onOpen={id=>navigate(`/workspace/${id}`)}/></>}
       </Suspense>}

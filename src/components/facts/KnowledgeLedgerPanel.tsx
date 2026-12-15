@@ -1,5 +1,4 @@
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
-import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
@@ -9,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Brain, Check, Plus, X } from 'lucide-react'
 import type { KnowledgeAction, KnowledgeEventStatus, Project } from '../../lib/types'
 import { useKnowledgeLedgerStore } from '../../stores/knowledge-ledger'
+import { REVIEWABLE_KNOWLEDGE_STATUSES } from '../../lib/knowledge-ledger/knowledge-ledger'
 
 const ACTION_LABEL: Record<KnowledgeAction, string> = {
   get learn() { return getSfNativeCaptionCopy().text("/source_93bd9a03a11a43b35ab4ca65") },
@@ -25,15 +25,13 @@ const STATUS_LABEL: Record<KnowledgeEventStatus, string> = {
   get 'invalid-range'() { return getSfNativeCaptionCopy().text("/source_b8007c89d9ec105762279abb") },
 }
 
-const REVIEWABLE: KnowledgeEventStatus[] = ['candidate', 'source-missing', 'invalid-range']
-
 export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
   project: Project
   onShowFacts: () => void
 }) {
   const sfProjectCopy = useSfProjectCopy()
 
-  const { events, characters, chapters, loading, load, adopt, confirmEvent, rejectEvent } = useKnowledgeLedgerStore()
+  const { events, characters, chapters, loading, load, createManual, confirmEvent, rejectEvent } = useKnowledgeLedgerStore()
   const [status, setStatus] = useState<KnowledgeEventStatus>('candidate')
   const [characterId, setCharacterId] = useState('')
   const [knowledgeKey, setKnowledgeKey] = useState('')
@@ -65,20 +63,17 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
       setMessage(new SfProjectCopyText("/source_1f1bf2e43e4cfbf3f0caf4ed", '误认事件必须填写角色实际相信的错误内容。'))
       return
     }
-    const result = await adopt(project.id, [{
+    const written = await createManual(project.id, {
       characterId: character.id!,
-      characterName: character.name,
-      worldGroupId: character.homeWorldGroupId ?? null,
-      knowledgeKey: knowledgeKey.trim(),
-      statement: statement.trim(),
+      knowledgeKey,
+      statement,
       action,
-      belief: action === 'mislearn' ? belief.trim() : null,
-      sourceType: sourceChapterId ? 'chapter' : 'manual',
-      sourceChapterId: sourceChapterId ? Number(sourceChapterId) : null,
-      sourceQuote: '',
-    }])
-    setMessage(result.written ? new SfFeedbackText("/source_866b72ccad32128a58e29194", '已加入待确认候选。') : ((sfFeedbackP0: ReturnType<typeof captureSfFeedbackParameter>) => new SfFeedbackText("/source_8bfe86463ef4e30997bf0325", `未写入（跳过 ${sfFeedbackP0} 条），请检查重复项或字段。`, {p0: sfFeedbackP0}))(captureSfFeedbackParameter(result.skipped)))
-    if (result.written) {
+      belief,
+      sourceChapterId: sourceChapterId ? Number(sourceChapterId) : undefined,
+    })
+    setMessage(written ? new SfProjectCopyText('/source_866b72ccad32128a58e29194', '已加入待确认候选。')
+      : new SfProjectCopyText('/source_274a8cd771810eaf88d966c8', '未写入，请检查重复项或字段。'))
+    if (written) {
       setKnowledgeKey('')
       setStatement('')
       setBelief('')
@@ -159,7 +154,7 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
               {event.belief && <p className="text-xs text-amber-300 mt-1"><SfProjectMessage id="/source_509749f324b6271c44b513ac" params={{p0: (event.belief)}} /></p>}
               <p className="text-[11px] text-text-muted mt-1"><SfProjectMessage3 id="/source_4adccd598c048015c0275a23" params={{p0: (event.sourceChapterId == null ? <SfProjectMessage2 id="/source_a7ac587ab52da3506faf9c73" /> : chapters.find(chapter => chapter.id === event.sourceChapterId)?.title ?? <SfProjectMessage2 id="/source_82477e02e0532c17874bdc2f" params={{p0: (`${(event.sourceChapterId)}`)}} />)}} /></p>
             </div>
-            {REVIEWABLE.includes(event.status) && event.id != null && (
+            {REVIEWABLE_KNOWLEDGE_STATUSES.includes(event.status) && event.id != null && (
               <div className="flex items-center gap-1 shrink-0">
                 <button onClick={() => void confirmEvent(project.id!, event.id!)} title={sfProjectCopy.text("/source_ccdc45d2fbfba7b94323f6dd")}
                   className="p-1.5 text-emerald-400 hover:bg-emerald-500/15 rounded"><Check className="w-4 h-4" /></button>

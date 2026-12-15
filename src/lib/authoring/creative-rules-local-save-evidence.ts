@@ -1,11 +1,75 @@
 import { OutlineRulesGuardErrorV1 } from './outline-rules-errors'
 import type { Transaction } from 'dexie'
 import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
+import { canonicalStringify } from '../agent/run/hash'
+import { db } from '../db/schema'
 import { hashAdoptFieldValueV1 } from '../registry/adopt'
-import { readOwnedRows } from '../workspace/scope'
-import type { CreativeRules, Project, Work, WorkspaceScope } from '../types'
+import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import type { CreativeRules, Project, Reference, Work, WorkspaceScope } from '../types'
 import { LOCAL_SAVE_CREATIVE_RULE_FIELDS_V1, type LocalSaveCreativeRuleFieldV1, type LocalSaveIntentV1, type LocalSaveWitnessV1 } from './local-save-evidence'
 import { parseSystemFictionElementsV1 } from '../prose/system-fiction-contract'
+
+const CREATIVE_RULE_POVS = new Set(['first-person', 'third-limited', 'third-omniscient', 'multi-pov'])
+const editableFields = ['writingStyle', 'narrativePOV', 'atmosphere', 'prohibitions', 'consistencyRules',
+  'specialRequirements', 'systemFictionElements', 'citedReferenceIds'] as const
+type CreativeRulesFormField = typeof editableFields[number]
+
+export interface CreativeRulesFormSaveV1 {
+  kind: 'creative-rules-form-v1'
+  expected: CreativeRules | null
+  authority: {
+    assertMayCommit: (transaction: Transaction) => Promise<void>
+    record: (row: CreativeRules, fields: CreativeRulesFormField[], transaction: Transaction) => Promise<void>
+  }
+}
+
+export function creativeRulesFormFieldsV1(data: Record<string, unknown>, scope: WorkspaceScope) {
+  const fields = Object.keys(data).filter(field => field !== 'projectId') as CreativeRulesFormField[]
+  if (data.projectId !== scope.projectId || !fields.length || fields.some(field => !editableFields.includes(field))) throw new OutlineRulesGuardErrorV1('ruleFormScope')
+  for (const field of fields) {
+    const value = data[field]
+    if (field === 'systemFictionElements') { parseSystemFictionElementsV1(value); continue }
+    if (typeof value !== 'string') throw new OutlineRulesGuardErrorV1('ruleFormFormat')
+    if (field === 'narrativePOV' && !CREATIVE_RULE_POVS.has(value)) throw new OutlineRulesGuardErrorV1('ruleFormPerspective')
+    if (field === 'prohibitions' || field === 'consistencyRules' || field === 'citedReferenceIds') {
+      let entries: unknown
+      try { entries = JSON.parse(value) } catch { throw new OutlineRulesGuardErrorV1('ruleFormList') }
+      if (!Array.isArray(entries) || (field === 'citedReferenceIds'
+        ? entries.some(id => !Number.isSafeInteger(id) || id <= 0) || new Set(entries).size !== entries.length
+        : entries.some(item => typeof item !== 'string'))) throw new OutlineRulesGuardErrorV1('ruleFormList')
+    }
+  }
+  return fields
+}
+
+export async function assertCreativeRulesFormExpectedV1(scope: WorkspaceScope, data: Record<string, unknown>, current: CreativeRules | null,
+  proof: CreativeRulesFormSaveV1, transaction: Transaction) {
+  await proof.authority.assertMayCommit(transaction)
+  if (canonicalStringify(current) !== canonicalStringify(proof.expected)) throw new OutlineRulesGuardErrorV1('ruleFormChanged')
+  if (typeof data.citedReferenceIds !== 'string') return
+  const ids = JSON.parse(data.citedReferenceIds) as number[]
+  const rows = await transaction.table<Reference, number>(db.references.name).bulkGet(ids)
+  const existing = priorCreativeRuleReferencesV1(current)
+  for (const row of rows) {
+    if (!row || !await assertRecordInScope(scope, 'references', row, { owner: 'work' })
+      || (row.analysisStatus !== 'done' && !existing.has(row.id!))) throw new OutlineRulesGuardErrorV1('ruleFormReference')
+  }
+}
+
+export function priorCreativeRuleReferencesV1(row: CreativeRules | null): Set<number> {
+  try {
+    const ids: unknown = JSON.parse(row?.citedReferenceIds ?? '[]')
+    return new Set(Array.isArray(ids) ? ids.filter(id => Number.isSafeInteger(id)) : [])
+  } catch { return new Set() }
+}
+
+export function assertCreativeRulesFormWrittenV1(row: CreativeRules | undefined, scope: WorkspaceScope, data: Record<string, unknown>,
+  fields: CreativeRulesFormField[], expected: CreativeRules | null) {
+  if (!row?.id || row.projectId !== scope.projectId || row.workId !== scope.workId || !isPortableResourceUidV1(row.ragDocumentId, 'creative-rules')
+    || (expected && (row.id !== expected.id || row.ragDocumentId !== expected.ragDocumentId))
+    || fields.some(field => canonicalStringify(row[field]) !== canonicalStringify(data[field]))) throw new OutlineRulesGuardErrorV1('ruleFormReadback')
+  return row
+}
 
 /** Proof representation only; the original structured field remains an object in DB. */
 export function creativeRuleProofValueV1(field: LocalSaveCreativeRuleFieldV1, value: unknown): string | undefined {

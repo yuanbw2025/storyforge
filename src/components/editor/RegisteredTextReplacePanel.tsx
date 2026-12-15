@@ -9,13 +9,8 @@ import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { previewTextReplacementV1, textReplacementPreviewPresentationV1, commitTextReplacementV1, undoTextReplacementV1, TEXT_REPLACEMENT_TARGETS, type TextReplacementPreviewV1, type AuthorTextEditReceiptV1 } from '../../lib/editor/registered-text-replacement'
+import { refreshRegisteredTextReplacementStoresV1 } from '../../lib/editor/registered-text-replacement-stores'
 import { useBackupStore } from '../../stores/backup'
-import { useWorldviewStore } from '../../stores/worldview'
-import { useCharacterStore } from '../../stores/character'
-import { useCodexStore } from '../../stores/codex'
-import { useChapterStore } from '../../stores/chapter'
-import { useStoryArcStore } from '../../stores/story-arc'
-import { useWorldRulesStore } from '../../stores/world-rules'
 import { useDialog } from '../shared/Dialog'
 
 const displayCaption = (value: string | ProjectCopyFragment): string => typeof value === 'string' ? value : value.formatNative(getLang())
@@ -42,11 +37,7 @@ export default function RegisteredTextReplacePanel({ projectId, worldGroupId, on
   const locked = useRef(false)
   useEffect(() => { active.current = true; return () => { active.current = false } }, [])
   useEffect(() => { setPreview(null); setMessage('') }, [query, replacement, targets, caseSensitive])
-  const refresh = () => Promise.all([
-    useWorldviewStore.getState().loadAll(projectId, worldGroupId), useCharacterStore.getState().loadAll(projectId),
-    useCodexStore.getState().loadExisting(projectId), useChapterStore.getState().loadAll(projectId),
-    useStoryArcStore.getState().loadAll(projectId), useWorldRulesStore.getState().loadProfile(projectId, worldGroupId),
-  ])
+  const refresh = () => refreshRegisteredTextReplacementStoresV1(projectId, worldGroupId)
   const run = async (operation: () => Promise<void>) => {
 
 

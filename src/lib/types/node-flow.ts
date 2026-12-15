@@ -14,6 +14,16 @@ export interface NodeFlow {
 }
 
 export type NodeRunStatus = 'running' | 'paused' | 'completed' | 'failed' | 'cancelled'
+export type NodeRunStopAction = 'pause' | 'cancel'
+
+export interface NodeRunStopReceiptV1 {
+  operationId: string
+  executionId: string
+  action: NodeRunStopAction
+  status: 'paused' | 'cancelled'
+  completedAt: number
+  pendingNodeIds: string[]
+}
 
 export interface NodeRunRecord {
   id?: number
@@ -31,4 +41,5 @@ export interface NodeRunRecord {
   startedAt: number
   updatedAt: number
   completedAt?: number | null
+  stopReceipts?: NodeRunStopReceiptV1[]
 }

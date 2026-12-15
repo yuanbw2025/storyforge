@@ -225,6 +225,14 @@ describe('R-CTXG5 Context Gateway deterministic selector', () => {
     })
     expect(result.selected.filter(item => !item.hardRequirement)).toHaveLength(59)
     expect(result.selected.map(item => item.resourceKey)).toContain('character:w:60')
+    expect(result.queryRanking?.resourceKeys[0]).toBe('character:w:60')
+    expect(result.queryRanking?.resourceKeys).toHaveLength(resources.length)
+    const reranked = await selectContextResourcesV1({
+      taskKind: 'agent-world-origin', accessPolicy: accessPolicy('agent-world-origin'), scope,
+      descriptors: resources, budgetTokens: 24_000, query: '目录角色', readsAllowed: false,
+    })
+    expect(reranked.queryRanking?.queryHash).not.toBe(result.queryRanking?.queryHash)
+    expect(reranked.queryRanking?.resourceKeys[resources.length - 1]).toBe('character:w:60')
     expect(result.omitted).toHaveLength(0)
     expect(result.overBudget).toBe(false)
   })

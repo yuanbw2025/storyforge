@@ -72,10 +72,10 @@ const PROVIDER_PROFILES: Record<Exclude<MotionDramaProviderTargetV1, 'seedance'>
 }
 
 function resolveProviderProfile(provider: MotionDramaProviderTargetV1, requested?: string): MotionDramaPromptPackManifestV2['providerProfile'] {
-  if (provider !== 'seedance') return PROVIDER_PROFILES[provider]
+  if (provider !== 'seedance') return structuredClone(PROVIDER_PROFILES[provider])
   const id = requested ?? SEEDANCE_PROVIDER_PROFILE_IDS[0]
   if (!SEEDANCE_PROVIDER_PROFILE_IDS.includes(id as SeedanceProviderProfileId)) throw new MotionMessageErrorV1('msg_9007b4f204')
-  return SEEDANCE_PROFILES[id as SeedanceProviderProfileId]
+  return structuredClone(SEEDANCE_PROFILES[id as SeedanceProviderProfileId])
 }
 
 function stableKeyTail(stableKey: string): string {
@@ -303,9 +303,13 @@ function assertProviderBudget(provider: MotionDramaProviderTargetV1, profile: Mo
 
 return {resolveProviderProfile,stableKeyTail,voiceMatchesCharacter,inferredVoiceSubjectKeys,shotSubjectKeys,usedSubjects,selectedActualVersion,allowed,inspectMotionDramaPackMaturityV1,providerNotes,referencePurpose,referenceMediaType,providerInputs,unique,handoffStrategy,continuityHandoff,isHeroShot,selectionChecks,retryPrompts,seedancePrompt,providerPrompt,assertProviderBudget}
 }
+export function resolveMotionDramaProviderProfileV1(provider: MotionDramaProviderTargetV1, requested?: string, locale: LangCode = 'zh-CN') {
+  return motionPackCompilerV1(locale).resolveProviderProfile(provider, requested)
+}
 export function inspectMotionDramaPackMaturityV1(input:Parameters<ReturnType<typeof motionPackCompilerV1>['inspectMotionDramaPackMaturityV1']>[0],locale:LangCode='zh-CN'){return motionPackCompilerV1(locale).inspectMotionDramaPackMaturityV1(input)}
 
-export async function compileMotionDramaPromptPackV1(input: { locale?: LangCode; scope: WorkspaceScope; episodeNumber: number; provider: MotionDramaProviderTargetV1; providerProfileId?: string; expectedProductionRevision: number }): Promise<MotionDramaPromptPackV1 & { id: number }> {
+export async function compileMotionDramaPromptPackV1(input: { locale?: LangCode; scope: WorkspaceScope; episodeNumber: number; provider: MotionDramaProviderTargetV1; providerProfileId?: string; expectedProductionRevision: number;
+  recordPack?: (pack: MotionDramaPromptPackV1 & { id: number }) => Promise<void> }): Promise<MotionDramaPromptPackV1 & { id: number }> {
   const locale=input.locale??'zh-CN'
   const {inspectMotionDramaPackMaturityV1,usedSubjects,selectedActualVersion,allowed,resolveProviderProfile,unique,shotSubjectKeys,providerInputs,assertProviderBudget,continuityHandoff,isHeroShot,providerPrompt,selectionChecks,retryPrompts,providerNotes}=motionPackCompilerV1(locale)
   await prepareMotionGenerationLocaleV1(locale)
@@ -360,7 +364,7 @@ export async function compileMotionDramaPromptPackV1(input: { locale?: LangCode;
   }
   const promptVersions = Object.fromEntries(await Promise.all(MOTION_DRAMA_PROMPT_STAGES_V1.map(async stage => [stage, (await resolveMotionDramaPromptV1(roots.scope, stage, input.episodeNumber,locale)).contentHash]))) as Record<MotionDramaPromptStageV1, string>
   const target = structuredClone(roots.adaptation.targetSpec as MotionDramaTargetSpecV1)
-  const profile = structuredClone(resolveProviderProfile(input.provider, input.providerProfileId))
+  const profile = resolveProviderProfile(input.provider, input.providerProfileId)
   const subjectLabels = new Map(subjects.map(subject => [subject.stableKey, subject.label]))
   const compiledShots: MotionDramaPromptPackManifestV2['shots'] = shots.map((shot, index) => {
     const shotReferences = references.filter(row => row.shotKey === shot.stableKey && row.role !== 'start-frame')
@@ -435,7 +439,7 @@ export async function compileMotionDramaPromptPackV1(input: { locale?: LangCode;
   assertMotionDramaPromptPackManifest(manifest)
   const manifestJson = canonicalStringify(manifest)
   const contentHash = await hashCanonicalValue(manifest)
-  return db.transaction('rw', scopeTransactionTables(db.motionDramaPromptPacks, db.motionDramaProductions), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.motionDramaPromptPacks, db.motionDramaProductions, ...(input.recordPack ? [db.snapshots] : [])), async () => {
     const production = await db.motionDramaProductions.get(roots.production.id)
     if (!production || production.revision !== input.expectedProductionRevision) throw new MotionMessageErrorV1('msg_cbd62b491d')
     const existing = await db.motionDramaPromptPacks.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => row.episodeNumber === input.episodeNumber && row.provider === input.provider).toArray()
@@ -443,7 +447,9 @@ export async function compileMotionDramaPromptPackV1(input: { locale?: LangCode;
     const row: MotionDramaPromptPackV1 = stampNewRecord(roots.scope, 'motionDramaPromptPacks', { projectId: roots.scope.projectId, workId: roots.scope.workId, adaptationProjectId: roots.adaptation.id, episodeNumber: input.episodeNumber, provider: input.provider, version, maturity: maturity.maturity, sourceManifestVersion: roots.adaptation.activeSourceManifestVersion, sourceRevision: production.revision, promptVersions, manifestJson, contentHash, createdAt }, { owner: 'work' })
     const id = await db.motionDramaPromptPacks.add(row) as number
     await db.motionDramaProductions.update(production.id!, { phase: 'review', revision: production.revision + 1, updatedAt: createdAt })
-    return { ...row, id }
+    const pack = { ...row, id }
+    await input.recordPack?.(pack)
+    return pack
   })
 }
 
@@ -459,4 +465,14 @@ export async function verifyMotionDramaPromptPackV1(row: MotionDramaPromptPackV1
   const manifest = parseMotionDramaPromptPackManifestV1(row)
   if (await hashCanonicalValue(manifest) !== row.contentHash) throw new MotionMessageErrorV1('msg_8a7449b4f6')
   return manifest
+}
+
+export function selectLatestMotionDramaPromptPacksV1(rows: readonly MotionDramaPromptPackV1[], episodeNumber: number) {
+  const latest = new Map<MotionDramaProviderTargetV1, MotionDramaPromptPackV1>()
+  for (const pack of rows) {
+    if (pack.episodeNumber !== episodeNumber) continue
+    const previous = latest.get(pack.provider)
+    if (!previous || pack.version > previous.version) latest.set(pack.provider, pack)
+  }
+  return latest
 }

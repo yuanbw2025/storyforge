@@ -19,7 +19,7 @@ import { legacyCandidateVersionWarningV1 } from './candidate-version-history'
 
 /** Once a master phase is verified, link each adopted chapter to the shared downstream chain. */
 export async function prepareMasterChapterPostAdoptionV1(input: {
-  scope: WorkspaceScope; runId: number; signal?: AbortSignal; prepareOnly?: boolean
+  scope: WorkspaceScope; runId: number; signal?: AbortSignal; prepareOnly?: boolean; assertMayDispatch?: () => Promise<void>
 }): Promise<string[]> {
   const instructionLocale = getLang()
   const copy = getProjectCopy(instructionLocale)
@@ -46,6 +46,7 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
     }
     const task = { instructionLocale, chapterId: chapter.id, chapterTitle: chapter.title, chapterContent: chapter.content, chapterPlainText: htmlToPlainText(chapter.content), parent: { runId: input.runId, receiptHash: parent.projection.terminalReceiptHash, artifactHash: await hashChapterText(chapter.content) } }
     const aiConfig = useAIConfigStore.getState().config
+    await input.assertMayDispatch?.()
     const prepared = await prepareChapterPostAdoptionV1({ project, aiConfig, task })
     if (!prepared.snapshot) { messages.push(chapter.title + separator + (prepared.reason ?? copy.text('/source_ab19b9e5121b70d92a66202e'))); continue }
     if (input.prepareOnly) {
@@ -54,7 +55,8 @@ export async function prepareMasterChapterPostAdoptionV1(input: {
       messages.push(copy.text('/source_4fefdcde996748575eca13c9', { p0: chapter.title }))
     } else if (prepared.snapshot.projection.state !== 'completed') {
       const errors: string[] = []
-      await runChapterPostAdoptionV1({ project, aiConfig, task: { ...task, resumeRunId: prepared.snapshot.run.id }, signal: input.signal, callbacks: { onError: error => errors.push(error) } })
+      await runChapterPostAdoptionV1({ project, aiConfig, task: { ...task, resumeRunId: prepared.snapshot.run.id }, signal: input.signal,
+        assertMayDispatch: input.assertMayDispatch, callbacks: { onError: error => errors.push(error) } })
       messages.push(chapter.title + separator + (errors.length ? errors.join(instructionLocale === 'zh-CN' ? '；' : '\n') : copy.text('/source_e34add22e347c4a9ece7e8cc')))
     }
   }

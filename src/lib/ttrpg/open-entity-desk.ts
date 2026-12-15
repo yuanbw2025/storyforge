@@ -1,5 +1,8 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Human F13 desk. Returns a recipient projection, never the internal plan or frozen GM source. */
+import type { TtrpgOpenDeskAuthorityV1 } from './open-request-cancellation'
+import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
+type CommitAuthority = FormalTtrpgCommandEnvelope['assertCurrentCommit']
 import type { WorkspaceScope } from '../types'
 import { loadTtrpgOpenMemoryReadStateV1 } from './open-memory-read-state'
 import { isTtrpgOpenPassiveEpochV1, type TtrpgOpenSourceRefV1 } from './open-coordination'
@@ -10,7 +13,7 @@ import type { TtrpgOpenEntityProposalV1 } from './open-entity-contract'
 import { startTtrpgOpenEpochV1, closeTtrpgOpenEpochV1, consultTtrpgOracleV1, proposeTtrpgOpenEntitiesV1,
   confirmTtrpgOpenEntityOperationV1, materializeTtrpgOpenEntityV1, disposeTtrpgOpenEntityOperationV1, ttrpgOpenOperationCommandIdV1 } from './runtime-commands'
 
-export interface TtrpgOpenEntityDeskInputV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
+export interface TtrpgOpenEntityDeskInputV1 extends TtrpgOpenDeskAuthorityV1 { scope: WorkspaceScope; sessionId: number; viewerKey: string }
 async function load(input: TtrpgOpenEntityDeskInputV1) {
   return loadTtrpgOpenMemoryReadStateV1({ ...input, reader: { kind: 'human', viewerKey: input.viewerKey } })
 }
@@ -109,26 +112,26 @@ async function host(input: TtrpgOpenEntityDeskInputV1) {
   if (!loaded.humanHost) throw new SfProjectCopyError("/source_58c8e3e63f8f114af804be01", '本次咨询和创建提案需要当前真人主持。')
   return { loaded, page: projection(loaded, input) }
 }
-export async function startTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; decision: 'start-this-consultation' }) {
+export async function startTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; decision: 'start-this-consultation' }, assertCurrentCommit?: CommitAuthority) {
   if (input.decision !== 'start-this-consultation') throw new SfProjectCopyError("/source_7b9518ff3a17ef110047f3d9", '请明确开始本次咨询。')
   const { loaded, page } = await host(input)
   if (!page.canStart) throw new SfProjectCopyError("/source_35b4578c220bfd9cc80edf54", '请先完成并结束当前窗口，或恢复冒险。')
   await loaded.assertCurrent()
-  return startTtrpgOpenEpochV1({ ...envelope(input, loaded, 'entity.desk.start.' + submission(input.submissionKey)),
+  return startTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(input, loaded, 'entity.desk.start.' + submission(input.submissionKey)),
     triggerKind: loaded.seat!.role === 'gm' ? 'continue-host' : 'submit-action', rawInput: '真人明确开始模板内实体咨询与提案' }).then(saved)
 }
-export async function consultTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null }) {
+export async function consultTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null }, assertCurrentCommit?: CommitAuthority) {
   const { loaded, page } = await host(input)
   if (!page.canConsult || !page.tables.some(t => t.key === input.oracleKey)) throw new SfProjectCopyError("/source_c1a39ad5b37aa5e067edbd67", '当前不能进行新的咨询，请保留原结果并读取进度。')
   await loaded.assertCurrent()
-  return consultTtrpgOracleV1({ ...envelope(input, loaded, 'entity.desk.oracle.' + submission(input.submissionKey)), oracleKey: input.oracleKey,
+  return consultTtrpgOracleV1({ assertCurrentCommit, ...envelope(input, loaded, 'entity.desk.oracle.' + submission(input.submissionKey)), oracleKey: input.oracleKey,
     question: input.question, likelihoodTierKey: input.likelihoodTierKey, askedBy: loaded.seat!.role === 'gm' ? 'gm' : `player:${loaded.seat!.actorKey!}` }).then(saved)
 }
-export async function proposeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; oracleSourceRef: TtrpgOpenSourceRefV1; proposals: TtrpgOpenEntityProposalV1[] }) {
+export async function proposeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; oracleSourceRef: TtrpgOpenSourceRefV1; proposals: TtrpgOpenEntityProposalV1[] }, assertCurrentCommit?: CommitAuthority) {
   const { loaded, page } = await host(input)
   if (!page.canPropose) throw new SfProjectCopyError("/source_d5f480ca2f572932edaa2667", '请先完成本次咨询并核对可用模板。')
   await loaded.assertCurrent()
-  return proposeTtrpgOpenEntitiesV1({ ...envelope(input, loaded, 'entity.desk.propose.' + submission(input.submissionKey)), oracleSourceRef: input.oracleSourceRef, proposals: input.proposals }).then(saved)
+  return proposeTtrpgOpenEntitiesV1({ assertCurrentCommit, ...envelope(input, loaded, 'entity.desk.propose.' + submission(input.submissionKey)), oracleSourceRef: input.oracleSourceRef, proposals: input.proposals }).then(saved)
 }
 async function operation(input: TtrpgOpenEntityDeskInputV1 & { operationKey: string; planHash: string }, step: string) {
   const loaded = await load(input), page = projection(loaded, input), pending = page.pending
@@ -136,26 +139,26 @@ async function operation(input: TtrpgOpenEntityDeskInputV1 & { operationKey: str
   await loaded.assertCurrent()
   return { loaded, pending, command: { ...envelope(input, loaded, await ttrpgOpenOperationCommandIdV1(loaded.runtime.sessionKey, input.operationKey, step)), operationKey: input.operationKey, planHash: input.planHash } }
 }
-export async function confirmTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { operationKey: string; planHash: string; actorKey: string; decision: 'approve' | 'reject'; review: 'reviewed-this-plan' }) {
+export async function confirmTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { operationKey: string; planHash: string; actorKey: string; decision: 'approve' | 'reject'; review: 'reviewed-this-plan' }, assertCurrentCommit?: CommitAuthority) {
   if (input.review !== 'reviewed-this-plan') throw new SfProjectCopyError("/source_ad5b2a1dfed2ae2c2baf1520", '请先审阅本版本对相关角色的影响。')
   const f = await operation(input, 'entity.approval.' + input.actorKey)
   if (!f.pending.canConfirm || !f.pending.approvals.some(a => a.actorKey === input.actorKey && !a.decision)) throw new SfProjectCopyError("/source_3b8fb3a8c96212d5d724872e", '当前不能代替该角色确认。')
-  return confirmTtrpgOpenEntityOperationV1({ ...f.command, actorKey: input.actorKey, decision: input.decision }).then(saved)
+  return confirmTtrpgOpenEntityOperationV1({ assertCurrentCommit, ...f.command, actorKey: input.actorKey, decision: input.decision }).then(saved)
 }
-export async function materializeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { operationKey: string; planHash: string; decision: 'create-this-confirmed-plan' }) {
+export async function materializeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { operationKey: string; planHash: string; decision: 'create-this-confirmed-plan' }, assertCurrentCommit?: CommitAuthority) {
   if (input.decision !== 'create-this-confirmed-plan') throw new SfProjectCopyError("/source_45a3428b898fad619094d86b", '请明确创建已确认的本次实体。')
   const f = await operation(input, 'entity.materialize')
   if (!f.pending.canMaterialize) throw new SfProjectCopyError("/source_57eb019eed1e0058f6a55265", '请等待全部相关角色确认原计划。')
-  return materializeTtrpgOpenEntityV1(f.command).then(saved)
+  return materializeTtrpgOpenEntityV1({ assertCurrentCommit, ...f.command }).then(saved)
 }
-export async function disposeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { operationKey: string; planHash: string; reason: string }) {
+export async function disposeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { operationKey: string; planHash: string; reason: string }, assertCurrentCommit?: CommitAuthority) {
   const f = await operation(input, 'entity.dispose')
   if (!f.pending.canDispose) throw new SfProjectCopyError("/source_3a18d8cb537fd698ec06418a", '只有原主持或实际拒绝者可以放弃。')
-  return disposeTtrpgOpenEntityOperationV1({ ...f.command, reason: input.reason }).then(saved)
+  return disposeTtrpgOpenEntityOperationV1({ assertCurrentCommit, ...f.command, reason: input.reason }).then(saved)
 }
-export async function closeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string }) {
+export async function closeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string }, assertCurrentCommit?: CommitAuthority) {
   const { loaded, page } = await host(input)
   if (!page.canClose || page.hasUnadoptedEntityModelRequest) throw new SfProjectCopyError("/source_fcc275b66fe5c224671d214b", '请先处置待确认计划、原 AI 请求与当前行动。')
   await loaded.assertCurrent()
-  return closeTtrpgOpenEpochV1({ ...envelope(input, loaded, 'entity.desk.close.' + submission(input.submissionKey)), epochKey: loaded.runtime.openRun!.coordination.activeEpochKey!, reason: '真人明确结束本次咨询与实体提案' }).then(saved)
+  return closeTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(input, loaded, 'entity.desk.close.' + submission(input.submissionKey)), epochKey: loaded.runtime.openRun!.coordination.activeEpochKey!, reason: '真人明确结束本次咨询与实体提案' }).then(saved)
 }

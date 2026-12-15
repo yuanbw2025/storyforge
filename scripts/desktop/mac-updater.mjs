@@ -8,7 +8,7 @@ import { join } from 'node:path'
 /** @typedef {{tag_name?:string, draft?:boolean, prerelease?:boolean, assets?:ReleaseAsset[]}} Release */
 /** @typedef {{version:string, name:string, url:string, digest:string, size:number}} Candidate */
 /** @typedef {{app:{getPath(name:string):string,getVersion():string}, shell:{openPath?:(path:string)=>Promise<string>,showItemInFolder?:(path:string)=>void}, arch?:string,fetchImpl?:typeof fetch}} PackageUpdaterOptions */
-/** @typedef {EventEmitter & {checkForUpdates():Promise<void>,downloadUpdate():Promise<void>,openInstaller():Promise<void>}} PackageUpdater */
+/** @typedef {EventEmitter & {checkForUpdates():Promise<void>,downloadUpdate():Promise<void>,openInstaller(beforeOpen?:()=>void):Promise<void>}} PackageUpdater */
 
 const repository = 'https://github.com/yuanbw2025/storyforge'
 const latest = 'https://api.github.com/repos/yuanbw2025/storyforge/releases/latest'
@@ -103,18 +103,20 @@ function createPackageUpdater({ app, shell, arch = process.arch, fetchImpl = fet
       throw error
     }
   }
-  updater.openInstaller = async () => {
+  updater.openInstaller = async beforeOpen => {
     if (!downloaded) throw new Error('No verified installer')
+    const selected = downloaded
     const hash = createHash('sha256')
-    for await (const chunk of createReadStream(downloaded.path)) hash.update(chunk)
-    if (hash.digest('hex') !== downloaded.digest) throw new Error('Installer changed')
+    for await (const chunk of createReadStream(selected.path)) hash.update(chunk)
+    if (downloaded !== selected || hash.digest('hex') !== selected.digest) throw new Error('Installer changed')
+    beforeOpen?.()
     if (platform === 'linux') {
       if (!shell.showItemInFolder) throw new Error('Package folder integration unavailable')
-      shell.showItemInFolder(downloaded.path)
+      shell.showItemInFolder(selected.path)
       return
     }
     if (!shell.openPath) throw new Error('Installer integration unavailable')
-    const error = await shell.openPath(downloaded.path)
+    const error = await shell.openPath(selected.path)
     if (error) throw new Error('Installer could not be opened')
   }
   return updater

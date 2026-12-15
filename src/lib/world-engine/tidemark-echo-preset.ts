@@ -1,7 +1,8 @@
+import { BUILTIN_WORKSPACE_UIDS } from '../workspace/builtin-identity'
 import { createAuthoredWorldPreset } from './authored-preset'
 
 export const createEchoWorldPreset = () => createAuthoredWorldPreset({
-  workspaceUid: 'WS-8d0fd100-b1e1-4ac7-9055-6563686f0001',
+  workspaceUid: BUILTIN_WORKSPACE_UIDS.tidemarkEcho,
   workspace: { name: '两声之间 · 内置短篇', description: '在白礁镇接回一个人，和他尚未拆开的信。', genres: ['fantasy'], status: 'drafting', targetWordCount: 1500, enableMultiWorld: false },
   world: {
     worldStructure: '白礁镇是潮水环绕的岛镇。暴潮前夜，旧码头的回流闸需要人工操作。',

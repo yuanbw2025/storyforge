@@ -23,7 +23,7 @@ export async function createWorkshopExample(owner: ExtensionOwner): Promise<numb
   }
   const created = await createWorkspace({ name: owner === 'world' ? copy.text("/source_4e7a842a57825dc6f9797c19") : copy.text("/source_f153b36958f6c9d31c9e24c4"), description: '', genres: [], status: 'drafting', targetWordCount: 30000 }, {purpose: owner === 'world' ? 'world-engine' : 'independent-work', kind:'novel', novelProfile:'long'})
   const scope = await extensionScope(created.project.id!, owner)
-  for (const pkg of packages) await enablePackage(pkg,scope,locale)
+  for (const pkg of packages) await enablePackage(pkg,scope,undefined,locale)
   const active = await activePackages(scope)
   if (owner === 'world') {
     const profile = active.find(row=>row.pkg.pluginId === 'storyforge.world-timeline')!.profile

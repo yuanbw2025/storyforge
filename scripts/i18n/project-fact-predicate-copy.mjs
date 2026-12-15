@@ -23,7 +23,7 @@ export const FACT_PREDICATE_CONSUMERS = [
   },
   {
     "path": "src/lib/fact-ledger/human-readable-io.ts",
-    "sha256": "b3b2998d638c7ee5a47e7e8da9b831e77983fa2868d3bd7e9c6762a29027c61a"
+    "sha256": "bf7d22dfeed100c2e60a3f8a6dd3385043369bba708bb9a48cb4599b61ee00f0"
   },
   {
     "path": "src/components/facts/FactLibraryPanel.tsx",

@@ -19,7 +19,10 @@ import {
   abandonReferenceDerivedRunV1,
   adoptReferenceDerivedCandidateV1,
   generateReferenceDerivedCandidateV1,
+  previewReferenceDerivedInputV1,
+  readLatestReferenceDerivedRunIdV1,
   readPendingReferenceDerivedCandidateV1,
+  readReferenceDerivedRunV1,
   readRecoverableReferenceDerivedRunV1,
   rejectReferenceDerivedCandidateV1,
   type ReferenceDerivedAdoptionBoundaryV1,
@@ -192,8 +195,11 @@ describe.sequential('R-HARNESS74 · 参考分析派生 durable 候选与双投�
     const fixture = await seed()
     try {
       await changeLanguage('en')
+      const request = { mode: 'summary' as const, runId: fixture.analysisRunId }
+      const preview = await previewReferenceDerivedInputV1(fixture.scope, request)
       const generated = await generateReferenceDerivedCandidateV1({
         scope: fixture.scope, runId: fixture.analysisRunId, mode: 'summary',
+        expectedInputHash: preview.inputHash,
         runAI: async messages => {
           const prompt = messages.map(message => message.content).join('\n')
           expect(prompt).toContain('镜海叙事样本')
@@ -209,6 +215,31 @@ describe.sequential('R-HARNESS74 · 参考分析派生 durable 候选与双投�
         scope: fixture.scope, mode: 'summary', analysisRunId: fixture.analysisRunId,
       })
       expect(pending?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+      const { scope } = fixture
+      const runId = generated.snapshot.run.id
+      expect(await readLatestReferenceDerivedRunIdV1(scope, request)).toBe(runId)
+      const restored = await readReferenceDerivedRunV1(scope, runId, request)
+      expect(restored.candidate?.request).toEqual({ ...request, instructionLocale: 'en' })
+      expect(restored.candidate?.candidateHash).toBe(generated.candidate.candidateHash)
+      for (const mismatch of [
+        { ...request, instructionLocale: 'zh-CN' as const },
+        { ...request, mode: 'characters' as const },
+        { ...request, runId: request.runId + 1 },
+      ]) await expect(readReferenceDerivedRunV1(scope, runId, mismatch)).rejects.toThrow()
+      const duplicate = vi.fn(async () => summaryResult())
+      await expect(generateReferenceDerivedCandidateV1({
+        ...request, scope, assertRunCreationAuthority: async () => {}, runAI: duplicate,
+      })).rejects.toThrow('此参考版本的同类原生运行仍待处理')
+      expect(duplicate).not.toHaveBeenCalled()
+      await expect(adoptReferenceDerivedCandidateV1({
+        scope, runId, expectedCandidateHash: 'f'.repeat(64), assertCommitAuthority: async () => {},
+      })).rejects.toThrow()
+      expect((await db.references.get(fixture.referenceId))?.analysisSummary).toBeUndefined()
+      await adoptReferenceDerivedCandidateV1({
+        scope, runId, expectedCandidateHash: generated.candidate.candidateHash,
+        expectedLastSequence: restored.snapshot.projection.lastSequence, assertCommitAuthority: async () => {},
+      })
+      expect((await db.references.get(fixture.referenceId))?.analysisSummary).toEqual(summaryResult())
     } finally { setLang('zh-CN') }
   }, 15_000)
 

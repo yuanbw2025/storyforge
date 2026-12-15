@@ -34,6 +34,8 @@ import { readTtrpgOpenHostTableV1,startTtrpgOpenTableV1,changeTtrpgOpenTableSafe
   type TtrpgOpenHostTableViewV1 } from '../../lib/ttrpg/open-table-service'
 import TtrpgOpenConsequencePanel from './TtrpgOpenConsequencePanel'
 import { readTtrpgOpenSettledViewV1 } from '../../lib/ttrpg/open-read-conflict'
+import { useMountedTtrpgTable } from '../../lib/ttrpg/local-table-navigation'
+import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 
 
 export default function TtrpgOpenHostTable(props: TtrpgPlayTablePropsV1 & { viewerKey: string; onExit: () => void }) {
@@ -48,6 +50,8 @@ const steps: Record<string,string> = { rule: sfDisplayCopy2.text("/source_3fa090
 
   const [view,setView] = useState<TtrpgOpenHostTableViewV1 | null>(null),[error,setError] = useSfProjectMessageState(''),[notice,setNotice] = useSfProjectMessageState(''),[busy,setBusy] = useState(false)
   const [accepted,setAccepted] = useState(false),[draft,setDraft] = useState('')
+  useMountedTtrpgTable(props.scope, props.session, view?.sequence ?? null)
+  useBeforeUnload(Boolean(draft.trim()))
   const live = useRef(true),generation = useRef(0),locked = useRef(false)
   const { projectId,worldId,workId } = props.scope,sessionId = props.session.id!,viewerKey = props.viewerKey
   const authorityKey = JSON.stringify([props.session.runtimeSourceHash, props.state.ttrpg && 'authorization' in props.state.ttrpg ? props.state.ttrpg.authorization : null])

@@ -1,10 +1,12 @@
+import { ProjectCopyText } from '../../../i18n/project-copy-value'
+import { projectUiMessageParameter, renderProjectUiMessage } from '../../../i18n/project-message-state'
 import { PROMPT_GENRE_LABELS } from '../../../i18n/prompt-library-labels'
 import { promptUiNotice, promptUiFailure, usePromptLibraryTranslation } from '../../../i18n/use-prompt-library'
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useMemo } from 'react'
 import { useTranslation } from '../../../i18n'
 import { builtinPromptView, resolveBuiltinPrompt } from '../../../i18n/builtin-prompts'
 import { Plus, Upload, Download, Layers, FileText, Workflow } from 'lucide-react'
-import { usePromptStore } from '../../../stores/prompt'
+import { promptGenreSnapshot, usePromptStore } from '../../../stores/prompt'
 import type { PromptTemplate } from '../../../lib/types/prompt'
 import { isRetiredPromptModuleKey } from '../../../lib/types/prompt'
 import type { Project } from '../../../lib/types'
@@ -30,7 +32,7 @@ export default function PromptManagerPanel({ project }: Props = {}) {
   const templates = usePromptStore(s => s.templates)
   const saveTemplate = usePromptStore(s => s.saveTemplate)
   const importTemplates = usePromptStore(s => s.importTemplates)
-  const setActive = usePromptStore(s => s.setActive)
+  const activateGenre = usePromptStore(s => s.activateGenre)
   const reload = usePromptStore(s => s.reload)
   // 退役模板保留在原库和导出文件中，配置入口不再展示或批量激活。
   const views = useMemo(() => new Map(templates.map(row => [row.id, builtinPromptView(row, lang)])), [templates, lang])
@@ -44,42 +46,18 @@ export default function PromptManagerPanel({ project }: Props = {}) {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('all')
   const [search, setSearch] = useState('')
-  const [genrePack, setGenrePack] = useState<string>(() => {
-    try { return localStorage.getItem('sf-genre-pack') || 'general' } catch { return 'general' }
-  })
+  const genrePack = usePromptStore(s => s.genrePack)
   const [tab, setTab] = useState<'templates' | 'workflows'>('templates')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // 持久化题材包选择（切换时写入 + 挂载时从上面的 useState 初始化器读取）
-  useEffect(() => {
-    try { localStorage.setItem('sf-genre-pack', genrePack) } catch { /* ignore */ }
-  }, [genrePack])
-
-  /** 切换题材包：把同 moduleKey 下属于该 genre 的模板设为激活 */
   const handleGenrePackChange = async (genreId: string) => {
-    setGenrePack(genreId)
     try {
-      if (genreId === 'general') {
-        // 默认包：把没 genres 字段或含 'general' 的 system 模板激活
-        const candidates = configurableTemplates.filter(t =>
-          t.scope === 'system' && (!t.genres || t.genres.length === 0 || t.genres.includes('general'))
-        )
-        const seenModuleKeys = new Set<string>()
-        for (const t of candidates) {
-          if (!seenModuleKeys.has(t.moduleKey)) {
-            seenModuleKeys.add(t.moduleKey)
-            if (!t.isActive) await setActive(t.id!, { expectedModuleKey: t.moduleKey })
-          }
-        }
-      } else {
-        // 题材包：找到该 genre 的模板批量激活
-        const packTpls = configurableTemplates.filter(t => t.genres?.includes(genreId))
-        for (const t of packTpls) {
-          if (!t.isActive) await setActive(t.id!, { expectedModuleKey: t.moduleKey })
-        }
-      }
+      await activateGenre(genreId, { expectedSnapshot: promptGenreSnapshot(templates, genrePack) })
     } catch (cause) {
-      toast.error(promptUiFailure('genreFailed', cause, 'genrePartiallyApplied'))
+      const reason = cause instanceof Error ? projectUiMessageParameter(cause, cause.message)
+        : new ProjectCopyText('/source_fa8a660f4c4300ba6ba64168', '请核对模板列表。')
+      toast.error({ render: renderProjectUiMessage(new ProjectCopyText('/source_9b5f64955f2881f4660f8db5',
+        `题材包切换未完成。${reason}`, { p0: reason })) })
     }
   }
 

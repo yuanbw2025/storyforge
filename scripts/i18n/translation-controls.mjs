@@ -949,6 +949,28 @@ const reviewedJsonValueRoles = Object.freeze({
     "1:/0/source": "machine",
     "1:/0/evidenceQuote": "text"
   },
+  "ecdb815b20477ac3126442ad7c89146881750c6932bf24c69146737c4d6a9443": {
+    "0:/0/name": "text",
+    "0:/0/scaleTier": "machine",
+    "0:/0/capitalName": "text",
+    "0:/0/source": "machine",
+    "0:/0/evidenceQuote": "text",
+    "0:/1/name": "text",
+    "0:/1/scaleTier": "machine",
+    "0:/1/source": "machine",
+    "0:/1/evidenceQuote": "text",
+    "0:/2/name": "text",
+    "0:/2/scaleTier": "machine",
+    "0:/2/source": "machine",
+    "0:/2/evidenceQuote": "text",
+    "1:/0/from": "text",
+    "1:/0/to": "text",
+    "1:/0/direction": "machine",
+    "1:/0/distanceTier": "machine",
+    "1:/0/distanceUnit": "machine",
+    "1:/0/source": "machine",
+    "1:/0/evidenceQuote": "text"
+  },
   "6d5fc7a51d6f36f5c175990d23b18bb9a36358eaf28f642f83b6c1dba8d64d50": {
     "0:/authorMaterial": "text"
   },
@@ -1876,6 +1898,7 @@ const reviewedIllustrativeObjectSources = new Set([
   "5715662ab8f76b27a5ce83404d680b900f8f69002564f724ee0e2e6dc18e0fda",
   "11b7b827948102be81cb894bb0124dbd91be84cd9521129c7d053a8047c4cf66",
   "c8475553975e03ccf13e55543d725657233ee8247d4eb12ac06bb87f6ed6020d",
+  "ecdb815b20477ac3126442ad7c89146881750c6932bf24c69146737c4d6a9443",
   "c1733d33af8e2efb378003c4c7312c003f789d1c48e94d2379e8819f9d2ce7bf",
   "7ddcb20570dd48ab199db00b2eb9c15a9ca3a9f19e6faf4575f0bd5d106be21f",
   "1e7943d965d25a02cd3ec21fad9c9f712c475729ebbdb0aef52614d7db6482be",

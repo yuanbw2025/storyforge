@@ -10,6 +10,7 @@ import type {ProductRuntimePackageV1, WorkspaceScope} from '../../lib/types'
 import {resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
 import {ChatImage} from './ChatMedia'
 import {createChatMediaReviewSourceV1} from '../../lib/character-interaction/media-selection'
+import {describeChatBuildMediaV1} from '../../lib/character-interaction/author-build'
 
 /** Author-only inspection of the selected Build. Looking at an image does not
  * confirm it, publish it or grant a character/player new knowledge. */
@@ -20,7 +21,7 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
   const identity = JSON.stringify({scope, buildId, previewHash})
   const [loaded, setLoaded] = useState<{identity: string; urls: Record<string, string>; failures: Record<string, ProjectUiMessage>; error: ProjectUiMessage} | null>(null)
   const current = loaded?.identity === identity ? loaded : null
-  const assets = pkg.presentation?.assets ?? [], bindings = pkg.interaction?.chatMedia
+  const {assets, bindings} = useMemo(() => describeChatBuildMediaV1(pkg), [pkg])
   const metadataIssue = useMemo(() => {
     if (!pkg.interaction?.chatMedia || !pkg.presentation?.assets.length) return ''
     try {createChatMediaReviewSourceV1(pkg.interaction, pkg.presentation.assets); return ''}
@@ -43,16 +44,14 @@ export default function BuildMediaInspector({scope, buildId, previewHash, pkg}: 
     <p><SfProjectMessage id="/source_9804cff026d2483fdf2928f9" /></p>
     {metadataIssue && <p role="alert"><SfProjectMessage id="/source_9656a40d5f24773868afe1cb" params={{p0: projectUiMessageText(metadataIssue, lang)}} /></p>}
     {current?.error && <p role="alert"><SfProjectMessage id="/source_f89ff8c8ac899a52094c2be3" params={{p0: projectUiMessageText(current.error, lang)}} /></p>}
-    <div className="grid gap-4 sm:grid-cols-2">{assets.map(asset => {
-      const uses = [
-        ...bindings.participants.flatMap(binding => {
-          const name = pkg.interaction!.profiles.find(profile => profile.participantKey === binding.participantKey)!.name
-          return [...(binding.avatarAssetKey === asset.assetKey ? [copy.text('/source_a5f963f9f3a911e04a2d9054', { p0: name })] : []), ...(binding.portraitAssetKey === asset.assetKey ? [copy.text('/source_20b0ad3acc822575e997eadc', { p0: name })] : [])]
-        }),
-        ...bindings.scenes.filter(scene => scene.backgroundAssetKey === asset.assetKey).map(scene => copy.text('/source_faa8a9e7e61cc0c98a01775e', { p0: scene.location })),
-      ]
+    <div className="grid gap-4 sm:grid-cols-2">{assets.map(({asset, uses}) => {
+      const labels = uses.map(use => use.kind === 'avatar'
+        ? copy.text('/source_a5f963f9f3a911e04a2d9054', { p0: use.subject })
+        : use.kind === 'portrait'
+          ? copy.text('/source_20b0ad3acc822575e997eadc', { p0: use.subject })
+          : copy.text('/source_faa8a9e7e61cc0c98a01775e', { p0: use.subject }))
       return <article key={asset.assetKey} className="min-w-0 rounded border border-border p-3">
-        <h4>{asset.name}</h4><p>{uses.join(lang === 'zh-CN' ? '；' : '; ')}</p>
+        <h4>{asset.name}</h4><p>{labels.join(lang === 'zh-CN' ? '；' : '; ')}</p>
         <ChatImage image={current?.urls[asset.assetKey] ? {url: current.urls[asset.assetKey], alt: asset.altText} : null}
           className="max-h-72 w-full object-contain" fallback={<p>{!current ? <SfProjectMessage3 id="/source_79d8f147a7f30794ea76fda7" /> : <SfProjectMessage2 id="/source_5ddbc5845ce0b429142ee3fc" />}</p>}/>
         {current?.failures[asset.assetKey] && <p role="status">{projectUiMessageText(current.failures[asset.assetKey], lang)}</p>}

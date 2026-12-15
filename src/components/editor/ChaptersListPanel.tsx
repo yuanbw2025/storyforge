@@ -231,6 +231,8 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
 
   return (
     <PanelLayout
+      project={project}
+      layoutKind="chapters"
       mobileStack
       sidebar={sidebarContent}
       sidebarTitle={editorUiTextV1(getLang(), 'ChaptersListPanel_e22289f8')}

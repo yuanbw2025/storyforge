@@ -25,12 +25,16 @@ export const NATIVE_NAVIGATION_SOURCES = [
 // Actual readers and their presentation callers. --write never renews these.
 export const NATIVE_NAVIGATION_CONSUMERS = [
   {
+    "path": "src/lib/storyforge-mcp/project-sections.ts",
+    "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af"
+  },
+  {
     "path": "src/components/world-engine/world-engine-presentation.ts",
     "sha256": "27b1eeb40e900a94510f4d2818045b0a48a0ce49001f69637c1f25cda8919634"
   },
   {
     "path": "src/pages/WorldEnginePage.tsx",
-    "sha256": "dc21104dc2c1fbce276d1e3bd1e0d34f52e7b5957d193cadcfccb08766129427"
+    "sha256": "36ceba101f1f74600e042d58d560fe7e0827d29e85923462f96a774e3bfd5aef"
   },
   {
     "path": "src/i18n/longform-navigation.ts",
@@ -42,7 +46,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/WorkspacePage.tsx",
-    "sha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684"
+    "sha256": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676"
   },
   {
     "path": "src/pages/LongformLibraryPage.tsx",
@@ -50,7 +54,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/components/comic/navigation.ts",
-    "sha256": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe"
+    "sha256": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521"
   },
   {
     "path": "src/i18n/comic-ui.ts",
@@ -58,11 +62,11 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/ComicPage.tsx",
-    "sha256": "7445fb0d1ccf9488831b5e09ee4aaa23f4da01c2751571b98741c4115b4c425f"
+    "sha256": "35de4860d043f83a85f401aa12a078346720d4cc923579a7c772449fd56ca8d8"
   },
   {
     "path": "src/components/motion-drama/navigation.ts",
-    "sha256": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9"
+    "sha256": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350"
   },
   {
     "path": "src/i18n/motion-ui.ts",
@@ -70,7 +74,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/MotionMaterialsPage.tsx",
-    "sha256": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64"
+    "sha256": "40efaf5f628fa6bae148f17f98d32e4f96b968959e7a6982178b0cb529f98098"
   },
   {
     "path": "src/i18n/upper-product-navigation.ts",
@@ -78,15 +82,15 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/AvgPage.tsx",
-    "sha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45"
+    "sha256": "22be7e6a7b20a5071bccbfe0fee3f7f515895b05d05ed8100aca3e4af89b8a15"
   },
   {
     "path": "src/pages/TtrpgPage.tsx",
-    "sha256": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31"
+    "sha256": "8f7b42499bc722a1703d253655528cb621d0a76a9e497de40743c2082e6ee995"
   },
   {
     "path": "src/pages/AiTownPage.tsx",
-    "sha256": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451"
+    "sha256": "d3f4997be62f760f33961345f8de5f43bd9e773e02cabba00d12976868bcec36"
   },
   {
     "path": "src/i18n/module-content-type.ts",

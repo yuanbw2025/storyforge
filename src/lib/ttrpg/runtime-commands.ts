@@ -160,6 +160,8 @@ export interface FormalTtrpgCommandEnvelope {
   commandId: string;
   baseSequence: number;
   baseStateHash: string;
+  /** Host authority checked in each original event's commit transaction. */
+  assertCurrentCommit?: (session: ProductRuntimeSession) => Promise<void>;
 }
 
 type FormalTtrpgEventType = Extract<
@@ -427,11 +429,13 @@ async function appendFormalTtrpgCommand(
       session: ProductRuntimeSession;
       state: ProductRuntimeState;
       event: ProductRuntimeEvent;
+      participants: import("../types").TtrpgSessionParticipantRecordV2[];
       rulePack: ReturnType<typeof parseRulePackV1>;
       campaign: TtrpgCampaignContentV1 | import("./open-contract").TtrpgCampaignContentV2;
       ttrpgContent: TtrpgRuntimeContentV2 | import("../types").TtrpgRuntimeContentV1;
     }) => Promise<void>;
   },
+  assertCommitAuthority = input.assertCurrentCommit,
 ): Promise<ProductRuntimeEvent> {
   const commandId = normalizeCommandId(input.commandId);
   const baseStateHash = input.baseStateHash.trim();
@@ -540,6 +544,7 @@ async function appendFormalTtrpgCommand(
       db.ttrpgSessionParticipants,
       db.productReleases,
       db.productBuilds,
+      ...(assertCommitAuthority ? [db.projects] : []),
       ...(previewBuilt.agentEvidence ? [db.agentRuns, db.agentRunEvents, db.agentRunArtifacts] : previewBuilt.commonOracleArchiveWitness ? [db.agentRuns] : []),
       ...(input.type === 'ttrpg.memory.recorded' ? runtimeInstanceTablesV1() : []),
       ...(previewBuilt.audioMediaWitness ? [db.productMediaAssets, db.productMediaBlobs, db.mediaBlobObjects] : []),
@@ -548,6 +553,7 @@ async function appendFormalTtrpgCommand(
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
       if (!session) throw new SfProjectCopyError("/source_3cb8e33a84093b50695996fd", "[ttrpg] 正式 TTRPG 实例不存在。");
+      if (assertCommitAuthority) await assertCommitAuthority(session);
       const currentSource = frozen.source.kind === "release"
         ? session.productReleaseId == null
           ? null
@@ -667,6 +673,7 @@ async function appendFormalTtrpgCommand(
         session,
         state,
         event,
+        participants: currentParticipants,
         rulePack: frozen.rulePack,
         campaign: frozen.campaign,
         ttrpgContent: frozen.ttrpgContent,
@@ -677,6 +684,7 @@ async function appendFormalTtrpgCommand(
         runtimeHeadStateJson: preparedStateJson,
         runtimeHeadStateHash: preparedStateHash,
       });
+      if (assertCommitAuthority) await assertCommitAuthority(session);
       return event;
     },
   );
@@ -799,6 +807,7 @@ export async function consultTtrpgOracleV1(input: FormalTtrpgCommandEnvelope & {
 /** New authority is explicit; the scripted Session Zero API retains its original payload. */
 export async function completeTtrpgOpenSessionZeroV1(input: FormalTtrpgCommandEnvelope & {
   acceptedItemKeys: string[]; selectedCharacterKeys: string[]; viewerKey: string;
+  expectedHumanSeatRevisions?: Array<{ seatKey: string; revision: number }>;
 }): Promise<ProductRuntimeEvent> {
   const acceptedItemKeys = input.acceptedItemKeys.map(item => openKey(item, "acceptedItemKey")).sort();
   const selectedCharacterKeys = input.selectedCharacterKeys.map(item => openKey(item, "selectedCharacterKey"));
@@ -806,6 +815,11 @@ export async function completeTtrpgOpenSessionZeroV1(input: FormalTtrpgCommandEn
   return appendFormalTtrpgCommand({ ...input, type: "ttrpg.session-zero.completed",
     intent: { acceptedItemKeys, selectedCharacterKeys, viewerKey },
     build: async ({ state, sequence, ttrpgContent, participants }) => {
+      if (input.expectedHumanSeatRevisions) {
+        const actual = participants.filter(seat => seat.controller === 'human' || seat.controller === 'hybrid')
+          .map(({ seatKey, revision }) => ({ seatKey, revision })).sort((left, right) => left.seatKey.localeCompare(right.seatKey));
+        if (stableJson(actual) !== stableJson(input.expectedHumanSeatRevisions)) throw new Error('[ttrpg] 真人席位确认已变化。');
+      }
       const content = requireTtrpgOpenContent(ttrpgContent);
       const runtime = parseTtrpgRuntimeStateV2(state.ttrpg);
       if (!runtime || runtime.product.sessionZero.completed || runtime.authorization !== null) {
@@ -1018,7 +1032,7 @@ async function reviewTtrpgOpenSemanticCandidateV1(input: FormalTtrpgCommandEnvel
   const commandId = await ttrpgOpenScopedKeyV1(before.sessionKey, 'oracle.review', [requestKey,candidateHash]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId,commandId]).first();
   const envelope = { sessionId: input.sessionId, commandId, baseSequence: prior?.baseSequence ?? input.baseSequence, baseStateHash: prior?.baseStateHash ?? input.baseStateHash };
-  const event = await appendFormalTtrpgCommand({ ...envelope, type: 'ttrpg.open.oracle.reviewed',
+  const event = await appendFormalTtrpgCommand({ ...envelope, assertCurrentCommit: input.assertCurrentCommit, type: 'ttrpg.open.oracle.reviewed',
     intent: { viewerKey,requestKey,candidateHash,interpretationDecision: input.interpretationDecision,interpretationReason,choices },
     build: async context => {
       const prepared = await prepareTtrpgOpenFactAuthorityV1(context,viewerKey,true);
@@ -1110,7 +1124,7 @@ export async function startTtrpgOpenEpochV1(input: FormalTtrpgCommandEnvelope & 
   oracleRuntimeReferencePolicy?: TtrpgOpenOracleRuntimeReferencePolicyV1;
   normalizationRuntimeReferencePolicy?: TtrpgOpenNormalizationRuntimeReferencePolicyV1;
   commonOracle?: TtrpgOpenCommonOracleAuthorizationV1;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const commonOracle = input.commonOracle === undefined ? undefined : parseTtrpgOpenCommonOracleAuthorizationV1(input.commonOracle);
   const viewerKey = openKey(input.viewerKey, "viewerKey");
   const rawInput = openText(input.rawInput, "rawInput", 10_000);
@@ -1223,7 +1237,7 @@ export async function startTtrpgOpenEpochV1(input: FormalTtrpgCommandEnvelope & 
       }
       return { actorKey: seat.actorKey, targetKey: null, payload: { epoch }, ...(commonEvidence ? { agentEvidence: commonEvidence } : {}) };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 /** The original local Run and explicit sharing must exist before this authority is committed. No model is sent here. */
@@ -1417,7 +1431,7 @@ async function openModelCallEnvelopeV1(input: TtrpgOpenModelCallCommandV1, step:
   const commandId = await ttrpgOpenScopedKeyV1(runtime.sessionKey, 'call', [input.requestKey, step]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first();
   return { sessionId: input.sessionId, commandId, baseSequence: prior?.baseSequence ?? input.baseSequence,
-    baseStateHash: prior?.baseStateHash ?? input.baseStateHash };
+    baseStateHash: prior?.baseStateHash ?? input.baseStateHash, assertCurrentCommit: input.assertCurrentCommit };
 }
 
 async function openModelCallCallerV1(context: {
@@ -1577,7 +1591,8 @@ export interface TtrpgOpenOperationCommandV1 extends FormalTtrpgCommandEnvelope 
   operationKey: string; frozenPlanHash: string; viewerKey: string;
   hostingDelegationRef?: import('./open-coordination').TtrpgOpenSourceRefV1;
 }
-export type TtrpgOpenOperationResumeV1 = Pick<TtrpgOpenOperationCommandV1, 'sessionId' | 'operationKey' | 'frozenPlanHash' | 'viewerKey' | 'hostingDelegationRef'>;
+export type TtrpgOpenOperationResumeV1 = Pick<TtrpgOpenOperationCommandV1,
+  'sessionId' | 'operationKey' | 'frozenPlanHash' | 'viewerKey' | 'hostingDelegationRef' | 'assertCurrentCommit'>;
 
 export async function ttrpgOpenOperationCommandIdV1(sessionKey: string, operationKey: string, stepKey: string): Promise<string> {
   return ttrpgOpenScopedKeyV1(sessionKey, "op", [operationKey, stepKey]);
@@ -1592,7 +1607,8 @@ async function openOperationEnvelopeV1(input: TtrpgOpenOperationCommandV1, stepK
   const commandId = await ttrpgOpenOperationCommandIdV1(runtime.sessionKey, input.operationKey, stepKey);
   if (input.commandId !== commandId) throw new SfProjectCopyError("/source_ee830a7519205f389bc7fa5a", "[ttrpg] operation 命令必须使用内核生成的步骤 key。");
   const prior = await db.productRuntimeEvents.where("[sessionId+commandId]").equals([input.sessionId, commandId]).first();
-  return prior ? { sessionId: input.sessionId, commandId, baseSequence: prior.baseSequence!, baseStateHash: prior.baseStateHash! } : input;
+  return prior ? { sessionId: input.sessionId, commandId, baseSequence: prior.baseSequence!, baseStateHash: prior.baseStateHash!,
+    ...(input.assertCurrentCommit && { assertCurrentCommit: input.assertCurrentCommit }) } : input;
 }
 
 async function openOperationCallerV1(context: Parameters<Parameters<typeof appendFormalTtrpgCommand>[0]["build"]>[0],
@@ -1650,14 +1666,14 @@ async function prepareStartedTtrpgOpenOperationV1(
 
 export async function startTtrpgOpenOperationV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; request: TtrpgOpenRuleRequestV1;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey, "viewerKey"), request = parseTtrpgOpenRuleRequestV1(input.request);
   return appendFormalTtrpgCommand({ ...input, type: "ttrpg.open.operation.started", intent: { viewerKey, request },
     build: async ({ state, session, sequence, ttrpgContent, participants }) => {
       const operation = await prepareStartedTtrpgOpenOperationV1({ state, session, sequence, ttrpgContent, participants }, viewerKey, request, input.commandId);
       return { actorKey: request.actorKey, targetKey: request.targetKey, payload: { operation } };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 /** Explicit human semantic confirmation only prepares an operation; affected humans still approve its frozen risk. */
@@ -1687,7 +1703,7 @@ async function clarifyTtrpgOpenIntentCandidate(input: TtrpgOpenClarificationInpu
   const commandId = await ttrpgOpenScopedKeyV1(before.sessionKey,routingVersion === 2 ? 'intent.clarify.v2' : 'intent.clarify',[requestKey,candidateHash,await hashProductProductionValueV2(intent)]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId,commandId]).first();
   return appendFormalTtrpgCommand({ sessionId: input.sessionId,commandId,baseSequence: prior?.baseSequence ?? input.baseSequence,
-    baseStateHash: prior?.baseStateHash ?? input.baseStateHash,type: 'ttrpg.open.intent.clarified',intent,
+    baseStateHash: prior?.baseStateHash ?? input.baseStateHash,assertCurrentCommit: input.assertCurrentCommit,type: 'ttrpg.open.intent.clarified',intent,
     build: async context => {
       const { scope } = await openModelCallCallerV1(context,viewerKey,true);
       const { candidate,evidence } = await verifyTtrpgOpenIntentCandidateProofV1({ ...input,scope,candidateHash });
@@ -1734,7 +1750,7 @@ async function startTtrpgOpenSemanticOperationV1(input: TtrpgOpenSemanticOperati
   const commandId = await ttrpgOpenScopedKeyV1(before.sessionKey, 'intent.operation', [requestKey, candidateHash,...(clarificationHash ? [clarificationHash] : [])]);
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first();
   const envelope = { sessionId: input.sessionId, commandId, baseSequence: prior?.baseSequence ?? input.baseSequence,
-    baseStateHash: prior?.baseStateHash ?? input.baseStateHash };
+    baseStateHash: prior?.baseStateHash ?? input.baseStateHash, assertCurrentCommit: input.assertCurrentCommit };
   const event = await appendFormalTtrpgCommand({ ...envelope, type: 'ttrpg.open.operation.started',
     intent: { viewerKey, requestKey, candidateHash, decision: hostingDelegationRef ? 'delegate-proposal' : 'start',effectBindings,
       ...(hostingDelegationRef ? { hostingDelegationRef } : {}),...(clarificationHash ? { clarificationHash } : {}) },
@@ -1814,7 +1830,7 @@ async function startTtrpgOpenSemanticOperationV1(input: TtrpgOpenSemanticOperati
 
 export async function confirmTtrpgOpenOperationV1(input: TtrpgOpenOperationCommandV1 & {
   actorKey: string; riskHash: string; decision: "approve" | "reject";
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const envelope = await openOperationEnvelopeV1(input, `approval.${openKey(input.actorKey, "actorKey")}`);
   const intent = { operationKey: input.operationKey, frozenPlanHash: input.frozenPlanHash, viewerKey: input.viewerKey,
     actorKey: input.actorKey, riskHash: input.riskHash, decision: input.decision };
@@ -1825,7 +1841,7 @@ export async function confirmTtrpgOpenOperationV1(input: TtrpgOpenOperationComma
       return { actorKey: seat.actorKey, targetKey: operation.plan.request.actorKey,
         payload: { ...intent, approverSeatKey: seat.seatKey, confirmationKind: "operation", alternativeKey: null } };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 export async function prepareTtrpgOpenPrivateChoiceDisclosureV1(input: {
@@ -2827,21 +2843,11 @@ export async function completeTtrpgSessionZero(
   const selectedCharacterKeys = requestedCharacterKeys.length
     ? requestedCharacterKeys
     : allPlayerCharacterKeys;
-  const participantRows = await readTtrpgSessionParticipantsV2(input.sessionId);
-  const acknowledgedCharacterKeys = participantRows.flatMap((row) =>
-    row.role === "player" &&
-    row.actorKey != null &&
-    row.controller !== "vacant" &&
-    row.assignmentState !== "vacant" &&
-    row.assignmentState !== "left"
-      ? [row.actorKey]
-      : [],
-  );
   return appendFormalTtrpgCommand({
     ...input,
     type: "ttrpg.session-zero.completed",
     intent: { acceptedItemKeys, selectedCharacterKeys, completedBy },
-    build: async ({ state, campaign }) => {
+    build: async ({ state, campaign, participants }) => {
       if (campaign.version !== 1) throw new SfProjectCopyError("/source_fce19125335295f63b9c4283", "[ttrpg] open 必须使用显式真人授权的 Session Zero 入口。");
       const product = state.ttrpg?.product;
       if (!product || product.sessionZero.completed)
@@ -2867,7 +2873,7 @@ export async function completeTtrpgSessionZero(
         throw ((sfErrorP05, sfErrorP12) => new SfProjectCopyError("/source_8ebc2f562db1cff7867d420d", `[ttrpg] 请选择 ${sfErrorP05}–${sfErrorP12} 名冻结玩家角色。`, {p0: sfErrorP05, p1: sfErrorP12}))(`${(campaign.playerCount.minimum)}`, `${(campaign.playerCount.maximum)}`);
       }
       const selected = new Set(selectedCharacterKeys);
-      const activeSeats = participantRows.filter(
+      const activeSeats = participants.filter(
         (row) =>
           row.role === "gm" ||
           (row.actorKey != null && selected.has(row.actorKey)),
@@ -2902,7 +2908,11 @@ export async function completeTtrpgSessionZero(
         payload: { acceptedItemKeys, selectedCharacterKeys, completedBy },
       };
     },
-    afterCommit: async ({ event }) => {
+    afterCommit: async ({ event, participants }) => {
+      const acknowledgedCharacterKeys = participants.flatMap((row) =>
+        row.role === "player" && row.actorKey != null && row.controller !== "vacant" &&
+        row.assignmentState !== "vacant" && row.assignmentState !== "left" ? [row.actorKey] : [],
+      );
       await finalizeTtrpgSessionParticipantsV2({
         sessionId: input.sessionId,
         // Session Zero acknowledges every configured seat in the frozen
@@ -4406,6 +4416,7 @@ export async function submitTtrpgActionIntentV2(
       commandId: input.commandId,
       baseSequence: input.baseSequence,
       baseStateHash: input.baseStateHash,
+      assertCurrentCommit: input.assertCurrentCommit,
       actionKey,
       actorKey,
       targetKey,
@@ -5313,6 +5324,7 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
   sessionId: number;
   runId: number;
   candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'];
 }): Promise<ProductRuntimeEvent> {
   if (
     !Number.isInteger(input.runId) ||
@@ -5401,11 +5413,11 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
   if (!persisted || persisted.type !== "candidate.persisted")
     throw new SfProjectCopyError("/source_46fbdc45c9a83af0e2d712d8", "[ttrpg] AI 玩家候选没有持久化证据。");
   const hybrid = seat.controller === "hybrid";
-  if (persisted.payload.requiresConfirmation !== hybrid) {
+  if (persisted.payload.requiresConfirmation !== candidate.requiresHumanConfirmation || (hybrid && !persisted.payload.requiresConfirmation)) {
     throw new SfProjectCopyError("/source_7c341e2c8114fe90ee16429b", "[ttrpg] AI 玩家候选确认策略与席位控制权不一致。");
   }
   if (
-    hybrid &&
+    persisted.payload.requiresConfirmation &&
     !run.events.some(
       (event) =>
         event.type === "confirmation.recorded" &&
@@ -5413,7 +5425,7 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
         event.payload.decision === "adopt",
     )
   ) {
-    throw new SfProjectCopyError("/source_bdc020576700121d68ffe766", "[ttrpg] 混合席位行动候选尚未获得真人确认。");
+    throw new SfProjectCopyError("/source_fa3a8a3a8ec931bd6df29265", "[ttrpg] 已登记为须确认的行动候选尚未获得真人确认。");
   }
   return resolveTtrpgRuleActionWithAuthority({
     sessionId: input.sessionId,
@@ -5428,6 +5440,7 @@ export async function commitTtrpgPlayerActionFromHarnessV1(input: {
         ? undefined
         : Number(candidate.defaultDifficulty),
     situationalModifier: 0,
+    assertCurrentCommit: input.assertCurrentCommit,
     actorAuthority: {
       source: hybrid ? "hybrid-confirmed" : "ai-player",
       viewerKey: String(candidate.viewerKey),
@@ -5450,6 +5463,7 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
   sessionId: number;
   runId: number;
   candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'];
 }): Promise<ProductRuntimeEvent> {
   if (
     !Number.isInteger(input.runId) ||
@@ -5533,11 +5547,11 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
     throw new SfProjectCopyError("/source_e58237b4a595da81b2fa4fef", "[ttrpg] AI KP 角色行动候选没有持久化证据。");
   }
   const hybrid = gmSeat.controller === "hybrid";
-  if (persisted.payload.requiresConfirmation !== hybrid) {
+  if (persisted.payload.requiresConfirmation !== candidate.requiresHumanConfirmation || (hybrid && !persisted.payload.requiresConfirmation)) {
     throw new SfProjectCopyError("/source_d7db6059868d4413ef5ca4f3", "[ttrpg] AI KP 候选确认策略与 GM 控制权不一致。");
   }
   if (
-    hybrid &&
+    persisted.payload.requiresConfirmation &&
     !run.events.some(
       (event) =>
         event.type === "confirmation.recorded" &&
@@ -5545,7 +5559,7 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
         event.payload.decision === "adopt",
     )
   ) {
-    throw new SfProjectCopyError("/source_9d6c226ce5ea545f2ff4ceac", "[ttrpg] 混合 GM 角色行动候选尚未获得真人确认。");
+    throw new SfProjectCopyError("/source_e6460938b62fffd10d364f46", "[ttrpg] 已登记为须确认的主持行动候选尚未获得真人确认。");
   }
   return resolveTtrpgRuleActionWithAuthority({
     sessionId: input.sessionId,
@@ -5560,6 +5574,7 @@ export async function commitTtrpgGmActorActionFromHarnessV1(input: {
         ? undefined
         : Number(candidate.defaultDifficulty),
     situationalModifier: 0,
+    assertCurrentCommit: input.assertCurrentCommit,
     actorAuthority: {
       source: hybrid ? "hybrid-gm-confirmed" : "ai-gm-npc",
       viewerKey: String(candidate.viewerKey),
@@ -6033,7 +6048,8 @@ export async function completeTtrpgCampaignEnding(
 }
 
 /** Commit a typed AI KP decision atomically; opaque keys never become public prose. */
-export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string }): Promise<ProductRuntimeEvent> {
+export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }): Promise<ProductRuntimeEvent> {
   const { readAuthorizedTtrpgDecisionV1, ttrpgDecisionCommandIdV1 } = await import('./decision-harness');
   const { captureTtrpgDirectorViewV1, parseTtrpgDirectorOutputV1, assertTtrpgDirectorAuthorityV1, ttrpgDirectorOptionsV1 } = await import('./director-context');
   const { candidate } = await readAuthorizedTtrpgDecisionV1<import('./director-model').TtrpgDirectorPlanV1>({ ...input,
@@ -6044,12 +6060,12 @@ export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('.
   if (!prior) {
     const current = await captureTtrpgDirectorViewV1({ scope: input.scope, productRuntimeSessionId: candidate.productRuntimeSessionId });
     if (current.visibilityHash !== candidate.visibilityHash || current.releaseHash !== candidate.releaseHash
-      || current.requiresHumanConfirmation !== candidate.requiresHumanConfirmation) throw new SfProjectCopyError("/source_de486ab2a79befd9a63c3b32", '[ttrpg] 主持边界已变化');
+      || (current.requiresHumanConfirmation && !candidate.requiresHumanConfirmation)) throw new SfProjectCopyError("/source_de486ab2a79befd9a63c3b32", '[ttrpg] 主持边界已变化');
     parseTtrpgDirectorOutputV1(JSON.stringify(candidate.payload), current.view);
   }
   return appendFormalTtrpgCommand({ sessionId: candidate.productRuntimeSessionId, commandId,
     baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash, type: 'ttrpg.director.committed',
-    intent: { runId: input.runId, candidateHash },
+    intent: { runId: input.runId, candidateHash }, assertCurrentCommit: input.assertCurrentCommit,
     build: async ({ state, sequence, campaign, participants }) => {
       assertTtrpgDirectorAuthorityV1(participants);
       assertScriptedTtrpgCampaign(campaign);
@@ -6068,7 +6084,8 @@ export async function commitTtrpgDirectorFromHarnessV1(input: { scope: import('.
   });
 }
 
-export async function commitTtrpgPrivateGuidanceFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string }): Promise<ProductRuntimeEvent> {
+export async function commitTtrpgPrivateGuidanceFromHarnessV1(input: { scope: import('../types').WorkspaceScope; runId: number; candidateHash: string;
+  assertCurrentCommit?: FormalTtrpgCommandEnvelope['assertCurrentCommit'] }): Promise<ProductRuntimeEvent> {
   const { readAuthorizedTtrpgDecisionV1, ttrpgDecisionCommandIdV1 } = await import('./decision-harness');
   const { captureTtrpgPrivateGuidanceViewV1, parseTtrpgPrivateGuidanceOutputV1 } = await import('./private-guidance');
   const { candidate, snapshot } = await readAuthorizedTtrpgDecisionV1<import('./private-guidance-model').TtrpgPrivateGuidanceV1>({ ...input,
@@ -6081,7 +6098,7 @@ export async function commitTtrpgPrivateGuidanceFromHarnessV1(input: { scope: im
     parseTtrpgPrivateGuidanceOutputV1(JSON.stringify(candidate.payload), boundary.view);
   }
   return appendFormalTtrpgCommand({ sessionId: candidate.productRuntimeSessionId, commandId, baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash,
-    type: 'ttrpg.private-guidance.recorded', intent: { runId: input.runId, candidateHash: input.candidateHash },
+    type: 'ttrpg.private-guidance.recorded', intent: { runId: input.runId, candidateHash: input.candidateHash }, assertCurrentCommit: input.assertCurrentCommit,
     build: async ({ sequence, participants }) => {
       const seat = participants.find(seat => seat.actorKey === candidate.payload.actorKey && seat.role === 'player');
       if (!seat?.consent.aiAdviceAllowed || !['human', 'hybrid'].includes(seat.controller)) throw new SfProjectCopyError("/source_7a70bc35b9edf4ac4a9dee56", '[ttrpg] 未授权这个角色接受私密指引');
@@ -6402,7 +6419,7 @@ export async function applyTtrpgOpenAudioCueV1(input: FormalTtrpgCommandEnvelope
 /** Human-only, zero-world-time discussion; the source policy never allows mechanical effects. */
 export async function postTtrpgOpenTableMessageV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; submissionKey: string; request: TtrpgOpenTableMessageRequestV1;
-}): Promise<ProductRuntimeEvent> {
+}, assertCommitAuthority?: (session: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey,new SfForwardedCopy2("/source_398df0761fc6268574e293ae",'discussion viewer')),submissionKey = openKey(input.submissionKey,new SfForwardedCopy2("/source_b81ec1ff818077daf88aefee",'discussion submission')),request = parseTtrpgOpenTableMessageRequestV1(input.request);
   const runtime = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg);
   if (!runtime?.openRun || !runtime.authorization) throw new SfProjectCopyError("/source_eb4aed3ccd4cc48cc126b855", '讨论需要已开始的 open 冒险');
@@ -6418,17 +6435,19 @@ export async function postTtrpgOpenTableMessageV1(input: FormalTtrpgCommandEnvel
         messageKey: await ttrpgOpenScopedKeyV1(current.sessionKey,'table-message',[viewerKey,submissionKey]),sourceRef: { sessionKey: current.sessionKey,sequence: context.sequence } });
       return { actorKey: seat.actorKey,targetKey: null,payload: { message } };
     },
-  });
+  }, assertCommitAuthority);
 }
 
 /** Human-authored notes only. Formal AI candidates will use a separately registered adoption path. */
 export async function recordTtrpgOpenNarrativeMemoryV1(input: FormalTtrpgCommandEnvelope & {
   viewerKey: string; draft: TtrpgOpenMemoryDraftV1
 }): Promise<ProductRuntimeEvent> {
-  assertTtrpgOpenManualMemoryInputV1(input)
+  // The host commit guard is never a field of the serialized manual-memory request.
+  const { assertCurrentCommit, ...manual } = input
+  assertTtrpgOpenManualMemoryInputV1(manual)
   const viewerKey = input.viewerKey.trim(), draft = parseTtrpgOpenMemoryDraftV1(input.draft), commandId = normalizeCommandId(input.commandId)
   const intent = { viewerKey, origin: 'human-authored' as const, draft }
-  return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.memory.recorded', intent,
+  return appendFormalTtrpgCommand({ ...manual, assertCurrentCommit, type: 'ttrpg.memory.recorded', intent,
     build: async ({ session, state, sequence, participants }) => {
       const runtime = parseTtrpgRuntimeStateV2(state.ttrpg)
       if (!runtime?.authorization || !runtime.openRun) throw new SfProjectCopyError("/source_02bfb4e5297c6a802a571168", '[ttrpg-memory] 请先完成实际开团')
@@ -6663,7 +6682,8 @@ export async function disposeTtrpgOpenEntityOperationV1(input: FormalTtrpgComman
 export async function reserveTtrpgOpenVoiceRequestForKernelV1(request: FormalTtrpgCommandEnvelope & {
   scope: import('../types').WorkspaceScope; viewerKey: string; request: import('./open-voice-request-contract').TtrpgOpenVoiceRequestV1
 }) {
-  const input = structuredClone(request)
+  const { assertCurrentCommit, ...payload } = request
+  const input = { ...structuredClone(payload), assertCurrentCommit }
   const contract = await import('./open-voice-request-contract'), row = contract.parseTtrpgOpenVoiceRequestV1(structuredClone(input.request))
   const intent = contract.ttrpgOpenVoiceReservationPayloadV1(row).intent
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.audio.voice.reserved', intent, build: async ({ session, state, sequence }) => {
@@ -6685,7 +6705,8 @@ export async function reserveTtrpgOpenVoiceRequestForKernelV1(request: FormalTtr
 export async function cancelTtrpgOpenVoiceRequestForKernelV1(request: FormalTtrpgCommandEnvelope & {
   scope: import('../types').WorkspaceScope; viewerKey: string; requestKey: string
 }) {
-  const input = structuredClone(request)
+  const { assertCurrentCommit, ...payload } = request
+  const input = { ...structuredClone(payload), assertCurrentCommit }
   const contract = await import('./open-voice-request-contract')
   const intent = { viewerKey: input.viewerKey, requestKey: input.requestKey, decision: contract.TTRPG_OPEN_VOICE_CANCEL_DECISION_V1 }
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.audio.voice.cancelled', intent, build: async ({ state, sequence }) => {

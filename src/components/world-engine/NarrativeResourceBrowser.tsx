@@ -1,3 +1,4 @@
+import { WorldQueryErrorV1 } from '../../lib/context-gateway/world-query-contract'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -7,7 +8,8 @@ import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
-import { authorWorldQueryV1, bindWorldQueryResourcesV1, closeWorldQueryAccessV1, openAuthorWorldQueryAccessV1, queryWorldReleaseV1 } from '../../lib/context-gateway/world-query-client'
+import { authorWorldQueryPageV1, bindWorldQueryResourcesV1, closeWorldQueryAccessV1, openAuthorWorldQueryAccessV1,
+  queryWorldReleaseV1, readWorldQueryOriginalsV1 } from '../../lib/context-gateway/world-query-client'
 import type { ContextResourceDescriptorV1 } from '../../lib/registry/types'
 import type { WorldQueryAccessV1, WorldQueryItemV1, WorldQueryResultV1, WorldQueryV1 } from '../../lib/types/world-query'
 
@@ -49,18 +51,11 @@ const diagnosticLabels: Record<string, string> = { 'unknown-time': sfDisplayCopy
     const current = ++ticket.current
     setBusy(true); setError(''); setOriginal([])
     try {
-      const query = next && lastQuery.current ? { ...lastQuery.current, cursor: result?.nextCursor ?? null } : authorWorldQueryV1(access)
-      if (!next) {
-        query.text = text.trim() || null
-        query.entityKeys = entity ? [entity] : []; query.storyArcKeys = thread ? [thread] : []
-        if (axis) {
-          if (!timeline || !/^(0|-?[1-9][0-9]*)$/.test(day)) throw new SfProjectCopyError("/source_b3f8bca8b7b7175c954943a9", '请选择时制并填写整数时点。')
-          query.time = { axis: axis as 'occurred' | 'valid' | 'acquired', mode: 'at', point: { kind: 'tick', timelineKey: timeline, value: day } }
-          if (axis === 'valid') query.mode = 'state-at'
-        }
-        query.causalDepth = causal ? 1 : 0
-        query.budget.maxRecords = 20
-      }
+      if (!next&& axis&& (!timeline || !/^(0|-?[1-9][0-9]*)$/.test(day)) ) throw new SfProjectCopyError("/source_b3f8bca8b7b7175c954943a9", '请选择时制并填写整数时点。')
+          const query= next && lastQuery.current ? { ...lastQuery.current, cursor: result?.nextCursor ?? null }
+        : authorWorldQueryPageV1(access, { text, entityKey: entity, storyArcKey: thread, expandCausal: causal,
+          time : axis ? { axis: axis as 'occurred' | 'valid' | 'acquired', timelineKey: timeline, tick: day } : undefined }
+          )
       const found = await queryWorldReleaseV1(access, query)
       if (ticket.current === current) { lastQuery.current = query; setResult(found) }
     } catch (reason) { if (ticket.current === current) setError(preserveSfProjectMessage(reason, reason instanceof Error ? reason.message : String(reason))) }
@@ -86,21 +81,13 @@ const diagnosticLabels: Record<string, string> = { 'unknown-time': sfDisplayCopy
     const current = ++ticket.current
     setBusy(true); setOriginal([]); setError('')
     try {
-      const provider = await bindWorldQueryResourcesV1(access)
-      // The registered catalog supplies the portable resource identity. The UI
-      // never decodes a release or computes a parallel source mapping.
-      let cursor: string | undefined, found: ContextResourceDescriptorV1 | undefined
-      do { const page = await provider.listMetadata({ scope: access.scope, limit: 100, cursor })
-        found = page.items.find(row => row.worldSemantic?.resourceCoordinate === item.semanticId); cursor = page.nextCursor ?? undefined
-      } while (!found && cursor)
-      if (!found) throw new SfProjectCopyError("/source_91e0083e21a3db474b4e4710", '此内容已不在当前视角的可读取范围。')
-      const texts: string[] = []
-      for (const sourceRef of found.sourceRefs) {
-        const read = await provider.readOriginal({ scope: access.scope, resourceKey: found.resourceKey, sourceRef, maxTokens: 100000 })
-        if (!texts.includes(read.content)) texts.push(read.content)
-      }
-      if (ticket.current === current) setOriginal(texts)
-    } catch (reason) { if (ticket.current === current) setError(preserveSfProjectMessage(reason, String(reason), "string")) }
+      const originals = await readWorldQueryOriginalsV1(access, item)
+      if (ticket.current === current) setOriginal(originals.map(item => item.content))
+    } catch (reason) {
+      if (ticket.current === current) setError(reason instanceof WorldQueryErrorV1 && reason.code === 'access-unavailable'
+        ? new SfProjectCopyError('/source_91e0083e21a3db474b4e4710', '此内容已不在当前视角的可读取范围。')
+        : preserveSfProjectMessage(reason, String(reason), 'string'))
+    }
     finally { if (ticket.current === current) setBusy(false) }
   }
 

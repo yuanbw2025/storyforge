@@ -1,3 +1,4 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { assertCurrentStorylineInstructionLanguageV1, captureStorylineInstructionLanguageV1, parseStorylineInstructionLanguageV1, type StorylineInstructionLanguageV1 } from '../../i18n/storyline-generation'
@@ -47,7 +48,6 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { AGENT_ROLE_CATEGORIES } from '../ai/task-routing'
 import { useChapterStore } from '../../stores/chapter'
 import { useCharacterStore } from '../../stores/character'
-import { useInspirationWorkspaceStore } from '../../stores/inspiration-workspace'
 import { useOutlineStore } from '../../stores/outline'
 import { useStoryArcStore } from '../../stores/story-arc'
 import { useWorldviewStore } from '../../stores/worldview'
@@ -61,8 +61,6 @@ import {
 } from '../generation/generation-node'
 import {
   parseInspirationFragments,
-  parseInspirationVersions,
-  latestInspirationVersion,
 } from '../inspiration/workspace'
 import {
   parseAgentEventPayload,
@@ -81,7 +79,7 @@ import {
 import {
   parseInspirationCandidateDraft,
   prepareInspirationCopilot,
-  type InspirationCopilotResult,
+  adoptRestoredInspirationCandidateV1,
   type InspirationWorkspaceSnapshot,
 } from './inspiration-copilot'
 import {
@@ -143,6 +141,7 @@ import {
 import {
   adoptRestoredCharacterRevisionCandidateV1,
   parseCharacterRevisionCandidateDraftV1,
+  parseCharacterRevisionModelReplyV1,
   parseCharacterRevisionTaskInputV1,
   prepareCharacterRevisionCopilotV1,
   serializeCharacterRevisionCandidateV1,
@@ -399,12 +398,13 @@ export interface MasterContextGatewayRuntimeV1 extends MasterContextGatewayPrepa
 }
 
 export interface MasterAgentExecutionTrace {
+  assertMayDispatch?: () => Promise<void>
   taskStarted?: (task: MasterAgentTask) => Promise<void>
   contextGatewayPrepared?: (
     task: MasterAgentTask,
     prepared: MasterContextGatewayPreparedV1,
   ) => Promise<void>
-  modelCallRequested?: (task: MasterAgentTask, call: { callIndex: number; messages: ChatMessage[] }) => Promise<void>
+  modelCallRequested?: (task: MasterAgentTask, call: { callIndex: number; messages: ChatMessage[]; registeredContextEvidence?: AgentContextEvidence }) => Promise<void>
   modelCallReturned?: (task: MasterAgentTask, call: { callIndex: number; raw: string; result: ChatResult }) => Promise<void>
   modelCallUnavailable?: (task: MasterAgentTask, call: { callIndex: number; result: ChatResult; error: unknown }) => Promise<void>
   candidateReady?: (task: MasterAgentTask, candidate: ExecutedMasterCandidate) => Promise<void>
@@ -418,6 +418,7 @@ function observeMasterRawModelV1<T extends { output: string }>(
   task: MasterAgentTask,
   runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<T>,
   trace?: MasterAgentExecutionTrace,
+  registeredContextEvidence?: AgentContextEvidence,
 ) {
   let callIndex = 0
   let evidenceFailure: { error: unknown } | null = null
@@ -430,10 +431,8 @@ function observeMasterRawModelV1<T extends { output: string }>(
     runRaw: async (messages: ChatMessage[], suppliedResult?: ChatResult): Promise<T> => {
       assertSaved()
       const index = ++callIndex
-      await observe(() => trace?.modelCallRequested?.(task, { callIndex: index, messages }))
-      // Keep the caller's dispatch receipt so an unsent cancellation releases
-      // its reservation and retains the original admission callback.
-      const result: ChatResult = suppliedResult ?? {}
+      await observe(() => trace?.modelCallRequested?.(task, { callIndex: index, messages, registeredContextEvidence }))
+      const result = withModelDispatchCheckV1(suppliedResult, trace?.assertMayDispatch) ?? {}
       let returned: T
       try { returned = await runRaw(messages, result) } catch (error) {
         await observe(() => trace?.modelCallUnavailable?.(task, { callIndex: index, result, error }))
@@ -818,6 +817,7 @@ export async function createMasterAgentPlan(input: {
   budget?: AgentTeamBudgetTracker
   signal?: AbortSignal
   pinnedTask?: PinnedMasterAgentTaskV1
+  beforeModelDispatch?: () => Promise<void>
 }, dependencies: PlannerDependencies = {}): Promise<MasterAgentPlan> {
   const instructionLocale = resolvePromptExecutionInstructionLocaleV1(undefined, input.instructionLocale === undefined ? getLang() : input.instructionLocale)
   input = { ...input, ...(input.scope ? { scope: { ...input.scope } } : {}),
@@ -1083,7 +1083,8 @@ export async function createMasterAgentPlan(input: {
             temperature: input.freeDiscussion ? config.temperature : 0.2,
           },
           contextOverflowPolicy: 'reject',
-        }, input.signal)
+          ...(input.beforeModelDispatch && { transportRetryPolicy: 'none' as const }),
+        }, input.signal, input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined)
     if (reservation) {
       input.budget!.settleCall(reservation, output)
       settled = true
@@ -1272,6 +1273,9 @@ export interface ExecuteMasterAgentPlanInput {
   authorConfirmedTaskIds?: readonly string[]
   /** Ephemeral, caller-authorized connection freeze; never persisted in the plan or RunContract. */
   taskConfigOverrides?: Readonly<Record<string, AIConfig>>
+  storyCoreModelAuthority?: import('./story-core-copilot').StoryCoreCopilotInput['modelAuthority']
+  storyArcModelAuthority?: import('./story-arc-copilot').StoryArcModelAuthorityV1
+  characterLifecycleModelAuthority?: import('./character-lifecycle-copilot').CharacterLifecycleModelAuthorityV1
   executionTrace?: MasterAgentExecutionTrace
   onTask?: (
     task: MasterAgentTask,
@@ -1570,6 +1574,8 @@ async function executeSequentialMasterAgentPlan(
               assembled: prepared.input.assembled, renderedRequest: prepared.prepared.messages, rawResponse: result.output } })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'story-core') {
+          const modelAuthority = input.storyCoreModelAuthority
+          await modelAuthority?.assertMayDispatch()
           const prepared = await prepareStoryCoreCopilot({
             projectId: input.projectId,
             scope,
@@ -1582,6 +1588,13 @@ async function executeSequentialMasterAgentPlan(
             contextCompressionRuntime,
             promptExecution: task.promptExecution,
             signal: input.signal,
+            modelAuthority,
+          }, {
+            observeModel: input.executionTrace?.modelCallRequested ? (send, messages) => {
+              const observed = observeMasterRawModelV1(task, async (rendered, result) => ({ output: await send(rendered, result!) }), input.executionTrace)
+              assertModelEvidenceSaved = observed.assertSaved
+              return observed.runRaw(messages).then(reply => reply.output)
+            } : undefined,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           if (prepared.contextGatewayExecution) {
@@ -1650,13 +1663,16 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+            input.executionTrace, prepared.contextEvidence)
           const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCreativeRulesCandidateDraftV1((await observed.runRaw(messages)).output) },
             prepared: prepared.prepared,
             budget,
             callLabel: outlineRulesGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('callRules'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
+          observed.assertSaved()
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({
             payload: {
@@ -1696,6 +1712,13 @@ async function executeSequentialMasterAgentPlan(
             skillId: skill.id as AgentSkillId,
             contextProfile,
             signal: input.signal,
+            modelAuthority: input.characterLifecycleModelAuthority,
+          }, {
+            observeModel: input.executionTrace?.modelCallRequested ? (send, messages) => {
+              const observed = observeMasterRawModelV1(task, async (rendered, result) => ({ output: await send(rendered, result!) }), input.executionTrace)
+              assertModelEvidenceSaved = observed.assertSaved
+              return observed.runRaw(messages).then(reply => reply.output)
+            } : undefined,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           await input.executionTrace?.contextGatewayPrepared?.(task, {
@@ -1741,11 +1764,12 @@ async function executeSequentialMasterAgentPlan(
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'supplement') {
           if (!task.characterSupplementRequest) throw new SfProjectCopyError("/source_e0ba1bb7a72979c23eb164fe", '角色补全任务缺少固定目标与字段。')
+          const request = task.characterSupplementRequest
           const prepared = await prepareCharacterSupplementCopilotV1({
             projectId: input.projectId,
             scope,
             worldGroupId: input.worldGroupId,
-            request: task.characterSupplementRequest,
+            request,
             authorRequest: task.instruction,
             skillId: skill.id as AgentSkillId,
             routingCategory: `${AGENT_ROLE_CATEGORIES.character}.supplement`,
@@ -1761,8 +1785,10 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }), input.executionTrace)
+          assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterSupplementCandidateDraftV1((await observed.runRaw(messages)).output, request) },
             prepared: prepared.prepared,
             budget,
             callLabel: characterAuthoringTranslator(task.characterSupplementRequest.instructionLanguage?.locale ?? 'zh-CN')('generation_callSupplement'),
@@ -1824,8 +1850,10 @@ async function executeSequentialMasterAgentPlan(
               renderedRequest: prepared.prepared.messages,
             })
           }
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }), input.executionTrace)
+          assertModelEvidenceSaved = observed.assertSaved
           const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterCandidateDraft((await observed.runRaw(messages)).output) },
             prepared: prepared.prepared,
             budget,
             callLabel: masterGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('characterCallLabel'),
@@ -1894,13 +1922,16 @@ async function executeSequentialMasterAgentPlan(
           signal: input.signal,
         })
         await attachMasterTaskRequestContextV1(prepared, task)
+        const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+          input.executionTrace, prepared.contextEvidence)
         const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
-          node: prepared.node,
+          node: { ...prepared.node, run: async messages => parseInspirationCandidateDraft((await observed.runRaw(messages)).output, prepared.mode) },
           prepared: prepared.prepared,
           budget,
           callLabel: masterGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('inspirationCallLabel'),
           maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
         })
+        observed.assertSaved()
         const draft = JSON.stringify(result.output, null, 2)
         candidates.push({
           payload: {
@@ -1957,6 +1988,14 @@ async function executeSequentialMasterAgentPlan(
             contextProfile,
             contextCompressionRuntime,
             signal: input.signal,
+          }, {
+            observeModel(run, contextEvidence) {
+              const observed = observeMasterRawModelV1(task, async (messages, result) => ({
+                output: await run(messages, result),
+              }), input.executionTrace, contextEvidence)
+              assertModelEvidenceSaved = observed.assertSaved
+              return async messages => (await observed.runRaw(messages)).output
+            },
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
@@ -2007,13 +2046,16 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+            input.executionTrace, prepared.contextEvidence)
           const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterRevisionModelReplyV1((await observed.runRaw(messages)).output, prepared.snapshot, prepared.input.instructionLocale) },
             prepared: prepared.prepared,
             budget,
             callLabel: outlineRulesGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('callRevision'),
             maxOutputTokens: requireFixedBudgetValueV1(skill.maxOutputTokens),
           })
+          observed.assertSaved()
           const draft = serializeCharacterRevisionCandidateV1(result.output)
           candidates.push({
             payload: {
@@ -2055,8 +2097,10 @@ async function executeSequentialMasterAgentPlan(
             signal: input.signal,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
+          const observed = observeMasterRawModelV1(task, async (messages, result) => ({ output: await prepared.runRaw(messages, result) }),
+            input.executionTrace, prepared.contextEvidence)
           const result = await runBudgetedGenerationNode({ instructionLocale, repairIssueMessage,
-            node: prepared.node,
+            node: { ...prepared.node, run: async messages => parseCharacterDrivenCandidateDraftV1((await observed.runRaw(messages)).output) },
             prepared: prepared.prepared,
             budget,
             callLabel: outlineRulesGenerationTranslator(task.promptExecution?.instructionLocale ?? 'zh-CN')('callDriven'),
@@ -2068,6 +2112,7 @@ async function executeSequentialMasterAgentPlan(
               outputText: JSON.stringify(output),
             }),
           })
+          observed.assertSaved()
           const draft = JSON.stringify(result.output, null, 2)
           candidates.push({
             payload: {
@@ -2092,6 +2137,7 @@ async function executeSequentialMasterAgentPlan(
           })
           outputs.set(task.id, draft)
         } else if (skill.executionMode === 'story-arcs') {
+          await input.storyArcModelAuthority?.assertMayDispatch()
           const prepared = await prepareStoryArcCopilot({
             projectId: input.projectId,
             scope,
@@ -2105,6 +2151,7 @@ async function executeSequentialMasterAgentPlan(
             inheritedAssumptions,
             mutationRequest: task.storyArcMutationRequest,
             signal: input.signal,
+            modelAuthority: input.storyArcModelAuthority,
           })
           await attachMasterTaskRequestContextV1(prepared, task)
           if (prepared.contextGatewayExecution) {
@@ -2383,6 +2430,7 @@ async function executeFanOutMasterAgentPlan(
           completedTaskAssumptions,
           executionTrace: input.executionTrace
             ? {
+                assertMayDispatch: input.executionTrace.assertMayDispatch,
                 contextGatewayPrepared: input.executionTrace.contextGatewayPrepared,
                 modelCallRequested: input.executionTrace.modelCallRequested,
                 modelCallReturned: input.executionTrace.modelCallReturned,
@@ -2496,16 +2544,6 @@ async function currentRosterSnapshot(scope: WorkspaceScope, worldGroupId: number
   }
 }
 
-async function currentInspirationSnapshot(scope: WorkspaceScope): Promise<InspirationWorkspaceSnapshot> {
-  const row = (await readOwnedRows<any>(scope, 'inspirationWorkspaces', { owner: 'work' }))[0]
-  return {
-    id: row?.id ?? null,
-    updatedAt: row?.updatedAt ?? null,
-    fragments: row?.fragments ?? '[]',
-    versions: row?.versions ?? '[]',
-  }
-}
-
 export async function assertMasterCandidateDependenciesAdoptedV1(
   event: AgentEvent,
   payload: MasterCandidatePayload,
@@ -2609,6 +2647,10 @@ export async function adoptMasterCandidate(input: {
   payload: MasterCandidatePayload
   draft: string
   runtime?: ExecutedMasterCandidate
+  assertStoryCoreCommitAuthority?: () => Promise<void>
+  assertStoryArcCommitAuthority?: () => Promise<void>
+  scopedCandidateTransaction?: import('dexie').Transaction
+  refreshStores?: boolean
 }): Promise<string> {
   assertMasterCreativeArtifactAdoptableV1(input.payload)
   const scope = await resolveCandidateScope(input)
@@ -2639,6 +2681,7 @@ export async function adoptMasterCandidate(input: {
       producerRunId: input.payload.runId,
       producerCandidateHash: input.payload.candidateHash,
       mutation: input.payload.storyArcMutationRequest,
+      assertCommitAuthority: input.assertStoryArcCommitAuthority,
     })
   } else if (input.payload.skillId === 'world-origin.power-authoring') {
     await adoptRestoredPowerAuthoringCandidateV1({ scope, worldGroupId: input.worldGroupId, snapshot: input.payload.baseSnapshot as PowerAuthoringCopilotSnapshotV1, draft: input.draft })
@@ -2697,6 +2740,7 @@ export async function adoptMasterCandidate(input: {
         snapshot: input.payload.baseSnapshot as StoryCoreCopilotSnapshot,
         targetField: input.payload.storyCoreField,
         draft: input.draft,
+        assertCommitAuthority: input.assertStoryCoreCommitAuthority,
       })
     } else if (input.payload.skillId === 'world-origin.creative-rules') {
       if (!input.payload.creativeRulesField) throw new SfProjectCopyError("/source_598cf8dce6828804c3ea8dcf", '创作规则候选缺少目标字段，请重新生成。')
@@ -2706,6 +2750,7 @@ export async function adoptMasterCandidate(input: {
         snapshot: input.payload.baseSnapshot as CreativeRulesCopilotSnapshotV1,
         targetField: input.payload.creativeRulesField,
         draft: input.draft,
+        transaction: input.scopedCandidateTransaction,
       })
     } else throw ((sfErrorP03) => new SfProjectCopyError("/source_ffef49144b517dcd4342969e", `世界领域候选使用了未登记的当前 Skill：${sfErrorP03}`, {p0: sfErrorP03}))(`${(input.payload.skillId ?? 'missing')}`)
   } else if (input.payload.agentId === 'character') {
@@ -2736,22 +2781,9 @@ export async function adoptMasterCandidate(input: {
       })
     }
   } else if (input.payload.agentId === 'inspiration') {
-    const base = input.payload.baseSnapshot as InspirationWorkspaceSnapshot
-    const current = await currentInspirationSnapshot(scope)
-    if (JSON.stringify(base) !== JSON.stringify(current)) throw new SfProjectCopyError("/source_3ab7cd56d5bd5357bc921c84", '灵感工作区已变化，请重新生成。')
-    const mode = input.payload.mode ?? 'single'
-    const result = parseInspirationCandidateDraft(input.draft, mode)
-    const parentVersionId = latestInspirationVersion(
-      parseInspirationVersions(base.versions),
-      mode,
-    )?.id ?? null
-    await useInspirationWorkspaceStore.getState().load(scope)
-    await useInspirationWorkspaceStore.getState().saveVersion(scope, {
-      mode,
-      parentVersionId,
-      fragmentIds: input.payload.selectedFragmentIds ?? [],
-      result: result as InspirationCopilotResult,
-    })
+    await adoptRestoredInspirationCandidateV1({ scope, snapshot: input.payload.baseSnapshot as InspirationWorkspaceSnapshot,
+      mode: input.payload.mode ?? 'single', selectedFragmentIds: input.payload.selectedFragmentIds ?? [], draft: input.draft,
+      transaction: input.scopedCandidateTransaction })
   } else if (input.payload.agentId === 'outline') {
     if (input.payload.skillId === 'outline.details') {
       await adoptDetailedOutlineAuthoringV1(scope, input.worldGroupId, input.payload.baseSnapshot as DetailedOutlineAuthoringSnapshotV1, input.draft)
@@ -2787,7 +2819,7 @@ export async function adoptMasterCandidate(input: {
         chapterId: input.payload.storylineProgressChapterId,
         snapshot: input.payload.baseSnapshot as StorylineProgressCopilotSnapshotV1,
         draft: input.draft,
-      })
+      }, input.scopedCandidateTransaction)
     } else {
       const mode = input.payload.outlineMode
       if (!mode) throw new SfProjectCopyError("/source_8c8628284b0a1c871b2ef363", '大纲候选缺少写回模式，请重新生成。')
@@ -2816,15 +2848,7 @@ export async function adoptMasterCandidate(input: {
     })
   }
 
-  await Promise.all([
-    useWorldviewStore.getState().loadAll(scope, input.worldGroupId),
-    useCharacterStore.getState().loadAll(scope),
-    useOutlineStore.getState().loadAll(scope),
-    useDetailedOutlineStore.getState().loadAll(scope),
-    useStoryArcStore.getState().loadAll(scope),
-    useChapterStore.getState().loadAll(scope),
-    useCharacterDrivenPlanStore.getState().loadAll(scope),
-  ])
+  if (input.refreshStores !== false) await refreshMasterCandidateStoresV1(scope, input.worldGroupId)
   const { payload, draft } = input
   const label = payload.label
   const report = (notice: ProjectCopyText) => {
@@ -2881,6 +2905,18 @@ export async function adoptMasterCandidate(input: {
   return report(payload.proseOperation === 'continue'
     ? new ProjectCopyText('/source_00ee353704ea5f46aa32fc16', '续写内容已追加到目标章节。')
     : new ProjectCopyText('/source_b246bed9db1769f62067e243', '正文已写入目标章节。'))
+}
+
+export async function refreshMasterCandidateStoresV1(scope: WorkspaceScope, worldGroupId: number | null) {
+  await Promise.all([
+    useWorldviewStore.getState().loadAll(scope, worldGroupId),
+    useCharacterStore.getState().loadAll(scope),
+    useOutlineStore.getState().loadAll(scope),
+    useDetailedOutlineStore.getState().loadAll(scope),
+    useStoryArcStore.getState().loadAll(scope),
+    useChapterStore.getState().loadAll(scope),
+    useCharacterDrivenPlanStore.getState().loadAll(scope),
+  ])
 }
 
 export function assertMasterCreativeArtifactAdoptableV1(payload: MasterCandidatePayload): void {

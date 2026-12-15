@@ -11,8 +11,10 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { liveQuery } from 'dexie'
 import { createWorkspace } from '../../lib/workspace/create-workspace'
 import { prepareOriginalNovelImportV1 } from '../../lib/import/novel-original-import'
+import { readPastedImportTextV1 } from '../../lib/import/pasted-text-source'
 import { appendOriginalNovelToWorkV1 } from '../../stores/original-novel-import'
 import { readOwnedImportOriginalV1 } from '../../lib/import/original-file'
 import { saveFile } from '../../lib/platform/save-file'
@@ -27,7 +29,7 @@ import {
 } from '../../lib/import/pipeline'
 import { confirmDocumentImportChunkV1 } from '../../lib/import/document-parse-adoption'
 import type { UnifiedParseResult, ReferenceAnalysisDepth } from '../../lib/types'
-import { hashImportChunkTextV1, hasFrozenImportIdentityV1, ImportSessionAuthorityError, ImportSessionUnavailableError,
+import { archiveNonTextImportSourceV1, hashImportChunkTextV1, hasFrozenImportIdentityV1, ImportSessionAuthorityError, ImportSessionUnavailableError, listArchivedImportSourcesV1,
   readImportSessionAuthorityV1, useImportSessionStore, verifyImportProjectTargetGroupV1 } from '../../stores/import-session'
 import { useImportStatusStore } from '../../stores/import-status'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -41,18 +43,19 @@ import ImportUploadZone from './import/ImportUploadZone'
 import useImportDocumentPreparation from './import/useImportDocumentPreparation'
 import useImportSessionRecovery from './import/useImportSessionRecovery'
 import type { Project, WorkspaceScope } from '../../lib/types'
-import type { Character, OutlineNode, Reference } from '../../lib/types'
+import type { OutlineNode, Reference } from '../../lib/types'
 import { resolveScope, readOwnedRows } from '../../lib/workspace/scope'
-import { detectSameNameConflictsV1, detectReferenceDuplicatesV1, type SameNameConflictItemV1, type ReferenceDuplicateItemV1 } from '../../lib/import/dedup'
+import { detectDocumentOutlineConflictsV1, detectReferenceDuplicatesV1, documentReferenceTitleV1, type SameNameConflictItemV1, type ReferenceDuplicateItemV1 } from '../../lib/import/dedup'
+import { detectVolumeStructure, type VolumeDetectResult } from '../../lib/import/volume-detector'
 import type { ImportSession, ChunkState, ImportTarget } from '../../lib/types/import-session'
 import type { SidebarModule } from '../layout/sidebar-tree'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
 import {
-  applyCodexImportCandidates,
   loadCodexImportCategoryOptions,
   type CodexImportCategoryOption,
 } from '../../lib/import/codex-classification'
+import { applyDocumentCodexReviewV1 } from '../../lib/import/document-codex-review'
 
 interface Props {
   project: Project
@@ -102,12 +105,28 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     filename, rawText, fileError, loadingFile, extractInfo, plans, chunkSize,
     showConfirm, volumeDetect, previewPlans, handleFile, handleRawTextChange,
     prepareConfirmation, handleChunkSizeChange, closeConfirm, sourceBlob,
-    automaticChunking, handleAutomaticChunkingChange, blobTextSource, totalChars, hasSourceText, cancelFileRead,
+    automaticChunking, handleAutomaticChunkingChange, blobTextSource, totalChars, hasSourceText, cancelFileRead, textLayerBlocked,
   } = source
   const previewIdentity = useMemo(() => ({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId,
-    filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize }), [project.id, project.activeWorldId, project.activeWorkId, filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize])
+    filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize, textLayerBlocked }),
+  [project.id, project.activeWorldId, project.activeWorkId, filename, rawText, blobTextSource, targetWorldGroupId, automaticChunking, chunkSize, textLayerBlocked])
   const currentPreviewIdentity = useRef(previewIdentity)
   currentPreviewIdentity.current = previewIdentity
+  const archiveScope = useMemo(() => project.id == null || project.activeWorldId == null || project.activeWorkId == null ? null
+    : { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId },
+  [project.id, project.activeWorldId, project.activeWorkId])
+  const reportInCurrentWork = reportSession?.projectId === project.id && (!reportSession?.targetScope ||
+    (reportSession.targetScope.worldId === project.activeWorldId && reportSession.targetScope.workId === project.activeWorkId))
+  const [archiveView, setArchiveView] = useState<{ scope: WorkspaceScope; rows: ImportSession[] } | null>(null)
+  const archives = archiveView?.scope === archiveScope ? archiveView?.rows : undefined
+  useEffect(() => {
+    if (!archiveScope) return
+    const subscription = liveQuery(() => listArchivedImportSourcesV1(archiveScope)).subscribe({
+      next: rows => setArchiveView({ scope: archiveScope, rows }),
+      error: () => setArchiveView(null),
+    })
+    return () => subscription.unsubscribe()
+  }, [archiveScope])
   const {
     unfinished, reusable, blobRestored, restoringBlob,
     clearUnfinished, clearReusable, markBlobRestored,
@@ -212,13 +231,12 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       const scope = await resolveScope({ projectId: project.id! })
       if (currentPreviewIdentity.current !== identity) return
       previewTargetScope.current = scope
-      // 032-L1-d-WIRE：确认前把目标世界已有条目与本次待导入标题做一次只读同名对照，
-      // 仅用于展示"将按既有规则合并/追加"的提示；不改写入语义、不写库、不发模型。
-      const [sameNames, references] = await Promise.all([readPendingSameNameConflicts(), readPendingReferenceDuplicates()])
+      const structure = blobTextSource ? null : detectVolumeStructure(rawText)
+      const [sameNames, references] = await Promise.all([readPendingSameNameConflicts(structure), readPendingReferenceDuplicates()])
       if (currentPreviewIdentity.current !== identity || previewTargetScope.current !== scope) return
       setSameNameConflicts(sameNames)
       setReferenceDuplicates(references)
-      prepareConfirmation()
+      prepareConfirmation(structure)
     } catch (error) {
       // 同名清单只是提示：读取失败不能阻断作者已经开始的确认流程，清掉即可。
       setSameNameConflicts([])
@@ -237,8 +255,8 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     try {
       const references = await readOwnedRows<Reference>(scope, 'references', { owner: 'work' })
       return detectReferenceDuplicatesV1({
-        existingReferences: references.map(reference => ({ id: reference.id, title: reference.title, fileHash: reference.fileHash })),
-        incomingTitle: (filename || copy.text('/source_17f12081cd8b16d33cb4a017')).replace(/\.[^.]+$/, ''),
+        existingReferences: references,
+        incomingTitle: documentReferenceTitleV1(filename || copy.text('/source_d7a28295461440ae8443cebb')),
         incomingFileHash: blobTextSource?.fileHash ?? (rawText ? quickHash(rawText) : undefined),
       })
     } catch {
@@ -246,37 +264,16 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     }
   }
 
-  /**
-   * 032-L1-d-WIRE：只读同名清单。
-   *
-   * - existing* 来自实际目标 scope 的真实行（readOwnedRows），与 chunk-writer 同口径，
-   *   因此不会跨世界误报；authority 沿用 verifyImportProjectTargetGroupV1，未弱化。
-   * - incoming 唯一确定性来源是既有 volumeDetect 的卷/章标题（无已解析角色候选证据）。
-   *   确认前会话尚未创建，chunks[].durableParse / readPendingDocumentImportV1 都拿不到
-   *   本次待导入的角色名，因此 incomingCharacters 一律留空并在此如实记录限制。
-   */
-  const readPendingSameNameConflicts = async (): Promise<SameNameConflictItemV1[]> => {
+  /** The source's explicit chapters can be compared before model candidates exist. */
+  const readPendingSameNameConflicts = async (structure: VolumeDetectResult | null): Promise<SameNameConflictItemV1[]> => {
     const scope = previewTargetScope.current
-    if (!scope) return []
+    if (!scope || !structure?.totalChapters) return []
     const worldGroupId = project.enableMultiWorld ? targetWorldGroupId : null
     if (project.enableMultiWorld && worldGroupId == null) return []
     // 与 handleConfirmStart 完全相同的 authority 校验；失败即抛，不绕过。
     await verifyImportProjectTargetGroupV1(scope, worldGroupId)
-    const [characters, outlines] = await Promise.all([
-      readOwnedRows<Character>(scope, 'characters', { owner: 'world' }),
-      readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
-    ])
-    const incomingOutlines: Array<{ title: string; summary: string }> = []
-    for (const chapter of volumeDetect?.orphanChapters ?? []) incomingOutlines.push({ title: chapter.title, summary: '' })
-    for (const volume of volumeDetect?.volumes ?? [])
-      for (const chapter of volume.chapters) incomingOutlines.push({ title: chapter.title, summary: '' })
-    return detectSameNameConflictsV1({
-      existingCharacters: characters.map(character => ({ id: character.id, name: character.name })),
-      existingOutlines: outlines.map(node => ({ id: node.id, title: node.title, summary: node.summary })),
-      // 确认前没有本次待导入角色的确定性证据（禁止自造抽取器）：留空。
-      incomingCharacters: [],
-      incomingOutlines,
-    })
+    const outlines = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+    return detectDocumentOutlineConflictsV1(structure, outlines, worldGroupId)
   }
 
   // ── 在 Confirm Modal 里确认：创建 session 并启动 ───────────
@@ -340,6 +337,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
         targetScope,
         filename: filename || copy.text('/source_17f12081cd8b16d33cb4a017'),
         fileHash,
+        sourceInput: originalSource.sourceInput,
         totalChars,
         totalChunks: admittedPlans.length,
         chunkSize: automaticChunking ? admittedPlans.reduce((largest, plan) => Math.max(largest, plan.charCount), 1) : chunkSize,
@@ -447,6 +445,37 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     setReportSession(row)
   }
 
+  const archiveSelectedOriginal = async () => {
+    if (admittingSession.current || !archiveScope || !textLayerBlocked) return
+    const identity = currentPreviewIdentity.current
+    const controller = new AbortController()
+    admittingSession.current = true
+    admissionController.current = controller
+    setCreatingOriginal(true)
+    try {
+      const selected = sourceBlob().blob
+      const { pageCount, sheetCount, warnings } = textLayerBlocked
+      const id = await archiveNonTextImportSourceV1({ scope: archiveScope, original: selected,
+        diagnostics: { pageCount, sheetCount, warnings }, signal: controller.signal,
+        destination: { importTarget: 'project', targetWorldGroupId: project.enableMultiWorld ? targetWorldGroupId : null },
+        assertCommitAuthority: async () => {
+          controller.signal.throwIfAborted()
+          if (currentPreviewIdentity.current !== identity) throw new ImportSessionAuthorityError(new SfForwardedCopy('/source_ee487ade55bb6789bf454626', '所选文件或当前作品已变化。'))
+        },
+      })
+      if (currentPreviewIdentity.current === identity && !controller.signal.aborted) {
+        cancelFileRead()
+        await showImportRecord(id)
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : String(error))
+    } finally {
+      admissionController.current = null
+      admittingSession.current = false
+      setCreatingOriginal(false)
+    }
+  }
+
   const runAndReview = async (sessionId: number, signal?: AbortSignal) => {
     await runSession({ sessionId, projectId: project.id!, signal })
     if (useImportStatusStore.getState().sessionId === sessionId) await showImportRecord(sessionId)
@@ -508,26 +537,28 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
   const restoreOriginalFromUpload = async (session: ImportSession) => {
     if (!session.id || !hasSourceText) return
     const id = session.id
-    const newHash = blobTextSource?.fileHash ?? quickHash(rawText)
-    if (newHash !== session.fileHash) {
-      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_6897ee57ea5460dc64cdc5ca",'上传文件与原导入文件不同。请上传原文件，或为新文件另开导入。'))})
-      return
-    }
     try {
+      const original = sourceBlob()
       const frozen = await readImportSessionAuthorityV1(id, project.id!, session)
-      if (blobTextSource) {
-        await verifyBlobImportSourceV1(blobTextSource, frozen)
+      const pasted = frozen.sourceInput === 'pasted-text'
+      const source = pasted ? null : blobTextSource
+      const text = pasted ? await readPastedImportTextV1(original.blob) : rawText
+      if ((source?.fileHash ?? quickHash(text)) !== frozen.fileHash) {
+      toast.error({render:renderSfFeedback(new SfFeedbackText("/source_6897ee57ea5460dc64cdc5ca",'上传文件与原导入文件不同。请上传原文件，或为新文件另开导入。'))})
+        return
+      }
+      if (source) {
+        await verifyBlobImportSourceV1(source, frozen)
         await readImportSessionAuthorityV1(id, project.id!, frozen)
-        registerBlobImportSourceV1(id, blobTextSource, frozen.chunks)
+        registerBlobImportSourceV1(id, source, frozen.chunks)
       } else {
-        const p = await recoverFrozenImportSourceV1(rawText, frozen)
+        const p = await recoverFrozenImportSourceV1(text, frozen)
         await readImportSessionAuthorityV1(id, project.id!, frozen)
         registerChunkTexts(id, p.map(c => ({ index: c.index, text: c.text })))
       }
       // 普通持久化失败仍可用本次内存原文；父根已删必须停止。
       try {
-        const { blob: fileBlob, filename: saveName } = sourceBlob()
-        await useImportSessionStore.getState().saveBlob(id, saveName, fileBlob, session.fileHash)
+        await useImportSessionStore.getState().saveBlob(id, original.filename, original.blob, frozen.fileHash)
       } catch (error) {
         if (error instanceof ImportSessionUnavailableError) throw error
         toast.info({render:renderSfFeedback(new SfFeedbackText("/source_2070376679b459cd9f1bf184",'原文未能保存到本地存档；本次仍可继续，刷新后需要重新上传。'))})
@@ -584,7 +615,9 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       confirmText: renderSfFeedback(new SfFeedbackText("/source_9d2998cca51723193ae7d2f6",'清理')),
       tone: 'danger',
     })
-    if (!ok) return
+    const current = currentPreviewIdentity.current
+    if (!ok || reportSession.projectId !== current.projectId || (reportSession.targetScope &&
+      (reportSession.targetScope.worldId !== current.worldId || reportSession.targetScope.workId !== current.workId))) return
     try {
       await useImportSessionStore.getState().deleteSession(reportSession.id)
       clearChunkTexts(reportSession.id)
@@ -654,27 +687,13 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
     }
     try {
       if (session.id == null) throw new ImportSessionUnavailableError()
-      const original = await readImportSessionAuthorityV1(session.id, project.id!, session)
-      await verifyImportProjectTargetGroupV1(original.targetScope, worldGroupId)
-      const result = await applyCodexImportCandidates({
-        projectId: project.id!,
-        scope: original.targetScope,
-        worldGroupId,
-        candidates,
-      })
-      if (session.id != null) {
-        await useImportSessionStore.getState().patch(session.id, {
-          codexAdoption: {
-            adoptedAt: Date.now(),
-            imported: result.imported,
-            updated: result.updated,
-            skipped: result.skipped,
-          },
-        })
-        const fresh = await useImportSessionStore.getState().load(session.id)
-        if (fresh) {
-          setReportSession(current => current?.id === fresh.id ? fresh : current)
-        }
+      const result = await applyDocumentCodexReviewV1({
+        projectId: project.id!, sessionId: session.id, expectedUpdatedAt: session.updatedAt,
+        worldGroupId: worldGroupId ?? undefined,
+      }, candidates)
+      const fresh = await useImportSessionStore.getState().load(session.id)
+      if (fresh) {
+        setReportSession(current => current?.id === fresh.id ? fresh : current)
       }
       setCodexReview(null)
       clearReusable()
@@ -707,6 +726,17 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       {/* 标题 + 介绍 */}
       <ImportDocIntro chunkSize={chunkSize} automaticChunking={automaticChunking}
         docxStructure={filename || rawText ? source.docxStructure : recovery.docxStructure} />
+
+      {!!archives?.length && <details className="rounded-lg border border-border bg-bg-surface p-3 text-sm">
+        <summary className="cursor-pointer"><SfProjectMessage id="/source_43fdac73ff91b4f072278cb7" params={{ p0: archives.length }} /></summary>
+        <ul className="mt-2 max-h-48 space-y-1 overflow-auto">
+          {archives.map(row => row.id != null && <li key={row.id}>
+            <button type="button" className="break-all text-left text-accent hover:underline" onClick={() => {
+              void showImportRecord(row.id!).catch(error => toast.error(error instanceof Error ? error.message : String(error)))
+            }}>{row.filename}</button>
+          </li>)}
+        </ul>
+      </details>}
 
       {/* 未完成会话提示 */}
       {unfinished && phase === 'idle' && (
@@ -777,6 +807,10 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
           onStart={() => { if (!creatingOriginal) void prepareScopedConfirmation() }}
         />
         <div className="mt-3 space-y-1">
+          {textLayerBlocked && <button type="button" disabled={loadingFile || creatingOriginal}
+            onClick={() => { void archiveSelectedOriginal() }} className="mr-2 rounded border border-border px-3 py-2 text-sm text-accent disabled:opacity-50">
+            <SfProjectMessage id="/source_8cac7f1abff6570e9fb8aca8" />
+          </button>}
           <button type="button" disabled={loadingFile || creatingOriginal || !hasSourceText || !!fileError}
             onClick={() => { void importOriginalNovel() }} className="px-3 py-2 text-sm text-accent border border-border rounded disabled:opacity-50">
             {creatingOriginal ? <SfProjectMessage2 id="/source_48515f68369ecfc288cd8b3c" /> : <SfProjectMessage2 id="/source_5cafeea617fa4c75de8c13cd" />}
@@ -822,7 +856,7 @@ export default function ImportDocPanel({ project, onNavigate, onOpenWorkspace, a
       )}
 
       {/* Report Modal */}
-      {reportSession && (
+      {reportSession && reportInCurrentWork && (
         <ImportReportModal
           session={reportSession}
           onRetryFailed={handleRetryFailed}

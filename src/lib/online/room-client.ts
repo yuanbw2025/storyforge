@@ -47,13 +47,16 @@ export interface OnlineRoomClientProjectionV1 {
 interface PendingCommandV1 {
   command: OnlineRoomCommandV1;
   state: "queued" | "sending";
+  exactSequence: boolean;
+  beforeFirstSend?: () => void;
+  dispatched: boolean;
 }
 
 /** A definitive rejection is visible to the caller and is no longer retryable in the outbox. */
 export class OnlineRoomCommandRejectedErrorV1 extends SfNativeDiagnosticError {
   constructor(
     public readonly requestId: string,
-    public readonly code: "domain_rejected" | "forbidden",
+    public readonly code: "domain_rejected" | "forbidden" | "stale_cursor",
     message: string | SfNativeDiagnosticFragment,
     public readonly cause: unknown,
   ) {
@@ -84,6 +87,7 @@ export class OnlineRoomClientV1 {
   private member: OnlineRoomMemberV1 | null = null;
   private readonly events: OnlineRoomVisibleEventV1[] = [];
   private readonly pending: PendingCommandV1[] = [];
+  private readonly receipts = new Map<string, OnlineRoomCommandReceiptV1>();
   private lastErrorCode: string | null = null;
   private operationTail: Promise<void> = Promise.resolve();
 
@@ -110,6 +114,11 @@ export class OnlineRoomClientV1 {
     };
   }
 
+  readReceipt(requestId: string): OnlineRoomCommandReceiptV1 | null {
+    const receipt = this.receipts.get(requestId);
+    return receipt ? structuredClone(receipt) : null;
+  }
+
   connect(): Promise<OnlineRoomClientProjectionV1> {
     return this.serial(async () => {
       this.connection = "connecting";
@@ -123,14 +132,23 @@ export class OnlineRoomClientV1 {
     payload: unknown;
     actorKey?: string | null;
     requestId?: string;
+    expectedSequence?: number;
+    assertMaySend?: () => void;
   }): Promise<OnlineRoomClientProjectionV1> {
     return this.serial(async () => {
+      input.assertMaySend?.();
       const requestId = input.requestId ?? `request.${crypto.randomUUID()}`;
+      if (input.expectedSequence !== undefined && input.expectedSequence !== this.cursor) {
+        throw new OnlineRoomCommandRejectedErrorV1(requestId, "stale_cursor", "房间已推进，请复核当前游标再提交。", null);
+      }
       if (this.pending.some((item) => item.command.requestId === requestId)) {
         throw new SfProjectCopyError("/source_a6447148e4241ddf13d15a72", `[online-client:request_conflict] requestId 已在本地 outbox 中`);
       }
       this.pending.push({
         state: "queued",
+        exactSequence: input.expectedSequence !== undefined,
+        beforeFirstSend: input.assertMaySend,
+        dispatched: false,
         command: {
           protocolVersion: 1,
           roomId: this.identity.roomId,
@@ -183,12 +201,12 @@ export class OnlineRoomClientV1 {
         authToken: this.identity.authToken,
         afterSequence: this.cursor,
       });
+      this.acceptRecoveredMember(recovered.member);
       this.consumeEvents(recovered.events);
       if (recovered.cursor !== this.cursor) {
         throw new SfProjectCopyError("/source_f0462c9c4ac904ca7666eacc", "[online-client:cursor_mismatch] 重连响应 cursor 与事件流不一致");
       }
       this.projection = structuredClone(recovered.projection);
-      this.acceptRecoveredMember(recovered.member);
       this.connection = "online";
       this.lastErrorCode = null;
       await this.flushInternal();
@@ -203,13 +221,23 @@ export class OnlineRoomClientV1 {
     if (this.connection !== "online") return;
     while (this.pending.length) {
       const pending = this.pending[0];
+      if (!pending.dispatched) {
+        try { pending.beforeFirstSend?.(); }
+        catch (error) { this.pending.shift(); throw error; }
+      }
       pending.state = "sending";
+      pending.dispatched = true;
       let accepted = false;
       try {
         const receipt = await this.transport.submit(
           structuredClone(pending.command),
         );
+        if (receipt.requestId !== pending.command.requestId || receipt.acceptedSequence !== receipt.event.sequence) {
+          throw new Error("[online-client:receipt_mismatch] 房间回执与原请求不匹配");
+        }
         accepted = true;
+        this.receipts.set(receipt.requestId, structuredClone(receipt));
+        if (this.receipts.size > 100) this.receipts.delete(this.receipts.keys().next().value!);
         this.consumeEvents([receipt.event]);
         this.pending.shift();
         // A receipt proves the event, while the per-viewer projection remains
@@ -221,12 +249,12 @@ export class OnlineRoomClientV1 {
           authToken: this.identity.authToken,
           afterSequence: this.cursor,
         });
+        this.acceptRecoveredMember(refreshed.member);
         this.consumeEvents(refreshed.events);
         if (refreshed.cursor !== this.cursor) {
           throw new SfProjectCopyError("/source_9b8d83db474e6db4ff7ebc31", "[online-client:cursor_mismatch] 命令后投影 cursor 与事件流不一致");
         }
         this.projection = structuredClone(refreshed.projection);
-        this.acceptRecoveredMember(refreshed.member);
         this.lastErrorCode = null;
       } catch (error) {
         pending.state = "queued";
@@ -234,7 +262,7 @@ export class OnlineRoomClientV1 {
         this.lastErrorCode = code;
         // Only explicit pre-acceptance rejection can leave the outbox. A lost
         // receipt, timeout or failed post-acceptance projection stays recoverable.
-        if (!accepted && (code === "domain_rejected" || code === "forbidden")) {
+        if (!accepted && (code === "domain_rejected" || code === "forbidden" || code === "stale_cursor" && pending.exactSequence)) {
           this.pending.shift();
           this.connection = "online";
           throw new OnlineRoomCommandRejectedErrorV1(
@@ -244,16 +272,16 @@ export class OnlineRoomClientV1 {
             error,
           );
         }
-        if (code === "stale_cursor") {
+        if (!accepted && code === "stale_cursor") {
           const recovered = await this.transport.reconnect({
             roomId: this.identity.roomId,
             memberId: this.identity.memberId,
             authToken: this.identity.authToken,
             afterSequence: this.cursor,
           });
+          this.acceptRecoveredMember(recovered.member);
           this.consumeEvents(recovered.events);
           this.projection = structuredClone(recovered.projection);
-          this.acceptRecoveredMember(recovered.member);
           pending.command.expectedSequence = this.cursor;
           continue;
         }
@@ -280,6 +308,10 @@ export class OnlineRoomClientV1 {
   private acceptRecoveredMember(member: OnlineRoomMemberV1): void {
     if (member.memberId !== this.identity.memberId) {
       throw new SfProjectCopyError("/source_f6c11d2bbee1579cc53d8104", "[online-client:identity_mismatch] 重连返回了其他成员身份");
+    }
+    if (this.member && (this.member.role !== member.role || this.member.actorKey !== member.actorKey)) {
+      for (const event of this.events) event.privatePayload = null;
+      this.projection = null;
     }
     this.member = structuredClone(member);
     this.identity.actorKey = member.actorKey;

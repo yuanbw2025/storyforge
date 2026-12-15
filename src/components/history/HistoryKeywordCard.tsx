@@ -168,7 +168,7 @@ export default function HistoryKeywordCard({
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
               placeholder={t('keywordEntryExample')}
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.description} readOnly />}
+            /> : <MarkdownReadView value={keyword.description} label={`${keyword.keyword} · 条目定稿`} sourceField={localSaves?.description?.identity} readOnly />}
           </div>
 
           <div>
@@ -192,7 +192,7 @@ export default function HistoryKeywordCard({
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
               placeholder={t('keywordDirectionExample')}
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} readOnly />}
+            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} label={`${keyword.keyword} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

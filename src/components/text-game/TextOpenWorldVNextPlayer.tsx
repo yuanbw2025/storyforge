@@ -25,6 +25,7 @@ import {
   type TextOpenWorldPlayerNotificationCategoryV1,
 } from '../../lib/open-world/player-notifications'
 import { projectTextOpenWorldPlayerWorldRecordV1 } from '../../lib/open-world/player-world-record'
+import { projectTextOpenWorldTutorialFeatureSupportV1 } from '../../lib/open-world/player-tutorials'
 import {
   generateTextOpenWorldRuntimeIntentV1,
   type TextOpenWorldRuntimeIntentAuthorizationV1,
@@ -1039,26 +1040,10 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
     'formal-save': store.selectedSessionSource === 'release',
     'settings-help': true,
   } as const
-  const tutorialFeatureSupport = {
-    scene: true,
-    'system-actions': modules.narrative.scenes.some(scene => scene.actionKeys.length > 0),
-    'fixed-choices': modules.narrative.fixedChoices.length > 0,
-    'natural-input': sceneProjection.status !== 'unsupported',
-    quests: modules.quests.quests.length > 0,
-    'map-travel': modules.actions.actions.some(action => (
-      action.category === 'travel' || action.category === 'fast-travel'
-    )),
-    character: true,
-    skills: modules.progression.skills.length > 0,
-    combat: modules.combat.encounters.length > 0,
-    'inventory-equipment': modules.items.items.length > 0,
-    crafting: modules.crafting.recipes.length > 0,
-    shop: modules.economy.vendors.length > 0,
-    relationships: true,
-    'world-status': true,
-    'formal-save': store.selectedSessionSource === 'release',
-    'settings-help': true,
-  } as const
+  const tutorialRuntimeChannel = store.selectedSessionSource === 'build-preview' ? 'build-preview' : 'release'
+  const tutorialFeatureSupport = projectTextOpenWorldTutorialFeatureSupportV1(
+    modules, sceneProjection.status !== 'unsupported', store.selectedSessionSource,
+  )
   const allAvailableTutorialActionKeys = availableActions.map(action => action.action.key)
   const sceneTutorialActionKeys = combatTutorialAvailable
     ? combatProjection.actions.filter(action => action.available).map(action => action.actionKey)
@@ -1306,7 +1291,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       sourceLabel={sourceLabel}
       tutorial={!endingReached && tutorialAvailabilityReady ? {
         productionKey,
-        runtimeChannel: store.selectedSessionSource === 'build-preview' ? 'build-preview' : 'release',
+        runtimeChannel: tutorialRuntimeChannel,
         cycleKey: projection.lastEventSequence,
         featureAvailability: tutorialFeatureAvailability,
         featureSupport: tutorialFeatureSupport,

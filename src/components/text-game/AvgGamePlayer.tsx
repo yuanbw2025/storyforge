@@ -28,7 +28,8 @@ import { avgOnceAudioReceiptV1, selectAvgOnceAudioTargetV1 } from '../../lib/avg
 import { avgCueTimeline } from '../../lib/avg/cue-timeline'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, BriefcaseBusiness, ChevronRight, Eye, EyeOff, FastForward, Gauge, GitBranch, History, ImageOff, Maximize2, Play, Plus, RotateCcw, Save, Settings2, SkipForward, Trash2, Volume2, VolumeX, X } from 'lucide-react'
-import type { FrozenNarrativeChoice, Project, WorkspaceScope, ProductMediaResolverV1 } from '../../lib/types'
+import type { Project, WorkspaceScope, ProductMediaResolverV1 } from '../../lib/types'
+import { projectAvgLegacyHistoryV1, projectAvgPlaybackV1, splitAttributedText } from '../../lib/avg/player-projection'
 import { useAvgGamePlayerStore } from '../../stores/avg-game-player'
 import { applyAvgCue } from '../../lib/avg/runtime'
 import { currentPlayerReleases } from '../../lib/text-game/player-library'
@@ -57,11 +58,6 @@ export async function loadAvgPlayerInitialSelectionV1(input: {
   if (input.initialSessionId != null && !input.cancelled?.()) {
     await input.select(input.initialSessionId)
   }
-}
-
-function splitAttributedText(text: string): { speaker: string; text: string } | null {
-  const match = text.match(/^【([^】]+)】\s*([\s\S]*)$/)
-  return match ? { speaker: match[1].trim(), text: match[2].trimStart() } : null
 }
 
 function currentBrowserEnvironment() {
@@ -164,13 +160,8 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
   const inventory = projectAvgInventoryV1(store.runtimeState)
   const narrative = store.runtimeState.narrative
   const presentation = store.runtimeState.presentation
-  const node = narrative?.nodes.find(item => item.key === narrative.currentNodeKey)
-  const beats = useMemo(() => (narrative?.beats ?? []).filter(beat => beat.nodeKey === narrative?.currentNodeKey).sort((a, b) => a.order - b.order), [narrative])
-  const reachedBeatKey = presentation?.currentNodeKey === narrative?.currentNodeKey ? presentation?.currentBeatKey : null
-  const reachedIndex = reachedBeatKey ? beats.findIndex(beat => beat.beatKey === reachedBeatKey) : -1
-  const currentBeat = beats[reachedIndex + 1] ?? null
+  const { currentNode: node, currentBeat, choices } = useMemo(() => projectAvgPlaybackV1(narrative, presentation), [narrative, presentation])
   const hasCurrentBeat = currentBeat !== null
-  const choices = [...new Set(narrative?.visibleChoiceKeys ?? [])].map(key => narrative?.choices?.find(item => item.choiceKey === key)).filter((item): item is FrozenNarrativeChoice => !!item)
   const stage = presentation?.stage
   const currentCues = presentation?.cues.filter(cue => cue.beatKey === currentBeat?.beatKey) ?? []
   const beatIdentity = `${store.selectedSessionId}:${narrative?.lastEnteredNodeSequence}:${currentBeat?.beatKey ?? ''}`
@@ -257,7 +248,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
   const background = prefs.images && visualStage?.backgroundAssetKey ? visualStage.backgroundAssetKey : null
   const textComplete = !currentBeat || visibleCharacters >= dialogueText.length
   const visibleText = dialogueText.slice(0, visibleCharacters)
-  const historyBeats = (narrative?.beats ?? []).filter(beat => presentation?.readBeatKeys.includes(beat.beatKey))
+  const historyBeats = projectAvgLegacyHistoryV1(store.runtimeState, store.speakerNames)
   const run = async (fn: () => Promise<unknown>) => { try { await fn() } catch { /* store exposes error */ } }
 
   useEffect(() => {
@@ -476,7 +467,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
         <section className="avg-panel" role="dialog" aria-modal="true" aria-label={panel === 'inventory' ? sfProjectCopy5.text("/source_4e3118bc825a7db5f3352822") : panel === 'history' ? sfProjectCopy5.text("/source_94caba2641d56af7aea0bd85") : sfProjectCopy5.text("/source_735427c9ab4b5611b8af92bb")} onMouseDown={event => event.stopPropagation()}>
           <header><div><small>{panel === 'inventory' ? 'INVENTORY & EVIDENCE' : panel === 'history' ? <SfProjectMessage2 id="/source_7ee4e8ccf3c739056bb36a7e" /> : 'SAVE & LOAD'}</small><h2>{panel === 'inventory' ? <SfProjectMessage2 id="/source_4e3118bc825a7db5f3352822" /> : panel === 'history' ? <SfProjectMessage2 id="/source_94caba2641d56af7aea0bd85" /> : <SfProjectMessage2 id="/source_5afb05e7b51fd6281acdd4b6" />}</h2></div><button aria-label={sfProjectCopy3.text("/source_49d87c0ac9f440b68c6d14f1")} onClick={() => setPanel(null)}><X /></button></header>
           {panel === 'inventory' ? <InventoryPanel entries={inventory.entries} mediaUrls={prefs.images ? mediaUrls : {}} busy={store.busy} onAction={async action => { await store.actOnItem(action.key, action.target); const plan = store.runtimeState.avgRules?.systemPlan; return (plan?.version === 2 ? plan.inventory.actions.find(a => a.key === action.key)?.feedback : '') || getSfHelperCopy().text("/source_99ddd128a7cdd644f482cd6a") }} /> : panel === 'history' && nativeReading ? <ReadingHistory key={store.selectedSessionId} entries={nativeReading.history} urls={mediaUrls} volume={prefs.muted ? 0 : prefs.volume * prefs.voiceVolume} paused={!foreground}
-            failedAssetKeys={mediaFailures.map(failure=>failure.assetKey)} onReplayRequested={assetKey=>setHistoryRequest(previous=>assetKey&&store.selectedSessionId?{sessionId:store.selectedSessionId,assetKey,attempt:(previous?.attempt??0)+1}:null)}/> : panel === 'history' ? <div className="avg-history">{historyBeats.map(beat => { const attributed = splitAttributedText(beat.text); return <article key={beat.beatKey}><strong>{beat.kind === 'dialogue' ? store.speakerNames[beat.speakerKey ?? ''] ?? attributed?.speaker ?? <SfProjectMessage2 id="/source_dac7876083ddd5574db9e56d" /> : attributed?.speaker ?? <SfProjectMessage3 id="/source_d7ccc83c58b44901a7d25417" />}</strong><p>{attributed?.text ?? beat.text}</p></article> })}{historyBeats.length === 0 && <p><SfProjectMessage id="/source_f6eb12d5d0035249a6f51b30" /></p>}</div> : <div className="avg-saves">
+            failedAssetKeys={mediaFailures.map(failure=>failure.assetKey)} onReplayRequested={assetKey=>setHistoryRequest(previous=>assetKey&&store.selectedSessionId?{sessionId:store.selectedSessionId,assetKey,attempt:(previous?.attempt??0)+1}:null)}/> : panel === 'history' ? <div className="avg-history">{historyBeats.map(beat => <article key={beat.beatKey}><strong>{beat.speaker}</strong><p>{beat.text}</p></article>)}{historyBeats.length === 0 && <p><SfProjectMessage id="/source_f6eb12d5d0035249a6f51b30" /></p>}</div> : <div className="avg-saves">
             <div className="avg-save-actions"><button disabled={!checkpointReady || savingCheckpoint} onClick={() => void quickSave()}><SfProjectMessage id="/source_6bdfa7b2ddb5a9bf7e37813c" params={{p0: (<Save />)}} /></button></div>
             <h3><SfProjectMessage id="/source_70599f5852643bc57e157a0e" /></h3>
             {store.checkpoints.map(checkpoint => <article key={checkpoint.id}><div><strong>{checkpoint.name}</strong><small><SfProjectMessage id="/source_9cd35344b3086049c1b4c75e" params={{p0: (checkpoint.throughSequence)}} /></small></div><button disabled={store.busy} onClick={() => void run(async () => { await store.forkCheckpoint(checkpoint.id!); setPanel(null) })}><SfProjectMessage id="/source_e5a2f57cbc38886cf5c392f4" params={{p0: (<GitBranch />)}} /></button></article>)}

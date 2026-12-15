@@ -1,4 +1,5 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { Table, Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { assertRecordInScope, resolveScopeLike, scopeTransactionTables } from '../workspace/scope'
 import { coordinatePendingEditV1 } from '../authoring/pending-edit-coordinator'
@@ -38,13 +39,15 @@ export function readChapterOrganizationSelectionV1(candidate: ChapterOrganizatio
 
 /** Updates author metadata on the existing Work-owned candidate event. Exact
  * payload comparison prevents an older window from overwriting newer choices. */
-export async function saveChapterOrganizationSelectionV1(input: { run: ChapterOrganizationRun; selection: ChapterOrganizationSelection }): Promise<ChapterOrganizationRun> {
+export async function saveChapterOrganizationSelectionV1(input: { run: ChapterOrganizationRun; selection: ChapterOrganizationSelection },
+  authority?: { tables: Table[]; beforeWrite: (transaction: Transaction) => Promise<void>;
+    record: (transaction: Transaction, saved: ChapterOrganizationRun) => Promise<void> }): Promise<ChapterOrganizationRun> {
   const eventId = input.run.event.id, conversationId = input.run.conversation.id
   if (eventId == null || conversationId == null) throw new SfProjectCopyError("/source_6ee8bcb801452bcd4bead69a", '整理候选缺少保存选择所需的记录。')
   const frozen = structuredClone(input)
   return coordinatePendingEditV1({ key: `organization-selection:${eventId}`, persist: async () => {
     const scope = await resolveScopeLike(frozen.run.candidate.projectId)
-    return db.transaction('rw', scopeTransactionTables(db.agentEvents, db.agentConversations, db.chapters), async () => {
+    return db.transaction('rw', scopeTransactionTables(db.agentEvents, db.agentConversations, db.chapters, ...(authority?.tables ?? [])), async transaction => {
       const [event, conversation, chapter] = await Promise.all([db.agentEvents.get(eventId), db.agentConversations.get(conversationId), db.chapters.get(frozen.run.candidate.chapterId)])
       if (!await assertRecordInScope(scope, 'agentEvents', event, { owner: 'work' })
         || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })
@@ -53,11 +56,19 @@ export async function saveChapterOrganizationSelectionV1(input: { run: ChapterOr
       if (event!.payload !== frozen.run.event.payload) throw new SfProjectCopyError("/source_475bdca6b0d1734afc6b9aed", '另一页面已修改这批候选或选择；没有覆盖，请重新读取后再操作。')
       const candidate = JSON.parse(event!.payload) as ChapterOrganizationCandidate
       if (candidate.type !== 'chapter-organization' || candidate.projectId !== scope.projectId || candidate.chapterId !== chapter!.id) throw new SfProjectCopyError("/source_b496431660563939dfa3caa8", '整理候选的身份不匹配，选择没有保存。')
+      if (candidate.authorDecision) throw new Error('本次采纳已记录作者确认。请先查看原决定的处理结果。')
       const updatedCandidate = { ...candidate, authorSelection: parseSelection(frozen.selection, candidate) }
       const payload = JSON.stringify(updatedCandidate), now = Date.now()
+      await authority?.beforeWrite(transaction)
       if (await db.agentEvents.update(eventId, { payload }) !== 1) throw new SfProjectCopyError("/source_b4293256399e802d888660ef", '保存勾选未写入任何记录，选择仍未保存。')
       if (await db.agentConversations.update(conversationId, { updatedAt: now }) !== 1) throw new SfProjectCopyError("/source_cc4cd5ae7faef6f3f7d3674a", '保存勾选的归档记录已删除，选择仍未保存。')
-      return { event: { ...event!, payload }, conversation: { ...conversation!, updatedAt: now }, candidate: updatedCandidate }
+      const saved = { event: { ...event!, payload }, conversation: { ...conversation!, updatedAt: now }, candidate: updatedCandidate }
+      if (authority) {
+        const actual = await db.agentEvents.get(eventId)
+        if (actual?.payload !== payload) throw new Error('未能核实保存的候选勾选。')
+        await authority.record(transaction, saved)
+      }
+      return saved
     })
   } })
 }

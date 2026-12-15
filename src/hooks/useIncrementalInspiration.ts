@@ -10,7 +10,7 @@ import { usePromptStore } from '../stores/prompt'
 import type { PromptTemplate } from '../lib/types/prompt'
 import { InspirationUIErrorV1 } from '../i18n/inspiration-errors'
 import { appendInspirationDirectionV1, parseInspirationDirectionChoiceV1, type InspirationDirectionChoiceV1 } from '../lib/inspiration/direction-choice'
-import { isInspirationPreparationMode, parseInspirationPreparationDraft, type InspirationPreparationMode, type InspirationPreparationResult } from '../lib/inspiration/preparation'
+import { buildInspirationUserRequestV1, isInspirationPreparationMode, parseInspirationPreparationDraft, type InspirationPreparationMode, type InspirationPreparationResult } from '../lib/inspiration/preparation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInspirationWorkspaceStore } from '../stores/inspiration-workspace'
 import {
@@ -309,6 +309,24 @@ export function useIncrementalInspiration(
         if (mounted.current) setPreparing(false)
       }
     }
+    const state = useInspirationWorkspaceStore.getState()
+    if (selectedIds.size === 0 || state.fragments.length === 0) return
+    setPreparationResult(null)
+    setResult(null)
+    setMwResult(null)
+    setMwAdopted(false)
+    setPendingDiff(null)
+    setFusionError('')
+    onGenerationStarted()
+
+    const request = buildInspirationUserRequestV1(mode, userHint)
+    await copilot.submitTargetedRequest(request, {
+      agentId: 'inspiration',
+      skillId: isInspirationPreparationMode(mode) ? 'inspiration.prepare' : 'inspiration.reverse',
+      instruction: request,
+      inspirationFragmentIds: [...selectedIds],
+      ...(promptExecution ? { promptExecution } : {}),
+    })
   }
 
   const confirmFusion = async () => {

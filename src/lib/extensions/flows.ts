@@ -7,9 +7,13 @@ import { AUTHORING_NODE_BY_ID, defaultConfigForTemplate } from '../node-authorin
 import { emptyAuthoringGraph, type AuthoringNodeGraph } from '../node-authoring/contracts'
 import { describeAuthoringGraphIssues, authoringGraphFailure } from '../node-authoring/graph'
 import { assertOfficialAuthoringGraphUsesFormalActionsV1 } from '../node-authoring/domain-action-registry'
-import { useNodeFlowStore } from '../../stores/node-flow'
-import { checkActiveProfile } from './store'
+import { useNodeFlowStore, type NodeFlowWriteAuthority } from '../../stores/node-flow'
+import { checkActiveProfile, matchesExtensionScope } from './store'
 import type { ExtensionFlow, ExtensionReviewRequest } from './types'
+
+export function extensionFlowPath(projectId: number): string {
+  return `/workspace/${projectId}?module=visual-workflows&mode=nodes`
+}
 
 export function compileExtensionFlow(flow: ExtensionFlow): AuthoringNodeGraph {
   const graph = emptyAuthoringGraph()
@@ -35,20 +39,37 @@ export function compileExtensionFlow(flow: ExtensionFlow): AuthoringNodeGraph {
   if (issues.length) throw authoringGraphFailure(issues)
   return graph
 }
-/** A host confirmation creates an editable copy; model execution still requires the node workbench's Start action. */
-export async function createExtensionFlow(request: ExtensionReviewRequest): Promise<number> {
+export async function inspectExtensionFlow(request: ExtensionReviewRequest) {
   const locale = getLang()
   await prepareProjectCopyLocale(locale)
   const profile = await db.extensionProfiles.get(request.profileId ?? -1)
-  if (!profile || profile.digest !== request.digest || profile.pluginId !== request.pluginId) throw new SfProjectCopyError("/source_38d097398627fa5a26bcaf83", '插件流程版本已变化')
+  if (request.kind !== 'workflow' || !profile || !matchesExtensionScope(profile, request.scope)
+    || profile.digest !== request.digest || profile.pluginId !== request.pluginId) throw new SfProjectCopyError("/source_38d097398627fa5a26bcaf83", '插件流程版本已变化')
   await checkActiveProfile(profile)
-  const project = await db.projects.get(profile.projectId), work = await db.works.get(profile.workId ?? -1)
+  const [project, work] = await Promise.all([db.projects.get(profile.projectId), db.works.get(profile.workId ?? -1)])
   if (!project || !work || project.activeWorkId !== work.id || work.kind !== 'novel' || work.novelProfile !== 'long') throw new SfProjectCopyError("/source_db9290c2cdb2eb55bcdcec5c", '流程目前接入分步骤长篇，请先在长篇工作台切换到此作品')
   const contract = await db.extensionContracts.where('[profileId+digest]').equals([profile.id!, profile.digest]).first()
-  const flow = contract?.manifest.flows?.find(flow => flow.id === request.flowId)
+  const flow = contract && matchesExtensionScope(profile, contract) && contract.manifest.permissions.includes('flows')
+    ? contract.manifest.flows?.find(flow => flow.id === request.flowId) : undefined
   if (!flow) throw new SfProjectCopyError("/source_a632c36bea16c7e378365f52", '插件流程契约不存在')
   const graph = compileExtensionFlow(flow)
   const copy = projectCopyTranslator(locale)
-  const native = localizeReferenceManifest(contract!.manifest,copy).flows!.find(item=>item.id===flow.id)!
-  return useNodeFlowStore.getState().createFlow(profile.projectId, null, { name: native.name, description: copy.text('/source_693fb7c28584430bcf9779f8', {p0:profile.pluginId,p1:profile.version,p2:profile.digest,p3:flow.id}), graph })
+  const native = localizeReferenceManifest(contract!.manifest, copy).flows!.find(item => item.id === flow.id)!
+  return { profile, flow: { ...flow, name: native.name }, graph,
+    description: copy.text('/source_693fb7c28584430bcf9779f8', {
+      p0: profile.pluginId, p1: profile.version, p2: profile.digest, p3: flow.id,
+    }) }
+}
+
+/** A host confirmation creates an editable copy; model execution still requires the node workbench's Start action. */
+export async function createExtensionFlow(request: ExtensionReviewRequest, authority?: NodeFlowWriteAuthority): Promise<number> {
+  const { profile, flow, graph, description } = await inspectExtensionFlow(request)
+  if (authority && (authority.scope.projectId !== profile.projectId || authority.scope.workId !== profile.workId)) {
+    throw new SfProjectCopyError('/source_abe99dbb2ba80d8128e4b2f7', '插件流程与当前授权作品不匹配')
+  }
+  return useNodeFlowStore.getState().createFlow(profile.projectId, null, {
+    name: flow.name,
+    description,
+    graph,
+  }, authority)
 }

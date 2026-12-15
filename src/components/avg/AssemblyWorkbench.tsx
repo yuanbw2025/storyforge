@@ -17,7 +17,9 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { AvgPresentationCue, FrozenRuntimeMediaAssetV2, ProductMediaKind, WorkspaceScope } from '../../lib/types'
 import { PRODUCT_MEDIA_KINDS } from '../../lib/types'
 import { AVG_AUTHORING_PRESETS_V1, createAvgAuthoringPresetV1 } from '../../lib/avg/authoring-presets'
+import { resolveAvgAuthorMediaFileTypeV1 } from '../../lib/avg/media-import-contract'
 import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from '../../lib/avg/author-workspace-contract'
+import { addAvgAuthorWorkspaceMediaV1, removeAvgAuthorWorkspaceMediaV1 } from '../../lib/avg/author-workspace-media'
 import { saveAvgAuthorWorkspaceV1, importAvgMediaForAssemblyV1, listAvgDraftMediaV1 } from '../../lib/avg/editor-service'
 import { readAvgAssemblyWorkspaceV1, prepareAvgAssemblyBriefV1, startAvgAssemblyV1, stageAvgWorkspaceInputV1, confirmAvgWorkspaceInputV1, runAvgAssemblyV1, restartAvgAssemblyFromDraftV1, saveAvgVisualBatchDraftV1, clearAvgVisualBatchDraftV1, keepAvgGeneratedSoundStageDraftV1 } from '../../lib/avg/assembly-service'
 import { startProductProductionPreviewV1, stopProductProductionV1, recoverImportedProductProductionProofsV1 } from '../../lib/product-production/service'
@@ -240,36 +242,15 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
   const importFile=async()=>{
     if(!file||!view)throw new SfProjectCopyError("/source_efa8075f670ba53512ee27bc", '请先选择文件')
     if(file.size<1||file.size>32*1024*1024)throw new SfProjectCopyError("/source_13d8aed6f5bfa5e38916a60a", '单个素材需为 1 字节～32 MiB')
-    const aliases:Record<string,string>={'audio/x-wav':'audio/wav','audio/wave':'audio/wav','audio/x-m4a':'audio/mp4','audio/mp3':'audio/mpeg'}
-    const extension=file.name.split('.').pop()?.toLowerCase()??''
-    const byExtension:Record<string,string>={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',wav:'audio/wav',mp3:'audio/mpeg',ogg:'audio/ogg',m4a:'audio/mp4'}
-    const asset=await importAvgMediaForAssemblyV1({scope,data:await file.arrayBuffer(),mimeType:(aliases[file.type]??file.type)||byExtension[extension]||'',name:mediaName||file.name,
+    const asset=await importAvgMediaForAssemblyV1({scope,data:await file.arrayBuffer(),mimeType:resolveAvgAuthorMediaFileTypeV1(file),name:mediaName||file.name,
       kind:mediaKind,license,altText:alt||mediaName||file.name,characterTag:character})
     if(!alive.current)return
-    edit(next=>{
-      const replaced=next.presentation.stage.assets.find(row=>row.assetKey===replaceAssetKey&&row.kind===asset.kind)
-      if(replaced){
-        next.presentation.stage.assets=next.presentation.stage.assets.map(row=>row.assetKey===replaced.assetKey?asset:row)
-        if(next.presentation.inheritedImages)next.presentation.inheritedImages=next.presentation.inheritedImages.filter(row=>row.assetKey!==replaced.assetKey)
-        for(const cue of next.presentation.stage.cues)if(cue.assetKey===replaced.assetKey)cue.assetKey=asset.assetKey
-        for(const voice of next.presentation.reading?.voices??[])if(voice.assetKey===replaced.assetKey)voice.assetKey=asset.assetKey
-        if(next.systemPlan.version===2)for(const item of next.systemPlan.inventory.items)for(const variant of [item,...item.variants]){
-          if(variant.iconAssetKey===replaced.assetKey)variant.iconAssetKey=asset.assetKey
-          if(variant.detailAssetKey===replaced.assetKey)variant.detailAssetKey=asset.assetKey
-        }
-      }else next.presentation.stage.assets.push(asset)
-      if(replaced){ /* Keep existing timing/line bindings; stale text still requires explicit rebinding. */ }
-      else if(itemTarget&&next.systemPlan.version===2&&['ui','cg'].includes(asset.kind)){
-        const item=next.systemPlan.inventory.items.find(item=>item.key===itemTarget)
-        if(item)for(const variant of [item,...item.variants])variant[asset.kind==='ui'?'iconAssetKey':'detailAssetKey']=asset.assetKey
-      }else if(autoConfigure&&(script?.lines[0]?.lineKey??lines[0]?.lineKey)&&['background','character-pose','character-expression','cg','bgm','ambience','sfx'].includes(asset.kind)){
-        const type=asset.kind==='background'?'set-background':asset.kind.startsWith('character-')?'show-actor':asset.kind==='cg'?'show-cg':'play-audio'
-        next.presentation.stage.cues.push({cueKey:`cue.${crypto.randomUUID()}`,beatKey:script?.lines[0]?.lineKey??lines[0].lineKey,type,phase:'before',durationMs:0,
-          easing:'linear',order:next.presentation.stage.cues.length,assetKey:asset.assetKey,
-          ...(type==='show-actor'?{actorKey:character,x:0.65,y:1,scale:1,layer:'actor-front' as const}:{}),
-          ...(type==='play-audio'?{volume:0.8,loop:asset.kind==='bgm'||asset.kind==='ambience'}:{})})
-      }
-    });setSelectedAsset(asset);setReplaceAssetKey('')
+    const replaced=assets.find(row=>row.assetKey===replaceAssetKey&&row.kind===asset.kind)
+    const beatKey=script?.lines[0]?.lineKey??lines[0]?.lineKey
+    edit(next=>addAvgAuthorWorkspaceMediaV1(next,asset,replaced?{kind:'replace',assetKey:replaced.assetKey}
+      : itemTarget&&next.systemPlan.version===2&&['ui','cg'].includes(asset.kind)?{kind:'item',itemKey:itemTarget}
+      : autoConfigure&&beatKey?{kind:'stage',cueKey:`cue.${crypto.randomUUID()}`,beatKey,characterKey:character}:undefined))
+    setSelectedAsset(asset);setReplaceAssetKey('')
     const media=await listAvgDraftMediaV1(scope)
     if(alive.current){setView(current=>current?{...current,media}:current);setNotice(new SfProjectCopyText2("/source_4bafddd2b2e4d7edddeefa79", '实际文件已解码并保留在导入历史。请保存草稿，再确认演出采用。'))}
   }
@@ -410,17 +391,12 @@ const SECTIONS: Array<[Section,string]> = [['dialogue',sfDisplayCopy.text("/sour
         </fieldset>
         <h4><SfProjectMessage id="/source_458c0ca36f471fccf1f65e00" /></h4>{assets.length===0&&<p><SfProjectMessage id="/source_cda58e4741e7bcfe301ce9d8" /></p>}
         {assets.map(asset=><div className="avg-assembly-media-row" key={asset.assetKey}><button className="lf-action" onClick={()=>setSelectedAsset(asset)}>{asset.name} · {MEDIA_NAMES[asset.kind]}</button><span>{asset.license}</span><button className="lf-action" disabled={busy||mediaPending||!canEditMediaDomain||jsonPending} onClick={()=>{
-          edit(next=>{
-            next.presentation.stage.assets=next.presentation.stage.assets.filter(row=>row.assetKey!==asset.assetKey)
-            if(next.presentation.inheritedImages)next.presentation.inheritedImages=next.presentation.inheritedImages.filter(row=>row.assetKey!==asset.assetKey)
-            if(next.presentation.inheritedVoices)next.presentation.inheritedVoices=next.presentation.inheritedVoices.filter(row=>row.assetKey!==asset.assetKey)
-            if(asset.kind==='voice'&&next.presentation.reading)next.presentation.reading.voices=next.presentation.reading.voices.filter(row=>row.assetKey!==asset.assetKey)
-          })
+          edit(next=>removeAvgAuthorWorkspaceMediaV1(next,asset))
           if(selectedAsset?.assetKey===asset.assetKey)setSelectedAsset(null)
         }}><SfProjectMessage id="/source_3519db22cdcf44d5b753f412" /></button></div>)}
         {selectedAsset&&<MediaPreview key={`${scope.workId}:${selectedAsset.assetKey}:${selectedAsset.blobContentHash}`} scope={scope} asset={selectedAsset} productionId={details?.production.id} generatedSource={selectedRaw?undefined:selectedInherited?.source} generatedVoiceSource={selectedInheritedVoice?.source} rawSound={selectedSoundRaw?{artifactKey:selectedSoundRaw.artifactKey,version:selectedSoundRaw.version,contentHash:selectedSoundRaw.contentHash}:undefined} raw={selectedRequirement&&selectedRaw?{requirementKey:selectedRequirement.requirementKey,version:selectedRaw.version,contentHash:selectedRaw.contentHash}:undefined}/>}
         {model.systemPlan.version===2&&<><h4><SfProjectMessage id="/source_8f27655f1cab896ac77aee42" /></h4><fieldset disabled={busy||jsonPending||mediaPending}>{model.systemPlan.inventory.items.flatMap((item,itemIndex)=>[item,...item.variants].map((variant,variantIndex)=><div className="avg-assembly-row" key={`${item.key}:${variantIndex}`}><strong>{variant.name}</strong>{(['iconAssetKey','detailAssetKey'] as const).map(field=><label key={field}>{field==='iconAssetKey'?<SfProjectMessage3 id="/source_8e33c86adf3b57726413392b" />:<SfProjectMessage2 id="/source_5c967e6033ff72b8d1994cc3" />}<select value={variant[field]??''} onChange={event=>edit(next=>{if(next.systemPlan.version!==2)return;const target=variantIndex===0?next.systemPlan.inventory.items[itemIndex]:next.systemPlan.inventory.items[itemIndex].variants[variantIndex-1];target[field]=event.target.value||null})}><option value=""><SfProjectMessage4 id="/source_030b6e817d46a1f57ec1c1aa" /></option>{assets.filter(asset=>field==='iconAssetKey'?asset.kind==='ui':['ui','cg'].includes(asset.kind)).map(asset=><option key={asset.assetKey} value={asset.assetKey}>{asset.name}</option>)}</select></label>)}</div>))}</fieldset></>}
-        <details><summary><SfProjectMessage id="/source_10a9ecbff68b5bba2f5a2e4c" /></summary><p><SfProjectMessage id="/source_5c2ae8f1d246dc1b763dd19c" /></p>{view.media.items.map(({asset})=><div className="avg-assembly-media-row" key={asset.assetKey}><button className="lf-action" onClick={()=>setSelectedAsset(asset)}>{asset.name}</button><button className="lf-action" disabled={busy||mediaPending||!canEditMediaDomain||jsonPending||assets.some(row=>row.assetKey===asset.assetKey)} onClick={()=>edit(next=>next.presentation.stage.assets.push(asset))}><SfProjectMessage id="/source_007c93b22a216d53013d60a8" /></button></div>)}{view.media.nextCursor&&<button className="lf-action" disabled={busy} onClick={()=>void run(async()=>{const media=await listAvgDraftMediaV1(scope,view.media.nextCursor!);if(alive.current)setView({...view,media})})}><SfProjectMessage id="/source_cb2cf119fc82be84e4ac822e" /></button>}</details>
+        <details><summary><SfProjectMessage id="/source_10a9ecbff68b5bba2f5a2e4c" /></summary><p><SfProjectMessage id="/source_5c2ae8f1d246dc1b763dd19c" /></p>{view.media.items.map(({asset})=><div className="avg-assembly-media-row" key={asset.assetKey}><button className="lf-action" onClick={()=>setSelectedAsset(asset)}>{asset.name}</button><button className="lf-action" disabled={busy||mediaPending||!canEditMediaDomain||jsonPending||assets.some(row=>row.assetKey===asset.assetKey)} onClick={()=>edit(next=>addAvgAuthorWorkspaceMediaV1(next,asset))}><SfProjectMessage id="/source_007c93b22a216d53013d60a8" /></button></div>)}{view.media.nextCursor&&<button className="lf-action" disabled={busy} onClick={()=>void run(async()=>{const media=await listAvgDraftMediaV1(scope,view.media.nextCursor!);if(alive.current)setView({...view,media})})}><SfProjectMessage id="/source_cb2cf119fc82be84e4ac822e" /></button>}</details>
       </section>}
       {section==='production'&&<section className="lf-paper"><h4><SfProjectMessage id="/source_4465e07e8e8f9ec8657366fb" /></h4>
         <ol><li><SfProjectMessage id="/source_5d254e45731695c3d280930a" /></li><li><SfProjectMessage id="/source_3c81d4e9b7f219f36a2902fd" /></li><li><SfProjectMessage id="/source_c7f003d81a229e4f3b1e53ab" /></li></ol>

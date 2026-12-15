@@ -32,6 +32,7 @@ const proofs=[
   ['reference-plugin-rules-20261211.json','85e5cda427d09c049526612737be22f1ae51ba9936cfc6220a08a67bd1524ac3'],
   ['readiness-native-boundaries-20261213.json','211e4de5c647ec06fe5a6c29cd621655230cafa25eecf3a6f864d74c2d9b222e'],
   ['reference-flow-localization-20261215.json','08aa3b0baa85f25e48442febcbad9c946504bef601f75c1d9873388c57a24deb'],
+  ['reference-plugin-main-991-20261215.json','8fcd058083ffaf6feaee5ad11a5c975fb1f96aef197c3fb437372db693d67cbe'],
 ]
 
 export function assertReviewedReferenceConsumers(root,read=file=>fs.readFileSync(file)) {

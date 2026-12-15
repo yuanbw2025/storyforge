@@ -8,8 +8,9 @@ import { EMPTY_DIVINE_DESIGN, EMPTY_NATURAL_RESOURCES } from '../lib/types/world
 import type { AdoptResult } from '../lib/registry/types'
 import { adopt, adoptionTransactionTablesV1, hashAdoptFieldValueV1 } from '../lib/registry/adopt'
 import { refreshSettingAssertionSourceStatus } from '../lib/fact-ledger/setting-assertions'
-import { assertRecordInScope, scopeTransactionTables, readOwnedRows, resolveScope, resolveScopeLike, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
+import { assertRecordInScope, scopeTransactionTables, readOwnedRows, readWorkContentRevisionRowsInTransactionV1, resolveScope, resolveScopeLike, stampNewRecord, type WorkspaceScopeLike } from '../lib/workspace/scope'
 import { coordinatePendingEditV1 } from '../lib/authoring/pending-edit-coordinator'
+import type { PowerRecordWriteAuthorityV1 } from '../lib/cultivation/manual-authoring'
 
 import { assertRecordTextSaveExpectedV1, recordTextSaveAckV1, recordTextSaveRequestV1, type RecordTextRowV1 } from '../lib/authoring/record-text-save-evidence'
 
@@ -17,11 +18,16 @@ import { LOCAL_SAVE_WORLDVIEW_FIELDS_V1, LOCAL_SAVE_STORY_CORE_FIELDS_V1, type L
 
 interface SaveWorldview {
   (data: WorldviewAuthorPatch, scope?: WorkspaceScope): Promise<void>
+  (data: WorldviewAuthorPatch, scope: WorkspaceScope, confirmation: undefined, authority: PowerRecordWriteAuthorityV1): Promise<void>
   (data: WorldviewAuthorPatch, scope: WorkspaceScope, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
 }
 interface SaveStoryCore {
   (data: Partial<StoryCore>, scope?: WorkspaceScope): Promise<void>
-  (data: Partial<StoryCore>, scope: WorkspaceScope, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
+  (data: Partial<StoryCore>, scope: WorkspaceScope, confirmation: LocalSaveIntentV1, proof?: StoryCoreWriteAuthority): Promise<LocalSaveAckV1>
+}
+export type StoryCoreWriteAuthority = {
+  assertCommitAuthority: () => Promise<void>
+  record: (witness: LocalSaveWitnessV1) => Promise<void>
 }
 export type WorldviewAuthorPatch = Partial<Omit<Worldview, 'divineDesign' | 'naturalResources'>> & {
   divineDesign?: Partial<DivineDesign>
@@ -47,7 +53,7 @@ interface WorldviewStore {
   storyCoreSaveWitnesses: Partial<Record<LocalSaveStoryCoreFieldV1, LocalSaveWitnessV1>>
   saveWorldview: SaveWorldview
   saveStoryCore: SaveStoryCore
-  savePowerSystem: (data: Partial<PowerSystem>, scope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => Promise<void | LocalSaveAckV1>
+  savePowerSystem: (data: Partial<PowerSystem>, scope?: WorkspaceScope, confirmation?: LocalSaveIntentV1, authority?: PowerRecordWriteAuthorityV1) => Promise<void | LocalSaveAckV1>
 }
 
 const now = () => Date.now()
@@ -73,7 +79,7 @@ function requireWritten(result: AdoptResult, fields: string[]) {
   }
 }
 
-function mergeAuthorWorldviewObjects(current: Worldview | undefined, patch: Record<string, unknown>) {
+export function mergeAuthorWorldviewObjects(current: Worldview | undefined, patch: Record<string, unknown>) {
   for (const [field, defaults] of [['divineDesign', EMPTY_DIVINE_DESIGN], ['naturalResources', EMPTY_NATURAL_RESOURCES]] as const) {
     const delta = patch[field]
     if (delta === undefined) continue
@@ -238,9 +244,15 @@ async function storyCoreTextWitnesses(row: StoryCore | undefined, scope: Workspa
   }))) as WorldviewStore['storyCoreSaveWitnesses']
 }
 
+export async function readStoryCoreTextWitnessV1(scope: WorkspaceScope, field: LocalSaveStoryCoreFieldV1) {
+  const rows = await readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' })
+  if (rows.length > 1) throw Error('故事核心记录不唯一。')
+  return storyCoreTextWitness(rows[0], scope, field, 'database-read')
+}
+
 /** Confirmation branch of the existing StoryCore author writer. Uses the same
  * registered adoption transaction, field hash CAS and post-commit readback. */
-function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: WorkspaceScope, intent: LocalSaveIntentV1) {
+function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: WorkspaceScope, intent: LocalSaveIntentV1, proof?: StoryCoreWriteAuthority) {
   if (Dexie.currentTransaction) return Promise.reject(new SfProjectCopyError("/source_369d77103de0a67912cd8c8c", '本机保存确认需要独立提交事务。'))
   scope = { ...scope }
   const request = structuredClone(intent), expected = request.expected
@@ -253,15 +265,16 @@ function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: Worksp
     || data.projectId !== scope.projectId || Object.keys(data).some(key => !['projectId', field].includes(key))
     || typeof data[field] !== 'string') return Promise.reject(new SfProjectCopyError("/source_e9cdec0054fc07e7dc46d712", '本机保存字段或作用域凭据无效。'))
   const raw = data[field]!, patch = { [field]: raw }
-  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('storyCores', patch, { callerOwned: true }))
+  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('storyCores', patch, { callerOwned: true }), ...(proof ? [db.snapshots] : []))
   return coordinatePendingEditV1({ key: `story-core:${scope.projectId}`, persist: () => db.transaction('rw', tables, () => {
     const transaction = Dexie.currentTransaction!, owned = { transaction }
     return Dexie.Promise.resolve(Dexie.waitFor(resolveScope({ projectId: scope.projectId, scope })))
-      .then(() => transaction.table('projects').get(scope.projectId)).then(project => {
-        if (project?.workspacePurpose !== 'independent-work') throw new SfProjectCopyError("/source_d5017592360a3bd1970792c0", '本机保存确认仅开放独立长篇。')
-        return transaction.table('works').get(scope.workId)
-      }).then(work => {
-        if (work?.kind !== 'novel' || work.novelProfile !== 'long') throw new SfProjectCopyError("/source_d5017592360a3bd1970792c0", '本机保存确认仅开放独立长篇。')
+      .then(() => proof?.assertCommitAuthority())
+      .then(() => Dexie.Promise.all([transaction.table('projects').get(scope.projectId), transaction.table('works').get(scope.workId)]))
+      .then(([project, work]) => {
+        const supported = project?.workspacePurpose === 'independent-work' && work?.novelProfile === 'long'
+          || project?.workspacePurpose === 'world-engine' && proof != null
+        if (!supported || work?.kind !== 'novel') throw new Error('故事核心保存需要独立长篇或已确认的世界叙事作品。')
         return Dexie.waitFor(readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }))
       }).then(rows => {
         if (rows.length > 1) throw new SfProjectCopyError("/source_80a93541de3e1fc5c899ef08", '故事核心记录不唯一，已保留草稿。')
@@ -289,7 +302,10 @@ function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: Worksp
         })
       }).then(id => transaction.table('storyCores').get(id).then(row => {
         if (!row || row[field] !== raw || !isPortableResourceUidV1(row.ragDocumentId, 'story-core')) throw new SfProjectCopyError("/source_4c699ed1f1e7315b804d5bc2", '事务内精确保存校验失败。')
-        return { id, uid: row.ragDocumentId as string }
+        const committed = { id, uid: row.ragDocumentId as string }
+        if (!proof) return committed
+        return Dexie.waitFor(storyCoreTextWitness(row, scope, field, 'committed-write'))
+          .then(witness => Dexie.Promise.resolve(proof.record(witness))).then(() => proof.assertCommitAuthority()).then(() => committed)
       }))
   }).then(async committed => {
     await resolveScope({ projectId: scope.projectId, scope })
@@ -370,7 +386,7 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
     }
   },
 
-  saveWorldview: ((data: WorldviewAuthorPatch, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => {
+  saveWorldview: ((data: WorldviewAuthorPatch, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1, authority?: PowerRecordWriteAuthorityV1) => {
     if (confirmation) {
       if (!frozenScope) return Promise.reject(new SfProjectCopyError("/source_5b086f835b43a04addaeb692", '缺少冻结的工作区。'))
       const confirmedScope = { ...frozenScope }
@@ -390,18 +406,24 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
     const { worldview, activeWorldGroupId } = get()
     const projectId = data.projectId ?? worldview?.projectId
     if (projectId == null) return Promise.reject(new SfProjectCopyError("/source_b173493c0790fa37947561c1", '编辑未保存：缺少工作区'))
-    const { id: _, projectId: __, createdAt: ___, updatedAt: ____, worldGroupId, ...patch } = data
+    const { id: selectedId, projectId: __, createdAt: ___, updatedAt: ____, worldGroupId, ...patch } = data
     const targetWorldGroupId = worldGroupId !== undefined ? worldGroupId : activeWorldGroupId
     const scopePromise = captureScope(projectId, frozenScope)
     return coordinatePendingEditV1({
       key: `worldview:${projectId}:${targetWorldGroupId ?? 'default'}`,
       persist: async () => {
         const scope = await scopePromise
-        const tables = scopeTransactionTables(...adoptionTransactionTablesV1('worldviews', patch, { callerOwned: true }), db.worldGroups)
+        const tables = scopeTransactionTables(...adoptionTransactionTablesV1('worldviews', patch, { callerOwned: true }), db.worldGroups,
+          ...(authority ? [db.snapshots] : []))
         const saved = await db.transaction('rw', tables, () => {
           const owned = { transaction: Dexie.currentTransaction! }
-          return Dexie.Promise.resolve(Dexie.waitFor(readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' }))).then(list => {
-            const target = list.find(row => (row.worldGroupId ?? null) === targetWorldGroupId)
+          const checkAuthority = authority ? Dexie.waitFor(authority.assertCurrent(owned.transaction)) : Dexie.Promise.resolve()
+          return checkAuthority.then(() => readWorkContentRevisionRowsInTransactionV1<Worldview>(
+            owned.transaction, scope, 'worldviews', { owner: 'world' },
+          )).then(list => {
+            const matches = list.filter(row => (row.worldGroupId ?? null) === targetWorldGroupId)
+            const target = authority && selectedId !== undefined ? matches.find(row => row.id === selectedId) : matches[0]
+            if (authority && (selectedId !== undefined ? !target : matches.length > 0)) throw new Error('原世界设定已变化，未保存。')
             const merged = mergeAuthorWorldviewObjects(target, { ...patch })
             const base = { projectId, scope, worldGroupId: targetWorldGroupId, target: 'worldviews', mode: 'replace' as const, data: merged }
             if (target?.id != null) return Dexie.Promise.resolve(adopt({ ...base, recordId: target.id, preserveAuthorText: true }, owned))
@@ -415,7 +437,7 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
               return Dexie.Promise.resolve(adopt({ ...base, recordId: id, preserveAuthorText: true }, owned))
                 .then(exact => { requireWritten(exact, Object.keys(merged)); return id })
             })
-          })
+          }).then(id => authority ? Dexie.waitFor(authority.record(id, owned.transaction)).then(() => id) : id)
         })
         const next = (await readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' }))
           .find(row => (row.worldGroupId ?? null) === targetWorldGroupId) ?? null
@@ -427,11 +449,11 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
     })
   }) as SaveWorldview,
 
-  saveStoryCore: ((data: Partial<StoryCore>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => {
+  saveStoryCore: ((data: Partial<StoryCore>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1, proof?: StoryCoreWriteAuthority) => {
     if (confirmation) {
       if (!frozenScope) return Promise.reject(new SfProjectCopyError("/source_5b086f835b43a04addaeb692", '缺少冻结的工作区。'))
       const confirmedScope = { ...frozenScope }
-      return saveConfirmedStoryCoreTextField(data, confirmedScope, confirmation).then(({ row, witnesses, ...ack }) => {
+      return saveConfirmedStoryCoreTextField(data, confirmedScope, confirmation, proof).then(({ row, witnesses, ...ack }) => {
         if (sameScope(get().loadedScope, confirmedScope)) {
           storyCoreSaveRevision++
           set({ storyCore: row, storyCoreSaveWitnesses: { ...witnesses, [ack.witness.identity.field]: ack.witness } })
@@ -476,7 +498,7 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
     })
   }) as SaveStoryCore,
 
-  savePowerSystem: (input: Partial<PowerSystem>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1) => {
+  savePowerSystem: (input: Partial<PowerSystem>, frozenScope?: WorkspaceScope, confirmation?: LocalSaveIntentV1, authority?: PowerRecordWriteAuthorityV1) => {
     const data = { ...input }, proof = confirmation ? structuredClone(confirmation) : undefined
     const explicitScope = frozenScope ? { ...frozenScope } : undefined
     const { powerSystem, activeWorldGroupId } = get()
@@ -500,12 +522,16 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
     const scopePromise = captureScope(projectId, explicitScope)
     return coordinatePendingEditV1({ key: `power-system:${projectId}:${worldGroupId ?? 'default'}`, persist: async () => {
       const scope = await scopePromise
-      const next = await db.transaction('rw', scopeTransactionTables(db.powerSystems, db.worldGroups, db.temporalFacts), () => {
+      const tables = scopeTransactionTables(db.powerSystems, db.worldGroups, db.temporalFacts, ...(authority ? [db.snapshots] : []))
+      const next = await db.transaction('rw', tables, () => {
         const transaction = Dexie.currentTransaction!, table = transaction.table<PowerSystem, number>('powerSystems')
         const update = db.powerSystems.update.bind(table)
         return Dexie.waitFor((async () => {
+          if (authority) await authority.assertCurrent(transaction)
           if (worldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', await transaction.table('worldGroups').get(worldGroupId), { owner: 'world' })) throw new SfProjectCopyError("/source_ffbcd548bded1f66cc9ef0d9", '力量体系世界组不属于当前 World。')
-          const list = (await readOwnedRows<PowerSystem>(scope, 'powerSystems', { owner: 'world' })).filter(row => (row.worldGroupId ?? null) === worldGroupId)
+          const list = (await readWorkContentRevisionRowsInTransactionV1<PowerSystem>(
+            transaction, scope, 'powerSystems', { owner: 'world' },
+          )).filter(row => (row.worldGroupId ?? null) === worldGroupId)
           if (selectedId === undefined && list.length > 1) throw new SfProjectCopyError("/source_54c797931f6aede585d92fcc", '存在多条力量规则明细，请先明确选择目标记录。')
           const target = selectedId === undefined ? list[0] : list.find(row => row.id === selectedId)
           if (selectedId !== undefined && !target) throw new SfProjectCopyError("/source_a190d9fd57599a245102de88", '选中的力量规则已删除或不属于当前世界分区，未保存。')
@@ -515,7 +541,7 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
             if (await update(target.id, { ...patch, updatedAt: now() }) !== 1) throw new SfProjectCopyError("/source_8ffdc2e5c8a4e74facc7ac81", '力量体系记录已不存在，输入已保留。')
             id = target.id
           } else {
-            id = await db.powerSystems.add(stampNewRecord(scope, 'powerSystems', {
+            id = await table.add(stampNewRecord(scope, 'powerSystems', {
               projectId, name: '', description: '', levels: '', rules: '', ...patch, worldGroupId, createdAt: now(), updatedAt: now(),
             }, { owner: 'world' }) as PowerSystem) as number
           }
@@ -526,6 +552,7 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
             || (target && Reflect.get(actual, 'ragDocumentId') !== Reflect.get(target, 'ragDocumentId'))
             || Object.entries(patch).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new SfProjectCopyError("/source_5e380d11b1c3da4209892dae", '力量体系精确保存校验失败，输入已保留。')
           if (proof) await recordTextSaveAckV1(actual as unknown as RecordTextRowV1, proof, request!.raw)
+          if (authority) await authority.record(id, transaction)
           return actual
         })())
       })

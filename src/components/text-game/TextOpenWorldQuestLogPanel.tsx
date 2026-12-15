@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { BookOpenCheck, Clock3, History, MapPin, Pin, ScrollText, ShieldCheck } from 'lucide-react'
 import {
   projectTextOpenWorldPlayerQuestLogV1,
+  selectTextOpenWorldQuestLogActionsV1,
   type TextOpenWorldPlayerQuestLogCategoryV1,
   type TextOpenWorldPlayerQuestLogEntryV1,
   type TextOpenWorldPlayerQuestLogStatusV1,
@@ -44,12 +45,6 @@ const HISTORY_STATUSES = new Set<TextOpenWorldPlayerQuestLogStatusV1>([
 type CategoryFilter = 'all' | 'history' | TextOpenWorldPlayerQuestLogCategoryV1
 type StatusFilter = 'all' | 'current' | 'history' | TextOpenWorldPlayerQuestLogStatusV1
 type DeadlineFilter = 'all' | 'waits' | 'timed-open' | 'timed-expired'
-
-const ACTION_ORDER: Record<string, number> = {
-  track: 0,
-  untrack: 1,
-  'abandon-quest': 2,
-}
 
 function statusMatches(status: TextOpenWorldPlayerQuestLogStatusV1, filter: StatusFilter): boolean {
   if (filter === 'all') return true
@@ -117,24 +112,6 @@ function deadlineMatches(entry: TextOpenWorldPlayerQuestLogEntryV1, filter: Dead
 
 function sourceLabel(entry: TextOpenWorldPlayerQuestLogEntryV1): string {
   return entry.sourceKind === 'release' ? getSfHelperCopy().text("/source_85bda317f067044d75712233") : getSfHelperCopy().text("/source_46d7e681e39376982b2bff27")
-}
-
-function entryActions(
-  entry: TextOpenWorldPlayerQuestLogEntryV1,
-  actions: readonly TextOpenWorldActionAvailabilityV1[],
-): TextOpenWorldActionAvailabilityV1[] {
-  return actions.filter(action => (
-    action.action.actorScope === 'player'
-    && action.targetScope === 'quest'
-    // Accept/restart/objective/reward Actions belong to their frozen authored
-    // scenes. The journal owns only tracking and governed abandonment, so it
-    // never becomes an alternate route that skips scene presentation.
-    && ['track', 'untrack', 'abandon-quest'].includes(action.action.category)
-    && action.validTargetKeys.includes(entry.instanceKey)
-  )).sort((left, right) => (
-    (ACTION_ORDER[left.action.category] ?? 50) - (ACTION_ORDER[right.action.category] ?? 50)
-    || left.action.label.localeCompare(right.action.label)
-  ))
 }
 
 export interface TextOpenWorldQuestLogPanelProps {
@@ -246,7 +223,7 @@ const OBJECTIVE_STATUS_LABELS = {
     setDeadline('all')
     setSelectedInstanceKey(null)
   }
-  const actions = selected ? entryActions(selected, props.actions) : []
+  const actions = selected ? selectTextOpenWorldQuestLogActionsV1(selected, props.actions) : []
   const terminal = selected ? terminalCopy(selected.status) : null
 
   return <section

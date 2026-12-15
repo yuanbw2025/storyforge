@@ -8,7 +8,7 @@
     "path": "src/i18n/registered-field-captions.ts",
     "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
   },
-  "generatorHash": "0d706e5c5315191e12bbc4f33a650226dfd76e81896662f24fa7c7e4e8246d5b",
+  "generatorHash": "0be3a8d505547a2d876a1996a059f97ae49689b81991d286573c27612e1cc2c2",
   "locales": [
     "zh-CN",
     "en",
@@ -2786,23 +2786,23 @@
     },
     {
       "path": "src/components/editor/RegisteredTextReplacePanel.tsx",
-      "sha256": "c52b1c5938958ce4de1377296ad493816b5f67c212039385a4144be7950126db"
+      "sha256": "eb23df04448f38b53ab127ff8b642a9b3db7630ec05be276f96b9bc486b714c3"
     },
     {
       "path": "src/lib/editor/registered-text-replacement.ts",
-      "sha256": "79f5044586a058ecca96a7b788ef99e1c54a769d2bd8a29be5dfdea7dd30cb84"
+      "sha256": "76369e1c7e101820eeb3bd02bb6efcffc03597f69ef7984a4ce4fb752f0c3455"
     },
     {
       "path": "src/components/world-engine/WorldResourceBrowser.tsx",
-      "sha256": "8b78d748dae2a3675763dbbb061abb83cb26bf035dc77cdef050bb4f861454c5"
+      "sha256": "7a60074bce30399c5f1c028f6a60b5626f2f00d0e23ced65fa83ff7c143b251e"
     },
     {
       "path": "src/components/agent/LongformDraftPanel.tsx",
-      "sha256": "b55813477862ab132e99515dacf3b94cb1abbbedee110fbb25617e1c96acf63d"
+      "sha256": "1e61da005230caa42f7816d5b3df98d630399d2bd90ec05da684e2c214315ff9"
     },
     {
       "path": "src/lib/home/search.ts",
-      "sha256": "a22832f3bc98b324148d452b3e419bff1dd276d558597d48a9210ae7f6f8ea13"
+      "sha256": "6192077fee02bcfdefd607a4dda6614f489ffc1d326d4e3baeea0c36501a35dc"
     }
   ],
   "retainedMachineAliases": [

@@ -43,16 +43,17 @@ function assertRootExport(tree,file,declarations,names,checker){
  }
 }
 export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
+  "src/lib/storyforge-mcp/prompt-library.ts": "d9bf97b95ec7736204a12b6642a6bcf4d68cf66ff2c7c1acd8e7f0b3c80d7c37",
   "src/i18n/prompt-library-labels.ts": "596601b9b87e4e4cc80bf2a034146aece0eef993af72c3d6129f91b93e9271f2",
   "src/i18n/builtin-prompts.ts": "47383ff529032f126e040a59ec7da7639d37e4bd7d15a6ff4e46ff1e3054f520",
-  "src/stores/prompt.ts": "cff5ea2a754f7256dcb6672cc0a7f182b3052f439acd7f55c79e1a202680ec32",
+  "src/stores/prompt.ts": "ead079e40cc3e3718d4e33d4a9999337c149a95d7415228283aa53337e011592",
   "src/lib/ai/prompt-seeds.ts": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3",
   "src/lib/ai/prompt-seeds-content-methods.ts": "911a7574e68fcb6e162f88f74b47aa60985fab4ce3f9026d6ae56ad19d66ed5f",
   "src/lib/inspiration/prompt-selection-locale.ts": "e767944f22a4c26bf0003ef4339744006aa1620d5a7ffd9d481e729acc5849a6",
   "src/lib/agent/world-field-template.ts": "472985ab90a1c3c3d47766384d635da07491c1273c54ed7ebb4e7b17194a2b0a",
   "src/lib/ai/prompt-engine.ts": "02d3502716857b56bc6ac0c799205e4c2be29c3e3a59516ff1840124bfe80c95",
   "src/lib/ai/prompt-parameter-labels.ts": "275d855d42b86126e7173022deafdfa854d729bfc651c250324a1dab87dbc6a0",
-  "src/components/settings/prompt/PromptManagerPanel.tsx": "5cdcddf79d35e942232db4d32b7fac5bfa0e640a7f7d9c7a9a029597f196e60c"
+  "src/components/settings/prompt/PromptManagerPanel.tsx": "ca3d69c8c9443b96e2cd4107a3cc86cd60a5277a4685c0483aa4e20cbd42d9d3"
 }
 
 export function assertReviewedBuiltinPromptConsumers(sources){
@@ -116,7 +117,7 @@ const importerTargets={
 const expectedImporters={
  'src/lib/ai/prompt-seeds-core.ts':['src/lib/ai/prompt-seeds.ts'],
  'src/lib/ai/prompt-seeds-tools.ts':['src/lib/ai/prompt-seeds.ts'],
- 'src/lib/ai/prompt-seeds-genre-packs.ts':['src/components/settings/prompt/PromptManagerPanel.tsx','src/lib/ai/prompt-seeds.ts'],
+ 'src/lib/ai/prompt-seeds-genre-packs.ts':['src/components/settings/prompt/PromptManagerPanel.tsx','src/lib/ai/prompt-seeds.ts','src/lib/storyforge-mcp/prompt-library.ts','src/stores/prompt.ts'],
  'src/lib/ai/prompt-seeds-genre-packs-extended.ts':['src/lib/ai/prompt-seeds-genre-packs.ts'],
  'src/lib/ai/prompt-seeds-preparation.ts':['src/lib/ai/prompt-seeds.ts'],
  'src/lib/ai/prompt-seeds-craft.ts':['src/i18n/builtin-prompts.ts','src/stores/prompt.ts'],

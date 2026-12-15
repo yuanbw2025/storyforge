@@ -16,7 +16,7 @@ import {
   beginProductProductionEvolutionV1,
   type ProductProductionDetailsV1,
 } from "../product-production/service";
-import { executeProductProductionCommand } from "../product-production/commands";
+import { executeProductProductionCommand, type ProductBriefCommitV1 } from "../product-production/commands";
 import { parseProductProductionBriefV3 } from "../product-production/contracts";
 import { parseProductProductionPlanV3 } from "../product-production/plan";
 import {
@@ -28,12 +28,14 @@ import { evaluateProductRuntimeProductQualityV1 } from "../product-production/pr
 import { readMediaBlobObjectData } from "../product-production/media-blob-store";
 import { assertRecordInScope } from "../workspace/scope";
 
-export async function prepareAvgRevisionV1(input: {
+interface AvgRevisionInputV1 {
   scope: WorkspaceScope;
   productionId: number;
   expectedPreviewHash: string;
   runtimePackage: ProductRuntimePackageV1;
-}) {
+}
+
+async function inspectAvgRevisionV1(input: AvgRevisionInputV1) {
   const details = await readProductProductionDetailsV1(
     input.scope,
     input.productionId,
@@ -98,7 +100,21 @@ export async function prepareAvgRevisionV1(input: {
       },
     });
   }
-  await beginProductProductionEvolutionV1({
+  return { details, base, prior, pkg };
+}
+
+export async function prepareAvgRevisionV1(input: AvgRevisionInputV1, authority?: {
+  commandId: string;
+  expectedStateRevision: number;
+  assertCommitAuthority: () => Promise<void>;
+  briefCommit: ProductBriefCommitV1;
+}) {
+  const { details, base, prior, pkg } = await inspectAvgRevisionV1(input);
+  if (authority && details.production.stateRevision !== authority.expectedStateRevision)
+    throw new Error("制作版本已变化，请刷新后重新编辑");
+  const evolved = await beginProductProductionEvolutionV1({
+    commandId: authority && authority.commandId + ".evolve",
+    assertCommitAuthority: authority?.assertCommitAuthority,
     scope: input.scope,
     productionId: input.productionId,
     expectedStateRevision: details.production.stateRevision,
@@ -110,7 +126,9 @@ export async function prepareAvgRevisionV1(input: {
     input.productionId,
     ["avg"],
   );
-  if (!next.brief) throw new SfProjectCopyError("/source_edd0778ec6e771995487716b", "修订方案未创建");
+  if (!next.brief || next.brief.revision !== evolved.briefRevision ||
+      next.production.stateRevision !== details.production.stateRevision + 1 ||
+      next.build?.previewHash !== input.expectedPreviewHash) throw new SfProjectCopyError("/source_ea1c52355dcc9d26f7c68e6f", "修订方案未创建或已变化");
   const brief = parseProductProductionBriefV3({
     ...parseProductProductionBriefV3(next.brief.briefJson),
     avgRevision: {
@@ -137,11 +155,13 @@ export async function prepareAvgRevisionV1(input: {
     },
   });
   const receipt = await executeProductProductionCommand({
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    briefCommit: authority?.briefCommit,
     scope: input.scope,
     productionId: input.productionId,
     command: {
       type: "save-brief-revision",
-      commandId: `avg.revision.${crypto.randomUUID()}`,
+      commandId: authority?.commandId ?? `avg.revision.${crypto.randomUUID()}`,
       expectedStateRevision: next.production.stateRevision,
       parentRevision: next.brief.revision,
       brief,
@@ -158,6 +178,7 @@ export async function runAvgRevisionV1(input: {
   productionId: number;
   details: ProductProductionDetailsV1;
   brief: ProductProductionBriefV3;
+  assertMayRunTask?: () => Promise<void>;
   signal?: AbortSignal;
   onProgress?: (
     value: Awaited<ReturnType<typeof runProductProductionUntilBlockedV1>>,
@@ -259,6 +280,7 @@ export async function runAvgRevisionV1(input: {
     details.brief.briefHash,
   );
   const executor: ProductProductionTaskExecutorV1 = async (task) => {
+    await input.assertMayRunTask?.();
     const usage = {
       modelCalls: 0,
       inputTokens: 0,
@@ -377,6 +399,7 @@ export async function runAvgRevisionV1(input: {
       usage,
     };
   };
+  await input.assertMayRunTask?.();
   const projection = await runProductProductionUntilBlockedV1({
     scope: input.scope,
     productionId: input.productionId,

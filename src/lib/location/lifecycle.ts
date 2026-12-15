@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { cascadeRegisteredReferences } from '../workspace/lifecycle'
 
@@ -13,14 +14,20 @@ export async function clearImportantLocationReferences(
   locationIds: ReadonlySet<number>,
 ): Promise<number> {
   if (locationIds.size === 0) return 0
-  const entries = await db.codexEntries.where('projectId').equals(projectId).toArray()
+  const transaction = Dexie.currentTransaction
+  const table = transaction?.table(db.codexEntries.name) ?? db.codexEntries
+  const entries = await table.where('projectId').equals(projectId).toArray()
   const affected = entries.filter(entry =>
     entry.id != null &&
     entry.importantLocationId != null &&
     locationIds.has(entry.importantLocationId))
-  for (const id of locationIds) await cascadeRegisteredReferences('importantLocations', id)
+  for (const id of locationIds) {
+    const operation = cascadeRegisteredReferences('importantLocations', id, transaction ?? undefined)
+    if (transaction) await Dexie.waitFor(operation)
+    else await operation
+  }
 
   const now = Date.now()
-  for (const entry of affected) await db.codexEntries.update(entry.id!, { updatedAt: now })
+  for (const entry of affected) await table.update(entry.id!, { updatedAt: now })
   return affected.length
 }

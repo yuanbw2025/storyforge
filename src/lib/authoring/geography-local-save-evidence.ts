@@ -5,13 +5,19 @@ import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
 import { FIELD_BY_TARGET } from '../registry/field-registry'
 import { readOwnedRows } from '../workspace/scope'
 import { resolveHistoryWorkAuthorScopeV1 } from '../workspace/ownership'
+import { parseGeographyLocationsV1 } from './geography-tree'
 
 export type GeographyFormRecordV1 = Geography & { worldId?: number; ragDocumentId?: string }
 export type GeographyFormFieldV1 = 'overview' | 'locations'
+export interface GeographyFormWriteAuthorityV1 {
+  assertMayCommit: (transaction: Transaction) => Promise<void>
+  record: (written: GeographyFormRecordV1, transaction: Transaction) => Promise<void>
+}
 /** A form may save both existing fields atomically. This is not an AI write contract. */
 export interface GeographyFormSaveV1 {
   kind: 'geography-form-save-v1'
   expected: GeographyFormRecordV1 | null
+  authority?: GeographyFormWriteAuthorityV1
 }
 export function geographyFormRequestV1(data: Record<string, unknown>, scope: WorkspaceScope) {
   const fields = Object.keys(data).filter(key => key !== 'projectId' && key !== 'worldGroupId')
@@ -19,12 +25,7 @@ export function geographyFormRequestV1(data: Record<string, unknown>, scope: Wor
     || fields.some(field => !['overview', 'locations'].includes(field) || !(FIELD_BY_TARGET.get('geographies') ?? []).some(spec => spec.field === field && !spec.adoptionPolicy) || typeof data[field] !== 'string')
     || (data.worldGroupId != null && (!Number.isSafeInteger(data.worldGroupId) || Number(data.worldGroupId) < 1)))
     throw new SfProjectCopyError("/source_554cf43fb47c1a58365a6e76", '地理保存字段或作用域凭据无效。')
-  if (fields.includes('locations')) {
-    let rows: unknown
-    try { rows = JSON.parse(data.locations as string) } catch { throw new SfProjectCopyError("/source_3a70770932af4dc834af6762", '地点原文格式异常，输入已保留。') }
-    if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== 'object' || typeof row.id !== 'string' || typeof row.name !== 'string')
-      || new Set(rows.map(row => row.id)).size !== rows.length) throw new SfProjectCopyError("/source_1f0dfd8e09ef890a3b6d256c", '地点记录格式异常，输入已保留。')
-  }
+  if (fields.includes('locations')) parseGeographyLocationsV1(data.locations as string)
   return fields as GeographyFormFieldV1[]
 }
 export function assertGeographyFormIdentityV1(row: GeographyFormRecordV1, scope: WorkspaceScope, groupId: number | null) {
@@ -33,17 +34,20 @@ export function assertGeographyFormIdentityV1(row: GeographyFormRecordV1, scope:
     throw new SfProjectCopyError("/source_0e81336ce26cddeab085016d", '地理记录身份或分区已变化，输入已保留。')
 }
 export async function assertGeographyFormExpectedV1(row: GeographyFormRecordV1 | null, scope: WorkspaceScope, groupId: number | null,
-  expected: GeographyFormRecordV1 | null, fields: GeographyFormFieldV1[], transaction: Transaction) {
+  proof: GeographyFormSaveV1, fields: GeographyFormFieldV1[], transaction: Transaction) {
   await resolveHistoryWorkAuthorScopeV1(scope, transaction)
   const [project, work] = await Promise.all([
     transaction.table<Project, number>('projects').get(scope.projectId), transaction.table<Work, number>('works').get(scope.workId),
   ])
-  if (project?.workspacePurpose !== 'independent-work' || work?.kind !== 'novel' || work.novelProfile !== 'long')
+  const longform = project?.workspacePurpose === 'independent-work' && work?.kind === 'novel' && work.novelProfile === 'long'
+  if (!longform && !(proof.authority && project?.workspacePurpose === 'world-engine'))
     throw new SfProjectCopyError("/source_4f20b52f05448e6a2aebcc91", '地理本机保存确认仅开放独立长篇。')
+  const { expected } = proof
+  const reviewedFields: GeographyFormFieldV1[] = proof.authority ? ['overview', 'locations'] : fields
   if (row) assertGeographyFormIdentityV1(row, scope, groupId)
   if (expected) assertGeographyFormIdentityV1(expected, scope, groupId)
   if ((row?.id ?? null) !== (expected?.id ?? null) || (row?.ragDocumentId ?? null) !== (expected?.ragDocumentId ?? null)
-    || fields.some(field => row?.[field] !== expected?.[field])) throw new SfProjectCopyError("/source_71351928908a2dc712adb0db", '地理字段已被修改，当前输入已保留；请核对后重新读取。')
+    || reviewedFields.some(field => row?.[field] !== expected?.[field])) throw new SfProjectCopyError("/source_71351928908a2dc712adb0db", '地理字段已被修改，当前输入已保留；请核对后重新读取。')
 }
 export function assertGeographyFormWrittenV1(row: GeographyFormRecordV1 | undefined, scope: WorkspaceScope, groupId: number | null,
   expected: GeographyFormRecordV1 | null, data: Record<string, unknown>, fields: GeographyFormFieldV1[]) {

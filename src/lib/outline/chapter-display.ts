@@ -18,6 +18,19 @@ export function resolveChapterDisplayMeta(
   }
 }
 
+export function editorChapterWorldGroup(multiWorld: boolean | undefined, outline: OutlineNode | null | undefined, nodes: OutlineNode[]) {
+  if (!multiWorld) return null
+  let current = outline
+  const seen = new Set<number>()
+  while (current?.id != null && !seen.has(current.id)) {
+    if (current.worldGroupId != null) return current.worldGroupId
+    seen.add(current.id)
+    const parentId = current.parentId
+    current = parentId == null ? undefined : nodes.find(node => node.id === parentId)
+  }
+  return null
+}
+
 function resolveOutlineChapterOrdinal(target: OutlineNode, outlineNodes: OutlineNode[]): number | null {
   if (target.id == null || target.type !== 'chapter') return null
 

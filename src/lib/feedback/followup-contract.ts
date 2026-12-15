@@ -24,7 +24,10 @@ export const feedbackRecordSchema = z.object({
   failures: z.number().int().nonnegative().max(5), nextCheckAt: z.number().finite().nonnegative(),
 }).strict()
 export type FeedbackRecord = z.infer<typeof feedbackRecordSchema>
-export const feedbackStoreSchema = z.object({ version: z.literal(1), entries: z.array(feedbackRecordSchema).max(50) }).strict()
+const feedbackRevocationSchema = z.object({ id: z.string().uuid(), revokedAt: z.number().int().nonnegative() }).strict()
+export type FeedbackRevocation = z.infer<typeof feedbackRevocationSchema>
+export const feedbackStoreSchema = z.object({ version: z.literal(1), entries: z.array(feedbackRecordSchema).max(50),
+  revocations: z.array(feedbackRevocationSchema).max(50).optional() }).strict()
 const stageKeys: Record<FeedbackProgress['stage'], ClientFeedbackKey> = {
   accepted: 'stageAccepted', investigating: 'stageInvestigating', 'needs-evidence': 'stageNeedsEvidence',
   planned: 'stagePlanned', merged: 'stageMerged', verifying: 'stageVerifying', released: 'stageReleased',

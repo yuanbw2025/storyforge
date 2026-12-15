@@ -217,6 +217,7 @@ export interface ReferenceAnalysisSource {
   workId: number
   filename: string
   fileHash: string
+  admission?: { uid: string; sha256: string }
   /** New streamed originals preserve exact UTF-16 code units in local Blobs. */
   sourceStorageV1?: 'utf16le-blob-chunks' | 'json-utf8-blob-chunks'
   chunks: Array<{

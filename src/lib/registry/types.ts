@@ -1,13 +1,14 @@
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
 /** 三注册表的当前共享类型；实际表数据只在 project-tables.ts 登记。 */
-import type { Table } from 'dexie'
+import type { Table, Transaction } from 'dexie'
 import type { AIProvider } from '../types/ai'
 import type { ContextLayer, ContextSegment } from '../ai/context-budget'
 import type { PreparedContinuityContext } from '../ai/chapter-memory/continuity-context'
 import type { InspirationResultMode } from '../types/inspiration-workspace'
 import type { RagAnnotationTargetSelectionV1, RagSelectionTraceCollector } from '../types/rag-library'
 import type { WorkspaceScope, WorldOwnerScope } from '../types/world-ownership'
+import type { WorkCoverCommitAuthorityV1 } from '../work-cover/types'
 import type { HistoryAuthorPartitionV1, HistoryTextPatchV1 } from '../types/history'
 import type { NarrativeDomainFieldsV1 } from '../types/narrative-domain'
 import type {
@@ -388,8 +389,8 @@ export interface ExactArtifactRootSpecV1 {
 }
 
 export interface TableSpec<T = any> {
-  /** Dexie 表对象(可直接操作) */
-  table: Table<T, number>
+  /** Dexie 表对象，主键以各表声明的 schema 为准。 */
+  table: Table<T>
   /** 表名(与 db 实例属性名一致) */
   name: string
   /** 归属方式 */
@@ -604,8 +605,8 @@ export interface AdoptInput {
   historyTextBaseline?: { recordId: number | null; overview: string; eraSystem: string }
   /** NW-1C: author-selected durable candidate. Payload is loaded from verified
    * ledger state; caller-provided fields are never trusted on this route. */
-  narrativeCandidate?: { runId: number; candidateHash: string }
-  workCoverAdoption?: { draftId: number; operationKey: string }
+  narrativeCandidate?: { runId: number; candidateHash: string; assertCommitAuthority?: (transaction: Transaction) => Promise<void> }
+  workCoverAdoption?: { draftId: number; operationKey: string; assertCommitAuthority?: WorkCoverCommitAuthorityV1 }
   /** Author-operated, registry-allowlisted exact text edits; never set from model payloads. */
   preserveAuthorText?: boolean
   extensionSnapshot?: import('../extensions/types').ExtensionRegistrySnapshot
@@ -625,9 +626,14 @@ export interface AdoptInput {
     textNormalizationVersion: string
     /** Optional exact HTML guard for range edits where formatting changes matter. */
     expectedContentHash?: string
+    /** Bind a reviewed chapter edit to the same transaction as its CAS write. */
+    assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+    authorityTables?: readonly Table[]
   } | {
     /** HARNESS-66: exact CAS for one FIELD_REGISTRY-governed record field. */
     kind: 'record-field-value-hash'
+    /** Called before commit. Reference-derived writes also pass the exact source transaction. */
+    assertCommitAuthority?: (transaction?: Transaction) => void | Promise<void>
     field: string
     expectedHash: string
   } | {
@@ -635,6 +641,7 @@ export interface AdoptInput {
     kind: 'record-fields-value-hash'
     fields: readonly string[]
     expectedHash: string
+    assertCommitAuthority?: () => Promise<void>
   }
   target: string
   data: Record<string, unknown> | Record<string, unknown>[]
@@ -713,6 +720,7 @@ export interface AssembleContextInput {
   scope?: WorkspaceScope
   /** Explicit world target. null is a valid explicit single-world/global target. */
   worldGroupId?: number | null
+  worldviewProjection?: 'geography-concept-map'
   /** HARNESS-70: trusted target category for the registered Codex extraction baseline. */
   codexCategoryId?: number
   /** Same-Run verified draft predecessors; the registered reader verifies

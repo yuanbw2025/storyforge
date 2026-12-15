@@ -242,7 +242,8 @@ async function assertFirstPending(scope: WorkspaceScope, snapshot: AgentRunSnaps
 export async function generateTtrpgOpenAuthoringDesignCandidateV1(input: {
   scope: WorkspaceScope; revision: number; request: unknown; aiConfig?: AIConfig; signal?: AbortSignal
   runAI?: (messages: ChatMessage[], signal?: AbortSignal) => Promise<string>
-  onPrepared?: (runId: number) => void
+  onPrepared?: (runId: number) => void | Promise<void>
+  assertModelAuthority?: (config: AIConfig) => Promise<void>
 }): Promise<TtrpgOpenAuthoringDesignCandidateV1> {
   const locale = getLang()
   assertCurrentProductEntryV1('upper.ttrpg')
@@ -300,7 +301,7 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
   } })
   let transportResult: ChatResult | undefined
   try {
-    input.onPrepared?.(snapshot.run.id)
+    await input.onPrepared?.(snapshot.run.id)
     await assertFirstPending(input.scope, snapshot)
     assertCurrentProductEntryV1('upper.ttrpg')
     snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: STEP })
@@ -330,6 +331,7 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
     await assertTtrpgOpenAuthoringDesignSourceCurrentV1(source)
     if (input.signal?.aborted) throw input.signal.reason ?? new SfProjectCopyError("/source_f6952bb2c54f242c1ca17ad8", '请求已取消，尚未发送')
     await assertFirstPending(input.scope, snapshot)
+    if (resolved && input.assertModelAuthority) await input.assertModelAuthority(resolved.config)
     snapshot = await append(input.scope, snapshot, 'model.requested', { stepId: STEP, attempt: 1, bindingHash: requestBindingHash })
     const result: ChatResult = {}, started = Date.now()
     transportResult = result

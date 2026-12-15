@@ -127,7 +127,7 @@ describe('TTRPG-3M · durable campaign proposal Harness', () => {
       sourceWorldContentHash: owned.release.contentHash,
       title: '潮门失踪案', background: '作者冻结的旧背景', coreConflict: '作者冻结的旧冲突',
       opening: '作者冻结的旧开场', structure: 'node-based',
-      sourceRefs: [requiredSourceRef],
+      sourceRefs: [`world:${catalog.worldReference.referenceHash}`],
     })
     prior.selection.sectionSources.fronts = 'proposal.faction-pressure'
     prior.selection.lockedSections = ['fronts']
@@ -153,6 +153,7 @@ describe('TTRPG-3M · durable campaign proposal Harness', () => {
       expect(proposal.frontConcepts).toEqual(prior.proposals[index].frontConcepts)
       expect(proposal.endingConcepts).toEqual(prior.proposals[index].endingConcepts)
       expect(proposal.secretConcepts).not.toEqual(prior.proposals[index].secretConcepts)
+      expect(proposal.sourceRefs).toEqual([requiredSourceRef])
     })
     const frontDonor = generated.design.proposals.find(proposal => (
       proposal.proposalKey === generated.design.selection.sectionSources.fronts

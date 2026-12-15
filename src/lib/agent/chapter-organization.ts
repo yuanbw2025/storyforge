@@ -2,6 +2,7 @@ import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { readChapterOrganizationInstructionLocaleV1, type ChapterOrganizationInstructionLanguageV1 } from '../../i18n/chapter-organization-instructions'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { normalizeChapterText, hashChapterText } from '../ai/chapter-memory/text-normalization'
 import { CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, CHAPTER_ORGANIZATION_MODEL_ARRAYS_V1, resolveChapterOrganizationModelEvidenceV1 } from './chapter-organization-model'
@@ -33,15 +34,18 @@ import type {
   ChatMessage,
   Foreshadow,
   ForeshadowStatus,
+  Chapter,
   StateDiffItem,
   StoryArc,
+  WorkspaceScope,
 } from '../types'
 import { parseAgentEventPayload } from '../types'
 import {
   AgentTeamBudgetTracker,
   type AgentTeamBudgetEvidence,
 } from './team-budget'
-import { adopt, replaceAdoptedCollection } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1, replaceAdoptedCollection } from '../registry/adopt'
+import { adoptFactCandidates } from '../fact-ledger/fact-ledger'
 import { useStateCardStore } from '../../stores/state-card'
 import { useFactLedgerStore } from '../../stores/fact-ledger'
 import { useItemLedgerStore } from '../../stores/item-ledger'
@@ -52,9 +56,14 @@ import { useForeshadowStore } from '../../stores/foreshadow'
 import { syncRelationToCharacterFields } from '../relations/relationship-summary'
 import {
   assertRecordInScope,
+  assertLifecycleRecordInTransactionV1,
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
+  resolveScope,
   resolveScopeLike,
+  scopeTransactionTables,
   stampNewRecord,
 } from '../workspace/scope'
 import {
@@ -63,7 +72,7 @@ import {
   type StorylineAnalysisCandidates,
 } from '../storyline/storyline-progress'
 import { htmlToPlainText } from '../utils/html'
-import { hashCanonicalValue } from './run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1, hashTextInTransactionV1 } from './run/hash'
 
 export const CHAPTER_ORGANIZATION_VERSION = 1
 export const CHAPTER_ORGANIZATION_PAYLOAD_TYPE = 'chapter-organization'
@@ -132,6 +141,27 @@ export interface ChapterOrganizationCandidate {
   budget: AgentTeamBudgetEvidence
   /** H5 durable Harness evidence; absent only for explicitly manual organization. */
   durable?: ChapterOrganizationDurableEvidence
+  /** Original node author decision, stored with the native organization event. */
+  nodeDecision?: ChapterOrganizationNodeDecisionV1
+  authorDecision?: ChapterOrganizationDecisionV1
+}
+
+export interface ChapterOrganizationDecisionV1 {
+  operationId: string
+  attemptOperationId: string
+  selection: ChapterOrganizationSelection
+  written: Partial<Record<ChapterOrganizationDomain, number>>
+  applied: boolean
+}
+
+export interface ChapterOrganizationNodeDecisionV1 {
+  flowId: number
+  runId: number
+  nodeId: string
+  candidateHash: string
+  operationId: string
+  inFlight: ChapterOrganizationDomain | null
+  written: Partial<Record<ChapterOrganizationDomain, number>>
 }
 
 export interface ChapterOrganizationDurableEvidence {
@@ -522,12 +552,12 @@ function isChapterOrganizationCandidate(value: unknown): value is ChapterOrganiz
 
 export async function persistChapterOrganizationCandidate(
   candidate: ChapterOrganizationCandidate,
-  options: { durable?: ChapterOrganizationDurableEvidence } = {},
+  options: { durable?: ChapterOrganizationDurableEvidence; scope?: WorkspaceScope } = {},
 ): Promise<ChapterOrganizationRun> {
   const storedCandidate = options.durable
     ? { ...candidate, durable: options.durable }
     : candidate
-  const scope = await resolveScopeLike(candidate.projectId)
+  const scope = await resolveScopeLike(options.scope ?? candidate.projectId)
   const chapter = await db.chapters.get(candidate.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
     throw new SfProjectCopyError("/source_11ce8cbc2ddf2e192387769c", '整理本章候选的章节不存在或不属于当前作品。')
@@ -566,18 +596,22 @@ export async function persistChapterOrganizationCandidate(
 export async function readLatestChapterOrganizationRun(input: {
   projectId: number
   chapterId: number
+  runId?: number
+  scope?: WorkspaceScope
+  durableStepId?: string
 }): Promise<ChapterOrganizationRun | null> {
-  const scope = await resolveReadScopeLike(input.projectId)
+  const scope = await resolveReadScopeLike(input.scope ?? input.projectId)
   const chapter = await db.chapters.get(input.chapterId)
   if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) return null
   const events = await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' })
   const matches = events
-    .filter(event => event.kind === 'candidate')
+    .filter(event => event.kind === 'candidate' && (input.runId === undefined || event.durableRunId === input.runId))
     .map(event => ({ event, candidate: parseAgentEventPayload<unknown>(event, null) }))
     .filter((row): row is { event: AgentEvent; candidate: ChapterOrganizationCandidate } => (
       isChapterOrganizationCandidate(row.candidate)
       && row.candidate.projectId === input.projectId
       && row.candidate.chapterId === input.chapterId
+      && (input.durableStepId === undefined || row.candidate.durable?.stepId === input.durableStepId)
     ))
     .sort((left, right) => right.event.createdAt - left.event.createdAt)
   const latest = matches[0]
@@ -588,10 +622,26 @@ export async function readLatestChapterOrganizationRun(input: {
     : null
 }
 
+export async function readChapterOrganizationNodeDecisionV1(scope: WorkspaceScope,
+  matches: (decision: ChapterOrganizationNodeDecisionV1) => boolean): Promise<ChapterOrganizationRun | undefined> {
+  const events = await readOwnedRows<AgentEvent>(scope, 'agentEvents', { owner: 'work' })
+  for (const event of events) {
+    if (event.kind !== 'candidate') continue
+    const candidate = parseAgentEventPayload<unknown>(event, null)
+    if (!isChapterOrganizationCandidate(candidate) || !candidate.nodeDecision || !matches(candidate.nodeDecision)) continue
+    const conversation = await db.agentConversations.get(event.conversationId)
+    if (conversation?.purpose === 'chapter.organization' && await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })) {
+      return { event, conversation, candidate }
+    }
+  }
+}
+
 export async function updateChapterOrganizationRun(input: {
   run: ChapterOrganizationRun
   candidate: ChapterOrganizationCandidate
   confirmation?: unknown
+  scope?: WorkspaceScope
+  transaction?: Transaction
 }): Promise<ChapterOrganizationRun> {
   if (
     input.run.event.id == null
@@ -601,28 +651,30 @@ export async function updateChapterOrganizationRun(input: {
   ) {
     throw new SfProjectCopyError("/source_2f2e35d15c3b064623ba76f6", '整理本章运行记录不存在或范围不匹配。')
   }
-  const scope = await resolveScopeLike(input.candidate.projectId)
-  const [chapter, event, conversation] = await Promise.all([
-    db.chapters.get(input.candidate.chapterId),
-    db.agentEvents.get(input.run.event.id),
-    db.agentConversations.get(input.run.conversation.id),
-  ])
-  if (
-    !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })
-    || !await assertRecordInScope(scope, 'agentEvents', event, { owner: 'work' })
-    || !await assertRecordInScope(scope, 'agentConversations', conversation, { owner: 'work' })
-    || event?.conversationId !== conversation?.id
-  ) {
-    throw new SfProjectCopyError("/source_454aba2054b886e557e5071d", '整理本章运行记录不存在或不属于当前作品。')
-  }
+  const scope = input.transaction ? await resolveScope({ scope: input.scope }, input.transaction)
+    : await resolveScopeLike(input.scope ?? input.candidate.projectId)
   const now = Date.now()
-  return db.transaction('rw', db.agentConversations, db.agentEvents, async () => {
-    await db.agentEvents.update(input.run.event.id!, {
+  const persist = async (transaction: Transaction) => {
+    const events = transaction.table<AgentEvent, number>(db.agentEvents.name)
+    const conversations = transaction.table<AgentConversation, number>(db.agentConversations.name)
+    const [chapter, event, conversation] = await Dexie.Promise.all([
+      transaction.table<Chapter, number>(db.chapters.name).get(input.candidate.chapterId),
+      events.get(input.run.event.id!), conversations.get(input.run.conversation.id!),
+    ] as const)
+    if (!await assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'chapters', chapter, { owner: 'work' })
+      || !await assertLifecycleRecordInTransactionV1(transaction, scope, 'agentEvents', event, { owner: 'work' })
+      || !await assertLifecycleRecordInTransactionV1(transaction, scope, 'agentConversations', conversation, { owner: 'work' })
+      || !event || event.conversationId !== conversation?.id) {
+      throw new SfProjectCopyError("/source_454aba2054b886e557e5071d", '整理本章运行记录不存在或不属于当前作品。')
+    }
+    if (event.payload !== input.run.event.payload) throw new Error('整理本章的候选或作者决定已变化。')
+    const updated = await events.update(input.run.event.id!, {
       content: summarizeChapterOrganizationCandidate(input.candidate),
       payload: JSON.stringify(input.candidate),
     })
+    if (updated !== 1) throw new Error('整理本章候选未能保存。')
     if (input.confirmation != null) {
-      const rows = await db.agentEvents
+      const rows = await events
         .where('conversationId')
         .equals(input.run.conversation.id!)
         .toArray()
@@ -635,9 +687,9 @@ export async function updateChapterOrganizationRun(input: {
         payload: JSON.stringify(input.confirmation),
         createdAt: now,
       }, { owner: 'work' }) as AgentEvent
-      await db.agentEvents.add(confirmationEvent)
+      await events.add(confirmationEvent)
     }
-    await db.agentConversations.update(input.run.conversation.id!, { updatedAt: now })
+    if (await conversations.update(input.run.conversation.id!, { updatedAt: now }) !== 1) throw new Error('整理本章归档未能保存。')
     return {
       conversation: { ...input.run.conversation, updatedAt: now },
       event: {
@@ -647,13 +699,16 @@ export async function updateChapterOrganizationRun(input: {
       },
       candidate: input.candidate,
     }
-  })
+  }
+  return input.transaction ? persist(input.transaction)
+    : db.transaction('rw', scopeTransactionTables(db.agentConversations, db.agentEvents, db.chapters), persist)
 }
 
 export async function isChapterOrganizationCurrent(
   candidate: ChapterOrganizationCandidate,
+  scopeInput?: WorkspaceScope,
 ): Promise<boolean> {
-  const scope = await resolveReadScopeLike(candidate.projectId)
+  const scope = await resolveReadScopeLike(scopeInput ?? candidate.projectId)
   const chapter = await db.chapters.get(candidate.chapterId)
   return Boolean(
     chapter
@@ -714,11 +769,40 @@ function nextEchoChapterIds(current: Foreshadow, chapterId: number): string {
  * 作者确认后的正式写回。每个领域独立落库和记账；失败不会被伪装为整批成功。
  * 调用前必须通过正文 hash 守卫。
  */
-export async function adoptChapterOrganizationSelection(input: {
+interface ChapterOrganizationAdoptionInput {
   run: ChapterOrganizationRun
   selection: ChapterOrganizationSelection
-}): Promise<ChapterOrganizationAdoptionResult> {
-  if (!await isChapterOrganizationCurrent(input.run.candidate)) {
+  authority?: { operationId: string; assertMayWrite: () => Promise<void>; scope?: WorkspaceScope; checkpointNodeDecision?: true
+    transactionalDecision?: { attemptOperationId: string; assertMayCommit: (transaction: Transaction, domain?: ChapterOrganizationDomain) => Promise<void> } }
+}
+
+export const CHAPTER_ORGANIZATION_DOMAIN_TARGETS_V1: Record<ChapterOrganizationDomain, readonly string[]> = {
+  state: ['stateCards'], facts: ['temporalFacts'], inventory: ['itemLedger'], timeline: ['storyTimelineEvents'],
+  relations: ['characterRelations', 'characters'], foreshadows: ['foreshadows'],
+  storyline: ['storylineProgress', 'storylineCrossings', 'storyArcs'],
+}
+
+export async function adoptChapterOrganizationSelection(input: ChapterOrganizationAdoptionInput): Promise<ChapterOrganizationAdoptionResult> {
+  const { candidate, event } = input.run
+  const locks = globalThis.navigator?.locks
+  const execute = () => applyChapterOrganizationSelection(input)
+  if (!locks?.request || event.id == null) return execute()
+  return await locks.request(`storyforge:chapter-organization:${db.name}:${candidate.projectId}:${event.id}`, { ifAvailable: true }, lock => {
+    if (!lock) throw new Error('这个整理候选正在另一个窗口采纳。')
+    return execute()
+  })
+}
+
+async function applyChapterOrganizationSelection(input: ChapterOrganizationAdoptionInput): Promise<ChapterOrganizationAdoptionResult> {
+  const { authority } = input
+  const { nodeDecision, authorDecision } = input.run.candidate
+  const direct = authority?.transactionalDecision
+  if (nodeDecision && (!authority?.checkpointNodeDecision || nodeDecision.inFlight)) throw new Error('原节点整理必须从已核验的领域断点继续。')
+  if (authorDecision && (!direct || authorDecision.operationId !== authority?.operationId
+    || JSON.stringify(authorDecision.selection) !== JSON.stringify(input.selection))) throw new Error('请从原作者采纳决定续接这批整理候选。')
+  const observed = input.run.event.id == null ? undefined : await db.agentEvents.get(input.run.event.id)
+  if (!observed || observed.payload !== input.run.event.payload) throw new Error('整理本章的候选或作者决定已变化。')
+  if (!await isChapterOrganizationCurrent(input.run.candidate, authority?.scope)) {
     throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
   }
   const candidate: ChapterOrganizationCandidate = {
@@ -726,7 +810,7 @@ export async function adoptChapterOrganizationSelection(input: {
     domainStatus: { ...input.run.candidate.domainStatus },
     domainErrors: { ...input.run.candidate.domainErrors },
   }
-  const workspaceScope = await resolveScopeLike(candidate.projectId)
+  const workspaceScope = await resolveScopeLike(authority?.scope ?? candidate.projectId)
   const sourceChapter = await db.chapters.get(candidate.chapterId)
   if (
     !await assertRecordInScope(workspaceScope, 'chapters', sourceChapter, { owner: 'work' })
@@ -742,12 +826,49 @@ export async function adoptChapterOrganizationSelection(input: {
     relations: 0,
     foreshadows: 0,
     storyline: 0,
+    ...nodeDecision?.written,
+    ...authorDecision?.written,
+  }
+  let currentRun = input.run
+  const checkpoint = async (inFlight: ChapterOrganizationDomain | null) => {
+    if (!nodeDecision) return
+    candidate.nodeDecision = { ...nodeDecision, inFlight, written: { ...written } }
+    currentRun = await updateChapterOrganizationRun({ run: currentRun, candidate, scope: workspaceScope })
+  }
+  const transact = <T>(action: (transaction: Transaction) => Promise<T>, domain?: ChapterOrganizationDomain) => {
+    const tables = domain ? CHAPTER_ORGANIZATION_DOMAIN_TARGETS_V1[domain]
+      .flatMap(target => adoptionTransactionTablesV1(target, undefined, { callerOwned: true })) : []
+    return db.transaction('rw', scopeTransactionTables(db.agentEvents, db.agentConversations, db.agentRuns,
+      db.chapters, db.characters, ...tables), async transaction => {
+      const [saved, chapter] = await Dexie.Promise.all([
+        transaction.table<AgentEvent, number>(db.agentEvents.name).get(currentRun.event.id!),
+        transaction.table<Chapter, number>(db.chapters.name).get(candidate.chapterId),
+      ] as const)
+      await direct!.assertMayCommit(transaction, domain)
+      if (!saved || saved.payload !== currentRun.event.payload || saved.conversationId !== currentRun.conversation.id
+        || !await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, 'chapters', chapter, { owner: 'work' })
+        || hashTextInTransactionV1(normalizeChapterText(chapter?.content ?? '')) !== candidate.sourceTextHash) throw new Error('整理本章候选或来源正文已变化。')
+      const result = await Dexie.Promise.resolve().then(() => action(transaction))
+      await direct!.assertMayCommit(transaction)
+      return result
+    })
+  }
+  const saveDecision = (transaction: Transaction, applied: boolean, confirmation?: unknown) => {
+    candidate.authorSelection = input.selection
+    candidate.authorDecision = { operationId: authority!.operationId, attemptOperationId: direct!.attemptOperationId,
+      selection: input.selection, written: { ...written }, applied }
+    return updateChapterOrganizationRun({ run: currentRun, candidate, confirmation, scope: workspaceScope, transaction })
+  }
+  if (direct) {
+    currentRun = await transact(transaction => saveDecision(transaction, authorDecision?.applied ?? false))
+    if (authorDecision?.applied) return { run: currentRun, written }
   }
 
   const applyDomain = async (
     domain: ChapterOrganizationDomain,
     count: number,
-    action: () => Promise<number>,
+    action: (transaction?: Transaction) => Promise<number>,
+    refresh?: () => Promise<void>,
   ) => {
     // A retry after a recorded partial adoption only retries failed/pending
     // domains. Collection replacement and state updates are otherwise liable
@@ -758,36 +879,70 @@ export async function adoptChapterOrganizationSelection(input: {
       delete candidate.domainErrors[domain]
       return
     }
+    if (direct) {
+      const previousCount = written[domain]
+      try {
+        await authority!.assertMayWrite()
+        currentRun = await transact(async transaction => {
+          written[domain] = await action(transaction)
+          candidate.domainStatus[domain] = 'adopted'
+          delete candidate.domainErrors[domain]
+          return saveDecision(transaction, false)
+        }, domain)
+      } catch (error) {
+        written[domain] = previousCount
+        candidate.domainStatus[domain] = 'failed'
+        candidate.domainErrors[domain] = error instanceof Error ? error.message : '未知写入错误'
+        await authority!.assertMayWrite()
+        currentRun = await transact(transaction => saveDecision(transaction, false))
+      } finally {
+        await refresh?.().catch(error => console.warn('[ChapterOrganization] 采纳后的视图刷新失败:', error))
+      }
+      return
+    }
+    if (nodeDecision) {
+      await authority?.assertMayWrite()
+      await checkpoint(domain)
+    }
     try {
+      if (!nodeDecision) await authority?.assertMayWrite()
       written[domain] = await action()
+      await refresh?.()
       candidate.domainStatus[domain] = 'adopted'
       delete candidate.domainErrors[domain]
     } catch (error) {
       candidate.domainStatus[domain] = 'failed'
       candidate.domainErrors[domain] = error instanceof Error ? error.message : '未知写入错误'
+      if (nodeDecision) {
+        await checkpoint(domain)
+        throw error
+      }
     }
+    if (nodeDecision) await checkpoint(null)
   }
 
   const states = selectedAt(candidate.stateDiffs, input.selection.stateDiffs)
-  await applyDomain('state', states.length, async () => {
-    await useStateCardStore.getState().loadAll(workspaceScope)
-    await useStateCardStore.getState().applyDiffs(workspaceScope, states, candidate.chapterId)
+  await applyDomain('state', states.length, async transaction => {
+    if (!transaction) await useStateCardStore.getState().loadAll(workspaceScope)
+    await useStateCardStore.getState().applyDiffs(workspaceScope, states, candidate.chapterId, transaction)
     return states.length
-  })
+  }, direct ? () => useStateCardStore.getState().loadAll(workspaceScope) : undefined)
 
   const facts = selectedAt(candidate.facts, input.selection.facts)
-  await applyDomain('facts', facts.length, async () => (
-    useFactLedgerStore.getState().adopt({
+  await applyDomain('facts', facts.length, async transaction => {
+    const args = {
       projectId: candidate.projectId,
       scope: workspaceScope,
       sourceChapterId: candidate.chapterId,
       worldGroupId: candidate.worldGroupId,
       candidates: facts,
-    })
-  ))
+    }
+    return transaction ? (await adoptFactCandidates(args, { transaction, async record() {} })).written
+      : useFactLedgerStore.getState().adopt(args)
+  }, direct ? () => useFactLedgerStore.getState().load(workspaceScope.projectId) : undefined)
 
   const inventory = selectedAt(candidate.inventoryEvents, input.selection.inventoryEvents)
-  await applyDomain('inventory', inventory.length, async () => {
+  await applyDomain('inventory', inventory.length, async transaction => {
     const result = await replaceAdoptedCollection({
       projectId: candidate.projectId,
       workspaceScope,
@@ -802,13 +957,12 @@ export async function adoptChapterOrganizationSelection(input: {
         chapterTitle: candidate.chapterTitle,
         note: event.note,
       })),
-    })
-    await useItemLedgerStore.getState().loadAll(workspaceScope)
+    }, transaction)
     return result.written.length
-  })
+  }, () => useItemLedgerStore.getState().loadAll(workspaceScope))
 
   const storyEvents = selectedAt(candidate.storyEvents, input.selection.storyEvents)
-  await applyDomain('timeline', storyEvents.length, async () => {
+  await applyDomain('timeline', storyEvents.length, async transaction => {
     const result = await replaceAdoptedCollection({
       projectId: candidate.projectId,
       workspaceScope,
@@ -823,13 +977,12 @@ export async function adoptChapterOrganizationSelection(input: {
         chapterTitle: candidate.chapterTitle,
         order,
       })),
-    })
-    await useStoryTimelineStore.getState().loadAll(workspaceScope)
+    }, transaction)
     return result.written.length
-  })
+  }, () => useStoryTimelineStore.getState().loadAll(workspaceScope))
 
   const relations = selectedAt(candidate.relations, input.selection.relations)
-  await applyDomain('relations', relations.length, async () => {
+  await applyDomain('relations', relations.length, async transaction => {
     const result = await adopt({
       projectId: candidate.projectId,
       scope: workspaceScope,
@@ -843,10 +996,12 @@ export async function adoptChapterOrganizationSelection(input: {
         description: relation.description,
         isBidirectional: relation.bidirectional,
       })),
-    })
+    }, transaction && { transaction, bindCharacterRelationshipsTransaction: true })
     const [characters, currentRelations] = await Promise.all([
-      readOwnedRows<Character>(workspaceScope, 'characters', { owner: 'world' }),
-      readOwnedRows<CharacterRelation>(workspaceScope, 'characterRelations', { owner: 'world' }),
+      transaction ? readWorkContentRevisionRowsInTransactionV1<Character>(transaction, workspaceScope, 'characters', { owner: 'world' })
+        : readOwnedRows<Character>(workspaceScope, 'characters', { owner: 'world' }),
+      transaction ? readWorkContentRevisionRowsInTransactionV1<CharacterRelation>(transaction, workspaceScope, 'characterRelations', { owner: 'world' })
+        : readOwnedRows<CharacterRelation>(workspaceScope, 'characterRelations', { owner: 'world' }),
     ])
     for (const selected of relations) {
       const relation = currentRelations.find(current => (
@@ -868,24 +1023,27 @@ export async function adoptChapterOrganizationSelection(input: {
           scope: workspaceScope,
           relation,
           characters,
-        })
+        }, transaction)
       }
     }
+    return result.written.length
+  }, async () => {
     await useCharacterRelationStore.getState().loadAll(workspaceScope)
     await useCharacterStore.getState().loadAll(workspaceScope)
-    return result.written.length
   })
 
   const foreshadowUpdates = selectedAt(candidate.foreshadowUpdates, input.selection.foreshadowUpdates)
-  await applyDomain('foreshadows', foreshadowUpdates.length, async () => {
-    const currentRows = await db.foreshadows.bulkGet(
+  await applyDomain('foreshadows', foreshadowUpdates.length, async transaction => {
+    const foreshadows = transaction?.table<Foreshadow, number>(db.foreshadows.name) ?? db.foreshadows
+    const currentRows = await foreshadows.bulkGet(
       foreshadowUpdates.map(update => update.foreshadowId),
     )
     for (const [index, update] of foreshadowUpdates.entries()) {
       const current = currentRows[index]
       if (
         !current
-        || !await assertRecordInScope(workspaceScope, 'foreshadows', current, { owner: 'work' })
+        || !(transaction ? await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, 'foreshadows', current, { owner: 'work' })
+          : await assertRecordInScope(workspaceScope, 'foreshadows', current, { owner: 'work' }))
         || current.status !== update.fromStatus
         || !FORESHADOW_TRANSITIONS[current.status].includes(update.toStatus)
       ) {
@@ -917,30 +1075,32 @@ export async function adoptChapterOrganizationSelection(input: {
         recordId: update.foreshadowId,
         mode: 'merge-diffs',
         data: patch,
-      })
+      }, transaction && { transaction, bindChapterOrganizationTransaction: true })
       count += result.written.length
     }
-    await useForeshadowStore.getState().loadAll(workspaceScope)
     return count
-  })
+  }, () => useForeshadowStore.getState().loadAll(workspaceScope))
 
   const storyline = candidate.storyline ?? { progress: [], crossings: [], newArcs: [] }
   const storylineProgress = selectedAt(storyline.progress, input.selection.storylineProgress ?? [])
   const storylineCrossings = selectedAt(storyline.crossings, input.selection.storylineCrossings ?? [])
   const newStoryArcs = selectedAt(storyline.newArcs, input.selection.newStoryArcs ?? [])
   const storylineCount = storylineProgress.length + storylineCrossings.length + newStoryArcs.length
-  await applyDomain('storyline', storylineCount, async () => {
-    const chapter = await db.chapters.get(candidate.chapterId)
-    if (!chapter || !await assertRecordInScope(workspaceScope, 'chapters', chapter, { owner: 'work' })) {
+  await applyDomain('storyline', storylineCount, async transaction => {
+    const chapters = transaction?.table<Chapter, number>(db.chapters.name) ?? db.chapters
+    const chapter = await chapters.get(candidate.chapterId)
+    if (!chapter || !(transaction ? await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, 'chapters', chapter, { owner: 'work' })
+      : await assertRecordInScope(workspaceScope, 'chapters', chapter, { owner: 'work' }))) {
       throw new SfProjectCopyError("/source_89d1d169a24e6c151c00e415", '故事线采纳找不到当前作品的来源章节。')
     }
+    const plainText = htmlToPlainText(chapter.content || '')
     const result = await adoptStorylineAnalysisCandidates({
       projectId: candidate.projectId,
       chapterId: candidate.chapterId,
       scope: workspaceScope,
       snapshot: {
         serialized: '',
-        chapterContentHash: await hashCanonicalValue(htmlToPlainText(chapter.content || '')),
+        chapterContentHash: transaction ? hashCanonicalValueInTransactionV1(plainText) : await hashCanonicalValue(plainText),
         arcs: [],
       },
       candidate: {
@@ -948,14 +1108,14 @@ export async function adoptChapterOrganizationSelection(input: {
         crossings: storylineCrossings,
         newArcs: newStoryArcs,
       },
-    })
+    }, transaction)
     return result.written.length
   })
 
-  const run = await updateChapterOrganizationRun({
-    run: input.run,
-    candidate,
-    confirmation: { selection: input.selection, written, domainStatus: candidate.domainStatus },
-  })
+  const confirmation = { selection: input.selection, written, domainStatus: candidate.domainStatus,
+    ...(input.authority ? { operationId: input.authority.operationId } : {}) }
+  const run = direct
+    ? await transact(transaction => saveDecision(transaction, !Object.values(candidate.domainStatus).includes('failed'), confirmation))
+    : await updateChapterOrganizationRun({ run: currentRun, candidate, scope: workspaceScope, confirmation })
   return { run, written }
 }

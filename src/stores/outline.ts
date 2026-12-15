@@ -16,8 +16,23 @@ import { FIELD_BY_TARGET } from '../lib/registry/field-registry'
 
 import { assertRecordTextSaveExpectedV1, recordTextSaveRequestV1, recordTextSaveAckV1 } from '../lib/authoring/record-text-save-evidence'
 import type { LocalSaveIntentV1, LocalSaveAckV1 } from '../lib/authoring/local-save-evidence'
+
+interface OutlineWriteResult {
+  changedNodeIds: number[]
+  removedNodeIds: number[]
+}
+
+export interface ReviewedOutlineWrite {
+  assertBefore: () => Promise<void>
+  verifyAfter: (result: OutlineWriteResult) => Promise<void>
+}
+
+function reviewTables(review?: ReviewedOutlineWrite) {
+  return review ? [db.chapters, db.detailedOutlines, db.snapshots] : []
+}
+
 interface OutlineTextUpdateV1 {
-  (id: number, data: Partial<OutlineNode>, options?: { scope?: WorkspaceScope; expected?: Partial<OutlineNode> }): Promise<void>
+  (id: number, data: Partial<OutlineNode>, options?: { scope?: WorkspaceScope; expected?: Partial<OutlineNode>; review?: ReviewedOutlineWrite }): Promise<void>
   (id: number, data: Partial<OutlineNode>, options: { scope: WorkspaceScope; expected?: Partial<OutlineNode>; confirmation: LocalSaveIntentV1 }): Promise<LocalSaveAckV1>
 }
 interface OutlineStore {
@@ -28,14 +43,14 @@ interface OutlineStore {
   loadErrorCause?: Error | null
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
-  addNode: (node: Omit<OutlineNode, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope) => Promise<number>
+  addNode: (node: Omit<OutlineNode, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, review?: ReviewedOutlineWrite) => Promise<number>
   updateNode: OutlineTextUpdateV1
   deleteNode: (id: number, scope?: WorkspaceScope) => Promise<void>
-  deleteNodes: (ids: number[], scope?: WorkspaceScope) => Promise<void>
+  deleteNodes: (ids: number[], scope?: WorkspaceScope, review?: ReviewedOutlineWrite) => Promise<void>
   /** 批量添加节点（AI 生成大纲后） */
   addNodes: (nodes: Omit<OutlineNode, 'id' | 'createdAt' | 'updatedAt'>[], scope?: WorkspaceScope) => Promise<void>
   /** 同级重排：按给定 id 顺序把 order 重写为 0..n-1（拖动排序 / 任意位置插入用，FB-2） */
-  reorderNodes: (orderedIds: number[], scope?: WorkspaceScope) => Promise<void>
+  reorderNodes: (orderedIds: number[], scope?: WorkspaceScope, review?: ReviewedOutlineWrite) => Promise<void>
   /** 在某同级位置插入新节点（任意位置插入，FB-2）。siblingIds 为当前同级顺序，index 为插入位。返回新 id */
   insertNodeAt: (
     node: Omit<OutlineNode, 'id' | 'createdAt' | 'updatedAt'>,
@@ -47,7 +62,7 @@ interface OutlineStore {
    * 跨父级移动节点（QUICKWIN-6）。用于把章节从卷 A 拖进卷 B / 故事块,
    * 并同时重排源父级与目标父级的同类型 sibling order。
    */
-  moveNodeToParent: (id: number, parentId: number | null, index: number, scope?: WorkspaceScope) => Promise<void>
+  moveNodeToParent: (id: number, parentId: number | null, index: number, scope?: WorkspaceScope, review?: ReviewedOutlineWrite) => Promise<void>
 }
 
 const now = () => Date.now()
@@ -160,13 +175,14 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
     }
   },
 
-  addNode: (input, explicitScope) => {
+  addNode: (input, explicitScope, review) => {
     const node = structuredClone(input)
     const captured = captureTreeScope(explicitScope, get().loadedScope, node.projectId)
     return serializeStructure(async () => {
       const scope = await captured
-      const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.worldGroups), async () => {
+      const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.worldGroups, ...reviewTables(review)), async () => {
         await resolveScopeLike(scope)
+        await review?.assertBefore()
         const row = prepareNewNode(scope, node)
         const peers = siblings(await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }), row.parentId, row.type)
         row.order = peers.reduce((tail, peer) => Math.max(tail, peer.order + 1), row.order)
@@ -174,6 +190,7 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
         await assertParentPath(scope, row.parentId)
         await assertGroup(scope, row.worldGroupId)
         const id = await db.outlineNodes.add(row) as number
+        await review?.verifyAfter({ changedNodeIds: [id], removedNodeIds: [] })
         return { ...row, id }
       })
       if (sameWork(get().loadedScope, scope) || (!get().loadedScope && get().nodes.length === 0)) set({ loadedScope: scope, nodes: [...get().nodes, saved] })
@@ -181,7 +198,7 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
     })
   },
 
-  updateNode: ((id: number, input: Partial<OutlineNode>, options?: { scope?: WorkspaceScope; expected?: Partial<OutlineNode>; confirmation?: LocalSaveIntentV1 }) => {
+  updateNode: ((id: number, input: Partial<OutlineNode>, options?: { scope?: WorkspaceScope; expected?: Partial<OutlineNode>; confirmation?: LocalSaveIntentV1; review?: ReviewedOutlineWrite }) => {
     const data = structuredClone(input)
     const confirmation = options?.confirmation ? structuredClone(options.confirmation) : undefined
     if (confirmation && Dexie.currentTransaction) return Promise.reject(new SfProjectCopyError("/source_93faa52f2a595e3a4360b348", '文字保存确认需要独立提交。'))
@@ -197,7 +214,7 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
       return resolveScopeLike(row.projectId)
     })
     void scopePromise.catch(() => undefined)
-    const operation = coordinatePendingEditV1({
+    const edit = {
       key: `outline-node:${id}`,
       persist: async () => {
         for (const [key, value] of Object.entries(data)) {
@@ -210,8 +227,9 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
             || (spec.type === 'number' && (typeof value !== 'number' || !Number.isFinite(value)))) throw ((sfErrorP0) => new SfProjectCopyError("/source_9b32a667e9f24f5c2ae4829b", `大纲 ${sfErrorP0} 格式异常。`, {p0: sfErrorP0}))(`${(key)}`)
         }
         const scope = await scopePromise
-        const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.chapters, db.worldGroups), async () => {
+        const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.chapters, db.worldGroups, ...reviewTables(options?.review)), async () => {
           await resolveScopeLike(scope)
+          await options?.review?.assertBefore()
           const transaction = Dexie.currentTransaction!
           const table = transaction.table<OutlineNode, number>('outlineNodes')
           const update = db.outlineNodes.update.bind(table)
@@ -233,6 +251,7 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
             if (chapterIds.length && await db.chapters.bulkUpdate(chapterIds.map(key => ({ key, changes: { title: next.title, updatedAt: ts } }))) !== chapterIds.length) throw new SfProjectCopyError("/source_e1a5cdbff8b5668c96339f0e", '正文标题未完整保存，请重试。')
           }
           if (confirmation && proof) await Dexie.waitFor(recordTextSaveAckV1(await table.get(id), confirmation, proof.raw))
+          await options?.review?.verifyAfter({ changedNodeIds: [id], removedNodeIds: [] })
           return { next, chapterIds }
         })
         if (confirmation && proof) {
@@ -250,13 +269,14 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
         }
         if (sameWork(get().loadedScope, scope)) set({ nodes: get().nodes.map(node => node.id === id ? saved.next : node) })
       },
-    })
+    }
+    const operation = options?.review ? edit.persist() : coordinatePendingEditV1(edit)
     return operation.then(() => ack)
   }) as OutlineTextUpdateV1,
 
   deleteNode: (id, scope) => get().deleteNodes([id], scope),
 
-  deleteNodes: (input, explicitScope) => {
+  deleteNodes: (input, explicitScope, review) => {
     const ids = [...input]
     if (!ids.length) return Promise.resolve()
     const captured = captureTreeScope(explicitScope, get().loadedScope, undefined, ids[0])
@@ -264,8 +284,9 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
     return serializeStructure(async () => {
       assertIds(ids)
       const scope = await captured
-      const removed = await db.transaction('rw', scopeTransactionTables(...transactionTablesFor('deleteChapters'), ...transactionTablesForReferenceCascade('outlineNodes')), async () => {
+      const removed = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.worldGroups, ...transactionTablesFor('deleteChapters'), ...transactionTablesForReferenceCascade('outlineNodes'), ...reviewTables(review)), async () => {
         await resolveScopeLike(scope)
+        await review?.assertBefore()
         const visiting = new Set<number>(), finished = new Set<number>(), postorder: number[] = []
         const stack = ids.map(id => ({ id, exit: false }))
         while (stack.length) {
@@ -297,6 +318,7 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
         ]))
         await cascadeDeleteChapterRecords(chapterIds)
         for (const id of postorder) { await cascadeRegisteredReferences('outlineNodes', id); await db.outlineNodes.delete(id) }
+        await review?.verifyAfter({ changedNodeIds: [], removedNodeIds: postorder })
         return { nodeIds: postorder, chapterIds, detailIds }
       })
       const nodeIds = new Set(removed.nodeIds), chapterIds = new Set(removed.chapterIds), detailIds = new Set(removed.detailIds)
@@ -327,7 +349,7 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
     })
   },
 
-  reorderNodes: (input, explicitScope) => {
+  reorderNodes: (input, explicitScope, review) => {
     const ids = [...input]
     if (!ids.length) return Promise.resolve()
     const captured = captureTreeScope(explicitScope, get().loadedScope, undefined, ids[0])
@@ -335,15 +357,18 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
     return serializeStructure(async () => {
       assertIds(ids)
       const scope = await captured
-      const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes), async () => {
+      const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.worldGroups, ...reviewTables(review)), async () => {
         await resolveScopeLike(scope)
+        await review?.assertBefore()
         const selected: OutlineNode[] = []
         for (const id of ids) { const row = await ownedNode(scope, id); assertStructuralPreimage(row, expected.get(id)); selected.push(row) }
         const first = selected[0]
         if (selected.some(row => row.parentId !== first.parentId || row.type !== first.type)) throw new SfProjectCopyError("/source_f25a08f3d1e3ff3b1cf7c0be", '只能重排原作品的同级大纲。')
         const all = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
         assertCompleteSiblings(siblings(all, first.parentId, first.type), ids)
-        return writeOrderedNodes(selected, ids)
+        const ordered = await writeOrderedNodes(selected, ids)
+        await review?.verifyAfter({ changedNodeIds: ids, removedNodeIds: [] })
+        return ordered
       })
       if (sameWork(get().loadedScope, scope)) { const byId = new Map(saved.map(row => [row.id, row])); set({ nodes: get().nodes.map(row => byId.get(row.id) ?? row) }) }
     })
@@ -376,14 +401,15 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
     })
   },
 
-  moveNodeToParent: (id, parentId, index, explicitScope) => {
+  moveNodeToParent: (id, parentId, index, explicitScope, review) => {
     const captured = captureTreeScope(explicitScope, get().loadedScope, undefined, id)
     const expected = new Map(get().nodes.map(row => [row.id, structuredClone(row)]))
     return serializeStructure(async () => {
       assertIds([id]); assertPosition(index)
       const scope = await captured
-      const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.worldGroups), async () => {
+      const saved = await db.transaction('rw', scopeTransactionTables(db.outlineNodes, db.worldGroups, ...reviewTables(review)), async () => {
         await resolveScopeLike(scope)
+        await review?.assertBefore()
         const current = await ownedNode(scope, id)
         await assertGroup(scope, current.worldGroupId)
         assertStructuralPreimage(current, expected.get(id))
@@ -413,7 +439,9 @@ export const useOutlineStore = create<OutlineStore>((set, get) => ({
         const ids = target.map(row => row.id!)
         ids.splice(Math.max(0, Math.min(index, ids.length)), 0, id)
         const sourceSaved = current.parentId === parentId ? [] : await writeOrderedNodes(source, source.map(row => row.id!))
-        return [...sourceSaved, ...await writeOrderedNodes([...target, current], ids, parentId)]
+        const affected = [...sourceSaved, ...await writeOrderedNodes([...target, current], ids, parentId)]
+        await review?.verifyAfter({ changedNodeIds: affected.map(row => row.id!), removedNodeIds: [] })
+        return affected
       })
       if (sameWork(get().loadedScope, scope)) { const byId = new Map(saved.map(row => [row.id, row])); set({ nodes: get().nodes.map(row => byId.get(row.id) ?? row) }) }
     })

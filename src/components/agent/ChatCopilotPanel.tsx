@@ -9,7 +9,7 @@ import './agent-workspace.css'
 import CodexPanel from '../codex/CodexPanel'
 import LongformAgentProgress from '../longform/LongformAgentProgress'
 import type { MasterAgentPlan } from '../../lib/agent/orchestrator'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Bot,
   Check,
@@ -42,6 +42,7 @@ import { useCompanionStore } from '../../stores/companion'
 import CompanionPortrait, { companionPose, companionPoseLabel } from './CompanionPortrait'
 import CompanionSettings from './CompanionSettings'
 import { useCompanionVoice } from './useCompanionVoice'
+import { isLongformVoiceReply, registerMountedLongformVoice, type LongformVoiceSource } from '../../lib/longform-voice/mounted-voice'
 import LongformDraftPanel from './LongformDraftPanel'
 
 interface Props {
@@ -83,25 +84,60 @@ export default function ChatCopilotPanel({
   const [showCompanionSettings, setShowCompanionSettings] = useState(false)
   const companionVisible = useCompanionStore((state) => state.preferences.visible)
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  const panelRef = useRef<HTMLElement>(null)
+  const microphoneRef = useRef<HTMLButtonElement>(null)
   const followLatest = useRef(true)
   const messages = copilot.events.filter((event) => event.kind === 'message')
   const conversationId = copilot.authorConversationId
-  const longformDraftTarget = useMemo(() => {
-    if (project.workspacePurpose !== 'independent-work' || activeWork?.kind !== 'novel' || activeWork.novelProfile !== 'long'
+  const copilotTarget = useMemo(() => {
+    const narrativeWork = activeWork?.kind === 'novel' && (project.workspacePurpose === 'world-engine'
+      || project.workspacePurpose === 'independent-work' && activeWork.novelProfile === 'long')
+    if (!narrativeWork
       || project.id == null || project.activeWorldId == null || project.activeWorkId == null || conversationId == null
       || activeWork.id !== project.activeWorkId || Boolean(project.enableMultiWorld) !== (worldGroupId != null)) return null
     return { scope: { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }, worldGroupId, conversationId }
   }, [activeWork?.id, activeWork?.kind, activeWork?.novelProfile, conversationId,
     project.id, project.activeWorldId, project.activeWorkId, project.enableMultiWorld, project.workspacePurpose, worldGroupId])
+  const longformDraftTarget = project.workspacePurpose === 'independent-work' ? copilotTarget : null
   const latestReply = [...messages].reverse().find((event) => event.role === 'assistant')
   const voice = useCompanionVoice(
-    `${project.id}:${activeWork?.id}:${worldGroupId}`,
+    `${project.id}:${activeWork?.id}:${worldGroupId}:${conversationId}`,
     copilot.loading, copilot.busy, latestReply,
-    (text) => {
-      const combined = [copilot.authorRequest.trim(), text].filter(Boolean).join('\n')
-      copilot.setAuthorRequest(combined)
-    },
+    (text) => copilot.setAuthorRequest(current => [current.trim(), text].filter(Boolean).join('\n')),
   )
+  const voiceSource = useRef<(eventId: number) => LongformVoiceSource | undefined>(() => undefined)
+  const voiceSettingsOpen = useRef(false)
+  const { currentSession } = voice
+  const showVoiceSettings = useCallback((open: boolean) => {
+    if (open) currentSession()?.cancel()
+    setShowCompanionSettings(open)
+  }, [currentSession])
+  useLayoutEffect(() => {
+    voiceSettingsOpen.current = showCompanionSettings
+    voiceSource.current = (eventId) => {
+      const reply = messages.find(message => message.id === eventId && isLongformVoiceReply(message))
+      if (reply) return { kind: 'reply', event: reply }
+      const prose = copilot.pendingCandidates.find(candidate => candidate.event.id === eventId && candidate.payload.agentId === 'prose')
+      if (prose) return { kind: 'prose-candidate', event: prose.event }
+    }
+  })
+  useEffect(() => {
+    if (!copilotTarget) return
+    const visible = () => {
+      const panel = panelRef.current
+      return Boolean(panel && !document.hidden && panel.getClientRects().length && getComputedStyle(panel).visibility === 'visible')
+    }
+    return registerMountedLongformVoice({
+      target: copilotTarget,
+      session: () => visible() ? currentSession() : null,
+      canDictate: () => !voiceSettingsOpen.current && Boolean(microphoneRef.current?.getClientRects().length)
+        && microphoneRef.current?.disabled === false,
+      canPlay: () => !voiceSettingsOpen.current,
+      settingsOpen: () => voiceSettingsOpen.current,
+      showSettings: showVoiceSettings,
+      source: eventId => voiceSource.current(eventId),
+    })
+  }, [currentSession, copilotTarget, showVoiceSettings])
   const pose = companionPose(voice.state.phase, copilot.busy, copilot.pendingCandidates.length > 0, !!(copilot.error || voice.state.error))
   const recording = ['requesting', 'listening', 'transcribing'].includes(voice.state.phase)
   useEffect(() => { setExtractSource(null) }, [project.id, activeWork?.id, worldGroupId])
@@ -163,6 +199,7 @@ export default function ChatCopilotPanel({
 
   return (
     <aside
+      ref={panelRef}
       aria-label={t('panelAria')}
       className={`agent-workspace ${embedded ? 'lf-agent-page agent-workspace-embedded' : 'agent-workspace-side'}`}
     >
@@ -180,7 +217,7 @@ export default function ChatCopilotPanel({
           </div>
         </div>
         <div className="flex shrink-0 items-center">
-          <button type="button" aria-label={t('companionSettings')} title={t('companionSettings')} className="rounded p-2 hover:bg-bg-hover" onClick={() => { voice.cancel(); setShowCompanionSettings(true) }}><Settings2 className="h-4 w-4" /></button>
+          <button type="button" aria-label={t('companionSettings')} title={t('companionSettings')} className="rounded p-2 hover:bg-bg-hover" onClick={() => showVoiceSettings(true)}><Settings2 className="h-4 w-4" /></button>
         <button
           type="button"
           aria-label={t('closeLeadAgent')}
@@ -191,7 +228,7 @@ export default function ChatCopilotPanel({
         </button>
         </div>
       </header>
-      {showCompanionSettings && <CompanionSettings onClose={() => setShowCompanionSettings(false)} />}
+      {showCompanionSettings && <CompanionSettings onClose={() => showVoiceSettings(false)} />}
       {embedded && (
         <LongformAgentProgress
           project={project}
@@ -237,7 +274,7 @@ export default function ChatCopilotPanel({
                   className={`agent-message ${message.role === 'user' ? 'agent-message-user' : ''}`}
                 >
                   <MasterMessageText view={messageView} />
-                  {message.role === 'assistant' && payload.kind !== 'harness-lifecycle' && (
+                  {isLongformVoiceReply(message) && (
                     <button type="button" className="mt-2 flex items-center gap-1 text-[11px] text-text-muted hover:text-accent" onClick={() => voice.speak(messageView.body)} aria-label={t('speakReply')} title={t('speakLimit')}><Volume2 size={13} />{t('speak')}</button>
                   )}
                   {message.role === 'assistant' && payload.kind === 'free-discussion' && <button type="button" disabled={copilot.busy} onClick={() => { setExtractSource(message.content); setMobilePane('draft') }} className="mt-2 text-xs text-accent">{t('extractSettings')}</button>}
@@ -449,7 +486,7 @@ export default function ChatCopilotPanel({
             />
             <div className="mt-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <button type="button" className="companion-mic" disabled={copilot.loading || copilot.busy || (recording && voice.state.phase !== 'listening')} onClick={voice.state.phase === 'listening' ? voice.finish : voice.listen} aria-label={voice.state.phase === 'listening' ? t('voiceFinishAria') : t('voiceInputAria')}><Mic size={15} />{voice.state.phase === 'listening' ? t('voiceDone') : t('voiceStart')}</button>
+                <button ref={microphoneRef} type="button" className="companion-mic" disabled={copilot.loading || copilot.busy || (recording && voice.state.phase !== 'listening')} onClick={voice.state.phase === 'listening' ? voice.finish : voice.listen} aria-label={voice.state.phase === 'listening' ? t('voiceFinishAria') : t('voiceInputAria')}><Mic size={15} />{voice.state.phase === 'listening' ? t('voiceDone') : t('voiceStart')}</button>
                 <span className="agent-keyboard-hint text-[10px] text-text-muted">{t('enterSend')}</span>
               </div>
               {copilot.busy ? (

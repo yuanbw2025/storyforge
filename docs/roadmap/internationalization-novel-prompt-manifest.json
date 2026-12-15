@@ -26589,7 +26589,7 @@
     },
     {
       "path": "src/stores/prompt.ts",
-      "sha256": "cff5ea2a754f7256dcb6672cc0a7f182b3052f439acd7f55c79e1a202680ec32"
+      "sha256": "ead079e40cc3e3718d4e33d4a9999337c149a95d7415228283aa53337e011592"
     },
     {
       "path": "src/lib/ai/builtin-prompt-content.ts",
@@ -26633,8 +26633,8 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "56f0d14a66e6d7b9ad8bfee65da25198971d4bf5fcf5acb9730f6a9cd92f66cf"
+      "sha256": "fb3667cceefe89b5e0e863b007236fa1c92f0b5fc99506ad9258639ffd67a9f2"
     }
   ],
-  "generatorHash": "c399ed963124366b94a6d69e23f838d4f2ea1441835c23e952b8d8a60922ed07"
+  "generatorHash": "953105edc96e23db6773ae9755a28551c72032acfc67dbd036913f7c6422c5c4"
 }

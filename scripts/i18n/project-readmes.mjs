@@ -111,9 +111,30 @@ export function stabilizeReadme(source, translated, locale, md, aliases, documen
   return {text:result, sections:original.map((h, i) => ({source:h.id,id:native[i].canonicalId})), links:final.links.length}
 }
 
+// The MCP instructions arrived in #991 as an independently maintained pair.
+// Pin both exact chapters until their four additional translations land. Keep
+// them visible to discovery without claiming six-language coverage for them.
+export function nativeMcpReadmeSections(zh, en) {
+  const anchor = '<a id="section-c9d595f176898f8a"></a>'
+  function section(text, heading, boundary, digest) {
+    const start = text.indexOf(heading)
+    const end = text.indexOf(boundary, start + heading.length)
+    const body = text.slice(start, end)
+    if (start < 0 || end <= start || text.lastIndexOf(heading) !== start || sha(body) !== digest) fail('MCP_SECTION_CHANGED')
+    return {start, end, body, digest}
+  }
+  const original = section(zh, '### 从 Codex 或 IDE 连接 StoryForge\n', '### 第一次接入 AI\n',
+    '9a23a3ec1587902e2dd9900208bebdac58283dfe3c141c5ac4e3c367c50b5156')
+  const english = section(en, '### Connect Codex or an IDE to StoryForge\n', anchor,
+    '4903c28d2d25e088b4a34cac4b3d6092e29d20b062903825e124d150ff86a4cd')
+  return {original, english, anchor}
+}
+
 export async function projectReadmes(projectRoot = root) {
   checkPublicDocumentMedia(projectRoot)
   const sourceFile = 'README.md', source = fs.readFileSync(path.join(projectRoot, sourceFile), 'utf8')
+  const {original: mcp, english, anchor} = nativeMcpReadmeSections(source, fs.readFileSync(path.join(projectRoot, 'README.en.md'), 'utf8'))
+  const sharedSource = source.slice(0, mcp.start) + source.slice(mcp.end)
   const table = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8'))
   const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   const aliasesFile = 'i18n/readme-anchor-identities.json', aliases = JSON.parse(fs.readFileSync(path.join(projectRoot, aliasesFile), 'utf8'))
@@ -123,7 +144,12 @@ export async function projectReadmes(projectRoot = root) {
     files:[{path:sourceFile,area:'root-and-other',status:'text-scanned',sha256:sha(source),han:findHan(source)}], readFile:() => source}).indexed[0]
   if (audit.parseErrors || audit.uncollectedHanSpans.length) fail('UNCOLLECTED_SOURCE')
   const retained = [], origins = [], outputs = [], referenced = new Set()
-  for (const entry of audit.occurrences) {
+  const sharedEntries = audit.occurrences.filter(({start, end}) => {
+    if (end <= mcp.start || start >= mcp.end) return true
+    if (start < mcp.start || end > mcp.end) fail('MCP_SECTION_BOUNDARY')
+    return false
+  })
+  for (const entry of sharedEntries) {
     const original = source.slice(entry.start, entry.end)
     if (plainCommandFence(original)) {retained.push({...entry,role:'machine-command-example'}); continue}
     const translations = README_LOCALES.map(locale => resolveDocumentMessage(rows, entry, original, locale))
@@ -146,12 +172,18 @@ export async function projectReadmes(projectRoot = root) {
   }
   documents('website-docs')
   for (const locale of README_LOCALES.slice(1)) {
-    let text = source
-    for (const entry of [...audit.occurrences].sort((a,b) => b.start - a.start)) {
+    let text = sharedSource
+    for (const entry of [...sharedEntries].sort((a,b) => b.start - a.start)) {
+      const offset = entry.start >= mcp.end ? mcp.body.length : 0
       const original = source.slice(entry.start, entry.end)
-      if (!plainCommandFence(original)) text = text.slice(0,entry.start) + resolveDocumentMessage(rows,entry,original,locale).text + text.slice(entry.end)
+      if (!plainCommandFence(original)) text = text.slice(0,entry.start - offset) + resolveDocumentMessage(rows,entry,original,locale).text + text.slice(entry.end - offset)
     }
-    const result = stabilizeReadme(source,text,locale,md,aliases.locales[locale],documentRoutes)
+    const result = stabilizeReadme(sharedSource,text,locale,md,aliases.locales[locale],documentRoutes)
+    if (locale === 'en') {
+      if (result.text.split(anchor).length !== 2) fail('MCP_SECTION_BOUNDARY')
+      result.text = result.text.replace(anchor, () => english.body + anchor)
+      result.links += documentControls(md, english.body).links.length
+    }
     outputs.push({path:'README.'+locale+'.md',...result})
   }
   const manifest = {schema:'storyforge.i18n.readme-native-source.v1',locales:README_LOCALES,
@@ -160,6 +192,7 @@ export async function projectReadmes(projectRoot = root) {
       {path:PUBLIC_MEDIA_MANIFEST,sha256:sha(fs.readFileSync(path.join(projectRoot,PUBLIC_MEDIA_MANIFEST)))}],
     source:{path:sourceFile,sha256:sha(source)},aliases:{path:aliasesFile,sha256:sha(fs.readFileSync(path.join(projectRoot,aliasesFile)))},
     referencesHash:sha(JSON.stringify([...referenced].sort().map(id=>rows.get(id)))),
+    bilingualSupplement:{section:'StoryForge MCP', zh:mcp.digest, en:english.digest, pending:README_LOCALES.slice(2)},
     origins,retained:retained.map(({start,end,textHash,role})=>({start,end,textHash,role})),
     targets:outputs.map(output=>({path:output.path,sha256:sha(output.text),links:output.links})),
     scope:{machineCodeRetained:true,wholeProjectAccepted:false}}

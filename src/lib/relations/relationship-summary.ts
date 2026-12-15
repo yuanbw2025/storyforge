@@ -1,8 +1,9 @@
+import type { Transaction } from 'dexie'
 import { adopt } from '../registry/adopt'
 import { db } from '../db/schema'
 import type { Character, CharacterRelation } from '../types'
 import type { WorkspaceScope } from '../types/world-ownership'
-import { assertRecordInScope, resolveScopeLike } from '../workspace/scope'
+import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, resolveScope, resolveScopeLike } from '../workspace/scope'
 
 export const RELATION_FIELD_PREFIX = '- 与【'
 
@@ -54,18 +55,23 @@ export function buildRelationshipFieldPatches({ projectId, relation, characters 
   return patches
 }
 
-export async function syncRelationToCharacterFields(input: RelationSummaryPatchInput): Promise<number> {
-  const scope = await resolveScopeLike(input.scope ?? input.projectId)
+export async function syncRelationToCharacterFields(input: RelationSummaryPatchInput, transaction?: Transaction): Promise<number> {
+  const scope = transaction ? await resolveScope({ projectId: input.projectId, scope: input.scope }, transaction)
+    : await resolveScopeLike(input.scope ?? input.projectId)
   const endpoints = [input.relation.fromCharacterId, input.relation.toCharacterId]
-  const latestRows = await db.characters.bulkGet(endpoints)
+  const characters = transaction ? transaction.table<Character, number>(db.characters.name) : db.characters
+  const latestRows = await characters.bulkGet(endpoints)
+  const isOwned = (character: Character) => transaction
+    ? assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'characters', character, { owner: 'world' })
+    : assertRecordInScope(scope, 'characters', character, { owner: 'world' })
   const characterById = new Map<number, Character>()
   for (const character of input.characters) {
-    if (character.id != null && await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) {
+    if (character.id != null && await isOwned(character)) {
       characterById.set(character.id, character)
     }
   }
   for (const character of latestRows) {
-    if (character?.id != null && await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) {
+    if (character?.id != null && await isOwned(character)) {
       characterById.set(character.id, character)
     }
   }
@@ -83,7 +89,7 @@ export async function syncRelationToCharacterFields(input: RelationSummaryPatchI
       recordId: patch.characterId,
       mode: 'merge-diffs',
       data: { relationships: patch.relationships },
-    })
+    }, transaction && { transaction, bindCharacterRelationshipsTransaction: true })
     written += result.written.length
   }
   return written

@@ -1,4 +1,5 @@
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
+import type { AIRequestConfigResolution, StreamResult } from '../ai/client'
 import type { ChatMessage } from '../types'
 import type { GenerationNode } from './generation-node'
 
@@ -11,9 +12,11 @@ export function createWorkflowGenerationNode(input: {
   stepId: string
   category: string
   projectId?: number
+  request?: [AIRequestConfigResolution, StreamResult]
   ai: Pick<UseAIStreamReturn, 'start'>
 }): GenerationNode<ChatMessage[], string> {
   const { workflowId, stepId, category, projectId, ai } = input
+  const request: [AIRequestConfigResolution?, StreamResult?] = input.request ?? []
   return {
     id: `workflow.${workflowId}.${stepId}`,
     kind: category,
@@ -23,6 +26,7 @@ export function createWorkflowGenerationNode(input: {
       formalEntryId: 'prompt.workflow.step',
       category: category,
       projectId,
-    }),
+      ...(input.request && { transportRetryPolicy: 'none' as const }),
+    }, ...request),
   }
 }

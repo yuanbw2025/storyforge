@@ -19,6 +19,7 @@ import { useOutlineStore } from '../../stores/outline'
 import {
   buildCharacterRevisionSnapshot,
   effectiveProtectedThrough,
+  formatCharacterRevisionPlanClipboardV1,
   type CharacterRevisionChangeType,
   type CharacterRevisionPlan,
   type CharacterRevisionScopeInput,
@@ -32,6 +33,7 @@ import {
   type CharacterRevisionCandidateV1,
   type CharacterRevisionCopilotSnapshotV1,
 } from '../../lib/agent/character-revision-copilot'
+import { writeNativeClipboardText } from '../../lib/clipboard'
 import type { MasterCopilotController } from '../agent/useMasterCopilot'
 import AutoResizeTextarea from '../shared/AutoResizeTextarea'
 import { useDialog } from '../shared/Dialog'
@@ -259,7 +261,7 @@ export default function CharacterRevisionPanel({
   const handleCopy = async () => {
     if (!analysis) return
     try {
-      await navigator.clipboard.writeText(JSON.stringify(analysis, null, 2))
+      await writeNativeClipboardText(formatCharacterRevisionPlanClipboardV1(analysis))
       setResultNotice({ key: 'copied' })
     } catch {
       setResultNotice({ key: 'copyDenied' })
@@ -378,8 +380,8 @@ export default function CharacterRevisionPanel({
                   <label className="text-xs text-text-muted">
                     {u('protectThrough')}<input
                       type="number"
-                      min={formatNumber(lang, snapshot.lastWrittenOrdinal)}
-                      max={formatNumber(lang, snapshot.plannedChapterCount)}
+                      min={snapshot.lastWrittenOrdinal}
+                      max={snapshot.plannedChapterCount}
                       value={effectiveBoundary}
                       onChange={event => setProtectedThrough(Number(event.target.value))}
                       className="mt-1 w-full rounded border border-border bg-bg-base px-2 py-2 text-sm text-text-primary"

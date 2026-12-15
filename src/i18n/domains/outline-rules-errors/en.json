@@ -32,5 +32,12 @@
   "label_systemMechanism": "System mechanics",
   "label_rewardGrowth": "Rewards and growth",
   "label_limitsCosts": "Limits and costs",
-  "label_oppositionRelations": "Opposing forces and relationships"
+  "label_oppositionRelations": "Opposing forces and relationships",
+  "ruleFormScope": "The writing rules form contains an invalid field or scope.",
+  "ruleFormFormat": "The writing rules text or list has an invalid format.",
+  "ruleFormPerspective": "The narrative point of view in the writing rules is invalid.",
+  "ruleFormList": "The writing rules list has an invalid format.",
+  "ruleFormChanged": "A newer version of the writing rules is available. Your original input has been preserved.",
+  "ruleFormReference": "The selected reference belongs to a different work or its analysis is incomplete.",
+  "ruleFormReadback": "The saved writing rules do not match the selected fields."
 }

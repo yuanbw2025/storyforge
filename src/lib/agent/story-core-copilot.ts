@@ -1,5 +1,6 @@
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import Dexie from 'dexie'
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
@@ -12,7 +13,7 @@ import { storyCoreMethodFlags } from '../creation/story-core-content-skill'
 import { prepareModelCapacityV1, getModelCapacityV1, modelInputBudgetV1 } from '../ai/model-capacity'
 import { resolveFieldGenerationRequestModeV1 } from './field-generation-request-mode'
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult, type AIRequestConfigResolution } from '../ai/client'
 import type { FieldGenerationMode } from '../ai/field-generation-context'
 import { db } from '../db/schema'
 import type {
@@ -110,6 +111,7 @@ export interface StoryCoreCopilotInput {
   frozenPromptMessages?: ChatMessage[]
   promptExecutionEvidence?: PromptExecutionEvidenceV1
   signal?: AbortSignal
+  modelAuthority?: { resolution: AIRequestConfigResolution; assertMayDispatch: () => Promise<void> }
 }
 
 export interface PreparedStoryCoreCopilot {
@@ -136,6 +138,7 @@ interface StoryCoreCopilotDependencies {
   runAI?: (messages: ChatMessage[]) => Promise<string>
   /** Opt-in durable owner of the same request, before schema handling. */
   runModel?: (assertCurrent: () => Promise<void>, ...request: Parameters<typeof chat>) => ReturnType<typeof chat>
+  observeModel?: (send: (messages: ChatMessage[], result: ChatResult) => Promise<string>, messages: ChatMessage[]) => Promise<string>
   readCurrent?: () => Promise<StoryCoreCopilotSnapshot>
   adoptOutput?: (candidate: StoryCoreCopilotCandidate) => Promise<AdoptResult>
 }
@@ -314,12 +317,14 @@ async function adoptCandidate(input: {
   snapshot: StoryCoreCopilotSnapshot
   targetField: StoryCoreField
   candidate: StoryCoreCopilotCandidate
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<AdoptResult> {
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   return db.transaction(
     'rw',
     scopeTransactionTables(db.storyCores, db.temporalFacts),
     async () => {
+      await input.assertCommitAuthority?.()
       const current = await readSnapshot(input.projectId, scope)
       if (current.serialized !== input.snapshot.serialized) throw new StoryCoreCopilotStaleError()
       const issues = candidateIssues(input.candidate, {
@@ -327,13 +332,16 @@ async function adoptCandidate(input: {
         snapshot: current,
       })
       if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
-      const result = await adopt({
+      const request = {
         projectId: input.projectId,
         scope,
         target: 'storyCores',
-        mode: 'replace',
+        mode: 'replace' as const,
         data: { [input.targetField]: input.candidate.value },
-      })
+      }
+      const result = input.assertCommitAuthority
+        ? await Dexie.Promise.resolve(adopt(request, { transaction: Dexie.currentTransaction! }))
+        : await adopt(request)
       if (
         result.written.length !== 1
         || result.unknown.length
@@ -342,6 +350,7 @@ async function adoptCandidate(input: {
         || result.skipped.length
         || !result.written[0]?.fields.includes(input.targetField)
       ) throw new SfProjectCopyError("/source_a51d5cdfeb664e423950fddc", '故事核心候选没有完整通过字段注册表校验，已回滚。')
+      await input.assertCommitAuthority?.()
       return result
     },
   )
@@ -355,6 +364,7 @@ export async function adoptRestoredStoryCoreCandidate(input: {
   snapshot: StoryCoreCopilotSnapshot
   targetField: StoryCoreField
   draft: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<AdoptResult> {
   return adoptCandidate({
     ...input,
@@ -385,6 +395,7 @@ export async function prepareStoryCoreCopilot(
     promptExecution?: PromptExecutionOptionsV1
     contextCompressionRuntime?: AgentContextCompressionRuntimeV1
     signal?: AbortSignal
+    modelAuthority?: StoryCoreCopilotInput['modelAuthority']
   },
   dependencies: StoryCoreCopilotDependencies = {},
 ): Promise<PreparedStoryCoreCopilot> {
@@ -417,7 +428,7 @@ export async function prepareStoryCoreCopilot(
     throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_f6bc6f5ec5be073c41294cf7", `故事核心字段 ${sfErrorP0} 不支持 ${sfErrorP1} 模式。`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(targetField)}`, `${(requestedMode)}`)
   }
   const routingCategory = input.routingCategory ?? 'agent.world-foundation.story-core'
-  const config = await prepareModelCapacityV1(input.configOverride ?? resolveRequestConfig(
+  const config = await prepareModelCapacityV1(input.modelAuthority?.resolution.config ?? input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
     { category: routingCategory },
   ).config)
@@ -508,6 +519,7 @@ export async function prepareStoryCoreCopilot(
     routingCategory,
     generationOverrides: input.generationOverrides,
     signal: input.signal,
+    modelAuthority: input.modelAuthority,
   }
   {
     if (!suppliedPrompt && !usePromptStore.getState().loaded) await usePromptStore.getState().init()
@@ -592,30 +604,30 @@ export function createStoryCoreCopilotNode(
     candidate,
   }))
   const runAI = dependencies.runAI ?? (async messages => {
-    const result: ChatResult = {}
     const requestMessages = dependencies.runModel ? structuredClone(messages) : messages
     const requestConfig = dependencies.runModel ? { ...input.config } : input.config
     const signal = input.signal
-    const meta = {
-      category: input.routingCategory,
-      projectId: input.projectId,
-      // B20a: only an explicit author limit caps the wire output; without one,
-      // dispatch follows the bound connection's evidenced capacity. The old
-      // path projected modelInputBudgetV1(...).outputBudget — a capacity
-      // derivative, not an author limit — as an explicit quota on every call.
-      configOverrides: {
-        ...(input.generationOverrides?.maxTokens != null
-          ? { maxTokens: input.generationOverrides.maxTokens }
-          : {}),
-        temperature: input.generationOverrides?.temperature ?? 0.5,
-      },
-      contextOverflowPolicy: 'reject' as const,
+    const send = async (rendered: ChatMessage[], result: ChatResult) => {
+      const authority = input.modelAuthority
+      const meta = {
+        category: input.routingCategory,
+        projectId: input.projectId,
+        // 只有作者显式给定的上限随请求发送，默认沿用连接的已验证容量。
+        configOverrides: {
+          ...(input.generationOverrides?.maxTokens != null ? { maxTokens: input.generationOverrides.maxTokens } : {}),
+          temperature: input.generationOverrides?.temperature ?? 0.5,
+        },
+        contextOverflowPolicy: 'reject' as const,
+        ...(authority && { transportRetryPolicy: 'none' as const }),
+      }
+      const frozen = authority && { ...authority.resolution, config: { ...requestConfig, temperature: meta.configOverrides.temperature } }
+      if (authority) result.beforeModelDispatch = async () => { await authority.assertMayDispatch(); await assertCurrent() }
+      if (dependencies.runModel) await assertCurrent()
+      return dependencies.runModel ? dependencies.runModel(assertCurrent, rendered, requestConfig, meta, signal, result)
+        : chat(rendered, requestConfig, meta, signal, result, undefined, frozen)
     }
-    if (dependencies.runModel) await assertCurrent()
-    const raw = await (dependencies.runModel
-      ? dependencies.runModel(assertCurrent, requestMessages, requestConfig, meta, signal, result)
-      : chat(requestMessages, requestConfig, meta, signal, result))
-    if (dependencies.runModel) {
+    const raw = dependencies.observeModel ? await dependencies.observeModel(send, requestMessages) : await send(requestMessages, {})
+    if (dependencies.runModel || input.modelAuthority) {
       signal?.throwIfAborted()
       await assertCurrent()
     }

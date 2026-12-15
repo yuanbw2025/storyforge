@@ -40,3 +40,16 @@ it('rejects changed active owners, foreign scope and invalid source before creat
   await expect(writeOriginalNovelChaptersV1({ scope: other.scope, text: incoming, now: 1 })).rejects.toThrow('原生事务')
   expect(await db.outlineNodes.count()).toBe(nodes); expect(await db.chapters.count()).toBe(chapters)
 })
+it('rolls back an appended volume and its chapters when author authority ends at the native commit', async () => {
+  const f = await create('等待确认的作者')
+  const oldNodes = await db.outlineNodes.toArray(), oldChapters = await db.chapters.toArray()
+  let checks = 0
+  await expect(appendOriginalNovelToWorkV1({ scope: f.scope, text: incoming, filename: '等待.txt' }, {
+    assertCommitAuthority: async () => {
+      await db.projects.get(f.scope.projectId)
+      if (++checks === 2) throw new Error('Author access revoked')
+    },
+  })).rejects.toThrow('Author access revoked')
+  expect(await db.outlineNodes.toArray()).toEqual(oldNodes)
+  expect(await db.chapters.toArray()).toEqual(oldChapters)
+})

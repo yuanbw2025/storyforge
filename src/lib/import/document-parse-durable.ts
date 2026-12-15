@@ -148,7 +148,15 @@ async function markFailed(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, c
   return append(scope, snapshot, 'run.failed', { code, retryable: false })
 }
 
-export async function createDocumentImportChunkCandidateV1(input: ChunkInput & { signal?: AbortSignal; sourceText?: string }): Promise<DocumentImportChunkCandidateV1> {
+export interface DocumentImportParseAuthorityV1 {
+  assertBeforeDispatch: () => Promise<void>
+  claimKey?: string
+}
+
+export async function createDocumentImportChunkCandidateV1(
+  input: ChunkInput & { signal?: AbortSignal; sourceText?: string },
+  options?: DocumentImportParseAuthorityV1,
+): Promise<DocumentImportChunkCandidateV1> {
   const locale = getLang()
   input = { ...input }
   input.signal?.throwIfAborted()
@@ -190,7 +198,8 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
   if (!admission.fits) fail(new ProjectCopyText('/source_29ee2c661e44f32c9033f30e', '完整请求超出当前模型或文档解析任务预算；未创建付费尝试，原文分块保持不变。'))
   const frozenResolution = { ...resolved, config: admission.config }
   input.signal?.throwIfAborted()
-  const claimKey = await reserveImportChunkParseV1(session, input.chunkIndex)
+  if (options) await options.assertBeforeDispatch()
+  const claimKey = await reserveImportChunkParseV1(session, input.chunkIndex, options?.claimKey)
   const runtimeBindingHash = await bindingHash(session, input.chunkIndex, claimKey)
   let snapshot = await createAgentRunV1({
     scope, worldGroupId,
@@ -226,6 +235,7 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
     const link = current.chunks[input.chunkIndex]?.durableParse
     if (current.status === 'cancelled' || current.status === 'done' || link?.claimKey !== claimKey || link.runId !== snapshot.run.id ||
       getChunkText(session.id, input.chunkIndex) !== text) fail(new ProjectCopyText('/source_8889364499a21ad07f163604', '原分块或落点已变化。'))
+    if (options) await options.assertBeforeDispatch()
     input.signal?.throwIfAborted()
   }
   // The frozen entry validates its digest asynchronously. The shared transport
@@ -238,13 +248,14 @@ export async function createDocumentImportChunkCandidateV1(input: ChunkInput & {
     throw retained.report
   }
   let raw: string
+  const dispatchMetadata = options ? { ...metadata, transportRetryPolicy: 'none' as const } : metadata
   try {
     raw = entryId === 'import.reference-chunk.parse.private'
       ? await executeFrozenFormalAIEntryV1('import.reference-chunk.parse.private', formalEntry, skill,
-      'src/lib/import/document-parse-durable.ts', messages, config, { ...metadata, category: 'import.parse-chunk' },
+      'src/lib/import/document-parse-durable.ts', messages, config, { ...dispatchMetadata, category: 'import.parse-chunk' },
       input.signal, result, providerOptions, frozenResolution)
       : await executeFrozenFormalAIEntryV1('import.document-chunk.parse', formalEntry, skill,
-      'src/lib/import/document-parse-durable.ts', messages, config, { ...metadata, category: 'import.parse-chunk' },
+      'src/lib/import/document-parse-durable.ts', messages, config, { ...dispatchMetadata, category: 'import.parse-chunk' },
       input.signal, result, providerOptions, frozenResolution)
   } catch (error) {
     const retained = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
@@ -301,7 +312,7 @@ export async function readDocumentImportChunkEvidenceV1(input: ChunkInput) {
   const chunk = session.chunks[input.chunkIndex]
   const link = chunk.durableParse
   if (!link) return null
-  if (link.runId === null) return { state: 'preparing' as const, candidate: null, raw: null, observation: null }
+  if (link.runId === null) return { state: 'preparing' as const, candidate: null, raw: null, observation: null, providerOutcomeUnknown: false }
   const scope = session.targetScope
   const snapshot = await readAgentRunV1(scope, link.runId)
   const entryId = snapshot.contract.executionBindings?.find(item => item.stepId === STEP)?.formalEntry?.entryId
@@ -345,7 +356,9 @@ export async function readDocumentImportChunkEvidenceV1(input: ChunkInput) {
       fail(new ProjectCopyText('/source_d57b26f8b838510429e7103d', '原候选证据 hash 不匹配。'))
     candidate = payload as unknown as DocumentImportChunkCandidateV1
   }
-  return { state: snapshot.projection.state, candidate,
+  const providerOutcomeUnknown = snapshot.projection.state === 'paused' && snapshot.events.some(event => event.type === 'run.paused'
+    && event.generation === snapshot.projection.generation && event.payload.reason === 'document-import-model-outcome-unknown')
+  return { state: snapshot.projection.state, candidate, providerOutcomeUnknown,
     raw: typeof rawEvidence?.raw === 'string' ? rawEvidence.raw : null,
     observation: rawEvidence?.observation ?? metering?.observation ?? null }
 }

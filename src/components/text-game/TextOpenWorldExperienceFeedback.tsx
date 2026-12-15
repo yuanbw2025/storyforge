@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import { downloadTextFile } from '../../lib/export/text-export'
 import {
-  createTextOpenWorldExperienceFeedbackV1, readTextOpenWorldExperienceV1,
+  createTextOpenWorldExperienceFeedbackV1, readTextOpenWorldExperienceV1, textOpenWorldExperienceFeedbackFileV1,
   TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1, type TextOpenWorldFeedbackCategoryV1,
 } from '../../lib/open-world/experience-feedback'
 
@@ -48,7 +48,8 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
     try {
       const value = await createTextOpenWorldExperienceFeedbackV1({ summary, category, note, sourceTextExcluded: true })
       if (request.current.generation !== id) return
-      await downloadTextFile(JSON.stringify(value, null, 2), `open-world-feedback-${value.feedbackHash.slice(0, 12)}.json`)
+      const file = textOpenWorldExperienceFeedbackFileV1(value)
+      await downloadTextFile(file.content, file.filename)
       if (request.current.generation !== id) return
       setNotice(new SfProjectCopyText("/source_928c9bce99d48f0383a2cee8", '已导出到本机文件。尚未发送给作者，也未生成试玩验收回执。'))
     } catch (cause) { if (request.current.generation === id) setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_cf9cd0252ab0c20bf4d00bab", '导出失败'))) }

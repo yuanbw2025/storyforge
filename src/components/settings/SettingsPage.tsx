@@ -1,4 +1,5 @@
 import { ClientAccountPanel } from '../account/ClientAccountGate'
+import { StoryForgeMcpSettings } from './StoryForgeMcp'
 import { lazy, Suspense } from 'react'
 import { BookOpen } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
@@ -51,6 +52,7 @@ export default function SettingsPage({
         onClick={() => onReturnToTextOpenWorldCreator(textOpenWorldCreatorReturn)}
       >{t('settings.returnOpenWorld')}</button>}
       <ClientAccountPanel />
+      <StoryForgeMcpSettings project={project} />
       <ClientUpdatePanel />
       <AIConfigPanel showDeveloperTools={import.meta.env.DEV && showDeveloperTools} />
       <div className="mt-6">

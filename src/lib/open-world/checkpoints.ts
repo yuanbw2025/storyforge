@@ -1,5 +1,6 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import {
@@ -21,9 +22,14 @@ import type {
 } from '../types'
 import { replayTextOpenWorldEventProtocolV1 } from './event-contract'
 import { parseTextOpenWorldModulesV1 } from './modules'
+import { scopeTransactionTables } from '../workspace/scope'
 
 function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_e87cdd14427cbe7ae2110edb", `[text-open-world-checkpoint] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
-async function sha256Text(value: string): Promise<string> { const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))); return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('') }
+async function sha256Text(value: string): Promise<string> {
+  const digest = crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))
+  const bytes = new Uint8Array(Dexie.currentTransaction ? await Dexie.waitFor(digest) : await digest)
+  return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('')
+}
 async function eventsFor(session: ProductRuntimeSession, throughSequence = Number.MAX_SAFE_INTEGER): Promise<ProductRuntimeEvent[]> {
   const events = await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence')
   for (const event of events) if (event.projectId !== session.projectId || (event.worldGroupId ?? null) !== (session.worldGroupId ?? null)) fail(((sfDetailP0)=>new SfProjectCopyText("/source_fb2ee26fa5b58f9c721badb8",`事件${sfDetailP0}作用域与Session不一致`,{p0:sfDetailP0}))(sfCopyParameter(event.sequence)))
@@ -84,21 +90,57 @@ export async function inspectTextOpenWorldRuntimeHeadV1(sessionId: number): Prom
   return { ...base, code: 'valid', detail: 'runtime head序号、Hash和事件重放结果一致。', repairable: false }
 }
 
-export async function repairTextOpenWorldRuntimeHeadV1(sessionId: number): Promise<TextOpenWorldRuntimeHeadInspectionV1> {
+export interface TextOpenWorldRuntimeHeadRepairAuthorityV1 {
+  operationId: string
+  signal: AbortSignal
+  expectedSequence: number
+  expectedStateHash: string
+  assertCurrent: (session: ProductRuntimeSession, transaction: Transaction) => Promise<void>
+}
+
+export async function writeTextOpenWorldVerifiedRuntimeHeadV1(
+  session: ProductRuntimeSession,
+  evidence: { events: ProductRuntimeEvent[]; sequence: number; stateJson: string; stateHash: string },
+  authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1,
+): Promise<void> {
+  if (authority && (authority.expectedSequence !== evidence.sequence || authority.expectedStateHash !== evidence.stateHash)) {
+    fail('规范事件结果在修复前已变化，请重试')
+  }
+  const tables = [db.productRuntimeSessions, db.productRuntimeEvents]
+  await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async transaction => {
+    const current = await db.productRuntimeSessions.get(session.id!)
+    if (!current || current.projectId !== session.projectId || current.worldId !== session.worldId ||
+      current.workId !== session.workId || current.worldGroupId !== session.worldGroupId ||
+      current.kind !== session.kind || current.status !== session.status || current.seed !== session.seed ||
+      current.productBuildId !== session.productBuildId || current.productReleaseId !== session.productReleaseId ||
+      current.runtimeSourceHash !== session.runtimeSourceHash || current.initialStateJson !== session.initialStateJson ||
+      current.runtimeHeadSequence !== session.runtimeHeadSequence || current.runtimeHeadStateHash !== session.runtimeHeadStateHash ||
+      current.runtimeHeadStateJson !== session.runtimeHeadStateJson) fail(new SfProjectCopyText('/source_a5f0d68bbbf9cc8a6bcf74cb', 'Session在修复期间已变化，请重试'))
+    const latest = await eventsFor(current)
+    if (JSON.stringify(latest) !== JSON.stringify(evidence.events)) fail('Session事件在修复期间已变化，请重试')
+    const abort = () => transaction.abort()
+    authority?.signal.addEventListener('abort', abort, { once: true })
+    try {
+      await authority?.assertCurrent(current, transaction)
+      await updateProductRuntimeSessionHeadV1({
+        sessionId: session.id!, sequence: evidence.sequence, stateJson: evidence.stateJson,
+        stateHash: evidence.stateHash, updatedAt: Date.now(),
+        repair: authority && { operationId: authority.operationId, sequence: evidence.sequence, stateHash: evidence.stateHash },
+      })
+      await authority?.assertCurrent(current, transaction)
+    } finally {
+      authority?.signal.removeEventListener('abort', abort)
+    }
+  })
+}
+
+export async function repairTextOpenWorldRuntimeHeadV1(
+  sessionId: number,
+  authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1,
+): Promise<TextOpenWorldRuntimeHeadInspectionV1> {
   const session = await db.productRuntimeSessions.get(sessionId); if (!session) fail(new SfProjectCopyText("/source_41f162476025bf86798e3b29",'Session不存在'))
   const verified = await canonical(session)
-  await db.transaction('rw', db.productRuntimeSessions, db.productRuntimeEvents, async () => {
-    const current = await db.productRuntimeSessions.get(sessionId); if (!current) fail(new SfProjectCopyText("/source_f8ccfd4047b0bd9f5103801e",'Session在修复前已删除'))
-    const latest = await db.productRuntimeEvents.where('sessionId').equals(sessionId).sortBy('sequence')
-    if ((latest[latest.length - 1]?.sequence ?? 0) !== verified.state.lastSequence) fail(new SfProjectCopyText("/source_a5f0d68bbbf9cc8a6bcf74cb",'Session在修复期间已变化，请重试'))
-    await updateProductRuntimeSessionHeadV1({
-      sessionId,
-      sequence: verified.state.lastSequence,
-      stateJson: verified.stateJson,
-      stateHash: verified.stateHash,
-      updatedAt: Date.now(),
-    })
-  })
+  await writeTextOpenWorldVerifiedRuntimeHeadV1(session, { ...verified, sequence: verified.state.lastSequence }, authority)
   return inspectTextOpenWorldRuntimeHeadV1(sessionId)
 }
 
@@ -237,10 +279,12 @@ export async function retryDefeatedTextOpenWorldCombatV1(input: {
 }
 
 /** Branches from a verified historical checkpoint; parent events remain untouched and the child begins at sequence zero. */
-export async function branchTextOpenWorldSessionFromCheckpointV1(input: { checkpointId: number; title: string; seed?: string }): Promise<ProductRuntimeSession> {
+export async function branchTextOpenWorldSessionFromCheckpointV1(input: { checkpointId: number; title: string; seed?: string },
+  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>): Promise<ProductRuntimeSession> {
   const inspection = await inspectTextOpenWorldCheckpointV1(input.checkpointId)
   if (!inspection.valid || inspection.sessionId == null || inspection.throughSequence == null) fail(((sfDetailP07)=>new SfProjectCopyText("/source_c8d7dcffd773a50704c04391",`检查点不可用于分支:${sfDetailP07}`,{p0:sfDetailP07}))(sfCopyParameter(inspection.code)))
-  const child = await branchProductRuntimeSession({ parentSessionId: inspection.sessionId, throughSequence: inspection.throughSequence, title: input.title, seed: input.seed })
+  const child = await branchProductRuntimeSession({ parentSessionId: inspection.sessionId, throughSequence: inspection.throughSequence,
+    title: input.title, seed: input.seed }, assertCommitAuthority)
   // The shared transaction verifies the frozen parent prefix and commits this
   // child's lineage atomically. Another page may append a valid parent suffix
   // after that commit; the global event count cannot attribute it to this fork.

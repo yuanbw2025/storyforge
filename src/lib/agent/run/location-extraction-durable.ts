@@ -4,6 +4,7 @@ import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
 import { projectCopyTranslator } from '../../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
+import Dexie from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { chat } from '../../ai/client'
 import {
@@ -16,8 +17,10 @@ import { splitExtractionText, uniqueBy } from '../../ai/structured-extraction'
 import { htmlToPlainText } from '../../utils/html'
 import type { AIConfig, Chapter, ChatMessage, WorkspaceScope } from '../../types'
 import { assembleContext } from '../../registry/assemble-context'
-import { adopt } from '../../registry/adopt'
-import { readOwnedRows } from '../../workspace/scope'
+import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
+import { db } from '../../db/schema'
+import { recordAgentRunArtifactV1, readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
+import { readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
 import { getAgentSkillV1 } from '../skill-registry'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import {
@@ -38,6 +41,11 @@ const MAX_MODEL_CALLS = 64
 const MAX_CANDIDATES = 200
 
 type RunAI = (messages: ChatMessage[], callIndex: number) => Promise<string>
+type LocationExtractionDispatch = {
+  signal: AbortSignal
+  assertDispatch: () => Promise<void>
+  expectedSourceHash: string
+}
 
 interface StableLocationV1 {
   id: number
@@ -148,6 +156,7 @@ interface PreparedSourcesV1 {
   originalLocations: StableLocationV1[]
   originalLocationsHash: string
   chapterSourceHash: string
+  chapterWriteBasis: ReturnType<typeof chapterWriteBasis>
   chapters: Array<{
     chapter: Chapter & { id: number }
     assembled: Awaited<ReturnType<typeof assembleContext>>
@@ -205,10 +214,11 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id, type, payload,
-    expectedLastSequence: snapshot.projection.lastSequence,
+    expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority,
   } as any)
 }
 
@@ -264,9 +274,31 @@ async function prepareSources(scope: WorkspaceScope, locale: LangCode): Promise<
     originalLocations,
     originalLocationsHash: await hashCanonicalValue(originalLocations),
     chapterSourceHash,
+    chapterWriteBasis: chapterWriteBasis(chapterRows),
     chapters: preparedChapters,
     callCount,
   }
+}
+
+function chapterWriteBasis(rows: readonly Chapter[]) {
+  return rows.map(({ id, title, order, content }) => ({ id, title, order, content })).sort((left, right) => left.id! - right.id!)
+}
+
+function locationExtractionSourceHash(prepared: PreparedSourcesV1) {
+  return hashCanonicalValue({ chapters: prepared.chapterSourceHash, context: prepared.existingContextHash,
+    locations: prepared.originalLocationsHash, prompt: prepared.promptTemplateHash })
+}
+
+export async function previewLocationExtractionSourceV1(scope: WorkspaceScope) {
+  const prepared = await prepareSources(scope, getLang())
+  return { sourceHash: await locationExtractionSourceHash(prepared), callCount: prepared.callCount,
+    chapterCount: prepared.chapters.length }
+}
+
+async function assertLocationExtractionDispatch(prepared: PreparedSourcesV1, dispatch?: LocationExtractionDispatch) {
+  if (!dispatch) return
+  if (await locationExtractionSourceHash(prepared) !== dispatch.expectedSourceHash) throw new Error('已确认的地点提取来源发生变化。')
+  await dispatch.assertDispatch()
 }
 
 async function createPlan(input: {
@@ -595,6 +627,7 @@ async function continueExtraction(input: {
   prepared: PreparedSourcesV1
   aiConfig?: AIConfig
   runAI?: RunAI
+  dispatch?: LocationExtractionDispatch
   onDurableBoundary?: (boundary: LocationExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: LocationExtractionCandidateV1 }> {
   let snapshot = input.snapshot
@@ -602,6 +635,7 @@ async function continueExtraction(input: {
   const chunkTexts = input.prepared.chapters.flatMap(chapter => chapter.chunks)
   const existingNames = new Set(progress.plan.originalLocations.map(location => location.name.toLocaleLowerCase()))
   for (let callIndex = progress.nextCallIndex; callIndex < progress.plan.chunks.length; callIndex++) {
+    await input.dispatch?.assertDispatch()
     const chunk = progress.plan.chunks[callIndex]
     const chunkText = chunkTexts[callIndex]
     if (!chunkText || await hashCanonicalValue(chunkText) !== chunk.chunkHash) {
@@ -628,12 +662,16 @@ async function continueExtraction(input: {
     try {
       raw = await (input.runAI
         ? input.runAI(messages, callIndex)
-        : chat(messages, input.aiConfig!, { category: 'location.extract', projectId: input.scope.projectId }))
+        : chat(messages, input.aiConfig!, { category: 'location.extract', projectId: input.scope.projectId }, input.dispatch?.signal,
+          input.dispatch && { beforeModelDispatch: input.dispatch.assertDispatch }))
     } catch (error) {
       snapshot = await pauseUnsafeRun(input.scope, snapshot, 'location-extraction-model-outcome-unknown')
       throw error
     }
     const outputHash = await hashCanonicalValue({ raw })
+    snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id,
+      stepId: LOCATION_EXTRACTION_STEP_ID_V1, attempt: 1, artifactKind: 'raw-response',
+      content: JSON.stringify({ callIndex, raw }), expectedLastSequence: snapshot.projection.lastSequence })).snapshot
     snapshot = await append(input.scope, snapshot, 'model.responded', {
       stepId: LOCATION_EXTRACTION_STEP_ID_V1, attempt: 1, outputHash,
     })
@@ -696,9 +734,11 @@ export async function generateLocationExtractionCandidateV1(input: {
   scope: WorkspaceScope
   aiConfig?: AIConfig
   runAI?: RunAI
+  dispatch?: LocationExtractionDispatch
   onDurableBoundary?: (boundary: LocationExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: LocationExtractionCandidateV1 }> {
   const prepared = await prepareSources(input.scope, getLang())
+  await assertLocationExtractionDispatch(prepared, input.dispatch)
   let snapshot = await createAgentRunV1({
     scope: input.scope, worldGroupId: null,
     contract: contract(input.scope, prepared.callCount, prepared.locale),
@@ -765,6 +805,8 @@ export async function resumeLocationExtractionCandidateV1(input: {
   runId: number
   aiConfig?: AIConfig
   runAI?: RunAI
+  dispatch?: LocationExtractionDispatch
+  expectedLastSequence?: number
   onDurableBoundary?: (boundary: LocationExtractionBoundaryV1, snapshot: AgentRunSnapshotV1, callIndex: number) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: LocationExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
@@ -773,6 +815,7 @@ export async function resumeLocationExtractionCandidateV1(input: {
   if (
     checkpoint.snapshot.projection.state !== 'running'
     || checkpoint.snapshot.projection.lastSequence !== checkpoint.checkpoint.throughSequence + 1
+    || (input.expectedLastSequence !== undefined && input.expectedLastSequence !== checkpoint.snapshot.projection.lastSequence)
   ) throw new SfProjectCopyError("/source_493f83ebe6a27e9454c68e0d", '地点提取停在模型结果不可判定窗口，不会自动重试。')
   let prepared: PreparedSourcesV1
   try {
@@ -781,6 +824,7 @@ export async function resumeLocationExtractionCandidateV1(input: {
     await pauseUnsafeRun(input.scope, checkpoint.snapshot, 'location-extraction-source-stale-before-resume')
     throw error
   }
+  await assertLocationExtractionDispatch(prepared, input.dispatch)
   return continueExtraction({ ...input, snapshot: checkpoint.snapshot, progress, prepared })
 }
 
@@ -811,6 +855,26 @@ export async function readPendingLocationExtractionCandidateV1(input: {
     }
   }
   return null
+}
+
+export async function readLocationExtractionRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'world-origin.locations')
+    || !snapshot.projection.steps[LOCATION_EXTRACTION_STEP_ID_V1]) throw Error('运行不属于当前作品的地点提取。')
+  const responses = snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded'
+    && event.payload.artifactKind === 'raw-response' && event.payload.stepId === LOCATION_EXTRACTION_STEP_ID_V1
+    ? [{ responseHash: event.payload.contentHash, byteLength: event.payload.byteLength }] : [])
+  const state = await latestState(scope, runId).catch(() => undefined)
+  return { snapshot, responses, candidate: state?.candidate ?? state?.intent?.candidate ?? null,
+    selectedIndexes: state?.intent?.selectedIndexes ?? null }
+}
+
+export async function readLocationExtractionResponseV1(scope: WorkspaceScope, runId: number, responseHash: string) {
+  const run = await readLocationExtractionRunV1(scope, runId)
+  if (!run.responses.some(response => response.responseHash === responseHash)) throw Error('该地点提取运行没有指定原答。')
+  const body = JSON.parse(await readAgentRunArtifactExactV1({ projectId: scope.projectId, artifactKind: 'raw-response', contentHash: responseHash }))
+  if (!body || typeof body.raw !== 'string' || !Number.isInteger(body.callIndex) || body.callIndex < 0) throw Error('地点提取原答工件无效。')
+  return { raw: body.raw as string, callIndex: body.callIndex as number, snapshot: run.snapshot }
 }
 
 function formalItem(location: ExtractedLocation, sortOrder: number): LocationExtractionFormalItemV1 {
@@ -851,12 +915,14 @@ async function adoptionFreshness(input: {
   fresh: boolean
   rows: StableLocationV1[]
   selectedRows: Array<StableLocationV1 | undefined>
+  source?: PreparedSourcesV1
 }> {
+  let source: PreparedSourcesV1 | undefined
   let upstreamFresh = false
   try {
-    const current = await prepareSources(input.scope, input.candidate.plan.instructionLocale ?? 'zh-CN')
-    upstreamFresh = current.promptTemplateHash === input.candidate.plan.promptTemplateHash
-      && current.chapterSourceHash === input.candidate.plan.chapterSourceHash
+    source = await prepareSources(input.scope, input.candidate.plan.instructionLocale ?? 'zh-CN')
+    upstreamFresh = source.promptTemplateHash === input.candidate.plan.promptTemplateHash
+      && source.chapterSourceHash === input.candidate.plan.chapterSourceHash
   } catch {
     upstreamFresh = false
   }
@@ -874,7 +940,20 @@ async function adoptionFreshness(input: {
   const selectedRows = (input.intent?.formalItems ?? []).map(item => rows.find(row => row.name === item.name))
   const formalFresh = !input.requireFormalItems
     || selectedRows.every((row, index) => formalMatches(input.intent!.formalItems[index], row))
-  return { fresh: upstreamFresh && originalsFresh && extrasAllowed && formalFresh, rows, selectedRows }
+  return { fresh: upstreamFresh && originalsFresh && extrasAllowed && formalFresh, rows, selectedRows, source }
+}
+
+export async function verifyLocationExtractionAdoptionV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const receiptHash = snapshot.projection.terminalReceiptHash
+  if (snapshot.projection.state !== 'completed' || !receiptHash) return null
+  const { intent } = await latestState(scope, runId)
+  if (!intent) return null
+  const verified = await adoptionFreshness({ scope, candidate: intent.candidate, intent, requireFormalItems: true })
+  const adoptionHash = await hashCanonicalValue({ intentHash: intent.intentHash, formal: verified.selectedRows.map(row => row ?? null) })
+  if (!verified.fresh || adoptionHash !== snapshot.projection.steps[LOCATION_EXTRACTION_STEP_ID_V1]?.adoptionHash) return null
+  return { receiptHash, candidateHash: intent.candidate.candidateHash, selectedIndexes: intent.selectedIndexes,
+    locationIds: verified.selectedRows.map(row => row!.id) }
 }
 
 async function assertAdoptionFresh(input: {
@@ -899,9 +978,13 @@ export async function adoptLocationExtractionCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   selectedIndexes: number[]
+  expectedLastSequence?: number
+  assertCommitAuthority?: () => Promise<void>
   onDurableBoundary?: (boundary: LocationExtractionAdoptionBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw Error('地点提取运行已推进。')
+  await input.assertCommitAuthority?.()
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate ?? state.intent?.candidate
   if (!candidate) throw new SfProjectCopyError("/source_a735003d5ee684289c167ef6", '地点候选不在可采纳状态。')
@@ -949,7 +1032,7 @@ export async function adoptLocationExtractionCandidateV1(input: {
     }
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
       stepId: LOCATION_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash, decision: 'adopt',
-    })
+    }, input.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: LOCATION_EXTRACTION_STEP_ID_V1, candidateHash: candidate.candidateHash, intentHash: intent.intentHash,
@@ -964,10 +1047,32 @@ export async function adoptLocationExtractionCandidateV1(input: {
     snapshot = await assertAdoptionFresh({ scope: input.scope, snapshot, candidate, intent })
     let currentRows = await readOwnedRows<any>(input.scope, 'importantLocations', { owner: 'world' })
     if (!intent.formalItems.every(item => formalMatches(item, currentRows.find(row => row.name === item.name)))) {
-      const result = await adopt({
+      const request = {
         projectId: input.scope.projectId, scope: input.scope,
-        target: 'importantLocations', mode: 'add-many', data: intent.formalItems,
-      })
+        target: 'importantLocations', mode: 'add-many' as const, data: intent.formalItems,
+      }
+      const assertCommitAuthority = input.assertCommitAuthority
+      const verified = assertCommitAuthority ? await adoptionFreshness({ scope: input.scope, candidate, intent }) : undefined
+      if (verified && !verified.fresh) throw Error('待采纳地点的原生状态已变化。')
+      const result = assertCommitAuthority ? await db.transaction('rw', scopeTransactionTables(
+        ...adoptionTransactionTablesV1('importantLocations', undefined, { callerOwned: true }), db.chapters,
+      ), async () => {
+        await assertCommitAuthority()
+        const basis = await readOwnedRows<any>(input.scope, 'importantLocations', { owner: 'world' })
+        const chapters = await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })
+        if (!sameValue(stableLocations(basis), verified!.rows) || !sameValue(chapterWriteBasis(chapters), verified!.source?.chapterWriteBasis)) {
+          throw Error('待采纳地点的原生状态已变化。')
+        }
+        const transaction = Dexie.currentTransaction
+        if (!transaction?.active) throw Error('缺少原生地点采纳事务。')
+        const applied = await Dexie.Promise.resolve(adopt(request, { transaction }))
+        if (!transaction.active || Dexie.currentTransaction !== transaction) throw Error('原生地点采纳事务已失效。')
+        if (applied.written.length !== intent!.formalItems.length || applied.unknown.length || applied.typeErrors.length || applied.fkErrors.length || applied.skipped.length) {
+          throw Error('地点采纳未完整通过注册表校验。')
+        }
+        await assertCommitAuthority()
+        return applied
+      }) : await adopt(request)
       if (result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
         throw new SfProjectCopyError("/source_2e293dc8761c99bb54b83efb", '地点采纳未完整通过注册表校验。')
       }
@@ -1034,8 +1139,11 @@ export async function adoptLocationExtractionCandidateV1(input: {
 export async function abandonLocationExtractionV1(input: {
   scope: WorkspaceScope
   runId: number
+  expectedLastSequence?: number
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw Error('地点提取运行已推进。')
   if (snapshot.projection.state === 'completed' || snapshot.projection.state === 'cancelled' || snapshot.projection.state === 'failed') {
     return snapshot
   }
@@ -1046,7 +1154,7 @@ export async function abandonLocationExtractionV1(input: {
       stepId: LOCATION_EXTRACTION_STEP_ID_V1,
       candidateHash: state.candidate.candidateHash,
       decision: 'reject',
-    })
+    }, input.assertCommitAuthority)
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-location-extraction' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-location-extraction' }, input.assertCommitAuthority)
 }

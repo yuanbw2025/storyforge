@@ -6,11 +6,14 @@ import { captureFormalRuntimeSourceRecordsV1, assertFormalRuntimeSourceRecordsUn
   verifyFormalRuntimeSourceV1, assertFormalRuntimeSourceUnchangedV1, type VerifiedFormalRuntimeSourceV1 } from './runtime-source-authority'
 export { verifyFormalRuntimeSourceV1, assertFormalRuntimeSourceUnchangedV1, type VerifiedFormalRuntimeSourceV1 } from './runtime-source-authority'
 import { bindPreparedProductRuntimeBranchLineageV1 } from './runtime-branch-lineage'
-import { normalizeProductRuntimeCheckpointPurposeV1 } from "./runtime-checkpoint-purpose";
+export {
+  createProductRuntimeCheckpoint, parseProductRuntimeCheckpointV1, recoverProductRuntimeCheckpointFromEventsV1,
+  verifyProductRuntimeCheckpoint, type NormalizedProductRuntimeCheckpointV1, type RecoveredProductRuntimeCheckpointV1,
+} from "./runtime-checkpoints";
 export { normalizeProductRuntimeCheckpointPurposeV1 } from "./runtime-checkpoint-purpose";
 import { assertProductOwnedRuntimeInvariantsV1 } from './runtime-product-adapters'
 /** Product-neutral session, event-log, checkpoint and projection infrastructure. */
-import Dexie from "dexie";
+import Dexie, { type Transaction } from "dexie";
 import { createProductRuntimeHeadParsingV1 } from "./runtime-head-parsing";
 import { assertProductReleaseUnchanged } from "./releases";
 import { cascadeRegisteredReferences } from "../workspace/lifecycle";
@@ -21,7 +24,7 @@ import { normalizeProductRuntimeCommandIdV1 } from "./runtime-command-id";
 import { assertProductRuntimeIntegerV1, isProductRuntimeJsonObjectV1, stableProductRuntimeJsonV1, type ProductRuntimeJsonObjectV1 } from "./runtime-values";
 import { parseNarrativeCondition, parseNarrativeEffects, evaluateNarrativeCondition, applyNarrativeEffects } from "../narrative/blueprint";
 import { runtimeInstanceTablesV1, transactionTablesForReferenceCascade } from "../registry/lifecycle";
-import { type ProductRuntimeKind, type ProductRuntimeState, type FrozenNarrativeBeat, NARRATIVE_BEAT_KINDS, type FrozenNarrativeChoice, type ProductNarrativeRuntimeNodeSnapshot, NARRATIVE_NODE_KINDS, type ProductNarrativeRuntimeState, NARRATIVE_MODULE_KINDS, type NarrativeChoiceHistoryEntry, type RuntimeAttributes, type RuntimeEntityState, RUNTIME_ENTITY_KINDS, RUNTIME_LIFECYCLE_STATUSES, type RuntimeMemory, type ProductRuntimeEvent, PRODUCT_RUNTIME_EVENT_TYPES, type ProductRuntimeSession, PRODUCT_RUNTIME_KINDS, EMPTY_PRODUCT_RUNTIME_STATE, type AnyProductRuntimePackage, type ProductRuntimeEventType, type ProductRelease, type ProductRuntimeCheckpoint, type ProductRuntimeCheckpointPurposeV1 } from "../types";
+import { type ProductRuntimeKind, type ProductRuntimeState, type FrozenNarrativeBeat, NARRATIVE_BEAT_KINDS, type FrozenNarrativeChoice, type ProductNarrativeRuntimeNodeSnapshot, NARRATIVE_NODE_KINDS, type ProductNarrativeRuntimeState, NARRATIVE_MODULE_KINDS, type NarrativeChoiceHistoryEntry, type RuntimeAttributes, type RuntimeEntityState, RUNTIME_ENTITY_KINDS, RUNTIME_LIFECYCLE_STATUSES, type RuntimeMemory, type ProductRuntimeEvent, PRODUCT_RUNTIME_EVENT_TYPES, type ProductRuntimeSession, PRODUCT_RUNTIME_KINDS, EMPTY_PRODUCT_RUNTIME_STATE, type AnyProductRuntimePackage, type ProductRuntimeEventType, type ProductRelease } from "../types";
 import { verifyProductReleaseManifest, requirePlayableProductRuntimePackage } from "../product-production/runtime-package";
 import { verifyProductRuntimeSource, verifyProductRuntimeSessionSourceV1 } from "../product-production/preview-source";
 import { productRuntimeSourceSnapshotV2,
@@ -1402,8 +1405,10 @@ export async function createPreviewProductRuntimeSession(
 export async function readSessionEvents(
   session: ProductRuntimeSession,
   throughSequence = Number.MAX_SAFE_INTEGER,
+  transaction?: Transaction,
 ): Promise<ProductRuntimeEvent[]> {
-  const events = await db.productRuntimeEvents
+  const table = transaction ? transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name) : db.productRuntimeEvents;
+  const events = await table
     .where("sessionId")
     .equals(session.id!)
     .toArray();
@@ -1428,8 +1433,10 @@ interface ProductRuntimeHeadV1 {
 
 export async function readLatestSessionEventSequenceV1(
   sessionId: number,
+  transaction?: Transaction,
 ): Promise<number> {
-  const latest = await db.productRuntimeEvents
+  const events = transaction ? transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name) : db.productRuntimeEvents;
+  const latest = await events
     .where("[sessionId+sequence]")
     .between([sessionId, Dexie.minKey], [sessionId, Dexie.maxKey])
     .last();
@@ -1447,11 +1454,14 @@ export async function updateProductRuntimeSessionHeadV1(input: {
   stateJson: string;
   stateHash: string;
   updatedAt: number;
-}): Promise<void> {
-  const updated = await db.productRuntimeSessions.update(input.sessionId, {
+  repair?: ProductRuntimeSession["lastRuntimeHeadRepair"];
+}, transaction?: Transaction): Promise<void> {
+  const sessions = transaction?.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name) ?? db.productRuntimeSessions;
+  const updated = await sessions.update(input.sessionId, {
     runtimeHeadSequence: input.sequence,
     runtimeHeadStateJson: input.stateJson,
     runtimeHeadStateHash: input.stateHash,
+    ...(input.repair && { lastRuntimeHeadRepair: input.repair }),
     updatedAt: input.updatedAt,
   });
   if (!updated) throw new SfProjectCopyError("/source_716f5c0d03c38e429a82cb72", "运行会话不存在，无法更新运行态缓存。");
@@ -1736,13 +1746,23 @@ export interface NarrativeChoiceCommitResultV1 {
   appendedEvents: ProductRuntimeEvent[];
 }
 
+export async function readNarrativeChoiceThroughSequenceV1(event: ProductRuntimeEvent): Promise<number> {
+  if (event.type !== 'narrative.choice.committed') throw new Error('该事件不是原生叙事选择。');
+  const [entered, ending] = await db.productRuntimeEvents.where('[sessionId+sequence]')
+    .between([event.sessionId, event.sequence + 1], [event.sessionId, event.sequence + 2], true, true).toArray();
+  if (entered?.sequence !== event.sequence + 1 || entered.type !== 'narrative.node.entered' || parseEventPayload(entered).causeSequence !== event.sequence) {
+    throw new Error('无法核实叙事选择的原生场景进入事件。');
+  }
+  return ending?.type === 'narrative.ending.reached' && parseEventPayload(ending).enteredSequence === entered.sequence ? ending.sequence : entered.sequence;
+}
+
 async function commitNarrativeChoiceWithState(input: {
   sessionId: number;
   choiceKey: string;
   commandId: string;
   baseSequence: number;
   baseStateHash: string;
-}): Promise<NarrativeChoiceCommitResultV1> {
+}, assertCommitAuthority?: (transaction: Transaction) => Promise<void>): Promise<NarrativeChoiceCommitResultV1> {
   input = { ...input };
   const commandId = normalizeCommandId(input.commandId);
   const choiceKey = input.choiceKey.trim();
@@ -1783,11 +1803,15 @@ async function commitNarrativeChoiceWithState(input: {
   return db.transaction(
     "rw",
     [db.productRuntimeSessions, db.productRuntimeEvents,
+      ...(assertCommitAuthority ? [db.projects] : []),
       ...(frozen ? [db.productReleases, db.productBuilds, db.productProductions, db.productProductionBriefs] : [])],
-    async () => {
-      const session = await db.productRuntimeSessions.get(input.sessionId);
+    async transaction => {
+      if (assertCommitAuthority) await assertCommitAuthority(transaction);
+      const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name);
+      const events = transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name);
+      const session = await sessions.get(input.sessionId);
       if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
-      const prior = await db.productRuntimeEvents
+      const prior = await events
         .where("[sessionId+commandId]")
         .equals([input.sessionId, commandId])
         .first();
@@ -1808,7 +1832,7 @@ async function commitNarrativeChoiceWithState(input: {
           ? previewState
           : replayProductRuntimeEvents(
               parseProductRuntimeState(session.initialStateJson),
-              await readSessionEvents(session),
+              await readSessionEvents(session, undefined, transaction),
             );
         return { event: prior, state: currentState, appendedEvents: [] };
       }
@@ -1818,7 +1842,7 @@ async function commitNarrativeChoiceWithState(input: {
       }
       if (session.status !== "active")
         throw new SfProjectCopyError("/source_0a1986e783162f538d243a2c", "只有 active 会话可以提交选择。");
-      const latest = await db.productRuntimeEvents
+      const latest = await events
         .where("[sessionId+sequence]")
         .between(
           [input.sessionId, Dexie.minKey],
@@ -1878,7 +1902,7 @@ async function commitNarrativeChoiceWithState(input: {
         createdAt: Date.now(),
       };
       let projected = applyProductRuntimeEvent(state, event);
-      event.id = (await db.productRuntimeEvents.add(event)) as number;
+      event.id = await events.add(event);
       const enteredEvent: ProductRuntimeEvent = {
         projectId: session.projectId,
         worldGroupId: session.worldGroupId ?? null,
@@ -1894,7 +1918,7 @@ async function commitNarrativeChoiceWithState(input: {
         createdAt: event.createdAt,
       };
       projected = applyProductRuntimeEvent(projected, enteredEvent);
-      enteredEvent.id = (await db.productRuntimeEvents.add(enteredEvent)) as number;
+      enteredEvent.id = await events.add(enteredEvent);
       let lastEvent = enteredEvent;
       const appendedEvents = [event, enteredEvent];
       if (projected.narrative?.completed) {
@@ -1913,13 +1937,14 @@ async function commitNarrativeChoiceWithState(input: {
           createdAt: event.createdAt,
         };
         projected = applyProductRuntimeEvent(projected, endingEvent);
-        endingEvent.id = (await db.productRuntimeEvents.add(endingEvent)) as number;
+        endingEvent.id = await events.add(endingEvent);
         lastEvent = endingEvent;
         appendedEvents.push(endingEvent);
       }
-      await db.productRuntimeSessions.update(input.sessionId, {
+      await sessions.update(input.sessionId, {
         updatedAt: lastEvent.createdAt,
       });
+      if (assertCommitAuthority) await assertCommitAuthority(transaction);
       return { event, state: projected, appendedEvents };
     },
   );
@@ -1931,8 +1956,8 @@ export async function commitNarrativeChoiceWithStateV1(input: {
   commandId: string;
   baseSequence: number;
   baseStateHash: string;
-}): Promise<NarrativeChoiceCommitResultV1> {
-  return commitNarrativeChoiceWithState(input);
+}, assertCommitAuthority?: (transaction: Transaction) => Promise<void>): Promise<NarrativeChoiceCommitResultV1> {
+  return commitNarrativeChoiceWithState(input, assertCommitAuthority);
 }
 
 export async function commitNarrativeChoice(input: {
@@ -1954,235 +1979,6 @@ export async function hashStateJson(stateJson: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-}
-
-export type NormalizedProductRuntimeCheckpointV1 = ProductRuntimeCheckpoint & {
-  worldGroupId: number | null;
-  purpose: ProductRuntimeCheckpointPurposeV1;
-  subjectKey: string | null;
-};
-
-/** Strict persisted-row parser used by readers before trusting checkpoint data. */
-export function parseProductRuntimeCheckpointV1(
-  value: unknown,
-): NormalizedProductRuntimeCheckpointV1 {
-  if (!isObject(value)) throw new SfProjectCopyError("/source_3b39db8317abf53d1df769af", "检查点记录必须是对象。");
-  const id = value.id === undefined
-    ? undefined
-    : assertFiniteInteger(value.id, new SfForwardedCopy("/source_1f8735a2c608434f626e4e66","检查点 id"), 1, Number.MAX_SAFE_INTEGER);
-  const projectId = assertFiniteInteger(
-    value.projectId,
-    new SfForwardedCopy("/source_a75ab8efab0d42298d45032d","检查点 projectId"),
-    1,
-    Number.MAX_SAFE_INTEGER,
-  );
-  const worldGroupId = value.worldGroupId == null
-    ? null
-    : assertFiniteInteger(
-      value.worldGroupId,
-      new SfForwardedCopy("/source_31fc730bf66ab6455ea490ee","检查点 worldGroupId"),
-      1,
-      Number.MAX_SAFE_INTEGER,
-    );
-  const sessionId = assertFiniteInteger(
-    value.sessionId,
-    new SfForwardedCopy("/source_17274008a731f157cc565c19","检查点 sessionId"),
-    1,
-    Number.MAX_SAFE_INTEGER,
-  );
-  const throughSequence = assertFiniteInteger(
-    value.throughSequence,
-    new SfForwardedCopy("/source_c2b923be867b1b1527b984cb","检查点序号"),
-    0,
-    Number.MAX_SAFE_INTEGER,
-  );
-  if (typeof value.name !== "string" || !value.name.trim() || value.name !== value.name.trim()
-    || value.name.length > 200) {
-    throw new SfProjectCopyError("/source_11b8f08682df5f029ec267bd", "检查点名称无效。");
-  }
-  const normalizedPurpose = normalizeProductRuntimeCheckpointPurposeV1({
-    purpose: value.purpose,
-    subjectKey: value.subjectKey,
-  });
-  if (value.subjectKey != null && value.subjectKey !== normalizedPurpose.subjectKey) {
-    throw new SfProjectCopyError("/source_1afe3f201ad862d711b0b830", "检查点对象不是规范字符串。");
-  }
-  if (typeof value.stateJson !== "string") throw new SfProjectCopyError("/source_8ce5a6de35a33bc74dc31d66", "检查点状态正文无效。");
-  const state = parseProductRuntimeState(value.stateJson);
-  if (state.lastSequence !== throughSequence) {
-    throw new SfProjectCopyError("/source_0d7d76932499567d87ef37b7", "检查点状态序号与 throughSequence 不一致。");
-  }
-  if (typeof value.stateHash !== "string" || !/^[a-f0-9]{64}$/.test(value.stateHash)) {
-    throw new SfProjectCopyError("/source_9a28ab7a3cf7c2ba64e10c6f", "检查点状态 Hash 无效。");
-  }
-  const createdAt = assertFiniteInteger(
-    value.createdAt,
-    new SfForwardedCopy("/source_e2197484d7d2cfa5471c8f6b","检查点创建时间"),
-    0,
-    Number.MAX_SAFE_INTEGER,
-  );
-  return {
-    ...(id == null ? {} : { id }),
-    projectId,
-    worldGroupId,
-    sessionId,
-    throughSequence,
-    name: value.name,
-    ...normalizedPurpose,
-    stateJson: value.stateJson,
-    stateHash: value.stateHash,
-    createdAt,
-  };
-}
-
-export async function createProductRuntimeCheckpoint(input: {
-  sessionId: number;
-  name: string;
-  throughSequence?: number;
-  purpose?: ProductRuntimeCheckpoint["purpose"];
-  subjectKey?: string | null;
-  /** Canonical source time for recovered derived checkpoints; defaults to creation time. */
-  createdAt?: number;
-}): Promise<ProductRuntimeCheckpoint> {
-  if (!Number.isInteger(input.sessionId) || input.sessionId < 1) {
-    throw new SfProjectCopyError("/source_0beb08f556d0e462b2942931", "检查点 sessionId 无效。");
-  }
-  if (typeof input.name !== "string") throw new SfProjectCopyError("/source_11b8f08682df5f029ec267bd", "检查点名称无效。");
-  const purpose = normalizeProductRuntimeCheckpointPurposeV1(input);
-  return db.transaction(
-    "rw",
-    db.productRuntimeSessions,
-    db.productRuntimeEvents,
-    db.productRuntimeCheckpoints,
-    async () => {
-      const session = await db.productRuntimeSessions.get(input.sessionId);
-      if (!session) throw new SfProjectCopyError("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
-      const events = await readSessionEvents(session);
-      const latest = events.reduce(
-        (max, event) => Math.max(max, event.sequence),
-        0,
-      );
-      const throughSequence = input.throughSequence ?? latest;
-      if (
-        !Number.isInteger(throughSequence) ||
-        throughSequence < 0 ||
-        throughSequence > latest
-      ) {
-        throw new SfProjectCopyError("/source_52e6cccb551305dd4edac7ae", "检查点序号不在会话事件范围内。");
-      }
-      const state = replayProductRuntimeEvents(
-        parseProductRuntimeState(session.initialStateJson),
-        events,
-        throughSequence,
-      );
-      if (state.lastSequence !== throughSequence) {
-        throw new SfProjectCopyError("/source_1e648096932b5e882ca6b6f8", "检查点序号不是可重放的会话事件边界。");
-      }
-      const stateJson = JSON.stringify(state);
-      const name = input.name.trim() || `检查点 ${throughSequence}`;
-      if (name.length > 200) throw new SfProjectCopyError("/source_82c8939719fe27c801fb8dcf", "检查点名称不能超过 200 个字符。");
-      const createdAt = input.createdAt ?? Date.now();
-      if (!Number.isSafeInteger(createdAt) || createdAt < 0) {
-        throw new SfProjectCopyError("/source_b32734a907dc2072838a655d", "检查点创建时间无效。");
-      }
-      const checkpoint: ProductRuntimeCheckpoint = {
-        projectId: session.projectId,
-        worldGroupId: session.worldGroupId ?? null,
-        sessionId: session.id!,
-        throughSequence,
-        name,
-        ...purpose,
-        stateJson,
-        stateHash: await hashStateJson(stateJson),
-        createdAt,
-      };
-      parseProductRuntimeCheckpointV1(checkpoint);
-      checkpoint.id = (await db.productRuntimeCheckpoints.add(checkpoint)) as number;
-      return checkpoint;
-    },
-  );
-}
-
-export async function verifyProductRuntimeCheckpoint(
-  checkpointId: number,
-): Promise<boolean> {
-  try {
-    const stored = await db.productRuntimeCheckpoints.get(checkpointId);
-    if (!stored) return false;
-    const checkpoint = parseProductRuntimeCheckpointV1(stored);
-    const session = await db.productRuntimeSessions.get(checkpoint.sessionId);
-    if (
-      !session ||
-      session.projectId !== checkpoint.projectId ||
-      (session.worldGroupId ?? null) !== checkpoint.worldGroupId
-    ) return false;
-    const latestSequence = await readLatestSessionEventSequenceV1(checkpoint.sessionId);
-    if (checkpoint.throughSequence > latestSequence) return false;
-    if (await hashStateJson(checkpoint.stateJson) !== checkpoint.stateHash) return false;
-    const replayed = await readProductRuntimeState(
-      checkpoint.sessionId,
-      checkpoint.throughSequence,
-    );
-    const stateJson = JSON.stringify(replayed);
-    return (
-      stateJson === checkpoint.stateJson &&
-      (await hashStateJson(stateJson)) === checkpoint.stateHash
-    );
-  } catch {
-    return false;
-  }
-}
-
-export interface RecoveredProductRuntimeCheckpointV1 {
-  checkpoint: ProductRuntimeCheckpoint;
-  damagedCheckpointId: number;
-  recoveryBaseCheckpointId: number | null;
-}
-
-export async function recoverProductRuntimeCheckpointFromEventsV1(
-  checkpointId: number,
-): Promise<RecoveredProductRuntimeCheckpointV1> {
-  const damaged = await db.productRuntimeCheckpoints.get(checkpointId);
-  if (!damaged) throw new SfProjectCopyError("/source_0c158079379c26846de9dbc1", "待恢复的产品运行检查点不存在。");
-  if (await verifyProductRuntimeCheckpoint(checkpointId)) {
-    throw new SfProjectCopyError("/source_6044e8f89772dab89584a6af", "产品运行检查点完整，无需恢复。");
-  }
-  const session = await db.productRuntimeSessions.get(damaged.sessionId);
-  if (
-    !session ||
-    session.projectId !== damaged.projectId ||
-    (session.worldGroupId ?? null) !== (damaged.worldGroupId ?? null)
-  ) throw new SfProjectCopyError("/source_87c54d7326f99b7f048255f2", "损坏检查点与产品运行会话作用域不一致。");
-
-  const events = await readSessionEvents(session);
-  const latestSequence = events[events.length - 1]?.sequence ?? 0;
-  if (!Number.isInteger(damaged.throughSequence) || damaged.throughSequence < 0 || damaged.throughSequence > latestSequence) {
-    throw new SfProjectCopyError("/source_bacd062590febd7bf9cd8fb0", "损坏检查点序号超出可恢复事件范围。");
-  }
-  const recoveryName = `恢复 #${checkpointId} · ${damaged.name}`.slice(0, 200);
-  const candidates = (await db.productRuntimeCheckpoints
-    .where("sessionId").equals(session.id!).toArray())
-    .filter(row => row.id !== checkpointId && row.throughSequence <= damaged.throughSequence)
-    .sort((left, right) => right.throughSequence - left.throughSequence || right.createdAt - left.createdAt);
-  const existing = candidates.find(row => row.throughSequence === damaged.throughSequence && row.name === recoveryName);
-  if (existing?.id != null && await verifyProductRuntimeCheckpoint(existing.id)) {
-    return { checkpoint: existing, damagedCheckpointId: checkpointId, recoveryBaseCheckpointId: null };
-  }
-  let recoveryBaseCheckpointId: number | null = null;
-  for (const candidate of candidates) {
-    if (candidate.throughSequence >= damaged.throughSequence || candidate.id == null) continue;
-    if (await verifyProductRuntimeCheckpoint(candidate.id)) {
-      recoveryBaseCheckpointId = candidate.id;
-      break;
-    }
-  }
-  const checkpoint = await createProductRuntimeCheckpoint({
-    sessionId: session.id!, throughSequence: damaged.throughSequence, name: recoveryName,
-  });
-  if (!await verifyProductRuntimeCheckpoint(checkpoint.id!)) {
-    throw new SfProjectCopyError("/source_7c2149900853bb37c0a47b00", "事件重放生成的恢复检查点未通过完整性复验。");
-  }
-  return { checkpoint, damagedCheckpointId: checkpointId, recoveryBaseCheckpointId };
 }
 
 export interface BranchProductRuntimeSessionInputV1 {
@@ -2214,10 +2010,14 @@ function runtimeBranchParentBindingV1(parent: ProductRuntimeSession): string {
 
 async function branchProductRuntimeSessionInternal(
   input: BranchProductRuntimeSessionInputV1,
+  authority?: { kind: 'generic' | 'ttrpg-open'; assertCurrent: (parent: ProductRuntimeSession) => Promise<void> },
 ): Promise<ProductRuntimeSession> {
   input = structuredClone(input);
   const parent = await db.productRuntimeSessions.get(input.parentSessionId);
   if (!parent) throw new SfProjectCopyError("/source_fa3c92ac46ed136e19004f36", "父产品运行会话不存在。");
+  if (authority?.kind === 'generic' && parent.kind === 'ttrpg') throw new Error('跑团分支须经原生存档授权入口。');
+  if (authority?.kind === 'ttrpg-open' && parent.kind !== 'ttrpg') throw new Error('当前实例不属于开放跑团。');
+  const assertCommitAuthority = authority?.assertCurrent;
   const parentBinding = runtimeBranchParentBindingV1(parent);
   const source = await captureFormalRuntimeSourceRecordsV1(parent);
   await verifyProductRuntimeSessionSourceV1({ scope: {
@@ -2257,8 +2057,10 @@ async function branchProductRuntimeSessionInternal(
     canonSnapshot: await createProductOwnedBranchOriginV1({ parent, state, events, throughSequence: input.throughSequence }),
     initialState: state,
   };
-  const ownedBranch = await createProductOwnedRuntimeBranchV1({ parent, state, childInput, events, throughSequence: input.throughSequence });
+  const ownedBranch = await createProductOwnedRuntimeBranchV1({ parent, state, childInput, events, throughSequence: input.throughSequence,
+    ...(authority?.kind === 'ttrpg-open' && { assertCommitAuthority }) });
   if (ownedBranch) return ownedBranch;
+  if (authority?.kind === 'ttrpg-open') throw new Error('当前存档不具有开放跑团分支能力。');
   const lineage = { parentSessionId: parent.id!, parentThroughSequence: input.throughSequence };
   let prepared: ProductRuntimeSession;
   if (parent.productReleaseId != null) {
@@ -2295,6 +2097,7 @@ async function branchProductRuntimeSessionInternal(
     if (!currentParent || runtimeBranchParentBindingV1(currentParent) !== parentBinding) {
       throw new SfProjectCopyError("/source_d494302ef7c16e60cd67ed07", "分支创建期间父会话或冻结绑定发生变化。");
     }
+    if (assertCommitAuthority) await assertCommitAuthority(currentParent);
     await resolveScope({ scope: { projectId: currentParent.projectId,
       worldId: currentParent.worldId!, workId: currentParent.workId! } });
     const currentEvents = (await readSessionEvents(currentParent, input.throughSequence))
@@ -2311,30 +2114,52 @@ async function branchProductRuntimeSessionInternal(
     } catch (cause) {
       throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_20fb0066c7eb3489cd2282d5", `${sfErrorP0} 分支扩展复制失败:${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(parent.kind)}`, `${(cause instanceof Error ? cause.message : String(cause))}`);
     }
+    if (assertCommitAuthority) await assertCommitAuthority(currentParent);
     return child;
   });
 }
 
 export async function branchProductRuntimeSession(
   input: BranchProductRuntimeSessionInputV1,
+  assertCommitAuthority?: (parent: ProductRuntimeSession) => Promise<void>,
 ): Promise<ProductRuntimeSession> {
-  return branchProductRuntimeSessionInternal(input);
+  return branchProductRuntimeSessionInternal(input, assertCommitAuthority && { kind: 'generic', assertCurrent: assertCommitAuthority });
+}
+
+export async function branchTtrpgOpenRuntimeSessionV1(
+  input: BranchProductRuntimeSessionInputV1,
+  assertCommitAuthority: (parent: ProductRuntimeSession) => Promise<void>,
+): Promise<ProductRuntimeSession> {
+  return branchProductRuntimeSessionInternal(input, { kind: 'ttrpg-open', assertCurrent: assertCommitAuthority });
 }
 
 export async function deleteProductRuntimeSession(
   sessionId: number,
+  authority?: {
+    verify: (current: ProductRuntimeSession, children: ProductRuntimeSession[], transaction: Transaction) => Promise<void>;
+    record: (detachedSessionIds: number[], transaction: Transaction) => Promise<void>;
+  },
 ): Promise<void> {
+  const tables = transactionTablesForReferenceCascade("productRuntimeSessions");
   await db.transaction(
     "rw",
-    transactionTablesForReferenceCascade("productRuntimeSessions"),
-    async () => {
+    authority ? scopeTransactionTables(...tables, db.snapshots) : tables,
+    async transaction => {
+      const sessions = transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name);
       // Preserve child ids before the registered parentSessionId setNull runs;
       // parentThroughSequence is the companion provenance field and must be
       // cleared in the same lifecycle operation.
-      const children = await db.productRuntimeSessions
+      const children = await sessions
         .where("parentSessionId")
         .equals(sessionId)
         .toArray();
+      if (authority) {
+        const current = await sessions.get(sessionId);
+        if (!current) throw new Error('原产品存档不存在，删除已停止');
+        // Author callbacks may hash outside IndexedDB. Native branch proofs
+        // keep their own digest alive without nesting these waits.
+        await Dexie.waitFor(authority.verify(current, children, transaction));
+      }
       // A nullable parent locator cannot be the only branch admission evidence.
       // Materialize old native AVG branches from the real parent/event prefix
       // before the registry clears that locator. A mismatch aborts deletion.
@@ -2343,11 +2168,11 @@ export async function deleteProductRuntimeSession(
         const initial = parseProductRuntimeState(child.initialStateJson);
         if (!initial.avgRules && !initial.avgReading) continue;
         if (await verifyProductOwnedBranchOriginV1({ ...child, initialState: initial })) continue;
-        const parent = await db.productRuntimeSessions.get(sessionId);
+        const parent = await sessions.get(sessionId);
         if (!parent || ['projectId', 'worldId', 'workId', 'worldGroupId', 'kind', 'runtimeSourceHash', 'productBuildId', 'productReleaseId']
           .some(key => (parent[key as keyof ProductRuntimeSession] ?? null) !== (child[key as keyof ProductRuntimeSession] ?? null)))
           throw new SfProjectCopyError("/source_8faa0b109fbbee7aecee187c", '[avg-branch-origin] 父会话来源或作用域不一致，保留存档');
-        const events = await readSessionEvents(parent);
+        const events = await readSessionEvents(parent, undefined, transaction);
         const through = child.parentThroughSequence;
         const latest = events.reduce((max, event) => Math.max(max, event.sequence), 0);
         if (through == null || !Number.isSafeInteger(through) || through < 0 || through > latest)
@@ -2357,26 +2182,30 @@ export async function deleteProductRuntimeSession(
         expected.lastSequence = 0;
         if (stableJson(expected) !== stableJson(initial)) throw new SfProjectCopyError("/source_3726973ff5bc6c46bd56c249", '[avg-branch-origin] 父事件无法重建分支初态，保留存档');
         const canon = await createProductOwnedBranchOriginV1({ parent, state: initial, events, throughSequence: through });
-        await db.productRuntimeSessions.update(child.id!, { canonSnapshotJson: stableJson(canon) });
+        await sessions.update(child.id!, { canonSnapshotJson: stableJson(canon) });
       }
       // PROJECT_TABLES is authoritative for runtime-owned extensions such as the
       // unified Harness ledger. Cascading the registered references keeps this
       // lifecycle complete without a second hand-written run/event table list.
-      await cascadeRegisteredReferences("productRuntimeSessions", sessionId);
-      await db.productRuntimeEvents.where("sessionId").equals(sessionId).delete();
-      await db.productRuntimeCheckpoints
-        .where("sessionId")
-        .equals(sessionId)
-        .delete();
+      await cascadeRegisteredReferences("productRuntimeSessions", sessionId, transaction);
       for (const child of children) {
         if (child.id != null) {
-          await db.productRuntimeSessions.update(child.id, {
+          await sessions.update(child.id, {
             parentSessionId: null,
             parentThroughSequence: null,
           });
         }
       }
-      await db.productRuntimeSessions.delete(sessionId);
+      await sessions.delete(sessionId);
+      if (authority) {
+        if (await sessions.get(sessionId)) throw new Error('原产品存档删除未持久化');
+        const detachedSessionIds = children.flatMap(child => child.id == null ? [] : [child.id]);
+        const detached = await sessions.bulkGet(detachedSessionIds);
+        if (detached.some(child => !child || child.parentSessionId != null || child.parentThroughSequence != null)) {
+          throw new Error('原存档的独立分支未完整解除父级关联');
+        }
+        await Dexie.waitFor(authority.record(detachedSessionIds, transaction));
+      }
     },
   );
 }

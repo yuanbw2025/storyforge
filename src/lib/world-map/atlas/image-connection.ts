@@ -1,6 +1,7 @@
 import type { LangCode } from '../../../i18n/catalog'
 import { formatProjectCopyText } from '../../../i18n/project-copy-value'
-import type { AIConfig } from '../../types'
+import { resolveAIConfigPresetV1 } from '../../../stores/ai-config'
+import type { AIConfig, AIConfigPreset } from '../../types'
 import { normalizeOpenAIBaseUrl } from '../../ai/openai-endpoint'
 
 export type AtlasImageProtocol = 'agnes' | 'openai-edit' | 'gemini-interactions'
@@ -10,6 +11,11 @@ export interface AtlasImageConnection {
   model: string
   protocol: AtlasImageProtocol
   capability: AtlasImageCapability
+}
+export function resolveAtlasImagePresetV1(connection: AtlasImageConnection, presets: readonly AIConfigPreset[], current: AIConfig) {
+  if (connection.presetId === '$current') return current
+  const preset = presets.find(item => item.id === connection.presetId)
+  return preset ? resolveAIConfigPresetV1(preset, current) : undefined
 }
 const key = 'storyforge-atlas-image-connection-v1'
 export function defaultAtlasImageConnection(config?: AIConfig, presetId = ''): AtlasImageConnection {

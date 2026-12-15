@@ -114,6 +114,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -121,6 +122,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -216,13 +218,19 @@ export async function createImpactPatchCandidateV1(input: {
   worldGroupId: number | null
   sourceChapterId: number
   proposal: ImpactPatchProposalV1
+  authority?: {
+    assertCurrent: (source: { graphHash: string; targetPreStateHash: string }) => Promise<void>
+    assertCommitAuthority: () => Promise<void>
+    onRunPrepared: (runId: number) => Promise<void>
+  }
 }): Promise<{
   snapshot: AgentRunSnapshotV1
   candidate: ImpactPatchCandidateV1
   event: AgentEvent
   graph: EditImpactGraphV1
 }> {
-  input = structuredClone(input)
+  const { authority, ...data } = input
+  input = { ...structuredClone(data), authority }
   assertProposal(input.proposal)
   const source = await db.chapters.get(input.sourceChapterId)
   if (!source || !await assertRecordInScope(input.scope, 'chapters', source, { owner: 'work' })) {
@@ -233,6 +241,7 @@ export async function createImpactPatchCandidateV1(input: {
     throw new SfProjectCopyError("/source_98553dfb9a0b4254990e9f42", '影响 patch 目标必须来自当前影响图的大纲依赖节点。')
   }
   const targetPreStateHash = await hashCanonicalValue(await readTargetOutline(input.scope, input.proposal.recordId))
+  if (input.authority) await input.authority.assertCurrent({ graphHash: graph.graphHash, targetPreStateHash })
   const conversation = await getOrCreateAgentConversation({
     projectId: input.scope.projectId,
     worldGroupId: input.worldGroupId,
@@ -257,6 +266,7 @@ export async function createImpactPatchCandidateV1(input: {
       }),
     }),
   })
+  if (input.authority) await input.authority.onRunPrepared(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: IMPACT_PATCH_STEP_ID_V1 })
   const assembled = await assembleContext({
     projectId: input.scope.projectId,
@@ -306,6 +316,7 @@ export async function createImpactPatchCandidateV1(input: {
       candidateHash,
     },
   }
+  if (input.authority) await input.authority.assertCurrent({ graphHash: graph.graphHash, targetPreStateHash })
   const event = await appendAgentEvent({
     projectId: input.scope.projectId,
     conversationId: conversation.id!,
@@ -321,8 +332,26 @@ export async function createImpactPatchCandidateV1(input: {
     attempt: 1,
     candidateHash,
     requiresConfirmation: true,
-  })
+  }, input.authority?.assertCommitAuthority)
   return { snapshot, candidate, event, graph }
+}
+
+export async function readImpactPatchCandidateRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const step = snapshot.projection.steps[IMPACT_PATCH_STEP_ID_V1]
+  if (!step?.candidateHash) return null
+  const rows = await db.agentEvents.where('durableRunId').equals(runId).toArray()
+  for (const row of rows) {
+    if (row.kind !== 'candidate' || !await assertRecordInScope(scope, 'agentEvents', row, { owner: 'work' })) continue
+    const candidate = parseAgentEventPayload<unknown>(row, null)
+    if (!isImpactPatchCandidate(candidate) || candidate.projectId !== scope.projectId || candidate.durable.runId !== runId ||
+      candidate.durable.candidateHash !== step.candidateHash || snapshot.contract.scope.chapterIds?.length !== 1 ||
+      snapshot.contract.scope.chapterIds[0] !== candidate.sourceChapterId || snapshot.contract.scope.outlineNodeIds?.length !== 1 ||
+      snapshot.contract.scope.outlineNodeIds[0] !== candidate.proposal.recordId) continue
+    const { durable: _durable, ...unsigned } = candidate
+    if (await hashCandidateWithoutDurable(unsigned) === step.candidateHash) return { candidate, snapshot, step }
+  }
+  return null
 }
 
 /** Recover the newest candidate that is still at the author confirmation boundary. */
@@ -361,6 +390,7 @@ export async function readLatestImpactPatchCandidateV1(input: {
 export async function rejectImpactPatchCandidateV1(input: {
   scope: WorkspaceScope
   candidate: ImpactPatchCandidateV1
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   assertProposal(input.candidate.proposal)
   const { durable: _durable, ...withoutDurable } = input.candidate
@@ -377,14 +407,15 @@ export async function rejectImpactPatchCandidateV1(input: {
     stepId: IMPACT_PATCH_STEP_ID_V1,
     candidateHash: input.candidate.durable.candidateHash,
     decision: 'reject',
-  })
+  }, input.assertCommitAuthority)
 }
 
 export async function adoptImpactPatchCandidateV1(input: {
   scope: WorkspaceScope
   candidate: ImpactPatchCandidateV1
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; adoption: { id: number; fields: string[] } }> {
-  input = structuredClone(input)
+  input = { ...structuredClone({ scope: input.scope, candidate: input.candidate }), assertCommitAuthority: input.assertCommitAuthority }
   return withAgentRunMutationLockV1(input.candidate.durable.runId, () => db.transaction(
     'rw',
     agentRunScopeTransactionTablesV1(input.candidate.durable.runId,
@@ -425,6 +456,7 @@ export async function adoptImpactPatchCandidateV1(input: {
       if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== durable.candidateHash) {
         throw new SfProjectCopyError("/source_b8e6e284e56a92574ac95a6c", '影响 patch 当前不在作者确认边界。')
       }
+      if (input.assertCommitAuthority) await Dexie.waitFor(input.assertCommitAuthority())
       snapshot = await appendAdoptionInTransaction(input.scope, snapshot, 'confirmation.recorded', {
         stepId: IMPACT_PATCH_STEP_ID_V1,
         candidateHash: durable.candidateHash,
@@ -435,14 +467,14 @@ export async function adoptImpactPatchCandidateV1(input: {
         candidateHash: durable.candidateHash,
         intentHash: await Dexie.waitFor(hashCanonicalValue({ kind: 'impact-patch', candidateHash: durable.candidateHash })),
       })
-      const result = await adopt({
+      const result = await Dexie.Promise.resolve(adopt({
         projectId: input.scope.projectId,
         scope: input.scope,
         recordId: target.id,
         target: 'outlineNodes',
         mode: 'merge-diffs',
         data: input.candidate.proposal.fields,
-      })
+      }))
       const adoption = result.written.find(row => row.id === target.id)
       if (!adoption || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
         throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason ?? new ProjectCopyText('/source_9d1da13121f5a6e701c09d1f', '影响 patch 未完整写入目标大纲。'))
@@ -486,6 +518,7 @@ export async function adoptImpactPatchCandidateV1(input: {
         acceptedAt: Date.now(),
       }))
       snapshot = await appendAdoptionInTransaction(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+      if (input.assertCommitAuthority) await Dexie.waitFor(input.assertCommitAuthority())
       return { snapshot, receiptHash: receipt.receiptHash, adoption }
     },
   ))

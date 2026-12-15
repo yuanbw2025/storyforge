@@ -12,9 +12,6 @@ import QualityReviewFailure from './QualityReviewFailure'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { X, ShieldCheck, Bot, TrendingUp, Loader2, ScanSearch } from 'lucide-react'
-import { describeResolvedAIRequestSettingsV1, resolveRequestConfig, type ChatResult } from '../../lib/ai/client'
-import { prepareModelCapacityV1 } from '../../lib/ai/model-capacity'
-import { executeRegisteredAIEntryV1 } from '../../lib/agent/formal-ai-entry'
 import { useReviewResultStore, selectChapterReview, type ReviewTab } from '../../stores/review-result'
 import {
   type ConsistencyAuditMode,
@@ -24,10 +21,9 @@ import {
   toConsistencyAuditResult,
   type ConsistencyAgentRun,
 } from '../../lib/agent/consistency-agent'
-import { AgentTeamBudgetTracker } from '../../lib/agent/team-budget'
 import { runDurableConsistencyAuditV1 } from '../../lib/agent/run/consistency-audit-durable'
+import { prepareConsistencyAuditModelV1 } from '../../lib/agent/run/consistency-audit-model'
 import { resolveScopeLike } from '../../lib/workspace/scope'
-import { useAIConfigStore } from '../../stores/ai-config'
 import { runWholeChapterQualityReviewV1, readLatestWholeChapterQualityReviewV1, type DurableQualityReviewV1 } from '../../lib/agent/run/quality-review-durable'
 import type { QualityReviewModeV1 } from '../../lib/prose/quality-review'
 import { captureWorkspaceContentRevisionV1 } from '../../lib/authoring/content-revision'
@@ -229,22 +225,12 @@ export default function ReviewPanel(props: Props) {
     try {
       await props.onBeforeConsistencyRun?.()
       if (controller.signal.aborted || qualityTarget.current !== target) return
-      const config = useAIConfigStore.getState().config
-      const meta = {
-        category: auditMode === 'fast' ? 'review.consistency.fast' : 'review.consistency.deep',
-        projectId,
-        contextOverflowPolicy: 'reject' as const,
-        transportRetryPolicy: 'none' as const,
-      }
-      const resolved = resolveRequestConfig(config, meta)
-      const resolution = { ...resolved, config: await prepareModelCapacityV1(resolved.config) }
+      const model = await prepareConsistencyAuditModelV1({ projectId, mode: auditMode, signal: controller.signal })
       const savedChapter = await db.chapters.get(chapterId)
       if (!savedChapter) throw new QualityReviewError('errorConsistencyChapter')
-      const budget = new AgentTeamBudgetTracker(
-        useAIConfigStore.getState().agentTeamBudgetProfile,
-      )
       const result = await runDurableConsistencyAuditV1({
         locale,
+        ...model,
         scope: await resolveScopeLike(projectId),
         chapterId,
         outlineNodeId,
@@ -252,19 +238,6 @@ export default function ReviewPanel(props: Props) {
         chapterTitle,
         chapterContent: savedChapter.content ?? '',
         mode: auditMode,
-        provider: resolution.config.provider,
-        model: resolution.config.model,
-        modelConfig: resolution.config,
-        requestSettings: describeResolvedAIRequestSettingsV1(resolution, false, { responseFormat: 'json_object' }),
-        budget,
-        call: async messages => {
-          const delivery: ChatResult = {}
-          const raw = await executeRegisteredAIEntryV1('prose.review.consistency', messages, resolution.config, {
-            ...meta, category: auditMode === 'fast' ? 'review.consistency.fast' : 'review.consistency.deep',
-          },
-            controller.signal, delivery, { responseFormat: 'json_object' }, resolution)
-          return { raw, completion: delivery.finishReason === 'stop' ? 'complete' : 'incomplete', finishReason: delivery.finishReason }
-        },
       })
       if (controller.signal.aborted || qualityTarget.current !== target) return
       const { run, candidate } = result

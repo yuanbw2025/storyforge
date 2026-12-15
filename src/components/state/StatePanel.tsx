@@ -26,7 +26,7 @@ import {
 } from 'lucide-react'
 import type { Character, Project, StateCard, StateCategory, StateField, WorkspaceScope } from '../../lib/types'
 import { assertRecordInScope, readOwnedRows } from '../../lib/workspace/scope'
-import { inspectStateFields, stringifyFields, STATE_CATEGORY_LABELS } from '../../lib/types/state-card'
+import { inspectStateFields, prepareAuthoredStateFields, stringifyFields, STATE_CATEGORY_LABELS } from '../../lib/types/state-card'
 import { useStateCardStore } from '../../stores/state-card'
 import { useCharacterStore } from '../../stores/character'
 import { useChapterStore } from '../../stores/chapter'
@@ -346,8 +346,8 @@ function StateFieldsEditor({ rawFields, sourceKey, onSave, onClose, confirmed }:
       return fail(new SfProjectCopyError('/source_7be8f607b4bf19862401b4ec', '其他页面已更新状态，请先查看外部版本并明确选择；本地输入已保留。'))
     }
     const submittedDraft = stringifyFields(draftRef.current)
-    const fields = draftRef.current.filter(field => field.key.trim() || field.value.trim())
-    if (fields.some(field => !field.key.trim())) {
+    const fields = prepareAuthoredStateFields(draftRef.current)
+    if (!fields) {
       return fail(new SfProjectCopyError('/source_c02f0ee9bcf435270c7266ac', '请补全字段名称后保存；输入和空值均已保留。'))
     }
     const expectedFields = reviewedFields ?? baseline.current

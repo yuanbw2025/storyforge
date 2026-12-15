@@ -197,6 +197,14 @@ export function isTextOpenWorldCreatorReleaseSourceContractsV1(
     && (value as { schema?: unknown }).schema === 'storyforge.text-open-world-creator-release-source-contracts'
 }
 
+export function creatorReleaseAuthorizationNonceHash(
+  nonce: string,
+  binding: Pick<TextOpenWorldCreatorReleaseAuthorizationV1, 'productInstanceKey' | 'buildNumber' | 'adoptionIntentHash' | 'authorizedAt'>,
+) {
+  const { productInstanceKey, buildNumber, adoptionIntentHash, authorizedAt } = binding
+  return hashProductProductionValueV2({ nonce, productInstanceKey, buildNumber, adoptionIntentHash, authorizedAt })
+}
+
 export async function createTextOpenWorldCreatorReleaseAuthorizationV1(input: {
   productInstanceKey: string
   buildNumber: number
@@ -224,10 +232,7 @@ export async function createTextOpenWorldCreatorReleaseAuthorizationV1(input: {
     releaseQualityReceiptHash: hash(input.releaseQualityReceiptHash, 'releaseQualityReceiptHash'),
     releaseLabel: normalizedText(input.releaseLabel, 'releaseLabel', 500),
     acknowledgement: { ...input.acknowledgement },
-    authorizationNonceHash: await hashProductProductionValueV2({
-      nonce, productInstanceKey: input.productInstanceKey, buildNumber: input.buildNumber,
-      adoptionIntentHash: input.adoptionIntentHash, authorizedAt,
-    }),
+    authorizationNonceHash: await creatorReleaseAuthorizationNonceHash(nonce, { ...input, authorizedAt }),
     authorizedAt: timestamp(authorizedAt, 'authorizedAt'),
   }
   return { ...body, authorizationHash: await hashProductProductionValueV2(body) }

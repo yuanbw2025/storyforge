@@ -98,6 +98,7 @@ export function importFormatNotice(notice: string): string | ProjectCopyText {
   }
   return notice
 }
+export const UNARCHIVED_TEXT_LAYER_NOTICE_V1 = '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入'
 
 export type ExtractStatusV1 = 'ok' | 'empty'
 export type ExtractWarningV1 =
@@ -152,15 +153,16 @@ export function assessExtractionQualityV1(input: {
 
 /** 报告行：固定文案 + 文件名/大小/页数/状态，四项都来自同一次抽取。 */
 export function textLayerReportMessageV1(input: {
-  filename: string; sizeBytes: number; pageCount?: number; status: ExtractStatusV1
+  filename: string; sizeBytes: number; pageCount?: number; status: ExtractStatusV1; archived?: boolean
 }): ProjectCopyText {
   const mb = (input.sizeBytes / 1024 / 1024).toFixed(2)
   const pages = input.pageCount == null ? '' : new ProjectCopyText('/source_1f125875d036a9406237bc6a', ` · ${input.pageCount} 页`, { p0: input.pageCount })
   const status = input.status === 'empty' ? new ProjectCopyText('/source_dc4e7be61ca02443356cafe8', '无可复制文本')
     : new ProjectCopyText('/source_feb067e71dcdf6007e9dc018', '可解析')
   const name = input.filename || new ProjectCopyText('/source_86bd1698c33380e330e27064', '未命名')
+  const notice = input.archived === false ? UNARCHIVED_TEXT_LAYER_NOTICE_V1 : NO_TEXT_LAYER_NOTICE_V1
   return new ProjectCopyText('/source_09dc1b196a1c74ae6b5efbe6',
-    `${NO_TEXT_LAYER_NOTICE_V1}（文件 ${name} · ${mb} MB${pages} · 状态 ${status}）`, {
+    `${notice}（文件 ${name} · ${mb} MB${pages} · 状态 ${status}）`, {
       p0: noTextLayerMessage,
       p1: name, p2: mb, p3: pages, p4: status,
     })

@@ -22,11 +22,11 @@ export async function avgReadingAudioFixture(durationMs = 1800, broken = false) 
     width: null, height: null, durationMs, contentHash, blobContentHash: contentHash, source: 'original PCM engineering fixture, not speech', license: 'CC0-1.0', altText: '', characterTag: 'keeper', sceneTag: 'desk' }
   return { asset, data: bytes }
 }
-export async function seedAvgReadingPreview(overrides: Partial<AvgReadingPlanV1> = {}, durationMs = 1800, broken = false, sfx = false) {
+export async function seedAvgReadingPreview(overrides: Partial<AvgReadingPlanV1> = {}, durationMs = 1800, broken = false, sfx = false, sourceReleaseId?: number) {
   const audio = await avgReadingAudioFixture(durationMs, broken)
   return seedAvgNativePreview(avgSystemFixture(), [audio, ...(sfx ? [{ ...audio, asset: { ...audio.asset, kind: 'sfx' as const, assetKey: 'sfx.calibration' } }] : [])], avgReadingFixture(overrides), sfx ? [
     { cueKey: 'before.sfx', beatKey: 'line.desk', type: 'play-audio', assetKey: 'sfx.calibration', phase: 'before', durationMs: 0, order: 1, easing: 'linear' },
     { cueKey: 'after.sfx', beatKey: 'line.desk', type: 'play-audio', assetKey: 'sfx.calibration', phase: 'after', durationMs: 0, order: 2, easing: 'linear' },
     { cueKey: 'after.wait', beatKey: 'line.desk', type: 'wait', phase: 'after', durationMs: 1000, order: 3, easing: 'linear' },
-  ] : [])
+  ] : [], sourceReleaseId)
 }

@@ -13,6 +13,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-val
 import { ProjectCopyMessage as SfProjectMessage3 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../i18n/project-copy-react"
+import { useMountedProjectSection } from "../lib/workspace/mounted-project-section";
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { saveTtrpgOpenPreviewEnabledV1, useTtrpgOpenPreviewEnabledV1 } from '../lib/ttrpg/open-preview-preferences'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -61,6 +62,7 @@ import {
 } from "../components/ttrpg/author-navigation";
 import Wizard from "../components/ttrpg/TtrpgProductionWizard";
 import { parseProductProductionHandoffV1 } from "../lib/product-production/handoff";
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import "../components/longform/longform.css";
 import "../components/avg/avg.css";
 import "../components/ttrpg/author.css";
@@ -158,6 +160,7 @@ export default function TtrpgPage() {
       : null,
     [rowProjectId, rowWorldId, rowWorkId],
   );
+  useMountedProjectSection(scope, page[0] === "library" ? null : page[0]);
   const currentScope = useRef(scope); currentScope.current = scope;
   const currentDirty = useRef(dirty); currentDirty.current = dirty;
   const designPreparing = useRef(false);
@@ -277,16 +280,7 @@ export default function TtrpgPage() {
       active = false;
     };
   }, [scope, row?.draft?.worldReleaseId, row?.draft?.selectionJson, row?.draft?.suggestionKey, setError]);
-  useEffect(() => {
-    const handler = (e: BeforeUnloadEvent) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [dirty]);
+  useBeforeUnload(dirty);
   const path = (id: string, target = row, extra = "") => {
     const production = productionId && !extra.includes('production=') ? `&production=${productionId}` : '';
     if (target) return `/ttrpg/${id}?project=${target.project.id}&work=${target.work.id}${target === row ? production : ''}${extra}`;
@@ -441,7 +435,7 @@ export default function TtrpgPage() {
       }
       const id = revisionChoice
         ? await prepareTtrpgOpenProductionBriefV3({ scope: targetScope, revision: latest.revision, locale, ...(revisionChoice === 'revise-pending-stage-policy' ? { stagePolicyRevision: revisionChoice } : revisionChoice === 'revise-pending-authoring' ? { authoringRevision: revisionChoice } : { openingRevision: revisionChoice }) })
-        : await prepareTtrpgBrief(targetScope, latest.revision, locale);
+        : await prepareTtrpgBrief(targetScope, latest.revision, undefined, locale);
       navigate(path("agent", target, `&production=${id}`));
       setNotice(settings.runFormat === 'open' ? new SfFeedbackText("/source_6d43a6aa1113e88b0c189ec3", '开放审查方案已保存，请核对并到制作页明确开始。') : new SfFeedbackText("/source_a2b55757b364d8e16c0cc756", '审查方案已保存，请比较提案并确认。尚未开始制作。'));
     });

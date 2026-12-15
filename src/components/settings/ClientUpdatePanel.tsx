@@ -47,7 +47,9 @@ export default function ClientUpdatePanel({ notice = false }: { notice?: boolean
       {state.status === 'current' && text('current')}
       {state.status === 'available' && text('available', { version: state.version ?? '' })}
       {state.status === 'downloading' && text('downloading', { version: state.version ?? '', progress: state.progress ?? 0 })}
-      {state.status === 'downloaded' && text('downloaded', { version: state.version ?? '' })}
+      {state.status === 'downloaded' && (state.updateOutcome === 'busy'
+        ? '仍有待保存的编辑或正在执行的操作。请处理完成后再安装更新。'
+        : text('downloaded', { version: state.version ?? '' }))}
       {state.status === 'error' && text(errorKey ?? 'unknownError')}
     </p>
     <div className="flex flex-wrap gap-2">

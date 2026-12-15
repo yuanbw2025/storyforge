@@ -6,6 +6,7 @@ import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { adopt } from '../registry/adopt'
 import type {
   AnalysisDimension,
+  CreativeRules,
   Reference,
   ReferenceAnalysisDepth,
   ReferenceAnalysisRun,
@@ -22,6 +23,7 @@ import { encodeReferenceSourceReaderV1, readReferenceSourceChunkV1, referenceSou
 import {
   assertRecordInScope,
   readOwnedRows,
+  readOwnedRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScopeLike,
   scopeTransactionTables,
@@ -49,6 +51,7 @@ export interface CreateReferenceAnalysisRunInput {
   sourceChunks?: ChunkPlan[]
   sourceReader?: ReferenceSourceReaderV1
   signal?: AbortSignal
+  sourceAdmission?: { uid: string; sha256: string; assertCurrent: (transaction: Transaction) => Promise<void> }
 }
 
 function constrainUsageScope(
@@ -59,11 +62,18 @@ function constrainUsageScope(
   return usageScope
 }
 
-async function requireReference(referenceId: number): Promise<{ ref: Reference; scope: WorkspaceScope }> {
-  const existingRecord = await db.references.get(referenceId)
+async function resolveAnalysisWorkScope(projectId: number, transaction?: Transaction) {
+  if (!transaction) return resolveScopeLike(projectId)
+  const project = await transaction.table(db.projects.name).get(projectId)
+  return resolveHistoryWorkAuthorScopeV1({ projectId, worldId: project?.activeWorldId, workId: project?.activeWorkId }, transaction)
+}
+
+async function requireReference(referenceId: number, transaction?: Transaction): Promise<{ ref: Reference; scope: WorkspaceScope }> {
+  const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
+  const existingRecord = await references.get(referenceId)
   if (!existingRecord?.id) throw new SfProjectCopyError("/source_b6cd119836489bb448f92405", '参考资料不存在')
-  const scope = await resolveScopeLike(existingRecord.projectId)
-  const ref = await db.references.get(referenceId)
+  const scope = await resolveAnalysisWorkScope(existingRecord.projectId, transaction)
+  const ref = await references.get(referenceId)
   if (!ref?.id || !await assertRecordInScope(scope, 'references', ref, { owner: 'work' })) {
     throw new SfProjectCopyError("/source_1dd74abdaf44d209faa1ae1a", '参考资料不存在或不属于当前作品')
   }
@@ -79,10 +89,7 @@ async function requireRun(runId: number, transaction?: Transaction): Promise<{
   const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
   const existingRecord = await runs.get(runId)
   if (!existingRecord?.id) throw new SfProjectCopyError("/source_32e4c08ec59fd29347145a46", '分析版本不存在')
-  const project = transaction ? await transaction.table(db.projects.name).get(existingRecord.projectId) : undefined
-  const scope = transaction
-    ? await resolveHistoryWorkAuthorScopeV1({ projectId: existingRecord.projectId, worldId: project?.activeWorldId, workId: project?.activeWorkId }, transaction)
-    : await resolveScopeLike(existingRecord.projectId)
+  const scope = await resolveAnalysisWorkScope(existingRecord.projectId, transaction)
   const run = await runs.get(runId)
   if (!run?.id || !await assertRecordInScope(scope, 'referenceAnalysisRuns', run, { owner: 'work' })) {
     throw new SfProjectCopyError("/source_749203be831a19bc47da4cc1", '分析版本不存在或不属于当前作品')
@@ -94,10 +101,17 @@ async function requireRun(runId: number, transaction?: Transaction): Promise<{
   return { run, ref, scope }
 }
 
+function readAnalysisRows<T>(scope: WorkspaceScope, table: 'referenceAnalysisRuns' | 'referenceChunkAnalysis', transaction?: Transaction) {
+  return transaction ? readOwnedRowsInTransactionV1<T>(transaction, scope, table, { owner: 'work' })
+    : readOwnedRows<T>(scope, table, { owner: 'work' })
+}
+
 export interface ReferenceAnalysisFirstStartGuardV1 {
   /** Tables needed to validate and record the original author's first-start claim. */
   transactionTables: readonly Table[]
-  claimInTransaction: () => Promise<void>
+  reusedProjectImport?: true
+  claimInTransaction: (runId: number) => Promise<void>
+  finalizeInTransaction?: (runId: number, scope: WorkspaceScope, transaction: Transaction) => Promise<void>
 }
 
 export async function createReferenceAnalysisRun(
@@ -117,18 +131,16 @@ export async function createReferenceAnalysisRun(
   if (input.sourceReader && (input.sourceText != null || input.sourceChunks != null
     || input.sourceReader.chunks.length !== input.expectedChunks)) throw new SfProjectCopyError("/source_c75e4c2a8c7ac27561f1b3af", '逐块来源必须匹配原分析计划。')
   const encoded = input.sourceReader ? await encodeReferenceSourceReaderV1(input.sourceReader, input.signal) : undefined
+  if (input.sourceAdmission && (!encoded || !input.rightsConfirmed)) throw new Error('原文保存凭据需要作者确认的分块来源。')
   if (encoded?.chunks.some(chunk => chunk.index >= input.expectedChunks || chunk.endChar > input.totalChars))
     throw new SfProjectCopyError("/source_1cdbab83f634444cac35ace2", '逐块来源超出原分析计划。')
   input.signal?.throwIfAborted()
 
-  const existing = firstStart ? [] : (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
-    .filter(run => run.referenceId === ref.id)
-  const version = existing.reduce((maximum, run) => Math.max(maximum, run.version), 0) + 1
   const now = Date.now()
   const row = stampNewRecord(scope, 'referenceAnalysisRuns', {
     projectId: ref.projectId,
     referenceId: ref.id,
-    version,
+    version: 1,
     status: 'analyzing',
     depth: input.depth,
     sourceFilename: input.sourceFilename.trim(),
@@ -161,21 +173,42 @@ export async function createReferenceAnalysisRun(
           || !await assertRecordInScope(scope, 'references', current, { owner: 'work' }))
           throw new SfProjectCopyError("/source_a4b438ee980fd81703e1dd52", '来源读取期间已切换作品，未创建分析版本。')
       }
+      const admission = input.sourceAdmission
+      await admission?.assertCurrent(transaction)
+      if (firstStart && await db.referenceAnalysisRuns.where('referenceId').equals(ref.id!).count() !== 0)
+        throw new SfProjectCopyError('/source_3b700e6e5dfcac63df4f9878', '原参考已有分析版本，请在项目参考查看。')
+      const runs = firstStart ? transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name) : db.referenceAnalysisRuns
+      if (!firstStart) {
+        const existing = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
+          .filter(run => run.referenceId === ref.id)
+        if (admission) {
+          const priorSources = await db.referenceAnalysisSources.bulkGet(existing.flatMap(run => run.id ? [run.id] : []))
+          if (priorSources.some(source => source?.admission?.uid === admission.uid)) throw new Error('本次原文保存已创建分析版本。')
+        }
+        row.version = existing.reduce((maximum, run) => Math.max(maximum, run.version), 0) + 1
+      }
+      const id = await runs.add(row) as number
       let claimedImport = false
+      let reusedProjectImport = false
       if (firstStart) {
-        if (await db.referenceAnalysisRuns.where('referenceId').equals(ref.id!).count() !== 0)
-          throw new SfProjectCopyError("/source_3b700e6e5dfcac63df4f9878", '原参考已有分析版本，请在项目参考查看。')
         const sessionId = ref.importSessionId
         const checksImport = sessionId != null && transaction.storeNames.includes(db.importSessions.name)
         const original = checksImport ? await db.importSessions.get(sessionId) : undefined
-        await Dexie.Promise.resolve(firstStart.claimInTransaction())
+        await Dexie.Promise.resolve(firstStart.claimInTransaction(id))
+        if (firstStart.reusedProjectImport) {
+          const boundRef = await transaction.table<Reference, number>(db.references.name).get(input.referenceId)
+          if (!original || original.importTarget !== 'project' || original.status !== 'done' ||
+            original.projectId !== scope.projectId || original.targetScope?.workId !== scope.workId || original.targetScope.worldId !== scope.worldId ||
+            !boundRef || boundRef.importSessionId !== original.id || boundRef.fileHash !== original.fileHash || row.fileHash !== original.fileHash) {
+            throw new Error('复用参考必须保留原已确认导入与作品归属。')
+          }
+          reusedProjectImport = true
+        }
         if (original && original.publishedReferenceId === ref.id && original.referenceAnalysisStartedAt == null) {
           const claimed = await db.importSessions.get(original.id!)
           claimedImport = claimed?.publishedReferenceId === ref.id && claimed?.referenceAnalysisStartedAt != null
         }
       }
-      const runs = firstStart ? transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name) : db.referenceAnalysisRuns
-      const id = await runs.add(row) as number
       if (encoded || input.sourceText != null || input.sourceChunks?.length) {
         const chunks = encoded?.chunks ?? (input.sourceChunks?.length
           ? input.sourceChunks
@@ -191,34 +224,39 @@ export async function createReferenceAnalysisRun(
           analysisRunId: id,
           filename: row.sourceFilename,
           fileHash: row.fileHash,
+          ...(admission ? { admission: { uid: admission.uid, sha256: admission.sha256 } } : {}),
           chunks,
           ...(encoded ? { sourceStorageV1: encoded.sourceStorageV1 } : {}),
-          ...(input.rightsConfirmed || (input.depth === 'deep' && claimedImport) ? {
-            referencePrivateExecutionV1: input.rightsConfirmed ? 'rights-confirmed' as const : 'import-analysis-only' as const,
+          ...(input.rightsConfirmed || (input.depth === 'deep' && (claimedImport || reusedProjectImport)) ? {
+            referencePrivateExecutionV1: input.rightsConfirmed ? 'rights-confirmed' as const
+              : reusedProjectImport ? 'reused-project-analysis-only' as const : 'import-analysis-only' as const,
           } : {}),
           createdAt: now,
         }, { owner: 'work' }) as ReferenceAnalysisSource
         const sources = firstStart ? transaction.table<ReferenceAnalysisSource, number>(db.referenceAnalysisSources.name) : db.referenceAnalysisSources
         await sources.put(source)
       }
+      await admission?.assertCurrent(transaction)
+      await firstStart?.finalizeInTransaction?.(id, scope, transaction)
       return id
     },
   )
   return { ...row, id: runId }
 }
 
-export async function listReferenceAnalysisRuns(referenceId: number): Promise<ReferenceAnalysisRun[]> {
-  const { scope } = await requireReference(referenceId)
-  const runs = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
+export async function listReferenceAnalysisRuns(referenceId: number, transaction?: Transaction): Promise<ReferenceAnalysisRun[]> {
+  const { scope } = await requireReference(referenceId, transaction)
+  const runs = (await readAnalysisRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', transaction))
     .filter(run => run.referenceId === referenceId)
   return runs.sort((a, b) => b.version - a.version)
 }
 
 export async function getActiveReferenceAnalysisRun(
   referenceId: number,
+  transaction?: Transaction,
 ): Promise<ReferenceAnalysisRun | undefined> {
-  const { scope } = await requireReference(referenceId)
-  return (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
+  const { scope } = await requireReference(referenceId, transaction)
+  return (await readAnalysisRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', transaction))
     .filter(run => run.referenceId === referenceId)
     .find(run => run.status === 'active')
 }
@@ -226,13 +264,14 @@ export async function getActiveReferenceAnalysisRun(
 export async function getReferenceAnalysisRunChunks(
   referenceId: number,
   analysisRunId?: number,
+  transaction?: Transaction,
 ): Promise<ReferenceChunkAnalysis[]> {
-  const { scope } = await requireReference(referenceId)
+  const { scope } = await requireReference(referenceId, transaction)
   const run = analysisRunId
-    ? (await requireRun(analysisRunId)).run
-    : await getActiveReferenceAnalysisRun(referenceId)
+    ? (await requireRun(analysisRunId, transaction)).run
+    : await getActiveReferenceAnalysisRun(referenceId, transaction)
   if (run && run.referenceId !== referenceId) return []
-  const chunks = await readOwnedRows<ReferenceChunkAnalysis>(scope, 'referenceChunkAnalysis', { owner: 'work' })
+  const chunks = await readAnalysisRows<ReferenceChunkAnalysis>(scope, 'referenceChunkAnalysis', transaction)
   return chunks
     .filter(chunk => run?.id != null && chunk.analysisRunId === run.id)
     .sort((left, right) => left.chunkIndex - right.chunkIndex)
@@ -281,7 +320,7 @@ export interface ReferenceChunkRunLinkV1 {
 }
 
 type LocalReferenceSource = ReferenceAnalysisSource & {
-  referencePrivateExecutionV1?: 'rights-confirmed' | 'import-analysis-only'
+  referencePrivateExecutionV1?: 'rights-confirmed' | 'import-analysis-only' | 'reused-project-analysis-only'
   durableChunkRunsV1?: ReferenceChunkRunLinkV1[]
 }
 
@@ -289,14 +328,31 @@ function localSourceTable() {
   return db.table<LocalReferenceSource, number>(db.referenceAnalysisSources.name)
 }
 
-async function hasConfirmedImportChunk(scope: WorkspaceScope, ref: Reference, run: ReferenceAnalysisRun, chunk: ChunkPlan, transaction?: Transaction) {
+/** The last unresolved chunk stays linked to its original provider attempt. */
+export async function readReferenceAnalysisWaitingRequestV1(scope: WorkspaceScope, runId: number, fileHash: string) {
+  const source: LocalReferenceSource | undefined = await readOwnedReferenceSourceV1(runId)
+  if (!source || source.fileHash !== fileHash || source.projectId !== scope.projectId || source.workId !== scope.workId) return
+  const links = source.durableChunkRunsV1
+  const link = links && links[links.length - 1]
+  if (link?.agentRunId == null) return
+  const { readAgentRunV1 } = await import('../agent/run/event-store')
+  const attempt = await readAgentRunV1(scope, link.agentRunId)
+  if (attempt.projection.state !== 'paused' || !attempt.events.some(event => event.type === 'run.paused'
+    && event.generation === attempt.projection.generation && event.payload.reason === 'reference-model-outcome-unknown')) return
+  return { modelRunId: link.agentRunId, chunkIndex: link.chunkIndex }
+}
+
+async function hasConfirmedImportChunk(scope: WorkspaceScope, ref: Reference, run: ReferenceAnalysisRun, chunk: ChunkPlan,
+  reusedProjectImport: boolean, transaction?: Transaction) {
   if (ref.importSessionId == null || run.sourceKind !== 'unknown' || run.usageScope !== 'analysis-only') return false
   const session = await (transaction?.table(db.importSessions.name) ?? db.importSessions).get(ref.importSessionId)
-  if (!session || session.importTarget !== 'reference' || session.analysisDepth !== 'deep' || session.status !== 'done' ||
-    session.referenceAnalysisStartedAt == null || session.publishedReferenceId !== ref.id || session.fileHash !== run.fileHash ||
+  if (!session || session.status !== 'done' || session.fileHash !== run.fileHash ||
     session.projectId !== scope.projectId || session.targetScope?.projectId !== scope.projectId ||
     session.targetScope.worldId !== scope.worldId || session.targetScope.workId !== scope.workId ||
     session.totalChunks !== run.expectedChunks || session.chunks.length !== session.totalChunks) return false
+  if (reusedProjectImport ? session.importTarget !== 'project' || ref.fileHash !== session.fileHash || ref.analysisDepth !== 'deep'
+    : session.importTarget !== 'reference' || session.analysisDepth !== 'deep' ||
+      session.referenceAnalysisStartedAt == null || session.publishedReferenceId !== ref.id) return false
   const original = session.chunks[chunk.index]
   const link = original?.durableParse
   const receipt = link?.confirmation?.receipt
@@ -305,6 +361,7 @@ async function hasConfirmedImportChunk(scope: WorkspaceScope, ref: Reference, ru
     link?.runId == null || !receipt || receipt.runId !== link.runId || receipt.verifierSetVersion !== 'document-import-terminal-v1') return false
   const parser = await (transaction?.table(db.agentRuns.name) ?? db.agentRuns).get(link.runId)
   if (!parser || parser.projectId !== scope.projectId || parser.workId !== scope.workId ||
+    (parser.worldGroupId ?? null) !== (session.targetWorldGroupId ?? null) ||
     parser.terminalReceiptHash !== receipt.receiptHash || parser.contractHash !== receipt.contractHash) return false
   const [sourceHash, validReceipt] = await Promise.all([
     sha256Text(chunk.text),
@@ -334,8 +391,9 @@ async function readReferenceChunkAuthorityInScopeV1(scope: WorkspaceScope, runId
   const chunk = await readReferenceSourceChunkV1(source, chunkIndex, false)
   if (!chunk) throw new SfProjectCopyError("/source_4bf8ba6e50a8694cb03533eb", '参考分析原文分块已丢失。')
   const confirmed = source.referencePrivateExecutionV1 === 'rights-confirmed' && run.rightsConfirmed
-  const importedAnalysisOnly = source.referencePrivateExecutionV1 === 'import-analysis-only' &&
-    await hasConfirmedImportChunk(actual, ref, run, chunk, transaction)
+  const importedAnalysisOnly = (source.referencePrivateExecutionV1 === 'import-analysis-only' ||
+    source.referencePrivateExecutionV1 === 'reused-project-analysis-only') &&
+    await hasConfirmedImportChunk(actual, ref, run, chunk, source.referencePrivateExecutionV1 === 'reused-project-analysis-only', transaction)
   if (!confirmed && !importedAnalysisOnly)
     throw new SfProjectCopyError("/source_33e02d45b1b4c9cf157119dd", '旧版本没有可核实的请求授权，不能续发。请核对后新建分析版本。')
   const latest = [...(source.durableChunkRunsV1 ?? [])].reverse().find(row => row.chunkIndex === chunkIndex)
@@ -370,8 +428,9 @@ export async function writeReferenceChunkRunLinkV1(
 export async function patchReferenceAnalysisRun(
   runId: number,
   changes: Partial<ReferenceAnalysisRun>,
+  transaction?: Transaction,
 ): Promise<void> {
-  const { run, scope } = await requireRun(runId)
+  const { run, scope } = await requireRun(runId, transaction)
   const result = await adopt({
     projectId: run.projectId,
     scope,
@@ -379,7 +438,7 @@ export async function patchReferenceAnalysisRun(
     recordId: runId,
     mode: 'replace',
     data: changes as Record<string, unknown>,
-  })
+  }, transaction && { transaction, bindReferenceAnalysisTransaction: true })
   if (!result.written.length) {
     throw ((sfErrorP0) => new SfProjectCopyError("/source_fc7739e181f4e1f7b2eafe0d", `分析版本写回被拒绝：${sfErrorP0}`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? result.typeErrors[0]?.field ?? 'unknown')}`)
   }
@@ -389,9 +448,10 @@ export async function completeReferenceAnalysisRun(
   runId: number,
   _reportedCompletedChunks: number,
   error?: string,
+  transaction?: Transaction,
 ): Promise<'active' | 'ready' | 'failed'> {
-  const { run, scope } = await requireRun(runId)
-  const completedChunks = (await readOwnedRows<ReferenceChunkAnalysis>(scope, 'referenceChunkAnalysis', { owner: 'work' }))
+  const { run, scope } = await requireRun(runId, transaction)
+  const completedChunks = (await readAnalysisRows<ReferenceChunkAnalysis>(scope, 'referenceChunkAnalysis', transaction))
     .filter(chunk => chunk.analysisRunId === runId).length
   const hasResults = completedChunks > 0
   if (!hasResults) {
@@ -401,69 +461,81 @@ export async function completeReferenceAnalysisRun(
       progress: 0,
       error: error || '没有可用分析结果',
       completedAt: Date.now(),
-    })
-    const active = await getActiveReferenceAnalysisRun(run.referenceId)
+    }, transaction)
+    const active = await getActiveReferenceAnalysisRun(run.referenceId, transaction)
     if (!active) await patchReferenceActiveProjection(run.referenceId, {
       analysisStatus: 'failed',
       analysisError: error || '没有可用分析结果',
       analysisProgress: 0,
-    })
+    }, transaction)
     return 'failed'
   }
 
-  const active = await getActiveReferenceAnalysisRun(run.referenceId)
+  const active = await getActiveReferenceAnalysisRun(run.referenceId, transaction)
   // The original free import projects already-reviewed techniques. Uploaded model results await activation.
-  if (!active && run.depth === 'quick' && !(await localSourceTable().get(runId))?.referencePrivateExecutionV1) {
-    await patchReferenceAnalysisRun(runId, {
-      status: 'ready',
-      completedChunks,
-      progress: Math.min(100, Math.round((completedChunks / run.expectedChunks) * 100)),
-      error: error ?? null,
-      completedAt: Date.now(),
-    })
-    await activateReferenceAnalysisRun(runId)
-    return 'active'
-  }
+  const sources = transaction?.table<LocalReferenceSource, number>(db.referenceAnalysisSources.name) ?? localSourceTable()
+  const activate = !active && run.depth === 'quick' && !(await sources.get(runId))?.referencePrivateExecutionV1
   await patchReferenceAnalysisRun(runId, {
     status: 'ready',
     completedChunks,
     progress: Math.min(100, Math.round((completedChunks / run.expectedChunks) * 100)),
     error: error ?? null,
     completedAt: Date.now(),
-  })
-  return 'ready'
+  }, transaction)
+  if (!activate) return 'ready'
+  if (transaction) await activateReferenceInTransaction(runId, transaction)
+  else await activateReferenceAnalysisRun(runId)
+  return 'active'
 }
 
-export async function activateReferenceAnalysisRun(runId: number): Promise<void> {
-  const { run: target, ref, scope } = await requireRun(runId)
+export interface ReferenceAnalysisActivationGuardV1 {
+  transactionTables: readonly Table[]
+  assertCurrent: (transaction: Transaction) => Promise<void>
+  record: (saved: ReferenceAnalysisRun, reference: Reference, transaction: Transaction) => Promise<void>
+}
+
+export async function activateReferenceAnalysisRun(runId: number, guard?: ReferenceAnalysisActivationGuardV1): Promise<void> {
+  const tables = scopeTransactionTables(db.references, db.referenceAnalysisRuns, ...(guard?.transactionTables ?? []))
+  await db.transaction('rw', tables, transaction => activateReferenceInTransaction(runId, transaction, guard))
+}
+
+async function activateReferenceInTransaction(runId: number, transaction: Transaction, guard?: ReferenceAnalysisActivationGuardV1) {
+  await guard?.assertCurrent(transaction)
+  const { run: target, ref, scope } = await requireRun(runId, transaction)
   if (!['ready', 'active', 'superseded'].includes(target.status)) {
     throw new SfProjectCopyError("/source_e1d653cebdf21c78cdabd586", '只有已完成版本可以激活')
   }
-  const now = Date.now()
-  await db.transaction('rw', db.references, db.referenceAnalysisRuns, async () => {
-    const runs = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
-      .filter(run => run.referenceId === target.referenceId)
-    for (const run of runs) {
-      if (!run.id || run.id === runId || run.status !== 'active') continue
-      await db.referenceAnalysisRuns.update(run.id, { status: 'superseded', updatedAt: now })
-    }
-    await db.referenceAnalysisRuns.update(runId, {
-      status: 'active',
-      activatedAt: now,
-      updatedAt: now,
-    })
-    await db.references.update(ref.id!, {
-      totalChars: target.totalChars,
-      fileHash: target.fileHash,
-      analysisDepth: target.depth,
-      analysisStatus: 'done',
-      analysisProgress: target.progress,
-      analysisError: target.error,
-      analysisSummary: target.analysisSummary,
-      mergedCharacters: target.mergedCharacters,
-      updatedAt: now,
-    })
+  const now = Math.max(Date.now(), target.updatedAt + 1, ref.updatedAt + 1)
+  const runTable = transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name)
+  const references = transaction.table<Reference, number>(db.references.name)
+  const runs = (await readAnalysisRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', transaction))
+    .filter(run => run.referenceId === target.referenceId)
+  for (const run of runs) {
+    if (!run.id || run.id === runId || run.status !== 'active') continue
+    await runTable.update(run.id, { status: 'superseded', updatedAt: now })
+  }
+  await runTable.update(runId, {
+    status: 'active',
+    activatedAt: now,
+    updatedAt: now,
   })
+  await references.update(ref.id!, {
+    totalChars: target.totalChars,
+    fileHash: target.fileHash,
+    analysisDepth: target.depth,
+    analysisStatus: 'done',
+    analysisProgress: target.progress,
+    analysisError: target.error,
+    analysisSummary: target.analysisSummary,
+    mergedCharacters: target.mergedCharacters,
+    updatedAt: now,
+  })
+  if (guard) {
+    const saved = await runTable.get(runId)
+    const reference = await references.get(ref.id!)
+    if (saved?.status !== 'active' || reference?.updatedAt !== now) throw new Error('分析版本或书架记录未完成保存。')
+    await guard.record(saved, reference, transaction)
+  }
 }
 
 export async function updateReferenceAnalysisDerived(
@@ -476,64 +548,77 @@ export async function updateReferenceAnalysisDerived(
   await patchReferenceActiveProjection(run.referenceId, changes as Partial<Reference>)
 }
 
-export async function discardReferenceAnalysisRun(runId: number): Promise<void> {
-  const existingRecord = await db.referenceAnalysisRuns.get(runId)
-  if (!existingRecord) return
-  const { run } = await requireRun(runId)
-  if (run.status === 'active') throw new SfProjectCopyError("/source_45a37d5ee4d2ce7e475ef12f", '不能删除当前激活版本，请先激活另一版本')
-  await db.transaction(
-    'rw',
-    db.referenceAnalysisRuns,
-    db.referenceAnalysisSources,
-    db.referenceChunkAnalysis,
-    async () => {
-      await db.referenceChunkAnalysis.where('analysisRunId').equals(runId).delete()
-      await db.referenceAnalysisSources.delete(runId)
-      await db.referenceAnalysisRuns.delete(runId)
-    },
-  )
+interface ReferenceRemovalReviewV1 {
+  scope: WorkspaceScope
+  tables?: Table[]
+  assertBeforeRemoval?: (transaction: Transaction) => Promise<void>
+  recordRemoval?: (transaction: Transaction) => Promise<void>
 }
 
-export async function deleteReferenceWithAnalysis(referenceId: number): Promise<number | undefined> {
-  const existingRecord = await db.references.get(referenceId)
-  if (!existingRecord?.id) return undefined
-  const { ref, scope } = await requireReference(referenceId)
-  const runs = (await readOwnedRows<ReferenceAnalysisRun>(scope, 'referenceAnalysisRuns', { owner: 'work' }))
-    .filter(run => run.referenceId === referenceId)
-  const runIds = runs.map(run => run.id).filter((id): id is number => id != null)
-  await db.transaction(
-    'rw',
-    [
-      db.references,
-      db.referenceAnalysisRuns,
-      db.referenceAnalysisSources,
-      db.referenceChunkAnalysis,
-      db.creativeRules,
-    ],
-    async () => {
-      const rules = await readOwnedRows<any>(scope, 'creativeRules', { owner: 'work' })
-      for (const rule of rules) {
-        if (!rule.id) continue
-        const ids = parseLegacyIdArray(rule.citedReferenceIds)
-        if (!ids.includes(referenceId)) continue
-        await db.creativeRules.update(rule.id, {
-          citedReferenceIds: JSON.stringify(ids.filter(id => id !== referenceId)),
-          updatedAt: Date.now(),
-        })
-      }
-      await db.referenceChunkAnalysis.where('referenceId').equals(referenceId).delete()
-      if (runIds.length) await db.referenceAnalysisSources.bulkDelete(runIds)
-      await db.referenceAnalysisRuns.where('referenceId').equals(referenceId).delete()
-      await db.references.delete(referenceId)
-    },
-  )
-  return ref.projectId
+export function referenceRemovalTransactionTablesV1() {
+  return scopeTransactionTables(db.references, db.referenceAnalysisRuns, db.referenceAnalysisSources, db.referenceChunkAnalysis, db.creativeRules)
 }
 
-async function patchReferenceActiveProjection(referenceId: number, changes: Partial<Reference>): Promise<void> {
-  const existing = await db.references.get(referenceId)
+export async function inspectReferenceRemovalV1(scope: WorkspaceScope, referenceId: number, transaction: Transaction,
+  analysisRunId?: number) {
+  const reference = await transaction.table<Reference, number>(db.references.name).get(referenceId)
+  if (!reference?.id || !await assertRecordInScope(scope, 'references', reference, { owner: 'work' })) throw new Error('参考资料不存在或不属于当前作品')
+  const versions = await transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name).where('referenceId').equals(referenceId)
+    .filter(run => analysisRunId == null || run.id === analysisRunId).sortBy('version')
+  const ownership = await Promise.all(versions.map(row => assertRecordInScope(scope, 'referenceAnalysisRuns', row, { owner: 'work' })))
+  if (ownership.some(valid => !valid)) throw new Error('参考关联了不属于当前作品的版本')
+  if (analysisRunId != null && !versions.length) throw new Error('当前参考没有该分析版本')
+  const runIds = versions.flatMap(row => row.id == null ? [] : [row.id])
+  const chunks = transaction.table<ReferenceChunkAnalysis, number>(db.referenceChunkAnalysis.name)
+  const [chunkIds, sourceRunIds, rules] = await Promise.all([
+    (analysisRunId == null ? chunks.where('referenceId').equals(referenceId) : chunks.where('analysisRunId').equals(analysisRunId)).primaryKeys(),
+    runIds.length ? transaction.table<ReferenceAnalysisSource, number>(db.referenceAnalysisSources.name).where('analysisRunId').anyOf(runIds).primaryKeys() : [],
+    analysisRunId == null ? readOwnedRowsInTransactionV1<CreativeRules>(transaction, scope, 'creativeRules', { owner: 'work' }) : [],
+  ])
+  const affectedRules = rules.flatMap(rule => {
+    const cited = parseLegacyIdArray(rule.citedReferenceIds)
+    return rule.id != null && cited.includes(referenceId) ? [{ id: rule.id, updatedAt: rule.updatedAt, cited }] : []
+  })
+  return { reference, versions, runIds, chunkIds, sourceRunIds, affectedRules }
+}
+
+async function removeReferenceRecords(scope: WorkspaceScope, referenceId: number, review?: ReferenceRemovalReviewV1, analysisRunId?: number) {
+  return db.transaction('rw', scopeTransactionTables(...referenceRemovalTransactionTablesV1(), ...review?.tables ?? []), async transaction => {
+    const impact = await Dexie.waitFor(inspectReferenceRemovalV1(scope, referenceId, transaction, analysisRunId))
+    if (analysisRunId != null && impact.versions[0].status === 'active') throw new SfProjectCopyError('/source_45a37d5ee4d2ce7e475ef12f', '不能删除当前激活版本，请先激活另一版本')
+    if (review?.assertBeforeRemoval) await Dexie.waitFor(review.assertBeforeRemoval(transaction))
+    const rules = transaction.table<CreativeRules, number>(db.creativeRules.name)
+    for (const rule of impact.affectedRules) await rules.update(rule.id, {
+      citedReferenceIds: JSON.stringify(rule.cited.filter(id => id !== referenceId)), updatedAt: Math.max(Date.now(), rule.updatedAt + 1),
+    })
+    await transaction.table<ReferenceChunkAnalysis, number>(db.referenceChunkAnalysis.name).bulkDelete(impact.chunkIds)
+    await transaction.table<ReferenceAnalysisSource, number>(db.referenceAnalysisSources.name).bulkDelete(impact.sourceRunIds)
+    await transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name).bulkDelete(impact.runIds)
+    if (analysisRunId == null) await transaction.table<Reference, number>(db.references.name).delete(referenceId)
+    if (review?.recordRemoval) await Dexie.waitFor(review.recordRemoval(transaction))
+    return impact.reference.projectId
+  })
+}
+
+export async function discardReferenceAnalysisRun(runId: number, review?: ReferenceRemovalReviewV1): Promise<void> {
+  const existing = await db.referenceAnalysisRuns.get(runId)
   if (!existing) return
-  const { ref, scope } = await requireReference(referenceId)
+  const scope = review?.scope ?? (await requireRun(runId)).scope
+  await removeReferenceRecords(scope, existing.referenceId, review, runId)
+}
+
+export async function deleteReferenceWithAnalysis(referenceId: number, review?: ReferenceRemovalReviewV1): Promise<number | undefined> {
+  const existing = await db.references.get(referenceId)
+  if (!existing?.id) return undefined
+  const scope = review?.scope ?? (await requireReference(referenceId)).scope
+  return removeReferenceRecords(scope, referenceId, review)
+}
+
+async function patchReferenceActiveProjection(referenceId: number, changes: Partial<Reference>, transaction?: Transaction): Promise<void> {
+  const references = transaction?.table<Reference, number>(db.references.name) ?? db.references
+  const existing = await references.get(referenceId)
+  if (!existing) return
+  const { ref, scope } = await requireReference(referenceId, transaction)
   const result = await adopt({
     projectId: ref.projectId,
     scope,
@@ -541,7 +626,7 @@ async function patchReferenceActiveProjection(referenceId: number, changes: Part
     recordId: referenceId,
     mode: 'replace',
     data: changes as Record<string, unknown>,
-  })
+  }, transaction && { transaction, bindReferenceAnalysisTransaction: true })
   if (!result.written.length) throw new SfProjectCopyError("/source_5cdfdc23038482b4f332ca15", '参考资料激活投影写回失败')
 }
 

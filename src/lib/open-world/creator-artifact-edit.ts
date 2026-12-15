@@ -5,7 +5,7 @@ import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopy
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readTextOpenWorldObservedTokenPairV1 } from "./production-usage"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } from './creator-derived-authority'
 import { assertTextOpenWorldProductionNewWorkV1 } from './source-admission'
 import { estimateTokens } from '../ai/context-budget'
@@ -127,6 +127,8 @@ export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_SKILL_ID_V1 =
   'text-open-world.creator-artifact-edit.v1'
 export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_ENTRY_ID_V1 =
   'text-open-world.creator-artifact.modify'
+export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1 =
+  'authoring.text-open-world-creator-artifact-edit'
 export const TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_VERIFIER_SET_V1 =
   'text-open-world-creator-artifact-edit-terminal-v1'
 
@@ -284,9 +286,14 @@ export type TextOpenWorldCreatorArtifactEditBlockerV1 =
   | TextOpenWorldCreatorArtifactEditIntakeBlockerV1
   | TextOpenWorldCreatorArtifactEditImpactAnalysisBlockerV1
 
-export interface TextOpenWorldCreatorArtifactEditUnknownOutcomeAbandonInputV1 {
+interface TextOpenWorldCreatorArtifactEditIntakeControlV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedSequence?: number
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
+export interface TextOpenWorldCreatorArtifactEditUnknownOutcomeAbandonInputV1 extends TextOpenWorldCreatorArtifactEditIntakeControlV1 {
   /** Must be the literal true. The cancellation event durably records this acknowledgement. */
   acknowledgePossibleCharge: true
 }
@@ -906,7 +913,7 @@ async function prepareGeneration(input: {
     } else {
       if (!input.aiConfig) fail('ai-config', new SfProjectCopyText("/source_404ea01c1d4accc1ee5a0ee3",'Agent 修改缺少 AI 配置；可改用直接修改'))
       resolvedConfig = resolveRequestConfig(input.aiConfig, {
-        category: 'authoring.text-open-world-creator-artifact-edit',
+        category: TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1,
         projectId: input.selection.scope.projectId,
         configOverrides: { maxTokens: 0 },
         contextOverflowPolicy: 'reject',
@@ -2672,6 +2679,30 @@ async function readState(
   }
 }
 
+/** Read the exact persisted candidate or intake, without resuming its Run. */
+export async function readTextOpenWorldCreatorArtifactEditRunV1(scope: WorkspaceScope, runId: number) {
+  const state = await readState(scope, runId)
+  const intake = state ? null : await readCreatorEditStaticIntakeStateV1(scope, runId)
+  const snapshot = state?.snapshot ?? intake?.snapshot
+  if (!snapshot) return null
+  const rawResponseHash = exactArtifactEvent(snapshot, 'raw-response')?.payload.contentHash ?? null
+  const modelRequested = eventFor(snapshot, 'model.requested').length > 0
+  const modelResultRecorded = Boolean(exactArtifactEvent(snapshot, 'tool-result') || rawResponseHash)
+  return { state, intake, snapshot, rawResponseHash, modelRequested, modelResultRecorded }
+}
+
+/** Verify the exact terminal event and its native atomic settlement after a lost reply. */
+export async function readTextOpenWorldCreatorIntakeClosureV1(input: {
+  scope: WorkspaceScope; snapshot: AgentRunSnapshotV1; expectedSequence: number; kind: 'cancel-intake' | 'abandon-unknown'
+}) {
+  const { scope, snapshot, kind } = input
+  const closed = kind === 'cancel-intake' ? isExplicitlyCancelledUndispatchedIntakeV1(snapshot) : isExplicitlyAbandonedUnknownModelRunV1(snapshot)
+  const event = eventFor(snapshot, 'run.cancelled')[0]
+  if (!closed || event?.type !== 'run.cancelled' || event.sequence !== input.expectedSequence + 1) return undefined
+  const settlement = await verifyRecordedMemorySettlementV1({ scope, snapshot })
+  return { kind, eventSequence: event.sequence, reason: event.payload.reason, settlementReceiptHash: settlement.receipt.receiptHash }
+}
+
 async function repairCandidateEvent(
   scope: WorkspaceScope,
   state: TextOpenWorldCreatorArtifactEditStateV1,
@@ -3743,6 +3774,7 @@ async function assertCandidateBaseFresh(
 export interface TextOpenWorldCreatorArtifactEditRevisionInputV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
   operations: readonly TextOpenWorldCreatorEditPatchOperationV1[]
   onDurableBoundary?: (
     boundary: TextOpenWorldCreatorArtifactEditBoundaryV1,
@@ -3769,6 +3801,9 @@ async function reviseTextOpenWorldCreatorArtifactEditCandidateLockedV1(
     fail('revision-state', new SfProjectCopyText("/source_d46df11428be1fdcbed2183d",'Creator edit 没有可修订的待确认候选'))
   }
   assertCandidateMatchesSelection(input.selection, state.candidate)
+  if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
+    fail('revision-state', '已复核的 Creator edit 候选已变化')
+  }
   state = await repairCandidateEvent(input.selection.scope, state)
   if (state.snapshot.projection.state !== 'awaiting_confirmation') {
     fail('revision-state', new SfProjectCopyText("/source_693d0266b0377203e60f4f9e",'Creator edit 候选事件无法恢复到等待确认状态'))
@@ -3834,6 +3869,7 @@ async function reviseTextOpenWorldCreatorArtifactEditCandidateLockedV1(
 export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
 }): Promise<AgentRunSnapshotV1> {
   input = { ...input, selection: structuredClone(input.selection) }
   return withCreatorEditOperationLockV1(
@@ -3844,6 +3880,9 @@ export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
         fail('reject-state', new SfProjectCopyText("/source_1737506c6d16f23cd0a2d5b6",'Creator edit 没有可拒绝的待确认候选'))
       }
       assertCandidateMatchesSelection(input.selection, state.candidate)
+      if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== state.candidate.candidateHash) {
+        fail('reject-state', '已复核的 Creator edit 候选已变化')
+      }
       if (state.snapshot.projection.state === 'cancelled') {
         await verifyRecordedMemorySettlementV1({
           snapshot: state.snapshot,
@@ -3877,10 +3916,7 @@ export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
 }
 
 /** Cancel a frozen intake only while no provider request has been dispatched. */
-export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-}): Promise<AgentRunSnapshotV1> {
+export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: TextOpenWorldCreatorArtifactEditIntakeControlV1): Promise<AgentRunSnapshotV1> {
   input = { ...input, selection: structuredClone(input.selection) }
   assertSelection(input.selection)
   if (!Number.isSafeInteger(input.runId) || input.runId < 1) {
@@ -3911,7 +3947,7 @@ export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
         db.worlds,
         db.works,
       ),
-      async () => {
+      async transaction => {
         const snapshot = await readVerifiedAgentRunInTransactionV1(
           input.selection.scope,
           input.runId,
@@ -3936,12 +3972,14 @@ export async function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
           return snapshot
         }
         if (!['planned', 'running'].includes(snapshot.projection.state)
+          || (input.expectedSequence !== undefined && snapshot.projection.lastSequence !== input.expectedSequence)
           || eventFor(snapshot, 'model.requested').length !== 0
           || exactArtifactEvent(snapshot, 'tool-result') !== null
           || exactArtifactEvent(snapshot, 'raw-response') !== null
           || eventFor(snapshot, 'model.responded').length !== 0) {
           fail('intake-cancel', new SfProjectCopyText("/source_a051eab77974d4de2ceea76d",'只有尚未派发任何模型请求的 intake 可以安全取消'))
         }
+        await input.assertCommitAuthority?.(transaction)
         const event = parseAgentRunEventV1({
           version: 1,
           runId: snapshot.run.id,
@@ -4086,7 +4124,7 @@ export async function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcome
         db.worlds,
         db.works,
       ),
-      async () => {
+      async transaction => {
         const snapshot = await readVerifiedAgentRunInTransactionV1(
           input.selection.scope,
           input.runId,
@@ -4115,9 +4153,11 @@ export async function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcome
           fail('unknown-model-abandon', new SfProjectCopyText("/source_c56d4868519f12bb4abbe3fd",'该 Run 已由其它原因终止，不能伪装成作者放弃'))
         }
         if (!['running', 'paused'].includes(snapshot.projection.state)
+          || (input.expectedSequence !== undefined && snapshot.projection.lastSequence !== input.expectedSequence)
           || requested.length !== 1 || result || rawResponse || responded.length) {
           fail('unknown-model-abandon', new SfProjectCopyText("/source_f3f426b4881a4c0fa6d2717f",'只有唯一请求已发出且没有任何结果证据的 Run 可以显式放弃'))
         }
+        await input.assertCommitAuthority?.(transaction)
         const event = parseAgentRunEventV1({
           version: 1,
           runId: snapshot.run.id,
@@ -4165,6 +4205,7 @@ async function persistIntentClaimV1(input: {
   runId: number
   candidate: TextOpenWorldCreatorEditCandidateV1
   checkpoint: Extract<TextOpenWorldCreatorArtifactEditCheckpointV1, { phase: 'intent' }> | null
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<AgentRunSnapshotV1 | null> {
   const parentRunId = input.candidate.producerEvidence.runId
   return withAgentRunMutationLockV1(parentRunId, () => db.transaction(
@@ -4179,6 +4220,7 @@ async function persistIntentClaimV1(input: {
       db.productProductionBriefs,
     ),
     async () => {
+      await input.assertCommitAuthority?.()
       const current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       await assertCreatorEditBaseRowsInTransactionV1({
         scope: input.scope,
@@ -4247,7 +4289,9 @@ async function persistIntentClaimV1(input: {
           decision: 'adopt',
         },
       })
-      return appendPrivilegedAgentRunEventInTransactionV1(checkpointed.snapshot, event)
+      const confirmed = await appendPrivilegedAgentRunEventInTransactionV1(checkpointed.snapshot, event)
+      await input.assertCommitAuthority?.()
+      return confirmed
     },
   ))
 }
@@ -4255,8 +4299,10 @@ async function persistIntentClaimV1(input: {
 export interface TextOpenWorldCreatorArtifactEditConfirmationInputV1 {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
   warningAcknowledgementCodes: readonly string[]
   confirmedAt?: number
+  assertCommitAuthority?: () => Promise<void>
   onDurableBoundary?: (
     boundary: TextOpenWorldCreatorArtifactEditBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -4287,6 +4333,9 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
   let restored = await readState(scope, input.runId)
   if (!restored) fail('confirmation-state', new SfProjectCopyText("/source_524f220e159206a4c5f59621",'Creator edit 缺少 durable candidate checkpoint'))
   assertCandidateMatchesSelection(input.selection, restored.candidate)
+  if (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== restored.candidate.candidateHash) {
+    fail('confirmation-state', '已复核的 Creator edit 候选已变化')
+  }
   const warningAcknowledgementCodes = [...new Set(input.warningAcknowledgementCodes)]
     .sort((left, right) => left.localeCompare(right))
   if (restored.snapshot.projection.state === 'completed') {
@@ -4369,6 +4418,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
       runId: restored.snapshot.run.id,
       candidate: restored.candidate,
       checkpoint,
+      assertCommitAuthority: input.assertCommitAuthority,
     })
     if (claimed) {
       restored = {
@@ -4407,6 +4457,7 @@ async function confirmTextOpenWorldCreatorArtifactEditIntentLockedV1(
       runId: restored.snapshot.run.id,
       candidate: restored.candidate,
       checkpoint: null,
+      assertCommitAuthority: input.assertCommitAuthority,
     })
     if (claimed) snapshot = claimed
     else snapshot = (await readState(scope, input.runId)
@@ -4681,17 +4732,45 @@ async function recoverTextOpenWorldCreatorArtifactEditKnownModelResultV1(input: 
   )
 }
 
+async function creatorEditGroupRows(
+  selection: TextOpenWorldCreatorArtifactEditSelectionV1,
+  context: TextOpenWorldCreatorEditTargetContextV1,
+) {
+  return (await readOwnedRows<AgentRunRecord>(selection.scope, 'agentRuns', { owner: 'work' }))
+    .filter(row => row.id && row.productBuildId === selection.buildId
+      && row.parentRunId === context.producerEvidence.runId
+      && row.parentArtifactHash === context.ownerSiblingGroup.baseGroupHash
+      && row.parentRelation?.startsWith(RUN_RELATION_PREFIX))
+    .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
+}
+
+/** Scope the lookup exactly like editor restore. Unlike restore, discovery
+ * cannot repair a checkpoint, finish an intent or dispatch a model call. */
+export async function describeTextOpenWorldCreatorEditTargetV1(selection: TextOpenWorldCreatorArtifactEditSelectionV1) {
+  selection = structuredClone(selection)
+  const context = await prepareTextOpenWorldCreatorArtifactEditV1(selection)
+  const rows = await creatorEditGroupRows(selection, context)
+  const relatedRuns = []
+  for (const row of rows) {
+    const evidence = await readTextOpenWorldCreatorArtifactEditRunV1(selection.scope, row.id!)
+    if (!evidence) continue
+    const { snapshot, state, intake, modelRequested, modelResultRecorded } = evidence
+    if (['cancelled', 'failed'].includes(snapshot.projection.state)) continue
+    const exactTarget = state ? candidateMatchesSelectionV1(selection, state.candidate)
+      : sameJson(intake!.checkpoint.intake.selection, selection)
+    relatedRuns.push({ runId: snapshot.run.id, sequence: snapshot.projection.lastSequence, exactTarget,
+      runState: snapshot.projection.state, candidateHash: state?.candidate.candidateHash ?? null,
+      intentHash: state?.intent?.intentHash ?? null, modelRequested, modelResultRecorded })
+  }
+  return { context, relatedRuns }
+}
+
 export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
   selection: TextOpenWorldCreatorArtifactEditSelectionV1,
 ): Promise<TextOpenWorldCreatorArtifactEditStateV1 | TextOpenWorldCreatorArtifactEditBlockerV1 | null> {
   assertSelection(selection)
   const workspace = await resolveTextOpenWorldCreatorEditWorkspaceV1(assembleInput(selection))
-  const rows = (await readOwnedRows<AgentRunRecord>(selection.scope, 'agentRuns', { owner: 'work' }))
-    .filter(row => row.id && row.productBuildId === selection.buildId
-      && row.parentRunId === workspace.targetContext.producerEvidence.runId
-      && row.parentArtifactHash === workspace.targetContext.ownerSiblingGroup.baseGroupHash
-      && row.parentRelation?.startsWith(RUN_RELATION_PREFIX))
-    .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
+  const rows = await creatorEditGroupRows(selection, workspace.targetContext)
   let selected: TextOpenWorldCreatorArtifactEditStateV1
     | TextOpenWorldCreatorArtifactEditIntakeBlockerV1
     | null = null

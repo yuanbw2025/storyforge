@@ -45,6 +45,26 @@ const VALID_DISTANCE_TIERS: SpatialDistanceTier[] = [
   'adjacent', 'near', 'medium', 'far', 'very-far',
 ]
 const VALID_DISTANCE_UNITS: SpatialDistanceUnit[] = ['km', 'li', 'day', 'month']
+const MAP_NUMBER_LIMITS = {
+  pointCount: [5_000, 20_000, true],
+  landRatio: [0.15, 0.8, false],
+  continentCount: [1, 5, true],
+  stateCount: [2, 15, true],
+  burgDensity: [0.1, 1.5, false],
+  temperatureShift: [-20, 20, false],
+  precipitationFactor: [0.2, 3, false],
+  mapWidthKm: [1, 1_000_000, false],
+  distanceValue: [0.001, 10_000_000, false],
+} as const
+function mapNumberGuidance(locale: LangCode) {
+  const copy = getProjectCopy(locale)
+  return Object.entries(MAP_NUMBER_LIMITS).map(([field, [min, max, integer]]) => {
+    const p1 = String(min), p2 = String(max)
+    return integer
+      ? copy.text('/source_c43b973990a6631d619f98f4', { p0: field, p1, p2 })
+      : copy.text('/source_b482d506aa8868328662e604', { p0: field, p1, p2 })
+  }).join('\n')
+}
 
 export const VORONOI_MAP_PROMPT_VERSION_V1 = 'world-map-config-v1' as const
 
@@ -106,7 +126,9 @@ export function buildVoronoiMapPrompt(
     ? contextParts.join('\n')
     : copy.text('/source_3926f29ad24ab6c06335f9af')
 
-  const systemPrompt = copy.text('/source_c8475553975e03ccf13e5554')
+  const systemPrompt = copy.text('/source_ecdb815b20477ac3126442ad', {
+    p0: mapNumberGuidance(locale), p1: String(MAP_NUMBER_LIMITS.stateCount[0]),
+  })
 
   const userPrompt = copy.text('/source_2a0357e8f3fbf76240022e7e', { p0: worldContext, p1: locationList ? copy.text('/source_ae46c387e3af351bd98a3c17', { p0: locationList }) : '' })
 
@@ -194,8 +216,8 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
   const parsed: unknown = JSON.parse(cleaned)
   assertExactObjectKeys(parsed, STRICT_TOP_LEVEL_KEYS, STRICT_REQUIRED_KEYS, new SfProjectCopyText("/source_5a3328deca01c23c51bde681",'地图配置'))
 
-  const stateCount = strictNumber(parsed.stateCount, 'stateCount', 2, 15, true)
-  const stateNames = strictNames(parsed.stateNames, 'stateNames', 15)
+  const stateCount = strictNumber(parsed.stateCount, 'stateCount', ...MAP_NUMBER_LIMITS.stateCount)
+  const stateNames = strictNames(parsed.stateNames, 'stateNames', MAP_NUMBER_LIMITS.stateCount[1])
   const burgNames = strictNames(parsed.burgNames, 'burgNames', 100)
   const riverNames = strictNames(parsed.riverNames, 'riverNames', 100)
   if (stateNames.length < stateCount) throw new SfProjectCopyError("/source_6cb6d59ce4b09cc93aa99c90", 'stateNames 数量不得少于 stateCount。')
@@ -259,7 +281,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     }
     const distanceValue = value.distanceValue === undefined
       ? undefined
-      : strictNumber(value.distanceValue, 'relation.distanceValue', 0.001, 10_000_000)
+      : strictNumber(value.distanceValue, 'relation.distanceValue', ...MAP_NUMBER_LIMITS.distanceValue)
     if (value.direction === undefined && value.distanceTier === undefined && distanceValue === undefined) {
       throw new SfProjectCopyError("/source_e31af49dd86785316787499e", '空间关系至少需要方向、距离档或精确距离之一。')
     }
@@ -299,13 +321,13 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     height: 800,
     seed: strictText(parsed.seed, 'seed', 200),
     mapName: strictText(parsed.mapName, 'mapName', 200),
-    pointCount: strictNumber(parsed.pointCount, 'pointCount', 5_000, 20_000, true),
-    landRatio: strictNumber(parsed.landRatio, 'landRatio', 0.15, 0.8),
-    continentCount: strictNumber(parsed.continentCount, 'continentCount', 1, 5, true),
+    pointCount: strictNumber(parsed.pointCount, 'pointCount', ...MAP_NUMBER_LIMITS.pointCount),
+    landRatio: strictNumber(parsed.landRatio, 'landRatio', ...MAP_NUMBER_LIMITS.landRatio),
+    continentCount: strictNumber(parsed.continentCount, 'continentCount', ...MAP_NUMBER_LIMITS.continentCount),
     stateCount,
-    burgDensity: strictNumber(parsed.burgDensity, 'burgDensity', 0.1, 1.5),
-    temperatureShift: strictNumber(parsed.temperatureShift, 'temperatureShift', -20, 20),
-    precipitationFactor: strictNumber(parsed.precipitationFactor, 'precipitationFactor', 0.2, 3),
+    burgDensity: strictNumber(parsed.burgDensity, 'burgDensity', ...MAP_NUMBER_LIMITS.burgDensity),
+    temperatureShift: strictNumber(parsed.temperatureShift, 'temperatureShift', ...MAP_NUMBER_LIMITS.temperatureShift),
+    precipitationFactor: strictNumber(parsed.precipitationFactor, 'precipitationFactor', ...MAP_NUMBER_LIMITS.precipitationFactor),
     heightmapTemplate: parsed.heightmapTemplate,
     namingStyle: parsed.namingStyle,
     stateNames,
@@ -314,7 +336,7 @@ export function parseVoronoiMapConfig(raw: string, sourceText: string): MapGenCo
     spatialEntities,
     spatialRelations,
     ...(parsed.mapWidthKm === undefined ? {} : {
-      mapWidthKm: strictNumber(parsed.mapWidthKm, 'mapWidthKm', 1, 1_000_000),
+      mapWidthKm: strictNumber(parsed.mapWidthKm, 'mapWidthKm', ...MAP_NUMBER_LIMITS.mapWidthKm),
       mapWidthEvidenceQuote,
     }),
   }

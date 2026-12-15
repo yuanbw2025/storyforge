@@ -12,6 +12,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
  */
 import type { ChatMessage } from '../types'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
+import type { AIRequestConfigResolution } from '../ai/client'
 import { parseChapterOutlineOutput, type ParsedChapter } from '../ai/parse-outline-output'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { divideChaptersIntoBlocks, getBlockLabels, getBlockLabelMessages, type ChunkedGenerationConfig } from './generation-modes'
@@ -96,6 +97,9 @@ export interface ChunkedGenerationOptions {
   resume?: { blocks: BlockGenerationResult[]; choices?: BlockChoice[]; selectedChoiceId?: string }
   onCheckpoint?: (value: { blocks: BlockGenerationResult[]; choices: BlockChoice[]; selectedChoiceId?: string; phase: 'direction' | 'choice' | 'chapters' | 'ready' }) => Promise<void>
   runChapterModel?: (messages: ChatMessage[], blockIndex: number) => Promise<string>
+  beforeDirectionDispatch?: () => Promise<void>
+  model?: AIRequestConfigResolution
+  stopAfterBlock?: boolean
 }
 
 export async function generateSingleDirection(
@@ -151,11 +155,12 @@ ${sfP6}`, {p0: sfP0, p1: sfP1, p2: sfP2, p3: sfP3, p4: sfP4, p5: sfP5, p6: sfP6}
     },
   ]
 
-  const config = useAIConfigStore.getState().config
+  const config = options.model?.config ?? useAIConfigStore.getState().config
     const rawOutput = await executeRegisteredAIEntryV1('outline.chunked.generate', messages, config, {
       category: 'outline.chunked-direction',
       projectId: options.projectId,
-    }, options.signal)
+      transportRetryPolicy: options.model ? 'none' : undefined,
+    }, options.signal, options.beforeDirectionDispatch && { beforeModelDispatch: options.beforeDirectionDispatch }, undefined, options.model)
 
     const template = parseDirectionTemplate(rawOutput, locale)
     const title = template.title || ((sfP0) => formatProjectCopyText(locale === "zh-CN" ? undefined : locale, "/source_f7cf5b5000350c40ede5411d", `方案 ${sfP0}`, {p0: sfP0}))(`${(choiceIndex + 1)}`)
@@ -249,7 +254,8 @@ export async function runChunkedOutlineGeneration(
 
   const blockLabels = getBlockLabels(config.blockCount, locale)
 
-  for (let i = results.length; i < blocks.length; i++) {
+  const nextBlockIndex = (results[results.length - 1]?.blockIndex ?? -1) + 1
+  for (let i = nextBlockIndex; i < blocks.length; i++) {
     if (blocks[i].chapterCount === 0) continue
     if (options.signal?.aborted) {
       return {
@@ -271,7 +277,7 @@ export async function runChunkedOutlineGeneration(
       waitingForChoice: false,
     })
 
-    const restored = i === (options.resume?.blocks.length ?? -1) ? options.resume : undefined
+    const restored = i === nextBlockIndex ? options.resume : undefined
     const allChoices = [...(restored?.choices ?? [])]
     if (!allChoices.length) {
       await options.onCheckpoint?.({ blocks: results, choices: [], phase: 'direction' })
@@ -355,12 +361,14 @@ export async function runChunkedOutlineGeneration(
       selectedChoice,
     })
     await options.onCheckpoint?.({ blocks: results, choices: [], phase: 'ready' })
+    if (options.stopAfterBlock) break
   }
 
+  const totalChapters = results.reduce((sum, block) => sum + block.chapters.length, 0)
   return {
     blockCount: config.blockCount, blocks: results,
-    totalChapters: results.reduce((s, b) => s + b.chapters.length, 0),
-    cancelled: false,
+    totalChapters,
+    cancelled: totalChapters !== options.totalChapters,
     elapsed: Date.now() - startTime,
   }
 }

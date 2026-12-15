@@ -9,6 +9,7 @@ import {
   productProductionUiDisplay, productProductionFailureDisplay, productProductionOriginalDiagnostic, ProductProductionUiError, type ProductProductionUiText, productProductionLabels, productProductionSourceFacets,
   productProductionSourceSummary, productProductionStatusLabel, productProductionArtifactLabel, productProductionTaskPresentation,
 } from '../../i18n/product-production'
+import { sourceDecisionDisplay, mediaAnchorDisplay } from '../../lib/product-production/text-adventure-decisions'
 import { listLocalWorldReferenceChoicesV1 } from '../../lib/world-engine/reference-cache'
 import { DeleteTextAdventureDraftButton } from './ProductDeleteButton'
 import { freezeWorldSourcePurposeV1, revalidateWorldSourcePurposeV1 } from '../../lib/world-engine/source-purpose-actions'
@@ -97,6 +98,10 @@ import type {
   AiTownBriefSettingsV1,
 } from '../../lib/types'
 import { PRODUCT_BROWSER_PERFORMANCE_POLICY_V1 } from '../../lib/product-production/browser-performance'
+import { captureProductPlaythroughBrowserEnvironmentV1 } from '../../lib/product-production/playthrough-browser-environment'
+import { createTextAdventurePlaytestAssessmentDraft, isTextAdventurePlaytestAssessmentComplete,
+  prepareTextAdventurePlaytestAssessment } from '../../lib/product-production/playtest-assessment'
+import { TextAdventurePlaytestAssessmentFields } from './TextAdventurePlaytestAssessmentFields'
 import type {
   CompletedProductBuildPlaythroughV1,
   VerifiedProductBrowserPerformanceGateV1,
@@ -201,106 +206,6 @@ function buildFailureSummary(value: string): string {
     const detail = typeof parsed.detail === 'string' ? parsed.detail : typeof parsed.code === 'string' ? parsed.code : ''
     return [task, detail].filter(Boolean).join(' · ')
   } catch { return '' }
-}
-
-interface SourceDecisionDisplayV1 {
-  decision: 'ready-with-private-additions' | 'blocked'
-  gaps: string[]
-  privateAdditions: Array<{ key: string; title: string; rationale: string }>
-}
-
-function sourceDecisionDisplay(
-  artifacts: ProductProductionReviewArtifactV1[],
-): SourceDecisionDisplayV1 | null {
-  const artifact = artifacts.find(item => item.artifactKey === 'content.source-sufficiency')
-  if (!artifact?.payload || typeof artifact.payload !== 'object' || Array.isArray(artifact.payload)) return null
-  const row = artifact.payload as Record<string, unknown>
-  if (row.decision !== 'ready-with-private-additions' && row.decision !== 'blocked') return null
-  const gaps = Array.isArray(row.gaps) ? row.gaps.flatMap(value => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return []
-    const gap = value as Record<string, unknown>
-    return typeof gap.description === 'string' ? [gap.description] : []
-  }) : []
-  const privateAdditions = Array.isArray(row.privateAdditions) ? row.privateAdditions.flatMap(value => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return []
-    const addition = value as Record<string, unknown>
-    return typeof addition.key === 'string' && typeof addition.title === 'string'
-      && typeof addition.rationale === 'string'
-      ? [{ key: addition.key, title: addition.title, rationale: addition.rationale }]
-      : []
-  }) : []
-  return { decision: row.decision, gaps, privateAdditions }
-}
-
-interface MediaAnchorDisplayV1 {
-  style: string
-  palette: string[]
-  compositionRules: string[]
-  continuityRules: string[]
-  characterAnchors: Array<{
-    characterKey: string
-    name: string
-    role: string
-    identity: string
-    visualAnchor: string
-    palette: string[]
-    requirementArtifactKeys: string[]
-    hardConstraints: string[]
-  }>
-  assetRequirements: Array<{
-    artifactKey: string
-    mediaKind: string
-    sceneTag: string
-    beatKey: string
-  }>
-}
-
-function mediaAnchorDisplay(
-  artifacts: ProductProductionReviewArtifactV1[],
-): MediaAnchorDisplayV1 | null {
-  const artifact = artifacts.find(item => item.artifactKey === 'media.visual-bible')
-  if (!artifact?.payload || typeof artifact.payload !== 'object' || Array.isArray(artifact.payload)) return null
-  const row = artifact.payload as Record<string, unknown>
-  if (typeof row.style !== 'string' || !Array.isArray(row.palette)
-    || !Array.isArray(row.compositionRules) || !Array.isArray(row.continuityRules)
-    || !Array.isArray(row.characterAnchors) || !Array.isArray(row.assetRequirements)) return null
-  const characterAnchors = row.characterAnchors.flatMap(value => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return []
-    const anchor = value as Record<string, unknown>
-    return typeof anchor.characterKey === 'string' && typeof anchor.name === 'string'
-      && typeof anchor.role === 'string' && typeof anchor.identity === 'string'
-      && typeof anchor.visualAnchor === 'string' && Array.isArray(anchor.palette)
-      && Array.isArray(anchor.requirementArtifactKeys) && Array.isArray(anchor.hardConstraints)
-      ? [{
-          characterKey: anchor.characterKey,
-          name: anchor.name,
-          role: anchor.role,
-          identity: anchor.identity,
-          visualAnchor: anchor.visualAnchor,
-          palette: anchor.palette.filter((color): color is string => typeof color === 'string'),
-          requirementArtifactKeys: anchor.requirementArtifactKeys.filter((key): key is string => typeof key === 'string'),
-          hardConstraints: anchor.hardConstraints.filter((rule): rule is string => typeof rule === 'string'),
-        }]
-      : []
-  })
-  const assetRequirements = row.assetRequirements.flatMap(value => {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return []
-    const requirement = value as Record<string, unknown>
-    return typeof requirement.artifactKey === 'string' && typeof requirement.mediaKind === 'string'
-      && typeof requirement.sceneTag === 'string' && typeof requirement.beatKey === 'string'
-      ? [{
-          artifactKey: requirement.artifactKey, mediaKind: requirement.mediaKind,
-          sceneTag: requirement.sceneTag, beatKey: requirement.beatKey,
-        }] : []
-  })
-  return {
-    style: row.style,
-    palette: row.palette.filter((color): color is string => typeof color === 'string'),
-    compositionRules: row.compositionRules.filter((rule): rule is string => typeof rule === 'string'),
-    continuityRules: row.continuityRules.filter((rule): rule is string => typeof rule === 'string'),
-    characterAnchors,
-    assetRequirements,
-  }
 }
 
 function buildFailureCode(value: string | undefined): string | null {
@@ -516,14 +421,7 @@ export default function ProductProductionStudio(props: {
   const [humanPlaytestParticipantLabelInput, setHumanPlaytestParticipantLabel] = useState<string | null>(null)
   const humanPlaytestParticipantLabel = humanPlaytestParticipantLabelInput ?? productText('author162')
   const [humanPlaytestIndependenceConfirmed, setHumanPlaytestIndependenceConfirmed] = useState(false)
-  const [humanPlaytestRatings, setHumanPlaytestRatings] = useState({
-    comprehension: 0, pacing: 0, agency: 0, emotionalImpact: 0,
-  })
-  const [humanPlaytestFeedback, setHumanPlaytestFeedback] = useState({
-    comprehensionObstacles: '', boringMoments: '', errors: '', choiceExperience: '', endingFeedback: '',
-  })
-  const [humanPlaytestBlockingIssues, setHumanPlaytestBlockingIssues] = useState('')
-  const [humanPlaytestNote, setHumanPlaytestNote] = useState('')
+  const [humanPlaytestDraft, setHumanPlaytestDraft] = useState(createTextAdventurePlaytestAssessmentDraft)
   const [mediaRuntimeGate, setMediaRuntimeGate] = useState<VerifiedProductMediaRuntimeGateV1 | null>(null)
   const [mediaRuntimeGateErrorMessage, setMediaRuntimeGateError] = useState<ProjectUiMessage>('')
   const mediaRuntimeGateError = projectUiMessageText(mediaRuntimeGateErrorMessage, lang)
@@ -1334,26 +1232,14 @@ export default function ProductProductionStudio(props: {
     if (!details?.build) throw new ProductProductionUiError(notice('theCurrentBuildIsMissing257'))
     const candidate = completedPlaythroughs[0]
     if (!candidate) throw new ProductProductionUiError(notice('playTheCurrentUnreleasedBuildAndReach258'))
-    const userAgent = navigator.userAgent || 'unknown-browser'
-    const browserName = /Edg\//.test(userAgent) ? 'edge'
-      : /Chrome\//.test(userAgent) ? 'chromium'
-        : /Firefox\//.test(userAgent) ? 'firefox'
-          : /Safari\//.test(userAgent) ? 'safari' : 'browser'
     const qualityReceipts = await loadProductQualityReceiptsV1()
     await qualityReceipts.recordProductBuildMainRoutePlaythroughV1({
       scope: props.scope,
       productBuildId: details.build.id!,
       productRuntimeSessionId: candidate.sessionId,
+      expectedReviewedStreamHash: candidate.eventStreamHash,
       authorConfirmation: 'author-confirmed-main-route',
-      environment: {
-        browserName,
-        browserVersion: userAgent,
-        platform: navigator.platform || 'desktop',
-        viewport: {
-          width: Math.max(1, window.innerWidth),
-          height: Math.max(1, window.innerHeight),
-        },
-      },
+      environment: captureProductPlaythroughBrowserEnvironmentV1(),
     })
     await refresh(details.production.id)
     setMessage(notice('mainRoutePlaythroughConfirmedChoicesEndingThe259', { p0: candidate.choiceCount, p1: candidate.endingKey }))
@@ -1365,42 +1251,23 @@ export default function ProductProductionStudio(props: {
     }
     const candidate = completedPlaythroughs.find(item => item.sessionId === humanPlaytestSessionId)
     if (!candidate) throw new ProductProductionUiError(notice('selectAPlaytestSessionOfThisBuild262'))
-    if (Object.values(humanPlaytestRatings).some(score => score < 1 || score > 5)) {
+    if (Object.values(humanPlaytestDraft.ratings).some(score => score < 1 || score > 5)) {
       throw new ProductProductionUiError(notice('rateComprehensionPacingAgencyAndEmotionalImpact263'))
     }
-    if (Object.values(humanPlaytestFeedback).some(value => !value.trim())) {
+    if (Object.values(humanPlaytestDraft.feedback).some(value => !value.trim())) {
       throw new ProductProductionUiError(notice('fillInComprehensionBarriersDullMomentsErrors264'))
     }
-    const userAgent = navigator.userAgent || 'unknown-browser'
-    const environment = {
-      browserName: /Edg\//.test(userAgent) ? 'edge'
-        : /Chrome\//.test(userAgent) ? 'chromium'
-          : /Firefox\//.test(userAgent) ? 'firefox'
-            : /Safari\//.test(userAgent) ? 'safari' : 'browser',
-      browserVersion: userAgent,
-      platform: navigator.platform || 'desktop',
-      viewport: { width: Math.max(1, window.innerWidth), height: Math.max(1, window.innerHeight) },
-    }
     const qualityReceipts = await loadProductQualityReceiptsV1()
-    if (humanPlaytestRole === 'author' && playthroughGate?.gateReceipt.status !== 'passed') {
-      await qualityReceipts.recordProductBuildMainRoutePlaythroughV1({
-        scope: props.scope, productBuildId: details.build.id!, productRuntimeSessionId: candidate.sessionId,
-        authorConfirmation: 'author-confirmed-main-route', environment,
-      })
-    }
     const result = await qualityReceipts.recordTextAdventureHumanPlaytestV1({
       scope: props.scope, productBuildId: details.build.id!, productRuntimeSessionId: candidate.sessionId,
+      expectedReviewedStreamHash: candidate.eventStreamHash,
+      confirmMainRoute: humanPlaytestRole === 'author',
       participantRole: humanPlaytestRole,
       participantLabel: humanPlaytestParticipantLabel,
       participantDeclaration: humanPlaytestRole === 'author'
         ? 'author-self-attestation' : 'not-involved-in-production',
-      environment,
-      assessment: {
-        ratings: humanPlaytestRatings,
-        blockingIssues: humanPlaytestBlockingIssues.split('\n').map(item => item.trim()).filter(Boolean),
-        feedback: humanPlaytestFeedback,
-        note: humanPlaytestNote,
-      },
+      environment: captureProductPlaythroughBrowserEnvironmentV1(),
+      assessment: prepareTextAdventurePlaytestAssessment(humanPlaytestDraft),
     })
     await refresh(details.production.id)
     setMessage(result.gateReceipt.status === 'passed'
@@ -1963,8 +1830,7 @@ export default function ProductProductionStudio(props: {
   const selectedHumanPlaytestClaimedByOtherRole = selectedHumanPlaytest != null
     && humanPlaytestGate?.evidence.sessions.some(item => item.eventStreamHash === selectedHumanPlaytest.eventStreamHash
       && item.participantRole !== humanPlaytestRole) === true
-  const humanPlaytestFormComplete = Object.values(humanPlaytestRatings).every(score => score >= 1 && score <= 5)
-    && Object.values(humanPlaytestFeedback).every(value => value.trim().length > 0)
+  const humanPlaytestFormComplete = isTextAdventurePlaytestAssessmentComplete(humanPlaytestDraft)
     && humanPlaytestParticipantLabel.trim().length > 0
     && (humanPlaytestRole === 'author' || humanPlaytestIndependenceConfirmed)
   const commercialMediaRuntimeRequired = commercialPerformanceRequired
@@ -2546,10 +2412,7 @@ export default function ProductProductionStudio(props: {
           {humanPlaytestRole === 'independent-player' && <label className="mt-3 flex items-start gap-2 rounded border border-border bg-bg-base p-3 text-[10px]"><input type="checkbox" checked={humanPlaytestIndependenceConfirmed} onChange={event => setHumanPlaytestIndependenceConfirmed(event.target.checked)} /><span>{productText('production824')}</span></label>}
           {selectedHumanPlaytest && <p className="mt-3 rounded border border-border bg-bg-base p-3 text-[10px] text-text-muted">{productText('measuredPlaytest', { p0: Math.round(selectedHumanPlaytest.elapsedMs / 60_000), p1: Math.round(selectedBrief!.scale.targetPlayMinutes * 0.75), p2: Math.round(selectedBrief!.scale.targetPlayMinutes * 1.25), p3: selectedHumanPlaytest.choiceCount, p4: Math.max(2, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 6)), p5: selectedHumanPlaytest.meaningfulActionCount, p6: Math.max(6, Math.ceil(selectedBrief!.scale.targetPlayMinutes / 4)), p7: selectedHumanPlaytest.actionCount, p8: selectedHumanPlaytest.dialogueActionCount })}</p>}
           {selectedHumanPlaytestClaimedByOtherRole && <p className="mt-3 rounded border border-error/30 bg-error/5 p-3 text-[10px] text-error">{productText('production830')}</p>}
-          <fieldset className="mt-4"><legend className="font-semibold">{productText('production831')}</legend><div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{([['comprehension', productText('production832')], ['pacing', productText('production833')], ['agency', productText('production834')], ['emotionalImpact', productText('production835')]] as const).map(([key, label]) => <label key={key} className="grid gap-1"><span>{label}</span><select aria-label={label} value={humanPlaytestRatings[key]} onChange={event => setHumanPlaytestRatings(current => ({ ...current, [key]: Number(event.target.value) }))} className="rounded border border-border bg-bg-base p-2"><option value={0}>{productText('production816')}</option>{[1, 2, 3, 4, 5].map(score => <option key={score} value={score}>{productText('ratingScore', { p0: score })}</option>)}</select></label>)}</div></fieldset>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">{([['comprehensionObstacles', productText('production837')], ['boringMoments', productText('production838')], ['errors', productText('production839')], ['choiceExperience', productText('production840')], ['endingFeedback', productText('production841')]] as const).map(([key, label]) => <label key={key} className="grid gap-1 text-[10px]"><span>{label}{productText('production842')}</span><textarea value={humanPlaytestFeedback[key]} onChange={event => setHumanPlaytestFeedback(current => ({ ...current, [key]: event.target.value }))} rows={2} maxLength={2000} className="rounded border border-border bg-bg-base p-2" /></label>)}</div>
-          <label className="mt-3 grid gap-1 text-[10px]"><span>{productText('production843')}</span><textarea value={humanPlaytestBlockingIssues} onChange={event => setHumanPlaytestBlockingIssues(event.target.value)} rows={2} maxLength={4000} className="rounded border border-border bg-bg-base p-2" /></label>
-          <label className="mt-3 grid gap-1 text-[10px]"><span>{productText('production844')}</span><textarea value={humanPlaytestNote} onChange={event => setHumanPlaytestNote(event.target.value)} rows={2} maxLength={4000} className="rounded border border-border bg-bg-base p-2" /></label>
+          <div className="mt-4"><TextAdventurePlaytestAssessmentFields draft={humanPlaytestDraft} onChange={setHumanPlaytestDraft} /></div>
           <button disabled={(busy || productionRunning || !selectedHumanPlaytest || !humanPlaytestFormComplete || selectedHumanPlaytestClaimedByOtherRole) || (!catalogEntry.enterable)} onClick={recordHumanPlaytest} className="mt-4 rounded bg-accent px-4 py-2 text-xs text-white disabled:opacity-40">{productText('production845')}</button>
         </section>}
         {commercialPerformanceRequired && details.build?.status === 'preview-ready' && !commercialPerformancePassed && <section className="mt-5 rounded border border-error/30 bg-error/5 p-4 text-[10px] text-error" data-testid="product-production-performance-blocker">

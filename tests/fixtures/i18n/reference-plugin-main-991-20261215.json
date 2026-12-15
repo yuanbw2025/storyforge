@@ -1,0 +1,54 @@
+{
+  "scope": "Review the existing localized extension consumers after integrating StoryForge #991.",
+  "baseCommit": "142cfeae0900dac199d993a204a584dd96aed4da",
+  "change": "Preserve the selected locale for views, AI runs, workflows, rules and confirmation prompts. Keep original package digests, installed versions and author permissions for authorization and commits.",
+  "checks": [
+    "tests/extensions/reference-defaults-language.test.tsx",
+    "tests/extensions/reference-manifests-language.test.tsx",
+    "tests/extensions/reference-rules-language.test.tsx",
+    "tests/extensions/reference-views-language.test.tsx",
+    "tests/extensions/language.test.tsx",
+    "tests/extensions/plugin-lifecycle.test.ts",
+    "tests/extensions/publication.test.ts",
+    "tests/regression/R-EXTENSION1-durable-ai.test.ts",
+    "tests/regression/R-I18N-workshop-page.test.tsx"
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/ai-run.ts",
+      "sha256": "cb660b62e7ec0ba7aba9a9fef964e7de0cb0ec3bc8e695cbe7f796da2df0a0d1"
+    },
+    {
+      "path": "src/lib/extensions/ai-registry.ts",
+      "sha256": "1930585921aa0ff23c611064ee2c5d9e218854251a992613b2119b68ccf8c3c3"
+    },
+    {
+      "path": "src/lib/extensions/flows.ts",
+      "sha256": "48ac1116f07ef8a7c6ff0cd71a3899f3a171ad4ddabe2066bc6f0b9da5ff7e4f"
+    },
+    {
+      "path": "src/lib/extensions/runtime.ts",
+      "sha256": "bfe5d817e722507d2e1e5c47472bf7177495f26ab387c4f65da0ee10b213d3c5"
+    },
+    {
+      "path": "src/lib/extensions/store.ts",
+      "sha256": "c200c5015927f94715f83ab8f05e1744311ce7e9d2b153060130a592291bc45d"
+    },
+    {
+      "path": "src/lib/extensions/publication.ts",
+      "sha256": "b7894621a9480c882497cb635476350c12382cda97f685551963367021929467"
+    },
+    {
+      "path": "src/pages/WorkshopPage.tsx",
+      "sha256": "c704bf2f5adba4570974c63d9205911421f217f245473251b0a16b52fc7102e4"
+    },
+    {
+      "path": "src/components/extensions/ExtensionSurface.tsx",
+      "sha256": "b3a36cb165b052503f810aa40aab9669f6f90c60b25a2e192cad9ee0a1f63569"
+    },
+    {
+      "path": "src/components/extensions/PluginTools.tsx",
+      "sha256": "d086047e9c27947c2bc4deec55f8edae7eb16634a8c41c1964bb883639a3b643"
+    }
+  ]
+}

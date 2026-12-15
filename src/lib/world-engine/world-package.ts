@@ -320,7 +320,11 @@ export async function captureWorldSourceWireV1(input: unknown): Promise<Captured
   return captured
 }
 
-export async function importWorldPackage(input: unknown): Promise<number> {
+export async function importWorldPackage(input: unknown, options: {
+  destinationWorkspaceUid?: string
+  assertCommitAuthority?: () => void
+} = {}): Promise<number> {
+  const { destinationWorkspaceUid, assertCommitAuthority } = options
   const captured = await captureWorldSourceWireV1(input)
   const { assertWorldPackageEditingSourceV1, installCapturedWorldSourceInTransactionV1 } = await import('./source-receipt')
   assertWorldPackageEditingSourceV1(captured)
@@ -342,7 +346,8 @@ export async function importWorldPackage(input: unknown): Promise<number> {
     sourceReleaseUid: release.releaseUid }) : null
   // The existing import transaction owns domain materialization, original R,
   // exact D receipt/binding and the immutable origin snapshot together.
-  return importProjectJSON(materializeWorldReleaseBackupV1(releaseManifest, project), { finalizeInTransaction: async projectId => {
+  return importProjectJSON(materializeWorldReleaseBackupV1(releaseManifest, project), { destinationWorkspaceUid, finalizeInTransaction: async projectId => {
+    assertCommitAuthority?.()
     const importedProject = await db.projects.get(projectId)
     if (!importedProject?.activeWorldId) throw new SfProjectCopyError("/source_c9f5cc5b3d739c5de139fcb9", '世界包导入后缺少当前 World 指针。')
     if (await db.worlds.where('code').equals(localWorldCode).count()) throw new SfProjectCopyError("/source_887952596c8ab416417dc737", '新世界编号冲突，请重新导入。')
@@ -365,11 +370,20 @@ export async function importWorldPackage(input: unknown): Promise<number> {
         ? verified.manifest.narrative.coverage.eligibleSelected : verified.manifest.sourceManifest.selectedResourceIds),
       sourceContentHash: release.contentHash, ...(lineage ? { narrativeLineageJson: canonicalNarrativeJsonV1(lineage) } : {}),
       targetRevisionId: null, targetReleaseId: null, createdAt: receipt.importedAt })
+    assertCommitAuthority?.()
   } })
 }
 
-export function downloadWorldPackage(pkg: WorldPackage, filename: string) {
-  const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' })
+export function createWorldPackageDownload(pkg: WorldPackage) {
+  const { sourceWorldCode, sourceWorldVersion } = pkg.manifest
+  return {
+    filename: 'storyforge-world-' + sourceWorldCode + '-v' + sourceWorldVersion + '.json',
+    blob: new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' }),
+  }
+}
+
+export function downloadWorldPackage(pkg: WorldPackage) {
+  const { blob, filename } = createWorldPackageDownload(pkg)
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url

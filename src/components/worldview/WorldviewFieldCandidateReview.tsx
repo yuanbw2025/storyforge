@@ -256,6 +256,7 @@ function WorldviewFieldCandidateReviewV1({candidate,busy,visibleDraft,onUpdate,o
     }}>{t('repairConfirmed')}</button>}
     {comparable&&source?.available&&<p className="wv-review-notice">{t('notFactCheck')}</p>}
     {source?.available&&!activeSession.violation&&!editorVisible&&baselineHash?.key===key&&<><WorldviewTextDiff left={source.left} right={source.right} identityKey={key} baselineHash={baselineHash.hash} rightRevision={session.revision} sourceKind={activeSession.kind==='raw-artifact'?'raw-artifact':'field-value'}
+      comparison={{scope:trusted?viewBinding:undefined,eventId:candidate.event.id,kind:'worldview',label:candidate.payload.label}}
       onEditRange={activeSession.kind==='field-value'?(start,end)=>{if(activeSession.compositionActive||activeSession.tailPending)return;pendingRange.current=[start,end];setMode('edit')}:undefined}/></>}
     {operation==='rewrite'&&session.frozen&&<details><summary>{t('showOriginal')}</summary><pre style={{whiteSpace:'pre-wrap'}}>{session.frozen.raw}</pre></details>}
     {activeSession.pendingTail!==null&&!activeSession.compositionActive&&compositionOwner.current!==activeSession&&<div className="wv-review-notice"><p>{t('retainedInput')}</p><button type="button" disabled={!trusted||busy||activeSession.kind==='unknown'} onClick={()=>{
@@ -588,6 +589,7 @@ function WorldviewFieldCandidateReviewMainV2({
 
       {(operation === 'expand' || operation === 'polish') && (preciseDiff ? (
         <WorldviewTextDiff left={preciseDiff.left} right={preciseDiff.right} identityKey={preciseDiff.identity} baselineHash={preciseDiff.hash}
+          comparison={{ scope: candidate.payload.workspaceScope, eventId: candidate.event.id, kind: 'worldview', label: candidate.payload.label }}
           rightRevision={diffRevision} sourceKind="field-value" onEditRange={applyDiffRange}/>
       ) : (
         <div className="rounded border border-border bg-bg-base p-3">

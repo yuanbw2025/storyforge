@@ -12,7 +12,7 @@ import { seedCurrentProductBuild } from './current-product-build'
 export const GM = 'viewer.gm'
 export const SLOT = 'scene.opening'
 
-export async function seedTtrpgRuntimeMediaAttemptFixtureV1() {
+export async function seedTtrpgRuntimeMediaAttemptFixtureV1(extraOpeningSlots: Array<{ slotKey: string; audience: 'party' | 'gm-only' }> = []) {
   const owner = await seedCurrentProductWorld('082/083 isolated runtime media attempt')
   if (!owner.release.id) throw new Error('Expected a real WorldRelease')
   const worldRelease = { ...owner.release, id: owner.release.id }
@@ -26,9 +26,10 @@ export async function seedTtrpgRuntimeMediaAttemptFixtureV1() {
   const runtimePackage = await createCurrentTtrpgRuntimePackageFixture({ scope: owner.scope, worldRelease, sourceCatalog,
     playerController: 'human', gmMode: 'human', authoredScenario: true, seats })
   const campaign = runtimePackage.ttrpg!.campaign
-  campaign.mediaManifest!.slots = [{ slotKey: SLOT, kind: 'scene', targetRef: campaign.openingSceneKey, audience: 'party',
+  const openingSlot = { slotKey: SLOT, kind: 'scene' as const, targetRef: campaign.openingSceneKey, audience: 'party' as const,
     productionRequired: false, assetKey: null, promptTemplate: '隔离媒资测试', width: null, height: null,
-    fallbackText: '开场插图说明', altText: '开场插图' }]
+    fallbackText: '开场插图说明', altText: '开场插图' }
+  campaign.mediaManifest!.slots = [openingSlot, ...extraOpeningSlots.map(slot => ({ ...openingSlot, ...slot, altText: slot.slotKey }))]
   campaign.mediaManifest!.runtimePolicy = { ...campaign.mediaManifest!.runtimePolicy,
     enabled: true, networkPolicy: 'any', maximumSessionCostUsd: 10, maximumGeneratedAssets: 10 }
   const made = await seedCurrentProductBuild({ scope: owner.scope, worldRelease, title: '082/083 durable attempt',

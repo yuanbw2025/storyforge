@@ -2,6 +2,12 @@ import { useEffect } from 'react'
 import { useTranslation } from '../i18n'
 import { displayBackupSafety } from '../i18n/backup-safety'
 
+const activeUnloadWarnings = new Set<(event: BeforeUnloadEvent) => string>()
+
+export function hasActiveBeforeUnloadWarning() {
+  return activeUnloadWarnings.size > 0
+}
+
 /**
  * 在页面即将关闭/刷新时弹出浏览器确认对话框
  * @param enabled 是否启用（有未保存内容时为 true）
@@ -20,7 +26,11 @@ export function useBeforeUnload(enabled: boolean, message?: string) {
       return displayMessage
     }
 
+    activeUnloadWarnings.add(handler)
     window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
+    return () => {
+      activeUnloadWarnings.delete(handler)
+      window.removeEventListener('beforeunload', handler)
+    }
   }, [enabled, displayMessage])
 }

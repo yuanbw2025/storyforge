@@ -1,5 +1,5 @@
 import { formatProjectCopyText as formatRuntimeContextText } from '../../i18n/project-copy-value'
-import { prepareProjectCopyLocale } from '../../i18n/project-copy'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../i18n/project-copy'
 import { formatProjectCopyText as formatTownText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { motionModelTargetV1, prepareMotionGenerationLocaleV1, motionGenerationTextV1 } from '../../i18n/motion-generation'
@@ -1492,6 +1492,21 @@ async function readWorldview(projectId: number, worldGroupId?: number | null, sc
   const rows = await readOwnedRows<Worldview>(resolved, 'worldviews', { owner: 'world' })
   if (worldGroupId === undefined) return null
   return rows.find(w => (w.worldGroupId ?? null) === worldGroupId) ?? null
+}
+
+async function formatConceptMapWorldview(wv: Worldview | null, locale: LangCode) {
+  if (!wv) return ''
+  await prepareProjectCopyLocale(locale)
+  const copy = projectCopyTranslator(locale)
+  const parts = [
+    wv.worldOrigin && copy.text('/source_959a558a6c4973a42eecdb8c', { p0: wv.worldOrigin }),
+    wv.worldStructure && copy.text('/source_dcb7f5f5c049dddf809f91a9', { p0: wv.worldStructure }),
+    wv.continentLayout && copy.text('/source_facdae44ccefa3f87c82cece', { p0: wv.continentLayout }),
+    wv.mountainsRivers && copy.text('/source_f0ec7b17ad1f4c5e43a73c5b', { p0: wv.mountainsRivers }),
+    wv.climateByRegion && copy.text('/source_aa44e8e1a3afb53bbd96f598', { p0: wv.climateByRegion }),
+    wv.regionDimensions && copy.text('/source_132746b637ce57dd548262db', { p0: wv.regionDimensions }),
+  ].filter(Boolean)
+  return parts.length ? copy.text('/source_09fec0785cb89d84beb6b0f3', { p0: parts.join('\n') }) : ''
 }
 
 async function readGeographyContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope, locale?: LangCode): Promise<string> {
@@ -3804,8 +3819,11 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     requiresWorldGroupId: true,
     ownerFrom: 'world',
     read: async input => {
-      const t = registeredContextTranslator(input.locale ?? 'zh-CN')
-      return formatWorldviewBlock(await readWorldview(input.projectId, input.worldGroupId, input.worldHistoryScope ?? input.scope), t)
+      const locale = input.locale ?? 'zh-CN'
+      const worldview = await readWorldview(input.projectId, input.worldGroupId, input.worldHistoryScope ?? input.scope)
+      return input.worldviewProjection === 'geography-concept-map'
+        ? formatConceptMapWorldview(worldview, locale)
+        : formatWorldviewBlock(worldview, registeredContextTranslator(locale))
     },
   },
   {

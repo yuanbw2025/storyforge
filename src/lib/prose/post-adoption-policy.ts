@@ -1,7 +1,12 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
-import { propagateChapterEditStale } from '../consistency/impact-analysis'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { propagateChapterEditStaleInTransactionV1 } from '../consistency/impact-analysis'
+import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
+import type { AuthorRecordTransactionV1 } from '../authoring/author-record-transaction'
+import type { RetrievalChunk } from '../types/retrieval-chunk'
+import type { NarrativeSummaryNode } from '../types/narrative-summary'
+import type { Chapter } from '../types'
 import { computeKnownCostUsd } from '../ai/usage-log'
 import { estimateTokens } from '../ai/context-budget'
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
@@ -12,7 +17,7 @@ import type {
   Work,
   WorkspaceScope,
 } from '../types/world-ownership'
-import { assertRecordInScope, readOwnedRows } from '../workspace/scope'
+import { assertRecordInScope, readOwnedRowsInTransactionV1, scopeTransactionTables } from '../workspace/scope'
 import { updateWorkPostAdoptionPolicyV1 } from '../workspace/works'
 
 export const DEFAULT_POST_ADOPTION_TASK_TYPES_V1 = Object.freeze([
@@ -61,6 +66,13 @@ export interface PostAdoptionAutoPreflightV1 {
   allowed: boolean
   reason: string | null
   snapshot: PostAdoptionAuthorizationSnapshotV1
+}
+
+export interface ChapterPostAdoptionPlanV1 {
+  settings: ResolvedPostAdoptionSettingsV1
+  settingsHash: string
+  authorization: PostAdoptionAuthorizationSnapshotV1 | null
+  reason: string | null
 }
 
 function positiveInt(value: unknown, fallback: number, maximum: number): number {
@@ -127,23 +139,36 @@ export async function readWorkPostAdoptionSettingsV1(
 export async function updateWorkPostAdoptionSettingsV1(input: {
   scope: WorkspaceScope
   settings: ResolvedPostAdoptionSettingsV1
-}): Promise<ResolvedPostAdoptionSettingsV1> {
-  const current = await db.works.get(input.scope.workId)
-  if (!current || current.projectId !== input.scope.projectId || current.worldId !== input.scope.worldId) {
-    throw new SfProjectCopyError("/source_43175ba790e56d5bda1b90a4", '章后策略不能写入其他 Work。')
-  }
-  const settings = resolveWorkPostAdoptionSettingsV1({
-    postAdoptionPolicy: input.settings.policy,
-    postAdoptionTaskTypes: input.settings.taskTypes,
-    postAdoptionBudget: input.settings.budget,
-  })
-  await updateWorkPostAdoptionPolicyV1({
+  expected?: ResolvedPostAdoptionSettingsV1
+}, authority?: AuthorRecordTransactionV1<Work>): Promise<ResolvedPostAdoptionSettingsV1> {
+  const settings = normalizePostAdoptionSettingsV1(input.settings)
+  const expected = input.expected && canonicalStringify(input.expected)
+  const saved = await updateWorkPostAdoptionPolicyV1({
     scope: input.scope,
     policy: settings.policy,
     taskTypes: settings.taskTypes,
     budget: settings.budget,
+  }, {
+    tables: authority?.tables ?? [],
+    async before(work, transaction) {
+      if (expected && canonicalStringify(resolveWorkPostAdoptionSettingsV1(work)) !== expected) {
+        throw new Error('章后策略已变化，请核对当前设置后再保存。')
+      }
+      await authority?.before(work, transaction)
+    },
+    async record(work, transaction) {
+      await authority?.record(work, transaction)
+    },
   })
-  return settings
+  return resolveWorkPostAdoptionSettingsV1(saved)
+}
+
+export function normalizePostAdoptionSettingsV1(settings: ResolvedPostAdoptionSettingsV1): ResolvedPostAdoptionSettingsV1 {
+  return resolveWorkPostAdoptionSettingsV1({
+    postAdoptionPolicy: settings.policy,
+    postAdoptionTaskTypes: settings.taskTypes,
+    postAdoptionBudget: settings.budget,
+  })
 }
 
 /** Token envelope for the whole chapter post-adoption task, derived from the
@@ -155,6 +180,7 @@ async function postAdoptionMaterialFor(
   scope: WorkspaceScope,
   chapterId: number,
   modelRoutes: PostAdoptionAuthorizationSnapshotV1['modelRoutes'],
+  reviewedContent?: string,
 ): Promise<{ chapterInputTokens: number; organizationOutputTokens: number; memoryOutputTokens: number }> {
   const chapter = await db.chapters.get(chapterId)
   if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
@@ -162,7 +188,7 @@ async function postAdoptionMaterialFor(
   }
   // Both model steps read the full chapter text once plus their own prompt
   // scaffold; the chapter dominates the envelope for real manuscripts.
-  const chapterInputTokens = Math.max(1_000, estimateTokens(normalizeChapterText(chapter.content ?? '')) + 2_000)
+  const chapterInputTokens = Math.max(1_000, estimateTokens(normalizeChapterText(reviewedContent ?? chapter.content ?? '')) + 2_000)
   const route = (taskType: 'organization' | 'memory') => modelRoutes.find(item => item.taskType === taskType)
   return {
     chapterInputTokens,
@@ -214,12 +240,9 @@ export async function buildPostAdoptionAuthorizationSnapshotV1(input: {
     model: string
   }>
   settings: ResolvedPostAdoptionSettingsV1
+  reviewedContent?: string
 }): Promise<PostAdoptionAuthorizationSnapshotV1> {
-  const normalized = resolveWorkPostAdoptionSettingsV1({
-    postAdoptionPolicy: input.settings.policy,
-    postAdoptionTaskTypes: input.settings.taskTypes,
-    postAdoptionBudget: input.settings.budget,
-  })
+  const normalized = normalizePostAdoptionSettingsV1(input.settings)
   if (new Set(input.modelRoutes.map(route => route.taskType)).size !== input.modelRoutes.length) {
     throw new SfProjectCopyError("/source_2deee76db91dfdb5cf785ba2", '章后授权的模型路由不得重复。')
   }
@@ -238,7 +261,7 @@ export async function buildPostAdoptionAuthorizationSnapshotV1(input: {
       }
     })
   const settingsHash = await hashCanonicalValue(normalized)
-  const material = await postAdoptionMaterialFor(input.scope, input.chapterId, modelRoutes)
+  const material = await postAdoptionMaterialFor(input.scope, input.chapterId, modelRoutes, input.reviewedContent)
   const taskKey = await hashCanonicalValue({
     version: 1,
     workId: input.scope.workId,
@@ -289,30 +312,37 @@ export function preflightPostAdoptionAutoV1(
  * are retained but marked stale; confirmed facts only demote when their exact
  * evidence quote disappeared.
  */
-export async function invalidateChapterPostAdoptionDerivativesV1(input: {
+export const CHAPTER_POST_ADOPTION_INVALIDATION_TABLES_V1 = [db.chapters, db.retrievalChunks, db.narrativeSummaryNodes, db.temporalFacts] as const
+
+export interface ChapterPostAdoptionInvalidationV1 {
+  deletedChunks: number
+  staleSummaries: number
+  demotedFacts: number
+}
+
+export function invalidateChapterPostAdoptionDerivativesV1(input: {
   scope: WorkspaceScope
   chapterId: number
-}): Promise<{ deletedChunks: number; staleSummaries: number; demotedFacts: number }> {
-  const chapter = await db.chapters.get(input.chapterId)
-  if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
-    throw new SfProjectCopyError("/source_196f7ac3f9350eb7d5c4d686", '章后失效处理找不到当前作品的来源章节。')
-  }
-  const [chunks, summaries, facts] = await Promise.all([
-    readOwnedRows<any>(input.scope, 'retrievalChunks', { owner: 'work' }),
-    readOwnedRows<any>(input.scope, 'narrativeSummaryNodes', { owner: 'work' }),
-    propagateChapterEditStale(input.scope, input.chapterId),
-  ])
-  const chunkIds = chunks
-    .filter(row => row.sourceChapterId === input.chapterId && row.id != null)
-    .map(row => row.id as number)
-  if (chunkIds.length) await db.retrievalChunks.bulkDelete(chunkIds)
-  let staleSummaries = 0
-  for (const row of summaries) {
-    if (row.id == null) continue
-    if (row.level === 'book' || row.level === 'volume' || row.sourceChapterId === input.chapterId) {
-      if (row.status !== 'stale') staleSummaries++
-      await db.narrativeSummaryNodes.update(row.id, { status: 'stale', updatedAt: Date.now() })
+  transaction?: Transaction
+}): Promise<ChapterPostAdoptionInvalidationV1> {
+  const invalidate = async (transaction: Transaction) => {
+    const chapter = await transaction.table<Chapter, number>(db.chapters.name).get(input.chapterId)
+    if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
+      throw new SfProjectCopyError("/source_196f7ac3f9350eb7d5c4d686", '章后失效处理找不到当前作品的来源章节。')
     }
+    const [chunks, summaries] = await Promise.all([
+      readOwnedRowsInTransactionV1<RetrievalChunk>(transaction, input.scope, 'retrievalChunks', { owner: 'work' }),
+      readOwnedRowsInTransactionV1<NarrativeSummaryNode>(transaction, input.scope, 'narrativeSummaryNodes', { owner: 'work' }),
+    ])
+    const facts = await Dexie.Promise.resolve(propagateChapterEditStaleInTransactionV1(input.scope, input.chapterId, transaction))
+    const chunkIds = chunks.filter(row => row.sourceChapterId === input.chapterId && row.id != null).map(row => row.id as number)
+    if (chunkIds.length) await transaction.table(db.retrievalChunks.name).bulkDelete(chunkIds)
+    const stale = summaries.filter(row => row.id != null && row.status !== 'stale'
+      && (row.level === 'book' || row.level === 'volume' || row.sourceChapterId === input.chapterId))
+    const summaryTable = transaction.table(db.narrativeSummaryNodes.name)
+    for (const row of stale) await summaryTable.update(row.id!, { status: 'stale', updatedAt: Date.now() })
+    return { deletedChunks: chunkIds.length, staleSummaries: stale.length, demotedFacts: facts.demotedFacts }
   }
-  return { deletedChunks: chunkIds.length, staleSummaries, demotedFacts: facts.demotedFacts }
+  return input.transaction ? invalidate(input.transaction)
+    : db.transaction('rw', scopeTransactionTables(...CHAPTER_POST_ADOPTION_INVALIDATION_TABLES_V1), invalidate)
 }

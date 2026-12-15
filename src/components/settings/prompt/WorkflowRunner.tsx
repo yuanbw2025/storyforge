@@ -1,12 +1,9 @@
-import { WorkflowInputError } from '../../../i18n/workflow-ui'
+import { getLang, translate, type LangCode } from '../../../i18n'
+import { builtinWorkflowView, resolveBuiltinWorkflow } from '../../../i18n/builtin-workflows'
 import WorkflowFailure from './WorkflowFailure'
 import { useWorkflowTranslation } from '../../../i18n/use-workflow-ui'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Play, Square } from 'lucide-react'
-import { usePromptStore } from '../../../stores/prompt'
-import { getLang, translate, type LangCode } from '../../../i18n'
-import { builtinWorkflowView, resolveBuiltinWorkflow } from '../../../i18n/builtin-workflows'
-import { LocalizedMessageError } from '../../../i18n/message-error'
 import { useWorldviewStore } from '../../../stores/worldview'
 import { useCreativeRulesStore } from '../../../stores/project-singletons'
 import { useCharacterStore } from '../../../stores/character'
@@ -14,14 +11,11 @@ import { useOutlineStore } from '../../../stores/outline'
 import { useForeshadowStore } from '../../../stores/foreshadow'
 import { useWorldGroupStore } from '../../../stores/world-group'
 import { useAIStream } from '../../../hooks/useAIStream'
-import { renderPrompt } from '../../../lib/ai/prompt-engine'
-import { assembleBoundPrompt } from '../../../lib/ai/prompt-variable-bindings'
-import { assembleContext } from '../../../lib/registry/assemble-context'
+import { assembleWorkflowStepMessages } from '../../../lib/workflow/step-messages'
 import CodexPanel from '../../codex/CodexPanel'
-import type { PromptWorkflow, PromptWorkflowStep } from '../../../lib/types/workflow'
+import type { PromptWorkflow } from '../../../lib/types/workflow'
 import type { Project } from '../../../lib/types'
 import { useActiveWork } from '../../../hooks/useActiveWork'
-import { assembleWorkflowStepVars } from './workflow-helpers'
 import {
   prepareGenerationNode,
   runGenerationNode,
@@ -30,12 +24,7 @@ import { createWorkflowGenerationNode } from '../../../lib/generation/workflow-g
 import WorkflowStepCard from './WorkflowStepCard'
 import type { StepResult } from './WorkflowStepCard'
 import WorkflowExecutionGraph from './WorkflowExecutionGraph'
-import {
-  collectWorkflowUpstreamInputs,
-  compileWorkflowGraph,
-  formatWorkflowUpstreamContext,
-  groupWorkflowInputsByVariable,
-  type CompiledWorkflowGraph,
+import { compileWorkflowGraph, type CompiledWorkflowGraph,
 } from '../../../lib/workflow/graph'
 
 export { WorkflowStepCard as StepCard } from './WorkflowStepCard'
@@ -151,108 +140,19 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
     setCurrentIndex(startIndex)
   }
 
-  /**
-   * 为第 idx 步装配上下文(FB-1 修复 · 缺陷 B：走 assembleContext,不再裸 renderPrompt)。
-   * - 项目元信息 projectName/genres + 维度 dimension + userHint(此前全空,AI 失去依据)
-   * - 经注册表 assembleContext 拉取已存项目设定(故事核心/世界观/角色/力量/词条)+ 真实与幻想规则
-   * - 上一步输出经 ref 累加器取得(缺陷 A),与已存设定一起注入「通用前序上下文」槽位 worldContext
-   *   (worldContext 是所有工作流步骤模板都读取的通用槽位,因此 step2 世界起源也能拿到 step1 一句话故事)
-   * - 同时保留步骤声明的 inputMapping(供 chapter.content 的 chapterSummary 等特定变量)
-   */
-  const buildStepContext = async (
-    step: PromptWorkflowStep,
-    locale: LangCode,
-    authorInput: string | undefined,
-  ): Promise<Record<string, string | number | undefined>> => {
-    // ① 所有工作流都只读取显式图中指向自己的入边。
-    const compiled = runCompilationRef.current ?? graphCompilation.compiled
-    const upstreamInputs = compiled
-      ? collectWorkflowUpstreamInputs(compiled, step.stepId, stepOutputsRef.current)
-      : []
-
-    // ② 走注册表拉取已存项目设定 + 真实与幻想规则(单一事实源,不在此手挑 buildXxxContext · 缺陷 B)
-    let assembledText = ''
-    let worldRulesText = ''
-    if (project?.id) {
-      const wg = project.enableMultiWorld ? activeGroupId : null
-      try {
-        assembledText = (await assembleContext({
-          locale,
-          projectId: project.id,
-          worldGroupId: wg,
-          sourceKeys: ['canonAssertions', 'storyCore', 'worldview', 'powerSystem', 'cultivationProgress', 'characters', 'codex'],
-        })).text
-      } catch { /* 上下文装配失败不应阻断生成 */ }
-      try {
-        worldRulesText = (await assembleContext({
-          locale,
-          projectId: project.id,
-          worldGroupId: wg,
-          sourceKeys: ['worldRules'],
-        })).text
-      } catch { /* ignore */ }
-    }
-
-    // ③ 纯逻辑整形(可单测,见 tests/regression/R-WF-*)
-    const ctx = assembleWorkflowStepVars({
-      locale,
-      step,
-      projectName: activeWork?.title,
-      genres: activeWork?.genres.join('、'),
-      assembledContext: assembledText,
-      worldRulesContext: worldRulesText,
-      userInput: authorInput,
-      upstreamInputs,
-    })
-    return ctx
-  }
-
   /** 执行第 idx 步 */
   const runStep = async (idx: number) => {
     const compiled = runCompilationRef.current
     const step = compiled?.orderedSteps[idx]
     if (!compiled || !step) return
-    const authorInput = userInputsRef.current.get(step.stepId)
     updateResult(step.stepId, { status: 'running', output: '', error: undefined, failure: undefined })
 
     try {
-      // Freeze this step's template before the first asynchronous context read.
-      const locale = runLocaleRef.current ?? getLang()
-      const promptState = usePromptStore.getState()
-      const selected = step.templateId != null ? promptState.templates.find(template => template.id === step.templateId) : undefined
-      if (step.templateId != null && !selected) throw new LocalizedMessageError(getLang(), 'promptLibrary.notFound', { id: step.templateId })
-      const tpl = selected ? promptState.resolveTemplate(selected, locale) : promptState.getActive(step.promptModuleKey, locale)
-      const templateSource = structuredClone(selected ?? promptState.templates.find(template => template.id === tpl.id) ?? tpl)
-      let messages
-      if (tpl.variableBindings?.length) {
-        const wg = project?.enableMultiWorld ? activeGroupId : null
-        const upstreamInputs = compiled
-          ? collectWorkflowUpstreamInputs(compiled, step.stepId, stepOutputsRef.current)
-          : []
-        const workflowContext = formatWorkflowUpstreamContext(upstreamInputs, locale)
-        const bound = await assembleBoundPrompt({
-          template: tpl,
-          locale,
-          project,
-          work: activeWork,
-          worldGroupId: wg,
-          previousOutput: workflowContext,
-          workflowValues: groupWorkflowInputsByVariable(upstreamInputs, locale),
-          userHint: [step.userHint?.trim(), authorInput?.trim()].filter(Boolean).join('\n'),
-          manualValues: step.inputValues,
-          parameterValues: step.parameterValues,
-        })
-        if (bound.missingScopes.length) {
-          throw new WorkflowInputError('scopes', bound.missingScopes)
-        }
-        if (bound.missingVariables.length) {
-          throw new WorkflowInputError('variables', tpl.variableBindings.filter(binding => bound.missingVariables.includes(binding.label)).map(binding => binding.variable), templateSource)
-        }
-        messages = bound.messages
-      } else {
-        const ctx = await buildStepContext(step, locale, authorInput)
-        messages = renderPrompt(tpl, ctx, { parameterValues: step.parameterValues, locale }).messages
-      }
+      const { messages } = await assembleWorkflowStepMessages({
+        project, work: activeWork, worldGroupId: project?.enableMultiWorld ? activeGroupId : null,
+        compiled, locale: runLocaleRef.current ?? getLang(), step, outputs: stepOutputsRef.current,
+        userInput: userInputsRef.current.get(step.stepId),
+      })
       const generationNode = createWorkflowGenerationNode({
         workflowId: rawWorkflow.id ?? (rawWorkflow.scope === 'system' && rawWorkflow.assetId ? rawWorkflow.assetId : rawWorkflow.name),
         stepId: step.stepId,

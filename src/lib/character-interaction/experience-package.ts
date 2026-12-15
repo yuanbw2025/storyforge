@@ -2,12 +2,13 @@ import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i
 import {db} from '../db/schema'
 import {resolveScope, assertRecordInScope} from '../workspace/scope'
 import {assertProductReleaseUnchanged, parseInteractionProductReleaseManifest} from '../product/releases'
-import {exportProductDistributionBundleV2, importLocalProductBundleV1, verifyProductDistributionBundleV2, type ProductDistributionBundleV2} from '../product-platform/distribution-bundle'
+import {exportProductDistributionBundleV2, importLocalProductBundleV1, verifyProductDistributionBundleV2,
+  type LocalProductBundleInstallAuthorityV1, type ProductDistributionBundleV2} from '../product-platform/distribution-bundle'
 import type {CharacterInteractionProductRuntimePackageV1, WorkspaceScope} from '../types'
 import {chatReleasePreviewV1} from './release-preview'
 
 export const CHAT_EXPERIENCE_FILE_LIMIT = 384 * 1024 * 1024
-type Summary = ReturnType<typeof describe>
+type Summary = ReturnType<typeof describeChatExperienceV1>
 export interface ChatExperiencePackagePreviewV1 {
   title: string
   description: string
@@ -29,7 +30,7 @@ export function chatPackageKindCopy(summary: Summary) {
   return [story, casual, standard].find(kind => kind.original === summary.kind)
 }
 
-function describe(pkg: CharacterInteractionProductRuntimePackageV1) {
+export function describeChatExperienceV1(pkg: CharacterInteractionProductRuntimePackageV1) {
   const narrative = pkg.interaction.chatNarrative, permissions = narrative?.permissions
   return {
     opening: chatReleasePreviewV1(pkg),
@@ -77,22 +78,22 @@ export async function previewChatExperiencePackageV1(input: {scope: WorkspaceSco
       if (verified.version !== manifest.lineage.releaseVersion || verified.productionKey !== manifest.productionProvenance.productionKey) {
         throw new SfProjectCopyError("/source_c4ef7fd6ee4d663ab4fb6758", '本机发行身份与冻结清单不一致')
       }
-      summary = describe(parseInteractionProductReleaseManifest(verified.manifestJson))
+      summary = describeChatExperienceV1(parseInteractionProductReleaseManifest(verified.manifestJson))
     }
     catch {error = packageIntegrityIssue.original}
     existing.push({releaseId: row.id!, localVersion: row.version, releaseHash: row.contentHash, sameContent: row.contentHash === bundle.productRelease.contentHash, summary, error})
   }
   const preview = {title: pkg.definition.title, description: pkg.definition.description, bundleHash: bundle.bundleHash,
-    releaseHash: bundle.productRelease.contentHash, releaseVersion: manifest.lineage.releaseVersion, summary: describe(pkg), existing}
+    releaseHash: bundle.productRelease.contentHash, releaseVersion: manifest.lineage.releaseVersion, summary: describeChatExperienceV1(pkg), existing}
   previews.set(preview, {scope, bundle, fingerprint: JSON.stringify(preview)})
   return preview
 }
 
-export async function installChatExperiencePackageV1(preview: ChatExperiencePackagePreviewV1) {
+export async function installChatExperiencePackageV1(preview: ChatExperiencePackagePreviewV1, authority?: LocalProductBundleInstallAuthorityV1) {
   const saved = previews.get(preview)
   if (!saved || saved.fingerprint !== JSON.stringify(preview)) throw new SfProjectCopyError("/source_85a1b64f449b4e0524c4ef19", '安装预览已变化，请重新选择原体验包')
   const scope = await chatScope(saved.scope)
-  return importLocalProductBundleV1({scope, bundle: saved.bundle, productType: 'character-interaction'})
+  return importLocalProductBundleV1({scope, bundle: saved.bundle, productType: 'character-interaction', authority})
 }
 
 export async function exportChatExperiencePackageV1(input: {scope: WorkspaceScope; productReleaseId: number}) {

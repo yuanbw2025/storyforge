@@ -1,5 +1,5 @@
-import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
-import { preserveProjectUiMessage, useProjectMessageState } from '../../i18n/project-message-state'
+import { ProjectCopyText } from "../../i18n/project-copy-value"
+import { projectUiMessageText, preserveProjectUiMessage, useProjectMessageState } from '../../i18n/project-message-state'
 import { ProjectCopyMessage as SfProjectMessage3, useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2, useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
@@ -15,10 +15,9 @@ import { useTranslation } from '../../i18n'
 import { streamUITranslator } from '../../i18n/stream-ui'
 import { ScanSearch, Sparkles, Loader2 } from 'lucide-react'
 import { useWorldGroupStore } from '../../stores/world-group'
-import { useAIStream } from '../../hooks/useAIStream'
-import { createAISessionKey } from '../../stores/ai-generation-session'
-import { assembleContext } from '../../lib/registry/assemble-context'
-import { buildSceneVerifyPrompt } from '../../lib/ai/adapters/scene-verify-adapter'
+import { selectAIGenerationSession, useAIGenerationSessionStore } from '../../stores/ai-generation-session'
+import { currentSceneVerificationRun, prepareSceneVerification, runSceneVerification, sceneVerificationSessionKey,
+  stopSceneVerification, type SceneVerificationTarget } from '../../lib/scene-verification'
 import AIStreamOutput from '../shared/AIStreamOutput'
 import AutoResizeTextarea from '../shared/AutoResizeTextarea'
 import { CInput } from '../shared/CompositionInput'
@@ -38,11 +37,15 @@ export default function SceneVerifyPanel({ project }: Props) {
 
   const { lang } = useTranslation(), streamText = streamUITranslator(lang)
   const activeGroupId = useWorldGroupStore(s => s.activeGroupId)
-  const ai = useAIStream(createAISessionKey(
-    project.id!,
-    'scene.verify',
-    `${project.activeWorldId}:${project.activeWorkId}:${project.enableMultiWorld ? activeGroupId ?? 'global' : 'project'}`,
-  ))
+  const target: SceneVerificationTarget | null = project.id && project.activeWorldId && project.activeWorkId ? {
+    scope: { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId },
+    worldGroupId: project.enableMultiWorld ? activeGroupId ?? null : null, multiWorld: Boolean(project.enableMultiWorld),
+  } : null
+  const ai = useAIGenerationSessionStore(selectAIGenerationSession(target ? sceneVerificationSessionKey(target) : undefined))
+  const generationError = ai.error ? projectUiMessageText(ai.error, lang) : null
+  const currentRun = target ? currentSceneVerificationRun(target) : null
+  const readSources = currentRun?.sourceLabels ?? []
+  const stop = () => { if (target) stopSceneVerification(target) }
 
   const scopeKey = `${project.id}:${project.activeWorldId}:${project.activeWorkId}:${project.enableMultiWorld ? activeGroupId : 'single'}`
   const currentScope = useRef(scopeKey); currentScope.current = scopeKey
@@ -52,7 +55,6 @@ export default function SceneVerifyPanel({ project }: Props) {
   const [sceneLocation, setSceneLocation] = useState('')
   const [researchMode, setResearchMode] = useState<'scene' | 'plan' | 'sources'>('scene')
   const [sources, setSources] = useState('')
-  const [readSources, setReadSources] = useState<string[]>([])
   const [building, setBuilding] = useState(false)
   const [researchError, setResearchError] = useProjectMessageState('')
   const [hasLegacyDraft, setHasLegacyDraft] = useState(false)
@@ -60,7 +62,7 @@ export default function SceneVerifyPanel({ project }: Props) {
 
   // 草稿持久化
   useEffect(() => {
-    setLegacyText(''); setHasLegacyDraft(false); setResearchError(''); setScene(''); setSceneEra(''); setSceneLocation(''); setSources(''); setReadSources([]); setResearchMode('scene')
+    setLegacyText(''); setHasLegacyDraft(false); setResearchError(''); setScene(''); setSceneEra(''); setSceneLocation(''); setSources(''); setResearchMode('scene'); setBuilding(false)
     try {
       setHasLegacyDraft(!!localStorage.getItem(`sf-scene-verify-${project.id}`))
       const saved = localStorage.getItem(draftKey)
@@ -78,50 +80,23 @@ export default function SceneVerifyPanel({ project }: Props) {
   }, [draftKey, scene, sceneEra, sceneLocation, sources, researchMode])
 
   const handleVerify = async () => {
-    if (!scene.trim() || !project.activeWorldId || !project.activeWorkId) return
+    if (!scene.trim() || !target) return
     const operationScope = scopeKey
     setBuilding(true)
     setResearchError('')
     try {
-      const assembled = await assembleContext({
-        projectId: project.id!,
-        scope: { projectId: project.id!, worldId: project.activeWorldId, workId: project.activeWorkId },
-        locale: lang,
-        manualSourceText: sources.trim() ? sfProjectCopy.text('/source_74ea82c5d9f456d80cb39321', { p0: sources.trim() }) : '',
-        worldGroupId: project.enableMultiWorld ? activeGroupId ?? null : null,
-        sourceKeys: ['canonAssertions', 'worldview', 'storyCore', 'powerSystem', 'codex', 'historical', 'worldRules', 'locations', 'references', 'manualText'],
-      })
+      const prepared = await prepareSceneVerification(target, { locale: lang, sources, scene, sceneEra, sceneLocation, researchMode })
       if (currentScope.current !== operationScope) return
-      if (sources.trim() && (!assembled.included.includes('manualText') || assembled.trimmed?.includes('manualText') || assembled.sourceEvidence?.some(source => source.key === 'manualText' && source.delivery === 'truncated'))) throw new SfProjectCopyError("/source_7bd3dc0a349cab91254d3434", '本次资料未完整进入上下文预算，请减少材料或缩小研究问题；未发起模型分析。')
-      setReadSources(assembled.segments.map(segment => segment.label).filter(Boolean))
-      const part = (key: string) => {
-        const idx = assembled.included.indexOf(key)
-        return idx >= 0 ? assembled.segments[idx]?.content ?? '' : ''
-      }
-      const worldContext = assembled.text
-      const historyContext = part('historical')
-      const worldRulesContext = part('worldRules')
       setBuilding(false)
-      const messages = buildSceneVerifyPrompt({
-        locale: lang,
-        worldContext,
-        historyContext,
-        worldRulesContext,
-        scene,
-        sceneEra: sceneEra || undefined,
-        sceneLocation: sceneLocation || undefined,
-        researchMode, hasSuppliedSources: !!sources.trim() || assembled.included.includes('references'),
-      })
-      await ai.start(messages, undefined, {
-        formalEntryId: 'world.scene.verify', category: 'scene.verify', projectId: project.id!,
-      })
+      await runSceneVerification(target, prepared, {
+        operationId: crypto.randomUUID(), description: scene })
     } catch (error) {
       if (currentScope.current === operationScope) {
         setResearchError(preserveProjectUiMessage(error, error instanceof Error
           ? error.message : new ProjectCopyText('/source_ff0aac55394f633bbcf661ac', '研究资料读取失败，请检查后重试。')))
       }
     } finally {
-      setBuilding(false)
+      if (currentScope.current === operationScope) setBuilding(false)
     }
   }
 
@@ -191,19 +166,21 @@ export default function SceneVerifyPanel({ project }: Props) {
           {building ? <SfProjectMessage2 id="/source_f501d88ce6561d85034115d0" /> : ai.isStreaming ? <SfProjectMessage3 id="/source_41ac1378a6c5f2681825e0a5" /> : <SfProjectMessage2 id="/source_eced9fa2e24c0201353492c1" />}
         </button>
         {ai.isStreaming && (
-          <button onClick={ai.stop} className="text-xs text-text-muted hover:text-red-500 transition-colors"><SfProjectMessage3 id="/source_69076ce75184ec551579d5ac" /></button>
+          <button onClick={stop} className="text-xs text-text-muted hover:text-red-500 transition-colors"><SfProjectMessage3 id="/source_69076ce75184ec551579d5ac" /></button>
         )}
       </div>
 
-      {researchError && <p role="alert" className="text-sm text-error">{researchError}</p>}
+      {researchError && researchError !== generationError && <p role="alert" className="text-sm text-error">{researchError}</p>}
+      {ai.output && currentRun && currentRun.state !== 'running' && currentRun.state !== 'complete' &&
+        <p role="status" className="text-sm text-warning"><SfProjectMessage id="/source_cd36120a180400d53daf7a0f" /></p>}
       {/* 只读研究建议，不提供虚假的采纳按钮 */}
       {(ai.output || ai.isStreaming || ai.error) && (
         <AIStreamOutput
           output={ai.output}
           isStreaming={ai.isStreaming}
-          error={ai.error}
+          error={generationError}
           tokenUsage={ai.tokenUsage}
-          onStop={ai.stop}
+          onStop={stop}
           onRetry={handleVerify}
           placeholder={streamText('researchPlaceholder')}
           moduleKey="scene.verify"

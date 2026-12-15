@@ -121,6 +121,10 @@ export interface CharacterRevisionPlan {
   warnings: string[]
 }
 
+export function formatCharacterRevisionPlanClipboardV1(plan: CharacterRevisionPlan): string {
+  return JSON.stringify(plan, null, 2)
+}
+
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value != null && typeof value === 'object'
     ? value as Record<string, unknown>

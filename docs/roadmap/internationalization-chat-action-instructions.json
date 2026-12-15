@@ -741,7 +741,7 @@
     },
     {
       "path": "src/lib/agent/run/hash.ts",
-      "sha256": "8e2cf5b178ab80e2d4e3eeefbd2d4b01ee9d4b97a8ea426f9ab614770cf5323c"
+      "sha256": "8e5a42ae074c894ac38cee06c623e951276efe277516f7d0d435e7444c12cac2"
     },
     {
       "path": "src/lib/ai/chapter-memory/text-normalization.ts",
@@ -1013,7 +1013,7 @@
     },
     {
       "path": "src/lib/context-gateway/lexical-query.ts",
-      "sha256": "e944aa2e47eb1c26187e11c58d0d56f39d166a75aa842d27ff4a5b8e2ea12052"
+      "sha256": "7645f9d1635f11069b3e6973ade2d47f5628afb8e365f7ec1b35973ac83ae0bd"
     },
     {
       "path": "src/lib/product-production/hash.ts",

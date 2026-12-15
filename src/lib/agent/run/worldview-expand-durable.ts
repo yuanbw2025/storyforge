@@ -6,8 +6,9 @@ import { translateWorldGeneration as t, WorldGenerationError, type WorldGenerati
 import { readWorldInstructionLocaleV1 } from './world-instruction-language'
 import { parseAgentRunContractV1 } from './contract'
 import { formatWorldExpandManual } from '../../ai/world-generation-request-text'
+import type { Transaction } from 'dexie'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
-import { chat, resolveRequestConfig } from '../../ai/client'
+import { resolveRequestConfig, type ChatResult } from '../../ai/client'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../../ai/model-capacity'
 import {
   buildWorldExpandPromptFromRegisteredContextV1,
@@ -17,6 +18,7 @@ import {
   type ExpandedWorldview,
 } from '../../ai/world-group-ai'
 import { db } from '../../db/schema'
+import { recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import { adopt } from '../../registry/adopt'
 import { assembleContext } from '../../registry/assemble-context'
 import type { AIConfig, ChatMessage, WorkspaceScope, WorldGroup, Worldview } from '../../types'
@@ -38,6 +40,8 @@ import {
 } from './event-store'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { createVerificationReceiptV1 } from './verification-receipt'
+import { assertWorldGroupDecisionV1, assertWorldGroupRunWritingV1, sendWorldGroupModelRequestV1,
+  type WorldGroupDecisionAuthorityV1, type WorldGroupModelControlV1 } from './world-group-authority'
 
 export const WORLDVIEW_EXPAND_STEP_ID_V1 = 'world-origin:worldview-expand' as const
 export const WORLDVIEW_EXPAND_VERIFIER_SET_V1 = 'worldview-expand-terminal-v1' as const
@@ -98,6 +102,7 @@ interface WorldviewExpandAdoptionIntentV1 {
   portable: false
   candidate: WorldviewExpandCandidateV1
   intentHash: string
+  operationFingerprint?: string
 }
 
 export type WorldviewExpandBoundaryV1 =
@@ -130,6 +135,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: WorldGroupDecisionAuthorityV1['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -137,6 +143,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -365,10 +372,13 @@ async function parseState(value: unknown, locale: LangCode): Promise<{
   if (value && typeof value === 'object' && !Array.isArray(value)
     && (value as Record<string, unknown>).kind === 'worldview-expand-adoption-intent') {
     const row = value as Record<string, any>
-    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash'], 'errorExpandIntentFields', locale)
-    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)) throw new WorldGenerationError(locale, 'errorExpandIntentInvalid')
+    assertExactKeys(row, ['version', 'kind', 'portable', 'candidate', 'intentHash',
+      ...(row.operationFingerprint !== undefined ? ['operationFingerprint'] : [])], 'errorExpandIntentFields', locale)
+    if (row.version !== 1 || row.portable !== false || !isHash(row.intentHash)
+      || row.operationFingerprint !== undefined && !isHash(row.operationFingerprint)) throw new WorldGenerationError(locale, 'errorExpandIntentInvalid')
     const candidate = await parseCandidate(row.candidate, locale)
-    const body = { version: 1 as const, kind: 'worldview-expand-adoption-intent' as const, portable: false as const, candidate }
+    const body = { version: 1 as const, kind: 'worldview-expand-adoption-intent' as const, portable: false as const, candidate,
+      ...(row.operationFingerprint !== undefined && { operationFingerprint: row.operationFingerprint }) }
     if (await hashCanonicalValue(body) !== row.intentHash) throw new WorldGenerationError(locale, 'errorExpandIntentHash')
     return { candidate, intent: row as WorldviewExpandAdoptionIntentV1 }
   }
@@ -469,7 +479,31 @@ async function assertFreshBeforeWrite(
   throw Object.assign(new WorldGenerationError(locale, 'errorExpandStale'), { snapshot: next })
 }
 
-export async function generateWorldviewExpandCandidateV1(input: {
+export async function readWorldviewExpandSourceV1(scope: WorkspaceScope, worldGroupId: number) {
+  const locale = getLang()
+  const { group, worldview } = await readTarget(scope, worldGroupId, locale)
+  const context = await assembleWorldviewExpandContext(scope, group, locale, WORLDVIEW_EXPAND_CONTEXT_SOURCE_KEYS_V1)
+  return { title: group.name, worldGroupId, revision: await hashCanonicalValue({
+    group: worldGroupSnapshot(group), worldview: worldviewSnapshot(worldview), context: await assemblyHash(context),
+    template: readWorldExpandPromptTemplateSnapshotV1(),
+  }) }
+}
+
+export async function readWorldviewExpandRunV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.run.worldGroupId == null || !contractTargetsWorldGroup(snapshot.run.contractJson, snapshot.run.worldGroupId)
+    || !snapshot.contract.executionBindings?.some(binding => binding.stepId === WORLDVIEW_EXPAND_STEP_ID_V1 && binding.skillId === 'world-origin.worldview-expand')
+    || !snapshot.contract.verificationPlan.some(plan => plan.verifier === WORLDVIEW_EXPAND_VERIFIER_SET_V1)) {
+    throw new Error('世界创作任务类型或范围不匹配。')
+  }
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
+  const state = checkpoint ? await parseState(checkpoint.resumePayload, locale) : null
+  if (state) assertCandidateTarget(scope, snapshot.run.worldGroupId!, snapshot, state.candidate)
+  return { snapshot, candidate: state?.candidate ?? null, intent: state?.intent ?? null }
+}
+
+export async function generateWorldviewExpandCandidateV1(input: WorldGroupModelControlV1 & {
   scope: WorkspaceScope
   locale?: LangCode
   worldGroupId: number
@@ -492,6 +526,7 @@ export async function generateWorldviewExpandCandidateV1(input: {
     worldGroupId: input.worldGroupId,
     contract: contract(input.scope, group, inputBudgetTokens, locale),
   })
+  await input.onRunPrepared?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: WORLDVIEW_EXPAND_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: WORLDVIEW_EXPAND_STEP_ID_V1, attempt: 1 })
 
@@ -519,20 +554,25 @@ export async function generateWorldviewExpandCandidateV1(input: {
     bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
   })
   let raw: string
+  const transport: ChatResult = {}
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
     raw = await (input.runAI
       ? input.runAI(prompt.messages)
-      : chat(prompt.messages, input.aiConfig!, {
-          category: 'world-group.expand',
-          projectId: input.scope.projectId,
-          configOverrides: { maxTokens: 0 },
-          contextOverflowPolicy: 'reject',
-        }, undefined, undefined, { responseFormat: 'json_object' }))
+      : sendWorldGroupModelRequestV1({ ...input, projectId: input.scope.projectId, aiConfig: input.aiConfig! },
+        'world-group.expand', prompt.messages, transport))
   } catch (error) {
-    await pauseUnsafeRun(input.scope, snapshot, 'worldview-expand-model-outcome-unknown')
+    if (input.beforeModelDispatch && (!transport.requestLifecycle || transport.requestLifecycle.phase === 'pre-dispatch')) {
+      await append(input.scope, snapshot, 'run.cancelled', { reason: 'worldview-expand-model-not-dispatched' })
+    } else {
+      await pauseUnsafeRun(input.scope, snapshot, 'worldview-expand-model-outcome-unknown')
+    }
     throw error
   }
+  snapshot = (await recordAgentRunArtifactV1({
+    scope: input.scope, runId: snapshot.run.id, stepId: WORLDVIEW_EXPAND_STEP_ID_V1, attempt: 1,
+    artifactKind: 'raw-response', content: raw, expectedLastSequence: snapshot.projection.lastSequence,
+  })).snapshot
   snapshot = await append(input.scope, snapshot, 'model.responded', {
     stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
     attempt: 1,
@@ -605,6 +645,7 @@ async function repairCandidateEventIfNeeded(
   scope: WorkspaceScope,
   snapshot: AgentRunSnapshotV1,
   candidate: WorldviewExpandCandidateV1,
+  assertCommitAuthority?: WorldGroupDecisionAuthorityV1['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   const step = snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]
@@ -615,7 +656,7 @@ async function repairCandidateEventIfNeeded(
     attempt: 1,
     candidateHash: candidate.candidateHash,
     requiresConfirmation: true,
-  })
+  }, assertCommitAuthority)
 }
 
 export async function readPendingWorldviewExpandCandidateV1(input: {
@@ -657,7 +698,7 @@ export async function readRecoverableWorldviewExpandRunV1(input: {
 } | null> {
   const rows = (await readOwnedRows<any>(input.scope, 'agentRuns', { owner: 'work' }))
     .filter(row => (
-      ['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status)
+      ['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status)
       && row.worldGroupId === input.worldGroupId
       && row.contractJson?.includes('world-origin.worldview-expand')
       && contractTargetsWorldGroup(row.contractJson, input.worldGroupId)
@@ -689,20 +730,37 @@ export async function readRecoverableWorldviewExpandRunV1(input: {
   return null
 }
 
+export async function recoverWorldviewExpandCandidateV1(input: {
+  scope: WorkspaceScope
+  runId: number
+  authority: WorldGroupDecisionAuthorityV1
+}) {
+  const run = await readWorldviewExpandRunV1(input.scope, input.runId)
+  await assertWorldGroupDecisionV1(run.snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
+  if (!run.candidate || run.intent || run.snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]?.candidateHash) {
+    throw new Error('没有可恢复为待审的世界候选。')
+  }
+  return repairCandidateEventIfNeeded(input.scope, run.snapshot, run.candidate, input.authority.assertCommitAuthority)
+}
+
 async function writeFormalValues(
   scope: WorkspaceScope,
   candidate: WorldviewExpandCandidateV1,
   locale: LangCode,
+  snapshot: AgentRunSnapshotV1,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ): Promise<void> {
   await db.transaction(
     'rw',
-    scopeTransactionTables(db.worldGroups, db.worldviews, db.temporalFacts),
-    async () => {
+    scopeTransactionTables(db.agentRuns, db.worldGroups, db.worldviews, db.temporalFacts),
+    async transaction => {
+      if (assertCommitAuthority) await assertCommitAuthority(transaction)
+      await assertWorldGroupRunWritingV1(transaction, snapshot)
       const group = await db.worldGroups.get(candidate.worldGroupId)
       if (!group?.id || canonicalStringify(worldGroupSnapshot(group as WorldGroup & { id: number })) !== canonicalStringify(candidate.worldGroupSnapshot)) {
         throw new WorldGenerationError(locale, 'errorExpandCASGroup')
       }
-      const rows = await db.worldviews.where('projectId').equals(scope.projectId).toArray()
+      const rows = await readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' })
       const worldview = rows.find(row => row.worldGroupId === candidate.worldGroupId) ?? null
       if ((worldview?.id ?? null) !== candidate.worldviewRecordId) {
         throw new WorldGenerationError(locale, 'errorExpandCASRecord')
@@ -727,6 +785,7 @@ async function writeFormalValues(
         || result.skipped.length
         || !WORLDVIEW_EXPAND_FIELDS_V1.every(field => written.fields.includes(field))
       ) throw new WorldGenerationError(locale, 'errorExpandAdoptionRejected', undefined, { originalDiagnostic: result.skipped[0]?.reason, useOriginalChineseMessage: true })
+      if (assertCommitAuthority) await assertCommitAuthority(transaction)
     },
   )
 }
@@ -735,9 +794,11 @@ export async function adoptWorldviewExpandCandidateV1(input: {
   scope: WorkspaceScope
   worldGroupId: number
   runId: number
+  authority?: WorldGroupDecisionAuthorityV1
   onDurableBoundary?: (boundary: WorldviewExpandBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: WorldviewExpandCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  await assertWorldGroupDecisionV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
   const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   const state = await latestState(input.scope, input.runId, locale)
   const candidate = state.candidate
@@ -756,7 +817,7 @@ export async function adoptWorldviewExpandCandidateV1(input: {
         stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
         candidateHash: candidate.candidateHash,
         reason: 'worldview-expand-terminal-evidence-stale',
-      })
+      }, input.authority?.assertCommitAuthority)
       throw new WorldGenerationError(locale, 'errorExpandReceiptStale')
     }
     return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
@@ -770,9 +831,11 @@ export async function adoptWorldviewExpandCandidateV1(input: {
         kind: 'worldview-expand-adoption-intent' as const,
         portable: false as const,
         candidate,
+        ...(input.authority?.operationFingerprint && { operationFingerprint: input.authority.operationFingerprint }),
       }
       intent = { ...body, intentHash: await hashCanonicalValue(body) }
-      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent })
+      const saved = await createAgentRunCheckpointV1({ scope: input.scope, runId: snapshot.run.id, resumePayload: intent,
+        expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: input.authority?.assertCommitAuthority })
       snapshot = saved.snapshot
       await input.onDurableBoundary?.('intent.checkpoint', snapshot)
     }
@@ -780,13 +843,13 @@ export async function adoptWorldviewExpandCandidateV1(input: {
       stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
     snapshot = await append(input.scope, snapshot, 'adoption.started', {
       stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       intentHash: intent.intentHash,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.started', snapshot)
   } else if (snapshot.projection.steps[WORLDVIEW_EXPAND_STEP_ID_V1]?.confirmation !== 'adopt' || !intent) {
     throw new WorldGenerationError(locale, 'errorExpandResumeInvalid')
@@ -797,7 +860,7 @@ export async function adoptWorldviewExpandCandidateV1(input: {
     evidence = await currentEvidence(input.scope, candidate, locale, frozenWorldviewExpandInputBudgetV1(snapshot))
     if (!evidence.expectedMatches) {
       snapshot = await assertFreshBeforeWrite(input.scope, snapshot, candidate)
-      await writeFormalValues(input.scope, candidate, locale)
+      await writeFormalValues(input.scope, candidate, locale, snapshot, input.authority?.assertCommitAuthority)
       evidence = await currentEvidence(input.scope, candidate, locale, frozenWorldviewExpandInputBudgetV1(snapshot))
     }
     if (!evidence.expectedMatches) {
@@ -814,7 +877,7 @@ export async function adoptWorldviewExpandCandidateV1(input: {
       stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
       candidateHash: candidate.candidateHash,
       adoptionHash,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('adoption.committed', snapshot)
   }
 
@@ -828,13 +891,13 @@ export async function adoptWorldviewExpandCandidateV1(input: {
       stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
       attempt: 1,
       outputHash: adoptionHash,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('step.succeeded', snapshot)
   }
   if (snapshot.projection.state === 'running') {
     snapshot = await append(input.scope, snapshot, 'verification.started', {
       verifierSetVersion: WORLDVIEW_EXPAND_VERIFIER_SET_V1,
-    })
+    }, input.authority?.assertCommitAuthority)
     await input.onDurableBoundary?.('verification.started', snapshot)
   }
   const postStateHash = await hashCanonicalValue({
@@ -860,7 +923,7 @@ export async function adoptWorldviewExpandCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.authority?.assertCommitAuthority)
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
 }
@@ -869,8 +932,10 @@ export async function rejectWorldviewExpandCandidateV1(input: {
   scope: WorkspaceScope
   worldGroupId: number
   runId: number
+  authority?: WorldGroupDecisionAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  await assertWorldGroupDecisionV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
   const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
   const { candidate } = await latestState(input.scope, input.runId, locale)
   assertCandidateTarget(input.scope, input.worldGroupId, snapshot, candidate)
@@ -879,18 +944,22 @@ export async function rejectWorldviewExpandCandidateV1(input: {
     stepId: WORLDVIEW_EXPAND_STEP_ID_V1,
     candidateHash: candidate.candidateHash,
     decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-worldview-expand' })
+  }, input.authority?.assertCommitAuthority)
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-worldview-expand',
+    operationFingerprint: input.authority?.operationFingerprint }, input.authority?.assertCommitAuthority)
 }
 
 export async function abandonWorldviewExpandRunV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: WorldGroupDecisionAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
-  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  const { snapshot } = await readWorldviewExpandRunV1(input.scope, input.runId)
   const locale = readWorldInstructionLocaleV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, 'world-origin.worldview-expand')
-  if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
+  await assertWorldGroupDecisionV1(snapshot, WORLDVIEW_EXPAND_STEP_ID_V1, input.authority)
+  if (!['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new WorldGenerationError(locale, 'errorExpandNotAbandonable')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-worldview-expand' })
+  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-worldview-expand',
+    operationFingerprint: input.authority?.operationFingerprint }, input.authority?.assertCommitAuthority)
 }

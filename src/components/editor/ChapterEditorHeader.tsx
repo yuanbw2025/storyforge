@@ -4,14 +4,11 @@ import type { LangCode } from '../../i18n/catalog'
 import { getLang, useTranslation } from '../../i18n'
 import { Columns2, Eye, Loader2, Save } from 'lucide-react'
 import type { ChapterStatus } from '../../lib/types'
+import { CHAPTER_STATUS_VALUES } from '../../lib/types/outline'
 
-const STATUS_OPTIONS = (ownedLocale: LangCode): { value: ChapterStatus; label: string }[] => ([
-  { value: 'outline', label: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_0db41c9d') },
-  { value: 'draft', label: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_32820769') },
-  { value: 'revised', label: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_682d211b') },
-  { value: 'polished', label: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_9989106e') },
-  { value: 'final', label: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_d30238cc') },
-])
+const STATUS_LABELS = (ownedLocale: LangCode): Record<ChapterStatus, string> => ({
+  outline: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_0db41c9d'), draft: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_32820769'), revised: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_682d211b'), polished: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_9989106e'), final: editorUiTextV1(ownedLocale, 'ChapterEditorHeader_d30238cc'),
+})
 
 const STATUS_STYLE: Record<ChapterStatus, string> = {
   outline: 'bg-bg-elevated text-text-muted',
@@ -71,8 +68,8 @@ export default function ChapterEditorHeader({
           title={editorUiTextV1(getLang(), 'ChapterEditorHeader_18ebdbd7')}
           className={`text-xs px-2 py-1 rounded border border-transparent focus:outline-none focus:border-accent cursor-pointer ${STATUS_STYLE[status]}`}
         >
-          {STATUS_OPTIONS(getLang()).map(option => (
-            <option key={option.value} value={option.value}>{option.label}</option>
+          {CHAPTER_STATUS_VALUES.map(value => (
+            <option key={value} value={value}>{STATUS_LABELS(getLang())[value]}</option>
           ))}
         </select>
       </div>

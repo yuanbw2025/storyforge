@@ -1,11 +1,11 @@
 import { ASSET_KEYS, EPISODE_KEYS, SCENE_KEYS, SERIES_KEYS, SHOT_KEYS } from './contracts'
-import type { MotionDramaStudioSnapshotV1 } from './service'
+import type { MotionDramaDraftSnapshotV1 } from './service'
 import type { MotionDramaPromptStageV1 } from '../types'
 
 const pick=(row:object,keys:readonly string[])=>Object.fromEntries(keys.map(key=>[key,structuredClone((row as Record<string,unknown>)[key])]))
 const empty=(keys:readonly string[])=>Object.fromEntries(keys.map(key=>[key,'']))
 /** Editable candidate shapes share the exact closed contracts used by adoption. */
-export function motionStageDraft(studio:MotionDramaStudioSnapshotV1,stage:MotionDramaPromptStageV1,sourceKeys:string[]):unknown{
+export function motionStageDraft(studio:MotionDramaDraftSnapshotV1,stage:MotionDramaPromptStageV1,sourceKeys:string[]):unknown{
  const n=studio.production.currentEpisodeNumber
  const episode=studio.episodes.find(row=>row.episodeNumber===n)
  const scenes=studio.scenes.filter(row=>row.episodeNumber===n)

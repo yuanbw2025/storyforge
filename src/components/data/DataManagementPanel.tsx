@@ -48,7 +48,7 @@ import {
   synchronizeProjectChangesToFolderV1,
 } from '../../lib/memory/workspace-projection'
 import {
-  isMemoryEngineeringRuntimeEnabledV1,
+  isMemoryEngineeringRuntimeEnabledV1, onMemoryEngineeringRuntimeChangeV1,
   setMemoryEngineeringRuntimeEnabledV1,
 } from '../../lib/memory/runtime'
 import { buildWorkspaceImpactPlanV1 } from '../../lib/memory/workspace-impact'
@@ -163,6 +163,14 @@ function ExportTab({ project, onImported, onOpenStorageSettings }: Props) {
   const [memoryCandidates, setMemoryCandidates] = useState<WorkspaceFileCandidateSetV1 | null>(null)
   const [memoryImpactPlan, setMemoryImpactPlan] = useState<WorkspaceImpactPlanV1 | null>(null)
   const [memoryEnabled, setMemoryEnabled] = useState(() => isMemoryEngineeringRuntimeEnabledV1())
+  useEffect(() => onMemoryEngineeringRuntimeChangeV1(enabled => {
+    setMemoryEnabled(enabled)
+    if (!enabled) {
+      setMemoryReport(null)
+      setMemoryCandidates(null)
+      setMemoryImpactPlan(null)
+    }
+  }), [])
   const [backupReport, setBackupReport] = useState<BackupTrustReport | null>(null)
 
   // 进面板时把该项目已持久化的绑定读回来；授权仍有效则直接显示已绑定，失效则提示重新授权

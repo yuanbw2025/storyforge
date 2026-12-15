@@ -7,7 +7,7 @@ import {
   runDurableMasterAgentPlanV1,
 } from '../../agent/run/master-durable'
 import { commitMasterAgentCandidateAdoptionV1 } from '../../agent/run/master-adoption'
-import { parseWorldviewFieldCandidateDraft } from '../../agent/worldview-field-copilot'
+import { parseWorldviewFieldCandidateDraft, resolveWorldviewFieldModeV1, WORLDVIEW_AGENT_FIELD_LABELS } from '../../agent/worldview-field-copilot'
 import { AgentTeamBudgetTracker } from '../../agent/team-budget'
 import { readAgentRunV1 } from '../../agent/run/event-store'
 import { classifyHarnessFailureV1 } from '../../agent/run/harness-failure'
@@ -19,6 +19,9 @@ import {
   readContextGatewayManifestV3ForAttemptV1,
   verifyContextGatewayCandidateEvidenceV1,
 } from '../../context-gateway/attempt-evidence'
+import { sha256Text } from '../../ai/chapter-memory/text-normalization'
+import type { ContextSelectorResultV1 } from '../../context-gateway/selector'
+import type { RacesGatewayTranscriptV1 } from './archive'
 import { db } from '../../db/schema'
 import { readAgentRunArtifactExactV1 } from '../../memory/artifact-store'
 import type { ContextSourceRefV1 } from '../../registry/types'
@@ -180,6 +183,40 @@ function includesRef(
     && (field == null || ref.field === field))
 }
 
+// Re-read the exact selector used for generation, including resources which
+// ranked ahead of the target but were never sent. The trace is in delivery
+// order and provides identity evidence only, never the ranking itself.
+async function lateAnchorRank(
+  fixture: RacesGatewayEvalFixtureV1,
+  { manifest, artifactBodies }: Pick<RacesGatewayTranscriptV1, 'manifest' | 'artifactBodies'>,
+): Promise<number | null | undefined> {
+  const ref = manifest.artifacts.find(item => item.role === 'selector-result')
+  const raw = ref && artifactBodies[`selector-result:${ref.contentHash}`]
+  if (!ref || !raw || await sha256Text(raw) !== ref.contentHash) throw new Error('RACE-6 检索证据损坏')
+  const { selectorHash, ...selector } = JSON.parse(raw) as ContextSelectorResultV1
+  const trace = manifest.gateway.retrievalTrace
+  if (selectorHash !== manifest.gateway.selectorHash || await hashCanonicalValue(selector) !== selectorHash
+    || selector.inventoryHash !== manifest.gateway.inventoryHash || selector.inventoryHash !== trace.catalogVersion
+    || selector.selectorPolicyId !== trace.selectorPolicyId || selector.taskKind !== 'agent-world-origin') {
+    throw new Error('RACE-6 排序与冻结目录不匹配')
+  }
+  const ranking = selector.queryRanking
+  if (!ranking) return undefined // Historical transcripts cannot establish a new rank.
+  const request = planFor(fixture).tasks[0].instruction.trim()
+  const query = `${WORLDVIEW_AGENT_FIELD_LABELS.races} ${resolveWorldviewFieldModeV1(request)}\n${request}`
+  const keys = new Set(ranking.resourceKeys)
+  if (ranking.queryHash !== await hashCanonicalValue(query) || keys.size !== ranking.resourceKeys.length
+    || selector.selected.some(item => !keys.has(item.resourceKey))) throw new Error('RACE-6 排序与本次查询不匹配')
+  if (!fixture.expectedAnchor) return null
+  const nameHash = await sha256Text(fixture.expectedAnchor)
+  const names = new Set([...trace.mandatory, ...trace.autoSelected]
+    .filter(item => item.sourceRefs.some(source => source.table === 'characters'
+      && source.field === 'name' && source.contentHash === nameHash))
+    .map(item => item.resourceKey))
+  const position = ranking.resourceKeys.findIndex(key => names.has(key))
+  return position < 0 ? null : position + 1
+}
+
 async function executeModelFixture(input: {
   workspaceOwnerId: string
   lease: EvalWorkspaceRunLeaseV1
@@ -279,6 +316,9 @@ async function executeModelFixture(input: {
       selectedResourceKeys,
       mandatoryDelivered,
       expectedAnchorDelivered,
+      ...(input.fixture.kind === 'late-target' ? {
+        expectedAnchorRank: await lateAnchorRank(input.fixture, evidence) ?? null,
+      } : {}),
       expectedAnchorInOutcome: input.fixture.kind === 'late-target'
         ? parsed.value.includes(input.fixture.expectedAnchor!)
         : null,
@@ -638,6 +678,12 @@ export async function verifyRacesGatewayEvalCheckpointV1(
           && transcript.artifactBodies[`source-snapshot:${ref.contentHash}`] == null) return false
       }
       if (result.status !== 'passed') continue
+      if (fixture.kind === 'late-target') {
+        if (result.expectedAnchorRank !== await lateAnchorRank(fixture, transcript)) return false
+        const delivered = retrievalDecisions(transcript.manifest).map(item => item.resourceKey)
+        if (delivered.length !== result.selectedResourceKeys.length
+          || delivered.some((key, slot) => key !== result.selectedResourceKeys[slot])) return false
+      }
       if (fixture.kind === 'empty' || fixture.kind === 'partial-world'
         || fixture.kind === 'pinned-mandatory') {
         if (!result.grade || !result.gradeEvidence

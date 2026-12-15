@@ -1,8 +1,9 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { preserveProjectUiMessage, renderProjectUiMessage, useProjectMessageState } from '../../i18n/project-message-state'
 import PromptRunPanel from '../shared/PromptRunPanel'
 import { getLang, useTranslation } from '../../i18n'
 import { inspirationUITranslator, inspirationUIPartsV1 } from '../../i18n/inspiration-ui'
 import { inspirationModeLabelV1 } from '../../i18n/inspiration-presentation'
-import { formatInspirationExportV1 } from '../../i18n/inspiration-export'
 import InspirationFailure from './InspirationFailure'
 import PromptFailure from '../shared/PromptFailure'
 import type { GovernedPromptModuleKeyV1 } from '../../lib/agent/prompt-execution'
@@ -18,12 +19,13 @@ import { useRef, useState } from 'react'
 import {
   Lightbulb, Sparkles, Loader2, Download, Plus,
 } from 'lucide-react'
-import { useWorldGroupStore } from '../../stores/world-group'
-import { adopt } from '../../lib/registry/adopt'
-import { CHARACTER_DIMENSIONS } from '../../lib/character/character-dimensions'
+import { commitInspirationAdoptionV1 } from '../../lib/inspiration/adopt-result'
+import { requireBackupBefore } from '../../lib/safety/require-backup-before'
+import { resolveScopeLike } from '../../lib/workspace/scope'
 import AIStreamOutput from '../shared/AIStreamOutput'
 import AutoResizeTextarea from '../shared/AutoResizeTextarea'
 import type { Project } from '../../lib/types'
+import { buildInspirationMarkdownV1 } from '../../lib/inspiration/export-result'
 import InspirationMultiWorldResult from './InspirationMultiWorldResult'
 import InspirationSingleResult from './InspirationSingleResult'
 import InspirationFusionReview from './InspirationFusionReview'
@@ -44,10 +46,14 @@ export default function InspirationPanel({ project }: Props) {
 function InspirationPanelContent({ project }: Props) {
   const { lang } = useTranslation(), t = inspirationUITranslator(lang)
   const activeWork = useActiveWork(project)
-  const wgStore = useWorldGroupStore()
+  const captureScope = () => {
+    if (!project.id || !project.activeWorldId || !project.activeWorkId) throw new ProjectCopyError('/source_689a99a69a1378323e232555', '未确认当前作品与世界。')
+    return resolveScopeLike({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId })
+  }
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['worldview', 'storyCore', 'characters']))
   const [adoptedSections, setAdoptedSections] = useState<Set<string>>(new Set())
   const [adopting, setAdopting] = useState(false)
+  const [adoptionError, setAdoptionError] = useProjectMessageState('')
   const fusion = useIncrementalInspiration(project, () => setAdoptedSections(new Set()))
   const {
     ai,
@@ -115,121 +121,30 @@ function InspirationPanelContent({ project }: Props) {
       && (candidate.payload.agentId !== 'inspiration' || !['inspiration.reverse', 'inspiration.prepare'].includes(candidate.payload.skillId))
   ))
 
-  // ── 多世界：一键采纳（创建世界组 + 各世界世界观 + 故事核心 + 角色归属）──
   const handleAdoptMultiWorld = async () => {
-    if (!mwResult || mwAdopted) return
+    if (!mwResult || mwAdopted || pendingDiff !== null) return
     setAdopting(true)
+    setAdoptionError('')
     try {
-      // 确保多世界已开启 + 主世界组存在
-      const enabled = await wgStore.enableMultiWorld(project.id!)
-      if (!enabled) return
-
-      // 1. 故事核心（项目级）
-      const sc = mwResult.storyCore
-      await adopt({
-        projectId: project.id!,
-        target: 'storyCores',
-        mode: 'replace',
-        data: {
-          theme: sc.theme || undefined,
-          centralConflict: sc.centralConflict || undefined,
-          plotPattern: sc.plotPattern || undefined,
-          mainPlot: sc.mainPlot || undefined,
-          logline: sc.logline || undefined,
-        },
-      })
-
-      // 2. 逐个世界：创建世界组 + 写入该世界的世界观（字段严格对齐 Worldview）
-      const nameToGroupId = new Map<string, number>()
-      // 复用现有主世界组给输出中的 primary 世界（读取最新 Store 状态）。
-      const primaryGroupId = useWorldGroupStore.getState().groups.find(g => g.type === 'primary')?.id ?? null
-      let primaryClaimed = false
-      for (let i = 0; i < mwResult.worlds.length; i++) {
-        const w = mwResult.worlds[i]
-        let groupId: number
-        if (w.type === 'primary' && primaryGroupId != null && !primaryClaimed) {
-          groupId = primaryGroupId
-          primaryClaimed = true
-          await wgStore.updateGroup(groupId, {
-            name: w.name, description: w.worldOrigin?.slice(0, 100) || '',
-          })
-        } else {
-          groupId = await wgStore.createGroup({
-            projectId: project.id!,
-            name: w.name,
-            description: w.worldOrigin?.slice(0, 100) || '',
-            type: w.type,
-            icon: '🌐',
-            order: i,
-            entryCondition: w.entryCondition || undefined,
-            powerRestriction: w.powerRestriction || undefined,
-          })
-        }
-        nameToGroupId.set(w.name, groupId)
-        await adopt({
-          projectId: project.id!,
-          worldGroupId: groupId,
-          target: 'worldviews',
-          mode: 'replace',
-          data: {
-            worldOrigin: w.worldOrigin || '',
-            powerHierarchy: w.powerHierarchy || '',
-            continentLayout: w.continentLayout || '',
-            climateByRegion: w.climateByRegion || '',
-            races: w.races || '',
-            factionLayout: w.factionLayout || '',
-          },
-        })
-        if (w.historyOverview) {
-          await adopt({
-            projectId: project.id!,
-            worldGroupId: groupId,
-            target: 'histories',
-            mode: 'replace',
-            data: { overview: w.historyOverview },
-          })
-        }
-      }
-
-      // 3. 角色：按 homeWorld 归属，跨世界角色标记
-      for (const c of mwResult.characters) {
-        if (!c.name) continue
-        const homeGroupId = c.isCrossWorld ? null : (nameToGroupId.get(c.homeWorld) ?? null)
-        await adopt({
-          projectId: project.id!,
-          worldGroupId: homeGroupId,
-          target: 'characters',
-          mode: 'add',
-          data: {
-            name: c.name,
-            roleWeight: c.roleWeight,
-            moralAxis: c.moralAxis,
-            orderAxis: c.orderAxis,
-            isCrossWorld: c.isCrossWorld,
-            // 维度字段从 CHARACTER_DIMENSIONS 单源派生：解析对象带什么就写什么，
-            // 不硬编码字段表(空值由 adopt 跳过；缺的维度用户可后续 C1 补全)。
-            ...Object.fromEntries(
-              CHARACTER_DIMENSIONS
-                .map(d => [d.key, (c as unknown as Record<string, unknown>)[d.key]])
-                .filter(([, v]) => typeof v === 'string' && v),
-            ),
-          },
-        })
-      }
-
-      // 刷新世界组 store
-      await wgStore.loadAll(project.id!)
+      if (!await requireBackupBefore({ operation: renderProjectUiMessage(new ProjectCopyText('/source_11b70b08ee181d47b0581104', '采纳多世界灵感方案')), projectId: project.id!,
+        details: renderProjectUiMessage(new ProjectCopyText('/source_4917a7d8012a55793371ef29', '将保存世界分组、世界观、历史、故事核心和角色。建议先导出备份。')) })) return
+      await commitInspirationAdoptionV1(await captureScope(), { kind: 'multiworld', result: mwResult })
       setMwAdopted(true)
-    } finally {
-      setAdopting(false)
-    }
+    } catch (error) { setAdoptionError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText('/source_cd31da60229c6ef4af2ae7fe', '多世界灵感方案保存失败。'))) }
+    finally { setAdopting(false) }
   }
 
   // 导出反推结果为 Markdown 文件
   const handleExportResult = () => {
-    const exported = formatInspirationExportV1({ locale: getLang(), workTitle: activeWork?.title, mode, inspiration, result, mwResult, preparationResult })
-    const url = URL.createObjectURL(new Blob([exported.markdown], { type: 'text/markdown' }))
-    const a = document.createElement('a'); a.href = url; a.download = exported.filename; a.click(); URL.revokeObjectURL(url)
+    const { content, filename } = buildInspirationMarkdownV1({ locale: getLang(), workTitle: activeWork?.title, mode, inspiration,
+      preparationResult, multiWorldResult: mwResult, result })
+    const blob = new Blob([content], { type: 'text/markdown' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   const toggleSection = (key: string) => {
@@ -250,94 +165,21 @@ function InspirationPanelContent({ project }: Props) {
     })
   }
 
-  // ── 采纳世界基础与独立历史 ─────────────────────
-  const handleAdoptWorldview = async () => {
-    if (!result || adoptedSections.has('worldview')) return
+  const adoptSingleWorld = async (sections: ('worldview' | 'storyCore' | 'characters')[]) => {
+    if (!result || pendingDiff !== null) return
+    const selected = sections.filter(section => !adoptedSections.has(section))
+    const worldview = selected.includes('worldview')
+    const storyCore = selected.includes('storyCore')
+    const characterIndexes = selected.includes('characters') ? [...selectedChars].filter(index => result.characters[index]?.name) : []
     setAdopting(true)
-    const wv = result.worldview
-    await adopt({
-      projectId: project.id!,
-      target: 'worldviews',
-      mode: 'replace',
-      data: {
-        worldOrigin: wv.worldOrigin || undefined,
-        powerHierarchy: wv.powerHierarchy || undefined,
-        continentLayout: wv.continentLayout || undefined,
-        climateByRegion: wv.climateByRegion || undefined,
-        races: wv.races || undefined,
-        factionLayout: wv.factionLayout || undefined,
-      },
-    })
-    if (result.history.overview) {
-      await adopt({
-        projectId: project.id!,
-        target: 'histories',
-        mode: 'replace',
-        data: { overview: result.history.overview },
+    setAdoptionError('')
+    try {
+      if (worldview || storyCore || characterIndexes.length) await commitInspirationAdoptionV1(await captureScope(), {
+        kind: 'single', result, worldview, storyCore, characterIndexes,
       })
-    }
-    setAdoptedSections(prev => new Set(prev).add('worldview'))
-    setAdopting(false)
-  }
-
-  // ── 采纳故事核心 ─────────────────────────────────
-  const handleAdoptStoryCore = async () => {
-    if (!result || adoptedSections.has('storyCore')) return
-    setAdopting(true)
-    const sc = result.storyCore
-    await adopt({
-      projectId: project.id!,
-      target: 'storyCores',
-      mode: 'replace',
-      data: {
-        theme: sc.theme || undefined,
-        centralConflict: sc.centralConflict || undefined,
-        plotPattern: sc.plotPattern || undefined,
-        mainPlot: sc.mainPlot || undefined,
-        logline: sc.logline || undefined,
-      },
-    })
-    setAdoptedSections(prev => new Set(prev).add('storyCore'))
-    setAdopting(false)
-  }
-
-  // ── 采纳角色 ─────────────────────────────────────
-  const handleAdoptCharacters = async () => {
-    if (!result || adoptedSections.has('characters')) return
-    setAdopting(true)
-    for (const idx of Array.from(selectedChars).sort()) {
-      const c = result.characters[idx]
-      if (!c || !c.name) continue
-      await adopt({
-        projectId: project.id!,
-        target: 'characters',
-        mode: 'add',
-        data: {
-          name: c.name,
-          roleWeight: c.roleWeight,
-          moralAxis: c.moralAxis,
-          orderAxis: c.orderAxis,
-          // 维度字段从 CHARACTER_DIMENSIONS 单源派生（同上：不硬编码字段表）
-          ...Object.fromEntries(
-            CHARACTER_DIMENSIONS
-              .map(d => [d.key, (c as unknown as Record<string, unknown>)[d.key]])
-              .filter(([, v]) => typeof v === 'string' && v),
-          ),
-        },
-      })
-    }
-    setAdoptedSections(prev => new Set(prev).add('characters'))
-    setAdopting(false)
-  }
-
-  // ── 一键全部采纳 ─────────────────────────────────
-  const handleAdoptAll = async () => {
-    if (!result) return
-    setAdopting(true)
-    if (!adoptedSections.has('worldview')) await handleAdoptWorldview()
-    if (!adoptedSections.has('storyCore')) await handleAdoptStoryCore()
-    if (!adoptedSections.has('characters')) await handleAdoptCharacters()
-    setAdopting(false)
+      setAdoptedSections(previous => new Set([...previous, ...selected]))
+    } catch (error) { setAdoptionError(preserveProjectUiMessage(error, error instanceof Error ? error.message : new ProjectCopyText('/source_b14d08ef3a4019addd6eee96', '灵感结果保存失败。'))) }
+    finally { setAdopting(false) }
   }
 
   return (
@@ -404,6 +246,7 @@ function InspirationPanelContent({ project }: Props) {
 
         </section>
 
+        {adoptionError && <p role="alert" className="text-xs text-warning">{adoptionError}</p>}
         {fusionError && <InspirationFailure cause={fusionFailure ?? fusionError} fallback={fusionFailureContext} className="rounded border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs text-red-400" />}
         {adoptionFailure !== undefined && <InspirationFailure cause={adoptionFailure} fallback="adoptFailed" />}
 
@@ -555,10 +398,10 @@ function InspirationPanelContent({ project }: Props) {
             adoptionLocked={pendingDiff !== null}
             onToggleSection={toggleSection}
             onToggleCharacter={toggleChar}
-            onAdoptWorldview={() => { void performAdoption(handleAdoptWorldview) }}
-            onAdoptStoryCore={() => { void performAdoption(handleAdoptStoryCore) }}
-            onAdoptCharacters={() => { void performAdoption(handleAdoptCharacters) }}
-            onAdoptAll={() => { void performAdoption(handleAdoptAll) }}
+            onAdoptWorldview={() => { void performAdoption(() => adoptSingleWorld(['worldview'])) }}
+            onAdoptStoryCore={() => { void performAdoption(() => adoptSingleWorld(['storyCore'])) }}
+            onAdoptCharacters={() => { void performAdoption(() => adoptSingleWorld(['characters'])) }}
+            onAdoptAll={() => { void performAdoption(() => adoptSingleWorld(['worldview', 'storyCore', 'characters'])) }}
           />
         )}
       </div>

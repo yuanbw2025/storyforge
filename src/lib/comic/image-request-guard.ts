@@ -41,15 +41,17 @@ export async function readComicImageSubmissionV1(scope: WorkspaceScope, logicalR
 
 /** Persist before transport. An unknown outcome cannot be replayed by switching
  * language; only an explicit author-authorized nonce admits a new submission. */
-export async function claimComicImageRequestV1(scope: WorkspaceScope, logicalRequestHash: string, actualRequestHash = logicalRequestHash, locale: LangCode = 'zh-CN'): Promise<void> {
+export async function claimComicImageRequestV1(scope: WorkspaceScope, logicalRequestHash: string, actualRequestHash = logicalRequestHash, locale: LangCode = 'zh-CN', assertCommitAuthority?: () => Promise<void>): Promise<void> {
   await requireComicAuthorRoot(scope)
   if (!hashPattern.test(logicalRequestHash) || !hashPattern.test(actualRequestHash)) throw new ComicMessageErrorV1('msg_52fada2652')
   await db.transaction('rw', scopeTransactionTables(db.agentConversations, db.agentEvents), async () => {
+    await assertCommitAuthority?.()
     if (await readSubmission(scope, logicalRequestHash)) throw blocked()
     const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId: null,
       purpose: submissionPurpose(logicalRequestHash), title: comicDiagnosticTextV1(locale, 'msg_1fdfdb13a6') })
     await appendAgentEvent({ projectId: scope.projectId, scope, conversationId: conversation.id!, kind: 'message', role: 'user',
       content: JSON.stringify({ version: 1, requestHash: logicalRequestHash, status: 'submitted', submittedAt: Date.now(),
         ...(actualRequestHash === logicalRequestHash ? {} : { actualRequestHash }) }) })
+    await assertCommitAuthority?.()
   })
 }

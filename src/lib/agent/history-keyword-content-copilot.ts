@@ -22,6 +22,8 @@ import { prepareGenerationNode, type GenerationNode } from '../generation/genera
 import type { AgentContextProfile } from './context-policy'
 import { renderFrozenPromptExecutionV1, parsePromptExecutionOptionsV1, resolvePromptExecutionInstructionLocaleV1, type PromptExecutionOptionsV1, type PromptExecutionEvidenceV1 } from './prompt-execution'
 
+export const HISTORY_KEYWORD_CONTENT_MODEL_CATEGORY_V1 = 'agent.world-foundation.history-keyword-content'
+
 interface CandidateInput {
   scope: HistoryAuthorScopeV1; worldGroupId: number | null; snapshot: HistoryKeywordContentSnapshotV1; draft: string
 }
@@ -62,7 +64,7 @@ export async function prepareHistoryKeywordContentCopilotV1(input: {
   await assertHistoryAuthorScopeV1(scope, input.worldGroupId)
   const snapshot = await readHistoryKeywordContentSnapshotV1({ scope, worldGroupId: input.worldGroupId }, request)
   const skill = resolveAgentSkillV1('world-origin', 'world-origin.history-keyword-content')
-  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-keyword-content' })
+  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: HISTORY_KEYWORD_CONTENT_MODEL_CATEGORY_V1 })
   const config = resolution.config
   const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ locale, scope, worldGroupId: input.worldGroupId,
     skill, config, includeKeywords: true, label: t('labelContent'), authorRequest: input.authorRequest, profile: input.contextProfile, signal: input.signal })

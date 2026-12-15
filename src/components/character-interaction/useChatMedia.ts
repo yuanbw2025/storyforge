@@ -6,8 +6,8 @@ import {projectCopyTranslator} from '../../i18n/project-copy'
 import type {CharacterInteractionRuntimeState, ProductRuntimeSession, WorkspaceScope} from '../../lib/types'
 import {productRuntimeSourceForSessionV1, resolveProductRuntimeSource} from '../../lib/product-production/preview-source'
 import {chatMediaFrameV1} from '../../lib/character-interaction/media-contract'
-import {planChatRuntimeVisualsV1} from '../../lib/character-interaction/runtime-visual-context'
-import {generateChatRuntimeVisualsV1, readChatRuntimeVisualJobsV1, latestChatVisualJobsV1} from '../../lib/character-interaction/runtime-visuals'
+import {generateChatRuntimeVisualsV1, readChatCurrentVisualJobsV1} from '../../lib/character-interaction/runtime-visuals'
+import {CHAT_VISUAL_PREFERENCE_CHANGED, chatVisualPreferenceKeyV1, readChatVisualPausedV1, writeChatVisualPausedV1} from '../../lib/character-interaction/runtime-visual-preferences'
 import {db} from '../../lib/db/schema'
 import {readProductMediaBlobData} from '../../lib/product-production/media-blob-store'
 
@@ -33,10 +33,25 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
   const controller = useRef<AbortController | null>(null)
   const sequence = interaction?.chatNarrative?.lastEventSequence ?? 0
   useEffect(() => {
-    setPaused(localStorage.getItem(`storyforge:chat-visual-paused:${session?.id}`) === 'true')
+    const sessionId = session?.id
+    setPaused(sessionId !== undefined && readChatVisualPausedV1(sessionId))
     setIssue(''); observed.current = {sessionId: session?.id, sequence: interaction ? sequence : -1}
     setRunning(false)
-    return () => {controller.current?.abort()}
+    if (sessionId === undefined) return
+    const sync = () => {
+      const next = readChatVisualPausedV1(sessionId)
+      setPaused(next)
+      if (next) controller.current?.abort()
+    }
+    const byStorage = (event: StorageEvent) => {if (event.key === chatVisualPreferenceKeyV1(sessionId) || event.key === null) sync()}
+    const byWindow = (event: Event) => {if ((event as CustomEvent<number>).detail === sessionId) sync()}
+    window.addEventListener('storage', byStorage)
+    window.addEventListener(CHAT_VISUAL_PREFERENCE_CHANGED, byWindow)
+    return () => {
+      controller.current?.abort()
+      window.removeEventListener('storage', byStorage)
+      window.removeEventListener(CHAT_VISUAL_PREFERENCE_CHANGED, byWindow)
+    }
   }, [session?.id]) // eslint-disable-line react-hooks/exhaustive-deps -- mounting/restoring a save never starts a provider request
   const identity = JSON.stringify({lang, enabled, scope, sessionId: session?.id, sourceHash: session?.runtimeSourceHash,
     releaseId: session?.productReleaseId, buildId: session?.productBuildId, sequence, refresh,
@@ -88,17 +103,14 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
       let background = image(frame.backgroundAssetKey), illustration: ChatImageView | null = null, count = 0, canRetry = false, currentIssue = ''
       const design = pkg.interaction?.chatVisualDesign
       if (design?.runtime.enabled) {
-        const current = await planChatRuntimeVisualsV1(design, interaction, lang)
-        if (current.requests.some(request => request.kind === 'background')) background = null
-        const jobs = await readChatRuntimeVisualJobsV1(scope, session.id!)
-        count = jobs.length
-        const latest = latestChatVisualJobsV1(jobs)
-        for (const request of current.requests) {
-          const job = latest.get(request.key)
+        const current = await readChatCurrentVisualJobsV1(scope, session.id!, design, interaction, lang)
+        if (current.entries.some(({request}) => request.kind === 'background')) background = null
+        count = current.count
+        for (const {request, job, canRetry: retryable} of current.entries) {
           if (job?.issue) currentIssue ||= job.issue
           if (job && job.status !== 'available') {
             currentIssue ||= projectCopyTranslator(lang).text('/source_78c1401f07be90477ca70875')
-            canRetry ||= job.status === 'failed' && jobs.filter(item => item.request.key === request.key).length < 3 && count < design.runtime.maximumImages
+            canRetry ||= retryable
           }
           if (!job?.asset || job.status !== 'available') continue
           const blob = await db.productMediaBlobs.where('mediaAssetId').equals(job.asset.id!).first()
@@ -123,5 +135,5 @@ export function useChatMedia(input: {scope?: WorkspaceScope; session: ProductRun
   const view = loaded.identity === identity ? loaded.view : empty()
   return loaded.identity === identity && loaded.runtimeAllowed ? {...view, runtime: {running, paused, issue: displayChatMediaIssueV1(lang, issue) || loaded.issue || '', count: loaded.count ?? 0,
     update: () => update(), retry: loaded.canRetry ? () => update(true) : undefined,
-    toggle: () => {localStorage.setItem(`storyforge:chat-visual-paused:${session?.id}`, String(!paused)); setPaused(!paused); if (!paused) controller.current?.abort()}}} : view
+    toggle: () => {if (session?.id !== undefined) writeChatVisualPausedV1(session.id, !paused)}}} : view
 }

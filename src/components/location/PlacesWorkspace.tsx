@@ -2,12 +2,12 @@ import { getProjectCopy as getSfFixedCopy } from "../../i18n/project-copy-browse
 import { ProjectCopyText as SfFixedText, captureProjectCopyParameter as captureSfFixedParameter } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFixedMessage } from "../../i18n/project-message-state"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useWorldGroupStore } from '../../stores/world-group'
-import { readOwnedRows, resolveScope } from '../../lib/workspace/scope'
-import type { CodexEntry, Geography, ImportantLocation, Location, Project } from '../../lib/types'
+import { resolveScope } from '../../lib/workspace/scope'
+import { readPlaceLinksV1 } from '../../lib/location/place-links'
+import type { Project } from '../../lib/types'
 const LocationPanel = lazy(() => import('./LocationPanel'))
 const GeographyPanel = lazy(() => import('../geography/GeographyPanel'))
 const WorldMapPanel = lazy(() => import('../geography/WorldMapPanel'))
@@ -23,24 +23,14 @@ function PlaceLinks({ project }: { project: Project }) {
     let active = true
     setLines([]); setError('')
     void resolveScope({ projectId: project.id! }).then(async scope => {
-      const [places, geographies, entries] = await Promise.all([
-        readOwnedRows<ImportantLocation>(scope, 'importantLocations'), readOwnedRows<Geography>(scope, 'geographies'), readOwnedRows<CodexEntry>(scope, 'codexEntries'),
+      const { linkedEntries, treeNodes } = await readPlaceLinksV1(scope, project.enableMultiWorld ? group : null)
+      if (!active) return
+      setLines([
+        ...linkedEntries.map(entry => entry.locationName !== null
+          ? ((sfFixedP0, sfFixedP1) => new SfFixedText("/source_c4a2bab359978e2d717a9f59", `已关联：词条「${sfFixedP0}」 → 地点「${sfFixedP1}」`, {p0: sfFixedP0, p1: sfFixedP1}))(captureSfFixedParameter(entry.entryName), captureSfFixedParameter(entry.locationName))
+          : ((sfFixedP0) => new SfFixedText("/source_d267f85ab9cba0d9ba6c89e6", `关联待修复：词条「${sfFixedP0}」引用的地点已不可用`, {p0: sfFixedP0}))(captureSfFixedParameter(entry.entryName))),
+        ...treeNodes.map(node => ((sfFixedP0, sfFixedP1, sfFixedP2) => new SfFixedText("/source_a955d4d990be3b66d0b16979", `地理树「${sfFixedP0}」${sfFixedP1}；上级 ${sfFixedP2}`, {p0: sfFixedP0, p1: sfFixedP1, p2: sfFixedP2}))(captureSfFixedParameter(node.nodeName), captureSfFixedParameter(node.sameNameLocationCount ? ((sfFixedP0) => new SfFixedText("/source_e7aa8fe7853481e7300abd4f", `：地点库有 ${sfFixedP0} 个同名地点，尚未建立身份映射`, {p0: sfFixedP0}))(captureSfFixedParameter(node.sameNameLocationCount)) : new SfFixedText("/source_74869cd2d9e5937f2797be3b", "：独立地理节点")), captureSfFixedParameter(node.parentId ? node.parentName ?? new SfFixedText("/source_ad6d586a5ac18242fdbd9ed5", "待核对") : new SfFixedText("/source_4b7eb3d026a81912b5951286", "无")))),
       ])
-      const worldGroupId = project.enableMultiWorld ? group : null
-      const byId = new Map(places.map(place => [place.id, place]))
-      const descriptions = entries.filter(entry => entry.importantLocationId != null && (entry.worldGroupId ?? null) === worldGroupId).map(entry => {
-        const place = byId.get(entry.importantLocationId!)
-        return place ? ((sfFixedP0, sfFixedP1) => new SfFixedText("/source_c4a2bab359978e2d717a9f59", `已关联：词条「${sfFixedP0}」 → 地点「${sfFixedP1}」`, {p0: sfFixedP0, p1: sfFixedP1}))(captureSfFixedParameter(entry.name), captureSfFixedParameter(place.name)) : ((sfFixedP0) => new SfFixedText("/source_d267f85ab9cba0d9ba6c89e6", `关联待修复：词条「${sfFixedP0}」引用的地点已不可用`, {p0: sfFixedP0}))(captureSfFixedParameter(entry.name))
-      })
-      for (const geography of geographies.filter(item => (item.worldGroupId ?? null) === worldGroupId)) {
-        const tree: unknown = JSON.parse(geography.locations || '[]')
-        if (!Array.isArray(tree)) throw new SfProjectCopyError("/source_8ae50a8ef7d8e5f0f8d657f2", '地理层级格式有误，原始资料仍保留。')
-        for (const node of tree as Location[]) {
-          const sameName = places.filter(place => place.name === node.name)
-          descriptions.push(((sfFixedP0, sfFixedP1, sfFixedP2) => new SfFixedText("/source_a955d4d990be3b66d0b16979", `地理树「${sfFixedP0}」${sfFixedP1}；上级 ${sfFixedP2}`, {p0: sfFixedP0, p1: sfFixedP1, p2: sfFixedP2}))(captureSfFixedParameter(node.name), captureSfFixedParameter(sameName.length ? ((sfFixedP0) => new SfFixedText("/source_e7aa8fe7853481e7300abd4f", `：地点库有 ${sfFixedP0} 个同名地点，尚未建立身份映射`, {p0: sfFixedP0}))(captureSfFixedParameter(sameName.length)) : new SfFixedText("/source_74869cd2d9e5937f2797be3b", "：独立地理节点")), captureSfFixedParameter(node.parentId ? (tree as Location[]).find(parent => parent.id === node.parentId)?.name ?? new SfFixedText("/source_ad6d586a5ac18242fdbd9ed5", "待核对") : new SfFixedText("/source_4b7eb3d026a81912b5951286", "无"))))
-        }
-      }
-      if (active) setLines(descriptions)
     }).catch(reason => { if (active) setError(preserveSfProjectMessage(reason, String(reason), "string")) })
     return () => { active = false }
   }, [project.id, project.activeWorldId, project.enableMultiWorld, group, setError])

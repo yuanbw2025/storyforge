@@ -119,6 +119,77 @@ export interface Project {
   updatedAt: number        // timestamp
 }
 
+export type WorkspaceDeletionTargetV1 = { kind: 'workspace' } | { kind: 'work'; workId: number }
+
+export type WorkspaceDeletionBackupV1 =
+  | { decision: 'downloaded'; sourceSha256: string; size: number }
+  | { decision: 'already-backed-up' | 'confirmed-without-backup' | 'continued-after-download-failed' }
+
+/** Local proof retained briefly after the deleted owner's data has gone. */
+export interface WorkspaceDeletionReceiptV1 {
+  id?: number
+  operationId: string
+  actorKey: string
+  projectId: number
+  workspaceUid: string
+  target: WorkspaceDeletionTargetV1
+  deleted: 'workspace' | 'work'
+  activeWorkId: number | null
+  detachedAdaptationCount?: number
+  reviewedRevision: string
+  backup: WorkspaceDeletionBackupV1
+  committedAt: number
+  expiresAt: number
+}
+
+/** A local proof of which native World Work became active in a confirmed change. */
+export interface WorldWorkSelectionReceiptV1 {
+  id?: number
+  operationId: string
+  actorKey: string
+  projectId: number
+  workspaceUid: string
+  worldId: number
+  worldCode: string
+  previousWorkId: number
+  action: 'create' | 'activate'
+  work: Pick<import('./world-ownership').Work, 'code' | 'title' | 'kind' | 'status' | 'updatedAt'> & { id: number }
+  committedAt: number
+  expiresAt: number
+}
+
+export interface LibraryOpenItemV1 {
+  itemType: 'work' | 'world'
+  itemId: number
+  projectId: number
+  workspaceUid: string
+  kind: string
+  title: string
+  updatedAt: number
+  path: string
+  worldCode?: string
+  status?: WorkStatus
+  currentVersion?: number
+}
+
+/** The project selection and the author window's navigation acknowledge separately. */
+export interface LibraryOpenReceiptV1 {
+  id?: number
+  action: 'library-open'
+  operationId: string
+  actorKey: string
+  item: LibraryOpenItemV1
+  worldId: number
+  worldCode: string
+  workId: number
+  workCode: string
+  committedAt: number
+  openedAt?: number
+  expiresAt: number
+}
+
+export type NativeWorkSelectionReceiptV1 = WorldWorkSelectionReceiptV1 | LibraryOpenReceiptV1
+
 /**
  * 创建工作区时一次性收集工作区和初始 Work 的输入；创建边界会把字段分别
  * 写入各自 owner，绝不把 Work 字段复制到 Project。

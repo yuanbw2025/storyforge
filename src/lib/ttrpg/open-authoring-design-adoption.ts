@@ -42,6 +42,7 @@ export interface TtrpgOpenDesignAdoptionV1 {
 }
 export interface TtrpgOpenDesignAdoptionInputV1 {
   scope: WorkspaceScope; runId: number; candidateHash: string; selection: unknown; confirmedFactKeys: unknown
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
   confirmation: 'confirm-design-selection-v1'
 }
 interface Authority { transaction: Transaction; scope: WorkspaceScope; revision: number; draftId: number; json: string; settings: Settings; title: string }
@@ -162,7 +163,8 @@ async function commitOrRead(input: TtrpgOpenDesignAdoptionInputV1) {
     const raced = await committed(input)
     if (raced) { if (raced.intentHash !== chosenIntentHash) fail(new SfProjectCopyText("/source_d989d37270de3d95979af9c6",'另一份选择已经提交')); return raced }
     return db.transaction('rw', agentRunScopeTransactionTablesV1(input.runId, db.ttrpgAuthoringDrafts, db.ttrpgRulePacks,
-      db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentRunArtifacts, ...worldSemanticReleaseTransactionTablesV1()), async () => {
+      db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, db.agentRunArtifacts, ...worldSemanticReleaseTransactionTablesV1()), async transaction => {
+      if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
       let current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.steps[STEP]?.candidateHash !== input.candidateHash
         || current.run.status !== 'awaiting_confirmation') fail(new SfProjectCopyText("/source_69bb85c131b99bb2821a04d2",'设计运行已变化，未写入草稿'))

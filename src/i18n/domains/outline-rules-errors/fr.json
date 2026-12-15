@@ -32,5 +32,12 @@
   "label_systemMechanism": "Mécanismes du système",
   "label_rewardGrowth": "Récompenses et progression",
   "label_limitsCosts": "Limites et coûts",
-  "label_oppositionRelations": "Forces d’opposition et relations"
+  "label_oppositionRelations": "Forces d’opposition et relations",
+  "ruleFormScope": "Le formulaire des règles d’écriture contient un champ ou un périmètre non valide.",
+  "ruleFormFormat": "Le format du texte ou de la liste des règles d’écriture est incorrect.",
+  "ruleFormPerspective": "Le point de vue narratif indiqué dans les règles d’écriture est incorrect.",
+  "ruleFormList": "Le format de la liste des règles d’écriture est incorrect.",
+  "ruleFormChanged": "Une nouvelle version des règles d’écriture est disponible. Votre saisie initiale a été conservée.",
+  "ruleFormReference": "La référence sélectionnée appartient à une autre œuvre ou son analyse est inachevée.",
+  "ruleFormReadback": "Les règles d’écriture enregistrées ne correspondent pas aux champs sélectionnés."
 }

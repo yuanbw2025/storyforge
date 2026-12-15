@@ -303,10 +303,24 @@ function assertActionFeedbackIdentity(
   }
 }
 
-async function readDetails(scope: WorkspaceScope, worldGroupId: number | null, sessionId: number) {
+export async function readTextOpenWorldNovelArchiveV1(scope: WorkspaceScope, sessionId: number) {
+  const owner = await assertSession(scope, sessionId)
+  const result = await readDetails(scope, owner.worldGroupId ?? null, sessionId, true)
+  if (result.selectedSession.runtimeSourceHash !== owner.runtimeSourceHash || !result.runtimeState.textOpenWorld ||
+    result.selectedManifest.textOpenWorldVNext?.sourceManifest.kind !== 'novel-source-pin') {
+    throw new Error('[text-open-world] 历史存档的来源已变化。')
+  }
+  return { title: result.selectedSession.title, runtimeSourceHash: owner.runtimeSourceHash, sessionId,
+    baseSequence: result.runtimeState.lastSequence, events: result.events, checkpoints: result.checkpoints }
+}
+
+async function readDetails(scope: WorkspaceScope, worldGroupId: number | null, sessionId: number, archiveOnly = false) {
   const selectedSession = await assertSessionProjection(scope, worldGroupId, sessionId)
   const playable = await verifyProductRuntimeSessionSourceV1({ scope, session: selectedSession })
   const selectedManifest = playableManifest(playable.runtimePackage)
+  if (archiveOnly && selectedManifest.textOpenWorldVNext?.sourceManifest.kind !== 'novel-source-pin') {
+    throw new Error('[text-open-world] 请选择只读的历史小说来源存档。')
+  }
   // Legacy open-world packages do not own the vNext Action/Effect projection.
   // Only the frozen vNext package may enter system follow-up recovery.
   let recoveredFeedback: TextOpenWorldFeedbackReceiptV1 | null = null

@@ -70,6 +70,7 @@ export default function ImportReportModal({
   }, [session])
 
   const allSuccess = session.status === 'done'
+  const archived = session.status === 'archived'
   const observation = evidence?.observation as {
     usage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number } | null
     requestLifecycle?: { phase?: string; responseStatus?: number | null } | null
@@ -94,7 +95,7 @@ export default function ImportReportModal({
               ? <CheckCircle2 className="w-5 h-5 text-success" />
               : <AlertTriangle className="w-5 h-5 text-warning" />}
             <h3 className="text-base font-semibold text-text-primary">
-              {allSuccess ? <SfProjectMessage2 id="/source_8bb7d5a4d8f180a0eb54480c" /> : <SfProjectMessage2 id="/source_5afb1c3aaed79bcae6013c40" params={{p0: (`${(done)}`), p1: (`${(failed)}`)}} />}
+              {archived ? '原件已存档' : allSuccess ? <SfProjectMessage2 id="/source_8bb7d5a4d8f180a0eb54480c" /> : <SfProjectMessage2 id="/source_5afb1c3aaed79bcae6013c40" params={{p0: (`${(done)}`), p1: (`${(failed)}`)}} />}
             </h3>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-bg-hover rounded">
@@ -107,18 +108,18 @@ export default function ImportReportModal({
           <div className="bg-bg-base border border-border rounded-lg p-3">
             <div className="flex items-center gap-1.5 text-xs text-text-muted mb-1"><SfProjectMessage id="/source_7133c24858781cc11ca1f94c" params={{p0: (<FileText className="w-3 h-3" />)}} /></div>
             <div className="text-sm text-text-primary font-medium break-all">{session.filename}</div>
-            <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_248e5f89b05e5d47ce0e986f" params={{p0: (session.totalChars.toLocaleString(lang)), p1: (session.totalChunks), p2: (session.chunkSize.toLocaleString(lang))}} /></div>
+            {!archived && <div className="text-xs text-text-muted mt-1"><SfProjectMessage id="/source_248e5f89b05e5d47ce0e986f" params={{p0: (session.totalChars.toLocaleString(lang)), p1: (session.totalChunks), p2: (session.chunkSize.toLocaleString(lang))}} /></div>}
           </div>
 
           {/* 结果摘要 */}
-          <div className="grid grid-cols-5 gap-2">
+          {!archived && <><div className="grid grid-cols-5 gap-2">
             <StatCard label={sfProjectCopy.text("/source_47f3bfee03412af6f881aec4")} value={done} color="text-success" />
             <StatCard label={sfProjectCopy.text("/source_676d0488224678e97c9db8b5")} value={failed} color={failed > 0 ? 'text-error' : 'text-text-muted'} />
             <StatCard label={sfProjectCopy.text("/source_1737bd4172e68a432fcfa18c")} value={totalWv} color="text-accent" />
             <StatCard label={sfProjectCopy.text("/source_944a6a61761cb12f6caa468c")} value={totalChars} color="text-accent" />
             <StatCard label={sfProjectCopy.text("/source_f0d3867da8c0de08546f8a6e")} value={codexCandidates} color="text-accent" />
           </div>
-          <div className="text-xs text-text-muted"><SfProjectMessage id="/source_470ae7635046516222dfa9e9" params={{p0: (totalOl)}} /></div>
+          <div className="text-xs text-text-muted"><SfProjectMessage id="/source_470ae7635046516222dfa9e9" params={{p0: (totalOl)}} /></div></>}
 
           {/* 已导入提示 —— 数据在解析时已实时入库,无需再点「导入」 */}
           {done > 0 && (
@@ -168,7 +169,7 @@ export default function ImportReportModal({
           {/* finalReport 详文 */}
           {reportText && (
             <div className="bg-bg-base border border-border rounded-lg p-3">
-              <div className="text-xs text-text-secondary mb-1.5"><SfProjectMessage id="/source_8384cb87aca5ab555cc12d6b" /></div>
+              <div className="text-xs text-text-secondary mb-1.5">{archived ? <SfProjectMessage id="/source_69fe8a2c5cc13c92591e3eda" /> : <SfProjectMessage id="/source_8384cb87aca5ab555cc12d6b" />}</div>
               <pre className="text-xs text-text-primary font-mono whitespace-pre-wrap max-h-64 overflow-y-auto leading-relaxed">
                 {reportText}
               </pre>

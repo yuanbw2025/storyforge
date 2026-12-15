@@ -3,6 +3,8 @@ import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { createHistoryKeywordDraftV1, readHistoryKeywordDraftsV1, saveHistoryKeywordDraftsV1 } from '../../src/lib/history/keyword-drafts'
 import { createHistoryKeywordsFromDraftsV1 } from '../../src/lib/history/keyword-draft-creation'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { applyMcpHistoryDraftChange, prepareMcpHistoryDraftChange, recoverMcpHistoryDraftChange } from '../../src/lib/storyforge-mcp/history-drafts'
 
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
@@ -48,4 +50,30 @@ it('rolls back original formal creation if updating the draft state fails, retai
   expect(await readHistoryKeywordDraftsV1(f.origin)).toEqual(f.saved)
   const result = await createHistoryKeywordsFromDraftsV1({ ...f.origin, expectedRevision: f.saved.revision! })
   expect(result.created).toHaveLength(1);expect(await db.historicalKeywords.count()).toBe(1)
+})
+
+it('MCP revocation rolls back formal creation and its operation receipt in the same native transaction', async () => {
+  const f = await fixture()
+  const controller = new AbortController()
+  const grant = await prepareMcpGrant('workspace-author', f.scope.projectId)
+  const auth = { ...grant, signal: controller.signal, expiresAt: Date.now() + 60_000 }
+  const owner = await readAuthorizedWorkspace(auth)
+  const input = { requestKey: 'review-native-keyword-draft-revoke', expectedRevision: f.saved.revision,
+    change: { kind: 'create-keywords' as const } }
+  const reviewed = await prepareMcpHistoryDraftChange(owner, input)
+  const operationId = 'op_' + crypto.randomUUID()
+  const revoke = () => { controller.abort() }
+  db.historicalKeywords.hook('creating', revoke)
+  try {
+    await expect(applyMcpHistoryDraftChange(owner, auth, input, operationId, reviewed)).rejects.toBeDefined()
+  } finally { db.historicalKeywords.hook('creating').unsubscribe(revoke) }
+  expect(controller.signal.aborted).toBe(true)
+  expect(await db.historicalKeywords.count()).toBe(0)
+  expect(await readHistoryKeywordDraftsV1(f.origin)).toEqual(f.saved)
+  expect(await recoverMcpHistoryDraftChange(owner, operationId, null)).toBeUndefined()
+  const retry = 'op_' + crypto.randomUUID()
+  const result = await applyMcpHistoryDraftChange(owner, { ...auth, signal: new AbortController().signal }, input, retry, reviewed)
+  expect(result.createdKeywordIds).toHaveLength(1)
+  expect(await db.historicalKeywords.count()).toBe(1)
+  expect(await recoverMcpHistoryDraftChange(owner, retry, null)).toEqual(result)
 })

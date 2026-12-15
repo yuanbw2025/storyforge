@@ -1,6 +1,9 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { WorkspaceSafetyError } from '../../i18n/workspace-safety'
 /** Work creation and switching inside one workspace semantic scope. */
+import Dexie, { type Table, type Transaction } from 'dexie'
+import { canonicalStringify } from '../agent/run/hash'
+import type { AuthorRecordTransactionV1 } from '../authoring/author-record-transaction'
 import { db } from '../db/schema'
 import type {
   NovelWorkflowProfile,
@@ -9,6 +12,7 @@ import type {
   PostAdoptionTaskTypeV1,
   Work,
   WorkKind,
+  World,
   WorkspaceScope,
 } from '../types/world-ownership'
 import type { Project, WorkStatus } from '../types/project'
@@ -24,6 +28,7 @@ import {
   SHORT_NOVEL_MIN_WORDS,
 } from './work-kind'
 import type { Chapter } from '../types/outline'
+import type { ShortNovelProductionV1 } from '../types/short-novel'
 import { canonicalManuscriptWordCount } from '../chapters/selectors'
 import { assertCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 
@@ -91,38 +96,77 @@ export function buildWorkRecord(input: {
   }
 }
 
-export async function listWorldWorks(projectId: number, worldId?: number): Promise<Work[]> {
-  const ownership = await resolveWorkspaceOwnership(projectId)
-  const targetWorldId = worldId ?? ownership.scope.worldId
-  const world = await db.worlds.get(targetWorldId)
+export async function listWorldWorks(projectId: number, worldId?: number, transaction?: Transaction): Promise<Work[]> {
+  const targetWorldId = worldId ?? (await resolveWorkspaceOwnership(projectId, transaction)).scope.worldId
+  const worlds = transaction ? transaction.table<World, number>(db.worlds.name) : db.worlds
+  const works = transaction ? transaction.table<Work, number>(db.works.name) : db.works
+  const world = await worlds.get(targetWorldId)
   if (!world || world.projectId !== projectId) throw new WorkspaceSafetyError('errorWorldWorkspace')
-  return db.works.where('worldId').equals(targetWorldId).sortBy('createdAt')
+  return works.where('worldId').equals(targetWorldId).and(work => work.projectId === projectId).sortBy('createdAt')
 }
 
 export async function createWorldWork(projectId: number, input: CreateWorkInput): Promise<Work> {
   input = structuredClone(input)
   const ownership = await resolveWorkspaceOwnership(projectId)
-  const ts = Date.now()
-  const row = buildWorkRecord({
-    projectId,
-    worldId: ownership.scope.worldId,
-    fallback: ownership.work,
-    create: input,
-    now: ts,
-  })
+  return insertWorldWork(projectId, ownership.scope.worldId, ownership.work, input)
+}
+
+async function insertWorldWork(projectId: number, worldId: number, fallback: Work, create: CreateWorkInput): Promise<Work> {
+  const row = buildWorkRecord({ projectId, worldId, fallback, create, now: Date.now() })
   assertCurrentProductEntryV1(productCatalogIdForWorkV1(row))
   const id = await db.works.add(row) as number
   return { ...row, id }
 }
 
-export async function switchActiveWork(projectId: number, workId: number): Promise<WorkspaceScope> {
-  return db.transaction('rw', db.projects, db.worlds, db.works, async () => {
+interface WorkActivationBoundaryV1 {
+  tables: Table[]
+  recordAfter(transaction: Transaction, selected: { project: Project; work: Work; world: World }): Promise<void>
+}
+
+export async function switchActiveWork(
+  projectId: number, workId: number, assertCommitAuthority?: (project: Project, work: Work, transaction: Transaction) => void | Promise<void>,
+  boundary?: WorkActivationBoundaryV1,
+): Promise<WorkspaceScope> {
+  return db.transaction('rw', scopeTransactionTables(...(boundary?.tables ?? [])), async transaction => {
     const [project, work] = await Promise.all([db.projects.get(projectId), db.works.get(workId)])
     if (!project || !work || work.projectId !== projectId) throw new WorkspaceSafetyError('errorWorkWorkspace')
     const world = await db.worlds.get(work.worldId)
     if (!world || world.projectId !== projectId) throw new WorkspaceSafetyError('errorWorkWorldRoot')
+    if (assertCommitAuthority) await assertCommitAuthority(project, work, transaction)
     await db.projects.update(projectId, { activeWorldId: world.id!, activeWorkId: work.id!, updatedAt: Date.now() })
+    await boundary?.recordAfter(transaction, { project, world, work })
     return { projectId, worldId: world.id!, workId: work.id! }
+  })
+}
+
+export type WorldWorkSelectionV1 = { kind: 'create'; title: string } | { kind: 'activate'; workId: number }
+
+interface WorldWorkSelectionBoundaryV1 {
+  tables: Table[]
+  assertBefore(transaction: Transaction): Promise<void>
+  recordAfter(work: Work, transaction: Transaction): Promise<void>
+}
+
+export async function selectWorldWork(
+  scope: WorkspaceScope, selection: WorldWorkSelectionV1, boundary?: WorldWorkSelectionBoundaryV1,
+): Promise<Work> {
+  const { projectId, worldId, workId } = scope
+  return db.transaction('rw', scopeTransactionTables(...(boundary?.tables ?? [])), async transaction => {
+    await boundary?.assertBefore(transaction)
+    const [project, world, active] = await Promise.all([db.projects.get(projectId), db.worlds.get(worldId), db.works.get(workId)])
+    if (project?.workspacePurpose !== 'world-engine' || project.activeWorldId !== worldId || project.activeWorkId !== workId
+      || world?.projectId !== projectId || world.identityKind !== 'world-draft'
+      || active?.projectId !== projectId || active.worldId !== worldId) {
+      throw new Error('[works] 当前世界的活动作品已变更')
+    }
+    const selected = selection.kind === 'create' ? await insertWorldWork(projectId, worldId, active, { title: selection.title })
+      : await db.works.get(selection.workId)
+    if (!selected?.id || selected.projectId !== projectId || selected.worldId !== worldId) {
+      throw new Error('[works] 作品不属于当前世界')
+    }
+    if (selected.id !== workId) await switchActiveWork(projectId, selected.id)
+    await boundary?.recordAfter(selected, transaction)
+    return selected
   })
 }
 
@@ -148,8 +192,12 @@ export async function switchNovelProfile(input: {
   workId: number
   profile: NovelWorkflowProfile
   targetWordCount?: number
+}, boundary?: {
+  tables: Table[]
+  assertBefore(work: Work, transaction: Transaction): Promise<void>
+  record?(work: Work, production: ShortNovelProductionV1 | undefined, transaction: Transaction): Promise<void>
 }): Promise<Work> {
-  return db.transaction('rw', scopeTransactionTables(db.chapters, db.shortNovelProductions, db.agentRuns), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.chapters, db.shortNovelProductions, db.agentRuns, ...(boundary?.tables ?? [])), async transaction => {
     const work = await db.works.get(input.workId)
     if (!work || work.projectId !== input.projectId) {
       throw new WorkspaceSafetyError('errorWorkWorkspace')
@@ -157,6 +205,7 @@ export async function switchNovelProfile(input: {
     if (effectiveWorkKind(work) !== 'novel') throw new SfProjectCopyError("/source_a4cb6cb6783fc40d2b85dd12", '[works] 只有小说 Work 可以切换短篇/长篇 Profile')
     const world = await db.worlds.get(work.worldId)
     if (!world || world.projectId !== input.projectId) throw new WorkspaceSafetyError('errorWorkWorldRoot')
+    if (boundary) await boundary.assertBefore(work, transaction)
 
     const targetWordCount = input.targetWordCount ?? work.targetWordCount
     let currentWordCount = work.currentWordCount ?? 0
@@ -172,12 +221,20 @@ export async function switchNovelProfile(input: {
       }
     }
 
-    const updatedAt = Date.now()
+    const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
+    let shortProduction: ShortNovelProductionV1 | undefined
     if (effectiveNovelProfile(work) === 'short' && input.profile === 'long') {
       const tasks = await readOwnedRows<any>({projectId: work.projectId, worldId: work.worldId, workId: work.id!}, 'agentRuns', {owner: 'work'})
       if (tasks.some(task => ['running', 'paused', 'awaiting_confirmation'].includes(task.status) && task.contractJson?.includes('short:'))) throw new SfProjectCopyError("/source_6da0ebd2f724161411b4a96e", '[works] 请先采纳或结束待处理短篇任务，再扩写为长篇')
-      const production = await db.shortNovelProductions.where('workId').equals(work.id!).first()
-      if (production) await db.shortNovelProductions.update(production.id!, {expandedFromShort: {convertedAt: updatedAt, targetWordCount: work.targetWordCount, productionRevision: production.revision}, updatedAt})
+      shortProduction = await db.shortNovelProductions.where('workId').equals(work.id!).first()
+      if (shortProduction && (shortProduction.projectId !== work.projectId || shortProduction.worldId !== work.worldId)) throw new Error('[works] 短篇生产记录不属于该作品')
+      if (shortProduction) {
+        const expandedFromShort = { convertedAt: updatedAt, targetWordCount: work.targetWordCount, productionRevision: shortProduction.revision }
+        if (await db.shortNovelProductions.update(shortProduction.id!, { expandedFromShort, updatedAt }) !== 1) {
+          throw new Error('[works] 短篇转换来源未保存')
+        }
+        shortProduction = { ...shortProduction, expandedFromShort, updatedAt }
+      }
     }
     const nextWork: Work = {
       ...work,
@@ -187,13 +244,14 @@ export async function switchNovelProfile(input: {
       currentWordCount,
       updatedAt,
     }
-    await db.works.update(work.id!, {
+    if (await db.works.update(work.id!, {
       kind: nextWork.kind,
       novelProfile: nextWork.novelProfile,
       targetWordCount,
       currentWordCount,
       updatedAt,
-    })
+    }) !== 1) throw new Error('[works] 作品创作模式未保存')
+    if (boundary?.record) await boundary.record(nextWork, shortProduction, transaction)
     return nextWork
   })
 }
@@ -226,10 +284,15 @@ export async function updateWorkspace(projectId: number, data: WorkspacePatch): 
 }
 
 /** Update author-selected Work metadata; queued callers freeze scope before admission. */
-export async function updateActiveWork(projectId: number, data: ActiveWorkPatch, frozenScope?: WorkspaceScope): Promise<Work> {
+export async function updateActiveWork(
+  projectId: number, data: ActiveWorkPatch, frozenScope?: WorkspaceScope,
+  assertCommitAuthority?: (work: Work, transaction: Transaction) => Promise<void>,
+  evidence?: { tables: Table[]; record: (work: Work, transaction: Transaction) => Promise<void> },
+): Promise<Work> {
   const scope = await resolveScope({ projectId, scope: frozenScope })
-  return db.transaction('rw', scopeTransactionTables(db.chapters), async () => {
-    const work = await db.works.get(scope.workId)
+  return db.transaction('rw', scopeTransactionTables(db.chapters, ...(evidence?.tables ?? [])), async transaction => {
+    const works = transaction.table<Work, number>(db.works.name)
+    const work = await works.get(scope.workId)
     if (!work || work.projectId !== projectId || work.worldId !== scope.worldId) {
       throw new SfProjectCopyError("/source_19925b2a24d5f4a7a2984c53", '[works] 当前 World/Work 根无效')
     }
@@ -257,10 +320,14 @@ export async function updateActiveWork(projectId: number, data: ActiveWorkPatch,
       }
       workPatch.currentWordCount = actualWordCount
     }
-    const updatedAt = Date.now()
     if (!Object.keys(workPatch).length) return work
-    await db.works.update(work.id!, { ...workPatch, updatedAt })
-    return { ...work, ...workPatch, updatedAt }
+    if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(work, transaction))
+    const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
+    if (await works.update(work.id!, { ...workPatch, updatedAt }) !== 1) throw new Error('[works] 原作品设置未保存')
+    const saved = await works.get(work.id!)
+    if (!saved) throw new Error('[works] 无法回读原作品设置')
+    if (evidence) await Dexie.Promise.resolve(evidence.record(saved, transaction))
+    return saved
   })
 }
 
@@ -286,18 +353,30 @@ export async function updateWorkPostAdoptionPolicyV1(input: {
   policy: PostAdoptionPolicyV1
   taskTypes: PostAdoptionTaskTypeV1[]
   budget: PostAdoptionBudgetV1
-}): Promise<void> {
-  const work = await db.works.get(input.scope.workId)
-  if (
-    !work
-    || work.projectId !== input.scope.projectId
-    || work.worldId !== input.scope.worldId
-  ) throw new SfProjectCopyError("/source_17a2bac1f05b6645fd26acf4", '[works] 章后策略不能写入其他 Work')
-  await db.works.update(input.scope.workId, {
+}, authority?: AuthorRecordTransactionV1<Work>): Promise<Work> {
+  const scope = { ...input.scope }
+  const patch = {
     postAdoptionPolicy: input.policy,
     postAdoptionTaskTypes: [...input.taskTypes],
     postAdoptionBudget: { ...input.budget },
-    updatedAt: Date.now(),
+  }
+  return db.transaction('rw', scopeTransactionTables(...(authority?.tables ?? [])), async transaction => {
+    await resolveScope({ scope }, transaction)
+    const works = transaction.table<Work, number>(db.works.name)
+    const work = await works.get(scope.workId)
+    if (!work) throw new Error('章后策略找不到当前作品。')
+    if (authority) await Dexie.Promise.resolve(authority.before(work, transaction))
+    const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
+    if (await works.update(scope.workId, { ...patch, updatedAt }) !== 1) throw new Error('章后策略未能保存。')
+    const saved = await works.get(scope.workId)
+    if (!saved || saved.code !== work.code || saved.projectId !== scope.projectId || saved.worldId !== scope.worldId
+      || saved.postAdoptionPolicy !== patch.postAdoptionPolicy
+      || canonicalStringify(saved.postAdoptionTaskTypes) !== canonicalStringify(patch.postAdoptionTaskTypes)
+      || canonicalStringify(saved.postAdoptionBudget) !== canonicalStringify(patch.postAdoptionBudget)) {
+      throw new Error('章后策略保存后未能核对。')
+    }
+    if (authority) await Dexie.Promise.resolve(authority.record(saved, transaction))
+    return saved
   })
 }
 
@@ -311,25 +390,29 @@ export async function recordLongformWorkCompletionV1(scope: WorkspaceScope): Pro
 }
 
 /** Manual cover adoption targets an explicit Work, even if another tab changes the active pointer. */
-export async function updateWorkCover(scope: WorkspaceScope, coverImage: string, expectedUpdatedAt: number): Promise<number> {
+export async function updateWorkCover(scope: WorkspaceScope, coverImage: string, expectedUpdatedAt: number, transaction?: Transaction): Promise<number> {
   if (coverImage && (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(coverImage) || coverImage.length > 7_000_000)) {
     throw new SfProjectCopyError("/source_88e46921b2cf962915aa0d38", '封面必须是 5 MB 以内的 PNG、JPEG 或 WebP 图片。')
   }
-  return db.transaction('rw', db.projects, db.worlds, db.works, async () => {
-    const current = await resolveScope({ scope })
-    const work = await db.works.get(current.workId)
+  const save = async (tx: Transaction) => {
+    const current = await resolveScope({ scope }, tx)
+    const works = tx.table<Work, number>(db.works.name)
+    const work = await works.get(current.workId)
     if (!work || work.updatedAt !== expectedUpdatedAt) throw new SfProjectCopyError("/source_3c847a7c1ef8d9a3d24da202", '作品已被修改，请重新打开封面后再保存。')
     const updatedAt = Math.max(Date.now(), work.updatedAt + 1)
-    await db.works.update(current.workId, { coverImage, updatedAt })
+    await works.update(current.workId, { coverImage, updatedAt })
     return updatedAt
-  })
+  }
+  return transaction ? save(transaction) : db.transaction('rw', db.projects, db.worlds, db.works, save)
 }
 
 /** Explicit author rename of a particular Work; never follows another tab's active pointer. */
-export async function updateWorkTitle(scope: WorkspaceScope, title: string): Promise<void> {
+export async function updateWorkTitle(scope: WorkspaceScope, title: string, transaction?: Transaction): Promise<void> {
   if (!title.trim() || title.length > 200) throw new SfProjectCopyError("/source_c34749f269b97b293e0e7ed3", '请填写 1～200 字的作品名称')
-  await db.transaction('rw', db.projects, db.worlds, db.works, async () => {
-    const current = await resolveScope({ scope })
-    await db.works.update(current.workId, { title: title.trim(), updatedAt: Date.now() })
-  })
+  const save = async (tx: Transaction) => {
+    const current = await resolveScope({ scope }, tx)
+    await tx.table<Work, number>(db.works.name).update(current.workId, { title: title.trim(), updatedAt: Date.now() })
+  }
+  if (transaction) await save(transaction)
+  else await db.transaction('rw', db.projects, db.worlds, db.works, save)
 }

@@ -32,5 +32,12 @@
   "label_systemMechanism": "Systemmechanik",
   "label_rewardGrowth": "Belohnungen und Entwicklung",
   "label_limitsCosts": "Grenzen und Kosten",
-  "label_oppositionRelations": "Gegenkräfte und Beziehungen"
+  "label_oppositionRelations": "Gegenkräfte und Beziehungen",
+  "ruleFormScope": "Das Formular für Schreibregeln enthält ein ungültiges Feld oder einen ungültigen Geltungsbereich.",
+  "ruleFormFormat": "Der Text oder die Liste der Schreibregeln hat ein ungültiges Format.",
+  "ruleFormPerspective": "Die Erzählperspektive in den Schreibregeln ist ungültig.",
+  "ruleFormList": "Die Liste der Schreibregeln hat ein ungültiges Format.",
+  "ruleFormChanged": "Es gibt eine neuere Version der Schreibregeln. Ihre ursprüngliche Eingabe wurde beibehalten.",
+  "ruleFormReference": "Die ausgewählte Referenz gehört zu einem anderen Werk oder ihre Analyse ist noch nicht abgeschlossen.",
+  "ruleFormReadback": "Die gespeicherten Schreibregeln stimmen nicht mit den ausgewählten Feldern überein."
 }

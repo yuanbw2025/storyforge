@@ -279,6 +279,8 @@ export async function generateTtrpgCampaignProposalCandidateV2(input: {
   priorDesign?: TtrpgCampaignDesignV2
   regenerateSections?: TtrpgCampaignProposalSectionV2[]
   signal?: AbortSignal
+  onRunCreated?: (runId: number) => void | Promise<void>
+  assertModelAuthority?: (config: AIConfig, runId: number) => Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: TtrpgCampaignProposalCandidateV2; design: TtrpgCampaignDesignV2 }> {
   assertCurrentProductEntryV1('upper.ttrpg')
   const locale = getLang()
@@ -394,9 +396,10 @@ export async function generateTtrpgCampaignProposalCandidateV2(input: {
       failurePolicy: { onProtocolError: 'retry', onVerificationFailure: 'fail', onStaleInput: 'pause-for-author' },
     },
   })
-  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: TTRPG_CAMPAIGN_PROPOSAL_STEP_ID_V2 })
-  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: TTRPG_CAMPAIGN_PROPOSAL_STEP_ID_V2, attempt: 1 })
   try {
+    await input.onRunCreated?.(snapshot.run.id)
+    snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: TTRPG_CAMPAIGN_PROPOSAL_STEP_ID_V2 })
+    snapshot = await append(input.scope, snapshot, 'step.started', { stepId: TTRPG_CAMPAIGN_PROPOSAL_STEP_ID_V2, attempt: 1 })
     if (!assembled.included.includes('worldRelease')) fail(new SfProjectCopyText("/source_ec53f83751814dffdf2bbd2f",'冻结世界提案上下文为空'))
     const priorDesign = input.priorDesign ? parseTtrpgCampaignDesignV2(input.priorDesign) : undefined
     const requestedSections = input.regenerateSections
@@ -443,6 +446,7 @@ export async function generateTtrpgCampaignProposalCandidateV2(input: {
       const result: ChatResult = {}
       const startedAt = Date.now()
       assertCurrentProductEntryV1('upper.ttrpg')
+      if (input.assertModelAuthority) await input.assertModelAuthority(resolved?.config ?? fail('缺少真实模型连接'), snapshot.run.id)
       const output = input.runAI ? await input.runAI(messages, input.signal) : await chat(
         messages, input.aiConfig!, {
           category: 'authoring.ttrpg-campaign', projectId: input.scope.projectId, contextOverflowPolicy: 'reject',
@@ -504,7 +508,9 @@ export async function generateTtrpgCampaignProposalCandidateV2(input: {
     const regeneration = applyRegenerationPolicy({
       proposals, priorDesign, regenerateSections: input.regenerateSections, worldContentHash,
     })
+    const guidedWorldRefs = new Set([`world:${catalog.worldReference.referenceHash}`, `world:${worldContentHash}`])
     for (const proposal of regeneration.proposals) {
+      proposal.sourceRefs = [...new Set(proposal.sourceRefs.map(ref => guidedWorldRefs.has(ref) ? requiredSourceRef : ref))].sort()
       const invalid = proposal.sourceRefs.filter(ref => !allowedSourceRefs.includes(ref))
       if (invalid.length) fail(((sfDetailP08)=>new SfProjectCopyText("/source_48e3145ba7f2c762e4c0bca4",`保留分区包含当前冻结世界未授权来源:${sfDetailP08}`,{p0:sfDetailP08}))(sfCopyParameter(invalid.join(','))))
     }

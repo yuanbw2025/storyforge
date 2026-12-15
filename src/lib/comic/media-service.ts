@@ -30,6 +30,7 @@ import {
 } from '../media/blob-store'
 import { requestOpenAICompatibleImagesV1 } from '../media/transport'
 import { comicMediaRemovalTransactionTablesV1, removeComicMediaRowsInTransactionV1 } from './media-lifecycle'
+import type { ComicEditorCommitV1 } from './service'
 import { assertMediaRightsV1 } from '../media/rights'
 
 async function requireComicRoot(scope: WorkspaceScope, requireEditable = false) {
@@ -200,6 +201,8 @@ export async function commitUploadedComicAssetV1(input: {
   panelId?: number
   subjectId?: number
   rights: MediaRightsV1
+  expectedRevision?: number
+  recordAsset?: (asset: ComicMediaAsset & { id: number }, contentHash: string) => Promise<void>
 }): Promise<ComicMediaAsset> {
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'author-upload') throw new ComicMessageErrorV1('msg_bb1746199c')
@@ -207,12 +210,17 @@ export async function commitUploadedComicAssetV1(input: {
   const scope = await resolveScope({ scope: input.scope })
   const root = await requireComicRoot(scope, true)
   const image = await prepareMediaBlobV1(input.data)
-  return db.transaction('rw', scopeTransactionTables(db.comicMediaAssets, db.mediaBlobObjects, db.comicPanels, db.comicVisualSubjects), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicMediaAssets, db.mediaBlobObjects, db.comicPages, db.comicPanels, db.comicVisualSubjects,
+    ...(input.recordAsset ? [db.snapshots] : [])), async () => {
+    if ((await requireComicRoot(scope, true)).id !== root.id) throw new Error('[media] 漫画改编归属已变化')
     const panel = input.panelId == null ? null : await db.comicPanels.get(input.panelId)
     const subject = input.subjectId == null ? null : await db.comicVisualSubjects.get(input.subjectId)
-    if (panel && (panel.workId !== scope.workId || panel.status === 'locked')) throw new ComicMessageErrorV1('msg_95e7e8e320')
+    if (panel && (panel.projectId !== scope.projectId || panel.workId !== scope.workId || panel.status === 'locked'
+      || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id)) throw new ComicMessageErrorV1('msg_95e7e8e320')
     if (subject && (subject.workId !== scope.workId || subject.adaptationProjectId !== root.id || subject.status === 'locked')) throw new ComicMessageErrorV1('msg_91629f8f85')
-    if (!panel && !subject) throw new ComicMessageErrorV1('msg_0e3774301b')
+    const target = panel ?? subject
+    if (!target) throw new ComicMessageErrorV1('msg_0e3774301b')
+    if (input.expectedRevision !== undefined && target.revision !== input.expectedRevision) throw new Error('[media] 媒体绑定目标的修订已经变化')
     const blob = await putPreparedMediaBlobV1(scope, image)
     const now = Date.now()
     const role: ComicMediaAssetRole = panel ? 'panel-render' : roleForSubject(subject!)
@@ -225,15 +233,15 @@ export async function commitUploadedComicAssetV1(input: {
     }, { owner: 'work' })
     assertComicMediaAssetV1(asset)
     const id = await db.comicMediaAssets.add(asset) as number
-    return { ...asset, id }
+    const saved = { ...asset, id }
+    await input.recordAsset?.(saved, blob.contentHash)
+    return saved
   })
 }
 
-export async function generateComicPanelCandidatesV1(input: {
-  scope: WorkspaceScope
-  panelId: number
-  expectedPanelRevision: number
+interface ComicImageGenerationInputV1 {
   locale?: LangCode
+  scope: WorkspaceScope
   aiConfig: AIConfig
   imageModel?: string
   count: 2 | 3 | 4
@@ -241,7 +249,21 @@ export async function generateComicPanelCandidatesV1(input: {
   allowLimitedConsistency?: boolean
   regenerateNonce?: string
   signal?: AbortSignal
-}): Promise<{ assets: ComicMediaAsset[]; requestHash: string; reused: boolean; capabilityWarnings: string[] }> {
+  expectedRequestHash?: string
+  bindRightsToRequest?: boolean
+  assertMayDispatch?: () => Promise<void>
+  assertCommitAuthority?: () => Promise<void>
+}
+type ComicPanelImageInputV1 = ComicImageGenerationInputV1 & { panelId: number; expectedPanelRevision: number }
+type ComicSubjectImageInputV1 = ComicImageGenerationInputV1 & { subjectId: number; expectedSubjectRevision: number }
+type ComicImageGenerationResultV1 = {
+  assets: ComicMediaAsset[]
+  requestHash: string
+  reused: boolean
+  capabilityWarnings: string[]
+}
+
+async function prepareComicPanelImage(input: ComicPanelImageInputV1) {
   const locale = input.locale
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'provider-generated') throw new ComicMessageErrorV1('msg_0da8a716b0')
@@ -277,12 +299,25 @@ export async function generateComicPanelCandidatesV1(input: {
     sourceManifestVersion: root.activeSourceManifestVersion, visualBibleHash, requestedReferenceAssetKeys, transmittedReferenceAssetKeys,
     provider: binding.provider, model: binding.model, count: input.count, promptHash,
     regenerateNonce: input.regenerateNonce?.trim() || null,
+    ...(input.bindRightsToRequest ? { delivery: binding.baseUrl, rights: {
+      attribution: input.rights.attribution, declaration: input.rights.declaration,
+      commercialUse: input.rights.commercialUse, redistribution: input.rights.redistribution,
+    } } : {}),
   }
   const requestHash = await hashCanonicalValue(requestIdentity)
   const logicalPromptHash = locale === undefined || locale === 'en' ? promptHash : await hashCanonicalValue({ prompt: buildComicPanelImagePromptV2({ root, pagePanels, panel, subjects }) })
   const logicalRequestHash = logicalPromptHash === promptHash ? requestHash : await hashCanonicalValue({ ...requestIdentity, promptHash: logicalPromptHash })
-  const submittedRequestHash = await readComicImageSubmissionV1(scope, logicalRequestHash)
-  const reuseRequestHash = submittedRequestHash ?? requestHash
+  const width = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.width * panel.frame.width)))
+  const height = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.height * panel.frame.height)))
+  const providerSize = resolveOpenAICompatibleImageSizeV1(width, height)
+
+  return { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash }
+}
+
+export async function generateComicPanelCandidatesV1(input: ComicPanelImageInputV1): Promise<ComicImageGenerationResultV1> {
+  const { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash } = await prepareComicPanelImage(input)
+  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
+  const reuseRequestHash = (await readComicImageSubmissionV1(scope, logicalRequestHash)) ?? requestHash
   const existing = await db.comicMediaAssets.where('requestHash').equals(reuseRequestHash).toArray()
   if (existing.length) {
     const available = existing.filter(asset => asset.disposition === 'available').sort((left, right) => left.candidateIndex - right.candidateIndex)
@@ -292,11 +327,9 @@ export async function generateComicPanelCandidatesV1(input: {
       || await hashCanonicalValue({ ...requestIdentity, promptHash: available[0].promptHash }) !== reuseRequestHash) throw new ComicMessageErrorV1('msg_e7ac83564a')
     return { assets: available, requestHash: reuseRequestHash, reused: true, capabilityWarnings }
   }
-  const width = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.width * panel.frame.width)))
-  const height = Math.max(256, Math.min(1536, Math.round(root.targetSpec.pageSize.height * panel.frame.height)))
-  const providerSize = resolveOpenAICompatibleImageSizeV1(width, height)
-  assertComicPromptLengthV1(prompt, 'panel')
-  await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, locale)
+  await input.assertMayDispatch?.()
+  await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, input.locale, input.assertCommitAuthority)
+  input.signal?.throwIfAborted()
   const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...providerSize, signal: input.signal })
   const prepared = await Promise.all(response.images.map(prepareMediaBlobV1))
   if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new ComicMessageErrorV1('msg_26644d4e47')
@@ -320,24 +353,13 @@ export async function generateComicPanelCandidatesV1(input: {
       assertComicMediaAssetV1(asset); rows.push(asset)
     }
     const ids = await db.comicMediaAssets.bulkAdd(rows, { allKeys: true }) as number[]
+    await input.assertCommitAuthority?.()
     return rows.map((row, index) => ({ ...row, id: ids[index] }))
   })
   return { assets, requestHash, reused: false, capabilityWarnings }
 }
 
-export async function generateComicSubjectCandidatesV1(input: {
-  scope: WorkspaceScope
-  subjectId: number
-  expectedSubjectRevision: number
-  locale?: LangCode
-  aiConfig: AIConfig
-  imageModel?: string
-  count: 2 | 3 | 4
-  rights: MediaRightsV1
-  allowLimitedConsistency?: boolean
-  regenerateNonce?: string
-  signal?: AbortSignal
-}): Promise<{ assets: ComicMediaAsset[]; requestHash: string; reused: boolean; capabilityWarnings: string[] }> {
+async function prepareComicSubjectImage(input: ComicSubjectImageInputV1) {
   const locale = input.locale
   assertMediaRightsV1(input.rights)
   if (input.rights.source !== 'provider-generated') throw new ComicMessageErrorV1('msg_0da8a716b0')
@@ -363,12 +385,23 @@ export async function generateComicSubjectCandidatesV1(input: {
     sourceManifestVersion: root.activeSourceManifestVersion, visualBibleHash: await hashCanonicalValue(root.visualBible), requestedReferenceAssetKeys, transmittedReferenceAssetKeys,
     provider: binding.provider, model: binding.model, count: input.count, promptHash,
     regenerateNonce: input.regenerateNonce?.trim() || null,
+    ...(input.bindRightsToRequest ? { delivery: binding.baseUrl, rights: {
+      attribution: input.rights.attribution, declaration: input.rights.declaration,
+      commercialUse: input.rights.commercialUse, redistribution: input.rights.redistribution,
+    } } : {}),
   }
   const requestHash = await hashCanonicalValue(requestIdentity)
   const logicalPromptHash = locale === undefined || locale === 'en' ? promptHash : await hashCanonicalValue({ prompt: buildComicSubjectReferencePromptV2(root, subject) })
   const logicalRequestHash = logicalPromptHash === promptHash ? requestHash : await hashCanonicalValue({ ...requestIdentity, promptHash: logicalPromptHash })
-  const submittedRequestHash = await readComicImageSubmissionV1(scope, logicalRequestHash)
-  const reuseRequestHash = submittedRequestHash ?? requestHash
+  const providerSize = subjectCandidateSize(subject.kind)
+
+  return { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, requestedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash }
+}
+
+export async function generateComicSubjectCandidatesV1(input: ComicSubjectImageInputV1): Promise<ComicImageGenerationResultV1> {
+  const { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash } = await prepareComicSubjectImage(input)
+  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
+  const reuseRequestHash = (await readComicImageSubmissionV1(scope, logicalRequestHash)) ?? requestHash
   const existing = await db.comicMediaAssets.where('requestHash').equals(reuseRequestHash).toArray()
   if (existing.length) {
     const available = existing.filter(asset => asset.disposition === 'available').sort((left, right) => left.candidateIndex - right.candidateIndex)
@@ -378,9 +411,10 @@ export async function generateComicSubjectCandidatesV1(input: {
       || await hashCanonicalValue({ ...requestIdentity, promptHash: available[0].promptHash }) !== reuseRequestHash) throw new ComicMessageErrorV1('msg_aa0b3ad43a')
     return { assets: available, requestHash: reuseRequestHash, reused: true, capabilityWarnings }
   }
-  assertComicPromptLengthV1(prompt, 'subject')
-  await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, locale)
-  const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...subjectCandidateSize(subject.kind), signal: input.signal })
+  await input.assertMayDispatch?.()
+  await claimComicImageRequestV1(scope, logicalRequestHash, requestHash, input.locale, input.assertCommitAuthority)
+  input.signal?.throwIfAborted()
+  const response = await requestOpenAICompatibleImagesV1({ binding, prompt, count: input.count, ...providerSize, signal: input.signal })
   const prepared = await Promise.all(response.images.map(prepareMediaBlobV1))
   if (prepared.some(image => image.width < root.targetSpec.imageCapabilityRequirement.minimumWidth || image.height < root.targetSpec.imageCapabilityRequirement.minimumHeight)) throw new ComicMessageErrorV1('msg_8a9e4402d2')
   const receipt = await createMediaProviderReceiptV1({ binding, requestId: response.requestId })
@@ -403,42 +437,65 @@ export async function generateComicSubjectCandidatesV1(input: {
       assertComicMediaAssetV1(asset); rows.push(asset)
     }
     const ids = await db.comicMediaAssets.bulkAdd(rows, { allKeys: true }) as number[]
+    await input.assertCommitAuthority?.()
     return rows.map((row, index) => ({ ...row, id: ids[index] }))
   })
   return { assets, requestHash, reused: false, capabilityWarnings }
 }
 
-export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; panelId?: number; subjectId?: number; expectedRevision: number }): Promise<ComicPanel | ComicVisualSubject> {
+export async function previewComicImageGenerationV1(input: ComicPanelImageInputV1 | ComicSubjectImageInputV1) {
+  const prepared = await ('panelId' in input ? prepareComicPanelImage(input) : prepareComicSubjectImage(input))
+  const { requestHash, capabilityWarnings, requestedReferenceAssetKeys, transmittedReferenceAssetKeys, providerSize } = prepared
+  return { requestHash, targetKey: 'panel' in prepared ? prepared.panel.stableKey : prepared.subject.stableKey,
+    capabilityWarnings, requestedReferenceAssetKeys, transmittedReferenceAssetKeys, providerSize }
+}
+
+export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; panelId?: number; subjectId?: number; expectedRevision: number; expectedContentHash?: string
+  recordSelection?: (item: ComicPanel | ComicVisualSubject, asset: ComicMediaAsset) => Promise<void> }): Promise<ComicPanel | ComicVisualSubject> {
   if ((input.panelId == null) === (input.subjectId == null)) throw new ComicMessageErrorV1('msg_4c20d1770c')
   const scope = await resolveScope({ scope: input.scope })
-  await requireComicRoot(scope, true)
-  return db.transaction('rw', db.comicMediaAssets, db.comicPanels, db.comicVisualSubjects, async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicMediaAssets, db.comicPages, db.comicPanels, db.comicVisualSubjects,
+    ...(input.recordSelection ? [db.snapshots] : []), ...(input.expectedContentHash ? [db.mediaBlobObjects] : [])), async () => {
+    const root = await requireComicRoot(scope, true)
     const asset = await db.comicMediaAssets.where('[workId+stableKey]').equals([scope.workId, input.assetKey]).first()
-    if (!asset || asset.disposition !== 'available') throw new ComicMessageErrorV1('msg_a964bc36ec')
+    if (!asset || asset.disposition !== 'available' || asset.adaptationProjectId !== root.id) throw new ComicMessageErrorV1('msg_a964bc36ec')
+    if (input.expectedContentHash) {
+      const blob = await db.mediaBlobObjects.get(asset.blobObjectId)
+      if (!blob || blob.disposition !== 'available' || blob.storageState !== 'ready' || blob.contentHash !== input.expectedContentHash) {
+        throw new Error('[media] 图片原件已变化')
+      }
+    }
     if (input.panelId != null) {
       const panel = await db.comicPanels.get(input.panelId)
-      if (!panel || panel.workId !== scope.workId || panel.status === 'locked' || panel.revision !== input.expectedRevision || asset.role !== 'panel-render' || asset.panelId !== panel.id) throw new ComicMessageErrorV1('msg_f8014fbad9')
+      if (!panel || panel.workId !== scope.workId || panel.status === 'locked' || panel.revision !== input.expectedRevision || asset.role !== 'panel-render' || asset.panelId !== panel.id || (await db.comicPages.get(panel.pageId))?.adaptationProjectId !== root.id) throw new ComicMessageErrorV1('msg_f8014fbad9')
       const nextRevision = panel.revision + 1
       const next = { ...panel, selectedMediaAssetKey: asset.stableKey, narrativeReviewRevision: panel.narrativeReviewRevision === panel.revision ? nextRevision : panel.narrativeReviewRevision, visualReviewRevision: null, visualReviewBasis: null, visualReviewedAt: null, revision: nextRevision, updatedAt: Date.now() }
-      await db.comicPanels.put(next); return next
+      await db.comicPanels.put(next)
+      await input.recordSelection?.(next, asset)
+      return next
     }
     const subject = await db.comicVisualSubjects.get(input.subjectId!)
     if (!subject || subject.workId !== scope.workId || subject.status === 'locked' || subject.revision !== input.expectedRevision || asset.subjectKey !== subject.stableKey || asset.role !== roleForSubject(subject)) throw new ComicMessageErrorV1('msg_dc82035705')
     const next = { ...subject, selectedMediaAssetKey: asset.stableKey, revision: subject.revision + 1, updatedAt: Date.now() }
-    await db.comicVisualSubjects.put(next); return next
+    await db.comicVisualSubjects.put(next)
+    await input.recordSelection?.(next, asset)
+    return next
   })
 }
 
-export async function removeComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; clearReferences?: boolean }): Promise<{ blobObjectId: number; blobDeleted: boolean }> {
+export async function removeComicMediaAssetV1(input: { scope: WorkspaceScope; assetKey: string; clearReferences?: boolean }, commit?: ComicEditorCommitV1): Promise<{ blobObjectId: number; blobDeleted: boolean }> {
   const command = { scope: { ...input.scope }, assetKey: input.assetKey, clearReferences: input.clearReferences === true }
   const scope = await resolveScope({ scope: command.scope })
   const root = await requireComicRoot(scope, true)
-  const blobObjectId = await db.transaction('rw', comicMediaRemovalTransactionTablesV1(), async () => {
+  const tables = scopeTransactionTables(...comicMediaRemovalTransactionTablesV1(), ...commit?.commitTables ?? [])
+  const blobObjectId = await db.transaction('rw', tables, async transaction => {
     const current = await requireComicRoot(scope, true)
     if (current.id !== root.id) throw new ComicMessageErrorV1('msg_f0d68ae4eb')
+    await commit?.assertBeforeChange?.(transaction)
     const [blob] = await removeComicMediaRowsInTransactionV1({ scope, adaptationProjectId: root.id!,
       assetKeys: [command.assetKey], clearReferences: command.clearReferences })
     if (blob == null) throw new ComicMessageErrorV1('msg_33ecc37eed')
+    await commit?.assertCommitAuthority?.(transaction)
     return blob
   })
   const remaining = await db.comicMediaAssets.where('blobObjectId').equals(blobObjectId).count()

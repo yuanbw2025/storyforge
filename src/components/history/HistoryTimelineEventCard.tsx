@@ -236,7 +236,7 @@ export default function HistoryTimelineEventCard({
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
                 placeholder={t('eventEntryExample')}
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.description} readOnly />}
+              /> : <MarkdownReadView value={event.description} label={`${event.title} · 事件描述`} sourceField={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
@@ -247,7 +247,7 @@ export default function HistoryTimelineEventCard({
                 onChange={impact => onChange({ impact })}
                 placeholder={t('plotImpactExample')}
                 className="w-full h-20 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.impact ?? ''} readOnly />}
+              /> : <MarkdownReadView value={event.impact ?? ''} label={`${event.title} · 影响`} sourceScope={localSaves?.description?.identity} readOnly />}
             </div>
 
             <div>
@@ -270,7 +270,7 @@ export default function HistoryTimelineEventCard({
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
                 placeholder={t('eventDirectionExample')}
                 className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-              /> : <MarkdownReadView value={event.conceptNote ?? ''} readOnly />}
+              /> : <MarkdownReadView value={event.conceptNote ?? ''} label={`${event.title} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

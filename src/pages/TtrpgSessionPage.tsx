@@ -11,6 +11,7 @@ import type { ProductRuntimeCheckpoint, ProductRuntimeSession, ProductRuntimeSta
 import { branchProductRuntimeSession, verifyProductRuntimeCheckpoint, readProductRuntimeState, createProductRuntimeCheckpoint } from '../lib/ttrpg/runtime-api'
 import { resolveScope } from '../lib/workspace/scope'
 import TtrpgPlayTable from '../components/ttrpg/TtrpgPlayTable'
+import { localTtrpgTablePath } from '../lib/ttrpg/local-table-navigation'
 import './ttrpg-community.css'
 
 export default function TtrpgSessionPage() {
@@ -70,7 +71,7 @@ export function TtrpgSessionView({ sessionId, embedded = false }: { sessionId: n
     }
   }
   return <div className={`sf-community sf-community-playing${embedded ? " sf-community-embedded" : ""}`}>
-    <header className="sf-community-nav"><Link to="/ttrpg/library"><SfProjectMessage id="/source_ebdd7809934251547ab7127c" params={{p0: (<ArrowLeft size={16} />)}} /></Link><Link to={`/home/settings?returnTo=${encodeURIComponent(`/play/session/${sessionId}`)}`}><SfProjectMessage id="/source_d0025068b4f303a6e270e96b" params={{p0: (<Settings size={16} />)}} /></Link></header>
+    <header className="sf-community-nav"><Link to="/ttrpg/library"><SfProjectMessage id="/source_ebdd7809934251547ab7127c" params={{p0: (<ArrowLeft size={16} />)}} /></Link><Link to={`/home/settings?returnTo=${encodeURIComponent(localTtrpgTablePath(sessionId))}`}><SfProjectMessage id="/source_d0025068b4f303a6e270e96b" params={{p0: (<Settings size={16} />)}} /></Link></header>
     <main className="sf-community-table">
       {loaded && checkpoints.length > 0 && <details className="sf-community-checkpoints"><summary><SfProjectMessage id="/source_041cdbf7e543bc91e9450139" params={{p0: (checkpoints.length)}} /></summary>
         <p><SfProjectMessage id="/source_3b6263118cd8ba36e976ec84" /></p>

@@ -10,6 +10,7 @@ import { LocalNarrativeIndexError, rethrowNarrativeIndexError } from './index-er
  *   硬过滤：未来章不泄漏（规范章序）、世界隔离、按时间重组；去重、邻接保留、top-K。
  * - embedding 不可用时只走关键词通道（优雅降级）。
  */
+import Dexie from 'dexie'
 import { db } from '../db/schema'
 import type { RetrievalChunk } from '../types/retrieval-chunk'
 import type { NarrativeSummaryNode } from '../types/narrative-summary'
@@ -77,7 +78,7 @@ async function rebuildChapterChunksWithSnapshotV1(args: ChapterChunkInputV1, own
     throw new LocalNarrativeIndexError('source-scope')
   }
   const normalized = normalizeChapterText(chapter.content || '')
-  const hash = await hashChapterText(chapter.content || '')
+  const hash = await Dexie.waitFor(hashChapterText(chapter.content || ''))
 
   const existing = (ownedChunks ?? await readOwnedRows<RetrievalChunk>(scope, 'retrievalChunks', { owner: 'work' }))
     .filter(chunk => chunk.sourceChapterId === chapter.id)
@@ -213,11 +214,12 @@ export async function rebuildProjectRetrievalChunks(args: {
  * RAG-1 可见资料库的“删除派生索引”边界。
  * 只清 retrievalChunks / narrativeSummaryNodes；章节正文与任何 Canon 记录绝不删除。
  */
-export async function clearProjectRetrievalCache(projectId: number): Promise<{
+export async function clearProjectRetrievalCache(projectId: number, target?: WorkspaceScope): Promise<{
   chunks: number
   summaries: number
 }> {
-  const scope = await resolveScopeLike(projectId)
+  const scope = await resolveScopeLike(target ?? projectId)
+  if (scope.projectId !== projectId) throw new Error('检索索引工作区不匹配')
   const [chunks, summaries] = await Promise.all([
     readOwnedRows<RetrievalChunk>(scope, 'retrievalChunks', { owner: 'work' }),
     readOwnedRows<NarrativeSummaryNode>(scope, 'narrativeSummaryNodes', { owner: 'work' }),
@@ -266,6 +268,16 @@ async function chapterSummaryText(chapter: Chapter, outlineNode: OutlineNode | n
   return { summary: '', sourceHash, status: 'pending' }
 }
 
+export function readNarrativeIndexInputsV1(scope: WorkspaceScope) {
+  return Promise.all([
+    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
+    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
+    readOwnedRows<{ name: string }>(scope, 'characters', { owner: 'world' }),
+    readOwnedRows<{ name: string }>(scope, 'codexEntries', { owner: 'world' }),
+    readOwnedRows<{ name: string }>(scope, 'importantLocations', { owner: 'world' }),
+  ])
+}
+
 /**
  * NS-5 · 重建章→卷→全书层级摘要树。
  *
@@ -279,13 +291,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
   scope?: WorkspaceScope
 }): Promise<{ chapterNodes: number; volumeNodes: number; bookNodes: number; staleNodes: number }> {
   const scope = args.scope ?? await resolveScopeLike(args.projectId)
-  const [chapters, outlineNodes, characters, codexEntries, locations] = await Promise.all([
-    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
-    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
-    readOwnedRows<any>(scope, 'characters', { owner: 'world' }),
-    readOwnedRows<any>(scope, 'codexEntries', { owner: 'world' }),
-    readOwnedRows<any>(scope, 'importantLocations', { owner: 'world' }),
-  ])
+  const [chapters, outlineNodes, characters, codexEntries, locations] = await readNarrativeIndexInputsV1(scope)
   const existing = await readOwnedRows<NarrativeSummaryNode>(scope, 'narrativeSummaryNodes', { owner: 'work' })
   for (const node of existing) {
     if (node.id != null) await db.narrativeSummaryNodes.update(node.id, { status: 'rebuilding', updatedAt: Date.now() })
@@ -315,7 +321,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
     const entry = ordered[i]
     const chapter = entry.chapter
     if (chapter.id == null) continue
-    const computed = await chapterSummaryText(chapter, entry.outlineNode)
+    const computed = await Dexie.waitFor(chapterSummaryText(chapter, entry.outlineNode))
     const previous = args.preserveFreshChapterNodes ? existing.find(node => node.level === 'chapter' && node.sourceChapterId === chapter.id && node.sourceHash === computed.sourceHash && node.status === 'verified' && (node.worldGroupId ?? null) === (entry.worldGroupId ?? null)) : undefined
     const source = previous && !chapter.summary?.trim() ? { ...computed, summary: previous.summary, status: previous.status } : computed
     const title = entry.outlineNode?.title || chapter.title || translateRegisteredContextSource('narrativeChapterId', { id: String(chapter.id) })
@@ -361,7 +367,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
       title,
       summary,
       keywords: extractKeywords(`${title}\n${summary}`, knownEntities),
-      sourceHash: await sha256Text(sourceText),
+      sourceHash: await Dexie.waitFor(sha256Text(sourceText)),
       status,
       generatedBy: 'system-rollup',
       createdAt: now,
@@ -385,7 +391,7 @@ export async function rebuildProjectNarrativeSummaries(args: {
       title: translateRegisteredContextSource('summaryBookTitle'),
       summary: bookSummary,
       keywords: extractKeywords(bookSummary, knownEntities),
-      sourceHash: await sha256Text(bookSource),
+      sourceHash: await Dexie.waitFor(sha256Text(bookSource)),
       status: next.some(node => node.status === 'verified') ? 'verified' : 'pending',
       generatedBy: 'system-rollup',
       createdAt: now,
@@ -606,6 +612,7 @@ export async function ensureChunkEmbeddings(args: {
   onProgress?: (done: number, total: number) => void
   signal?: AbortSignal
   scope?: WorkspaceScope
+  assertMayDispatch?: () => Promise<void>
 }): Promise<{ embedded: number; total: number; skipped: number }> {
   const { projectId, onProgress, signal } = args
   const cfg = { ...args.cfg }
@@ -619,7 +626,10 @@ export async function ensureChunkEmbeddings(args: {
   for (let i = 0; i < pending.length; i += EMBED_BATCH) {
     if (signal?.aborted) break
     const batch = pending.slice(i, i + EMBED_BATCH)
+    await args.assertMayDispatch?.()
+    if (signal?.aborted) break
     const vectors = await embedTexts(batch.map(c => c.text), cfg, projectId, signal)
+    if (signal?.aborted) break
     const written = await db.transaction('rw', db.retrievalChunks, async () => {
       let count = 0
       for (let j = 0; j < batch.length; j++) {

@@ -99,7 +99,8 @@ export async function prepareTtrpgOpenContentRevisionProposalV1(input: {
   return { source: input.source, command, commandHash: await hashProductProductionValueV2(command),
     tasks: impact.tasks, additionalTaskKeys: impact.additionalTaskKeys, blockedReason }
 }
-export async function submitTtrpgOpenContentRevisionV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionProposalV1>>) {
+export async function submitTtrpgOpenContentRevisionV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenContentRevisionProposalV1>>,
+  assertCommitAuthority?: () => Promise<void>) {
   if (proposal.blockedReason || proposal.additionalTaskKeys.length > 0) fail(new SfProjectCopyText("/source_a741f4dc969a62f0a01f466c",'上游执行版本已变化，请保留旧轮次并明确开始新一轮制作'))
   const command = parseProductProductionCommandV1(proposal.command)
   if (command.type !== 'resume' || !command.ttrpgContentRevision
@@ -116,7 +117,8 @@ export async function submitTtrpgOpenContentRevisionV1(proposal: Awaited<ReturnT
       fail(new SfProjectCopyText("/source_b87ae6d6f4e7db68489d22a9",'执行版本或实际影响已变化，请重新核对返修影响后提交'))
     }
   }
-  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command: command as ProductProductionCommandV1 })
+  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId,
+    command: command as ProductProductionCommandV1, assertCommitAuthority })
   if (!receipt.ok) fail(receipt.errorCode ?? new SfForwardedCopy("/source_724ada7af69f6bc8a2fcd2bf",'修订未提交，请刷新核对'))
   return { receipt, details: await readProductProductionDetailsV1(owner.scope, owner.productionId, ['ttrpg']) }
 }
@@ -143,7 +145,8 @@ export async function prepareTtrpgOpenLocalNoDispatchProposalV1(input: {
       controlEpoch: row.original.controlEpoch, classification: row.proof.classification, durationMs: row.durationMs })) }
 }
 
-export async function submitTtrpgOpenLocalNoDispatchV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenLocalNoDispatchProposalV1>>) {
+export async function submitTtrpgOpenLocalNoDispatchV1(proposal: Awaited<ReturnType<typeof prepareTtrpgOpenLocalNoDispatchProposalV1>>,
+  assertCommitAuthority?: () => Promise<void>) {
   const command = parseProductProductionCommandV1(proposal.command), owner = proposal.source.owner
   if (command.type !== 'book-local-no-dispatch' || await hashProductProductionValueV2(command) !== proposal.commandHash) {
     fail(new SfProjectCopyText("/source_8bbbbf2b70e16c5cd3d5ad62",'已核对的旧失败处置已变化，请重新核对'))
@@ -153,7 +156,7 @@ export async function submitTtrpgOpenLocalNoDispatchV1(proposal: Awaited<ReturnT
     const checked = await prepareTtrpgOpenLocalNoDispatchProposalV1({ source: proposal.source, commandId: command.commandId })
     if (checked.commandHash !== proposal.commandHash) fail(new SfProjectCopyText("/source_008a6327f68afa841cf4d13c",'原失败证据已变化，请重新核对'))
   }
-  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command })
+  const receipt = await executeProductProductionCommand({ scope: owner.scope, productionId: owner.productionId, command, assertCommitAuthority })
   if (!receipt.ok) fail(receipt.errorCode ?? new SfForwardedCopy("/source_0a0810fb931cb1e1b1ff6372",'旧失败核对未提交，请刷新核对'))
   return { receipt, details: await readProductProductionDetailsV1(owner.scope, owner.productionId, ['ttrpg']) }
 }

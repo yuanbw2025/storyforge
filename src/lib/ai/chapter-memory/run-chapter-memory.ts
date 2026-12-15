@@ -1,5 +1,6 @@
+import Dexie from 'dexie'
 import type { ChatMessage } from '../../types'
-import { adopt } from '../../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
 import {
   parseChapterMemoryOutput,
   prepareChapterMemoryRequest,
@@ -7,7 +8,7 @@ import {
 } from '../adapters/chapter-memory-adapter'
 import { CHAPTER_TEXT_NORMALIZATION_VERSION } from './text-normalization'
 import { loadChapterPlanSnapshot } from './plan-reconciliation'
-import { assertRecordInScope, resolveScopeLike } from '../../workspace/scope'
+import { assertRecordInScope, resolveScopeLike, scopeTransactionTables } from '../../workspace/scope'
 import { db } from '../../db/schema'
 import type { LangCode } from '../../../i18n/catalog'
 import type { AgentRunPromptExecutionBindingV1 } from '../../types/agent-run'
@@ -18,6 +19,16 @@ import { hashCanonicalValue } from '../../agent/run/hash'
 export interface ChapterMemoryTaskResult {
   status: 'written' | 'stale' | 'parse-error'
   memory?: ParsedChapterMemory
+}
+
+export function chapterMemoryAdoptionFieldsV1(memory: ParsedChapterMemory, includePlan: boolean) {
+  return {
+    summary: memory.summary,
+    summarySourceTextHash: memory.handoff.sourceTextHash,
+    summaryTextNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
+    continuityHandoff: memory.handoff,
+    ...(includePlan && memory.planReconciliation ? { planReconciliation: memory.planReconciliation } : {}),
+  }
 }
 
 /**
@@ -33,6 +44,7 @@ export async function runChapterMemoryTask(args: {
   instructionLocale?: LangCode
   expectedPromptExecution?: AgentRunPromptExecutionBindingV1
   call: (messages: ChatMessage[], beforeModelDispatch?: () => Promise<void>) => Promise<string>
+  assertMayCommit?: () => Promise<void>
 }): Promise<ChapterMemoryTaskResult> {
   const instructions = args.instructionLocale === undefined ? undefined : await captureChapterMemoryInstructionsV1(args.instructionLocale)
   if (args.expectedPromptExecution && (!instructions || await hashCanonicalValue(args.expectedPromptExecution) !== await hashCanonicalValue(instructions.binding))) throw new ChapterMemoryInstructionChangedErrorV1()
@@ -63,7 +75,8 @@ export async function runChapterMemoryTask(args: {
   const latestPlan = await loadChapterPlanSnapshot(args.projectId, args.chapterId, scope)
   const planStillCurrent = latestPlan.planSourceHash === planSnapshot.planSourceHash
 
-  const result = await adopt({
+  const data = chapterMemoryAdoptionFieldsV1(memory, planStillCurrent)
+  const write = () => adopt({
     projectId: args.projectId,
     scope,
     recordId: args.chapterId,
@@ -74,16 +87,18 @@ export async function runChapterMemoryTask(args: {
       expectedHash: prepared.sourceTextHash,
       textNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
     },
-    data: {
-      summary: memory.summary,
-      summarySourceTextHash: prepared.sourceTextHash,
-      summaryTextNormalizationVersion: CHAPTER_TEXT_NORMALIZATION_VERSION,
-      continuityHandoff: memory.handoff,
-      ...(planStillCurrent && memory.planReconciliation
-        ? { planReconciliation: memory.planReconciliation }
-        : {}),
-    },
+    data,
   })
+  const result = args.assertMayCommit
+    ? await db.transaction('rw', scopeTransactionTables(...adoptionTransactionTablesV1('chapters', data), db.outlineNodes, db.detailedOutlines), async () => {
+      await Dexie.Promise.resolve(args.assertMayCommit!())
+      if ((await loadChapterPlanSnapshot(args.projectId, args.chapterId, scope)).planSourceHash !== planSnapshot.planSourceHash)
+        throw Error('计划或章纲已变化，请重新核对章节记忆。')
+      const result = await Dexie.Promise.resolve(write())
+      await Dexie.Promise.resolve(args.assertMayCommit!())
+      return result
+    })
+    : await write()
 
   return result.written.length > 0
     ? { status: 'written', memory }

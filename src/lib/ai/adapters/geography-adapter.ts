@@ -3,22 +3,7 @@ import { getLang, type LangCode } from '../../../i18n'
 import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import type { ProjectCopyKey } from '../../../i18n/project-copy-core.mjs'
 import { usePromptStore } from '../../../stores/prompt'
-import { useWorldviewStore } from '../../../stores/worldview'
 import { renderPrompt } from '../prompt-engine'
-
-/** 从世界观 store 提取与地理相关的上下文 */
-function getWorldviewGeoContext(copy: ReturnType<typeof getProjectCopy>): string {
-  const wv = useWorldviewStore.getState().worldview
-  if (!wv) return ''
-  const parts: string[] = []
-  if (wv.worldOrigin) parts.push(copy.text('/source_959a558a6c4973a42eecdb8c', { p0: wv.worldOrigin }))
-  if (wv.worldStructure) parts.push(copy.text('/source_dcb7f5f5c049dddf809f91a9', { p0: wv.worldStructure }))
-  if (wv.continentLayout) parts.push(copy.text('/source_facdae44ccefa3f87c82cece', { p0: wv.continentLayout }))
-  if (wv.mountainsRivers) parts.push(copy.text('/source_f0ec7b17ad1f4c5e43a73c5b', { p0: wv.mountainsRivers }))
-  if (wv.climateByRegion) parts.push(copy.text('/source_aa44e8e1a3afb53bbd96f598', { p0: wv.climateByRegion }))
-  if (wv.regionDimensions) parts.push(copy.text('/source_132746b637ce57dd548262db', { p0: wv.regionDimensions }))
-  return parts.length ? copy.text('/source_09fec0785cb89d84beb6b0f3', { p0: parts.join('\n') }) : ''
-}
 
 export const locationTypeLabels: Record<LocationType, ProjectCopyKey> = {
   continent: '/source_3010a09a9c634b7733edb4e4', country: '/source_0cc659a9f57c24934d08e517',
@@ -39,6 +24,7 @@ export function locationType(copy: ReturnType<typeof getProjectCopy>, value: Loc
 export function buildConceptMapPrompt(
   overview: string,
   locations: Location[],
+  worldviewContext = '',
   locale: LangCode = getLang(),
 ): ChatMessage[] {
   const copy = getProjectCopy(locale)
@@ -52,12 +38,9 @@ export function buildConceptMapPrompt(
     return locale === 'zh-CN' ? `- ${l.name}（${kind}）：${description}${parent}` : `- ${l.name} (${kind}): ${description}${parent}`
   }).join('\n')
 
-  // 注入世界观自然环境上下文，让概念地图与世界观设定保持一致
-  const worldCtx = getWorldviewGeoContext(copy)
-
   const tpl = usePromptStore.getState().getActive('geography.concept-map', locale)
   const { messages } = renderPrompt(tpl, {
-    overview: (overview || copy.text('/source_2a8699b2e007a15725fa5e64')) + worldCtx,
+    overview: (overview || copy.text('/source_2a8699b2e007a15725fa5e64')) + worldviewContext,
     locationList: locationList || copy.text('/source_36d359549c90e14d5d538e2e'),
   }, { locale })
   return messages

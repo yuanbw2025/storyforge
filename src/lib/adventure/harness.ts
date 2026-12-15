@@ -2,7 +2,9 @@ import { getLang } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import type { Transaction } from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
+import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from '../ai/codex-transport'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
@@ -25,6 +27,7 @@ import {
 import { createVerificationReceiptV1 } from '../agent/run/verification-receipt'
 import { db } from '../db/schema'
 import { assertTextOpenWorldSessionNewWorkV1 } from '../open-world/source-admission'
+import { parseEventPayload } from '../product/runtime-core'
 import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
 import { assembleContext } from '../registry/assemble-context'
 import {
@@ -33,6 +36,7 @@ import {
   readProductRuntimeState,
   readProductRuntimeStateVersion,
 } from './runtime-api'
+import { adventureNarrativeActionCommandId, readAdventureCommandThroughSequenceV1, type AdventureCommitAuthorityV1 } from './runtime-commands'
 import type {
   AdventureActionCandidateV1,
   AIConfig,
@@ -46,7 +50,7 @@ import { isAdventureActionPlayerVisible } from './player-experience'
 export const ADVENTURE_RUNTIME_STEP_ID_V1 = 'adventure:runtime-candidate' as const
 export const ADVENTURE_RUNTIME_VERIFIER_SET_V1 = 'adventure-runtime-terminal-v1' as const
 
-type AdventureRuntimeSkillIdV1 = Extract<AgentSkillId,
+export type AdventureRuntimeSkillIdV1 = Extract<AgentSkillId,
   'prose.adventure-intent-parser' | 'prose.adventure-result-narrator'
 >
 
@@ -252,10 +256,39 @@ async function findPersistedCandidateRuntimeEventV1(
 ): Promise<ProductRuntimeEvent | null> {
   if (candidate.commandId == null) return null
   const events = await db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).toArray()
-  if (intentBinding?.narrativeChoiceKey) {
-    return events.find(event => eventCommitsNarrativeChoiceV1(event, intentBinding.narrativeChoiceKey!)) ?? null
+  const exact = events.find(event => event.commandId === candidate.commandId)
+  const choiceKey = intentBinding?.narrativeChoiceKey
+  if (!choiceKey) {
+    if (!exact) return null
+    if (candidate.kind !== 'adventure-intent-candidate' || exact.type !== 'adventure.action.committed' ||
+      exact.baseSequence !== candidate.baseSequence || exact.baseStateHash !== candidate.stateHash ||
+      parseEventPayload(exact).actionKey !== candidate.actionKey) fail('原生行动回执与候选绑定不一致')
+    return exact
   }
-  return events.find(event => event.commandId === candidate.commandId) ?? null
+  if (exact) return eventCommitsNarrativeChoiceV1(exact, choiceKey) ? exact : null
+  const predecessor = findAdventureCandidateBridgePredecessor(candidate, choiceKey, events)
+  if (!predecessor) return null
+  // Older native player runs use the stable choice locator, which is valid
+  // only when its action was actually settled at this candidate's base.
+  return events.find(event => event.sequence === predecessor.sequence + 1 &&
+    event.commandId === `choice-commit:${candidate.productRuntimeSessionId}:${choiceKey}` && eventCommitsNarrativeChoiceV1(event, choiceKey)) ?? null
+}
+
+function findAdventureCandidateBridgePredecessor(candidate: AdventureRuntimeCandidateV1, choiceKey: string, events: ProductRuntimeEvent[]) {
+  return events.find(event => event.type === 'adventure.action.committed' &&
+    event.commandId === adventureNarrativeActionCommandId(candidate.productRuntimeSessionId, choiceKey) &&
+    event.baseSequence === candidate.baseSequence && event.baseStateHash === candidate.stateHash)
+}
+
+export async function hasStartedAdventureRuntimeAdoptionV1(snapshot: AgentRunSnapshotV1, candidate: AdventureRuntimeCandidateV1) {
+  if (snapshot.events.some(event => event.type === 'runtime.candidate.adopted')) return true
+  if (candidate.kind !== 'adventure-intent-candidate') return false
+  const binding = await resolveIntentRuntimeBindingV1(candidate)
+  if (await findPersistedCandidateRuntimeEventV1(candidate, binding)) return true
+  const choiceKey = binding.narrativeChoiceKey
+  if (!choiceKey) return false
+  const events = await db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).toArray()
+  return Boolean(findAdventureCandidateBridgePredecessor(candidate, choiceKey, events))
 }
 
 function parseDraft(skillId: AdventureRuntimeSkillIdV1, output: string):
@@ -348,11 +381,13 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: unknown,
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>,
 ) {
   return appendAgentRunEventV1({
     scope, runId: snapshot.run.id,
     productRuntimeSessionId: snapshot.run.productRuntimeSessionId ?? fail(new SfProjectCopyText("/source_7173437f081482ff7e708cf5",'运行时事件缺少 Instance owner')),
     type, payload, expectedLastSequence: snapshot.projection.lastSequence,
+    ...(assertCommitAuthority && { assertCommitAuthority }),
   } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
@@ -365,6 +400,8 @@ export async function generateAdventureRuntimeCandidateV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
+  expectedSaveHead?: { sequence: number; stateHash: string }
+  assertModelDispatchAuthority?: (actual: AIConfig, runId: number) => Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: AdventureRuntimeCandidateV1 }> {
   input = { ...input, scope: structuredClone(input.scope), ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }) }
   const locale = getLang()
@@ -378,6 +415,8 @@ export async function generateAdventureRuntimeCandidateV1(input: {
   const boundary = await captureAdventureRuntimeHarnessBoundaryV1({
     scope: input.scope, productRuntimeSessionId: input.productRuntimeSessionId,
   })
+  if (input.expectedSaveHead && (input.expectedSaveHead.sequence !== boundary.scope.runtime.baseSequence ||
+    input.expectedSaveHead.stateHash !== boundary.scope.runtime.stateHash)) fail('作者确认的存档头已变化')
   if (!input.runAI && !input.aiConfig) fail(new SfProjectCopyText("/source_7b6806e79da5226be5e589f0",'缺少 AI 配置'))
   const runtimeBindingHash = await hashCanonicalValue({
     executionBinding: createAgentSkillExecutionBindingV1(skill),
@@ -395,10 +434,11 @@ export async function generateAdventureRuntimeCandidateV1(input: {
     worldGroupId: boundary.scope.worldGroupId,
     contract: contract({ objective, boundary, skillId: input.skillId, runtimeBindingHash, inputBudgetTokens: runtimeInputBudget }),
   })
-  await input.onRunCreated?.(snapshot.run.id)
-  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: ADVENTURE_RUNTIME_STEP_ID_V1 })
-  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1 })
+  const result: ChatResult = {}
   try {
+    await input.onRunCreated?.(snapshot.run.id)
+    snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: ADVENTURE_RUNTIME_STEP_ID_V1 })
+    snapshot = await append(input.scope, snapshot, 'step.started', { stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1 })
     const assembled = await assembleContext({
       locale,
       projectId: input.scope.projectId, scope: input.scope,
@@ -426,15 +466,21 @@ export async function generateAdventureRuntimeCandidateV1(input: {
       stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1,
       bindingHash: await hashCanonicalValue({ runtimeBindingHash, manifestHash: manifest.manifestHash, messages: prompt }),
     })
-    const result: ChatResult = {}
+    const meta = { category: `runtime.${input.skillId}`, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const,
+      ...(input.assertModelDispatchAuthority && { transportRetryPolicy: 'none' as const }) }
+    const frozen = input.aiConfig && input.assertModelDispatchAuthority ? resolveRequestConfig(input.aiConfig, meta) : undefined
+    if (frozen && input.assertModelDispatchAuthority) {
+      const assertDispatch = input.assertModelDispatchAuthority
+      result.beforeModelDispatch = async () => {
+        await assertAdventureRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
+        await assertDispatch(frozen.config, snapshot.run.id)
+      }
+    }
     let output: string
     try {
       output = input.runAI
         ? await input.runAI(prompt, input.signal)
-        : await chat(prompt, input.aiConfig!, {
-            category: `runtime.${input.skillId}`, projectId: input.scope.projectId,
-            contextOverflowPolicy: 'reject',
-          }, input.signal, result)
+        : await chat(prompt, input.aiConfig!, meta, input.signal, result, undefined, frozen)
     } catch (error) {
       const unavailable = await recordUnavailableCreationResponseV1({ snapshot, request: prepared.request, result, error })
       snapshot = unavailable.snapshot
@@ -505,6 +551,17 @@ export async function generateAdventureRuntimeCandidateV1(input: {
     return { snapshot: saved.snapshot, candidate }
   } catch (error) {
     const current = await readInstanceAgentRunV1(input.scope, snapshot.run.id)
+    const lifecycle = result.requestLifecycle
+    const status = lifecycle?.responseStatus ?? 0
+    const unknown = !result.terminalFailure && (lifecycle?.phase === 'request-dispatched' ||
+      (lifecycle?.phase === 'response-observed' && status >= 200 && status < 300))
+    if (input.assertModelDispatchAuthority && current.projection.state === 'running' && unknown &&
+      !current.events.some(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response') &&
+      !(error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(result))) {
+      await append(input.scope, current, 'run.paused', { reason: 'adventure-model-outcome-unknown', recoverable: false })
+      throw error
+    }
+    snapshot = current
     if (current.projection.steps[ADVENTURE_RUNTIME_STEP_ID_V1]?.status === 'running') {
       snapshot = await append(input.scope, current, 'step.failed', {
         stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1,
@@ -536,7 +593,7 @@ function isCandidate(value: unknown): value is AdventureRuntimeCandidateV1 {
     && (row.kind === 'adventure-intent-candidate' || row.kind === 'adventure-narration-candidate')
 }
 
-async function readCandidate(scope: WorkspaceScope, runId: number) {
+export async function readAdventureRuntimeCandidateV1(scope: WorkspaceScope, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId, { owner: 'instance' })
   if (!saved || !isCandidate(saved.resumePayload)) fail(new SfProjectCopyText("/source_908321515be4b418d288d338",'运行缺少可恢复候选'))
   const candidate = saved.resumePayload
@@ -550,13 +607,18 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   expectedProductRuntimeSessionId?: number
+  expectedCandidate?: { hash: string; lastSequence: number }
+  authority?: AdventureCommitAuthorityV1 & { assertRunCommit: (transaction?: Transaction) => Promise<void> }
   onDurableBoundary?: (eventType: string, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; event: ProductRuntimeEvent | null; receiptHash: string; candidate: AdventureRuntimeCandidateV1 }> {
-  const loaded = await readCandidate(input.scope, input.runId)
+  const loaded = await readAdventureRuntimeCandidateV1(input.scope, input.runId)
   let { snapshot } = loaded
   const { candidate } = loaded
   if (input.expectedProductRuntimeSessionId != null
     && candidate.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail(new SfProjectCopyText("/source_5a8af6d44fac562977c8ddb1",'候选不属于当前存档'))
+  if (input.expectedCandidate && (candidate.candidateHash !== input.expectedCandidate.hash ||
+    snapshot.projection.lastSequence !== input.expectedCandidate.lastSequence)) fail('作者确认的运行候选已变化')
+  if (input.authority) await input.authority.assertRunCommit()
   const intentBinding = candidate.kind === 'adventure-intent-candidate'
     ? await resolveIntentRuntimeBindingV1(candidate)
     : null
@@ -566,14 +628,19 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
     return { snapshot, event, candidate, receiptHash: snapshot.projection.terminalReceiptHash ?? fail(new SfProjectCopyText("/source_f49bf860ce9983c518553087",'已采用运行缺少终验回执')) }
   }
   const prior = await findPersistedCandidateRuntimeEventV1(candidate, intentBinding)
-  if (!adopted && !prior) {
+  const unfinishedChoice = input.authority && intentBinding?.narrativeChoiceKey &&
+    await db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).toArray().then(events => {
+      const predecessor = findAdventureCandidateBridgePredecessor(candidate, intentBinding.narrativeChoiceKey!, events)
+      return predecessor != null && !events.some(event => event.sequence > predecessor.sequence)
+    })
+  if (!adopted && !prior && !unfinishedChoice) {
     try {
       await assertAdventureRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
     } catch (error) {
       snapshot = await append(input.scope, snapshot, 'candidate.staled', {
         stepId: ADVENTURE_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash,
         reason: error instanceof Error ? error.message.slice(0, 1_000) : 'runtime-input-stale',
-      })
+      }, input.authority?.assertRunCommit)
       throw Object.assign(error instanceof Error ? error : new SfProjectCopyError("/source_8fc5ae1c0d75d8018c0b0510", '运行时候选已过期'), { snapshot })
     }
   }
@@ -583,15 +650,19 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
           sessionId: candidate.productRuntimeSessionId,
           choiceKey: intentBinding.narrativeChoiceKey,
           commandId: candidate.commandId!,
-        })
+        }, input.authority && { ...input.authority, baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash })
       : await commitAdventureAction({
           sessionId: candidate.productRuntimeSessionId, commandId: candidate.commandId!,
           baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash,
           actionKey: candidate.actionKey,
-        })
+        }, input.authority)
     : null)
   let version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (!adopted) {
+    if (input.authority) {
+      const through = event ? await readAdventureCommandThroughSequenceV1(event) : candidate.baseSequence
+      if (version.sequence !== through || (!event && version.stateHash !== candidate.stateHash)) fail('存档已超过候选采用事件的准确边界')
+    }
     const adoptionHash = await hashCanonicalValue({
       candidateHash: candidate.candidateHash, commandId: candidate.commandId,
       eventId: event?.id ?? null, resultingSequence: version.sequence,
@@ -600,6 +671,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
     snapshot = await appendRuntimeCandidateAdoptedV1({
       scope: input.scope, runId: snapshot.run.id,
       expectedLastSequence: snapshot.projection.lastSequence,
+      assertCommitAuthority: input.authority?.assertRunCommit,
       payload: {
         stepId: ADVENTURE_RUNTIME_STEP_ID_V1, candidateHash: candidate.candidateHash,
         adoptionHash, commandIds: event?.commandId ? [event.commandId] : [],
@@ -615,12 +687,12 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
   if (!snapshot.events.some(item => item.type === 'step.succeeded' && item.payload.stepId === ADVENTURE_RUNTIME_STEP_ID_V1)) {
     snapshot = await append(input.scope, snapshot, 'step.succeeded', {
       stepId: ADVENTURE_RUNTIME_STEP_ID_V1, attempt: 1, outputHash: adopted.payload.adoptionHash,
-    })
+    }, input.authority?.assertRunCommit)
   }
   if (!snapshot.events.some(item => item.type === 'verification.started')) {
     snapshot = await append(input.scope, snapshot, 'verification.started', {
       verifierSetVersion: ADVENTURE_RUNTIME_VERIFIER_SET_V1,
-    })
+    }, input.authority?.assertRunCommit)
   }
   version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (version.sequence !== adopted.payload.resultingSequence) fail(new SfProjectCopyText("/source_084e592890e46f15b7e4e175",'采用后 SIM 状态已继续推进，拒绝签发过期回执'))
@@ -637,7 +709,7 @@ export async function adoptAdventureRuntimeCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.authority?.assertRunCommit)
   return { snapshot, event, receiptHash: receipt.receiptHash, candidate }
 }
 
@@ -645,13 +717,16 @@ export async function cancelAdventureRuntimeRunV1(input: {
   scope: WorkspaceScope
   runId: number
   expectedProductRuntimeSessionId?: number
+  expectedLastSequence?: number
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
   reason?: string
 }) {
   const snapshot = await readInstanceAgentRunV1(input.scope, input.runId)
   if (input.expectedProductRuntimeSessionId != null
     && snapshot.run.productRuntimeSessionId !== input.expectedProductRuntimeSessionId) fail(new SfProjectCopyText("/source_58d4035739828e2536afc44f",'运行不属于当前存档'))
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail('作者确认的运行序号已变化')
   if (['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) return snapshot
   return append(input.scope, snapshot, 'run.cancelled', {
     reason: input.reason?.trim().slice(0, 1_000) || 'runtime-generation-cancelled',
-  })
+  }, input.assertCommitAuthority)
 }

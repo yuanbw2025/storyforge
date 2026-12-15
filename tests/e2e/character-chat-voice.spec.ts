@@ -1,6 +1,6 @@
 import {test, expect, type Page} from '@playwright/test'
 
-import {installChatVoiceFixture, type VoiceWindow} from './helpers/character-chat-voice'
+import {installChatVoiceFixture, seedChatVoiceRuntime, type VoiceWindow} from './helpers/character-chat-voice'
 
 async function prepare(page: Page) {
   await installChatVoiceFixture(page)
@@ -12,22 +12,7 @@ async function prepare(page: Page) {
   await page.route('https://chat-voice.invalid/**', async route => {externalCalls++; await route.abort()})
   await page.route('**/local-codex/v1/requests', async route => {if (route.request().method() === 'POST') {externalCalls++; await route.abort()} else await route.continue()})
   await page.goto('./chat/library')
-  const f = await page.evaluate(async () => {
-    const load = new Function('p', 'return import(p)'), helpers = await load('/storyforge/tests/helpers/chat-narrative-fixture.ts')
-    const api = await load('/storyforge/src/lib/character-interaction/runtime-api.ts'), harness = await load('/storyforge/src/lib/character-interaction/harness.ts')
-    const f = await helpers.seedChatNarrativeRuntimeFixture(), v = await api.readProductRuntimeStateVersion(f.sessionId)
-    await api.requestChatNarrativeTrigger({sessionId: f.sessionId, commandId: 'voice.opening', baseSequence: v.sequence, baseStateHash: v.stateHash,
-      kind: 'scene-start', sourceEventSequence: f.sceneSequence, direction: {actorKey: 'guard', actionLimit: 1}})
-    let expressionAndReviewCalls = 0
-    const candidate = await harness.generateInteractionRuntimeCandidateV1({scope: f.scope, productRuntimeSessionId: f.sessionId, participantKey: 'guard',
-      skillId: 'character.chat-narrative-action', objective: 'Voice UI engineering fixture; not narrative quality evidence',
-      runAI: (await load('/storyforge/tests/helpers/chat-narrative-fixture.ts')).withChatActionChoiceFixture(async () => {expressionAndReviewCalls++; return JSON.stringify({kind: 'speak', text: '雨还没停，我先看看门边的告示。', goalKey: 'find-seal', evidenceFactKeys: ['lost'], audienceKeys: ['guard', 'player'], waitingForPlayer: false,
-        newFacts: [], disclosures: [], threadUpdates: [], goalStatus: null})}),
-      runReviewAI: async () => {expressionAndReviewCalls++; return JSON.stringify(helpers.chatActionReviewOutputFixture())}})
-    await harness.adoptInteractionRuntimeCandidateV1({scope: f.scope, runId: candidate.snapshot.run.id})
-    const {db} = await load('/storyforge/src/lib/db/schema.ts')
-    return {...f, expressionAndReviewCalls, state: JSON.stringify(await api.readProductRuntimeState(f.sessionId)), worlds: JSON.stringify(await db.worldReleases.toArray())}
-  })
+  const f = await seedChatVoiceRuntime(page)
   await page.goto(`./chat/play?project=${f.scope.projectId}&work=${f.scope.workId}&session=${f.sessionId}`)
   await expect(page.getByRole('button', {name: '朗读', exact: true})).toBeEnabled()
   expect(f.expressionAndReviewCalls).toBe(2)

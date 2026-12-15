@@ -6,14 +6,16 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
  * touch World-owned rows, while deleting a World requires explicit confirmation
  * before removing its Works and all dependent content.
  */
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../registry/project-tables'
-import { transactionTablesFor, cascadeDeleteProject } from '../registry/lifecycle'
+import { transactionTablesFor, cascadeDeleteProject, type WorkspaceDeletionBoundaryV1 } from '../registry/lifecycle'
 import { resolveWorkspaceOwnership, resolveWorldAuthoringOwnershipV1 } from './ownership'
 import { markAndSweepAgentRunArtifactsV1 } from '../memory/artifact-retention-store'
-import { remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
-import { clearRegisteredArrayReferences, registeredArrayReferencesTo } from '../registry/array-references'
+import { previewNarrativeReferenceRemovalV1, remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
+import { clearRegisteredArrayReferences, registeredArrayReferencesTo, visitRegisteredArrayReferenceRemovalV1 } from '../registry/array-references'
 import type { Work } from '../types'
+import { clearProjectFolderHandle } from '../storage/folder-handle-store'
 
 function ownerField(spec: typeof PROJECT_TABLES[number]): { owner: 'world' | 'work'; field: string } | null {
   const locator = spec.domainOwner?.locator
@@ -45,28 +47,78 @@ async function keysReferencingField(
 export async function cascadeRegisteredReferences(
   sourceTableName: string,
   sourceId: number,
-  visited = new Set<string>(),
+  transaction?: Transaction,
+): Promise<void> {
+  await walkRegisteredReferenceRemoval(sourceTableName, sourceId, new Set(), undefined, transaction)
+}
+
+type ReferenceAffectedRow = {
+  table: string
+  key: number
+  row: Record<string, unknown>
+  action: 'detach' | 'delete'
+  fields: string[]
+  fieldsSetNull: string[]
+}
+
+export async function previewRegisteredReferenceCascade(sourceTableName: string, sourceId: number, transaction?: Transaction): Promise<ReferenceAffectedRow[]> {
+  const changes = new Map<string, ReferenceAffectedRow>()
+  await walkRegisteredReferenceRemoval(sourceTableName, sourceId, new Set(), change => {
+    const id = `${change.table}:${change.key}`
+    const prior = changes.get(id)
+    if (!prior || change.action === 'delete') changes.set(id, change)
+    else if (prior.action === 'detach') {
+      prior.fields = [...new Set([...prior.fields, ...change.fields])].sort()
+      prior.fieldsSetNull = [...new Set([...prior.fieldsSetNull, ...change.fieldsSetNull])].sort()
+    }
+  }, transaction)
+  changes.delete(`${sourceTableName}:${sourceId}`)
+  return [...changes.values()].sort((left, right) => left.table.localeCompare(right.table) || left.key - right.key)
+}
+
+async function walkRegisteredReferenceRemoval(sourceTableName: string, sourceId: number, visited: Set<string>,
+  preview?: (change: ReferenceAffectedRow) => void,
+  transaction?: Transaction,
 ): Promise<void> {
   const visitKey = `${sourceTableName}:${sourceId}`
   if (visited.has(visitKey)) return
   visited.add(visitKey)
   const source = REGISTRY_BY_NAME.get(sourceTableName)
   if (!source) throw ((sfErrorP03) => new SfProjectCopyError("/source_0ea8b786768bdbf9e996d379", `[workspace-lifecycle] 未登记表 ${sfErrorP03}`, {p0: sfErrorP03}))(`${(sourceTableName)}`)
-  if (registeredArrayReferencesTo(sourceTableName).length) await clearRegisteredArrayReferences(sourceTableName, sourceId)
-  await remapNarrativeDomainReferencesV1({ table: sourceTableName, fromId: sourceId })
+  if (preview) {
+    await visitRegisteredArrayReferenceRemovalV1(sourceTableName, sourceId, ({ table, key, row, patch }) => {
+      preview({ table, key, row, action: 'detach', fields: Object.keys(patch).sort(), fieldsSetNull: Object.keys(patch).filter(field => patch[field] === null).sort() })
+    }, transaction)
+    for (const { table, row, patch } of await previewNarrativeReferenceRemovalV1({ table: sourceTableName, fromId: sourceId }, transaction)) {
+      preview({ table, key: row.id as number, row, action: 'detach', fields: Object.keys(patch).sort(), fieldsSetNull: [] })
+    }
+  } else {
+    if (registeredArrayReferencesTo(sourceTableName).length) await clearRegisteredArrayReferences(sourceTableName, sourceId, transaction)
+    await remapNarrativeDomainReferencesV1({ table: sourceTableName, fromId: sourceId }, transaction)
+  }
   for (const ref of source.refs ?? []) {
     if (ref.kind !== 'simple' || ref.onDelete === 'keep') continue
     const target = parseSimpleTarget(ref.target)
     if (!target) throw ((sfErrorP02, sfErrorP1) => new SfProjectCopyError("/source_2eec6d88607cb91b8389a076", `[workspace-lifecycle] 无效引用 ${sfErrorP02} -> ${sfErrorP1}`, {p0: sfErrorP02, p1: sfErrorP1}))(`${(sourceTableName)}`, `${(ref.target)}`)
     const targetSpec = REGISTRY_BY_NAME.get(target.tableName)
     if (!targetSpec) throw ((sfErrorP0) => new SfProjectCopyError("/source_ae32a380574d738f657adb71", `[workspace-lifecycle] 引用目标未登记 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(target.tableName)}`)
-    const keys = await keysReferencingField(targetSpec.table, target.field, sourceId)
+    const table = transaction ? transaction.table(targetSpec.name) : targetSpec.table
+    const keys = await keysReferencingField(table, target.field, sourceId)
     for (const key of keys) {
+      if (preview) {
+        const row = await table.get(key)
+        if (!row) continue
+        const detaches = ref.onDelete === 'setNull'
+        preview({ table: target.tableName, key, row, action: detaches ? 'detach' : 'delete',
+          fields: detaches ? [target.field] : [], fieldsSetNull: detaches ? [target.field] : [] })
+        if (!detaches) await walkRegisteredReferenceRemoval(target.tableName, key, visited, preview, transaction)
+        continue
+      }
       if (ref.onDelete === 'setNull') {
-        await targetSpec.table.update(key, { [target.field]: null })
+        await table.update(key, { [target.field]: null })
       } else {
-        await cascadeRegisteredReferences(target.tableName, key, visited)
-        await targetSpec.table.delete(key)
+        await walkRegisteredReferenceRemoval(target.tableName, key, visited, undefined, transaction)
+        await table.delete(key)
       }
     }
   }
@@ -95,26 +147,28 @@ async function deleteOwnerRows(owner: 'world' | 'work', ownerId: number): Promis
   }
 }
 
-export async function deleteWork(workId: number, options?: { expected: Work }): Promise<void> {
+export async function deleteWork(workId: number, options?: { expected?: Work; boundary?: WorkspaceDeletionBoundaryV1 }): Promise<void> {
   const work = await db.works.get(workId)
   if (!work) {
-    if (options?.expected) throw new SfProjectCopyError("/source_132cf567026805c4dfa87c3e", '作品已变化或删除，请刷新作品库后重新确认。')
+    if (options?.expected || options?.boundary) throw new SfProjectCopyError("/source_132cf567026805c4dfa87c3e", '作品已变化或删除，请刷新作品库后重新确认。')
     return
   }
   await resolveWorkspaceOwnership(work.projectId)
-  await db.transaction('rw', transactionTablesFor('deleteProject'), async () => {
+  const boundary = options?.boundary
+  await db.transaction('rw', [...transactionTablesFor('deleteProject'), ...(boundary?.tables ?? [])], async transaction => {
     const current = await db.works.get(workId)
     const expected = options?.expected
     if (!current || (expected && (expected.id !== workId || current.projectId !== expected.projectId
-      || current.worldId !== expected.worldId || current.kind !== expected.kind || current.updatedAt !== expected.updatedAt))) {
+      || current.worldId !== expected.worldId || current.code !== expected.code || current.kind !== expected.kind || current.updatedAt !== expected.updatedAt))) {
       throw new SfProjectCopyError("/source_132cf567026805c4dfa87c3e", '作品已变化或删除，请刷新作品库后重新确认。')
     }
+    if (boundary) await boundary.assertBefore(transaction)
     await cascadeRegisteredReferences('works', workId)
     await deleteOwnerRows('work', workId)
     await db.works.delete(workId)
     const project = await db.projects.get(work.projectId)
     if (project?.activeWorkId === workId) {
-      const replacement = await db.works.where('worldId').equals(work.worldId).sortBy('updatedAt')
+      const replacement = await db.works.where('worldId').equals(work.worldId).and(row => row.projectId === work.projectId).sortBy('updatedAt')
       const nextWork = replacement[replacement.length - 1]
       const world = await db.worlds.get(work.worldId)
       if (!world) throw new SfProjectCopyError("/source_b25dfa35e7c22aeb024b16ad", '[workspace-lifecycle] Work 的语义作用域根在删除过程中丢失')
@@ -124,6 +178,7 @@ export async function deleteWork(workId: number, options?: { expected: Work }): 
         updatedAt: Date.now(),
       })
     }
+    if (boundary) await boundary.recordAfter(transaction)
   })
   await markAndSweepAgentRunArtifactsV1(work.projectId)
 }
@@ -169,8 +224,14 @@ export async function deleteWorld(worldId: number, options: { confirm: boolean }
   await markAndSweepAgentRunArtifactsV1(world.projectId)
 }
 
-export async function deleteWorkspace(projectId: number): Promise<void> {
-  await cascadeDeleteProject(projectId)
+export async function deleteWorkspace(projectId: number, boundary?: WorkspaceDeletionBoundaryV1): Promise<void> {
+  const project = await db.projects.get(projectId)
+  await cascadeDeleteProject(projectId, boundary)
+  if (project) {
+    await clearProjectFolderHandle(project).catch(error => {
+      console.warn('[project-storage] 删除项目后清理文件夹关联失败', error)
+    })
+  }
 }
 
 export function registeredOwnerField(tableName: string): { owner: 'world' | 'work'; field: string } | null {

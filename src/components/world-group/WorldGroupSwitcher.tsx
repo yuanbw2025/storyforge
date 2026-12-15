@@ -10,14 +10,19 @@ import { useState, useRef, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
+import { registerMountedWorldGroupPicker } from '../../lib/workspace/mounted-world-group-picker'
 
 export default function WorldGroupSwitcher() {
   const { lang } = useTranslation(), t = worldGroupTranslator(lang)
-  const { groups, activeGroupId, setActiveGroup } = useWorldGroupStore()
+  const { groups, activeGroupId, setActiveGroup, loadedScope, loading } = useWorldGroupStore()
   const [open, setOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
   const [switchError, setSwitchError] = useState<WorldGroupIssue | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const pickerReady = !loading && groups.length > 1
+  useEffect(() => {
+    if (pickerReady && loadedScope && ref.current) return registerMountedWorldGroupPicker(loadedScope, ref.current)
+  }, [loadedScope, pickerReady])
 
   // 点击外部关闭
   useEffect(() => {
@@ -52,9 +57,10 @@ export default function WorldGroupSwitcher() {
   }
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} data-world-group-picker="">
       <button
         onClick={() => setOpen(v => !v)}
+        aria-expanded={open}
         className="flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-lg border border-border bg-bg-base text-text-secondary hover:border-accent/50 hover:text-text-primary transition-colors"
       >
         <span>{active?.icon || '🌐'}</span>

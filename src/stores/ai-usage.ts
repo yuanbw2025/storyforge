@@ -2,8 +2,7 @@
  * AI 消耗统计 store — 读取 aiUsageLog 持久化记录
  */
 import { create } from 'zustand'
-import { db } from '../lib/db/schema'
-import type { AIUsageEntry } from '../lib/ai/usage-log'
+import { clearAIUsageEntries, readAIUsageEntries, type AIUsageEntry } from '../lib/ai/usage-log'
 
 interface AIUsageStore {
   entries: AIUsageEntry[]
@@ -19,8 +18,7 @@ export const useAIUsageStore = create<AIUsageStore>((set) => ({
   loadAll: async (projectId) => {
     set({ loading: true })
     try {
-      const all = await db.aiUsageLog.orderBy('timestamp').reverse().toArray()
-      const entries = projectId == null ? all : all.filter(e => e.projectId === projectId)
+      const entries = await readAIUsageEntries({ projectId })
       set({ entries, loading: false })
     } catch (err) {
       console.error('[AIUsage] loadAll 失败:', err)
@@ -29,12 +27,7 @@ export const useAIUsageStore = create<AIUsageStore>((set) => ({
   },
 
   clearAll: async (projectId) => {
-    if (projectId == null) {
-      await db.aiUsageLog.clear()
-    } else {
-      const ids = (await db.aiUsageLog.where('projectId').equals(projectId).toArray()).map(e => e.id!).filter(Boolean)
-      await db.aiUsageLog.bulkDelete(ids)
-    }
+    await clearAIUsageEntries(projectId)
     set({ entries: [] })
   },
 }))

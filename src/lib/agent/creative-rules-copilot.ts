@@ -1,11 +1,13 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { useAIConfigStore } from '../../stores/ai-config'
+import type { Transaction } from 'dexie'
 import { usePromptStore } from '../../stores/prompt'
 import { appendLanguageOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
 import type { LangCode } from '../../i18n/catalog'
 import { outlineRulesGenerationTranslator, outlineRulesInputGuidance, explicitCreativeRuleFieldFromRequestV1, type OutlineRulesGenerationKey } from '../../i18n/outline-rules-generation'
 import { captureOutlineRulesPromptV1, prepareCapturedOutlineRulesPromptV1, freezeOutlineRulesPromptV1, outlineRulesDispatchGuardV1, type OutlineRulesPromptRuntimeV1 } from './outline-rules-prompt'
 import type { PromptExecutionOptionsV1, PromptExecutionEvidenceV1 } from './prompt-execution'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { renderPrompt } from '../ai/prompt-engine'
 import { db } from '../db/schema'
 import type {
@@ -20,6 +22,7 @@ import type { AdoptResult, AssembleContextResult } from '../registry/types'
 import type { AIConfig, ChatMessage, CreativeRules, WorkspaceScope } from '../types'
 import {
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScope,
   scopeTransactionTables,
@@ -88,6 +91,7 @@ export interface PreparedCreativeRulesCopilotV1 {
   promptExecutionEvidence?: PromptExecutionEvidenceV1
   node: GenerationNode<CreativeRulesCopilotInputV1, CreativeRulesCopilotCandidateV1, AdoptResult>
   prepared: PreparedGenerationNode
+  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
   input: CreativeRulesCopilotInputV1
   contextSources: string[]
   contextEvidence: AgentContextEvidence
@@ -98,7 +102,7 @@ export interface PreparedCreativeRulesCopilotV1 {
 }
 
 interface CreativeRulesCopilotDependenciesV1 {
-  runAI?: (messages: ChatMessage[]) => Promise<string>
+  runAI?: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
   readCurrent?: () => Promise<CreativeRulesCopilotSnapshotV1>
   adoptOutput?: (candidate: CreativeRulesCopilotCandidateV1) => Promise<AdoptResult>
 }
@@ -145,10 +149,17 @@ function snapshotOf(row: CreativeRules | null): CreativeRulesCopilotSnapshotV1 {
 async function readSnapshot(
   projectId: number,
   scope?: WorkspaceScope,
+  transaction?: Transaction,
 ): Promise<CreativeRulesCopilotSnapshotV1> {
   const resolved = scope ?? await resolveReadScopeLike(projectId)
-  const row = (await readOwnedRows<CreativeRules>(resolved, 'creativeRules', { owner: 'work' }))[0] ?? null
-  return snapshotOf(row)
+  const rows = transaction ? await readWorkContentRevisionRowsInTransactionV1<CreativeRules>(transaction, resolved, 'creativeRules', { owner: 'work' })
+    : await readOwnedRows<CreativeRules>(resolved, 'creativeRules', { owner: 'work' })
+  if (rows.length > 1) throw new Error('创作规则记录不唯一，请核对原作品。')
+  return snapshotOf(rows[0] ?? null)
+}
+
+export async function assertCreativeRulesCandidateSourceV1(scope: WorkspaceScope, expected: CreativeRulesCopilotSnapshotV1, transaction?: Transaction) {
+  if ((await readSnapshot(scope.projectId, scope, transaction)).serialized !== expected.serialized) throw new CreativeRulesCopilotStaleError()
 }
 
 function assertAuthorRequest(value: string): string {
@@ -268,37 +279,22 @@ async function adoptCandidate(input: {
   snapshot: CreativeRulesCopilotSnapshotV1
   targetField: CreativeRulesField
   candidate: CreativeRulesCopilotCandidateV1
+  transaction?: Transaction
 }): Promise<AdoptResult> {
-  const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
-  return db.transaction(
-    'rw',
-    scopeTransactionTables(db.creativeRules, db.temporalFacts),
-    async () => {
-      const current = await readSnapshot(input.projectId, scope)
-      if (current.serialized !== input.snapshot.serialized) throw new CreativeRulesCopilotStaleError()
-      const issues = candidateIssues(input.candidate, {
-        targetField: input.targetField,
-        snapshot: current,
-      })
-      if (issues.length) throw new OutlineRulesCopilotGateErrorV1(issues)
-      const result = await adopt({
-        projectId: input.projectId,
-        scope,
-        target: 'creativeRules',
-        mode: 'replace',
-        data: { [input.targetField]: input.candidate.value },
-      })
-      if (
-        result.written.length !== 1
-        || result.unknown.length
-        || result.typeErrors.length
-        || result.fkErrors.length
-        || result.skipped.length
-        || !result.written[0]?.fields.includes(input.targetField)
-      ) throw new OutlineRulesCopilotErrorV1('rulesWrite')
-      return result
-    },
-  )
+  const scope = await resolveScope({ projectId: input.projectId, scope: input.scope }, input.transaction)
+  const commit = async (transaction: Transaction) => {
+    const current = await readSnapshot(input.projectId, scope, transaction)
+    if (current.serialized !== input.snapshot.serialized) throw new CreativeRulesCopilotStaleError()
+    const issues = candidateIssues(input.candidate, { targetField: input.targetField, snapshot: current })
+    if (issues.length) throw new OutlineRulesCopilotGateErrorV1(issues)
+    const result = await adopt({
+      projectId: input.projectId, scope, target: 'creativeRules', mode: 'replace', data: { [input.targetField]: input.candidate.value },
+    }, { transaction, bindCreativeRulesTransaction: true })
+    if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length
+      || !result.written[0]?.fields.includes(input.targetField)) throw new OutlineRulesCopilotErrorV1('rulesWrite')
+    return result
+  }
+  return input.transaction ? commit(input.transaction) : db.transaction('rw', scopeTransactionTables(db.creativeRules, db.temporalFacts), commit)
 }
 
 export async function adoptRestoredCreativeRulesCandidateV1(input: {
@@ -307,6 +303,7 @@ export async function adoptRestoredCreativeRulesCandidateV1(input: {
   snapshot: CreativeRulesCopilotSnapshotV1
   targetField: CreativeRulesField
   draft: string
+  transaction?: Transaction
 }): Promise<AdoptResult> {
   return adoptCandidate({
     ...input,
@@ -364,7 +361,7 @@ export async function prepareCreativeRulesCopilotV1(
   const routingCategory = input.routingCategory ?? 'agent.world-foundation.creative-rules'
   const config = input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
-    { category: routingCategory },
+    { category: routingCategory, projectId: input.projectId },
   ).config
   const contextProfile = input.contextProfile ?? 'balanced'
   const contextPolicy = resolveAgentContextPolicy(skill.contextTaskKind, contextProfile)
@@ -426,10 +423,11 @@ export async function prepareCreativeRulesCopilotV1(
       ...(targetField === 'systemFictionElements' ? [t('rules_currentElements', { current: snapshot.values.systemFictionElements || t('notSet') })] : [])],
     generationOverrides: input.generationOverrides, defaultTemperature: 0.45,
   }))
-  const node = createCreativeRulesCopilotNodeV1(nodeInput, dependencies)
+  const runRaw = dependencies.runAI ?? createCreativeRulesModelCallV1(nodeInput)
+  const node = createCreativeRulesCopilotNodeV1(nodeInput, { ...dependencies, runAI: runRaw })
   return {
     node,
-    prepared: prepareGenerationNode(node, nodeInput),
+    prepared: prepareGenerationNode(node, nodeInput), runRaw,
     input: nodeInput,
     contextSources: assembled.included,
     contextEvidence,
@@ -441,20 +439,9 @@ export async function prepareCreativeRulesCopilotV1(
   }
 }
 
-export function createCreativeRulesCopilotNodeV1(
-  input: CreativeRulesCopilotInputV1,
-  dependencies: CreativeRulesCopilotDependenciesV1 = {},
-): PreparedCreativeRulesCopilotV1['node'] {
+function createCreativeRulesModelCallV1(input: CreativeRulesCopilotInputV1): NonNullable<CreativeRulesCopilotDependenciesV1['runAI']> {
   const beforeDispatch = outlineRulesDispatchGuardV1('rules.generate', input)
-  const readCurrent = dependencies.readCurrent ?? (() => readSnapshot(input.projectId, input.scope))
-  const adoptOutput = dependencies.adoptOutput ?? (candidate => adoptCandidate({
-    projectId: input.projectId,
-    scope: input.scope,
-    snapshot: input.snapshot,
-    targetField: input.targetField,
-    candidate,
-  }))
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
+  return (messages, result) => chat(messages, input.config, {
     category: input.routingCategory,
     projectId: input.projectId,
     // B20a: only an explicit author limit caps the wire output; without one,
@@ -467,7 +454,20 @@ export function createCreativeRulesCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.45,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal, ...(beforeDispatch ? [{ beforeModelDispatch: beforeDispatch }] as const : [] as const)))
+    ...(result?.beforeModelDispatch && { transportRetryPolicy: 'none' as const }),
+  }, input.signal, withModelDispatchCheckV1(result, beforeDispatch))
+}
+
+export function createCreativeRulesCopilotNodeV1(
+  input: CreativeRulesCopilotInputV1,
+  dependencies: CreativeRulesCopilotDependenciesV1 = {},
+): PreparedCreativeRulesCopilotV1['node'] {
+  const readCurrent = dependencies.readCurrent ?? (() => readSnapshot(input.projectId, input.scope))
+  const adoptOutput = dependencies.adoptOutput ?? (candidate => adoptCandidate({
+    projectId: input.projectId, scope: input.scope, snapshot: input.snapshot, targetField: input.targetField, candidate,
+  }))
+  const beforeDispatch = outlineRulesDispatchGuardV1('rules.generate', input)
+  const runAI = dependencies.runAI ?? createCreativeRulesModelCallV1(input)
   return {
     id: `agent.world-foundation.creative-rules:${input.projectId}:${input.targetField}:${input.snapshot.updatedAt ?? 0}`,
     kind: 'world-foundation.creative-rules',

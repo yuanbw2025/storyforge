@@ -1,26 +1,26 @@
 import { ProjectCopyText as SfForwardedCopy, projectCopyErrorMessage } from "../../i18n/project-copy-value"
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 /** File admission and explicit progress for the author-confirmed import. */
+import Dexie, { type Table, type Transaction } from 'dexie'
 import {
   cancelImportSessionInScopeV1, claimImportedReferenceAnalysisInTransactionV1, importedReferenceAnalysisStartTablesV1, hashImportChunkTextV1, ImportSessionAuthorityError, ImportSessionUnavailableError,
-  readImportSessionAuthorityV1, verifyImportProjectTargetGroupV1, useImportSessionStore,
+  readImportSessionAuthorityInTransactionV1, readImportSessionAuthorityV1, verifyImportProjectTargetGroupV1, useImportSessionStore,
 } from '../../stores/import-session'
 import { useImportStatusStore, type ImportStatusState } from '../../stores/import-status'
 import type { ImportSession } from '../types'
+import { db } from '../db/schema'
+import { scopeTransactionTables } from '../workspace/scope'
 import {
   registerChunkTexts as _registerChunkTexts,
   hasChunkTexts as _hasChunkTexts,
   clearChunkTexts as _clearChunkTexts,
   captureChunkTextReaderV1,
 } from './chunk-text-registry'
-import { applyChunkResult, type ApplyChunkCounts } from './chunk-writer'
-import { createDocumentImportChunkCandidateV1, readDocumentImportChunkEvidenceV1 } from './document-parse-durable'
-import { importedReferenceDataV1, useReferenceStore } from '../../stores/reference'
-import {
-  writeShallowAnalysisFromTechniques,
-  registerRefChunks,
-  runRefAnalysis,
-} from '../reference-analysis/pipeline'
+import { applyChunkResult, importChunkAdoptionTablesV1, refreshImportedChunkStoresV1,
+  type ApplyChunkCounts, type ConfirmedChunkWrites } from './chunk-writer'
+import { createDocumentImportChunkCandidateV1, readDocumentImportChunkEvidenceV1, type DocumentImportParseAuthorityV1 } from './document-parse-durable'
+import { addReferenceInTransactionV1, importedReferenceDataV1, referenceCreationTablesV1, useReferenceStore } from '../../stores/reference'
+import { writeShallowAnalysisFromTechniques, registerRefChunks, runRefAnalysis, type ReferenceAnalysisExecutionGuardV1 } from '../reference-analysis/pipeline'
 import { createReferenceAnalysisRun, listReferenceAnalysisRuns, type ReferenceAnalysisFirstStartGuardV1 } from '../reference-analysis/lifecycle'
 import { runCharacterMerge } from './character-merge'
 
@@ -77,7 +77,10 @@ export async function readPendingDocumentImportV1(input: { sessionId: number; pr
 
 /** An explicit start/continue can submit at most one previously unsent chunk.
  * Pending/unknown/returned attempts are read-only and never replayed. */
-export async function runSession(args: { sessionId: number; projectId: number; signal?: AbortSignal }): Promise<void> {
+export async function runSession(
+  args: { sessionId: number; projectId: number; signal?: AbortSignal },
+  options?: DocumentImportParseAuthorityV1 & { expectedChunkIndex: number },
+): Promise<void> {
   args = { ...args }
   args.signal?.throwIfAborted()
   const { sessionId, projectId } = args
@@ -89,6 +92,8 @@ export async function runSession(args: { sessionId: number; projectId: number; s
   if (session.status === 'cancelled' || session.status === 'done')
     throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_0e37dcf9d90535c578b30202",'已结束的导入不能再次发送模型请求。'))
   const first = session.chunks.find(chunk => chunk.status !== 'done')
+  if (options && first?.index !== options.expectedChunkIndex)
+    throw new ImportSessionAuthorityError('当前分块与已确认的下一块不一致；请重新查看导入。')
   const attach = (phase: 'running' | 'paused' | 'failed' | 'done') => status.attachSession({
     sessionId, filename: session.filename, totalChunks: session.totalChunks, phase,
     finishedChunks: session.chunks.filter(chunk => chunk.status === 'done').length,
@@ -122,7 +127,7 @@ export async function runSession(args: { sessionId: number; projectId: number; s
     attach('running')
     status.setActiveChunk(first.index, 1)
     await createDocumentImportChunkCandidateV1({ ...args, chunkIndex: first.index,
-      signal: controller.signal, sourceText: await source.read(first.index) })
+      signal: controller.signal, sourceText: await source.read(first.index) }, options)
     status.setActiveChunk(null)
     status.setPhase('paused')
     status.pushActivity('success', new SfForwardedCopy('/source_ec0c9632e1168df529b795a0',
@@ -131,6 +136,10 @@ export async function runSession(args: { sessionId: number; projectId: number; s
   } catch (error) {
     if (controller.signal.aborted) {
       if (control.cancelled) await cancelImportSessionInScopeV1(args)
+      else if (useImportStatusStore.getState().sessionId === sessionId) {
+        status.setActiveChunk(null)
+        status.setPhase('paused')
+      }
       return
     }
     const message = projectCopyErrorMessage(error) ?? (error instanceof Error ? error.message : String(error))
@@ -145,18 +154,27 @@ export async function runSession(args: { sessionId: number; projectId: number; s
 
 export const cancelPausedDocumentImportV1 = cancelImportSessionInScopeV1
 
-/**
- * 从一份(已解析完成的) session 落地到「项目参考」+ 跑 13 维统一分析。
- * 解析与落地解耦:导入流程完成解析后调它;"解析一次多次落地"复用路径也调它(零重复解析)。
- * - 浅层:用 merged.writingTechniques 免费落成全书分析行(不调 AI)。
- * - 深层:用 session 的块文本逐块深析(registerRefChunks + runRefAnalysis)。
- */
+export function referenceDocumentReuseTablesV1() {
+  return scopeTransactionTables(db.importSessions, db.worldGroups, ...referenceCreationTablesV1())
+}
+
+interface ReferenceDocumentReuseApprovalV1 {
+  referenceId?: number
+  execution: ReferenceAnalysisExecutionGuardV1
+  transactionTables: readonly Table[]
+  assertCommitAuthority: (transaction: Transaction) => Promise<void>
+  recordReference: (referenceId: number, transaction: Transaction) => Promise<void>
+  recordAnalysis: (referenceId: number, runId: number, transaction: Transaction) => Promise<void>
+}
+
+/** 从已确认的导入落地项目参考，再按原来源生成浅层或深层分析。 */
 export async function applyReferenceFromSession(
   projectId: number,
   session: ImportSession,
   sessionId: number,
   statusStore?: Pick<ImportStatusState, 'pushActivity'>,
   depthOverride?: import('../types').ReferenceAnalysisDepth,
+  approved?: ReferenceDocumentReuseApprovalV1,
 ): Promise<number> {
   const original = await readImportSessionAuthorityV1(sessionId, projectId, session)
   requireConfirmedImport(original)
@@ -169,8 +187,35 @@ export async function applyReferenceFromSession(
   }
   const chunks = depth === 'deep' ? await captureImportSource(original) : null
   await readImportSessionAuthorityV1(sessionId, projectId, original)
-  const refId = await useReferenceStore.getState().addReference(importedReferenceDataV1({ ...original, id: sessionId }, depth), original.targetScope)
-  await analyzeConfirmedReference(refId, { ...original, id: sessionId }, depth, chunks, statusStore)
+  const data = importedReferenceDataV1({ ...original, id: sessionId }, depth)
+  const refId = approved
+    ? await db.transaction('rw', scopeTransactionTables(...referenceDocumentReuseTablesV1(), ...approved.transactionTables), async transaction => {
+      const live = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(sessionId, projectId, original))
+      requireConfirmedImport(live)
+      await Dexie.waitFor(approved.assertCommitAuthority(transaction))
+      const id = approved.referenceId ?? await Dexie.Promise.resolve(addReferenceInTransactionV1(data, { scope: live.targetScope, transaction }))
+      const reference = await transaction.table(db.references.name).get(id)
+      if (!reference || reference.projectId !== live.projectId || reference.workId !== live.targetScope.workId ||
+        reference.importSessionId !== live.id || reference.fileHash !== live.fileHash || reference.analysisDepth !== depth)
+        throw new ImportSessionAuthorityError('该参考与已确认的原导入不一致。')
+      await Dexie.waitFor(approved.recordReference(id, transaction))
+      return id
+    })
+    : await useReferenceStore.getState().addReference(data, original.targetScope)
+  if (approved) await useReferenceStore.getState().loadAll(original.targetScope).catch(() => undefined)
+  if ((await listReferenceAnalysisRuns(refId)).length) return refId
+  await analyzeConfirmedReference(refId, { ...original, id: sessionId }, depth, chunks, statusStore, {
+    transactionTables: [...referenceDocumentReuseTablesV1(), ...approved?.transactionTables ?? []],
+    reusedProjectImport: true,
+    async claimInTransaction(runId) {
+      requireConfirmedImport(await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(sessionId, projectId, original)))
+      const transaction = Dexie.currentTransaction!
+      if (approved) {
+        await Dexie.waitFor(approved.assertCommitAuthority(transaction))
+        await Dexie.Promise.resolve(approved.recordAnalysis(refId, runId, transaction))
+      }
+    },
+  }, approved?.execution)
   return refId
 }
 
@@ -184,7 +229,9 @@ const analyzingReferences = new Set<number>()
 export async function runPublishedReferenceAnalysisV1(
   input: { projectId: number; sessionId: number },
   statusStore?: Pick<ImportStatusState, 'pushActivity'>,
+  approved?: { claimKey: string; execution: ReferenceAnalysisExecutionGuardV1; assertCommitAuthority: (transaction: Transaction) => Promise<void> },
 ): Promise<void> {
+  approved?.execution.signal.throwIfAborted()
   const original = await readImportSessionAuthorityV1(input.sessionId, input.projectId)
   requireConfirmedImport(original)
   const refId = original.publishedReferenceId
@@ -197,10 +244,13 @@ export async function runPublishedReferenceAnalysisV1(
     if ((await listReferenceAnalysisRuns(refId)).length > 0) return
     const chunks = depth === 'deep' ? await captureImportSource(original) : null
     const session = { ...original, id: input.sessionId }
-    await analyzeConfirmedReference(refId, session, depth, chunks, statusStore, {
+    const firstStart: ReferenceAnalysisFirstStartGuardV1 = {
       transactionTables: importedReferenceAnalysisStartTablesV1(),
-      claimInTransaction: () => claimImportedReferenceAnalysisInTransactionV1(session),
-    })
+      claimInTransaction: runId => claimImportedReferenceAnalysisInTransactionV1(session, approved && {
+        runId, claimKey: approved.claimKey, assertCommitAuthority: approved.assertCommitAuthority,
+      }),
+    }
+    await analyzeConfirmedReference(refId, session, depth, chunks, statusStore, firstStart, approved?.execution)
   } finally {
     analyzingReferences.delete(refId)
   }
@@ -211,6 +261,7 @@ async function analyzeConfirmedReference(
   captured: Awaited<ReturnType<typeof captureImportSource>> | null,
   statusStore?: Pick<ImportStatusState, 'pushActivity'>,
   firstStart?: ReferenceAnalysisFirstStartGuardV1,
+  authority?: ReferenceAnalysisExecutionGuardV1,
 ): Promise<void> {
   const verify = () => readImportSessionAuthorityV1(session.id, session.projectId, session)
   await verify()
@@ -219,6 +270,7 @@ async function analyzeConfirmedReference(
     const plan = session.chunks.map(({ index, startChar, endChar, charCount, label }) => ({ index, startChar, endChar, charCount, label }))
     const sourceChunks = []
     for (const { index, startChar, endChar, charCount, label } of captured.lazy ? [] : plan) {
+      authority?.signal.throwIfAborted()
       const text = await captured.read(index)
       if (!text) throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_a8605d4c0d6d2f94f2ae4053",'深层分析需要完整原文件。'))
       sourceChunks.push({ index, startChar, endChar, charCount, label, text })
@@ -228,12 +280,13 @@ async function analyzeConfirmedReference(
       totalChars: session.totalChars, expectedChunks: plan.length,
       sourceKind: 'unknown', usageScope: 'analysis-only',
       rightsNote: getProjectCopy().text('/source_94ba1fc9562773665e8635fe'), rightsConfirmed: false,
+      signal: authority?.signal,
       ...(captured.lazy ? { sourceReader: { chunks: plan, read: captured.read } } : { sourceChunks }),
     }, firstStart)
     if (!captured.lazy) registerRefChunks(run.id!, sourceChunks)
     statusStore?.pushActivity('info', new SfForwardedCopy('/source_e842cb140e3198f6a83d79bb', `开始深层分析（${plan.length} 块）`, { p0: plan.length }))
     await verify()
-    await runRefAnalysis(refId, run.id)
+    await runRefAnalysis(refId, run.id, authority)
   } else {
     await writeShallowAnalysisFromTechniques(refId, session.merged.writingTechniques,
       { filename: session.filename, fileHash: session.fileHash, totalChars: session.totalChars }, firstStart)
@@ -241,17 +294,24 @@ async function analyzeConfirmedReference(
   }
 }
 
-/**
- * 从一份(已解析完成的) session 落地到当前内容库（世界基础/地理/历史/角色/大纲），零重复解析。
- * "解析一次·多次落地"的另一半:用户已解析过对标文(或导入过参考),想把设定搬进设定库时,
- * 直接复用 session.merged 写库,**不再调用解析 AI**(省钱),也不必一个个手填。
- */
+export function projectDocumentReuseTablesV1() {
+  return scopeTransactionTables(db.importSessions, db.worldGroups, ...importChunkAdoptionTablesV1())
+}
+
+interface ProjectDocumentReuseApprovalV1 {
+  transactionTables: readonly Table[]
+  assertCommitAuthority: (transaction: Transaction) => Promise<void>
+  record: (transaction: Transaction, counts: ApplyChunkCounts, writes: ConfirmedChunkWrites) => Promise<void>
+}
+
+/** 把已确认会话的设定、人物与大纲落到目标作品，沿用原解析结果。 */
 export async function applyProjectFromSession(
   projectId: number,
   session: ImportSession,
   worldGroupId: number | null = null,
   statusStore?: Pick<ImportStatusState, 'pushActivity'>,
   explicitReferenceReuse = false,
+  approved?: ProjectDocumentReuseApprovalV1,
 ): Promise<ApplyChunkCounts> {
   if (session.id == null) throw new ImportSessionUnavailableError()
   const original = await readImportSessionAuthorityV1(session.id, projectId, session)
@@ -262,10 +322,22 @@ export async function applyProjectFromSession(
     throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_5c9757243073936ff5511145",'不能将导入结果静默改写到其他世界组。'))
   const group = original.importTarget === 'project' ? original.targetWorldGroupId ?? null : worldGroupId
   await verifyImportProjectTargetGroupV1(original.targetScope, group)
-  const counts = await applyChunkResult(original.targetScope, original.merged, group, async () => {
-    await readImportSessionAuthorityV1(session.id!, projectId, original)
-    await verifyImportProjectTargetGroupV1(original.targetScope, group)
-  })
+  const counts = approved
+    ? await db.transaction('rw', scopeTransactionTables(...projectDocumentReuseTablesV1(), ...approved.transactionTables), async transaction => {
+      const live = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(session.id!, projectId, original))
+      requireConfirmedImport(live)
+      await Dexie.waitFor(verifyImportProjectTargetGroupV1(live.targetScope, group))
+      await Dexie.waitFor(approved.assertCommitAuthority(transaction))
+      const writes: ConfirmedChunkWrites = []
+      const result = await Dexie.Promise.resolve(applyChunkResult(live.targetScope, live.merged, group, undefined, writes))
+      await Dexie.waitFor(approved.record(transaction, result, writes))
+      return result
+    })
+    : await applyChunkResult(original.targetScope, original.merged, group, async () => {
+      await readImportSessionAuthorityV1(session.id!, projectId, original)
+      await verifyImportProjectTargetGroupV1(original.targetScope, group)
+    })
+  if (approved) await Promise.allSettled([refreshImportedChunkStoresV1(original.targetScope, group)])
   await runCharacterMerge({ projectId, sessionId: original.id!, isFinal: true })
   statusStore?.pushActivity('success', new SfForwardedCopy('/source_b8a2d0e129b869a8ed96de04',
     `📥 已灌入设定库：世界观 +${counts.worldviewFields} 字段 · 角色 +${counts.characters} · 大纲 +${counts.outlineNodes}`,

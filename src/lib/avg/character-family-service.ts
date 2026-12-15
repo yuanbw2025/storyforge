@@ -1,7 +1,7 @@
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { WorkspaceScope } from '../types'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
-import { readAvgDraftV1 } from './draft-service'
+import { readAvgDraftV1, type AvgDraftCommitAuthorityV1 } from './draft-service'
 import { readAvgDraftReferenceBytesV1, saveAvgAuthorWorkspaceV1 } from './editor-service'
 import { parseAvgAuthorWorkspaceV1, type AvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { composeAvgCharacterFamilyRequirementsV1, hashAvgCharacterFamilyProposalV1, parseAvgCharacterFamilyBatchV1,
@@ -48,7 +48,7 @@ export async function prepareAvgCharacterFamilyProposalV1(input:{scope:Workspace
  * the existing Brief/start/Skill/choice/stage-adopt path may produce or use it. */
 export async function saveAvgCharacterFamilyBatchDraftV1(input:{scope:WorkspaceScope;expectedDraftRevision:number;proposal:AvgCharacterFamilyProposalV1;
   imageProcessing?:AvgImageProcessingPlan|null;
-  approval:{proposalHash:string;providerInputAllowed:boolean;derivativeUseAllowed:boolean;declaration:string}}){
+  approval:{proposalHash:string;providerInputAllowed:boolean;derivativeUseAllowed:boolean;declaration:string}}, authority?: AvgDraftCommitAuthorityV1){
   const family=parseAvgCharacterFamilyBatchV1({proposal:input.proposal,approval:input.approval})
   const processingSpecified=Object.prototype.hasOwnProperty.call(input,'imageProcessing')
   const processing=processingSpecified?(input.imageProcessing===null?null:parseAvgImageProcessingPlan(input.imageProcessing)):undefined
@@ -62,5 +62,5 @@ export async function saveAvgCharacterFamilyBatchDraftV1(input:{scope:WorkspaceS
     revision:(workspace.mediaBatch?.revision??0)+1,requirements:composeAvgCharacterFamilyRequirementsV1(family.proposal.plan),characterFamily:family,visualReviewPolicy:'author-visual-v1'},next)
   if(processing)assertAvgImageProcessingRequirements(processing,next.mediaBatch.requirements)
   if(processingSpecified){if(processing===null)delete next.imageProcessing;else next.imageProcessing=processing}
-  return saveAvgAuthorWorkspaceV1(input.scope,draft.revision,next)
+  return saveAvgAuthorWorkspaceV1(input.scope,draft.revision,next,authority)
 }

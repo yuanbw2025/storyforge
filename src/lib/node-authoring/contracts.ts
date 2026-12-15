@@ -150,6 +150,12 @@ export interface AuthoringStableRecordRef {
   target?: string
 }
 
+export type AuthoringModelTargetV1 =
+  | { kind: 'outline'; mode: 'volumes' | 'chapters'; parentVolumeId: number | null }
+  | { kind: 'prose'; operation: 'generate' | 'continue'; outlineNodeId: number; chapterId: number | null }
+  | { kind: 'detail'; outlineNodeId: number }
+  | { kind: 'saved-chapter'; chapterId: number }
+
 export interface AuthoringNodeBinding {
   mode: 'live' | 'snapshot' | 'draft'
   ref?: AuthoringStableRecordRef
@@ -243,6 +249,8 @@ export interface AuthoringCandidate {
   output: string
   /** Multiple generations remain grouped under one node so the run record is still portable. */
   variants?: string[]
+  /** Native responses for authorized draft node calls before whitespace normalization. */
+  originalModelResponses?: string[]
   /** CREL evidence is aligned with variants by index when this node uses the creative-reliability pipeline. */
   creativeArtifacts?: CreativeArtifactV1[]
   /** Stable selection for edited variants whose text no longer exactly matches the original output. */
@@ -266,8 +274,8 @@ export interface AuthoringCandidate {
 }
 
 export type AuthoringCandidateDomain =
-  | { kind: 'quality-review'; chapterTitle: string; mode: 'quality' | 'style' | 'readability'; reportHash: string }
-  | { kind: 'quality-revision'; chapterTitle: string; candidateHash: string; reportHash: string }
+  | { kind: 'quality-review'; chapterTitle: string; mode: 'quality' | 'style' | 'readability'; reportHash: string; chapterId?: number; reviewRunId?: number }
+  | { kind: 'quality-revision'; chapterTitle: string; candidateHash: string; reportHash: string; chapterId?: number; revisionRunId?: number }
   | {
       kind: 'worldview-field'
       targetField: string
@@ -285,6 +293,7 @@ export type AuthoringCandidateDomain =
   | {
       kind: 'story-arc'
       snapshot: import('../agent/story-arc-copilot').StoryArcCopilotSnapshot
+      requestKind?: import('../agent/story-arc-copilot').StoryArcRequestKind
       mutation: import('../agent/story-arc-copilot').StoryArcMutationRequestV1
     }
   | {
@@ -301,34 +310,20 @@ export type AuthoringCandidateDomain =
       kind: 'outline'
       mode: 'volumes' | 'chapters'
       parentVolumeId: number | null
-      snapshot: {
-        serialized: string
-        existingTitles: string[]
-        startingOrder: number
-      }
+      snapshot: import('../agent/outline-copilot').OutlineCopilotSnapshot
     }
   | {
       kind: 'detail'
       outlineNodeId: number
       chapterSummary: string
+      contentRevision?: import('../authoring/content-revision').WorkspaceContentRevisionVectorV1
     }
   | {
       kind: 'prose'
       operation: 'generate' | 'continue'
       outlineNodeId: number
-      snapshot: {
+      snapshot: import('../agent/prose-copilot').ProseCopilotSnapshot
         instructionLanguage?: import('../../i18n/prose-authoring-source').ProseInstructionLanguageV1
-        outlineNodeId: number
-        outlineUpdatedAt: number
-        chapterId: number | null
-        chapterUpdatedAt: number | null
-        chapterContentHash: string
-        chapterHadContent: boolean
-        chapterOrder: number
-        perspectiveCharacterId: number | null
-        informationBoundaryHash: string
-        perspectiveFromChapter: boolean
-      }
     }
   | {
       /** FLOW-3D/PROGRESS-1：章节正文后的七域整理候选；正文证据和来源 hash 一并冻结。 */
@@ -337,6 +332,7 @@ export type AuthoringCandidateDomain =
       chapterTitle: string
       sourceTextHash: string
       candidateJson: string
+      originalResponse?: string
     }
   | {
       /** FLOW-3D：事实节点复用 FACT_PREDICATE_REGISTRY 与事实账本扩展。 */
@@ -344,6 +340,7 @@ export type AuthoringCandidateDomain =
       chapterId: number
       sourceTextHash: string
       candidateJson: string
+      originalResponse?: string
     }
 
 export function isAuthoringSemantic(value: unknown): value is AuthoringSemantic {

@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 /** Selection-only durable editing. Display language never replaces a frozen request. */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Check, Expand, Loader2, Minimize2, RefreshCw, Search, Wand2, X } from 'lucide-react'
@@ -34,10 +35,10 @@ interface Props {
   onContentAdopted: (html: string, demotedFacts: number) => void
   disabled?: boolean
 }
-const ACTIONS: { type: SelectionEditActionV1; icon: typeof Wand2 }[] = [
+const ACTIONS = [
   { type: 'polish', icon: Wand2 }, { type: 'expand', icon: Expand },
   { type: 'condense', icon: Minimize2 }, { type: 'rewrite', icon: RefreshCw }, { type: 'check', icon: Search },
-]
+] as const satisfies readonly { type: SelectionEditActionV1; icon: typeof Wand2 }[]
 
 export default function FloatingToolbar({
   scope: requestedScope, projectId, chapterId, worldGroupId, aiConfig, getSelectionSnapshot,
@@ -155,7 +156,8 @@ export default function FloatingToolbar({
       const saved = await persistBeforeGenerate()
       if (!live()) return
       if (!saved) throw new SelectionEditError('saveFailed')
-      const frozen = { ...selection, sourceHtml: saved.html }
+      if (saved.html !== selection.sourceHtml) throw new ProjectCopyError('/source_4f3e43cf100dcf91b26de9b9', '正文已变化，请重新选择需要处理的原文。')
+      const frozen = selection
       const generated = await generateSelectionEditCandidateV1({
         scope, worldGroupId, chapterId, action, selection: frozen, locale,
         previewReplacement: ({ selection: target, outputText }) => {

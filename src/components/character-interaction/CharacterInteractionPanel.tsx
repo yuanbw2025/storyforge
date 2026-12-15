@@ -14,11 +14,12 @@ import ReleaseStartCard from './ReleaseStartCard'
 import ExperiencePackages from './ExperiencePackages'
 import ReleaseUpgrade from './ReleaseUpgrade'
 import MemoryPanel from './MemoryPanel'
-import {chatInquiryRepliesV1} from '../../lib/character-interaction/narrative-inquiry'
+import {projectChatPlayerMessages} from '../../lib/character-interaction/player-messages'
+import {registerMountedChatVoice, type MountedChatVoice} from '../../lib/character-interaction/mounted-voice'
 import CommitmentPanel from './CommitmentPanel'
 import RelationshipPanel from './RelationshipPanel'
 import type {ChatSchedulingModeV1} from '../../lib/character-interaction/narrative-scheduling'
-import { useEffect, useMemo, useState, useRef, useId } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, useRef, useId } from 'react'
 import {
   Bot,
   GitBranch,
@@ -49,7 +50,7 @@ import { useAIConfigStore } from '../../stores/ai-config'
 import { useCharacterInteractionPlayerStore } from '../../stores/character-interaction-player'
 import {useChatComposerDraft} from './useChatComposerDraft'
 import {useChatSessionNavigation} from './useChatSessionNavigation'
-import {CHAT_COMPOSER_MAX_CHARACTERS} from '../../lib/character-interaction/composer-draft-contract'
+import {CHAT_COMPOSER_MAX_CHARACTERS, ChatComposerConflictError} from '../../lib/character-interaction/composer-draft-contract'
 import {chatNextActionLimitV1} from '../../lib/character-interaction/narrative-pacing'
 
 export default function CharacterInteractionPanel(props: {
@@ -74,6 +75,8 @@ export default function CharacterInteractionPanel(props: {
   const [mediaOpen, setMediaOpen] = useState(false)
   const mediaPanelId = useId()
   const messageList = useRef<HTMLDivElement>(null)
+  const playerRoot = useRef<HTMLDivElement>(null)
+  const voicePanel = useRef<Omit<MountedChatVoice, 'target'> | undefined>(undefined)
   const readingSession = useRef<number | null>(null)
   const followsLatest = useRef(true)
   const [unseenMessages, setUnseenMessages] = useState(false)
@@ -96,16 +99,7 @@ export default function CharacterInteractionPanel(props: {
   const interaction = store.runtimeState.interaction
   const scene = interaction?.activeScene ?? null
   const media = useChatMedia({scope: props.workspaceScope, session: selected, interaction: interaction ?? null, busy: store.busy, enabled: !store.loading && props.view !== 'memory' && props.view !== 'history'})
-  const visibleMessages = useMemo(() => {
-    if (!interaction) return []
-    const messages = interaction.messages.filter(item => item.supersededBySequence == null && (item.role === 'player' || item.audienceKeys == null || item.audienceKeys.includes(interaction.playerKey)))
-      .map(item => ({...item, inquiryReply: false}))
-    const replies = (interaction.chatNarrative ? chatInquiryRepliesV1(interaction.chatNarrative, interaction.playerKey) : []).map(reply => ({
-      messageId: `inquiry:${reply.sequence}`, eventSequence: reply.sequence, role: 'character' as const, speakerKey: reply.respondentName, text: reply.answerText,
-      audienceKeys: [interaction.playerKey], replyToSequence: reply.questionSequence, supersededBySequence: null, inquiryReply: true,
-    }))
-    return [...messages, ...replies].sort((a, b) => a.eventSequence - b.eventSequence)
-  }, [interaction])
+  const visibleMessages = useMemo(() => interaction ? projectChatPlayerMessages(interaction) : [], [interaction])
   const lastVisibleSequence = visibleMessages[visibleMessages.length - 1]?.eventSequence
   const jumpToLatest = () => {
     if (messageList.current) messageList.current.scrollTop = messageList.current.scrollHeight
@@ -137,21 +131,63 @@ export default function CharacterInteractionPanel(props: {
   const memoryConfig = resolveRequestConfig(config, {category: 'runtime.character.interaction-memory-curator'}).config
   const reviewConfig = (id: number) => store.pendingMemoryReviewRunIds.includes(id) ? memoryConfig : store.narrativeOptionRunIds.includes(id) ? optionsConfig : store.pendingActionReviewRunIds.includes(id) ? resolved.config : situationConfig
   const generationActive = store.generatingRunId != null
+  const [boundProject, boundWorld, boundWork] = [props.workspaceScope?.projectId, props.workspaceScope?.worldId, props.workspaceScope?.workId]
+  const selectedId = selected?.id
+  const sourceHash = selected?.runtimeSourceHash
+  const voiceEnabled = !!selected && boundProject != null && selected.projectId === boundProject && selected.workId === boundWork
+    && selected.worldId === boundWorld && !store.loading && props.view !== 'memory' && props.view !== 'history'
+  const canAddTranscript = Boolean(scene) && !audienceUnavailable && !composer.loading && !composer.sending && !composer.reviewedWrite && !composer.error
+  const appendTranscript = (text: string, transcript: string) => {
+    const combined = text ? `${text}\n${transcript}` : transcript
+    return combined.length <= CHAT_COMPOSER_MAX_CHARACTERS ? combined : undefined
+  }
   const voice = useChatVoice({
     ownerKey: JSON.stringify({scope: props.workspaceScope, sessionId: selected?.id, sourceHash: selected?.runtimeSourceHash, audience: composer.audienceKeys ?? null,
       sceneId: scene?.sceneId, location: scene?.location, participants: scene?.activeParticipantKeys}),
     voiceScopeKey: selected?.runtimeSourceHash ?? '', playerKey: interaction?.playerKey ?? 'player', messages: visibleMessages,
-    enabled: !!selected && !!props.workspaceScope && selected.projectId === props.workspaceScope.projectId && selected.workId === props.workspaceScope.workId
-      && selected.worldId === props.workspaceScope.worldId && !store.loading && props.view !== 'memory' && props.view !== 'history',
+    enabled: voiceEnabled,
     busy: store.busy || composer.loading || composer.sending,
     onConfirmTranscript: text => {
-      if (!scene || audienceUnavailable || composer.loading || composer.sending || composer.error) return false
-      const combined = message ? `${message}\n${text}` : text
-      if (combined.length > CHAT_COMPOSER_MAX_CHARACTERS) return false
+      if (!canAddTranscript) return false
+      const combined = appendTranscript(message, text)
+      if (combined === undefined) return false
       composer.change(combined)
       return true
     },
   })
+  useLayoutEffect(() => {
+    voicePanel.current = voiceEnabled ? {
+      controls: () => voice.native,
+      runtimeSequence: () => store.runtimeState.lastSequence,
+      readDraft: () => canAddTranscript ? composer.inspectReviewedDraft() : undefined,
+      async confirmDraft(text, expectedRevision, host) {
+        const base = canAddTranscript ? composer.inspectReviewedDraft() : undefined
+        if (!base || base.revision !== expectedRevision || voice.native.capture()?.transcript !== text) throw new ChatComposerConflictError(null)
+        const combined = appendTranscript(base.text, text)
+        if (combined === undefined) throw new SfProjectCopyError('/source_d601f8ba781e6001efb885fc', '转写加入后超过输入框的文字上限。')
+        const saved = await composer.saveReviewedDraft(combined, expectedRevision, host)
+        voice.native.discard(text)
+        return saved
+      },
+    } : undefined
+  })
+  useLayoutEffect(() => {
+    if (selectedId == null || !sourceHash || boundProject == null || boundWorld == null || boundWork == null) return
+    return registerMountedChatVoice({
+      target: {scope: {projectId: boundProject, worldId: boundWorld, workId: boundWork}, sessionId: selectedId, runtimeSourceHash: sourceHash},
+      controls() {
+        const root = playerRoot.current
+        return root && !document.hidden && root.getClientRects().length && getComputedStyle(root).visibility === 'visible'
+          ? voicePanel.current?.controls() : undefined
+      },
+      runtimeSequence: () => voicePanel.current?.runtimeSequence(),
+      readDraft: () => voicePanel.current?.readDraft(),
+      async confirmDraft(text, expectedRevision, host) {
+        if (!voicePanel.current) throw new ChatComposerConflictError(null)
+        return voicePanel.current.confirmDraft(text, expectedRevision, host)
+      },
+    })
+  }, [boundProject, boundWorld, boundWork, selectedId, sourceHash])
   const error = localError || projectUiMessageText(store.error, lang)
 
   const run = async (action: () => Promise<void>) => {
@@ -181,7 +217,7 @@ export default function CharacterInteractionPanel(props: {
     return <div className="product-runtime-empty"><ShieldCheck className="h-8 w-8" /><h2><SfProjectMessage id="/source_6114c88fc1072e67a1932e84" /></h2><p><SfProjectMessage id="/source_b01afc916174b1be1bb1e37b" /></p></div>
   }
 
-  return <div data-view={props.view ?? "all"} className="chat-player flex min-w-0 flex-col bg-bg-base">
+  return <div ref={playerRoot} data-view={props.view ?? "all"} className="chat-player flex min-w-0 flex-col bg-bg-base">
     {props.view !== 'memory' && <div className="chat-session-picker border-b border-border bg-bg-surface">
       {selected && props.view !== 'history' && <button type="button" aria-expanded={sessionsOpen} aria-controls="chat-session-list" onClick={() => setSessionsOpen(open => !open)} className="w-full px-4 py-3 text-left text-sm"><SfProjectMessage id="/source_ed55faf80970da90e6eac1c9" params={{p0: (<span aria-hidden="true">{sessionsOpen ? '−' : '+'}</span>)}} /></button>}
       {(!selected || sessionsOpen || props.view === 'history') && <aside id="chat-session-list" className="w-full p-4">
@@ -249,14 +285,14 @@ export default function CharacterInteractionPanel(props: {
           {unseenMessages && <button onClick={jumpToLatest} className="mx-4 mb-2 rounded border border-border px-3 py-2 text-xs"><SfProjectMessage id="/source_d04f0fb42e42f540e6df2a32" /></button>}
           {!story && !!scene?.relationshipRules.length && <div className="flex flex-wrap gap-2 border-t border-border px-4 py-3">{scene.relationshipRules.map(rule => <button key={rule.ruleKey} disabled={store.busy || store.loading} title={rule.reason} onClick={() => void run(async () => { await store.applyFixedAction(rule.ruleKey) })} className="rounded border border-accent/30 bg-accent/5 px-3 py-1.5 text-xs text-accent disabled:opacity-40">{rule.playerText}</button>)}</div>}
           <div className="chat-composer border-t border-border p-3">
-            {story && scene && <ConversationScope interaction={interaction} audienceKeys={composer.audienceKeys} disabled={composer.loading || composer.sending || store.loading || (store.busy && !generationActive)} presenceDisabled={store.busy || store.loading || store.pendingNarrativeRunIds.length > 0 || !!story.pendingEdit} onAudienceChange={composer.changeAudience} onPresenceChange={(key, present) => void run(async () => {await store.setParticipantPresence(key, present)})} />}
+            {story && scene && <ConversationScope interaction={interaction} audienceKeys={composer.audienceKeys} disabled={composer.loading || composer.sending || composer.reviewedWrite || store.loading || (store.busy && !generationActive)} presenceDisabled={store.busy || store.loading || store.pendingNarrativeRunIds.length > 0 || !!story.pendingEdit} onAudienceChange={composer.changeAudience} onPresenceChange={(key, present) => void run(async () => {await store.setParticipantPresence(key, present)})} />}
             {composer.error && <div role="alert" className="mb-2 space-y-2 text-xs text-danger"><p>{composer.error}</p>
               {composer.conflict !== undefined ? <><details><summary><SfProjectMessage id="/source_0fea81afa7b52863b4f5ba39" /></summary><p className="whitespace-pre-wrap break-words">{composer.conflict?.text || <SfProjectMessage2 id="/source_5e91af1146e77351bba07921" />}</p><p><SfProjectMessage id="/source_bde54c970fa7aa833c7b3a4b" params={{p0: (chatAudienceLabel(composer.conflict?.audienceKeys, interaction))}} /></p></details>
                 <button type="button" onClick={() => composer.resolve(true)}><SfProjectMessage id="/source_a2519e7fdcac54c2e80a1079" /></button><button type="button" onClick={() => composer.resolve(false)}><SfProjectMessage id="/source_c8a749a542cb9fe690d946f6" /></button></>
                 : <button type="button" onClick={() => void composer.retry()}><SfProjectMessage id="/source_6ce279e137e3e74919978663" /></button>}
             </div>}
             {(composer.loading || composer.saving || (composer.saved && !!message)) && <span role="status" className="block text-[10px] text-text-muted">{composer.loading ? <SfProjectMessage3 id="/source_1408afa6400a54bca9f89ff6" /> : composer.saving ? <SfProjectMessage3 id="/source_fa424965c10d028848846d5f" /> : <SfProjectMessage2 id="/source_f7fa31b4761098d266a1e630" />}</span>}
-            <textarea aria-label={sfProjectCopy.text("/source_e13988250ab9ff7e5daa3e04")} value={message} onChange={event => composer.change(event.target.value)} maxLength={CHAT_COMPOSER_MAX_CHARACTERS} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void run(send) } }} disabled={!scene || composer.loading || composer.sending || store.loading || (store.busy && !(story && generationActive))} placeholder={sfProjectCopy.text("/source_8e07656ed5c1366a7e9ce75d")} rows={2} className="w-full resize-y rounded border border-border bg-bg-base px-3 py-2 text-sm disabled:opacity-50" /><div className="mt-2 flex items-center justify-between gap-2"><span className="text-[10px] text-text-muted">{story && store.busy && !generationActive ? <SfProjectMessage2 id="/source_3e8a4ccde8c760c54d2b8952" /> : aiReady ? <SfProjectMessage2 id="/source_ef8331b75b52456f391eb228" /> : <SfProjectMessage2 id="/source_253721dc05f19eb93a8b4b3b" />}</span><div className="flex gap-2">{generationActive && <button onClick={() => void store.cancelGeneration()} className="flex items-center gap-1 rounded border border-border px-3 py-1.5 text-xs"><SfProjectMessage id="/source_6ca323c058497231b4d39cc1" params={{p0: (<Square className="h-3 w-3" />)}} /></button>}<button disabled={!scene || !!story && audienceUnavailable || !message.trim() || composer.loading || composer.sending || !!composer.error || store.loading || (store.busy && !(story && generationActive))} onClick={() => void run(send)} className="flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"><Send className="h-3 w-3" />{story && generationActive ? <SfProjectMessage2 id="/source_2941c2556358b2d34aaabc05" /> : aiReady ? <SfProjectMessage2 id="/source_ca7c15c7cba41ffb44b58096" /> : <SfProjectMessage2 id="/source_2fc9a433eadfcbe80ba71ac6" />}</button></div></div></div>
+            <textarea aria-label={sfProjectCopy.text("/source_e13988250ab9ff7e5daa3e04")} value={message} onChange={event => composer.change(event.target.value)} maxLength={CHAT_COMPOSER_MAX_CHARACTERS} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void run(send) } }} disabled={!scene || composer.loading || composer.sending || composer.reviewedWrite || store.loading || (store.busy && !(story && generationActive))} placeholder={sfProjectCopy.text("/source_8e07656ed5c1366a7e9ce75d")} rows={2} className="w-full resize-y rounded border border-border bg-bg-base px-3 py-2 text-sm disabled:opacity-50" /><div className="mt-2 flex items-center justify-between gap-2"><span className="text-[10px] text-text-muted">{story && store.busy && !generationActive ? <SfProjectMessage2 id="/source_3e8a4ccde8c760c54d2b8952" /> : aiReady ? <SfProjectMessage2 id="/source_ef8331b75b52456f391eb228" /> : <SfProjectMessage2 id="/source_253721dc05f19eb93a8b4b3b" />}</span><div className="flex gap-2">{generationActive && <button onClick={() => void store.cancelGeneration()} className="flex items-center gap-1 rounded border border-border px-3 py-1.5 text-xs"><SfProjectMessage id="/source_6ca323c058497231b4d39cc1" params={{p0: (<Square className="h-3 w-3" />)}} /></button>}<button disabled={!scene || !!story && audienceUnavailable || !message.trim() || composer.loading || composer.sending || composer.reviewedWrite || !!composer.error || store.loading || (store.busy && !(story && generationActive))} onClick={() => void run(send)} className="flex items-center gap-1 rounded bg-accent px-3 py-1.5 text-xs text-white disabled:opacity-40"><Send className="h-3 w-3" />{story && generationActive ? <SfProjectMessage2 id="/source_2941c2556358b2d34aaabc05" /> : aiReady ? <SfProjectMessage2 id="/source_ca7c15c7cba41ffb44b58096" /> : <SfProjectMessage2 id="/source_2fc9a433eadfcbe80ba71ac6" />}</button></div></div></div>
         </section>}
 
         {story && <NarrativeControls interaction={interaction} actionProvider={resolved.config.provider} runtimeSequence={store.runtimeState!.lastSequence} audienceKeys={composer.audienceKeys} turnResume={store.narrativeTurnResume} onResume={() => void run(async () => {await store.resumeNarrativeTurn({aiConfig: resolved.config, situationAiConfig: situationConfig, participantKey: store.narrativeTurnResume?.actorKey || narrativeActor})})} actionLimit={actionLimit} onActionLimitChange={setActionLimit} schedulingMode={schedulingMode} onSchedulingModeChange={setSchedulingMode} participantKey={narrativeActor} onParticipantChange={setParticipantKey} actionDisabled={!aiReady || audienceUnavailable || composer.loading || composer.saving || !!composer.error} disabled={store.busy || store.loading || store.pendingNarrativeRunIds.length > 0 || !!story.pendingEdit} onAdvance={kind => void run(async () => { await store.advanceNarrative({kind, aiConfig: resolved.config, participantKey: narrativeActor, actionLimit, schedulingMode, audienceKeys: composer.audienceKeys}) })} comparisonDisabled={!optionsReady || audienceUnavailable || composer.loading || composer.saving || !!composer.error} onCompare={kind => void run(async () => {await store.advanceNarrative({kind, compare: true, aiConfig: optionsConfig, participantKey: narrativeActor, actionLimit, schedulingMode, audienceKeys: composer.audienceKeys})})} situationDisabled={!situationReady || !aiReady || audienceUnavailable || composer.loading || composer.saving || !!composer.error} onCreateSituation={seed => void run(async () => { await store.createSituation({seed, aiConfig: situationConfig, actionAiConfig: resolved.config, participantKey: narrativeActor, actionLimit, schedulingMode, audienceKeys: composer.audienceKeys}) })} />}

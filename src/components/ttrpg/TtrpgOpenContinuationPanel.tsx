@@ -4,6 +4,7 @@ import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { localTtrpgTablePath } from '../../lib/ttrpg/local-table-navigation'
 import { readTtrpgOpenTableContinuationTargetsV1, readTtrpgOpenTableContinuationChoicesV1,
   prepareTtrpgOpenTableContinuationV1, confirmTtrpgOpenTableContinuationV1,
   type TtrpgOpenTableInputV1 } from '../../lib/ttrpg/open-table-service'
@@ -74,6 +75,6 @@ export default function TtrpgOpenContinuationPanel(props: {
         })}><SfProjectMessage id="/source_40126f2e799c2aec11903b0b" /></button>
       </>}
     </fieldset>
-    {created !== null && <p role="status"><SfProjectMessage id="/source_7e4516b9e8ea038761786c2d" params={{p0: (<Link to={`/play/session/${created}`}><SfProjectMessage id="/source_3b2734ad278dae3bd21754c3" /></Link>)}} /></p>}
+    {created !== null && <p role="status"><SfProjectMessage id="/source_7e4516b9e8ea038761786c2d" params={{p0: (<Link to={localTtrpgTablePath(created)}><SfProjectMessage id="/source_3b2734ad278dae3bd21754c3" /></Link>)}} /></p>}
   </details>
 }

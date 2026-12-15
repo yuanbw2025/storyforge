@@ -40,15 +40,17 @@ async function prepareLegacyProfessionalIntent(page:Page,scope:{projectId:number
   },scope)
 }
 
-async function prepareProfessionalFamily(page:Page,options:{propReference?:boolean;version?:4|5;processing?:boolean;processingTargetIndex?:number}={}){
+async function prepareProfessionalFamily(page:Page,options:{propReference?:boolean;version?:4|5;processing?:boolean;processingTargetIndex?:number;sourceReleaseId?:number}={}){
   await page.addInitScript(()=>localStorage.setItem('storyforge_guide_completed','e2e'))
   await page.goto('./avg/library')
   const origin=new URL(page.url()).origin,calls:string[]=[]
   await page.route('**/*',async route=>{const url=new URL(route.request().url());if(url.origin===origin||['blob:','data:'].includes(url.protocol))await route.continue();else{if(url.hostname==='visual.fixture.invalid')calls.push(url.pathname);await route.abort('blockedbyclient')}})
-  const source=await page.evaluate(async()=>{
+  const source=await page.evaluate(async sourceReleaseId=>{
     const load=new Function('p','return import(p)') as (p:string)=>Promise<any>
-    const [drafts,editor,presets,worlds,config]=await Promise.all([load('/storyforge/src/lib/avg/draft-service.ts'),load('/storyforge/src/lib/avg/editor-service.ts'),load('/storyforge/src/lib/avg/authoring-presets.ts'),load('/storyforge/src/lib/world-engine/mist-harbor-preset.ts'),load('/storyforge/src/stores/ai-config.ts')])
-    const owner=await drafts.createAvgDraftV1('专业家族用途原生工程验证'),world=await worlds.createMistHarborWorld(),selected=await drafts.selectAvgWorldV1(owner.scope,0,world.worldReleaseId)
+    const [drafts,editor,presets,config]=await Promise.all([load('/storyforge/src/lib/avg/draft-service.ts'),load('/storyforge/src/lib/avg/editor-service.ts'),load('/storyforge/src/lib/avg/authoring-presets.ts'),load('/storyforge/src/stores/ai-config.ts')])
+    const owner=await drafts.createAvgDraftV1('专业家族用途原生工程验证')
+    const releaseId = sourceReleaseId ?? (await (await load('/storyforge/src/lib/world-engine/mist-harbor-preset.ts')).createMistHarborWorld()).worldReleaseId
+    const selected=await drafts.selectAvgWorldV1(owner.scope,0,releaseId)
     const workspace=presets.createAvgAuthoringPresetV1('evidence')
     await editor.saveAvgAuthorWorkspaceV1(owner.scope,selected.revision,workspace)
     config.useAIConfigStore.getState().setConfig({provider:'agnes',apiKey:'test-only-intercepted-no-network',model:'agnes-2.5-flash',baseUrl:'https://visual.fixture.invalid/v1'})
@@ -56,7 +58,7 @@ async function prepareProfessionalFamily(page:Page,options:{propReference?:boole
     const references=['家族风格参考.png','人物身份参考.png','物件身份参考.png'].map((name,i)=>{context.fillStyle=['#26384e','#be8650','#527864'][i];context.fillRect(0,0,32,32);context.fillStyle='#e4d5a0';context.fillRect(4+i*3,5,8,20);return {name,png:canvas.toDataURL('image/png').split(',')[1]}})
     return {scope:owner.scope,references,titles:workspace.systemPlan.scenes.map((s:any)=>s.title),characterName:workspace.systemPlan.characters[0].displayName,itemName:workspace.systemPlan.inventory.items[0].name,
       scenes:workspace.scripts.map((s:any)=>({key:s.sceneKey,lineKey:s.lines[0].lineKey,text:s.lines[0].text}))}
-  })
+  },options.sourceReleaseId)
   if(options.version!==5)await prepareLegacyProfessionalIntent(page,source.scope)
   await page.goto(`./avg/production?project=${source.scope.projectId}&work=${source.scope.workId}`)
   await page.getByRole('button',{name:'素材',exact:true}).click()
@@ -118,8 +120,8 @@ async function prepareProfessionalFamily(page:Page,options:{propReference?:boole
   return {source,panel,calls}
 }
 
-export async function produceCombinedVisualPreview(page: Page, info: TestInfo, visualVersion: 4 | 5 = 5, noKeyBeforeProcessing = false) {
-  const {source,panel,calls}=await prepareProfessionalFamily(page,{propReference:true,version:visualVersion,processing:visualVersion===5,...(noKeyBeforeProcessing?{processingTargetIndex:4}:{})})
+export async function prepareCombinedVisualStage(page: Page, info: TestInfo, visualVersion: 4 | 5, noKeyBeforeProcessing: boolean, sourceReleaseId?: number) {
+  const {source,panel,calls}=await prepareProfessionalFamily(page,{sourceReleaseId,propReference:true,version:visualVersion,processing:visualVersion===5,...(noKeyBeforeProcessing?{processingTargetIndex:4}:{})})
   const fixture=await page.evaluate(async scope=>{
     const load=new Function('p','return import(p)') as (p:string)=>Promise<any>
     const view=await(await load('/storyforge/src/lib/avg/assembly-service.ts')).readAvgAssemblyWorkspaceV1(scope)
@@ -295,6 +297,11 @@ export async function produceCombinedVisualPreview(page: Page, info: TestInfo, v
   const adoptionDurationPath=info.outputPath('five-image-stage-adoption-duration.json')
   await writeFile(adoptionDurationPath,JSON.stringify({elapsedMs:stageAdoptionMs,maximumWaitMs:30_000}))
   await info.attach('five-image-stage-adoption-duration',{path:adoptionDurationPath,contentType:'application/json'})
+  return { source, fixture, models, images, configured }
+}
+
+export async function produceCombinedVisualPreview(page: Page, info: TestInfo, visualVersion: 4 | 5 = 5, noKeyBeforeProcessing = false) {
+  const { source, fixture, models, images, configured } = await prepareCombinedVisualStage(page, info, visualVersion, noKeyBeforeProcessing)
   await page.getByRole('button',{name:'执行组装并生成新预览',exact:true}).click()
   await expect(page.getByRole('status').filter({hasText:'新预览已冻结'})).toBeVisible({timeout:60_000})
   await page.getByRole('button',{name:'试玩此预览',exact:true}).click()

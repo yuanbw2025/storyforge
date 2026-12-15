@@ -3,6 +3,7 @@ import { useTranslation } from '../i18n'
 import { characterInteractionText, characterInteractionFailureText, CharacterInteractionError, type CharacterInteractionKey } from '../i18n/character-interaction'
 import { authorSaveFailureText, isKnownAuthorSaveFailure } from '../i18n/author-save'
 import { createDefaultChatSettingsV2, createDefaultChatSettingsV3 } from '../lib/character-interaction/default-settings'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section';
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import { useCompactCategoryScroll } from '../hooks/useCompactCategoryScroll'
 import BrandIcon from '../components/shared/BrandIcon'
@@ -16,6 +17,7 @@ import { db } from '../lib/db/schema';
 import type { Project, Work, WorkspaceScope } from '../lib/types';
 import { type ChatAuthoringDraftV1, type ChatAuthoringSettings } from '../lib/character-interaction/authoring-contract';
 import { createChatDraftV2, createChatDraftV1, saveChatDraftV1, selectChatWorldV1, readChatDraftV1 } from '../lib/character-interaction/draft-service';
+import { characterChatPath } from '../lib/character-interaction/navigation';
 import { listLocalWorldReferenceChoicesV1 } from '../lib/world-engine/reference-cache';
 import { loadProductProductionConsultationSourceV2 } from '../lib/product-production/world-source';
 import { updateWorkspace } from '../lib/workspace/works';
@@ -79,6 +81,7 @@ export default function CharacterChatPage() {
     }[]>([]);
     const row = rows.find(r => r.project.id === projectId && (!workId || r.work.id === workId));
     const scope = useMemo<WorkspaceScope | null>(() => row ? { projectId: row.project.id!, worldId: row.work.worldId, workId: row.work.id! } : null, [row?.project.id, row?.work.id, row?.work.worldId]); // eslint-disable-line react-hooks/exhaustive-deps
+    useMountedProjectSection(scope, page[0] === 'library' ? null : page[0]);
     useAutoBackup(projectId);
     useEffect(() => { const subscription = liveQuery(async () => { const [projects, works, drafts, productions, releases] = await Promise.all([db.projects.toArray(), db.works.toArray(), db.chatAuthoringDrafts.toArray(), db.productProductions.toArray(), db.productReleases.toArray()]); return works.flatMap(work => { const project = projects.find(p => p.id === work.projectId); const production = productions.filter(p => p.productType === 'character-interaction' && p.workId === work.id).sort((a, b) => b.updatedAt - a.updatedAt)[0]; return project && (work.kind === 'character-interaction' || production) ? [{ project, work, draft: drafts.find(d => d.workId === work.id), productionId: production?.id, hasRelease: releases.some(release => release.workId === work.id && release.productType === 'character-interaction') }] : []; }).sort((a, b) => b.work.updatedAt - a.work.updatedAt); }).subscribe({ next: setRows, error: e => setError(e) }); return () => subscription.unsubscribe(); }, []);
     useEffect(() => {
@@ -106,7 +109,9 @@ export default function CharacterChatPage() {
         void loadProductProductionConsultationSourceV2({ scope, worldReleaseId: row.draft.worldReleaseId, productType: 'character-interaction' }).then(v => { if (active)
             setCharacters(v.selectionOptions.characters.map(c => ({ resourceKey: c.resourceKey, name: c.label, description: c.summary }))); }).catch(e => { if (active)
             setError(e); }); return () => { active = false; }; }, [scope, row?.draft?.worldReleaseId]);
-    const path = (p: string, target = row, extra = '') => `/chat/${p}${target ? `?project=${target.project.id}&work=${target.work.id}${(target === row ? productionId : null) || target.productionId ? `&production=${(target === row ? productionId : null) || target.productionId}` : ''}${extra}` : ''}${narrativePreview ? `${target ? '&' : '?'}narrative-preview=1` : ''}`;
+    const path = (p: string, target = row, selectedSession?: number | null) => characterChatPath(p,
+        target && { projectId: target.project.id!, workId: target.work.id! },
+        { productionId: (target === row ? productionId : null) || target?.productionId, sessionId: selectedSession, narrativePreview });
     useEffect(() => { const before = (event: BeforeUnloadEvent) => { if (dirty) {
         event.preventDefault();
         event.returnValue = '';
@@ -136,7 +141,7 @@ export default function CharacterChatPage() {
         navigate(`/chat/${p}?project=${saved.projectId}&work=${saved.workId}`);
     }
     else
-        navigate(path(p, row, sessionId ? `&session=${sessionId}` : '')); setMenu(false); });
+        navigate(path(p, row, sessionId)); setMenu(false); });
     const update = <K extends keyof ChatAuthoringSettings>(k: K, v: ChatAuthoringSettings[K]) => { setSettings(s => ({ ...s, [k]: v })); setDirty(true); };
     const field = (k: keyof ChatAuthoringSettings, label: string, numeric = false) => <label>{label}{numeric ? <input disabled={!canAuthor} type="number" min="1" value={Number(settings[k])} onChange={e => update(k, Number(e.target.value) as never)}/> : <textarea disabled={!canAuthor} aria-label={label} value={String(settings[k])} maxLength={5000} onChange={e => update(k, e.target.value as never)}/>}</label>;
     const setup = useMemo(() => row?.draft ? { settings: JSON.parse(row.draft.settingsJson) as ChatAuthoringSettings, title: row.work.title, worldReleaseId: row.draft.worldReleaseId, sourcePurpose: row.draft.sourcePurpose } : undefined, [row?.draft, row?.work.title]);
@@ -173,6 +178,6 @@ export default function CharacterChatPage() {
                     page[0] === 'agent' ? <><button className="lf-action" disabled={busy || !canAuthor} onClick={() => void run(save)}>{ct('chatPage65')}</button><Consultation scope={scope} draft={row?.draft} dirty={dirty} onSource={() => go('source')} onProduction={() => go('production')}/></> :
                         ['play', 'memory-review', 'history'].includes(page[0]) ? (scope && row ? <Player project={row.project} worldGroupId={null} workspaceScope={scope} initialSessionId={sessionId} view={page[0] === 'history' ? 'history' : page[0] === 'memory-review' ? 'memory' : 'chat'} onSessionSelected={onSession}/> : <section className="lf-paper"><h3>{page[1]}</h3><p>{ct('chatPage66')}</p><button className="lf-action" onClick={() => go('library')}>{ct('chatPage67')}</button></section>) :
                             ['characters', 'scenes', 'media'].includes(page[0]) ? <Inspector scope={scope} productionId={productionId ?? row?.productionId ?? null} page={page[0]} onProduction={() => go('production')}/> :
-                                <>{!scope ? <section className="lf-paper"><h3>{page[1]}</h3><p>{ct('chatPage68')}</p><button className="lf-action" onClick={() => go('vision')}>{ct('chatPage69')}</button></section> : row?.draft && !setup?.worldReleaseId ? <section className="lf-paper"><h3>{ct('chatPage70')}</h3><p>{ct('chatPage71')}</p><button className="lf-action lf-action-primary" onClick={() => go('source')}>{ct('chatPage72')}</button></section> : <>{!row?.project.productPlatformOptIns?.productProductionV3 && <section className="lf-paper"><h3>{ct('chatPage73')}</h3><p>{ct('chatPage74')}</p><button disabled={!canAuthor} className="lf-action" onClick={() => void run(async () => { await updateWorkspace(scope.projectId, { productPlatformOptIns: { ...row?.project.productPlatformOptIns, productProductionV3: true } }); })}>{ct('chatPage75')}</button></section>}<div className={`avg-production avg-production-${page[0]}`}><Studio embedded key={`${scope.workId}:${setup?.worldReleaseId}`} scope={scope} allowedProducts={PRODUCTS} initialProduct="character-interaction" chatSetup={setup} view={page[0] as 'confirm' | 'production' | 'review' | 'release'} initialProductionId={productionId ?? row?.productionId} onProductionSelected={onProduction} authorOptIn={row?.project.productPlatformOptIns?.productProductionV3 === true} onPreviewStarted={(_, n) => navigate(path('play', row, `&session=${n}`))} onPublished={() => go('play')}/></div></>}{page[0] === 'release' && scope && <section className="lf-paper"><h3>{ct('chatPage76')}</h3><button className="lf-action" onClick={() => void run(async () => downloadJSON(await exportProjectJSON(scope.projectId), ct('chatPage77')))}>{ct('chatPage78')}</button></section>}</>}
+                                <>{!scope ? <section className="lf-paper"><h3>{page[1]}</h3><p>{ct('chatPage68')}</p><button className="lf-action" onClick={() => go('vision')}>{ct('chatPage69')}</button></section> : row?.draft && !setup?.worldReleaseId ? <section className="lf-paper"><h3>{ct('chatPage70')}</h3><p>{ct('chatPage71')}</p><button className="lf-action lf-action-primary" onClick={() => go('source')}>{ct('chatPage72')}</button></section> : <>{!row?.project.productPlatformOptIns?.productProductionV3 && <section className="lf-paper"><h3>{ct('chatPage73')}</h3><p>{ct('chatPage74')}</p><button disabled={!canAuthor} className="lf-action" onClick={() => void run(async () => { await updateWorkspace(scope.projectId, { productPlatformOptIns: { ...row?.project.productPlatformOptIns, productProductionV3: true } }); })}>{ct('chatPage75')}</button></section>}<div className={`avg-production avg-production-${page[0]}`}><Studio embedded key={`${scope.workId}:${setup?.worldReleaseId}`} scope={scope} allowedProducts={PRODUCTS} initialProduct="character-interaction" chatSetup={setup} view={page[0] as 'confirm' | 'production' | 'review' | 'release'} initialProductionId={productionId ?? row?.productionId} onProductionSelected={onProduction} authorOptIn={row?.project.productPlatformOptIns?.productProductionV3 === true} onPreviewStarted={(_, n) => navigate(path('play', row, n))} onPublished={() => go('play')}/></div></>}{page[0] === 'release' && scope && <section className="lf-paper"><h3>{ct('chatPage76')}</h3><button className="lf-action" onClick={() => void run(async () => downloadJSON(await exportProjectJSON(scope.projectId), ct('chatPage77')))}>{ct('chatPage78')}</button></section>}</>}
  </Suspense></section></div></div></main></div>;
 }

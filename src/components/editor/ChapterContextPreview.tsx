@@ -6,20 +6,19 @@ import { stateCardCategoryLabel } from '../../i18n/state-card'
 import { RegisteredContextError } from '../../i18n/registered-context-error'
 import { CanonResourceProviderError } from '../../i18n/canon-context-error'
 import { prepareCanonContextLocale } from '../../i18n/canon-context'
+import type { ChapterContextPreviewOperation } from '../../lib/editor/mounted-chapter-editor'
 import type { StateCard } from '../../lib/types'
 import type { ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
 
-export type ContextPreviewOperation = 'generate' | 'continue' | 'review'
-
-const OPERATION_LABELS: Record<ContextPreviewOperation, ContextPreviewKey> = {
+const OPERATION_LABELS: Record<ChapterContextPreviewOperation, ContextPreviewKey> = {
   generate: 'operationGenerate', continue: 'operationContinue', review: 'operationReview',
 }
 
 interface Props {
-  operation: ContextPreviewOperation
+  operation: ChapterContextPreviewOperation
   assembly?: ProseGatewayAssemblyV1
   error?: ContextPreviewFailureNotice | string
-  onOperationChange: (operation: ContextPreviewOperation) => void
+  onOperationChange: (operation: ChapterContextPreviewOperation) => void
   onRefresh: () => void
   stateCards: StateCard[]
   matchedIds: number[]
@@ -57,7 +56,7 @@ export default function ChapterContextPreview({
     <section aria-label={t('sectionTitle')} className="mx-6 mb-3 max-h-80 overflow-y-auto rounded-xl border border-border bg-bg-elevated p-3 text-xs text-text-muted shadow-theme-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
         <label className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-text-secondary">{t('purpose')}
-          <select aria-label={t('purposeLabel')} value={operation} onChange={event => onOperationChange(event.target.value as ContextPreviewOperation)} className="max-w-full rounded border border-border bg-bg-base p-1">
+          <select aria-label={t('purposeLabel')} value={operation} onChange={event => onOperationChange(event.target.value as ChapterContextPreviewOperation)} className="max-w-full rounded border border-border bg-bg-base p-1">
             {Object.entries(OPERATION_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
           </select>
         </label>

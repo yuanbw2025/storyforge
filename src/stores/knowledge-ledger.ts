@@ -1,11 +1,11 @@
 import { create } from 'zustand'
 import type { Chapter, Character, KnowledgeLedgerEntry } from '../lib/types'
 import {
-  adoptKnowledgeCandidates,
   confirmKnowledgeCandidate,
+  createManualKnowledgeCandidate,
   listKnowledgeEvents,
   rejectKnowledgeCandidate,
-  type KnowledgeCandidateInput,
+  type ManualKnowledgeCandidateInput,
 } from '../lib/knowledge-ledger/knowledge-ledger'
 import {
   readOwnedRows,
@@ -20,7 +20,7 @@ interface KnowledgeLedgerStore {
   chapters: Chapter[]
   loading: boolean
   load: (scope: WorkspaceScopeLike) => Promise<void>
-  adopt: (scope: WorkspaceScopeLike, candidates: KnowledgeCandidateInput[]) => Promise<{ written: number; skipped: number }>
+  createManual: (scope: WorkspaceScopeLike, candidate: ManualKnowledgeCandidateInput) => Promise<boolean>
   confirmEvent: (scope: WorkspaceScopeLike, eventId: number) => Promise<boolean>
   rejectEvent: (scope: WorkspaceScopeLike, eventId: number) => Promise<boolean>
 }
@@ -48,11 +48,11 @@ export const useKnowledgeLedgerStore = create<KnowledgeLedgerStore>((set, get) =
       set({ loading: false })
     }
   },
-  adopt: async (scopeInput, candidates) => {
+  createManual: async (scopeInput, input) => {
     const scope = await resolveScopeLike(scopeInput)
-    const result = await adoptKnowledgeCandidates({ projectId: scope.projectId, scope, candidates })
+    const newEvent = await createManualKnowledgeCandidate(scope, input)
     await get().load(scope)
-    return result
+    return Boolean(newEvent)
   },
   confirmEvent: async (scopeInput, eventId) => {
     const scope = await resolveScopeLike(scopeInput)

@@ -3,16 +3,20 @@ import type { WorkspaceScope } from '../../src/lib/types'
 import { beforeEach, afterEach, expect, it, vi } from "vitest"
 import { db } from "../../src/lib/db/schema"
 import { useAIConfigStore } from "../../src/stores/ai-config"
-import { openProductionFixtureV1 } from "../helpers/open-ttrpg-production"
+import { authoredOpenProductionFixtureV1, openProductionFixtureV1 } from "../helpers/open-ttrpg-production"
 import { executeProductProductionCommand } from "../../src/lib/product-production/commands"
-import { resolveConfiguredTextCapabilityV1 } from "../../src/lib/product-production/capabilities"
-import { createConfiguredProductProductionExecutorV1 } from "../../src/lib/product-production/production-executor"
+import { authorizeTabletopResponseFixture } from '../helpers/tabletop-original-response'
 import { runProductProductionUntilBlockedV1 } from "../../src/lib/product-production/scheduler"
 import { readAgentRunV1 } from "../../src/lib/agent/run/event-store"
 import { readAgentRunArtifactExactV1 } from "../../src/lib/memory/artifact-store"
 import { sha256Text } from "../../src/lib/ai/chapter-memory/text-normalization"
 import { CODEX_DURABLE_RECEIPT_RETENTION_V1 } from "../../src/lib/ai/codex-transport"
 import { captureProductProductionOriginalResponseV1 } from "../../src/lib/product-production/local-request"
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { previewMcpProductionBlocker, readMcpProductionBlocker, resolveMcpProductionBlocker } from '../../src/lib/storyforge-mcp/production-blocker'
+import { bookMcpTtrpgOriginal, prepareMcpTtrpgOriginalBook, prepareMcpTtrpgOriginalQuery, queryMcpTtrpgOriginal, readMcpTtrpgOriginal, readMcpTtrpgOriginalOptions,
+  recoverMcpTtrpgOriginalBook, recoverMcpTtrpgOriginalCapture, retainMcpTtrpgOriginal } from '../../src/lib/storyforge-mcp/ttrpg-production-original'
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
 
 let previousLocks: PropertyDescriptor | undefined
 beforeEach(async () => {
@@ -26,24 +30,8 @@ beforeEach(async () => {
 })
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();if(previousLocks)Object.defineProperty(navigator,'locks',previousLocks);else Reflect.deleteProperty(navigator,'locks');db.close()})
 
-async function authorized() {
-  const { scope, productionId, brief } = await openProductionFixtureV1()
-  const data = await openProductionCompilerFixtureV1(true, {scope,productionId,brief})
-  const previous = (await db.productProductions.get(productionId))!
-  expect((await executeProductProductionCommand({ scope, productionId, command: { type: 'save-brief-revision',
-    commandId: 'native-binding.save', expectedStateRevision: previous.stateRevision,
-    parentRevision: previous.currentBriefRevision, brief } })).ok).toBe(true)
-  const current = (await db.productProductions.get(productionId))!
-  const row = (await db.productProductionBriefs.where('[productionId+revision]').equals([productionId, current.currentBriefRevision!]).first())!
-  expect((await executeProductProductionCommand({ scope, productionId, command: { type: 'authorize-start',
-    commandId: 'native-binding.start', expectedStateRevision: current.stateRevision,
-    briefRevision: row.revision, briefHash: row.briefHash, authorizationNonce: 'explicit.fixture.author' } })).ok).toBe(true)
-  const requirementKey = brief.capabilityRequirements.find(r => r.mediaClass === 'text')!.requirementKey
-  const resolved = await resolveConfiguredTextCapabilityV1({ projectId: scope.projectId, category: 'product-production', requirementKey })
-  const capabilityBindings = [{ requirementKey, adapterId: 'configured-text.v1', bindingHash: resolved.receipt.capabilityHash,
-    provider: resolved.receipt.provider, model: resolved.receipt.model }]
-  const executor = createConfiguredProductProductionExecutorV1({ production: (await db.productProductions.get(productionId))!, brief })
-  return { scope, productionId, brief, capabilityBindings, executor, data }
+async function authorized(prepareProduction = openProductionFixtureV1) {
+  return authorizeTabletopResponseFixture(await prepareProduction())
 }
 async function requestEvidence(scope: WorkspaceScope, runId: number, attempt = 1) {
   const snapshot = await readAgentRunV1(scope, runId)
@@ -102,8 +90,8 @@ function transport(mode: 'completed' | 'lost-poll', scope: WorkspaceScope, optio
 
 
 const confirmation = 'retain-original-complete-response-without-inference-v1' as const
-async function blocked() {
- const data=await authorized(), fake=transport('lost-poll',data.scope,{output:JSON.stringify(data.data.sourceFacts)})
+async function blocked(prepareProduction = openProductionFixtureV1) {
+ const data=await authorized(prepareProduction), fake=transport('lost-poll',data.scope,{output:JSON.stringify(data.data.sourceFacts)})
  const stopped=await runProductProductionUntilBlockedV1(data), original=await requestEvidence(data.scope,fake.runId)
  const query={scope:data.scope,productionId:data.productionId,buildId:stopped.buildId,runId:fake.runId,
   taskKey:original.owner.taskKey,attempt:original.owner.attempt,confirmation}
@@ -153,7 +141,6 @@ async function captured(options: { usage?: { inputTokens: number; outputTokens: 
 function ledgerAttempt(build:{budgetLedgerJson:string},runId:number){return JSON.parse(build.budgetLedgerJson).attempts.find((row:{runId:number})=>row.runId===runId)}
 
 
-import { openProductionCompilerFixtureV1 } from '../helpers/open-ttrpg-production-artifacts'
 import { prepareProductProductionOriginalAuthorSourceV1, assertProductProductionOriginalAuthorSourceCurrentV1, readProductProductionOriginalAuthorSourceForExecutionV1 } from '../../src/lib/product-production/original-response-author-source'
 
 async function booked(){const f=await captured();expect((await f.book()).ok).toBe(true);return f}
@@ -164,7 +151,7 @@ async function authorCommand(f:Awaited<ReturnType<typeof captured>>,draft:unknow
    ...(includeSource?{originalResponseSource:{captureRunId:f.capture.runId,captureReceiptHash:f.capture.receiptHash}}:{})}}
 }
 async function submit(f:Awaited<ReturnType<typeof captured>>,command:Awaited<ReturnType<typeof authorCommand>>){return executeProductProductionCommand({scope:f.scope,productionId:f.productionId,command})}
-async function runOnlySource(f:Awaited<ReturnType<typeof captured>>){
+async function runOnlySource(f:Awaited<ReturnType<typeof blocked>>){
  return runProductProductionUntilBlockedV1({...f,executor:async(input)=>{
   if(input.task.taskKey===f.query.taskKey)return f.executor(input)
   throw new Error('explicit fixture stops before a downstream model task')
@@ -301,6 +288,76 @@ it('normal UI services book independently, reset model confirmations into the sa
  await retryProductProductionBlockerV1({scope:f.scope,details:result.details,authorDraftJson:authored,originalResponseSource:source})
  await runOnlySource(f);expect(await sourceArtifact(f)).toBeTruthy();expect(f.fake.fetch.mock.calls.length).toBe(calls)
 },30000)
+
+it('retains and books the exact tabletop original through MCP, discloses the native draft, and submits the sourced revision without resending', async () => {
+  const fixture = await blocked(authoredOpenProductionFixtureV1)
+  const owner = await resolveWorkspaceOwnership(fixture.scope.projectId)
+  const grant = await prepareMcpGrant('workspace-author', fixture.scope.projectId)
+  const auth = { ...grant, expiresAt: Date.now() + 60_000, signal: new AbortController().signal }
+  const exact = { productionId: fixture.productionId, buildId: fixture.query.buildId }
+  const target = await readMcpTtrpgOriginalOptions(owner, exact)
+  expect(target).toMatchObject({ runId: fixture.query.runId, taskKey: fixture.query.taskKey, retained: null, booking: null })
+  const request = { ...exact, recoveryHash: target.recoveryHash, requestKey: 'mcp-retain-original' }
+  const revoked = new AbortController()
+  const nativeRuns = await db.agentRuns.count()
+  let resume!: () => void
+  fixture.delay(new Promise<void>(resolve => { resume = resolve }))
+  const interrupted = retainMcpTtrpgOriginal(owner, { ...auth, signal: revoked.signal }, request, 'mcp-capture-revoked')
+  const result = expect(interrupted).rejects.toThrow()
+  await vi.waitFor(() => expect(fixture.calls.some(call => call.method === 'GET')).toBe(true))
+  revoked.abort()
+  resume()
+  await result
+  expect(await db.agentRuns.count()).toBe(nativeRuns)
+  expect(fixture.acks).toBe(0)
+
+  const retained = await retainMcpTtrpgOriginal(owner, auth, request, request.requestKey)
+  expect(retained.result).toMatchObject({ originalRunId: target.runId, usage: fixture.fake.usage, modelCalls: 0 })
+  expect(fixture.acks).toBe(1)
+  const source = { captureRunId: retained.result.captureRunId, captureReceiptHash: retained.result.captureReceiptHash }
+  const raw = await readMcpTtrpgOriginal(owner, { ...request, ...source, view: 'raw-response' })
+  expect(raw.text).toBe(fixture.fake.output)
+  const query = { ...exact, taskKey: target.taskKey, runId: target.runId, attempt: target.attempt, requestKey: 'mcp-query-original' }
+  const beforeQuery = fixture.calls.length
+  const queryReview = await prepareMcpTtrpgOriginalQuery(owner, query)
+  expect(queryReview.review.requestHash).toMatch(/^[a-f0-9]{64}$/)
+  expect(fixture.calls).toHaveLength(beforeQuery)
+  await expect(queryMcpTtrpgOriginal(owner, auth, { ...query, attempt: query.attempt + 1 }, queryReview.review)).rejects.toThrow()
+  const original = await queryMcpTtrpgOriginal(owner, auth, query, queryReview.review)
+  expect(original).toMatchObject({ status: 'completed', text: fixture.fake.output, usage: fixture.fake.usage })
+  expect(fixture.calls.slice(beforeQuery)).toEqual([expect.objectContaining({ method: 'GET' })])
+  await expect(readMcpTtrpgOriginal(owner, { ...request, ...source, view: 'author-draft' })).rejects.toThrow()
+
+  const book = { ...request, ...source, requestKey: 'mcp-book-original', disposition: 'use-native-token-usage' as const }
+  const approval = await prepareMcpTtrpgOriginalBook(owner, book)
+  expect(approval.review).toMatchObject({ usage: fixture.fake.usage, authorizationBlocked: false })
+  await expect(prepareMcpTtrpgOriginalBook(owner, { ...book, captureReceiptHash: 'f'.repeat(64) })).rejects.toThrow()
+  const booked = await bookMcpTtrpgOriginal(owner, auth, book, book.requestKey, approval.review)
+  expect(booked.state).toBe('committed')
+  expect(await recoverMcpTtrpgOriginalBook(owner, exact.productionId, book.requestKey)).toEqual(booked)
+  await expect(readMcpTtrpgOriginal(owner, { ...request, ...source, view: 'raw-response' })).rejects.toThrow()
+  const current = await readMcpTtrpgOriginalOptions(owner, exact)
+  const draft = await readMcpTtrpgOriginal(owner, { ...request, recoveryHash: current.recoveryHash, ...source, view: 'author-draft' })
+  expect(JSON.parse(draft.text).factPolicy.some((row: { authorConfirmed: boolean }) => !row.authorConfirmed)).toBe(true)
+
+  const blocker = await readMcpProductionBlocker(owner, exact)
+  const revision = { ...exact, requestKey: 'mcp-submit-original-repair', blockerHash: blocker.blockerHash,
+    change: { kind: 'author-edit' as const, authorDraftJson: JSON.stringify(fixture.data.sourceFacts), originalResponse: source } }
+  const revisionReview = await previewMcpProductionBlocker(owner, revision)
+  expect(revisionReview.review.originalResponse).toMatchObject({ ...source, rawResponseHash: raw.summary.rawResponseHash })
+  await expect(previewMcpProductionBlocker(owner, { ...revision, accounting: 'confirmed-not-charged' })).rejects.toThrow()
+  const calls = fixture.fake.fetch.mock.calls.length
+  const receipt = await resolveMcpProductionBlocker(owner, auth, revision, revision.requestKey)
+  expect(receipt.state).toBe('committed')
+  expect(receipt.result).toHaveProperty('originalResponseAuthorSourceHash', expect.stringMatching(/^[a-f0-9]{64}$/))
+  await runOnlySource(fixture)
+  expect(await db.productBuildArtifacts.where('buildId').equals(exact.buildId).toArray()).toEqual(expect.arrayContaining([
+    expect.objectContaining({ artifactKey: target.taskKey, status: 'accepted' }),
+  ]))
+  expect(await recoverMcpTtrpgOriginalCapture(owner, exact, target, request.requestKey)).toEqual(retained)
+  expect(fixture.fake.fetch.mock.calls).toHaveLength(calls)
+  expect(await readAgentRunV1(fixture.scope, fixture.query.runId)).toEqual(fixture.prior)
+}, 30_000)
 
 it('the ordinary typed editor can reload an exact rejected authored source snapshot, preserving human confirmation instead of treating it as a new model assertion',async()=>{
  const f=await booked(),draft=structuredClone(f.data.sourceFacts)

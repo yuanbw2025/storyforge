@@ -2,13 +2,17 @@ import { getLang, subscribeLanguage } from '../../i18n'
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import { EditorState, StateEffect, StateField, type Range } from '@codemirror/state'
-import { defaultKeymap, historyKeymap } from '@codemirror/commands'
+import { EditorSelection, EditorState, StateEffect, StateField, Transaction, type Range } from '@codemirror/state'
+import { defaultKeymap, historyKeymap, redo, redoDepth, undo, undoDepth } from '@codemirror/commands'
 import { syntaxTree } from '@codemirror/language'
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { AuthoringDocumentAdapterV1, type AuthoringPasteDraftV1, type AuthoringSelectionSnapshotV1 } from './authoring-document-adapter'
 import { parseAuthoringHtmlV1 } from './authoring-html-blocks'
 import { findEditorEntityMatches, filterEditorEntityReferences, type EditorEntityReference } from './entity-reference'
+import { chapterCaretContext, chapterQuotePlacement, CHAPTER_CARET_CONTEXT_LENGTH, type ChapterEditorHistoryAction,
+  type ChapterEditorPositionTarget, type ChapterEditorSurfaceState, type MountedChapterInsertion, type MountedChapterPosition,
+  type MountedChapterReplacement } from './mounted-chapter-editor'
+import { utf16Boundary } from './utf16'
 
 /** 投影给既有 FloatingToolbar 的选区快照（PM 坐标，不是 CM 源坐标）。 */
 export interface ToolbarSelectionProjectionV1 {
@@ -58,12 +62,6 @@ function protectedDecorations(rows: readonly ProtectedViewV1[]): DecorationSet {
     ? Decoration.widget({ widget: row.widget, block: true, side: 1 }).range(row.from)
     : Decoration.replace({ widget: row.widget, block: true, inclusive: false }).range(row.from, row.to)), true)
 }
-function validBoundary(source: string, pos: number): boolean {
-  if (pos <= 0 || pos >= source.length) return true
-  const left = source.charCodeAt(pos - 1), right = source.charCodeAt(pos)
-  return !(left >= 0xd800 && left <= 0xdbff && right >= 0xdc00 && right <= 0xdfff)
-}
-
 /** Actual CM view for the unmounted 037 prototype. It never reads or writes DB.
  * Protected block widgets are direct StateField decorations. Only inline and
  * line decorations are viewport-derived; neither replaces a newline. */
@@ -226,7 +224,7 @@ export class AuthoringMarkdownViewV1 {
       EditorState.transactionFilter.of(transaction => {
         if (transaction.docChanged) return transaction
         const source = transaction.newDoc.toString(), rows = transaction.startState.field(this.protectedField).rows
-        if (transaction.newSelection.ranges.some(range => !validBoundary(source, range.from) || !validBoundary(source, range.to)
+        if (transaction.newSelection.ranges.some(range => !utf16Boundary(source, range.from) || !utf16Boundary(source, range.to)
           || rows.some(row => range.from > row.from && range.from < row.to || range.to > row.from && range.to < row.to))) {
           report(new SfProjectCopyError("/source_97c9b663682565a96db83dfa", '请选择完整字符；旧格式块请使用富文本编辑。')); return []
         }
@@ -424,6 +422,70 @@ export class AuthoringMarkdownViewV1 {
     this.view.update([transaction]); this.refreshProtected(this.readProtected())
   }
   subscribeSelection(listener: () => void): () => void { this.listeners.add(listener); return () => { this.listeners.delete(listener) } }
+  readSurfaceState(): ChapterEditorSurfaceState | null {
+    if (this.destroyed || this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return null
+    const { state } = this.view
+    const mapped = this.getSelectionSnapshot()
+    const { ranges, main } = state.selection
+    const caret = ranges.length === 1 && main.empty ? chapterCaretContext(
+      state.doc.sliceString(Math.max(0, main.from - CHAPTER_CARET_CONTEXT_LENGTH), main.from),
+      state.doc.sliceString(main.from, Math.min(state.doc.length, main.from + CHAPTER_CARET_CONTEXT_LENGTH)),
+    ) : null
+    return { instance: this, document: state.doc, mode: this.adapter.displayMode, html: this.adapter.getHtml(),
+      sourceRevision: this.adapter.sourceRevision, baselineEpoch: this.adapter.baselineEpoch, ranges, caret,
+      selection: mapped?.ok ? { from: mapped.snapshot.from, to: mapped.snapshot.to, text: mapped.snapshot.text } : null,
+      undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
+  }
+
+  applyHistory(action: ChapterEditorHistoryAction): boolean {
+    this.assertLive()
+    if (this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return false
+    return (action === 'undo' ? undo : redo)(this.view)
+  }
+
+  preparePosition(target: ChapterEditorPositionTarget, signal: AbortSignal): MountedChapterPosition | null {
+    if (signal.aborted || this.destroyed || this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return null
+    const { doc, selection: previous } = this.view.state
+    const end = doc.length
+    const range = target.kind === 'quote' ? this.adapter.findVisibleQuote(target.text, target.occurrence) : null
+    if (target.kind === 'quote' && !range) return null
+    const { anchor, head } = target.kind === 'quote' && range ? chapterQuotePlacement(range, target.placement)
+      : { anchor: target.placement === 'end' ? end : 0, head: target.placement === 'start' ? 0 : end }
+    const selection = EditorSelection.single(anchor, head)
+    return { anchor, head, quote: range?.quote,
+      apply: () => {
+        if (signal.aborted || this.destroyed || this.compositionEventStarted || this.view.compositionStarted || this.view.composing) return false
+        if (this.view.state.doc !== doc || !this.view.state.selection.eq(previous)) return false
+        this.view.dispatch({ selection, scrollIntoView: true, annotations: Transaction.addToHistory.of(false) })
+        if (!this.view.state.selection.eq(selection)) return false
+        this.view.focus()
+        return true
+      } }
+  }
+
+  private async prepareReviewedPaste(text: string, signal: AbortSignal, target: 'selection' | 'caret'): Promise<MountedChapterReplacement | null> {
+    if (!this.readSurfaceState()?.[target]) return null
+    const { doc, selection } = this.view.state
+    const draft = await this.preparePaste(text, signal)
+    return {
+      html: draft.previewHtml,
+      apply: () => {
+        if (signal.aborted || !this.readSurfaceState()?.[target] || this.view.state.doc !== doc || !this.view.state.selection.eq(selection)) return false
+        this.commitPaste(draft)
+        return true
+      },
+    }
+  }
+
+  prepareReplacement(text: string, signal: AbortSignal) {
+    return this.prepareReviewedPaste(text, signal, 'selection')
+  }
+
+  async prepareInsertion(text: string, signal: AbortSignal): Promise<MountedChapterInsertion | null> {
+    const draft = await this.prepareReviewedPaste(text, signal, 'caret')
+    return draft && { previewHtml: draft.html, apply: draft.apply }
+  }
+
   getSelectionSnapshot() {
     const selection = this.view.state.selection
     return selection.ranges.length === 1 && !selection.main.empty ? this.adapter.mapSelection(selection.main.from, selection.main.to) : null

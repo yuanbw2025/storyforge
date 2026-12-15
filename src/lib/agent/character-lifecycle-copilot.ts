@@ -1,8 +1,10 @@
+import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { useAIConfigStore } from '../../stores/ai-config'
-import { chat, resolveRequestConfig } from '../ai/client'
+import type { Transaction } from 'dexie'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { appendLanguageOutputConstraint } from '../ai/adapters/prompt-guards'
 import { characterAuthoringTranslator, characterInputGuidance, prepareCharacterAuthoringLocale, assertCurrentCharacterInstructionLanguageV1, CharacterAuthoringErrorV1 } from '../../i18n/character-authoring'
 import { parseCharacterInstructionLanguageV1, type CharacterInstructionLanguageV1 } from '../character/instruction-language'
@@ -12,6 +14,7 @@ import {
   type PreparedGenerationNode,
 } from '../generation/generation-node'
 import { adopt } from '../registry/adopt'
+import { db } from '../db/schema'
 import type { AssembleContextResult } from '../registry/types'
 import type {
   AIConfig,
@@ -22,7 +25,7 @@ import type {
   StoryArc,
   WorkspaceScope,
 } from '../types'
-import { readOwnedRows, resolveReadScopeLike } from '../workspace/scope'
+import { readOwnedRows, resolveReadScopeLike, scopeTransactionTables } from '../workspace/scope'
 import { executeContextGatewayV1, type ContextGatewayExecutionV1 } from '../context-gateway/execution'
 import { isContextGatewayRequiredForWriteTargetV1 } from '../context-gateway/skill-policy'
 import {
@@ -121,6 +124,16 @@ export interface PreparedCharacterLifecycleCopilotV1 {
 interface CharacterLifecycleDependenciesV1 {
   runAI?: (messages: ChatMessage[]) => Promise<string>
   readCurrentSnapshot?: () => Promise<CharacterLifecycleSnapshotV1>
+  observeModel?: (run: (messages: ChatMessage[], result: ChatResult) => Promise<string>, messages: ChatMessage[]) => Promise<string>
+}
+
+export interface CharacterLifecycleModelAuthorityV1 {
+  config: AIConfig
+  assertMayDispatch: () => Promise<void>
+}
+
+export function characterLifecycleAdoptionTablesV1() {
+  return scopeTransactionTables(db.characters, db.chapters, db.storyArcs, db.temporalFacts)
 }
 
 export class CharacterLifecycleStaleError extends CharacterAuthoringErrorV1 {
@@ -289,6 +302,13 @@ async function readSnapshot(input: {
   }
 }
 
+export async function readCharacterLifecycleSnapshotV1(scope: WorkspaceScope, worldGroupId: number | null, input: CharacterLifecycleTaskInputV1) {
+  const request = parseCharacterLifecycleTaskInputV1(input)
+  const { snapshot, character } = await readSnapshot({ scope, worldGroupId, request })
+  if (snapshot.character.narrativeStatus === request.targetStatus) throw new Error('目标角色已经处于该状态，无需生成变化候选。')
+  return { snapshot, character }
+}
+
 function messages(input: CharacterLifecycleNodeInputV1): ChatMessage[] {
   const locale = input.snapshot.request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
   return appendLanguageOutputConstraint([{
@@ -313,6 +333,7 @@ async function adoptCandidate(input: {
   candidate: CharacterLifecycleCandidateV1
   producerRunContractHash?: string | null
   producerCandidateHash?: string | null
+  owner?: { transaction: Transaction }
 }): Promise<{ characterId: number; status: CharacterNarrativeStatus }> {
   const current = (await readSnapshot({
     scope: input.scope,
@@ -342,7 +363,7 @@ async function adoptCandidate(input: {
         ...(candidate.ending ? { ending: candidate.ending } : {}),
       } : {}),
     },
-  })
+  }, input.owner)
   if (result.unknown.length || result.typeErrors.length || result.fkErrors.length) {
     throw new SfProjectCopyError("/source_0b3f85fb86900f4c886f13ff", '角色状态候选未能通过统一写回层。')
   }
@@ -357,6 +378,7 @@ export async function adoptRestoredCharacterLifecycleCandidateV1(input: {
   draft: string
   producerRunContractHash?: string | null
   producerCandidateHash?: string | null
+  owner?: { transaction: Transaction }
 }) {
   return adoptCandidate({
     ...input,
@@ -374,6 +396,7 @@ export async function prepareCharacterLifecycleCopilotV1(
     skillId?: AgentSkillId
     contextProfile?: AgentContextProfile
     configOverride?: AIConfig
+    modelAuthority?: CharacterLifecycleModelAuthorityV1
     signal?: AbortSignal
   },
   dependencies: CharacterLifecycleDependenciesV1 = {},
@@ -383,6 +406,7 @@ export async function prepareCharacterLifecycleCopilotV1(
   const authorRequest = text(input.authorRequest, new SfForwardedCopy("/source_c8ca1b7f79c8b5b8bd5f5053",'作者目标'), { required: true, max: 1_000 })
   const locale = request.instructionLanguage?.locale ?? 'zh-CN', t = characterAuthoringTranslator(locale)
   if (request.instructionLanguage) { await prepareCharacterAuthoringLocale(locale); await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage) }
+  await input.modelAuthority?.assertMayDispatch()
   const skill = resolveAgentSkillV1('character', input.skillId ?? 'character.lifecycle')
   if (skill.executionMode !== 'lifecycle') throw new SfProjectCopyError("/source_ef7e33048a3303dce99379ff", '角色状态 Copilot 只接受 character.lifecycle Skill。')
   const readScope = input.scope ?? await resolveReadScopeLike(input.projectId)
@@ -391,7 +415,7 @@ export async function prepareCharacterLifecycleCopilotV1(
     throw new SfProjectCopyError("/source_ce789c233a40c186fa80b5d8", '目标角色已经处于该状态，无需生成变化候选。')
   }
   const routingCategory = 'agent.character.lifecycle'
-  const config = input.configOverride ?? resolveRequestConfig(
+  const config = input.modelAuthority?.config ?? input.configOverride ?? resolveRequestConfig(
     useAIConfigStore.getState().config,
     { category: routingCategory },
   ).config
@@ -437,29 +461,28 @@ export async function prepareCharacterLifecycleCopilotV1(
     routingCategory,
     signal: input.signal,
   }
+  const runModel = async (prompt: ChatMessage[], result: ChatResult = {}) => {
+    const language = request.instructionLanguage
+    if (language) await assertCurrentCharacterInstructionLanguageV1(language)
+    const authorized = withModelDispatchCheckV1(result, input.modelAuthority?.assertMayDispatch)
+    const receipt = withModelDispatchCheckV1(authorized, language ? () => assertCurrentCharacterInstructionLanguageV1(language) : undefined)
+    return dependencies.runAI ? dependencies.runAI(prompt) : chat(prompt, config, {
+      category: routingCategory,
+      projectId: input.projectId,
+      // The Skill's registered maxOutputTokens is the team-budget reservation.
+      configOverrides: { temperature: 0.3 },
+      contextOverflowPolicy: 'reject',
+    }, input.signal, receipt)
+  }
   const node: GenerationNode<CharacterLifecycleNodeInputV1, CharacterLifecycleCandidateV1, { characterId: number; status: CharacterNarrativeStatus }> = {
     id: `agent.character.lifecycle:${input.projectId}:${request.characterId}`,
     kind: 'character.lifecycle',
     editableInput: true,
     assembleInput: messages,
-    run: async prompt => {
-      if (request.instructionLanguage) await assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage)
-      return parseCharacterLifecycleCandidateV1(
-      await (dependencies.runAI ?? (messages => chat(messages, config, {
-        category: routingCategory,
-        projectId: input.projectId,
-        // B20a: no fixed application output quota on the wire. Dispatch follows
-        // the bound connection's evidenced capacity; the Skill's registered
-        // maxOutputTokens stays the team-budget reservation forecast in the
-        // orchestrator (accounting), which is where this 4k used to double as
-        // a dispatch cap.
-        configOverrides: { temperature: 0.3 },
-        contextOverflowPolicy: 'reject',
-      }, input.signal, ...(request.instructionLanguage
-        ? [{ beforeModelDispatch: () => assertCurrentCharacterInstructionLanguageV1(request.instructionLanguage!) }] as const : [] as const))))(prompt),
+    run: async prompt => parseCharacterLifecycleCandidateV1(
+      await (dependencies.observeModel ? dependencies.observeModel(runModel, prompt) : runModel(prompt)),
       after.snapshot,
-      )
-    },
+    ),
     gate: output => {
       try {
         parseCharacterLifecycleCandidateV1(JSON.stringify(output), after.snapshot)

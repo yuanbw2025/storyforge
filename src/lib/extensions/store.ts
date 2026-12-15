@@ -1,8 +1,9 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyDiagnosticError, ProjectCopyText } from "../../i18n/project-copy-value"
 import {getLang} from '../../i18n'
 import type {LangCode} from '../../i18n/catalog'
 import {prepareProjectCopyLocale, projectCopyTranslator} from '../../i18n/project-copy'
 import {localizeReferenceManifest} from './reference-copy'
+import type { Table, Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { readPackage, verifyInstalledPackage } from './package'
 import { validateData } from './schema'
@@ -25,16 +26,62 @@ export async function assertExtensionScope(scope: ExtensionScope): Promise<void>
   const owner = scope.worldId ? await db.worlds.get(scope.worldId) : await db.works.get(scope.workId ?? -1)
   if (!project || !owner || owner.projectId !== scope.projectId || (!!scope.worldId === !!scope.workId) || scope.ownerKey !== `${scope.worldId ? 'world' : 'work'}:${owner.code}`) throw new SfProjectCopyError("/source_1c10c310c52689a57bc6243b", '插件作用域已失效')
 }
-export async function installPackage(bytes: ArrayBuffer): Promise<ExtensionPackage> {
+
+export function matchesExtensionScope(left: ExtensionScope, right: ExtensionScope): boolean {
+  return left.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId && left.ownerKey === right.ownerKey
+}
+export type ExtensionPackageSummary = Omit<ExtensionPackage, 'bytes'>
+
+export async function listInstalledExtensionPackages(): Promise<ExtensionPackageSummary[]> {
+  const rows: ExtensionPackageSummary[] = []
+  await db.extensionPackages.each(pkg => {
+    const { bytes: _bytes, ...summary } = pkg
+    rows.push(summary)
+  })
+  return rows
+}
+
+export async function readInstalledExtensionPackage(id: number, digest: string): Promise<ExtensionPackage> {
+  const pkg = await db.extensionPackages.get(id)
+  if (!pkg || pkg.digest !== digest) throw new SfProjectCopyError('/source_efe4e55b2cc0b950e0817ef4', '安装状态已变化，请刷新后重试')
+  return pkg
+}
+
+export type ExtensionPackageIdentity = Pick<ExtensionPackage, 'pluginId' | 'version' | 'digest'>
+type ExpectedInstall = ExtensionPackageIdentity & Partial<Pick<ExtensionManifest, 'kind' | 'owner' | 'dependencies'>>
+
+export interface ExtensionPackageAuthority {
+  signal?: AbortSignal
+  assertAuthority(transaction?: Transaction): void | Promise<void>
+}
+
+export class ExtensionPackageConflict extends ProjectCopyDiagnosticError {}
+
+export async function installPackage(
+  bytes: ArrayBuffer, options?: { expected?: ExpectedInstall; authority?: ExtensionPackageAuthority },
+): Promise<ExtensionPackage> {
   const verified = await readPackage(bytes)
-  return db.transaction('rw', db.extensionPackages, async () => {
+  const { expected, authority } = options ?? {}
+  if (expected) {
+    const { manifest, digest } = verified
+    if (digest !== expected.digest) throw new SfProjectCopyError('/source_c44d84a92f2ec0bbccf14c09', '下载内容与已核对的哈希不一致')
+    if (manifest.id !== expected.pluginId || manifest.version !== expected.version
+      || (expected.kind && manifest.kind !== expected.kind) || (expected.owner && manifest.owner !== expected.owner)
+      || (expected.dependencies && (Object.keys(expected.dependencies).length !== Object.keys(manifest.dependencies).length
+        || Object.entries(expected.dependencies).some(([id, version]) => manifest.dependencies[id] !== version)))) {
+      throw new SfProjectCopyError('/source_a69fc7b62427b98baee0ec79', '目录与安装包身份、归属或依赖不一致')
+    }
+  }
+  return db.transaction('rw', db.extensionPackages, async transaction => {
+    await authority?.assertAuthority(transaction)
     const old = await db.extensionPackages.where('[pluginId+version]').equals([verified.manifest.id, verified.manifest.version]).first()
     if (old) {
-      if (old.digest !== verified.digest) throw new SfProjectCopyError("/source_fde594bcfbd4a81a2f948b6a", '同一插件版本已存在不同内容，请作者增加版本号')
+      if (old.digest !== verified.digest) throw new ExtensionPackageConflict(new ProjectCopyText('/source_fde594bcfbd4a81a2f948b6a', '同一插件版本已存在不同内容，请作者增加版本号'))
       return old
     }
     const row: ExtensionPackage = { pluginId: verified.manifest.id, version: verified.manifest.version, digest: verified.digest, manifest: verified.manifest, bytes: bytes.slice(0), installedAt: Date.now() }
     row.id = await db.extensionPackages.add(row)
+    await authority?.assertAuthority()
     return row
   })
 }
@@ -77,7 +124,7 @@ export async function activePackages(scope: ExtensionScope): Promise<{ profile: 
   }))
   return orderPackages(rows.map(row => row.pkg)).map(pkg => rows.find(row => row.pkg.pluginId === pkg.pluginId)!)
 }
-export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope, locale: LangCode = getLang()): Promise<void> {
+export async function resolveExtensionEnablement(pkg: ExtensionPackage, scope: ExtensionScope, locale: LangCode = getLang()): Promise<ExtensionPackage[]> {
   await prepareProjectCopyLocale(locale)
   await assertExtensionScope(scope)
   const dependencies: ExtensionPackage[] = [], seen = new Set<string>()
@@ -98,8 +145,28 @@ export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope
     }
   }
   await collect(pkg)
-  await db.transaction('rw', [db.projects, db.worlds, db.works, db.extensionPackages, db.extensionProfiles, db.extensionRecords, db.extensionContracts, db.extensionOperations], async () => {
+  return orderPackages(dependencies)
+}
+
+export interface ExtensionLifecycleBoundary {
+  tables: Table[]
+  assertBefore(transaction: Transaction, packages: readonly ExtensionPackage[]): Promise<void>
+  assertMigrationAuthority?(): Promise<void>
+  recordAfter(operationIds: number[], transaction: Transaction): Promise<void>
+}
+
+export function extensionLifecycleTables(...additional: Table[]): Table[] {
+  return [db.projects, db.worlds, db.works, db.extensionPackages, db.extensionProfiles,
+    db.extensionRecords, db.extensionContracts, db.extensionOperations, ...additional]
+}
+
+export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope, boundary?: ExtensionLifecycleBoundary, locale: LangCode = getLang()): Promise<void> {
+  await prepareProjectCopyLocale(locale)
+  scope = scopeOf(scope)
+  const dependencies = await resolveExtensionEnablement(pkg, scope, locale)
+  await db.transaction('rw', extensionLifecycleTables(...(boundary?.tables ?? [])), async transaction => {
     await assertExtensionScope(scope)
+    if (boundary) await boundary.assertBefore(transaction, dependencies)
     const existing = await activePackages(scope)
     const desired = new Map(existing.map(row => [row.pkg.pluginId, row.pkg]))
     for (const next of dependencies) {
@@ -108,7 +175,8 @@ export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope
       desired.set(next.pluginId, next)
     }
     orderPackages([...desired.values()])
-    for (const next of dependencies.reverse()) {
+    const operations: number[] = []
+    for (const next of dependencies) {
       const installed = await db.extensionPackages.get(next.id!)
       if (!installed || installed.digest !== next.digest) throw new SfProjectCopyError("/source_f6b3479db2764faaef84a49a", '插件安装状态已变化，请重试')
       let profile = await db.extensionProfiles.where('[projectId+ownerKey+pluginId]').equals([scope.projectId, scope.ownerKey, next.pluginId]).first()
@@ -120,12 +188,16 @@ export async function enablePackage(pkg: ExtensionPackage, scope: ExtensionScope
       const contract = await db.extensionContracts.where('[profileId+digest]').equals([profile.id, next.digest]).first()
       if (!contract) await db.extensionContracts.add({ ...scope, profileId: profile.id, digest: next.digest, manifest: next.manifest, createdAt: Date.now() })
       if (fresh) for (const content of localizeReferenceManifest(next.manifest,projectCopyTranslator(locale)).content ?? []) { validateData(next.manifest.schemas[content.schemaId].schema,content.payload); await db.extensionRecords.add({ ...scope, profileId: profile.id, pluginId: next.pluginId, key: content.key, schemaId: content.schemaId, schemaVersion: next.manifest.schemas[content.schemaId].version, generation: 1, revision: 1, payload: content.payload, chapterId: null, historyEventId: null, updatedAt: Date.now() }) }
-      await db.extensionOperations.add({ ...scope, profileId: profile.id, kind: 'enable', fromGeneration: profile.generation, toGeneration: profile.generation, fromDigest: next.digest, toDigest: next.digest, detail: `${next.version} · ${next.digest}`, createdAt: Date.now() })
+      const operation = await db.extensionOperations.add({ ...scope, profileId: profile.id, kind: 'enable', fromGeneration: profile.generation, toGeneration: profile.generation, fromDigest: next.digest, toDigest: next.digest, detail: `${next.version} · ${next.digest}`, createdAt: Date.now() })
+      operations.push(operation)
     }
+    if (boundary) await boundary.recordAfter(operations, transaction)
   })
 }
-export async function disablePackage(profile: ExtensionProfile): Promise<void> {
-  await db.transaction('rw', db.extensionProfiles, db.extensionContracts, db.extensionOperations, async () => {
+export async function disablePackage(profile: ExtensionProfile, boundary?: ExtensionLifecycleBoundary): Promise<void> {
+  const tables = boundary ? extensionLifecycleTables(...boundary.tables) : [db.extensionProfiles, db.extensionContracts, db.extensionOperations]
+  await db.transaction('rw', tables, async transaction => {
+    if (boundary) await boundary.assertBefore(transaction, [])
     const rows = (await db.extensionProfiles.where('projectId').equals(profile.projectId).toArray()).filter(row => row.enabled && row.ownerKey === profile.ownerKey)
     for (const row of rows) {
       if (row.id === profile.id) continue
@@ -135,14 +207,20 @@ export async function disablePackage(profile: ExtensionProfile): Promise<void> {
     const current = await db.extensionProfiles.get(profile.id!)
     if (!current) return
     await db.extensionProfiles.update(current.id!, { enabled: false, revision: current.revision + 1, updatedAt: Date.now() })
-    await db.extensionOperations.add({ ...scopeOf(current), profileId: current.id!, kind: 'disable', fromGeneration: current.generation, toGeneration: current.generation, fromDigest: current.digest, toDigest: current.digest, detail: '保留数据和版本契约', createdAt: Date.now() })
+    const operation = await db.extensionOperations.add({ ...scopeOf(current), profileId: current.id!, kind: 'disable', fromGeneration: current.generation, toGeneration: current.generation, fromDigest: current.digest, toDigest: current.digest, detail: '保留数据和版本契约', createdAt: Date.now() })
+    if (boundary) await boundary.recordAfter([operation], transaction)
   })
 }
-export async function uninstallPackage(pkg: ExtensionPackage): Promise<void> {
-  await db.transaction('rw', db.extensionProfiles, db.extensionPackages, async () => {
+export async function uninstallPackage(pkg: ExtensionPackage, authority?: ExtensionPackageAuthority): Promise<void> {
+  await db.transaction('rw', db.extensionProfiles, db.extensionPackages, async transaction => {
+    await authority?.assertAuthority(transaction)
+    const installed = await db.extensionPackages.get(pkg.id!)
+    if (!installed) return
+    if (installed.digest !== pkg.digest) throw new SfProjectCopyError('/source_efe4e55b2cc0b950e0817ef4', '安装状态已变化，请刷新后重试')
     const active = (await db.extensionProfiles.where('pluginId').equals(pkg.pluginId).toArray()).some(profile => profile.digest === pkg.digest && profile.enabled)
-    if (active) throw new SfProjectCopyError("/source_9dc119ad689c35445cda02d5", '请先在所有作用域停用此版本；卸载会保留作品中的插件数据')
+    if (active) throw new ExtensionPackageConflict(new ProjectCopyText('/source_9dc119ad689c35445cda02d5', '请先在所有作用域停用此版本；卸载会保留作品中的插件数据'))
     await db.extensionPackages.delete(pkg.id!)
+    await authority?.assertAuthority()
   })
 }
 export function scopeOf(row: ExtensionScope): ExtensionScope {
@@ -154,6 +232,16 @@ export async function checkActiveProfile(profile: ExtensionProfile): Promise<Ext
   await assertExtensionScope(latest)
   return latest
 }
+
+export function isCurrentSavedExtensionRecord(profile: ExtensionProfile, record: ExtensionRecord): boolean {
+  return profile.id === record.profileId && profile.pluginId === record.pluginId
+    && profile.generation === record.generation && matchesExtensionScope(profile, record)
+}
+
+export function formatSavedExtensionRecord(record: ExtensionRecord): string {
+  return JSON.stringify(record.payload, null, 2)
+}
+
 export async function listExtensionRecords(profile: ExtensionProfile, schemaId?: string): Promise<ExtensionRecord[]> {
   await checkActiveProfile(profile)
   return (await db.extensionRecords.where('profileId').equals(profile.id!).toArray()).filter(row => row.generation === profile.generation && (!schemaId || row.schemaId === schemaId))
@@ -189,7 +277,9 @@ export async function removeExtensionRecord(profile: ExtensionProfile, key: stri
     await db.extensionRecords.delete(old.id!)
   })
 }
-export async function upgradePackage(profile: ExtensionProfile, pkg: ExtensionPackage, definition: ExtensionDefinition): Promise<void> {
+export async function upgradePackage(
+  profile: ExtensionProfile, pkg: ExtensionPackage, definition: ExtensionDefinition, boundary?: ExtensionLifecycleBoundary,
+): Promise<void> {
   const locale = getLang()
   if (profile.enabled) throw new SfProjectCopyError("/source_1823813a3b942a5124889725", '升级前请先停用插件及依赖它的插件')
   if (profile.pluginId !== pkg.pluginId || (profile.worldId ? 'world' : 'work') !== pkg.manifest.owner) throw new SfProjectCopyError("/source_2c338ad6a7e8b590e1947867", '升级包身份或 owner 不一致')
@@ -204,6 +294,7 @@ export async function upgradePackage(profile: ExtensionProfile, pkg: ExtensionPa
     }
   }
   const rows = (await db.extensionRecords.where('profileId').equals(profile.id!).toArray()).filter(row => row.generation === profile.generation)
+  if (boundary?.assertMigrationAuthority) await boundary.assertMigrationAuthority()
   const nextRows: ExtensionRecord[] = rows.map(row => {
     const schema = pkg.manifest.schemas[row.schemaId]
     if (!schema) throw ((sfErrorP0) => new SfProjectCopyError("/source_9a38af5889b55dbc203ab233", `升级不允许丢弃 schema ${sfErrorP0}`, {p0: sfErrorP0}))(`${(row.schemaId)}`)
@@ -214,8 +305,9 @@ export async function upgradePackage(profile: ExtensionProfile, pkg: ExtensionPa
   for (const content of localizeReferenceManifest(pkg.manifest,projectCopyTranslator(locale)).content ?? []) {
     if (!rows.some(row => row.key === content.key)) { validateData(pkg.manifest.schemas[content.schemaId].schema,content.payload); nextRows.push({ ...scopeOf(profile), profileId: profile.id!, pluginId: profile.pluginId, key: content.key, schemaId: content.schemaId, schemaVersion: pkg.manifest.schemas[content.schemaId].version, generation: profile.generation + 1, revision: 1, payload: structuredClone(content.payload), chapterId: null, historyEventId: null, updatedAt: Date.now() }) }
   }
-  await db.transaction('rw', [db.projects, db.worlds, db.works, db.extensionPackages, db.extensionProfiles, db.extensionRecords, db.extensionContracts, db.extensionOperations], async () => {
+  await db.transaction('rw', extensionLifecycleTables(...(boundary?.tables ?? [])), async transaction => {
     await assertExtensionScope(profile)
+    if (boundary) await boundary.assertBefore(transaction, [pkg])
     const installed = await db.extensionPackages.get(pkg.id!)
     if (!installed || installed.digest !== pkg.digest) throw new SfProjectCopyError("/source_c93f0cb82e00a3dfdf46bc48", '升级包已被卸载，请重新安装')
     const current = await db.extensionProfiles.get(profile.id!)
@@ -226,20 +318,26 @@ export async function upgradePackage(profile: ExtensionProfile, pkg: ExtensionPa
     const contract = await db.extensionContracts.where('[profileId+digest]').equals([profile.id!, pkg.digest]).first()
     if (!contract) await db.extensionContracts.add({ ...scopeOf(profile), profileId: profile.id!, digest: pkg.digest, manifest: pkg.manifest, createdAt: Date.now() })
     await db.extensionProfiles.update(profile.id!, { version: pkg.version, digest: pkg.digest, generation: profile.generation + 1, revision: profile.revision + 1, updatedAt: Date.now() })
-    await db.extensionOperations.add({ ...scopeOf(profile), profileId: profile.id!, kind: 'migrate', fromGeneration: profile.generation, toGeneration: profile.generation + 1, fromDigest: profile.digest, toDigest: pkg.digest, detail: `${profile.version} → ${pkg.version}；旧代数据保留`, createdAt: Date.now() })
+    const operation = await db.extensionOperations.add({ ...scopeOf(profile), profileId: profile.id!, kind: 'migrate', fromGeneration: profile.generation, toGeneration: profile.generation + 1, fromDigest: profile.digest, toDigest: pkg.digest, detail: `${profile.version} → ${pkg.version}；旧代数据保留`, createdAt: Date.now() })
+    if (boundary) await boundary.recordAfter([operation], transaction)
   })
 }
 
+export async function readExtensionGenerationContract(profileId: number, generation: number) {
+  const operations = await db.extensionOperations.where('profileId').equals(profileId).toArray()
+  const receipt = operations.find(row => row.toGeneration === generation && ['enable', 'migrate', 'restore-generation'].includes(row.kind))
+  return receipt && db.extensionContracts.where('[profileId+digest]').equals([profileId, receipt.toDigest]).first()
+}
+
 /** Restore by copying into a fresh generation, retaining all newer edits for later recovery. */
-export async function restoreGeneration(profile: ExtensionProfile, generation: number): Promise<void> {
+export async function restoreGeneration(profile: ExtensionProfile, generation: number, boundary?: ExtensionLifecycleBoundary): Promise<void> {
   if (profile.enabled || !Number.isInteger(generation) || generation < 1 || generation >= profile.generation) throw new SfProjectCopyError("/source_993fafe302ff6cee17453c30", '请先停用插件，选择较早的数据代')
-  await db.transaction('rw', [db.projects, db.worlds, db.works, db.extensionProfiles, db.extensionRecords, db.extensionContracts, db.extensionOperations, db.extensionPackages], async () => {
+  await db.transaction('rw', extensionLifecycleTables(...(boundary?.tables ?? [])), async transaction => {
     await assertExtensionScope(profile)
+    if (boundary) await boundary.assertBefore(transaction, [])
     const current = await db.extensionProfiles.get(profile.id!)
     if (!current || current.enabled || current.revision !== profile.revision) throw new SfProjectCopyError("/source_23bce58b966f69b64b9c049d", '配置已变化，恢复取消')
-    const operations = await db.extensionOperations.where('profileId').equals(profile.id!).toArray()
-    const receipt = operations.find(row => row.toGeneration === generation && ['enable', 'migrate', 'restore-generation'].includes(row.kind))
-    const contract = receipt && await db.extensionContracts.where('[profileId+digest]').equals([profile.id!, receipt.toDigest]).first()
+    const contract = await readExtensionGenerationContract(profile.id!, generation)
     if (!contract) throw new SfProjectCopyError("/source_5c4ac6e47db7a922441a8052", '缺少该数据代的版本契约，无法自动恢复')
     const rows = (await db.extensionRecords.where('profileId').equals(profile.id!).toArray()).filter(row => row.generation === generation)
     for (const row of rows) {
@@ -250,6 +348,7 @@ export async function restoreGeneration(profile: ExtensionProfile, generation: n
     const nextGeneration = current.generation + 1
     await db.extensionRecords.bulkAdd(rows.map(row => ({ ...row, id: undefined, generation: nextGeneration, revision: 1, updatedAt: Date.now() })))
     await db.extensionProfiles.update(profile.id!, { digest: contract.digest, version: contract.manifest.version, generation: nextGeneration, revision: current.revision + 1, updatedAt: Date.now() })
-    await db.extensionOperations.add({ ...scopeOf(current), profileId: profile.id!, kind: 'restore-generation', fromGeneration: current.generation, toGeneration: nextGeneration, fromDigest: current.digest, toDigest: contract.digest, detail: `从数据代 ${generation} 复制恢复；较新的内容仍然保留`, createdAt: Date.now() })
+    const operation = await db.extensionOperations.add({ ...scopeOf(current), profileId: profile.id!, kind: 'restore-generation', fromGeneration: current.generation, toGeneration: nextGeneration, fromDigest: current.digest, toDigest: contract.digest, detail: `从数据代 ${generation} 复制恢复；较新的内容仍然保留`, createdAt: Date.now() })
+    if (boundary) await boundary.recordAfter([operation], transaction)
   })
 }

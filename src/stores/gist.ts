@@ -9,8 +9,8 @@ import { create } from 'zustand'
 import { getLang } from '../i18n'
 import { ProjectCopyError } from '../i18n/project-copy-value'
 import {
-  exportToGist, importFromGist, validateGitHubPAT, listStoryforgeGists, listGistRevisions,
-  type GistBackupMeta, type GistRevisionMeta,
+  exportToGist, importFromGist, prepareGistUpload, validateGitHubPAT, listStoryforgeGists, listGistRevisions,
+  type GistBackupMeta, type GistRevisionMeta, type GistUploadEvidence,
 } from '../lib/export/gist-export'
 import { exportProjectJSON, importProjectJSON } from '../lib/export/json-export'
 
@@ -18,8 +18,59 @@ const PAT_KEY = 'sf-gist-pat'
 const USER_KEY = 'sf-gist-user'
 const AUTO_KEY = 'sf-gist-auto'
 const projKey = (projectId: number) => `sf-gist-proj-${projectId}`
+const pendingUploadKey = (projectId: number) => `sf-gist-upload-${projectId}`
 
-interface ProjBackup { gistId: string; lastBackupAt: number }
+export interface PendingGistUpload {
+  workspaceUid: string
+  account: string
+  gistId?: string
+  previousRevision?: string
+  remoteResult?: { gistId: string; revision?: string }
+  dispatchedAt: number
+  evidence: GistUploadEvidence
+}
+
+type VerifiedGistUpload = {
+  workspaceUid: string
+  account: string
+  revision: string
+  uploadedAt: number
+  evidence: GistUploadEvidence
+}
+
+interface ProjBackup { gistId: string; lastBackupAt: number; filename?: string; verifiedUpload?: VerifiedGistUpload }
+
+export function readPendingGistUpload(projectId: number): PendingGistUpload | null {
+  const value = localStorage.getItem(pendingUploadKey(projectId))
+  return value ? JSON.parse(value) as PendingGistUpload : null
+}
+
+export function recordPendingGistUpload(projectId: number, upload: PendingGistUpload) {
+  localStorage.setItem(pendingUploadKey(projectId), JSON.stringify(upload))
+}
+
+export function finishPendingGistUpload(projectId: number, reference: string,
+  proof?: { gistId: string; revision: string; uploadedAt: number }) {
+  const pending = readPendingGistUpload(projectId)
+  if (!pending || pending.evidence.reference !== reference) return false
+  if (proof) writeProj(projectId, { gistId: proof.gistId, lastBackupAt: proof.uploadedAt, filename: pending.evidence.filename,
+    verifiedUpload: { workspaceUid: pending.workspaceUid, account: pending.account, revision: proof.revision,
+      uploadedAt: proof.uploadedAt, evidence: pending.evidence },
+  })
+  localStorage.removeItem(pendingUploadKey(projectId))
+  return true
+}
+
+const backupRequests = new Map<number, Promise<unknown>>()
+
+export async function withWorkspaceGistBackupLock<T>(projectId: number, task: () => Promise<T>): Promise<T> {
+  const locks = globalThis.navigator?.locks
+  if (locks) return locks.request(`storyforge-gist-backup:${projectId}`, task)
+  const previous = backupRequests.get(projectId) ?? Promise.resolve()
+  const request = previous.then(task, task)
+  backupRequests.set(projectId, request)
+  return request.finally(() => { if (backupRequests.get(projectId) === request) backupRequests.delete(projectId) })
+}
 
 function readProj(projectId: number): ProjBackup | null {
   try { const s = localStorage.getItem(projKey(projectId)); return s ? JSON.parse(s) : null } catch { return null }
@@ -71,11 +122,11 @@ interface GistState {
   errorCause?: Error
 
   /** 连接 GitHub:验证 PAT 并保存 */
-  connect: (pat: string, rememberPat?: boolean) => Promise<boolean>
+  connect: (pat: string, rememberPat?: boolean, authority?: { signal: AbortSignal; assertCurrent: () => void }) => Promise<boolean>
   disconnect: () => void
   setAutoBackup: (on: boolean) => void
   /** 备份指定项目到云端(创建/更新该项目的 Gist) */
-  backupProject: (projectId: number) => Promise<{ url: string } | null>
+  backupProject: (projectId: number, mode?: 'automatic') => Promise<{ url: string } | null>
   /** 从指定 Gist 恢复(新建一个项目),返回新项目 id;传 sha 则恢复该历史版本 */
   restoreFromGist: (gistId: string, sha?: string) => Promise<number | null>
   /** 列出该账号下所有故事熔炉备份(换设备找回用) */
@@ -104,10 +155,11 @@ export const useGistStore = create<GistState>((set, get) => ({
   busy: false,
   error: null,
 
-  connect: async (pat, rememberPat = false) => {
+  connect: async (pat, rememberPat = false, authority) => {
     set({ busy: true, error: null, errorCause: undefined })
     try {
-      const login = await validateGitHubPAT(pat.trim())
+      const login = await validateGitHubPAT(pat.trim(), authority?.signal)
+      authority?.assertCurrent()
       writeAuth(pat.trim(), login, rememberPat)
       set({ pat: pat.trim(), username: login, rememberPat, busy: false })
       return true
@@ -128,22 +180,31 @@ export const useGistStore = create<GistState>((set, get) => ({
     set({ autoBackup: on })
   },
 
-  backupProject: async (projectId) => {
-    const { pat } = get()
-    if (!pat) { set(gistFailure(new ProjectCopyError('/source_38678f3729484b1be66ba6be', '未连接 GitHub'))); return null }
-    set({ busy: true, error: null, errorCause: undefined })
+  backupProject: async (projectId, mode) => {
+    set({ busy: true, error: null })
     try {
       const locale = getLang()
-      const data = await exportProjectJSON(projectId)
-      const existing = readProj(projectId)
-      const res = await exportToGist(data, { pat, gistId: existing?.gistId }, locale)
-      writeProj(projectId, { gistId: res.gistId, lastBackupAt: Date.now() })
-      set({ busy: false })
-      return { url: res.url }
+      return await withWorkspaceGistBackupLock(projectId, async () => {
+        if (mode === 'automatic' && !readGistConnectionPreferences().autoBackup) return null
+        const { pat } = get()
+        if (!pat) throw new Error('未连接 GitHub')
+        const data = await exportProjectJSON(projectId)
+        const pending = readPendingGistUpload(projectId)
+        if (pending?.workspaceUid === data.project.workspaceUid) throw new Error('上次云备份还待核对。可在 StoryForge MCP 查询原操作。')
+        const existing = readProj(projectId)
+        const backup = prepareGistUpload(data, existing?.filename)
+        if (mode === 'automatic' && !readGistConnectionPreferences().autoBackup) return null
+        if (get().pat !== pat) throw new Error('GitHub 连接已改变，未上传云备份。')
+        const res = await exportToGist(backup, { pat, gistId: existing?.gistId }, locale)
+        writeProj(projectId, { gistId: res.gistId, lastBackupAt: Date.now(), filename: backup.filename,
+          ...(existing?.gistId === res.gistId ? { verifiedUpload: existing.verifiedUpload } : {}),
+        })
+        return { url: res.url }
+      })
     } catch (e) {
-      set({ busy: false, ...gistFailure(e instanceof Error ? e : new ProjectCopyError('/source_f3b41489260df9ae13ce1bcd', '备份失败')) })
+      set({ ...gistFailure(e instanceof Error ? e : new ProjectCopyError('/source_f3b41489260df9ae13ce1bcd', '备份失败')) })
       return null
-    }
+    } finally { set({ busy: false }) }
   },
 
   restoreFromGist: async (gistId, sha) => {
@@ -186,3 +247,24 @@ export const useGistStore = create<GistState>((set, get) => ({
 
   projBackup: (projectId) => readProj(projectId),
 }))
+
+export function readGistConnection() {
+  const { pat, username } = useGistStore.getState()
+  const saved = readSavedAuth()
+  if (!pat || !username || saved.pat !== pat || saved.username !== username) return null
+  return { pat, username }
+}
+
+export function readGistConnectionPreferences() {
+  const { rememberPat } = readSavedAuth()
+  return { rememberPat, autoBackup: localStorage.getItem(AUTO_KEY) === '1' }
+}
+
+function syncGistConnectionStorage(event: StorageEvent) {
+  if (event.storageArea === localStorage && (event.key === null || [PAT_KEY, USER_KEY, AUTO_KEY].includes(event.key))) {
+    useGistStore.setState({ ...readSavedAuth(), autoBackup: localStorage.getItem(AUTO_KEY) === '1' })
+  }
+}
+
+window.addEventListener('storage', syncGistConnectionStorage)
+import.meta.hot?.dispose(() => window.removeEventListener('storage', syncGistConnectionStorage))

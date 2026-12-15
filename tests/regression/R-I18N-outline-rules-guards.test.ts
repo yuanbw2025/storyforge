@@ -15,7 +15,7 @@ import { useCharacterDrivenPlanStore } from '../../src/stores/character-driven-p
 import { useCreativeRulesStore } from '../../src/stores/project-singletons'
 import { parseCharacterDrivenPlanArcs, parseCharacterDrivenPlotVolumes } from '../../src/lib/types'
 import { readCharacterDrivenInputSourceV1 } from '../../src/lib/authoring/character-driven-input-save'
-import { assertCreativeRuleSaveExpectedV1, readCreativeRuleSaveWitnessesV1 } from '../../src/lib/authoring/creative-rules-local-save-evidence'
+import { assertCreativeRuleSaveExpectedV1, readCreativeRuleSaveWitnessesV1, creativeRulesFormFieldsV1, assertCreativeRulesFormWrittenV1 } from '../../src/lib/authoring/creative-rules-local-save-evidence'
 import { createSystemFictionElementsV1, parseSystemFictionElementsV1, SYSTEM_FICTION_ELEMENT_FIELDS } from '../../src/lib/prose/system-fiction-contract'
 import { resetPendingEditCoordinatorForTestsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
 import type { LocalSaveIntentV1 } from '../../src/lib/authoring/local-save-evidence'
@@ -113,8 +113,31 @@ it.each(SUPPORTED_LOCALES)('%s keeps the actual database unchanged on plan/rule 
   expect(await db.creativeRules.count()).toBe(1); expect(await db.agentRuns.count()).toBe(0)
 })
 
+it('keeps form validation strict while presenting its errors in the selected language', async () => {
+  const { scope } = await seedCurrentWorkspace('Rules form')
+  const data = { projectId: scope.projectId, narrativePOV: 'third-limited', prohibitions: '[]', citedReferenceIds: '[1,2]' }
+  const fields = creativeRulesFormFieldsV1(data, scope)
+  expect(fields).toEqual(['narrativePOV', 'prohibitions', 'citedReferenceIds'])
+  const rejected = await Promise.all([
+    failure(() => creativeRulesFormFieldsV1({ ...data, projectId: scope.projectId + 1 }, scope)),
+    failure(() => creativeRulesFormFieldsV1({ ...data, writingStyle: 1 }, scope)),
+    failure(() => creativeRulesFormFieldsV1({ ...data, narrativePOV: 'unknown' }, scope)),
+    failure(() => creativeRulesFormFieldsV1({ ...data, prohibitions: '[' }, scope)),
+    failure(() => creativeRulesFormFieldsV1({ ...data, citedReferenceIds: '[1,1]' }, scope)),
+    failure(() => assertCreativeRulesFormWrittenV1(undefined, scope, data, fields, null)),
+  ])
+  expect(rejected.map(error => error.kind)).toEqual(['ruleFormScope', 'ruleFormFormat', 'ruleFormPerspective', 'ruleFormList', 'ruleFormList', 'ruleFormReadback'])
+  for (const locale of SUPPORTED_LOCALES) for (const error of [
+    ...rejected, new OutlineRulesGuardErrorV1('ruleFormChanged'), new OutlineRulesGuardErrorV1('ruleFormReference'),
+  ]) {
+    const text = outlineRulesGuardFailureTextV1(locale, error)
+    expect(text).toBe(OUTLINE_RULES_ERROR_CATALOGS[locale][error.kind])
+    if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u)
+  }
+})
+
 it('keeps field labels bound to compiled identities and disallows new opaque errors in the four owned validators', () => {
-  expect(Object.keys(OUTLINE_RULES_ERROR_CATALOGS['zh-CN'])).toHaveLength(34)
+  expect(Object.keys(OUTLINE_RULES_ERROR_CATALOGS['zh-CN'])).toHaveLength(41)
   for (const { key, label } of SYSTEM_FICTION_ELEMENT_FIELDS) expect(OUTLINE_RULES_ERROR_CATALOGS['zh-CN'][`label_${key}`]).toBe(label)
   for (const path of ['src/lib/types/character-driven-plan.ts', 'src/lib/prose/system-fiction-contract.ts',
     'src/lib/authoring/character-driven-input-save.ts', 'src/lib/authoring/creative-rules-local-save-evidence.ts']) {

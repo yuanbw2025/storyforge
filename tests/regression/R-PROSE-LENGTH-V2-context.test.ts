@@ -16,6 +16,7 @@ async function fixture() {
   const volume = await put('outlineNodes', { type: 'volume', parentId: null, title: '盐门卷', summary: parentText, order: 0 })
   // Future content deliberately has a smaller DB id than both earlier chapters.
   const futureNode = await put('outlineNodes', { type: 'chapter', parentId: volume, title: '明日', summary: '【未来章纲仅属计划】', order: 2 })
+  await put('detailedOutlines', { outlineNodeId: futureNode, openingHook: '【未来细纲不得泄漏】', scenes: [] })
   const futureChapter = await put('chapters', { outlineNodeId: futureNode, title: '明日', content: '【未来正文不得进入当前请求】', wordCount: 15, status: 'draft', order: 2, notes: '' })
   const previousNode = await put('outlineNodes', { type: 'chapter', parentId: volume, title: '昨日', summary: '昨日检查守门名单', order: 0 })
   const previousText = '【前章原文首标】' + '同伴已经选择留下，盐门没有预知能力。'.repeat(1200) + '【前章原文尾标】'
@@ -43,6 +44,8 @@ describe('B03 finite full-material collection never falls back to old project/mo
     expect(result.inputBudget).toBeGreaterThan(48_000)
     expect(result.overBudgetAfterTrim).toBe(false)
     expect(result.trimmed).toEqual([])
+    expect(result.text).not.toContain('【未来章纲仅属计划】')
+    expect(result.text).not.toContain('【未来细纲不得泄漏】')
     expect(result.text).not.toContain('【未来正文不得进入当前请求】')
     expect(result.text).not.toContain('【未来事实不得当成已经发生】')
     expect(result.contextGatewayExecution.modelBudget).toBeUndefined()

@@ -3,19 +3,19 @@
   "sources": [
     {
       "path": "src/components/world-engine/navigation.ts",
-      "sha256": "a3766e1a142a2ce8eb0497d289f6f687392cfc1ec30c68debe089618a83c214f"
+      "sha256": "6a7183a8faf0e375a529c1e2c9dbca34c425409496411ce65867f5eb7ac906f3"
     },
     {
       "path": "src/components/longform/navigation.ts",
-      "sha256": "81eb0eabd521e7b24bf5f35aaed3808969c5f6e450178570048feb2214426098"
+      "sha256": "aad8c4390c756700b73a665a07fef49f8ce5225f46f1233edf1563a22e3403d5"
     },
     {
       "path": "src/components/comic/navigation.ts",
-      "sha256": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe"
+      "sha256": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521"
     },
     {
       "path": "src/components/motion-drama/navigation.ts",
-      "sha256": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9"
+      "sha256": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350"
     },
     {
       "path": "src/components/avg/navigation.ts",
@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
   },
-  "generatorHash": "825cb3a842472babb6a2c6f18304007834f5056f6c306eaaf57c8ef217d535c3",
+  "generatorHash": "89674bd48de849ce44e93df3a685092e0335d6a6adacdd2161556cf351f85b8d",
   "locales": [
     "zh-CN",
     "en",
@@ -2014,9 +2014,9 @@
         "/source_workStatus"
       ],
       "origin": {
-        "start": 506,
-        "end": 512,
-        "line": 10,
+        "start": 788,
+        "end": 794,
+        "line": 13,
         "textHash": "b5adc4d5e2852095d4aec3a63ced4e3e01daef04df6b5b3e2cbc5fc86aff4677"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2038,9 +2038,9 @@
         "/heading"
       ],
       "origin": {
-        "start": 533,
-        "end": 539,
-        "line": 10,
+        "start": 815,
+        "end": 821,
+        "line": 13,
         "textHash": "e8df058725699a17c279f209cc6b37487f5e0a96e81b1ea3710e45cba354bf90"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2064,9 +2064,9 @@
         "/source_b73d2fc065dce7eb715ecc13"
       ],
       "origin": {
-        "start": 561,
-        "end": 568,
-        "line": 10,
+        "start": 843,
+        "end": 850,
+        "line": 13,
         "textHash": "b73d2fc065dce7eb715ecc13efdc12a85f90446e46c4b61e8cbba71aa4f2dbbc"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2090,9 +2090,9 @@
         "/source_7e6c98ae066c149bd0b98846"
       ],
       "origin": {
-        "start": 585,
-        "end": 592,
-        "line": 11,
+        "start": 867,
+        "end": 874,
+        "line": 14,
         "textHash": "7e6c98ae066c149bd0b98846b9a673cdd14ce08fa81af169bc2f003701386755"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2114,9 +2114,9 @@
         "/source_865917509150b1b12cbb8627"
       ],
       "origin": {
-        "start": 620,
-        "end": 627,
-        "line": 11,
+        "start": 902,
+        "end": 909,
+        "line": 14,
         "textHash": "865917509150b1b12cbb8627d4dc0d68ec38a234dd7017234914ee584bf17661"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2140,9 +2140,9 @@
         "/source_b9d8f8ba008ec0fd2e390617"
       ],
       "origin": {
-        "start": 645,
-        "end": 654,
-        "line": 11,
+        "start": 927,
+        "end": 936,
+        "line": 14,
         "textHash": "b9d8f8ba008ec0fd2e3906176a4fde36dd0c0a4395bb26a04646c4a6bc4fffd5"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2166,9 +2166,9 @@
         "/source_eb8014cbd66e92b7a4f85179"
       ],
       "origin": {
-        "start": 671,
-        "end": 678,
-        "line": 12,
+        "start": 953,
+        "end": 960,
+        "line": 15,
         "textHash": "eb8014cbd66e92b7a4f8517913b38b6f16081cbfb244bbbb351457ffe8fd44e2"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2190,9 +2190,9 @@
         "/influenceWorldRules"
       ],
       "origin": {
-        "start": 706,
-        "end": 713,
-        "line": 12,
+        "start": 988,
+        "end": 995,
+        "line": 15,
         "textHash": "7f728f7e38848eccb6b029f5afc695ab9897dfbe4375032350710e139b6d17ce"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2216,9 +2216,9 @@
         "/module_worldview_origin"
       ],
       "origin": {
-        "start": 737,
-        "end": 743,
-        "line": 12,
+        "start": 1019,
+        "end": 1025,
+        "line": 15,
         "textHash": "ed5efef86b347d4def67eadefc608f5d13ab22ced53cdebdbbd9c2c0cbdc516b"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2242,9 +2242,9 @@
         "/domain_natural"
       ],
       "origin": {
-        "start": 768,
-        "end": 774,
-        "line": 12,
+        "start": 1050,
+        "end": 1056,
+        "line": 15,
         "textHash": "554c4ffc1560924c6459380d81f685e98c1e2e083a6af2372a89d8b6bf047884"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2268,9 +2268,9 @@
         "/domain_humanity"
       ],
       "origin": {
-        "start": 800,
-        "end": 806,
-        "line": 12,
+        "start": 1082,
+        "end": 1088,
+        "line": 15,
         "textHash": "84edaa331cde5a377a2864bfabc757bce83cd756d37c6f1c3fea9b8d12282766"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2294,9 +2294,9 @@
         "/module_history"
       ],
       "origin": {
-        "start": 821,
-        "end": 827,
-        "line": 12,
+        "start": 1103,
+        "end": 1109,
+        "line": 15,
         "textHash": "9363088751f73b25a1f5e69e59932f513b3aaa59166a9ec624aa4e7ebad1fe79"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2320,9 +2320,9 @@
         "/storyDesign"
       ],
       "origin": {
-        "start": 844,
-        "end": 850,
-        "line": 13,
+        "start": 1126,
+        "end": 1132,
+        "line": 16,
         "textHash": "8e5b85f98e5f08ff89df643de1c0962ee7aca763eba7c07d1a516cb321a60c9d"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2344,9 +2344,9 @@
         "/referenceStoryCore"
       ],
       "origin": {
-        "start": 879,
-        "end": 885,
-        "line": 13,
+        "start": 1161,
+        "end": 1167,
+        "line": 16,
         "textHash": "957e90891e5db711160f572b3a00281b7d159f94f77590224ee701014669ee96"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2370,9 +2370,9 @@
         "/module_rules"
       ],
       "origin": {
-        "start": 898,
-        "end": 904,
-        "line": 13,
+        "start": 1180,
+        "end": 1186,
+        "line": 16,
         "textHash": "5b85b669808a9a24fb09902975fe75e5f8b136b93f8ad607ab050aa85461dc37"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2396,9 +2396,9 @@
         "/page_characters"
       ],
       "origin": {
-        "start": 921,
-        "end": 928,
-        "line": 14,
+        "start": 1203,
+        "end": 1210,
+        "line": 17,
         "textHash": "31f5716b8c540fad63f655bb403adef2c5430979ed6e536e4f6f0ae443e77207"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2420,9 +2420,9 @@
         "/module_characters"
       ],
       "origin": {
-        "start": 955,
-        "end": 961,
-        "line": 14,
+        "start": 1237,
+        "end": 1243,
+        "line": 17,
         "textHash": "a80d0095b34b0daa1edc06988d5e1f31d7b40bef58361cf2b610538ae4821843"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2446,9 +2446,9 @@
         "/module_characters_main"
       ],
       "origin": {
-        "start": 984,
-        "end": 990,
-        "line": 14,
+        "start": 1266,
+        "end": 1272,
+        "line": 17,
         "textHash": "1e7c69f250f5174f850cbca4a1afd632a2444007f7567f5eceb5daf78f7fc4d8"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2472,9 +2472,9 @@
         "/module_characters_minor"
       ],
       "origin": {
-        "start": 1014,
-        "end": 1020,
-        "line": 14,
+        "start": 1296,
+        "end": 1302,
+        "line": 17,
         "textHash": "811f9785b49c827b68277e13cbb62df1549971d443400e06698d0ac14639cc53"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2498,9 +2498,9 @@
         "/enum_roleWeight_extra"
       ],
       "origin": {
-        "start": 1071,
-        "end": 1075,
-        "line": 14,
+        "start": 1353,
+        "end": 1357,
+        "line": 17,
         "textHash": "50e716572f3a1075bf1f0858cd5d3d344bd53a5c58120c10e8672e8adedb0c6d"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2524,9 +2524,9 @@
         "/module_relations"
       ],
       "origin": {
-        "start": 1092,
-        "end": 1098,
-        "line": 15,
+        "start": 1374,
+        "end": 1380,
+        "line": 18,
         "textHash": "801118f8f2550e413db8255a99633b55a76b1794c2b03297cb951aafb4fb6419"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2548,9 +2548,9 @@
         "/source_0fab15eda769bf1852396036"
       ],
       "origin": {
-        "start": 1124,
-        "end": 1129,
-        "line": 15,
+        "start": 1406,
+        "end": 1411,
+        "line": 18,
         "textHash": "0fab15eda769bf1852396036e29efbcfc917d64f50b507828471184fe81f5163"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2574,9 +2574,9 @@
         "/module_outline"
       ],
       "origin": {
-        "start": 1146,
-        "end": 1153,
-        "line": 16,
+        "start": 1428,
+        "end": 1435,
+        "line": 19,
         "textHash": "b8140555d4d97d03e21aa1fd47562287d1a2ab633f22a163790af43a5fee926e"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2598,9 +2598,9 @@
         "/source_b18d3e788ec423238f64ba3d"
       ],
       "origin": {
-        "start": 1177,
-        "end": 1184,
-        "line": 16,
+        "start": 1459,
+        "end": 1466,
+        "line": 19,
         "textHash": "b18d3e788ec423238f64ba3d10b250522fc04fc781e5326b09795ea21201c22b"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2624,9 +2624,9 @@
         "/module_detailed_outline"
       ],
       "origin": {
-        "start": 1201,
-        "end": 1207,
-        "line": 17,
+        "start": 1483,
+        "end": 1489,
+        "line": 20,
         "textHash": "b79b7a452a6bb9733beee0cdd8660c5217e5c13625dd8fcae5f590ee2a052224"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2648,9 +2648,9 @@
         "/domain_detailed_outline"
       ],
       "origin": {
-        "start": 1240,
-        "end": 1244,
-        "line": 17,
+        "start": 1522,
+        "end": 1526,
+        "line": 20,
         "textHash": "b13b98f38ccc134b44c1dc4a5ccaba1eed9657d9454d644edb3c7c3399df7fa7"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2674,9 +2674,9 @@
         "/prose"
       ],
       "origin": {
-        "start": 1261,
-        "end": 1265,
-        "line": 18,
+        "start": 1543,
+        "end": 1547,
+        "line": 21,
         "textHash": "d661c3d96d53ebc0ca8a55aae24b5df4a4d1bf28d37337b982fe8ebf54846eeb"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2698,9 +2698,9 @@
         "/module_chapters_list"
       ],
       "origin": {
-        "start": 1295,
-        "end": 1302,
-        "line": 18,
+        "start": 1577,
+        "end": 1584,
+        "line": 21,
         "textHash": "cb4662ff69d647863bd13c60f990f6edf503c28ce397955d599966d710432bdb"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2724,9 +2724,9 @@
         "/source_7440f72812a56473ee9640c9"
       ],
       "origin": {
-        "start": 1319,
-        "end": 1325,
-        "line": 19,
+        "start": 1601,
+        "end": 1607,
+        "line": 22,
         "textHash": "7440f72812a56473ee9640c908b6e6e26f02d4f9b687c647568060798d285599"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2748,9 +2748,9 @@
         "/source_866ad20e9dee78c53bab3b09"
       ],
       "origin": {
-        "start": 1348,
-        "end": 1359,
-        "line": 19,
+        "start": 1630,
+        "end": 1641,
+        "line": 22,
         "textHash": "866ad20e9dee78c53bab3b09b693fca89f3f506d6d452c7b51d7429b8119f6c6"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2774,9 +2774,9 @@
         "/table_storyArcs"
       ],
       "origin": {
-        "start": 1393,
-        "end": 1398,
-        "line": 20,
+        "start": 1675,
+        "end": 1680,
+        "line": 23,
         "textHash": "51c2247145c16c1033f8305cc26d15b8eb13804f1ee78bc5ecde7f01992ded15"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2798,9 +2798,9 @@
         "/module_story_arc"
       ],
       "origin": {
-        "start": 1424,
-        "end": 1432,
-        "line": 20,
+        "start": 1706,
+        "end": 1714,
+        "line": 23,
         "textHash": "35751989b95b3cfdb7ecdb37d5ce162a654547c0dd36bcafcd993e5623057b23"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2824,9 +2824,9 @@
         "/module_character_driven_plot"
       ],
       "origin": {
-        "start": 1466,
-        "end": 1472,
-        "line": 21,
+        "start": 1748,
+        "end": 1754,
+        "line": 24,
         "textHash": "76f5c59c6c0d87cf4391d89e68f2fa3265e517032d0bd2ff713a7bcdc4c131a2"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2848,9 +2848,9 @@
         "/title"
       ],
       "origin": {
-        "start": 1510,
-        "end": 1518,
-        "line": 21,
+        "start": 1792,
+        "end": 1800,
+        "line": 24,
         "textHash": "3586240fa9e47eb7f2f58e4ee86296b39f9acf61d207cd58409233b9d0d5d178"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2874,9 +2874,9 @@
         "/source_4b06aeb888e789dc2f254a3f"
       ],
       "origin": {
-        "start": 1552,
-        "end": 1558,
-        "line": 22,
+        "start": 1834,
+        "end": 1840,
+        "line": 25,
         "textHash": "4b06aeb888e789dc2f254a3f65836430f0040515f7d97e6354d9376f8a85b42f"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2898,9 +2898,9 @@
         "/module_foreshadow"
       ],
       "origin": {
-        "start": 1585,
-        "end": 1589,
-        "line": 22,
+        "start": 1867,
+        "end": 1871,
+        "line": 25,
         "textHash": "0d643c550acab13c716ca9cb61204c1ac742f3fc707b7ffbcc5419e577bb5ea4"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2924,9 +2924,9 @@
         "/module_fact_library"
       ],
       "origin": {
-        "start": 1623,
-        "end": 1630,
-        "line": 23,
+        "start": 1905,
+        "end": 1912,
+        "line": 26,
         "textHash": "b51a35b3df4a5e04965ea52d119f38ef5b34beb5aefe26c04186a672536ea709"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2948,9 +2948,9 @@
         "/source_8c95b60a21272ea7735a8348"
       ],
       "origin": {
-        "start": 1659,
-        "end": 1664,
-        "line": 23,
+        "start": 1941,
+        "end": 1946,
+        "line": 26,
         "textHash": "8c95b60a21272ea7735a83485123d47dc4bbc772ba836263d92e61fe0558ccb7"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2974,9 +2974,9 @@
         "/source_a4a1ed7c317a1f6a113e2fb7"
       ],
       "origin": {
-        "start": 1698,
-        "end": 1705,
-        "line": 24,
+        "start": 1980,
+        "end": 1987,
+        "line": 27,
         "textHash": "a4a1ed7c317a1f6a113e2fb79ebf25ceea179d8a1e6550406bd3db8a98b75f1d"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -2998,9 +2998,9 @@
         "/source_71365c42b05b63e5ab86c4a8"
       ],
       "origin": {
-        "start": 1733,
-        "end": 1738,
-        "line": 24,
+        "start": 2015,
+        "end": 2020,
+        "line": 27,
         "textHash": "71365c42b05b63e5ab86c4a8c94989eceb34336f3b537c9f5a490072251444d6"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3024,9 +3024,9 @@
         "/source_f479357e2e04f546c2b97439"
       ],
       "origin": {
-        "start": 1755,
-        "end": 1760,
-        "line": 24,
+        "start": 2037,
+        "end": 2042,
+        "line": 27,
         "textHash": "f479357e2e04f546c2b974399f18c50c0987f72e56a5e62824094a101443bdf7"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3050,9 +3050,9 @@
         "/module_story_timeline"
       ],
       "origin": {
-        "start": 1794,
-        "end": 1800,
-        "line": 25,
+        "start": 2076,
+        "end": 2082,
+        "line": 28,
         "textHash": "3b2c3e4a3fd3cd4347dd18a4da61e63ec59de731656c62d30083105a85dadbeb"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3074,9 +3074,9 @@
         "/module_story_timeline"
       ],
       "origin": {
-        "start": 1831,
-        "end": 1837,
-        "line": 25,
+        "start": 2113,
+        "end": 2119,
+        "line": 28,
         "textHash": "3b2c3e4a3fd3cd4347dd18a4da61e63ec59de731656c62d30083105a85dadbeb"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3100,9 +3100,9 @@
         "/source_91aaf06885b8006009139da3"
       ],
       "origin": {
-        "start": 1871,
-        "end": 1878,
-        "line": 26,
+        "start": 2153,
+        "end": 2160,
+        "line": 29,
         "textHash": "91aaf06885b8006009139da3e575de843b85adbb62ce4acfb8578a4b1f0f5906"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3124,9 +3124,9 @@
         "/source_91aaf06885b8006009139da3"
       ],
       "origin": {
-        "start": 1904,
-        "end": 1911,
-        "line": 26,
+        "start": 2186,
+        "end": 2193,
+        "line": 29,
         "textHash": "91aaf06885b8006009139da3e575de843b85adbb62ce4acfb8578a4b1f0f5906"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3150,9 +3150,9 @@
         "/module_cultivation_progress"
       ],
       "origin": {
-        "start": 1945,
-        "end": 1951,
-        "line": 27,
+        "start": 2227,
+        "end": 2233,
+        "line": 30,
         "textHash": "b36f215acbd72339a6e3646c30fbe9a97ae8fb6ae154f97a1abcc110a428487c"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3174,9 +3174,9 @@
         "/module_cultivation_progress"
       ],
       "origin": {
-        "start": 1988,
-        "end": 1994,
-        "line": 27,
+        "start": 2270,
+        "end": 2276,
+        "line": 30,
         "textHash": "b36f215acbd72339a6e3646c30fbe9a97ae8fb6ae154f97a1abcc110a428487c"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3200,9 +3200,9 @@
         "/module_scene_verify"
       ],
       "origin": {
-        "start": 2028,
-        "end": 2034,
-        "line": 28,
+        "start": 2310,
+        "end": 2316,
+        "line": 31,
         "textHash": "7aced8e364dae149da48babef28130e0910e41e1e0727b5c000f171c47cb7b2e"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3224,9 +3224,9 @@
         "/module_scene_verify"
       ],
       "origin": {
-        "start": 2063,
-        "end": 2069,
-        "line": 28,
+        "start": 2345,
+        "end": 2351,
+        "line": 31,
         "textHash": "7aced8e364dae149da48babef28130e0910e41e1e0727b5c000f171c47cb7b2e"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3250,9 +3250,9 @@
         "/module_style_learning"
       ],
       "origin": {
-        "start": 2103,
-        "end": 2109,
-        "line": 29,
+        "start": 2385,
+        "end": 2391,
+        "line": 32,
         "textHash": "9a7250574e10bd5076723a1dcef93a70ba567600e7c1ec7ee65ab1ab12cc4a52"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3274,9 +3274,9 @@
         "/module_style_learning"
       ],
       "origin": {
-        "start": 2140,
-        "end": 2146,
-        "line": 29,
+        "start": 2422,
+        "end": 2428,
+        "line": 32,
         "textHash": "9a7250574e10bd5076723a1dcef93a70ba567600e7c1ec7ee65ab1ab12cc4a52"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3300,9 +3300,9 @@
         "/module_rag_library"
       ],
       "origin": {
-        "start": 2180,
-        "end": 2187,
-        "line": 30,
+        "start": 2462,
+        "end": 2469,
+        "line": 33,
         "textHash": "94c9cfc0b95cc68e8e59f2721196e6c13f19447e4086763eff982fb15da55dcd"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3324,9 +3324,9 @@
         "/module_rag_library"
       ],
       "origin": {
-        "start": 2215,
-        "end": 2222,
-        "line": 30,
+        "start": 2497,
+        "end": 2504,
+        "line": 33,
         "textHash": "94c9cfc0b95cc68e8e59f2721196e6c13f19447e4086763eff982fb15da55dcd"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3350,9 +3350,9 @@
         "/enum_prompt"
       ],
       "origin": {
-        "start": 2256,
-        "end": 2261,
-        "line": 31,
+        "start": 2538,
+        "end": 2543,
+        "line": 34,
         "textHash": "4b47dbae97ba938af9d1a765215e380ed96933b3002fd32a920051c2dc6a6519"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3374,9 +3374,9 @@
         "/msg_254eb32b14"
       ],
       "origin": {
-        "start": 2285,
-        "end": 2291,
-        "line": 31,
+        "start": 2567,
+        "end": 2573,
+        "line": 34,
         "textHash": "254eb32b14c9c5a2a8e8ed1436f8cc2d452507efa623dba99fe5c94e16b8dbda"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3400,9 +3400,9 @@
         "/module_global_replace"
       ],
       "origin": {
-        "start": 2325,
-        "end": 2332,
-        "line": 32,
+        "start": 2607,
+        "end": 2614,
+        "line": 35,
         "textHash": "7ca4c374809418015961e3dd259afb8bc144372083025558adacdc73d3209429"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3424,9 +3424,9 @@
         "/source_68b3f040ce6eded8228a4044"
       ],
       "origin": {
-        "start": 2363,
-        "end": 2369,
-        "line": 32,
+        "start": 2645,
+        "end": 2651,
+        "line": 35,
         "textHash": "68b3f040ce6eded8228a4044060f08832aee1b2171ce9ce41ab4ca9eabc2fd54"
       },
       "reader": "src/i18n/longform-navigation.ts",
@@ -3456,7 +3456,7 @@
         "textHash": "d81b77fb48cbca6784817fef985a6e15ee5076c84765625b8c09567aba3d623f"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3480,7 +3480,7 @@
         "textHash": "0cef4f00251f3c568b94e25765511a0a9d8bf580fee1173587280c20157724b5"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3504,7 +3504,7 @@
         "textHash": "7ac525d7f6ddc6a18e776b19c66b479de54d0ce2b4d768794f30186c73f32b15"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3528,7 +3528,7 @@
         "textHash": "73daecac2cf428b15f80d13d0966f8334b8fb4b2ad9af3573d50ee7c3d09a4d4"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3552,7 +3552,7 @@
         "textHash": "46882c03bd04e2735de59d5c8c4d040464b39f3bf52ad786ee4c014f5f5f1f4a"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3576,7 +3576,7 @@
         "textHash": "821efeb1485eeca264f9a45a3c2faa0527017c6e7c2e0027dc242a0efe67b718"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3600,7 +3600,7 @@
         "textHash": "1c9379650eb22c1f115583a4c847555cff6325f558a844ffa9f6adced58355da"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3624,7 +3624,7 @@
         "textHash": "446768f6650ec8dbf5b1e0b921a6322cdcf6dbb1d17fa18512aa1a8aeee30b95"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3648,7 +3648,7 @@
         "textHash": "1836a9fe867e05b127f126e54f6d357383c8a1c3651b00a68fe40e7124e1c2dd"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3672,7 +3672,7 @@
         "textHash": "5462087254fd52de8c70dd07d0d7332fd849af4a6f67bbfeba8182c82626398d"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3696,7 +3696,7 @@
         "textHash": "89e165b2266ce322acb678f94b6447961c5d4c122c1a99817ba270f0a23ba7c3"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3720,7 +3720,7 @@
         "textHash": "f00d5e4518f8a499c3de8a52f2076caae7b55a0445a928b5ce99a4963315a508"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3744,7 +3744,7 @@
         "textHash": "977d0767731be6622f7faae4093ead0b55ce651b836de7f8686d27f677a32b74"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3768,7 +3768,7 @@
         "textHash": "ea8daed372b8c200d8aea36e6ab5a85cff4067b8551dcecc87515094533d115f"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3792,7 +3792,7 @@
         "textHash": "64d4febdc016388f4caf9b69aa946dc681c656e9c1d92304ec3be00d6f01114e"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3816,7 +3816,7 @@
         "textHash": "77426c9420083d5d184f3fa1c27d49d89bed58a4a785c55f264d3757b9661c7a"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3840,7 +3840,7 @@
         "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "pages",
@@ -3858,13 +3858,13 @@
         "/msg_d81b77fb48"
       ],
       "origin": {
-        "start": 618,
-        "end": 623,
-        "line": 9,
+        "start": 759,
+        "end": 764,
+        "line": 13,
         "textHash": "d81b77fb48cbca6784817fef985a6e15ee5076c84765625b8c09567aba3d623f"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -3882,13 +3882,13 @@
         "/msg_a8d71cd96d"
       ],
       "origin": {
-        "start": 665,
-        "end": 672,
-        "line": 10,
+        "start": 806,
+        "end": 813,
+        "line": 14,
         "textHash": "a8d71cd96d04fc920661fb00a3358c9bb49dc571de35d4ff77bfbebbe76bd070"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -3906,13 +3906,13 @@
         "/msg_1c9379650e"
       ],
       "origin": {
-        "start": 750,
-        "end": 756,
-        "line": 11,
+        "start": 891,
+        "end": 897,
+        "line": 15,
         "textHash": "1c9379650eb22c1f115583a4c847555cff6325f558a844ffa9f6adced58355da"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -3930,13 +3930,13 @@
         "/msg_d7883acd31"
       ],
       "origin": {
-        "start": 806,
-        "end": 813,
-        "line": 12,
+        "start": 947,
+        "end": 954,
+        "line": 16,
         "textHash": "d7883acd31f4226a01fe9c1e2a110108c42b305e2381fba7fd0ad06a658e01f0"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -3954,13 +3954,13 @@
         "/msg_59233ecc2d"
       ],
       "origin": {
-        "start": 866,
-        "end": 873,
-        "line": 13,
+        "start": 1007,
+        "end": 1014,
+        "line": 17,
         "textHash": "59233ecc2d011c5410b8cd4db2657212d7047af61a2e820df97d293ec0d70123"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -3978,13 +3978,13 @@
         "/msg_96b23e641e"
       ],
       "origin": {
-        "start": 935,
-        "end": 942,
-        "line": 14,
+        "start": 1076,
+        "end": 1083,
+        "line": 18,
         "textHash": "96b23e641efbb5ea1c4ef5b7070915c6e3fafcb1b2b655387236de46fcdf683e"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -4002,13 +4002,13 @@
         "/msg_77426c9420"
       ],
       "origin": {
-        "start": 995,
-        "end": 1001,
-        "line": 15,
+        "start": 1136,
+        "end": 1142,
+        "line": 19,
         "textHash": "77426c9420083d5d184f3fa1c27d49d89bed58a4a785c55f264d3757b9661c7a"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -4026,13 +4026,13 @@
         "/msg_18a9d61dee"
       ],
       "origin": {
-        "start": 1046,
-        "end": 1052,
-        "line": 16,
+        "start": 1187,
+        "end": 1193,
+        "line": 20,
         "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "contentGroups",
@@ -4050,13 +4050,13 @@
         "/msg_d81b77fb48"
       ],
       "origin": {
-        "start": 1176,
-        "end": 1181,
-        "line": 19,
+        "start": 1317,
+        "end": 1322,
+        "line": 23,
         "textHash": "d81b77fb48cbca6784817fef985a6e15ee5076c84765625b8c09567aba3d623f"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "groups",
@@ -4074,13 +4074,13 @@
         "/msg_a30f0d6c01"
       ],
       "origin": {
-        "start": 1223,
-        "end": 1230,
-        "line": 20,
+        "start": 1364,
+        "end": 1371,
+        "line": 24,
         "textHash": "a30f0d6c01e55c14e2fe23d7e1b8952589d93f5ac40fadd8e0d2ef98cc30d803"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "groups",
@@ -4098,13 +4098,13 @@
         "/msg_64d4febdc0"
       ],
       "origin": {
-        "start": 1387,
-        "end": 1393,
-        "line": 21,
+        "start": 1528,
+        "end": 1534,
+        "line": 25,
         "textHash": "64d4febdc016388f4caf9b69aa946dc681c656e9c1d92304ec3be00d6f01114e"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "groups",
@@ -4122,13 +4122,13 @@
         "/msg_3083a59536"
       ],
       "origin": {
-        "start": 1437,
-        "end": 1444,
-        "line": 22,
+        "start": 1578,
+        "end": 1585,
+        "line": 26,
         "textHash": "3083a595368322b22560ee211bb9c73b3bbdbb30f4de2f217ed935d4dbc84011"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "groups",
@@ -4146,13 +4146,13 @@
         "/msg_18a9d61dee"
       ],
       "origin": {
-        "start": 1489,
-        "end": 1495,
-        "line": 23,
+        "start": 1630,
+        "end": 1636,
+        "line": 27,
         "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "groups",
@@ -4170,13 +4170,13 @@
         "/msg_ba19c620c5"
       ],
       "origin": {
-        "start": 1585,
-        "end": 1616,
-        "line": 26,
+        "start": 1726,
+        "end": 1757,
+        "line": 30,
         "textHash": "ba19c620c538c6616bcb5add56fd803318210f88ec010d99b698941d8a144af5"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4193,13 +4193,13 @@
         "/msg_9cc84cc766"
       ],
       "origin": {
-        "start": 1623,
-        "end": 1647,
-        "line": 26,
+        "start": 1764,
+        "end": 1788,
+        "line": 30,
         "textHash": "9cc84cc766672ea8b4eb99cc5701ad28f1e4e5db899559e7f1dd72fbcc496625"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4216,13 +4216,13 @@
         "/msg_08f9d4ca3e"
       ],
       "origin": {
-        "start": 1655,
-        "end": 1675,
-        "line": 26,
+        "start": 1796,
+        "end": 1816,
+        "line": 30,
         "textHash": "08f9d4ca3ef09448b672925845b079e156057ead5fc69b1ba65e1471e227a3c8"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4239,13 +4239,13 @@
         "/msg_f986b43ded"
       ],
       "origin": {
-        "start": 1682,
-        "end": 1697,
-        "line": 26,
+        "start": 1823,
+        "end": 1838,
+        "line": 30,
         "textHash": "f986b43ded5eb502dba77b17b2aa7783b4dea468948ed3d70aad4128bb6e2dd4"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4262,13 +4262,13 @@
         "/msg_0c6ee6c22b"
       ],
       "origin": {
-        "start": 1708,
-        "end": 1732,
-        "line": 26,
+        "start": 1849,
+        "end": 1873,
+        "line": 30,
         "textHash": "0c6ee6c22b39ff865be3c47a13e21bca2077b7da56868e5c5371bba9e11385be"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4285,13 +4285,13 @@
         "/msg_888d261bd3"
       ],
       "origin": {
-        "start": 1740,
-        "end": 1762,
-        "line": 26,
+        "start": 1881,
+        "end": 1903,
+        "line": 30,
         "textHash": "888d261bd34e8e185e092ba9ca5b0394b35965fc9090a48dfcead0e009640008"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4308,13 +4308,13 @@
         "/msg_ac70a56a09"
       ],
       "origin": {
-        "start": 1770,
-        "end": 1792,
-        "line": 26,
+        "start": 1911,
+        "end": 1933,
+        "line": 30,
         "textHash": "ac70a56a09abe66d38173567b633d978372f52cb3f8b021ea7f6774c3c0fe818"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4331,13 +4331,13 @@
         "/msg_e82344618a"
       ],
       "origin": {
-        "start": 1800,
-        "end": 1820,
-        "line": 26,
+        "start": 1941,
+        "end": 1961,
+        "line": 30,
         "textHash": "e82344618ac9d92d7e23a9f18a4ed8a3574ab00d6c77fa1de037fa57bb57882a"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4354,13 +4354,13 @@
         "/msg_0a9042c0e8"
       ],
       "origin": {
-        "start": 1831,
-        "end": 1857,
-        "line": 26,
+        "start": 1972,
+        "end": 1998,
+        "line": 30,
         "textHash": "0a9042c0e81306ce09938173eeeab61a8a989f2ad6879969c54035ea3e81bd35"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4377,13 +4377,13 @@
         "/msg_13f38c077e"
       ],
       "origin": {
-        "start": 1865,
-        "end": 1886,
-        "line": 26,
+        "start": 2006,
+        "end": 2027,
+        "line": 30,
         "textHash": "13f38c077ee96163728187d891f0913b43a29dedc4350565c1e213c8a0d2440f"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4400,13 +4400,13 @@
         "/msg_2c0b3f4e85"
       ],
       "origin": {
-        "start": 1898,
-        "end": 1916,
-        "line": 26,
+        "start": 2039,
+        "end": 2057,
+        "line": 30,
         "textHash": "2c0b3f4e858cf6636fcad9882c9e3573dcf4bcb41079a44a638daf1b89770958"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4423,13 +4423,13 @@
         "/msg_f8fa816343"
       ],
       "origin": {
-        "start": 1923,
-        "end": 1941,
-        "line": 26,
+        "start": 2064,
+        "end": 2082,
+        "line": 30,
         "textHash": "f8fa8163436f6f177f893231ef9277b86ba518ca4a3de4c0c2fe6058ed68f996"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4446,13 +4446,13 @@
         "/msg_7526830205"
       ],
       "origin": {
-        "start": 1949,
-        "end": 1974,
-        "line": 26,
+        "start": 2090,
+        "end": 2115,
+        "line": 30,
         "textHash": "75268302059dfe1c7c3888ce8cc13555820e3d03976bd6ea00dfd9bc43cb7b2d"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4469,13 +4469,13 @@
         "/msg_2c0fa9b723"
       ],
       "origin": {
-        "start": 1983,
-        "end": 2001,
-        "line": 26,
+        "start": 2124,
+        "end": 2142,
+        "line": 30,
         "textHash": "2c0fa9b72361fc24162b112ca85febac88a44433441d3984eb962625f9b024ec"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4492,13 +4492,13 @@
         "/msg_c0f9591aa3"
       ],
       "origin": {
-        "start": 2011,
-        "end": 2033,
-        "line": 26,
+        "start": 2152,
+        "end": 2174,
+        "line": 30,
         "textHash": "c0f9591aa32bd08f9c63ce4ea6e29a54d5eabe7304b5d075dd965dca058e31ef"
       },
       "reader": "src/components/comic/navigation.ts",
-      "readerHash": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe",
+      "readerHash": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521",
       "slot": {
         "path": [
           "descriptions",
@@ -4521,7 +4521,7 @@
         "textHash": "d81b77fb48cbca6784817fef985a6e15ee5076c84765625b8c09567aba3d623f"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4545,7 +4545,7 @@
         "textHash": "a793903320098735cfee81600d73bce36b7b3692e19a025cb45b5bba2e973408"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4569,7 +4569,7 @@
         "textHash": "b39fc8cdb304844d3a342846d9a37d61f00649448d0ffdde8ae4b54358d8c6ee"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4593,7 +4593,7 @@
         "textHash": "ea9cc0590e2b3b82203a1865df0ffbbbd031bcd6704a4f5e666a1813e663195d"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4617,7 +4617,7 @@
         "textHash": "a1592411b51ca409425e8de9b6738cce9e15e2695085b1dbdd2921170d3cc51a"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4641,7 +4641,7 @@
         "textHash": "d2d1358a7bcbf49b6f541d598d35a08cbf4a2cb1c5276fda604b0cfb1cac39af"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4665,7 +4665,7 @@
         "textHash": "f4b6bc5e064a4ca1753dbc47692da146981e1fca07ab1ee963cacac14e263370"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4689,7 +4689,7 @@
         "textHash": "c6b1d5264c01a2612fdc42fa8693bdd1f4fea0c7911b190e99e98d64565de9cd"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4713,7 +4713,7 @@
         "textHash": "628bf736f83ab4c5fb412cd757e8420eb9392d086c574d290326303cf0256ecb"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4737,7 +4737,7 @@
         "textHash": "c8d0115ae646df302812f536d78b232b98aab01f8bbf5bf2fbc97e592b8f7480"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4761,7 +4761,7 @@
         "textHash": "1be8110ec8af73d2bac938a5ddda9d63b1b3cf050cec93ecce4e2976cabedef4"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4785,7 +4785,7 @@
         "textHash": "3f177decf99c46529fbfc989f56f31fce65a30c625000c51f8095e01292e3c8c"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4809,7 +4809,7 @@
         "textHash": "ea8daed372b8c200d8aea36e6ab5a85cff4067b8551dcecc87515094533d115f"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4833,7 +4833,7 @@
         "textHash": "5d15515efca7971e230f8e5d902248de09b98ed9fd8013ed897104c9077d8ac4"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4857,7 +4857,7 @@
         "textHash": "19bb071f8c36269543b76c777dbb186cfc18b8a0d4900ce5eeb684303bc0c131"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4881,7 +4881,7 @@
         "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "pages",
@@ -4899,13 +4899,13 @@
         "/msg_d81b77fb48"
       ],
       "origin": {
-        "start": 541,
-        "end": 546,
-        "line": 10,
+        "start": 684,
+        "end": 689,
+        "line": 14,
         "textHash": "d81b77fb48cbca6784817fef985a6e15ee5076c84765625b8c09567aba3d623f"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -4923,13 +4923,13 @@
         "/msg_a793903320"
       ],
       "origin": {
-        "start": 586,
-        "end": 592,
-        "line": 10,
+        "start": 729,
+        "end": 735,
+        "line": 14,
         "textHash": "a793903320098735cfee81600d73bce36b7b3692e19a025cb45b5bba2e973408"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -4947,13 +4947,13 @@
         "/msg_b39fc8cdb3"
       ],
       "origin": {
-        "start": 633,
-        "end": 639,
-        "line": 11,
+        "start": 776,
+        "end": 782,
+        "line": 15,
         "textHash": "b39fc8cdb304844d3a342846d9a37d61f00649448d0ffdde8ae4b54358d8c6ee"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -4971,13 +4971,13 @@
         "/msg_a1592411b5"
       ],
       "origin": {
-        "start": 689,
-        "end": 694,
-        "line": 11,
+        "start": 832,
+        "end": 837,
+        "line": 15,
         "textHash": "a1592411b51ca409425e8de9b6738cce9e15e2695085b1dbdd2921170d3cc51a"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -4995,13 +4995,13 @@
         "/msg_1989d9a891"
       ],
       "origin": {
-        "start": 734,
-        "end": 740,
-        "line": 12,
+        "start": 877,
+        "end": 883,
+        "line": 16,
         "textHash": "1989d9a891e1e652ed414dd9776741365d59083333a3c545444dc926cca366bd"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -5019,13 +5019,13 @@
         "/msg_3f177decf9"
       ],
       "origin": {
-        "start": 820,
-        "end": 827,
-        "line": 13,
+        "start": 963,
+        "end": 970,
+        "line": 17,
         "textHash": "3f177decf99c46529fbfc989f56f31fce65a30c625000c51f8095e01292e3c8c"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -5043,13 +5043,13 @@
         "/msg_ea8daed372"
       ],
       "origin": {
-        "start": 864,
-        "end": 870,
-        "line": 13,
+        "start": 1007,
+        "end": 1013,
+        "line": 17,
         "textHash": "ea8daed372b8c200d8aea36e6ab5a85cff4067b8551dcecc87515094533d115f"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -5067,13 +5067,13 @@
         "/msg_5d15515efc"
       ],
       "origin": {
-        "start": 913,
-        "end": 920,
-        "line": 14,
+        "start": 1056,
+        "end": 1063,
+        "line": 18,
         "textHash": "5d15515efca7971e230f8e5d902248de09b98ed9fd8013ed897104c9077d8ac4"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -5091,13 +5091,13 @@
         "/msg_18a9d61dee"
       ],
       "origin": {
-        "start": 963,
-        "end": 969,
-        "line": 14,
+        "start": 1106,
+        "end": 1112,
+        "line": 18,
         "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "contentGroups",
@@ -5115,13 +5115,13 @@
         "/msg_d81b77fb48"
       ],
       "origin": {
-        "start": 1056,
-        "end": 1061,
-        "line": 17,
+        "start": 1199,
+        "end": 1204,
+        "line": 21,
         "textHash": "d81b77fb48cbca6784817fef985a6e15ee5076c84765625b8c09567aba3d623f"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "groups",
@@ -5139,13 +5139,13 @@
         "/msg_85d6409070"
       ],
       "origin": {
-        "start": 1103,
-        "end": 1110,
-        "line": 18,
+        "start": 1246,
+        "end": 1253,
+        "line": 22,
         "textHash": "85d64090706a3d820f5e7a73c0d053fdb82a422550db586c68dff6017bbdcbeb"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "groups",
@@ -5163,13 +5163,13 @@
         "/msg_5d15515efc"
       ],
       "origin": {
-        "start": 1241,
-        "end": 1248,
-        "line": 19,
+        "start": 1384,
+        "end": 1391,
+        "line": 23,
         "textHash": "5d15515efca7971e230f8e5d902248de09b98ed9fd8013ed897104c9077d8ac4"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "groups",
@@ -5187,13 +5187,13 @@
         "/msg_18a9d61dee"
       ],
       "origin": {
-        "start": 1300,
-        "end": 1306,
-        "line": 20,
+        "start": 1443,
+        "end": 1449,
+        "line": 24,
         "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "groups",
@@ -5211,13 +5211,13 @@
         "/msg_334bf2022f"
       ],
       "origin": {
-        "start": 1406,
-        "end": 1437,
-        "line": 23,
+        "start": 1549,
+        "end": 1580,
+        "line": 27,
         "textHash": "334bf2022f9bc1fb820ee7ca594fc8eed3332eaf3001200dda099e01079601dd"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5234,13 +5234,13 @@
         "/msg_c4f4e034c8"
       ],
       "origin": {
-        "start": 1447,
-        "end": 1473,
-        "line": 24,
+        "start": 1590,
+        "end": 1616,
+        "line": 28,
         "textHash": "c4f4e034c8fb1f5b252483d9e4a0cd873f54982538ea527b046d017ecbf26e65"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5257,13 +5257,13 @@
         "/msg_c1b5757967"
       ],
       "origin": {
-        "start": 1484,
-        "end": 1512,
-        "line": 24,
+        "start": 1627,
+        "end": 1655,
+        "line": 28,
         "textHash": "c1b57579678460ba1e3c14a6eb0f5beef922bf085fb9c9769b9477d909ec055f"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5280,13 +5280,13 @@
         "/msg_1300e3eee1"
       ],
       "origin": {
-        "start": 1522,
-        "end": 1555,
-        "line": 25,
+        "start": 1665,
+        "end": 1698,
+        "line": 29,
         "textHash": "1300e3eee154f209af0801c11af07d93af31f60eba3d963c90b6fcf6caf05e13"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5303,13 +5303,13 @@
         "/msg_35c270ea7d"
       ],
       "origin": {
-        "start": 1564,
-        "end": 1585,
-        "line": 26,
+        "start": 1707,
+        "end": 1728,
+        "line": 30,
         "textHash": "35c270ea7d0094e1abe3c4d1a68238727203fdadaa9600f3ff47cb236aa75897"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5326,13 +5326,13 @@
         "/msg_65bd077c00"
       ],
       "origin": {
-        "start": 1593,
-        "end": 1615,
-        "line": 26,
+        "start": 1736,
+        "end": 1758,
+        "line": 30,
         "textHash": "65bd077c005ccd6cd5fd68d9ee2bc6036b7bedac986496e1f93dd30e828dad36"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5349,13 +5349,13 @@
         "/msg_4cb1eaa6cd"
       ],
       "origin": {
-        "start": 1624,
-        "end": 1645,
-        "line": 27,
+        "start": 1767,
+        "end": 1788,
+        "line": 31,
         "textHash": "4cb1eaa6cd35565c3292eb2776b16c47e02c0c262a8f313b10caea9911814bda"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5372,13 +5372,13 @@
         "/msg_218b6c62e4"
       ],
       "origin": {
-        "start": 1653,
-        "end": 1674,
-        "line": 27,
+        "start": 1796,
+        "end": 1817,
+        "line": 31,
         "textHash": "218b6c62e4a0e0e6ecee4d2b2998a49ffc4bf0d78bb9bd381068111a1b05b756"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5395,13 +5395,13 @@
         "/msg_1e556e7c94"
       ],
       "origin": {
-        "start": 1683,
-        "end": 1705,
-        "line": 28,
+        "start": 1826,
+        "end": 1848,
+        "line": 32,
         "textHash": "1e556e7c94067f6f1ab2a2e113ef0af7ed0009b6bbdbfea10329b7f58d8fc705"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5418,13 +5418,13 @@
         "/msg_a8c256e2f4"
       ],
       "origin": {
-        "start": 1712,
-        "end": 1740,
-        "line": 28,
+        "start": 1855,
+        "end": 1883,
+        "line": 32,
         "textHash": "a8c256e2f4bd87d90116314bdb3d0e0caa0bb791e291590dcfe4c292897dc7eb"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5441,13 +5441,13 @@
         "/msg_73bc3d397e"
       ],
       "origin": {
-        "start": 1748,
-        "end": 1793,
-        "line": 29,
+        "start": 1891,
+        "end": 1936,
+        "line": 33,
         "textHash": "73bc3d397e4b4009f91789ad41306be62b982c6db812f3cb94c4f501afdb874e"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5464,13 +5464,13 @@
         "/msg_607f59d32a"
       ],
       "origin": {
-        "start": 1803,
-        "end": 1827,
-        "line": 30,
+        "start": 1946,
+        "end": 1970,
+        "line": 34,
         "textHash": "607f59d32affe5820f31c96a4f811ac7811cd3374ca26dbedc06327939e4067b"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5487,13 +5487,13 @@
         "/msg_61cae26179"
       ],
       "origin": {
-        "start": 1837,
-        "end": 1867,
-        "line": 30,
+        "start": 1980,
+        "end": 2010,
+        "line": 34,
         "textHash": "61cae261794cde67b932d3f588595d32a1a35d4c04ddd290775ddbd5899fbeea"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -5510,13 +5510,13 @@
         "/msg_e03a4c587f"
       ],
       "origin": {
-        "start": 1878,
-        "end": 1905,
-        "line": 31,
+        "start": 2021,
+        "end": 2048,
+        "line": 35,
         "textHash": "e03a4c587f344905f83904b885d3c3b2f8724378e6824029d962c5513dc52d87"
       },
       "reader": "src/components/motion-drama/navigation.ts",
-      "readerHash": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9",
+      "readerHash": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350",
       "slot": {
         "path": [
           "descriptions",
@@ -8682,19 +8682,19 @@
   "dependencies": [
     {
       "path": "src/components/world-engine/navigation.ts",
-      "sha256": "a3766e1a142a2ce8eb0497d289f6f687392cfc1ec30c68debe089618a83c214f"
+      "sha256": "6a7183a8faf0e375a529c1e2c9dbca34c425409496411ce65867f5eb7ac906f3"
     },
     {
       "path": "src/components/longform/navigation.ts",
-      "sha256": "81eb0eabd521e7b24bf5f35aaed3808969c5f6e450178570048feb2214426098"
+      "sha256": "aad8c4390c756700b73a665a07fef49f8ce5225f46f1233edf1563a22e3403d5"
     },
     {
       "path": "src/components/comic/navigation.ts",
-      "sha256": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe"
+      "sha256": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521"
     },
     {
       "path": "src/components/motion-drama/navigation.ts",
-      "sha256": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9"
+      "sha256": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350"
     },
     {
       "path": "src/components/avg/navigation.ts",
@@ -8717,12 +8717,16 @@
       "sha256": "a236c927441e539ae2fedd2ebe2e05ae3023ff5fa01b45c2d291cfabda71ddfc"
     },
     {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af"
+    },
+    {
       "path": "src/components/world-engine/world-engine-presentation.ts",
       "sha256": "27b1eeb40e900a94510f4d2818045b0a48a0ce49001f69637c1f25cda8919634"
     },
     {
       "path": "src/pages/WorldEnginePage.tsx",
-      "sha256": "dc21104dc2c1fbce276d1e3bd1e0d34f52e7b5957d193cadcfccb08766129427"
+      "sha256": "36ceba101f1f74600e042d58d560fe7e0827d29e85923462f96a774e3bfd5aef"
     },
     {
       "path": "src/i18n/longform-navigation.ts",
@@ -8734,7 +8738,7 @@
     },
     {
       "path": "src/pages/WorkspacePage.tsx",
-      "sha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684"
+      "sha256": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676"
     },
     {
       "path": "src/pages/LongformLibraryPage.tsx",
@@ -8746,7 +8750,7 @@
     },
     {
       "path": "src/pages/ComicPage.tsx",
-      "sha256": "7445fb0d1ccf9488831b5e09ee4aaa23f4da01c2751571b98741c4115b4c425f"
+      "sha256": "35de4860d043f83a85f401aa12a078346720d4cc923579a7c772449fd56ca8d8"
     },
     {
       "path": "src/i18n/motion-ui.ts",
@@ -8754,7 +8758,7 @@
     },
     {
       "path": "src/pages/MotionMaterialsPage.tsx",
-      "sha256": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64"
+      "sha256": "40efaf5f628fa6bae148f17f98d32e4f96b968959e7a6982178b0cb529f98098"
     },
     {
       "path": "src/i18n/upper-product-navigation.ts",
@@ -8762,15 +8766,15 @@
     },
     {
       "path": "src/pages/AvgPage.tsx",
-      "sha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45"
+      "sha256": "22be7e6a7b20a5071bccbfe0fee3f7f515895b05d05ed8100aca3e4af89b8a15"
     },
     {
       "path": "src/pages/TtrpgPage.tsx",
-      "sha256": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31"
+      "sha256": "8f7b42499bc722a1703d253655528cb621d0a76a9e497de40743c2082e6ee995"
     },
     {
       "path": "src/pages/AiTownPage.tsx",
-      "sha256": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451"
+      "sha256": "d3f4997be62f760f33961345f8de5f43bd9e773e02cabba00d12976868bcec36"
     },
     {
       "path": "src/i18n/module-content-type.ts",
@@ -8811,12 +8815,16 @@
   ],
   "consumers": [
     {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af"
+    },
+    {
       "path": "src/components/world-engine/world-engine-presentation.ts",
       "sha256": "27b1eeb40e900a94510f4d2818045b0a48a0ce49001f69637c1f25cda8919634"
     },
     {
       "path": "src/pages/WorldEnginePage.tsx",
-      "sha256": "dc21104dc2c1fbce276d1e3bd1e0d34f52e7b5957d193cadcfccb08766129427"
+      "sha256": "36ceba101f1f74600e042d58d560fe7e0827d29e85923462f96a774e3bfd5aef"
     },
     {
       "path": "src/i18n/longform-navigation.ts",
@@ -8828,7 +8836,7 @@
     },
     {
       "path": "src/pages/WorkspacePage.tsx",
-      "sha256": "807b1820d1eb0ad5e60ebc685d651f9093099ffb3126dfbf65784fb116588684"
+      "sha256": "241bab38d6ac94d43f54799ed75aa921263c05e8633bddec3696d454d105a676"
     },
     {
       "path": "src/pages/LongformLibraryPage.tsx",
@@ -8836,7 +8844,7 @@
     },
     {
       "path": "src/components/comic/navigation.ts",
-      "sha256": "9005fc5ec70d61134aa1e23b4b6ed5c0657184208a9d620559d18f88a61830fe"
+      "sha256": "6228af4bce0dd8568f0e22a03b059a823d4531273e03f168f1ed3c540198e521"
     },
     {
       "path": "src/i18n/comic-ui.ts",
@@ -8844,11 +8852,11 @@
     },
     {
       "path": "src/pages/ComicPage.tsx",
-      "sha256": "7445fb0d1ccf9488831b5e09ee4aaa23f4da01c2751571b98741c4115b4c425f"
+      "sha256": "35de4860d043f83a85f401aa12a078346720d4cc923579a7c772449fd56ca8d8"
     },
     {
       "path": "src/components/motion-drama/navigation.ts",
-      "sha256": "27370c815d1e834b96bf505f3fdbe228819ce9c2696ba9a41485dcac2eafcae9"
+      "sha256": "4ba86ba02ec1e63171e44a160ae820821944711506b63f7fc426697af7f8a350"
     },
     {
       "path": "src/i18n/motion-ui.ts",
@@ -8856,7 +8864,7 @@
     },
     {
       "path": "src/pages/MotionMaterialsPage.tsx",
-      "sha256": "f0f314f4220bde256f9a31bea64b1b76f4a4f1153d4688bcba5fbdb3e9789b64"
+      "sha256": "40efaf5f628fa6bae148f17f98d32e4f96b968959e7a6982178b0cb529f98098"
     },
     {
       "path": "src/i18n/upper-product-navigation.ts",
@@ -8864,15 +8872,15 @@
     },
     {
       "path": "src/pages/AvgPage.tsx",
-      "sha256": "2fad7a8b2eacc863059d973470013e582789c373909763ef91e466c4f4bafd45"
+      "sha256": "22be7e6a7b20a5071bccbfe0fee3f7f515895b05d05ed8100aca3e4af89b8a15"
     },
     {
       "path": "src/pages/TtrpgPage.tsx",
-      "sha256": "c075189ffcd32f808d7fa20824adec10f3dc224f208ef52b5dcbeedc1ba43b31"
+      "sha256": "8f7b42499bc722a1703d253655528cb621d0a76a9e497de40743c2082e6ee995"
     },
     {
       "path": "src/pages/AiTownPage.tsx",
-      "sha256": "2dd3f79b14137392d2fb3e6feeee21d7aa5cb90d2349aa954218577f778fa451"
+      "sha256": "d3f4997be62f760f33961345f8de5f43bd9e773e02cabba00d12976868bcec36"
     },
     {
       "path": "src/i18n/module-content-type.ts",
@@ -8955,6 +8963,63 @@
       "source": "src/components/ttrpg/author-navigation.ts",
       "names": [
         "TTRPG_PRIMARY"
+      ],
+      "reexport": false
+    },
+    {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "source": "src/components/ai-town/author-navigation.ts",
+      "names": [
+        "TOWN_PAGES"
+      ],
+      "reexport": false
+    },
+    {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "source": "src/components/avg/navigation.ts",
+      "names": [
+        "AVG_PAGES"
+      ],
+      "reexport": false
+    },
+    {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "source": "src/components/comic/navigation.ts",
+      "names": [
+        "COMIC_PAGES"
+      ],
+      "reexport": false
+    },
+    {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "source": "src/components/longform/navigation.ts",
+      "names": [
+        "LONGFORM_SECTIONS",
+        "LONGFORM_STEPS"
+      ],
+      "reexport": false
+    },
+    {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "source": "src/components/motion-drama/navigation.ts",
+      "names": [
+        "MOTION_PAGES"
+      ],
+      "reexport": false
+    },
+    {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "source": "src/components/ttrpg/author-navigation.ts",
+      "names": [
+        "TTRPG_PAGES"
+      ],
+      "reexport": false
+    },
+    {
+      "path": "src/lib/storyforge-mcp/project-sections.ts",
+      "source": "src/components/world-engine/navigation.ts",
+      "names": [
+        "WORLD_PAGES"
       ],
       "reexport": false
     },

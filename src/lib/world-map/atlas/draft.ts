@@ -16,7 +16,8 @@ export function atlasDraftPrompt(source: string, target: string, locale: LangCod
     },
     {
       role: 'user',
-      content: copy.text('/source_af604695af7351cc53aaa368', { p0: target, p1: source }),
+      content: copy.text('/source_af604695af7351cc53aaa368', { p0: target, p1: source })
+        + copy.text('/source_11eb56a7dbb495241499751d', { p0: JSON.stringify(target) }),
     },
   ]
 }

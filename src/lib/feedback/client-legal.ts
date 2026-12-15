@@ -4,6 +4,10 @@ import { clientFeedbackText, type ClientFeedbackKey } from '../../i18n/client-fe
 export const CLIENT_LEGAL_VERSION = '2026-12-01.1'
 export const CLIENT_AGREEMENT_KEY = 'storyforge-client-agreement-v1'
 export const clientAgreementRequired = () => !import.meta.env.DEV && ['portable', 'android'].includes(import.meta.env.MODE)
+export function clientLegalLinks(chinese: boolean) {
+  return chinese ? { privacy: 'https://storyforge-lab.com/privacy', terms: 'https://storyforge-lab.com/terms' }
+    : { privacy: 'https://global.storyforge-lab.com/en/privacy', terms: 'https://global.storyforge-lab.com/en/terms' }
+}
 export interface LegalSection { title: string; text: string }
 export function clientLegalSections(locale: LangCode): LegalSection[] {
   return Array.from({ length: 15 }, (_, index) => ({

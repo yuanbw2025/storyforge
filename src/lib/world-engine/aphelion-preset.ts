@@ -1,7 +1,8 @@
+import { BUILTIN_WORKSPACE_UIDS } from '../workspace/builtin-identity'
 import { createAuthoredWorldPreset } from './authored-preset'
 
 export const createAphelionWorldPreset = () => createAuthoredWorldPreset({
-  workspaceUid: 'WS-4afebfa2-f318-45e7-a068-617068656c69',
+  workspaceUid: BUILTIN_WORKSPACE_UIDS.aphelion,
   workspace: { name: '远日点 · 内置游戏', description: '深空返航窗口、预测误差与二百二十八个人。', genres: ['scifi'], status: 'drafting', targetWordCount: 30000, enableMultiWorld: false },
   world: {
     worldStructure: '远日点空间站绕芒星运行，属于架空的深空折跃技术文明。站内有二百一十六名冷眠乘客与十二名值班船员，合计二百二十八人。折跃门每十七年出现一次稳定窗口，常规通信存在十七年延迟。',

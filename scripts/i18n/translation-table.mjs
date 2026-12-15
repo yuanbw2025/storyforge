@@ -293,7 +293,15 @@ async function main() {
     const {projectResourceRows}=await import('./registered-project-copy.mjs')
     const at=process.argv.indexOf('--source-snapshot'),snapshotOutput=at<0?undefined:process.argv[at+1]
     if(at>=0&&!snapshotOutput)throw Error('Missing --source-snapshot output path')
-    coverage=collectLiveSourceCoverage(defaultRoot,table,new Map(projectResourceRows(table).map(row=>[row.key,row])),{snapshotOutput})
+    const baseAt = process.argv.indexOf('--base')
+    let compareBase
+    if (baseAt >= 0) {
+      if (mode !== '--check-catalogs') throw Error('Only merge catalog checks accept --base')
+      const { inheritedDiscoveries } = await import('./merge-discoveries.mjs')
+      const base = process.argv[baseAt + 1]
+      compareBase = files => inheritedDiscoveries(defaultRoot, base, table, files)
+    }
+    coverage=collectLiveSourceCoverage(defaultRoot,table,new Map(projectResourceRows(table).map(row=>[row.key,row])),{snapshotOutput,compareBase})
   }
   const { values, missing, unbound } = catalogsFromTable(table, groups,coverage?.acceptedSourceKeys)
   if (mode === '--write-native' || mode === '--check-native') {

@@ -12,7 +12,7 @@ import { db } from '../../src/lib/db/schema'
 import {
   LAST_FOLDER_KEY,
   saveFolderHandle, loadFolderHandle, clearFolderHandle, workspaceFolderKey,
-  loadProjectFolderHandle,
+  loadProjectFolderHandle, readProjectFolderBinding,
 } from '../../src/lib/storage/folder-handle-store'
 import {
   writeProjectSnapshotToFolder, readStoryforgeBackups, backupFilename,
@@ -75,6 +75,40 @@ describe('R-FOLDER · 本地文件夹持久层', () => {
 
     await clearFolderHandle(key)
     expect(await loadFolderHandle(key)).toBeNull()
+  })
+
+  it('一起读回其他窗口更换的原目录和绑定修订', async () => {
+    const project = { workspaceUid: 'WS-00000000-0000-4000-8000-000000000009' }
+    const key = workspaceFolderKey(project.workspaceUid)
+    const revisionKey = 'binding-revision-' + key
+    const original = { name: 'Recordings', kind: 'directory', fixtureEntry: 'original' }
+    const replacement = { ...original, fixtureEntry: 'replacement' }
+    await saveFolderHandle(key, original as unknown as FileSystemDirectoryHandle)
+    const before = await readProjectFolderBinding(project)
+    expect(before.handle).toEqual(original)
+
+    // Commit through a second connection without delivering a change event to this module.
+    const other = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('storyforge-fsa', 1)
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const revision = crypto.randomUUID()
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const transaction = other.transaction('handles', 'readwrite')
+        transaction.oncomplete = () => resolve()
+        transaction.onabort = () => reject(transaction.error)
+        const store = transaction.objectStore('handles')
+        store.put(replacement, key)
+        store.put(revision, revisionKey)
+      })
+      expect(await readProjectFolderBinding(project)).toEqual({ handle: replacement, revision })
+      expect(before.revision).not.toBe(revision)
+    } finally {
+      other.close()
+      await clearFolderHandle(key)
+    }
   })
 
   it('新建项目选择的位置同时成为稳定项目工作区和最近使用目录，但不会写文件', async () => {

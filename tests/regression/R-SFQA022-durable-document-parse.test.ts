@@ -7,6 +7,8 @@ import { usePromptStore } from '../../src/stores/prompt'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
+import { freezeFormalAIEntryBindingV1 } from '../../src/lib/agent/formal-ai-entry'
+import { canonicalStringify, hashCanonicalValue } from '../../src/lib/agent/run/hash'
 import { createDocumentImportChunkCandidateV1, readDocumentImportChunkEvidenceV1 } from '../../src/lib/import/document-parse-durable'
 import {
   applyReferenceFromSession, clearChunkTexts, readPendingDocumentImportV1, registerChunkTexts,
@@ -78,6 +80,51 @@ it('uses the selected language throughout the document request while keeping the
     expect(wire).toMatch(/document|source|text/i)
   } finally { setLang('zh-CN') }
 }, 15_000)
+
+it('keeps a verified project backup available after clearing an approved import session', async () => {
+  const f = await fixture()
+  const title = '雾港的钟楼属于已采纳的世界'
+  vi.stubGlobal('fetch', vi.fn(async () => reply(JSON.stringify({ worldview: { worldOrigin: title } }))))
+  const store = useImportSessionStore.getState()
+  await store.saveBlob(f.input.sessionId, 'synthetic.txt', new NativeBlob([source]) as unknown as Blob, quickHash(source))
+  await store.log(f.input.sessionId, 0, 'info', '本机导入日志')
+  const candidate = await createDocumentImportChunkCandidateV1(f.input)
+  await confirmDocumentImportChunkV1({ ...f.input, candidateHash: candidate.candidateHash })
+  expect(JSON.stringify(await exportProjectJSON(f.scope.projectId))).toContain(title)
+
+  await store.deleteSession(f.input.sessionId)
+  expect(await db.importSessions.get(f.input.sessionId)).toBeUndefined()
+  expect(await db.importFiles.get(f.input.sessionId)).toBeUndefined()
+  expect(await db.importLogs.where('sessionId').equals(f.input.sessionId).count()).toBe(0)
+  const archive = await exportProjectJSON(f.scope.projectId)
+  expect(JSON.stringify(archive)).toContain(title)
+  const restoredId = await importProjectJSON(archive)
+  expect(JSON.stringify(await exportProjectJSON(restoredId))).toContain(title)
+})
+
+it('keeps a detached historical reference private and rejects clearing a mismatched source proof', async () => {
+  const f = await fixture('reference', 'quick')
+  vi.stubGlobal('fetch', vi.fn(async () => reply(raw)))
+  const candidate = await createDocumentImportChunkCandidateV1(f.input)
+  const run = (await db.agentRuns.get(candidate.runId))!
+  const contract = JSON.parse(run.contractJson)
+  // Model the historical shared entry while keeping the exact original reference binding.
+  const formalEntry = await freezeFormalAIEntryBindingV1('import.document-chunk.parse')
+  contract.executionBindings[0].formalEntry = formalEntry
+  contract.executionBindings[0].skillId = JSON.parse(formalEntry.bindingJson).skillId
+  await db.agentRuns.update(candidate.runId, { contractJson: canonicalStringify(contract), contractHash: '0'.repeat(64) })
+  const store = useImportSessionStore.getState()
+  await expect(store.deleteSession(f.input.sessionId)).rejects.toThrow(/冻结合同/)
+  expect(await db.importSessions.get(f.input.sessionId)).toBeDefined()
+  await db.agentRuns.update(candidate.runId, { contractHash: await hashCanonicalValue(contract) })
+
+  await store.deleteSession(f.input.sessionId)
+  const detached = await db.agentRuns.get(candidate.runId)
+  expect(JSON.parse(detached!.localPrivateDocumentImportOriginJson!).binding.importTarget).toBe('reference')
+  const backup = JSON.stringify(await exportProjectJSON(f.scope.projectId))
+  expect(backup).not.toContain(source)
+  expect(backup).not.toContain('localPrivateDocumentImportOriginJson')
+})
 
 it('imports the exact long source with a discovered custom-model context window', async () => {
   const documentText = '北境有山川城池，原文必须逐字交付。\r\n'.repeat(2400)

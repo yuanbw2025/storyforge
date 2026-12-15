@@ -1,29 +1,71 @@
 import type { LangCode } from '../../i18n/catalog'
-import { comicUiTextV1 } from '../../i18n/comic-ui-text'
 import { ComicMessageErrorV1, comicDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { assertComicTargetSpecV1 } from '../adaptation/contracts'
-import { appendAgentEvent, getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
-import type { ComicTargetSpecV1, WorkspaceScope } from '../types'
-export function defaultComicTargetSpec(sourceLocale:LangCode='zh-CN'):ComicTargetSpecV1 {
- return {format:'page-comic',audience:comicUiTextV1(sourceLocale,'msg_fd30ecb2c2'),readingDirection:'ltr',chapterCount:1,targetPagesPerChapter:8,pageSize:{width:1200,height:1700,unit:'px',bleed:0},colorMode:'color',artStyleBrief:comicUiTextV1(sourceLocale,'msg_c26fb4820f'),renderCandidatesPerPanel:3,imageCapabilityRequirement:{referenceImage:true,deterministicSeed:false,inpainting:false,commercialUseRequired:true,minimumWidth:512,minimumHeight:512}}
-}
-export async function requireComicAuthorRoot(input:WorkspaceScope) {
- const scope=await resolveScope({scope:input});const root=await db.adaptationProjects.where('workId').equals(scope.workId).first()
+import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
+import { readWorkAuthorDraftEventsV1, writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
+import type { AdaptationProject, ComicPage, ComicPanel, ComicTargetSpecV1, ComicVisualSubject, ComicVisualSubjectAuthorDraftV1, WorkspaceScope } from '../types'
+export { defaultComicTargetSpec } from '../adaptation/target-defaults'
+export async function requireComicAuthorRoot(input:WorkspaceScope,transaction?:Transaction) {
+ const scope=await resolveScope({scope:input},transaction)
+ const adaptations=transaction?.table<AdaptationProject,number>(db.adaptationProjects.name)??db.adaptationProjects
+ const root=await adaptations.where('workId').equals(scope.workId).first()
  if(!root?.id||root.medium!=='comic'||root.projectId!==scope.projectId||root.worldId!==scope.worldId)throw new ComicMessageErrorV1('msg_5124da03d8')
  return {scope,root}
 }
+
+export function comicPanelDraftKeyV1(panel: Pick<ComicPanel, 'id' | 'revision'>) { return `panel:${panel.id}:r${panel.revision}` }
+export function comicPageSummaryDraftKeyV1(page: Pick<ComicPage, 'id' | 'revision'>) { return `page:${page.id}:summary:r${page.revision}` }
+export function comicVisualSubjectDraftKeyV1(subject: Pick<ComicVisualSubject, 'id' | 'revision'>) { return `subject:${subject.id}:r${subject.revision}` }
+
+export function comicCandidateDraftKeyV1(runId: number) { return `candidate:${runId}` }
+
+export function comicAuthorDraftChannelV1(key: string, locale: LangCode = 'zh-CN') {
+  return { purpose: 'comic-author-draft:' + key, title: comicDiagnosticTextV1(locale,'msg_52f02c43e9') }
+}
+
+export function readComicCandidateDraftV1(savedText: string | null, original: unknown, originalSelection = original) {
+  let draft: { text?: string; accepted?: string[]; visualConfirmed?: boolean } | null = null
+  try {
+    const parsed = savedText ? JSON.parse(savedText) : null
+    if (parsed?.comicAuthorCandidate === 1) draft = parsed
+  } catch { /* The earlier workbench stored the raw JSON text. */ }
+  return {
+    text: draft?.text ?? savedText ?? JSON.stringify(original, null, 2),
+    keys: draft?.accepted ?? candidateDraftItemKeysV1(originalSelection),
+    visualConfirmed: draft?.visualConfirmed === true,
+  }
+}
+
+export function encodeComicCandidateDraftV1(text: string, accepted: readonly string[], visualConfirmed: boolean) {
+  return JSON.stringify({ comicAuthorCandidate: 1, text, accepted, visualConfirmed })
+}
+
+export function comicCandidateKeysAfterEditV1(previousText: string, text: string, accepted: ReadonlySet<string>) {
+  try {
+    const previous = new Set(candidateDraftItemKeysV1(JSON.parse(previousText)))
+    const current = candidateDraftItemKeysV1(JSON.parse(text))
+    return new Set(current.filter(key => accepted.has(key) || !previous.has(key)))
+  } catch { return accepted }
+}
+
+export function comicVisualSubjectDraftV1(subject: ComicVisualSubject): ComicVisualSubjectAuthorDraftV1 {
+  const { stableKey, kind, characterId, locationRefKey, label, design, sourceUnitIds, status } = subject
+  return { stableKey, kind, characterId, locationRefKey, label, design: structuredClone(design), sourceUnitIds: [...sourceUnitIds], status }
+}
+
 /** Drafts are Work-owned author events, never a second copy of confirmed comic fields. */
-export async function readComicAuthorDraft(scope:WorkspaceScope,key:string,locale:LangCode='zh-CN'):Promise<string|null> {
- await requireComicAuthorRoot(scope)
- const c=await getOrCreateAgentConversation({projectId:scope.projectId,scope,worldGroupId:null,purpose:`comic-author-draft:${key}`,title:comicDiagnosticTextV1(locale,'msg_52f02c43e9')})
- const rows=await readAgentEvents(c.id!,scope);return rows[rows.length-1]?.content??null
+export async function readComicAuthorDraft(scope:WorkspaceScope,key:string,transactionOrLocale?: Transaction | LangCode):Promise<string|null> {
+  const transaction = typeof transactionOrLocale === 'string' ? undefined : transactionOrLocale
+ await requireComicAuthorRoot(scope,transaction)
+ const rows = await readWorkAuthorDraftEventsV1(scope, comicAuthorDraftChannelV1(key).purpose, transaction)
+ return rows[rows.length - 1]?.content ?? null
 }
 export async function saveComicAuthorDraft(scope:WorkspaceScope,key:string,content:string,locale:LangCode='zh-CN') {
  await requireComicAuthorRoot(scope)
- const c=await getOrCreateAgentConversation({projectId:scope.projectId,scope,worldGroupId:null,purpose:`comic-author-draft:${key}`,title:comicDiagnosticTextV1(locale,'msg_52f02c43e9')})
- await appendAgentEvent({projectId:scope.projectId,scope,conversationId:c.id!,kind:'message',role:'user',content})
+ await writeWorkAuthorDraftEventV1(scope, comicAuthorDraftChannelV1(key, locale), content)
 }
 export async function updateComicTargetSpecV1(input:{scope:WorkspaceScope;expectedRevision:number;targetSpec:ComicTargetSpecV1}) {
  assertComicTargetSpecV1(input.targetSpec);const {root}=await requireComicAuthorRoot(input.scope)

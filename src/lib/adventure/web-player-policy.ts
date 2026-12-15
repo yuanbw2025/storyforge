@@ -16,6 +16,12 @@ export function adventureWebPlayerIdentity(): string {
   return document.querySelector<HTMLMetaElement>('meta[name="storyforge-game"]')?.content ?? ''
 }
 
+export function isAdventureWebAssetPath(path: string): boolean {
+  // The locally bundled PDF worker is the only module asset emitted with an .mjs extension.
+  return /^assets\/[\w.-]+\.(?:js|css|woff2?|png|jpe?g|webp|svg|gif|ico)$/.test(path)
+    || /^assets\/pdf\.worker-[\w-]{8}\.mjs$/.test(path)
+}
+
 /** Relative deployment below any directory; no remote media, API or traversal. */
 export function isAdventureWebPlayerAssetRequest(input: string, method: string, page: string): boolean {
   try {
@@ -23,6 +29,7 @@ export function isAdventureWebPlayerAssetRequest(input: string, method: string, 
     const url = new URL(input, base)
     if (!['GET', 'HEAD'].includes(method) || url.origin !== base.origin || url.username || url.password) return false
     const path = url.pathname.slice(base.pathname.length)
-    return url.pathname.startsWith(base.pathname) && /^(?:game\.json|media\/[a-f0-9]{64}-\d+\.bin|assets\/[\w.-]+\.(?:js|css|woff2?|png|jpe?g|webp|svg|gif|ico))$/.test(path)
+    return url.pathname.startsWith(base.pathname) && (isAdventureWebAssetPath(path)
+      || /^(?:game\.json|media\/[a-f0-9]{64}-\d+\.bin)$/.test(path))
   } catch { return false }
 }

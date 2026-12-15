@@ -482,7 +482,7 @@ test('changed-source regression gate runs on every merge tree and its own contra
   assert.equal(plan(['docs/guides/I18N.md'], present).npm, false)
   const main = readFileSync(new URL('./check-merge-scope.mjs', import.meta.url), 'utf8')
   assert.ok(main.includes("run('node', ['scripts/i18n/check-changed-source.mjs', sha])"))
-  assert.ok(main.includes("run('node', ['scripts/i18n/translation-table.mjs', '--check-catalogs'])"))
+  assert.ok(main.includes("run('node', ['scripts/i18n/translation-table.mjs', '--check-catalogs', '--base', sha])"))
   assert.ok(main.includes("run('node', ['scripts/i18n/project-source-projection.mjs', '--check'])"))
   assert.ok(main.indexOf("run('node', ['scripts/i18n/check-changed-source.mjs', sha])") < main.indexOf('for (const file of checks.js)'))
 })
@@ -671,6 +671,12 @@ test('prompt resources and lazy loader changes verify actual source-bound langua
     const selected = plan([file], present)
     assert.ok(selected.units.includes('tests/regression/R-I18N-prompt-localization.test.ts'), file)
     assert.ok(selected.typeConfigs.includes('tsconfig.json'), file)
+  }
+})
+
+test('checks fixed MCP discovery when the catalog, its argument types or application routes change', () => {
+  for (const path of ['scripts/storyforge-mcp/catalog.mjs', 'scripts/storyforge-mcp/catalog.d.mts', 'src/lib/storyforge-mcp/application.ts']) {
+    assert.ok(plan([path], present).nodeTests.includes('scripts/storyforge-mcp/catalog.test.mjs'), path)
   }
 })
 

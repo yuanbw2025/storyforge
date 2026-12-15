@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -22,7 +23,7 @@ import { verifyWorldReleaseManifestV1, verifyWorldReleaseRecordV1 } from './rele
 import { canonicalWorldReleaseJsonV1, hashWorldReleaseValueV1 } from './release-hash'
 import { isWorkCode, isWorkspaceUid } from '../memory/identity'
 import { NARRATIVE_DOMAIN_FIELDS_V1 } from '../narrative-domain/codec'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { readWorldPublicationAuthorityV1 } from './publication-origin'
 import { worldRevisionOriginV1 } from './publication-origin-contract'
 import { captureWorldReleaseInputV4, captureWorldReleaseInputInTransactionV4, narrativeReleaseCaptureTablesV4, type WorldReleaseInputV4 } from './narrative-release-capture'
@@ -31,6 +32,8 @@ import { verifyWorldReleaseContentV4 } from './narrative-release-v4'
 import type { NarrativeDomainCompilerV4, WorldReleaseCompiledV4 } from '../types/narrative-release'
 import { WORLD_SEMANTIC_REGISTRY_V4 } from './semantic-registry-v4'
 import { canonicalNarrativeJsonV1 } from './narrative-json'
+
+export class WorldReleaseConflictError extends LocalizedConflictError {}
 
 export const WORLD_RELEASE_SECTIONS: ReadonlyArray<{
   key: WorldReleaseSection
@@ -367,6 +370,15 @@ export async function buildWorldReleaseManifest(input: {
   return buildWorldReleaseManifestInternal(input, strictSnapshot)
 }
 
+export async function previewWorldRevisionV3(input: { scope: WorkspaceScope; selectedTables?: string[] }) {
+  const manifest = await buildWorldReleaseManifest(input)
+  return {
+    revisionHash: await hashWorldReleaseManifestV1(manifest),
+    worldName: manifest.worldName,
+    capabilities: manifest.capabilityProfile,
+  }
+}
+
 /**
  * ARCH-01: capture a novel's confirmed semantic Canon for an explicit,
  * immutable derivation.  This never publishes the source's internal scope.
@@ -410,11 +422,17 @@ export async function createWorldRevision(input: {
   /** Explicit source Work lineage for world-engine-owned draft authoring. */
   includeWorkSources?: boolean
   signal?: AbortSignal
+  /** A caller can bind a native author confirmation to a previewed v3 draft. */
+  expectedContentHash?: string
+  assertCommitAuthority?: () => void | Promise<void>
 }): Promise<WorldRevision> {
   input = { ...input, scope: { ...input.scope }, selectedTables: input.selectedTables && [...input.selectedTables] }
   if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw new SfProjectCopyError("/source_967a645f6a499afa1b2827f4", '[release] 未知封存格式')
   if (input.compilerVersion !== undefined && input.formatVersion !== 4) throw new SfProjectCopyError("/source_8c63e53021aae9519cb5517a", '[release] 编译器版本只能用于明确的 v4 封存')
-  if (input.formatVersion === 4) return createNarrativeWorldRevisionV4(input)
+  if (input.formatVersion === 4) {
+    if (input.expectedContentHash !== undefined || input.assertCommitAuthority) throw new Error('[release] v4 封存需要自己的编译校验与确认')
+    return createNarrativeWorldRevisionV4(input)
+  }
   const scope = await resolveScope({ scope: input.scope })
   if (input.parentRevisionId != null) {
     const parent = await db.worldRevisions.get(input.parentRevisionId)
@@ -427,6 +445,9 @@ export async function createWorldRevision(input: {
   const manifest = await buildWorldReleaseManifest({ ...input, scope }, sourceSnapshot)
   const manifestJson = stableJson(manifest)
   const contentHash = await hashWorldReleaseManifestV1(manifest)
+  if (input.expectedContentHash !== undefined && input.expectedContentHash !== contentHash) {
+    throw new WorldReleaseConflictError('[release] 世界内容已变化，请重新预览并确认封存')
+  }
   return db.transaction('rw', scopeTransactionTables(
     ...PROJECT_TABLES.map(spec => spec.table),
   ), async () => {
@@ -442,7 +463,7 @@ export async function createWorldRevision(input: {
       currentScope,
     )
     if (strictSnapshotContentJson(strictSnapshot) !== sourceSnapshotJson) {
-      throw new SfProjectCopyError("/source_cf78078f90de95cf8c073f3f", '[release] 世界内容在修订冻结过程中发生变化，请重试')
+      throw new WorldReleaseConflictError(new SfProjectCopyText('/source_cf78078f90de95cf8c073f3f', '[release] 世界内容在修订冻结过程中发生变化，请重试'))
     }
     const revisions = await db.worldRevisions.where('worldId').equals(currentScope.worldId).toArray()
     const ts = Date.now()
@@ -459,6 +480,7 @@ export async function createWorldRevision(input: {
       updatedAt: ts,
     }
     const id = await db.worldRevisions.add(row) as number
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     return { ...row, id }
   })
 }
@@ -477,11 +499,17 @@ async function createNarrativeWorldRevisionV4(input: {
 /** Explicit seal of a completed compilation. Checkpoints are not authority:
  * verify the complete result against its original input, then compare that
  * input with current sources inside the single revision write transaction. */
+export interface NarrativeWorldRevisionAuthorityV4 {
+  tables: readonly Table[]
+  before(transaction: Transaction): Promise<void>
+  record(revision: WorldRevision, transaction: Transaction): Promise<void>
+}
+
 export async function sealPreparedNarrativeWorldRevisionV4(input: {
   scope: WorkspaceScope; label: string; parentRevisionId?: number | null
   includeWorkSources?: boolean
   capturedInput: WorldReleaseInputV4; result: Omit<WorldReleaseCompiledV4, 'manifestJson'>
-}): Promise<WorldRevision> {
+}, authority?: NarrativeWorldRevisionAuthorityV4): Promise<WorldRevision> {
   const request = clone(input)
   const { narrative: _narrative, semanticRootHash: _root, indexDescriptor: _index, ...compiledSource } = request.result.manifest
   const inputJson = canonicalNarrativeJsonV1(request.capturedInput)
@@ -490,51 +518,65 @@ export async function sealPreparedNarrativeWorldRevisionV4(input: {
   return commitNarrativeWorldRevisionV4({ scope: request.scope, label: request.label, parentRevisionId: request.parentRevisionId,
     selectedTables: request.capturedInput.selectedTables, includeWorkSources: request.includeWorkSources,
     compilerVersion: request.capturedInput.compilerVersion },
-  inputJson, { ...request.result, manifestJson: canonicalNarrativeJsonV1(request.result.manifest) })
+  inputJson, { ...request.result, manifestJson: canonicalNarrativeJsonV1(request.result.manifest) }, authority)
 }
 
 async function commitNarrativeWorldRevisionV4(input: {
   scope: WorkspaceScope; label: string; parentRevisionId?: number | null; selectedTables?: string[]; includeWorkSources?: boolean; signal?: AbortSignal
   compilerVersion?: NarrativeDomainCompilerV4
-}, inputJson: string, compiled: WorldReleaseCompiledV4): Promise<WorldRevision> {
+}, inputJson: string, compiled: WorldReleaseCompiledV4, authority?: NarrativeWorldRevisionAuthorityV4): Promise<WorldRevision> {
   const label = input.label.trim() || '叙事世界修订'
-  return db.transaction('rw', [...narrativeReleaseCaptureTablesV4(), db.worldRevisions], async () => {
+  return db.transaction('rw', [...narrativeReleaseCaptureTablesV4(), db.worldRevisions, ...(authority?.tables ?? [])], async transaction => {
     if (input.signal?.aborted) throw new DOMException('编译已取消', 'AbortError')
+    if (authority) await authority.before(transaction)
     const current = await Dexie.Promise.resolve(captureWorldReleaseInputInTransactionV4(input))
-    if (canonicalNarrativeJsonV1(current) !== inputJson) throw new SfProjectCopyError("/source_8e2eb5347e34cdb8c93b104b", '[release] 封存期间来源或审核状态已变化，请重新捕获')
+    if (canonicalNarrativeJsonV1(current) !== inputJson) throw new WorldReleaseConflictError(new SfProjectCopyText('/source_8e2eb5347e34cdb8c93b104b', '[release] 封存期间来源或审核状态已变化，请重新捕获'))
     const parentRevisionId = input.parentRevisionId ?? null
     if (parentRevisionId !== null) {
       const parent = await db.worldRevisions.get(parentRevisionId)
       if (!parent || parent.worldId !== input.scope.worldId || parent.projectId !== input.scope.projectId) throw new SfProjectCopyError("/source_bd66f61479d5e9bf9d28926a", '[release] 父修订不属于当前 World')
     }
     const revisions = await db.worldRevisions.where('worldId').equals(input.scope.worldId).toArray()
-    const existing = revisions.find(row => row.publicationOrigin?.kind === 'author-seal'
+    const existing = revisions.find(row => row.projectId === input.scope.projectId && row.publicationOrigin?.kind === 'author-seal'
       && row.contentHash === compiled.contentHash && row.manifestJson === compiled.manifestJson
       && row.parentRevisionId === parentRevisionId && row.label === label)
     if (input.signal?.aborted) throw new DOMException('编译已取消', 'AbortError')
-    if (existing) return existing
+    if (existing) {
+      if (authority) await authority.record(existing, transaction)
+      return existing
+    }
     const ts = Date.now()
     const row: WorldRevision = { projectId: input.scope.projectId, worldId: input.scope.worldId, parentRevisionId,
       revision: Math.max(0, ...revisions.map(item => item.revision)) + 1, label,
       manifestJson: compiled.manifestJson, contentHash: compiled.contentHash,
       publicationOrigin: worldRevisionOriginV1('author-seal', compiled.manifest, compiled.contentHash), createdAt: ts, updatedAt: ts }
     const id = await db.worldRevisions.add(row) as number
-    return { ...row, id }
+    const sealed = { ...row, id }
+    if (authority) await authority.record(sealed, transaction)
+    return sealed
   }).catch(cause => {
+    if (cause instanceof WorldReleaseConflictError) throw cause
     throw Object.assign(new Error('[release:commit] ' + (cause instanceof Error ? cause.message : String(cause))), { cause })
   })
 }
 
-export async function publishWorldRevision(revisionId: number, label?: string): Promise<WorldRelease> {
+export async function publishWorldRevision(revisionId: number, label?: string, options: {
+  expectedContentHash?: string
+  assertCommitAuthority?: () => void | Promise<void>
+} = {}): Promise<WorldRelease> {
+  const { expectedContentHash, assertCommitAuthority } = options
   const revision = await db.worldRevisions.get(revisionId)
   if (!revision) throw new SfProjectCopyError("/source_86748034daab7d80da6dc89a", '[release] 修订不存在')
+  if (expectedContentHash !== undefined && expectedContentHash !== revision.contentHash) {
+    throw new WorldReleaseConflictError('[release] 指定修订与已确认的内容校验不一致')
+  }
   const verified = await verifyWorldReleaseManifestV1({ manifest: revision.manifestJson, expectedContentHash: revision.contentHash })
   return db.transaction('rw', db.worldRevisions, db.worldReleases, db.worlds, db.projects, db.works, async () => {
     const currentRevision = await db.worldRevisions.get(revisionId)
     if (!currentRevision
       || currentRevision.manifestJson !== revision.manifestJson
       || currentRevision.contentHash !== revision.contentHash) {
-      throw new SfProjectCopyError("/source_e8fec83aba510372f73b37b1", '[release] 修订在发布过程中发生变化')
+      throw new WorldReleaseConflictError(new SfProjectCopyText('/source_e8fec83aba510372f73b37b1', '[release] 修订在发布过程中发生变化'))
     }
     const world = await db.worlds.get(currentRevision.worldId)
     if (!world || world.projectId !== currentRevision.projectId) throw new SfProjectCopyError("/source_b29078d8efbcdda6aca8eb59", '[release] 修订 World 不存在')
@@ -565,6 +607,7 @@ export async function publishWorldRevision(revisionId: number, label?: string): 
     const id = await db.worldReleases.add(row) as number
     const updatedAt = Date.now()
     await db.worlds.update(world.id!, { currentVersion: row.version, updatedAt })
+    if (assertCommitAuthority) await assertCommitAuthority()
     return { ...row, id }
   })
 }
@@ -606,10 +649,55 @@ export async function listWorldRevisions(scope: WorkspaceScope): Promise<WorldRe
   return rows.sort((left, right) => right.revision - left.revision)
 }
 
+/** Read the owner and format needed to authorize an explicit publication. */
+export async function readWorldRevisionPublicationCandidateV1(scope: WorkspaceScope, revisionId: number) {
+  scope = await resolveScope({ scope })
+  const revision = await db.worldRevisions.get(revisionId)
+  if (!revision || revision.projectId !== scope.projectId || revision.worldId !== scope.worldId
+    || revision.publicationOrigin?.kind === 'reference-cache') return null
+  const { version } = JSON.parse(revision.manifestJson) as { version?: unknown }
+  if (version !== 3 && version !== 4) throw new Error('[release] 修订使用了未知的封存格式')
+  return { label: revision.label, contentHash: revision.contentHash, formatVersion: version }
+}
+
 export async function listWorldReleases(scope: WorkspaceScope): Promise<WorldRelease[]> {
   scope = await resolveScope({ scope })
   const world = await db.worlds.get(scope.worldId)
   if (!world || world.projectId !== scope.projectId) throw new SfProjectCopyError("/source_f57942bd11a0559574ef9317", '[release] World 不属于当前工作区')
   const rows = await db.worldReleases.where('worldId').equals(scope.worldId).toArray()
   return rows.sort((left, right) => right.version - left.version)
+}
+
+async function checkWorldAuthorPublication(release: WorldRelease) {
+  const verified = await verifyWorldReleaseRecordV1(release)
+  const authority = await readWorldPublicationAuthorityV1(release, verified)
+  return authority.author ? { formatVersion: verified.version, contentHash: release.contentHash } : null
+}
+
+/** The author outlet only opens a release with its own verified sealed
+ * revision. Installed source packages are addressed by source declaration. */
+export async function readWorldAuthorPublicationV1(scope: WorkspaceScope, releaseId: number) {
+  const { projectId, worldId } = await resolveScope({ scope })
+  const release = await db.worldReleases.get(releaseId)
+  if (!release || release.projectId !== projectId || release.worldId !== worldId) return null
+  const publication = await checkWorldAuthorPublication(release)
+  return publication && { ...publication, label: release.label, version: release.version }
+}
+
+export async function listWorldAuthorPublicationsV1(scope: WorkspaceScope, options: {
+  beforeVersion?: number
+  includeNarrativePreview?: boolean
+  limit: number
+}) {
+  const releases = await listWorldReleases(scope)
+  const world = await db.worlds.get(scope.worldId)
+  const rows: WorldRelease[] = []
+  for (const release of releases) {
+    if (release.version >= (options.beforeVersion ?? Infinity) || release.sourceWorldCode !== world?.code) continue
+    const publication = await checkWorldAuthorPublication(release)
+    if (!publication || (publication.formatVersion === 4 && !options.includeNarrativePreview)) continue
+    rows.push(release)
+    if (rows.length === options.limit) break
+  }
+  return rows
 }

@@ -32,5 +32,12 @@
   "label_systemMechanism": "Meccaniche del sistema",
   "label_rewardGrowth": "Ricompense e crescita",
   "label_limitsCosts": "Limiti e costi",
-  "label_oppositionRelations": "Forze antagoniste e relazioni"
+  "label_oppositionRelations": "Forze antagoniste e relazioni",
+  "ruleFormScope": "Il modulo delle regole di scrittura contiene un campo o un ambito non valido.",
+  "ruleFormFormat": "Il formato del testo o dell’elenco delle regole di scrittura non è valido.",
+  "ruleFormPerspective": "Il punto di vista narrativo indicato nelle regole di scrittura non è valido.",
+  "ruleFormList": "Il formato dell’elenco delle regole di scrittura non è valido.",
+  "ruleFormChanged": "È disponibile una versione più recente delle regole di scrittura. Il testo originale inserito è stato conservato.",
+  "ruleFormReference": "Il riferimento selezionato appartiene a un’altra opera o la sua analisi non è ancora completa.",
+  "ruleFormReadback": "Le regole di scrittura salvate non corrispondono ai campi selezionati."
 }

@@ -5,7 +5,8 @@ import { isPortableResourceUidV1 } from '../lib/context-gateway/resource-uid'
 import type { WorkspaceScope } from '../lib/types'
 import type { LocalSaveIntentV1, LocalSaveAckV1 } from '../lib/authoring/local-save-evidence'
 import { recordTextSaveRequestV1, assertRecordTextSaveExpectedV1, recordTextSaveAckV1, type RecordTextRowV1 } from '../lib/authoring/record-text-save-evidence'
-import { decodePowerStagesStrictV1, preparePowerAuthoringEditV1, type PowerStageFieldV1 } from '../lib/cultivation/power-authoring-contract'
+import { decodePowerStagesStrictV1, type PowerStageFieldV1 } from '../lib/cultivation/power-authoring-contract'
+import { editCultivationStageV1, type PowerRecordWriteAuthorityV1 } from '../lib/cultivation/manual-authoring'
 import { db } from '../lib/db/schema'
 import {
   validateCultivationStages,
@@ -41,9 +42,9 @@ interface CultivationStore {
   loadError: string | null
   loadedScope: WorkspaceScope | null
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
-  addSystem: (system: Omit<CultivationSystem, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope) => Promise<number>
-  updateSystem: (id: number, patch: Partial<CultivationSystem>, options?: CultivationSaveOptionsV1) => Promise<void | LocalSaveAckV1>
-  deleteSystem: (id: number, scope?: WorkspaceScope) => Promise<void>
+  addSystem: (system: Omit<CultivationSystem, 'id' | 'createdAt' | 'updatedAt'>, scope?: WorkspaceScope, authority?: PowerRecordWriteAuthorityV1) => Promise<number>
+  updateSystem: (id: number, patch: Partial<CultivationSystem>, options?: CultivationSaveOptionsV1, authority?: PowerRecordWriteAuthorityV1) => Promise<void | LocalSaveAckV1>
+  deleteSystem: (id: number, scope?: WorkspaceScope, authority?: PowerRecordWriteAuthorityV1) => Promise<void>
 }
 let readRequest = 0, writeRevision = 0
 const sameScope = (left: WorkspaceScope | null, right: WorkspaceScope) => left?.projectId === right.projectId && left.worldId === right.worldId && left.workId === right.workId
@@ -76,7 +77,7 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
     } finally { if (request === readRequest) set({ loading: false }) }
   },
 
-  addSystem: async (input, explicitScope) => {
+  addSystem: async (input, explicitScope, authority) => {
     const system = structuredClone(input), frozenScope = explicitScope ? { ...explicitScope } : undefined
     const validation = validateCultivationStages(decodePowerStagesStrictV1(system.stages))
     if (!validation.valid) throw new Error(validation.errors.join('；'))
@@ -88,14 +89,18 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
       { ...system, createdAt: timestamp, updatedAt: timestamp },
       { owner: 'world' },
     ) as CultivationSystem
-    const id = await db.transaction('rw', scopeTransactionTables(db.cultivationSystems, db.worldGroups), async () => {
-      if (system.worldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(system.worldGroupId), { owner: 'world' })) throw new SfProjectCopyError("/source_5ebea79a0ac6478bb4d2356e", '修炼体系世界组不属于原 World。')
+    const tables = scopeTransactionTables(db.cultivationSystems, db.worldGroups, ...(authority ? [db.snapshots] : []))
+    const id = await db.transaction('rw', tables, async transaction => {
+      const records = transaction.table<CultivationSystem, number>('cultivationSystems')
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+      if (system.worldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', await transaction.table('worldGroups').get(system.worldGroupId), { owner: 'world' })) throw new SfProjectCopyError("/source_5ebea79a0ac6478bb4d2356e", '修炼体系世界组不属于原 World。')
       if (typeof system.name !== 'string' || !system.name.trim() || typeof system.description !== 'string') throw new SfProjectCopyError("/source_3a1c7f983cc3807849553dd7", '请填写有效的修炼体系名称和原理。')
-      const added = await db.cultivationSystems.add(row) as number
-      const written = await db.cultivationSystems.get(added)
+      const added = await records.add(row)
+      const written = await records.get(added)
       if (!written || !isPortableResourceUidV1(Reflect.get(written, 'ragDocumentId'), 'cultivation-system')
         || !await assertRecordInScope(scope, 'cultivationSystems', written, { owner: 'world' })
         || Object.entries(row).some(([field, value]) => JSON.stringify(Reflect.get(written, field)) !== JSON.stringify(value))) throw new SfProjectCopyError("/source_bf979afceb6fc6f262f2f7d0", '修炼体系创建后原文或身份未能回读。')
+      if (authority) await Dexie.Promise.resolve(authority.record(added, transaction))
       return added
     })
     writeRevision++
@@ -105,7 +110,7 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
     return id
   },
 
-  updateSystem: async (id, input, options) => {
+  updateSystem: async (id, input, options, authority) => {
     const patch = structuredClone(input), config = options ? structuredClone(options) : undefined
     if (Object.keys(patch).some(field => !['name', 'description', 'stages'].includes(field))) throw new SfProjectCopyError("/source_d84959e99e4bf06bc6f24f48", '修炼体系更新包含身份或非作者字段。')
     if (Object.values(patch).some(value => typeof value !== 'string')) throw new SfProjectCopyError("/source_20b3d0ad6da403cb51413f9e", '修炼体系字段必须是原文。')
@@ -124,26 +129,17 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
     void selected.catch(() => undefined)
     return coordinatePendingEditV1({ key: `cultivation-system:${id}`, persist: async () => {
       const scope = await selected, initial = await initialRead
-      const result = await db.transaction('rw', scopeTransactionTables(...transactionTablesForReferences('cultivationSystems')), () => {
+      const tables = scopeTransactionTables(...transactionTablesForReferences('cultivationSystems'), ...(authority ? [db.worldGroups, db.snapshots] : []))
+      const result = await db.transaction('rw', tables, () => {
         const transaction = Dexie.currentTransaction!, table = transaction.table<CultivationSystem, number>('cultivationSystems'), update = db.cultivationSystems.update.bind(table)
         return Dexie.waitFor((async () => {
           const current = await table.get(id)
           if (!current || !initial || Reflect.get(current, 'ragDocumentId') !== Reflect.get(initial, 'ragDocumentId')
             || !await assertRecordInScope(scope, 'cultivationSystems', current, { owner: 'world' })) throw new SfProjectCopyError("/source_000e2390f9e56c63da4b38ba", '修炼体系已删除或不属于原 World，输入已保留。')
+          if (authority) await authority.assertCurrent(transaction)
           if (config?.expectedStages !== undefined && current.stages !== config.expectedStages) throw new SfProjectCopyError("/source_5b3915d1bcd68158f07e0a69", '阶段图谱已被其他页面修改，输入已保留。')
           if (proof) await assertRecordTextSaveExpectedV1(current as unknown as RecordTextRowV1, proof, transaction)
-          let write = { ...patch }
-          if (config?.stageEdit) {
-            let text = current.stages
-            const entries = Object.entries(config.stageEdit.patch)
-            if (!entries.length) throw new SfProjectCopyError("/source_bd1a41b5616c68b7fb077f1d", '阶段更新为空。')
-            for (const [field, value] of entries) text = preparePowerAuthoringEditV1({
-              scope: { ...scope, worldGroupId: current.worldGroupId ?? null },
-              target: { table: 'cultivationSystems', recordId: id, field: 'stages', stageId: config.stageEdit.stageId, stageField: field as PowerStageFieldV1 },
-              snapshot: { table: 'cultivationSystems', record: { ...current, worldId: scope.worldId, stages: text } }, value,
-            }).patch.stages
-            write = { stages: text }
-          }
+          const write = config?.stageEdit ? { stages: editCultivationStageV1(scope, current, config.stageEdit.stageId, config.stageEdit.patch) } : patch
           if (write.name !== undefined && !write.name.trim()) throw new SfProjectCopyError("/source_fde773ab943f53d330786ac6", '请填写体系名称，输入已保留。')
           let removed = new Set<string>()
           if (write.stages !== undefined) {
@@ -153,15 +149,16 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
           if (await update(id, { ...write, updatedAt: now() }) !== 1) throw new SfProjectCopyError("/source_a68178baf80f5f132ca273e8", '修炼体系更新0行，输入已保留。')
           await clearRemovedCultivationStageReferences(current.projectId, id, removed, transaction)
           if (write.stages !== undefined) await refreshCultivationProgressStageSources({ projectId: current.projectId, systemId: id, previousStages: current.stages, nextStages: write.stages }, transaction)
+          await refreshSettingAssertionSourceStatus({ projectId: scope.projectId, table: 'cultivationSystems', recordId: id, changedFields: Object.keys(write) }, transaction)
           const actual = await table.get(id)
           if (!actual || Reflect.get(actual, 'ragDocumentId') !== Reflect.get(current, 'ragDocumentId') || !await assertRecordInScope(scope, 'cultivationSystems', actual, { owner: 'world' }) || (actual.worldGroupId ?? null) !== (current.worldGroupId ?? null)
             || Object.entries(write).some(([field, value]) => Reflect.get(actual, field) !== value)) throw new SfProjectCopyError("/source_b7375644a3dd61a0f61743b7", '修炼体系精确保存校验失败，输入已保留。')
           if (proof) await recordTextSaveAckV1(actual as unknown as RecordTextRowV1, proof, request!.raw)
+          if (authority) await authority.record(id, transaction)
           return { actual, write }
         })())
       })
       writeRevision++
-      await refreshSettingAssertionSourceStatus({ projectId: scope.projectId, table: 'cultivationSystems', recordId: id, changedFields: Object.keys(result.write) })
       const committed = await db.cultivationSystems.get(id)
       if (!committed || Reflect.get(committed, 'ragDocumentId') !== Reflect.get(result.actual, 'ragDocumentId')
         || !await assertRecordInScope(scope, 'cultivationSystems', committed, { owner: 'world' }) || (committed.worldGroupId ?? null) !== (result.actual.worldGroupId ?? null)
@@ -172,16 +169,27 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
     } })
   },
 
-  deleteSystem: async (id, explicitScope) => {
+  deleteSystem: async (id, explicitScope, authority) => {
     const frozenScope = explicitScope ? { ...explicitScope } : undefined
     const existingSystem = get().systems.find(system => system.id === id) ?? await db.cultivationSystems.get(id)
-    if (!existingSystem) return
+    if (!existingSystem) {
+      if (authority) throw new Error('原修炼体系已不存在。')
+      return
+    }
     const scope = await resolveScopeLike(frozenScope ?? existingSystem.projectId)
-    const current = await db.cultivationSystems.get(id)
-    if (!current || !await assertRecordInScope(scope, 'cultivationSystems', current, { owner: 'world' })) return
-    await db.transaction('rw', transactionTablesForReferences('cultivationSystems'), async () => {
-      await clearCultivationSystemReferences(current.projectId, new Set([id]))
-      await db.cultivationSystems.delete(id)
+    const tables = scopeTransactionTables(...transactionTablesForReferences('cultivationSystems'), ...(authority ? [db.worldGroups, db.snapshots] : []))
+    await db.transaction('rw', tables, async transaction => {
+      if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+      const records = transaction.table<CultivationSystem, number>(db.cultivationSystems.name)
+      const current = await records.get(id)
+      if (!current || !await assertRecordInScope(scope, 'cultivationSystems', current, { owner: 'world' })) {
+        if (authority) throw new Error('原修炼体系已不存在或不属于当前 World。')
+        return
+      }
+      await clearCultivationSystemReferences(current.projectId, new Set([id]), transaction)
+      await records.delete(id)
+      if (await records.get(id)) throw new Error('无法核对原修炼体系已删除。')
+      if (authority) await Dexie.Promise.resolve(authority.record(id, transaction))
     })
     writeRevision++
     if (sameScope(get().loadedScope, scope)) set({ systems: get().systems.filter(system => system.id !== id) })

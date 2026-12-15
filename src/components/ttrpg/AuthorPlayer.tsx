@@ -1,7 +1,7 @@
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
 import { useLocation } from 'react-router';
-import type { OnlineRoomJoinHandoffV1 } from '../../lib/online/http-transport';
+import { clearCommunityRoomEntry, readCommunityRoomEntry } from '../../lib/community/room-entry';
 import { useEffect, useState } from "react";
 import type { Project, WorkspaceScope, ProductRelease } from "../../lib/types";
 import { db } from "../../lib/db/schema";
@@ -22,10 +22,34 @@ export default function AuthorPlayer({
   onSession: (id: number) => void;
 }) {
   const location = useLocation();
-  const [onlineHandoff, setOnlineHandoff] = useState<OnlineRoomJoinHandoffV1 | null>(location.state?.onlineHandoff ?? null);
+  const key: unknown = location.state?.onlineHandoffKey;
+  const roomEntry = readCommunityRoomEntry(key, scope, sessionId);
+  const [usedRoom, setUsedRoom] = useState<{ key: string; sessionId: number; worldGroupId: number | null } | null>(null);
+  const connectedHandoff = usedRoom?.key === key && usedRoom?.sessionId === sessionId ? usedRoom : null;
+  const onlineHandoff = roomEntry?.handoff;
+  const { projectId, worldId, workId } = scope ?? {};
+  const selectedRoom = roomEntry ?? connectedHandoff;
+  const roomKey = page === 'room' && !selectedRoom && scope && sessionId != null ? [projectId, worldId, workId, sessionId].join(':') : null;
+  const [persistedRoom, setPersistedRoom] = useState<{ key: string; worldGroupId: number | null } | null>(null);
+  const worldGroupId = selectedRoom ? selectedRoom.worldGroupId : persistedRoom?.key === roomKey ? persistedRoom.worldGroupId : null;
   const [releases, setReleases] = useState<ProductRelease[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useSfProjectMessageState('');
+  useEffect(() => {
+    if (!roomKey || sessionId == null) return;
+    let active = true;
+    void db.productRuntimeSessions.get(sessionId).then(session => {
+      if (!active) return;
+      const owned = session?.kind === 'ttrpg' && session.status !== 'archived' && session.projectId === projectId &&
+        session.worldId === worldId && session.workId === workId;
+      setPersistedRoom({ key: roomKey, worldGroupId: owned ? session.worldGroupId ?? null : null });
+    }).catch(cause => {
+      if (!active) return;
+      setPersistedRoom({ key: roomKey, worldGroupId: null });
+      setError(String(cause));
+    });
+    return () => { active = false; };
+  }, [roomKey, sessionId, projectId, worldId, workId]);
   useEffect(() => {
     let active = true;
     setReleases([]);
@@ -88,21 +112,26 @@ export default function AuthorPlayer({
         )}
       </section>
       <div className="ttrpg-runtime">
-        <TtrpgRuntimePanel
+        {roomKey && persistedRoom?.key !== roomKey ? <p role="status">正在读取团局…</p> : <TtrpgRuntimePanel
           key={`${scope.workId}:${sessionId ?? ""}`}
           project={project}
-          worldGroupId={null}
+          worldGroupId={worldGroupId}
           workspaceScope={scope}
           initialSessionId={sessionId}
           initialOnlineHandoff={onlineHandoff}
-          onOnlineHandoffConsumed={() => setOnlineHandoff(null)}
+          keepOnlineRoomOpen={Boolean(roomEntry || connectedHandoff)}
+          onOnlineHandoffConsumed={() => {
+            if (!roomEntry) return;
+            setUsedRoom({ key: roomEntry.key, sessionId: roomEntry.sessionId, worldGroupId: roomEntry.worldGroupId });
+            clearCommunityRoomEntry(roomEntry.key);
+          }}
           authorPanel={
             page === "play"
               ? undefined
               : (page as "inventory" | "tabletop" | "room" | "history")
           }
           onSessionSelected={onSession}
-        />
+        />}
       </div>
     </>
   );

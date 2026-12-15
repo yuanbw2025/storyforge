@@ -27,7 +27,7 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
   review: TtrpgOpenVoiceScriptReviewV1; submissionKey: string; part: { textOffset: number; textLength: number }
   readingConfirmation?: { review: TtrpgOpenVoiceReadingReviewV1; decision: typeof TTRPG_OPEN_VOICE_CONFIRM_READING_DECISION_V1 }
   decision: typeof TTRPG_OPEN_VOICE_RESERVE_DECISION_V1
-}) {
+}, assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit']) {
   p.literal(request.decision, TTRPG_OPEN_VOICE_RESERVE_DECISION_V1, new SfForwardedCopy2("/source_938b6a40af45a6bb3766ee5f",'voice explicit reservation'))
   const input = snapshotInput(request), review = request.review, submissionKey = p.key(request.submissionKey, new SfForwardedCopy3("/source_f297300cc41cf1c17e45198e",'voice submission')), selection = structuredClone(request.part)
   const confirmation = request.readingConfirmation === undefined ? undefined : { review: request.readingConfirmation.review, decision: request.readingConfirmation.decision }
@@ -69,7 +69,7 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
       stepId: TTRPG_OPEN_VOICE_REQUEST_STEP_V1, attempt: 1, artifactKind: 'source-snapshot', content: canonicalStringify(ttrpgOpenVoiceRequestInputV1(row)), expectedLastSequence: run.projection.lastSequence })).snapshot
     row.runContractHash = run.run.contractHash
     await loaded.assertCurrent()
-    const event = await reserveTtrpgOpenVoiceRequestForKernelV1({ ...input, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash,
+    const event = await reserveTtrpgOpenVoiceRequestForKernelV1({ ...input, assertCurrentCommit, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash,
       commandId: await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, 'voice-request', [input.viewerKey, submissionKey]), request: row })
     const verified = await (await import('./open-voice-intent-receipt')).finishTtrpgOpenVoiceIntentForKernelV1({ ...input, requestKey })
     return { requestKey, sequence: event.sequence, intentReceiptHash: verified.receipt.receiptHash, generationAllowed: false as const, adoptionAllowed: false as const }
@@ -85,14 +85,14 @@ export async function reserveTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioRead
   }
 }
 
-export async function cancelTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioReadInputV1 & { requestKey: string; decision: typeof TTRPG_OPEN_VOICE_CANCEL_DECISION_V1 }) {
+export async function cancelTtrpgOpenVoiceRequestV1(request: TtrpgOpenAudioReadInputV1 & { requestKey: string; decision: typeof TTRPG_OPEN_VOICE_CANCEL_DECISION_V1 }, assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit']) {
   p.literal(request.decision, TTRPG_OPEN_VOICE_CANCEL_DECISION_V1, new SfForwardedCopy2("/source_4c702e2a3b15f01d820ee7a7",'voice explicit cancellation'))
   const input = snapshotInput(request), requestKey = p.key(request.requestKey, new SfForwardedCopy3("/source_b362e9f1b22c3ede24d761c7",'voice cancellation request')), loaded = await loadTtrpgOpenAudioReadStateV1(input)
   const row = loaded.runtime.openRun!.voiceRequests?.find(r => r.requestKey === requestKey)
   if (!row || row.sourceRef.sessionKey !== loaded.runtime.sessionKey || row.script.scope.issuerViewerKey !== input.viewerKey || !loaded.humanHost) p.fail(new SfForwardedCopy("/source_311d328dadb4bb53550ca8dd",'只能取消本人的原本团配音请求'))
   const original = (await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()).filter(r => JSON.parse(r.contractJson).objective === ttrpgOpenVoiceIntentObjectiveV1(requestKey))
   if (original.length !== 1 || original[0].portableRuntimeOriginJson !== undefined) p.fail(new SfForwardedCopy("/source_a100224b370f7ebf1bfc63d8",'导入或缺失的原配音 Run 只能保留历史，不能重新执行取消'))
-  if (!row.cancelledRef) await cancelTtrpgOpenVoiceRequestForKernelV1({ ...input, requestKey, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash,
+  if (!row.cancelledRef) await cancelTtrpgOpenVoiceRequestForKernelV1({ ...input, assertCurrentCommit, requestKey, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash,
     commandId: await ttrpgOpenScopedKeyV1(loaded.runtime.sessionKey, 'voice-cancel', [input.viewerKey, requestKey]) })
   const run = await readInstanceAgentRunV1(input.scope, original[0].id!)
   if (!['completed', 'failed', 'cancelled'].includes(run.projection.state)) await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: run.run.id,

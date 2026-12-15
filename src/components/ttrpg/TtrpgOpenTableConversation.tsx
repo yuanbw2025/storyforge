@@ -5,6 +5,7 @@ import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback,useEffect,useRef,useState } from 'react'
 import { readTtrpgOpenTableConversationV1,sendTtrpgOpenTableMessageV1,type TtrpgOpenTableInputV1 } from '../../lib/ttrpg/open-table-service'
+import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 type Page = Awaited<ReturnType<typeof readTtrpgOpenTableConversationV1>>
 export default function TtrpgOpenTableConversation(props: {
   input: TtrpgOpenTableInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void>;
@@ -14,6 +15,7 @@ export default function TtrpgOpenTableConversation(props: {
 
   const [page,setPage] = useState<Page | null>(null),[error,setError] = useSfProjectMessageState(''),[text,setText] = useState(''),[reply,setReply] = useState<string | null>(null)
   const [kind,setKind] = useState<'out-of-character' | 'rules-question'>('out-of-character'),[audience,setAudience] = useState<'party' | 'host-private'>('party'),[saved,setSaved] = useState('')
+  useBeforeUnload(Boolean(text.trim()))
   const live = useRef(true),generation = useRef(0),submission = useRef(crypto.randomUUID())
   const { sessionId,viewerKey,scope } = props.input,{ projectId,worldId,workId } = scope
   const load = useCallback(async (beforeMessageKey?: string) => {

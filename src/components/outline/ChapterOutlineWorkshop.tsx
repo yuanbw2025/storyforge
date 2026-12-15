@@ -8,7 +8,8 @@ import { getLang, useTranslation } from '../../i18n'
 import { captureOutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop'
 import { outlineWorkshopTranslatorV1, type OutlineWorkshopInstructionsV1 } from '../../i18n/outline-workshop-source'
 import type { LangCode } from '../../i18n/catalog'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   AlertTriangle,
   Check,
@@ -35,6 +36,7 @@ import {
   extractWorkshopSceneNarrative,
   formatWorkshopCanonCatalog,
   OUTLINE_WORKSHOP_STAGES,
+  outlineWorkshopModelCategory,
   rewindWorkshopArtifacts,
   type OutlineWorkshopArtifacts,
   type OutlineWorkshopStage,
@@ -54,17 +56,24 @@ import {
   readCanonAssertions,
 } from '../../lib/fact-ledger/setting-assertions'
 import { estimateTokens } from '../../lib/ai/context-budget'
+import { resolveRequestConfig, type StreamResult } from '../../lib/ai/client'
+import { captureWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../../lib/authoring/content-revision'
+import { registerOutlineWorkshop, type MountedOutlineWorkshop, type OutlineWorkshopLocalEdit,
+  type OutlineWorkshopModelControl } from '../../lib/outline/mounted-outline-workshop'
+import { nanoid } from '../../lib/utils/id'
 import type {
   Character,
   OutlineNode,
   Project,
   TemporalFact,
+  WorkspaceScope,
 } from '../../lib/types'
 import type { AssembleContextResult } from '../../lib/registry/types'
 import PromptPreviewGate from '../shared/PromptPreviewGate'
 
 interface Props {
   project: Project
+  scope?: WorkspaceScope
   chapter: OutlineNode
   nodes: OutlineNode[]
   characters: Character[]
@@ -76,10 +85,12 @@ type Attempts = Partial<Record<OutlineWorkshopStage, string[]>>
 
 interface WorkshopEvidence {
   locale: LangCode
+  instructions: OutlineWorkshopInstructionsV1
   assembled: AssembleContextResult
   heldItems: HeldItemProjection[]
   cognition: CognitionAuditSnapshot
   canonFacts: TemporalFact[]
+  source: WorkspaceContentRevisionVectorV1 | null
 }
 
 interface PreparedWorkshop {
@@ -92,6 +103,7 @@ interface PreparedWorkshop {
 
 export default function ChapterOutlineWorkshop({
   project,
+  scope,
   chapter,
   nodes,
   characters,
@@ -118,6 +130,9 @@ export default function ChapterOutlineWorkshop({
   const [lastInputTokens, setLastInputTokens] = useState(0)
   const [quality, setQuality] = useState<WorkshopQualityEvaluation | null>(null)
   const [adopting, setAdopting] = useState(false)
+  const [editedPrompt, setEditedPrompt] = useState<{ prepared: PreparedWorkshop; messages: PreparedGenerationNode['messages'] } | null>(null)
+  const adoptionLock = useRef(false)
+  const session = useRef<Omit<MountedOutlineWorkshop, 'scope' | 'nodeId' | 'instanceId'> | null>(null)
 
   const worldGroupId = useMemo(() => (
     walkOutlineChaptersInCanonicalOrder(nodes).chapters
@@ -126,10 +141,14 @@ export default function ChapterOutlineWorkshop({
 
   const readEvidence = useCallback(async (locale: LangCode): Promise<WorkshopEvidence> => {
     if (chapter.id == null || project.id == null) throw new WorkshopUiErrorV1('errorIdentity')
+    const captureSource = () => scope ? captureWorkspaceContentRevisionV1({ scope, worldGroupId }).catch(() => null) : null
+    const source = await captureSource()
+    const instructions = await captureOutlineWorkshopInstructionsV1(locale)
     const [assembled, heldItems, cognition, canonFacts] = await Promise.all([
       assembleContext({
         locale,
         projectId: project.id,
+        scope,
         worldGroupId,
         outlineNodeId: chapter.id,
         modelConfig: aiConfig, provider: aiConfig.provider,
@@ -155,12 +174,13 @@ export default function ChapterOutlineWorkshop({
           'heldItems',
         ],
       }),
-      readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id),
-      readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id),
-      readCanonAssertions(project.id, worldGroupId),
+      readProjectHeldItems(project.id, null, worldGroupId, null, chapter.id, scope),
+      readCognitionAuditSnapshot(project.id, null, worldGroupId, chapter.id, scope),
+      readCanonAssertions(project.id, worldGroupId, scope),
     ])
-    return { assembled, heldItems, cognition, canonFacts, locale }
-  }, [aiConfig, chapter.id, project.id, worldGroupId])
+    const stableSource = source && source.vectorHash === (await captureSource())?.vectorHash ? source : null
+    return { assembled, heldItems, cognition, canonFacts, locale, instructions, source: stableSource }
+  }, [aiConfig, chapter.id, project.id, scope, worldGroupId])
 
   const initialize = useCallback(async () => {
     if (chapter.id == null || project.id == null) return
@@ -171,8 +191,7 @@ export default function ChapterOutlineWorkshop({
     setEvidence(null)
     try {
       const loaded = await readEvidence(getLang())
-      if (requestRef.current !== requestId) return
-      setEvidence(loaded)
+      if (requestRef.current === requestId) setEvidence(loaded)
     } catch (reason) {
       if (requestRef.current !== requestId) return
       setError({ cause: reason, fallback: 'failedLoad' })
@@ -189,6 +208,37 @@ export default function ChapterOutlineWorkshop({
       stopAIRef.current()
     }
   }, [initialize])
+
+  // The mounted-session API prepares synchronously. Share its pending read
+  // with a local click, keeping the click's language even if the UI changes.
+  const pendingRead = useRef<{
+    basis: WorkshopEvidence; locale: LangCode; result: Promise<WorkshopEvidence>
+  } | null>(null)
+  const refreshEvidence = useCallback((basis: WorkshopEvidence, locale: LangCode) => {
+    const pending = pendingRead.current
+    if (pending?.basis === basis && pending.locale === locale) return pending.result
+    const result: Promise<WorkshopEvidence> = readEvidence(locale).then(loaded => {
+      const unchanged = loaded.source?.vectorHash === basis.source?.vectorHash
+      return unchanged ? loaded : { ...loaded, source: null }
+    }).finally(() => {
+      if (pendingRead.current?.result === result) pendingRead.current = null
+    })
+    pendingRead.current = { basis, locale, result }
+    return result
+  }, [readEvidence])
+  useEffect(() => {
+    if (!scope || !evidence || evidence.locale === lang || running || adopting || promptPreview) return
+    let active = true
+    void refreshEvidence(evidence, lang).then(loaded => {
+      if (active) setEvidence(loaded)
+    }).catch(reason => {
+      if (active) {
+        setEvidence(null)
+        setError({ cause: reason, fallback: 'failedLoad' })
+      }
+    })
+    return () => { active = false }
+  }, [adopting, evidence, lang, promptPreview, refreshEvidence, running, scope])
 
   const generatedDraft = useMemo(() => (
     ['scan', 'motivation', 'collision']
@@ -218,24 +268,27 @@ export default function ChapterOutlineWorkshop({
     })
   }, [characters, evidence, generatedDraft])
 
-  const buildNode = useCallback((stage: OutlineWorkshopStage, instructions?: OutlineWorkshopInstructionsV1, validationEvidence = evidence) => {
+  const buildNode = useCallback((stage: OutlineWorkshopStage, validationEvidence: WorkshopEvidence, prepareDispatch?: Parameters<typeof createOutlineWorkshopNode>[0]['prepareDispatch']) => {
     if (project.id == null || chapter.id == null) throw new WorkshopUiErrorV1('errorIdentity')
     return createOutlineWorkshopNode({
       stage,
       projectId: project.id,
       chapterIdentity: chapter.id,
       ai,
-      instructions,
+      instructions: validationEvidence.instructions,
+      prepareDispatch,
       qualityGate: stage === 'quality'
         ? output => evaluate(output, generatedDraft, validationEvidence).gate
         : undefined,
     })
-  }, [ai, chapter.id, evaluate, project.id, evidence, generatedDraft])
+  }, [ai, chapter.id, evaluate, project.id, generatedDraft])
 
   const runPrepared = useCallback(async (
     snapshot: PreparedWorkshop,
     messages = snapshot.prepared.messages,
+    control?: OutlineWorkshopModelControl,
   ) => {
+    if (control?.signal.aborted) return 'cancelled' as const
     const runId = runRef.current + 1
     runRef.current = runId
     const runningStage = snapshot.stage
@@ -246,54 +299,86 @@ export default function ChapterOutlineWorkshop({
     setError(null)
     ai.reset()
     ai.setOperation(`outline.workshop.${runningStage}`)
+    const stop = () => ai.stop()
+    const writeView = (update: () => void) => { if (control) flushSync(update); else update() }
+    const restoreView = () => writeView(() => { setDraft(draft); setPromptPreview(promptPreview) })
+    let dispatchAllowed = false
+    const transport: StreamResult = {}
+    const prepareDispatch = control ? () => {
+      const resolution = resolveRequestConfig(useAIConfigStore.getState().config, {
+        projectId: project.id, category: outlineWorkshopModelCategory(runningStage), transportRetryPolicy: 'none',
+      })
+      transport.beforeModelDispatch = async () => {
+        control.signal.throwIfAborted()
+        if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+        await control.beforeDispatch(resolution.config)
+        control.signal.throwIfAborted()
+        if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+        dispatchAllowed = true
+      }
+      return [resolution, transport] as const
+    } : undefined
+    control?.signal.addEventListener('abort', stop, { once: true })
     try {
       const result = await runGenerationNode(
-        snapshot.node,
+        control ? buildNode(runningStage, snapshot.evidence, prepareDispatch) : snapshot.node,
         snapshot.prepared,
         { messages },
       )
-      if (runRef.current !== runId) return
-      setDraft(result.output)
-      setAttempts(current => ({
-        ...current,
-        [runningStage]: [
-          ...(current[runningStage] ?? []),
-          result.output,
-        ].filter((value, index, values) => value.trim() && values.indexOf(value) === index),
-      }))
-      if (runningStage === 'quality') setQuality(evaluate(result.output, snapshot.generatedDraft, snapshot.evidence))
+      if (runRef.current !== runId || control?.signal.aborted) return dispatchAllowed ? 'needs_verification' as const : 'cancelled' as const
+      if (control && (transport.completion !== 'complete' || !result.output.trim())) {
+        if (!dispatchAllowed) restoreView()
+        return dispatchAllowed ? 'needs_verification' as const : 'failed' as const
+      }
+      writeView(() => {
+        setDraft(result.output)
+        setAttempts(current => ({
+          ...current,
+          [runningStage]: [...(current[runningStage] ?? []), result.output]
+            .filter((value, index, values) => value.trim() && values.indexOf(value) === index),
+        }))
+        if (runningStage === 'quality') setQuality(evaluate(result.output, snapshot.generatedDraft, snapshot.evidence))
+      })
+      return 'candidate_ready' as const
     } catch (reason) {
-      if (runRef.current !== runId) return
-      setError({ cause: reason, fallback: 'failedNode' })
+      if (runRef.current !== runId || control?.signal.aborted) return dispatchAllowed ? 'needs_verification' as const : 'cancelled' as const
+      if (control && !dispatchAllowed) restoreView()
+      writeView(() => setError({ cause: reason, fallback: 'failedNode' }))
+      return dispatchAllowed ? 'needs_verification' as const : 'failed' as const
     } finally {
-      if (runRef.current === runId) setRunning(false)
+      control?.signal.removeEventListener('abort', stop)
+      if (runRef.current === runId) writeView(() => setRunning(false))
     }
-  }, [ai, evaluate])
+  }, [ai, buildNode, draft, evaluate, promptPreview, project.id])
+
+  const prepareCurrent = (loaded = evidence, locale = getLang()): PreparedWorkshop => {
+    if (!loaded || chapter.id == null || loaded.locale !== locale) throw new WorkshopUiErrorV1('errorEvidence')
+    const stage = activeStage, capturedArtifacts = { ...artifacts }
+    const t = outlineWorkshopTranslatorV1(loaded.instructions)
+    const node = buildNode(stage, loaded)
+    const prepared = prepareGenerationNode(node, {
+      chapterTitle: chapter.title,
+      chapterSummary: chapter.summary || '',
+      assembled: loaded.assembled,
+      artifacts: capturedArtifacts,
+      cognitionCatalog: formatCognitionCatalog(loaded.cognition.catalog, { heading: t('cognitionHeading') }),
+      canonCatalog: formatWorkshopCanonCatalog(loaded.canonFacts, t('canonHeading')),
+    })
+    return { prepared, node, stage, evidence: loaded, generatedDraft }
+  }
 
   const generateCurrent = async () => {
-    if (!evidence || chapter.id == null || running) return
-    const locale = getLang(), stage = activeStage, capturedArtifacts = { ...artifacts }
+    if (!evidence || chapter.id == null || running || adopting) return
+    const locale = getLang()
     const preparationId = ++runRef.current
     setRunning(true)
-    setPromptPreview(null)
     setError(null)
     try {
-      const instructions = await captureOutlineWorkshopInstructionsV1(locale)
-      const loaded = evidence.locale === locale ? evidence : await readEvidence(locale)
+      const loaded = evidence.locale === locale ? evidence : await refreshEvidence(evidence, locale)
       if (runRef.current !== preparationId) return
       setEvidence(loaded)
-      const t = outlineWorkshopTranslatorV1(instructions)
-      const node = buildNode(stage, instructions, loaded)
-      const prepared = prepareGenerationNode(node, {
-        chapterTitle: chapter.title,
-        chapterSummary: chapter.summary || '',
-        assembled: loaded.assembled,
-        artifacts: capturedArtifacts,
-        cognitionCatalog: formatCognitionCatalog(loaded.cognition.catalog, { heading: t('cognitionHeading') }),
-        canonCatalog: formatWorkshopCanonCatalog(loaded.canonFacts, t('canonHeading')),
-      })
-      const snapshot: PreparedWorkshop = { prepared, node, stage, evidence: loaded, generatedDraft }
-      setLastInputTokens(prepared.messages.reduce((sum, message) => sum + estimateTokens(message.content), 0))
+      const snapshot = prepareCurrent(loaded, locale)
+      setLastInputTokens(snapshot.prepared.messages.reduce((sum, message) => sum + estimateTokens(message.content), 0))
       if (transparentMode) setPromptPreview(snapshot)
       else await runPrepared(snapshot)
     } catch (reason) {
@@ -304,11 +389,11 @@ export default function ChapterOutlineWorkshop({
   }
 
   const confirmCurrent = () => {
-    if (!draft.trim()) return
+    if (!draft.trim()) return false
     if (activeStage === 'quality') {
       const latest = evaluate(draft)
       setQuality(latest)
-      if (latest.gate.status === 'blocked') return
+      if (latest.gate.status === 'blocked') return false
     }
     try {
       const confirmed = confirmWorkshopArtifact(artifacts, activeStage, draft)
@@ -319,8 +404,10 @@ export default function ChapterOutlineWorkshop({
         setQuality(null)
         ai.reset()
       }
+      return true
     } catch (reason) {
       setError({ cause: reason, fallback: 'failedConfirm' })
+      return false
     }
   }
 
@@ -336,19 +423,88 @@ export default function ChapterOutlineWorkshop({
     ai.reset()
   }
 
-  const adoptScenes = async () => {
-    if (activeStage !== 'scenes' || !draft.trim()) return
+  const editDraft = (value: string) => {
+    setDraft(value)
+    if (activeStage === 'quality') setQuality(evaluate(value))
+    else if (activeStage === 'scenes') setQuality(null)
+  }
+
+  const stopCurrent = () => {
+    runRef.current += 1
+    ai.stop()
+    setRunning(false)
+  }
+
+  const setTransparent = (enabled: boolean) => {
+    setTransparentMode(enabled)
+    setPromptPreview(null)
+  }
+
+  const adoptable = () => activeStage === 'scenes' && Boolean(draft.trim()) && !running && !adopting
+    && evidence != null && evaluate(draft, extractWorkshopSceneNarrative(draft)).gate.status === 'pass'
+
+  const beginAdoption = () => {
+    if (activeStage !== 'scenes' || !draft.trim() || running || adoptionLock.current) return false
     const finalQuality = evaluate(draft, extractWorkshopSceneNarrative(draft))
     setQuality(finalQuality)
-    if (finalQuality.gate.status === 'blocked') return
+    if (finalQuality.gate.status === 'blocked') return false
+    adoptionLock.current = true
     setAdopting(true)
+    return true
+  }
+  const endAdoption = () => { adoptionLock.current = false; setAdopting(false) }
+
+  const applyLocal = (edit: OutlineWorkshopLocalEdit) => {
+    if (edit.kind === 'stop' && running) { stopCurrent(); return true }
+    if (running || adopting) return false
+    if (edit.kind === 'retry-source' && !evidence && !initializing) { void initialize(); return true }
+    if (edit.kind === 'set-transparent' && edit.enabled !== transparentMode) { setTransparent(edit.enabled); return true }
+    if (edit.kind === 'preview-prompt' && transparentMode && evidence?.locale === lang && !promptPreview) { void generateCurrent(); return true }
+    if (edit.kind === 'dismiss-prompt' && promptPreview) { setPromptPreview(null); return true }
+    if (edit.kind === 'rewind' && OUTLINE_WORKSHOP_STAGES.indexOf(edit.stage) < OUTLINE_WORKSHOP_STAGES.indexOf(activeStage)) {
+      rewindTo(edit.stage)
+      return true
+    }
+    if (!evidence || promptPreview) return false
+    if (edit.kind === 'confirm-step' && activeStage !== 'scenes') return confirmCurrent()
+    if (edit.kind === 'edit-draft' && draft) { editDraft(edit.text); return true }
+    if (edit.kind === 'restore-attempt') {
+      const previous = attempts[activeStage]?.[edit.index]
+      if (previous !== undefined) { editDraft(previous); return true }
+    }
+    return false
+  }
+
+  useLayoutEffect(() => {
+    const currentPrompt = promptPreview && editedPrompt?.prepared === promptPreview
+      ? { ...promptPreview.prepared, messages: editedPrompt.messages } : promptPreview?.prepared ?? null
+    session.current = {
+      read: () => ({ stage: activeStage, artifacts, attempts, draft, prompt: currentPrompt, transparent: transparentMode,
+        initializing, busy: running || adopting, ready: evidence != null && Boolean(promptPreview || evidence.locale === lang), quality: quality?.gate.status ?? null,
+        failure: Boolean(error || ai.error), worldGroupId, source: evidence?.source ?? null }),
+      apply: applyLocal, prepare: () => prepareCurrent().prepared,
+      generate: (prepared, messages, control) => runPrepared({ ...(promptPreview ?? prepareCurrent()), prepared }, messages, control),
+      canAdopt: adoptable, beginAdoption, endAdoption,
+    }
+  })
+  useLayoutEffect(() => {
+    if (!scope || chapter.id == null) return
+    return registerOutlineWorkshop({ scope, nodeId: chapter.id, instanceId: nanoid(),
+      read: () => session.current!.read(), apply: edit => session.current!.apply(edit), prepare: () => session.current!.prepare(),
+      generate: (prepared, messages, control) => session.current!.generate(prepared, messages, control),
+      canAdopt: () => session.current!.canAdopt(), beginAdoption: () => session.current!.beginAdoption(),
+      endAdoption: () => session.current!.endAdoption() })
+  }, [scope, chapter.id])
+
+  const adoptScenes = async () => {
+    if (!beginAdoption()) return
     try {
       const ok = await onAdopt(draft)
       if (ok) onClose()
     } catch (reason) {
       setError({ cause: reason, fallback: 'failedAdopt' })
     } finally {
-      setAdopting(false)
+      endAdoption()
     }
   }
 
@@ -382,7 +538,7 @@ export default function ChapterOutlineWorkshop({
               <button
                 type="button"
                 disabled={index > activeIndex}
-                onClick={() => index < activeIndex && rewindTo(stage)}
+                onClick={() => !adopting && index < activeIndex && rewindTo(stage)}
                 className={`rounded px-2 py-1 text-[11px] ${
                   active
                     ? 'bg-accent text-white'
@@ -429,10 +585,8 @@ export default function ChapterOutlineWorkshop({
             <input
               type="checkbox"
               checked={transparentMode}
-              onChange={event => {
-                setTransparentMode(event.target.checked)
-                setPromptPreview(null)
-              }}
+              disabled={adopting}
+              onChange={event => setTransparent(event.target.checked)}
               className="mt-0.5 accent-accent"
             />
             {u('transparent')}
@@ -441,9 +595,11 @@ export default function ChapterOutlineWorkshop({
           {promptPreview ? (
             <PromptPreviewGate
               messages={promptPreview.prepared.messages}
+              draftMessages={editedPrompt?.prepared === promptPreview ? editedPrompt.messages : promptPreview.prepared.messages}
               backAction="step"
               onBack={() => setPromptPreview(null)}
               onConfirm={messages => { void runPrepared(promptPreview, messages) }}
+              onDraftChange={messages => setEditedPrompt({ prepared: promptPreview, messages })}
             />
           ) : (
             <>
@@ -453,24 +609,15 @@ export default function ChapterOutlineWorkshop({
                     aria-label={u('outputAria', { stage: stageMeta[activeStage].title })}
                     data-i18n-original-content="workshop-candidate"
                     value={displayedOutput}
-                    disabled={running}
-                    onChange={event => {
-                      const next = event.target.value
-                      setDraft(next)
-                      if (activeStage === 'quality') setQuality(evaluate(next))
-                      else if (activeStage === 'scenes') setQuality(null)
-                    }}
+                    disabled={running || adopting}
+                    onChange={event => editDraft(event.target.value)}
                     rows={activeStage === 'quality' || activeStage === 'scenes' ? 16 : 12}
                     className="w-full resize-y rounded border border-border bg-bg-base px-3 py-2 text-xs leading-6 text-text-primary focus:border-accent focus:outline-none disabled:opacity-80"
                   />
                   {running && (
                     <button
                       type="button"
-                      onClick={() => {
-                        runRef.current += 1
-                        ai.stop()
-                        setRunning(false)
-                      }}
+                      onClick={stopCurrent}
                       className="flex items-center gap-1 text-xs text-error"
                     >
                       <Square className="h-3 w-3" /> {u('stop')}
@@ -499,7 +646,8 @@ export default function ChapterOutlineWorkshop({
                         </pre>
                         <button
                           type="button"
-                          onClick={() => setDraft(attempt)}
+                          disabled={adopting}
+                          onClick={() => editDraft(attempt)}
                           className="mt-1 text-[10px] text-accent hover:underline"
                         >
                           {u('useVersion')}

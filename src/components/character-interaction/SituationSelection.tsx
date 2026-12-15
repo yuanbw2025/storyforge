@@ -1,16 +1,14 @@
-import { productProductionText } from '../../i18n/product-production'
-import { chatOpeningCheckLabels } from '../../i18n/chat-creation-labels'
-import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
-import {useTranslation as useSfHelperLocale} from "../../i18n"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
-import {CHAT_OPENING_REVIEW_KEY, readChatOpeningReviewV1, minimumChatOpeningReviewVersionV1} from '../../lib/character-interaction/situation-production-review'
-import {parseProductProductionPlanV3} from '../../lib/product-production/plan'
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
+import {useTranslation as useSfHelperLocale} from "../../i18n"
+import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
+import { chatOpeningCheckLabels } from '../../i18n/chat-creation-labels'
+import { productProductionText } from '../../i18n/product-production'
+import { projectUiFailure, projectUiMessageText } from '../../i18n/project-message-state'
+import {readChatBuildOpeningChoicesV1} from '../../lib/character-interaction/author-build'
 import {useMemo} from 'react'
 import type {ProductProductionReviewArtifactV1} from '../../lib/product-production/service'
-import {parseChatSituationCandidatesV1, type ChatNarrativeProductionSourceV1} from '../../lib/character-interaction/narrative-production'
 
 /** Author-facing comparison. Hidden facts are deliberately available here,
  * before publication; the player receives only their filtered runtime view. */
@@ -23,22 +21,10 @@ export default function SituationSelection({artifacts, disabled, onSelect, planJ
 
   const parsed = useMemo(() => {
     try {
-      const source = artifacts.find(a => a.artifactKey === 'design.game')
-      const candidates = artifacts.find(a => a.artifactKey === 'content.chat-candidates')
-      if (!source || !candidates) throw new SfProjectCopyError("/source_30fe05ac5a39865aae669a53", '情境候选尚未加载完整，请重新打开制作页。')
-      const content = source.payload as ChatNarrativeProductionSourceV1
-      const parsedCandidates = parseChatSituationCandidatesV1(candidates.payload, content)
-      const authorTask = planJson ? parseProductProductionPlanV3(planJson).tasks.find(t => t.taskKey === 'content.chat-author-gate') : null
-      const minimumVersion = minimumChatOpeningReviewVersionV1(authorTask?.acceptanceGateIds ?? [])
-      const required = minimumVersion > 1 || !!authorTask?.inputArtifactKeys.includes(CHAT_OPENING_REVIEW_KEY)
-      const reports = artifacts.filter(a => a.artifactKey === CHAT_OPENING_REVIEW_KEY)
-      if (reports.length > 1 || required && reports.length !== 1) throw new SfProjectCopyError("/source_ff43b4a20c39ddb977014b49", '开场叙事审查尚未完整加载，请重新打开制作页。')
-      const review = reports.length ? readChatOpeningReviewV1(reports[0].payload, {source: content, candidates: parsedCandidates, sourceHash: source.contentHash, candidatesHash: candidates.contentHash}) : null
-      if (review && review.version < minimumVersion) throw new SfProjectCopyError("/source_f0454b17695219efb1ae3613", '当前开场需要带行动与背景依据的新审查，请完成制作后再选择。')
-      return {source, candidates, content, options: parsedCandidates.options, review, error: null}
-    } catch (e) {return {error: e instanceof Error ? e.message : String(e)}}
+      return {...readChatBuildOpeningChoicesV1(artifacts, planJson), error: null}
+    } catch (e) {return {error: projectUiFailure(e)}}
   }, [artifacts, planJson])
-  if (parsed.error || !parsed.options) return <p role="alert" className="mt-3 text-xs text-error">{parsed.error}</p>
+  if (parsed.error !== null) return <p role="alert" className="mt-3 text-xs text-error">{projectUiMessageText(parsed.error, lang)}</p>
   const name = (key: string) => key === 'player' ? parsed.content.settings.narrative.personaName : parsed.content.participants.find(p => p.participantKey === key)?.name ?? key
   return <section className="mt-3 rounded border border-accent/40 bg-accent/5 p-4 text-xs" data-testid="chat-situation-selection">
     <h3 className="font-semibold"><SfProjectMessage id="/source_50acddcee5f35e9b1c24a86e" /></h3>
@@ -57,7 +43,7 @@ export default function SituationSelection({artifacts, disabled, onSelect, planJ
         {option.situation.beliefs.map(b => <p className="mt-2" key={b.beliefKey}><SfProjectMessage id="/source_9429b84a1e4278bc426493f9" params={{p0: (name(b.actorKey)), p1: (b.text)}} /></p>)}
         {option.situation.possibilities.map((p, i) => <p className="mt-2 text-text-muted" key={`${p.actorKey}-${i}`}><SfProjectMessage id="/source_9266fa65ffa6c7bfbeb667b8" params={{p0: (name(p.actorKey)), p1: (p.text)}} /></p>)}
       </details>
-      <button className="mt-4 rounded bg-accent px-3 py-2 text-white disabled:opacity-40" disabled={disabled || !!parsed.review?.options.find(row => row.optionKey === option.optionKey)?.checks.some(check => !check.passed)} onClick={() => onSelect({candidatesHash: parsed.candidates.contentHash, sourceHash: parsed.source.contentHash, selectedOptionKey: option.optionKey})}><SfProjectMessage id="/source_9012447e63deaef3f2fbf670" params={{p0: (option.title)}} /></button>
+      <button className="mt-4 rounded bg-accent px-3 py-2 text-white disabled:opacity-40" disabled={disabled || !!parsed.review?.options.find(row => row.optionKey === option.optionKey)?.checks.some(check => !check.passed)} onClick={() => onSelect({candidatesHash: parsed.candidatesHash, sourceHash: parsed.sourceHash, selectedOptionKey: option.optionKey})}><SfProjectMessage id="/source_9012447e63deaef3f2fbf670" params={{p0: (option.title)}} /></button>
     </article>})}</div>
   </section>
 }

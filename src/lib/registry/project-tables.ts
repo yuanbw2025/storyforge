@@ -134,6 +134,24 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
     owner: 'project', domainOwner: WORK_DOMAIN_OWNER, exportable: false,
     note: '本机一次派发日志与有界响应缓冲；导入不携带发送授权' },
 
+  { table: db.workspaceDeletionReceipts, name: 'workspaceDeletionReceipts', owner: 'global', exportable: false,
+    note: '本机短期删除回执，与删项目或作品同事务提交，按作者和原操作读取，随后按时限清理，不进入备份' },
+
+  { table: db.worldWorkSelectionReceipts, name: 'worldWorkSelectionReceipts', owner: 'global', exportable: false,
+    note: '本机短期作品选择回执，覆盖世界内切换和作品库打开。选择与原生活动指针同事务提交，按原作者授权回读，不进入作品备份或世界分享包' },
+
+  { table: db.extensionScopeActionReceipts, name: 'extensionScopeActionReceipts', owner: 'global', exportable: false,
+    note: '本机工坊授权操作回执，与原生插件作用域事务一起提交；项目导出保留原生历史，MCP 操作标识仅留本机' },
+
+  { table: db.codexRunOperationReceipts, name: 'codexRunOperationReceipts', owner: 'global', exportable: false,
+    note: '本机作者的词条运行操作回执，与原生证据同事务提交；连接和操作标识不进入备份' },
+
+  { table: db.usageClearReceipts, name: 'usageClearReceipts', owner: 'global', exportable: false,
+    note: '本机作者的消耗统计清空回执，与删除同事务提交，按原操作和时限读取，不携带消耗明细或备份' },
+
+  { table: db.workNoteOperationReceipts, name: 'workNoteOperationReceipts', owner: 'global', exportable: false,
+    note: '本机作品编辑回执，沿用 v22 笔记回执表名；与原生编辑同事务提交，按原操作和时限读取，不进入备份' },
+
   { table: db.extensionPackages, name: 'extensionPackages', owner: 'global', exportable: false, note: '本机插件字节，不随作品备份执行或传递' },
 
   { table: db.extensionProfiles, name: 'extensionProfiles', owner: 'project', exportable: true, exportIdField: true, introducedBackupVersion: 15,
@@ -710,7 +728,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
 
   { table: db.workspaceDocuments, name: 'workspaceDocuments', owner: 'project', exportable: false,
     domainOwner: WORKSPACE_DOMAIN_OWNER,
-    note: 'MEMORY-1 文件文档绑定与三方基线；不复制领域正文，可从正式表与磁盘 manifest 重建' },
+    note: 'MEMORY-1 文件文档绑定与三方基线；恢复绑定可保存本机待核对身份和最终凭据，不复制领域正文' },
 
   { table: db.worldRevisions, name: 'worldRevisions', owner: 'project', exportable: true, exportIdField: true,
     portableData: { kind: 'world-revision-origin' },
@@ -1683,7 +1701,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
 
   // ───────────────────── 临时态 / blob ─────────────────────
   { table: db.importSessions, name: 'importSessions', owner: 'transient', exportable: false,
-    domainOwner: WORKSPACE_DOMAIN_OWNER },
+    domainOwner: WORKSPACE_DOMAIN_OWNER, note: '本机分块、候选链接和无文字层的原件存档不随项目备份迁移' },
 
   { table: db.importJobs, name: 'importJobs', owner: 'transient', exportable: false,
     domainOwner: WORKSPACE_DOMAIN_OWNER,
@@ -1702,7 +1720,7 @@ const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [
   // ───────────────────── 全局 / 本地态 ─────────────────────
   { table: db.snapshots, name: 'snapshots', owner: 'project', exportable: false,
     domainOwner: WORKSPACE_DOMAIN_OWNER,
-    note: '本地版本历史;不导出(避免循环嵌套)' },
+    note: '本地版本历史和已保存编辑的本机凭据；不导出，避免循环嵌套' },
 
   { table: db.promptTemplates, name: 'promptTemplates', owner: 'global', exportable: false,
     note: '全局 scope=system|user' },

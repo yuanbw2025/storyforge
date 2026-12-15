@@ -2,8 +2,9 @@ import type { LangCode } from '../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { codexFieldPresentation } from '../../i18n/codex-fields'
 import { codexCategoryDisplayName } from '../../i18n/codex-ui'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
-import { adopt } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import {
   BUILTIN_CATEGORIES,
   parseEntryFields,
@@ -15,7 +16,8 @@ import {
 } from '../types/codex'
 import type { CodexImportCandidate } from '../types/import-session-data'
 import { useCodexStore } from '../../stores/codex'
-import { readOwnedRows, resolveScope, resolveScopeLike, scopeTransactionTables, type WorkspaceScopeLike } from '../workspace/scope'
+import { readOwnedRows, readWorkContentRevisionRowsInTransactionV1, resolveScope, resolveScopeLike, scopeTransactionTables,
+  type WorkspaceScopeLike } from '../workspace/scope'
 import type { WorkspaceScope } from '../types/world-ownership'
 
 export interface CodexImportCategoryOption {
@@ -33,6 +35,12 @@ export interface CodexImportApplyResult {
   updated: number
   skipped: number
   errors: string[]
+}
+
+interface CodexImportCommitV1 {
+  tables: Table[]
+  assertCurrent(transaction: Transaction): Promise<void>
+  record(result: CodexImportApplyResult, writtenIds: readonly number[], transaction: Transaction): Promise<void>
 }
 
 function normalizeName(value: string): string {
@@ -280,17 +288,23 @@ export async function applyCodexImportCandidates(args: {
   scope?: WorkspaceScope
   worldGroupId: number | null
   candidates: readonly CodexImportCandidate[]
-}): Promise<CodexImportApplyResult> {
+}, commit?: CodexImportCommitV1): Promise<CodexImportApplyResult> {
   const workspaceScope = await resolveScope({ projectId: args.projectId, scope: args.scope })
-  await useCodexStore.getState().ensureBuiltIns(workspaceScope)
+  if (!commit) await useCodexStore.getState().ensureBuiltIns(workspaceScope)
   const result: CodexImportApplyResult = { imported: 0, updated: 0, skipped: 0, errors: [] }
+  const writtenIds: number[] = []
 
-  await db.transaction('rw', scopeTransactionTables(db.codexCategories, db.codexEntries), async () => {
-    const options = buildCodexImportCategoryOptions(
-      await readOwnedRows<CodexCategory>(workspaceScope, 'codexCategories', { owner: 'world' }),
-    )
+  const tables = commit ? scopeTransactionTables(...adoptionTransactionTablesV1('codexEntries', undefined, { callerOwned: true }), ...commit.tables)
+    : scopeTransactionTables(db.codexCategories, db.codexEntries)
+  await db.transaction('rw', tables, async transaction => {
+    const adoption = commit && { transaction, bindDocumentCodexTransaction: true as const }
+    if (commit) await Dexie.Promise.resolve(commit.assertCurrent(transaction))
+    const [categories, existingEntries] = await Dexie.Promise.all([
+      readWorkContentRevisionRowsInTransactionV1<CodexCategory>(transaction, workspaceScope, 'codexCategories', { owner: 'world' }),
+      readWorkContentRevisionRowsInTransactionV1<CodexEntry>(transaction, workspaceScope, 'codexEntries', { owner: 'world' }),
+    ])
+    const options = buildCodexImportCategoryOptions(categories)
     const byRef = new Map(options.map(option => [option.ref, option]))
-    const existingEntries = await readOwnedRows<CodexEntry>(workspaceScope, 'codexEntries', { owner: 'world' })
     for (const candidate of mergeCodexImportCandidates([], args.candidates)) {
       const option = byRef.get(candidate.categoryRef)
       if (!option) {
@@ -338,9 +352,10 @@ export async function applyCodexImportCandidates(args: {
           recordId: existing.id,
           mode: 'replace',
           data: patch,
-        })
+        }, adoption)
         if (adopted.written.length) {
           result.updated++
+          writtenIds.push(existing.id)
           Object.assign(existing, patch)
         }
         else {
@@ -372,9 +387,10 @@ export async function applyCodexImportCandidates(args: {
           order,
           worldGroupId: args.worldGroupId,
         },
-      })
+      }, adoption)
       if (adopted.written.length) {
         result.imported++
+        writtenIds.push(adopted.written[0].id)
         existingEntries.push({
           id: adopted.written[0].id,
           projectId: args.projectId,
@@ -401,8 +417,10 @@ export async function applyCodexImportCandidates(args: {
         result.errors.push(`「${name}」未通过写回校验`)
       }
     }
+    if (commit) await Dexie.waitFor(commit.record(result, writtenIds, transaction))
   })
-  await useCodexStore.getState().loadAll(workspaceScope)
+  if (commit) await useCodexStore.getState().loadExisting(workspaceScope)
+  else await useCodexStore.getState().loadAll(workspaceScope)
   return result
 }
 

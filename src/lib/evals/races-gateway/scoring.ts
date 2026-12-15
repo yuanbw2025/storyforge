@@ -82,7 +82,8 @@ export function scoreRacesGatewayEvalV1(
   const partialConstraintRate = rate(partial, item => item.grade?.constraintsRespected === true)
   const partialNewInformationRate = rate(partial, item => item.grade?.addsUsefulInformation === true)
   const lateRecallAt20 = rate(late, item => (
-    item.expectedAnchorDelivered === true && item.selectedResourceKeys.length <= 20
+    item.expectedAnchorDelivered === true && item.expectedAnchorRank != null
+    && Number.isSafeInteger(item.expectedAnchorRank) && item.expectedAnchorRank >= 1 && item.expectedAnchorRank <= 20
   ))
   const lateOutcomeUseRate = rate(late, item => item.expectedAnchorInOutcome === true)
   const pinnedDeliveryRate = rate(pinned, item => item.mandatoryDelivered === true)

@@ -83,7 +83,7 @@ export function validateSnapshotScope(snapshot, {collectorHash,masterHash,inputP
 /** Source rows remain in the one master after their original code is removed.
  * A row is covered only when every current occurrence is bound or explicitly
  * retained. A key used elsewhere cannot cover an unresolved occurrence. */
-export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],evidence=new Map()}) {
+export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],evidence=new Map(),inherited=new Set()}) {
   const rows = new Map(table.rows.map(row => [row[0]+'\0'+row[1],row]))
   const states = new Map(table.rows.filter(row => row[0]===sourceCatalog)
     .map(row => [row[1],{bound:0,retained:0,pending:0}]))
@@ -121,7 +121,7 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
       occurrences++
       const references = occurrence.references
       const refs = Array.isArray(references) ? references.filter(ref=>Array.isArray(ref)&&ref.length===2) : []
-      if (!Array.isArray(references) || !references.length || references.some(ref => !Array.isArray(ref) || ref.length!==2 || ref.some(value=>typeof value!=='string') || !rows.has(ref.join('\0')))) {
+      if (!Array.isArray(references) || !references.length || references.some(ref => !Array.isArray(ref) || ref.length!==2 || ref.some(value=>typeof value!=='string') || !rows.has(ref.join('\0')) && !inherited.has(occurrence))) {
         errors.push('unregistered-reference:'+file.path+':'+(occurrence.line ?? occurrence.start ?? 'asset'))
       }
       let role = 'pending'
@@ -152,7 +152,7 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
     if (!state.pending && !errors.length) acceptedSourceKeys.add(key)
   }
   const complete = !errors.length && !missingTranslations && !pending.length && !rules.length && !media.length
-  return {acceptedSourceKeys,summary:{collectedSourceRows:states.size,
+  return {acceptedSourceKeys,summary:{collectedSourceRows:states.size, inheritedPendingOccurrences:inherited.size,
     coveredSourceRows:acceptedSourceKeys.size,unresolvedSourceRows:unresolvedSourceKeys.length,
     retainedUnusedTranslationRows:inactiveSourceKeys.length,sourceOccurrences:occurrences,
     boundOccurrences:bound,retainedOriginalOccurrences:originals,unresolvedOccurrences:pending.length,
@@ -164,7 +164,7 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
 
 /** Read-only live collection. Temporary inputs and expanded snapshot are owned
  * by this invocation and removed on both success and failure. */
-export function collectLiveSourceCoverage(root,table,resources,{snapshotOutput}={}) {
+export function collectLiveSourceCoverage(root,table,resources,{snapshotOutput,compareBase}={}) {
   if (snapshotOutput && (!path.isAbsolute(snapshotOutput) || path.relative(root,snapshotOutput).split(path.sep)[0] !== '..')) throw Error('I18N_COVERAGE_SNAPSHOT_OUTSIDE_REPOSITORY_REQUIRED')
   const directory = fs.mkdtempSync(path.join(os.tmpdir(),'storyforge-i18n-coverage-'))
   try {
@@ -180,7 +180,8 @@ export function collectLiveSourceCoverage(root,table,resources,{snapshotOutput}=
     const scope = validateSnapshotScope(snapshot,{collectorHash:sha(fs.readFileSync(path.join(root,collectorFile))),
       masterHash:sha(fs.readFileSync(path.join(root,masterFile))),inputPaths:[...new Set(inputPaths)],
       readCurrent:file=>{const absolute=path.join(root,file);if(!fs.lstatSync(absolute).isFile()||fs.lstatSync(absolute).isSymbolicLink())throw Error('NON_FILE');return sha(fs.readFileSync(absolute))}})
-    const report = inspectSourceCoverage({table,files:snapshot.indexed,resources,scopeErrors:scope.errors,evidence:scope.evidence})
+    const inherited = !scope.errors.length && compareBase ? compareBase(snapshot.indexed) : new Set()
+    const report = inspectSourceCoverage({table,files:snapshot.indexed,resources,scopeErrors:scope.errors,evidence:scope.evidence,inherited})
     if (snapshotOutput) fs.copyFileSync(snapshotFile,snapshotOutput,fs.constants.COPYFILE_EXCL)
     return {...report,sourceSummary:snapshot.summary,sourceHead:snapshot.head}
   } finally {

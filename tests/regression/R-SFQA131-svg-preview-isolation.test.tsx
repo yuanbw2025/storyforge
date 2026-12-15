@@ -7,6 +7,8 @@ import { stampNewRecord } from '../../src/lib/workspace/scope'
 import { useGeographyStore } from '../../src/stores/project-singletons'
 import { useWorldGroupStore } from '../../src/stores/world-group'
 import { resetPendingEditCoordinatorForTestsV1 } from '../../src/lib/authoring/pending-edit-coordinator'
+import { useAIGenerationSessionStore } from '../../src/stores/ai-generation-session'
+import { geographyConceptSessionKey } from '../../src/lib/agent/geography-concept-preview'
 import { sanitizeSvg } from '../../src/lib/utils/sanitize-svg'
 import GeographyPanel from '../../src/components/geography/GeographyPanel'
 import { ToastProvider } from '../../src/components/shared/Toast'
@@ -19,7 +21,16 @@ import { seedCurrentProductBuild } from '../helpers/current-product-build'
 
 
 const ai = vi.hoisted(() => ({ output: '', start: vi.fn(async () => '') }))
-vi.mock('../../src/hooks/useAIStream', () => ({ useAIStream: () => ({ ...ai, isStreaming: false, error: null, tokenUsage: null }) }))
+vi.mock('../../src/lib/agent/geography-concept-preview', async importOriginal => ({
+  ...await importOriginal<typeof import('../../src/lib/agent/geography-concept-preview')>(),
+  generateGeographyConceptPreview: async (_scope: unknown, key: string) => {
+    const { patchSession } = useAIGenerationSessionStore.getState()
+    patchSession(key, { output: '', isStreaming: true })
+    const output = await ai.start()
+    patchSession(key, { output, isStreaming: false })
+    return output
+  },
+}))
 vi.mock('../../src/components/geography/LocationTreeMap', () => ({ default: () => null }))
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
@@ -53,7 +64,9 @@ async function fixture() {
   return made
 }
 async function mount(project: Project, output = mapA) {
-  ai.output = output
+  const key = geographyConceptSessionKey({ projectId: project.id!, worldId: project.activeWorldId!, workId: project.activeWorkId! },
+    project.workspaceUid, null)
+  useAIGenerationSessionStore.getState().patchSession(key, { output })
   await act(async () => root.render(createElement(ToastProvider, null, createElement(GeographyPanel, { project }))))
   await settle(() => !!image() || !!host.querySelector('#sfqa131-untrusted-map') || host.textContent?.includes('地图预览暂不可用') === true)
   await settle(() => !useGeographyStore.getState().loading && useGeographyStore.getState().loadedScope?.projectId === project.id)
@@ -62,6 +75,7 @@ async function mount(project: Project, output = mapA) {
 beforeEach(async () => {
   resetPendingEditCoordinatorForTestsV1()
   await db.delete(); await db.open()
+  useAIGenerationSessionStore.setState({ sessions: {} })
   ai.output = ''; ai.start.mockReset().mockResolvedValue('')
   useWorldGroupStore.setState({ groups: [], activeGroupId: null })
   useGeographyStore.setState({ geography: null, loadedScope: null, activeWorldGroupId: null, loading: false, loadError: null })
@@ -101,6 +115,7 @@ describe('SFQA131 · actual Geography concept-map preview boundary', () => {
     ai.output = ''
     ai.start.mockImplementationOnce(() => new Promise<string>(resolve => { finish = resolve }))
     await click('生成 AI 概念地图')
+    await settle(() => !!finish && !image())
     expect(image()).toBeNull()
     expect(URL.revokeObjectURL).toHaveBeenCalledWith(original)
     await act(async () => finish(mapB))

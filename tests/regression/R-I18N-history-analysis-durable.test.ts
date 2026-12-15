@@ -1,5 +1,6 @@
 import { beforeEach, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import gold from '../fixtures/i18n/history-analysis-legacy-v1.json'
+import { AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1 } from '../../src/lib/agent/execution-binding'
 import { db } from '../../src/lib/db/schema'
 import { seedHistoryAnalysisI18n, nativeHistoryAnalysisResult } from '../helpers/history-analysis-i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
@@ -22,11 +23,21 @@ afterEach(() => { expect(fetch).not.toHaveBeenCalled(); setLang('zh-CN'); db.clo
 it('keeps all four actual independently captured legacy messages, candidates, hashes and contracts while current UI is foreign', async () => {
   const f = await seedHistoryAnalysisI18n()
   await changeLanguage('es')
+  // The frozen fixture retains its original tool schema. Current runs use the
+  // registered v25 pair, while every other field must match the legacy run.
+  const current = AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1.find(pair => pair.version === 'agent-read-tools-v25-no-token-quotas-v1')!
+  expect(current).toBeDefined()
   const generated = []
   for (const row of gold.durable) {
     const out = await generateHistoryAgentCandidateV1({ scope: f.scope, worldGroupId: null, mode: row.mode as 'consult' | 'storm', targetKind: row.kind as 'event' | 'keyword', targetId: row.kind === 'event' ? f.eventId : f.keywordId,
       runAI: async messages => { expect(messages).toEqual(row.messages); return row.raw } })
-    expect(out.candidate).toEqual(row.candidate); expect(out.snapshot.contract).toEqual(row.contract)
+    expect(out.candidate).toEqual(row.candidate)
+    for (const binding of row.contract.executionBindings) {
+      expect(AGENT_TOOL_SCHEMA_BINDING_HISTORY_V1).toContainEqual({ version: binding.toolSchemaVersion, hash: binding.toolSchemaHash })
+    }
+    expect(out.snapshot.contract).toEqual({ ...row.contract, executionBindings: row.contract.executionBindings.map(binding => ({
+      ...binding, toolSchemaVersion: current.version, toolSchemaHash: current.hash,
+    })) })
     expect(Object.hasOwn(out.candidate.request, 'instructionLocale')).toBe(false)
     expect(out.snapshot.contract.version).toBe(1)
     if (out.snapshot.contract.version === 1) expect(out.snapshot.contract.executionBindings![0].instructionLocale).toBeUndefined()

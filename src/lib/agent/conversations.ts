@@ -5,7 +5,7 @@ import { masterGenerationTranslator } from '../../i18n/master-generation'
 import { masterMessageViewV1 } from '../../i18n/master-message-presentation'
 import { appendAgentEvent } from './conversation-channel'
 export { getOrCreateAgentConversation, readAgentEvents, appendAgentEvent } from './conversation-channel'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   AgentEvent,
@@ -42,6 +42,13 @@ export async function updateAgentEventCandidate(
       payload: Readonly<Record<string, unknown>>
     }) => CreativeArtifactV1
     refreshOutputHash?: boolean
+    revisionProof?: {
+      tables?: readonly Table[]
+      expectedLastSequence?: number
+      expectedCandidateHash?: string
+      assertCommitAuthority: (transaction: Transaction) => Promise<void>
+      recordRevision: (candidateHash: string, transaction: Transaction) => Promise<void>
+    }
   },
 ): Promise<string | null> {
   const event = await db.agentEvents.get(eventId)
@@ -59,6 +66,7 @@ export async function updateAgentEventCandidate(
     payload = null
   }
   if (payload?.skillId === 'world-origin.worldview-field.v2') {
+    if (options?.revisionProof) throw new Error('长篇世界观候选修订使用专属确认凭据。')
     if (!scope || !isWorkAgentRunScopeV1(scope) || scope.projectId !== projectId) throw new SfProjectCopyError("/source_b83e275fd3447ec8d4d9d209", '新世界基座编辑需要原作品作用域。')
     const { reviseWorldviewMasterCandidateV2 } = await import('./run/worldview-field-v2-durable')
     return reviseWorldviewMasterCandidateV2({scope,eventId,draft:content})
@@ -110,8 +118,10 @@ export async function updateAgentEventCandidate(
     const nextPayload = JSON.stringify(revisedPayload)
     await db.transaction(
       'rw',
-      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents),
-      async () => {
+      scopeTransactionTables(db.agentEvents, db.agentRuns, db.agentRunEvents,
+        ...(isWorkAgentRunScopeV1(resolved) ? [] : [db.worldGroups]),
+        ...(options?.revisionProof ? [db.snapshots, db.agentConversations, ...(options.revisionProof.tables ?? [])] : [])),
+      async transaction => {
         const durableRunId = event.durableRunId ?? payload!.runId as number
         let snapshot = await readVerifiedAgentRunInTransactionV1(resolved, durableRunId)
         const stepId = payload!.runStepId as string
@@ -119,6 +129,10 @@ export async function updateAgentEventCandidate(
         if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== previousCandidateHash) {
           throw new SfProjectCopyError("/source_8267dd7093648275c1cba888", '待更新的 durable 候选不在等待确认状态。')
         }
+        const proof = options?.revisionProof
+        if ((proof?.expectedLastSequence !== undefined && proof.expectedLastSequence !== snapshot.projection.lastSequence)
+          || (proof?.expectedCandidateHash !== undefined && proof.expectedCandidateHash !== previousCandidateHash)) throw new Error('原候选或运行序号已变化。')
+        if (proof) await proof.assertCommitAuthority(transaction)
         if (step.verificationReceiptHash) {
           const staleEvent = parseAgentRunEventV1({
             version: 1,
@@ -156,7 +170,7 @@ export async function updateAgentEventCandidate(
           },
         })
         snapshot = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, runEvent)
-        await db.agentEvents.update(eventId, { content, payload: nextPayload })
+        if (await db.agentEvents.update(eventId, { content, payload: nextPayload }) !== 1) throw new Error('待更新的 Agent 候选已经移除。')
         const contextManifestHash = contextManifestHashForStepAttemptV1(snapshot, stepId, step.attempt)
         const semanticReviewRequired = snapshot.contract.candidateSemanticReviewPolicy
           ?.taskIds.includes(payload!.taskId as string) === true
@@ -194,6 +208,10 @@ export async function updateAgentEventCandidate(
             await appendPrivilegedAgentRunEventInTransactionV1(snapshot, acceptedEvent)
           }
         }
+        if (proof) {
+          await proof.recordRevision(candidateHash, transaction)
+          await proof.assertCommitAuthority(transaction)
+        }
       },
     )
     return nextPayload
@@ -202,10 +220,13 @@ export async function updateAgentEventCandidate(
 }
 
 /** Explicit author summary replaces earlier dialogue only in planning context; original events remain intact. */
-export async function saveLongformPlanningSummaryV1(input: { projectId: number; conversationId: number; scope: WorkspaceScope; summary: string }) {
+export async function saveLongformPlanningSummaryV1(input: { projectId: number; conversationId: number; scope: WorkspaceScope; summary: string;
+  operationFingerprint?: string; authority?: import('./conversation-channel').AgentConversationWriteAuthorityV1 }) {
   const summary = input.summary.trim()
   if (!summary) throw new SfProjectCopyError("/source_b0f141caa8800055816b836c", '请填写需求摘要。')
-  return appendAgentEvent({ ...input, kind: 'message', role: 'user', content: summary, payload: { type: 'longform-planning-summary-v1', authorConfirmed: true } })
+  const { operationFingerprint, ...target } = input
+  return appendAgentEvent({ ...target, kind: 'message', role: 'user', content: summary,
+    payload: { type: 'longform-planning-summary-v1', authorConfirmed: true, ...(operationFingerprint && { operationFingerprint }) } })
 }
 export function buildLongformPlanningDialogueV1(events: AgentEvent[], locale?: LangCode): string {
   const t = masterGenerationTranslator(locale ?? 'zh-CN')

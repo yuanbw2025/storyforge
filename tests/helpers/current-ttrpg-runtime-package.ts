@@ -38,6 +38,7 @@ export async function createCurrentTtrpgRuntimePackageFixture(input: {
   savedRulePackId?: number
   seats?: TtrpgProductionSeatV2[]
   authoredScenario?: boolean
+  tabletopMaps?: boolean
 }): Promise<ProductRuntimePackageV1> {
   const player = input.sourceCatalog.characters[0]
   if (!player) throw new Error('现行 TTRPG 测试世界缺少玩家角色')
@@ -66,6 +67,7 @@ export async function createCurrentTtrpgRuntimePackageFixture(input: {
     draft: {
       rules: { origin: input.ruleOrigin ?? 'builtin-storyforge', ...(input.savedRulePackId ? {savedRulePackId:input.savedRulePackId} : {}) },
       gmMode: input.gmMode,
+      ...(input.tabletopMaps && { media: { maps: true } }),
       seats: input.seats ?? [{
         seatKey: 'player.1', label: player.name,
         controller: input.playerController, role: 'player',

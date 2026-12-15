@@ -6,7 +6,7 @@ import type {ProjectCopyFragment} from '../../i18n/project-copy-value'
 import {AIError} from '../types'
 import {classifyHarnessFailureV1, HARNESS_FAILURE_CLASSES_V1, HARNESS_FAILURE_LABELS_V1, type HarnessFailureClassV1} from '../agent/run/harness-failure'
 import {db} from '../db/schema'
-import type {AgentRunEventTypeV1, ProductMediaAsset, WorkspaceScope} from '../types'
+import type {AgentRunEventTypeV1, AIConfig, CharacterInteractionRuntimeState, ProductMediaAsset, ProductRuntimeSession, WorkspaceScope} from '../types'
 import {assembleContext} from '../registry/assemble-context'
 import {hashCanonicalValue} from '../agent/run/hash'
 import {createAgentSkillExecutionBindingV1} from '../agent/execution-binding'
@@ -24,7 +24,8 @@ import {resolveConfiguredAgnesImageCapabilityV1, type ResolvedProductMediaCapabi
 import {detectProductImageDimensionsV1, type ProductMediaCandidateV1, type ProductMediaRequestV1} from '../product-production/media-adapters'
 import {importProductRuntimeMediaAssetV1} from '../product/runtime-media-library'
 import {readProductMediaBlobData} from '../product-production/media-blob-store'
-import {readChatRuntimeVisualContextV1, type ChatRuntimeVisualContextV1, type ChatRuntimeVisualRequestV1} from './runtime-visual-context'
+import {planChatRuntimeVisualsV1, readChatRuntimeVisualContextV1, type ChatRuntimeVisualContextV1, type ChatRuntimeVisualRequestV1} from './runtime-visual-context'
+import type {ChatVisualDesignV1} from './visual-design'
 
 const SKILL = 'character.chat-runtime-visuals', STEP = 'chat:runtime-visual', SOURCE = 'chat.runtime-visuals'
 const VERIFIER = 'chat-runtime-visual-v1', KIND = 'storyforge.chat-runtime-visual-run'
@@ -42,6 +43,28 @@ export interface ChatRuntimeVisualJobV1 {
   runId: number; request: ChatRuntimeVisualRequestV1
   status: 'available' | 'failed' | 'unknown'; issue: string | null
   asset: ProductMediaAsset | null
+}
+type ChatVisualDispatch = {stateHash: string; releaseHash: string; requestedKeys: readonly string[]; recoverableRunIds: readonly number[]}
+
+function pendingChatVisualRequests(context: ChatRuntimeVisualContextV1, jobs: ChatRuntimeVisualJobV1[], retryFailed?: boolean) {
+  const latest = latestChatVisualJobsV1(jobs)
+  return context.requests.filter(request => !latest.has(request.key)
+    || retryFailed && latest.get(request.key)?.status === 'failed' && jobs.filter(job => job.request.key === request.key).length < 3)
+}
+
+export async function readChatRuntimeVisualDispatchV1(scope: WorkspaceScope, sessionId: number, retryFailed: boolean) {
+  const context = await readChatRuntimeVisualContextV1(scope, sessionId)
+  const original = await readDurableVisualJobs(scope, sessionId)
+  const jobs = original.map(item => item.job)
+  const pending = pendingChatVisualRequests(context, jobs, retryFailed)
+  return { context, pending, count: jobs.length, recoverableRunIds: original.filter(item => item.proof && item.job.asset).map(item => item.job.runId) }
+}
+
+export async function resolveChatRuntimeImageCapabilityV1(projectId: number, config?: AIConfig) {
+  return resolveConfiguredAgnesImageCapabilityV1({projectId, config, requirement: {
+    requirementKey: 'chat.runtime.image', mediaClass: 'image', operation: 'generate', adapterFamily: 'image', minimumCapabilityVersion: '1',
+    allowedDataClasses: ['product-public-presentation'], maximumRequestCost: null, maximumTotalCost: null,
+    rightsPolicyVersion: 'chat-runtime-visual-v1', capabilityHash: await hashCanonicalValue('chat-runtime-visual-v1'), required: true}})
 }
 const locks = new Set<number>()
 export function latestChatVisualJobsV1(jobs: ChatRuntimeVisualJobV1[]) {
@@ -219,8 +242,18 @@ async function readDurableVisualJobs(scope: WorkspaceScope, sessionId: number, l
 }
 
 /** Refresh projects verified image bytes without writing receipts or dispatching. */
-export async function readChatRuntimeVisualJobsV1(scope: WorkspaceScope, sessionId: number): Promise<ChatRuntimeVisualJobV1[]> {
-  return (await readDurableVisualJobs(scope, sessionId)).map(item => item.job)
+export async function readChatRuntimeVisualJobsV1(scope: WorkspaceScope, sessionId: number, locale = getLang()): Promise<ChatRuntimeVisualJobV1[]> {
+  return (await readDurableVisualJobs(scope, sessionId, locale)).map(item => item.job)
+}
+
+export async function readChatCurrentVisualJobsV1(scope: WorkspaceScope, sessionId: number, design: ChatVisualDesignV1, state: CharacterInteractionRuntimeState, locale = getLang()) {
+  const [current, jobs] = await Promise.all([planChatRuntimeVisualsV1(design, state), readChatRuntimeVisualJobsV1(scope, sessionId, locale)])
+  const latest = latestChatVisualJobsV1(jobs)
+  return { count: jobs.length, frameKey: current.frameKey, entries: current.requests.map(request => {
+    const job = latest.get(request.key)
+    return { request, job, canRetry: job?.status === 'failed' && jobs.length < design.runtime.maximumImages &&
+      jobs.filter(item => item.request.key === request.key).length < 3 }
+  }) }
 }
 
 async function settleSavedVisual(
@@ -294,6 +327,12 @@ export async function generateChatRuntimeVisualsV1(input: {
   /** Inject the real adapter with a test transport, not an alternate image path. */
   capability?: ResolvedProductMediaCapabilityV1
   onProgress?: () => void
+  host?: {
+    expected: ChatVisualDispatch
+    onRunCreated: (runId: number) => Promise<void>
+    assertDispatchAuthority: () => Promise<void>
+    assertCommitAuthority: (session: ProductRuntimeSession) => Promise<void>
+  }
 }): Promise<ChatRuntimeVisualJobV1[]> {
   input = {...input, scope: {...input.scope}}
   const locale = getLang()
@@ -307,30 +346,37 @@ export async function generateChatRuntimeVisualsV1(input: {
     const context = JSON.parse(assembled.segments[0].content) as ChatRuntimeVisualContextV1
     const copy = projectCopyTranslator(locale)
     const before = await readDurableVisualJobs(input.scope, input.sessionId, locale)
+    const pending = pendingChatVisualRequests(context, before.map(item => item.job), input.retryFailed)
+    const host = input.host
+    if (host && (host.expected.stateHash !== context.stateHash || host.expected.releaseHash !== context.releaseHash ||
+      host.expected.requestedKeys.join(',') !== pending.map(request => request.key).join(',') ||
+      host.expected.recoverableRunIds.join(',') !== before.filter(item => item.proof && item.job.asset).map(item => item.job.runId).join(','))) {
+      throw Error('已审核画面发生变化，请再次核对。')
+    }
     for (const saved of before) {
       if (input.signal?.aborted) return before.map(item => item.job)
       if (!saved.proof || !saved.job.asset) continue
+      if (host) {
+        const session = await db.productRuntimeSessions.get(input.sessionId)
+        if (!session) throw Error('原生角色聊天存档不存在。')
+        await host.assertCommitAuthority(session)
+        await host.onRunCreated(saved.snapshot.run.id)
+      }
       try { await settleSavedVisual(input.scope, saved.snapshot, saved.payload, saved.job.asset, saved.proof) }
       catch { return readChatRuntimeVisualJobsV1(input.scope, input.sessionId) }
       input.onProgress?.()
     }
     const jobs = await readChatRuntimeVisualJobsV1(input.scope, input.sessionId)
-    const latest = latestChatVisualJobsV1(jobs)
-    const pending = context.requests.filter(request => !latest.has(request.key)
-      || input.retryFailed === true && latest.get(request.key)?.status === 'failed'
-        && jobs.filter(job => job.request.key === request.key).length < 3)
     if (!pending.length) return jobs
     if (jobs.length + pending.length > context.maximumImages) throw new SfProjectCopyError("/source_5a2e422f427800962d407476", '此存档的剧情配图次数已用完，仍可继续文字聊天')
-    const capability = input.capability ?? await resolveConfiguredAgnesImageCapabilityV1({projectId: input.scope.projectId, requirement: {
-      requirementKey: 'chat.runtime.image', mediaClass: 'image', operation: 'generate', adapterFamily: 'image', minimumCapabilityVersion: '1',
-      allowedDataClasses: ['product-public-presentation'], maximumRequestCost: null, maximumTotalCost: null,
-      rightsPolicyVersion: 'chat-runtime-visual-v1', capabilityHash: await hashCanonicalValue('chat-runtime-visual-v1'), required: true}})
+    const capability = input.capability ?? await resolveChatRuntimeImageCapabilityV1(input.scope.projectId)
     for (const request of pending) {
       if (input.signal?.aborted) break
       const fresh = await readChatRuntimeVisualContextV1(input.scope, input.sessionId, locale)
       if (fresh.stateHash !== context.stateHash || fresh.releaseHash !== context.releaseHash) break
       const session = await db.productRuntimeSessions.get(input.sessionId)
       if (!session) break
+      await host?.assertDispatchAuthority()
       const slotAttempt = jobs.filter(job => job.request.key === request.key).length + 1
       const bindingHash = await hashCanonicalValue({context, request}), skill = getAgentSkillV1(SKILL)
       let snapshot = await createAgentRunV1({scope: input.scope, productRuntimeSessionId: input.sessionId, worldGroupId: session.worldGroupId ?? null,
@@ -351,6 +397,7 @@ export async function generateChatRuntimeVisualsV1(input: {
       const payload: VisualPayload = {kind: KIND, version: 1, context, request, manifestHash: manifest.manifestHash, status: 'prepared', asset: null, issue: null,
         slotAttempt, explicitRetry: slotAttempt > 1}
       snapshot = await checkpoint(input.scope, snapshot, payload)
+      await host?.onRunCreated(snapshot.run.id)
       const mediaRequest: ProductMediaRequestV1 = {schema: 'storyforge.product-media-request', version: 1,
         instructionLocale: locale,
         requestId: `chat-visual-${snapshot.run.id}`, adapterId: capability.adapter.capability.adapterId, mediaClass: 'image', mediaKind: request.kind,
@@ -367,6 +414,7 @@ export async function generateChatRuntimeVisualsV1(input: {
       let savedAsset: ProductMediaAsset | null = null
       let proof: SavedVisualResult | null = null
       try {
+        await host?.assertDispatchAuthority()
         const candidates = await capability.adapter.generate(mediaRequest, capability.transport, input.signal ?? new AbortController().signal)
         stage = 'parse'
         if (candidates.length !== 1) throw new SfProjectCopyError("/source_e07fbe4304fdeb02e674fb16", '图片返回数量不符合请求')
@@ -395,6 +443,7 @@ export async function generateChatRuntimeVisualsV1(input: {
           blob: new Blob([data], {type: mimeType}), width: dimensions.width, height: dimensions.height,
           source: candidate.adapterId, license: JSON.stringify(candidate.rights), characterTag: request.participantKey ?? '', sceneTag: request.frameKey,
           exactArtifactRefs: [{artifactKind: 'tool-result', contentHash: proof.artifactHash}],
+          assertCommitAuthority: host?.assertCommitAuthority,
         })
         if (!input.signal?.aborted) await settleSavedVisual(input.scope, snapshot, payload, savedAsset, proof)
       } catch (cause) {
@@ -406,7 +455,7 @@ export async function generateChatRuntimeVisualsV1(input: {
         }
         const evidence = await classifyHarnessFailureV1(cause, {stage})
         const status = cause instanceof AIError ? cause.status : undefined
-        const unknown = stage === 'provider' && !(typeof status === 'number' && status >= 400)
+        const unknown = input.signal?.aborted || stage === 'provider' && !(typeof status === 'number' && status >= 400)
         payload.status = unknown ? 'requested' : 'failed'
         payload.issue = String(chatRuntimeVisualFailureCopyV1(evidence.failureClass, unknown, status))
         // Only a safe classification/fingerprint is retained; provider error

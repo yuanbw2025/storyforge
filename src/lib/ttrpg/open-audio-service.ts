@@ -270,11 +270,11 @@ export async function prepareTtrpgOpenRetainedAudioV1(input: TtrpgOpenAudioDeskI
     original.version===2&&action==='play'?original.generated:undefined)
   await loaded.assertCurrent(); return result
 }
-export async function confirmTtrpgOpenAudioReviewV1(input: TtrpgOpenAudioDeskInputV1 & { review: TtrpgOpenAudioReviewV1; decision: 'confirm-this-audio-and-audience' }): Promise<{ sequence: number }> {
+export async function confirmTtrpgOpenAudioReviewV1(input: TtrpgOpenAudioDeskInputV1 & { review: TtrpgOpenAudioReviewV1; decision: 'confirm-this-audio-and-audience' }, assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit']): Promise<{ sequence: number }> {
   p.literal(input.decision, 'confirm-this-audio-and-audience', new SfForwardedCopy2("/source_102f17013ae5127680d780f2",'audio explicit confirmation'))
   const saved = reviews.get(input.review)
   if (!saved || stable(saved.input) !== stable({ scope: input.scope, sessionId: input.sessionId, viewerKey: input.viewerKey }) || saved.body !== stable(input.review)) p.fail(new SfForwardedCopy("/source_222f763902109ff9017fca13",'请在当前本人页面重新核对音频；复制或刷新不能恢复未保存的确认'))
-  return applyTtrpgOpenAudioCueV1({ sessionId: input.sessionId, viewerKey: input.viewerKey, submissionKey: saved.submissionKey, request: input.review.request,
+  return applyTtrpgOpenAudioCueV1({ assertCurrentCommit, sessionId: input.sessionId, viewerKey: input.viewerKey, submissionKey: saved.submissionKey, request: input.review.request,
     baseSequence: input.review.sequence, baseStateHash: saved.baseStateHash, commandId: 'audio.explicit.confirmation', decision: input.decision,
     ...(saved.uploadTicket ? { uploadTicket: saved.uploadTicket } : {}), ...(saved.generatedTicket ? { generatedTicket: saved.generatedTicket } : {}) })
 }

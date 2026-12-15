@@ -22,7 +22,7 @@ import {
   type DeleteImportedProductReleaseResultV1,
 } from '../../lib/product-platform/distribution-bundle'
 import { useDialog } from '../shared/Dialog'
-import { createAdventureWebZipV1 } from '../../lib/adventure/web-package'
+import { exportAdventureWebPackageFromBrowserV1, type createAdventureWebZipV1 } from '../../lib/adventure/web-package'
 
 export interface TextAdventurePackagePanelProps {
   scope: WorkspaceScope
@@ -99,9 +99,7 @@ export default function TextAdventurePackagePanel(props: TextAdventurePackagePan
         candidatePackageHash: candidate.candidatePackageHash,
       })
       if (web) {
-        const response = await fetch(`${import.meta.env.BASE_URL}player/adventure-player-template.zip`, { cache: 'no-store' })
-        if (!response.ok) throw new ProductProductionUiError(notice('panels60'))
-        const result = await (props.exportWebZip ?? createAdventureWebZipV1)({ candidate, locale: lang, template: await response.arrayBuffer() })
+        const result = await exportAdventureWebPackageFromBrowserV1({ candidate, createZip: props.exportWebZip })
         blob = result.blob
         filename = result.filename
       }

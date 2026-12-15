@@ -2,11 +2,38 @@
 import { editorUiTextV1 } from '../../i18n/editor-ui'
 
 import { getLang, useTranslation } from '../../i18n'
+import { useState } from 'react'
 import type { ResolvedPostAdoptionSettingsV1 } from '../../lib/prose/post-adoption-policy'
 
 interface Props {
   settings: ResolvedPostAdoptionSettingsV1
-  onPersist: (settings: ResolvedPostAdoptionSettingsV1) => Promise<void>
+  onPersist: (settings: ResolvedPostAdoptionSettingsV1, expected: ResolvedPostAdoptionSettingsV1) => Promise<void>
+}
+
+type BudgetLimit = Exclude<keyof ResolvedPostAdoptionSettingsV1['budget'], 'allowUnknownCost'>
+
+function BudgetLimitInput({ field, label, step, settings, onPersist }: Props & { field: BudgetLimit; label: string; step: number }) {
+  const [draft, setDraft] = useState<{ value: string; expected: ResolvedPostAdoptionSettingsV1 } | null>(null)
+  return <label className="space-y-1">
+    <span className="block text-text-muted">{label}</span>
+    <input
+      type="number"
+      min={0}
+      step={step}
+      value={draft?.value ?? settings.budget[field]}
+      onChange={event => {
+        const value = event.target.value
+        setDraft(current => ({ value, expected: current?.expected ?? settings }))
+      }}
+      onBlur={() => {
+        if (!draft) return
+        const { value, expected } = draft
+        setDraft(null)
+        void onPersist({ ...expected, budget: { ...expected.budget, [field]: Number(value) } }, expected)
+      }}
+      className="w-full rounded border border-border bg-bg-base px-2 py-1 text-text-primary"
+    />
+  </label>
 }
 
 export default function ChapterPostAdoptionSettingsPanel({ settings, onPersist }: Props) {
@@ -23,7 +50,7 @@ export default function ChapterPostAdoptionSettingsPanel({ settings, onPersist }
             onChange={event => void onPersist({
               ...settings,
               policy: event.target.value as ResolvedPostAdoptionSettingsV1['policy'],
-            })}
+            }, settings)}
             className="rounded border border-border bg-bg-base px-2 py-1 text-text-primary"
           >
             <option value="off">{editorUiTextV1(getLang(), 'ChapterPostAdoptionSettingsPanel_7c9a464a')}</option>
@@ -42,7 +69,7 @@ export default function ChapterPostAdoptionSettingsPanel({ settings, onPersist }
                   taskTypes: event.target.checked
                     ? [...settings.taskTypes, taskType]
                     : settings.taskTypes.filter(item => item !== taskType),
-                })}
+                }, settings)}
                 className="accent-accent"
               />
               {taskType === 'organization' ? editorUiTextV1(getLang(), 'ChapterPostAdoptionSettingsPanel_b0474321')
@@ -60,20 +87,7 @@ export default function ChapterPostAdoptionSettingsPanel({ settings, onPersist }
               ['maxOutputTokens', editorUiTextV1(getLang(), 'ChapterPostAdoptionSettingsPanel_538f35fa'), 1000],
               ['maxCostUsd', editorUiTextV1(getLang(), 'ChapterPostAdoptionSettingsPanel_750096ed'), 0.01],
             ] as const).map(([key, label, step]) => (
-              <label key={key} className="space-y-1">
-                <span className="block text-text-muted">{label}</span>
-                <input
-                  type="number"
-                  min={0}
-                  step={step}
-                  defaultValue={settings.budget[key]}
-                  onBlur={event => void onPersist({
-                    ...settings,
-                    budget: { ...settings.budget, [key]: Number(event.target.value) },
-                  })}
-                  className="w-full rounded border border-border bg-bg-base px-2 py-1 text-text-primary"
-                />
-              </label>
+              <BudgetLimitInput key={key} field={key} label={label} step={step} settings={settings} onPersist={onPersist} />
             ))}
             <label className="col-span-2 inline-flex items-center gap-2 sm:col-span-4">
               <input
@@ -82,7 +96,7 @@ export default function ChapterPostAdoptionSettingsPanel({ settings, onPersist }
                 onChange={event => void onPersist({
                   ...settings,
                   budget: { ...settings.budget, allowUnknownCost: event.target.checked },
-                })}
+                }, settings)}
                 className="accent-accent"
               />
               {editorUiTextV1(getLang(), 'ChapterPostAdoptionSettingsPanel_360bfc75')}</label>

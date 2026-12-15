@@ -12,12 +12,15 @@ import { BookOpen } from 'lucide-react'
 import { db } from '../lib/db/schema'
 import type { Work, WorkspaceScope, ScreenplayTargetSpecV1 } from '../lib/types'
 import { effectiveWorkKind } from '../lib/workspace/work-kind'
-import { createWorkspace } from '../lib/workspace/create-workspace'
+import { createImportedAdaptationSource } from '../lib/adaptation/imported-source'
 import { switchActiveWork, updateActiveWork } from '../lib/workspace/works'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { createAdaptation } from '../lib/adaptation/source-manifest'
+import { defaultScreenplayTargetSpec } from '../lib/adaptation/target-defaults'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { useProductNavigation } from '../components/navigation/product-navigation'
+import { screenplayPagePath } from '../components/screenplay/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import { useDialog } from '../components/shared/Dialog'
 import { useAutoBackup } from '../hooks/useAutoBackup'
 import { useGistAutoBackup } from '../hooks/useGistAutoBackup'
@@ -30,7 +33,7 @@ const Settings=lazy(()=>import('../components/settings/SettingsPage'))
 const Data=lazy(()=>import('../components/data/DataManagementPanel'))
 const pages = (ownedLocale: LangCode) => ([['library',screenplayUiTextV1(ownedLocale, 'msg_0f778fd7c4')],['source',screenplayUiTextV1(ownedLocale, 'msg_7983685f20')],['brief',screenplayUiTextV1(ownedLocale, 'msg_2bf15a89b0')],['structure',screenplayUiTextV1(ownedLocale, 'msg_5cf57eea9a')],['scenes',screenplayUiTextV1(ownedLocale, 'msg_c3f6fba707')],['editor',screenplayUiTextV1(ownedLocale, 'msg_0ee53f44ea')],['grounding',screenplayUiTextV1(ownedLocale, 'msg_d1c53f219d')],['review',screenplayUiTextV1(ownedLocale, 'msg_e05ed9a9d5')],['versions',screenplayUiTextV1(ownedLocale, 'msg_3083a59536')],['settings',screenplayUiTextV1(ownedLocale, 'msg_18a9d61dee')]] as const)
 const descriptions = (ownedLocale: LangCode): Record<string,string> => ({source:screenplayUiTextV1(ownedLocale, 'msg_3156b8f2f6'),brief:screenplayUiTextV1(ownedLocale, 'msg_c91432534f'),structure:screenplayUiTextV1(ownedLocale, 'msg_266ccfb83f'),scenes:screenplayUiTextV1(ownedLocale, 'msg_41559930f7'),editor:screenplayUiTextV1(ownedLocale, 'msg_472af44def'),grounding:screenplayUiTextV1(ownedLocale, 'msg_486aee7067'),review:screenplayUiTextV1(ownedLocale, 'msg_0281e770c0'),versions:screenplayUiTextV1(ownedLocale, 'msg_efabee2c6a')})
-export function defaultScreenplayTargetSpec(sourceLocale: LangCode = 'zh-CN'):ScreenplayTargetSpecV1{return {format:'film',language:sourceLocale,episodeCount:null,targetMinutesPerEpisode:100,rating:'PG-13',dialogueDensity:'balanced',productionScale:'standard',preserveVoiceOver:false,titlePage:{creditLine:screenplayUiTextV1(sourceLocale, 'msg_206567ba86'),authorDisplayName:screenplayUiTextV1(sourceLocale, 'msg_7d4146ca08'),contactText:'',copyrightNotice:'',draftLabel:screenplayUiTextV1(sourceLocale, 'msg_0beb181d05')},exportDefaults:['fountain','fdx','pdf']}}
+export { defaultScreenplayTargetSpec } from '../lib/adaptation/target-defaults'
 export default function ScreenplayPage(){
   useTranslation()
 
@@ -47,10 +50,11 @@ export default function ScreenplayPage(){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  const scope=useMemo(()=>work?{projectId:work.projectId,workId:work.id!,worldId:work.worldId}:null,[work?.id,work?.projectId,work?.worldId])
  const project=useAdaptationActiveProject(work,setError)
+ useMountedProjectSection(project ? scope : null, current === 'library' ? null : current)
  useAutoBackup(work?.projectId??null);useGistAutoBackup(work?.projectId??null)
  useEffect(()=>{const sub=liveQuery(()=>db.works.toArray()).subscribe({next:rows=>{setWorks(rows);setLoading(false)},error:c=>{setError(c);setLoading(false)}});return()=>sub.unsubscribe()},[])
  const {chapters,selection,setSelection}=useAdaptationSourceChapters(sourceId,sources,setError)
- const path=(id:string,selected:number|null=workId)=>`/script/${id}${selected?`?work=${selected}`:''}`
+ const path = (id: string, selected = workId) => screenplayPagePath(id, selected)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setMenu(false);navigate(url)}catch(c){setError(c)}}
  const choose=async(w:Work,id=current==='library'?'source':current)=>{try{await flushPendingEditsV1();await switchActiveWork(w.projectId,w.id!);setCreating(false);await go(path(id,w.id!))}catch(c){setError(c)}}
  const create=async()=>{
@@ -59,7 +63,7 @@ const locale = ownedRequestLocale;if(busy)return;setBusy(true);setError('');try{
  if(!title.trim())throw new ScreenplayUiErrorV1('msg_ce5e0d7c37')
  const source=sourceMode==='local'?sources.find(w=>String(w.id)===sourceId):undefined
  let sourceScope=source?{projectId:source.projectId,worldId:source.worldId,workId:source.id!}:sourceReady
- if(sourceMode==='import'&&!sourceScope){if(!text.trim())throw new ScreenplayUiErrorV1('msg_79b55a80f0');const result=await createWorkspace({name:screenplayUiTextV1(ownedRequestLocale, 'msg_73175f65f9', { p0: String(title.trim()) }),description:screenplayUiTextV1(ownedRequestLocale, 'msg_6310a95cee'),genres:[],status:'drafting',targetWordCount:Math.max(5000,text.length)},{purpose:'independent-work',kind:'novel',novelProfile:'long',importedNovelText:text,locale});sourceScope=result.scope;setSourceReady(sourceScope)}
+ if(sourceMode==='import'&&!sourceScope){const result=await createImportedAdaptationSource({medium:'screenplay',title,text});sourceScope=result.scope;setSourceReady(sourceScope)}
  if(!sourceScope)throw new ScreenplayUiErrorV1('msg_99b6fae599')
  if(sourceMode==='local'&&range==='selected'&&!selection.length)throw new ScreenplayUiErrorV1('msg_7d685b43d7')
  const result=await createAdaptation({sourceScope,sourceWorkId:sourceScope.workId,title:title.trim(),sourceSelection:sourceMode==='local'&&range==='selected'?{mode:'chapters',chapterIds:selection}:{mode:'entire-work'},medium:'screenplay',locale,targetSpec:{...spec,language:locale,titlePage:{...defaultScreenplayTargetSpec(locale).titlePage},episodeCount:spec.format==='film'?null:spec.episodeCount??1}})

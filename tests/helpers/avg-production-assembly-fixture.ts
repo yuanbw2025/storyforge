@@ -9,10 +9,10 @@ import { readProductProductionDetailsV1 } from '../../src/lib/product-production
 import type { AvgAuthorWorkspaceV1 } from '../../src/lib/avg/author-workspace-contract'
 
 /** Uses actual S2/start/Plan/author commands; never seeds Build/Preview/Run rows. */
-export async function prepareNativeAvgAssembly(workspace: AvgAuthorWorkspaceV1 = avgAuthorWorkspaceFixture()) {
+export async function prepareNativeAvgAssembly(workspace: AvgAuthorWorkspaceV1 = avgAuthorWorkspaceFixture(), sourceReleaseId?: number) {
   const owner = await createAvgDraftV1('作者系统与表现组装')
-  const world = await createMistHarborWorld()
-  const selected = await selectAvgWorldV1(owner.scope,0,world.worldReleaseId)
+  const worldReleaseId = sourceReleaseId ?? (await createMistHarborWorld()).worldReleaseId
+  const selected = await selectAvgWorldV1(owner.scope, 0, worldReleaseId)
   const saved = await saveAvgAuthorWorkspaceV1(owner.scope,selected.revision,workspace)
   const details = await prepareAvgAssemblyBriefV1({scope:owner.scope,expectedDraftRevision:saved.revision})
   return { ...owner,productionId:details.production.id!,details }
