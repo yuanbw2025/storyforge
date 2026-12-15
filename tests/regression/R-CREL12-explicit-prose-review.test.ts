@@ -38,7 +38,9 @@ describe('CREL-12 · 章节正文默认不追加隐藏语义调用', () => {
     expect(runner).toContain('buildProseGenerationRunContractV4(contractInput')
     // One frontier per frozen contract; contract.revised events prove successors.
     expect(runner).not.toContain('semanticReview: true')
-    expect(source).toContain('本次正文按冻结篇幅计划生成，必要时内部修订')
+    expect(source).toContain('本次允许自动调整篇幅或续接截断内容')
+    expect(source).toContain('[autoReviseLength, setAutoReviseLength] = useState(false)')
+    expect(source).toContain('正文按本次篇幅要求生成')
     expect(source).toContain('再从原评审入口明确发起')
   })
 })

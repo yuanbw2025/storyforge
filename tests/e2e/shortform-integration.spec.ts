@@ -46,7 +46,33 @@ test('shortform drafts and edited AI candidates survive navigation and refresh b
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
 
-test('短篇章卡合计超出范围时提示差额，作者改正后能直接确认', async ({ page }) => {
+test('短篇截断原答即使能解析也不自动转候选，允许取回文字', async ({ page }) => {
+  registerBrowserFixtureAIConfigV1(page, { provider: 'openai', baseUrl: 'https://short-test.invalid/v1', model: 'gpt-4o', temperature: 0.2, maxTokens: 4000, apiKey: 'isolated-test-key' })
+  await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed','e2e'))
+  const raw = JSON.stringify({version:1,premise:'在夜里点灯。',coreChange:'不再害怕夜晚。',dominantEmotion:'坚定',pointOfView:'third-limited',
+    tense:'past',audience:'读者',storyPromise:'重逢。',mustKeep:[],forbidden:[],targetWordCount:5000,chapterCount:3})
+  let posts = 0
+  await page.route('https://short-test.invalid/**', async route => {
+    posts++
+    await route.fulfill({ json: { choices:[{message:{role:'assistant',content:raw},finish_reason:'length'}] } })
+  })
+  await gotoWithBrowserFixtureAIConfigV1(page, './short/editor')
+  await page.getByRole('button',{name:'选择或创建短篇'}).click()
+  await page.getByLabel('新短篇名称').fill('短篇截断验收')
+  await page.getByLabel('新短篇目标字数').fill('5000')
+  await page.getByLabel('新短篇章节数').fill('3')
+  await page.getByRole('button',{name:'创建并进入当前页面'}).click()
+  await expect(page).toHaveURL(/short\/editor\?project=\d+/)
+  const nav=page.getByRole('navigation',{name:'短篇页面导航'})
+  await nav.getByRole('button',{name:'创作意图',exact:true}).click()
+  await page.getByRole('button',{name:'AI 生成候选',exact:true}).click()
+  await page.getByText('查看未通过校验的原答').click()
+  await expect(page.getByLabel('未通过校验的短篇原答')).toHaveValue(raw)
+  await expect(page.locator('.short-candidate')).toHaveCount(0)
+  expect(posts).toBe(1)
+})
+
+test('短篇章卡合计偏离目标仍可直接确认，修改前后提示实际差额', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'e2e'))
   await page.goto('./short/chapters')
   const fixture = await page.evaluate(async () => {
@@ -75,11 +101,19 @@ test('短篇章卡合计超出范围时提示差额，作者改正后能直接�
   const accept = page.getByRole('button', { name: '作者确认并采纳', exact: true })
   await expect(notice).toContainText('合计 6668 字')
   await expect(notice).toContainText('7200～8800 字')
-  await expect(accept).toBeDisabled()
+  await expect(notice).toContainText('少 1332 字')
+  await expect(notice).toContainText('可直接采纳')
+  await expect(accept).toBeEnabled()
   for (let index = 1; index <= 4; index++) {
     await page.getByLabel('第' + index + '章 字数预算', { exact: true }).fill('2000')
   }
   await expect(notice).toContainText('合计 8000 字')
+  await expect(accept).toBeEnabled()
+  await page.getByLabel('第1章 字数预算', { exact: true }).fill('0')
+  await expect(accept).toBeDisabled()
+  for (let index = 1; index <= 4; index++) {
+    await page.getByLabel('第' + index + '章 字数预算', { exact: true }).fill('1667')
+  }
   await expect(accept).toBeEnabled()
   await accept.click()
   await expect(page).toHaveURL(/short\/editor\?project=/)
@@ -91,8 +125,30 @@ test('短篇章卡合计超出范围时提示差额，作者改正后能直接�
     const { buildShortNovelManuscriptSnapshotV1 } = await import(base + 'short-novel/service.ts')
     const task = await readAgentRunV1(scope, runId)
     const manuscript = await buildShortNovelManuscriptSnapshotV1(scope)
-    return { state: task.projection.state, calls: task.events.filter((e: { type: string }) => e.type === 'model.requested').length,
-      cards: manuscript.chapters.filter((c: { summary: string }) => c.summary.includes('字数预算：2000')).length }
+    return { target: manuscript.work.targetWordCount, state: task.projection.state, calls: task.events.filter((e: { type: string }) => e.type === 'model.requested').length,
+      cards: manuscript.chapters.filter((c: { summary: string }) => c.summary.includes('字数预算：1667')).length }
   }, fixture)
-  expect(saved).toEqual({ state: 'completed', calls: 1, cards: 4 })
+  expect(saved).toEqual({ target: 8000, state: 'completed', calls: 1, cards: 4 })
+
+  const body = '潮水退了，信还在。'
+  await page.evaluate(async ({ scope, body }) => {
+    const path = '/storyforge/src/lib/agent/run/short-novel-durable.ts'
+    const { generateShortNovelCandidateV1 } = await import(path)
+    const draft = { version: 1, chapterKey: 'chapter-1', title: '潮汐0', content: body }
+    await generateShortNovelCandidateV1({ scope, artifactKind: 'chapter-draft', chapterKey: draft.chapterKey, runAI: async () => JSON.stringify(draft) })
+  }, { scope: fixture.scope, body })
+  await page.reload()
+  await expect(notice).toContainText('可先采纳')
+  await expect(accept).toBeEnabled()
+  await accept.click()
+  await expect(page.locator('.short-candidate')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByTestId('short-novel-studio')).toBeVisible()
+  const first = await page.evaluate(async scope => {
+    const path = '/storyforge/src/lib/short-novel/service.ts'
+    const { buildShortNovelManuscriptSnapshotV1 } = await import(path)
+    return (await buildShortNovelManuscriptSnapshotV1(scope)).chapters[0]
+  }, fixture.scope)
+  expect(first.contentHtml).toContain(body)
+  expect(first.wordCount).toBe(body.length)
 })

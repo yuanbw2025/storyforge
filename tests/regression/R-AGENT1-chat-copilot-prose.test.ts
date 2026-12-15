@@ -295,9 +295,40 @@ describe('AGENT-1 27.1-d · ChatCopilot 正文闭环', () => {
     expect(runAI).toHaveBeenCalledTimes(1)
   })
 
-  it('平衡模式对过短正文只做一次定向修复并交付可采纳正文', async () => {
+  it('节点与副驾保留完整短稿，长度偏差不触发付费修复', async () => {
     const { project } = await seedProject()
-    const firstRaw = '退潮了。'
+    const text = '退潮了。她决定留下。'
+    const runAI = vi.fn(async () => text)
+    const prepared = await prepareProseCopilot({
+      projectId: project.id!, worldGroupId: null, authorRequest: '写第一章正文。目标字数为8000字。',
+    }, { runAI })
+    const result = await runProseCreativeReliabilityV1({ prepared, budget: new AgentTeamBudgetTracker('balanced'), qualityMode: 'balanced' })
+    expect(result.draft).toBe(text)
+    expect(result.artifact.status).toBe('usable-with-warnings')
+    expect(result.artifact.issues).toContainEqual(expect.objectContaining({ code: 'prose-length-short', disposition: 'advisory' }))
+    expect(result.artifact.repair).toBeNull()
+    expect(runAI).toHaveBeenCalledOnce()
+  })
+
+  it('已明确截断的正文保留原件，不因字数达到目标直接采纳或重发', async () => {
+    const { project } = await seedProject()
+    const text = longDraft('模型在句中停止')
+    const runAI = vi.fn(async () => text)
+    const prepared = await prepareProseCopilot({ projectId: project.id!, worldGroupId: null, authorRequest: '写第一章正文。' }, { runAI })
+    const result = await runProseCreativeReliabilityV1({
+      prepared: { ...prepared, lastFinishReason: () => 'length' },
+      budget: new AgentTeamBudgetTracker('balanced'), qualityMode: 'balanced',
+    })
+    expect(result.artifact.status).toBe('blocked')
+    expect(result.artifact.issues).toContainEqual(expect.objectContaining({ code: 'prose-length-truncated', suggestedAction: 'edit' }))
+    expect(result.artifact.originalText).toBe(text)
+    expect(runAI).toHaveBeenCalledOnce()
+    expect(await db.chapters.count()).toBe(0)
+  })
+
+  it('平衡模式对空围栏只做一次定向修复并交付可采纳正文', async () => {
+    const { project } = await seedProject()
+    const firstRaw = '```text\n```'
     const runAI = vi.fn()
       .mockResolvedValueOnce(firstRaw)
       .mockResolvedValueOnce(longDraft('修复后的正文'))
@@ -358,7 +389,7 @@ describe('AGENT-1 27.1-d · ChatCopilot 正文闭环', () => {
 
   it('正文唯一一次修复调用失败时保留首次草稿并停止', async () => {
     const { project } = await seedProject()
-    const firstRaw = '退潮了，但正文还没有展开。'
+    const firstRaw = '```markdown\n```'
     const runAI = vi.fn()
       .mockResolvedValueOnce(firstRaw)
       .mockRejectedValueOnce(new Error('provider unavailable'))
@@ -401,7 +432,7 @@ describe('AGENT-1 27.1-d · ChatCopilot 正文闭环', () => {
       previousArtifact: generated.artifact,
     })
 
-    expect(generated.artifact.status).toBe('manual-repair')
+    expect(generated.artifact.status).toBe('usable-with-warnings')
     expect(revalidated.status).toBe('ready')
     expect(revalidated.callEvidence).toEqual(generated.artifact.callEvidence)
     expect(runAI).toHaveBeenCalledOnce()
@@ -502,6 +533,24 @@ describe('AGENT-1 27.1-d · ChatCopilot 正文闭环', () => {
       authorRequest: '写第一章正文',
       perspectiveCharacterId: 999_999,
     })).rejects.toThrow('视角角色不存在或不属于当前世界')
+  })
+
+  it('正文节点的完整短稿通过原采纳路径写回，保留实际字数', async () => {
+    const { project, firstId } = await seedProject()
+    const prepared = await prepareProseCopilot({ projectId: project.id!, worldGroupId: null, authorRequest: '写第一章正文，目标字数8000字。' })
+    const input = await makeNodeInput(project, (await db.outlineNodes.get(firstId))!, null, prepared)
+    const text = '灯灭了。她决定出海。'
+    const runAI = vi.fn(async () => text)
+    const node = createProseCopilotNode(input, { runAI })
+    const generated = await runGenerationNode(node, prepareGenerationNode(node, input))
+    expect(generated.gate?.status).toBe('pass')
+    expect(await db.chapters.count()).toBe(0)
+    const adopted = await adoptGenerationNodeOutput(node, text)
+    expect(adopted.adopted).toBe(true)
+    const chapter = await db.chapters.where('outlineNodeId').equals(firstId).first()
+    expect(chapter?.content).toContain(text)
+    expect(chapter?.wordCount).toBe(text.length)
+    expect(runAI).toHaveBeenCalledOnce()
   })
 
   it('候选可编辑，作者确认眼前正文后写入且不二次调用模型', async () => {
@@ -672,7 +721,8 @@ ${part}
   })
 
   it('保留最小正文结构门，超过原20万字符的合法候选完整通过', () => {
-    expect(() => parseProseCandidateDraft('太短')).toThrow('至少需要')
+    expect(parseProseCandidateDraft('太短')).toBe('太短')
+    expect(() => parseProseCandidateDraft('   ')).toThrow('至少需要')
     const text = oversizedDraft('解析')
     expect(text.length).toBeGreaterThan(200_000)
     expect(parseProseCandidateDraft(text)).toBe(text)

@@ -18,9 +18,9 @@ import { assertChapterEditorSavedV1, buildChapterStatusPatchV1, createChapterEdi
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { buildChapterTaskRequestV2, buildPolishPrompt, buildExpandPrompt, buildDeAIPrompt } from '../../lib/ai/adapters/chapter-adapter'
 import AuthorLengthControl from '../shared/AuthorLengthControl'
-import { AUTOMATIC_AUTHOR_LENGTH_V1, resolveTaskLengthPlanV1, type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
+import { AUTOMATIC_AUTHOR_LENGTH_V1, describeTaskLengthPlanV1, resolveTaskLengthPlanV1, type AuthorLengthControlValueV1 } from '../../lib/ai/author-length-intent'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
-import { runProseLengthTaskV2, publishProseLengthTaskCandidateV2, readProseLengthTaskV2,
+import { PROSE_MAX_EXTRA_CALLS_V2, runProseLengthTaskV2, publishProseLengthTaskCandidateV2, readProseLengthTaskV2,
   findLatestProseLengthTaskV2, isProseLengthTaskExecutingV2, stopProseLengthTaskV2, endProseLengthTaskV2,
   type ProseLengthTaskResultV2 } from '../../lib/agent/run/prose-length-task-v2'
 import { propagateChapterEditStale, type EditImpactGraphV1 } from '../../lib/consistency/impact-analysis'
@@ -378,6 +378,8 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [customInstruction, setCustomInstruction] = useState('')
   const [authorLength, setAuthorLength] = useState<AuthorLengthControlValueV1>(AUTOMATIC_AUTHOR_LENGTH_V1)
   const [activeLengthPlan, setActiveLengthPlan] = useState<TaskLengthPlanV1 | null>(null)
+  const [autoReviseLength, setAutoReviseLength] = useState(false)
+  useEffect(() => { setAutoReviseLength(false) }, [project.activeWorkId, currentChapter?.id])
   const [proseTaskBusy, setProseTaskBusy] = useState(false)
   const [proseTaskRecord, setProseTaskRecord] = useState<ProseLengthTaskResultV2 | null>(null)
   const [proseTaskProgress, setProseTaskProgress] = useState<{ scope: WorkspaceScope; runId: number; rounds: number; words: number; status: string } | null>(null)
@@ -1762,6 +1764,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     const own = { controller: new AbortController(), chapterId }
     proseTaskRef.current = own
     setProseTaskBusy(true); setProseTaskRecord(null); setProseTaskProgress(null)
+    setAutoReviseLength(false)
     ai.setOperation('prose-task.' + input.operation)
     try {
       const previous = proseCandidateRef.current
@@ -1773,7 +1776,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         task: { chapterId, chapterTitle: outlineNode?.title || currentChapter.title || '未命名章节',
           worldGroupId: chapterWorldGroupId ?? null, operation: input.operation,
           messages: input.messages ?? input.prepared.messages, assembled: input.assembled as ProseGatewayAssemblyV1,
-          lengthPlan: input.lengthPlan, contentRevision: input.contentRevision, informationBoundary: input.informationBoundary,
+          lengthPlan: input.lengthPlan, autoReviseLength, contentRevision: input.contentRevision, informationBoundary: input.informationBoundary,
           temperature: input.generationOverrides?.temperature, perspectiveFromChapter: true },
         onProgress: progress => { if (matchesProseView(scope, chapterId) && proseTaskRef.current === own) setProseTaskProgress({ ...progress, scope }) },
       })
@@ -3322,7 +3325,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {compareSourceHtml == null && currentChapter?.id && <div className="rounded-lg border border-border bg-bg-surface p-3">
         <AuthorLengthControl value={authorLength} onChange={setAuthorLength} disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)}
           basis={activeLengthPlan?.basis ?? 'final-text'} plan={activeLengthPlan} />
-        <p className="mt-1 text-xs text-text-muted">生成统计本次完整正文；续写只统计新增片段，不计已有正文。</p>
+        <p className="mt-1 text-xs text-text-muted">生成统计本次完整正文。续写只统计新增片段。字数偏差不影响完整稿采纳。</p>
+        <label className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
+          <input type="checkbox" checked={autoReviseLength} onChange={event => setAutoReviseLength(event.target.checked)}
+            disabled={ai.isStreaming || proseTaskBusy || Boolean(pendingGeneration)} />
+          本次允许自动调整篇幅或续接截断内容（最多追加 {PROSE_MAX_EXTRA_CALLS_V2} 次请求，可能额外计费）
+        </label>
       </div>}
       {/* AI 工具栏 */}
       {compareSourceHtml == null && (
@@ -3650,7 +3658,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       {proseCandidate && (
         <div data-testid="prose-explicit-review-notice" className="mb-3 border-l-2 border-l-accent bg-accent/5 px-3 py-2 text-xs text-text-secondary">
           {proseCandidate.taskLengthV2
-            ? '本次正文按冻结篇幅计划生成，必要时内部修订；原答和最佳稿保留。字数检查不代表事实或文学质量通过，正式内容仍由作者确认。'
+            ? '正文按本次篇幅要求生成，原答保留。请核对内容和事实后再采纳。'
             : '本次正文只调用模型生成一次，没有自动追加语义评审或整章重写。需要深度评审时，再从原评审入口明确发起。'}
         </div>
       )}
@@ -3662,7 +3670,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
             <button type="button" className="mt-2 rounded border border-border px-2 py-1" onClick={() => { void handleKeepSeparatedProse() }}>保留分隔后的正文供核对</button>
           </div>}
           {proseCandidate?.taskLengthV2 && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs">
-            实测计入 {proseCandidate.taskLengthV2.observation.measuredWords} 字；{proseCandidate.taskLengthV2.reason}
+            {describeTaskLengthPlanV1(proseCandidate.taskLengthV2.lengthPlan)}
+            实测计入 {proseCandidate.taskLengthV2.observation.measuredWords} 字。{proseCandidate.taskLengthV2.reason}
+            {proseCandidate.taskLengthV2.disposition === 'length-advisory' && <>
+              {proseCandidate.taskLengthV2.observation.status === 'short' ? '比要求少' : '比要求多'}
+              {proseCandidate.taskLengthV2.observation.distance} 字。可直接采纳、编辑后采纳，或采纳后继续写。重试会重新调用模型。
+            </>}
           </p>}
           {proseCandidate?.lengthObservation?.message && <p role="status" className="mb-2 rounded border border-warning/30 bg-warning/5 p-3 text-xs text-text-secondary">生成时：{proseCandidate.lengthObservation.message}</p>}
           <AIStreamOutput key={proseCandidate?.durable.runId ?? 'active-prose-output'} output={ai.output} isStreaming={ai.isStreaming} error={ai.error} tokenUsage={ai.tokenUsage}

@@ -2,6 +2,7 @@ import { getOrCreateAgentConversation, readAgentEvents } from '../agent/conversa
 import { readActiveAgentConversationV1 } from '../agent/conversation-channel'
 import { writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
 import type { ShortNovelChapterPlanV1, ShortNovelProductionV1, WorkspaceScope } from '../types'
+import { isShortNovelChapterBudgetV1 } from './contracts'
 import type { ShortNovelArtifactKindV1 } from './prompts'
 import type { ShortNovelManuscriptSnapshotV1 } from './service'
 
@@ -62,7 +63,7 @@ export function readShortNovelChapterPlanFormV1(snapshot: ShortNovelManuscriptSn
       viewpoint: valueAfter(chapter.summary, '视角'),
       targetWordCount: Number(valueAfter(chapter.summary, '字数预算')),
     }
-    if (saved.purpose && saved.openingPressure && saved.conflict && saved.turn && saved.exitState && saved.viewpoint && Number.isInteger(saved.targetWordCount) && saved.targetWordCount >= 500) {
+    if (saved.purpose && saved.openingPressure && saved.conflict && saved.turn && saved.exitState && saved.viewpoint && isShortNovelChapterBudgetV1(saved.targetWordCount)) {
       return { stableKey: chapter.stableKey, order: index, title: chapter.title, ...saved }
     }
     return { stableKey: chapter.stableKey, order: index, title: chapter.title, purpose: '', viewpoint: '', openingPressure: '', conflict: '', turn: '', exitState: '', targetWordCount: index === snapshot.chapters.length - 1 ? snapshot.work.targetWordCount - base * index : base }

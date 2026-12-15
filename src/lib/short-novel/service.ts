@@ -290,12 +290,10 @@ export function shortNovelPlanBudgetV1(plan: ShortNovelChapterPlanV1[], target: 
   const tolerance = Math.max(500, target * 0.1)
   const minimum = Math.ceil(target - tolerance)
   const maximum = Math.floor(target + tolerance)
-  return { total, target, minimum, maximum, valid: total >= minimum && total <= maximum }
+  return { total, target, minimum, maximum, withinRecommendation: total >= minimum && total <= maximum }
 }
 
 export function assertShortNovelPlanTargetsV1(plan: ShortNovelChapterPlanV1[], manuscript: ShortNovelManuscriptSnapshotV1) {
-  const { total, target, minimum, maximum, valid } = shortNovelPlanBudgetV1(plan, manuscript.work.targetWordCount)
-  if (!valid) throw new Error(`[short-novel] 章节预算总和必须接近作品目标字数。当前合计 ${total} 字，目标 ${target} 字，请将各章合计调整到 ${minimum}～${maximum} 字。`)
   if (plan.length !== manuscript.chapters.length) throw new Error('[short-novel] 章节计划数量必须与当前短篇骨架一致')
   if (manuscript.anomalies.length) throw new Error('[short-novel] 当前大纲结构已变化或存在异常')
 }

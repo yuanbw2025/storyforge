@@ -1102,7 +1102,7 @@ function isProseGenerationCandidate(value: unknown): value is ProseGenerationCan
       const evidence = candidate.taskLengthV2
       const keys = ['version', 'rootRef', 'selectedRoundRef', 'roundRefs', 'draftRef', 'lengthPlan', 'observation', 'disposition', 'reason']
       if (!evidence || Object.keys(evidence).sort().join('|') !== keys.sort().join('|') || evidence.version !== 'prose-task-candidate-v2'
-        || !Array.isArray(evidence.roundRefs) || !evidence.roundRefs.length || !['ready', 'needs-attention', 'author-edited'].includes(evidence.disposition)
+        || !Array.isArray(evidence.roundRefs) || !evidence.roundRefs.length || !['ready', 'length-advisory', 'needs-attention', 'author-edited'].includes(evidence.disposition)
         || typeof evidence.reason !== 'string' || !Number.isSafeInteger(evidence.observation?.measuredWords) || evidence.observation.measuredWords < 0) return false
       parseTaskLengthPlanV1(evidence.lengthPlan)
     }
@@ -1634,7 +1634,7 @@ export async function commitProseGenerationAdoptionV1(input: {
   const taskProof = await assertProseTaskCandidateV2(input.scope, input.candidate, previous)
   const frame = observeDuplicatedProseFrameV1(input.candidate.outputText)
   if (frame) throw new Error(frame.message)
-  if (input.candidate.taskLengthV2?.disposition === 'needs-attention') throw new Error('该 AI 正文仍未满足篇幅；可保留、拒绝，或由作者编辑后明确采用，不会自动重发。')
+  if (input.candidate.taskLengthV2?.disposition === 'needs-attention') throw new Error('该 AI 正文仍需核对。可保留、拒绝，或由作者编辑后明确采用，不会自动重发。')
   if (previous.projection.state === 'completed' && previous.projection.terminalReceiptHash) {
     const { durable, ...body } = input.candidate
     const chapter = await db.chapters.get(input.candidate.chapterId)
