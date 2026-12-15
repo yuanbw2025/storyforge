@@ -73,6 +73,7 @@ export const TEXT_LAYER_MIN_TOTAL_UNITS_V1 = 32
 export const TEXT_LAYER_SPARSE_PAGE_UNITS_V1 = 8
 /** 032-L1-a 固定文案：作者侧必须看到的同一句话，不在组件里各写一份。 */
 export const NO_TEXT_LAYER_NOTICE_V1 = '未识别到可复制文本，已保留原件；请另附可复制文本或人工录入'
+export const UNARCHIVED_TEXT_LAYER_NOTICE_V1 = '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入'
 
 export type ExtractStatusV1 = 'ok' | 'empty'
 export type ExtractWarningV1 =
@@ -127,12 +128,13 @@ export function assessExtractionQualityV1(input: {
 
 /** 报告行：固定文案 + 文件名/大小/页数/状态，四项都来自同一次抽取。 */
 export function textLayerReportLineV1(input: {
-  filename: string; sizeBytes: number; pageCount?: number; status: ExtractStatusV1
+  filename: string; sizeBytes: number; pageCount?: number; status: ExtractStatusV1; archived?: boolean
 }): string {
   const mb = (input.sizeBytes / 1024 / 1024).toFixed(2)
   const pages = input.pageCount == null ? '' : ` · ${input.pageCount} 页`
   const status = input.status === 'empty' ? '无可复制文本' : '可解析'
-  return `${NO_TEXT_LAYER_NOTICE_V1}（文件 ${input.filename || '未命名'} · ${mb} MB${pages} · 状态 ${status}）`
+  const notice = input.archived === false ? UNARCHIVED_TEXT_LAYER_NOTICE_V1 : NO_TEXT_LAYER_NOTICE_V1
+  return `${notice}（文件 ${input.filename || '未命名'} · ${mb} MB${pages} · 状态 ${status}）`
 }
 
 /** 统一入口：给一个 File，返回提取到的纯文本 */

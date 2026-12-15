@@ -28,7 +28,7 @@ export function createProjectJSONBlob(data: object): Blob {
  * JSON.parse still validates every complete value. The normal backup trust and
  * registry import boundaries remain responsible for schema and data integrity.
  */
-export async function readProjectJSONFile(file: Blob): Promise<unknown> {
+export async function readProjectJSONFile(file: Blob, onBytes?: (bytes: Uint8Array) => void): Promise<unknown> {
   const reader = file.stream().getReader()
   const decoder = new TextDecoder('utf-8', { fatal: true })
   const result: Record<string, unknown> = {}
@@ -132,6 +132,7 @@ export async function readProjectJSONFile(file: Blob): Promise<unknown> {
     for (;;) {
       const { done, value } = await reader.read()
       if (done) break
+      onBytes?.(value)
       consume(decoder.decode(value, { stream: true }))
     }
     consume(decoder.decode())

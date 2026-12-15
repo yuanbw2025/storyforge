@@ -88,9 +88,13 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     // SFQA-022/044 added the two governed import candidate entries and the
     // auxiliary private reference analysis entry; every registry row still has
     // one real AST binding. B01 adds one formal V2 Codex binding and call.
+    // 048 and 061 each add one original-Master formal binding and one dispatch site.
+    // The shared detailed-outline runners retain both original bindings and add two call sites.
+    // The one-click longform draft adds a plan binding and a chapter binding.
     // Full-book design and writing add two formal bindings and two dispatch sites.
-    expect(output).toContain('88 bindings / 90 calls')
-    expect(output).toContain('formal 64, auxiliary 17, evaluation 6, experimental 1')
+    // Include the native concept map, consistency review and the shared registered callers.
+    expect(output).toContain('91 bindings / 98 calls')
+    expect(output).toContain('formal 66, auxiliary 18, evaluation 6, experimental 1')
   })
 
   it('B02 binds its sole physical durable caller and refuses the old helper path or an unprepared request without a POST', async () => {
@@ -115,7 +119,7 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
 
   it('唯一注册表严格解析且每项连接 Skill、执行器、候选和调用方', () => {
     expect(registry.version).toBe(2)
-    expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries).toHaveLength(88)
+    expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries).toHaveLength(91)
     for (const retiredId of ['world.setting.lookup.qa', 'world.setting.lookup.extract']) {
       expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries.some(entry => entry.entryId === retiredId)).toBe(false)
     }
@@ -190,8 +194,18 @@ describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
     expect(() => parseFormalAIEntryRegistryV1(full)).not.toThrow()
     expect(FORMAL_AI_ENTRY_REGISTRY_V1.entries.some((entry) => entry.entryId.startsWith('longform.voice'))).toBe(false)
     delete full.limitedTransports
-    expect(parseFormalAIEntryRegistryV1(full).entries).toHaveLength(88)
-    const legacy = { ...full, entries: full.entries.filter((entry: Entry) => !['ttrpg.open.local-voice', 'ttrpg.open.brief', 'ttrpg.open.situation-propose', 'ttrpg.open.public-situation-propose', 'ttrpg.open.entity-propose', 'ttrpg.open.common-oracle-interpret', 'ttrpg.open.authoring-design', 'ttrpg.open.authoring-design.full', 'world.power-authoring', 'world.history-text', 'world.history-events', 'world.history-event-refine', 'world.history-keyword-suggestions', 'world.history-keyword-content', 'world.history-keyword-refine', 'world.codex.extract.v2', 'world.worldview-field.v2', 'prose.chapter.generate.v2', 'prose.chapter.continue.v2', 'work-cover.image.generate', 'longform.draft.plan', 'longform.draft.chapter', 'longform.book.design', 'longform.book.prose'].includes(entry.entryId)) }
+    expect(parseFormalAIEntryRegistryV1(full).entries).toHaveLength(91)
+    const laterEntries = new Set([
+      'prose.selection.execute', 'prose.selection.audit',
+      'ttrpg.open.local-voice', 'ttrpg.open.brief', 'ttrpg.open.situation-propose', 'ttrpg.open.public-situation-propose',
+      'ttrpg.open.entity-propose', 'ttrpg.open.common-oracle-interpret', 'ttrpg.open.authoring-design', 'ttrpg.open.authoring-design.full',
+      'world.power-authoring', 'world.history-text', 'world.history-events', 'world.history-event-refine',
+      'world.history-keyword-suggestions', 'world.history-keyword-content', 'world.history-keyword-refine',
+      'world.codex.extract.v2', 'world.worldview-field.v2', 'prose.chapter.generate.v2', 'prose.chapter.continue.v2',
+      'work-cover.image.generate', 'prose.chapter.memory.manual.v2', 'longform.draft.plan', 'longform.draft.chapter',
+      'longform.book.design', 'longform.book.prose',
+    ])
+    const legacy = { ...full, entries: full.entries.filter((entry: Entry) => !laterEntries.has(entry.entryId)) }
     // The historical fixture predates the V2 product entries as well as the eight TTRPG entries.
     expect(parseFormalAIEntryRegistryV1(legacy).entries).toHaveLength(64)
     expect(legacy.entries.some((entry: Entry) => entry.entryId === 'world.codex.extract.v2')).toBe(false)

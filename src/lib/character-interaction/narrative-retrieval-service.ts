@@ -31,9 +31,10 @@ export async function readChatMessageRetrievalPlanV1(scope: WorkspaceScope, sess
     }}
 }
 
-export async function applyChatMessageRetrievalPlanV1(scope: WorkspaceScope, plan: ChatMessageRetrievalPlanV1) {
+export async function applyChatMessageRetrievalPlanV1(scope: WorkspaceScope, plan: ChatMessageRetrievalPlanV1,
+  authority?: {commandId: string; assertMayCommit: NonNullable<Parameters<typeof setChatMessageRetrieval>[1]>}) {
   const current = await readChatMessageRetrievalPlanV1(scope, plan.sessionId, plan.messageId)
   if (current.baseSequence !== plan.baseSequence || current.stateHash !== plan.stateHash || current.excluded !== plan.excluded) throw new Error('消息上下文影响已变化，请重新查看。')
-  return setChatMessageRetrieval({sessionId: current.sessionId, commandId: `chat.retrieval:${crypto.randomUUID()}`,
-    baseSequence: current.baseSequence, baseStateHash: current.stateHash, messageId: current.messageId, excluded: !current.excluded})
+  return setChatMessageRetrieval({sessionId: current.sessionId, commandId: authority?.commandId ?? `chat.retrieval:${crypto.randomUUID()}`,
+    baseSequence: current.baseSequence, baseStateHash: current.stateHash, messageId: current.messageId, excluded: !current.excluded}, authority?.assertMayCommit)
 }

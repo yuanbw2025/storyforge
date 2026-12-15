@@ -6,8 +6,8 @@ import { parseProductProductionPlanV3 } from '../../src/lib/product-production/p
 import { seedAvgAuthorArtifacts } from './avg-author-artifact-fixture'
 import { avgSystemFixture } from './avg-system-fixture'
 
-export async function seedAvgAuthorSystem(withScript = false) {
-  const s = await seedAvgAuthorArtifacts()
+export async function seedAvgAuthorSystem(withScript = false, sourceReleaseId?: number) {
+  const s = await seedAvgAuthorArtifacts(sourceReleaseId)
   const build = (await db.productBuilds.get(s.buildId))!
   const brief = (await db.productProductionBriefs.where('productionId').equals(s.productionId).first())!
   // This controlled fixture freezes author-input tasks, not a live planner or

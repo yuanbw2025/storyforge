@@ -6,7 +6,7 @@ import ProductFrame from '../components/navigation/ProductFrame'
 import { db } from '../lib/db/schema'
 import type { Project, Work, WorkspaceScope } from '../lib/types'
 import type { OnlineRoomJoinHandoffV1 } from '../lib/online/http-transport'
-import { createProductRuntimeInstance } from '../lib/product/runtime-instances'
+import { prepareCommunityRoomEntry } from '../lib/community/room-entry'
 import { useWorldGroupStore } from '../stores/world-group'
 const MarketplacePanel = lazy(() => import('../components/community/MarketplacePanel'))
 
@@ -28,18 +28,14 @@ export default function CommunityPage() {
   const scope = useMemo<WorkspaceScope | undefined>(() => projectId != null && workId != null && worldId != null ? {projectId, workId, worldId} : undefined, [projectId, workId, worldId])
   const join = async (handoff: OnlineRoomJoinHandoffV1) => {
     if (!scope || !selected) throw new Error('请先选择拥有该跑团发行版本的作品。')
-    const releases = await db.productReleases.where('workId').equals(scope.workId).toArray()
-    const release = releases.find(row => row.contentHash === handoff.releaseHash && row.projectId === scope.projectId && row.worldId === scope.worldId && row.productType === 'ttrpg')
-    if (!release?.id) throw new Error('这部作品中没有该跑团发行版本，请先领取或导入，再进入在线房间。')
     const worldGroupId = selected.project.enableMultiWorld ? activeWorldGroupId : null
-    const sessions = await db.productRuntimeSessions.where('projectId').equals(scope.projectId).toArray()
-    const session = sessions.find(row => row.kind === 'ttrpg' && row.productReleaseId === release.id && row.workId === scope.workId && row.worldId === scope.worldId && (row.worldGroupId ?? null) === worldGroupId)
-      ?? await createProductRuntimeInstance({scope, kind:'ttrpg', title:`${release.label} · 在线战役`, productSource:{kind:'release', productReleaseId:release.id}, worldGroupId})
-    navigate(`/ttrpg/room?project=${scope.projectId}&work=${scope.workId}&session=${session.id}`, {state:{onlineHandoff:handoff}})
+    const entry = await prepareCommunityRoomEntry({ scope, worldGroupId, handoff })
+    navigate(entry.path, { state: entry.state })
   }
   return <ProductFrame product="community" title="社区与发行" page="社区市场" navigation={[{label:'社区市场',path:'/community/market',active:true},{label:'作品总览',path:'/home/library'},{label:'通用设置',path:'/home/settings'}]}>
     {!catalogEntry.enterable && <p role="status" className="lf-paper">当前社区尚未开放新的领取或发行操作；已有记录、合法发行物与在线房间交接仍可查看。</p>}
     <section className="lf-paper"><h3>作品发行与社区</h3><p>浏览发行物、管理领取记录与在线招募。导入或参加房间前，选择接收内容的本地作品。</p><label>本地作品<select aria-label="社区接收作品" value={selected?.work.id ?? ''} onChange={event => {const row=rows.find(r=>r.work.id===Number(event.target.value)); navigate(row?`/community/market?project=${row.project.id}&work=${row.work.id}`:'/community/market')}}><option value="">仅浏览社区</option>{rows.map(row=><option key={row.work.id} value={row.work.id}>{row.work.title}</option>)}</select></label></section>
-    {error&&<p role="alert">{error}</p>}<section className="lf-paper"><Suspense fallback={<p>正在读取社区…</p>}><MarketplacePanel scope={scope} onRoomHandoff={join}/></Suspense></section>
+    {error&&<p role="alert">{error}</p>}<section className="lf-paper"><Suspense fallback={<p>正在读取社区…</p>}><MarketplacePanel scope={scope}
+      recruitmentWorldGroupId={selected?.project.enableMultiWorld ? activeWorldGroupId : null} onRoomHandoff={join}/></Suspense></section>
   </ProductFrame>
 }

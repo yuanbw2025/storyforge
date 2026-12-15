@@ -3,8 +3,22 @@ import { Editor } from '@tiptap/core'
 import { AuthoringRichTextSessionV1 } from '../../src/lib/editor/authoring-rich-text-session'
 import { richEditorExtensionsV1 } from '../../src/lib/editor/rich-editor-schema'
 import { parseAuthoringPmProofV1 } from '../../src/lib/editor/authoring-html-blocks'
+import { editorSelectionMatchesSavedChapterV1, readSavedSelectionRangeV1 } from '../../src/lib/editor/selection-edit-document'
 
 describe('037 rich frontend transaction boundary', () => {
+  it('binds the selected occurrence only when the editor and saved document agree on the entire coordinate space', () => {
+    const source = '<p>首段 同句。</p>\r\n<p>次段 同句，尾。</p>'
+    const view = parseAuthoringPmProofV1(source)
+    const from = view.firstChild!.nodeSize + 1 + '次段 '.length
+    const selection = { from, to: from + '同句'.length, text: '同句' }
+    expect(editorSelectionMatchesSavedChapterV1(source, view, selection)).toBe(true)
+    expect(readSavedSelectionRangeV1(source, selection)).toEqual({ ...selection, sourceHtml: source })
+
+    const otherRawSpacing = source.replace('首段 ', '首段  ')
+    expect(parseAuthoringPmProofV1(otherRawSpacing).eq(view)).toBe(true)
+    expect(editorSelectionMatchesSavedChapterV1(otherRawSpacing, view, selection)).toBe(false)
+  })
+
   it('opens native PM from JSON without rewriting HTML; real commands preserve duplicate raw siblings and styles', () => {
     const raw = '\n<!--gap--><p>重复😀</p><p></p><p></p>\n<p style="line-height: 1.8"><span style="color: red; font-size:18px">旧稿</span></p><p>重复😀</p>\n'
     let session = new AuthoringRichTextSessionV1(raw)

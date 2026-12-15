@@ -37,7 +37,7 @@ export interface ChapterOrganizationDurableRunV1 {
 export async function hashChapterOrganizationCandidateV1(
   candidate: ChapterOrganizationCandidate,
 ): Promise<string> {
-  const { durable: _durable, authorSelection: _authorSelection, ...withoutDurableEvidence } = candidate
+  const { durable: _durable, authorSelection: _authorSelection, nodeDecision: _nodeDecision, authorDecision: _authorDecision, ...withoutDurableEvidence } = candidate
   return hashCanonicalValue(withoutDurableEvidence)
 }
 
@@ -182,6 +182,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority'],
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -189,6 +190,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -279,6 +281,25 @@ export async function recoverChapterOrganizationCandidateV1(input: {
   })).snapshot
 }
 
+const stopBeforeDispatch = 'chapter_organization_stopped_before_dispatch'
+const stopWithUnknownResult = 'chapter_organization_stopped_with_unknown_result'
+
+export function readChapterOrganizationStopV1(snapshot: AgentRunSnapshotV1) {
+  if (snapshot.events.some(event => event.type === 'run.cancelled' && event.payload.reason === stopBeforeDispatch)) return 'before_dispatch'
+  if (snapshot.events.some(event => event.type === 'run.failed' && event.payload.code === stopWithUnknownResult)) return 'result_unknown'
+  return null
+}
+
+export function stopChapterOrganizationDurableRunV1(input: {
+  scope: WorkspaceScope
+  snapshot: AgentRunSnapshotV1
+  modelDispatchEntered: boolean
+}): Promise<AgentRunSnapshotV1> {
+  return input.modelDispatchEntered
+    ? append(input.scope, input.snapshot, 'run.failed', { code: stopWithUnknownResult, retryable: false })
+    : append(input.scope, input.snapshot, 'run.cancelled', { reason: stopBeforeDispatch })
+}
+
 export async function failChapterOrganizationDurableStepV1(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
@@ -299,6 +320,7 @@ export async function markChapterOrganizationStaleV1(input: {
   scope: WorkspaceScope
   runId: number
   reason: string
+  assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority']
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   const step = snapshot.projection.steps[CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1]
@@ -311,7 +333,7 @@ export async function markChapterOrganizationStaleV1(input: {
     stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1,
     candidateHash: step.candidateHash,
     reason: input.reason.slice(0, 1_000),
-  })
+  }, input.assertCommitAuthority)
 }
 
 export async function commitChapterOrganizationDurableAdoptionV1(input: {
@@ -319,6 +341,7 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
   runId: number
   candidate: ChapterOrganizationCandidate
   written: Record<ChapterOrganizationDomain, number>
+  assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority']
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash?: string }> {
   const durable = input.candidate.durable
   if (!durable || durable.runId !== input.runId) throw new Error('整理本章候选 durable evidence 不匹配。')
@@ -331,6 +354,7 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
       scope: input.scope,
       runId: input.runId,
       reason: '正文 hash 已变化；旧整理候选不可提交。',
+      assertCommitAuthority: input.assertCommitAuthority,
     })
     throw new Error('章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
   }
@@ -340,6 +364,7 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
     throw new Error('整理本章 durable 候选与运行账本不一致。')
   }
   if (snapshot.projection.state === 'completed') return { snapshot }
+  if (step.status === 'succeeded') return verifyChapterOrganizationDurableRunV1({ ...input, snapshot })
   if (snapshot.projection.state !== 'awaiting_confirmation' && snapshot.projection.state !== 'running') {
     throw new Error(`整理本章 durable run 当前状态 ${snapshot.projection.state} 不可采纳。`)
   }
@@ -348,7 +373,7 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
       stepId: durable.stepId,
       candidateHash: durable.candidateHash,
       decision: 'adopt',
-    })
+    }, input.assertCommitAuthority)
   }
   const started = snapshot.events.some(event => (
     event.type === 'adoption.started'
@@ -364,7 +389,7 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
         candidateHash: durable.candidateHash,
         chapterId: input.candidate.chapterId,
       }),
-    })
+    }, input.assertCommitAuthority)
   }
   const adoptionHash = await hashCanonicalValue({
     version: 1,
@@ -373,22 +398,26 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
     sourceTextHash: input.candidate.sourceTextHash,
     written: input.written,
   })
-  snapshot = await append(input.scope, snapshot, 'adoption.committed', {
-    stepId: durable.stepId,
-    candidateHash: durable.candidateHash,
-    adoptionHash,
-  })
+  const existingCommit = snapshot.events.find(event => event.type === 'adoption.committed'
+    && event.payload.stepId === durable.stepId && event.payload.candidateHash === durable.candidateHash)
+  if (existingCommit?.type === 'adoption.committed' && existingCommit.payload.adoptionHash !== adoptionHash) {
+    throw new Error('整理本章的原采纳回执与已写入结果不一致。')
+  }
+  if (!existingCommit) snapshot = await append(input.scope, snapshot, 'adoption.committed', {
+    stepId: durable.stepId, candidateHash: durable.candidateHash, adoptionHash,
+  }, input.assertCommitAuthority)
   snapshot = await append(input.scope, snapshot, 'step.succeeded', {
     stepId: durable.stepId,
     attempt: durable.attempt,
     outputHash: durable.candidateHash,
-  })
+  }, input.assertCommitAuthority)
   const verification = await verifyChapterOrganizationDurableRunV1({
     scope: input.scope,
     runId: input.runId,
     candidate: input.candidate,
     written: input.written,
     snapshot,
+    assertCommitAuthority: input.assertCommitAuthority,
   })
   return { snapshot: verification.snapshot, receiptHash: verification.receiptHash }
 }
@@ -399,6 +428,7 @@ export async function verifyChapterOrganizationDurableRunV1(input: {
   candidate: ChapterOrganizationCandidate
   written: Record<ChapterOrganizationDomain, number>
   snapshot?: AgentRunSnapshotV1
+  assertCommitAuthority?: Parameters<typeof appendAgentRunEventV1>[0]['assertCommitAuthority']
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string }> {
   const durable = input.candidate.durable
   if (!durable || durable.runId !== input.runId) throw new Error('整理本章 durable evidence 不匹配。')
@@ -432,10 +462,13 @@ export async function verifyChapterOrganizationDurableRunV1(input: {
   const verifierSetVersion = snapshot.contract.verificationPlan.find(plan => plan.kind === 'terminal')?.verifier
   if (verifierSetVersion !== CHAPTER_ORGANIZATION_DURABLE_VERIFIER_SET_V1
     && verifierSetVersion !== CHAPTER_ORGANIZATION_DURABLE_VERIFIER_SET_V2) throw new Error('不支持的整理本章终态核验版本。')
-  snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion })
+  if (snapshot.projection.state !== 'verifying') {
+    snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion }, input.assertCommitAuthority)
+  }
   const postStateHash = verifierSetVersion === CHAPTER_ORGANIZATION_DURABLE_VERIFIER_SET_V1
     ? await hashChapterOrganizationPostStateV1({ scope: input.scope, chapterId: input.candidate.chapterId })
     : await hashChapterOrganizationPostStateForContractV2({ scope: input.scope, chapterId: input.candidate.chapterId, contract: snapshot.contract })
+  await input.assertCommitAuthority?.()
   const receipt = await createVerificationReceiptV1({
     version: 1,
     runId: input.runId,
@@ -454,6 +487,6 @@ export async function verifyChapterOrganizationDurableRunV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.assertCommitAuthority)
   return { snapshot, receiptHash: receipt.receiptHash }
 }

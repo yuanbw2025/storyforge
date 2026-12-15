@@ -2,6 +2,10 @@
 export const CLIENT_LEGAL_VERSION = '2026-12-01.1'
 export const CLIENT_AGREEMENT_KEY = 'storyforge-client-agreement-v1'
 export const clientAgreementRequired = () => !import.meta.env.DEV && ['portable', 'android'].includes(import.meta.env.MODE)
+export function clientLegalLinks(chinese: boolean) {
+  return chinese ? { privacy: 'https://storyforge-lab.com/privacy', terms: 'https://storyforge-lab.com/terms' }
+    : { privacy: 'https://global.storyforge-lab.com/en/privacy', terms: 'https://global.storyforge-lab.com/en/terms' }
+}
 export const USAGE_NOTICE = '在您同意本协议后，我们会处理必要的软件使用情况及故障诊断信息，用于维护软件运行、排查问题和改善使用体验。相关信息限于软件版本、系统类型、发行渠道、使用日期、随机生成的标识及经过处理的错误摘要，不收集您的作品正文、提示词、模型回复或 API 密钥。您主动提交的问题或建议，将用于处理反馈和改进产品。'
 export interface LegalSection { title: string; text: string }
 export const CLIENT_TERMS: LegalSection[] = [

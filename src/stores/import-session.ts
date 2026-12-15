@@ -4,13 +4,15 @@
  * 薄薄地封一层 Dexie 访问，让 pipeline.ts 和 UI 都不用直接摸 db。
  */
 import { create } from 'zustand'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../lib/db/schema'
-import type { ImportSession, ImportLog, ChunkState } from '../lib/types/import-session'
+import type { ImportSession, ImportLog, ChunkState, NonTextImportDiagnosticsV1 } from '../lib/types/import-session'
 import type { ImportFileBlob } from '../lib/types/import-file'
 import type { WorkspaceScope } from '../lib/types/world-ownership'
 import { resolveScope, scopeTransactionTables } from '../lib/workspace/scope'
 import { sha256BinaryV1 } from '../lib/media/blob-store'
+import { hashNarrativeBlobV1 } from '../lib/narrative-domain/sha256'
+import { detachDocumentImportOriginV1 } from '../lib/import/document-parse-backup-privacy'
 
 interface ImportSessionStore {
   /** 当前激活的 session（null = 没跑任何任务） */
@@ -25,7 +27,12 @@ interface ImportSessionStore {
   /** 清除内存中的 current（不删除 DB） */
   clear: () => void
   /** 创建新 session 并持久化 */
-  create: (data: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'>) => Promise<number>
+  create: (data: Omit<ImportSession, 'id' | 'createdAt' | 'updatedAt'>, options?: {
+    original: File
+    signal?: AbortSignal
+    authorityTables?: readonly Table[]
+    assertCommitAuthority: (transaction: Transaction) => Promise<void>
+  }) => Promise<number>
   /** 覆盖更新（部分字段） */
   patch: (sessionId: number, partial: Partial<ImportSession>) => Promise<void>
   /** 更新某个 chunk 的状态 */
@@ -33,13 +40,13 @@ interface ImportSessionStore {
   /** 追加日志到 DB */
   log: (sessionId: number, chunkIndex: number, level: ImportLog['level'], message: string) => Promise<void>
   /** 原子删除 session、全部日志与原文（用户明确放弃任务时） */
-  deleteSession: (sessionId: number) => Promise<void>
+  deleteSession: (sessionId: number, approved?: ImportSessionRemovalApprovalV1) => Promise<void>
   /** 取 session 的日志（给 Activity Log 回放） */
   listLogs: (sessionId: number, limit?: number) => Promise<ImportLog[]>
 
   // ── Phase 18 方案 A：Blob 持久化 ────────────────────────────
   /** 把上传的 File / Blob 作为原文存档（免得浏览器关了要重传） */
-  saveBlob: (sessionId: number, filename: string, blob: Blob, fileHash: string) => Promise<void>
+  saveBlob: (sessionId: number, filename: string, blob: Blob, fileHash: string, approved?: ImportOriginalRestoreApprovalV1) => Promise<void>
   /** 读取 Blob 存档 */
   loadBlob: (sessionId: number) => Promise<ImportFileBlob | null>
   /** 显式删除 Blob 存档；关闭报告或开始另一任务不等于删除原件。 */
@@ -78,6 +85,10 @@ export class ImportSessionAuthorityError extends Error {
 }
 
 const SHA256 = /^[a-f0-9]{64}$/
+
+function importFileRecord(sessionId: number, filename: string, blob: Blob, fileHash: string): ImportFileBlob {
+  return { sessionId, filename, fileSize: blob.size, fileHash, blob, createdAt: now() }
+}
 
 export async function hashImportChunkTextV1(text: string): Promise<string> {
   return sha256BinaryV1(new TextEncoder().encode(text).buffer)
@@ -119,6 +130,8 @@ function sameChunkIdentity(left: ChunkState, right: ChunkState): boolean {
 
 function sameImportIdentity(left: ImportSession, right: ImportSession): boolean {
   return left.id === right.id && left.projectId === right.projectId && sameScope(left.targetScope, right.targetScope) &&
+    left.admissionUid === right.admissionUid && left.originalSha256 === right.originalSha256 && left.sourceInput === right.sourceInput &&
+    (left.status === 'archived') === (right.status === 'archived') && JSON.stringify(left.archivedSource) === JSON.stringify(right.archivedSource) &&
     left.fileHash === right.fileHash && left.totalChars === right.totalChars &&
     left.totalChunks === right.totalChunks && left.chunkSize === right.chunkSize && left.importTarget === right.importTarget &&
     left.targetWorldGroupId === right.targetWorldGroupId && left.analysisDepth === right.analysisDepth &&
@@ -126,20 +139,27 @@ function sameImportIdentity(left: ImportSession, right: ImportSession): boolean 
 }
 
 export function hasFrozenImportIdentityV1(session: ImportSession): boolean {
-  return session.targetScope != null && session.chunks.length === session.totalChunks &&
+  return session.targetScope != null && session.status !== 'archived' && session.chunks.length === session.totalChunks &&
     session.chunks.every(chunk => typeof chunk.sourceTextHash === 'string' && SHA256.test(chunk.sourceTextHash))
 }
 
-/** Caller must include the scoped importSessions and worldGroups tables. */
-export async function readImportSessionAuthorityInTransactionV1(
+export function hasArchivedImportOriginalV1(session: ImportSession): boolean {
+  return session.status === 'archived' && session.targetScope != null && session.archivedSource != null &&
+    session.sourceInput === undefined && session.totalChars === 0 && session.totalChunks === 0 &&
+    session.chunks.length === 0 && session.chunkSize === 0 &&
+    typeof session.originalSha256 === 'string' && SHA256.test(session.originalSha256) && session.fileHash === session.originalSha256
+}
+
+async function readScopedImportAuthorityInTransaction(
   sessionId: number,
   projectId: number,
   expected?: ImportSession,
+  originalOnly = false,
 ): Promise<ImportSession & { targetScope: WorkspaceScope }> {
   const row = await requireImportSession(sessionId)
   if (row.projectId !== projectId || (expected && !sameImportIdentity(row, expected)))
     throw new ImportSessionAuthorityError('导入会话、原文或目标已经变化；请返回原会话重新确认。')
-  if (!row.targetScope || !hasFrozenImportIdentityV1(row))
+  if (!row.targetScope || (!hasFrozenImportIdentityV1(row) && !(originalOnly && hasArchivedImportOriginalV1(row))))
     throw new ImportSessionAuthorityError('这份旧导入没有保存准确的原文和落点；可查看原报告，请重新选择原文件和目标开始新任务。')
   const scope = await resolveScope({ scope: row.targetScope, projectId })
   const project = await db.projects.get(projectId)
@@ -149,10 +169,50 @@ export async function readImportSessionAuthorityInTransactionV1(
   return { ...row, targetScope: scope }
 }
 
+/** Caller must include the scoped importSessions and worldGroups tables. */
+export function readImportSessionAuthorityInTransactionV1(sessionId: number, projectId: number, expected?: ImportSession) {
+  return readScopedImportAuthorityInTransaction(sessionId, projectId, expected)
+}
+
 /** Freeze the exact local source and destination before reading or dispatching anything. */
 export function readImportSessionAuthorityV1(sessionId: number, projectId: number, expected?: ImportSession) {
   return db.transaction('r', scopeTransactionTables(db.importSessions, db.worldGroups), async () =>
     Dexie.waitFor(readImportSessionAuthorityInTransactionV1(sessionId, projectId, expected)))
+}
+
+export function readImportOriginalAuthorityV1(sessionId: number, projectId: number, expected: ImportSession) {
+  return db.transaction('r', scopeTransactionTables(db.importSessions, db.worldGroups), async () =>
+    Dexie.waitFor(readScopedImportAuthorityInTransaction(sessionId, projectId, expected, true)))
+}
+
+/** An archive has the same local owner and lifecycle as a parsed original. */
+export async function archiveNonTextImportSourceV1(input: {
+  scope: WorkspaceScope
+  original: File
+  diagnostics: NonTextImportDiagnosticsV1
+  destination: Pick<ImportSession, 'importTarget' | 'targetWorldGroupId' | 'analysisDepth'>
+  signal: AbortSignal
+  admissionUid?: string
+  sourceSha256?: string
+  assertCommitAuthority: (transaction: Transaction) => Promise<void>
+}) {
+  const { original, diagnostics, signal, scope, destination } = input
+  const { textLayerReportLineV1 } = await import('../lib/doc-parser')
+  const originalSha256 = input.sourceSha256 ?? await hashNarrativeBlobV1(original, signal)
+  signal.throwIfAborted()
+  return useImportSessionStore.getState().create({
+    ...destination, projectId: scope.projectId, targetScope: scope, admissionUid: input.admissionUid ?? crypto.randomUUID(),
+    filename: original.name, fileHash: originalSha256, originalSha256, archivedSource: diagnostics,
+    totalChars: 0, totalChunks: 0, chunkSize: 0, chunks: [], status: 'archived',
+    merged: { worldview: {}, characters: [], outline: [], codexCandidates: [] }, rollingContext: '',
+    finalReport: textLayerReportLineV1({ filename: original.name, sizeBytes: original.size, pageCount: diagnostics.pageCount, status: 'empty' }),
+  }, { original, signal, assertCommitAuthority: input.assertCommitAuthority })
+}
+
+export async function listArchivedImportSourcesV1(scope: WorkspaceScope) {
+  return db.importSessions.where('projectId').equals(scope.projectId)
+    .filter(row => row.status === 'archived' && sameScope(row.targetScope, scope))
+    .reverse().sortBy('updatedAt')
 }
 
 function sameDurableParse(left: ChunkState['durableParse'], right: ChunkState['durableParse']): boolean {
@@ -160,8 +220,8 @@ function sameDurableParse(left: ChunkState['durableParse'], right: ChunkState['d
     JSON.stringify(left?.confirmation) === JSON.stringify(right?.confirmation)
 }
 
-export async function reserveImportChunkParseV1(session: ImportSession & { id: number }, index: number): Promise<string> {
-  const claimKey = crypto.randomUUID()
+export async function reserveImportChunkParseV1(session: ImportSession & { id: number }, index: number,
+  claimKey: string = crypto.randomUUID()): Promise<string> {
   return db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
     const row = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(session.id, session.projectId, session))
     if (row.status === 'cancelled' || row.status === 'done') throw new ImportSessionAuthorityError('已结束的导入不能创建新候选。')
@@ -192,11 +252,17 @@ export async function bindImportChunkParseRunV1(
   })
 }
 
-export async function cancelImportSessionInScopeV1(input: { sessionId: number; projectId: number }): Promise<void> {
+export async function cancelImportSessionInScopeV1(input: { sessionId: number; projectId: number }, options?: {
+  expectedUpdatedAt: number
+  assertCommitAuthority: () => Promise<void>
+}): Promise<void> {
   return db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
     const row = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(input.sessionId, input.projectId))
+    if (options && row.updatedAt !== options.expectedUpdatedAt)
+      throw new ImportSessionAuthorityError('导入已经变化；请重新查看原任务。')
     if (row.status === 'cancelled' || row.status === 'done') return
     await db.importSessions.update(input.sessionId, { status: 'cancelled', updatedAt: Date.now() })
+    if (options) await Dexie.waitFor(options.assertCommitAuthority())
   })
 }
 
@@ -206,7 +272,9 @@ export function importedReferenceAnalysisStartTablesV1() {
 
 /** Called inside the first ReferenceAnalysis Run/source write. No model has
  * started yet; if creation aborts, the whole claim rolls back naturally. */
-export async function claimImportedReferenceAnalysisInTransactionV1(session: ImportSession & { id: number }): Promise<void> {
+export async function claimImportedReferenceAnalysisInTransactionV1(session: ImportSession & { id: number }, approved?: {
+  claimKey: string; runId: number; assertCommitAuthority: (transaction: Transaction) => Promise<void>
+}): Promise<void> {
   const transaction = Dexie.currentTransaction
   if (!transaction || transaction.db !== db || transaction.mode !== 'readwrite' || !transaction.active ||
     importedReferenceAnalysisStartTablesV1().some(table => !transaction.storeNames.includes(table.name)))
@@ -222,18 +290,60 @@ export async function claimImportedReferenceAnalysisInTransactionV1(session: Imp
   if (original.referenceAnalysisStartedAt != null)
     throw new ImportSessionAuthorityError('原分析已开始过。请在项目参考中查看或恢复。')
   const sessions = transaction.table<ImportSession, number>(db.importSessions.name)
-  if (!await sessions.update(session.id, { referenceAnalysisStartedAt: Date.now() }))
+  if (approved) await Dexie.waitFor(approved.assertCommitAuthority(transaction))
+  if (!await sessions.update(session.id, {
+    referenceAnalysisStartedAt: Date.now(),
+    ...(approved && { referenceAnalysisStart: { claimKey: approved.claimKey, runId: approved.runId } }),
+  }))
     throw new ImportSessionUnavailableError()
 }
 
 const now = () => Date.now()
+
+interface ImportSessionRemovalApprovalV1 {
+  transactionTables: readonly Table[]
+  assertBeforeRemoval: (transaction: Transaction) => Promise<void>
+  recordRemoval: (transaction: Transaction) => Promise<void>
+}
+
+interface ImportOriginalRestoreApprovalV1 {
+  session: ImportSession & { id: number }
+  sourceSha256: string
+  signal: AbortSignal
+  transactionTables: readonly Table[]
+  assertBeforeSave: (transaction: Transaction) => Promise<void>
+  recordSave: (saved: ImportFileBlob, transaction: Transaction) => Promise<void>
+}
+
+export function importSessionRemovalTablesV1() {
+  return scopeTransactionTables(db.importSessions, db.importLogs, db.importFiles, db.agentRuns)
+}
+
+export async function inspectImportSessionRemovalV1(sessionId: number, transaction: Transaction) {
+  const logs = transaction.table<ImportLog, number>(db.importLogs.name)
+  const originals = transaction.table<ImportFileBlob, number>(db.importFiles.name)
+  const [logCount, original] = await Promise.all([logs.where('sessionId').equals(sessionId).count(), originals.get(sessionId)])
+  return { logCount, original: original ? { size: original.fileSize, hash: original.fileHash, savedAt: original.createdAt } : null }
+}
+
+async function preserveDetachedImportOrigins(session: ImportSession, transaction: Transaction) {
+  const runs = transaction.table(db.agentRuns.name)
+  for (const [index, chunk] of session.chunks.entries()) {
+    const runId = chunk.durableParse?.runId
+    if (runId == null) continue
+    const run = await runs.get(runId)
+    if (!run) continue
+    const proof = await Dexie.waitFor(detachDocumentImportOriginV1(run, session, index))
+    if (proof && await runs.update(runId, proof) !== 1) throw new ImportSessionUnavailableError()
+  }
+}
 
 export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
   current: null,
 
   load: async (sessionId) => {
     const s = (await db.importSessions.get(sessionId)) || null
-    set({ current: s })
+    if (s?.status !== 'archived') set({ current: s })
     return s
   },
 
@@ -241,7 +351,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
     const project = await db.projects.get(projectId)
     if (!project) return null
     const all = await db.importSessions.where('projectId').equals(projectId).reverse().sortBy('updatedAt')
-    return all.find(row => row.status !== 'done' && row.status !== 'cancelled' &&
+    return all.find(row => row.status !== 'done' && row.status !== 'cancelled' && row.status !== 'archived' &&
       (!row.targetScope || (row.targetScope.worldId === project.activeWorldId && row.targetScope.workId === project.activeWorkId))) ?? null
   },
 
@@ -262,21 +372,37 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
 
   clear: () => set({ current: null }),
 
-  create: async (input) => {
+  create: async (input, options) => {
     const data = structuredClone(input)
-    const row = await db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
+    const original = options?.original
+    if (data.admissionUid !== undefined || data.originalSha256 !== undefined || options) {
+      if (!original || data.filename !== original.name ||
+        !data.admissionUid || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(data.admissionUid) ||
+        !data.originalSha256 || await hashNarrativeBlobV1(original, options?.signal) !== data.originalSha256) {
+        throw new ImportSessionAuthorityError('导入缺少可验证的本机原件。')
+      }
+    }
+    const tables = scopeTransactionTables(db.importSessions, db.worldGroups, ...(original ? [db.importFiles] : []), ...(options?.authorityTables ?? []))
+    const row = await db.transaction('rw', tables, async transaction => {
       await requireImportProject(data.projectId)
       const current = await resolveScope({ projectId: data.projectId })
       if (data.targetScope && !sameScope(current, data.targetScope))
         throw new ImportSessionAuthorityError('当前世界或作品已切换；请重新确认导入目标。')
       const candidate: ImportSession = { ...data, targetScope: current, createdAt: now(), updatedAt: now() }
-      if (candidate.publishedReferenceId != null || candidate.referenceAnalysisStartedAt != null || !hasFrozenImportIdentityV1(candidate) || candidate.chunks.some((chunk, i) => chunk.index !== i || chunk.durableParse !== undefined))
+      const validSource = candidate.status === 'archived' ? original != null && hasArchivedImportOriginalV1(candidate)
+        : candidate.archivedSource === undefined && hasFrozenImportIdentityV1(candidate) &&
+          candidate.chunks.every((chunk, i) => chunk.index === i && chunk.durableParse === undefined)
+      if (candidate.publishedReferenceId != null || candidate.referenceAnalysisStartedAt != null || candidate.referenceAnalysisStart != null || !validSource)
         throw new ImportSessionAuthorityError('导入缺少冻结的分块原文证据。')
       await assertImportTarget(candidate, current)
       const id = await db.importSessions.add(candidate) as number
+      if (original && options) {
+        await db.importFiles.add(importFileRecord(id, original.name, original, candidate.fileHash))
+        await Dexie.waitFor(options.assertCommitAuthority(transaction))
+      }
       return { ...candidate, id }
     })
-    set({ current: row })
+    if (row.status !== 'archived') set({ current: row })
     return row.id
   },
 
@@ -287,6 +413,9 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       if (!sameImportIdentity(session, { ...session, ...next }) ||
         (Object.prototype.hasOwnProperty.call(next, 'publishedReferenceId') && next.publishedReferenceId !== session.publishedReferenceId) ||
         (Object.prototype.hasOwnProperty.call(next, 'referenceAnalysisStartedAt') && next.referenceAnalysisStartedAt !== session.referenceAnalysisStartedAt) ||
+        (Object.prototype.hasOwnProperty.call(next, 'referenceAnalysisStart') &&
+          (next.referenceAnalysisStart?.claimKey !== session.referenceAnalysisStart?.claimKey ||
+            next.referenceAnalysisStart?.runId !== session.referenceAnalysisStart?.runId)) ||
         (next.chunks && next.chunks.some((chunk, i) => !sameDurableParse(chunk.durableParse, session.chunks[i].durableParse))))
         throw new ImportSessionAuthorityError('导入会话身份、原文和目标不能更改。')
       if (!await db.importSessions.update(sessionId, next)) throw new ImportSessionUnavailableError()
@@ -318,14 +447,17 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
     })
   },
 
-  deleteSession: async (sessionId) => {
+  deleteSession: async (sessionId, approved) => {
     // Explicit abandonment is idempotent even when the root is already gone.
-    // These are the stores actually mutated by session CRUD; project-wide
-    // lifecycle inventory remains derived by registry/lifecycle.ts.
-    await db.transaction('rw', db.importSessions, db.importLogs, db.importFiles, async () => {
+    await db.transaction('rw', scopeTransactionTables(...importSessionRemovalTablesV1(), ...approved?.transactionTables ?? []), async transaction => {
+      const sessions = transaction.table<ImportSession, number>(db.importSessions.name)
+      const current = await sessions.get(sessionId)
+      if (approved) await Dexie.waitFor(approved.assertBeforeRemoval(transaction))
+      if (current) await Dexie.Promise.resolve(preserveDetachedImportOrigins(current, transaction))
       await db.importLogs.where('sessionId').equals(sessionId).delete()
       await db.importFiles.delete(sessionId)
       await db.importSessions.delete(sessionId)
+      if (approved) await Dexie.waitFor(approved.recordRemoval(transaction))
     })
     if (get().current?.id === sessionId) set({ current: null })
   },
@@ -337,19 +469,34 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
     return rows.slice(0, limit)
   },
 
-  saveBlob: async (sessionId, filename, blob, fileHash) => {
-    const row: ImportFileBlob = {
-      sessionId,
-      filename,
-      fileSize: blob.size,
-      fileHash,
-      blob,
-      createdAt: now(),
-    }
-    await db.transaction('rw', db.projects, db.importSessions, db.importFiles, async () => {
-      const session = await requireImportSession(sessionId)
-      if (row.fileHash !== session.fileHash) throw new ImportSessionAuthorityError('原文档案与原导入文件不一致。')
-      await db.importFiles.put(row)
+  saveBlob: async (sessionId, filename, blob, fileHash, approved) => {
+    const row = importFileRecord(sessionId, filename, blob, fileHash)
+    const expected = await db.importSessions.get(sessionId)
+    const originalSha256 = expected?.originalSha256 || approved ? await hashNarrativeBlobV1(blob, approved?.signal) : undefined
+    const tables = approved ? scopeTransactionTables(db.importSessions, db.importFiles, db.worldGroups, ...approved.transactionTables)
+      : [db.projects, db.importSessions, db.importFiles]
+    await db.transaction('rw', tables, async transaction => {
+      const session = approved
+        ? await Dexie.waitFor(readScopedImportAuthorityInTransaction(sessionId, approved.session.projectId, approved.session, true))
+        : await requireImportSession(sessionId)
+      if (row.fileHash !== session.fileHash || (session.originalSha256 &&
+        (session.originalSha256 !== originalSha256 || session.filename !== filename))) {
+        throw new ImportSessionAuthorityError('原文档案与原导入文件不一致。')
+      }
+      if (approved) {
+        approved.signal.throwIfAborted()
+        if (session.updatedAt !== approved.session.updatedAt || session.filename !== approved.session.filename ||
+          originalSha256 !== approved.sourceSha256) throw new ImportSessionAuthorityError('导入报告或所选原件已经变化，请重新确认。')
+        await Dexie.waitFor(approved.assertBeforeSave(transaction))
+      }
+      const originals = approved ? transaction.table<ImportFileBlob, number>(db.importFiles.name) : db.importFiles
+      await originals.put(row)
+      if (approved) {
+        const saved = await originals.get(sessionId)
+        if (!saved || saved.fileHash !== row.fileHash || saved.filename !== row.filename ||
+          saved.fileSize !== row.fileSize || saved.blob.size !== row.fileSize) throw new Error('无法核对刚恢复的原件。')
+        await Dexie.waitFor(approved.recordSave(saved, transaction))
+      }
     })
   },
 

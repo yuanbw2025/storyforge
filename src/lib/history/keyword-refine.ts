@@ -49,24 +49,25 @@ export function parseHistoryKeywordRefineCandidateV1(raw: string, request: Histo
   if (selected?.some(field => !Object.prototype.hasOwnProperty.call(values, field))) throw new Error('只能采纳当前候选已返回的字段。')
   return { version: 1, values: { ...values } as HistoryKeywordRefineCandidateV1['values'], ...(selected === undefined ? {} : { selectedFields: selected }) }
 }
-async function readCurrent(scope: HistoryAuthorScopeV1, worldGroupId: number | null, request: HistoryKeywordRefineRequestV1, transaction?: Transaction) {
+export async function readHistoryKeywordRefineSourceV1(scope: HistoryAuthorScopeV1, worldGroupId: number | null, keywordId: number, transaction?: Transaction) {
   if (scope.workId !== undefined) await resolveHistoryWorkAuthorScopeV1({ ...scope, workId: scope.workId }, transaction)
   await assertHistoryAuthorScopeV1(scope, worldGroupId, transaction)
   if (worldGroupId !== null) {
     const group = await (transaction?.table(db.worldGroups.name) ?? db.worldGroups).get(worldGroupId)
     if (group?.projectId !== scope.projectId || group.worldId !== scope.worldId) throw new Error('历史分区已变化。')
   }
-  const row = await (transaction?.table(db.historicalKeywords.name) ?? db.historicalKeywords).get(request.keywordId) as OwnedHistoricalKeywordV1 | undefined
+  const row = await (transaction?.table(db.historicalKeywords.name) ?? db.historicalKeywords).get(keywordId) as OwnedHistoricalKeywordV1 | undefined
   if (!row || row.projectId !== scope.projectId || row.worldId !== scope.worldId || row.workId != null || (row.worldGroupId ?? null) !== worldGroupId) throw new Error('原关键词不存在或不属于当前世界分区。')
   return row
 }
 export async function readHistoryKeywordRefineSnapshotV1(input: { scope: HistoryAuthorScopeV1; worldGroupId: number | null }, request: HistoryKeywordRefineRequestV1) {
   input = { ...input, scope: { ...input.scope } }; request = parseHistoryKeywordRefineRequestV1(request)
-  const baseline = await readCurrent(input.scope, input.worldGroupId, request)
+  const baseline = await readHistoryKeywordRefineSourceV1(input.scope, input.worldGroupId, request.keywordId)
   return parseHistoryKeywordRefineSnapshotV1({ version: 1, ...input, request, baseline, baselineHash: await hashCanonicalValue(baseline) })
 }
 export async function assertHistoryKeywordRefineFreshV1(value: HistoryKeywordRefineSnapshotV1, transaction?: Transaction) {
-  const snapshot = parseHistoryKeywordRefineSnapshotV1(value), current = await readCurrent(snapshot.scope, snapshot.worldGroupId, snapshot.request, transaction)
+  const snapshot = parseHistoryKeywordRefineSnapshotV1(value)
+  const current = await readHistoryKeywordRefineSourceV1(snapshot.scope, snapshot.worldGroupId, snapshot.request.keywordId, transaction)
   // Complete native reads before hashing; callers bridge crypto in the original transaction.
   if (await hashCanonicalValue(snapshot.baseline) !== snapshot.baselineHash || await hashCanonicalValue(current) !== snapshot.baselineHash) throw new Error('[HistoryKeywordRefine] 原关键词已变化，候选保留；未覆盖作者修改。')
 }
@@ -92,6 +93,6 @@ export async function adoptHistoryKeywordRefineV1(input: AdoptHistoryKeywordRefi
 export async function historyKeywordRefineMatchesBusinessV1(snapshot: HistoryKeywordRefineSnapshotV1, candidate: HistoryKeywordRefineCandidateV1) {
   snapshot = parseHistoryKeywordRefineSnapshotV1(snapshot)
   candidate = parseHistoryKeywordRefineCandidateV1(JSON.stringify(candidate), snapshot.request)
-  const current = await readCurrent(snapshot.scope, snapshot.worldGroupId, snapshot.request)
+  const current = await readHistoryKeywordRefineSourceV1(snapshot.scope, snapshot.worldGroupId, snapshot.request.keywordId)
   return !!candidate.selectedFields?.length && candidate.selectedFields.every(field => current[field] === candidate.values[field])
 }

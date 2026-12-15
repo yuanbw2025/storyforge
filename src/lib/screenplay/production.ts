@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type {
   AdaptationPlanV1,
@@ -38,9 +39,10 @@ export interface ScreenplayCompletionReportV1 {
   targetEstimatedSeconds: number
 }
 
-async function requireRoot(scopeInput: WorkspaceScope, expectedRevision?: number, editable = true): Promise<{ scope: WorkspaceScope; root: AdaptationProject & { id: number } }> {
-  const scope = await resolveScope({ scope: scopeInput })
-  const root = await db.adaptationProjects.where('workId').equals(scope.workId).first()
+async function requireRoot(scopeInput: WorkspaceScope, expectedRevision?: number, editable = true, transaction?: Transaction): Promise<{ scope: WorkspaceScope; root: AdaptationProject & { id: number } }> {
+  const scope = await resolveScope({ scope: scopeInput }, transaction)
+  const adaptations = transaction?.table<AdaptationProject, number>(db.adaptationProjects.name) ?? db.adaptationProjects
+  const root = await adaptations.where('workId').equals(scope.workId).first()
   if (!root?.id || root.medium !== 'screenplay' || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('[screenplay-production] 当前 Work 不是有效剧本改编')
   if (expectedRevision != null && root.revision !== expectedRevision) throw new Error('[screenplay-production] 改编根已变化，请刷新')
   if (editable && root.status === 'complete') throw new Error('[screenplay-production] 已发布剧本必须先重新打开审校')
@@ -101,22 +103,29 @@ export async function listScreenplayProductionV1(scopeInput: WorkspaceScope): Pr
   return { beats, sceneCards, reviewIssues }
 }
 
+interface ScreenplayProductionCommitV1 {
+  commitTables?: Parameters<typeof scopeTransactionTables>
+  assertBeforeChange?: (transaction: Transaction) => Promise<void>
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
 export async function adoptScreenplayBeatsV1(input: {
   scope: WorkspaceScope
   expectedAdaptationRevision: number
   sourceManifestVersion: number
   candidates: ScreenplayBeatCandidateV1[]
   allowReplaceDownstream?: boolean
-}): Promise<ScreenplayBeatV1[]> {
+} & ScreenplayProductionCommitV1): Promise<ScreenplayBeatV1[]> {
   assertCandidateBatchV1(input.candidates, assertScreenplayBeatCandidateV1, 'Beat', false, 500)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
   if (root.activeSourceManifestVersion !== input.sourceManifestVersion || root.briefSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[screenplay-production] 当前来源版本的 Brief 尚未确认')
   await requireFresh(root)
   return db.transaction('rw', scopeTransactionTables(
     db.adaptationProjects, db.adaptationSourceUnits, db.adaptationSourceFacts, db.adaptationDecisions,
-    db.screenplayBeats, db.screenplaySceneCards, db.screenplayScenes, db.screenplayReviewIssues,
-  ), async () => {
+    db.screenplayBeats, db.screenplaySceneCards, db.screenplayScenes, db.screenplayReviewIssues, ...input.commitTables ?? [],
+  ), async transaction => {
     const current = await db.adaptationProjects.get(root.id); assertRootCas(current, root)
+    await input.assertBeforeChange?.(transaction)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [units, facts, decisions, cards, scenes] = await Promise.all([
       db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(),
@@ -151,6 +160,7 @@ export async function adoptScreenplayBeatsV1(input: {
     ])
     await db.screenplayBeats.bulkAdd(rows)
     await db.adaptationProjects.update(root.id, { plan, planSourceManifestVersion: input.sourceManifestVersion, status: 'planning', revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
     return db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order')
   })
 }
@@ -161,13 +171,14 @@ export async function adoptScreenplaySceneCardsV1(input: {
   sourceManifestVersion: number
   candidates: ScreenplaySceneCardCandidateV1[]
   allowReplaceDownstream?: boolean
-}): Promise<ScreenplaySceneCardV1[]> {
+} & ScreenplayProductionCommitV1): Promise<ScreenplaySceneCardV1[]> {
   assertCandidateBatchV1(input.candidates, assertScreenplaySceneCardCandidateV1, 'SceneCard', false, 2_000)
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
   if (root.activeSourceManifestVersion !== input.sourceManifestVersion || root.planSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[screenplay-production] 当前 Beat 尚未确认')
   await requireFresh(root)
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.screenplayBeats, db.screenplaySceneCards, db.screenplayScenes, db.screenplayReviewIssues), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.screenplayBeats, db.screenplaySceneCards, db.screenplayScenes, db.screenplayReviewIssues, ...input.commitTables ?? []), async transaction => {
     const current = await db.adaptationProjects.get(root.id); assertRootCas(current, root)
+    await input.assertBeforeChange?.(transaction)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [units, beats, scenes] = await Promise.all([
       db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(),
@@ -200,15 +211,17 @@ export async function adoptScreenplaySceneCardsV1(input: {
     ])
     await db.screenplaySceneCards.bulkAdd(rows)
     await db.adaptationProjects.update(root.id, { revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
     return db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('order')
   })
 }
 
-export async function startScreenplayProductionV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number }): Promise<AdaptationProject> {
+export async function startScreenplayProductionV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number;
+  recordStart?: (next: AdaptationProject) => Promise<void> }): Promise<AdaptationProject> {
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision)
   const snapshot = await listScreenplayProductionV1(input.scope)
   if (!snapshot.beats.length || !snapshot.sceneCards.length) throw new Error('[screenplay-production] 必须先确认 Beat Sheet 与 Scene Cards')
-  return startAdaptationProduction({ adaptationProjectId: root.id, expectedRevision: root.revision })
+  return startAdaptationProduction({ adaptationProjectId: root.id, expectedRevision: root.revision, recordStart: input.recordStart })
 }
 
 export async function assertSceneCandidateMatchesCardV1(scope: WorkspaceScope, candidate: {
@@ -233,13 +246,14 @@ export async function adoptScreenplayReviewIssuesV1(input: {
   targetSceneKeys: string[]
   expectedSceneRevisions: Record<string, number>
   candidates: ScreenplayReviewIssueCandidateV1[]
-}): Promise<ScreenplayReviewIssueV1[]> {
+} & ScreenplayProductionCommitV1): Promise<ScreenplayReviewIssueV1[]> {
   assertCandidateBatchV1(input.candidates, value => assertScreenplayReviewIssueCandidateV1(value, input.category), 'ReviewIssue', true, 1_000)
   if (!input.targetSceneKeys.length || new Set(input.targetSceneKeys).size !== input.targetSceneKeys.length) throw new Error('[screenplay-production] 审查目标场景为空或重复')
   const { scope, root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   if (root.activeSourceManifestVersion !== input.sourceManifestVersion) throw new Error('[screenplay-production] 审查来源版本已变化')
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.screenplayScenes, db.screenplayReviewIssues), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.screenplayScenes, db.screenplayReviewIssues, ...input.commitTables ?? []), async transaction => {
     const current = await db.adaptationProjects.get(root.id); assertRootCas(current, root)
+    await input.assertBeforeChange?.(transaction)
     const key = [root.id, input.sourceManifestVersion] as [number, number]
     const [units, scenes] = await Promise.all([
       db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals(key).toArray(),
@@ -275,11 +289,13 @@ export async function adoptScreenplayReviewIssuesV1(input: {
       }))
     }
     await db.adaptationProjects.update(root.id, { status: 'review', revision: root.revision + 1, updatedAt: now })
+    await input.assertCommitAuthority?.(transaction)
     return db.screenplayReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('createdAt')
   })
 }
 
-export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ScreenplayRewritePatchCandidateV1 }): Promise<ScreenplayScene> {
+export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ScreenplayRewritePatchCandidateV1;
+  assertCommitAuthority?: () => Promise<void> }): Promise<ScreenplayScene> {
   assertScreenplayRewritePatchCandidateV1(input.candidate)
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision); await requireFresh(root)
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.adaptationSourceUnits, db.workCharacterBindings, db.screenplayScenes, db.screenplayReviewIssues), async () => {
@@ -299,19 +315,25 @@ export async function applyScreenplayRewriteV1(input: { scope: WorkspaceScope; e
     await db.screenplayScenes.put(next)
     const now = Date.now()
     await db.screenplayReviewIssues.bulkPut((selected as ScreenplayReviewIssueV1[]).map(issue => ({ ...issue, status: 'resolved' as const, updatedAt: now })))
+    await input.assertCommitAuthority?.()
     return next
   })
 }
 
-export async function updateScreenplayReviewIssueStatusV1(input: { scope: WorkspaceScope; issueId: number; status: 'resolved' | 'dismissed' }): Promise<ScreenplayReviewIssueV1> {
-  const { root } = await requireRoot(input.scope)
-  return db.transaction('rw', db.screenplayReviewIssues, async () => {
-    const issue = await db.screenplayReviewIssues.get(input.issueId)
-    if (!issue || issue.adaptationProjectId !== root.id || issue.workId !== root.workId) throw new Error('[screenplay-production] 审查问题不存在或越界')
+export async function updateScreenplayReviewIssueStatusV1(input: { scope: WorkspaceScope; issueId: number; status: 'resolved' | 'dismissed' }, ownerTransaction?: Transaction): Promise<ScreenplayReviewIssueV1> {
+  const update = async (transaction: Transaction) => {
+    const { root } = await requireRoot(input.scope, undefined, true, transaction)
+    const issues = transaction.table<ScreenplayReviewIssueV1, number>(db.screenplayReviewIssues.name)
+    const issue = await issues.get(input.issueId)
+    if (!issue || issue.adaptationProjectId !== root.id || issue.projectId !== root.projectId || issue.workId !== root.workId) {
+      throw new Error('[screenplay-production] 审查问题不存在或越界')
+    }
     const next = { ...issue, status: input.status, updatedAt: Date.now() }
-    await db.screenplayReviewIssues.put(next)
+    await issues.put(next)
     return next
-  })
+  }
+  if (ownerTransaction) return update(ownerTransaction)
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.screenplayReviewIssues), update)
 }
 
 export async function inspectScreenplayCompletionV1(scopeInput: WorkspaceScope): Promise<ScreenplayCompletionReportV1> {

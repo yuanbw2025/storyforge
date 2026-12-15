@@ -9,6 +9,7 @@
  * - ★不在此自动 supersede 旧权威事实——supersede 只发生在【作者确认候选/异常复核】时（confirmFactCandidate），
  *   候选(observation)不改 canon（§14.6「无证据 observation 不得自动升级为 Canon」）。
  */
+import { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { isCanonFactV1 } from './canon-eligibility'
 import type { TemporalFact } from '../types/temporal-fact'
@@ -24,13 +25,17 @@ import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-
 import { normalizeChapterText } from '../ai/chapter-memory/text-normalization'
 import {
   assertRecordInScope,
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
+  resolveScope,
   resolveScopeLike,
   stampNewRecord,
   scopeTransactionTables,
 } from '../workspace/scope'
 import type { WorkspaceScope } from '../types/world-ownership'
+import type { Chapter, Character } from '../types'
 
 const now = () => Date.now()
 
@@ -66,14 +71,13 @@ async function canonicalOrderForScope(scope: WorkspaceScope): Promise<Map<number
 }
 
 /** 按名字 + 世界解析唯一角色 FK。重名歧义不猜，保留 subjectName 等待人工复核。 */
-async function resolveCharacterId(
-  scope: WorkspaceScope,
+function resolveCharacterId(
+  characters: Character[],
   name: string,
   worldGroupId?: number | null,
-): Promise<number | null> {
+): number | null {
   if (!name) return null
-  const matches = (await readOwnedRows<any>(scope, 'characters', { owner: 'world' }))
-    .filter(character =>
+  const matches = characters.filter(character =>
       character.name === name
       && (character.isCrossWorld
         || (character.homeWorldGroupId ?? null) === (worldGroupId ?? null)))
@@ -97,10 +101,16 @@ export async function adoptFactCandidates(args: {
   sourceChapterId: number
   worldGroupId?: number | null
   candidates: ExtractedFactCandidate[]
-}): Promise<AdoptFactsResult> {
-  const scope = await resolveScopeLike(args.scope ?? args.projectId)
-  const sourceChapter = await db.chapters.get(args.sourceChapterId)
-  if (!await assertRecordInScope(scope, 'chapters', sourceChapter, { owner: 'work' })) {
+}, writer?: { transaction: Transaction; record(rows: TemporalFact[], result: AdoptFactsResult): Promise<void> }): Promise<AdoptFactsResult> {
+  const transaction = writer?.transaction
+  const scope = transaction ? await resolveScope(args, transaction) : await resolveScopeLike(args.scope ?? args.projectId)
+  const chapters = transaction?.table<Chapter, number>(db.chapters.name) ?? db.chapters
+  const facts = transaction?.table<TemporalFact, number>(db.temporalFacts.name) ?? db.temporalFacts
+  const sourceChapter = await chapters.get(args.sourceChapterId)
+  const inScope = transaction
+    ? assertWorkContentRevisionRowInTransactionV1(transaction, scope, db.chapters.name, sourceChapter, { owner: 'work' })
+    : assertRecordInScope(scope, db.chapters.name, sourceChapter, { owner: 'work' })
+  if (!await inScope) {
     throw new Error('事实候选的来源章节不存在或不属于当前作品。')
   }
   const result: AdoptFactsResult = {
@@ -111,14 +121,17 @@ export async function adoptFactCandidates(args: {
   }
 
   // 本项目当前所有未关闭候选，用于去重（一次性取，避免逐条查库）
-  const existing = (await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }))
-    .filter(f => f.validToChapterId == null && f.status === 'candidate')
+  const read = <T>(name: string, owner: 'work' | 'world') => transaction
+    ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, scope, name, { owner }) : readOwnedRows<T>(scope, name, { owner })
+  const existing = (await read<TemporalFact>(db.temporalFacts.name, 'work')).filter(f => f.validToChapterId == null && f.status === 'candidate')
+  const characters = await read<Character>(db.characters.name, 'world')
   const seen = new Set(existing.map(f => {
     const spec = getFactPredicate(f.predicate)
     const value = spec ? normalizeFactValue(spec, f.value) ?? f.value : f.value
     return `${f.worldGroupId ?? 'null'}|${f.subjectName}|${f.predicate}|${value}`
   }))
 
+  const writtenIds: number[] = []
   for (const c of args.candidates) {
     const spec = getFactPredicate(c.predicate)
     if (!spec) { result.skippedUnknownPredicate++; continue }   // 受控谓词守卫（双保险）
@@ -129,10 +142,8 @@ export async function adoptFactCandidates(args: {
     if (seen.has(key)) { result.skippedDuplicate++; continue }
     seen.add(key)
 
-    const characterId = await resolveCharacterId(scope, c.subjectName, args.worldGroupId)
-    const objectCharacterId = c.objectName
-      ? await resolveCharacterId(scope, c.objectName, args.worldGroupId)
-      : null
+    const characterId = resolveCharacterId(characters, c.subjectName, args.worldGroupId)
+    const objectCharacterId = resolveCharacterId(characters, c.objectName ?? '', args.worldGroupId)
 
     const fact = stampNewRecord(scope, 'temporalFacts', {
       projectId: args.projectId,
@@ -153,8 +164,15 @@ export async function adoptFactCandidates(args: {
       createdAt: now(),
       updatedAt: now(),
     }, { owner: 'work' }) as TemporalFact
-    await db.temporalFacts.add(fact)
+    writtenIds.push(await facts.add(fact))
     result.written++
+  }
+  if (writer) {
+    const rows = await facts.bulkGet(writtenIds)
+    if (rows.some(row => !row || row.status !== 'candidate' || row.sourceChapterId !== args.sourceChapterId || row.workId !== scope.workId)) {
+      throw new Error('未能回读原作品账本中的事实候选。')
+    }
+    await writer.record(rows as TemporalFact[], result)
   }
   return result
 }
@@ -175,6 +193,14 @@ export interface ReplaceConstitutionFactResult {
   clashes: SettingAssertionClash[]
   replaced: number
   reason?: ConfirmFactResult['reason'] | 'not-constitution'
+}
+
+export interface FactDecisionAuthority {
+  scope: WorkspaceScope
+  original: TemporalFact
+  expectedConflicts?: readonly TemporalFact[]
+  assertCommitAuthority: () => Promise<void>
+  recordDecision: (fact: TemporalFact, affectedFactIds: number[]) => Promise<void>
 }
 
 function confirmationTables() {
@@ -204,12 +230,15 @@ function chapterRange(fact: TemporalFact, orderOf: ReadonlyMap<number, number>) 
  * chapter order. Concurrent requests serialize here; none may commit a pre-transaction prior set.
  * The initial candidate snapshot is a CAS guard against edits/rejections while scope is resolving.
  */
-async function commitFactConfirmation(factId: number, replaceConstitution: boolean): Promise<ReplaceConstitutionFactResult> {
+async function commitFactConfirmation(factId: number, replaceConstitution: boolean, authority?: FactDecisionAuthority): Promise<ReplaceConstitutionFactResult> {
   const expected = await db.temporalFacts.get(factId)
   if (!expected || expected.id == null) return { confirmed: false, clashes: [], replaced: 0, reason: 'missing' }
-  const scope = await resolveScopeLike(expected.projectId)
-  return db.transaction('rw', confirmationTables(), async (): Promise<ReplaceConstitutionFactResult> => {
+  const scope = await resolveScopeLike(authority?.scope ?? expected.projectId)
+  const tables = confirmationTables()
+  if (authority) tables.push(db.snapshots)
+  return db.transaction('rw', tables, async (): Promise<ReplaceConstitutionFactResult> => {
     await resolveScopeLike(scope)
+    await authority?.assertCommitAuthority()
     const fact = await db.temporalFacts.get(factId)
     if (!fact || !await assertRecordInScope(scope, 'temporalFacts', fact, { owner: 'work' })) {
       throw new Error('事实候选不存在或不属于当前作品。')
@@ -217,8 +246,15 @@ async function commitFactConfirmation(factId: number, replaceConstitution: boole
     if (!['candidate', 'stale', 'source-missing', 'invalid-range'].includes(fact.status)) {
       return { confirmed: false, clashes: [], replaced: 0, reason: 'invalid-status' }
     }
-    if (JSON.stringify(fact) !== JSON.stringify(expected)) {
+    if (JSON.stringify(fact) !== JSON.stringify(expected) || (authority && JSON.stringify(fact) !== JSON.stringify(authority.original))) {
       return { confirmed: false, clashes: [], replaced: 0, reason: 'candidate-changed' }
+    }
+    const saveDecision = async (affectedFactIds: number[]) => {
+      if (!authority) return
+      const written = await db.temporalFacts.get(factId)
+      if (!written) throw new Error('事实决策后态不存在。')
+      await authority.recordDecision(written, affectedFactIds)
+      await authority.assertCommitAuthority()
     }
     const spec = getFactPredicate(fact.predicate)
     if (replaceConstitution && !spec?.constitution) {
@@ -227,7 +263,9 @@ async function commitFactConfirmation(factId: number, replaceConstitution: boole
     if (!spec) return { confirmed: false, clashes: [], replaced: 0, reason: 'invalid-status' }
     const sourceState = await confirmationSourceState(fact, scope)
     if (sourceState !== 'current') {
+      await authority?.assertCommitAuthority()
       await db.temporalFacts.update(factId, { status: sourceState, updatedAt: now() })
+      await saveDecision([factId])
       return { confirmed: false, clashes: [], replaced: 0,
         reason: sourceState === 'stale' ? 'source-stale' : 'source-missing' }
     }
@@ -236,28 +274,39 @@ async function commitFactConfirmation(factId: number, replaceConstitution: boole
     const timestamp = now()
     if (spec.constitution) {
       const clashes = checkSettingAssertionClashes(fact, canon)
+      if (replaceConstitution && authority?.expectedConflicts) {
+        const ordered = (rows: readonly TemporalFact[]) => [...rows].sort((a, b) => a.id! - b.id!)
+        if (JSON.stringify(ordered(clashes.map(clash => clash.confirmed))) !== JSON.stringify(ordered(authority.expectedConflicts))) {
+          return { confirmed: false, clashes, replaced: 0, reason: 'candidate-changed' }
+        }
+      }
       if (clashes.length && !replaceConstitution) return { confirmed: false, clashes, replaced: 0 }
       if (clashes.some(clash => clash.confirmed.locked)) {
         return { confirmed: false, clashes, replaced: 0, reason: 'locked-conflict' }
       }
+      await authority?.assertCommitAuthority()
       for (const clash of clashes) {
         await db.temporalFacts.update(clash.confirmed.id!, { status: 'superseded', updatedAt: timestamp })
       }
       await db.temporalFacts.update(factId, {
         status: 'confirmed', supersedesFactId: clashes[0]?.confirmed.id ?? null, updatedAt: timestamp,
       })
+      await saveDecision([factId, ...clashes.map(clash => clash.confirmed.id!)])
       return { confirmed: true, clashes, replaced: clashes.length }
     }
 
     const orderOf = spec.temporal ? await canonicalOrderForScope(scope) : new Map<number, number>()
     const range = chapterRange(fact, orderOf)
     if (!range) {
+      await authority?.assertCommitAuthority()
       await db.temporalFacts.update(factId, { status: 'invalid-range', updatedAt: timestamp })
+      await saveDecision([factId])
       return { confirmed: false, clashes: [], replaced: 0, reason: 'invalid-range' }
     }
     let validToChapterId = fact.validToChapterId ?? null
     let supersedesFactId = fact.supersedesFactId ?? null
     let confirmedStatus: TemporalFact['status'] = 'confirmed'
+    const affectedFactIds = [factId]
     if (spec.factKind === 'state' && spec.cardinality === 'single' && spec.conflictPolicy === 'supersede') {
       const priors = canon.filter(prior => prior.id !== factId && prior.predicate === fact.predicate
         && (prior.worldGroupId ?? null) === (fact.worldGroupId ?? null) && sameFactSubject(prior, fact))
@@ -281,17 +330,21 @@ async function commitFactConfirmation(factId: number, replaceConstitution: boole
       if (closable.some(item => item.prior.locked)) {
         return { confirmed: false, clashes: [], replaced: 0, reason: 'locked-conflict' }
       }
+      await authority?.assertCommitAuthority()
       for (const { prior } of closable) {
+        affectedFactIds.push(prior.id!)
         await db.temporalFacts.update(prior.id!, {
           validToChapterId: fact.validFromChapterId ?? null, status: 'superseded', updatedAt: timestamp,
         })
         supersedesFactId ??= prior.id ?? null
       }
     }
+    await authority?.assertCommitAuthority()
     await db.temporalFacts.update(factId, {
       status: confirmedStatus,
       validToChapterId, supersedesFactId, updatedAt: timestamp,
     })
+    await saveDecision(affectedFactIds)
     return { confirmed: true, clashes: [], replaced: 0 }
   })
 }
@@ -309,23 +362,45 @@ export async function replaceConstitutionFactCandidate(factId: number): Promise<
 
 /** 作者否决候选/异常事实（不入 Canon、不再注入生成）。不动已确认/已锁定事实。 */
 export async function rejectFactCandidate(factId: number): Promise<void> {
+  await commitFactRejection(factId)
+}
+
+export async function commitAuthorFactDecision(
+  factId: number, decision: 'confirm' | 'reject' | 'replace-constitution', authority: FactDecisionAuthority,
+): Promise<ReplaceConstitutionFactResult | undefined> {
+  if (decision === 'reject') {
+    await commitFactRejection(factId, authority)
+    return undefined
+  }
+  return commitFactConfirmation(factId, decision === 'replace-constitution', authority)
+}
+
+async function commitFactRejection(factId: number, authority?: FactDecisionAuthority): Promise<void> {
   const existingRecord = await db.temporalFacts.get(factId)
   if (!existingRecord || existingRecord.id == null) return
-  const scope = await resolveScopeLike(existingRecord.projectId)
-  await db.transaction('rw', scopeTransactionTables(db.temporalFacts), async () => {
+  const scope = await resolveScopeLike(authority?.scope ?? existingRecord.projectId)
+  await db.transaction('rw', scopeTransactionTables(db.temporalFacts, ...(authority ? [db.snapshots] : [])), async () => {
     await resolveScopeLike(scope)
     const fact = await db.temporalFacts.get(factId)
     if (!fact || !await assertRecordInScope(scope, 'temporalFacts', fact, { owner: 'work' })) {
       throw new Error('事实候选不存在或不属于当前作品。')
     }
     if (!['candidate', 'stale', 'source-missing', 'invalid-range'].includes(fact.status) || fact.locked
-      || JSON.stringify(fact) !== JSON.stringify(existingRecord)) return
+      || JSON.stringify(fact) !== JSON.stringify(existingRecord)
+      || (authority && JSON.stringify(fact) !== JSON.stringify(authority.original))) return
+    await authority?.assertCommitAuthority()
     await db.temporalFacts.update(factId, { status: 'rejected', updatedAt: now() })
+    if (authority) {
+      const written = await db.temporalFacts.get(factId)
+      if (!written) throw new Error('事实否决后态不存在。')
+      await authority.recordDecision(written, [factId])
+      await authority.assertCommitAuthority()
+    }
   })
 }
 
 /** 读某项目的事实（按状态可选过滤），供事实库 UI 与投影使用。 */
-export async function listFacts(projectId: number, status?: TemporalFact['status']): Promise<TemporalFact[]> {
+export async function listFacts(projectId: number | WorkspaceScope, status?: TemporalFact['status']): Promise<TemporalFact[]> {
   const rows = await readOwnedRows<TemporalFact>(
     await resolveReadScopeLike(projectId),
     'temporalFacts',

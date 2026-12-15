@@ -1,4 +1,6 @@
 /** Human desk only. Model recall uses distinct registered consumers. */
+import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
+type CommitAuthority = FormalTtrpgCommandEnvelope['assertCurrentCommit']
 import type { WorkspaceScope } from '../types'
 import { assertInstanceBinding } from '../product/runtime-instances'
 import { recordTtrpgOpenNarrativeMemoryV1 } from './runtime-commands'
@@ -29,11 +31,11 @@ export async function readTtrpgOpenNarrativeMemoriesV1(input: { scope: Workspace
 export async function recordTtrpgOpenDeskMemoryV1(input: {
   scope: WorkspaceScope; sessionId: number; viewerKey: string; submissionKey: string
   baseSequence: number; baseStateHash: string; draft: Omit<TtrpgOpenMemoryDraftV1, 'revisionKey'>
-}) {
+}, assertCurrentCommit?: CommitAuthority) {
   p.record(input, ['scope', 'sessionId', 'viewerKey', 'submissionKey', 'baseSequence', 'baseStateHash', 'draft'], 'human memory desk submission')
   await assertInstanceBinding(input.sessionId, input.scope)
   if (!/^[a-zA-Z0-9._-]{1,96}$/.test(input.submissionKey)) throw new Error('[ttrpg-memory] 记录提交标识无效')
-  return recordTtrpgOpenNarrativeMemoryV1({ sessionId: input.sessionId, viewerKey: input.viewerKey,
+  return recordTtrpgOpenNarrativeMemoryV1({ assertCurrentCommit, sessionId: input.sessionId, viewerKey: input.viewerKey,
     commandId: `memory.desk.${input.submissionKey}`, baseSequence: input.baseSequence, baseStateHash: input.baseStateHash,
     draft: { ...input.draft, revisionKey: `memory.desk.${input.submissionKey}` } })
 }

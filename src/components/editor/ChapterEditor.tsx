@@ -1,9 +1,12 @@
-import { readStateCardFields, StateFieldsParseError } from '../../lib/types/state-card'
+import { formatStateCardContext, readStateCardFields, selectStateCardContextV1, StateFieldsParseError,
+  type StateCard } from '../../lib/types/state-card'
 import { prepareChapterPostAdoptionV1, runChapterPostAdoptionV1, type ChapterPostAdoptionTaskV1 } from '../../lib/prose/post-adoption-runner'
-import { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router'
+import { liveQuery } from 'dexie'
 import { ClipboardList, RotateCcw } from 'lucide-react'
 import { useChapterStore } from '../../stores/chapter'
+import { publishChapterReconciliationReviewV1 } from '../../stores/chapter-reconciliation'
 import ChapterAuthorNotes from './ChapterAuthorNotes'
 import { useOutlineStore } from '../../stores/outline'
 import { useStateCardStore } from '../../stores/state-card'
@@ -20,19 +23,16 @@ import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
 import { runProseLengthTaskV2, publishProseLengthTaskCandidateV2, readProseLengthTaskV2,
   findLatestProseLengthTaskV2, isProseLengthTaskExecutingV2, stopProseLengthTaskV2, endProseLengthTaskV2,
   type ProseLengthTaskResultV2 } from '../../lib/agent/run/prose-length-task-v2'
-import { propagateChapterEditStale, buildEditImpactGraphV1, type EditImpactGraphV1 } from '../../lib/consistency/impact-analysis'
-import {
-  buildImpactRemediationPlanV1,
-  type ImpactRemediationPlanV1,
-} from '../../lib/consistency/impact-remediation-plan'
+import { propagateChapterEditStale, type EditImpactGraphV1 } from '../../lib/consistency/impact-analysis'
+import type { ImpactRemediationPlanV1 } from '../../lib/consistency/impact-remediation-plan'
 import {
   buildImpactHandoffUrlV2,
   buildImpactHandoffV2,
 } from '../../lib/consistency/impact-handoff'
 import { runChapterMemoryTask } from '../../lib/ai/chapter-memory/run-chapter-memory'
-import { isPlanReconciliationReviewCurrent, saveChapterPlanReconciliationReview } from '../../lib/ai/chapter-memory/plan-reconciliation'
+import { chapterReconciliationForeshadowDraftV1, isPlanReconciliationReviewCurrent, saveChapterPlanReconciliationReview } from '../../lib/ai/chapter-memory/plan-reconciliation'
 import { findNextCanonicalChapter, findPreviousCanonicalChapter } from '../../lib/ai/chapter-memory/canonical-chapter-sequence'
-import { resolveRequestConfig, describeResolvedAIRequestSettingsV1, type AIRequestConfigResolution, type StreamResult } from '../../lib/ai/client'
+import { resolveRequestConfig, describeResolvedAIRequestSettingsV1, type AIRequestConfigResolution, type ChatResult, type StreamResult } from '../../lib/ai/client'
 import { observeSeparatedProseFrameV1 } from '../../lib/prose/provider-frame-observation'
 import { executeRegisteredAIEntryV1 } from '../../lib/agent/formal-ai-entry'
 import { chapterOrganizationRequestOptionsV1, CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4 } from '../../lib/agent/chapter-organization-model'
@@ -42,10 +42,13 @@ import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config
 import { db } from '../../lib/db/schema'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { LongformMarkdownSessionV1, buildLongformMarkdownIdentityV1, longformMarkdownMountKeyV1, type LongformMarkdownEditorModeV1 } from '../../lib/editor/longform-markdown-session'
+import { registerMountedChapterEditor, type ChapterContextPreviewOperation, type ChapterEditorModeChange, type ChapterOrganizationFocusCard,
+  type ChapterOrganizationControl, type MountedChapterOrganization, type ReadChapterContextPreview } from '../../lib/editor/mounted-chapter-editor'
 import type { AuthoringPasteDraftV1 } from '../../lib/editor/authoring-document-adapter'
 import { assembleContext } from '../../lib/registry/assemble-context'
 import { prepareProseGatewayAssemblyV1, type ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
-import { resolveChapterDisplayMeta } from '../../lib/outline/chapter-display'
+import { editorChapterWorldGroup, resolveChapterDisplayMeta } from '../../lib/outline/chapter-display'
+import { isChapterPerspectiveCharacter } from '../../lib/chapters/perspective'
 import { pickBestChapterForOutline } from '../../lib/chapters/selectors'
 import {
   buildFutureEvolutionPlanV1,
@@ -80,7 +83,7 @@ import CoordinationView from './CoordinationView'
 import FloatingToolbar from './FloatingToolbar'
 import ChapterEditorHeader from './ChapterEditorHeader'
 import ChapterMemoryPanel from './ChapterMemoryPanel'
-import ChapterContextPreview, { type ContextPreviewOperation } from './ChapterContextPreview'
+import ChapterContextPreview from './ChapterContextPreview'
 import ChapterEditorToolbar from './ChapterEditorToolbar'
 import { type ReconciliationActionMap } from './ReconciliationTable'
 import PromptPreviewGate from '../shared/PromptPreviewGate'
@@ -93,7 +96,6 @@ import { buildEditorEntityReferences } from '../../lib/editor/entity-reference'
 import type {
   AgentSkillExecutionBindingV2,
   ChatMessage,
-  Chapter,
   ChapterStatus,
   Project,
   StateDiffItem,
@@ -114,6 +116,7 @@ import {
   commitChapterOrganizationDurableAdoptionV1,
   createChapterOrganizationDurableRunV1,
   failChapterOrganizationDurableStepV1,
+  stopChapterOrganizationDurableRunV1,
   hashChapterOrganizationCandidateV1,
   markChapterOrganizationStaleV1,
   recordChapterOrganizationCandidateV1,
@@ -171,6 +174,7 @@ import {
 } from '../../lib/agent/run/impact-downstream-schedule'
 import {
   executeImpactAuthorReviewV1,
+  readChapterImpactPlanV1,
   readCurrentImpactAuthorReviewStateV1,
   readImpactAuthorReviewsV1,
   type ImpactAuthorReviewRecordV1,
@@ -197,9 +201,9 @@ import {
   rejectImpactStoryTimelineRegenerationCandidateV1,
   type ImpactStoryTimelineRegenerationCandidateV1,
 } from '../../lib/agent/run/impact-story-timeline-regeneration-durable'
-import { assertRecordInScope, resolveScopeLike } from '../../lib/workspace/scope'
+import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../../lib/workspace/scope'
 import {
-  readWorkPostAdoptionSettingsV1,
+  resolveWorkPostAdoptionSettingsV1,
   updateWorkPostAdoptionSettingsV1,
   type ResolvedPostAdoptionSettingsV1,
 } from '../../lib/prose/post-adoption-policy'
@@ -268,6 +272,8 @@ interface Props {
   outlineNodeId?: number | null
 }
 
+const emptyStateCards: StateCard[] = []
+
 export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const navigate = useNavigate()
   const {
@@ -285,7 +291,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     && (outlineNodeId == null || storeChapter.outlineNodeId === outlineNodeId)
     ? storeChapter : null
   const { nodes, loadAll: loadOutlineNodes } = useOutlineStore()
-  const { cards: stateCards, loadAll: loadStateCards, buildStateContext, buildSelectiveStateContext, applyDiffs } = useStateCardStore()
+  const { cards: loadedStateCards, loadedScope: stateCardScope, loadAll: loadStateCards, applyDiffs } = useStateCardStore()
   const { characters, loadAll: loadCharacters } = useCharacterStore()
   const { creativeRules } = useCreativeRulesStore()
   const { arcs: storyArcs, loadAll: loadArcs } = useStoryArcStore()
@@ -309,6 +315,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [markdownMode, setMarkdownMode] = useState<LongformMarkdownEditorModeV1>('richtext')
   const [markdownError, setMarkdownError] = useState('')
   const [markdownSwitching, setMarkdownSwitching] = useState(false)
+  const markdownTransitionRef = useRef(false)
   const markdownHostRef = useRef<HTMLDivElement | null>(null)
   const markdownSessionRef = useRef<LongformMarkdownSessionV1 | null>(null)
   const markdownMountKeyRef = useRef('')
@@ -361,6 +368,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setManualSaveError('')
   }, [chapterDrafts, currentChapter?.id])
   const [editorWorkspaceScope, setEditorWorkspaceScope] = useState<WorkspaceScope | null>(null)
+  const stateCardTarget = editorWorkspaceScope?.projectId === project.id && editorWorkspaceScope
+    && (project.activeWorldId == null || editorWorkspaceScope.worldId === project.activeWorldId)
+    && (project.activeWorkId == null || editorWorkspaceScope.workId === project.activeWorkId) ? editorWorkspaceScope : null
+  const stateCardsReady = stateCardTarget != null && stateCardScope?.projectId === stateCardTarget.projectId
+    && stateCardScope.worldId === stateCardTarget.worldId && stateCardScope.workId === stateCardTarget.workId
+  const stateCards = stateCardsReady ? loadedStateCards : emptyStateCards
   const [showContext, setShowContext] = useState(false)
   const [customInstruction, setCustomInstruction] = useState('')
   const [authorLength, setAuthorLength] = useState<AuthorLengthControlValueV1>(AUTOMATIC_AUTHOR_LENGTH_V1)
@@ -423,7 +436,6 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const extraStateTarget = `${project.id}:${project.activeWorldId}:${project.activeWorkId}:${currentChapter?.id}`
   const [extraStateSelection, setExtraStateSelection] = useState<{ target: string; ids: number[] }>({ target: extraStateTarget, ids: [] })
   const extraStateIds = useMemo(() => extraStateSelection.target === extraStateTarget ? extraStateSelection.ids : [], [extraStateSelection, extraStateTarget])
-  const setExtraStateIds = (ids: number[]) => setExtraStateSelection({ target: extraStateTarget, ids })
   const [showStatePreview, setShowStatePreview] = useState(false)
   const ai = useAIStream(createAISessionKey(
     project.id!,
@@ -463,7 +475,11 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const [transitionRunId, setTransitionRunId] = useState<number | null>(null)
   const [postAdoptionRunId, setPostAdoptionRunId] = useState<number | null>(null)
   const [postAdoptionChainState, setPostAdoptionChainState] = useState<ChapterPostAdoptionChainStateV1 | null>(null)
-  const [postAdoptionSettings, setPostAdoptionSettings] = useState<ResolvedPostAdoptionSettingsV1 | null>(null)
+  const postAdoptionSettings = useMemo(() => {
+    if (!activeWork || activeWork.projectId !== project.id || activeWork.worldId !== project.activeWorldId
+      || activeWork.id !== project.activeWorkId) return null
+    return resolveWorkPostAdoptionSettingsV1(activeWork)
+  }, [activeWork, project.id, project.activeWorldId, project.activeWorkId])
   const [postAdoptionInvalidation, setPostAdoptionInvalidation] = useState<{ deletedChunks: number; staleSummaries: number; demotedFacts: number } | null>(null)
   const [transitionError, setTransitionError] = useState('')
   const [consistencyRun, setConsistencyRun] = useState<ConsistencyAgentRun | null>(null)
@@ -476,6 +492,27 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setPostAdoptionRunId(snapshot.run.id)
     setPostAdoptionChainState(chapterPostAdoptionChainStateV1(snapshot))
   }, [])
+
+  useEffect(() => {
+    const scope = editorWorkspaceScope
+    const chapterId = currentChapter?.id
+    if (!scope || chapterId == null || postAdoptionRunId == null || postAdoptionChainState !== 'downstream-suggested') return
+    let active = true
+    const subscription = liveQuery(() => db.agentRuns.get(postAdoptionRunId)).subscribe({
+      next: run => {
+        if (!active || run?.status !== 'cancelled') return
+        void readAgentRunV1(scope, postAdoptionRunId).then(snapshot => {
+          if (active && matchesProseView(scope, chapterId) && transitionSnapshotRef.current?.run.id === postAdoptionRunId
+            && chapterPostAdoptionChainStateV1(snapshot) === 'downstream-skipped') updatePostAdoptionSnapshot(snapshot)
+        }).catch(error => {
+          if (active && matchesProseView(scope, chapterId)) {
+            setTransitionError(error instanceof Error ? error.message : '读取章后跳过回执失败')
+          }
+        })
+      },
+    })
+    return () => { active = false; subscription.unsubscribe() }
+  }, [currentChapter?.id, editorWorkspaceScope, matchesProseView, postAdoptionChainState, postAdoptionRunId, updatePostAdoptionSnapshot])
 
   useEffect(() => {
     consistencyRunRef.current = consistencyRun
@@ -785,7 +822,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   useBeforeUnload(hasPendingChapterDrafts || (content !== savedContent && plainText.length > 0))
 
   useEffect(() => { loadChapters(project.id!) }, [project.id, loadChapters])
-  useEffect(() => { loadStateCards(project.id!) }, [project.id, loadStateCards])
+  useEffect(() => { if (stateCardTarget) void loadStateCards(stateCardTarget) }, [stateCardTarget, loadStateCards])
   useEffect(() => { loadCharacters(project.id!) }, [project.id, loadCharacters])
   useEffect(() => { loadArcs(project.id!) }, [project.id, loadArcs])
   useEffect(() => { loadForeshadows(project.id!) }, [project.id, loadForeshadows])
@@ -961,10 +998,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (!node || creatingChapterForOutlineRef.current.has(outlineNodeId)) return
 
     creatingChapterForOutlineRef.current.add(outlineNodeId)
-    void getOrCreateByOutlineNode(project.id!, outlineNodeId, {
-      title: node.title,
-      content: '', wordCount: 0, status: 'outline', order: chapters.length, notes: '',
-    })
+    void getOrCreateByOutlineNode(project.id!, outlineNodeId)
       .then(chapter => {
         if (chapter.id) selectChapter(chapter.id)
       })
@@ -1026,10 +1060,12 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     const chapter = currentChapter as ChapterEditorRecordV1 | null, owner = proseViewOwnerRef.current
     if (!chapter?.id) return
     const sequence = ++statusSaveSequence.current
-    if (chapter.projectId !== owner.projectId || chapter.workId !== owner.workId) {
+    if (owner.projectId == null || owner.worldId == null || owner.workId == null
+      || chapter.projectId !== owner.projectId || chapter.workId !== owner.workId) {
       setManualSaveError('章节不属于当前作品；修改仍保留，未更改状态。')
       return
     }
+    const scope = { projectId: owner.projectId, worldId: owner.worldId, workId: owner.workId }
     const ownsView = () => editorChapterIdRef.current === chapter.id && proseViewOwnerRef.current.projectId === owner.projectId
       && proseViewOwnerRef.current.worldId === owner.worldId && proseViewOwnerRef.current.workId === owner.workId
     setManualSaveError('')
@@ -1038,7 +1074,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       if (!ownsView()) throw new Error('章节已切换；原稿仍保留，未更改旧章节状态。')
       const { html, plain, wordCount: wc } = readActiveEditorContent()
       const patch = buildChapterStatusPatchV1(html, wc, status)
-      await updateChapter(chapter.id, patch)
+      await updateChapter(chapter.id, patch, { scope, changeStatus: true })
       const actual = await db.chapters.get(chapter.id)
       if (sequence !== statusSaveSequence.current) return
       const currentSnapshot = ownsView() && readActiveEditorContent().html === html
@@ -1101,6 +1137,41 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     await flushChapterDrafts().catch(() => undefined)
   }, [flushChapterDrafts]))
 
+  const modeControlsAvailable = useRef(false)
+  modeControlsAvailable.current = markdownAdmitted && compareSourceHtml == null && !manualSaving
+  /** 富文本↔CM 是明确编辑边界：保存草稿后核对原作者窗口及章节，再切换。 */
+  const switchMarkdownMode = useCallback(async (
+    next: LongformMarkdownEditorModeV1, assertReady?: () => Promise<void>,
+  ): Promise<ChapterEditorModeChange> => {
+    const chapterId = editorChapterIdRef.current
+    const owner = proseViewOwnerRef.current
+    const currentMode = markdownModeRef.current
+    const isCurrent = () => chapterId != null && editorChapterIdRef.current === chapterId
+      && proseViewOwnerRef.current.projectId === owner.projectId && proseViewOwnerRef.current.worldId === owner.worldId
+      && proseViewOwnerRef.current.workId === owner.workId && markdownModeRef.current === currentMode
+      && modeControlsAvailable.current && Boolean(editorRef.current || markdownHostRef.current) && !pendingPasteRef.current
+    if (markdownTransitionRef.current || next === currentMode || !isCurrent()) return 'conflict'
+    markdownTransitionRef.current = true
+    setMarkdownSwitching(true)
+    setMarkdownError('')
+    try {
+      try {
+        await flushChapterDrafts()
+      } catch (error) {
+        if (isCurrent()) setMarkdownError(error instanceof Error ? error.message : '草稿尚未保存成功，已停留当前模式。')
+        return 'save_failed'
+      }
+      if (!isCurrent()) return 'conflict'
+      await assertReady?.()
+      if (!isCurrent() || chapterDrafts.hasPending()) return 'conflict'
+      setMarkdownMode(next)
+      return 'switched'
+    } finally {
+      markdownTransitionRef.current = false
+      setMarkdownSwitching(false)
+    }
+  }, [chapterDrafts, flushChapterDrafts])
+
   // 打开章节时按 plan 用户交互合同裁决默认模式：既有非空章保持原富文本语义，
   // 只有新空章才默认实时预览；打开本身不写库、不推进 revision。
   // 这里不改会话键：换章引发的重建由会话生命周期 effect 的 cleanup 负责。
@@ -1135,7 +1206,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         parent: host,
         onHtmlChange: (html, plainText) => stageEditorDraft(html, plainText),
         onError: error => setMarkdownError(error.message),
-        onRichText: () => { setMarkdownSwitching(false) },
+        onRichText: () => { void switchMarkdownMode('richtext') },
         onLargePaste: pending => { pendingPasteRef.current = pending; setPendingPaste(pending) },
         placeholder: '开始写作…',
         entityReferences: entityReferencesRef.current,
@@ -1155,7 +1226,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     }
     // 重建只由换章/准入/CM 边界触发，绝不随显示模式或每键 content 重建。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope])
+  }, [markdownCmActive, currentChapter?.id, currentChapter?.ragDocumentId, editorWorkspaceScope, switchMarkdownMode])
 
   // 源码↔实时预览：同一个 CM 会话/EditorState/history 只切显示，不重建、不写库。
   useEffect(() => {
@@ -1260,20 +1331,37 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     setMarkdownError('')
   }, [])
 
-  /** 富文本↔CM 是明确编辑边界：先 flush 草稿成功后再切模式；失败停留原模式。 */
-  const switchMarkdownMode = useCallback(async (next: LongformMarkdownEditorModeV1) => {
-    if (markdownSwitching || next === markdownMode) return
-    setMarkdownSwitching(true)
-    setMarkdownError('')
-    try {
-      await flushChapterDrafts()
-      setMarkdownMode(next)
-    } catch (error) {
-      setMarkdownError(error instanceof Error ? error.message : '草稿尚未保存成功，已停留当前模式。')
-    } finally {
-      setMarkdownSwitching(false)
+  const chapterPreviewReader = useRef<ReadChapterContextPreview | null>(null)
+  const mountedOrganization = useRef<MountedChapterOrganization | null>(null)
+  useEffect(() => {
+    const chapterId = currentChapter?.id
+    if (!editorWorkspaceScope || !chapterId || compareSourceHtml != null || markdownSwitching || manualSaving) return
+    const activeSurface = () => {
+      if (!matchesProseView(editorWorkspaceScope, chapterId) || pendingPasteRef.current) return null
+      return markdownCmActive ? markdownSessionRef.current?.view : editorRef.current
     }
-  }, [markdownSwitching, markdownMode, flushChapterDrafts])
+    return registerMountedChapterEditor({ scope: editorWorkspaceScope, chapterId,
+      read: () => activeSurface()?.readSurfaceState() ?? null,
+      async readContextPreview(operation, signal) {
+        const read = chapterPreviewReader.current
+        if (!read || !activeSurface()) return null
+        const assembly = await read(operation, signal)
+        return chapterPreviewReader.current === read && activeSurface() ? assembly : null
+      },
+      readOrganization: () => activeSurface() ? mountedOrganization.current?.read() ?? null : null,
+      setOrganizationFocus: (cardId, selected) => Boolean(activeSurface() && mountedOrganization.current?.setFocus(cardId, selected)),
+      runOrganization: (force, control) => activeSurface()
+        ? mountedOrganization.current?.run(force, control) ?? Promise.resolve(null)
+        : Promise.resolve(null),
+      applyHistory: action => activeSurface()?.applyHistory(action) ?? false,
+      prepareReplacement: (text, signal) => activeSurface()?.prepareReplacement(text, signal) ?? null,
+      prepareInsertion: (text, signal) => activeSurface()?.prepareInsertion(text, signal) ?? null,
+      preparePosition: (target, signal) => activeSurface()?.preparePosition(target, signal) ?? null,
+      prepareFormat: (format, signal) => markdownCmActive || !activeSurface() ? null : editorRef.current?.prepareFormat(format, signal) ?? null,
+      switchMode: markdownAdmitted ? switchMarkdownMode : undefined,
+      flushDrafts: flushChapterDrafts })
+  }, [currentChapter?.id, compareSourceHtml, editorWorkspaceScope, flushChapterDrafts, manualSaving, markdownAdmitted,
+    markdownCmActive, markdownSwitching, matchesProseView, switchMarkdownMode])
 
   const outlineNode = currentChapter ? nodes.find(n => n.id === currentChapter.outlineNodeId) : null
   useEffect(() => {
@@ -1290,35 +1378,18 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const chapterDisplay = useMemo(() => {
     return currentChapter ? resolveChapterDisplayMeta(currentChapter, nodes) : null
   }, [currentChapter, nodes])
-  // 多世界：沿父链找到所属卷的 worldGroupId
-  const chapterWorldGroupId = useMemo(() => {
-    if (!project.enableMultiWorld || !outlineNode) return null
-    let cur: typeof outlineNode | undefined = outlineNode
-    const guard = new Set<number>()
-    while (cur && !guard.has(cur.id!)) {
-      if (cur.worldGroupId != null) return cur.worldGroupId
-      guard.add(cur.id!)
-      cur = cur.parentId != null ? nodes.find(n => n.id === cur!.parentId) : undefined
-    }
-    return null
-  }, [project.enableMultiWorld, outlineNode, nodes])
+  const chapterWorldGroupId = useMemo(() =>
+    editorChapterWorldGroup(project.enableMultiWorld, outlineNode, nodes), [project.enableMultiWorld, outlineNode, nodes])
 
   useEffect(() => {
     let cancelled = false
-    void resolveScopeLike(project.id!).then(async scope => {
-      const settings = await readWorkPostAdoptionSettingsV1(scope)
-      if (!cancelled) {
-        setEditorWorkspaceScope(scope)
-        setPostAdoptionSettings(settings)
-      }
+    void resolveScopeLike(project.id!).then(scope => {
+      if (!cancelled) setEditorWorkspaceScope(scope)
     }).catch(() => {
-      if (!cancelled) {
-        setEditorWorkspaceScope(null)
-        setPostAdoptionSettings(null)
-      }
+      if (!cancelled) setEditorWorkspaceScope(null)
     })
     return () => { cancelled = true }
-  }, [project.id])
+  }, [project.id, project.activeWorldId, project.activeWorkId])
 
   const impactPatchTargets = useMemo(() => {
     if (!impactGraph) return []
@@ -1450,11 +1521,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
 
   const perspectiveCharacters = useMemo(() => characters
     .filter(character => character.id != null)
-    .filter(character => (
-      !project.enableMultiWorld
-      || character.isCrossWorld
-      || (character.homeWorldGroupId ?? null) === (chapterWorldGroupId ?? null)
-    ))
+    .filter(character => isChapterPerspectiveCharacter(character, project.enableMultiWorld, chapterWorldGroupId))
     .map(character => ({ id: character.id!, name: character.name })), [
     chapterWorldGroupId,
     characters,
@@ -1491,7 +1558,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     return () => { cancelled = true }
   }, [project.id, chapterWorldGroupId, outlineNode?.id, currentChapter?.id, aiConfig, perspectiveCharacterId])
 
-  const [contextPreviewOperation, setContextPreviewOperation] = useState<ContextPreviewOperation>('generate')
+  const [contextPreviewOperation, setContextPreviewOperation] = useState<ChapterContextPreviewOperation>('generate')
   const [contextPreviewRefresh, setContextPreviewRefresh] = useState(0)
   // A preview is a separate read-only packet. The review panel retains its own
   // review context above; organization focus cards never select prose sources.
@@ -1505,12 +1572,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       chapterId: currentChapter?.id,
       outlineNodeId: outlineNode?.id,
       worldGroupId: chapterWorldGroupId ?? null,
-      operation: contextPreviewOperation,
-      authorRequest: contextPreviewOperation === 'review'
-        ? '预览当前章节受控创作上下文'
-        : [customInstruction.trim(), outlineNode?.title, outlineNode?.summary, plainText.slice(-2_000)]
-          .filter(Boolean).join('\n'),
-      citedReferenceIds: contextPreviewOperation === 'review' ? undefined : citedIds,
+      authorRequest: [customInstruction.trim(), outlineNode?.title, outlineNode?.summary, plainText.slice(-2_000)]
+        .filter(Boolean).join('\n'),
+      citedReferenceIds: citedIds,
       perspectiveCharacterId,
       config: aiConfig,
       stateCardIssue,
@@ -1518,46 +1582,64 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       stateCards,
     }
   }, [project.id, project.activeWorldId, project.activeWorkId,
-    currentChapter?.id, outlineNode?.id, chapterWorldGroupId, contextPreviewOperation, customInstruction,
+    currentChapter?.id, outlineNode?.id, chapterWorldGroupId, customInstruction,
     outlineNode?.title, outlineNode?.summary, plainText, creativeRules?.citedReferenceIds, perspectiveCharacterId,
     aiConfig, stateCardIssue, stateCards])
   const [contextPreviewResult, setContextPreviewResult] = useState<{
     input: typeof contextPreviewInput
+    operation: ChapterContextPreviewOperation
     assembly?: ProseGatewayAssemblyV1
     error?: string
   } | null>(null)
+  const readContextPreview = useCallback<ReadChapterContextPreview>(async (operation, signal) => {
+    const input = contextPreviewInput
+    signal.throwIfAborted()
+    if (input.stateCardIssue) throw new Error(input.stateCardIssue)
+    if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new Error('请先选择当前作品的章节。')
+    const scope = await resolveScopeLike(input.projectId)
+    const matchesScope = (value: WorkspaceScope) => value.projectId === input.projectId
+      && value.worldId === input.worldId && value.workId === input.workId
+    const chapter = await db.chapters.get(input.chapterId)
+    if (!matchesScope(scope) || chapter?.outlineNodeId !== input.outlineNodeId
+      || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+      throw new Error('当前章节与所选作品不一致，请重新选择章节。')
+    }
+    const assembly = await prepareProseGatewayAssemblyV1({
+      projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
+      worldGroupId: input.worldGroupId, operation,
+      authorRequest: operation === 'review' ? '预览当前章节受控创作上下文' : input.authorRequest,
+      citedReferenceIds: operation === 'review' ? undefined : input.citedReferenceIds,
+      perspectiveCharacterId: input.perspectiveCharacterId, config: input.config, signal,
+      ...(operation === 'review' ? {} : { taskRequestV2: true as const }),
+    })
+    if (!matchesScope(await resolveScopeLike(input.projectId))) throw new Error('作品已切换，请刷新当前章节预览。')
+    signal.throwIfAborted()
+    return assembly
+  }, [contextPreviewInput])
+  useLayoutEffect(() => {
+    chapterPreviewReader.current = readContextPreview
+    return () => { chapterPreviewReader.current = null }
+  }, [readContextPreview])
+
   useEffect(() => {
     if (!showContext) return
     const input = contextPreviewInput
+    const operation = contextPreviewOperation
     const controller = new AbortController()
     let active = true
     setContextPreviewResult(null)
     // Coalesce typing without issuing any model request or saving author drafts.
     const timer = window.setTimeout(() => {
-      void (async () => {
-        if (input.stateCardIssue) throw new Error(input.stateCardIssue)
-        if (!input.projectId || !input.chapterId || !input.outlineNodeId) throw new Error('请先选择当前作品的章节。')
-        const scope = await resolveScopeLike(input.projectId)
-        const matchesScope = (value: WorkspaceScope) => value.projectId === input.projectId
-          && value.worldId === input.worldId && value.workId === input.workId
-        const chapter = await db.chapters.get(input.chapterId)
-        if (!matchesScope(scope) || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))
-          throw new Error('当前章节与所选作品不一致，请重新选择章节。')
-        const assembly = await prepareProseGatewayAssemblyV1({
-          projectId: scope.projectId, scope, chapterId: input.chapterId, outlineNodeId: input.outlineNodeId,
-          worldGroupId: input.worldGroupId, operation: input.operation, authorRequest: input.authorRequest,
-          citedReferenceIds: input.citedReferenceIds, perspectiveCharacterId: input.perspectiveCharacterId,
-          config: input.config, signal: controller.signal, ...(input.operation === 'review' ? {} : { taskRequestV2: true as const }),
-        })
-        if (!matchesScope(await resolveScopeLike(input.projectId))) throw new Error('作品已切换，请刷新当前章节预览。')
-        if (active) setContextPreviewResult({ input, assembly })
-      })().catch(error => {
-        if (active) setContextPreviewResult({ input, error: error instanceof Error ? error.message : '读取失败，请刷新预览。' })
+      void readContextPreview(operation, controller.signal).then(assembly => {
+        if (active) setContextPreviewResult({ input, operation, assembly })
+      }).catch(error => {
+        if (active) setContextPreviewResult({ input, operation, error: error instanceof Error ? error.message : '读取失败，请刷新预览。' })
       })
     }, 150)
     return () => { active = false; controller.abort(); window.clearTimeout(timer) }
-  }, [showContext, contextPreviewInput, contextPreviewRefresh])
-  const currentContextPreview = showContext && contextPreviewResult?.input === contextPreviewInput ? contextPreviewResult : null
+  }, [showContext, contextPreviewInput, contextPreviewOperation, contextPreviewRefresh, readContextPreview])
+  const currentContextPreview = showContext && contextPreviewResult?.input === contextPreviewInput
+    && contextPreviewResult.operation === contextPreviewOperation ? contextPreviewResult : null
 
   // A2: 按需召回 — 根据章节大纲+标题+已有文本筛选相关状态卡
   const selectiveState = useMemo(() => {
@@ -1568,18 +1650,26 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     if (currentChapter?.title) refParts.push(currentChapter.title)
     if (plainText) refParts.push(plainText.slice(-2000))
     const ref = refParts.join(' ')
-    if (!ref.trim()) return { text: buildStateContext(), matchedIds: stateCards.map(c => c.id!), allIds: stateCards.map(c => c.id!) }
-    return buildSelectiveStateContext(ref, extraStateIds)
-  }, [stateCardIssue, stateCards, outlineNode?.title, outlineNode?.summary, currentChapter?.title, plainText, extraStateIds, buildSelectiveStateContext, buildStateContext])
+    return ref.trim() ? selectStateCardContextV1(stateCards, ref, extraStateIds)
+      : { text: formatStateCardContext(stateCards), matchedIds: stateCards.map(c => c.id!), allIds: stateCards.map(c => c.id!) }
+  }, [stateCardIssue, stateCards, outlineNode?.title, outlineNode?.summary, currentChapter?.title, plainText, extraStateIds])
+  const organizationFocusCards: ChapterOrganizationFocusCard[] | null = useMemo(() => stateCardsReady
+    ? stateCards.flatMap(card => card.id == null ? [] : [{ id: card.id, entityName: card.entityName, category: card.category,
+      selection: extraStateIds.includes(card.id) ? 'manual' : selectiveState.matchedIds.includes(card.id) ? 'matched' : 'available' }])
+    : null, [stateCardsReady, stateCards, extraStateIds, selectiveState.matchedIds])
+  const setOrganizationFocus = (cardId: number, selected: boolean) => {
+    const card = organizationFocusCards?.find(card => card.id === cardId)
+    if (!card || card.selection !== (selected ? 'available' : 'manual')) return false
+    setExtraStateSelection({ target: extraStateTarget,
+      ids: selected ? [...extraStateIds, cardId] : extraStateIds.filter(id => id !== cardId) })
+    return true
+  }
 
   const handleCreateFromOutline = async () => {
     if (!outlineNodeId) return
     const node = nodes.find(n => n.id === outlineNodeId)
     if (!node) return
-    const chapter = await getOrCreateByOutlineNode(project.id!, outlineNodeId, {
-      title: node.title,
-      content: '', wordCount: 0, status: 'outline', order: chapters.length, notes: '',
-    })
+    const chapter = await getOrCreateByOutlineNode(project.id!, outlineNodeId)
     if (chapter.id) selectChapter(chapter.id)
   }
 
@@ -1955,52 +2045,66 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     })
   }
 
-  const handleRunChapterOrganization = async (force = false) => {
-    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return }
-    if (!currentChapter?.id || !plainText.trim()) return
-    if (organizingChapter) {
+  const handleRunChapterOrganization = async (force = false, control?: ChapterOrganizationControl) => {
+    if (stateCardIssue) { setProseGenerationError(stateCardIssue); return null }
+    if (!currentChapter?.id || !plainText.trim()) return null
+    if (organizingChapter || organizationAbortRef.current) {
+      if (control) return null
       organizationAbortRef.current?.abort()
-      return
+      return null
     }
-    if (organizationRun && !force) {
-      const current = await isChapterOrganizationCurrent(organizationRun.candidate)
-      setOrganizationCurrent(current)
-      const hasPending = Object.values(organizationRun.candidate.domainStatus).some(
-        status => status === 'pending' || status === 'failed',
-      )
-      if (hasPending || !current) {
-        setShowOrganization(true)
-        return
-      }
-    }
-
-    const organizationResolution = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
-    const effectiveConfig = organizationResolution.config
-    const organizationOptions = chapterOrganizationRequestOptionsV1(effectiveConfig)
-    const organizationRequestSettings = describeResolvedAIRequestSettingsV1(organizationResolution, false, organizationOptions)
-    if (!isAIConfigReady(effectiveConfig)) {
-      const message = getAIConfigRequiredMessage(effectiveConfig)
-      setOrganizationError(message)
-      await dialog.alert({ title: '无法整理本章', message })
-      return
-    }
-    const persisted = await persistCurrentEditorContent()
-    if (!persisted) return
-
     const controller = new AbortController()
-    organizationAbortRef.current?.abort()
     organizationAbortRef.current = controller
+    const signal = control ? AbortSignal.any([controller.signal, control.signal]) : controller.signal
     setOrganizingChapter(true)
     setOrganizationError('')
     let durableSnapshot: Awaited<ReturnType<typeof createChapterOrganizationDurableRunV1>> | null = null
     let candidateEventPersisted = false
+    let transport: ChatResult | undefined
     try {
-      const workspaceScope = await resolveScopeLike(project.id!)
+      signal.throwIfAborted()
+      const workspaceScope = control?.scope ?? await resolveScopeLike(project.id!)
+      const existing = control && !force ? await readLatestChapterOrganizationRun({
+        projectId: workspaceScope.projectId, chapterId: currentChapter.id, scope: workspaceScope,
+      }) : organizationRun
+      if (existing && !force) {
+        const current = await isChapterOrganizationCurrent(existing.candidate, workspaceScope)
+        setOrganizationCurrent(current)
+        const hasPending = Object.values(existing.candidate.domainStatus).some(status => status === 'pending' || status === 'failed')
+        if (hasPending || !current) {
+          if (control) {
+            await control.assertMayPersist()
+            if (existing.candidate.durable?.stepId !== CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1) return null
+            await control.onRunPrepared(existing.candidate.durable.runId, 'opened')
+            signal.throwIfAborted()
+          }
+          setOrganizationRun(existing)
+          setShowOrganization(true)
+          return existing.candidate.durable?.runId ?? null
+        }
+      }
+
+      const organizationResolution = resolveRequestConfig(aiConfig, { category: 'chapter.organize', projectId: project.id!, contextOverflowPolicy: 'reject', transportRetryPolicy: 'none' })
+      const effectiveConfig = organizationResolution.config
+      const organizationOptions = chapterOrganizationRequestOptionsV1(effectiveConfig)
+      const organizationRequestSettings = describeResolvedAIRequestSettingsV1(organizationResolution, false, organizationOptions)
+      if (!isAIConfigReady(effectiveConfig)) {
+        const message = getAIConfigRequiredMessage(effectiveConfig)
+        if (control) throw new Error(message)
+        setOrganizationError(message)
+        await dialog.alert({ title: '无法整理本章', message })
+        return null
+      }
+      const persisted = control ? readActiveEditorContent() : await persistCurrentEditorContent()
+      if (!persisted) return null
+      await control?.beforeModelDispatch(effectiveConfig, persisted.html)
+      signal.throwIfAborted()
       durableSnapshot = await createChapterOrganizationDurableRunV1({
         scope: workspaceScope,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterId: currentChapter.id,
       })
+      await control?.onRunPrepared(durableSnapshot.run.id, 'created')
       const assembled = await assembleContext({
         projectId: project.id!,
         scope: workspaceScope,
@@ -2037,8 +2141,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           requestSettings: organizationRequestSettings,
         },
       })
-      const [allRelations] = await Promise.all([
+      const [allRelations, originalStateCards] = await Promise.all([
         db.characterRelations.where('projectId').equals(project.id!).toArray(),
+        readOwnedRows<StateCard>(workspaceScope, 'stateCards', { owner: 'work' }),
         loadForeshadows(project.id!),
       ])
       const scopedCharacters = project.enableMultiWorld
@@ -2063,7 +2168,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
         chapterTitle,
         worldGroupId: chapterWorldGroupId ?? null,
         chapterContent: persisted.html,
-        stateContext: buildSelectiveStateContext(persisted.plain, extraStateIds).text,
+        stateContext: selectStateCardContextV1(originalStateCards, persisted.plain, extraStateIds).text,
         characters: scopedCharacters,
         knownItemNames: itemEntries.map(entry => entry.itemName),
         existingRelations,
@@ -2076,17 +2181,21 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           if (!durableSnapshot) throw new Error('整理本章缺少有效的运行记录。')
           const rendered = await recordAgentRunArtifactV1({ scope: workspaceScope, runId: durableSnapshot.run.id, stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, attempt: 1, expectedLastSequence: durableSnapshot.projection.lastSequence, artifactKind: 'rendered-request', content: JSON.stringify({ promptVersion: CHAPTER_ORGANIZATION_MODEL_PROMPT_VERSION_V4, messages, requestSettings: organizationRequestSettings }) })
           durableSnapshot = rendered.snapshot
+          transport = control && { beforeModelDispatch: () => control.beforeModelDispatch(effectiveConfig, persisted.html) }
           const raw = await executeRegisteredAIEntryV1('prose.chapter.organize.v2', messages, aiConfig, {
             category: 'chapter.organize', projectId: project.id!,
             contextOverflowPolicy: 'reject', transportRetryPolicy: 'none',
-          }, controller.signal, undefined, organizationOptions, organizationResolution)
+          }, signal, transport, organizationOptions, organizationResolution)
+          await control?.assertMayPersist()
           const response = await recordAgentRunArtifactV1({ scope: workspaceScope, runId: durableSnapshot.run.id, stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1, attempt: 1, expectedLastSequence: durableSnapshot.projection.lastSequence, artifactKind: 'raw-response', content: raw })
           durableSnapshot = response.snapshot
           return raw
         },
       })
       const candidateHash = await hashChapterOrganizationCandidateV1(candidate)
+      await control?.assertMayPersist()
       const run = await persistChapterOrganizationCandidate(candidate, {
+        scope: workspaceScope,
         durable: {
           runId: durableSnapshot.run.id,
           stepId: CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1,
@@ -2104,29 +2213,51 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       setOrganizationRun(run)
       setOrganizationCurrent(true)
       setShowOrganization(true)
+      return run.candidate.durable?.runId ?? null
     } catch (error) {
       if (durableSnapshot && !candidateEventPersisted) {
         try {
-          await failChapterOrganizationDurableStepV1({
-            scope: await resolveScopeLike(project.id!),
-            snapshot: durableSnapshot,
-            code: error instanceof Error ? error.message : 'chapter_organization_failed',
-            retryable: true,
-          })
+          const scope = control?.scope ?? await resolveScopeLike(project.id!)
+          if (control && signal.aborted && !durableSnapshot.events.some(event => event.type === 'evidence.artifact.recorded'
+            && event.payload.artifactKind === 'raw-response')) {
+            const phase = transport?.requestLifecycle?.phase
+            await stopChapterOrganizationDurableRunV1({ scope, snapshot: durableSnapshot,
+              modelDispatchEntered: phase === 'request-dispatched' || phase === 'response-observed' })
+          } else {
+            await failChapterOrganizationDurableStepV1({ scope, snapshot: durableSnapshot,
+              code: error instanceof Error ? error.message : 'chapter_organization_failed', retryable: true })
+          }
         } catch (traceError) {
           console.warn('[ChapterOrganization] durable 失败证据写入失败:', traceError)
         }
       }
-      if (!controller.signal.aborted) {
+      if (control) {
+        if (signal.aborted && durableSnapshot) return durableSnapshot.run.id
+        if (signal.aborted) signal.throwIfAborted()
+        throw error
+      }
+      if (!signal.aborted) {
         const message = error instanceof Error ? error.message : '整理本章失败'
         setOrganizationError(message)
         await dialog.alert({ title: '整理本章失败', message })
       }
+      return null
     } finally {
       if (organizationAbortRef.current === controller) organizationAbortRef.current = null
       setOrganizingChapter(false)
     }
   }
+
+  useLayoutEffect(() => {
+    mountedOrganization.current = {
+      read: () => ({ busy: organizingChapter || organizationAbortRef.current !== null,
+        ready: Boolean(currentChapter?.id && plainText.trim() && !stateCardIssue && !ai.isStreaming),
+        focusCardIds: extraStateIds, focusCards: organizationFocusCards }),
+      setFocus: setOrganizationFocus,
+      run: handleRunChapterOrganization,
+    }
+    return () => { mountedOrganization.current = null }
+  })
 
   const handleApplyChapterOrganization = async (selection: ChapterOrganizationSelection) => {
     if (!organizationRun || organizingChapter) return
@@ -2248,11 +2379,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       // 先把当前正文真正落盘，再据落盘正文判断证据是否失效
       await persistCurrentEditorContent()
       const { demotedFacts } = await propagateChapterEditStale(project.id, currentChapter.id)
-      const graph = await buildEditImpactGraphV1(project.id, currentChapter.id)
-      const remediationPlan = await buildImpactRemediationPlanV1(graph)
       const impactScope = await resolveScopeLike(project.id)
-      const [reviewRecords, futurePlan] = await Promise.all([
-        readImpactAuthorReviewsV1({ scope: impactScope, plan: remediationPlan }),
+      const [{ graph, plan: remediationPlan, reviews: reviewRecords }, futurePlan] = await Promise.all([
+        readChapterImpactPlanV1({ scope: impactScope, chapterId: currentChapter.id }),
         buildFutureEvolutionPlanV1({
           scope: impactScope,
           worldGroupId: chapterWorldGroupId ?? null,
@@ -2819,39 +2948,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     })
     // Publish only the metadata this transaction changed; preserve any
     // concurrently staged or saved body and any later outline revision.
-    const updateCachedChapter = (cached: Chapter) => cached.id === chapter.id
-      && cached.projectId === scope.projectId && 'workId' in cached && cached.workId === scope.workId
-      && cached.updatedAt <= saved.chapter.updatedAt
-      ? { ...cached, planReconciliation: saved.chapter.planReconciliation, updatedAt: saved.chapter.updatedAt }
-      : cached
-    useChapterStore.setState(state => ({
-      chapters: state.chapters.map(updateCachedChapter),
-      currentChapter: state.currentChapter ? updateCachedChapter(state.currentChapter) : null,
-    }))
-    useOutlineStore.setState(state => {
-      const owner = state.loadedScope
-      if (owner?.projectId !== scope.projectId || owner.worldId !== scope.worldId || owner.workId !== scope.workId) return state
-      return { nodes: state.nodes.map(node => node.id === saved.outline.id && node.updatedAt <= saved.outline.updatedAt
-        ? { ...node, summary: saved.outline.summary, updatedAt: saved.outline.updatedAt }
-        : node) }
-    })
+    publishChapterReconciliationReviewV1(scope, saved)
   }
 
   const handleForeshadowReconciliation = async (item: { section: string; index: number; text: string }) => {
     try {
       const foreshadowStore = useForeshadowStore.getState()
-      await foreshadowStore.addForeshadow({
-        projectId: project.id!,
-        name: item.text.slice(0, 80) || '对账伏笔',
-        type: 'callback',
-        status: 'planned',
-        description: item.text,
-        plantChapterId: currentChapter?.id ?? null,
-        echoChapterIds: '[]',
-        resolveChapterId: null,
-        notes: `来源：计划—正文对账 ${item.section}#${item.index + 1}`,
-        importance: 5,
-      })
+      await foreshadowStore.addForeshadow(chapterReconciliationForeshadowDraftV1(project.id!, currentChapter?.id ?? null, item))
 
       console.log('[Reconciliation] Added foreshadow:', item.text)
     } catch (err) {
@@ -2897,7 +3000,6 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
   const preparePostAdoptionAfterCommit = async (task: ChapterPostAdoptionTaskV1) => {
     const result = await prepareChapterPostAdoptionV1({ project, aiConfig, task })
     setPostAdoptionInvalidation(result.invalidation)
-    setPostAdoptionSettings(result.settings)
     if (!result.snapshot) {
       setPostAdoptionRunId(null)
       setPostAdoptionChainState(null)
@@ -2942,11 +3044,13 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
     }
   }
 
-  const persistPostAdoptionSettings = async (next: ResolvedPostAdoptionSettingsV1) => {
+  const persistPostAdoptionSettings = async (settings: ResolvedPostAdoptionSettingsV1, expected: ResolvedPostAdoptionSettingsV1) => {
     try {
-      const scope = editorWorkspaceScope ?? await resolveScopeLike(project.id!)
-      const saved = await updateWorkPostAdoptionSettingsV1({ scope, settings: next })
-      setPostAdoptionSettings(saved)
+      const scope = editorWorkspaceScope
+      if (!scope || scope.projectId !== project.id || scope.worldId !== project.activeWorldId || scope.workId !== project.activeWorkId) {
+        throw new Error('当前作品已变化，请重新打开章后策略。')
+      }
+      await updateWorkPostAdoptionSettingsV1({ scope, settings, expected })
       setTransitionError('')
     } catch (error) {
       setTransitionError(error instanceof Error ? error.message : '章后策略保存失败')
@@ -3211,15 +3315,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           extraIds={extraStateIds}
           stateListExpanded={showStatePreview}
           onToggleStateList={() => setShowStatePreview(!showStatePreview)}
-          onToggleStateCard={cardId => {
-            const isExtra = extraStateIds.includes(cardId)
-            const isMatched = selectiveState.matchedIds.includes(cardId)
-            if (isExtra) {
-              setExtraStateIds(extraStateIds.filter(id => id !== cardId))
-            } else if (!isMatched) {
-              setExtraStateIds([...extraStateIds, cardId])
-            }
-          }}
+          onToggleStateCard={cardId => setOrganizationFocus(cardId, !extraStateIds.includes(cardId))}
         />
       )}
 
@@ -3739,7 +3835,7 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
                 <button
                   key={mode}
                   type="button"
-                  disabled={markdownSwitching || manualSaving}
+                  disabled={markdownSwitching || manualSaving || pendingPaste !== null}
                   aria-pressed={markdownMode === mode}
                   onClick={() => { void switchMarkdownMode(mode) }}
                   className={markdownMode === mode ? 'rounded px-2.5 py-1 text-xs bg-accent text-white' : 'rounded px-2.5 py-1 text-xs border border-border text-text-secondary hover:bg-bg-hover disabled:cursor-not-allowed disabled:opacity-45'}
@@ -3761,8 +3857,10 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
           {markdownAdmitted && markdownMode !== 'richtext'
             ? <div ref={markdownHostRef} className="sf-manuscript-editor sf-md-session border-0 bg-transparent" aria-label="正文 Markdown 编辑区" />
             : <RichEditor
+              key={currentChapter.id}
               ref={editorRef}
-              value={content}
+              value={loadedEditorChapterIdRef.current === currentChapter.id ? content
+                : (currentChapter.id != null ? chapterDrafts.read(currentChapter.id)?.html : undefined) ?? currentChapter.content}
               onChange={stageEditorDraft}
               placeholder="开始写作..."
               minHeight={560}
@@ -3868,7 +3966,9 @@ export default function ChapterEditor({ project, outlineNodeId }: Props) {
       />}
 
       {/* 作者笔记 */}
-      <ChapterAuthorNotes key={currentChapter.id} chapter={currentChapter} />
+      <ChapterAuthorNotes key={currentChapter.id} chapter={currentChapter}
+        sourceScope={editorWorkspaceScope && currentChapter.id != null && matchesProseView(editorWorkspaceScope, currentChapter.id)
+          ? editorWorkspaceScope : null} />
 
       </div>
 

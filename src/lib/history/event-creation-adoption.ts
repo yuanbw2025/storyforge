@@ -81,12 +81,17 @@ async function baselineInTransaction(scope: HistoryEventCreationScopeV1, transac
   const events = all.filter(row => (row.worldGroupId ?? null) === scope.worldGroupId && !allocated.includes(String(row[field])))
   return { baseline: { histories, events }, allocatedRows: all.filter(row => allocated.includes(String(row[field]))) }
 }
-export async function readHistoryEventCreationSnapshotV1(scopeValue: HistoryEventCreationScopeV1, requestValue: HistoryEventCreationRequestV1): Promise<HistoryEventCreationSnapshotV1> {
-  const scope = copyScope(scopeValue), request = parseHistoryEventCreationRequestV1(requestValue)
+export async function readHistoryEventCreationBaselineV1(scopeValue: HistoryEventCreationScopeV1) {
+  const scope = copyScope(scopeValue)
   return db.transaction('r', historyEventCreationTransactionTablesV1(), async () => {
     const { baseline } = await baselineInTransaction(scope, Dexie.currentTransaction!)
-    return parseHistoryEventCreationSnapshotV1({ version: 1, scope, request, baseline, baselineHash: await Dexie.waitFor(hashCanonicalValue(baseline)) })
+    return { scope, baseline, baselineHash: await Dexie.waitFor(hashCanonicalValue(baseline)) }
   })
+}
+
+export async function readHistoryEventCreationSnapshotV1(scopeValue: HistoryEventCreationScopeV1, requestValue: HistoryEventCreationRequestV1): Promise<HistoryEventCreationSnapshotV1> {
+  const request = parseHistoryEventCreationRequestV1(requestValue)
+  return parseHistoryEventCreationSnapshotV1({ version: 1, ...await readHistoryEventCreationBaselineV1(scopeValue), request })
 }
 
 /** Generic row creation remains closed. The fixed creation request may add
@@ -149,24 +154,39 @@ export async function assertHistoryEventCreationFreshV1(value: HistoryEventCreat
       || await Dexie.waitFor(hashCanonicalValue(baseline)) !== snapshot.baselineHash) fail('原历史或时间轴已变化，候选保留，请重新对照。')
   })
 }
-export async function historyEventCreationMatchesBusinessV1(value: HistoryEventCreationSnapshotV1, data: HistoryEventCandidatesV1): Promise<boolean> {
+export async function readHistoryEventCreationResultsV1(value: HistoryEventCreationSnapshotV1, data: HistoryEventCandidatesV1) {
   const snapshot = parseHistoryEventCreationSnapshotV1(value), candidate = copyHistoryEventCandidatesV1(data, snapshot.request)
-  if (!candidate.selectedIds?.length) return false
+  const selected = candidate.events.filter(row => candidate.selectedIds?.includes(row.draftId))
+  if (!selected.length) return null
   return db.transaction('r', historyEventCreationTransactionTablesV1(), async () => {
     const transaction = Dexie.currentTransaction!
     await assertHistoryAuthorScopeV1(snapshot.scope, snapshot.scope.worldGroupId, transaction)
-    const rows = await native(transaction, db.historicalTimelineEvents).where('projectId').equals(snapshot.scope.projectId).toArray() as Record<string, unknown>[]
+    const rows = (await native(transaction, db.historicalTimelineEvents).where('projectId').equals(snapshot.scope.projectId).toArray() as Record<string, unknown>[])
+      .filter(row => row.worldId === snapshot.scope.worldId && row.workId == null && (row.worldGroupId ?? null) === snapshot.scope.worldGroupId)
     if (snapshot.request.mode === 'refine') {
-      const matches = rows.filter(row => row.id === snapshot.request.targetId && row.worldId === snapshot.scope.worldId && row.workId == null && (row.worldGroupId ?? null) === snapshot.scope.worldGroupId)
-      const selected = candidate.events.filter(row => candidate.selectedIds!.includes(row.draftId))
-      return matches.length === 1 && selected.length === 1 && snapshot.request.fields!.every(field => matches[0][field] === selected[0][field])
+      const original = rows.find(row => row.id === snapshot.request.targetId)
+      return original && selected.length === 1 && snapshot.request.fields!.every(field => original[field] === selected[0][field])
+        ? [{ itemId: snapshot.request.targetId!, fields: [...snapshot.request.fields!] }] : null
     }
     const identity = REGISTRY_BY_NAME.get('historicalTimelineEvents')!.resourceIdentity!.field
-    return candidate.events.filter(row => candidate.selectedIds!.includes(row.draftId)).every(draft => {
-      const matches = rows.filter(row => row.worldId === snapshot.scope.worldId && row.workId == null
-        && (row.worldGroupId ?? null) === snapshot.scope.worldGroupId && row[identity] === draft.draftId)
-      return matches.length === 1 && matches[0].year === null && matches[0].isHistorical === false
-        && HISTORY_EVENT_CREATION_FIELDS_V1.every(field => matches[0][field] === draft[field])
-    })
+    const matches = new Map<string, Record<string, unknown>[]>()
+    for (const row of rows) {
+      const key = String(row[identity])
+      const group = matches.get(key)
+      if (group) group.push(row)
+      else matches.set(key, [row])
+    }
+    const results = []
+    for (const draft of selected) {
+      const match = matches.get(draft.draftId)
+      if (match?.length !== 1 || match[0].year !== null || match[0].isHistorical !== false
+        || !HISTORY_EVENT_CREATION_FIELDS_V1.every(field => match[0][field] === draft[field])) return null
+      results.push({ itemId: match[0].id as number, fields: [...HISTORY_EVENT_CREATION_FIELDS_V1] })
+    }
+    return results
   })
+}
+
+export async function historyEventCreationMatchesBusinessV1(value: HistoryEventCreationSnapshotV1, data: HistoryEventCandidatesV1): Promise<boolean> {
+  return (await readHistoryEventCreationResultsV1(value, data)) !== null
 }

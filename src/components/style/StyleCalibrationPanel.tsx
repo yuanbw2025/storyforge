@@ -1,15 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Check, Loader2, MessageSquareText, Save, Sparkles, Wrench } from 'lucide-react'
-import { buildStyleCalibrationPrompt } from '../../lib/ai/adapters/style-adapter'
-import { resolveRequestConfig } from '../../lib/ai/client'
-import { executeRegisteredAIEntryV1 } from '../../lib/agent/formal-ai-entry'
-import { getAIConfigRequiredMessage, isAIConfigReady } from '../../lib/ai/config-readiness'
-import {
-  formatStyleCalibrationFeedback,
-  formatStyleFewShotPairs,
-  parseStyleCalibrationFeedback,
-  parseStyleRevisionPairs,
-} from '../../lib/style/style-learning'
+import { prepareStyleCalibrationPreviewV1, runStyleCalibrationPreviewV1 } from '../../lib/style/calibration-preview'
 import type { StyleCalibrationVerdict, UserStyleProfile } from '../../lib/types/user-style'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useUserStyleStore } from '../../stores/user-style'
@@ -32,43 +23,18 @@ export default function StyleCalibrationPanel({ projectId, profile }: Props) {
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const revisionPairs = useMemo(
-    () => formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs)),
-    [profile.revisionPairs],
-  )
-  const calibrationFeedback = useMemo(
-    () => formatStyleCalibrationFeedback(parseStyleCalibrationFeedback(profile.calibrationFeedback)),
-    [profile.calibrationFeedback],
-  )
   const hasChangedResult = !!sourceText.trim()
     && !!resultText.trim()
     && sourceText.trim() !== resultText.trim()
 
   const generate = async () => {
     if (!sourceText.trim() || running) return
-    const effectiveConfig = resolveRequestConfig(aiConfig, { category: 'style.calibrate' }).config
-    if (!isAIConfigReady(effectiveConfig)) {
-      setError(getAIConfigRequiredMessage(effectiveConfig))
-      return
-    }
     setRunning(true)
     setError(null)
     try {
-      const messages = buildStyleCalibrationPrompt({
-        profile: profile.profile,
-        revisionPairs,
-        calibrationFeedback,
-        sourceText: sourceText.trim(),
-      })
-      const output = await executeRegisteredAIEntryV1('style.calibration.preview', messages, aiConfig, {
-        category: 'style.calibrate',
-        projectId,
-      })
-      if (!output.trim()) {
-        setError('AI 未返回校准稿，请重试。')
-        return
-      }
-      setResultText(output.trim())
+      const messages = prepareStyleCalibrationPreviewV1(profile, sourceText)
+      const output = await runStyleCalibrationPreviewV1({ messages, projectId, config: aiConfig })
+      setResultText(output.draft)
     } catch (generateError) {
       console.error('[StyleCalibration] 生成失败:', generateError)
       setError(generateError instanceof Error ? generateError.message : '生成失败，请重试。')

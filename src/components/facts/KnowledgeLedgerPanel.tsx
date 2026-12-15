@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Brain, Check, Plus, X } from 'lucide-react'
 import type { KnowledgeAction, KnowledgeEventStatus, Project } from '../../lib/types'
 import { useKnowledgeLedgerStore } from '../../stores/knowledge-ledger'
+import { REVIEWABLE_KNOWLEDGE_STATUSES } from '../../lib/knowledge-ledger/knowledge-ledger'
 
 const ACTION_LABEL: Record<KnowledgeAction, string> = {
   learn: '获知',
@@ -18,13 +19,11 @@ const STATUS_LABEL: Record<KnowledgeEventStatus, string> = {
   'invalid-range': '时序失效',
 }
 
-const REVIEWABLE: KnowledgeEventStatus[] = ['candidate', 'source-missing', 'invalid-range']
-
 export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
   project: Project
   onShowFacts: () => void
 }) {
-  const { events, characters, chapters, loading, load, adopt, confirmEvent, rejectEvent } = useKnowledgeLedgerStore()
+  const { events, characters, chapters, loading, load, createManual, confirmEvent, rejectEvent } = useKnowledgeLedgerStore()
   const [status, setStatus] = useState<KnowledgeEventStatus>('candidate')
   const [characterId, setCharacterId] = useState('')
   const [knowledgeKey, setKnowledgeKey] = useState('')
@@ -56,20 +55,16 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
       setMessage('误认事件必须填写角色实际相信的错误内容。')
       return
     }
-    const result = await adopt(project.id, [{
+    const written = await createManual(project.id, {
       characterId: character.id!,
-      characterName: character.name,
-      worldGroupId: character.homeWorldGroupId ?? null,
-      knowledgeKey: knowledgeKey.trim(),
-      statement: statement.trim(),
+      knowledgeKey,
+      statement,
       action,
-      belief: action === 'mislearn' ? belief.trim() : null,
-      sourceType: sourceChapterId ? 'chapter' : 'manual',
-      sourceChapterId: sourceChapterId ? Number(sourceChapterId) : null,
-      sourceQuote: '',
-    }])
-    setMessage(result.written ? '已加入待确认候选。' : `未写入（跳过 ${result.skipped} 条），请检查重复项或字段。`)
-    if (result.written) {
+      belief,
+      sourceChapterId: sourceChapterId ? Number(sourceChapterId) : undefined,
+    })
+    setMessage(written ? '已加入待确认候选。' : '未写入，请检查重复项或字段。')
+    if (written) {
       setKnowledgeKey('')
       setStatement('')
       setBelief('')
@@ -156,7 +151,7 @@ export default function KnowledgeLedgerPanel({ project, onShowFacts }: {
                 来源：{event.sourceChapterId == null ? '基线' : chapters.find(chapter => chapter.id === event.sourceChapterId)?.title ?? `章节#${event.sourceChapterId}`}
               </p>
             </div>
-            {REVIEWABLE.includes(event.status) && event.id != null && (
+            {REVIEWABLE_KNOWLEDGE_STATUSES.includes(event.status) && event.id != null && (
               <div className="flex items-center gap-1 shrink-0">
                 <button onClick={() => void confirmEvent(project.id!, event.id!)} title="确认事件"
                   className="p-1.5 text-emerald-400 hover:bg-emerald-500/15 rounded"><Check className="w-4 h-4" /></button>

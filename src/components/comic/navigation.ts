@@ -3,6 +3,10 @@ export const COMIC_PAGES = [
   ['script', '漫画脚本'], ['rhythm', '分页节奏'], ['layout', '页格分镜'], ['lettering', '对白与排字'],
   ['visual', '视觉设定'], ['references', '参考图与主体'], ['media', '格图与候选'], ['review', '质量审查'], ['preview', '阅读预览'], ['versions', '版本记录'], ['settings', '通用设置'],
 ] as const
+export function comicPagePath(page: string, workId?: number | null) {
+  return `/comic/${page}${workId == null ? '' : `?work=${workId}`}`
+}
+
 export const COMIC_CONTENT_GROUPS: Array<{id:string;label:string;pages:string[]}> = [
   {id:'library',label:'作品库',pages:['library']},
   {id:'source',label:'原作与方案',pages:['source','facts','causal','brief','decisions']},

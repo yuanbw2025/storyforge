@@ -5,8 +5,10 @@ import { validateAuthoringGraph } from './graph'
 import { compileWorkflowGraph } from '../workflow/graph'
 import type { PromptWorkflow, SaveTarget } from '../types/workflow'
 import { db } from '../db/schema'
+import type { Table, Transaction } from 'dexie'
 import { resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import { canonicalStringify } from '../agent/run/hash'
+import type { NodeFlow, WorkspaceScope } from '../types'
 
 function sameTarget(template: AuthoringNodeTemplate, target: SaveTarget | undefined): boolean {
   if (!target) return true
@@ -48,17 +50,36 @@ export function previewLegacyWorkflowMigrationV1(workflow: PromptWorkflow): { gr
   return { graph, issues: [...new Set(issues)], mappings }
 }
 
+export interface LegacyWorkflowMigrationAuthorityV1 {
+  signal: AbortSignal
+  transactionTables: Table[]
+  assertCurrent: (scope: WorkspaceScope, transaction: Transaction) => Promise<void>
+  record: (saved: NodeFlow & { id: number }, transaction: Transaction) => Promise<void>
+}
+
 /** Copy only. Never remove or rewrite a legacy template, run output, or Canon record. */
-export async function migrateLegacyWorkflowV1(workflow: PromptWorkflow, projectId: number, worldGroupId: number | null) {
+export async function migrateLegacyWorkflowV1(workflow: PromptWorkflow, projectId: number, worldGroupId: number | null,
+  authority?: LegacyWorkflowMigrationAuthorityV1) {
   const preview = previewLegacyWorkflowMigrationV1(workflow)
   if (preview.issues.length) throw new Error(preview.issues.join('\n'))
   const scope = await resolveScope({ projectId })
-  return db.transaction('rw', scopeTransactionTables(db.promptWorkflows, db.nodeFlows), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.promptWorkflows, db.nodeFlows, ...(authority?.transactionTables ?? [])), async transaction => {
     if (workflow.id == null || canonicalStringify(await db.promptWorkflows.get(workflow.id)) !== canonicalStringify(workflow)) throw new Error('原工作流已变化，请重新预览转换。')
     if (canonicalStringify(await resolveScope({ projectId })) !== canonicalStringify(scope)) throw new Error('作品已切换，请重新预览。')
-    const now = Date.now()
-    return db.nodeFlows.add(stampNewRecord(scope, 'nodeFlows', { projectId, worldGroupId,
-      name: `${workflow.name}（正式节点副本）`, description: `复制自提示词实验 #${workflow.id}；原始流程保留。${workflow.description}`,
-      graphJson: JSON.stringify(preview.graph), createdAt: now, updatedAt: now }, { owner: 'work' }))
+    const abort = () => transaction.abort()
+    authority?.signal.addEventListener('abort', abort, { once: true })
+    try {
+      await authority?.assertCurrent(scope, transaction)
+      const now = Date.now()
+      const row = stampNewRecord(scope, 'nodeFlows', { projectId, worldGroupId,
+        name: `${workflow.name}（正式节点副本）`, description: `复制自提示词实验 #${workflow.id}；原始流程保留。${workflow.description}`,
+        graphJson: JSON.stringify(preview.graph), createdAt: now, updatedAt: now }, { owner: 'work' })
+      const id = await db.nodeFlows.add(row)
+      await authority?.record({ ...row, id }, transaction)
+      await authority?.assertCurrent(scope, transaction)
+      return id
+    } finally {
+      authority?.signal.removeEventListener('abort', abort)
+    }
   })
 }

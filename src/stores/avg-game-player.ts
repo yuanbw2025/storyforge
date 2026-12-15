@@ -6,6 +6,7 @@ import { commitAvgInventoryActionV1 } from '../lib/avg/runtime-api'
 import type { AvgInventoryPlanV1 } from '../lib/avg/inventory-contract'
 import { avgRuntimeStage } from '../lib/avg/executable-module'
 import { sameAvgPlayerScopeV1 } from '../lib/avg/player-source-identity'
+import { ensureAvgAutomaticCheckpointV1 as ensureAutomaticCheckpoint } from '../lib/avg/automatic-checkpoint'
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
 import { branchProductRuntimeSession, commitNarrativeChoice, createProductRuntimeCheckpoint, deleteProductRuntimeSession, reachAvgPresentationBeat, readProductRuntimeState, readProductRuntimeStateVersion, recordAvgMediaFailure, verifyProductRuntimeCheckpoint } from '../lib/avg/runtime-api'
@@ -52,15 +53,6 @@ async function assertSession(scope: WorkspaceScope, id: number): Promise<Product
   const session = await assertInstanceBinding(id, scope)
   if (session.kind !== 'avg') throw new Error('[avg] 该存档不是视觉小说存档')
   return session
-}
-
-async function ensureAutomaticCheckpoint(sessionId: number): Promise<void> {
-  const state = await readProductRuntimeState(sessionId)
-  const node = state.narrative?.nodes.find(item => item.key === state.narrative?.currentNodeKey)
-  if (!node) return
-  const existing = await db.productRuntimeCheckpoints.where('sessionId').equals(sessionId)
-    .filter(item => item.throughSequence === state.lastSequence && item.name.startsWith('自动 · ')).first()
-  if (!existing) await createProductRuntimeCheckpoint({ sessionId, name: `自动 · ${node.title}`, throughSequence: state.lastSequence })
 }
 
 export const useAvgGamePlayerStore = create<AvgGamePlayerState>((set, get) => {

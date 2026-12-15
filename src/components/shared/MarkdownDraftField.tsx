@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
+import type { WorkspaceScope } from '../../lib/types'
 import MarkdownReadView from './MarkdownReadView'
 
 /** Presentation around an existing editor. Original handlers own every change;
  * only their committed flush can end editing. */
-export default function MarkdownDraftField({ value, disabled, onCommit, children, label = '候选', editRequest, onEditorReady }: {
+export default function MarkdownDraftField({ value, disabled, onCommit, children, label = '候选', sourceScope, editRequest, onEditorReady }: {
   value: string
   disabled: boolean
   onCommit: () => Promise<void>
   children: ReactNode
   label?: string
+  sourceScope?: WorkspaceScope | null
   editRequest?: number
   onEditorReady?: (editor: HTMLTextAreaElement) => void
 }) {
@@ -59,7 +61,8 @@ export default function MarkdownDraftField({ value, disabled, onCommit, children
     if (editor) { editor.focus({ preventScroll: true }); editorReady.current?.(editor) }
   }, [editing])
   const finish = () => { void commit().catch(() => undefined) }
-  if (!editing) return <MarkdownReadView value={value} readOnly={disabled} onRequestEdit={begin} />
+  if (!editing) return <MarkdownReadView value={value} label={label} sourceScope={sourceScope} readOnly={disabled}
+    onRequestEdit={begin} readEditor={() => editorRoot.current?.querySelector('textarea') ?? null} />
   return <div ref={editorRoot} className="min-w-0" onInputCapture={() => { revision.current++ }}
     onCompositionStartCapture={() => { composing.current = true; setUnsynced(true) }}
     onCompositionEndCapture={() => { composing.current = false; revision.current++ }}

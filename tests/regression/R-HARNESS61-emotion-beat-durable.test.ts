@@ -274,6 +274,39 @@ describe.sequential('R-HARNESS61 · 情感节拍 durable 候选与采纳', () =>
     expect(run?.terminalReceiptHash).toBeNull()
   })
 
+  it('正式写入过程中撤销作者授权会回滚原卡，并保留同一候选供重新确认', async () => {
+    const fixture = await seed()
+    const generated = await generateEmotionBeatCandidateV1({
+      scope: fixture.scope, chapterId: fixture.chapterId, worldGroupId: fixture.worldGroupId,
+      runAI: async () => response(),
+    })
+    const runId = generated.snapshot.run.id
+    let writeStarted = false
+    const observeWrite = () => { writeStarted = true }
+    const assertCommitAuthority = async () => {
+      const project = await db.projects.get(fixture.projectId)
+      if (writeStarted || project?.activeWorkId !== fixture.workId) throw Error('作者授权已撤销')
+    }
+    db.emotionBeatCards.hook('creating', observeWrite)
+    try {
+      await expect(adoptEmotionBeatCandidateV1({ scope: fixture.scope, runId, authority: {
+        lastSequence: generated.snapshot.projection.lastSequence, candidateHash: generated.candidate.candidateHash,
+        assertCommitAuthority,
+      } })).rejects.toThrow('作者授权已撤销')
+    } finally { db.emotionBeatCards.hook('creating').unsubscribe(observeWrite) }
+    expect(writeStarted).toBe(true)
+    expect(await db.emotionBeatCards.count()).toBe(0)
+    const nativeRun = (await db.agentRuns.get(runId))!
+    expect(nativeRun.terminalReceiptHash).toBeNull()
+    writeStarted = false
+    const recovered = await adoptEmotionBeatCandidateV1({ scope: fixture.scope, runId, authority: {
+      lastSequence: nativeRun.lastSequence, candidateHash: generated.candidate.candidateHash, assertCommitAuthority,
+    } })
+    expect(recovered.snapshot.projection.state).toBe('completed')
+    expect(recovered.receiptHash).toMatch(/^[a-f0-9]{64}$/)
+    expect(await db.emotionBeatCards.count()).toBe(1)
+  })
+
   it('采纳八个持久化边界逐一中断均恢复同一 Run，且只保留一张正式卡', async () => {
     const boundaries: EmotionBeatAdoptionBoundaryV1[] = [
       'intent.checkpoint', 'confirmation.recorded', 'adoption.started', 'formal.written',

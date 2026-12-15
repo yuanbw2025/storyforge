@@ -1,8 +1,16 @@
+import type { AIRequestConfigResolution, ChatResult } from '../ai/client'
 import type { OutlineReviewTarget } from './review-adoption'
 import { executeRegisteredAIEntryV1 } from '../agent/formal-ai-entry'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { OutlineNode } from '../types'
 import { wholeJSONContainerTextV1 } from '../ai/whole-json-container'
+
+interface ReviewDispatch {
+  projectId: number
+  resolution: AIRequestConfigResolution
+  signal: AbortSignal
+  result: ChatResult
+}
 
 export type ChapterIssueType = 'logic' | 'consistency' | 'plot' | 'character' | 'timeline' | 'other'
 export type IssueSeverity = 'low' | 'medium' | 'high'
@@ -112,6 +120,7 @@ export async function reviewChapterOutlines(
   chapters: ReviewChapter[],
   userQuestion?: string,
   context?: string,
+  dispatch?: ReviewDispatch,
 ): Promise<ChapterReviewResult> {
   const config = useAIConfigStore.getState().config
 
@@ -134,7 +143,8 @@ export async function reviewChapterOutlines(
   try {
     rawOutput = await executeRegisteredAIEntryV1('outline.chapter.review', messages, config, {
       category: 'outline.review',
-    })
+      ...(dispatch && { projectId: dispatch.projectId, transportRetryPolicy: 'none' as const }),
+    }, dispatch?.signal, dispatch?.result, undefined, dispatch?.resolution)
 
     return parseDiagnoseResult(rawOutput, chapters)
   } catch (error) {
@@ -204,6 +214,7 @@ export async function rewriteChapterOutline(
   issue: ChapterReviewIssue,
   context?: string,
   customSuggestion?: string,
+  dispatch?: ReviewDispatch,
 ): Promise<RewriteResult> {
   const config = useAIConfigStore.getState().config
 
@@ -239,7 +250,8 @@ export async function rewriteChapterOutline(
   try {
     rawOutput = await executeRegisteredAIEntryV1('outline.chapter.rewrite', messages, config, {
       category: 'outline.rewrite',
-    })
+      ...(dispatch && { projectId: dispatch.projectId, transportRetryPolicy: 'none' as const }),
+    }, dispatch?.signal, dispatch?.result, undefined, dispatch?.resolution)
 
     return parseRewriteResult(rawOutput, targetChapter)
   } catch (error) {

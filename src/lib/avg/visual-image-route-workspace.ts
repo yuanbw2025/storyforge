@@ -2,7 +2,7 @@ import { assertAvgPendingVisualParentV1,avgPendingVisualWorldSourceV4 } from './
 import type { WorkspaceScope } from '../types'
 import { readProductProductionDetailsV1 } from '../product-production/service'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
-import { executeProductProductionCommand } from '../product-production/commands'
+import { commitAvgVisualBriefV1, type AvgVisualBriefAuthorityV1 } from './visual-brief-update'
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
 import { readAvgDraftV1 } from './draft-service'
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract'
@@ -22,13 +22,13 @@ import { avgVisualPlanningBudgetV5,avgVisualPlanningGateIdsV5 } from './visual-p
 export async function prepareAvgVisualImageRouteV4(input:{
   scope:WorkspaceScope;productionId:number;expectedBriefHash:string;expectedDraftRevision:number
   expectedBuild:{id:number;revision:number}|null;adapterId:AvgImageAdapterIdV4
-}){
-  return prepareVisualImageRoute(input,4)
+}, authority?: AvgVisualBriefAuthorityV1){
+  return commitAvgVisualBriefV1(input, await previewAvgVisualImageRouteV1(input,4), authority)
 }
-export function prepareAvgVisualImageRouteV5(input:Parameters<typeof prepareAvgVisualImageRouteV4>[0]){
-  return prepareVisualImageRoute(input,5)
+export async function prepareAvgVisualImageRouteV5(input:Parameters<typeof prepareAvgVisualImageRouteV4>[0], authority?: AvgVisualBriefAuthorityV1){
+  return commitAvgVisualBriefV1(input, await previewAvgVisualImageRouteV1(input,5), authority)
 }
-async function prepareVisualImageRoute(input:Parameters<typeof prepareAvgVisualImageRouteV4>[0],version:4|5){
+export async function previewAvgVisualImageRouteV1(input:Parameters<typeof prepareAvgVisualImageRouteV4>[0],version:4|5){
   const selected=avgImageReferenceCapabilityV2(input.adapterId)
   const details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),build=details.build
   const brief=details.brief?parseProductProductionBriefV3(details.brief.briefJson):null,draft=await readAvgDraftV1(input.scope)
@@ -57,9 +57,5 @@ async function prepareVisualImageRoute(input:Parameters<typeof prepareAvgVisualI
   const same=(a:unknown,b:unknown)=>canonicalProductProductionJsonV2(a)===canonicalProductProductionJsonV2(b)
   if(currentDraft.revision!==draft.revision||!same(current.build,build)||current.production.stateRevision!==details.production.stateRevision
     ||current.brief?.briefHash!==input.expectedBriefHash)throw new Error('[avg-visual-image] 核对图片配置期间来源已变化')
-  if(same(parsed,brief))return current
-  const receipt=await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,command:{type:'save-brief-revision',
-    commandId:`avg.visual.image-route.${crypto.randomUUID()}`,expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})
-  if(!receipt.ok)throw new Error(String(receipt.result.message??receipt.errorCode))
-  return readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
+  return { details: current, draft, parsed, unchanged: same(parsed,brief), prefix: 'avg.visual.image-route.' }
 }

@@ -167,7 +167,7 @@ export default function HistoryKeywordCard({
                 onChange={(description, intent) => intent ? onChange({ description }, intent) : onChange({ description })}
               placeholder="作者打磨好的最终条目内容，将作为 AI 写作的历史细节注入。例如：『飞钱：唐宪宗时期出现的汇兑凭证，由邸店或商号代为兑付。』"
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.description} readOnly />}
+            /> : <MarkdownReadView value={keyword.description} label={`${keyword.keyword} · 条目定稿`} sourceField={localSaves?.description?.identity} readOnly />}
           </div>
 
           <div>
@@ -191,7 +191,7 @@ export default function HistoryKeywordCard({
                 onChange={(conceptNote, intent) => intent ? onChange({ conceptNote }, intent) : onChange({ conceptNote })}
               placeholder="描述你想为这个关键词达到的效果、能接受的艺术改造或架空范围。例如：『允许把飞钱的普及度写得比真实高一些；想要市井使用场景。』"
               className="w-full h-24 p-2 bg-bg-base border border-border rounded-lg text-xs text-text-primary resize-y focus:outline-none focus:border-accent"
-            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} readOnly />}
+            /> : <MarkdownReadView value={keyword.conceptNote ?? ''} label={`${keyword.keyword} · 概念备注`} sourceField={localSaves?.conceptNote?.identity} readOnly />}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

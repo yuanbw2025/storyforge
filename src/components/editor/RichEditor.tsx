@@ -1,12 +1,16 @@
 import { forwardRef, useCallback, useImperativeHandle, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
 import { getHTMLFromFragment } from '@tiptap/core'
+import { Mark } from '@tiptap/pm/model'
 import type { EditorView } from '@tiptap/pm/view'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { AllSelection, Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state'
+import { closeHistory, redoDepth, undoDepth } from '@tiptap/pm/history'
 import { richEditorExtensionsV1 } from '../../lib/editor/rich-editor-schema'
+import { addRichEditorFormat, prepareRichEditorFormat, type ChapterEditorFormat } from '../../lib/editor/rich-editor-format'
+import { findRichEditorQuoteRangeV1, previewSelectionEditReplacementV1, replaceEditorRangeTextV1 } from '../../lib/editor/selection-edit-document'
 import { countWords } from '../../lib/utils/html'
-import { loadEditorTypography, saveEditorTypography, applyEditorTypography, type EditorTypography } from '../../lib/editor-typography'
+import { loadEditorTypography, saveEditorTypography, applyEditorTypography, subscribeEditorTypography, type EditorTypography } from '../../lib/editor-typography'
 import {
   filterEditorEntityReferences,
   type EditorEntityReference,
@@ -17,6 +21,9 @@ import {
 } from '../../lib/editor/rich-editor-theme'
 import RichEditorEntityOverlays from './RichEditorEntityOverlays'
 import RichEditorToolbar from './RichEditorToolbar'
+import { chapterCaretContext, chapterQuotePlacement, CHAPTER_CARET_CONTEXT_LENGTH, type ChapterEditorHistoryAction,
+  type ChapterEditorPositionTarget, type ChapterEditorSurfaceState, type MountedChapterInsertion, type MountedChapterPosition,
+  type MountedChapterReplacement } from '../../lib/editor/mounted-chapter-editor'
 
 export interface RichEditorHandle {
   /** 在光标位置插入 HTML 内容（若有选区则替换选区） */
@@ -43,6 +50,12 @@ export interface RichEditorHandle {
   focus: () => void
   /** 获取底层 editor 实例（高级用法） */
   getEditor: () => Editor | null
+  readSurfaceState: () => ChapterEditorSurfaceState | null
+  applyHistory: (action: ChapterEditorHistoryAction) => boolean
+  prepareReplacement: (text: string, signal: AbortSignal) => MountedChapterReplacement | null
+  prepareInsertion: (text: string, signal: AbortSignal) => MountedChapterInsertion | null
+  preparePosition: (target: ChapterEditorPositionTarget, signal: AbortSignal) => MountedChapterPosition | null
+  prepareFormat: (format: ChapterEditorFormat, signal: AbortSignal) => ReturnType<typeof prepareRichEditorFormat>
 }
 
 interface Props {
@@ -62,6 +75,45 @@ interface Props {
   entityReferences?: readonly EditorEntityReference[]
   /** 工具栏与正文之间的内容（例如章节标题）；用于让格式工具栏固定在最上方 */
   contentHeader?: ReactNode
+}
+
+function readRichTextCaret({ doc, selection }: EditorState) {
+  if (!(selection instanceof TextSelection) || !selection.empty || !selection.$from.parent.inlineContent) return null
+  const { from, $from } = selection
+  return chapterCaretContext(
+    doc.textBetween(Math.max($from.start(), from - CHAPTER_CARET_CONTEXT_LENGTH), from, '', '\uFFFC'),
+    doc.textBetween(from, Math.min($from.end(), from + CHAPTER_CARET_CONTEXT_LENGTH), '', '\uFFFC'),
+  )
+}
+
+function prepareRichTextPosition(editor: Editor | null, target: ChapterEditorPositionTarget,
+  signal: AbortSignal): MountedChapterPosition | null {
+  if (signal.aborted || !editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+  const { doc, selection: previous } = editor.state
+  let quote: MountedChapterPosition['quote']
+  let selection: Selection | null
+  if (target.kind === 'quote') {
+    const range = findRichEditorQuoteRangeV1(doc, target)
+    const { anchor, head } = chapterQuotePlacement(range, target.placement)
+    quote = range.quote
+    selection = TextSelection.create(doc, anchor, head)
+  } else if (target.placement === 'select') {
+    selection = new AllSelection(doc)
+  } else {
+    const start = target.placement === 'start'
+    selection = Selection.findFrom(doc.resolve(start ? 0 : doc.content.size), start ? 1 : -1, true)
+  }
+  if (!selection) return null
+  const confirmed = selection
+  return { anchor: confirmed.anchor, head: confirmed.head, quote,
+    apply() {
+      if (signal.aborted || editor.isDestroyed || !editor.isEditable || editor.view.composing) return false
+      const current = editor.state
+      if (current.doc !== doc || !current.selection.eq(previous)) return false
+      editor.view.dispatch(current.tr.setSelection(confirmed).setMeta('addToHistory', false).scrollIntoView())
+      editor.view.focus()
+      return editor.state.selection.eq(confirmed)
+    } }
 }
 
 /**
@@ -92,14 +144,17 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
 
   // 全局排版偏好(字体/字号/行距/段距):跨章保持、刷新不丢、不写进正文、不移动光标/滚动。
   const [typography, setTypography] = useState<EditorTypography>(loadEditorTypography)
-  useEffect(() => { applyEditorTypography(loadEditorTypography()) }, [])
-  const setTypo = (patch: Partial<EditorTypography>) => {
-    setTypography(prev => {
-      const next = { ...prev, ...patch }
-      saveEditorTypography(next)
-      return next
-    })
-  }
+  useEffect(() => {
+    const refresh = () => {
+      const actual = loadEditorTypography()
+      applyEditorTypography(actual)
+      setTypography(actual)
+    }
+    const unsubscribe = subscribeEditorTypography(refresh)
+    refresh()
+    return unsubscribe
+  }, [])
+  const setTypo = (patch: Partial<EditorTypography>) => saveEditorTypography({ ...loadEditorTypography(), ...patch })
 
   const updatePendingTextStyle = (patch: PendingTextStyle) => {
     const next: PendingTextStyle = {
@@ -345,11 +400,7 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
       },
       previewRangeReplacement: (from, to, text) => {
         if (!editor || editor.isDestroyed || from < 1 || to <= from || to > editor.state.doc.content.size) return null
-        const transaction = editor.captureTransaction(() => {
-          editor.commands.insertContentAt({ from, to }, text, { updateSelection: false })
-        })
-        if (!transaction) return null
-        return getHTMLFromFragment(transaction.doc.content, editor.schema)
+        return previewSelectionEditReplacementV1({ from, to, text: editor.state.doc.textBetween(from, to, '\n'), sourceHtml: editor.getHTML() }, text)
       },
       getSelectedText: () => {
         if (!editor || editor.isDestroyed) return ''
@@ -369,6 +420,56 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
         editor.commands.focus()
       },
       getEditor: () => editor && !editor.isDestroyed ? editor : null,
+      readSurfaceState: () => {
+        if (!editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+        const state = editor.state
+        const { anchor, head, from, to, empty } = state.selection
+        const text = empty ? '' : state.doc.textBetween(from, to, '\n')
+        const range = text ? TextSelection.between(state.doc.resolve(from), state.doc.resolve(to)) : null
+        const selection = range && !range.empty && range.$from.parent.inlineContent && range.$to.parent.inlineContent
+          && state.doc.textBetween(range.from, range.to, '\n') === text ? { from: range.from, to: range.to, text } : null
+        return { instance: editor, document: state.doc, mode: 'richtext', html: editor.getHTML(), ranges: [{ anchor, head }],
+          selection, caret: readRichTextCaret(state), undoDepth: undoDepth(state), redoDepth: redoDepth(state) }
+      },
+      applyHistory: action => Boolean(editor && !editor.isDestroyed && editor.isEditable && !editor.view.composing && editor.commands[action]()),
+      prepareFormat: (format, signal) => editor ? prepareRichEditorFormat(editor, format, signal) : null,
+      preparePosition: (target, signal) => prepareRichTextPosition(editor, target, signal),
+      prepareReplacement: (text, signal) => {
+        if (!editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+        const { state } = editor
+        const { selection } = state
+        if (!(selection instanceof TextSelection) || selection.empty) return null
+        const { from, to } = selection
+        const selected = { from, to, text: state.doc.textBetween(from, to, '\n') }
+        const transaction = replaceEditorRangeTextV1(state.tr, selected, text)
+        return {
+          html: getHTMLFromFragment(transaction.doc.content, editor.schema),
+          apply() {
+            if (signal.aborted || editor.isDestroyed || !editor.isEditable || editor.view.composing || editor.state !== state) return false
+            editor.view.dispatch(closeHistory(transaction))
+            editor.view.dispatch(closeHistory(editor.state.tr))
+            return true
+          },
+        }
+      },
+      prepareInsertion: (text, signal) => {
+        if (signal.aborted || !editor || editor.isDestroyed || !editor.isEditable || editor.view.composing) return null
+        const { doc, selection, storedMarks } = editor.state
+        if (!readRichTextCaret(editor.state)) return null
+        const marks = storedMarks ?? selection.$from.marks()
+        return {
+          apply() {
+            if (signal.aborted || editor.isDestroyed || !editor.isEditable || editor.view.composing) return false
+            const current = editor.state
+            if (current.doc !== doc || !current.selection.eq(selection)
+              || !Mark.sameSet(marks, current.storedMarks ?? current.selection.$from.marks())) return false
+            editor.view.dispatch(closeHistory(editor.state.tr))
+            if (!editor.view.pasteText(text) || editor.state.doc.eq(doc)) return false
+            editor.view.dispatch(closeHistory(editor.state.tr))
+            return true
+          },
+        }
+      },
     }),
     [editor],
   )
@@ -420,33 +521,23 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
   const applyTextColor = (color: string) => {
     updatePendingTextStyle({ color })
 
-    if (hasSavedRange) {
-      startInlineCommand().setColor(color).run()
-      return
-    }
-
-    startInlineCommand().setColor(color).run()
+    addRichEditorFormat(startInlineCommand(), { kind: 'text-color', color }).run()
   }
 
   const clearTextColor = () => {
-    if (hasSavedRange) {
-      startInlineCommand().unsetColor().run()
-      return
-    }
-
-    updatePendingTextStyle({ color: undefined })
-    startInlineCommand().unsetColor().run()
+    if (!hasSavedRange) updatePendingTextStyle({ color: undefined })
+    addRichEditorFormat(startInlineCommand(), { kind: 'text-color', color: null }).run()
   }
 
   const setTextBackgroundColor = (color: string) => {
     if (color === '#00000000') {
       updatePendingTextStyle({ backgroundColor: undefined })
-      startInlineCommand().unsetBackgroundColor().run()
+      addRichEditorFormat(startInlineCommand(), { kind: 'background-color', color: null }).run()
       return
     }
 
     updatePendingTextStyle({ backgroundColor: color })
-    startInlineCommand().setBackgroundColor(color).run()
+    addRichEditorFormat(startInlineCommand(), { kind: 'background-color', color }).run()
   }
 
   return (
@@ -477,15 +568,15 @@ const RichEditor = forwardRef<RichEditorHandle, Props>(function RichEditor(
           onTextColorChange={applyTextColor}
           onClearTextColor={clearTextColor}
           onBackgroundColorChange={setTextBackgroundColor}
-          onBold={() => startInlineCommand().toggleBold().run()}
-          onItalic={() => startInlineCommand().toggleItalic().run()}
-          onStrike={() => startInlineCommand().toggleStrike().run()}
-          onHeading2={() => startInlineCommand().toggleHeading({ level: 2 }).run()}
-          onHeading3={() => startInlineCommand().toggleHeading({ level: 3 }).run()}
-          onBulletList={() => startInlineCommand().toggleBulletList().run()}
-          onOrderedList={() => startInlineCommand().toggleOrderedList().run()}
-          onBlockquote={() => startInlineCommand().toggleBlockquote().run()}
-          onHorizontalRule={() => startInlineCommand().setHorizontalRule().run()}
+          onBold={() => addRichEditorFormat(startInlineCommand(), { kind: 'bold' }).run()}
+          onItalic={() => addRichEditorFormat(startInlineCommand(), { kind: 'italic' }).run()}
+          onStrike={() => addRichEditorFormat(startInlineCommand(), { kind: 'strike' }).run()}
+          onHeading2={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 2 }).run()}
+          onHeading3={() => addRichEditorFormat(startInlineCommand(), { kind: 'heading', level: 3 }).run()}
+          onBulletList={() => addRichEditorFormat(startInlineCommand(), { kind: 'bullet-list' }).run()}
+          onOrderedList={() => addRichEditorFormat(startInlineCommand(), { kind: 'ordered-list' }).run()}
+          onBlockquote={() => addRichEditorFormat(startInlineCommand(), { kind: 'blockquote' }).run()}
+          onHorizontalRule={() => addRichEditorFormat(startInlineCommand(), { kind: 'horizontal-rule' }).run()}
           onUndo={() => editor.chain().focus().undo().run()}
           onRedo={() => editor.chain().focus().redo().run()}
         />

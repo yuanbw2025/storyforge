@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 /**
  * NS-6 · 全闭环 — 正文修改的 stale 传播 + 影响分析。
  *
@@ -16,34 +16,58 @@ import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-
 import {
   assertRecordInScope,
   readOwnedRows,
+  readOwnedRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScopeLike,
+  scopeTransactionTables,
   type WorkspaceScopeLike,
 } from '../workspace/scope'
-import type { Chapter, OutlineNode } from '../types'
+import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
 
-/**
- * 正文改动后传播 stale：源自该章、证据已失效的【已确认】事实标记 stale（待作者重新确认）。
- * 不删事实、不动 locked、不碰候选/已否决。
- */
-export async function propagateChapterEditStale(scopeInput: WorkspaceScopeLike, chapterId: number): Promise<{ demotedFacts: number }> {
-  const scope = await resolveScopeLike(scopeInput)
-  const chapter = await db.chapters.get(chapterId)
-  if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
+async function readInvalidatedChapterEvidence(scope: WorkspaceScope, chapterId: number, transaction?: Transaction) {
+  const chapter = await (transaction ? transaction.table<Chapter, number>(db.chapters.name) : db.chapters).get(chapterId)
+  if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) {
     throw new Error('来源章节不存在或不属于当前作品')
   }
-  const content = normalizeChapterText(chapter?.content || '')
-  const facts = (await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' }))
-    .filter(f => f.sourceChapterId === chapterId && f.status === 'confirmed' && !f.locked)
-  let demoted = 0
-  for (const f of facts) {
-    // 证据引文已不在新正文 → 该确认事实失去依据，标记 stale 待复核
-    if (f.sourceQuote && !content.includes(f.sourceQuote) && f.id != null) {
-      await db.temporalFacts.update(f.id, { status: 'stale', updatedAt: Date.now() })
-      demoted++
-    }
+  const content = normalizeChapterText(chapter.content || '')
+  const owned = transaction ? await readOwnedRowsInTransactionV1<TemporalFact>(transaction, scope, 'temporalFacts', { owner: 'work' })
+    : await readOwnedRows<TemporalFact>(scope, 'temporalFacts', { owner: 'work' })
+  const facts = owned.flatMap(fact =>
+    fact.id != null && fact.sourceChapterId === chapterId && fact.status === 'confirmed' && !fact.locked &&
+    fact.sourceQuote && !content.includes(fact.sourceQuote) ? [{ ...fact, id: fact.id }] : []).sort((a, b) => a.id - b.id)
+  return { chapter, facts }
+}
+
+export async function readInvalidatedChapterEvidenceV1(scopeInput: WorkspaceScopeLike, chapterId: number) {
+  const scope = await resolveReadScopeLike(scopeInput)
+  return db.transaction('r', scopeTransactionTables(db.chapters, db.temporalFacts), () => readInvalidatedChapterEvidence(scope, chapterId))
+}
+
+type ChapterEvidenceInvalidationsV1 = Awaited<ReturnType<typeof readInvalidatedChapterEvidence>>
+type ChapterEvidenceAuthority = {
+  assertCurrent: (impact: ChapterEvidenceInvalidationsV1) => Promise<void>
+  record: (changedFactIds: number[]) => Promise<void>
+}
+
+/** Mark confirmed facts whose chapter evidence vanished as stale. Locked facts and other statuses are untouched. */
+export async function propagateChapterEditStale(scopeInput: WorkspaceScopeLike, chapterId: number, authority?: ChapterEvidenceAuthority) {
+  const scope = await resolveScopeLike(scopeInput)
+  return db.transaction('rw', scopeTransactionTables(db.chapters, db.temporalFacts, ...(authority ? [db.snapshots] : [])),
+    transaction => propagateChapterEditStaleInTransactionV1(scope, chapterId, transaction, authority))
+}
+
+export async function propagateChapterEditStaleInTransactionV1(scope: WorkspaceScope, chapterId: number, transaction: Transaction,
+  authority?: ChapterEvidenceAuthority): Promise<{ demotedFacts: number }> {
+  const impact = await Dexie.Promise.resolve(readInvalidatedChapterEvidence(scope, chapterId, transaction))
+  if (authority) await Dexie.Promise.resolve(authority.assertCurrent(impact))
+  const staleIds = impact.facts.map(fact => fact.id)
+  const updatedAt = Date.now()
+  const facts = transaction.table<TemporalFact, number>(db.temporalFacts.name)
+  for (const id of staleIds) {
+    if (await facts.update(id, { status: 'stale', updatedAt }) !== 1) throw new Error('原事实已改变，无法保存失效标记。')
   }
-  return { demotedFacts: demoted }
+  if (authority) await Dexie.Promise.resolve(authority.record(staleIds))
+  return { demotedFacts: staleIds.length }
 }
 
 export interface EditImpact {

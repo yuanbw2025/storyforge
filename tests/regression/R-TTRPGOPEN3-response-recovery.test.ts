@@ -185,6 +185,36 @@ describe('R-TTRPGOPEN3 paid-response materialization recovery without transport'
     expect(transport.calls).toBe(1)
   })
 
+  it('MCP recovers only the selected seat’s listed response and never reissues it', async () => {
+    const { input, runAI, transport } = await setup()
+    interruptAt('finished-call')
+    await expect(executeTtrpgOpenIntentRequestV1({ ...input, runAI })).rejects.toThrow(interrupted)
+    vi.restoreAllMocks()
+    const { prepareMcpTableRepair, applyMcpTableRepair } = await import('../../src/lib/storyforge-mcp/ttrpg-table-recovery')
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { resolveWorkspaceOwnership } = await import('../../src/lib/workspace/ownership')
+    const { saveTtrpgOpenPreviewEnabledV1 } = await import('../../src/lib/ttrpg/open-preview-preferences')
+    const { listMcpTtrpgOpenSeats } = await import('../../src/lib/storyforge-mcp/ttrpg-open')
+    saveTtrpgOpenPreviewEnabledV1(true)
+    try {
+      const { sessionId, scope, runId, viewerKey } = input
+      const owner = await resolveWorkspaceOwnership(scope.projectId)
+      const auth = { ...await prepareMcpGrant('workspace-author', scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 60_000 }
+      const { baseSequence, baseStateHash } = await listMcpTtrpgOpenSeats(owner, sessionId)
+      const args = { sessionId, baseSequence, baseStateHash, viewerKey, role: 'player' as const, requestKey: 'response-rescue',
+        repair: { kind: 'response' as const, runId, nativeRequestKey: input.requestKey } }
+      await expect(prepareMcpTableRepair(owner, { ...args, repair: { ...args.repair, runId: runId + 1 } })).rejects.toThrow()
+      const { review } = await prepareMcpTableRepair(owner, args)
+      const result = await applyMcpTableRepair(owner, auth, args, review)
+      expect(result.candidateHash).toMatch(/^[a-f0-9]{64}$/)
+      const restored = await readTtrpgOpenTableV1(input)
+      expect(restored.player!.candidateRecoveries).toEqual([])
+      expect(restored.player!.candidates).toHaveLength(1)
+      await expect(prepareMcpTableRepair(owner, args)).rejects.toThrow()
+      expect(transport.calls).toBe(1)
+    } finally { saveTtrpgOpenPreviewEnabledV1(false) }
+  })
+
   it('rejects two different retained candidates instead of selecting or rewriting either', async () => {
     const { input, runAI } = await setup()
     interruptAt('candidate-artifact')

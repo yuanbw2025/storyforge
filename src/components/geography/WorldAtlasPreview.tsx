@@ -4,30 +4,41 @@ import {
   type AtlasLayers,
 } from '../../lib/world-map/atlas/layers'
 import { createPortal } from 'react-dom'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { generateMap, type MapGenConfig } from '../../lib/world-map/engine'
-import {
-  geometryFromMap,
-  parseAtlasReference,
-  type AtlasGeometry,
-} from '../../lib/world-map/atlas/geometry'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { MapGenConfig } from '../../lib/world-map/engine'
+import type { AtlasGeometry } from '../../lib/world-map/atlas/geometry'
 import { inspectCityPlacement } from '../../lib/world-map/atlas/inspect'
 import { loadAtlasSymbols, type AtlasSymbolStyle } from '../../lib/world-map/atlas/symbols'
 import { resolveAtlasStyle, type AtlasViewStyle } from '../../lib/world-map/atlas/view-style'
-import { drawLabels, drawTerrain } from '../../lib/world-map/atlas/paint'
+import { drawLabels } from '../../lib/world-map/atlas/paint'
 import AtlasPaintControls from './AtlasPaintControls'
-import { drawEnhancedAtlas } from '../../lib/world-map/atlas/enhance'
+import { renderAtlasViewTerrain, resolveAtlasViewGeometry } from '../../lib/world-map/atlas/view-render'
+import { readAtlasReferenceFileV1 } from '../../lib/world-map/atlas/reference'
 import type { AtlasPaintPreview } from '../../lib/world-map/atlas/paint-preview'
+import { createAtlasPng } from '../../lib/world-map/png-export'
+import type { AtlasPaintNode } from '../../lib/authoring/atlas-paint-session'
+import type { RegisterMapRenderer } from '../../lib/world-map/mounted-map-view'
 
 interface Props {
   config: MapGenConfig
   onReference?: (reference: AtlasGeometry) => Promise<void>
   navigation?: ReactNode
-  ownerKey?: string
+  paintNode?: AtlasPaintNode
+  registerRenderer?: RegisterMapRenderer
 }
 
-export default function WorldAtlasPreview({ config, onReference, navigation, ownerKey }: Props) {
+const FEATURE_LAYER_KINDS: Partial<Record<keyof AtlasLayers, readonly string[]>> = {
+  borders: ['border'], provinces: ['province'], fortresses: ['fortress'],
+  coastlines: ['land', 'water'], passages: ['passage'], rifts: ['rift'], waterBodies: ['water'],
+  mountains: ['ridge'], forests: ['wood'], rivers: ['river'], roads: ['road', 'seaRoute'],
+  walls: ['wall'], stateLabels: ['region'], burgIcons: ['city', 'fortress', 'landmark'],
+  burgLabels: ['city', 'fortress', 'landmark', 'sea', 'water', 'river', 'ridge', 'wall', 'passage', 'rift'],
+}
+
+export default function WorldAtlasPreview({ config, onReference, navigation, paintNode, registerRenderer }: Props) {
+  const ownerKey = paintNode?.ownerKey
   const viewport = useRef<HTMLCanvasElement>(null)
+  const viewIdentity = useRef({})
   const [expanded, setExpanded] = useState(
     Boolean(onReference) && new URLSearchParams(location.search).get('view') === 'map',
   )
@@ -81,12 +92,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
   }, [symbolStyle, usesSymbols])
   const result = useMemo(() => {
     try {
-      const geometry = reference
-        ? parseAtlasReference(reference)
-        : config.atlasDraft
-          ? parseAtlasReference(config.atlasDraft)
-          : geometryFromMap(generateMap(config))
-      return { geometry }
+      return { geometry: resolveAtlasViewGeometry(config, Boolean(reference)) }
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) }
     }
@@ -98,54 +104,56 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     setPainted(image ? { key: geometryKey, image, art } : undefined)
   }, [geometryKey])
   const terrain = useMemo(
-    () => (geometry ? painted && paintedState?.art?.version === 2
-      ? drawEnhancedAtlas(geometry, config.seed || 'atlas', painted, viewStyle, layers, sheet)
-      : drawTerrain(geometry, config.seed || 'atlas', sheet, layers, painted, viewStyle) : undefined),
+    () => geometry && renderAtlasViewTerrain({
+      geometry, seed: config.seed || 'atlas', style: viewStyle, layers, symbols: sheet,
+      artwork: painted && { image: painted, version: paintedState?.art?.version },
+    }),
     [geometry, config.seed, sheet, layers, viewStyle, painted, paintedState?.art],
   )
   const kmPerPixel =
     config.kmPerPixel ??
     (config.mapWidthKm && geometry ? config.mapWidthKm / geometry.width : undefined)
-  const hasLayer = (key: keyof AtlasLayers) => {
-    const kinds: Partial<Record<keyof AtlasLayers, string[]>> = {
-      borders: ['border'], provinces: ['province'], fortresses: ['fortress'],
-      coastlines: ['land', 'water'], passages: ['passage'], rifts: ['rift'], waterBodies: ['water'],
-      mountains: ['ridge'], forests: ['wood'], rivers: ['river'], roads: ['road', 'seaRoute'],
-      walls: ['wall'], stateLabels: ['region'], burgIcons: ['city', 'fortress', 'landmark'],
-      burgLabels: ['city', 'fortress', 'landmark', 'sea', 'water', 'river', 'ridge', 'wall', 'passage', 'rift'],
-    }
-    const accepted = kinds[key]
-    return !accepted || Boolean(geometry?.features.some((f) => accepted.includes(f.kind)))
+  const layerAvailability = (key: keyof AtlasLayers) => {
+    const accepted = FEATURE_LAYER_KINDS[key]
+    const baked = !!painted && paintedState?.art?.version !== 2 && ['terrain', 'mountains', 'forests', 'waterBodies'].includes(key)
+    const available = !baked && (!accepted || Boolean(geometry?.features.some(feature => accepted.includes(feature.kind))))
+      && (key !== 'scaleBar' || Boolean(kmPerPixel) && !geometry?.features.some(feature => feature.kind === 'realm'))
+    return { available, baked }
   }
   const offshore = useMemo(() => (geometry ? inspectCityPlacement(geometry) : []), [geometry])
-  const fit = () => {
+  const fit = useCallback(() => {
     camera.current = { zoom: 1, x: 0, y: 0 }
     redraw((n) => n + 1)
-  }
+  }, [])
+  const panBy = useCallback((x: number, y: number) => {
+    camera.current.x += x
+    camera.current.y += y
+    redraw((n) => n + 1)
+  }, [])
+  const zoomAt = useCallback((amount: number, x: number, y: number) => {
+    const cam = camera.current, old = cam.zoom
+    cam.zoom = Math.max(1, Math.min(8, old * amount))
+    cam.x = ((cam.x - x) * cam.zoom) / old + x
+    cam.y = ((cam.y - y) * cam.zoom) / old + y
+    if (cam.zoom === 1) { cam.x = 0; cam.y = 0 }
+    redraw((n) => n + 1)
+  }, [])
+  const zoom = useCallback((direction: 'in' | 'out') => zoomAt(direction === 'in' ? 1.25 : 0.8, 0, 0), [zoomAt])
+  const wheelZoomAt = useCallback((direction: 'in' | 'out', x: number, y: number) => {
+    zoomAt(direction === 'in' ? 1.22 : 1 / 1.22, x, y)
+  }, [zoomAt])
   useEffect(() => {
     fit()
-  }, [geometry])
+  }, [fit, geometry])
   useEffect(() => {
     const el = viewport.current
     if (!el || !geometry) return
     const size = () => Math.min(el.clientWidth / geometry.width, el.clientHeight / geometry.height)
-    function zoomAt(amount: number, x: number, y: number) {
-      const cam = camera.current,
-        old = cam.zoom
-      cam.zoom = Math.max(1, Math.min(8, old * amount))
-      cam.x = ((cam.x - x) * cam.zoom) / old + x
-      cam.y = ((cam.y - y) * cam.zoom) / old + y
-      if (cam.zoom === 1) {
-        cam.x = 0
-        cam.y = 0
-      }
-      redraw((n) => n + 1)
-    }
     const wheel = (e: WheelEvent) => {
       e.preventDefault()
       const b = el.getBoundingClientRect()
-      zoomAt(
-        e.deltaY < 0 ? 1.22 : 1 / 1.22,
+      wheelZoomAt(
+        e.deltaY < 0 ? 'in' : 'out',
         e.clientX - b.left - b.width / 2,
         e.clientY - b.top - b.height / 2,
       )
@@ -155,22 +163,19 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     }
     const move = (e: PointerEvent) => {
       if (!el.hasPointerCapture(e.pointerId)) return
-      camera.current.x += e.movementX
-      camera.current.y += e.movementY
-      redraw((n) => n + 1)
+      panBy(e.movementX, e.movementY)
     }
     const key = (e: KeyboardEvent) => {
       if (['+', '=', '-', 'Home'].includes(e.key)) {
         e.preventDefault()
         if (e.key === 'Home') fit()
-        else zoomAt(e.key === '-' ? 0.8 : 1.25, 0, 0)
+        else zoom(e.key === '-' ? 'out' : 'in')
       }
       if (e.key.startsWith('Arrow')) {
         e.preventDefault()
         const step = geometry.width * size() * 0.12
-        camera.current.x += e.key === 'ArrowLeft' ? step : e.key === 'ArrowRight' ? -step : 0
-        camera.current.y += e.key === 'ArrowUp' ? step : e.key === 'ArrowDown' ? -step : 0
-        redraw((n) => n + 1)
+        panBy(e.key === 'ArrowLeft' ? step : e.key === 'ArrowRight' ? -step : 0,
+          e.key === 'ArrowUp' ? step : e.key === 'ArrowDown' ? -step : 0)
       }
     }
     const observer = new ResizeObserver(() => redraw((n) => n + 1))
@@ -186,7 +191,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
       el.removeEventListener('pointermove', move)
       el.removeEventListener('keydown', key)
     }
-  }, [geometry, expanded])
+  }, [geometry, expanded, fit, panBy, zoom, wheelZoomAt])
   useEffect(() => {
     const el = viewport.current
     if (!el || !geometry || !terrain) return
@@ -211,26 +216,77 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
     drawLabels(c, geometry, cam.zoom, !!sheet, { layers, sheet: viewStyle === 'painted' && !painted ? undefined : sheet, kmPerPixel, screenScale: k, textScale,
       style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
   }, [geometry, terrain, revision, layers, sheet, expanded, kmPerPixel, textScale, viewStyle, painted])
+  const exportPng = () => {
+    if (!terrain || !geometry) return undefined
+    return createAtlasPng({
+      terrain, geometry, style: viewStyle, layers, kmPerPixel, textScale, sheet,
+      mapName: config.mapName, symbols: viewStyle === 'painted' && !painted ? undefined : sheet,
+    })
+  }
   const exportMap = () => {
-    if (!terrain || !geometry) return
-    const out = document.createElement('canvas')
-    out.width = terrain.width
-    out.height = terrain.height
-    const c = out.getContext('2d')!
-    c.drawImage(terrain, 0, 0)
-    c.scale(out.width / geometry.width, out.height / geometry.height)
-    drawLabels(c, geometry, 1, !!sheet, { layers, sheet: viewStyle === 'painted' && !painted ? undefined : sheet, kmPerPixel, fullDetail: true, screenScale: 1, textScale,
-      style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
-    out.toBlob((blob) => {
-      if (!blob) return
+    void exportPng()?.then(({ blob, filename }) => {
       const url = URL.createObjectURL(blob),
         a = document.createElement('a')
       a.href = url
-      a.download = (config.mapName || '世界') + '-' + ({ sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }[viewStyle]) + '.png'
+      a.download = filename
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    })
+    }).catch(() => setError('无法导出地图 PNG。'))
   }
+  const changeStyle = (style: AtlasViewStyle, remember: boolean) => {
+    setViewStyle(style)
+    if (remember) try { localStorage.setItem('storyforge-atlas-art', style) } catch { /* View-only preference. */ }
+  }
+  const changeSymbols = (style: AtlasSymbolStyle, remember: boolean) => {
+    if (style !== symbolStyle) setSheet(undefined)
+    setSymbolStyle(style)
+    if (remember) try { localStorage.setItem('storyforge-atlas-symbols', style) } catch { /* View-only preference. */ }
+  }
+  const changeLayer = (key: keyof AtlasLayers, visible: boolean) => setLayers(prev => ({ ...prev, [key]: visible }))
+
+  useLayoutEffect(() => {
+    if (!registerRenderer) return
+    const ready = Boolean(terrain && geometry && !loading)
+    const availableLayers = (Object.keys(ATLAS_LAYER_LABELS) as (keyof AtlasLayers)[]).filter(key => layerAvailability(key).available)
+    return registerRenderer({
+      identity: viewIdentity.current,
+      source: terrain,
+      read() {
+        const bounds = viewport.current?.getBoundingClientRect()
+        return { kind: 'atlas', ready, style: viewStyle, layers, availableLayers, panels: { layers: showLayers, expanded },
+          geometry: reference ? 'saved-reference' : 'automatic', hasReference: Boolean(config.atlasReference), symbols: symbolStyle,
+          symbolsLoaded: Boolean(sheet), artworkVisible: Boolean(painted), textScale,
+          viewport: { ...camera.current, width: bounds?.width ?? 0, height: bounds?.height ?? 0 } }
+      },
+      prepare(change) {
+        if (!ready) return
+        switch (change.action) {
+          case 'zoom': return () => zoom(change.direction)
+          case 'zoom-at': {
+            const bounds = viewport.current?.getBoundingClientRect()
+            if (!bounds?.width || !bounds.height) return
+            return () => wheelZoomAt(change.direction, (change.anchorX - 0.5) * bounds.width, (change.anchorY - 0.5) * bounds.height)
+          }
+          case 'pan': return () => panBy(change.x, change.y)
+          case 'fit': return fit
+          case 'style': {
+            const { style } = change
+            if (style === 'sketch' || style === 'illustrated' || style === 'painted') return () => changeStyle(style, false)
+            break
+          }
+          case 'layer': return availableLayers.includes(change.layer) ? () => changeLayer(change.layer, change.visible) : undefined
+          case 'atlas-geometry': return config.atlasReference ? () => setAuto(change.geometry === 'automatic') : undefined
+          case 'atlas-symbols': return viewStyle === 'illustrated' ? () => changeSymbols(change.symbols, false) : undefined
+          case 'atlas-text-scale': return () => setTextScale(change.scale)
+          case 'panel':
+            if (change.panel === 'layers') return () => setShowLayers(change.open)
+            if (change.panel === 'expanded') return () => setExpanded(change.open)
+        }
+      },
+      exportPng: () => ready ? exportPng() : undefined,
+      readOffshoreLocations: () => ready ? offshore : undefined,
+    })
+  })
   const panel = (
     <div
       className={
@@ -246,11 +302,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
         <label className="flex items-center gap-2">
           <span>画风</span>
           <select aria-label="地图画风" className="bg-bg-base border border-border rounded px-2 py-1"
-            value={viewStyle} onChange={(event) => {
-              const style = event.target.value as AtlasViewStyle
-              setViewStyle(style)
-              try { localStorage.setItem('storyforge-atlas-art', style) } catch { /* View-only preference. */ }
-            }}>
+            value={viewStyle} onChange={event => changeStyle(event.target.value as AtlasViewStyle, true)}>
             <option value="sketch">简笔地图</option>
             <option value="illustrated">绘本地图</option>
             <option value="painted">连续绘画</option>
@@ -258,11 +310,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
         </label>
         {viewStyle === 'illustrated' && <label className="flex items-center gap-2">山林素材
           <select aria-label="绘本山林素材" className="bg-bg-base border border-border rounded px-2 py-1"
-            value={symbolStyle} onChange={event => {
-              const style = event.target.value as AtlasSymbolStyle
-              setSymbolStyle(style)
-              try { localStorage.setItem('storyforge-atlas-symbols', style) } catch { /* View-only preference. */ }
-            }}>
+            value={symbolStyle} onChange={event => changeSymbols(event.target.value as AtlasSymbolStyle, true)}>
             <option value="watercolor">欧式插画</option><option value="ink">中式插画</option>
           </select>
         </label>}
@@ -302,18 +350,14 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
               <legend className="sr-only">地图图层</legend>
               {(Object.entries(ATLAS_LAYER_LABELS) as [keyof AtlasLayers, string][]).map(
                 ([key, label]) => {
-                  const baked = !!painted && paintedState?.art?.version !== 2 && ['terrain', 'mountains', 'forests', 'waterBodies'].includes(key)
-                  const available = !baked &&
-                    hasLayer(key) &&
-                    (key !== 'scaleBar' ||
-                      (Boolean(kmPerPixel) && !geometry?.features.some((f) => f.kind === 'realm')))
+                  const { available, baked } = layerAvailability(key)
                   return (
                     <label key={key} className="flex items-center gap-2 py-1.5">
                       <input
                         type="checkbox"
                         checked={baked || (available && layers[key])}
                         disabled={!available}
-                        onChange={() => setLayers((prev) => ({ ...prev, [key]: !prev[key] }))}
+                        onChange={event => changeLayer(key, event.target.checked)}
                       />
                       <span>{label}</span>
                       {!available && (
@@ -328,7 +372,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
             </fieldset>
           )}
         </div>
-        <button onClick={() => setExpanded((v) => !v)}>
+        <button aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
           {expanded ? (onReference ? '返回工作台' : '收起地图') : '展开地图'}
         </button>
         <button onClick={exportMap} disabled={!terrain}>
@@ -349,8 +393,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
                 setLoading(true)
                 setError('')
                 try {
-                  if (file.size > 2_000_000) throw Error('参考布局文件超过 2 MB。')
-                  const ref = parseAtlasReference(JSON.parse(await file.text()))
+                  const ref = await readAtlasReferenceFileV1(file)
                   await onReference(ref)
                   setAuto(false)
                 } catch (cause) {
@@ -363,7 +406,8 @@ export default function WorldAtlasPreview({ config, onReference, navigation, own
           </label>
         )}
       </div>
-      {geometry && <AtlasPaintControls geometry={geometry} style={viewStyle} symbols={symbolStyle} ownerKey={ownerKey}
+      {geometry && <AtlasPaintControls geometry={geometry} style={viewStyle} symbols={symbolStyle} paintNode={paintNode}
+        geometryMode={reference ? 'saved-reference' : 'automatic'}
         seed={config.seed || 'atlas'} sheet={sheet} onChange={handlePaintedChange} />}
       {(error || result.error) && <p role="alert">{error || result.error}</p>}
       <canvas

@@ -32,7 +32,10 @@ function portable<T extends Record<string, any>>(row: T): Record<string, unknown
   return structuredClone(body)
 }
 
-export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope; episodeNumbers: number[]; providers: MotionDramaProviderTargetV1[]; tier: MotionDramaPromptPackMaturityV1; expectedProductionRevision: number; label?: string }): Promise<CreationReleaseV1 & { id: number }> {
+type MotionDramaReleaseRequest = { scope: WorkspaceScope; episodeNumbers: number[]; providers: MotionDramaProviderTargetV1[];
+  tier: MotionDramaPromptPackMaturityV1; expectedProductionRevision: number; label?: string }
+
+async function prepareMotionDramaReleaseV1(input: MotionDramaReleaseRequest) {
   const roots = await requireMotionDramaRootsV1(input.scope, true)
   const episodeNumbers = [...new Set(input.episodeNumbers)].sort((a, b) => a - b)
   const providers = [...new Set(input.providers)]
@@ -80,12 +83,37 @@ export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope
   assertMotionDramaReleaseManifestV1(manifest, roots.work.code)
   const manifestJson = canonicalStringify(manifest); const contentHash = await hashCanonicalValue(manifest)
   const guard = canonicalStringify({ productionRevision: roots.production.revision, episodes: episodes.map(row => [row.stableKey, row.revision]), scenes: scenes.map(row => [row.stableKey, row.revision]), shots: shots.map(row => [row.stableKey, row.revision]), packs: latestPacks.map(row => [row.id, row.contentHash]), versions: selectedVersions.map(row => [row.id, row.contentHash]), refs: selectedReferences.map(row => [row.id, row.blobObjectId]) })
-  return db.transaction('rw', scopeTransactionTables(db.motionDramaProductions, db.creationReleases, db.creationReleaseAssets, db.motionDramaEpisodes, db.motionDramaScriptScenes, db.motionDramaShots, db.motionDramaPromptPacks, db.motionDramaAssetVersions, db.motionDramaShotReferences, db.mediaBlobObjects), async () => {
+  const version = (latest?.version ?? 0) + 1
+  const label = input.label?.trim() || `${roots.work.title} 漫剧前期包 v${version}`
+  const previewHash = await hashCanonicalValue({ version, label, guard, parentReleaseId: latest?.id ?? null,
+    manifest: { ...manifest, createdAt: 0, verification: { ...manifest.verification, reviewedAt: 0 } } })
+  return { roots, version, label, previewHash, manifest, guard, episodeNumbers, latestPacks, selectedVersions, selectedReferences,
+    blobRows, latest, createdAt, manifestJson, contentHash }
+}
+
+export async function previewMotionDramaReleaseV1(input: MotionDramaReleaseRequest) {
+  const draft = await prepareMotionDramaReleaseV1(input)
+  return { version: draft.version, label: draft.label, previewHash: draft.previewHash, episodes: draft.episodeNumbers,
+    providers: draft.manifest.releaseScope.providers, tier: draft.manifest.tier, sourceManifestHash: draft.roots.adaptation.activeSourceManifestHash,
+    sceneCount: draft.manifest.scenes.length, shotCount: draft.manifest.shots.length, warnings: draft.manifest.verification.warnings,
+  }
+}
+
+export async function publishMotionDramaReleaseV1(input: MotionDramaReleaseRequest & { expectedPreviewHash?: string;
+  recordRelease?: (release: CreationReleaseV1 & { id: number }) => Promise<void> }): Promise<CreationReleaseV1 & { id: number }> {
+  const { roots, version, label, previewHash, guard, episodeNumbers, latestPacks, selectedVersions, selectedReferences,
+    blobRows, latest, createdAt, manifestJson, contentHash, manifest } = await prepareMotionDramaReleaseV1(input)
+  if (input.expectedPreviewHash !== undefined && input.expectedPreviewHash !== previewHash) throw new Error('[motion-drama-release] 作者确认的发布预览已变化')
+  return db.transaction('rw', scopeTransactionTables(db.motionDramaProductions, db.creationReleases, db.creationReleaseAssets, db.motionDramaEpisodes, db.motionDramaScriptScenes, db.motionDramaShots, db.motionDramaPromptPacks, db.motionDramaAssetVersions, db.motionDramaShotReferences, db.mediaBlobObjects,
+    db.adaptationProjects, ...(input.recordRelease ? [db.snapshots] : [])), async () => {
     const production = await db.motionDramaProductions.get(roots.production.id)
     const currentGuard = canonicalStringify({ productionRevision: production?.revision, episodes: (await db.motionDramaEpisodes.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber)).sortBy('episodeNumber')).map(row => [row.stableKey, row.revision]), scenes: (await db.motionDramaScriptScenes.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber)).sortBy('order')).map(row => [row.stableKey, row.revision]), shots: (await db.motionDramaShots.where('adaptationProjectId').equals(roots.adaptation.id).filter(row => episodeNumbers.includes(row.episodeNumber)).sortBy('order')).map(row => [row.stableKey, row.revision]), packs: latestPacks.map(row => [row.id, row.contentHash]), versions: selectedVersions.map(row => [row.id, row.contentHash]), refs: selectedReferences.map(row => [row.id, row.blobObjectId]) })
-    if (!production || currentGuard !== guard) throw new Error('[motion-drama-release] 发布 CAS 失败：生产内容已变化')
-    const version = (latest?.version ?? 0) + 1
-    const row: CreationReleaseV1 = { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, productKind: 'motion-drama', version, label: input.label?.trim() || `${roots.work.title} 漫剧前期包 v${version}`, parentReleaseId: latest?.id ?? null, sourceRevision: production.revision, manifestJson, contentHash, createdAt }
+    const [currentRoot, currentWork] = await Promise.all([db.adaptationProjects.get(roots.adaptation.id), db.works.get(roots.scope.workId)])
+    if (!production || currentGuard !== guard || currentRoot?.revision !== roots.adaptation.revision
+      || currentRoot.activeSourceManifestHash !== roots.adaptation.activeSourceManifestHash || !currentWork
+      || canonicalStringify(manifest.work) !== canonicalStringify({ code: currentWork.code, title: currentWork.title,
+        description: currentWork.description, genres: currentWork.genres })) throw new Error('[motion-drama-release] 发布 CAS 失败：生产内容已变化')
+    const row: CreationReleaseV1 = { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, productKind: 'motion-drama', version, label, parentReleaseId: latest?.id ?? null, sourceRevision: production.revision, manifestJson, contentHash, createdAt }
     const id = await db.creationReleases.add(row) as number
     const pins: CreationReleaseAssetV1[] = [
       ...selectedVersions.map(versionRow => stampNewRecord(roots.scope, 'creationReleaseAssets', { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, releaseId: id, assetKey: versionRow.stableKey, role: 'motion-subject-reference' as const, pageKey: null, panelKey: null, blobObjectId: versionRow.blobObjectId!, contentHash: blobRows.get(versionRow.blobObjectId!)!.contentHash, referenceAssetKeys: [], createdAt }, { owner: 'work' })),
@@ -93,7 +121,9 @@ export async function publishMotionDramaReleaseV1(input: { scope: WorkspaceScope
     ]
     if (pins.length) await db.creationReleaseAssets.bulkAdd(pins)
     await db.motionDramaProductions.update(production.id!, { currentReleaseId: id, phase: 'release-ready', revision: production.revision + 1, updatedAt: createdAt })
-    return { ...row, id }
+    const release = { ...row, id }
+    await input.recordRelease?.(release)
+    return release
   })
 }
 

@@ -2,7 +2,7 @@ import { APP_BUILD_ID } from '../version'
 import { readRuntimeDiagnosticErrors } from './runtime-errors'
 import { parseFailureSummary, type FailureSummary } from './failure-summary'
 
-export async function buildFailureSummary(): Promise<FailureSummary> {
+export async function buildFailureSummary({ includeLauncher = true }: { includeLauncher?: boolean } = {}): Promise<FailureSummary> {
   const ua = navigator.userAgent
   const platform = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS'
     : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Other'
@@ -11,7 +11,7 @@ export async function buildFailureSummary(): Promise<FailureSummary> {
       : ua.match(/Chrome\/(\d+)/) ? `Chrome ${ua.match(/Chrome\/(\d+)/)![1]}`
         : ua.match(/Version\/(\d+).*Safari/) ? `Safari ${ua.match(/Version\/(\d+).*Safari/)![1]}` : 'Other'
   let launcher: unknown = null
-  if (import.meta.env.MODE === 'portable') {
+  if (includeLauncher && import.meta.env.MODE === 'portable') {
     try {
       const response = await fetch('/storyforge/local-diagnostics/launcher', { cache: 'no-store', signal: AbortSignal.timeout(2_000) })
       if (response.ok) launcher = await response.json()

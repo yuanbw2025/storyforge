@@ -1,6 +1,9 @@
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from './owner-scope'
 import { requireFixedBudgetValueV1 } from '../finite-budget'
-import { chat } from '../../ai/client'
+import Dexie, { type Transaction } from 'dexie'
+import { chat, type ChatResult } from '../../ai/client'
+import { db } from '../../db/schema'
+import { readAgentRunArtifactExactV1, recordAgentRunArtifactV1 } from '../../memory/artifact-store'
 import {
   buildHistoryAgentMessagesV1,
   parseHistoryAgentResultStrictV1,
@@ -16,26 +19,41 @@ import {
 } from '../../history/agent-baseline'
 import { assembleContext } from '../../registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
-import type { AIConfig, ChatMessage } from '../../types'
+import type { AIConfig, ChatMessage, Worldview } from '../../types'
 import { readOwnedRows } from '../../workspace/scope'
 import { createAgentSkillExecutionBindingV1 } from '../execution-binding'
 import { getAgentSkillV1 } from '../skill-registry'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
 import {
+  agentRunScopeTransactionTablesV1,
+  appendAgentRunEventWithSettlementInTransactionV1,
   appendAgentRunEventV1,
   createAgentRunV1,
   readAgentRunV1,
+  readVerifiedAgentRunInTransactionV1,
   staleAgentRunVerificationV1,
+  withAgentRunMutationLockV1,
   type AgentRunSnapshotV1,
 } from './event-store'
+import { parseAgentRunEventV1 } from './event-schema'
 import { canonicalStringify, hashCanonicalValue } from './hash'
 import { createVerificationReceiptV1 } from './verification-receipt'
+import { recordCreationModelRequestV1, recordCreationModelResponseV1, recordUnavailableCreationResponseV1 } from './creation-response-evidence'
 
 export const HISTORY_AGENT_VERIFIER_SET_V1 = 'history-agent-terminal-v1' as const
 export const HISTORY_AGENT_CONTEXT_SOURCE_KEYS_V1 = ['worldview', 'historyAgentBaseline'] as const
 
 type RunAI = (messages: ChatMessage[]) => Promise<string>
+type HistoryCommitAuthorityV1 = (transaction?: Transaction) => Promise<void>
+
+interface HistoryAuthorRunControlV1 {
+  scope: AgentRunOwnerScopeV1
+  runId: number
+  expectedLastSequence?: number
+  assertCommitAuthority?: HistoryCommitAuthorityV1
+  operationFingerprint?: string
+}
 
 export interface HistoryAgentRequestV1 {
   mode: HistoryAgentModeV1
@@ -234,11 +252,24 @@ async function prepareInput(
   }
 }
 
+const approvedSourceHash = (prepared: PreparedHistoryAgentInputV1) => hashCanonicalValue({
+  baselineHash: prepared.baselineHash,
+  contextInputHash: prepared.contextInputHash,
+  promptHash: prepared.promptHash,
+})
+
+export async function previewHistoryAgentSourceV1(scope: AgentRunOwnerScopeV1, request: HistoryAgentRequestV1) {
+  assertRequest(request)
+  const prepared = await prepareInput(scope, request)
+  return { sourceHash: await approvedSourceHash(prepared), sources: prepared.assembled.included, target: prepared.baseline.target }
+}
+
 async function append(
   scope: AgentRunOwnerScopeV1,
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: HistoryCommitAuthorityV1,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -246,6 +277,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -405,6 +437,67 @@ function assertCandidateScope(
   }
 }
 
+function analysisMode(snapshot: AgentRunSnapshotV1): HistoryAgentModeV1 {
+  const bindings = snapshot.contract.executionBindings
+  if (bindings?.length === 1 && snapshot.run.productRuntimeSessionId == null) {
+    for (const mode of ['consult', 'storm'] as const) {
+      if (bindings[0].skillId === skillId(mode) && bindings[0].stepId === stepId(mode)) return mode
+    }
+  }
+  throw new Error('该运行不属于历史考据或风暴。')
+}
+
+export async function readHistoryAgentRunV1(scope: AgentRunOwnerScopeV1, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const mode = analysisMode(snapshot)
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const saved = checkpoint ? await parseState(checkpoint.resumePayload) : null
+  if (saved) assertCandidateScope(scope, snapshot, saved.candidate)
+  const boundCandidate = snapshot.projection.steps[stepId(mode)]?.candidateHash
+  if (boundCandidate && boundCandidate !== saved?.candidate.candidateHash) throw new Error('历史候选记录与运行前缀不一致。')
+  let request = saved?.candidate.request ?? null
+  for (const event of snapshot.events) {
+    if (request || event.type !== 'evidence.artifact.recorded' || event.payload.artifactKind !== 'tool-result' || event.payload.stepId != null) continue
+    const body = JSON.parse(await readAgentRunArtifactExactV1({
+      projectId: scope.projectId, artifactKind: 'tool-result', contentHash: event.payload.contentHash,
+    })) as Record<string, unknown>
+    if (body.version !== 'history-analysis-source-v1') continue
+    assertRequest(body.request)
+    const binding = targetBinding(body.request), actual = snapshot.contract.permissions.writeTargets
+    if (body.request.mode !== mode || body.request.worldGroupId !== (snapshot.run.worldGroupId ?? null)
+      || actual.length !== 1 || actual[0].table !== binding.table || !sameValue(actual[0].fields, [binding.field])
+      || !snapshot.events.some(prior => prior.sequence < event.sequence && prior.type === 'context.assembled'
+        && prior.payload.stepId === stepId(mode) && prior.payload.manifestHash === body.contextManifestHash)) {
+      throw new Error('历史分析来源与原运行不一致。')
+    }
+    request = body.request
+  }
+  const responses = snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded'
+    && event.payload.artifactKind === 'raw-response' && event.payload.stepId === stepId(mode)
+    ? [{ responseHash: event.payload.contentHash, byteLength: event.payload.byteLength }] : [])
+  if ((await readAgentRunV1(scope, runId)).projection.lastSequence !== snapshot.projection.lastSequence) {
+    throw new Error('原历史运行在读取期间已推进。')
+  }
+  return { snapshot, mode, request, candidate: saved?.candidate ?? null, intent: saved?.intent ?? null, responses }
+}
+
+export async function readHistoryAgentResponseV1(scope: AgentRunOwnerScopeV1, runId: number, responseHash: string) {
+  const run = await readHistoryAgentRunV1(scope, runId)
+  if (!run.responses.some(response => response.responseHash === responseHash)) throw new Error('模型原答不属于此历史运行。')
+  const body = JSON.parse(await readAgentRunArtifactExactV1({
+    projectId: scope.projectId, artifactKind: 'raw-response', contentHash: responseHash,
+  })) as Record<string, unknown>
+  if (body.version !== 'creation-model-response-v1' || typeof body.raw !== 'string'
+    || !run.snapshot.events.some(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'rendered-request'
+      && event.payload.contentHash === body.requestArtifactHash && event.payload.stepId === stepId(run.mode))
+    || !run.snapshot.events.some(event => event.type === 'context.assembled' && event.payload.manifestHash === body.contextManifestHash
+      && event.payload.stepId === stepId(run.mode))
+    || (run.candidate && await hashCanonicalValue({ raw: body.raw }) !== run.candidate.modelOutputHash)) {
+    throw new Error('模型原答无法绑定原历史分析请求。')
+  }
+  return { raw: body.raw, snapshot: run.snapshot }
+}
+
 async function repairCandidateEventIfNeeded(
   scope: AgentRunOwnerScopeV1,
   snapshot: AgentRunSnapshotV1,
@@ -443,6 +536,17 @@ async function currentEvidence(scope: AgentRunOwnerScopeV1, candidate: HistoryAg
   }
 }
 
+/** Capture the native rows behind the two registered sources for the field CAS.
+ * The same lock protects the comparison and the original one-field write. */
+async function historySourceWriteFenceV1(scope: AgentRunOwnerScopeV1, request: HistoryAgentRequestV1) {
+  const [baseline, worldviews] = await Promise.all([
+    readHistoryAgentBaselineV1({ scope, ...request }),
+    readOwnedRows<Worldview>(scope, 'worldviews', { owner: 'world' }),
+  ])
+  const worldview = worldviews.find(row => (row.worldGroupId ?? null) === request.worldGroupId)
+  return canonicalStringify({ baseline: sourceBaseline(baseline), worldview, prompt: readHistoryAgentPromptTemplateSnapshotV1(request.mode) })
+}
+
 async function staleBeforeWrite(
   scope: AgentRunOwnerScopeV1,
   snapshot: AgentRunSnapshotV1,
@@ -466,6 +570,10 @@ export async function generateHistoryAgentCandidateV1(input: {
   targetId: number
   aiConfig?: AIConfig
   runAI?: RunAI
+  expectedSourceHash?: string
+  signal?: AbortSignal
+  assertDispatchAuthority?: () => Promise<void>
+  onRunPrepared?: (runId: number) => Promise<void>
   onDurableBoundary?: (
     boundary: HistoryAgentBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -479,50 +587,85 @@ export async function generateHistoryAgentCandidateV1(input: {
     worldGroupId: input.worldGroupId,
   }
   assertRequest(request)
-  const prepared = await prepareInput(input.scope, request)
-  let snapshot = await createAgentRunV1({
-    scope: input.scope,
-    worldGroupId: input.worldGroupId,
-    contract: contract(input.scope, request),
-  })
   const currentStepId = stepId(input.mode)
-  snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: currentStepId })
-  snapshot = await append(input.scope, snapshot, 'step.started', { stepId: currentStepId, attempt: 1 })
-  const manifest = await createContextManifestFromAssemblyV1({
-    runId: snapshot.run.id,
-    stepId: currentStepId,
-    attempt: 1,
-    projectId: input.scope.projectId,
-    worldGroupId: input.worldGroupId,
-    declaredSourceKeys: [...HISTORY_AGENT_CONTEXT_SOURCE_KEYS_V1],
-    assembled: prepared.assembled,
-    readerVersion: 'history-agent-context-v1',
-  })
-  snapshot = await append(input.scope, snapshot, 'context.assembled', {
-    stepId: currentStepId,
-    attempt: 1,
-    manifestHash: manifest.manifestHash,
-  })
-  snapshot = await append(input.scope, snapshot, 'model.requested', {
-    stepId: currentStepId,
-    attempt: 1,
-    bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
-  })
+  const assertMaySend = async (prepared: PreparedHistoryAgentInputV1) => {
+    input.signal?.throwIfAborted()
+    await input.assertDispatchAuthority?.()
+    if (input.expectedSourceHash !== undefined && await approvedSourceHash(prepared) !== input.expectedSourceHash) {
+      throw new Error('原历史条目或生成来源已变化。')
+    }
+  }
+  const admit = async () => {
+    if (!input.runAI && await readRecoverableHistoryAgentRunV1({ scope: input.scope, worldGroupId: input.worldGroupId, mode: input.mode })) {
+      throw new Error('此历史分区已有同类任务，先处理原运行。')
+    }
+    const prepared = await prepareInput(input.scope, request)
+    await assertMaySend(prepared)
+    let snapshot = await createAgentRunV1({ scope: input.scope, worldGroupId: input.worldGroupId, contract: contract(input.scope, request) })
+    snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: currentStepId })
+    snapshot = await append(input.scope, snapshot, 'step.started', { stepId: currentStepId, attempt: 1 })
+    const manifest = await createContextManifestFromAssemblyV1({
+      runId: snapshot.run.id, stepId: currentStepId, attempt: 1,
+      projectId: input.scope.projectId, worldGroupId: input.worldGroupId,
+      declaredSourceKeys: [...HISTORY_AGENT_CONTEXT_SOURCE_KEYS_V1], assembled: prepared.assembled, readerVersion: 'history-agent-context-v1',
+    })
+    snapshot = await append(input.scope, snapshot, 'context.assembled', { stepId: currentStepId, attempt: 1, manifestHash: manifest.manifestHash })
+    if (!input.runAI) {
+      snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, artifactKind: 'tool-result',
+        expectedLastSequence: snapshot.projection.lastSequence, content: JSON.stringify({
+          version: 'history-analysis-source-v1', request, sourceHash: await approvedSourceHash(prepared), contextManifestHash: manifest.manifestHash,
+        }) })).snapshot
+    }
+    await input.onRunPrepared?.(snapshot.run.id)
+    return { snapshot, prepared, manifest }
+  }
+  const locks = !input.runAI && typeof navigator !== 'undefined' ? navigator.locks : undefined
+  if (input.assertDispatchAuthority && !locks?.request) throw new Error('当前窗口无法核对历史模型任务占用。')
+  const bucket = `history-analysis:${input.scope.projectId}:${input.scope.worldId}:${input.scope.workId ?? 'world'}:${input.worldGroupId ?? 'default'}:${input.mode}`
+  const started = locks?.request ? await locks.request(bucket, admit) : await admit()
+  let snapshot = started.snapshot
+  const { prepared, manifest } = started
+  let requestEvidence: Awaited<ReturnType<typeof recordCreationModelRequestV1>>['request'] | undefined
+  const beforeDispatch = async () => {
+    await assertMaySend(input.expectedSourceHash === undefined ? prepared : await prepareInput(input.scope, request))
+    if (!input.runAI) {
+      const recorded = await recordCreationModelRequestV1({ scope: input.scope, snapshot, stepId: currentStepId,
+        attempt: 1, contextManifestHash: manifest.manifestHash, messages: prepared.messages })
+      snapshot = recorded.snapshot
+      requestEvidence = recorded.request
+    }
+    snapshot = await append(input.scope, snapshot, 'model.requested', {
+      stepId: currentStepId, attempt: 1, bindingHash: await hashCanonicalValue(snapshot.contract.executionBindings?.[0]),
+    })
+    await input.onDurableBoundary?.('model.requested', snapshot)
+    await input.assertDispatchAuthority?.()
+    input.signal?.throwIfAborted()
+  }
+  const response: ChatResult = { beforeModelDispatch: beforeDispatch }
   let raw: string
   try {
-    await input.onDurableBoundary?.('model.requested', snapshot)
-    raw = await (input.runAI
-      ? input.runAI(prepared.messages)
-      : chat(prepared.messages, input.aiConfig!, {
+    if (input.runAI) {
+      await beforeDispatch()
+      raw = await input.runAI(prepared.messages)
+    } else {
+      raw = await chat(prepared.messages, input.aiConfig!, {
           category: input.mode === 'consult' ? 'history.consult' : 'history.storm',
           projectId: input.scope.projectId,
           configOverrides: { maxTokens: 0 },
+          transportRetryPolicy: 'none',
           contextOverflowPolicy: 'reject',
-        }))
+      }, input.signal, response)
+    }
   } catch (error) {
-    await pauseUnsafeRun(input.scope, snapshot, 'history-agent-model-outcome-unknown')
+    const latest = await readAgentRunV1(input.scope, snapshot.run.id)
+    if (latest.projection.lastSequence !== snapshot.projection.lastSequence) throw error
+    if (requestEvidence) snapshot = (await recordUnavailableCreationResponseV1({ snapshot, request: requestEvidence, result: response, error })).snapshot
+    const reason = !input.runAI && response.requestLifecycle?.phase === 'pre-dispatch'
+      ? 'history-agent-model-not-dispatched' : 'history-agent-model-outcome-unknown'
+    await pauseUnsafeRun(input.scope, snapshot, reason)
     throw error
   }
+  if (requestEvidence) snapshot = await recordCreationModelResponseV1({ snapshot, request: requestEvidence, raw, result: response })
   snapshot = await append(input.scope, snapshot, 'model.responded', {
     stepId: currentStepId,
     attempt: 1,
@@ -654,15 +797,15 @@ function hasEvent(snapshot: AgentRunSnapshotV1, type: string): boolean {
   return snapshot.events.some(event => event.type === type)
 }
 
-export async function adoptHistoryAgentCandidateV1(input: {
-  scope: AgentRunOwnerScopeV1
-  runId: number
+export async function adoptHistoryAgentCandidateV1(input: HistoryAuthorRunControlV1 & {
   onDurableBoundary?: (
     boundary: HistoryAgentAdoptionBoundaryV1,
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: HistoryAgentCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('原历史运行已推进。')
+  await input.assertCommitAuthority?.()
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate
   let intent = state.intent
@@ -697,6 +840,8 @@ export async function adoptHistoryAgentCandidateV1(input: {
     const saved = await createAgentRunCheckpointV1({
       scope: input.scope,
       runId: snapshot.run.id,
+      expectedLastSequence: snapshot.projection.lastSequence,
+      assertCommitAuthority: input.assertCommitAuthority,
       resumePayload: intent,
     })
     snapshot = saved.snapshot
@@ -708,7 +853,7 @@ export async function adoptHistoryAgentCandidateV1(input: {
       stepId: stepId(candidate.request.mode),
       candidateHash: candidate.candidateHash,
       decision: 'adopt',
-    })
+    }, input.assertCommitAuthority)
     await input.onDurableBoundary?.('confirmation.recorded', snapshot)
   }
   if (!hasEvent(snapshot, 'adoption.started')) {
@@ -719,6 +864,8 @@ export async function adoptHistoryAgentCandidateV1(input: {
     })
     await input.onDurableBoundary?.('adoption.started', snapshot)
   }
+  const authority = input.assertCommitAuthority
+  const fence = authority ? await historySourceWriteFenceV1(input.scope, candidate.request) : undefined
   evidence = await currentEvidence(input.scope, candidate)
   if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh) {
     await pauseUnsafeRun(input.scope, snapshot, 'history-agent-source-changed-after-confirmation')
@@ -741,9 +888,17 @@ export async function adoptHistoryAgentCandidateV1(input: {
         kind: 'record-field-value-hash' as const,
         field: binding.field,
         expectedHash: candidate.originalOutputHash,
+        ...(authority ? { async assertCommitAuthority() {
+          const transaction = Dexie.currentTransaction
+          if (!transaction?.active) throw new Error('历史字段写入缺少原生事务。')
+          await authority(transaction)
+          if (await historySourceWriteFenceV1(input.scope, candidate.request) !== fence) throw new Error('确认后历史资料已变化。')
+          await authority(transaction)
+        } } : {}),
       },
     }
-    const result = isWorkAgentRunScopeV1(input.scope) ? await adopt({ ...common, scope: input.scope }) : await adopt({ ...common, scope: input.scope, worldHistoryAnalysis: true })
+    const result = isWorkAgentRunScopeV1(input.scope) ? await adopt({ ...common, scope: input.scope })
+      : await adopt({ ...common, scope: input.scope, worldHistoryAnalysis: true })
     if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
       || result.fkErrors.length || result.skipped.length) {
       evidence = await currentEvidence(input.scope, candidate)
@@ -812,35 +967,51 @@ export async function adoptHistoryAgentCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash,
+    ...(input.operationFingerprint === undefined ? {} : { operationFingerprint: input.operationFingerprint }) }, input.assertCommitAuthority)
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, candidate, receiptHash: receipt.receiptHash }
 }
 
-export async function rejectHistoryAgentCandidateV1(input: {
-  scope: AgentRunOwnerScopeV1
-  runId: number
-}): Promise<AgentRunSnapshotV1> {
+export async function rejectHistoryAgentCandidateV1(input: HistoryAuthorRunControlV1): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('原历史运行已推进。')
+  await input.assertCommitAuthority?.()
   const { candidate, intent } = await latestState(input.scope, input.runId)
   assertCandidateScope(input.scope, snapshot, candidate)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
     throw new Error('历史 Agent 候选不在可拒绝状态。')
   }
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
-    stepId: stepId(candidate.request.mode),
-    candidateHash: candidate.candidateHash,
-    decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-history-agent-result' })
+  return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
+    agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents), async transaction => {
+      const current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('原历史运行已推进。')
+      await input.assertCommitAuthority?.(transaction)
+      const nextEvent = (current: AgentRunSnapshotV1, event: { type: string; payload: object }) => parseAgentRunEventV1({
+        version: 1, runId: current.run.id, projectId: current.run.projectId, worldGroupId: current.run.worldGroupId ?? null,
+        generation: current.projection.generation, contractHash: current.projection.contractHash,
+        sequence: current.projection.lastSequence + 1, createdAt: Date.now(), ...event,
+      })
+      const rejected = await Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({ scope: input.scope, snapshot: current,
+        event: nextEvent(current, { type: 'confirmation.recorded', payload: {
+          stepId: stepId(candidate.request.mode), candidateHash: candidate.candidateHash, decision: 'reject',
+        } }) }))
+      const ended = await Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({ scope: input.scope, snapshot: rejected,
+        event: nextEvent(rejected, { type: 'run.cancelled', payload: cancelPayload(input, 'author-rejected-history-agent-result') }) }))
+      await input.assertCommitAuthority?.(transaction)
+      return ended
+    }))
 }
 
-export async function abandonHistoryAgentRunV1(input: {
-  scope: AgentRunOwnerScopeV1
-  runId: number
-}): Promise<AgentRunSnapshotV1> {
+function cancelPayload(input: HistoryAuthorRunControlV1, reason: string) {
+  return { reason, ...(input.operationFingerprint === undefined ? {} : { operationFingerprint: input.operationFingerprint }) }
+}
+
+export async function abandonHistoryAgentRunV1(input: HistoryAuthorRunControlV1): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
+  analysisMode(snapshot)
+  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('原历史运行已推进。')
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new Error('历史 Agent 运行不在可放弃状态。')
   }
@@ -848,5 +1019,5 @@ export async function abandonHistoryAgentRunV1(input: {
   if (state?.intent || Object.values(snapshot.projection.steps).some(step => step.confirmation === 'adopt')) {
     throw new Error('历史 Agent 采纳意图已冻结，不能取消；请继续写入与终验。')
   }
-  return append(input.scope, snapshot, 'run.cancelled', { reason: 'author-abandoned-history-agent-run' })
+  return append(input.scope, snapshot, 'run.cancelled', cancelPayload(input, 'author-abandoned-history-agent-run'), input.assertCommitAuthority)
 }

@@ -1,9 +1,9 @@
 import { CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1 } from '../agent/creative-execution'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { assertCurrentProductEntryV1, productCatalogIdForWorkV1 } from '../product/product-catalog'
 import { renderAuthoringPromptControl } from './prompt-control'
 import { estimateTokens } from '../ai/context-budget'
-import { chat } from '../ai/client'
+import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../ai/client'
 import { resolveAIConfigPresetV1, useAIConfigStore } from '../../stores/ai-config'
 import { isAIConfigReady } from '../ai/config-readiness'
 import {
@@ -15,7 +15,8 @@ import { canonicalStringify } from '../agent/run/hash'
 import { adopt } from '../registry/adopt'
 import { projectScopedTables } from '../registry/lifecycle'
 import type { AdoptResult } from '../registry/types'
-import type { NodeFlow, NodeRunRecord, WorkspaceScope } from '../types'
+import type { AIConfig, Chapter, Character, DetailedOutline, NodeFlow, NodeRunRecord, OutlineNode, StoryArc, WorkspaceScope } from '../types'
+import type { NodeRunStopReceiptV1 } from '../types/node-flow'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import {
   hashAuthoringText,
@@ -33,6 +34,7 @@ import type {
   AuthoringCandidate,
   AuthoringCandidateDomain,
   AuthoringInputEnvelope,
+  AuthoringModelTargetV1,
   AuthoringNodeGraph,
   AuthoringNodeInstance,
   AuthoringRunSignature,
@@ -44,10 +46,12 @@ import { confirmNodeFieldAdoptionIntentV1, commitNodeFieldBusinessV1,
   prepareNodeFieldAdoptionCompletionV1, readNodeFieldAdoptionProofV1,
   type NodeFieldAdoptionInputV1 } from './field-adoption'
 import { withAgentRunMutationLockV1 } from '../agent/run/event-store'
+import type { CharacterRelationshipProjectionChangeV1 } from '../agent/run/character-relationship-durable'
 import { authoringDomainActionBindingV1 } from './domain-action-registry'
 import { rejectQualityAuthoringRevisionV1 } from './quality-execution'
-import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness } from './freshness'
-import { assertRecordInScope, readOwnedRows, resolveReadScope, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
+import { authoringCanonReadBudgetV1, inspectAuthoringGraphFreshness, staleAuthoringNodeIdsV1 } from './freshness'
+import { appendAuthoringRunStopReceipt, createAuthoringRunControl } from './run-control'
+import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, resolveReadScope, resolveScopeLike, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 
 export interface AuthoringRunSnapshot {
   nodeId: string
@@ -67,6 +71,19 @@ export function canRefreshAuthoringNodeLocally(node: AuthoringNodeInstance): boo
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
   return template?.capability === 'read-canon' || template?.capability === 'manual-draft'
     || template?.class === 'control' || node.templateId === 'processor.compose'
+}
+
+export function authoringNodeRequiresModel(node: AuthoringNodeInstance): boolean {
+  if (node.binding?.mode === 'live' && node.binding.ref) return false
+  const capability = AUTHORING_NODE_BY_ID.get(node.templateId)?.capability
+  return capability === 'generate-field' || capability === 'generate-collection'
+    || (capability === 'transform' && node.templateId !== 'processor.compose')
+}
+
+export function editableAuthoringDraftNodeV1(node: AuthoringNodeInstance): boolean {
+  const template = AUTHORING_NODE_BY_ID.get(node.templateId)
+  return !node.disabled && node.binding?.mode !== 'live' && (experimentalAuthoringNodeV1(node) || (!template?.writes
+    && (template?.capability === 'manual-draft' || template?.capability === 'transform' || template?.class === 'control')))
 }
 
 export interface AuthoringRunUpdate {
@@ -211,12 +228,9 @@ export function buildAuthoringExecutionPlan(input: {
   const defaultMaxTokens = aiState.config.maxTokens > 0 ? aiState.config.maxTokens : 16_000
   const reliabilityPolicy = resolveCreativeQualityPolicyV1(aiState.creativeQualityMode)
   for (const node of ordered) {
-    const template = AUTHORING_NODE_BY_ID.get(node.templateId)
-    const usesAI = template?.capability === 'generate-field'
-      || template?.capability === 'generate-collection'
-      || node.templateId === 'processor.free-generation'
-    if (!usesAI) continue
-    const count = node.templateId === 'chapter.quality-revision' ? 2 : Math.min(8, Math.max(1, Math.round(graphControlNumber(
+    if (!authoringNodeRequiresModel(node)) continue
+    const singleCall = ['character.relation', 'chapter.quality-review', 'chapter.organize', 'continuity.fact'].includes(node.templateId)
+    const count = singleCall ? 1 : node.templateId === 'chapter.quality-revision' ? 2 : Math.min(8, Math.max(1, Math.round(graphControlNumber(
       input.graph,
       node,
       'control.count',
@@ -234,7 +248,7 @@ export function buildAuthoringExecutionPlan(input: {
     const canRepairOnce = reliabilityPolicy.allowAutomaticRepair
       && (node.templateId === 'outline.volume'
         || node.templateId === 'outline.chapter'
-        || node.templateId === 'chapter.prose')
+        || node.templateId === 'chapter.prose' || storyArcAuthoringNodeV1(node))
     const maxCalls = canRepairOnce ? count * 2 : count
     estimatedAiCalls += count
     estimatedMaxAiCalls += maxCalls
@@ -308,6 +322,11 @@ function parseRunMaps(run: NodeRunRecord): {
   }
 }
 
+export function readAuthoringRunCandidate(run: NodeRunRecord, nodeId: string): AuthoringCandidate | undefined {
+  const { candidates } = parseRunMaps(run)
+  return Object.prototype.hasOwnProperty.call(candidates, nodeId) ? candidates[nodeId] : undefined
+}
+
 /** The shared engine serves released longform as well as other Work owners.
  * Node UI maturity is checked at its own creation/interaction entry. */
 async function assertAuthoringWorkProductEntryV1(scope: Awaited<ReturnType<typeof resolveReadScope>>): Promise<void> {
@@ -319,6 +338,25 @@ async function assertAuthoringWorkProductEntryV1(scope: Awaited<ReturnType<typeo
   assertCurrentProductEntryV1(productCatalogIdForWorkV1(work))
 }
 
+function prepareDraftAuthoringModelCall(config: AIConfig, route: AICallMeta, input: {
+  signal?: AbortSignal
+  assertResumeSourcesCurrent?: () => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number) => Promise<void>
+}) {
+  const authorize = input.authorizeFieldDispatch
+  const resolution = authorize && resolveRequestConfig(config, route)
+  return async (index: number, messages: Parameters<typeof chat>[0]) => {
+    const meta = { ...route, category: route.category }
+    await input.assertResumeSourcesCurrent?.()
+    const guard: ChatResult | undefined = authorize || input.assertResumeSourcesCurrent ? { async beforeModelDispatch() {
+      await input.assertResumeSourcesCurrent?.()
+      if (authorize && resolution) await authorize(resolution.config, index)
+    } } : undefined
+    if (resolution) return chat(messages, config, meta, input.signal, guard, undefined, resolution)
+    return guard ? chat(messages, config, meta, input.signal, guard) : chat(messages, config, meta, input.signal)
+  }
+}
+
 async function executeNode(input: {
   node: AuthoringNodeInstance
   inputs: AuthoringInputEnvelope[]
@@ -328,9 +366,12 @@ async function executeNode(input: {
   signal?: AbortSignal
   nodeRunId: number
   assertResumeSourcesCurrent?: () => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number, target?: AuthoringModelTargetV1) => Promise<void>
+  assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }): Promise<{
   output: string
   variants?: string[]
+  originalModelResponses?: string[]
   sourceKeys?: string[]
   sourceHash?: string
   sourceEvidence?: AuthoringRunSnapshot['sourceEvidence']
@@ -402,25 +443,18 @@ async function executeNode(input: {
     const aiConfig = requestedAIConfig(node, inputs)
     const promptTemplate = inputControl(inputs, 'control.prompt')
     const generationCount = Math.min(8, Math.max(1, Math.round(controlNumber(inputs, 'control.count', numberConfig(node, 'candidateCount', 1)))))
+    const call = prepareDraftAuthoringModelCall(aiConfig, draftAuthoringModelRouteV1(input.projectId, node, inputs, aiConfig), input)
     const variants: string[] = []
+    const originalModelResponses: string[] | undefined = input.authorizeFieldDispatch ? [] : undefined
     for (let index = 0; index < generationCount; index += 1) {
-      if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-      const result = await chat([
+      const result = await call(index, [
         { role: 'system', content: stringConfig(node, 'systemPrompt', '你是 StoryForge 的创作节点，只能使用作者提供的材料。') },
         { role: 'user', content: `${promptTemplate ? `【Prompt 模板补充】\n${promptTemplate}\n\n` : ''}【作者指令】\n${instruction}\n\n【节点输入】\n${composeInputs(inputs) || '（无上游输入）'}${generationCount > 1 ? `\n\n【候选序号】\n${index + 1}/${generationCount}` : ''}` },
-      ], aiConfig, {
-      category: 'node.creation',
-      projectId: input.projectId,
-      configOverrides: {
-        temperature: controlNumber(inputs, 'control.temperature', numberConfig(node, 'temperature', aiConfig.temperature)),
-        maxTokens: controlNumber(inputs, 'control.max-tokens', numberConfig(node, 'maxTokens', aiConfig.maxTokens)),
-      },
-      contextOverflowPolicy: 'reject',
-      }, input.signal, ...(input.assertResumeSourcesCurrent
-        ? [{ beforeModelDispatch: input.assertResumeSourcesCurrent }] as const : [] as const))
+      ])
+      originalModelResponses?.push(result)
       variants.push(result.trim())
     }
-    return { output: variants.join('\n\n--- 候选分隔 ---\n\n'), variants, semantic: 'candidate' }
+    return { output: variants.join('\n\n--- 候选分隔 ---\n\n'), variants, originalModelResponses, semantic: 'candidate' }
   }
   if (template.capability === 'generate-field' || template.capability === 'generate-collection') {
     const actionBinding = authoringDomainActionBindingV1(template)
@@ -441,6 +475,8 @@ async function executeNode(input: {
       signal: input.signal,
       nodeRunId: input.nodeRunId,
       assertResumeSourcesCurrent: input.assertResumeSourcesCurrent,
+      authorizeFieldDispatch: input.authorizeFieldDispatch,
+      assertMayPersist: input.assertMayPersist,
     })
     if (domain) return domain
     if (actionBinding?.mode === 'formal-domain-action') {
@@ -465,11 +501,12 @@ async function executeNode(input: {
     const aiConfig = requestedAIConfig(node, inputs)
     const promptTemplate = inputControl(inputs, 'control.prompt')
     const generationCount = Math.min(8, Math.max(1, Math.round(controlNumber(inputs, 'control.count', numberConfig(node, 'candidateCount', 1)))))
+    const call = prepareDraftAuthoringModelCall(aiConfig, draftAuthoringModelRouteV1(input.projectId, node, inputs, aiConfig), input)
     const variants: string[] = []
+    const originalModelResponses: string[] | undefined = input.authorizeFieldDispatch ? [] : undefined
     for (let index = 0; index < generationCount; index += 1) {
       await assertAuthoringWorkProductEntryV1(input.scope)
-      if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-      const result = await chat([
+      const result = await call(index, [
         {
           role: 'system',
           content: `你是 StoryForge 的“${template.label}”节点。严格依据输入材料完成任务，不要把未提供的事实当作 Canon。输出应适合${template.label}，不要输出解释。`,
@@ -478,21 +515,14 @@ async function executeNode(input: {
           role: 'user',
           content: `${promptTemplate ? `【Prompt 模板补充】\n${promptTemplate}\n\n` : ''}【节点任务】\n${template.description}\n\n【参数】\n${controlNotes || '使用节点默认参数'}\n\n【输入材料】\n${assembled || '（暂无材料，请先根据任务建立草稿）'}${generationCount > 1 ? `\n\n【候选序号】\n${index + 1}/${generationCount}` : ''}`,
         },
-      ], aiConfig, {
-      category: template.promptModuleKey ?? 'node.creation',
-      projectId: input.projectId,
-      configOverrides: {
-        temperature: controlNumber(inputs, 'control.temperature', numberConfig(node, 'temperature', aiConfig.temperature)),
-        maxTokens: controlNumber(inputs, 'control.max-tokens', numberConfig(node, 'maxTokens', aiConfig.maxTokens)),
-      },
-      contextOverflowPolicy: 'reject',
-      }, input.signal, ...(input.assertResumeSourcesCurrent
-        ? [{ beforeModelDispatch: input.assertResumeSourcesCurrent }] as const : [] as const))
+      ])
+      originalModelResponses?.push(result)
       variants.push(result.trim())
     }
     return {
       output: variants.join('\n\n--- 候选分隔 ---\n\n'),
       variants,
+      originalModelResponses,
       sourceKeys,
       sourceHash: binding?.sourceHash,
       sourceEvidence: binding ?? undefined,
@@ -520,17 +550,19 @@ async function executeNode(input: {
   return { output: composeInputs(inputs), semantic: template.outputs[0]?.semantic ?? 'any' }
 }
 
-/**
- * Explicit author confirmation boundary for generated node candidates.
- * The executor never writes Canon automatically; this helper is called by the UI
- * only after the author has reviewed the candidate output.
- */
+export interface NodeCandidateWriteAuthority {
+  assertCurrent: (transaction?: Transaction) => Promise<void>
+  record: (run: NodeRunRecord, transaction: Transaction) => Promise<void>
+}
+
+/** Explicit author confirmation boundary for generated node candidates. */
 export async function adoptAuthoringCandidate(input: {
   flow: NodeFlow
   nodeId: string
   output: string
   runId?: number
   scope?: WorkspaceScope
+  authority?: NodeCandidateWriteAuthority
 }): Promise<AdoptResult & { recovered?: boolean }> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => adoptIdleAuthoringCandidate(input))
@@ -549,6 +581,7 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
   if (node.binding?.mode === 'live') throw new Error('实时 Canon 绑定节点只读，不能重复采纳；请采纳它的下游候选节点。')
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
   const actionBinding = template ? authoringDomainActionBindingV1(template) : null
+  if (input.authority && !fieldProducerNodeV1(node)) throw new Error('所选授权需要正式字段节点。')
   const latestRuns = (await readOwnedRows<NodeRunRecord>(scope, 'nodeRuns', { owner: 'work' }))
     .filter(run => run.flowId === input.flow.id && (input.runId == null || run.id === input.runId))
   latestRuns.sort((left, right) => right.startedAt - left.startedAt)
@@ -559,14 +592,17 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
       throw new Error('缺少原封存候选的签名或最新作者稿；保留原文只读核对，不能重新签名后采纳。')
     }
     const choice: NodeFieldAdoptionInputV1 = { scope, flow: input.flow, runId: run.id,
-      nodeId: node.id, selectedVariantIndex: candidate.selectedVariantIndex ?? 0, draft: input.output }
+      nodeId: node.id, selectedVariantIndex: candidate.selectedVariantIndex ?? 0, draft: input.output,
+      assertCommitAuthority: input.authority?.assertCurrent }
     const existing = await readNodeFieldAdoptionProofV1(choice)
     if (existing.state !== 'committed') await assertAuthoringWorkProductEntryV1(scope)
     if (existing.state === 'unconfirmed') await confirmNodeFieldAdoptionIntentV1(choice)
     if (existing.state !== 'committed') await assertAuthoringWorkProductEntryV1(scope)
     const business = await commitNodeFieldBusinessV1(choice)
     const terminal = await prepareNodeFieldAdoptionCompletionV1(choice)
-    await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminal.tables, async () => {
+    const terminalTables = input.authority ? [...terminal.tables, db.snapshots] : terminal.tables
+    await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminalTables, async transaction => {
+      await input.authority?.assertCurrent(transaction)
       await Dexie.Promise.resolve(terminal.commitInTransaction())
       const current = await db.nodeRuns.get(run.id!)
       const saved = current ? parseRunMaps(current).candidates[node.id] : undefined
@@ -576,8 +612,9 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
         }
         return
       }
-      await Dexie.Promise.resolve(recordAdoptedAuthoringCandidate({ flow: input.flow, scope,
+      const updated = await Dexie.Promise.resolve(recordAdoptedAuthoringCandidate({ flow: input.flow, scope,
         runId: run.id!, nodeId: node.id, output: input.output, canonReceipt: terminal.canonReceipt }))
+      if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated, transaction))
     }))
     return { ...(business.result ?? { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }),
       recovered: !business.writtenNow }
@@ -742,14 +779,28 @@ async function persistAuthoringRun(
   candidates: AuthoringCandidateMap,
   plan: AuthoringExecutionPlan,
   completedAt?: number | null,
+  options?: { stopReceipt?: NodeRunStopReceiptV1; transaction?: Transaction },
 ) {
-  await db.nodeRuns.update(runId, {
+  const patch = {
     status,
     inputSnapshotsJson: JSON.stringify(snapshots),
     nodeResultsJson: JSON.stringify(candidates),
     executionPlanJson: JSON.stringify(plan),
     updatedAt: Date.now(),
     completedAt,
+  }
+  const stopReceipt = options?.stopReceipt
+  if (!stopReceipt) {
+    const runs = options?.transaction ? options.transaction.table<NodeRunRecord, number>(db.nodeRuns.name) : db.nodeRuns
+    await runs.update(runId, patch)
+    return
+  }
+  await db.transaction('rw', db.nodeRuns, async () => {
+    const run = await db.nodeRuns.get(runId)
+    if (!run || run.status !== 'running') throw new Error('原节点运行已停止或变化；未覆盖结果。')
+    if (await db.nodeRuns.update(runId, { ...patch, stopReceipts: appendAuthoringRunStopReceipt(run, stopReceipt) }) !== 1) {
+      throw new Error('未能保存原节点运行的停止回执。')
+    }
   })
 }
 
@@ -786,15 +837,19 @@ async function persistFieldNodeInputSnapshot(input: {
 
 // A flow has one executing owner across tabs. Recovery may only claim an idle flow.
 const activeAuthoringFlows = new Set<number>()
-async function withAuthoringExecutionOwner<T>(flowId: number, operation: () => Promise<T>, recovery = false): Promise<T> {
-  const busy = () => new Error('节点图正在其他页面运行或恢复，请先在原页面停止，避免重复生成。')
+
+export class AuthoringFlowBusyError extends Error {
+  constructor() { super('节点图正在其他页面运行或恢复，请先在原页面停止，避免重复生成。') }
+}
+
+export async function withAuthoringExecutionOwner<T>(flowId: number, operation: () => Promise<T>, recovery = false): Promise<T> {
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
     return navigator.locks.request(`storyforge:authoring-flow:${flowId}`, { ifAvailable: true }, lock => {
-      if (!lock) throw busy()
+      if (!lock) throw new AuthoringFlowBusyError()
       return operation()
     })
   }
-  if (activeAuthoringFlows.has(flowId)) throw busy()
+  if (activeAuthoringFlows.has(flowId)) throw new AuthoringFlowBusyError()
   if (recovery && typeof window !== 'undefined') throw new Error('当前浏览器无法确认其他页面是否仍在运行；请保留记录并在支持安全恢复的浏览器重试。')
   activeAuthoringFlows.add(flowId)
   try { return await operation() } finally { activeAuthoringFlows.delete(flowId) }
@@ -802,11 +857,72 @@ async function withAuthoringExecutionOwner<T>(flowId: number, operation: () => P
 
 type FieldPrefixReadV1 = Awaited<ReturnType<typeof readNodeFieldProducerPrefixV1>>
 
-function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
+export interface AuthoringRunRecoveryAuthority {
+  tables: readonly Table[]
+  assertReviewed(flow: NodeFlow, run: NodeRunRecord): Promise<void>
+  assertWritable(transaction: Transaction): Promise<void>
+  record(run: NodeRunRecord, transaction: Transaction): Promise<void>
+}
+
+export function fieldProducerNodeV1(node: AuthoringNodeInstance): boolean {
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
   const action = template ? authoringDomainActionBindingV1(template) : null
   return !node.disabled && node.binding?.mode !== 'live' && action?.mode === 'formal-domain-action'
     && (action.actionId === 'worldview-field-copilot' || action.actionId === 'story-core-field-copilot')
+}
+
+export function supportsAuthoringModelApprovalV1(node: AuthoringNodeInstance): boolean {
+  return fieldProducerNodeV1(node) || node.templateId === 'character.relation'
+    || node.templateId === 'chapter.quality-review' || node.templateId === 'chapter.quality-revision' || node.templateId === 'processor.free-generation'
+    || characterSupplementAuthoringNodeV1(node) || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node)
+    || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node) || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
+    || organizationAuthoringNodeV1(node) || experimentalAuthoringNodeV1(node)
+}
+
+export function outlineAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && (node.templateId === 'outline.volume' || node.templateId === 'outline.chapter')
+}
+
+export function proseAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'chapter.prose'
+}
+
+export function detailAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'outline.plan'
+}
+
+export function factAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'continuity.fact'
+}
+
+export function organizationAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'chapter.organize'
+}
+
+export function storyArcAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && (node.templateId === 'story.arc' || node.templateId === 'continuity.storyline')
+}
+
+export function characterProfileAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  return !node.disabled && node.binding?.mode !== 'live' && node.templateId === 'character.profile'
+}
+
+export function characterSupplementAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  const template = AUTHORING_NODE_BY_ID.get(node.templateId)
+  return !node.disabled && node.binding?.mode !== 'live' && Boolean(template && authoringDomainActionBindingV1(template)?.actionId === 'character-supplement-copilot')
+}
+
+export function experimentalAuthoringNodeV1(node: AuthoringNodeInstance): boolean {
+  const template = AUTHORING_NODE_BY_ID.get(node.templateId)
+  return !node.disabled && node.binding?.mode !== 'live' && Boolean(template && authoringDomainActionBindingV1(template)?.mode === 'experimental-draft')
+}
+
+export function draftAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[], aiConfig: AIConfig): AICallMeta {
+  const category = node.templateId === 'processor.free-generation' ? 'node.creation' : AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey ?? 'node.creation'
+  return { category, projectId, contextOverflowPolicy: 'reject', configOverrides: {
+    temperature: controlNumber(inputs, 'control.temperature', numberConfig(node, 'temperature', aiConfig.temperature)),
+    maxTokens: controlNumber(inputs, 'control.max-tokens', numberConfig(node, 'maxTokens', aiConfig.maxTokens)),
+  } }
 }
 
 function retainFieldPrefixV1(input: {
@@ -861,15 +977,23 @@ function restoreFieldSourceV1(snapshot: AuthoringRunSnapshot, read: FieldPrefixR
   snapshot.sourceEvidence = structuredClone(source)
 }
 
+async function recordAuthoringRunRecovery(authority: AuthoringRunRecoveryAuthority, expected: NodeRunRecord, transaction: Transaction) {
+  const saved = await db.nodeRuns.get(expected.id!)
+  if (!saved || canonicalStringify(saved) !== canonicalStringify(expected)) throw new Error('未能精确回读原节点运行的恢复结果。')
+  await authority.record(saved, transaction)
+}
+
 async function publishFieldRecoveryV1(input: {
   scope: WorkspaceScope
   expected: NodeRunRecord
   flow: NodeFlow
   next: NodeRunRecord
   reads: FieldPrefixReadV1[]
+  authority?: AuthoringRunRecoveryAuthority
 }) {
   await db.transaction('rw', scopeTransactionTables(db.nodeRuns, db.nodeFlows, db.agentRuns,
-    db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints), async () => {
+    db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints, ...(input.authority?.tables ?? [])), async transaction => {
+    await input.authority?.assertWritable(transaction)
     const current = await db.nodeRuns.get(input.expected.id!), flow = await db.nodeFlows.get(input.flow.id!)
     if (!current || !flow || canonicalStringify(current) !== canonicalStringify(input.expected)
       || canonicalStringify(flow) !== canonicalStringify(input.flow)
@@ -878,7 +1002,8 @@ async function publishFieldRecoveryV1(input: {
       throw new Error('恢复期间原作品、节点图或作者结果已变化；未覆盖新内容。')
     }
     for (const read of input.reads) await read.assertCurrent()
-    await db.nodeRuns.put(input.next)
+    if (input.next !== input.expected) await db.nodeRuns.put(input.next)
+    if (input.authority) await recordAuthoringRunRecovery(input.authority, input.next, transaction)
   })
 }
 
@@ -910,13 +1035,16 @@ async function beginAuthoringResumeV1(input: {
   scope: WorkspaceScope; flowId: number; worldGroupId: number | null; expected: NodeRunRecord;
   ordered: AuthoringNodeInstance[]; plan: AuthoringExecutionPlan; now: number
   verifyReusedSources?: (flow: NodeFlow) => Promise<void>
+  authority?: AuthoringRunResumeAuthority
 }): Promise<void> {
   const pendingFields = new Set(input.ordered.filter(fieldProducerNodeV1).map(node => node.id))
-  await db.transaction('rw', authoringResumeTables(Boolean(input.verifyReusedSources)), async () => {
+  const tables = [...new Set([...authoringResumeTables(Boolean(input.verifyReusedSources)), ...(input.authority?.tables ?? [])])]
+  await db.transaction('rw', tables, async transaction => {
     const { current, flow } = await readOwnedAuthoringResumeV1({ ...input, runId: input.expected.id!, graphHash: input.plan.graphHash })
     if (canonicalStringify(current) !== canonicalStringify(input.expected)) {
       throw new Error('原断点、节点图或作品已变化；未继续生产。')
     }
+    await input.authority?.assertCurrent(flow, current, transaction)
     if (pendingFields.size) {
       const known = new Set(parseAuthoringGraph(current.graphSnapshotJson ?? flow.graphJson).nodes.map(node => node.id))
       const rows = await db.agentRuns.where('workId').equals(input.scope.workId)
@@ -931,14 +1059,22 @@ async function beginAuthoringResumeV1(input: {
     // Registered assembly keeps only its own WebCrypto awaits alive; wrapping
     // the database reads in waitFor would block them behind this transaction.
     if (input.verifyReusedSources) await input.verifyReusedSources(flow)
-    await db.nodeRuns.update(current.id!, { status: 'running', updatedAt: input.now, completedAt: null,
-      executionPlanJson: JSON.stringify(input.plan) })
+    const change = { status: 'running' as const, updatedAt: input.now, completedAt: null, executionPlanJson: JSON.stringify(input.plan) }
+    if (await db.nodeRuns.update(current.id!, change) !== 1) throw new Error('未能保存原节点运行的续跑状态。')
+    if (input.authority) {
+      const saved = await db.nodeRuns.get(current.id!)
+      if (!saved || canonicalStringify(saved) !== canonicalStringify({ ...current, ...change })) throw new Error('未能精确回读原节点运行的续跑状态。')
+      await input.authority.recordClaimed(saved, transaction)
+    }
   })
 }
 
-async function recoverFieldPrefixesV1(input: { scope: WorkspaceScope; flow: NodeFlow; expected: NodeRunRecord }, lockedNodes: ReadonlySet<string> = new Set()) {
+async function recoverFieldPrefixesV1(input: { scope: WorkspaceScope; flow: NodeFlow; expected: NodeRunRecord; authority?: AuthoringRunRecoveryAuthority }, lockedNodes: ReadonlySet<string> = new Set()) {
   const { expected } = input
-  if (expected.status !== 'running' && expected.status !== 'failed' && expected.status !== 'paused') return expected
+  if (expected.status !== 'running' && expected.status !== 'failed' && expected.status !== 'paused') {
+    if (input.authority) await publishFieldRecoveryV1({ ...input, next: expected, reads: [] })
+    return expected
+  }
   const plan = parseAuthoringExecutionPlan(expected.executionPlanJson)
   if (!plan) throw new Error('运行计划损坏，请保留记录并开始新的运行。')
   const { snapshots, candidates } = parseRunMaps(expected)
@@ -960,15 +1096,15 @@ async function recoverFieldPrefixesV1(input: { scope: WorkspaceScope; flow: Node
   const next = { ...expected,
     status: expected.status === 'running' ? plan.pendingNodeIds.length ? 'paused' as const : 'completed' as const : expected.status,
     inputSnapshotsJson: JSON.stringify(snapshots), nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
-  if (expected.status !== 'running' && next.inputSnapshotsJson === expected.inputSnapshotsJson
-    && next.nodeResultsJson === expected.nodeResultsJson) return expected
-  await publishFieldRecoveryV1({ ...input, next, reads })
-  return next
+  const changed = expected.status === 'running' || next.inputSnapshotsJson !== expected.inputSnapshotsJson || next.nodeResultsJson !== expected.nodeResultsJson
+  const recovered = changed ? next : expected
+  if (changed || input.authority) await publishFieldRecoveryV1({ ...input, next: recovered, reads })
+  return recovered
 }
 
 async function retainPaidFieldPrefixV1(input: {
   scope: WorkspaceScope; runId: number; node: AuthoringNodeInstance; error: unknown;
-  signal?: AbortSignal
+  signal?: AbortSignal; control?: ReturnType<typeof createAuthoringRunControl>
 }): Promise<AuthoringRunUpdate | null> {
   if (!fieldProducerNodeV1(input.node)) return null
   const expected = await db.nodeRuns.get(input.runId)
@@ -987,24 +1123,28 @@ async function retainPaidFieldPrefixV1(input: {
   const completedAt = Date.now()
   const status: NodeRunRecord['status'] = expected.status === 'completed' || expected.status === 'cancelled' ? expected.status
     : input.signal?.aborted ? input.signal.reason === 'paused' ? 'paused' : 'cancelled' : 'failed'
+  const stopReceipt = input.control?.stopReceipt(status, completedAt, parseAuthoringExecutionPlan(expected.executionPlanJson)?.pendingNodeIds ?? [])
   const next = { ...expected, status, inputSnapshotsJson: JSON.stringify(snapshots),
-    nodeResultsJson: JSON.stringify(candidates), updatedAt: completedAt, completedAt }
+    nodeResultsJson: JSON.stringify(candidates), updatedAt: completedAt, completedAt,
+    ...(stopReceipt && { stopReceipts: appendAuthoringRunStopReceipt(expected, stopReceipt) }) }
   await publishFieldRecoveryV1({ scope: input.scope, expected, flow, next, reads: [read] })
   return { run: next, snapshots, candidates }
 }
 
 /** Recover durable evidence only. Continuing production requires a separate author action. */
-export async function recoverInterruptedAuthoringRun(input: { flow: NodeFlow; runId: number; scope?: WorkspaceScope }): Promise<NodeRunRecord> {
+export async function recoverInterruptedAuthoringRun(input: { flow: NodeFlow; runId: number; scope?: WorkspaceScope; authority?: AuthoringRunRecoveryAuthority }): Promise<NodeRunRecord> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => recoverIdleAuthoringRun(input), true)
 }
 
 async function recoverIdleAuthoringRun(input: Parameters<typeof recoverInterruptedAuthoringRun>[0]): Promise<NodeRunRecord> {
+  const { authority } = input
   const scope = await resolveReadScope({ projectId: input.flow.projectId, scope: input.scope })
   const flow = await db.nodeFlows.get(input.flow.id!)
   if (!flow || !await assertRecordInScope(scope, 'nodeFlows', flow, { owner: 'work' })) throw new Error('节点图不存在或不属于当前作品。')
   const storedRun = await db.nodeRuns.get(input.runId)
   if (!storedRun || storedRun.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', storedRun, { owner: 'work' })) throw new Error('运行不存在或不属于当前作品。')
+  await authority?.assertReviewed(flow, storedRun)
   let expected: NodeRunRecord = storedRun
   const original = parseAuthoringGraph(expected.graphSnapshotJson ?? flow.graphJson)
   if (original.nodes.some(fieldProducerNodeV1)) {
@@ -1017,23 +1157,33 @@ async function recoverIdleAuthoringRun(input: Parameters<typeof recoverInterrupt
       const terminal = await prepareNodeFieldAdoptionCompletionV1({ scope, flow, runId: input.runId,
         nodeId, selectedVariantIndex: candidate.selectedVariantIndex ?? 0, draft: candidate.output })
       if (!terminal.completed) throw new Error('原终验已变化；没有代作者继续确认或写入。')
-      expected = await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw', terminal.tables, async () => {
+      expected = await withAgentRunMutationLockV1(terminal.runId, () => db.transaction('rw',
+        authority ? scopeTransactionTables(...terminal.tables, ...authority.tables) : terminal.tables, async transaction => {
+        await authority?.assertWritable(transaction)
         await Dexie.Promise.resolve(terminal.commitInTransaction())
         return Dexie.Promise.resolve(recordAdoptedAuthoringCandidate({ scope, flow, runId: input.runId,
           nodeId, output: candidate.output, canonReceipt: terminal.canonReceipt }))
       }))
     }
-    return recoverFieldPrefixesV1({ scope, flow, expected }, lockedNodes)
+    return recoverFieldPrefixesV1({ scope, flow, expected, authority }, lockedNodes)
   }
-  return db.transaction('rw', db.nodeRuns, async () => {
+  const tables = authority ? scopeTransactionTables(db.nodeRuns, db.nodeFlows, ...authority.tables) : [db.nodeRuns]
+  return db.transaction('rw', tables, async transaction => {
+    await authority?.assertWritable(transaction)
     const run = await db.nodeRuns.get(input.runId)
     if (!run || run.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) throw new Error('运行不存在或不属于当前作品。')
-    if (run.status !== 'running') return run
-    const plan = parseAuthoringExecutionPlan(run.executionPlanJson)
-    if (!plan) throw new Error('运行计划损坏，请保留记录并开始新的运行。')
-    parseRunMaps(run)
-    const recovered = { ...run, status: plan.pendingNodeIds.length ? 'paused' as const : 'completed' as const, updatedAt: Date.now() }
-    await db.nodeRuns.put(recovered)
+    if (authority && (canonicalStringify(run) !== canonicalStringify(storedRun) || canonicalStringify(await db.nodeFlows.get(flow.id!)) !== canonicalStringify(flow))) {
+      throw new Error('恢复期间原作品或节点图已变化；未覆盖新内容。')
+    }
+    let recovered = run
+    if (run.status === 'running') {
+      const plan = parseAuthoringExecutionPlan(run.executionPlanJson)
+      if (!plan) throw new Error('运行计划损坏，请保留记录并开始新的运行。')
+      parseRunMaps(run)
+      recovered = { ...run, status: plan.pendingNodeIds.length ? 'paused' : 'completed', updatedAt: Date.now() }
+      await db.nodeRuns.put(recovered)
+    }
+    if (authority) await recordAuthoringRunRecovery(authority, recovered, transaction)
     return recovered
   })
 }
@@ -1052,6 +1202,7 @@ export async function reviseAuthoringCandidate(input: {
   selectedVariantIndex?: number
   reject?: boolean
   scope?: WorkspaceScope
+  authority?: NodeCandidateWriteAuthority
 }): Promise<NodeRunRecord> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   return withAuthoringExecutionOwner(input.flow.id, () => reviseIdleAuthoringCandidate(input))
@@ -1065,6 +1216,17 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
   if (!original || original.flowId !== input.flow.id || !await assertRecordInScope(scope, 'nodeRuns', original, { owner: 'work' })) throw new Error('候选运行不存在或不属于当前作品。')
   const frozen = parseRunMaps(original).candidates[input.nodeId]
   const originalNode = parseAuthoringGraph(original.graphSnapshotJson ?? flow.graphJson).nodes.find(row => row.id === input.nodeId)
+  if (input.authority && (!originalNode || !(fieldProducerNodeV1(originalNode) || (editableAuthoringDraftNodeV1(originalNode) && !frozen?.domain)
+    || (characterSupplementAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'character-supplement')
+    || (characterProfileAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'character')
+    || (storyArcAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'story-arc')
+    || (outlineAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'outline')
+    || (proseAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'prose')
+    || (detailAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'detail')
+    || (factAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'facts')
+    || (organizationAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'chapter-organization')))) {
+    throw new Error('所选授权需要正式字段或支持修改的原生草稿节点。')
+  }
   let fieldRead: FieldPrefixReadV1 | null = null
   if (originalNode && fieldProducerNodeV1(originalNode)) {
     const savedInput = parseRunMaps(original).snapshots[input.nodeId]
@@ -1085,8 +1247,11 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     await assertAuthoringWorkProductEntryV1(scope)
     await rejectQualityAuthoringRevisionV1({ projectId: input.flow.projectId, worldGroupId: input.flow.worldGroupId ?? null, node, domain: frozen.domain })
   }
-  return db.transaction('rw', fieldRead ? scopeTransactionTables(db.nodeRuns, db.nodeFlows,
-    db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints) : [db.nodeRuns, db.works], async () => {
+  const tables = fieldRead ? scopeTransactionTables(db.nodeRuns, db.nodeFlows,
+    db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, db.agentRunCheckpoints, ...(input.authority ? [db.snapshots] : []))
+    : input.authority ? scopeTransactionTables(db.nodeRuns, db.nodeFlows, db.snapshots) : [db.nodeRuns, db.works]
+  return db.transaction('rw', tables, async transaction => {
+    await input.authority?.assertCurrent(transaction)
     if (fieldRead) await fieldRead.assertCurrent()
     const run = await db.nodeRuns.get(input.runId)
     if (!run || run.flowId !== input.flow.id || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) throw new Error('候选运行不存在或不属于当前作品。')
@@ -1096,7 +1261,7 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     if (!candidate || candidate.status === 'adopted' || candidate.status === 'rejected') throw new Error('候选不存在或已处理。')
     if (candidate.domain?.kind === 'quality-revision' && (frozen?.domain?.kind !== 'quality-revision' || candidate.domain.candidateHash !== frozen.domain.candidateHash)) throw new Error('修订候选已变化，未更新节点决定。')
     if (candidate.domain?.kind === 'quality-review' && !input.reject) throw new Error('阅读报告只读，请在审修面板选择问题，不得改写原评审证据。')
-    if (input.reject) candidates[input.nodeId] = { ...candidate, status: 'rejected' }
+    if (input.reject) candidates[input.nodeId] = rejectedAuthoringCandidate(candidate)
     else if (input.selectedVariantIndex != null) {
       const index = input.selectedVariantIndex
       const output = candidate.variants?.[index]
@@ -1110,6 +1275,7 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     const updated = { ...run, nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
     await assertAuthoringWorkProductEntryV1(scope)
     await db.nodeRuns.put(updated)
+    if (input.authority) await Dexie.Promise.resolve(input.authority.record(updated, transaction))
     return updated
   })
 }
@@ -1127,12 +1293,15 @@ async function recordAdoptedAuthoringCandidate(input: {
   output: string
   canonReceipt?: AuthoringCandidate['canonReceipt']
   scope?: WorkspaceScope
+  transaction?: Transaction
 }): Promise<NodeRunRecord> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
   // This helper also runs in the receipt's parent transaction. Rejoin after
   // nested async helpers before its next native database operation.
-  const scope = await Dexie.Promise.resolve(resolveReadScope({ projectId: input.flow.projectId, scope: input.scope }))
-  const run = await db.nodeRuns.get(input.runId)
+  const scope = input.transaction && input.scope ? input.scope
+    : await Dexie.Promise.resolve(resolveReadScope({ projectId: input.flow.projectId, scope: input.scope }))
+  const runs = input.transaction ? input.transaction.table<NodeRunRecord, number>(db.nodeRuns.name) : db.nodeRuns
+  const run = await runs.get(input.runId)
   if (!run || run.flowId !== input.flow.id
     || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) {
     throw new Error('节点运行记录不存在或不属于当前节点图。')
@@ -1156,9 +1325,165 @@ async function recordAdoptedAuthoringCandidate(input: {
   const updatedAt = Date.now()
   const status = completed ? 'completed' : run.status
   const completedAt = completed ? updatedAt : run.completedAt
-  await Dexie.Promise.resolve(persistAuthoringRun(input.runId, status, snapshots, candidates, plan, completedAt))
-  const saved = await db.nodeRuns.get(input.runId)
+  await Dexie.Promise.resolve(persistAuthoringRun(input.runId, status, snapshots, candidates, plan, completedAt, { transaction: input.transaction }))
+  const saved = await runs.get(input.runId)
   if (!saved) throw new Error('已采纳节点投影没有持久化，保留原业务凭据待恢复。')
+  return saved
+}
+
+function rejectedAuthoringCandidate(candidate: AuthoringCandidate): AuthoringCandidate {
+  return { ...candidate, status: 'rejected' }
+}
+
+/** Project the same reviewed chapter decision inside the native decision transaction. */
+export async function recordQualityAuthoringNodeDecisionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; chapterId: number; candidateHash: string; decision: 'adopt' | 'reject'; adopted?: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, transaction } = input
+  const { candidates } = parseRunMaps(run)
+  const candidate = candidates[nodeId]
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'quality-revision' || candidate.domain.candidateHash !== input.candidateHash) {
+    throw new Error('原节点修订候选已变化，未记录章节决定。')
+  }
+  if (input.decision === 'adopt') {
+    if (!input.adopted?.written.some(item => item.id === input.chapterId && item.fields.includes('content'))) {
+      throw new Error('节点采纳需要同一原生事务的实际章节写入结果。')
+    }
+    const actualChapter = await transaction.table<Record<string, unknown>, number>(db.chapters.name).get(input.chapterId)
+    if (!actualChapter || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'chapters', actualChapter, { owner: 'work' })) {
+      throw new Error('未能回读原作品的章节修订。')
+    }
+    const graph = parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson)
+    const canonReceipt = await Dexie.Promise.resolve(captureAuthoringCanonReceipt({ scope, target: 'chapters', beforeIds: new Set([input.chapterId]),
+      result: input.adopted, output: candidate.output, graph, nodeId, verifiedRows: [actualChapter] }))
+    if (!canonReceipt) throw new Error('未能回读原章节修订写入凭据。')
+    return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+  }
+  return recordRejectedAuthoringCandidateV1(run, nodeId, candidates, transaction)
+}
+
+/** Retain the exact graph candidate for the native World relationship decision. */
+export async function recordRelationshipAuthoringNodeDecisionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; change: CharacterRelationshipProjectionChangeV1; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, change, transaction } = input
+  const { candidates } = parseRunMaps(run)
+  const candidate = candidates[nodeId]
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'character-relation' || candidate.domain.candidateHash !== change.candidateHash
+    || candidate.domain.producerRunId !== change.runId) throw new Error('原节点角色关系候选已变化。')
+  if (change.decision === 'reject') return recordRejectedAuthoringCandidateV1(run, nodeId, candidates, transaction)
+  const graph = parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson)
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characterRelations', beforeIds: new Set(),
+    result: change.adopted, output: candidate.output, graph, nodeId, verifiedRows: change.rows.map(row => ({ ...row })) })
+  if (!canonReceipt) throw new Error('未能回读原候选采纳的角色关系记录。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordStoryArcAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; rows: StoryArc[]; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, rows, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'story-arc' || rows.some(row => row.id == null || !adopted.written.some(item => item.id === row.id))) {
+    throw new Error('原故事线候选或新增故事线已变化。')
+  }
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'storyArcs', beforeIds: new Set(), result: adopted,
+    graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: rows.map(row => ({ ...row })) })
+  if (!canonReceipt) throw new Error('未能回读原故事线候选采纳后的凭据。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordOutlineAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; rows: OutlineNode[]; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, rows, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'outline' || rows.some(row => row.id == null || !adopted.written.some(item => item.id === row.id))) {
+    throw new Error('原节点大纲候选或新增大纲已变化。')
+  }
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'outlineNodes', beforeIds: new Set(), result: adopted,
+    graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: rows.map(row => ({ ...row })) })
+  if (!canonReceipt) throw new Error('未能回读原大纲候选采纳后的凭据。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordProseAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; chapter: Chapter; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, chapter, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'prose' || chapter.id == null || chapter.outlineNodeId !== candidate.domain.outlineNodeId) {
+    throw new Error('原节点正文候选或目标章节已变化。')
+  }
+  const beforeIds = new Set(candidate.domain.snapshot.chapterId == null ? [] : [candidate.domain.snapshot.chapterId])
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'chapters', beforeIds, result: adopted,
+    graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...chapter }] })
+  if (!canonReceipt) throw new Error('未能回读原正文候选采纳后的凭据。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordDetailAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; detail: DetailedOutline; previousId: number | undefined; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, detail, previousId, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'detail' || detail.id == null || detail.outlineNodeId !== candidate.domain.outlineNodeId) {
+    throw new Error('原节点细纲候选或目标章纲已变化。')
+  }
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'detailedOutlines', beforeIds: new Set(previousId == null ? [] : [previousId]),
+    result: adopted, graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...detail }] })
+  if (!canonReceipt) throw new Error('未能回读原细纲候选采纳后的凭据。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordChapterContinuityAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; chapterId: number; kind: 'facts' | 'chapter-organization'; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, chapterId, kind, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== kind || candidate.domain.chapterId !== chapterId) {
+    throw new Error('原节点候选或来源章节已变化。')
+  }
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, transaction })
+}
+
+export async function recordNewCharacterAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; character: Character; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, character, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'character' || character.id == null || !adopted.written.some(row => row.id === character.id)) {
+    throw new Error('原角色候选或新增主档已变化。')
+  }
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characters', beforeIds: new Set(), result: adopted,
+    graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...character }] })
+  if (!canonReceipt) throw new Error('未能回读原角色候选采纳后的主档凭据。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+export async function recordCharacterSupplementAuthoringNodeAdoptionV1(input: { scope: WorkspaceScope; flow: NodeFlow; run: NodeRunRecord;
+  nodeId: string; character: Character; fields: string[]; adopted: AdoptResult; transaction: Transaction }) {
+  const { scope, flow, run, nodeId, character, fields, adopted, transaction } = input
+  const candidate = readAuthoringRunCandidate(run, nodeId)
+  if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
+    || candidate?.domain?.kind !== 'character-supplement' || character.id !== candidate.domain.snapshot.request.characterId
+    || canonicalStringify(fields) !== canonicalStringify(candidate.domain.snapshot.request.dimensions)) throw new Error('原角色维度候选已变化。')
+  const written = adopted.written.find(row => row.id === character.id)
+  if (!written || !fields.every(field => written.fields.includes(field))) throw new Error('未能回读原角色维度的正式写入。')
+  const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characters', beforeIds: new Set([character.id!]),
+    result: { ...adopted, written: [{ id: character.id!, fields }] }, output: candidate.output,
+    graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, verifiedRows: [{ ...character }] })
+  if (!canonReceipt) throw new Error('未能回读原角色维度的正式凭据。')
+  return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
+}
+
+async function recordRejectedAuthoringCandidateV1(run: NodeRunRecord, nodeId: string, candidates: AuthoringCandidateMap, transaction: Transaction) {
+  candidates[nodeId] = rejectedAuthoringCandidate(candidates[nodeId])
+  const updated = { ...run, nodeResultsJson: JSON.stringify(candidates), updatedAt: Date.now() }
+  const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
+  await runs.put(updated)
+  const saved = await runs.get(run.id!)
+  if (!saved || canonicalStringify(saved) !== canonicalStringify(updated)) throw new Error('未能回读原候选的节点拒绝结果。')
   return saved
 }
 
@@ -1183,6 +1508,87 @@ export async function persistAdoptedAuthoringCandidate(input: {
   return run
 }
 
+type AuthorizeFieldDispatch = (node: AuthoringNodeInstance, config: AIConfig, variantIndex: number, target?: AuthoringModelTargetV1) => Promise<void>
+
+export interface AuthoringRunResumeAuthority {
+  tables: readonly Table[]
+  assertCurrent(flow: NodeFlow, run: NodeRunRecord, transaction: Transaction): Promise<void>
+  recordClaimed(run: NodeRunRecord, transaction: Transaction): Promise<void>
+  authorizeFieldDispatch?: AuthorizeFieldDispatch
+  assertMayPersist?: (transaction?: Transaction) => Promise<void>
+}
+
+/** The native resume command and its preview use the same frozen frontier. */
+export function prepareAuthoringResumeV1(input: { run: NodeRunRecord; graph: AuthoringNodeGraph; storedFlow: NodeFlow; worldGroupId: number | null }) {
+  const { run, graph, storedFlow } = input
+  if (run.status !== 'paused' && run.status !== 'failed') throw new Error('只有已暂停或失败的运行可以从断点恢复。')
+  const previousPlan = parseAuthoringExecutionPlan(run.executionPlanJson)
+  if (!previousPlan || !executionGraphMatches(previousPlan.graphHash, graph)
+    || !executionGraphMatches(previousPlan.graphHash, parseAuthoringGraph(storedFlow.graphJson))
+    || (storedFlow.worldGroupId ?? null) !== input.worldGroupId) throw new Error('节点图已变化，不能继续旧断点；请开始一次新的运行。')
+  const { snapshots, candidates } = parseRunMaps(run)
+  const completed = new Set(previousPlan.completedNodeIds)
+  if (previousPlan.completedNodeIds.some(nodeId => candidateNeedsAuthorRepair(candidates[nodeId]) || candidates[nodeId]?.status === 'rejected')) {
+    throw new Error('上次运行保留了需要手动修复的候选；请先编辑并确认采纳，再继续下游节点。')
+  }
+  const ordered = previousPlan.orderedNodeIds.filter(nodeId => !completed.has(nodeId)).map(nodeId => graph.nodes.find(node => node.id === nodeId))
+    .filter((node): node is AuthoringNodeInstance => Boolean(node))
+  if (!ordered.length) throw new Error('该运行没有待恢复节点。')
+  return { snapshots, candidates, ordered, plan: { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) } }
+}
+
+/** Compare saved evidence and determine the native rerun order without writing or dispatching. */
+export async function prepareAuthoringRerunV1(input: {
+  scope: WorkspaceScope; flow: NodeFlow; base: NodeRunRecord; graph: AuthoringNodeGraph;
+  targetNodeId?: string | null; runNodeIds?: ReadonlySet<string>; selection?: 'stale' | 'target'
+}) {
+  const { scope, flow, base, graph, targetNodeId } = input
+  if (base.id == null || base.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', base, { owner: 'work' })) {
+    throw new Error('过期重跑基线不存在或不属于当前节点图。')
+  }
+  if (input.selection && base.status === 'running') throw new Error('请先停止或恢复原运行，再核对重跑。')
+  const basePlan = parseAuthoringExecutionPlan(base.executionPlanJson)
+  if (!basePlan || (!executionGraphMatches(basePlan.graphHash, graph) && (!(input.runNodeIds || input.selection) || !base.graphSnapshotJson))) {
+    throw new Error('节点图已变化，不能复用旧运行候选；请开始一次新的运行。')
+  }
+  const { snapshots, candidates } = parseRunMaps(base)
+  const branch = topologicalAuthoringOrder(graph, targetNodeId)
+  const checkingSavedEvidence = input.selection || input.runNodeIds
+  const freshness = checkingSavedEvidence ? await inspectAuthoringGraphFreshness({ flow, scope, snapshots, candidates }) : {}
+  const selected = input.selection === 'stale' ? staleAuthoringNodeIdsV1(freshness, candidates)
+    : input.selection === 'target' && targetNodeId ? new Set([targetNodeId]) : input.runNodeIds
+  const requested = branch.filter(node => !selected || selected.has(node.id))
+  const rerunNodes = new Set(requested.map(node => node.id))
+  if (selected && requested.length) {
+    const originalGraph = parseAuthoringGraph(base.graphSnapshotJson ?? flow.graphJson)
+    for (const upstream of branch.filter(node => !rerunNodes.has(node.id))) {
+      const refreshLocal = canRefreshAuthoringNodeLocally(upstream)
+      const candidate = candidates[upstream.id], current = freshness[upstream.id]
+      if ((!refreshLocal && !candidate) || !originalGraph.nodes.some(node => node.id === upstream.id)
+        || authoringExecutionGraphHash(authoringExecutionSubgraph(originalGraph, upstream.id)) !== authoringExecutionGraphHash(authoringExecutionSubgraph(graph, upstream.id))
+        || (!refreshLocal && current?.status !== 'fresh'
+          && !(candidate.status === 'adopted' && candidate.canonReceipt && current?.reasons.every(reason => reason === 'upstream-stale')))) {
+        throw new Error(`要复用的上游节点、连线或来源已变化；请先重新运行上游。（${upstream.title}：${current?.reasons.join('、') || '节点结构变化'}）`)
+      }
+      // Refresh local Canon and controls instead of consuming their old payloads.
+      if (refreshLocal) rerunNodes.add(upstream.id)
+    }
+  }
+  const ordered = branch.filter(node => rerunNodes.has(node.id))
+  if (input.selection && ordered.some(fieldProducerNodeV1)) {
+    const producers = await db.agentRuns.where('workId').equals(scope.workId)
+      .filter(row => row.nodeRunId === base.id && !!row.nodeProducerNodeId && rerunNodes.has(row.nodeProducerNodeId)).toArray()
+    if (producers.some(row => ['running', 'paused', 'recovering', 'recovery_required', 'verifying'].includes(row.status))) {
+      throw new Error('所选节点的原模型结果尚待核验；请先恢复原运行。')
+    }
+  }
+  return { snapshots, candidates, ordered, plan: buildAuthoringExecutionPlan({ graph, targetNodeId, runNodeIds: rerunNodes }),
+    requested: requested.map(({ id }) => ({ id, reasons: freshness[id]?.reasons ?? [] })),
+    reusedNodeIds: branch.filter(node => !rerunNodes.has(node.id)).map(node => node.id) }
+}
+
+type AuthoringPreparedRerun = Awaited<ReturnType<typeof prepareAuthoringRerunV1>>
+
 export async function runAuthoringGraph(input: {
   flow: NodeFlow
   targetNodeId?: string | null
@@ -1193,13 +1599,31 @@ export async function runAuthoringGraph(input: {
   runNodeIds?: ReadonlySet<string>
   signal?: AbortSignal
   onUpdate?: (update: AuthoringRunUpdate) => void
+  startAuthority?: {
+    rerun?: { selection: 'stale' | 'target'; assertReviewed: (run: NodeRunRecord, rerun: AuthoringPreparedRerun) => void }
+    assertCurrent: (flow: NodeFlow, transaction: Transaction) => Promise<void>
+    recordStarted: (run: NodeRunRecord, transaction: Transaction) => Promise<void>
+    authorizeFieldDispatch?: AuthorizeFieldDispatch
+    assertMayPersist?: (transaction?: Transaction) => Promise<void>
+  }
+  resumeAuthority?: AuthoringRunResumeAuthority
 }): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
-  return withAuthoringExecutionOwner(input.flow.id, () => runOwnedAuthoringGraph(input))
+  return withAuthoringExecutionOwner(input.flow.id, async () => {
+    const control = createAuthoringRunControl(input.signal)
+    try { return await runOwnedAuthoringGraph({ ...input, signal: control.signal }, control) }
+    finally { control.close() }
+  })
 }
 
-async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0]): Promise<AuthoringRunUpdate> {
+async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph>[0], control: ReturnType<typeof createAuthoringRunControl>): Promise<AuthoringRunUpdate> {
   if (input.flow.id == null) throw new Error('请先保存节点图。')
+  const { startAuthority, resumeAuthority } = input
+  if (startAuthority && (input.resumeRunId != null || Boolean(startAuthority.rerun) !== (input.baseRunId != null))) {
+    throw new Error('所选运行授权必须匹配这次新运行或重跑。')
+  }
+  if (resumeAuthority && input.resumeRunId == null) throw new Error('续跑授权必须绑定原生运行断点。')
+  const { authorizeFieldDispatch, assertMayPersist } = startAuthority ?? resumeAuthority ?? {}
   const scope = await resolveScopeLike(input.flow.projectId)
   const storedFlow = await db.nodeFlows.get(input.flow.id)
   if (!storedFlow || !await assertRecordInScope(scope, 'nodeFlows', storedFlow, { owner: 'work' })) {
@@ -1232,27 +1656,9 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       || !await assertRecordInScope(scope, 'nodeRuns', existing, { owner: 'work' })) {
       throw new Error('要恢复的运行记录不存在或不属于当前节点图。')
     }
-    if (existing.status !== 'paused' && existing.status !== 'failed') {
-      throw new Error('只有已暂停或失败的运行可以从断点恢复。')
-    }
-    const previousPlan = parseAuthoringExecutionPlan(existing.executionPlanJson)
-    if (!previousPlan || !executionGraphMatches(previousPlan.graphHash, graph)
-      || !executionGraphMatches(previousPlan.graphHash, parseAuthoringGraph(storedFlow.graphJson))
-      || (storedFlow.worldGroupId ?? null) !== (input.flow.worldGroupId ?? null)) {
-      throw new Error('节点图已变化，不能继续旧断点；请开始一次新的运行。')
-    }
-    ;({ snapshots, candidates } = parseRunMaps(existing))
-    const completed = new Set(previousPlan.completedNodeIds)
-    const unresolved = previousPlan.completedNodeIds.filter(nodeId => candidateNeedsAuthorRepair(candidates[nodeId]) || candidates[nodeId]?.status === 'rejected')
-    if (unresolved.length) {
-      throw new Error('上次运行保留了需要手动修复的候选；请先编辑并确认采纳，再继续下游节点。')
-    }
-    ordered = previousPlan.orderedNodeIds
-      .filter(nodeId => !completed.has(nodeId))
-      .map(nodeId => graph.nodes.find(node => node.id === nodeId))
-      .filter((node): node is AuthoringNodeInstance => Boolean(node))
-    if (!ordered.length) throw new Error('该运行没有待恢复节点。')
-    plan = { ...previousPlan, pendingNodeIds: ordered.map(node => node.id) }
+    ;({ ordered, plan, snapshots, candidates } = prepareAuthoringResumeV1({ run: existing, graph, storedFlow, worldGroupId: input.flow.worldGroupId ?? null }))
+    if (resumeAuthority && ordered.some(node => authoringNodeRequiresModel(node)
+      && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('待续跑节点需要对应的模型授权。')
 
     // Check only the saved prefix consumed by the pending branch. Rereading
     // Canon/Prompt fingerprints is local work; stale history cannot become a
@@ -1280,10 +1686,10 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     } : undefined
     if (verifyReusedSources) await verifyReusedSources(storedFlow)
     await beginAuthoringResumeV1({ scope, flowId: input.flow.id, worldGroupId: input.flow.worldGroupId ?? null,
-      expected: existing, ordered, plan, now, verifyReusedSources })
+      expected: existing, ordered, plan, now, verifyReusedSources, authority: resumeAuthority })
     if (verifyReusedSources) {
       const identity = { scope, flowId: input.flow.id, worldGroupId: input.flow.worldGroupId ?? null,
-        runId: existing.id!, graphHash: previousPlan.graphHash }
+        runId: existing.id!, graphHash: plan.graphHash }
       resumedSourceProof = { before: existing, assertCurrent: () => db.transaction('r', authoringResumeTables(true), async () => {
         const { current, flow } = await readOwnedAuthoringResumeV1(identity)
         if (current.status !== 'running') throw new Error('原断点已停止；未继续生产。')
@@ -1296,54 +1702,51 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     runId = existing.id!
     run = { ...existing, status: 'running', updatedAt: now, completedAt: null, executionPlanJson: JSON.stringify(plan) }
   } else {
-    if (input.baseRunId != null) {
-      const base = await db.nodeRuns.get(input.baseRunId)
-      if (!base || base.flowId !== input.flow.id
-        || !await assertRecordInScope(scope, 'nodeRuns', base, { owner: 'work' })) {
-        throw new Error('过期重跑基线不存在或不属于当前节点图。')
+    const prepareRow = async (flow: NodeFlow, transaction?: Transaction) => {
+      if (input.baseRunId != null) {
+        const runs = transaction?.table<NodeRunRecord, number>(db.nodeRuns.name) ?? db.nodeRuns
+        const base = await runs.get(input.baseRunId)
+        if (!base) throw new Error('过期重跑基线不存在或不属于当前节点图。')
+        const prepared = await prepareAuthoringRerunV1({ scope, flow, base, graph, targetNodeId,
+          runNodeIds: input.runNodeIds, selection: startAuthority?.rerun?.selection })
+        startAuthority?.rerun?.assertReviewed(base, prepared)
+        ;({ snapshots, candidates, ordered, plan } = prepared)
+        if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
       }
-      const basePlan = parseAuthoringExecutionPlan(base.executionPlanJson)
-      if (!basePlan || (!executionGraphMatches(basePlan.graphHash, graph) && (!input.runNodeIds || !base.graphSnapshotJson))) {
-        throw new Error('节点图已变化，不能复用旧运行候选；请开始一次新的运行。')
-      }
-      ;({ snapshots, candidates } = parseRunMaps(base))
-      if (input.runNodeIds) {
-        const originalGraph = parseAuthoringGraph(base.graphSnapshotJson ?? input.flow.graphJson)
-        const freshness = await inspectAuthoringGraphFreshness({ flow: input.flow, snapshots, candidates })
-        const runNodeIds = new Set(input.runNodeIds)
-        for (const upstream of topologicalAuthoringOrder(graph, targetNodeId).filter(node => !input.runNodeIds!.has(node.id))) {
-          const refreshLocal = canRefreshAuthoringNodeLocally(upstream)
-          if ((!refreshLocal && !candidates[upstream.id]) || !originalGraph.nodes.some(node => node.id === upstream.id)
-            || authoringExecutionGraphHash(authoringExecutionSubgraph(originalGraph, upstream.id)) !== authoringExecutionGraphHash(authoringExecutionSubgraph(graph, upstream.id))
-            || (!refreshLocal && freshness[upstream.id]?.status !== 'fresh'
-              && !(candidates[upstream.id].status === 'adopted' && candidates[upstream.id].canonReceipt
-                && freshness[upstream.id]?.reasons.every(reason => reason === 'upstream-stale')))) {
-            throw new Error(`要复用的上游节点、连线或来源已变化；请先重新运行上游。（${upstream.title}：${freshness[upstream.id]?.reasons.join('、') || '节点结构变化'}）`)
-          }
-          // Explicitly starting a downstream run rereads registered Canon without
-          // model calls. Never label an old source payload as the current Canon.
-          if (refreshLocal) runNodeIds.add(upstream.id)
-        }
-        ordered = topologicalAuthoringOrder(graph, targetNodeId).filter(node => runNodeIds.has(node.id))
-        plan = buildAuthoringExecutionPlan({ graph, targetNodeId, runNodeIds })
-      }
+      return stampNewRecord(scope, 'nodeRuns', {
+        projectId: input.flow.projectId, flowId: input.flow.id, status: 'running',
+        inputSnapshotsJson: JSON.stringify(snapshots), nodeResultsJson: JSON.stringify(candidates),
+        executionPlanJson: JSON.stringify(plan), graphSnapshotJson: safeAuthoringGraphJson(input.flow.graphJson),
+        startedAt: now, updatedAt: now, completedAt: null,
+      } as NodeRunRecord, { owner: 'work' })
     }
-    const row = stampNewRecord(scope, 'nodeRuns', {
-      projectId: input.flow.projectId,
-      flowId: input.flow.id,
-      status: 'running',
-      inputSnapshotsJson: JSON.stringify(snapshots),
-      nodeResultsJson: JSON.stringify(candidates),
-      executionPlanJson: JSON.stringify(plan),
-      graphSnapshotJson: safeAuthoringGraphJson(input.flow.graphJson),
-      startedAt: now,
-      updatedAt: now,
-      completedAt: null,
-    } as NodeRunRecord, { owner: 'work' }) as NodeRunRecord
-    runId = await db.nodeRuns.add(row) as number
-    run = { ...row, id: runId }
+    if (startAuthority) {
+      const tables = startAuthority.rerun ? [...new Set([...authoringResumeTables(true), db.snapshots])]
+        : scopeTransactionTables(db.nodeFlows, db.nodeRuns, db.snapshots)
+      run = await db.transaction('rw', tables, async transaction => {
+        const current = await db.nodeFlows.get(input.flow.id!)
+        if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })
+          || input.signal?.aborted) throw new Error('原生节点图或运行授权已变化。')
+        await startAuthority.assertCurrent(current, transaction)
+        const row = await prepareRow(current, transaction)
+        if (ordered.some(node => authoringNodeRequiresModel(node)
+          && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('所选节点需要对应的模型授权。')
+        const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
+        const id = await runs.add(row)
+        const saved = await runs.get(id)
+        if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new Error('原生节点运行未能回读。')
+        await startAuthority.recordStarted(saved, transaction)
+        return saved
+      })
+      runId = run.id!
+    } else {
+      const row = await prepareRow(input.flow)
+      runId = await db.nodeRuns.add(row) as number
+      run = { ...row, id: runId }
+    }
   }
   const emit = (nextRun: NodeRunRecord) => input.onUpdate?.({ run: nextRun, snapshots: { ...snapshots }, candidates: { ...candidates } })
+  control.register(scope, input.flow.id, runId)
   emit(run)
   if (resumedSourceProof) {
     try { await resumedSourceProof.assertCurrent() }
@@ -1377,6 +1780,12 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       emit(failed)
       return { run: failed, snapshots, candidates }
     }
+    const priorSnapshot = snapshots[node.id]
+    const guardedDraft = node.templateId === 'processor.free-generation' || characterSupplementAuthoringNodeV1(node)
+      || characterProfileAuthoringNodeV1(node) || storyArcAuthoringNodeV1(node) || outlineAuthoringNodeV1(node) || proseAuthoringNodeV1(node)
+      || detailAuthoringNodeV1(node) || factAuthoringNodeV1(node)
+      || organizationAuthoringNodeV1(node) || experimentalAuthoringNodeV1(node)
+      ? assertMayPersist : undefined
     snapshots[node.id] = {
       nodeId: node.id,
       nodeTitle: node.title,
@@ -1401,6 +1810,9 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         signal: input.signal,
         nodeRunId: runId,
         assertResumeSourcesCurrent: resumedSourceProof?.assertCurrent,
+        authorizeFieldDispatch: authorizeFieldDispatch && ((config, index, target) => target
+          ? authorizeFieldDispatch(node, config, index, target) : authorizeFieldDispatch(node, config, index)),
+        assertMayPersist,
       })
       const targetFingerprint = await readAuthoringTargetFingerprint({
         node,
@@ -1423,11 +1835,12 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       const selectedArtifact = executed.creativeArtifacts?.[0]
       const reliabilityBlocked = selectedArtifact?.status === 'manual-repair'
         || selectedArtifact?.status === 'blocked'
-      candidates[node.id] = {
+      const candidate: AuthoringCandidate = {
         nodeId: node.id,
         status: node.binding?.mode === 'live' ? 'adopted' : reliabilityBlocked ? 'blocked' : 'candidate',
         output: executed.output,
         ...(executed.variants ? { variants: executed.variants } : {}),
+        ...(executed.originalModelResponses ? { originalModelResponses: executed.originalModelResponses } : {}),
         ...(executed.creativeArtifacts ? {
           creativeArtifacts: executed.creativeArtifacts,
           selectedVariantIndex: 0,
@@ -1440,11 +1853,29 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         } : {}),
         createdAt: Date.now(),
       }
-      plan = {
+      const nextPlan = {
         ...plan,
         completedNodeIds: Array.from(new Set([...plan.completedNodeIds, node.id])),
         pendingNodeIds: plan.pendingNodeIds.filter(nodeId => nodeId !== node.id),
       }
+      if (guardedDraft) {
+        if (input.signal?.aborted && selectedArtifact?.issues.some(issue => issue.code === CREATIVE_REPAIR_PRE_DISPATCH_CANCELLED_V1)) break
+        const status = reliabilityBlocked ? 'failed' : 'running'
+        const completedAt = reliabilityBlocked ? Date.now() : null
+        await db.transaction('rw', scopeTransactionTables(db.nodeRuns), async transaction => {
+          await guardedDraft(transaction)
+          await persistAuthoringRun(runId, status, snapshots, { ...candidates, [node.id]: candidate }, nextPlan, completedAt, { transaction })
+          await guardedDraft(transaction)
+        })
+        candidates[node.id] = candidate
+        plan = nextPlan
+        const saved: NodeRunRecord = { ...run, status, updatedAt: Date.now(), completedAt, executionPlanJson: JSON.stringify(plan) }
+        emit(saved)
+        if (reliabilityBlocked) return { run: saved, snapshots, candidates }
+        continue
+      }
+      candidates[node.id] = candidate
+      plan = nextPlan
       // Keep the first received artifact and finish through the existing
       // cancelled/paused path when a repair never left the local process.
       if (input.signal?.aborted && selectedArtifact?.issues.some(
@@ -1468,7 +1899,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     } catch (error) {
       if (fieldProducerNodeV1(node)) {
         try {
-          const retained = await retainPaidFieldPrefixV1({ scope, runId, node, error, signal: input.signal })
+          const retained = await retainPaidFieldPrefixV1({ scope, runId, node, error, signal: input.signal, control })
           if (retained) { input.onUpdate?.(retained); return retained }
         } catch (recoveryFailure) {
           throw Object.assign(new Error(Array.from(new Set([error instanceof Error ? error.message : String(error),
@@ -1476,6 +1907,10 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
             cause: error, persistenceFailures: [recoveryFailure],
           })
         }
+      }
+      if (guardedDraft) {
+        if (priorSnapshot) snapshots[node.id] = priorSnapshot
+        else delete snapshots[node.id]
       }
       if (input.signal?.aborted) break
       candidates[node.id] = {
@@ -1498,7 +1933,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   const status = input.signal?.aborted
     ? input.signal.reason === 'paused' ? 'paused' : 'cancelled'
     : 'completed'
-  await persistAuthoringRun(runId, status, snapshots, candidates, plan, completedAt)
+  await persistAuthoringRun(runId, status, snapshots, candidates, plan, completedAt, { stopReceipt: control.stopReceipt(status, completedAt, plan.pendingNodeIds) })
   const completed = { ...run, status: status as NodeRunRecord['status'], updatedAt: completedAt, completedAt, executionPlanJson: JSON.stringify(plan) }
   emit(completed)
   return { run: completed, snapshots, candidates }

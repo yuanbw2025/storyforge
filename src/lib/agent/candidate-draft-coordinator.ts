@@ -6,6 +6,18 @@
  * boundary; it never writes a business table itself.
  */
 
+export function candidateDraftItemKeysV1(payload: unknown): string[] {
+  return Array.isArray(payload) ? payload.flatMap(item =>
+    item && typeof item === 'object' && typeof item.stableKey === 'string' ? [item.stableKey] : []) : []
+}
+
+export function selectCandidateDraftItemsV1(text: string, acceptedKeys: Iterable<string>): unknown {
+  const payload: unknown = JSON.parse(text)
+  if (!Array.isArray(payload)) return payload
+  const accepted = new Set(acceptedKeys)
+  return payload.filter(item => item && typeof item === 'object' && accepted.has(item.stableKey))
+}
+
 export class CandidateDraftSyncErrorV1 extends Error {
   readonly key: string
   readonly cause: unknown

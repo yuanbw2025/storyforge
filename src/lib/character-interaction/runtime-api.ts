@@ -1,6 +1,7 @@
 /** Public deterministic runtime commands owned by character interaction. */
 export {
   changeInteractionRelationship,
+  applyChatFixedRelationshipActionV1,
   commitInteractionCharacterReply,
   commitInteractionPlayerMessage,
   saveChatComposerDraftV1,

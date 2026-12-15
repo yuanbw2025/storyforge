@@ -10,7 +10,7 @@ import type {
 } from '../../lib/types'
 import type { ComicQualityReportV1 } from '../../lib/comic/qa'
 import { listComicReleasesV1, publishComicReleaseV1 } from '../../lib/comic/release'
-import { renderComicStoryboardTextV1 } from '../../lib/comic/renderers'
+import { comicDraftExportFilenameV1, renderComicDraftTextV1, type ComicDraftTextFormatV1 } from '../../lib/comic/draft-export'
 import type { ComicPageGroup, ComicStudioAction } from './studio-model'
 
 interface Props {
@@ -25,8 +25,7 @@ interface Props {
   runQuality: () => Promise<void>
   exportArchive: (format: 'png-zip' | 'webp-zip' | 'cbz') => Promise<void>
   exportPdf: () => Promise<void>
-  downloadText: (filename: string, content: string, type?: string) => void
-  safeName: (value: string) => string
+  downloadBlob: (filename: string, blob: Blob) => void
   act: ComicStudioAction
 }
 
@@ -42,8 +41,7 @@ export default function ComicQaPanel({
   runQuality,
   exportArchive,
   exportPdf,
-  downloadText,
-  safeName,
+  downloadBlob,
   act,
 }: Props) {
   const [releases, setReleases] = useState<CreationReleaseV1[]>([])
@@ -52,6 +50,13 @@ export default function ComicQaPanel({
   const publish = async (tier: 'storyboard' | 'visual') => {
     await act(() => publishComicReleaseV1({ scope, expectedAdaptationRevision: adaptation.revision, tier }), tier === 'visual' ? '漫画视觉版已发布' : '漫画分镜版已发布')
     await reloadReleases()
+  }
+  const downloadDraftText = (format: ComicDraftTextFormatV1) => {
+    const { text, mimeType } = renderComicDraftTextV1({
+      title: work.title, targetSpec: adaptation.targetSpec, sourceManifestHash: adaptation.activeSourceManifestHash,
+      groups, subjects, assets,
+    }, format)
+    downloadBlob(comicDraftExportFilenameV1(work.title, format), new Blob([text], { type: mimeType }))
   }
   return (
     <section className="comic-qa">
@@ -104,36 +109,11 @@ export default function ComicQaPanel({
       )}
       <div className="comic-export-heading"><span>DELIVERY</span><strong>导出与不可变发布</strong><small>分镜资料与结构可以随时带走；成品图片导出遵守视觉 QA 门禁。</small></div>
       <div className="comic-export-grid">
-        <button
-          onClick={() => downloadText(
-            `${safeName(work.title)}-分镜脚本.md`,
-            renderComicStoryboardTextV1({
-              title: work.title,
-              targetSpec: adaptation.targetSpec,
-              pages: groups.map((group) => ({ ...group, assetDataUrls: {} })),
-            }),
-          )}
-        >
+        <button onClick={() => downloadDraftText('storyboard-markdown')}>
           <Download />
           分镜脚本
         </button>
-        <button
-          onClick={() => downloadText(
-            `${safeName(work.title)}-结构.json`,
-            JSON.stringify({
-              version: 1,
-              work: { title: work.title },
-              adaptation: {
-                targetSpec: adaptation.targetSpec,
-                sourceManifestHash: adaptation.activeSourceManifestHash,
-              },
-              pages: groups,
-              visualSubjects: subjects,
-              mediaAssets: assets.map(({ blobObjectId: _blobObjectId, ...asset }) => asset),
-            }, null, 2),
-            'application/json;charset=utf-8',
-          )}
-        >
+        <button onClick={() => downloadDraftText('structure-json')}>
           <FileJson />
           结构 JSON
         </button>

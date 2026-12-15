@@ -163,6 +163,7 @@ export async function buildRagLibrary(input: {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId?: number | null
+  onSourceRead?: (documentId: string, source: Readonly<RagRow>) => void
 }): Promise<RagLibraryEntry[]> {
   const worldGroupId = input.worldGroupId ?? null
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
@@ -184,6 +185,7 @@ export async function buildRagLibrary(input: {
     const row = await spec.table.get(ref.recordId) as RagRow | undefined
     if (!row) continue
     const documentId = stableDocumentId(ref.table, row)
+    input.onSourceRead?.(documentId, row)
     const fieldKey = logicalFieldKeyFromResourceKeyV1(descriptor.resourceKey)
     if (!fieldKey) continue
     const label = descriptorFieldLabel(descriptor, ref.table, fieldKey)

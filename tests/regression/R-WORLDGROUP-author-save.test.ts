@@ -86,7 +86,11 @@ it('rolls back quota, zero rows and a wrong native poststate before an explicit 
   const quota = () => { throw new DOMException('world group quota failure', 'QuotaExceededError') }
   db.worldGroups.hook('updating', quota)
   try { await expect(save()).rejects.toThrow('world group quota failure') } finally { db.worldGroups.hook('updating').unsubscribe(quota) }
-  vi.spyOn(db.worldGroups, 'update').mockResolvedValueOnce(0)
+  const prototype = Object.getPrototypeOf(db.worldGroups) as typeof db.worldGroups
+  const update = prototype.update
+  vi.spyOn(prototype, 'update').mockImplementation(function (this: typeof db.worldGroups, ...args: Parameters<typeof update>) {
+    return this.name === 'worldGroups' ? Promise.resolve(0) : update.apply(this, args)
+  })
   await expect(save()).rejects.toThrow('已删除'); vi.restoreAllMocks()
   const corrupt = () => ({ description: '错误结果' }); db.worldGroups.hook('updating', corrupt)
   try { await expect(save()).rejects.toThrow('未读到相同世界身份与输入原文') } finally { db.worldGroups.hook('updating').unsubscribe(corrupt) }

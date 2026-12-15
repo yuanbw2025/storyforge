@@ -11,10 +11,21 @@ import { flushPendingEditsV1, resetPendingEditCoordinatorForTestsV1 } from '../.
 import type { Location, Project, WorldGroup } from '../../src/lib/types'
 import WorldviewNaturalPanel from '../../src/components/worldview/WorldviewNaturalPanel'
 import WorldviewHumanityPanel from '../../src/components/worldview/WorldviewHumanityPanel'
+import { useAIGenerationSessionStore } from '../../src/stores/ai-generation-session'
 import GeographyPanel from '../../src/components/geography/GeographyPanel'
 import { ToastProvider } from '../../src/components/shared/Toast'
 
 const ai = vi.hoisted(() => ({ start: vi.fn(async () => '') }))
+vi.mock('../../src/lib/agent/geography-concept-preview', async importOriginal => ({
+  ...await importOriginal<typeof import('../../src/lib/agent/geography-concept-preview')>(),
+  generateGeographyConceptPreview: async (_scope: unknown, key: string) => {
+    const { patchSession } = useAIGenerationSessionStore.getState()
+    patchSession(key, { output: '', isStreaming: true })
+    const output = await ai.start()
+    patchSession(key, { output, isStreaming: false })
+    return output
+  },
+}))
 vi.mock('../../src/hooks/useAIStream', () => ({ useAIStream: () => ({ ...ai, isStreaming: false, output: '', error: null, tokenUsage: null }) }))
 vi.mock('../../src/components/agent/useMasterCopilot', () => ({ useMasterCopilot: () => ({ pendingCandidates: [], loading: false, busy: false, readVisibleCandidateDraft: () => undefined }) }))
 vi.mock('../../src/components/codex/CodexPanel', () => ({ default: () => null }))
@@ -77,6 +88,7 @@ async function group(id: number) {
 }
 
 beforeEach(async () => {
+  useAIGenerationSessionStore.setState({ sessions: {} })
   resetPendingEditCoordinatorForTestsV1()
   await db.delete(); await db.open()
   useWorldviewStore.setState({ worldview: null, loadedScope: null, loading: false, loadError: null })
@@ -271,6 +283,7 @@ describe('SFQA-122 · actual world editors', () => {
     await click('生成图像 Prompt')
     expect(host.textContent).toContain('A港口')
     await click('生成 AI 概念地图')
+    await settle(() => typeof complete === 'function')
     await group(made.b)
     await settle(() => useGeographyStore.getState().activeWorldGroupId === made.b && !useGeographyStore.getState().loading)
     await act(async () => complete('<svg><text>仅属于A的地图</text></svg>'))

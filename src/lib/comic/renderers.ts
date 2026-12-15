@@ -140,7 +140,7 @@ export function renderComicPageSvgV1(input: ComicPageRenderV1): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" data-storyforge-comic-page="1"><metadata>${escapeXml(JSON.stringify({ version: 1, pageStableKey: input.page.stableKey, readingDirection: input.targetSpec.readingDirection, bleed }))}</metadata><defs>${filters}${defs}</defs><rect width="${width}" height="${height}" fill="#fff"/>${panels}</svg>`
 }
 
-export async function rasterizeComicPageV1(svg: string, mimeType: 'image/png' | 'image/webp' = 'image/png'): Promise<Blob> {
+async function drawComicPage(svg: string): Promise<{ canvas: HTMLCanvasElement; context: CanvasRenderingContext2D }> {
   if (typeof document === 'undefined') throw new Error('[comic-render] 图片合成需要浏览器 Canvas')
   const match = svg.match(/<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/)
   if (!match) throw new Error('[comic-render] SVG 页面尺寸缺失')
@@ -152,8 +152,28 @@ export async function rasterizeComicPageV1(svg: string, mimeType: 'image/png' | 
     const image = new Image()
     await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('[comic-render] SVG 页面解码失败')); image.src = url })
     context.drawImage(image, 0, 0, canvas.width, canvas.height)
-    return await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('[comic-render] 页面编码失败')), mimeType, .94))
+    return { canvas, context }
   } finally { URL.revokeObjectURL(url) }
+}
+
+export async function rasterizeComicPageV1(svg: string, mimeType: 'image/png' | 'image/webp' = 'image/png'): Promise<Blob> {
+  const { canvas } = await drawComicPage(svg)
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('[comic-render] 页面编码失败')), mimeType, .94))
+}
+
+async function comicPagePdfRaster(svg: string) {
+  const { context, canvas } = await drawComicPage(svg)
+  const { width, height } = canvas
+  const rgba = context.getImageData(0, 0, width, height).data
+  // Comic page SVGs have an opaque page background.
+  const rgb = new Uint8Array(width * height * 3)
+  for (let pixel = 0; pixel < width * height; pixel++) {
+    rgb[pixel * 3] = rgba[pixel * 4]
+    rgb[pixel * 3 + 1] = rgba[pixel * 4 + 1]
+    rgb[pixel * 3 + 2] = rgba[pixel * 4 + 2]
+  }
+  const image = await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).blob()
+  return { width, height, image }
 }
 
 function fileNumber(value: number): string { return String(value + 1).padStart(4, '0') }
@@ -196,4 +216,49 @@ export async function renderComicPrintHtmlV1(input: ComicBookRenderV1 & { mode?:
     pageDataUrls.push(await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(reader.error); reader.readAsDataURL(blob) }))
   }
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeXml(input.title)}</title><style>@page{size:${input.targetSpec.pageSize.width}${input.targetSpec.pageSize.unit} ${input.targetSpec.pageSize.height}${input.targetSpec.pageSize.unit};margin:0}html,body{margin:0;background:#222}.page{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;break-after:page}.page img{display:block;max-width:100%;max-height:100%;object-fit:contain}</style></head><body>${pageDataUrls.map((url, index) => `<section class="page" data-page="${index + 1}"><img src="${url}" alt="第 ${index + 1} 页"></section>`).join('')}</body></html>`
+}
+
+/** Downloadable print artwork uses the same composited page as PNG and print HTML. */
+export async function renderComicPdfV1(input: ComicBookRenderV1 & { mode?: 'storyboard' | 'formal' }): Promise<Blob> {
+  const pages = [...input.pages].sort((a, b) => a.page.order - b.page.order)
+  if (!pages.length) throw new Error('[comic-render] 无页面可导出')
+  const { width, height, unit } = input.targetSpec.pageSize
+  const points = unit === 'mm' ? 72 / 25.4 : 72 / 96
+  const w = (width * points).toFixed(4)
+  const h = (height * points).toFixed(4)
+  const encoder = new TextEncoder()
+  const parts: BlobPart[] = []
+  const offsets = [0]
+  let length = 0
+  const append = (value: string | Blob | Uint8Array<ArrayBuffer>) => {
+    const bytes = typeof value === 'string' ? encoder.encode(value) : value
+    parts.push(bytes)
+    length += bytes instanceof Blob ? bytes.size : bytes.byteLength
+  }
+  const writeObject = (id: number, ...body: Parameters<typeof append>[0][]) => {
+    offsets[id] = length
+    append(`${id} 0 obj\n`)
+    for (const chunk of body) append(chunk)
+    append('\nendobj\n')
+  }
+  append('%PDF-1.4\n%')
+  append(new Uint8Array([0xe2, 0xe3, 0xcf, 0xd3, 0x0a]))
+  const direction = input.targetSpec.readingDirection === 'rtl' ? 'R2L' : 'L2R'
+  const pageIds = pages.map((_, i) => 3 + i * 3)
+  writeObject(1, `<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /Direction /${direction} >> >>`)
+  writeObject(2, `<< /Type /Pages /Count ${pages.length} /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] >>`)
+  for (const [index, page] of pages.entries()) {
+    const id = pageIds[index]
+    const image = await comicPagePdfRaster(renderComicPageSvgV1({ ...page, targetSpec: input.targetSpec, mode: input.mode ?? 'formal' }))
+    writeObject(id, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /PageImage ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>`)
+    writeObject(id + 1,`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /FlateDecode /Length ${image.image.size} >>\nstream\n`,
+      image.image, '\nendstream')
+    const content = `q\n${w} 0 0 ${h} 0 0 cm\n/PageImage Do\nQ\n`
+    writeObject(id + 2, `<< /Length ${content.length} >>\nstream\n${content}endstream`)
+  }
+  const xref = length
+  append(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`)
+  for (const offset of offsets.slice(1)) append(`${String(offset).padStart(10, '0')} 00000 n \n`)
+  append(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`)
+  return new Blob(parts, { type: 'application/pdf' })
 }

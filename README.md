@@ -238,6 +238,187 @@ Windows 请使用 Git for Windows，并选择较短的目录路径。上述克�
 
 [最新发行与下载](https://github.com/yuanbw2025/storyforge/releases/latest)提供当前便携包；[全部历史版本](https://github.com/yuanbw2025/storyforge/releases)保留旧发行。**Source code ZIP 仍是源码，需要上述命令；请与便携 ZIP 区分。**
 
+### 从 Codex 或 IDE 连接 StoryForge
+
+StoryForge MCP 面向创作项目。在源码开发版、桌面安装版或便携版的 **设置 → StoryForge MCP** 中，为本机客户端授权。从通用设置可授权浏览作品列表、请求创建工作区或导入备份。要读取正文或操作某个已有项目，请在该工作区的设置授权。
+
+MCP 作品库可以查找作者自己的长篇、短篇、改编、漫剧、独立世界、跑团、角色互动、AI 小镇和 AVG 项目。通用新建工具 `storyforge_workspace_create` 支持长篇、短篇、独立世界、跑团、角色互动、AI 小镇和 AVG。文字冒险和文字开放世界沿用原生制作入口和各自的来源。内置成品及其专属操作不在授权范围内。
+
+**连接当前项目**时，请保留授权的浏览器标签页或桌面窗口。用 `storyforge_workspace_get` 确认项目、世界和作品身份，再用 `storyforge_workspace_section_list` 查看工作台可进入的页面。切换作品后重新授权。外观、模型配置、提示词和工作流、工坊、云备份与账号各有独立授权。本机外观授权支持读取和重置长篇输入框的尺寸偏好。记忆工作区开关需单独授权。用 `storyforge_device_memory_workspace_get` 获取状态和修订，再请求 `storyforge_device_memory_workspace_set`。此开关影响本机所有项目，切换时不会读写目录。涉及登录、密钥、文件选择和作者确认的步骤在应用内完成。
+
+**使用提示词库。** 在本机提示词授权下，通过 `storyforge_device_prompt_genres` 查看题材包和修订，用 `storyforge_device_prompt_library_change` 切换题材包或批量导入。`storyforge_device_prompt_export_all` 可导出完整的模板库或工作流库。大文件可把同一连接中尚未释放的导出附件传给导入操作。导入创建个人副本，模板默认不激活。
+
+**运行提示词实验。** 先用 `storyforge_device_workflow_list` 取得工作流编号和修订，再授权操作目标长篇或独立世界。`storyforge_node_workflow_experiment` 每次执行一步，作者须在原窗口启用本次实验并核对模型输入。通过 `previousAttachmentId` 继续、修改、跳过或重做，改动前序节点会使后续草稿失效。附件到期前请另存需要的内容。实验不会写入作品。
+
+**制作互动作品**时，先核对保存的方案和所选世界的版本与使用许可。以跑团为例，先用 `storyforge_ttrpg_authoring_get` 读取当前修订，申请读取或修改方案，再选择冻结世界、核对起点和资料、预览并保存制作方案。剧本提案与开放设计使用各自的候选和确认流程。启用工作区自动制作、授权某次制作、运行及发布分别处理。启用开关不会自动发送模型请求。
+
+**向社区提交自己的发行物**需要当前环境已开放「社区与发行」。在「创作者提交」中选好本地作品，授权当前页面。`storyforge_community_creator_status` 列出自建作品的正式版本和该账号下匹配的申请。`storyforge_community_creator_preview` 在本机复验分发包。使用返回的包哈希申请 `storyforge_community_creator_submit`，修订时还要传入退回申请的 ID 和更新时间。作者核对售价、许可、媒资和权利后才能送审。需要撤回时使用 `storyforge_community_creator_withdraw` 并再次确认。未配置服务和凭据时仅能在本地查看和复验。切换作品、服务、凭据或离开提交页会断开授权。遇到断线先回读原操作，避免重复送审。
+
+**卷内章纲审校**从 `storyforge_work_outline_list` 取得卷 ID 和版本。用 `storyforge_work_outline_review` 的 `diagnose` 取得报告，再用 `rewrite` 指定报告附件和问题 ID。作者可以在 `apply` 中只采纳选定的修改。每一步都要单独确认。请在原连接中保留上一步的附件直到下一步完成。离开授权窗口或释放附件后，原候选无法继续使用。章后整理若只需保存勾选，用 `storyforge_work_chapter_organization_selection_save`，可清空勾选，正式采纳另行确认。
+
+**核对角色互动的会谈依据**时，使用 `storyforge_chat_author_build_get` 取得制作修订号和已保存的 `brief` 标识。将 `productionId`、`expectedStateRevision`、`brief` 内三个字段和新的 `requestKey` 传给 `storyforge_chat_author_consultation_evidence_read`。作者确认后，附件提供这份方案中已采纳的字段、理由及引文。`total` 是冻结记录数，`available` 是能还原的记录数。缺失的原文不会重新生成。
+
+**核对角色对话记录**时，先用 `storyforge_chat_player_narrative_context_list` 列出该存档的历史调用。用 `storyforge_chat_player_run_progress` 读阶段，或用 `storyforge_chat_player_narrative_context_read` 申请读取当时玩家可见的内容。无法验证的历史记录不会用当前局面代替。
+
+**改写自建角色项目的历史消息**时，从 `storyforge_chat_player_history` 取得可见消息编号。用 `storyforge_chat_player_message_plan` 核对影响，再把原存档版本和 `planHash` 交给 `storyforge_chat_player_message_change`。检索排除只改变对话引用。改写、续写和历史候选改选各自新建分支。对新分支读取 `pending` 后，用 `storyforge_chat_player_edit_apply` 处理草稿。角色改写会生成和审查候选，用 `storyforge_chat_player_edit_run_get` 查原运行，`storyforge_chat_player_edit_run_read` 读取可见表达，`storyforge_chat_player_edit_run_decide` 确认采用、取消或恢复原审查。原分支的消息保留。
+
+**查看文字开放世界制作进度**时，把 `productionId` 和 `buildId` 传给 `storyforge_open_world_creator_tracks`，查看三条制作线的任务、产物、阻塞和用量。需要明细时加上返回的 `reportHash` 和新的 `requestKey` 调用 `storyforge_open_world_creator_tracks_read`。状态变化后应重新读取摘要。
+
+**找回文字开放世界编辑记录**时，`storyforge_open_world_creator_edit_target` 返回 `relatedRuns`。用 `exactTarget` 区分当前条目与同一组里的其他目标，再按运行 ID 查看候选或中断状态。查询本身不修复或重发请求。早期以小说为来源的项目可以读取原制作计划、任务证据和制作记录。用 `storyforge_product_runtime_list` 取得历史存档 ID，再通过 `storyforge_open_world_player_archive_read` 申请原事件和检查点。开始新制作仍须先封存世界。
+
+**核对自建开放世界的图片**时，先用 `storyforge_open_world_creator_media_workspace` 选定槽位。调用 `storyforge_open_world_creator_media_stage` 后，作者在本机选择原图，核对槽位并确认导入。客户端用操作 ID 和内容哈希准备整组替换。导入原图、授权替换和逐图审查各自独立。逐图审查须在当前授权窗口逐一打开原图，再由作者确认。
+
+**导入自建开放世界后**，重新授权导入所得的工作区，用 `storyforge_product_production_list` 和 `storyforge_product_production_get` 找到当前制作与版本。用 `storyforge_product_production_progress` 查看复验状态。如果 `importedProofRecoveryRequired` 为真，请从制作记录取 `stateRevision`，作为 `expectedStateRevision` 交给 `storyforge_product_production_control`，操作选 `revalidate-import`。作者确认后在本机复验，再读取进度。若提示用量未结清或结果待核实，先到原项目核对任务用量，切勿重发制作请求。
+
+**核对发布条件**时，先查 `storyforge_open_world_creator_quality`。用返回的 `snapshotHash` 申请 `storyforge_open_world_creator_quality_read`，经作者同意后查看报告中的 `blockers`。图片与体验判断须由本人完成。条件满足后用 `storyforge_open_world_creator_release_preview` 获取发布意图、运行包和质量回执的哈希。调用 `storyforge_open_world_creator_publish` 时，作者仍须在当前窗口确认权利、版本与质量、版本不可变和立即发布。
+
+**核对自建开放世界的预览结果**时，`storyforge_open_world_player_model_apply` 需要作者确认已有候选中的具体选项。回执里的 `resultingSequence` 和 `resultingStateHash` 对应这次选择。后续事件可能继续推进存档。`observedSaveHead` 是生成回复时读到的存档版本。继续操作前用 `storyforge_open_world_player_view` 读取最新版本。
+
+**修订自建 AVG 的原版编辑草稿**时，用制作 ID 调用 `storyforge_avg_revision_get`，再用返回的 `expectedRevision` 申请 `storyforge_avg_revision_read`。把附件 `fields` 中要改的条目放入 `storyforge_avg_revision_save` 的 `change`，每个传入的数组都会整体替换。保存后重新调用 `get` 核对版本和结构，`draftRevision` 可用于导入本作品媒资。用最新的编辑版本调用 `storyforge_avg_revision_prepare` 提交方案。作者另行确认 `storyforge_product_production_authorize` 和 `storyforge_product_production_run` 后，新版本通过原生任务生成，不调用模型或媒资供应商。旧版本和存档继续保留。
+
+**核对 AVG 视觉来源**时，启用图片工作台的版本可用 `storyforge_avg_authoring_reference_list` 查询本作品采用的图片。作者查看并确认后，`storyforge_avg_authoring_reference_read` 返回原图和来源。专业视觉工作台可用 `storyforge_avg_authoring_visual_history_read` 查看原方案或原图记录，`storyforge_avg_authoring_visual_plan_change` 调整未开始方案的图片模型，或用完整的 `selection` 或 `reuseSource` 清单指定沿用项。历史评审不会自动变成当前授权。
+
+**沿用已采用的 AVG 专业演出图**时，从 `storyforge_product_production_get` 读取制作版本及 `previewHash`，从 `storyforge_avg_authoring_get` 读取 `expectedRevision`。如果制作已停止且没有冻结预览，按查询结果传入 `previewHash: null`。作者核对后，`storyforge_avg_authoring_visual_retain` 保留原图来源并准备零生成调用的方案。开始制作仍需单独确认。
+
+**AVG 方案会谈**用 `storyforge_avg_authoring_consult_get` 查看记录及当前版本。提问、分享会谈原文或原答、保存候选和归档分别调用同前缀的 `generate`、`read`、`adopt`、`archive`。回执丢失时先按原操作 ID 查询。已启用图片制作的工作台可通过 `storyforge_avg_authoring_image_draft` 保存需求、加工草稿或人物家族方案。人物基准图外发与变体使用的权限和声明由作者在窗口内填写。保存草稿不会发送图片请求。
+
+**返修自建跑团的制作原稿**时，连接实际拥有这次制作的跑团或世界工作区。用 `storyforge_product_production_get` 核对制作和轮次。原回答恢复从 `storyforge_ttrpg_production_original_options` 开始。对已暂停且未发布的轮次，用 `storyforge_ttrpg_production_revision_options` 选稿，申请读取 `revision_source`，核对 `revision_preview` 的影响和摘要，再由作者确认 `revision_apply`。仅引用同一个冻结世界不会取得另一作品的制作权限。
+
+**开放跑团的作者诊断**用 `storyforge_ttrpg_production_diagnostics` 和制作 ID 列出自建团局的试玩记录，再传入存档 ID 获取诊断版本。用 `storyforge_ttrpg_production_diagnostics_read` 申请导出诊断 JSON 或修订要求草稿。仅凭主持人席位或安装副本无法读取作者诊断，导出也不会推进团局。
+
+**开放跑团**需先在本机启用试用。可由作者在本机外观、阅读与跑团试用设置中确认，再授权创建工作区，使用 `tabletopFormat: "open"`。在自己的团局中先用 `storyforge_ttrpg_open_table_catalog` 读取实际席位和版本。选定本人席位后，`storyforge_ttrpg_open_desk_read` 可申请查看该席位的原生面板，`storyforge_ttrpg_open_desk_change` 可请求记录记忆、咨询、分享线索、确认事实或分步创建实体。世界补丁导出只生成待审文件。已经随软件安装的成品不进入此流程。
+
+使用 `storyforge_ttrpg_open_model_desk` 时，传回上次读取的 `reviewHash`。查阅历史候选时，两次操作都要指定同一个 `nativeRequestKey`。请求新候选、恢复原回答和作者确认是独立操作。结果未知时先查原回执，勿重复请求。`storyforge_ttrpg_open_audio` 沿用本机试听和作者选文件。准备音轨或读法后，在原授权窗口核对接收人，再用返回的临时凭据确认。试听音频留在本机，客户端只能收到确认结果和所授权的记录。
+
+**资料库和地图**沿用各自的授权。通过 `storyforge_work_retrieval_status` 核对来源和索引版本。导入事实和采纳设定提取结果后，事实仍需作者确认。叙事标注沿用开发预览入口。原生地图可以直接生成，图片增强所需的本机连接可通过模型设置中的 `atlas-image` 选择。该选择不会生成图片或发送凭据。
+
+可按名称、简介或「我的世界」显示的世界编号查找本地项目。客户端可在 `storyforge_library_open` 中指定 `destination: "versions"`，经作者确认后打开原生版本页。
+
+还原完整备份时，应用校验工作区身份和活动作品。作者项目的其他作品和资料随备份保留。内置成品工作区不能通过导入取得操作权限。
+
+从同一文件夹导入多份完整 JSON 备份时，使用导入授权下的 `storyforge_project_import_backup_folder`。作者在 StoryForge 选目录并勾选文件，每份确认的备份还原为一个独立工作区。若导入中断，将返回的 `recoverOperationId` 传给新请求，重新选择并确认内容一致的剩余文件。
+
+从原作直接创建剧本或漫画时，使用新建工作区授权下的 `storyforge_workspace_create_adaptation_from_original`。客户端可提供原文，或请作者在 StoryForge 内选择 TXT、Markdown、DOCX 或 PDF。作者核对原文和改编目标后，应用分别保存源小说和改编稿。若原作已保存而改编创建中断，可用返回的 `resumeOperationId` 重新申请作者确认，继续同一次改编。若原作此后有改动，请在原作工作区重新核对和确认改编来源。
+
+- **Codex** 使用 **复制 Codex 配置**，将它粘贴到用户的 Codex 配置。
+- **VS Code** 使用 **复制 VS Code 配置**，通过命令面板的 **MCP: Open User Configuration** 写入用户配置。已有配置可合并其中的 `storyforge` 条目。
+- **VS Code 中的 Copilot Global** 使用 **复制 Copilot Global 配置**，将 `mcpServers.storyforge` 合并到 Copilot 的个人 `mcp-config.json`。默认目录是 `~/.copilot/`。 [VS Code 配置说明](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+- **其他 MCP 客户端** 使用 **复制 MCP JSON**，按该客户端的用户配置格式登记 stdio 命令。
+
+配置含一小时有效的本机访问凭证。请放在客户端的用户设置中。关闭授权窗口、撤销连接或更换账户后，需要重新授权。GitHub 的 Source code ZIP 和 Git clone 使用相同的 `npm ci` 与 `npm run dev` 入口。
+
+如果提交后没有收到操作 ID，用 `storyforge_operation_find` 传入原调用的完整工具名（`toolName`）和原请求键（`originalRequestKey`），即可在原授权范围内读取现有操作。工坊换版后，可用原工具名找回旧回执。
+
+在角色驱动规划中，客户端可列出当前作品的方案和修订，申请查看原件、编辑角色弧光或复制新版本。客户端也可请求应用生成卷章候选，分别申请读取模型原答、修订和采纳。把已采纳的方案写入大纲时，作者在 StoryForge 核对所选卷，客户端可凭原操作 ID 读回实际保存的卷章。
+
+在长篇或独立世界的「故事线 → 动态进度与交汇」，客户端可通过 `storyforge_work_storyline_progress_source` 选定已写章节，申请应用生成候选，经作者确认查看模型原答、修订、采纳或拒绝。用 `storyforge_story_arc_read` 回读正式进度、交汇和保存的正文证据。
+
+角色变更分析沿用应用的三档修订方案。应用按实际已写进度确定保护线，作者可从一档中选择要修改的未写章纲。正式写入中断后，客户端可读回原候选的当前修订，重新确认已保存的选择。
+
+角色关系提取使用当前工作区的原生模型任务。多世界工作区先指定分组，作者随后可核对、采纳或拒绝候选。关系写入中断时，客户端用原操作 ID 继续已确认的选择。作者还可共享当前分组关系图的原生节点、连线和图例。
+
+新角色生成沿用 StoryForge 的原生提示词和维度选择。作者可先修订候选，再确认把新角色保存到所选世界分组。定向补全可从已有角色档案选择维度，并决定是否参考已写剧情。确认后应用将核对过的字段保存到该角色。
+
+正文一致性检测沿用章节编辑器的 Fast Guard 与 Deep Audit。作者可读取带核验引文的原报告与模型原答。报告保存中断时，可从原运行的检查点继续，正文改变后仍可按旧版本回读历史报告。
+
+长篇和独立世界的叙事作品可用 `storyforge_work_manuscript_replace_preview` 查找正文，或预览单处、单章及全书替换。客户端用原预览标识和原参数请求替换。作者确认后，应用先保存快照，再写入正文。可以从替换历史找回回执，并在相关字句仍与替换结果一致时撤销。
+
+智能实体改名支持角色、地点和词条。客户端可以请求原生影响预览，作者核对正文命中、结构化引用和人工复核清单后确认。应用先保存快照，再修改世界主档和当前作品中的相关字段。改名历史保留原回执，可重新连接后申请撤销。
+
+工坊外部工具等待期间，客户端可用 `storyforge_extension_tool_stop_wait` 停止本机等待并读回原任务状态。已有远端任务标识时，可另行申请查询或取消远端任务。
+
+要删除工作区或其中的作品，选择 **授权删除当前工作区或其中作品**。客户端预览具体范围后，作者在应用内核对目标和备份选项。保留 MCP 返回的操作 ID。原请求发出后 24 小时内，同一作者可重新授权浏览作品列表，以该 ID 读回本机删除回执。
+
+#### 从另一台设备连接
+
+先在数据设备的 **设置 → StoryForge MCP** 授权需要的范围。将生成配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN` 通过本机私密环境交给远程服务进程。远程客户端使用服务的 HTTPS MCP URL，通过 OAuth 提供方登录，客户端身份须与服务设置的 `CLIENT_ID` 一致。关闭原授权窗口或在 StoryForge 撤销连接后，远程请求也会停止转发。
+
+源码可用 `npm run mcp:serve-remote` 启动。便携版可用包内 Node 运行 `scripts/storyforge-mcp/serve-remote.mjs`。启动时读取以下 `STORYFORGE_MCP_REMOTE_` 环境变量。
+
+| 后缀 | 值 |
+| --- | --- |
+| `URL`、`TLS_CERT`、`TLS_KEY` | 客户端使用的 HTTPS MCP URL 和该域名的 PEM 证书、密钥文件路径。 |
+| `ISSUER`、`INTROSPECTION_URL` | OAuth 签发者与支持 RFC 7662 的 HTTPS 校验端点。服务核对令牌的签发者、受众和时效。 |
+| `INTROSPECTION_CLIENT`、`INTROSPECTION_SECRET` | 资源服务向 OAuth 校验端点认证的凭据。 |
+| `SUBJECT`、`CLIENT_ID` | 这次本机授权允许的 OAuth 用户 `sub` 和 IDE 客户端 `client_id`。客户端请求 `storyforge:connect`。 |
+| `BIND`、`PORT` | 可选。默认监听 `127.0.0.1` 和 HTTPS URL 指定端口。按你的部署选择接口。 |
+
+原生确认仍在授权的 StoryForge 窗口进行。长任务使用原操作 ID 回读，设备离线时返回不可用。等待回复时令牌过期，客户端重新授权后可查询原操作，或携带原请求键重试。 [MCP 传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+
+##### 把 HTTPS 网页、PWA 或 Android 作为数据设备
+
+在数据设备的 **设置 → StoryForge MCP** 填写远程 MCP 地址和一次性配对码，然后选择授权范围。用同一个 HTTPS MCP 地址配置 IDE 或 Agent，并由该客户端完成 OAuth 登录。配对码留在数据设备。
+
+在自管远程服务中继续使用上表的 TLS 和 OAuth 配置，并将 OAuth 受众设为完整的 MCP 地址。网页配对模式使用以下 `STORYFORGE_MCP_REMOTE_` 设置，服务从当前网页接收授权。
+
+| 后缀 | 值 |
+| --- | --- |
+| `BROWSER_ORIGIN` | 设置面板所示的数据设备来源，例如 `https://storyforge.example`。 |
+| `BROWSER_PAIRING_CODE` | 32 个随机字节编码成无填充的 Base64URL，一共 43 个字符。MCP 地址的最后一个路径段使用该码 SHA-256 的前 32 个十六进制字符。 |
+| `BROWSER_PAIRING_STATE_DIR` | 服务所在设备的持久化私有目录，保存已使用的配对标记。 |
+
+采用网页配对时，请从服务环境移除本机 stdio 配置中的 `STORYFORGE_MCP_ENDPOINT` 和 `STORYFORGE_MCP_TOKEN`。配对码在服务启动后 15 分钟内可用。每次重新配对使用新码及对应的新地址，已有连接只通向原作者窗口。作者批准、回执与作品数据继续由该窗口处理。
+
+导入完整备份时，在 StoryForge 里选择原始 JSON，核对文件和预检结果后确认。从 TXT 或 Markdown 创建或追加长篇时，应用会先显示原文识别出的章数。选定工作区后，可以检索正文、读取章节、导出工作区包，并查看创作任务的原生状态。
+
+可在授权窗口打开长篇或短篇的指定章节。打开短篇章节时使用章节列表中的修订，封存后的短篇需要在版本页重新打开草稿才可编辑。正文编辑器打开后，客户端可以读取当前章节、编辑模式和撤销状态。选中文字后，可在 StoryForge 核对并批准共享原文，读取选区会保留当前草稿的保存状态。撤销和重做需确认，应用按原生编辑器历史执行并自动保存，客户端可用原操作 ID 核对保存后的正文版本。
+
+客户端也可请求替换当前选区。作者在 StoryForge 确认选中的原文和替换内容。富文本模式接收纯文本，两种 Markdown 模式接收 Markdown。替换会进入原生撤销历史和正文保存流程。
+
+在长篇或仍可编辑的短篇工作区获得操作授权后，作者可批准共享已保存的正文选区。应用核对编辑器选区和原稿位置，返回可请求局部润色、改写或检查的 `savedTarget`。应用会再次确认模型调用，采纳候选也需要作者确认。
+
+客户端可根据章节列表中的修订请求修改章节状态。作者确认后，应用先保存待提交的作者编辑，再核对章节修订。修订有变化时需要重新确认。保存后的状态由原生文风学习流程使用。
+
+在长篇或短篇项目中，客户端可请作者共享章节作者笔记或便签的原文，也可请求修改笔记、创建章节或作品便签、改色、置顶或删除。应用保存后可通过原操作 ID 找回回执。封存短篇需先在版本页重新打开草稿才能修改笔记。
+
+工作区包恢复时会核对文件摘要、恢复胶囊和文档绑定。应用用原工作区身份重建缺失的项目，已存在的原项目可直接从作品库打开。
+
+在支持本地文件夹的浏览器中，作者可在 StoryForge 选择、更换或解除当前工作区的目录绑定。MCP 可以查询原生差异，取得作者批准后把完整快照或已核对的项目改动写入该目录。写入后返回快照校验值或原生同步回执。如果浏览器收回了已绑定目录的权限，客户端可用 `storyforge_project_folder_reauthorize` 请作者恢复读取或读写权限，再另行申请备份或同步。
+
+长篇文档解析可选 TXT、Markdown、CSV、PDF、Word 或 XLSX。应用核对抽取结果、保存原件，并为当前作品或项目参考准备解析。发送每个分块、披露候选、采纳和导出原件分别确认。已存档的导入状态和原件可在重载后读取。
+
+长篇作者可在应用中对照原稿和拟保存内容，确认后以纯文本或 StoryForge Markdown 替换正文。批量文字替换复用原来的可替换字段和预览，只有确认的内容才写入。两项操作执行前都保存原生备份快照。
+
+批量文字替换的原回执可在同一工作区重新授权后查找。作者确认后，可只撤销那次替换涉及的字段。应用会先核对这些字段的当前内容，保留随后添加的其他改动。
+
+启用多世界后，Agent 可通过 `storyforge_world_structure_generation_source` 核对世界目录或指定世界组，再请求原生世界建议或六字段扩写。作者可读取和核对原候选与模型原答。世界建议按选中的条目采纳，六字段扩写由作者确认后应用到指定世界组。
+
+可在授权的长篇或独立世界查询力量规则和修炼路径，并经作者确认读取原件。长篇可针对原规则、单个境界字段或整条路径生成候选。新增境界使用应用预先分配的身份，删除境界需要先在应用核对所涉引用，再确认采纳。
+
+长篇和独立世界均可在作者确认后手工保存力量概览或规则、新建和编辑修炼路径、增改境界，以及删除已核对的境界或路径。StoryForge 保存修改前的快照，提交后可回读原记录和引用变更。
+
+「真实与幻想」支持按原世界组编辑现实参照、架空改造、冲突优先级、补充说明和自定义维度。作者确认后可读回已保存规则、AI 清单或当前编辑器的未保存草稿，也可重试保存或放弃该草稿。
+
+长篇改稿完成修正后，可从原影响计划选择就绪的后续章纲摘要或故事年表事件生成候选。作者可核对模型原答和原目标，再确认采纳或拒绝。已确认的采纳中断时，可继续完成原任务并查回应用回执。
+
+版本历史支持创建手动快照、核对原件摘要、导出和恢复为独立工作区。删除指定快照也需要在应用中确认。
+
+正文披露、作品与世界资料修改、地图生成、采纳和原件导出在应用里确认。客户端用返回的操作 ID 查询状态，用附件引用分段读取原件与校验摘要。保存文件后，可以调用 `storyforge_attachment_release` 释放临时引用。
+
+在长篇或独立世界的正文编辑器内，可用 `storyforge_work_chapter_organization_focus_get` 核对目前匹配与手动追加的关注卡。用 `storyforge_work_chapter_organization_focus_change` 申请增减一张手动关注卡，作者确认后在同一编辑器查到变更。打开已保存的章节后，可用 `storyforge_work_chapter_organization_status` 获取编辑器修订，再请求 `storyforge_work_chapter_organization_start`。作者在应用确认后，StoryForge 打开原候选或按当前关注卡整理正文。客户端可在另行确认后读取原候选和模型原答，再用 `storyforge_work_chapter_organization_adopt` 提交所选条目。作者在应用核对并确认后写入。采纳中断时可凭原操作 ID 申请继续，最后回读实际写入结果。用 `storyforge_operation_cancel` 可以撤回待确认请求，或停止等待同一连接发起的整理。模型请求已进入派发却无原答时，StoryForge 返回待核对状态，保留原任务供回读。
+
+作者可以选取地图参考布局 JSON，核对布局和当前地图修订后导入。导出图册 PNG 时可以指定画风、参考地形、图层和文字大小。程序原图和已采纳的底图区分导出，底图包以当前地形和底图校验值为准。
+
+在长篇或独立世界打开地图图集后，`storyforge_world_map_view_status` 可读到当前布局的离岸地点数量和修订。用该修订请求 `storyforge_world_map_view_offshore_read`，作者确认后可读取图集「核对离岸地点」中的原清单。
+
+地图美术增强使用应用中选定的图片连接，或由作者选取本地底图。同一个作者窗口的地图页与 MCP 可以核对同一份候选。客户端用 `storyforge_world_map_paint_state` 查找当前地图、地形和画风的候选，经作者确认后读取候选包或采纳。作者也可以在地图页预览和使用经 MCP 准备的候选。旧版底图只在当前作者窗口查看，客户端可用临时底图的校验值导出 PNG，或用 `artworkState: "temporary"` 导出原底图包。
+
+地点主档支持读取、编辑和移动。删除地点前会列出同一子树和受影响的直接引用。长篇也可从已保存正文提取地点，分别确认模型调用、原答披露和按条采纳。章后整理产生的事实先进入作品账本，确认或否决时保留原来源证据。
+
+长篇和独立世界可在当前章节使用五阶段章纲工坊。用 `storyforge_work_chapter_open` 打开章节，再用 `storyforge_work_scene_outline_workshop_get` 取得窗口状态和修订。作者可确认逐步生成、预览及修改本次消息、读取原件、选择历史尝试和采纳最终场景卡。中间草稿沿用工坊的窗口会话，最终采纳写回原章节的场景细纲与不可写约束。
+
+长篇和短篇可以在核对源修订后派生为独立世界。对于独立世界，可以预览要封存的资料范围，确认后封存并发布为本机版本。查找冻结资源时请使用版本 ID 和内容校验值，读取原文需要在应用里确认。短篇通过原生审校后，作者也可确认发布作品的本机版本。
+
+在源码开发版的独立世界授权页使用 `narrative-preview=1` 可连接原生叙事编译。用 `storyforge_world_narrative_compile_preview` 核对语义范围、作品来源和比较基准，再经作者确认启动。可以查找并继续原任务、读回编译回执和修改影响。完成后可另行确认封存为本机修订。
+
+世界分享包导出前会展示署名、许可和逐项用途。选择本地分享包后，可以确认保存为只读来源，或在原包允许世界改编时创建单独的可编辑世界。已保存的来源可以按声明原样导出。
+
+短篇工作区可以通过 MCP 请求生成创作意图、故事设计、章节卡、正文、审校或定向重写候选。模型调用、读取候选原件以及采纳或放弃都在 StoryForge 中分别确认。手稿或作者候选草稿发生变化时，请在短篇工作台重新核对。
+
+在小说工作区可以预览改编的原文范围，经作者确认后创建剧本、漫画或漫剧素材作品，并回读其来源版本和实际改编设置。在改编工作区可按确切版本申请读取原作证据。漫画可从已发布版本导出 PDF、PNG、WebP、CBZ、JSON、脚本和打印 HTML。导入原图与采用图片分别确认。
+
+漫画工作台的当前草稿可通过 `storyforge_comic_draft_export` 导出分镜脚本与结构 JSON。视觉 QA 通过后，也可导出 PNG ZIP、WebP ZIP、CBZ 和原生打印 HTML。作者在 StoryForge 核对文件名和格式后确认。
+
 ### 第一次接入 AI
 
 1. 点击首页右上角 **“模型与本地设置”**，或在长篇工作区左侧进入 **“设置”**。

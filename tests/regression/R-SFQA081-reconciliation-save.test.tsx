@@ -172,6 +172,21 @@ it('rolls back a real outline write when the chapter review write fails, then re
   })
 })
 
+it('rolls back the native outline and reconciliation if author receipt saving fails', async () => {
+  const f = await mountEditor()
+  const chapter = (await db.chapters.get(f.chapterId))!
+  const outline = (await db.outlineNodes.get(f.outlineNodeId))!
+  await expect(saveChapterPlanReconciliationReview({ scope: f.scope, expected: chapter.planReconciliation!, outline, actions: firstActions,
+    authority: { assertCommitAuthority: async () => undefined, record: async written => {
+      expect(written.outline.summary).toBe(appendOnce)
+      expect(written.chapter.planReconciliation?.actions).toEqual(firstActions)
+      throw Error('author receipt write was stopped')
+    } },
+  })).rejects.toThrow('author receipt write was stopped')
+  expect(await db.chapters.get(f.chapterId)).toEqual(chapter)
+  expect(await db.outlineNodes.get(f.outlineNodeId)).toEqual(outline)
+})
+
 it.each(['outline', 'body'] as const)('preserves an author’s newer %s and does not mark old review saved', async target => {
   const f = await mountEditor()
   const original = (await db.chapters.get(f.chapterId))!.planReconciliation

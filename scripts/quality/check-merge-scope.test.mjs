@@ -8,6 +8,12 @@ import { directTests, partitionUnits, plan, readUnitShard, runnerBatches, runUni
 
 const present = () => true
 
+test('checks fixed MCP discovery when the catalog, its argument types or application routes change', () => {
+  for (const path of ['scripts/storyforge-mcp/catalog.mjs', 'scripts/storyforge-mcp/catalog.d.mts', 'src/lib/storyforge-mcp/application.ts']) {
+    assert.ok(plan([path], present).nodeTests.includes('scripts/storyforge-mcp/catalog.test.mjs'), path)
+  }
+})
+
 test('runs governed edit admission without a competing file and preserves every selected suite', () => {
   const admission = 'tests/regression/R-SFQA004-product-entry-admission.test.tsx'
   const first = 'tests/regression/R-04-import-atomic-fk.test.ts'

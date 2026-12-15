@@ -1,9 +1,22 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { Mail, LoaderCircle } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 import { db } from '../../lib/db/schema'
+import { clientLegalLinks } from '../../lib/feedback/client-legal'
 import { ClientAccountError, LOGIN, LOGOUT, clientAccountRequired, clientLoginNonce, observeClientUse,
-  readClientAccount, readClientLoginAttempt, saveClientLoginAttempt, requestClientLogin, sendClientCode, signOutClient, subscribeClientAccount, verifyClientCode } from '../../lib/account/client-account'
+  readClientAccount, readClientLoginAttempt, saveClientLoginAttempt, requestClientLogin, sendClientCode, signOutClient,
+  subscribeClientAccount, verifyClientCode, type ClientAccountWindow, type ClientAccountWindowState } from '../../lib/account/client-account'
+import { ClientAccountWindowContext } from './account-window'
+import StoryForgeRemoteMcpHost from '../settings/StoryForgeRemoteMcpHost'
+
+const McpLoginProvider = lazy(() => import('../settings/StoryForgeMcp'))
+const McpLoginSettings = lazy(async () => ({ default: (await import('../settings/StoryForgeMcp')).StoryForgeMcpSettings }))
+
+async function hasLocalWork() {
+  try { return (await Promise.all([db.works.limit(1).count(), db.projects.limit(1).count()])).some(Boolean) }
+  catch { return true }
+}
 
 function useAccount() {
   const [account, setAccount] = useState(readClientAccount)
@@ -26,8 +39,11 @@ export function ClientAccountPanel() {
   </section>
 }
 
-function LoginForm({ onDone, onClose, recover }: { onDone: () => void; onClose?: () => void; recover?: () => void }) {
+function LoginForm({ onDone, onClose, recover, connection }: {
+  onDone: () => void; onClose?: () => void; recover?: () => void; connection?: ReactNode
+}) {
   const { lang, setLang } = useTranslation(), zh = lang === 'zh-CN'
+  const legal = clientLegalLinks(zh)
   const [attempt] = useState(readClientLoginAttempt)
   const [email, setEmail] = useState(attempt?.email ?? ''), [code, setCode] = useState(''), [nonce, setNonce] = useState(() => attempt?.nonce ?? clientLoginNonce())
   const [busy, setBusy] = useState(false), [sending, setSending] = useState(false)
@@ -88,34 +104,62 @@ function LoginForm({ onDone, onClose, recover }: { onDone: () => void; onClose?:
       : (zh ? '本次申请已到期，请重新发送验证码。' : 'This request has expired. Please send a new code.')}</p>}
     <p className="mt-3 text-xs leading-5 text-text-muted">{zh ? '登录后可离线创作。仅记录账号、随机安装标识、版本、平台及联网使用日期，用于统计用户；不上传作品、提示词或模型密钥。' : 'Write offline after signing in. We record your account, random installation ID, version, platform and online usage dates to count users. No manuscripts, prompts or model keys are uploaded.'}</p>
     <div className="mt-3 flex flex-wrap gap-4 text-sm">
-      <a href={zh ? "https://storyforge-lab.com/privacy" : "https://global.storyforge-lab.com/en/privacy"} target="_blank" rel="noreferrer">{zh ? '隐私说明' : 'Privacy'}</a>
-      <a href={zh ? "https://storyforge-lab.com/terms" : "https://global.storyforge-lab.com/en/terms"} target="_blank" rel="noreferrer">{zh ? '使用条款' : 'Terms'}</a>
+      <a href={legal.privacy} target="_blank" rel="noreferrer">{zh ? '隐私说明' : 'Privacy'}</a>
+      <a href={legal.terms} target="_blank" rel="noreferrer">{zh ? '使用条款' : 'Terms'}</a>
       {onClose && <button onClick={onClose}>{zh ? '返回创作' : 'Back to writing'}</button>}
       {recover && <button onClick={recover}>{zh ? '先打开本机已有作品' : 'Open existing local work'}</button>}
     </div>
+    {connection && <div className="mt-4">{connection}</div>}
   </div>
 }
 
-export default function ClientAccountGate({ children }: { children: ReactNode }) {
+export default function ClientAccountGate({ children, mcpLogin = false, mcpRemoteLogin = false }: {
+  children: ReactNode
+  mcpLogin?: boolean
+  mcpRemoteLogin?: boolean
+}) {
   const [entered, setEntered] = useState(() => !!readClientAccount()), [showLogin, setShowLogin] = useState(false)
   const [localWork, setLocalWork] = useState(false)
   const account = useAccount(), { lang } = useTranslation(), zh = lang === 'zh-CN'
   const required = clientAccountRequired()
+  const windowState: ClientAccountWindowState = { required, signedIn: Boolean(account), workbenchOpen: !required || entered,
+    loginVisible: required && (!entered || showLogin), canOpenExistingWork: required && !entered && !account && localWork }
+  const view = useRef(windowState)
+  useLayoutEffect(() => { view.current = windowState })
   useEffect(() => { if (account && !entered) setEntered(true) }, [account, entered])
   useEffect(() => {
     if (!required) return
     let active = true
-    void Promise.all([db.works.limit(1).count(), db.projects.limit(1).count()]).then(counts => { if (active) setLocalWork(counts.some(Boolean)) }).catch(() => { if (active) setLocalWork(true) })
+    void hasLocalWork().then(found => { if (active) setLocalWork(found) })
     const login = () => setShowLogin(true), logout = () => { setEntered(false); setShowLogin(false) }
     window.addEventListener(LOGIN, login); window.addEventListener(LOGOUT, logout)
     return () => { active = false; window.removeEventListener(LOGIN, login); window.removeEventListener(LOGOUT, logout) }
   }, [required, entered])
   useEffect(() => required && entered ? observeClientUse() : undefined, [required, entered])
-  if (!required) return <>{children}</>
   const done = () => { setEntered(true); setShowLogin(false) }
-  if (!entered) return <main className="min-h-screen bg-bg-base p-4 text-text-primary flex items-center justify-center"><LoginForm onDone={done} recover={localWork ? () => setEntered(true) : undefined} /></main>
-  return <>{children}{!account && !showLogin && <aside className="fixed bottom-4 right-4 z-50 max-w-xs rounded-xl border border-border bg-bg-surface p-3 text-xs text-text-secondary shadow-lg" role="status">
+  const accountWindow: ClientAccountWindow = {
+    read: () => ({ ...view.current, signedIn: Boolean(readClientAccount()) }),
+    openLogin: () => flushSync(requestClientLogin),
+    openExistingWork: async beforeEnter => {
+      if (!view.current.canOpenExistingWork || !await hasLocalWork() || !view.current.canOpenExistingWork || readClientAccount()) return false
+      beforeEnter?.()
+      flushSync(done)
+      return view.current.workbenchOpen && !readClientAccount()
+    },
+  }
+  const loginConnection = mcpLogin || mcpRemoteLogin ? <Suspense fallback={null}>
+    {mcpLogin ? <McpLoginProvider accountOnly><McpLoginSettings accountOnly /></McpLoginProvider>
+      : <StoryForgeRemoteMcpHost accountOnly><McpLoginSettings accountOnly /></StoryForgeRemoteMcpHost>}
+  </Suspense> : undefined
+  const loginGate = <main className="min-h-screen bg-bg-base p-4 text-text-primary flex items-center justify-center">
+    <LoginForm onDone={done} recover={windowState.canOpenExistingWork ? () => { void accountWindow.openExistingWork() } : undefined}
+      connection={loginConnection} />
+  </main>
+  const workbench = <>{children}{!account && !showLogin && <aside className="fixed bottom-4 right-4 z-50 max-w-xs rounded-xl border border-border bg-bg-surface p-3 text-xs text-text-secondary shadow-lg" role="status">
     {zh ? '本机作品仍可继续使用。登录后记录账号使用情况。' : 'Local work remains available. Sign in to record account usage.'}
     <button className="ml-2 text-accent underline" onClick={requestClientLogin}>{zh ? '登录' : 'Sign in'}</button>
   </aside>}{showLogin && <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/50 p-4 text-text-primary flex items-center justify-center" role="dialog" aria-modal="true" aria-label="StoryForge login"><LoginForm onDone={done} onClose={() => setShowLogin(false)} /></div>}</>
+  return <ClientAccountWindowContext.Provider value={accountWindow}>
+    {!required ? children : entered ? workbench : loginGate}
+  </ClientAccountWindowContext.Provider>
 }

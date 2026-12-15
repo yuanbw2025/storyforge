@@ -105,6 +105,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -112,6 +113,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -162,7 +164,7 @@ async function readExistingCompletedRun(
 
 function readRecordedReviewOutput(
   snapshot: AgentRunSnapshotV1,
-  plan: ImpactRemediationPlanV1,
+  plan: Pick<ImpactRemediationPlanV1, 'planHash' | 'graphHash' | 'source'>,
 ): ImpactReviewOutputV1 | null {
   const event = [...snapshot.events].reverse().find(candidate => (
     candidate.type === 'confirmation.recorded'
@@ -181,16 +183,16 @@ function readRecordedReviewOutput(
   }
 }
 
-export async function readVerifiedImpactAuthorReviewRecordV1(
+async function readVerifiedImpactAuthorReviewEvidenceV1(
   scope: WorkspaceScope,
-  plan: ImpactRemediationPlanV1,
+  plan: Pick<ImpactRemediationPlanV1, 'planHash' | 'graphHash' | 'source'>,
   row: AgentRunRecord,
 ): Promise<ImpactAuthorReviewRecordV1 | null> {
   if (!row.id || row.status !== 'completed' || !row.contractJson) return null
   const snapshot = await readAgentRunV1(scope, row.id)
   if (snapshot.projection.state !== 'completed' || !snapshot.projection.terminalReceiptHash) return null
   const output = readRecordedReviewOutput(snapshot, plan)
-  if (!output || !plan.items.some(item => item.id === output.itemId && item.mode === 'author-confirmed')) return null
+  if (!output) return null
   if (snapshot.contract.objective !== reviewObjective({
     planHash: plan.planHash,
     itemId: output.itemId,
@@ -224,6 +226,38 @@ export async function readVerifiedImpactAuthorReviewRecordV1(
     recordedAt: receipt.createdAt,
     output,
   }
+}
+
+export async function readVerifiedImpactAuthorReviewRecordV1(scope: WorkspaceScope, plan: ImpactRemediationPlanV1, row: AgentRunRecord) {
+  const record = await readVerifiedImpactAuthorReviewEvidenceV1(scope, plan, row)
+  return record && plan.items.some(item => item.id === record.output.itemId && item.mode === 'author-confirmed') ? record : null
+}
+
+export async function readCompletedImpactAuthorDecisionV1(scope: WorkspaceScope, plan: ImpactRemediationPlanV1,
+  itemId: string, decision: ImpactReviewDecisionV1) {
+  const existing = await readExistingCompletedRun(scope, plan, itemId, decision)
+  return existing ? readVerifiedImpactAuthorReviewRecordV1(scope, plan, existing.run) : null
+}
+
+export type FrozenImpactAuthorReviewV1 = {
+  chapterId: number
+  planHash: string
+  graphHash: string
+  sourceTextHash: string
+  itemId: string
+  decision: ImpactReviewDecisionV1
+  noteHash: string
+}
+
+/** Verify an exact operation binding even after the author has edited the chapter again. */
+export async function readBoundImpactAuthorReviewV1(scope: WorkspaceScope, runId: number, binding: FrozenImpactAuthorReviewV1) {
+  const row = await db.agentRuns.get(runId)
+  if (!row || !await assertRecordInScope(scope, 'agentRuns', row, { owner: 'work' })) return null
+  const record = await readVerifiedImpactAuthorReviewEvidenceV1(scope, { planHash: binding.planHash, graphHash: binding.graphHash,
+    source: { table: 'chapters', recordId: binding.chapterId, sourceTextHash: binding.sourceTextHash } }, row)
+  if (!record || record.output.decision !== binding.decision || record.output.itemId !== binding.itemId ||
+    await hashCanonicalValue(record.output.note) !== binding.noteHash) return null
+  return record
 }
 
 /**
@@ -293,6 +327,11 @@ export async function readCurrentImpactAuthorReviewStateV1(input: {
   plan: ImpactRemediationPlanV1
   reviews: ImpactAuthorReviewRecordV1[]
 } | null> {
+  const state = await readChapterImpactPlanV1(input)
+  return state.reviews.length > 0 ? state : null
+}
+
+export async function readChapterImpactPlanV1(input: { scope: WorkspaceScope; chapterId: number }) {
   if (!Number.isInteger(input.chapterId) || input.chapterId < 1) {
     throw new Error('影响复核恢复的来源章节无效。')
   }
@@ -303,7 +342,7 @@ export async function readCurrentImpactAuthorReviewStateV1(input: {
   const graph = await buildEditImpactGraphV1(input.scope, input.chapterId)
   const plan = await buildImpactRemediationPlanV1(graph)
   const reviews = await readImpactAuthorReviewsV1({ scope: input.scope, plan })
-  return reviews.length > 0 ? { graph, plan, reviews } : null
+  return { graph, plan, reviews }
 }
 
 /** Record an author-confirmed impact item without mutating any Canon table. */
@@ -314,6 +353,8 @@ export async function executeImpactAuthorReviewV1(input: {
   itemId: string
   decision: ImpactReviewDecisionV1
   note: string
+  assertCommitAuthority?: () => Promise<void>
+  onRunPrepared?: (runId: number) => Promise<void>
 }): Promise<{
   snapshot: AgentRunSnapshotV1
   receiptHash: string
@@ -340,6 +381,7 @@ export async function executeImpactAuthorReviewV1(input: {
     const receiptEvent = [...existing.events].reverse().find(event => event.type === 'verification.accepted')
     const recordedOutput = readRecordedReviewOutput(existing, input.plan)
     if (receiptEvent?.payload.receiptHash && recordedOutput) {
+      if (input.onRunPrepared) await input.onRunPrepared(existing.run.id)
       return {
         snapshot: existing,
         receiptHash: receiptEvent.payload.receiptHash,
@@ -348,6 +390,7 @@ export async function executeImpactAuthorReviewV1(input: {
       }
     }
   }
+  if (input.assertCommitAuthority) await input.assertCommitAuthority()
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -366,6 +409,7 @@ export async function executeImpactAuthorReviewV1(input: {
       }),
     }),
   })
+  if (input.onRunPrepared) await input.onRunPrepared(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: IMPACT_REVIEW_STEP_ID_V1 })
   const assembled = await assembleContext({
     projectId: input.scope.projectId,
@@ -402,6 +446,7 @@ export async function executeImpactAuthorReviewV1(input: {
     candidateHash: outputHash,
     requiresConfirmation: true,
   })
+  if (input.assertCommitAuthority) await assertCurrentPlan(input.scope, input.plan)
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: IMPACT_REVIEW_STEP_ID_V1,
     candidateHash: outputHash,
@@ -409,7 +454,7 @@ export async function executeImpactAuthorReviewV1(input: {
     reviewItemId: input.itemId,
     reviewDecision: input.decision,
     note,
-  })
+  }, input.assertCommitAuthority)
   snapshot = await append(input.scope, snapshot, 'step.succeeded', { stepId: IMPACT_REVIEW_STEP_ID_V1, attempt: 1, outputHash })
   snapshot = await append(input.scope, snapshot, 'verification.started', { verifierSetVersion: IMPACT_REVIEW_VERIFIER_SET_V1 })
   const postState = await postStateHash(output)
@@ -429,6 +474,6 @@ export async function executeImpactAuthorReviewV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.assertCommitAuthority)
   return { snapshot, receiptHash: receipt.receiptHash, output, reused: false }
 }

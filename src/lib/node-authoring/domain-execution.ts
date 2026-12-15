@@ -1,7 +1,9 @@
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { modelDispatchWasCancelledV1, ModelDispatchGuardRejectedV1 } from '../ai/codex-transport'
 import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import {
   adoptCharacterCopilotCandidate,
+  characterProfileModelRouteV1,
   parseCharacterCandidateDraft,
   prepareCharacterCopilot,
 } from '../agent/character-copilot'
@@ -21,12 +23,14 @@ import {
 } from '../agent/story-core-copilot'
 import {
   adoptRestoredCharacterSupplementCandidateV1,
+  characterSupplementModelRouteV1,
   prepareCharacterSupplementCopilotV1,
 } from '../agent/character-supplement-copilot'
 import {
   adoptRestoredStoryArcCandidate,
   prepareStoryArcCopilot,
   runStoryArcCreativeReliabilityV1,
+  storyArcModelRouteV1,
 } from '../agent/story-arc-copilot'
 import {
   adoptCharacterRelationshipCandidateV1,
@@ -40,13 +44,16 @@ import { hashCanonicalValue } from '../agent/run/hash'
 import {
   prepareOutlineCopilot,
   adoptRestoredOutlineCandidate,
+  outlineCopilotModelRouteV1,
   runOutlineCreativeReliabilityV1,
   type OutlineCopilotMode,
 } from '../agent/outline-copilot'
 import {
   prepareProseCopilot,
   adoptRestoredProseCandidate,
+  proseCopilotModelRouteV1,
   runProseCreativeReliabilityV1,
+  type ProseCopilotOperation,
 } from '../agent/prose-copilot'
 import { buildEnhancedDetailPrompt } from '../ai/adapters/detail-scene-adapter'
 import { createDetailedOutlineCreativeArtifactV1 } from '../agent/detailed-outline-copilot'
@@ -70,9 +77,11 @@ import {
 } from '../ai/adapters/fact-extract-adapter'
 import { adoptFactCandidates } from '../fact-ledger/fact-ledger'
 import { adoptChapterOutlineWorkshopResult } from '../outline/adopt-workshop'
+import { captureWorkspaceContentRevisionV1, contentRevisionTableSpecsV1, verifyWorkspaceContentRevisionV1, type WorkspaceContentRevisionVectorV1 } from '../authoring/content-revision'
+import { adoptionTransactionTablesV1 } from '../registry/adopt'
 import { assembleContext } from '../registry/assemble-context'
 import { db } from '../db/schema'
-import type { AIConfig, WorkspaceScope } from '../types'
+import type { AIConfig, Chapter, Character, DetailedOutline, Foreshadow, OutlineNode, WorkspaceScope } from '../types'
 import type { AdoptResult } from '../registry/types'
 import { AUTHORING_NODE_BY_ID } from './catalog'
 import {
@@ -84,10 +93,11 @@ import { chapterNodeContextPolicy, readFactNodeSource, readOrganizationNodeSourc
 import type {
   AuthoringCandidateDomain,
   AuthoringInputEnvelope,
+  AuthoringModelTargetV1,
   AuthoringNodeInstance,
   AuthoringSemantic,
 } from './contracts'
-import { assertRecordInScope, readOwnedRows, resolveScopeLike } from '../workspace/scope'
+import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1, readOwnedRows, readWorkContentRevisionRowsInTransactionV1, resolveScopeLike, scopeTransactionTables } from '../workspace/scope'
 import { executeQualityAuthoringNodeV1, executeQualityRevisionAuthoringNodeV1, adoptQualityAuthoringRevisionV1 } from './quality-execution'
 import { createNodeFieldProducerV1 } from './field-producer'
 
@@ -117,6 +127,8 @@ export interface DomainExecutionInput {
   /** Actual registered correlation; never used as an AgentRun identity. */
   nodeRunId?: number
   assertResumeSourcesCurrent?: () => Promise<void>
+  authorizeFieldDispatch?: (config: AIConfig, variantIndex: number, target?: AuthoringModelTargetV1) => Promise<void>
+  assertMayPersist?: (transaction?: Transaction) => Promise<void>
 }
 
 async function resolveDomainScope(input: Pick<DomainExecutionInput, 'projectId' | 'scope'>): Promise<WorkspaceScope> {
@@ -223,7 +235,7 @@ async function executeWorldviewField(input: DomainExecutionInput, sourceNode: Au
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
       node: sourceNode, variantIndex: index, family: 'worldview', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
-      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent })
+      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent, authorizeFieldDispatch: input.authorizeFieldDispatch })
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)
@@ -284,7 +296,7 @@ async function executeStoryCoreField(input: DomainExecutionInput, sourceNode: Au
     producer = createNodeFieldProducerV1({ scope, worldGroupId: input.worldGroupId, nodeRunId: input.nodeRunId,
       node: sourceNode, variantIndex: index, family: 'story-core', targetField: field,
       assembled: prepared.input.assembled, gateway: prepared.contextGatewayExecution, targetSnapshot: prepared.snapshot,
-      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent })
+      assertResumeSourcesCurrent: input.assertResumeSourcesCurrent, authorizeFieldDispatch: input.authorizeFieldDispatch })
     try {
       const payload = await prepared.node.run(prepared.prepared.messages)
       const gate = await prepared.node.gate?.(payload)
@@ -320,6 +332,8 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     target: 'characters',
   })
   if (characterId == null) throw new Error('角色维度节点必须先绑定一个目标角色，才能复用分步骤补全流程。')
+  const authorize = input.authorizeFieldDispatch
+  let variantIndex = 0
   const prepared = await prepareCharacterSupplementCopilotV1({
     projectId: input.projectId,
     scope,
@@ -332,10 +346,11 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
     beforeModelDispatch: input.assertResumeSourcesCurrent,
+    authorizeModelDispatch: authorize && (config => authorize(config, variantIndex)),
   })
   const binding = await domainBinding(input)
   const variants: string[] = []
-  for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
+  for (; variantIndex < generationCount(input.node, input.inputs); variantIndex += 1) {
     if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
     variants.push(JSON.stringify(await prepared.node.run(prepared.prepared.messages), null, 2))
   }
@@ -348,6 +363,13 @@ async function executeCharacterSupplement(input: DomainExecutionInput): Promise<
     sourceEvidence: binding,
     domain: { kind: 'character-supplement', snapshot: prepared.snapshot },
   }
+}
+
+export function characterSupplementAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return characterSupplementModelRouteV1({ projectId,
+    routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey ?? 'agent.character.supplement',
+    generationOverrides: generationOverrides(node, inputs),
+  })
 }
 
 async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecutionResult> {
@@ -368,10 +390,12 @@ async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecu
   const binding = await domainBinding(input)
   const variants: string[] = []
   const creativeArtifacts: CreativeArtifactV1[] = []
+  const authorize = input.authorizeFieldDispatch
   for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
     const result = await runStoryArcCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
+      authorizeModelDispatch: authorize && ((config, callIndex) => authorize(config, index * 2 + callIndex)),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
@@ -386,8 +410,13 @@ async function executeStoryArc(input: DomainExecutionInput): Promise<DomainExecu
     sourceKeys: binding.sourceKeys,
     sourceHash: binding.sourceHash,
     sourceEvidence: binding,
-    domain: { kind: 'story-arc', snapshot: prepared.snapshot, mutation: prepared.mutation },
+    domain: { kind: 'story-arc', snapshot: prepared.snapshot, mutation: prepared.mutation, requestKind: prepared.kind },
   }
+}
+
+export function storyArcAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return storyArcModelRouteV1({ projectId, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
 }
 
 async function executeCharacterRelation(input: DomainExecutionInput): Promise<DomainExecutionResult> {
@@ -395,10 +424,11 @@ async function executeCharacterRelation(input: DomainExecutionInput): Promise<Do
   const generated = await generateCharacterRelationshipCandidateV1({
     scope,
     worldGroupId: input.worldGroupId,
-    aiConfig: { ...input.aiConfig, ...generationOverrides(input.node, input.inputs) },
+    aiConfig: characterRelationshipAuthoringConfigV1(input.aiConfig, input.node, input.inputs),
     authorRequest: configText(input.node, 'request'),
     assertBeforeDispatch: input.assertResumeSourcesCurrent,
-    signal: input.assertResumeSourcesCurrent ? input.signal : undefined,
+    authorizeModelDispatch: input.authorizeFieldDispatch && (config => input.authorizeFieldDispatch!(config, 0)),
+    signal: input.assertResumeSourcesCurrent || input.authorizeFieldDispatch ? input.signal : undefined,
   })
   const binding = await domainBinding(input)
   const output = JSON.stringify(generated.candidate, null, 2)
@@ -416,6 +446,10 @@ async function executeCharacterRelation(input: DomainExecutionInput): Promise<Do
       candidateCount: generated.candidate.relations.length,
     },
   }
+}
+
+export function characterRelationshipAuthoringConfigV1(config: AIConfig, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]): AIConfig {
+  return { ...config, ...generationOverrides(node, inputs) }
 }
 
 function generationOverrides(node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
@@ -471,6 +505,8 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
   const scope = await resolveDomainScope(input)
   const supplementalContext = nonControlInput(input.inputs)
   const budget = contextBudget(input.node, input.inputs, 28_500)
+  const authorize = input.authorizeFieldDispatch
+  let variantIndex = 0
   const prepared = await prepareCharacterCopilot({
     projectId: input.projectId,
     scope,
@@ -483,6 +519,7 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
     generationOverrides: generationOverrides(input.node, input.inputs),
     signal: input.signal,
     beforeModelDispatch: input.assertResumeSourcesCurrent,
+    authorizeModelDispatch: authorize && (config => authorize(config, variantIndex)),
   })
   const binding = await readAuthoringCanonBinding({
     node: input.node,
@@ -492,7 +529,7 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
     contextBudget: typeof input.node.config.contextBudget === 'number' ? input.node.config.contextBudget : undefined,
   })
   const variants: string[] = []
-  for (let index = 0; index < generationCount(input.node, input.inputs); index += 1) {
+  for (; variantIndex < generationCount(input.node, input.inputs); variantIndex += 1) {
     if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
     const candidate = await prepared.node.run(prepared.prepared.messages)
     variants.push(JSON.stringify(candidate, null, 2))
@@ -508,14 +545,16 @@ async function executeCharacter(input: DomainExecutionInput): Promise<DomainExec
   }
 }
 
-async function executeOutline(input: DomainExecutionInput): Promise<DomainExecutionResult> {
-  const scope = await resolveDomainScope(input)
-  const supplementalContext = nonControlInput(input.inputs)
-  const template = AUTHORING_NODE_BY_ID.get(input.node.templateId)
-  const mode: OutlineCopilotMode = input.node.templateId === 'outline.volume' ? 'volumes' : 'chapters'
-  const configuredVolume = configText(input.node, 'volumeTitle')
+export function characterProfileAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return characterProfileModelRouteV1({ projectId, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
+}
+
+export function outlineAuthoringRequestV1(node: AuthoringNodeInstance) {
+  const mode: OutlineCopilotMode = node.templateId === 'outline.volume' ? 'volumes' : 'chapters'
+  const configuredVolume = configText(node, 'volumeTitle')
   const request = requestFor(
-    input.node,
+    node,
     mode === 'volumes' ? '根据当前世界和故事核心规划卷纲。' : '根据所属卷规划章节大纲。',
   )
   const modeHint = mode === 'volumes' && !/卷纲|卷级|分卷|全书大纲|规划.{0,6}卷/.test(request)
@@ -524,6 +563,19 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
   const requestWithTarget = configuredVolume && !modeHint.includes(configuredVolume)
     ? `${modeHint} 目标卷：《${configuredVolume}》`
     : modeHint
+  return { executionMode: mode, authorRequest: requestWithTarget, targetVolumeTitle: configuredVolume || undefined }
+}
+
+export function outlineAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return outlineCopilotModelRouteV1({ projectId, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
+}
+
+async function executeOutline(input: DomainExecutionInput): Promise<DomainExecutionResult> {
+  const scope = await resolveDomainScope(input)
+  const request = outlineAuthoringRequestV1(input.node)
+  const mode = request.executionMode
+  const route = outlineAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
   const parameterValues = {
     ...(mode === 'volumes'
       ? { volumeCount: Number(inputControl(input.inputs, 'control.volume-count')) || '' }
@@ -533,13 +585,13 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: requestWithTarget,
-    supplementalContext,
-    routingCategory: template?.promptModuleKey,
+    ...request,
+    supplementalContext: nonControlInput(input.inputs),
+    routingCategory: route.category,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 48_000)),
     parameterValues,
     configOverride: input.aiConfig,
-    generationOverrides: generationOverrides(input.node, input.inputs),
+    generationOverrides: route.configOverrides,
     signal: input.signal,
   })
   const reliability = creativeReliabilitySettings(input)
@@ -556,6 +608,8 @@ async function executeOutline(input: DomainExecutionInput): Promise<DomainExecut
     const result = await runOutlineCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
+      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase,
+        { kind: 'outline', mode: prepared.mode, parentVolumeId: prepared.parentVolumeId })),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
@@ -584,17 +638,26 @@ function segmentText(assembled: Awaited<ReturnType<typeof assembleContext>>, key
   return index >= 0 ? assembled.segments[index]?.content ?? '' : ''
 }
 
+export async function readDetailAuthoringTargetsV1(scope: WorkspaceScope, worldGroupId: number | null, node: AuthoringNodeInstance) {
+  const configuredTitle = configText(node, 'chapterTitle')
+  const outlines = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+  const targets = outlines.filter(row => row.id != null && row.type === 'chapter' && (row.worldGroupId ?? null) === worldGroupId
+    && (!configuredTitle || row.title === configuredTitle))
+  return { outlines, targets, configuredTitle }
+}
+
+export function detailAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return { category: 'detail.chapter-planning', projectId, configOverrides: generationOverrides(node, inputs), contextOverflowPolicy: 'reject' as const }
+}
+
 async function executeDetail(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
-  const allNodes = await readOwnedRows<any>(scope, 'outlineNodes', { owner: 'work' })
+  const { outlines: allNodes, targets, configuredTitle } = await readDetailAuthoringTargetsV1(scope, input.worldGroupId, input.node)
   const title = targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
-  const candidates = allNodes.filter(node => (
-    node.type === 'chapter'
-    && (node.worldGroupId ?? null) === input.worldGroupId
-    && (!title || node.title === title || nonControlInput(input.inputs).includes(node.title))
-  ))
+  const upstream = nonControlInput(input.inputs)
+  const candidates = configuredTitle ? targets : targets.filter(node => !title || node.title === title || upstream.includes(node.title))
   if (candidates.length !== 1 || candidates[0]?.id == null) {
     throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '章节细纲节点需要填写唯一的目标章节标题。')
   }
@@ -604,13 +667,10 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     .filter(node => node.type === 'chapter' && node.parentId === outline.parentId && (node.worldGroupId ?? null) === input.worldGroupId)
     .sort((left, right) => left.order - right.order)
   const index = siblings.findIndex(node => node.id === outline.id)
-  const callMeta = {
-    category: 'detail.chapter-planning',
-    projectId: input.projectId,
-    configOverrides: generationOverrides(input.node, input.inputs),
-    contextOverflowPolicy: 'reject' as const,
-  }
+  const route = detailAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
+  const callMeta = { ...route, category: route.category }
   const resolved = resolveRequestConfig(input.aiConfig, callMeta)
+  const contentRevision = input.authorizeFieldDispatch && await captureWorkspaceContentRevisionV1({ scope, worldGroupId: input.worldGroupId })
   const assembled = await assembleContext({
     projectId: input.projectId,
     scope,
@@ -653,16 +713,16 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
       messages,
       maxOutputTokens: resolved.config.maxTokens > 0 ? resolved.config.maxTokens : 16_000,
     })
-    const result: ChatResult = input.assertResumeSourcesCurrent ? { beforeModelDispatch: input.assertResumeSourcesCurrent } : {}
+    const authorize = input.authorizeFieldDispatch
+    const result: ChatResult = {
+      beforeModelDispatch: authorize ? async () => { await input.assertResumeSourcesCurrent?.(); await authorize(resolved.config, index,
+        { kind: 'detail', outlineNodeId: outlineId }) }
+        : input.assertResumeSourcesCurrent,
+    }
     const startedAt = Date.now()
     let raw: string
     try {
-      raw = await chat(messages, input.aiConfig, {
-        category: 'detail.chapter-planning',
-        projectId: input.projectId,
-        configOverrides: generationOverrides(input.node, input.inputs),
-        contextOverflowPolicy: 'reject',
-      }, input.signal, result, undefined, resolved)
+      raw = await chat(messages, input.aiConfig, callMeta, input.signal, result, undefined, resolved)
       budget.settleCall(reservation, raw)
     } catch (error) {
       if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(result)) budget.releaseUnsentCall(reservation)
@@ -693,23 +753,32 @@ async function executeDetail(input: DomainExecutionInput): Promise<DomainExecuti
     sourceKeys: binding.sourceKeys,
     sourceHash: binding.sourceHash,
     sourceEvidence: binding,
-    domain: { kind: 'detail', outlineNodeId: outlineId, chapterSummary: outline.summary },
+    domain: { kind: 'detail', outlineNodeId: outlineId, chapterSummary: outline.summary, ...(contentRevision && { contentRevision }) },
   }
+}
+
+export function proseAuthoringRequestV1(node: AuthoringNodeInstance) {
+  const configuredTitle = configText(node, 'chapterTitle')
+  const baseRequest = requestFor(node, '根据当前章纲生成正文。')
+  const authorRequest = configuredTitle && !baseRequest.includes(configuredTitle)
+    ? `${baseRequest} 目标章节：《${configuredTitle}》`
+    : baseRequest
+  return { authorRequest, targetChapterTitle: configuredTitle || undefined }
+}
+
+export function proseAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[], operation: ProseCopilotOperation) {
+  return proseCopilotModelRouteV1({ projectId, operation, routingCategory: AUTHORING_NODE_BY_ID.get(node.templateId)?.promptModuleKey,
+    generationOverrides: generationOverrides(node, inputs) })
 }
 
 async function executeProse(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const scope = await resolveDomainScope(input)
-  const configuredTitle = configText(input.node, 'chapterTitle')
-  const baseRequest = requestFor(input.node, '根据当前章纲生成正文。')
-  const request = configuredTitle && !baseRequest.includes(configuredTitle)
-    ? `${baseRequest} 目标章节：《${configuredTitle}》`
-    : baseRequest
   const supplementalContext = nonControlInput(input.inputs)
   const prepared = await prepareProseCopilot({
     projectId: input.projectId,
     scope,
     worldGroupId: input.worldGroupId,
-    authorRequest: request,
+    ...proseAuthoringRequestV1(input.node),
     supplementalContext,
     routingCategory: AUTHORING_NODE_BY_ID.get(input.node.templateId)?.promptModuleKey,
     contextProfile: profileForBudget(contextBudget(input.node, input.inputs, 64_000)),
@@ -732,6 +801,8 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
     const result = await runProseCreativeReliabilityV1({
       prepared,
       assertBeforeModelCall: input.assertResumeSourcesCurrent,
+      authorizeModelDispatch: input.authorizeFieldDispatch && ((config, phase) => input.authorizeFieldDispatch!(config, index * 2 + phase,
+        { kind: 'prose', operation: prepared.operation, outlineNodeId: prepared.outlineNodeId, chapterId: prepared.snapshot.chapterId })),
       budget: new AgentTeamBudgetTracker(reliability.budgetProfile),
       qualityMode: reliability.qualityMode,
     })
@@ -755,32 +826,56 @@ async function executeProse(input: DomainExecutionInput): Promise<DomainExecutio
   }
 }
 
-async function resolveOrganizationChapter(input: DomainExecutionInput) {
-  const scope = await resolveDomainScope(input)
-  const title = configText(input.node, 'chapterTitle') || targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
+export const configuredChapterNodeTitleV1 = (node: AuthoringNodeInstance) => configText(node, 'chapterTitle')
+
+export async function readChapterContinuityTargetsV1(scope: WorkspaceScope, worldGroupId: number | null, title: string) {
   const [chapters, outlines] = await Promise.all([
-    readOwnedRows<any>(scope, 'chapters', { owner: 'work' }),
-    readOwnedRows<any>(scope, 'outlineNodes', { owner: 'work' }),
+    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
+    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
   ])
   const outlineById = new Map(outlines.flatMap(item => item.id == null ? [] : [[item.id, item] as const]))
-  const candidates = chapters.filter(chapter => {
+  return chapters.flatMap(chapter => {
     const outline = outlineById.get(chapter.outlineNodeId)
-    return (outline?.worldGroupId ?? null) === input.worldGroupId
-      && (!title || chapter.title === title || outline?.title === title)
+    return chapter.id != null && outline?.id != null && (outline.worldGroupId ?? null) === worldGroupId
+      && (!title || chapter.title === title || outline.title === title) ? [{ chapter, outline }] : []
   })
-  if (candidates.length !== 1 || candidates[0]?.id == null) {
+}
+
+async function resolveOrganizationChapter(input: DomainExecutionInput) {
+  const scope = await resolveDomainScope(input)
+  const title = targetTitle(input.node, input.inputs, 'chapterTitle', 'outline.chapter')
+  const candidates = await readChapterContinuityTargetsV1(scope, input.worldGroupId, title)
+  if (candidates.length !== 1) {
     throw new Error(title ? `找不到唯一的目标章节《${title}》。` : '整理本章节点需要填写唯一的目标章节标题。')
   }
-  const chapter = candidates[0]!
-  const outline = outlineById.get(chapter.outlineNodeId)
-  if (!outline?.id) throw new Error('目标章节缺少有效的大纲节点。')
-  return { chapter, outline, scope }
+  return { ...candidates[0], scope }
+}
+
+export function chapterContinuityAuthoringModelRouteV1(projectId: number, node: AuthoringNodeInstance, inputs: AuthoringInputEnvelope[]) {
+  return { category: 'chapter.continuity', projectId, configOverrides: generationOverrides(node, inputs), contextOverflowPolicy: 'reject' as const }
+}
+
+function prepareChapterContinuityDispatch(input: DomainExecutionInput, chapterId: number) {
+  const route = chapterContinuityAuthoringModelRouteV1(input.projectId, input.node, input.inputs)
+  const authorize = input.authorizeFieldDispatch
+  const resolution = authorize && resolveRequestConfig(input.aiConfig, route)
+  const beforeModelDispatch = authorize && resolution ? async () => {
+    await input.assertResumeSourcesCurrent?.()
+    await authorize(resolution.config, 0, { kind: 'saved-chapter', chapterId })
+  } : input.assertResumeSourcesCurrent
+  const result: ChatResult | undefined = beforeModelDispatch && { beforeModelDispatch }
+  return { result, config: resolution?.config ?? input.aiConfig, run(messages: Parameters<typeof chat>[0]) {
+    const meta = { ...route, category: route.category }
+    if (resolution) return chat(messages, input.aiConfig, meta, input.signal, result, undefined, resolution)
+    return result ? chat(messages, input.aiConfig, meta, input.signal, result) : chat(messages, input.aiConfig, meta, input.signal)
+  } }
 }
 
 async function executeChapterOrganization(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const { chapter, scope } = await resolveOrganizationChapter(input)
   const contextBudgetValue = contextBudget(input.node, input.inputs, 28_000)
-  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, input.aiConfig)
+  const dispatch = prepareChapterContinuityDispatch(input, chapter.id!)
+  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, dispatch.config)
   const { assembled, chapterText, messages, sourceHash, characters, visibleRelations, foreshadows } = await readOrganizationNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
   })
@@ -790,18 +885,11 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
   const trackerReservation = tracker.reserveCall({ label: '整理本章', messages, maxOutputTokens: 8_000 })
   let raw: string
-  const dispatchResult: ChatResult | undefined = input.assertResumeSourcesCurrent
-    ? { beforeModelDispatch: input.assertResumeSourcesCurrent } : undefined
   try {
-    raw = await chat(messages, input.aiConfig, {
-      category: 'chapter.continuity',
-      projectId: input.projectId,
-      configOverrides: generationOverrides(input.node, input.inputs),
-      contextOverflowPolicy: 'reject',
-    }, input.signal, ...(dispatchResult ? [dispatchResult] as const : [] as const))
+    raw = await dispatch.run(messages)
     tracker.settleCall(trackerReservation, raw)
   } catch (error) {
-    if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatchResult)) tracker.releaseUnsentCall(trackerReservation)
+    if (error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch.result)) tracker.releaseUnsentCall(trackerReservation)
     else tracker.settleFailedCall(trackerReservation)
     throw error
   }
@@ -838,6 +926,7 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
       chapterTitle: chapter.title,
       sourceTextHash,
       candidateJson: JSON.stringify(parsed),
+      originalResponse: raw,
     },
   }
 }
@@ -845,20 +934,15 @@ async function executeChapterOrganization(input: DomainExecutionInput): Promise<
 async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecutionResult> {
   const { chapter, scope } = await resolveOrganizationChapter(input)
   const contextBudgetValue = contextBudget(input.node, input.inputs, 20_000)
-  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, input.aiConfig)
+  const dispatch = prepareChapterContinuityDispatch(input, chapter.id!)
+  const canonicalContext = chapterNodeContextPolicy(input.node.templateId, contextBudgetValue, dispatch.config)
   const { assembled, chapterText, messages, sourceHash } = await readFactNodeSource({
     projectId: input.projectId, scope, worldGroupId: input.worldGroupId, chapter, policy: canonicalContext,
   })
   if (!chapterText) throw new Error('目标章节没有可抽取事实的正文。')
   if (configText(input.node, 'request')) messages.push({ role: 'user', content: configText(input.node, 'request') })
   if (input.assertResumeSourcesCurrent) await input.assertResumeSourcesCurrent()
-  const raw = await chat(messages, input.aiConfig, {
-    category: 'chapter.continuity',
-    projectId: input.projectId,
-    configOverrides: generationOverrides(input.node, input.inputs),
-    contextOverflowPolicy: 'reject',
-  }, input.signal, ...(input.assertResumeSourcesCurrent
-      ? [{ beforeModelDispatch: input.assertResumeSourcesCurrent }] as const : [] as const))
+  const raw = await dispatch.run(messages)
   const candidates = parseFactExtractResult({ raw, chapterContent: chapterText })
   const sourceTextHash = await hashChapterText(chapter.content || '')
   return {
@@ -867,7 +951,7 @@ async function executeFactNode(input: DomainExecutionInput): Promise<DomainExecu
     sourceKeys: assembled.included,
     sourceHash,
     sourceEvidence: { canonicalContext, included: assembled.included, omitted: assembled.omitted, trimmed: assembled.trimmed, missing: [] },
-    domain: { kind: 'facts', chapterId: chapter.id!, sourceTextHash, candidateJson: JSON.stringify(candidates) },
+    domain: { kind: 'facts', chapterId: chapter.id!, sourceTextHash, candidateJson: JSON.stringify(candidates), originalResponse: raw },
   }
 }
 
@@ -911,6 +995,66 @@ export async function executeDomainNode(input: DomainExecutionInput): Promise<Do
 
 function emptyAdoptResult(): AdoptResult {
   return { written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] }
+}
+
+export class DetailAuthoringStaleError extends Error {
+  constructor() {
+    super('目标章纲或细纲来源已变化，请重新运行细纲节点后再采纳。')
+    this.name = 'DetailAuthoringStaleError'
+  }
+}
+
+export async function adoptDetailAuthoringCandidateV1(input: { scope: WorkspaceScope; worldGroupId: number | null;
+  outlineNodeId: number; chapterSummary: string; contentRevision?: WorkspaceContentRevisionVectorV1; draft: string;
+  authority?: { tables: Table[]; assertCurrent(transaction: Transaction): Promise<void>;
+    record(saved: DetailedOutline, previousId: number | undefined, adopted: AdoptResult, transaction: Transaction): Promise<void> } }): Promise<AdoptResult> {
+  const { authority, contentRevision, scope, outlineNodeId } = input
+  const execute = async (transaction?: Transaction) => {
+    const outlines = transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes
+    if (transaction && authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
+    if (contentRevision && !(await verifyWorkspaceContentRevisionV1(contentRevision, { scope, worldGroupId: input.worldGroupId, transaction })).fresh) {
+      throw new DetailAuthoringStaleError()
+    }
+    const current = await outlines.get(outlineNodeId)
+    const inScope = current && await (transaction
+      ? assertWorkContentRevisionRowInTransactionV1(transaction, scope, db.outlineNodes.name, current, { owner: 'work' })
+      : assertRecordInScope(scope, db.outlineNodes.name, current, { owner: 'work' }))
+    if (!current || !inScope || current.type !== 'chapter' || (current.worldGroupId ?? null) !== input.worldGroupId
+      || current.summary !== input.chapterSummary) throw new DetailAuthoringStaleError()
+    const read = <T>(name: string, owner: 'work' | 'world') => transaction
+      ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, scope, name, { owner }) : readOwnedRows<T>(scope, name, { owner })
+    const [characters, foreshadows] = await Dexie.Promise.all([read<Character>('characters', 'world'), read<Foreshadow>('foreshadows', 'work')])
+    const visible = characters.filter(character => character.isCrossWorld || (character.homeWorldGroupId ?? null) === input.worldGroupId)
+    const idSet = (rows: { id?: number }[]) => new Set(rows.flatMap(row => row.id == null ? [] : [row.id]))
+    const previous = transaction && (await read<DetailedOutline>('detailedOutlines', 'work')).find(row => row.outlineNodeId === outlineNodeId)
+    let adoptedResult: AdoptResult | undefined
+    const result = await adoptChapterOutlineWorkshopResult({ raw: input.draft, projectId: scope.projectId, scope, outlineNodeId,
+      chapterSummary: current.summary, validCharacterIds: idSet(visible), validForeshadowIds: idSet(foreshadows) }, transaction && {
+      transaction,
+      async record(adopted) {
+        const id = adopted.written[0]?.id
+        if (id == null || adopted.written.length !== 1 || adopted.skipped.length || adopted.fkErrors.length || adopted.typeErrors.length || adopted.unknown.length) {
+          throw new Error('原生细纲候选未能完整写入。')
+        }
+        const row = await transaction.table<DetailedOutline, number>(db.detailedOutlines.name).get(id)
+        if (!row || row.outlineNodeId !== outlineNodeId || row.lastUsedSummary !== current.summary
+          || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, db.detailedOutlines.name, row, { owner: 'work' })) {
+          throw new Error('未能回读原章纲下的细纲。')
+        }
+        await authority?.record(row, previous ? previous.id : undefined, adopted, transaction)
+        adoptedResult = adopted
+      },
+    })
+    if (!result.ok) throw new Error(result.reason ?? '细纲候选未能采纳。')
+    if (adoptedResult) return adoptedResult
+    const saved = (await read<DetailedOutline>('detailedOutlines', 'work')).filter(row => row.outlineNodeId === outlineNodeId)
+      .sort((left, right) => right.updatedAt - left.updatedAt)[0]
+    return { ...emptyAdoptResult(), written: [{ id: saved?.id ?? 0, fields: ['scenes', 'openingHook', 'endingCliffhanger'] }] }
+  }
+  if (!authority && !contentRevision) return execute()
+  const tables = scopeTransactionTables(...adoptionTransactionTablesV1('detailedOutlines', undefined, { callerOwned: true }), db.foreshadows,
+    db.worldGroups, ...(contentRevision ? contentRevisionTableSpecsV1().map(spec => spec.table) : []), ...(authority?.tables ?? []))
+  return db.transaction('rw', tables, transaction => execute(transaction))
 }
 
 /** 领域节点专用采纳器；未命中领域候选时返回 null。 */
@@ -1024,35 +1168,7 @@ export async function adoptDomainCandidate(input: {
     return { ...emptyAdoptResult(), written, skipped: result.skippedReasons.map(reason => ({ reason, data: input.output })) }
   }
   if (input.domain.kind === 'detail') {
-    const outlineNodeId = input.domain.outlineNodeId
-    const current = await db.outlineNodes.get(outlineNodeId)
-    if (!current
-      || !await assertRecordInScope(scope, 'outlineNodes', current, { owner: 'work' })
-      || current.summary !== input.domain.chapterSummary) {
-      throw new Error('目标章纲已变化，请重新运行细纲节点后再采纳。')
-    }
-    const [characters, foreshadows] = await Promise.all([
-      readOwnedRows<any>(scope, 'characters', { owner: 'world' }),
-      readOwnedRows<any>(scope, 'foreshadows', { owner: 'work' }),
-    ])
-    const visibleCharacters = characters.filter(character => (
-      Boolean(character.isCrossWorld) || (character.homeWorldGroupId ?? null) === input.worldGroupId
-    ))
-    const result = await adoptChapterOutlineWorkshopResult({
-      raw: input.output,
-      projectId: input.projectId,
-      scope,
-      outlineNodeId,
-      chapterSummary: current.summary,
-      validCharacterIds: new Set(visibleCharacters.flatMap(row => row.id == null ? [] : [row.id])),
-      // 伏笔是项目级共享表，可跨世界引用；埋设/呼应/回收章节仍由其软引用处理。
-      validForeshadowIds: new Set(foreshadows.flatMap(row => row.id == null ? [] : [row.id])),
-    })
-    if (!result.ok) throw new Error(result.reason ?? '细纲候选未能采纳。')
-    const saved = (await readOwnedRows<any>(scope, 'detailedOutlines', { owner: 'work' }))
-      .filter(row => row.outlineNodeId === outlineNodeId)
-    const latest = saved.sort((left, right) => right.updatedAt - left.updatedAt)[0]
-    return { ...emptyAdoptResult(), written: [{ id: latest?.id ?? 0, fields: ['scenes', 'openingHook', 'endingCliffhanger'] }] }
+    return adoptDetailAuthoringCandidateV1({ ...input.domain, scope, worldGroupId: input.worldGroupId, draft: input.output })
   }
   if (input.domain.kind === 'prose') {
     const result = await adoptRestoredProseCandidate({

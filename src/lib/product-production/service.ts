@@ -24,7 +24,7 @@ import type {
   WorkspaceScope,
   WorldReferenceCatalogEntry,
 } from '../types'
-import { assertRecordInScope, resolveScope } from '../workspace/scope'
+import { assertRecordInScope, resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { listWorldReferenceCatalogV1 } from '../product/source'
 import { listWorldReferenceCatalog } from '../world-engine/world-reference-v2'
 import { prepareProductProductionAdoption, publishProductProductionBuild } from './adoption'
@@ -38,6 +38,8 @@ import {
   isLegacyOversizedTextAdventureQualityReviewPlanV1,
   isRepairRetryableFailedProductBuildV1,
   isTextAdventureBuildLifetimeBudgetExhaustedV1,
+  type ApprovedProductPausedBuildV1,
+  type ProductBriefCommitV1,
   type ProductProductionCommandReceiptV1,
 } from './commands'
 import {
@@ -73,6 +75,10 @@ import {
   rejectTextOpenWorldCreatorArtifactEditCandidateV1 as rejectTextOpenWorldCreatorArtifactEditCandidateCoreV1,
   resumeTextOpenWorldCreatorArtifactEditIntakeV1 as resumeTextOpenWorldCreatorArtifactEditIntakeCoreV1,
   reviseTextOpenWorldCreatorArtifactEditCandidateV1 as reviseTextOpenWorldCreatorArtifactEditCandidateCoreV1,
+  type TextOpenWorldCreatorArtifactEditGenerationInputV1,
+  type TextOpenWorldCreatorArtifactEditConfirmationInputV1,
+  type TextOpenWorldCreatorArtifactEditIntakeResumeInputV1,
+  type TextOpenWorldCreatorArtifactEditRevisionInputV1,
   type TextOpenWorldCreatorArtifactEditSelectionV1,
 } from '../open-world/creator-artifact-edit'
 import type { TextOpenWorldCreatorEditPatchOperationV1 } from '../open-world/creator-artifact-edit-contract'
@@ -95,14 +101,15 @@ import {
   prepareLegacyPausedProductBuildV1,
   projectProductProductionSchedulerV1,
   recoverImportedProductProductionProofsV1 as recoverImportedProductProductionProofsCoreV1,
+  runProductProductionSchedulerCycleV1,
   runProductProductionUntilBlockedV1,
   type ProductProductionCapabilityBindingV1,
   type ProductProductionSchedulerProjectionV1,
+  type ProductProductionTaskUsageV1,
 } from './scheduler'
 import { createProductRuntimeInstanceFromSource } from '../product/runtime-instances'
 import { avgSoundProductionExecutionReadyV1 } from '../avg/sound-production-brief'
 import { avgAudioProcessingExecutionReadyV1 } from '../avg/audio-production-brief'
-import { startAiTownInitialSceneV1 } from '../ai-town/runtime-api'
 import {
   listProductMediaProviderCapabilitiesV1,
   type ProductMediaProviderCapabilityV1,
@@ -120,7 +127,7 @@ import {
   type ResolvedProductMediaCapabilityV1,
 } from './media-transport'
 import { readAcceptedBuildArtifacts } from './artifact-store'
-import { putMediaBlobObject, readMediaBlobObjectData } from './media-blob-store'
+import { PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES, putMediaBlobObject, readMediaBlobObjectData } from './media-blob-store'
 import { assertTextOpenWorldProductionNewWorkV1 } from '../open-world/source-admission'
 import { readTextOpenWorldCreatorBuildNewWorkAuthorityV1 } from '../open-world/creator-derived-authority'
 import { minimumTextAdventureCommercialImageCountV1 } from '../adventure/production-brief'
@@ -175,6 +182,12 @@ async function resolveTextOpenWorldCreatorMediaProviderV1(input: {
   throw new Error(`[product-production-service] capability-unbound: ${agnes.issue || '没有可用的图片 Provider 或可信 Relay。'}`)
 }
 
+type TextOpenWorldCreatorImageInfo = {
+  mimeType: 'image/png' | 'image/jpeg' | 'image/webp'
+  width: number
+  height: number
+}
+
 /** Store one author-selected image in the product-owned content-addressed Blob
  * store. The returned id is a local locator only and never enters the durable
  * command/result contract. */
@@ -183,13 +196,10 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
   productionId: number
   buildId: number
   data: ArrayBuffer
-}): Promise<{
+}, assertCommitAuthority?: () => Promise<void>): Promise<TextOpenWorldCreatorImageInfo & {
   blobObjectId: number
   contentHash: string
-  mimeType: 'image/png' | 'image/jpeg' | 'image/webp'
   byteSize: number
-  width: number
-  height: number
 }> {
   input = { ...input, scope: structuredClone(input.scope), data: input.data.slice(0) }
   const scope = await resolveScope({ scope: { ...input.scope } })
@@ -203,14 +213,12 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
     throw new Error('[product-production-service] 媒资导入必须绑定当前仍有效的制作与 Build。')
   }
   const expected = canonicalProductProductionJsonV2([authority.production, authority.build, authority.briefRow])
-  const mimeType = detectProductMediaMimeTypeV1(input.data)
-  const dimensions = detectProductImageDimensionsV1(input.data)
-  if (!mimeType || !['image/png', 'image/jpeg', 'image/webp'].includes(mimeType) || !dimensions) {
-    throw new Error('[product-production-service] 只允许导入可验证的 PNG、JPEG 或 WebP 图片')
-  }
+  const image = inspectTextOpenWorldCreatorAuthorMediaV1(input.data)
+  const { mimeType } = image
   const row = await putMediaBlobObject({ scope, data: input.data, mimeType, commitGuard: {
-    transactionTables: [db.productProductions, db.productBuilds, db.productProductionBriefs],
+    transactionTables: scopeTransactionTables(db.productProductions, db.productBuilds, db.productProductionBriefs),
     assertCurrentInTransaction: async () => {
+      if (assertCommitAuthority) await assertCommitAuthority()
       const [production, build, brief] = await Promise.all([
         db.productProductions.get(authority.production.id), db.productBuilds.get(authority.build.id),
         db.productProductionBriefs.get(authority.briefRow.id),
@@ -226,11 +234,20 @@ export async function importTextOpenWorldCreatorMediaBlobV1(input: {
   return {
     blobObjectId: row.id,
     contentHash: row.contentHash,
-    mimeType: mimeType as 'image/png' | 'image/jpeg' | 'image/webp',
+    mimeType,
     byteSize: row.byteSize,
-    width: dimensions.width,
-    height: dimensions.height,
+    width: image.width,
+    height: image.height,
   }
+}
+
+export function inspectTextOpenWorldCreatorAuthorMediaV1(data: ArrayBuffer): TextOpenWorldCreatorImageInfo {
+  const mimeType = detectProductMediaMimeTypeV1(data)
+  const dimensions = detectProductImageDimensionsV1(data)
+  if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp') || !dimensions) {
+    throw new Error('[product-production-service] 只允许导入可验证的 PNG、JPEG 或 WebP 图片')
+  }
+  return { mimeType, width: dimensions.width, height: dimensions.height }
 }
 
 export function inspectTextOpenWorldCreatorMediaWorkspaceV1(input: {
@@ -278,8 +295,11 @@ export async function authorizeTextOpenWorldCreatorMediaV1(input: {
   }
   authorizationNonce?: string
   authorizedAt?: number
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ProductProductionCommandReceiptV1> {
-  if (Object.values(input.acknowledgement).some(value => value !== true)) {
+  const ack = input.acknowledgement
+  if (!(ack.completeBundle === true && ack.rightsAndProvenance === true && ack.costAndProvider === true && ack.oldBuildImmutable === true)) {
     throw new Error('[product-production-service] 创建媒资 Build 前必须完成四项显式确认')
   }
   const plan = input.prepared.mediaPlan
@@ -287,9 +307,10 @@ export async function authorizeTextOpenWorldCreatorMediaV1(input: {
     scope: input.prepared.scope,
     productionId: input.prepared.production.id,
     preparedCreatorMedia: input.prepared,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-media',
-      commandId: `tow-creator-media:${crypto.randomUUID()}`,
+      commandId: input.commandId ?? `tow-creator-media:${crypto.randomUUID()}`,
       expectedStateRevision: input.prepared.production.stateRevision,
       baseBuildNumber: plan.baseBuild.buildNumber,
       expectedBasePlanHash: plan.baseBuild.planHash,
@@ -318,19 +339,23 @@ export async function previewTextOpenWorldCreatorBudgetRecoveryV1(input: {
 
 export async function authorizeTextOpenWorldCreatorBudgetRecoveryV1(input: {
   prepared: Awaited<ReturnType<typeof previewTextOpenWorldCreatorBudgetRecoveryV1>>
+  commandId?: string
+  authorizationNonce?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ProductProductionCommandReceiptV1> {
   const { prepared } = input
   return executeProductProductionCommand({
     scope: prepared.scope, productionId: prepared.source.production.id,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-budget-recovery',
-      commandId: `tow-creator-budget:${crypto.randomUUID()}`,
+      commandId: input.commandId ?? `tow-creator-budget:${crypto.randomUUID()}`,
       expectedStateRevision: prepared.source.production.stateRevision,
       baseBuildNumber: prepared.source.build.buildNumber,
       expectedBasePlanHash: prepared.source.build.planHash,
       expectedPrefixHash: prepared.prefix.prefixHash,
       expectedTargetPlanHash: prepared.targetPlanHash,
-      authorizationNonce: crypto.randomUUID(), authorizedAt: Date.now(),
+      authorizationNonce: input.authorizationNonce ?? crypto.randomUUID(), authorizedAt: Date.now(),
     },
   })
 }
@@ -363,13 +388,16 @@ export async function authorizeTextOpenWorldCreatorArtifactRepairV1(input: {
   expectedTargetPlanHash: string
   authorizationNonce?: string
   authorizedAt?: number
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ProductProductionCommandReceiptV1> {
   return executeProductProductionCommand({
     scope: input.scope,
     productionId: input.productionId,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-repair',
-      commandId: `tow-creator-repair:${crypto.randomUUID()}`,
+      commandId: input.commandId ?? `tow-creator-repair:${crypto.randomUUID()}`,
       expectedStateRevision: input.expectedStateRevision,
       baseBuildNumber: input.baseBuildNumber,
       expectedBasePlanHash: input.expectedBasePlanHash,
@@ -382,7 +410,7 @@ export async function authorizeTextOpenWorldCreatorArtifactRepairV1(input: {
   })
 }
 
-export function generateTextOpenWorldCreatorArtifactEditCandidateV1(input:
+export function generateTextOpenWorldCreatorArtifactEditCandidateV1(input: (
   | {
     selection: TextOpenWorldCreatorArtifactEditSelectionV1
     mode: 'direct'
@@ -394,19 +422,21 @@ export function generateTextOpenWorldCreatorArtifactEditCandidateV1(input:
     mode: 'agent'
     authorInstruction: string
     signal?: AbortSignal
-  }) {
+  }) & Pick<TextOpenWorldCreatorArtifactEditGenerationInputV1, 'onDurableBoundary'>) {
   return input.mode === 'direct'
     ? generateTextOpenWorldCreatorArtifactEditCandidateCoreV1({
         selection: input.selection,
         mode: 'direct',
         operations: input.operations,
         signal: input.signal,
+        onDurableBoundary: input.onDurableBoundary,
       })
     : generateTextOpenWorldCreatorArtifactEditCandidateCoreV1({
         selection: input.selection,
         mode: 'agent',
         authorInstruction: input.authorInstruction,
         signal: input.signal,
+        onDurableBoundary: input.onDurableBoundary,
         aiConfig: useAIConfigStore.getState().config,
       })
 }
@@ -417,34 +447,24 @@ export function readLatestTextOpenWorldCreatorArtifactEditStateV1(input: {
   return readLatestTextOpenWorldCreatorArtifactEditStateCoreV1(input.selection)
 }
 
-export function resumeTextOpenWorldCreatorArtifactEditIntakeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  signal?: AbortSignal
-}) {
+export function resumeTextOpenWorldCreatorArtifactEditIntakeV1(input: Pick<TextOpenWorldCreatorArtifactEditIntakeResumeInputV1,
+  'selection' | 'runId' | 'signal' | 'onDurableBoundary'>) {
   return resumeTextOpenWorldCreatorArtifactEditIntakeCoreV1({
     selection: input.selection,
     runId: input.runId,
     signal: input.signal,
+    onDurableBoundary: input.onDurableBoundary,
     aiConfig: useAIConfigStore.getState().config,
   })
 }
 
-export function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-}) {
-  return cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1({
-    selection: input.selection,
-    runId: input.runId,
-  })
+export function cancelTextOpenWorldCreatorArtifactEditIntakeV1(input: Parameters<typeof cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1>[0]) {
+  const { selection, runId, expectedSequence, assertCommitAuthority } = input
+  return cancelTextOpenWorldCreatorArtifactEditIntakeCoreV1({ selection, runId,
+    ...(expectedSequence !== undefined && { expectedSequence }), ...(assertCommitAuthority && { assertCommitAuthority }) })
 }
 
-export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  operations: readonly TextOpenWorldCreatorEditPatchOperationV1[]
-}) {
+export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: TextOpenWorldCreatorArtifactEditRevisionInputV1) {
   if (!input.operations.length) {
     throw new Error('[product-production-service] 候选修订必须提供字段操作；Agent 不会隐式追加第二次模型调用')
   }
@@ -452,53 +472,59 @@ export function reviseTextOpenWorldCreatorArtifactEditCandidateV1(input: {
     selection: input.selection,
     runId: input.runId,
     operations: input.operations,
+    expectedCandidateHash: input.expectedCandidateHash,
+    onDurableBoundary: input.onDurableBoundary,
   })
 }
 
-export function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  acknowledgePossibleCharge: true
-}) {
-  return abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeCoreV1({
-    selection: input.selection,
-    runId: input.runId,
-    acknowledgePossibleCharge: true,
-  })
+export function abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeV1(input: Parameters<typeof abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeCoreV1>[0]) {
+  return abandonTextOpenWorldCreatorArtifactEditUnknownModelOutcomeCoreV1(input)
 }
 
 export function rejectTextOpenWorldCreatorArtifactEditCandidateV1(input: {
   selection: TextOpenWorldCreatorArtifactEditSelectionV1
   runId: number
+  expectedCandidateHash?: string
 }) {
   return rejectTextOpenWorldCreatorArtifactEditCandidateCoreV1({
     selection: input.selection,
     runId: input.runId,
+    expectedCandidateHash: input.expectedCandidateHash,
   })
 }
 
-export function confirmTextOpenWorldCreatorArtifactEditIntentV1(input: {
-  selection: TextOpenWorldCreatorArtifactEditSelectionV1
-  runId: number
-  warningAcknowledgementCodes: readonly string[]
-}) {
+export function confirmTextOpenWorldCreatorArtifactEditIntentV1(input: TextOpenWorldCreatorArtifactEditConfirmationInputV1) {
   return confirmTextOpenWorldCreatorArtifactEditIntentCoreV1({
     selection: input.selection,
     runId: input.runId,
     warningAcknowledgementCodes: input.warningAcknowledgementCodes,
+    expectedCandidateHash: input.expectedCandidateHash,
+    assertCommitAuthority: input.assertCommitAuthority,
+    onDurableBoundary: input.onDurableBoundary,
   })
 }
 
-/** Author-only inspection of evidence already bound to the current Build task. */
-export async function readProductProductionTaskEvidenceV1(input: {
+type ProductProductionTaskEvidenceInput = {
   scope: WorkspaceScope
   productionId: number
   taskKey: string
-}): Promise<Array<{ attempt: number; kind: string; content: string }>> {
+}
+
+/** Author-only inspection of evidence already bound to the current Build task. */
+export async function inspectProductProductionTaskEvidenceV1(input: ProductProductionTaskEvidenceInput & {
+  expectedBuildId?: number; expectedRunId?: number; expectedAttempt?: number
+}) {
   const scope = await resolveScope({ scope: input.scope })
   const progress = await projectProductProductionSchedulerV1({ scope, productionId: input.productionId })
   const task = progress.tasks.find(item => item.taskKey === input.taskKey)
-  if (!task?.runId) return []
+  if ((input.expectedBuildId !== undefined && (progress.buildId !== input.expectedBuildId || !task))
+    || (input.expectedRunId !== undefined && task?.runId !== input.expectedRunId)
+    || (input.expectedAttempt !== undefined && task?.attempt !== input.expectedAttempt)) {
+    throw new Error('任务证据不再属于已核对的 Build、Run 或尝试')
+  }
+  const entries: Array<{ attempt: number; kind: string; content: string }> = []
+  const result = { buildId: progress.buildId, buildNumber: progress.buildNumber, runId: task?.runId ?? null, runAttempt: task?.attempt ?? 0, entries }
+  if (!task?.runId) return result
   const snapshot = await readAgentRunV1(scope, task.runId)
   const boundary = snapshot.contract.scope.productProduction
   if (snapshot.run.productBuildId !== progress.buildId
@@ -510,6 +536,8 @@ export async function readProductProductionTaskEvidenceV1(input: {
     || boundary.taskKey !== input.taskKey) {
     throw new Error('任务证据不属于当前 Build/task Run')
   }
+  const currentStep = snapshot.projection.steps[input.taskKey]
+  if (input.expectedBuildId !== undefined && currentStep && currentStep.attempt !== task.attempt) throw new Error('任务证据尝试已变化')
   if (boundary.controlEpoch !== progress.controlEpoch) {
     const build = await db.productBuilds.get(progress.buildId)
     if (build?.status !== 'recovery-required') throw new Error('任务证据不属于当前 Build/task Run')
@@ -522,16 +550,25 @@ export async function readProductProductionTaskEvidenceV1(input: {
       throw new Error('任务证据不属于当前失败 Run')
     }
   }
+  // Older novel runs recorded one step per source batch as well. Verify
+  // that the frozen source really is a novel before disclosing these events.
+  let sourceBatchPrefix = 'p1.source-curation.world.source-curation.batch.'
+  const novelPrefix = 'p1.source-curation.novel.source-curation.batch.'
+  if (input.taskKey === 'p1.source-curation' && Object.keys(snapshot.projection.steps).some(key => key.startsWith(novelPrefix))) {
+    const authority = await readTextOpenWorldCreatorDerivedBuildAuthorityV1({ scope, buildId: progress.buildId })
+    if (authority.production.id !== input.productionId || authority.contracts.sourcePlan.sourceKind !== 'novel'
+      || authority.build.planHash !== progress.planHash) throw new Error('历史任务证据与冻结小说来源不一致')
+    sourceBatchPrefix = novelPrefix
+  }
   const isCurrentGovernedAttempt = (stepId: string | undefined, attempt: number | undefined) => {
     if (stepId == null || attempt == null) return false
     const step = snapshot.projection.steps[stepId]
     if (!step || step.attempt !== attempt) return false
     if (stepId === input.taskKey) return true
     return input.taskKey === 'p1.source-curation'
-      && stepId.startsWith(`${input.taskKey}.world.source-curation.batch.`)
+      && stepId.startsWith(sourceBatchPrefix)
       && ['succeeded', 'failed'].includes(step.status)
   }
-  const result: Array<{ attempt: number; kind: string; content: string }> = []
   for (const event of snapshot.events) {
     if (event.type === 'evidence.artifact.recorded'
       && isCurrentGovernedAttempt(event.payload.stepId, event.payload.attempt)
@@ -540,14 +577,18 @@ export async function readProductProductionTaskEvidenceV1(input: {
         projectId: scope.projectId, artifactKind: event.payload.artifactKind,
         contentHash: event.payload.contentHash,
       })
-      result.push({ attempt: event.payload.attempt ?? 0, kind: event.payload.artifactKind, content })
+      entries.push({ attempt: event.payload.attempt ?? 0, kind: event.payload.artifactKind, content })
     }
     if (event.type === 'step.failed'
       && isCurrentGovernedAttempt(event.payload.stepId, event.payload.attempt)) {
-      result.push({ attempt: event.payload.attempt, kind: 'failure', content: event.payload.code })
+      entries.push({ attempt: event.payload.attempt, kind: 'failure', content: event.payload.code })
     }
   }
   return result
+}
+
+export async function readProductProductionTaskEvidenceV1(input: ProductProductionTaskEvidenceInput) {
+  return (await inspectProductProductionTaskEvidenceV1(input)).entries
 }
 
 export interface ProductProductionCapabilityReadinessV1 {
@@ -774,16 +815,32 @@ async function decodeUploadedImageSize(file: File): Promise<{ width: number; hei
   })
 }
 
+export async function inspectTextAdventureMediaReplacementV1(file: File) {
+  if (!file.size || file.size > PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES) throw new Error('[product-production-service] 图片超过媒资大小限制')
+  const data = await file.arrayBuffer()
+  const mimeType = detectProductMediaMimeTypeV1(data)
+  if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp')
+    || (file.type && file.type.trim().toLowerCase() !== mimeType)) {
+    throw new Error('[product-production-service] 只允许 PNG、JPEG 或 WebP 图片')
+  }
+  const { width, height } = await decodeUploadedImageSize(file)
+  if (width < 1 || height < 1 || width > 10_000 || height > 10_000) throw new Error('[product-production-service] 图片超出尺寸范围')
+  return { data, mimeType, width, height } as const
+}
+
 export async function reviseTextAdventureContentV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
   revisions: import('../types').TextAdventureContentRevisionV1[]
   assets: TextAdventureMediaAssetV1[]
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<{ buildNumber: number }> {
   if (!input.details.build) throw new Error('[product-production-service] 缺少已完成的 Build')
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
-    command: { type: 'revise-text-content', commandId: commandId('content-revision'),
+    assertCommitAuthority: input.assertCommitAuthority,
+    command: { type: 'revise-text-content', commandId: input.commandId ?? commandId('content-revision'),
       expectedStateRevision: input.details.production.stateRevision,
       buildNumber: input.details.build.buildNumber, revisions: input.revisions, preserveVisualContract: true,
       retainedImages: input.assets.map(asset => ({ artifactKey: asset.artifactKey, expectedArtifactHash: asset.contentHash })),
@@ -798,6 +855,8 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   details: ProductProductionDetailsV1
   asset: TextAdventureMediaAssetV1
   action: 'upload-replacement' | 'regenerate' | 'lock' | 'unlock'
+  commandId?: string
+  assertCommitAuthority?: () => Promise<void>
   repairFeedback?: {
     sourceGateReceiptHash: string
     sourceEvidenceHash: string
@@ -806,6 +865,7 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   }
   upload?: {
     file: File
+    expectedContentHash?: string
     altText: string
     license: string
     commercialUse: boolean
@@ -823,17 +883,28 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   }>['replacement'] = null
   if (input.action === 'upload-replacement') {
     if (!input.upload) throw new Error('[product-production-service] 上传替换缺少图片与权利声明')
-    const mimeType = input.upload.file.type.trim().toLowerCase()
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(mimeType)) {
-      throw new Error('[product-production-service] 只允许 PNG、JPEG 或 WebP 图片')
+    if (input.details.executionBrief?.qualityProfile === 'commercial-candidate' && (!input.upload.commercialUse || !input.upload.redistribution)) {
+      throw new Error('[product-production-service] 商业候选的作者图片必须确认商用与再分发权利')
     }
-    const data = await input.upload.file.arrayBuffer()
-    const size = await decodeUploadedImageSize(input.upload.file)
-    const blob = await putMediaBlobObject({ scope: input.scope, data, mimeType })
+    const { data, mimeType, width, height } = await inspectTextAdventureMediaReplacementV1(input.upload.file)
+    const blob = await putMediaBlobObject({ scope: input.scope, data, mimeType, expectedContentHash: input.upload.expectedContentHash,
+      commitGuard: input.assertCommitAuthority ? {
+        transactionTables: scopeTransactionTables(db.productProductions, db.productBuilds, db.productBuildArtifacts),
+        assertCurrentInTransaction: async () => {
+          await input.assertCommitAuthority!()
+          const current = await db.productProductions.get(input.details.production.id!)
+          const currentBuild = await db.productBuilds.get(build.id!)
+          if (current?.currentBuildNumber !== build.buildNumber || current.stateRevision !== input.details.production.stateRevision
+            || currentBuild?.controlEpoch !== build.controlEpoch || currentBuild.previewHash !== build.previewHash
+            || currentBuild.status !== build.status || currentBuild.releasedProductReleaseId != null) {
+            throw new Error('[product-production-service] 替换图片前现有 Build 已变化')
+          }
+        },
+      } : undefined,
+    })
     uploadContract = {
       blobObjectId: blob.id!, contentHash: blob.contentHash,
-      mimeType: mimeType as 'image/png' | 'image/jpeg' | 'image/webp', byteSize: blob.byteSize,
-      width: size.width, height: size.height,
+      mimeType, byteSize: blob.byteSize, width, height,
       altText: input.upload.altText.trim(), license: input.upload.license.trim(),
       commercialUse: input.upload.commercialUse, redistribution: input.upload.redistribution,
       declaration: input.upload.declaration.trim(), attribution: input.upload.attribution.trim() || '无需署名',
@@ -854,8 +925,9 @@ export async function reviseTextAdventureMediaAssetV1(input: {
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
-      type: 'revise-media-asset', commandId: commandId(`media-${input.action}`),
+      type: 'revise-media-asset', commandId: input.commandId ?? commandId(`media-${input.action}`),
       expectedStateRevision: input.details.production.stateRevision,
       buildNumber: build.buildNumber, artifactKey: input.asset.artifactKey,
       expectedArtifactHash: input.asset.contentHash, action: input.action,
@@ -1015,11 +1087,13 @@ export async function previewTextOpenWorldCreatorProductionStartV1(
 /** Repeats the full CAS and atomically freezes SourcePlan/Start/Plan/Build. */
 export async function authorizeTextOpenWorldCreatorProductionStartV1(
   input: TextOpenWorldCreatorStartInputV1 & { expectedPlanHash: string },
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<ProductProductionCommandReceiptV1> {
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.productionId,
     now: input.authorizedAt,
+    assertCommitAuthority,
     command: {
       type: 'authorize-text-open-world-creator-start',
       commandId: 'text-open-world.start.' + input.confirmation.confirmationHash.slice(0, 16)
@@ -1041,6 +1115,20 @@ export async function authorizeTextOpenWorldCreatorProductionStartV1(
   return receipt
 }
 
+export async function listProductProductionRecordsV1(
+  scope: WorkspaceScope,
+  allowedProducts: readonly ProductionProductKindV1[],
+): Promise<ProductProductionRecordV1[]> {
+  const owned = await resolveScope({ scope })
+  const rows = await db.productProductions.where('workId').equals(owned.workId).toArray()
+  const productions: ProductProductionRecordV1[] = []
+  for (const row of rows) {
+    if (allowedProducts.includes(row.productType)
+      && await assertRecordInScope(owned, 'productProductions', row, { owner: 'work' })) productions.push(row)
+  }
+  return productions.sort((left, right) => right.updatedAt - left.updatedAt)
+}
+
 export async function listProductProductionWorkspaceV1(
   scopeInput: WorkspaceScope,
   allowedProducts: readonly ProductionProductKindV1[],
@@ -1050,20 +1138,14 @@ export async function listProductProductionWorkspaceV1(
   productions: ProductProductionRecordV1[]
 }> {
   const scope = await resolveScope({ scope: scopeInput })
-  const [worldReleases, rows] = await Promise.all([
+  const [worldReleases, productions] = await Promise.all([
     option.narrativePreview && allowedProducts.length === 1 && ['character-interaction', 'avg'].includes(allowedProducts[0])
       ? listWorldReferenceCatalog(scope) : listWorldReferenceCatalogV1(scope),
-    db.productProductions.where('workId').equals(scope.workId).toArray(),
+    listProductProductionRecordsV1(scope, allowedProducts),
   ])
-  const productions: ProductProductionRecordV1[] = []
-  for (const row of rows) {
-    if (allowedProducts.includes(row.productType)
-      && await assertRecordInScope(scope, 'productProductions', row, { owner: 'work' })) productions.push(row)
-  }
   worldReleases.sort((left, right) => (
     right.reference.releaseVersion - left.reference.releaseVersion || right.createdAt - left.createdAt
   ))
-  productions.sort((left, right) => right.updatedAt - left.updatedAt)
   return { worldReleases, productions }
 }
 
@@ -1087,6 +1169,7 @@ export async function createProductProductionWithBriefV1(input: {
   worldReleaseId: number
   title: string
   brief: ProductProductionBriefV3
+  authoringCommit?: { productionKey: string; commandId: string; assertCommitAuthority: () => Promise<void>; briefCommit: ProductBriefCommitV1 }
 }): Promise<number> {
   const title = input.title.trim()
   if (!title) throw new Error('[product-production-service] 游戏标题不能为空')
@@ -1097,12 +1180,14 @@ export async function createProductProductionWithBriefV1(input: {
     worldReleaseId: input.worldReleaseId, expectedProjectId: input.scope.projectId, expectedWorldId: input.scope.worldId,
     purpose: input.brief.intent.productType, proof: input.brief.source.sourcePurpose,
   })
-  const productionKey = `productprod.${Date.now().toString(36)}.${crypto.randomUUID().slice(0, 8)}`
+  const authority = input.authoringCommit
+  const productionKey = authority?.productionKey ?? `productprod.${Date.now().toString(36)}.${crypto.randomUUID().slice(0, 8)}`
   const created = await executeProductProductionCommand({
     saltRidgeInstall: input.saltRidgeInstall,
     scope: input.scope,
+    assertCommitAuthority: authority?.assertCommitAuthority,
     command: {
-      type: 'create-intent', commandId: commandId('intent'), productionKey,
+      type: 'create-intent', commandId: authority ? productionKey + '.intent' : commandId('intent'), productionKey,
       productType: input.brief.intent.productType,
       worldReleaseId: input.worldReleaseId, userText: title,
     },
@@ -1110,8 +1195,10 @@ export async function createProductProductionWithBriefV1(input: {
   const saved = await executeProductProductionCommand({
     saltRidgeInstall: input.saltRidgeInstall,
     scope: input.scope, productionId: created.productionId,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    briefCommit: authority?.briefCommit,
     command: {
-      type: 'save-brief-revision', commandId: commandId('brief'), expectedStateRevision: 0,
+      type: 'save-brief-revision', commandId: authority?.commandId ?? commandId('brief'), expectedStateRevision: 0,
       parentRevision: null, brief: input.brief,
     },
   })
@@ -1286,6 +1373,7 @@ export async function saveStoppedProductProductionBriefRevisionV1(input: {
 export async function authorizeProductProductionStartV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
+  authority?: { commandId: string; assertMayCommit: () => Promise<void> }
 }): Promise<void> {
   const brief = input.details.brief
   if (!brief) throw new Error('[product-production-service] 缺少当前 Brief')
@@ -1304,14 +1392,88 @@ export async function authorizeProductProductionStartV1(input: {
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: input.authority?.assertMayCommit,
     command: {
-      type: 'authorize-start', commandId: commandId('authorize'),
+      type: 'authorize-start', commandId: input.authority?.commandId ?? commandId('authorize'),
       expectedStateRevision: input.details.production.stateRevision,
       briefRevision: brief.revision, briefHash: brief.briefHash,
       authorizationNonce: `author.${crypto.randomUUID()}`,
     },
   })
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '授权失败'))
+}
+
+function readUnresolvedProductPauseReservationsV1(build: ProductBuildRecordV1) {
+  let failure: Record<string, unknown>
+  try {
+    const parsed = JSON.parse(build.failureJson) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+    failure = parsed as Record<string, unknown>
+  } catch {
+    throw new Error('[product-production-service] 暂停恢复证据损坏')
+  }
+  if (failure.code !== 'pause-provider-result-unknown') return { requiresAccounting: false, reservations: [] }
+  if (!Array.isArray(failure.pausedProviderReservations) || failure.pausedProviderReservations.length < 1) {
+    throw new Error('[product-production-service] 暂停 reservation 证据损坏')
+  }
+  assertProductProductionBudgetLedgerV1(build.budgetLedgerJson)
+  const ledger = build.budgetLedgerJson === '{}' || !build.budgetLedgerJson.trim()
+    ? { version: 2, attempts: [] }
+    : JSON.parse(build.budgetLedgerJson) as {
+        version: number
+        attempts?: Array<Record<string, unknown> & { usage?: ProductProductionTaskUsageV1 | null }>
+      }
+  const currentAttempts = ledger.version === 2 && Array.isArray(ledger.attempts) ? ledger.attempts : []
+  const reservations = (failure.pausedProviderReservations as unknown[]).flatMap((value, index) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 损坏`)
+    }
+    const reservation = value as Record<string, unknown>
+    if (typeof reservation.taskKey !== 'string'
+      || !Number.isSafeInteger(reservation.runId) || Number(reservation.runId) < 1
+      || !Number.isSafeInteger(reservation.attempt) || Number(reservation.attempt) < 1
+      || !Number.isSafeInteger(reservation.controlEpoch) || Number(reservation.controlEpoch) < 0) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 身份损坏`)
+    }
+    const matchingAttempts = currentAttempts.filter(current => (
+      current.runId === reservation.runId && current.attempt === reservation.attempt
+    ))
+    if (matchingAttempts.length > 1) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 重复封账`)
+    }
+    const current = matchingAttempts[0]
+    if (!current) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少精确封账证据`)
+    }
+    if (current.taskKey !== reservation.taskKey
+      || current.runId !== reservation.runId
+      || current.attempt !== reservation.attempt
+      || current.controlEpoch !== reservation.controlEpoch) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 与当前账本不一致`)
+    }
+    if (current.usageKnown !== true && current.usageKnown !== false) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 当前账本损坏`)
+    }
+    if (current.usageKnown) return []
+    const upperBoundUsage = current.usage
+    if (!upperBoundUsage || typeof upperBoundUsage !== 'object' || Array.isArray(upperBoundUsage)) {
+      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少冻结预留上限`)
+    }
+    return [{
+      taskKey: reservation.taskKey,
+      runId: Number(reservation.runId),
+      attempt: Number(reservation.attempt),
+      controlEpoch: Number(reservation.controlEpoch),
+      upperBoundUsage,
+    }]
+  })
+  return { requiresAccounting: true, reservations }
+}
+
+/** The workbench and external author confirmation use the same legacy projection and ledger. */
+export async function readProductProductionPausedResumeV1(scope: WorkspaceScope, before: ProductBuildRecordV1 & { id: number }) {
+  const after = await prepareLegacyPausedProductBuildV1(scope, before)
+  return { before, after, ...readUnresolvedProductPauseReservationsV1(after) }
 }
 
 export async function setProductProductionPausedV1(input: {
@@ -1321,104 +1483,43 @@ export async function setProductProductionPausedV1(input: {
   pausedReservationDisposition?: 'confirmed-not-charged' | 'charge-reservation-upper-bound'
   contentRevision?: import('../types').TextAdventureContentRevisionV1
   openWorldContentRevision?: import('../types').TextOpenWorldContentRevisionV1
+}, authority?: {
+  commandId: string
+  assertCommitAuthority: () => Promise<void>
+  approvedPausedBuild: ApprovedProductPausedBuildV1
 }): Promise<'paused' | 'resumed'> {
-  if (input.build) input = { ...input, build: await prepareLegacyPausedProductBuildV1(input.scope, input.build) }
+  const build = authority?.approvedPausedBuild.after
+    ?? (input.build ? await prepareLegacyPausedProductBuildV1(input.scope, input.build) : null)
   const paused = input.production.status === 'paused'
   if ((input.contentRevision || input.openWorldContentRevision) && !paused) throw new Error('[product-production-service] 请先暂停制作再修订内容')
-  const openWorldContentRevision = input.openWorldContentRevision ?? (paused && input.build && input.production.productType === 'text-open-world'
-    ? (await import('../open-world/production-content-revision')).pendingTextOpenWorldRevisionV1(input.build.failureJson) : undefined)
+  const openWorldContentRevision = input.openWorldContentRevision ?? (paused && build && input.production.productType === 'text-open-world'
+    ? (await import('../open-world/production-content-revision')).pendingTextOpenWorldRevisionV1(build.failureJson) : undefined)
   let pausedReservationDispositions: Extract<
     import('../types').ProductProductionCommandV1,
     { type: 'resume' }
   >['pausedReservationDispositions']
-  if (paused && input.build?.status === 'paused') {
-    let failure: Record<string, unknown>
-    try {
-      const parsed = JSON.parse(input.build.failureJson) as unknown
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
-      failure = parsed as Record<string, unknown>
-    } catch {
-      throw new Error('[product-production-service] 暂停恢复证据损坏')
+  if (paused && build?.status === 'paused') {
+    const { requiresAccounting, reservations } = readUnresolvedProductPauseReservationsV1(build)
+    const disposition = input.pausedReservationDisposition
+    if (!requiresAccounting && disposition) {
+      throw new Error('[product-production-service] 普通暂停没有待结算 provider reservation')
     }
-    if (failure!.code !== 'pause-provider-result-unknown') {
-      if (input.pausedReservationDisposition) {
-        throw new Error('[product-production-service] 普通暂停没有待结算 provider reservation')
-      }
-    } else if (!Array.isArray(failure!.pausedProviderReservations)
-      || failure!.pausedProviderReservations.length < 1) {
-      throw new Error('[product-production-service] 暂停 reservation 证据损坏')
-    } else {
-      assertProductProductionBudgetLedgerV1(input.build.budgetLedgerJson)
-      const ledger = input.build.budgetLedgerJson === '{}' || !input.build.budgetLedgerJson.trim()
-        ? {
-            version: 2,
-            attempts: [] as Array<Record<string, unknown>>,
-          }
-        : JSON.parse(input.build.budgetLedgerJson) as {
-            version: number
-            attempts?: Array<Record<string, unknown>>
-          }
-      const currentAttempts = ledger.version === 2 && Array.isArray(ledger.attempts)
-        ? ledger.attempts
-        : []
-      const unresolved = (failure!.pausedProviderReservations as unknown[]).flatMap((value, index) => {
-        if (!value || typeof value !== 'object' || Array.isArray(value)) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 损坏`)
-        }
-        const reservation = value as Record<string, unknown>
-        if (typeof reservation.taskKey !== 'string'
-          || !Number.isSafeInteger(reservation.runId) || Number(reservation.runId) < 1
-          || !Number.isSafeInteger(reservation.attempt) || Number(reservation.attempt) < 1
-          || !Number.isSafeInteger(reservation.controlEpoch) || Number(reservation.controlEpoch) < 0) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 身份损坏`)
-        }
-        const matchingAttempts = currentAttempts.filter(current => (
-          current.runId === reservation.runId && current.attempt === reservation.attempt
-        ))
-        if (matchingAttempts.length > 1) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 重复封账`)
-        }
-        const current = matchingAttempts[0]
-        if (!current) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少精确封账证据`)
-        }
-        if (current.taskKey !== reservation.taskKey
-          || current.runId !== reservation.runId
-          || current.attempt !== reservation.attempt
-          || current.controlEpoch !== reservation.controlEpoch) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 与当前账本不一致`)
-        }
-        if (current.usageKnown !== true && current.usageKnown !== false) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 当前账本损坏`)
-        }
-        if (current.usageKnown) return []
-        if (!current.usage || typeof current.usage !== 'object' || Array.isArray(current.usage)) {
-          throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少冻结预留上限`)
-        }
-        return [{
-          taskKey: reservation.taskKey,
-          runId: Number(reservation.runId),
-          attempt: Number(reservation.attempt),
-          controlEpoch: Number(reservation.controlEpoch),
-        }]
-      })
-      if (unresolved.length > 0 && !input.pausedReservationDisposition) {
-        throw new Error('[product-production-service] 恢复前请先结算暂停时仍在途的供应商请求')
-      }
-      pausedReservationDispositions = unresolved.length > 0
-        ? unresolved.map(reservation => ({
-            ...reservation,
-            disposition: input.pausedReservationDisposition!,
-          }))
-        : undefined
+    if (reservations.length && !disposition) {
+      throw new Error('[product-production-service] 恢复前请先结算暂停时仍在途的供应商请求')
+    }
+    if (reservations.length && disposition) {
+      pausedReservationDispositions = reservations.map(({ taskKey, runId, attempt, controlEpoch }) => ({
+        taskKey, runId, attempt, controlEpoch, disposition,
+      }))
     }
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority, approvedPausedBuild: authority?.approvedPausedBuild,
     command: paused
       ? {
           type: 'resume',
-          commandId: commandId('resume'),
+          commandId: authority?.commandId ?? commandId('resume'),
           expectedStateRevision: input.production.stateRevision,
           ...(pausedReservationDispositions ? { pausedReservationDispositions } : {}),
           ...(input.contentRevision ? { contentRevision: input.contentRevision } : {}),
@@ -1436,11 +1537,12 @@ export async function setProductProductionPausedV1(input: {
 export async function stopProductProductionV1(input: {
   scope: WorkspaceScope
   production: ProductProductionRecordV1
-}): Promise<void> {
+}, authority?: { commandId: string; assertCommitAuthority: () => Promise<void> }): Promise<void> {
   const receipt = await executeProductProductionCommand({
     scope: input.scope, productionId: input.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
     command: {
-      type: 'stop', commandId: commandId('stop'), expectedStateRevision: input.production.stateRevision,
+      type: 'stop', commandId: authority?.commandId ?? commandId('stop'), expectedStateRevision: input.production.stateRevision,
       retention: 'keep-build',
     },
   })
@@ -1476,7 +1578,7 @@ export async function restoreArchivedProductProductionV1(input: {
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '恢复归档失败'))
 }
 
-export async function retryProductProductionBlockerV1(input: {
+type ProductProductionBlockerInput = {
   saltRidgeInstall?: SaltRidgeInstallPermit
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
@@ -1485,12 +1587,11 @@ export async function retryProductProductionBlockerV1(input: {
   authorDraftJson?: string
   originalResponseSource?: import('../types').ProductProductionBlockerResolutionV1['originalResponseSource']
   unknownResultDisposition?: 'confirmed-not-charged' | 'charge-reservation-upper-bound'
-}): Promise<
-  | 'provider-actual-charge'
-  | 'author-confirmed-not-charged'
-  | 'author-charged-reservation-upper-bound'
-  | null
-> {
+}
+
+export function prepareProductProductionBlockerResolutionV1(input: ProductProductionBlockerInput): {
+  blockerKey: string; resolution: import('../types').ProductProductionBlockerResolutionV1
+} {
   if (!input.details.build || !canRetryProductProductionBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有可重试 blocker')
   }
@@ -1558,19 +1659,35 @@ export async function retryProductProductionBlockerV1(input: {
   } else if (input.unknownResultDisposition) {
     throw new Error('[product-production-service] 当前 blocker 不存在待结算 provider reservation')
   }
+  return { blockerKey, resolution: {
+    action: authorDraftJson ? 'author-edit' : input.afterCapabilityChange ? 'change-capability' : 'retry',
+    ...(authorDraftJson ? { authorDraftJson } : {}),
+    ...(input.originalResponseSource ? { originalResponseSource: input.originalResponseSource } : {}),
+    ...(unknownResultReservation ? { unknownResultReservation } : {}),
+    note: repairNote || (input.afterCapabilityChange ? '作者已调整全局能力配置并要求重试' : '作者从制作工作台要求重试'),
+  } }
+}
+
+type ApprovedProductionCommandV1 = {
+  commandId: string
+  assertCommitAuthority: () => Promise<void>
+}
+
+export async function retryProductProductionBlockerV1(input: ProductProductionBlockerInput, authority?: ApprovedProductionCommandV1): Promise<
+  | 'provider-actual-charge'
+  | 'author-confirmed-not-charged'
+  | 'author-charged-reservation-upper-bound'
+  | null
+> {
+  const change = prepareProductProductionBlockerResolutionV1(input)
   const receipt = await executeProductProductionCommand({
     saltRidgeInstall: input.saltRidgeInstall,
     scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build! : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('resolve-blocker'),
-      expectedStateRevision: input.details.production.stateRevision, blockerKey,
-      resolution: {
-        action: authorDraftJson ? 'author-edit' : input.afterCapabilityChange ? 'change-capability' : 'retry',
-        ...(authorDraftJson ? { authorDraftJson } : {}),
-        ...(input.originalResponseSource ? { originalResponseSource: input.originalResponseSource } : {}),
-        ...(unknownResultReservation ? { unknownResultReservation } : {}),
-        note: repairNote || (input.afterCapabilityChange ? '作者已调整全局能力配置并要求重试' : '作者从制作工作台要求重试'),
-      },
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('resolve-blocker'),
+      expectedStateRevision: input.details.production.stateRevision, ...change,
     },
   })
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? 'blocker 重试失败'))
@@ -1594,18 +1711,26 @@ export function isChatSituationDecisionBlockerV1(details: ProductProductionDetai
     && productProductionFailureTaskKey(details.build) === 'content.chat-author-gate'
 }
 
+interface ChatProductionConfirmationAuthorityV1 {
+  commandId: string
+  assertCommitAuthority: () => Promise<void>
+}
+
 export async function confirmChatSituationDecisionV1(input: {
   scope: WorkspaceScope; details: ProductProductionDetailsV1
   candidatesHash: string; sourceHash: string; selectedOptionKey: string
-}): Promise<void> {
+  authority?: ChatProductionConfirmationAuthorityV1
+}) {
   if (!isChatSituationDecisionBlockerV1(input.details)) throw new Error('当前制作没有待选择的初始情境')
-  const receipt = await executeProductProductionCommand({scope: input.scope, productionId: input.details.production.id!, command: {
-    type: 'resolve-blocker', commandId: commandId('chat-situation-selection'),
+  const receipt = await executeProductProductionCommand({scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: input.authority?.assertCommitAuthority, command: {
+    type: 'resolve-blocker', commandId: input.authority?.commandId ?? commandId('chat-situation-selection'),
     expectedStateRevision: input.details.production.stateRevision, blockerKey: 'content.chat-author-gate',
     resolution: {action: 'confirm-chat-situation', note: '作者已比较并选定初始情境，后续剧情由玩家与角色共同演绎。',
       chatSituation: {candidatesHash: input.candidatesHash, sourceHash: input.sourceHash, selectedOptionKey: input.selectedOptionKey}},
   }})
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '初始情境选择失败'))
+  return receipt
 }
 
 export function isChatMediaDecisionBlockerV1(details: ProductProductionDetailsV1): boolean {
@@ -1616,14 +1741,17 @@ export function isChatMediaDecisionBlockerV1(details: ProductProductionDetailsV1
 
 export async function confirmChatMediaDecisionV1(input: {
   scope: WorkspaceScope; details: ProductProductionDetailsV1; decision: ChatMediaProductionDecisionV1
-}): Promise<void> {
+  authority?: ChatProductionConfirmationAuthorityV1
+}) {
   if (!isChatMediaDecisionBlockerV1(input.details)) throw new Error('当前制作没有待确认的图片')
-  const receipt = await executeProductProductionCommand({scope: input.scope, productionId: input.details.production.id!, command: {
-    type: 'resolve-blocker', commandId: commandId('chat-media-selection'), expectedStateRevision: input.details.production.stateRevision,
+  const receipt = await executeProductProductionCommand({scope: input.scope, productionId: input.details.production.id!,
+    assertCommitAuthority: input.authority?.assertCommitAuthority, command: {
+    type: 'resolve-blocker', commandId: input.authority?.commandId ?? commandId('chat-media-selection'), expectedStateRevision: input.details.production.stateRevision,
     blockerKey: 'media.chat-author-gate', resolution: {action: 'confirm-chat-media',
       note: '作者已查看当前原图、来源与许可，确认用于对应角色和开场场景。', chatMedia: input.decision},
   }})
   if (!receipt.ok) throw new Error(String(receipt.result.message ?? receipt.errorCode ?? '图片确认失败'))
+  return receipt
 }
 
 export async function resolveTextAdventureSourceDecisionV1(input: {
@@ -1631,15 +1759,17 @@ export async function resolveTextAdventureSourceDecisionV1(input: {
   details: ProductProductionDetailsV1
   action: 'accept-product-private-expansion' | 'cancel'
   note: string
-}): Promise<void> {
+}, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureSourceDecisionBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有待作者处理的来源决策')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('source-decision'),
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('source-decision'),
       expectedStateRevision: input.details.production.stateRevision,
       blockerKey: 'source.author-gate',
       resolution: { action: input.action, note: input.note.trim() },
@@ -1651,15 +1781,17 @@ export async function resolveTextAdventureSourceDecisionV1(input: {
 export async function retryTextAdventureSourceReviewV1(input: {
   scope: WorkspaceScope
   details: ProductProductionDetailsV1
-}): Promise<void> {
+}, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureSourceDecisionBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有可重新审查的来源结论')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('source-review-retry'),
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('source-review-retry'),
       expectedStateRevision: input.details.production.stateRevision,
       blockerKey: 'content.source-sufficiency',
       resolution: {
@@ -1676,15 +1808,17 @@ export async function resolveTextAdventureMediaAnchorDecisionV1(input: {
   details: ProductProductionDetailsV1
   action: 'confirm-character-anchors' | 'cancel'
   note: string
-}): Promise<void> {
+}, authority?: ApprovedProductionCommandV1): Promise<void> {
   if (!input.details.build || !isTextAdventureMediaAnchorBlockerV1(input.details)) {
     throw new Error('[product-production-service] 当前 Build 没有待作者处理的角色视觉锚点')
   }
   const receipt = await executeProductProductionCommand({
     scope: input.scope,
     productionId: input.details.production.id!,
+    assertCommitAuthority: authority?.assertCommitAuthority,
+    approvedBlockerBuild: authority ? input.details.build : undefined,
     command: {
-      type: 'resolve-blocker', commandId: commandId('media-anchor-decision'),
+      type: 'resolve-blocker', commandId: authority?.commandId ?? commandId('media-anchor-decision'),
       expectedStateRevision: input.details.production.stateRevision,
       blockerKey: 'media.anchor-author-gate',
       resolution: { action: input.action, note: input.note.trim() },
@@ -1703,6 +1837,7 @@ export async function readProductProductionProgressV1(input: {
 /** Re-seal a terminal Build after a trusted project import remapped local IDs.
  * This path is deterministic and never resolves or calls an AI/media provider. */
 export async function recoverImportedProductProductionProofsV1(input: {
+  assertCommitAuthority?: () => Promise<void>
   scope: WorkspaceScope
   productionId: number
 }): Promise<ProductProductionSchedulerProjectionV1> {
@@ -1719,9 +1854,12 @@ export async function runAuthorizedProductProductionV1(input: {
   productionId: number
   signal?: AbortSignal
   onProgress?: (projection: ProductProductionSchedulerProjectionV1) => void | Promise<void>
+  assertMayRunTask?: () => Promise<void>
+  execution?: 'next-ready' | 'until-blocked'
 }): Promise<ProductProductionSchedulerProjectionV1> {
   input = { ...input, scope: structuredClone(input.scope) }
   const scope = await resolveScope({ scope: input.scope })
+  await input.assertMayRunTask?.()
   const details = await readProductProductionDetailsV1(scope, input.productionId)
   if (!details.brief || !details.build) throw new Error('[product-production-service] Production 尚未授权 Build')
   if (details.executionBrief?.avgSoundPlanning) {
@@ -1871,8 +2009,30 @@ export async function runAuthorizedProductProductionV1(input: {
       ...(authoredWithoutText ? { runText: async () => { throw new Error('[product-production-service] 作者确认的兼容开局不允许文本模型调用，请保留当前制作证据') } } : {}),
       sourcePlan: await parseProductProductionSourcePlanV1(details.brief),
     })
-  const projection = await runProductProductionUntilBlockedV1({
-    scope, productionId: input.productionId, executor, capabilityBindings, signal: input.signal,
+  const assertMayRunTask = input.assertMayRunTask
+  const runScheduler = input.execution === 'next-ready' ? runProductProductionSchedulerCycleV1 : runProductProductionUntilBlockedV1
+  const projection = await runScheduler({
+    scope, productionId: input.productionId, capabilityBindings, signal: input.signal,
+    executor: assertMayRunTask ? async task => {
+      try {
+        await assertMayRunTask()
+        task.signal.throwIfAborted()
+      } catch {
+        // No executor has run. The scheduler can settle this exact attempt as zero usage.
+        const { ProductProductionDraftRejectedErrorV1 } = await import('./scheduler')
+        throw new ProductProductionDraftRejectedErrorV1('制作连接的授权或模型配置已变化，未发送此任务。', {
+          modelCalls: 0, inputTokens: 0, outputTokens: 0, mediaCalls: 0, costUsd: 0, durationMs: 0, storageBytes: 0,
+        })
+      }
+      return executor({
+        ...task,
+        beforeAdditionalModelRequest: async () => {
+          await assertMayRunTask()
+          task.signal.throwIfAborted()
+          return task.beforeAdditionalModelRequest?.()
+        },
+      })
+    } : executor,
     async onDurableBoundary() {
       if (input.onProgress) await input.onProgress(await projectProductProductionSchedulerV1({
         scope, productionId: input.productionId,
@@ -1929,7 +2089,9 @@ export async function startProductProductionPreviewV1(input: {
   expectedBuildId?: number
   expectedPreviewHash?: string
   worldGroupId?: number | null
-}): Promise<{ sessionId: number; productType: ProductProductionBriefV3['intent']['productType'] }> {
+}, authority?: { commandId: string; seed: string; assertMayCommit: () => Promise<void> }): Promise<{
+  sessionId: number; productType: ProductProductionBriefV3['intent']['productType']
+}> {
   input = { ...input, scope: structuredClone(input.scope) }
   const details = await readProductProductionDetailsV1(input.scope, input.productionId)
   if (!details.brief || !details.build || !details.build.previewHash) {
@@ -1943,9 +2105,9 @@ export async function startProductProductionPreviewV1(input: {
     assertTextOpenWorldProductionNewWorkV1(details.production, details.brief, '创建新的 Build 试玩 Session')
   }
   const receipt = await executeProductProductionCommand({
-    scope: input.scope, productionId: details.production.id!,
+    scope: input.scope, productionId: details.production.id!, assertCommitAuthority: authority?.assertMayCommit,
     command: {
-      type: 'request-preview', commandId: commandId('preview'),
+      type: 'request-preview', commandId: authority?.commandId ?? commandId('preview'),
       expectedStateRevision: details.production.stateRevision,
       buildNumber: details.build.buildNumber,
     },
@@ -1962,13 +2124,9 @@ export async function startProductProductionPreviewV1(input: {
     source: { kind: 'build', productBuildId: details.build.id!, expectedPreviewHash: previewHash },
     title: `${details.production.title} · Build #${details.build.buildNumber} 预览`,
     worldGroupId: input.worldGroupId ?? null,
-  })
-  if (brief.intent.productType === 'ai-town') {
-    await startAiTownInitialSceneV1({
-      sessionId: session.id!,
-      commandId: `product-preview:ai-town-scene:${session.id}`,
-    })
-  }
+    seed: authority?.seed,
+    initializeAiTownPreview: brief.intent.productType === 'ai-town',
+  }, authority?.assertMayCommit)
   return { sessionId: session.id!, productType: brief.intent.productType }
 }
 
@@ -1980,6 +2138,7 @@ export async function beginProductProductionEvolutionV1(input: {
   affectedLanes?: ProductEvolutionAffectedLaneV1[]
   expectedStateRevision?: number
   commandId?: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<{ briefRevision: number }> {
   const userText = input.userText.trim()
   if (!userText) throw new Error('[product-production-service] 请先填写本轮演化目标')
@@ -2079,6 +2238,7 @@ export async function beginProductProductionEvolutionV1(input: {
   }
   const receipt = await executeProductProductionCommand({
     scope, productionId: details.production.id!,
+    assertCommitAuthority: input.assertCommitAuthority,
     command: {
       type: 'evolve', commandId: input.commandId ?? commandId('evolve'),
       expectedStateRevision: details.production.stateRevision, base, userText, affectedLanes,

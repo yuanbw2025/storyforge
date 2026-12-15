@@ -32,12 +32,17 @@ export interface RequireBackupOptions {
   confirmLabel?: string
   /** 自定义取消按钮文案(默认"取消") */
   cancelLabel?: string
+  /** For native operations whose author confirmation only recommends a backup. */
+  allowWithoutBackup?: boolean
 }
 
 export type BackupChoice =
   | 'proceed-already-backed-up'  // 用户声明已备份,继续
   | 'proceed-backup-now'          // 用户选择立即备份后继续(已下载 JSON)
+  | 'proceed-without-backup'
   | 'cancel'                       // 用户取消
+
+export type BackupDecision = 'cancel' | 'downloaded' | 'already-backed-up' | 'confirmed-without-backup' | 'continued-after-download-failed'
 
 interface SafetyConfirmOptions {
   title: string
@@ -87,21 +92,29 @@ export function setBackupDialogAdapter(adapter: BackupDialogAdapter | null): () 
 export async function requireBackupBefore(
   options: RequireBackupOptions,
 ): Promise<boolean> {
+  return await decideBackupBefore(options) !== 'cancel'
+}
+
+/** The application's backup dialog also reports the author's actual choice to guarded callers. */
+export async function decideBackupBefore(
+  options: RequireBackupOptions,
+  inspectDownload?: (blob: Blob) => Promise<void>,
+): Promise<BackupDecision> {
   // 测试环境:自动放行(不阻塞反例测试)
   if (isTestEnv()) {
-    return true
+    return 'already-backed-up'
   }
   const choice = await (dialogAdapter?.chooseBackup(options) ?? promptUserChoiceFallback(options))
 
   switch (choice) {
     case 'cancel':
       console.info(`[Safety] 用户取消高危操作: ${options.operation}`)
-      return false
+      return 'cancel'
 
     case 'proceed-backup-now':
       if (options.projectId != null) {
         try {
-          await downloadProjectBackup(options.projectId, options.operation)
+          await downloadProjectBackup(options.projectId, options.operation, inspectDownload)
           console.info(`[Safety] 已下载备份,继续高危操作: ${options.operation}`)
         } catch (err) {
           console.error('[Safety] 备份下载失败,中止操作', err)
@@ -112,14 +125,18 @@ export async function requireBackupBefore(
             confirmText: '仍要继续',
             tone: 'danger',
           })
-          if (!proceedAnyway) return false
+          return proceedAnyway ? 'continued-after-download-failed' : 'cancel'
         }
+        return 'downloaded'
       }
-      return true
+      return 'already-backed-up'
 
     case 'proceed-already-backed-up':
       console.info(`[Safety] 用户声明已备份,继续高危操作: ${options.operation}`)
-      return true
+      return 'already-backed-up'
+
+    case 'proceed-without-backup':
+      return options.allowWithoutBackup ? 'confirmed-without-backup' : 'cancel'
   }
 }
 
@@ -162,18 +179,19 @@ async function promptUserChoiceFallback(options: RequireBackupOptions): Promise<
 
   if (wantBackup) return 'proceed-backup-now'
   const alreadyBackedUp = await confirmFallback({
-    title: `已自行备份，仍要继续「${options.operation}」？`,
-    message: '只有你已保存可恢复的备份，才能确认继续。取消或关闭此窗口将中止当前操作。',
-    confirmText: options.confirmLabel ?? '已备份，继续',
+    title: options.allowWithoutBackup ? `不备份，继续「${options.operation}」？` : `已自行备份，仍要继续「${options.operation}」？`,
+    message: options.allowWithoutBackup ? '确认后将继续此操作。取消或关闭此窗口将中止操作。' : '只有你已保存可恢复的备份，才能确认继续。取消或关闭此窗口将中止当前操作。',
+    confirmText: options.allowWithoutBackup ? '不备份，继续' : options.confirmLabel ?? '已备份，继续',
     tone: 'danger',
   })
-  return alreadyBackedUp ? 'proceed-already-backed-up' : 'cancel'
+  if (!alreadyBackedUp) return 'cancel'
+  return options.allowWithoutBackup ? 'proceed-without-backup' : 'proceed-already-backed-up'
 }
 
 /**
  * 导出项目 JSON 并触发浏览器下载。
  */
-async function downloadProjectBackup(projectId: number, operation: string): Promise<void> {
+async function downloadProjectBackup(projectId: number, operation: string, inspectDownload?: (blob: Blob) => Promise<void>): Promise<void> {
   // 备份导出会装入完整 PROJECT_TABLES、Harness ledger 与所有产品运行合同。
   // 只有用户真正选择“立即备份”时才需要这条闭包；DialogProvider 的全局
   // 安全确认入口不得因此把所有游戏引擎静态回灌到首屏。
@@ -182,7 +200,7 @@ async function downloadProjectBackup(projectId: number, operation: string): Prom
   const { downloadJSON } = await import('../export/json-export')
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
   const safeOp = operation.replace(/[^\w一-龥-]/g, '_')
-  await downloadJSON(data, `storyforge-backup-before-${safeOp}-${timestamp}.json`)
+  await downloadJSON(data, `storyforge-backup-before-${safeOp}-${timestamp}.json`, inspectDownload)
 }
 
 /**

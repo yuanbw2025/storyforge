@@ -1,6 +1,7 @@
+import Dexie, { type Transaction } from 'dexie'
 import type { Chapter, ItemLedgerEntry, OutlineNode } from '../types'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
-import { readOwnedRows, resolveScope } from '../workspace/scope'
+import { readOwnedRows, readWorkContentRevisionRowsInTransactionV1, resolveScope } from '../workspace/scope'
 import type { WorkspaceScope } from '../types/world-ownership'
 import { resolveProjectionBoundary } from './projection-boundary'
 
@@ -112,12 +113,14 @@ export async function readProjectHeldItems(
   characterId?: number | null,
   outlineNodeId?: number | null,
   scope?: WorkspaceScope,
+  transaction?: Transaction,
 ): Promise<HeldItemProjection[]> {
   const resolved = scope ?? await resolveScope({ projectId })
-  const [entries, outlineNodes, chapters] = await Promise.all([
-    readOwnedRows<any>(resolved, 'itemLedger', { owner: 'work' }),
-    readOwnedRows<any>(resolved, 'outlineNodes', { owner: 'work' }),
-    readOwnedRows<any>(resolved, 'chapters', { owner: 'work' }),
+  const read = <T>(table: string) => transaction
+    ? readWorkContentRevisionRowsInTransactionV1<T>(transaction, resolved, table, { owner: 'work' })
+    : readOwnedRows<T>(resolved, table, { owner: 'work' })
+  const [entries, outlineNodes, chapters] = await Dexie.Promise.all([
+    read<ItemLedgerEntry>('itemLedger'), read<OutlineNode>('outlineNodes'), read<Chapter>('chapters'),
   ])
   return projectHeldItems({
     entries,

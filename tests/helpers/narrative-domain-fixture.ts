@@ -10,8 +10,8 @@ import type { NarrativeDomainFieldsV1, NarrativeDomainMetadataV1 } from '../../s
 
 /** Explicit fixture author annotations, not extraction output or hidden eval
  * gold injected into a provider. Each is confirmed through the real boundary. */
-export async function seedConfirmedNarrativeDomainV1(family = corpus.families[0]!) {
-  const source = await seedNarrativeFamily(family)
+export async function seedConfirmedNarrativeDomainV1(family = corpus.families[0]!, now = 1_800_000_000_000) {
+  const source = await seedNarrativeFamily(family, now)
   const work = (await db.works.get(source.scope.workId))!
   const owner = { kind: 'work' as const, workCode: work.code }
   const input = { scope: source.scope, owner, branchKey: 'canon' }
@@ -31,7 +31,7 @@ export async function seedConfirmedNarrativeDomainV1(family = corpus.families[0]
   async function add(table: string, row: Record<string, unknown>, owner: 'work' | 'world' = 'work') {
     const spec = PROJECT_TABLES.find(item => item.name === table)!
     const id = await spec.table.add(stampNewRecord(source.scope, table, {
-      projectId: source.scope.projectId, createdAt: 1_800_000_000_000, updatedAt: 1_800_000_000_000, ...row,
+      projectId: source.scope.projectId, createdAt: now, updatedAt: now, ...row,
     }, { owner })) as number
     return { id, row: await spec.table.get(id) as Record<string, any> }
   }

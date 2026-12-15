@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import type { MasterAgentPlan } from './orchestrator'
 import { hashMasterAgentPlanV1, parseMasterAgentPlanV1, restoreMasterAgentCandidatesV1 } from './run/master-durable'
 import { appendAgentEvent, readAgentEvents } from './conversations'
@@ -24,7 +25,9 @@ export function splitLongformPlanAtChapterV1(input: MasterAgentPlan): { current:
   }
 }
 export async function persistLongformContinuationV1(scope: WorkspaceScope, conversationId: number, current: MasterAgentPlan, remaining: MasterAgentPlan) {
-  await appendAgentEvent({ projectId: scope.projectId, scope, conversationId, kind: 'plan', content: `后续 ${remaining.tasks.length} 个任务已保存，等待本阶段与章后处理完成。`, payload: { type: 'longform-continuation-v1', currentHash: await hashMasterAgentPlanV1(current), remaining } })
+  const hash = hashMasterAgentPlanV1(current)
+  const currentHash = Dexie.currentTransaction ? await Dexie.waitFor(hash) : await hash
+  return appendAgentEvent({ projectId: scope.projectId, scope, conversationId, kind: 'plan', content: `后续 ${remaining.tasks.length} 个任务已保存，等待本阶段与章后处理完成。`, payload: { type: 'longform-continuation-v1', currentHash, remaining } })
 }
 /** Publishing a proposal is read/plan-only; it never starts the next generation on refresh. */
 export async function publishLongformContinuationV1(scope: WorkspaceScope, runId: number): Promise<boolean> {

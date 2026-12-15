@@ -6,15 +6,18 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { liveQuery } from 'dexie'
 import { ArrowRight, BookOpen, CheckCircle2, Database, Globe2, Layers, Map, ScrollText, Sparkles, Users, Waypoints } from 'lucide-react'
 import { db } from '../lib/db/schema'
+import { matchesLocalWorldLibrary } from '../lib/home/catalog'
 import type { Project, World, Work, ProductProductionHandoffV1 } from '../lib/types'
 import { isShareableWorld } from '../lib/world-engine/world-identity'
 import { createWorkspace } from '../lib/workspace/create-workspace'
 import { updateWorldDraftMetadata } from '../lib/world-engine/draft'
+import { worldProductionHandoffPathV1 } from '../lib/product-production/handoff'
 import { useWorldGroupStore } from '../stores/world-group'
 import { useProjectStore } from '../stores/project'
 import { flushPendingEditsV1 } from '../lib/authoring/pending-edit-coordinator'
 import { useDialog } from '../components/shared/Dialog'
-import { WORLD_PAGES, WORLD_CONTENT_PAGES, WORLD_PRIMARY_PAGES, worldPrimaryPage, worldModulePath } from '../components/world-engine/navigation'
+import { WORLD_PAGES, WORLD_CONTENT_PAGES, WORLD_PRIMARY_PAGES, worldPrimaryPage, worldModulePath, worldPagePath } from '../components/world-engine/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import { PRODUCT_NAVIGATION } from '../components/navigation/product-navigation'
 import WorldWorkManager from '../components/world-engine/WorldWorkManager'
 import { useAutoBackup } from '../hooks/useAutoBackup'
@@ -40,8 +43,10 @@ export default function WorldEnginePage(){
  const module=definition.modules?.find(([id])=>id===canonicalPowerModule(params.get('module')))?.[0]??definition.modules?.[0]?.[0]
  const [rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[choosing,setChoosing]=useState(params.has('create')),[menu,setMenu]=useState(false),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[search,setSearch]=useState(''),[revision,setRevision]=useState(0)
  const [contentMenu,setContentMenu]=useState(false)
- const visibleRows=rows.filter(r=>`${r.world.name} ${r.world.code} ${r.world.description}`.toLowerCase().includes(search.toLowerCase()))
+ const visibleRows=rows.filter(r=>matchesLocalWorldLibrary(r.world,search))
  const row=rows.find(r=>r.project.id===projectId)
+ useMountedProjectSection(!loading && row && projectId != null && row.world.id != null && row.work.id != null
+   ? { projectId, worldId: row.world.id, workId: row.work.id } : null, definition.id === 'worlds' ? null : module ?? definition.id)
  useEffect(()=>{contentRef.current?.scrollTo(0,0)},[definition.id,module,projectId])
  useAutoBackup(row?.project.id??null);useGistAutoBackup(row?.project.id??null)
  useEffect(()=>{const sub=liveQuery(async()=>{
@@ -52,7 +57,7 @@ export default function WorldEnginePage(){
    return world&&work?[{project,world,work}]:[]
   })
  }).subscribe({next:value=>{setRows(value);setLoading(false)},error:c=>{setError(String(c));setLoading(false)}});return()=>sub.unsubscribe()},[])
- const path=(id:string,pid:number|null=projectId)=>`/world/${id}${pid?`?project=${pid}`:''}`
+ const path = (id: string, pid = projectId) => worldPagePath(id, pid)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setChoosing(false);setMenu(false);setContentMenu(false);setError('');navigate(url)}catch(c){setError(String(c))}}
  const refresh=async()=>{await useProjectStore.getState().loadProjects();setRevision(value=>value+1)}
  const create=async()=>{if(busy||!title.trim())return;setBusy(true);setError('');try{
@@ -67,7 +72,7 @@ export default function WorldEnginePage(){
  }catch(c){setError(String(c))}}
  const enableMultiWorld=async()=>{if(!row||busy)return;setBusy(true);try{await flushPendingEditsV1();if(await useWorldGroupStore.getState().enableMultiWorld(row.project.id!)){await refresh()}}catch(c){setError(String(c))}finally{setBusy(false)}}
  const remove=async(target:Row)=>{try{await flushPendingEditsV1();await useProjectStore.getState().deleteProject(target.project.id!);if(projectId===target.project.id&&!(await db.projects.get(projectId!)))await go('/world/worlds')}catch(c){setError(String(c))}}
- const handoff=(value:ProductProductionHandoffV1)=>{const base=value.productType==='ttrpg'?'ttrpg/source':value.productType==='avg'?'avg/source':value.productType==='text-open-world'?'openworld/runtime':'adventure/runtime';void go(`/${base}?worldHandoff=${encodeURIComponent(JSON.stringify(value))}`)}
+ const handoff=(value:ProductProductionHandoffV1)=>{void go(worldProductionHandoffPathV1(value))}
  const modules=definition.modules??[]
  const primaryId=worldPrimaryPage(definition.id)
  const isWorldbuilding=primaryId==='worldbuilding'
@@ -100,8 +105,8 @@ export default function WorldEnginePage(){
      </aside>
     </div>:<Suspense fallback={<p role="status">打开世界功能…</p>}>
      {['sharing','community'].includes(definition.id)?<>{definition.id==='community'&&<section className="lf-paper"><h3>世界分享与发行准备</h3><p>先封存世界版本，再配置署名、许可和用途，通过文件交给其他作者。在线社区发布和社区数据尚未接入。</p><button className="lf-action" onClick={()=>void go(path('versions'))}>管理封存版本</button></section>}<Sharing key={projectId??'empty'} project={row?.project} worldReleaseRevision={revision} onImported={async id=>{await refresh();await go(path('basics',id))}}/></>:definition.id==='settings'&&!row?<Settings/>:!row?<section className="lf-paper"><h3>{module?modules.find(([id])=>id===module)?.[1]:definition.label}</h3>{!isWorldbuilding&&<p>{definition.description}</p>}<p>{projectId?'指定世界不存在或不属于可编辑的世界目录。':'尚未选择世界，仍可浏览所有页面。'}</p><button className="lf-action lf-action-primary" onClick={()=>setChoosing(true)}>选择或创建世界</button></section>:<>
-      {definition.id==='versions'?<Versions key={`${projectId}:${row.work.id}`} projectId={projectId!} activeWorkId={row.work.id} onChanged={refresh} onOpenProductProduction={handoff}/>:definition.id==='outlet'?<Outlet key={`${projectId}:${revision}`} projectId={projectId!} worldId={row.world.id!} onEdit={()=>void go(path('basics'))} onVersions={()=>void go(path('versions'))}/>:module?<>
-       {definition.id==='story'&&module==='info'&&<section className="lf-paper"><p>此处管理世界内的叙事内容。世界名称与简介在“我的世界”修改。</p><WorldWorkManager projectId={projectId!} activeWorkId={row.work.id} onChanged={refresh}/></section>}
+      {definition.id==='versions'?<Versions key={`${projectId}:${row.work.id}`} projectId={projectId!} activeWorkId={row.work.id} onChanged={refresh} onOpenProductProduction={handoff}/>:definition.id==='outlet'?<Outlet key={`${projectId}:${revision}`} projectId={projectId!} worldId={row.world.id!} initialReleaseId={Number(params.get('release'))||undefined} onEdit={()=>void go(path('basics'))} onVersions={()=>void go(path('versions'))}/>:module?<>
+       {definition.id==='story'&&module==='info'&&<section className="lf-paper"><p>此处管理世界内的叙事内容。世界名称与简介在“我的世界”修改。</p><WorldWorkManager scope={{projectId:projectId!,worldId:row.world.id!,workId:row.work.id!}} onChanged={refresh}/></section>}
        {definition.id==='multiverse'&&!row.project.enableMultiWorld?<section className="lf-paper"><h3>启用多世界管理</h3><p>将现有设定归入主世界，再添加其他世界、位面与通道。</p><button className="lf-action lf-action-primary" disabled={busy} onClick={()=>void enableMultiWorld()}>启用多世界</button></section>:<div className={`we-editor we-module-${module} ${definition.id==='map'?'we-map-editor':''}`}><Workspace key={`${projectId}:${row.work.id}`} embeddedProjectId={projectId!} embeddedModule={module} embeddedToolsTarget={toolsTarget}/></div>}
       </>:null}
      </>}

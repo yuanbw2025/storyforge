@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 import { Heart, Sparkles, ChevronUp, Trash2, Edit3, Save, Plus, X, RotateCcw } from 'lucide-react'
 import { useEmotionBeatStore } from '../../stores/emotion-beat'
 import type { EmotionBeat } from '../../lib/types'
+import { prepareAuthoredEmotionBeats } from '../../lib/types/emotion-beat'
 import { useDialog } from '../shared/Dialog'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { resolveScopeLike } from '../../lib/workspace/scope'
@@ -147,7 +148,7 @@ export default function EmotionBeatCard({
 
   const handleSaveEdit = async () => {
     try {
-      const validBeats = editBeats.filter(b => b.label.trim())
+      const validBeats = prepareAuthoredEmotionBeats(editBeats)
       if (card?.id) {
         await updateCard(card.id, { overallArc: editArc, beats: validBeats })
       } else {

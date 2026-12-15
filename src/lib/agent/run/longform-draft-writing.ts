@@ -41,7 +41,7 @@ export const MAX_DRAFT_ATTEMPTS = 2
 export const chapterStep = (index: number) => 'longform-draft.chapter-' + (index + 1)
 
 const CANDIDATE_KIND = 'longform-draft-step-v1'
-type ModelStage = keyof typeof LONGFORM_DRAFT_MODELS
+export type LongformDraftModelStageV1 = keyof typeof LONGFORM_DRAFT_MODELS
 export type BookModelStage = keyof typeof LONGFORM_BOOK_MODELS
 const MODEL_ROUTES = { ...LONGFORM_DRAFT_MODELS, ...LONGFORM_BOOK_MODELS }
 type LongformModelStage = keyof typeof MODEL_ROUTES
@@ -57,8 +57,7 @@ function modelRoute(stage: LongformModelStage) {
   return { template, meta, resolution }
 }
 
-export async function freezeLongformDraftModelV1(stage: LongformModelStage) {
-  const route = modelRoute(stage)
+export async function freezeLongformDraftModelV1(stage: LongformModelStage, route = modelRoute(stage)) {
   const { provider, model, baseUrl, temperature, maxTokens } = route.resolution.config
   const { moduleKey, systemPrompt, userPromptTemplate, parameters, modelOverride, examples, continuityMode } = route.template
   return {
@@ -70,6 +69,19 @@ export async function freezeLongformDraftModelV1(stage: LongformModelStage) {
 }
 
 export type LongformDraftModelV1 = Awaited<ReturnType<typeof freezeLongformDraftModelV1>>
+
+/** Confirmation data stays in the live author window. The credential digest is never exported or journaled. */
+export async function describeLongformDraftModelV1<Stage extends LongformModelStage>(stage: Stage, route = modelRoute(stage)) {
+  const frozen = await freezeLongformDraftModelV1(stage, route)
+  const { config } = route.resolution
+  let destination: string = config.provider
+  try { destination = new URL(config.baseUrl).origin } catch { /* A local client can have no HTTP origin. */ }
+  const fingerprint = await hashCanonicalValue({ routeHash: frozen.routeHash, templateHash: frozen.templateHash, entry: frozen.entry, credential: config.apiKey })
+  return { stage, model: frozen.model, provider: frozen.provider, destination, routeHash: frozen.routeHash, templateHash: frozen.templateHash, fingerprint }
+}
+
+export type LongformDraftModelReviewV1<Stage extends LongformModelStage = LongformDraftModelStageV1> =
+  Awaited<ReturnType<typeof describeLongformDraftModelV1<Stage>>>
 
 export async function appendLongformDraftEventV1<T extends keyof AgentRunEventPayloadByTypeV1>(
   scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T],
@@ -123,7 +135,7 @@ export class LongformDraftOutputError extends LongformDraftStepError {
   }
 }
 
-function parseModelDraft(raw: string, stage: ModelStage, chapterCount: number): string {
+function parseModelDraft(raw: string, stage: LongformDraftModelStageV1, chapterCount: number): string {
   if (stage === 'chapter') return parseProseCandidateDraft(raw)
   const plan = parseOutlineCandidateDraft(raw)
   if (plan.length !== chapterCount) throw new Error('章纲需要恰好 ' + chapterCount + ' 章，模型返回了 ' + plan.length + ' 章。')
@@ -134,7 +146,7 @@ export async function runLongformDraftStepV1(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
   stepId: string
-  stage: ModelStage
+  stage: LongformDraftModelStageV1
   model: LongformDraftModelV1
   chapterCount: number
   wordsPerChapter: number
@@ -142,6 +154,7 @@ export async function runLongformDraftStepV1(input: {
   brief: string
   chapter?: { index: number; outline: GeneratedOutlineItem[]; previousText: string }
   assertFresh: () => Promise<void>
+  assertModelAuthority?: (model: LongformDraftModelReviewV1) => Promise<void>
   signal?: AbortSignal
 }) {
   const { chapter } = input
@@ -180,17 +193,18 @@ export async function runLongformDraftStepV1(input: {
   })
 }
 
-export async function runLongformModelStepV1(input: {
+export async function runLongformModelStepV1<Stage extends LongformModelStage>(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
   stepId: string
-  stage: LongformModelStage
+  stage: Stage
   model: LongformDraftModelV1
   brief: string
   predecessors?: string
   render: (context: string, template: PromptTemplate) => ChatMessage[] | Promise<ChatMessage[]>
   parse: (raw: string, truncated: boolean) => string | Promise<string>
   assertFresh: () => Promise<void>
+  assertModelAuthority?: (model: LongformDraftModelReviewV1<Stage>) => Promise<void>
   signal?: AbortSignal
 }) {
   const { scope, stepId, stage } = input
@@ -230,7 +244,7 @@ export async function runLongformModelStepV1(input: {
     }
     await input.assertFresh()
     const route = modelRoute(stage)
-    const current = await freezeLongformDraftModelV1(stage)
+    const current = await freezeLongformDraftModelV1(stage, route)
     if (current.routeHash !== input.model.routeHash || current.templateHash !== input.model.templateHash) {
       throw new LongformDraftStepError('模型连接或写作模板已变化。恢复原设置后可以继续。', true)
     }
@@ -269,6 +283,7 @@ export async function runLongformModelStepV1(input: {
     result = {
       beforeModelDispatch: async () => {
         await input.assertFresh()
+        if (input.assertModelAuthority) await input.assertModelAuthority(await describeLongformDraftModelV1(stage, route))
         const maxCalls = snapshot.contract.budget.maxModelCalls
         if (maxCalls == null || snapshot.events.filter(event => event.type === 'model.requested').length >= maxCalls) {
           throw new Error('本轮授权的模型调用次数已用完。')

@@ -1,0 +1,105 @@
+name: StoryForge MCP in installed VS Code
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/storyforge-external-mcp-*'
+      - 'feat/storyforge-project-mcp-*'
+    paths:
+      - '.github/workflows/mcp-vscode.yml'
+      - 'tests/fixtures/vscode-mcp-probe/**'
+
+permissions:
+  contents: read
+
+jobs:
+  editor:
+    # Use the Ubuntu image supported by this checkout's locked Chromium.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    env:
+      BROWSER: none
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      VSCODE_VERSION: '1.137.0'
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Prepare official VS Code and both pinned source trees
+        run: |
+          evidence="$RUNNER_TEMP/mcp-vscode-evidence"
+          archive_root="$RUNNER_TEMP/VS Code source ZIP"
+          clone_source="$RUNNER_TEMP/VS Code git clone"
+          mkdir -p "$evidence/source-zip" "$evidence/git-clone" "$archive_root"
+          archive_url="https://codeload.github.com/$GITHUB_REPOSITORY/zip/$GITHUB_SHA"
+          archive_file="$RUNNER_TEMP/storyforge-vscode-source.zip"
+          curl --fail --show-error --silent --location --retry 2 --max-time 480 "$archive_url" -o "$archive_file"
+          archive_sha256="$(sha256sum "$archive_file" | cut -d' ' -f1)"
+          unzip -q "$archive_file" -d "$archive_root"
+          archive_source="$archive_root/${GITHUB_REPOSITORY##*/}-$GITHUB_SHA"
+          test -f "$archive_source/package-lock.json"
+          test ! -e "$archive_source/.git"
+          test ! -e "$archive_source/node_modules"
+          rm -- "$archive_file"
+          printf 'commit=%s\nchannel=source-zip\nurl=%s\nsha256=%s\ngit_checkout=absent\npreinstalled_dependencies=absent\n' \
+            "$GITHUB_SHA" "$archive_url" "$archive_sha256" > "$evidence/source-zip/source.txt"
+
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git clone --depth 1 --filter=blob:none --no-checkout --single-branch --branch "$GITHUB_REF_NAME" -- "$repository" "$clone_source"
+          git -C "$clone_source" fetch --depth 1 --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$clone_source" checkout --detach "$GITHUB_SHA"
+          test "$(git -C "$clone_source" rev-parse HEAD)" = "$GITHUB_SHA"
+          test -d "$clone_source/.git"
+          test ! -e "$clone_source/node_modules"
+          printf 'commit=%s\nchannel=git-clone\ngit_checkout=present\npreinstalled_dependencies=absent\n' \
+            "$GITHUB_SHA" > "$evidence/git-clone/source.txt"
+
+          binary="$RUNNER_TEMP/vscode"
+          mkdir -p "$binary"
+          url="https://update.code.visualstudio.com/$VSCODE_VERSION/linux-x64/stable"
+          curl --fail --show-error --silent --location --retry 2 --max-time 240 "$url" -o "$RUNNER_TEMP/vscode.tar.gz"
+          tar -xzf "$RUNNER_TEMP/vscode.tar.gz" --strip-components=1 -C "$binary"
+          "$binary/bin/code" --version | tee "$evidence/vscode-version.txt"
+          test "$(head -n1 "$evidence/vscode-version.txt")" = "$VSCODE_VERSION"
+          {
+            printf 'STORYFORGE_VSCODE_EXECUTABLE=%s\n' "$binary/code"
+            printf 'STORYFORGE_VSCODE_EVIDENCE=%s\n' "$evidence"
+            printf 'STORYFORGE_VSCODE_ARCHIVE=%s\n' "$archive_source"
+            printf 'STORYFORGE_VSCODE_CLONE=%s\n' "$clone_source"
+            printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$RUNNER_TEMP/storyforge-vscode-chromium"
+          } >> "$GITHUB_ENV"
+      - name: Call StoryForge MCP from the actual GitHub ZIP through VS Code
+        run: |
+          cd "$STORYFORGE_VSCODE_ARCHIVE"
+          npm ci --no-audit --no-fund
+          env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+          printf 'STORYFORGE_VSCODE_CHROMIUM_READY=1\n' >> "$GITHUB_ENV"
+          output="$STORYFORGE_VSCODE_EVIDENCE/source-zip"
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$output/playwright.json" \
+            xvfb-run -a npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 \
+              --reporter=github,json --output="$output/tests" --grep 'through the installed VS Code tool host'
+      - name: Call StoryForge MCP from an independent Git clone through VS Code
+        if: ${{ !cancelled() && env.STORYFORGE_VSCODE_CLONE != '' }}
+        run: |
+          cd "$STORYFORGE_VSCODE_CLONE"
+          npm ci --no-audit --no-fund
+          if [ "${STORYFORGE_VSCODE_CHROMIUM_READY:-0}" != 1 ]; then
+            env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+          fi
+          output="$STORYFORGE_VSCODE_EVIDENCE/git-clone"
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$output/playwright.json" \
+            xvfb-run -a npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 \
+              --reporter=github,json --output="$output/tests" --grep 'through the installed VS Code tool host'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-vscode-evidence
+          path: |
+            ${{ runner.temp }}/mcp-vscode-evidence/vscode-version.txt
+            ${{ runner.temp }}/mcp-vscode-evidence/*/source.txt
+            ${{ runner.temp }}/mcp-vscode-evidence/*/playwright.json
+            ${{ runner.temp }}/mcp-vscode-evidence/*/tests/**/ide-evidence/
+          if-no-files-found: error
+          retention-days: 14

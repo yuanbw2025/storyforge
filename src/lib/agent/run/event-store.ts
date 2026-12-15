@@ -1,5 +1,5 @@
 import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../conversation-channel'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type {
   AcceptedAgentRunContract,
@@ -25,7 +25,7 @@ import {
 import { resolveCanonicalOutlineAncestry } from '../../outline/canonical-outline-walk'
 import { acceptAgentRunContract } from './contract'
 import { parseAgentRunEventV1 } from './event-schema'
-import { canonicalStringify, hashCanonicalValue } from './hash'
+import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './hash'
 import {
   hashAgentRunProjectionBodyV1,
   replayAgentRunEventsV1,
@@ -78,7 +78,17 @@ export interface CreateAgentRunV1Input {
   worldGroupId?: number | null
   conversationId?: number | null
   contract: unknown
+  /** Optional initial evidence written in the same native Run transaction. */
+  initialize?: {
+    tables: readonly Table[]
+    record(snapshot: AgentRunSnapshotV1, transaction: Transaction): Promise<AgentRunSnapshotV1>
+  }
   now?: number
+}
+
+export interface AgentRunEventCommitRecordV1 {
+  tables: readonly Table[]
+  write(transaction: Transaction, snapshot: AgentRunSnapshotV1, event: AnyAgentRunEventV1): Promise<void>
 }
 
 export interface AppendAgentRunEventV1Input<T extends AgentRunEventTypeV1> {
@@ -90,6 +100,8 @@ export interface AppendAgentRunEventV1Input<T extends AgentRunEventTypeV1> {
   payload: AgentRunEventPayloadByTypeV1[T]
   expectedLastSequence?: number
   now?: number
+  assertCommitAuthority?: (transaction?: Transaction) => Promise<void>
+  commitRecord?: AgentRunEventCommitRecordV1
 }
 
 const RESERVED_EVENT_TYPES = new Set<AgentRunEventTypeV1>([
@@ -570,11 +582,12 @@ async function persistProjection(
   projection: AgentRunProjectionV1,
   updatedAt: number,
   contract?: AcceptedAgentRunContract,
+  transaction?: Transaction,
 ): Promise<{ projectionJson: string; projectionHash: string }> {
   const projectionBody = toAgentRunProjectionBodyV1(projection)
-  const projectionHash = await waitForHash(projectionBody)
+  const projectionHash = transaction ? hashCanonicalValueInTransactionV1(projectionBody) : await waitForHash(projectionBody)
   const projectionJson = canonicalStringify(projectionBody)
-  await db.agentRuns.update(runId, {
+  await (transaction?.table<AgentRunRecord, number>(db.agentRuns.name) ?? db.agentRuns).update(runId, {
     status: projection.state,
     generation: projection.generation,
     lastSequence: projection.lastSequence,
@@ -596,6 +609,7 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
   snapshot: AgentRunSnapshotV1,
   event: AnyAgentRunEventV1,
   contract?: AcceptedAgentRunContract,
+  transaction?: Transaction,
 ): Promise<AgentRunSnapshotV1> {
   if (event.sequence !== snapshot.projection.lastSequence + 1) {
     fail('sequence_conflict', '追加事件序号已过期')
@@ -604,8 +618,12 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
     fail('invalid_transition', projection.errors.join('；') || `无法追加 ${event.type}`)
   }
-  await db.agentRunEvents.add(eventRecord(event))
-  const materialized = await persistProjection(snapshot.run.id, projection, event.createdAt, contract)
+  if (transaction && (!transaction.active || transaction.db !== db || transaction.mode !== 'readwrite'
+    || ['agentRuns', 'agentRunEvents'].some(name => !transaction.storeNames.includes(name)))) {
+    fail('transaction', '运行事件需要原写入事务及其投影表')
+  }
+  await (transaction?.table(db.agentRunEvents.name) ?? db.agentRunEvents).add(eventRecord(event))
+  const materialized = await persistProjection(snapshot.run.id, projection, event.createdAt, contract, transaction)
   return {
     run: {
       ...snapshot.run,
@@ -791,8 +809,9 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
       ...(nodeProducer ? [db.nodeRuns, db.nodeFlows] : []),
       db.agentRuns,
       db.agentRunEvents,
+      ...(input.initialize?.tables ?? []),
     ),
-    async () => {
+    async transaction => {
       await assertContractScope(input.scope, accepted.contract, worldGroupId, productRuntimeSessionId, productBuildId)
       await assertOptionalConversationScope(input.scope, conversationId, worldGroupId)
       if (nodeProducer) {
@@ -899,12 +918,13 @@ export async function createAgentRunV1(input: CreateAgentRunV1Input): Promise<Ag
       await persistProjection(runId, projection, now)
       const run = await db.agentRuns.get(runId)
       if (!run) fail('create_failed', '运行根写入后不可见')
-      return {
+      const snapshot = {
         run: run as AgentRunRecord & { id: number },
         contract: accepted.contract,
         events: [created, acceptedEvent],
         projection,
       }
+      return input.initialize ? input.initialize.record(snapshot, transaction) : snapshot
     },
   )
   const parentRunId = contractParent(accepted.contract)?.runId
@@ -1032,6 +1052,7 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
   if (RESERVED_EVENT_TYPES.has(input.type)) {
     fail('reserved_event', `${input.type} 只能通过专用运行 API 写入`)
   }
+  const commitTables = input.commitRecord?.tables ?? []
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
     'rw',
     input.productRuntimeSessionId == null
@@ -1041,14 +1062,16 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
           db.agentRunEvents,
           db.worlds,
           db.works,
+          ...commitTables,
         )
       : instanceAgentRunScopeTransactionTablesV1(
           db.agentRuns,
           db.agentRunEvents,
           db.worlds,
           db.works,
+          ...commitTables,
         ),
-    async () => {
+    async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (
         input.productRuntimeSessionId != null
@@ -1073,12 +1096,18 @@ export async function appendAgentRunEventV1<T extends AgentRunEventTypeV1>(
         createdAt: input.now ?? Date.now(),
         payload: input.payload,
       })
-      return appendAgentRunEventWithSettlementInTransactionV1({
-        snapshot,
-        event,
-        scope: input.scope,
-        workspaceDirty: true,
-      })
+      const append = () => appendAgentRunEventWithSettlementInTransactionV1({ snapshot, event, scope: input.scope, workspaceDirty: true })
+      const assertCommit = input.assertCommitAuthority
+      if (input.commitRecord) {
+        await assertCommit?.(transaction)
+        const updated = await Dexie.Promise.resolve(append())
+        await Dexie.Promise.resolve(input.commitRecord.write(transaction, updated, event))
+        await assertCommit?.(transaction)
+        return updated
+      }
+      if (!assertCommit) return append()
+      return Dexie.waitFor(assertCommit(transaction)).then(() => Dexie.Promise.resolve(append()))
+        .then(updated => Dexie.waitFor(assertCommit(transaction)).then(() => updated))
     },
   ))
 }
@@ -1092,11 +1121,12 @@ export async function appendRuntimeCandidateAdoptedV1(input: {
   payload: AgentRunEventPayloadByTypeV1['runtime.candidate.adopted']
   expectedLastSequence?: number
   now?: number
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
     'rw',
     instanceAgentRunScopeTransactionTablesV1(db.agentRuns, db.agentRunEvents),
-    async () => {
+    async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (snapshot.run.productRuntimeSessionId == null || snapshot.run.workId != null) {
         fail('runtime_owner', 'runtime.candidate.adopted 只允许写入 Instance-owned 运行')
@@ -1117,7 +1147,11 @@ export async function appendRuntimeCandidateAdoptedV1(input: {
         createdAt: input.now ?? Date.now(),
         payload: input.payload,
       })
-      return appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
+      const append = () => appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
+      const assertCommit = input.assertCommitAuthority
+      if (!assertCommit) return append()
+      return Dexie.waitFor(assertCommit(transaction)).then(() => Dexie.Promise.resolve(append()))
+        .then(updated => Dexie.waitFor(assertCommit(transaction)).then(() => updated))
     },
   ))
 }

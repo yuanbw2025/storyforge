@@ -1,0 +1,252 @@
+name: MCP from GitHub Source code ZIP and Git clone
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows_installer_only:
+        description: 'Run only the installed Windows MCP checks'
+        type: boolean
+        default: false
+      additional_desktop_only:
+        description: 'Run only installed Intel Mac and Arch Linux MCP checks'
+        type: boolean
+        default: false
+      desktop_only:
+        description: 'Verify installed packages on Apple Silicon, Intel Mac, Windows and Arch Linux'
+        type: boolean
+        default: false
+      project_distribution:
+        description: 'Verify both source formats and all four installed packages at the same commit'
+        type: boolean
+        default: false
+      source_with_arch:
+        description: 'Verify both source formats and the Arch Linux package only'
+        type: boolean
+        default: false
+  push:
+    branches:
+      - 'feat/storyforge-external-mcp-*'
+      - 'feat/storyforge-project-mcp-*'
+    paths:
+      - '.github/workflows/mcp-source-archive.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  source-development:
+    name: ${{ inputs.windows_installer_only && 'Installed Windows MCP checks' || (inputs.additional_desktop_only || inputs.desktop_only || matrix.os == 'macos-15-intel') && format('Installed desktop MCP on {0}', matrix.os) || format('Source development on {0}', matrix.os) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep the Linux image compatible with the locked Chromium dependencies.
+        os: ${{ fromJSON(inputs.windows_installer_only && '["windows-latest"]' || inputs.additional_desktop_only && '["ubuntu-24.04","macos-15-intel"]' || (inputs.desktop_only || inputs.project_distribution || github.event_name == 'push' && startsWith(github.ref_name, 'feat/storyforge-project-mcp-')) && '["ubuntu-24.04","windows-latest","macos-15","macos-15-intel"]' || '["ubuntu-24.04","windows-latest","macos-15"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      BROWSER: none
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      STORYFORGE_MCP_CAPTURE_COVERAGE: '1'
+      STORYFORGE_MCP_INSTALLERS_ONLY: ${{ inputs.windows_installer_only || inputs.additional_desktop_only || inputs.desktop_only || matrix.os == 'macos-15-intel' }}
+      # The integration branch only needs the import and both native map round trips.
+      # Keep the broader source checks available on manual distribution runs.
+      STORYFORGE_MCP_SOURCE_CASES: ${{ github.event_name == 'push' && 'MCP imports a user-selected native backup|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)' || 'MCP imports (a user-selected native backup|only selected native backups from a folder)|MCP uses native map candidate, adoption and PNG for (independent-work|world-engine)|MCP recovers only the original native world map rejection|MCP creates adaptations directly from original text|MCP shares only the approved native chapter context preview' }}
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        if: runner.os == 'Windows' && env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
+        with:
+          python-version: '3.12'
+      - name: Prepare the installer evidence directory
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY == 'true'
+        run: |
+          runner_path="$(node -p 'process.env.RUNNER_TEMP.replaceAll(String.fromCharCode(92), "/")')"
+          evidence="$runner_path/mcp-source-evidence"
+          mkdir -p "$evidence"
+          printf 'STORYFORGE_SOURCE_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
+      - name: Download and verify the actual GitHub archive
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
+        run: |
+          runner_path="$(node -p 'process.env.RUNNER_TEMP.replaceAll(String.fromCharCode(92), "/")')"
+          archive="$runner_path/storyforge-source.zip"
+          evidence="$runner_path/mcp-source-evidence"
+          source_root="$runner_path/Source code ZIP 源码"
+          source_path="$source_root/${GITHUB_REPOSITORY##*/}-$GITHUB_SHA"
+          mkdir -p "$evidence" "$source_root"
+          {
+            printf 'STORYFORGE_SOURCE_EVIDENCE=%s\n' "$evidence"
+            printf 'PLAYWRIGHT_BROWSERS_PATH=%s\n' "$runner_path/storyforge-chromium"
+          } >> "$GITHUB_ENV"
+          source_url="https://codeload.github.com/$GITHUB_REPOSITORY/zip/$GITHUB_SHA"
+          curl --fail --show-error --silent --location --retry 2 --max-time 480 "$source_url" -o "$archive"
+          {
+            printf 'commit=%s\nurl=%s\n' "$GITHUB_SHA" "$source_url"
+            node --input-type=module - "$archive" <<'NODE'
+          import { createHash } from 'node:crypto'
+          import { createReadStream, statSync } from 'node:fs'
+          const file = process.argv[2]
+          const hash = createHash('sha256')
+          for await (const chunk of createReadStream(file)) hash.update(chunk)
+          console.log(`sha256=${hash.digest('hex')}\ncompressed_bytes=${statSync(file).size}`)
+          NODE
+          } | tee "$evidence/source.txt"
+          if [ "$RUNNER_OS" = macOS ]; then
+            ditto -x -k "$archive" "$source_root"
+          elif [ "$RUNNER_OS" = Windows ]; then
+            # GitHub ZIP entries include UTF-8 names and paths beyond MAX_PATH.
+            python - "$archive" "$source_root" <<'PY'
+          import sys
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          destination = "\\\\?\\" + str(Path(sys.argv[2]).resolve())
+          with ZipFile(sys.argv[1]) as archive:
+              archive.extractall(destination)
+              print(f"Extracted {len(archive.infolist())} ZIP entries")
+          PY
+          else
+            unzip -q "$archive" -d "$source_root"
+          fi
+          node --input-type=module - "$source_path" <<'NODE'
+          import { existsSync, statSync } from 'node:fs'
+          import { join } from 'node:path'
+          const directory = process.argv[2]
+          for (const file of ['package-lock.json', 'examples/world-map-atlas/comparison/对照-君临.jpg']) {
+            if (!statSync(join(directory, file)).isFile()) throw new Error(`Missing source archive file: ${file}`)
+          }
+          for (const file of ['.git', 'node_modules']) {
+            if (existsSync(join(directory, file))) throw new Error(`Unexpected source archive entry: ${file}`)
+          }
+          NODE
+          rm -- "$archive"
+          printf 'git_checkout=absent\npreinstalled_dependencies=absent\n' >> "$evidence/source.txt"
+          printf 'STORYFORGE_ARCHIVE_SOURCE=%s\n' "$source_path" >> "$GITHUB_ENV"
+      - name: Install clean archive dependencies and Chromium
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
+        run: |
+          cd "$STORYFORGE_ARCHIVE_SOURCE"
+          npm ci --no-audit --no-fund
+          if [ "$RUNNER_OS" = Linux ]; then
+            env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+          else
+            env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install chromium
+          fi
+          printf 'STORYFORGE_CHROMIUM_READY=1\n' >> "$GITHUB_ENV"
+      - name: Verify the archive with npm run dev
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
+        run: |
+          cd "$STORYFORGE_ARCHIVE_SOURCE"
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/archive-playwright.json" \
+            npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
+            --grep "$STORYFORGE_MCP_SOURCE_CASES"
+      - name: Clone the same commit into a separate directory
+        if: always() && env.STORYFORGE_SOURCE_EVIDENCE != ''
+        run: |
+          clone_path="${STORYFORGE_SOURCE_EVIDENCE%/*}/Git clone 源码"
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git clone --depth 1 --filter=blob:none --no-checkout --single-branch --branch "$GITHUB_REF_NAME" -- "$repository" "$clone_path"
+          git -C "$clone_path" fetch --depth 1 --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$clone_path" checkout --detach "$GITHUB_SHA"
+          test "$(git -C "$clone_path" rev-parse HEAD)" = "$GITHUB_SHA"
+          test -d "$clone_path/.git"
+          test ! -e "$clone_path/node_modules"
+          printf 'commit=%s\nsource=git-clone\npreinstalled_dependencies=absent\n' "$GITHUB_SHA" > "$STORYFORGE_SOURCE_EVIDENCE/clone.txt"
+          printf 'STORYFORGE_CLONE_SOURCE=%s\n' "$clone_path" >> "$GITHUB_ENV"
+      - name: Verify the clone with npm ci and npm run dev
+        if: always() && env.STORYFORGE_CLONE_SOURCE != '' && env.STORYFORGE_MCP_INSTALLERS_ONLY != 'true'
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          npm ci --no-audit --no-fund
+          if [ "${STORYFORGE_CHROMIUM_READY:-0}" = 0 ]; then
+            if [ "$RUNNER_OS" = Linux ]; then
+              env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install --with-deps chromium
+            else
+              env -u PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD npx playwright install chromium
+            fi
+          fi
+          PLAYWRIGHT_JSON_OUTPUT_FILE="$STORYFORGE_SOURCE_EVIDENCE/clone-playwright.json" \
+            npx playwright test tests/e2e/storyforge-mcp.spec.ts --project=chromium --workers=1 --retries=0 --reporter=line,json \
+            --grep "$STORYFORGE_MCP_SOURCE_CASES"
+      - name: Install locked dependencies for the desktop package
+        if: env.STORYFORGE_MCP_INSTALLERS_ONLY == 'true'
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          npm ci --no-audit --no-fund
+      - name: Install and verify the macOS desktop package in the background
+        if: always() && !inputs.source_with_arch && runner.os == 'macOS' && env.STORYFORGE_CLONE_SOURCE != ''
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          case "$RUNNER_ARCH" in
+            ARM64) architecture=arm64 ;;
+            X64) architecture=x64 ;;
+            *) exit 1 ;;
+          esac
+          NODE_OPTIONS=--max-old-space-size=6500 npm run build:macos -- "--$architecture"
+          dmg=(release/macos/*.dmg)
+          test "${#dmg[@]}" -eq 1
+          test -f "${dmg[0]}"
+          shasum -a 256 "${dmg[0]}" > "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          printf 'commit=%s\n' "$GITHUB_SHA" >> "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          mounted="${STORYFORGE_SOURCE_EVIDENCE%/*}/StoryForge DMG"
+          installed="${STORYFORGE_SOURCE_EVIDENCE%/*}/StoryForge 安装验收"
+          mkdir -p "$mounted" "$installed"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mounted" "${dmg[0]}"
+          trap 'hdiutil detach "$mounted"' EXIT
+          ditto "$mounted/StoryForge.app" "$installed/StoryForge.app"
+          codesign --verify --deep --strict "$installed/StoryForge.app"
+          executable="$installed/StoryForge.app/Contents/MacOS/StoryForge"
+          executable_arch="$(lipo -archs "$executable")"
+          test "$executable_arch" = "$(uname -m)"
+          printf 'executable_arch=%s\n' "$executable_arch" >> "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          node scripts/storyforge-mcp/desktop-smoke.mjs "$executable" \
+            | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
+      - name: Install and verify the Windows desktop package in the background
+        if: always() && !inputs.source_with_arch && runner.os == 'Windows' && env.STORYFORGE_CLONE_SOURCE != ''
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          NODE_OPTIONS=--max-old-space-size=6500 npm run build:windows
+          installer=(release/windows/*-windows-x64-setup.exe)
+          test "${#installer[@]}" -eq 1
+          test -f "${installer[0]}"
+          installed="${STORYFORGE_SOURCE_EVIDENCE%/*}/StoryForge 安装验收"
+          node --input-type=module - "${installer[0]}" "$installed" <<'NODE' | tee "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          import { execFileSync } from 'node:child_process'
+          import { createHash } from 'node:crypto'
+          import { createReadStream } from 'node:fs'
+          import { resolve } from 'node:path'
+          const installer = resolve(process.argv[2])
+          const destination = resolve(process.argv[3])
+          const hash = createHash('sha256')
+          for await (const chunk of createReadStream(installer)) hash.update(chunk)
+          console.log(`commit=${process.env.GITHUB_SHA}\nsha256=${hash.digest('hex')}`)
+          execFileSync(installer, ['/S', '/D=' + destination], { timeout: 180_000 })
+          NODE
+          node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.exe" \
+            | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
+      - name: Install and verify the Arch Linux desktop package in the background
+        if: always() && (inputs.additional_desktop_only || inputs.desktop_only || inputs.project_distribution || inputs.source_with_arch || github.event_name == 'push' && startsWith(github.ref_name, 'feat/storyforge-project-mcp-')) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''
+        run: |
+          cd "$STORYFORGE_CLONE_SOURCE"
+          NODE_OPTIONS=--max-old-space-size=6500 npm run build:linux
+          docker run --rm --cap-add=SYS_ADMIN --security-opt seccomp=unconfined --shm-size=2g \
+            -e STORYFORGE_ARCH_MCP_ONLY=1 -v "$PWD:/workspace" -w /workspace archlinux:base-devel \
+            bash scripts/distribution/arch/test-package.sh
+          cat release/arch/package.sha256 > "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          printf 'commit=%s\n' "$GITHUB_SHA" >> "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
+          cp release/arch/mcp-smoke.json "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-source-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/mcp-source-evidence/
+          if-no-files-found: error
+          retention-days: 14

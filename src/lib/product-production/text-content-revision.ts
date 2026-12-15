@@ -2,7 +2,10 @@ import type {
   ProductBuildArtifactRecordV1, ProductBuildRecordV1, ProductProductionRecordV1, ProductProductionCommandV1, ProductProductionPlanV3,
   TextAdventureContentRevisionV1,
 } from '../types'
+import { parseTextAdventureContentRevisionV1 } from './contracts'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from './hash'
+
+export const TEXT_ADVENTURE_REVISION_FILE_MAX_BYTES = 2_400_000
 
 /** A failed package may be repaired in an immutable child once all calls are settled. */
 export function canReviseTextContentBuildV1(
@@ -25,6 +28,19 @@ export function isTextContentRevisionKeyV1(key: string): key is TextAdventureCon
     'content.main-quest-plan', 'content.adventure-side-quests', 'content.adventure-ambient-events'].includes(key)
     || /^content\.scene-script\.act-[123]\.part-[12]$/.test(key)
     || /^content\.quest-script\.(main\.act-[123]\.(single|multi)|supplemental)$/.test(key)
+}
+
+export function parseTextAdventureRevisionFileV1(text: string, buildNumber: number): TextAdventureContentRevisionV1[] {
+  if (text.length > 1_200_000) throw new Error('修订文件超过大小限制')
+  const manifest = JSON.parse(text)
+  if (manifest?.schema !== 'storyforge.text-adventure-content-revision' || manifest.version !== 1
+    || manifest.buildNumber !== buildNumber || !Array.isArray(manifest.revisions)
+    || manifest.revisions.length < 1 || manifest.revisions.length > 24
+    || Object.keys(manifest).sort().join(',') !== 'buildNumber,revisions,schema,version') throw new Error('修订文件格式或原版本不匹配')
+  const revisions = (manifest.revisions as unknown[]).map(parseTextAdventureContentRevisionV1)
+  if (revisions.some(item => !isTextContentRevisionKeyV1(item.artifactKey))
+    || new Set(revisions.map(item => item.artifactKey)).size !== revisions.length) throw new Error('修订项目超出文字范围或重复')
+  return revisions
 }
 
 export function textContentRevisionClosureV1(plan: ProductProductionPlanV3, roots: Iterable<string>): Set<string> {

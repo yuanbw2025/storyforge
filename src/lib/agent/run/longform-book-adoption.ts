@@ -13,10 +13,11 @@ import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../.
 import { readVerifiedAgentRunInTransactionV1 } from './event-store'
 import { hashCanonicalValue } from './hash'
 import {
-  acceptBookReceiptInTransactionV1, BOOK_REVIEW_STEP, certifyBookContentV1, readBookContentV1, readBookRootV1,
+  acceptBookReceiptInTransactionV1, assertBookFreshV1, BOOK_REVIEW_STEP, bookRevisionV1, certifyBookContentV1, readBookContentV1, readBookRootV1,
+  type BookCommitAuthority, type BookOperationProof,
 } from './longform-book-durable'
 import { appendLongformDraftEventInTransactionV1 } from './longform-draft-adoption'
-import { assertLongformDraftFreshV1, isImportedDraft, withLongformDraftLockV1, type LongformDraftTarget } from './longform-draft-durable'
+import { isImportedDraft, longformDraftOperationFingerprintV1, withLongformDraftLockV1, type LongformDraftTarget } from './longform-draft-durable'
 
 async function writeBookRow(target: LongformDraftTarget, input: Pick<AdoptInput, 'target' | 'mode' | 'data' | 'recordId' | 'compareAndSet'>) {
   const result = await Dexie.Promise.resolve(adopt({
@@ -55,7 +56,7 @@ function uniqueVolumeTitle(title: string, used: Set<string>) {
   return available
 }
 
-export async function adoptLongformBookV1(target: LongformDraftTarget, runId: number, visibleHash: string) {
+export async function adoptLongformBookV1(target: LongformDraftTarget, runId: number, visibleHash: string, authority?: BookCommitAuthority) {
   return withLongformDraftLockV1(target, async () => {
     await flushPendingEditsV1()
     const { scope } = target
@@ -65,6 +66,7 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
     const last = content.volumes[content.volumes.length - 1]?.snapshot
     const candidate = last?.projection.steps[BOOK_REVIEW_STEP]?.candidateHash
     if (!last || isImportedDraft(last) || !candidate || candidate !== visibleHash) throw new Error('请重新打开全书初稿并核对后采纳。')
+    if (authority && await bookRevisionV1(root, last) !== authority.expectedRevision) throw new Error('全书初稿状态已改变，请刷新。')
     if (last.projection.state === 'completed') return
     if (last.projection.state !== 'awaiting_confirmation' || !content.design.foundation) throw new Error('全书初稿当前无法采纳。')
     const proof = await certifyBookContentV1(content, setup)
@@ -72,15 +74,17 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
     const { authorization } = setup
     const { foundation } = content.design
     const intentHash = await hashCanonicalValue({ candidate, runId, targetWords: authorization.targetWords, scope })
+    const fingerprint = authority && await longformDraftOperationFingerprintV1(authority.operationId)
 
     return db.transaction('rw', scopeTransactionTables(
-      db.worldGroups, db.agentConversations, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints,
+      db.worldGroups, db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints,
       ...[...BOOK_DESIGN_TARGETS.map(row => row.table), 'chapters'].flatMap(table => adoptionTransactionTablesV1(table, undefined, { callerOwned: true })),
       ...contentRevisionTableSpecsV1().map(spec => spec.table),
-    ), async () => {
+    ), async transaction => {
+      await authority?.assertAuthority(transaction)
       let current = await readVerifiedAgentRunInTransactionV1(scope, last.run.id)
       if (current.projection.lastSequence !== last.projection.lastSequence) throw new Error('全书初稿状态已改变，请刷新。')
-      await assertLongformDraftFreshV1(target, authorization)
+      await assertBookFreshV1(target, authorization)
       current = await appendLongformDraftEventInTransactionV1(target, current, 'confirmation.recorded',
         { stepId: BOOK_REVIEW_STEP, candidateHash: candidate, decision: 'adopt' })
       current = await appendLongformDraftEventInTransactionV1(target, current, 'adoption.started',
@@ -190,8 +194,15 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
       const adoptionHash = await Dexie.waitFor(hashCanonicalValue({ intentHash, postStateHash }))
       current = await appendLongformDraftEventInTransactionV1(target, current, 'adoption.committed', { stepId: BOOK_REVIEW_STEP, candidateHash: candidate, adoptionHash })
       current = await appendLongformDraftEventInTransactionV1(target, current, 'step.succeeded', { stepId: BOOK_REVIEW_STEP, attempt: 1, outputHash: adoptionHash })
+      const bookOperation: BookOperationProof | undefined = fingerprint ? {
+        kind: 'adopt', fingerprint, candidateHash: candidate, postStateHash, savedWords: wordCount,
+        volumes: volumes.map(({ volume, chapters }) => ({ volumeId: volume.id!, chapters: chapters.map(({ chapter, outline, detail }) => ({
+          chapterId: chapter.id!, outlineNodeId: outline.id!, detailedOutlineId: detail.id!,
+        })) })),
+      } : undefined
       await acceptBookReceiptInTransactionV1(target, current, proof.candidates, postStateHash,
-        { rootRunId: runId, index: setup.size.volumes.length - 1 }, { candidateHash: candidate, intentHash })
+        { rootRunId: runId, index: setup.size.volumes.length - 1, ...(bookOperation && { bookOperation }) }, { candidateHash: candidate, intentHash })
+      await authority?.assertAuthority(transaction)
     })
   })
 }

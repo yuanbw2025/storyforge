@@ -1,5 +1,5 @@
 import { db } from '../db/schema'
-import type { KnowledgeEventStatus } from '../types'
+import type { KnowledgeLedgerEntry, KnowledgeEventStatus } from '../types'
 
 function reviewStatus(status: KnowledgeEventStatus, next: KnowledgeEventStatus): KnowledgeEventStatus {
   return status === 'rejected' ? status : next
@@ -11,7 +11,7 @@ export async function remapKnowledgeCharacterRefs(args: {
   fromCharacterId: number
   toCharacterId?: number
   toName?: string
-}): Promise<{ touched: number }> {
+}, inspect?: (row: KnowledgeLedgerEntry, fields: string[]) => void): Promise<{ touched: number }> {
   const rows = await db.knowledgeLedger
     .where('projectId').equals(args.projectId)
     .filter(entry => entry.characterId === args.fromCharacterId)
@@ -19,14 +19,16 @@ export async function remapKnowledgeCharacterRefs(args: {
   let touched = 0
   for (const entry of rows) {
     if (entry.id == null) continue
-    await db.knowledgeLedger.update(entry.id, {
+    const patch: Partial<KnowledgeLedgerEntry> = {
       characterId: args.toCharacterId ?? null,
       ...(args.toName ? { characterName: args.toName } : {}),
       ...(args.toCharacterId == null
         ? { status: reviewStatus(entry.status, 'source-missing') }
         : {}),
       updatedAt: Date.now(),
-    })
+    }
+    if (inspect) inspect(entry, Object.keys(patch))
+    else await db.knowledgeLedger.update(entry.id, patch)
     touched++
   }
   return { touched }

@@ -78,6 +78,8 @@ const VOLUME_REGEX = new RegExp(
  *  - 【第一章】xxx
  *  - Chapter 1: xxx
  */
+export const SPECIAL_NOVEL_CHAPTER_LABELS = '楔子|序章|序言|序幕|引子|开篇|尾声|终章|结语|后记|番外(?:篇)?|外传|完本感言|作品相关'
+
 const CHAPTER_REGEX = new RegExp(
   `^\\s*(?:` +
     `第\\s*${NUM_PATTERN}\\s*[章回节]` +      // 第X章 / 第X回 / 第X节
@@ -85,7 +87,7 @@ const CHAPTER_REGEX = new RegExp(
     `|【第\\s*${NUM_PATTERN}\\s*[章回节]】` +  // 【第X章】
     `|[Cc]hapter\\s*\\d+` +                    // Chapter 1
     // 非数字式的特殊章节标题（楔子/序章/引子/尾声/终章/番外/外传/后记 等）
-    `|【?(?:楔子|序章|序言|序幕|引子|开篇|尾声|终章|结语|后记|番外(?:篇)?|外传|完本感言|作品相关)】?` +
+    `|【?(?:${SPECIAL_NOVEL_CHAPTER_LABELS})】?` +
   `)[\\s：:·—-]*[^\\n]{0,60}$`,
   'gm'
 )

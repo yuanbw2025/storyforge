@@ -51,6 +51,7 @@ export async function adoptScreenplaySceneBatchV1(input: {
   candidates: ScreenplaySceneCandidateV1[]
   castResources?: ScreenplayCastResourceV1[]
   allowReplaceReviewed?: boolean
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<ScreenplayScene[]> {
   if (!input.candidates.length || input.candidates.length > 10) throw new Error('[screenplay-adoption] 每批必须包含 1～10 场')
   input.candidates.forEach(assertCandidateClosed)
@@ -144,6 +145,7 @@ export async function adoptScreenplaySceneBatchV1(input: {
       nextRows.push(row)
     }
     await db.screenplayScenes.bulkPut(nextRows)
+    await input.assertCommitAuthority?.()
     return nextRows
   })
 }

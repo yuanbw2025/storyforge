@@ -1,6 +1,6 @@
 import { useAIConfigStore } from '../../stores/ai-config'
 import { usePromptStore } from '../../stores/prompt'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { appendSimplifiedChineseOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
 import { renderPrompt } from '../ai/prompt-engine'
 import { db } from '../db/schema'
@@ -87,6 +87,7 @@ export interface PreparedCharacterDrivenCopilotV1 {
   contextEvidence: AgentContextEvidence
   snapshot: CharacterDrivenCopilotSnapshotV1
   label: string
+  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
 }
 
 interface CharacterDrivenCopilotDependenciesV1 {
@@ -327,9 +328,7 @@ async function adoptCandidate(input: {
 }): Promise<{ planId: number; writtenCount: number }> {
   const current = await readSnapshot(input.projectId, input.scope, input.planId)
   if (current.serialized !== input.snapshot.serialized) throw new CharacterDrivenCopilotStaleError()
-  const parsed = parseCharacterDrivenCandidateDraftV1(JSON.stringify(input.volumes))
-  const issues = candidateIssues(parsed, input.snapshot)
-  if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+  const parsed = validateCharacterDrivenDraftV1(JSON.stringify(input.volumes), input.snapshot)
   const result = await adopt({
     projectId: input.projectId,
     scope: input.scope,
@@ -370,6 +369,22 @@ export function characterDrivenCandidateMatchesPlanV1(
 ): boolean {
   if (!plan || (plan.status !== 'generated' && plan.status !== 'adopted')) return false
   return JSON.stringify(parseCharacterDrivenPlotVolumes(plan.generatedVolumes)) === JSON.stringify(candidate)
+}
+
+export function validateCharacterDrivenDraftV1(draft: string, snapshot: CharacterDrivenCopilotSnapshotV1) {
+  const parsed = parseCharacterDrivenCandidateDraftV1(draft)
+  const issues = candidateIssues(parsed, snapshot)
+  if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+  return parsed
+}
+
+export async function assertCharacterDrivenCandidateSourceV1(scope: WorkspaceScope, snapshot: CharacterDrivenCopilotSnapshotV1) {
+  const current = await readSnapshot(scope.projectId, scope, snapshot.planId)
+  if (current.serialized !== snapshot.serialized
+    || JSON.stringify(current.arcCharacters) !== JSON.stringify(snapshot.arcCharacters)
+    || JSON.stringify([...current.allowedCharacterNames].sort()) !== JSON.stringify([...snapshot.allowedCharacterNames].sort())) {
+    throw new CharacterDrivenCopilotStaleError()
+  }
 }
 
 export async function prepareCharacterDrivenCopilotV1(
@@ -475,7 +490,9 @@ export async function prepareCharacterDrivenCopilotV1(
     generationOverrides: input.generationOverrides,
     signal: input.signal,
   }
-  const node = createCharacterDrivenCopilotNodeV1(nodeInput, dependencies)
+  const runRaw: PreparedCharacterDrivenCopilotV1['runRaw'] = dependencies.runAI
+    ?? ((messages, result) => runCharacterDrivenModelV1(nodeInput, messages, result))
+  const node = createCharacterDrivenCopilotNodeV1(nodeInput, { ...dependencies, runAI: runRaw })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
@@ -484,7 +501,20 @@ export async function prepareCharacterDrivenCopilotV1(
     contextEvidence,
     snapshot,
     label: '角色驱动卷章方案',
+    runRaw,
   }
+}
+
+function runCharacterDrivenModelV1(input: CharacterDrivenCopilotInputV1, messages: ChatMessage[], result?: ChatResult) {
+  return chat(messages, input.config, {
+    category: input.routingCategory,
+    projectId: input.projectId,
+    configOverrides: {
+      ...(input.generationOverrides?.maxTokens != null ? { maxTokens: input.generationOverrides.maxTokens } : {}),
+      temperature: input.generationOverrides?.temperature ?? 0.55,
+    },
+    contextOverflowPolicy: 'reject',
+  }, input.signal, result)
 }
 
 export function createCharacterDrivenCopilotNodeV1(
@@ -500,20 +530,7 @@ export function createCharacterDrivenCopilotNodeV1(
     snapshot: input.snapshot,
     volumes,
   }))
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
-    category: input.routingCategory,
-    projectId: input.projectId,
-    // B20a: only an explicit author limit caps the wire output; without one,
-    // dispatch follows the bound connection's evidenced capacity (the old
-    // fixed 12k application quota is gone).
-    configOverrides: {
-      ...(input.generationOverrides?.maxTokens != null
-        ? { maxTokens: input.generationOverrides.maxTokens }
-        : {}),
-      temperature: input.generationOverrides?.temperature ?? 0.55,
-    },
-    contextOverflowPolicy: 'reject',
-  }, input.signal))
+  const runAI = dependencies.runAI ?? (messages => runCharacterDrivenModelV1(input, messages))
   return {
     id: `agent.outline.character-driven:${input.projectId}:${input.planId}:${input.snapshot.serialized.length}`,
     kind: 'outline.character-driven',
@@ -527,9 +544,7 @@ export function createCharacterDrivenCopilotNodeV1(
     adopt: async output => {
       const current = await readCurrent()
       if (current.serialized !== input.snapshot.serialized) throw new CharacterDrivenCopilotStaleError()
-      const parsed = parseCharacterDrivenCandidateDraftV1(JSON.stringify(output))
-      const issues = candidateIssues(parsed, current)
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      const parsed = validateCharacterDrivenDraftV1(JSON.stringify(output), current)
       return saveCandidate(parsed)
     },
   }

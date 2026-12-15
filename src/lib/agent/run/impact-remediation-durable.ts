@@ -1,3 +1,4 @@
+import Dexie from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentRunRecord, WorkspaceScope } from '../../types'
 import { assembleContext } from '../../registry/assemble-context'
@@ -11,7 +12,8 @@ import {
   rebuildProjectNarrativeSummaries,
 } from '../../retrieval/retrieval'
 import { hashChapterText } from '../../ai/chapter-memory/text-normalization'
-import { assertRecordInScope, readOwnedRows } from '../../workspace/scope'
+import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../../workspace/scope'
+import { contentRevisionTableSpecsV1 } from '../../authoring/content-revision'
 import {
   appendAgentRunEventV1,
   createAgentRunV1,
@@ -23,7 +25,7 @@ import {
 import { createContextManifestFromAssemblyV1 } from './context-manifest'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import { hashCanonicalValue } from './hash'
-import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1 } from './checkpoint'
+import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, verifyAgentRunCheckpointV1 } from './checkpoint'
 
 export const IMPACT_REMEDIATION_STEP_ID_V1 = 'impact-remediation:deterministic' as const
 export const IMPACT_REMEDIATION_VERIFIER_SET_V1 = 'impact-remediation-terminal-v1' as const
@@ -65,6 +67,7 @@ interface ImpactRemediationBaselineV1 {
   portable: false
   plan: ImpactRemediationPlanV1
   contextManifestHash: string
+  sourcesHash?: string
 }
 
 class ImpactRemediationBoundaryInterruption extends Error {
@@ -97,7 +100,7 @@ async function parseCheckpoint(value: unknown): Promise<ImpactRemediationBaselin
   const row = value as Record<string, any>
   if (row.version !== 1 || row.portable !== false) throw new Error('影响重建检查点版本无效。')
   if (row.kind === 'impact-remediation-baseline') {
-    if (!row.plan || !isHash(row.contextManifestHash)) throw new Error('影响重建基线不完整。')
+    if (!row.plan || !isHash(row.contextManifestHash) || (row.sourcesHash !== undefined && !isHash(row.sourcesHash))) throw new Error('影响重建基线不完整。')
     return row as ImpactRemediationBaselineV1
   }
   if (
@@ -207,6 +210,7 @@ async function append(
   snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'],
   payload: any,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<AgentRunSnapshotV1> {
   return appendAgentRunEventV1({
     scope,
@@ -214,6 +218,7 @@ async function append(
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as any)
 }
 
@@ -272,12 +277,45 @@ async function readExistingCompletedRun(
   return null
 }
 
+/** Recover only persisted native checkpoints from the Work and chapter that own this run. */
+export async function readImpactRemediationRunV1(scope: WorkspaceScope, runId: number, chapterId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  if (snapshot.contract.scope.chapterIds?.length !== 1 || snapshot.contract.scope.chapterIds[0] !== chapterId ||
+    snapshot.contract.lineage?.parent || snapshot.contract.verificationPlan?.[0]?.verifier !== IMPACT_REMEDIATION_VERIFIER_SET_V1) return null
+  const checked = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
+  const latest = checked ? await parseCheckpoint(checked.resumePayload) : null
+  let baseline = latest?.kind === 'impact-remediation-baseline' ? latest : undefined
+  if (!baseline && latest?.kind === 'impact-remediation-output') {
+    const rows = await db.agentRunCheckpoints.where('runId').equals(runId).toArray()
+    for (const row of rows) {
+      if (!row.id || !row.resumePayloadJson) continue
+      const value: unknown = JSON.parse(row.resumePayloadJson)
+      if ((value as { kind?: string } | null)?.kind !== 'impact-remediation-baseline') continue
+      if (!await verifyAgentRunCheckpointV1(scope, row.id)) throw Error('原影响重建基线检查点未通过核对。')
+      const parsed = await parseCheckpoint(value)
+      if (parsed.kind === 'impact-remediation-baseline') { baseline = parsed; break }
+    }
+  }
+  if (baseline) {
+    if (baseline.plan.source.recordId !== chapterId) throw Error('影响重建基线所属章节不符。')
+    assertExistingContract(snapshot, baseline.plan)
+    if (latest) assertCheckpointMatchesPlan(latest, baseline.plan)
+  }
+  const output = latest?.kind === 'impact-remediation-output' ? latest : undefined
+  const receiptHash = output && snapshot.projection.state === 'completed' &&
+    snapshot.projection.steps[IMPACT_REMEDIATION_STEP_ID_V1]?.outputHash === output.outputHash
+    ? snapshot.projection.terminalReceiptHash ?? null : null
+  return { snapshot, baseline, output, receiptHash }
+}
+
 /** Execute only deterministic impact-plan items; author-confirmed items remain untouched. */
 export async function executeImpactRemediationV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   plan: ImpactRemediationPlanV1
   parent?: ImpactRemediationParentV1
+  resumeRunId?: number
+  authority?: { sourcesHash: string; assertSources: () => Promise<void>; assertCommitAuthority: () => Promise<void> }
   onDurableBoundary?: (
     boundary: ImpactRemediationBoundaryV1,
     snapshot: AgentRunSnapshotV1,
@@ -300,7 +338,9 @@ export async function executeImpactRemediationV1(input: {
   if (await hashChapterText(chapter.content ?? '') !== input.plan.source.sourceTextHash) {
     throw new Error('影响处理计划已过期，来源正文 hash 已变化。')
   }
-  let existing = input.parent
+  let existing = input.resumeRunId !== undefined
+    ? await readAgentRunV1(input.scope, input.resumeRunId)
+    : input.parent
     ? await readAgentRunChildV1({
         scope: input.scope,
         parentRunId: input.parent.runId,
@@ -308,6 +348,15 @@ export async function executeImpactRemediationV1(input: {
       })
     : await readExistingCompletedRun(input.scope, input.plan)
   if (existing) assertExistingContract(existing, input.plan, input.parent)
+  if (input.resumeRunId !== undefined && (existing?.contract.scope.chapterIds?.length !== 1 ||
+    existing.contract.scope.chapterIds[0] !== input.plan.source.recordId || existing.contract.scope.worldGroupId !== input.worldGroupId ||
+    existing.contract.lineage?.parent)) throw Error('只能继续同一作品及章节的原影响重建。')
+  if (input.resumeRunId !== undefined && input.authority &&
+    (await readImpactRemediationRunV1(input.scope, input.resumeRunId, input.plan.source.recordId))?.baseline?.sourcesHash !== input.authority.sourcesHash)
+    throw Error('影响重建恢复的原始素材凭据不一致。')
+  if (existing && input.resumeRunId === undefined && !input.parent && input.authority &&
+    (await readImpactRemediationRunV1(input.scope, existing.run.id, input.plan.source.recordId))?.baseline?.sourcesHash !== input.authority.sourcesHash)
+    existing = null
   if (existing && input.parent) await readCurrentAgentRunParentV1(input.scope, existing)
   if (existing?.projection.terminalReceiptHash) {
     const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, existing.run.id)
@@ -333,6 +382,7 @@ export async function executeImpactRemediationV1(input: {
     : await assertCurrentPlan(input.scope, input.plan)
   let snapshot = existing
   if (!snapshot) {
+    if (input.authority) await input.authority.assertSources()
     snapshot = await createAgentRunV1({
       scope: input.scope,
       worldGroupId: input.worldGroupId,
@@ -404,6 +454,7 @@ export async function executeImpactRemediationV1(input: {
         portable: false,
         plan: input.plan,
         contextManifestHash: manifest.manifestHash,
+        ...(input.authority && { sourcesHash: input.authority.sourcesHash }),
       } satisfies ImpactRemediationBaselineV1,
     })
     snapshot = created.snapshot
@@ -416,21 +467,26 @@ export async function executeImpactRemediationV1(input: {
     if (persisted.kind === 'impact-remediation-output') {
       output = persisted
     } else {
-      const entities = deterministic.some(item => item.action === 'rebuild-retrieval')
-        ? await knownEntities(input.scope)
-        : []
-      const retrieval = deterministic.some(item => item.action === 'rebuild-retrieval')
-        ? await rebuildChapterChunks({
-            projectId: input.scope.projectId,
-            chapter,
-            worldGroupId: input.worldGroupId,
-            knownEntities: entities,
-            scope: input.scope,
-          })
-        : { rebuilt: false, count: 0 }
-      const summaries = deterministic.some(item => item.action === 'rebuild-summary')
-        ? await rebuildProjectNarrativeSummaries({ projectId: input.scope.projectId, scope: input.scope })
-        : { chapterNodes: 0, volumeNodes: 0, bookNodes: 0, staleNodes: 0 }
+      const rebuild = async () => {
+        const retrieval = deterministic.some(item => item.action === 'rebuild-retrieval')
+          ? await Dexie.Promise.resolve(rebuildChapterChunks({ projectId: input.scope.projectId, chapter, worldGroupId: input.worldGroupId,
+            knownEntities: await knownEntities(input.scope), scope: input.scope }))
+          : { rebuilt: false, count: 0 }
+        const summaries = deterministic.some(item => item.action === 'rebuild-summary')
+          ? await Dexie.Promise.resolve(rebuildProjectNarrativeSummaries({ projectId: input.scope.projectId, scope: input.scope }))
+          : { chapterNodes: 0, volumeNodes: 0, bookNodes: 0, staleNodes: 0 }
+        return { retrieval, summaries }
+      }
+      const authority = input.authority
+      const { retrieval, summaries } = authority
+        ? await db.transaction('rw', scopeTransactionTables(...contentRevisionTableSpecsV1().map(spec => spec.table),
+          db.narrativeSummaryNodes, db.retrievalChunks, db.chapters, db.outlineNodes, db.characters, db.codexEntries, db.importantLocations), async () => {
+          await Dexie.Promise.resolve(authority.assertSources())
+          const rebuilt = await Dexie.Promise.resolve(rebuild())
+          await Dexie.Promise.resolve(authority.assertCommitAuthority())
+          return rebuilt
+        })
+        : await rebuild()
       await notifyBoundary(input.onDurableBoundary, 'derived.rebuilt', snapshot)
       const latestChapter = await db.chapters.get(input.plan.source.recordId)
       if (await hashChapterText(latestChapter?.content ?? '') !== current.sourceTextHash) {
@@ -483,11 +539,13 @@ export async function executeImpactRemediationV1(input: {
       ],
       acceptedAt: Date.now(),
     })
-    snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+    if (input.authority) await input.authority.assertSources()
+    snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.authority?.assertCommitAuthority)
     await notifyBoundary(input.onDurableBoundary, 'verification.accepted', snapshot)
     return { snapshot, receiptHash: receipt.receiptHash, output, reused: false }
   } catch (error) {
     if (error instanceof ImpactRemediationBoundaryInterruption) throw error.original
+    if (input.authority) throw error
     try {
       snapshot = await append(input.scope, snapshot, 'step.failed', {
         stepId: IMPACT_REMEDIATION_STEP_ID_V1,

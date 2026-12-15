@@ -1,13 +1,10 @@
 import { Columns2, Eye, Loader2, Save } from 'lucide-react'
 import type { ChapterStatus } from '../../lib/types'
+import { CHAPTER_STATUS_VALUES } from '../../lib/types/outline'
 
-const STATUS_OPTIONS: { value: ChapterStatus; label: string }[] = [
-  { value: 'outline', label: '仅大纲' },
-  { value: 'draft', label: '初稿' },
-  { value: 'revised', label: '已修改' },
-  { value: 'polished', label: '已润色' },
-  { value: 'final', label: '定稿' },
-]
+const STATUS_LABELS: Record<ChapterStatus, string> = {
+  outline: '仅大纲', draft: '初稿', revised: '已修改', polished: '已润色', final: '定稿',
+}
 
 const STATUS_STYLE: Record<ChapterStatus, string> = {
   outline: 'bg-bg-elevated text-text-muted',
@@ -67,8 +64,8 @@ export default function ChapterEditorHeader({
           title="章节状态会决定该章是否可用于文风学习"
           className={`text-xs px-2 py-1 rounded border border-transparent focus:outline-none focus:border-accent cursor-pointer ${STATUS_STYLE[status]}`}
         >
-          {STATUS_OPTIONS.map(option => (
-            <option key={option.value} value={option.value}>{option.label}</option>
+          {CHAPTER_STATUS_VALUES.map(value => (
+            <option key={value} value={value}>{STATUS_LABELS[value]}</option>
           ))}
         </select>
       </div>

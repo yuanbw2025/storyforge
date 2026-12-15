@@ -116,9 +116,12 @@ export function createNativeFetch(native: NativeHttp, browserFetch: typeof fetch
     }
     signal.addEventListener('abort', abort, { once: true })
     try {
+      const headers = Object.fromEntries(effective.headers.entries())
+      // An explicit CORS request relies on the data window's Origin. The WebView
+      // cannot add it once the request leaves through the native HTTP bridge.
+      if (init?.mode === 'cors') headers.origin = origin
       const response = await Promise.race([dispatchNativeBodyV1(native, {
-        id, url: url.href, method: effective.method,
-        headers: Object.fromEntries(effective.headers.entries()),
+        id, url: url.href, method: effective.method, headers,
       }, bytes, signal), aborted])
       signal.throwIfAborted()
       if (effective.method === 'HEAD' || [204, 205, 304].includes(response.status)) {

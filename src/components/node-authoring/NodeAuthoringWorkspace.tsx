@@ -40,7 +40,7 @@ import type { Project, NodeFlow, NodeRunRecord } from '../../lib/types'
 import {
   AUTHORING_NODE_CATALOG,
   AUTHORING_NODE_BY_ID,
-  defaultConfigForTemplate,
+  instantiateAuthoringNode,
 } from '../../lib/node-authoring/catalog'
 import {
   emptyAuthoringGraph,
@@ -50,6 +50,7 @@ import {
   type AuthoringInputEnvelope,
 } from '../../lib/node-authoring/contracts'
 import { parseAuthoringGraph } from '../../lib/node-authoring/graph-codec'
+import { registerMountedNodeWorkspace } from '../../lib/node-authoring/mounted-workspace'
 import { suggestAuthoringConnections } from '../../lib/node-authoring/compatibility'
 import { authoringExecutionSubgraph, topologicalAuthoringOrder, validateAuthoringGraph } from '../../lib/node-authoring/graph'
 import {
@@ -70,7 +71,7 @@ import CreativeArtifactSummary from '../agent/CreativeArtifactSummary'
 import { buildAuthoringOverviewGraph } from '../../lib/node-authoring/overview'
 import { buildAuthoringCreationChainGraph } from '../../lib/node-authoring/creation-chain'
 import { compareCandidateVariants } from '../../lib/node-authoring/candidate-diff'
-import { inspectAuthoringGraphFreshness, type AuthoringFreshnessMap } from '../../lib/node-authoring/freshness'
+import { inspectAuthoringGraphFreshness, staleAuthoringNodeIdsV1, type AuthoringFreshnessMap } from '../../lib/node-authoring/freshness'
 import {
   alignAuthoringNodes,
   autoLayoutAuthoringGraph,
@@ -78,16 +79,18 @@ import {
   compareAuthoringGraphs,
   copyAuthoringSubgraph,
   groupAuthoringNodes,
+  setAuthoringNodeFavorite,
 } from '../../lib/node-authoring/productivity'
+import { configureAuthoringProjectContext, readAuthoringProjectContextConfig, type AuthoringProjectContextSelection } from '../../lib/node-authoring/project-context'
 import {
   AUTHORING_OFFICIAL_TEMPLATES,
-  buildOfficialAuthoringTemplate,
+  buildOfficialAuthoringFlowForWork,
+  type AuthoringOfficialTemplateId,
 } from '../../lib/node-authoring/templates'
 import { useNodeFlowStore } from '../../stores/node-flow'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { CONTEXT_SOURCES } from '../../lib/registry/context-sources'
-import { buildRagLibrary } from '../../lib/retrieval/rag-library'
-import type { RagLibraryEntry } from '../../lib/types'
+import { bindAuthoringCharacterTargetV1, listAuthoringCharacterTargetsV1 } from '../../lib/node-authoring/bindings'
 import RagEntrySelector from '../retrieval/RagEntrySelector'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
@@ -123,21 +126,6 @@ function portPosition(node: AuthoringNodeInstance, direction: 'input' | 'output'
     y: node.y + HEADER_HEIGHT + index * PORT_HEIGHT + 16,
     screenX: (node.x + (direction === 'output' ? NODE_WIDTH : 0)) * zoom,
     screenY: (node.y + HEADER_HEIGHT + index * PORT_HEIGHT + 16) * zoom,
-  }
-}
-
-function nodeFromTemplate(template: AuthoringNodeTemplate, index: number): AuthoringNodeInstance {
-  const config = defaultConfigForTemplate(template)
-  if (template.id === 'source.project-context') {
-    config.sourceKeys = ['worldview', 'storyCore']
-    config.ragEntryKeys = []
-    config.contextBudget = 12_000
-  }
-  if (template.id === 'input.manual-text') config.text = ''
-  return {
-    id: nanoid(), templateId: template.id, templateVersion: template.version,
-    title: template.label, x: 80 + (index % 3) * 330, y: 80 + Math.floor(index / 3) * 240,
-    config, inputs: structuredClone(template.inputs), outputs: structuredClone(template.outputs),
   }
 }
 
@@ -404,34 +392,23 @@ function CharacterBindingSelector(props: {
   fieldKey: string
   onChange: (binding: AuthoringNodeInstance['binding'] | undefined) => void
 }) {
-  const [entries, setEntries] = useState<RagLibraryEntry[]>([])
+  const [characters, setCharacters] = useState<Awaited<ReturnType<typeof listAuthoringCharacterTargetsV1>>>([])
   const [loading, setLoading] = useState(true)
   const selectedDocumentId = props.node.binding?.ref?.documentId ?? ''
 
   useEffect(() => {
     let active = true
     setLoading(true)
-    void buildRagLibrary({ projectId: props.projectId, worldGroupId: props.worldGroupId })
-      .then(next => {
-        if (active) setEntries(next.filter(entry => entry.tableName === 'characters'))
-      })
+    void listAuthoringCharacterTargetsV1({ projectId: props.projectId, worldGroupId: props.worldGroupId })
+      .then(next => { if (active) setCharacters(next) })
       .catch(() => {
-        if (active) setEntries([])
+        if (active) setCharacters([])
       })
       .finally(() => {
         if (active) setLoading(false)
       })
     return () => { active = false }
   }, [props.projectId, props.worldGroupId, props.fieldKey])
-
-  const characters = useMemo(() => {
-    const seen = new Set<string>()
-    return entries.filter(entry => {
-      if (seen.has(entry.documentId)) return false
-      seen.add(entry.documentId)
-      return true
-    })
-  }, [entries])
 
   return (
     <section className="mb-4 rounded border border-amber-300/70 bg-amber-50/60 p-2">
@@ -440,12 +417,7 @@ function CharacterBindingSelector(props: {
       <select
         aria-label="绑定目标角色"
         value={selectedDocumentId}
-        onChange={event => {
-          const documentId = event.target.value
-          props.onChange(documentId
-            ? { mode: 'snapshot', ref: { documentId, fieldKey: props.fieldKey, target: 'characters' }, capturedAt: Date.now() }
-            : undefined)
-        }}
+        onChange={event => props.onChange(bindAuthoringCharacterTargetV1(props.fieldKey, event.target.value))}
         className="mt-2 w-full rounded border border-amber-300 bg-bg-base px-2 py-1.5 text-[11px] text-text-primary"
         disabled={loading}
       >
@@ -472,9 +444,8 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
   const action = authoringDomainActionBindingV1(template)
   const updateNode = (patch: Partial<AuthoringNodeInstance>) => props.onChange({ ...props.graph, nodes: props.graph.nodes.map(item => item.id === node.id ? { ...item, ...patch } : item) })
   const updateConfig = (key: string, value: unknown) => updateNode({ config: { ...node.config, [key]: value } })
-  const sourceKeys = Array.isArray(node.config.sourceKeys) ? node.config.sourceKeys.filter((item): item is string => typeof item === 'string') : []
-  const ragEntryKeys = Array.isArray(node.config.ragEntryKeys) ? node.config.ragEntryKeys.filter((item): item is string => typeof item === 'string') : []
-  const selectionMode = node.config.selectionMode === 'exact' || (node.config.selectionMode == null && sourceKeys.includes('ragSelection')) ? 'exact' : 'registered'
+  const { kind: selectionMode, sourceKeys, ragEntryKeys } = readAuthoringProjectContextConfig(node.config)
+  const setContextSelection = (selection: AuthoringProjectContextSelection) => updateNode({ config: configureAuthoringProjectContext(node.config, selection) })
   return (
     <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-bg-surface p-4">
       <fieldset disabled={props.readOnly} className="m-0 min-w-0 border-0 p-0">
@@ -485,12 +456,12 @@ function NodeInspector(props: { readOnly?: boolean; node: AuthoringNodeInstance 
       {template.writes?.target === 'characters' && template.writes.fields?.length === 1 && <CharacterBindingSelector node={node} projectId={props.projectId} worldGroupId={props.worldGroupId} fieldKey={template.writes.fields[0]} onChange={binding => updateNode({ binding })} />}
       {template.id === 'source.project-context' && <section className="mb-4 rounded border border-border bg-bg-base p-2">
         <div className="mb-2 grid grid-cols-2 rounded border border-border bg-bg-surface p-0.5 text-[10px]">
-          <button type="button" onClick={() => updateNode({ config: { ...node.config, selectionMode: 'exact', sourceKeys: ['ragSelection'] } })} className={`rounded px-2 py-1 ${selectionMode === 'exact' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>精确资料</button>
-          <button type="button" onClick={() => updateNode({ config: { ...node.config, selectionMode: 'registered', sourceKeys: sourceKeys.includes('ragSelection') ? ['worldview', 'storyCore'] : sourceKeys } })} className={`rounded px-2 py-1 ${selectionMode === 'registered' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>注册来源</button>
+          <button type="button" onClick={() => setContextSelection({ kind: 'exact', keys: ragEntryKeys })} className={`rounded px-2 py-1 ${selectionMode === 'exact' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>精确资料</button>
+          <button type="button" onClick={() => setContextSelection({ kind: 'registered', keys: sourceKeys.includes('ragSelection') ? ['worldview', 'storyCore'] : sourceKeys })} className={`rounded px-2 py-1 ${selectionMode === 'registered' ? 'bg-accent text-white' : 'text-text-muted hover:bg-bg-hover'}`}>注册来源</button>
         </div>
-        {selectionMode === 'exact' ? <RagEntrySelector projectId={props.projectId} worldGroupId={props.worldGroupId} selectedKeys={ragEntryKeys} onChange={keys => updateNode({ config: { ...node.config, selectionMode: 'exact', sourceKeys: ['ragSelection'], ragEntryKeys: keys } })} /> : <section>
+        {selectionMode === 'exact' ? <RagEntrySelector projectId={props.projectId} worldGroupId={props.worldGroupId} selectedKeys={ragEntryKeys} onChange={keys => setContextSelection({ kind: 'exact', keys })} /> : <section>
           <p className="mb-2 text-[10px] font-medium text-text-secondary">读取哪些登记来源</p>
-          <div className="max-h-48 space-y-1 overflow-y-auto">{CONTEXT_SOURCES.filter(source => source.key !== 'ragSelection').map(source => <label key={source.key} className="flex items-start gap-2 text-[10px] text-text-secondary"><input type="checkbox" checked={sourceKeys.includes(source.key)} onChange={() => updateConfig('sourceKeys', sourceKeys.includes(source.key) ? sourceKeys.filter(item => item !== source.key) : [...sourceKeys, source.key])} className="mt-0.5 accent-[var(--accent)]" /><span><span className="block">{source.label}</span><span className="block text-[9px] text-text-muted">{source.key}</span></span></label>)}</div>
+          <div className="max-h-48 space-y-1 overflow-y-auto">{CONTEXT_SOURCES.filter(source => source.key !== 'ragSelection').map(source => <label key={source.key} className="flex items-start gap-2 text-[10px] text-text-secondary"><input type="checkbox" checked={sourceKeys.includes(source.key)} onChange={() => setContextSelection({ kind: 'registered', keys: sourceKeys.includes(source.key) ? sourceKeys.filter(item => item !== source.key) : [...sourceKeys, source.key] })} className="mt-0.5 accent-[var(--accent)]" /><span><span className="block">{source.label}</span><span className="block text-[9px] text-text-muted">{source.key}</span></span></label>)}</div>
         </section>}
       </section>}
       {node.templateId === 'chapter.quality-review' && <QualityNodeActions projectId={props.projectId} worldGroupId={props.worldGroupId} node={node} inputs={props.qualityInputs} ready={props.qualityReady} />}
@@ -585,8 +556,12 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
   const [adopting, setAdopting] = useState(false)
   const adoptingRef = useRef(false)
   const dirtyRef = useRef(false)
-  const scope = activeWork?.id != null && activeWork.worldId != null
-    ? { projectId, worldId: activeWork.worldId, workId: activeWork.id } : undefined
+  const workId = activeWork?.id
+  const worldId = activeWork?.worldId
+  const scope = useMemo(() => workId != null && worldId != null ? { projectId, worldId, workId } : undefined, [projectId, worldId, workId])
+  const viewAvailability = useRef({ isRunning, saving, ready: false })
+  viewAvailability.current = { isRunning, saving,
+    ready: !loading && loadedProjectId === projectId && loadedWorkId === props.project.activeWorkId }
   const viewKey = `${projectId}:${props.project.activeWorkId}:${selectedFlowId}:${run?.id}`
   const currentRef = useRef({ draft, graph, candidates, run, selectedFlowId, scope, viewKey })
   currentRef.current = { draft, graph, candidates, run, selectedFlowId, scope, viewKey }
@@ -600,14 +575,29 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     void useNodeFlowStore.getState().load(projectId).catch(cause => setSaveError(`节点图加载失败：${String(cause)}`))
   }, [projectId, props.project.activeWorkId, props.worldGroupId])
   useEffect(() => { if (selectedFlowId == null && flows.length) setSelectedFlowId(flows[0].id!) }, [flows, selectedFlowId])
+  const selectedSavedFlow = flows.find(item => item.id === selectedFlowId)
   useEffect(() => {
     if (selectedFlowId == null) { setDraft(null); setGraph(emptyAuthoringGraph()); setSavedGraph(emptyAuthoringGraph()); return }
-    const flow = flows.find(item => item.id === selectedFlowId)
+    const flow = selectedSavedFlow
     if (!flow) return
-    try { const parsed = parseAuthoringGraph(flow.graphJson); setDraft(flow); setGraph(parsed); setSavedGraph(structuredClone(parsed)); setSelectedNodeId(null); setSelectedNodeIds([]); setDirty(false); dirtyRef.current = false; void useNodeFlowStore.getState().loadRuns(projectId, selectedFlowId) } catch (error) { toast.error(`节点图读取失败：${error instanceof Error ? error.message : String(error)}。`) }
-  // A store refresh must not replace an in-progress local graph edit.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedFlowId, projectId])
+    const current = currentRef.current.draft
+    const sameFlow = current?.id === selectedFlowId
+    if (sameFlow && (dirtyRef.current || saving || isRunning || adoptingRef.current
+      || (current.updatedAt === flow.updatedAt && current.graphJson === flow.graphJson
+        && current.name === flow.name && current.description === flow.description))) return
+    try {
+      const parsed = parseAuthoringGraph(flow.graphJson)
+      const ids = new Set(parsed.nodes.map(node => node.id))
+      setDraft(flow)
+      setGraph(parsed)
+      setSavedGraph(structuredClone(parsed))
+      setSelectedNodeId(id => sameFlow && id != null && ids.has(id) ? id : null)
+      setSelectedNodeIds(selected => sameFlow ? selected.filter(id => ids.has(id)) : [])
+      setDirty(false)
+      dirtyRef.current = false
+      if (!sameFlow) void useNodeFlowStore.getState().loadRuns(projectId, selectedFlowId)
+    } catch (error) { toast.error(`节点图读取失败：${error instanceof Error ? error.message : String(error)}。`) }
+  }, [selectedSavedFlow, selectedFlowId, projectId, saving, isRunning, toast])
   useEffect(() => { const latest = runs.find(item => item.flowId === selectedFlowId) ?? null; setRun(latest); const data = runData(latest); setSnapshots(data.snapshots); setCandidates(data.candidates) }, [runs, selectedFlowId])
   useEffect(() => {
     setFieldAdoptions(Object.fromEntries(Object.values(runData(run).candidates)
@@ -707,28 +697,38 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     pendingRevisions.current.set(key, { flow: current.draft, runId: current.run.id, nodeId, ...(patch.selectedVariantIndex == null ? previous : {}), ...patch, scope: current.scope })
     setRevisionTick(value => value + 1)
   }
-  const switchFlow = async (id: number) => {
-    if (isRunning || adoptingRef.current) { toast.error('请先停止当前运行。'); return }
-    try { await flushPendingEditsV1(); setSelectedFlowId(id) } catch (cause) { toast.error(String(cause)) }
-  }
+  const selectFlow = useCallback(async (id: number, beforeSelect?: () => Promise<void>) => {
+    if (abortRef.current || viewAvailability.current.isRunning || adoptingRef.current) throw Error('请先停止当前运行。')
+    await flushPendingEditsV1()
+    await beforeSelect?.()
+    if (abortRef.current || viewAvailability.current.isRunning || adoptingRef.current) throw Error('请先停止当前运行。')
+    setSelectedFlowId(id)
+  }, [])
+  const switchFlow = (id: number) => selectFlow(id).catch(cause => toast.error(cause instanceof Error ? cause.message : String(cause)))
+
+  useEffect(() => {
+    if (!scope) return
+    return registerMountedNodeWorkspace({
+      scope, worldGroupId: props.worldGroupId, select: selectFlow,
+      read() {
+        const { draft, selectedFlowId } = currentRef.current
+        const { ready, isRunning, saving } = viewAvailability.current
+        return { flow: draft?.id === selectedFlowId ? draft : null, ready,
+          dirty: dirtyRef.current || saving || pendingRevisions.current.size > 0,
+          busy: Boolean(abortRef.current) || isRunning || adoptingRef.current }
+      },
+    })
+  }, [scope, props.worldGroupId, selectFlow])
   const changeGraph = (next: AuthoringNodeGraph) => { if (!canAuthor || isRunning || adoptingRef.current) return; setGraph(next); setDirty(true); dirtyRef.current = true }
   const changeViewport = (next: AuthoringNodeGraph) => { if (canAuthor) changeGraph(next); else setGraph(current => ({ ...current, viewport: next.viewport })) }
   const createFlow = async () => { if (!canAuthor || abortRef.current || adoptingRef.current) return; try { await flushPendingEditsV1(); const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId); setSelectedFlowId(id) } catch (cause) { toast.error(`创建失败：${String(cause)}`) } }
-  const createOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
-    if (!canAuthor) return
-    const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)
-    if (!template || abortRef.current || adoptingRef.current) return
+  const createOfficialTemplate = async (templateId: AuthoringOfficialTemplateId) => {
+    if (!canAuthor || abortRef.current || adoptingRef.current) return
     try {
       await flushPendingEditsV1()
-      const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, {
-        name: template.name,
-        description: template.description,
-        graph: buildOfficialAuthoringTemplate(templateId, {
-          targetWordCount: activeWork && activeWork.targetWordCount >= 5_000 && activeWork.targetWordCount <= 25_000
-            ? activeWork.targetWordCount
-            : undefined,
-        }),
-      })
+      const template = buildOfficialAuthoringFlowForWork(templateId, activeWork?.targetWordCount)
+      if (!template) return
+      const id = await useNodeFlowStore.getState().createFlow(projectId, props.worldGroupId, template)
       setSelectedFlowId(id)
       toast.success(`${template.name}已创建。`)
     } catch (error) {
@@ -802,19 +802,16 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     setSelectedNodeIds([id])
     changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, lastOpenedAt: Date.now() } : node) })
   }
-  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = nodeFromTemplate(template, graph.nodes.length); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
+  const addTemplate = (template: AuthoringNodeTemplate, position?: { x: number; y: number }) => { const node = instantiateAuthoringNode(template, graph.nodes.length); if (position) { node.x = position.x; node.y = position.y } changeGraph({ ...graph, nodes: [...graph.nodes, node] }); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); return node }
   const removeNode = (id: string) => { changeGraph({ ...graph, nodes: graph.nodes.filter(node => node.id !== id), edges: graph.edges.filter(edge => edge.sourceNodeId !== id && edge.targetNodeId !== id) }); if (selectedNodeId === id) setSelectedNodeId(null); setSelectedNodeIds(current => current.filter(item => item !== id)) }
-  const toggleFavorite = (id: string) => changeGraph({ ...graph, nodes: graph.nodes.map(node => node.id === id ? { ...node, favorite: !node.favorite } : node) })
-  const applyOfficialTemplate = async (templateId: Parameters<typeof buildOfficialAuthoringTemplate>[0]) => {
+  const toggleFavorite = (id: string) => changeGraph(setAuthoringNodeFavorite(graph, id, !graph.nodes.find(node => node.id === id)?.favorite))
+  const applyOfficialTemplate = async (templateId: AuthoringOfficialTemplateId) => {
     if (!canAuthor) return
     if (isRunning || adoptingRef.current) return
     if (graph.nodes.length && !await dialog.confirm({ title: '替换当前节点图？', message: '现有节点和连线将被模板替换。已保存的作品内容与运行记录保留。', confirmText: '替换节点图', tone: 'danger' })) return
-    const nextGraph = buildOfficialAuthoringTemplate(templateId, {
-      targetWordCount: activeWork && activeWork.targetWordCount >= 5_000 && activeWork.targetWordCount <= 25_000
-        ? activeWork.targetWordCount
-        : undefined,
-    })
-    const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)!
+    const template = buildOfficialAuthoringFlowForWork(templateId, activeWork?.targetWordCount)
+    if (!template) return
+    const nextGraph = template.graph
     changeGraph(nextGraph)
     setSelectedNodeId(nextGraph.nodes[0]?.id ?? null)
     setSelectedNodeIds(nextGraph.nodes[0] ? [nextGraph.nodes[0].id] : [])
@@ -839,7 +836,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (!connection) { addTemplate(template, { x: Math.max(20, menu?.nodeX ?? 30), y: Math.max(20, menu?.nodeY ?? 30) }); setMenu(null); return }
     const anchorNode = graph.nodes.find(node => node.id === connection.nodeId)
     if (!anchorNode) return
-    const node = nodeFromTemplate(template, graph.nodes.length)
+    const node = instantiateAuthoringNode(template, graph.nodes.length)
     node.x = Math.max(20, menu?.nodeX ?? anchorNode.x + (connection.direction === 'output' ? 330 : -330))
     node.y = Math.max(20, menu?.nodeY ?? anchorNode.y)
     const anchorPort = (connection.direction === 'output' ? anchorNode.outputs : anchorNode.inputs).find(port => port.id === connection.portId)
@@ -850,7 +847,7 @@ export default function NodeAuthoringWorkspace(props: { project: Project; worldG
     if (issue) { toast.error(issue.message); return }
     changeGraph(next); setSelectedNodeId(node.id); setSelectedNodeIds([node.id]); setConnection(null); setMenu(null)
   }
-  const staleNodeIds = useMemo(() => new Set(Object.values(freshness).filter(item => candidates[item.nodeId]?.status !== 'rejected' && (item.status === 'stale' || item.status === 'never-run' || item.status === 'blocked')).map(item => item.nodeId)), [freshness, candidates])
+  const staleNodeIds = useMemo(() => staleAuthoringNodeIdsV1(freshness, candidates), [freshness, candidates])
   const graphDiff = useMemo(() => compareAuthoringGraphs(savedGraph, graph), [savedGraph, graph])
   const runGraph = async (targetNodeId?: string, mode: 'normal' | 'stale' | 'resume' = 'normal') => {
     if (!canAuthor) { toast.error('节点创作尚未开放；已保存内容可以只读查看。'); return }

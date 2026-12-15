@@ -1,3 +1,5 @@
+import { SPECIAL_NOVEL_CHAPTER_LABELS } from './volume-detector'
+
 /**
  * 大文档智能切块器。
  *
@@ -32,7 +34,9 @@ const DEFAULT_OVERLAP = 500
 // Legacy AI plan identity: keep byte-for-byte chunk semantics for frozen paid sessions.
 // A future matcher change needs versioned recovery; new novel chapters use their own matcher.
 const CHAPTER_REGEX = /^\s*第\s*[一二三四五六七八九十百千万零〇两\d０-９]+\s*[章回节卷部篇][\s\S]{0,30}$/gm
-const NOVEL_CHAPTER_REGEX = /^[^\S\r\n\u2028\u2029]*第[^\S\r\n\u2028\u2029]*[一二三四五六七八九十百千万零〇两\d０-９]+[^\S\r\n\u2028\u2029]*[章回节卷部篇][^\r\n\u2028\u2029]{0,200}$/gm
+const NUMBERED_NOVEL_HEADING = String.raw`第[^\S\r\n\u2028\u2029]*[一二三四五六七八九十百千万零〇两\d０-９]+[^\S\r\n\u2028\u2029]*[章回节卷部篇][^\r\n\u2028\u2029]{0,200}`
+const SPECIAL_NOVEL_HEADING = String.raw`(?:【(?:${SPECIAL_NOVEL_CHAPTER_LABELS})】|(?:${SPECIAL_NOVEL_CHAPTER_LABELS})(?=$|[^\S\r\n\u2028\u2029]|[：:·—-]))[^\r\n\u2028\u2029]{0,60}`
+const NOVEL_CHAPTER_REGEX = new RegExp(String.raw`^[^\S\r\n\u2028\u2029]*(?:${NUMBERED_NOVEL_HEADING}|${SPECIAL_NOVEL_HEADING})$`, 'gm')
 
 export function chunkDocument(text: string, opts: ChunkOptions = {}): ChunkPlan[] {
   const target = Math.max(5000, opts.targetChars ?? DEFAULT_TARGET)

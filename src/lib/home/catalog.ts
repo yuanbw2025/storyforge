@@ -1,5 +1,5 @@
 import { db } from '../db/schema'
-import type { Project, Work, World, AgentRunRecord } from '../types'
+import type { Project, Work, World, AgentRunRecord, WorkStatus } from '../types'
 import { effectiveWorkKind, effectiveNovelProfile } from '../workspace/work-kind'
 import { readWorkLibraryProjectionV1, switchActiveWork } from '../workspace/works'
 import { isShareableWorld } from '../world-engine/world-identity'
@@ -9,6 +9,16 @@ import { useProjectStore } from '../../stores/project'
 
 export type HomeWork = {work: Work; project: Project; world: World}
 export const workLabel = (w: Work) => w.kind === 'novel' ? effectiveNovelProfile(w) === 'short' ? '短篇' : '长篇' : ({screenplay:'剧本',comic:'漫画','motion-drama':'漫剧素材',avg:'AVG',ttrpg:'跑团','ai-town':'AI 小镇','character-interaction':'角色聊天'}[w.kind])
+
+export function matchesHomeLibraryWork(work: Work, query = '', status?: WorkStatus | 'all') {
+  return (!status || status === 'all' || work.status === status) &&
+    `${work.title} ${work.description ?? ''}`.toLowerCase().includes(query.toLowerCase())
+}
+
+export function matchesLocalWorldLibrary(world: Pick<World, 'name' | 'code' | 'description'>, query = '') {
+  return `${world.name} ${world.code} ${world.description ?? ''}`.toLowerCase().includes(query.toLowerCase())
+}
+
 export function workPath(row: HomeWork, module = 'info'): string {
  const {work:w,project:p}=row
  if(w.kind==='comic')return `/comic/${module==='versions'?'versions':'source'}?work=${w.id}`
@@ -23,11 +33,12 @@ export function workPath(row: HomeWork, module = 'info'): string {
  if(w.kind==='novel')return `/workspace/${p.id}?module=${module==='versions'?'version-history':module}`
  return `/home/detail?work=${w.id}`
 }
-export async function openHomeWork(row: HomeWork): Promise<void> {
+export async function openHomeWork(row: HomeWork, assertCommitAuthority?: Parameters<typeof switchActiveWork>[2],
+ boundary?: Parameters<typeof switchActiveWork>[3]): Promise<void> {
  await flushPendingEditsV1()
  const current=await db.works.get(row.work.id!)
  if(!current||current.code!==row.work.code||current.projectId!==row.project.id||current.worldId!==row.world.id)throw new Error('作品已经变化或被移除，请刷新后重试。')
- await switchActiveWork(current.projectId,current.id!)
+ await switchActiveWork(current.projectId,current.id!,assertCommitAuthority,boundary)
  await useProjectStore.getState().loadProjects()
 }
 export async function readHomeCatalog(){
@@ -37,6 +48,13 @@ export async function readHomeCatalog(){
  return {projects,rows,works:rows.filter(r=>r.project.workspacePurpose==='independent-work'),worlds:worlds.filter(w=>isShareableWorld(w)&&projects.some(p=>p.id===w.projectId&&p.activeWorldId===w.id)).sort((a,b)=>b.updatedAt-a.updatedAt)}
 }
 export const RUN_LABELS:Record<string,string>={planned:'待开始',running:'进行中',awaiting_confirmation:'待确认',verifying:'校验中',completed:'已完成',paused:'已暂停',recovering:'恢复中',failed:'失败',cancelled:'已取消',recovery_required:'需要恢复'}
+export function matchesHomeTaskFilter(run: AgentRunRecord, filter: string) {
+  if (filter === 'all') return true
+  if (filter === 'attention') return ['awaiting_confirmation', 'paused', 'failed', 'recovery_required'].includes(run.status)
+  if (filter === 'running') return ['planned', 'running', 'verifying', 'recovering'].includes(run.status)
+  return ['completed', 'cancelled'].includes(run.status)
+}
+
 export function runSummary(run:AgentRunRecord){
  try{const contract=JSON.parse(run.contractJson);return {title:typeof contract.objective==='string'?contract.objective:'创作任务',contract}}catch{return {title:'运行记录损坏',contract:null}}
 }

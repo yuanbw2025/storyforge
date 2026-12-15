@@ -34,8 +34,8 @@ export function avgNativePackage() {
 
 /** Controlled preparation of a real AVG Work/start/author receipt closure.
  * The final Preview freeze is fixture-only, not a claim of a live new planner. */
-export async function seedAvgNativePreview(systemPlan: AvgSystemPlan = avgSystemFixture(), media: Array<{ asset: FrozenRuntimeMediaAssetV2; data: ArrayBuffer }> = [], reading?: unknown, extraCues: AvgPresentationCue[] = []) {
-  const s = await seedAvgAuthorSystem()
+export async function seedAvgNativePreview(systemPlan: AvgSystemPlan = avgSystemFixture(), media: Array<{ asset: FrozenRuntimeMediaAssetV2; data: ArrayBuffer }> = [], reading?: unknown, extraCues: AvgPresentationCue[] = [], sourceReleaseId?: number) {
+  const s = await seedAvgAuthorSystem(false, sourceReleaseId)
   const rule = s.plan.tasks[0]
   const tasks = [rule, ...avgNativeScripts(systemPlan).map(script => ({ ...rule, taskKey: `script.${script.sceneKey}`, lane: 'content' as const,
     kind: 'avg-author-scene-script', outputArtifactKeys: [`avg.content.scene-script.${script.sceneKey}`],

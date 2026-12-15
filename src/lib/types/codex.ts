@@ -12,6 +12,26 @@ import type { RagDocumentMetadata } from './rag-library'
 /** 词条所属领域 */
 export type CodexDomain = 'natural' | 'humanity' | 'origin'
 
+export type CodexRunOperationEffectV1 =
+  | { kind: 'candidate'; candidateHash: string }
+  | { kind: 'draft'; candidateHash: string; draftHash: string }
+  | { kind: 'cancelled'; candidateHash: string | null; draftHash: string | null }
+  | { kind: 'adopted'; candidateHash: string; draftHash: string | null; adoptionHash: string; receiptHash: string; written: number }
+
+/** Short-lived local proof of an externally approved native Run action. */
+export interface CodexRunOperationReceiptV1 {
+  operationId: string
+  scopeKey: string
+  projectId: number
+  worldId: number
+  workId: number
+  runId: number
+  eventSequence: number
+  lastSequence: number
+  effect: CodexRunOperationEffectV1
+  expiresAt: number
+}
+
 export const CODEX_DOMAIN_LABELS: Record<CodexDomain, string> = {
   natural: '自然环境',
   humanity: '人文环境',

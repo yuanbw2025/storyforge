@@ -7,6 +7,7 @@ import { readOwnedRows } from '../workspace/scope'
 import {
   formatStyleCalibrationFeedback,
   formatStyleFewShotPairs,
+  isStyleLearningChapter,
   parseStyleCalibrationFeedback,
   parseStyleRevisionPairs,
 } from './style-learning'
@@ -15,7 +16,6 @@ export const STYLE_LEARNING_MAX_CHAPTERS_V1 = 6
 export const STYLE_LEARNING_CHAPTER_CHARS_V1 = 2_500
 export const STYLE_LEARNING_CONTEXT_LABEL_V1 = '文风学习正式输入基线'
 
-const ELIGIBLE_STATUSES = new Set(['revised', 'polished', 'final'])
 const REQUIRED_HEADINGS = ['用词习惯', '句式与节奏', '对话风格', '描写与画面', '标志性表达', '倾向与禁忌'] as const
 
 export interface StyleLearningChapterSnapshotV1 {
@@ -155,7 +155,7 @@ export async function readStyleLearningBaselineV1(input: {
   const byId = new Map(chapters.flatMap(chapter => chapter.id == null ? [] : [[chapter.id, chapter] as const]))
   const selected = selectedChapterIds.map(id => {
     const chapter = byId.get(id)
-    if (!chapter || !ELIGIBLE_STATUSES.has(chapter.status) || !chapter.content.trim()) {
+    if (!chapter || !isStyleLearningChapter(chapter)) {
       throw new Error('文风学习章节不存在、不属于当前 Work、状态不合格或正文为空。')
     }
     return chapterSnapshot(chapter as Chapter & { id: number })

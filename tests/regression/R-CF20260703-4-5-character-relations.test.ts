@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
+import { selectRelationshipGraphRowsV1 } from '../../src/lib/relations/relationship-graph'
 import {
   buildRelationshipFieldPatches,
   syncRelationToCharacterFields,
@@ -76,16 +77,27 @@ describe('CF-20260703-4/5 · 角色关系保存反馈与角色词条同步', () 
     await db.open()
   })
 
-  it('关系图由父组件传入当前项目角色/关系，不直接读取全局 store', () => {
+  it('关系图由父组件传入当前项目角色/关系，不直接读取全局 store', async () => {
     expect(graphSource).toContain('characters: Character[]')
     expect(graphSource).toContain('relations: CharacterRelation[]')
     expect(graphSource).not.toContain('useCharacterStore')
     expect(graphSource).not.toContain('useCharacterRelationStore')
 
-    expect(panelSource).toContain('c.projectId === projectId')
-    expect(panelSource).toContain('c.isCrossWorld || (c.homeWorldGroupId ?? null) === worldGroupId')
-    expect(panelSource).toContain('relations.filter((r) => r.projectId === projectId)')
+    expect(panelSource).toContain('selectRelationshipGraphRowsV1(projectId, worldGroupId, characters, relations)')
     expect(panelSource).toContain('<RelationGraph characters={projectCharacters} relations={validProjectRelations}')
+
+    const projectId = await createProject()
+    const otherProjectId = await createProject('其他作品')
+    const local = { ...await createCharacter(projectId, '本组角色'), homeWorldGroupId: 1 }
+    const otherGroup = { ...await createCharacter(projectId, '别组角色'), homeWorldGroupId: 2 }
+    const crossGroup = { ...await createCharacter(projectId, '跨组角色'), homeWorldGroupId: 2, isCrossWorld: true }
+    const outsider = { ...await createCharacter(otherProjectId, '其他作品的跨组角色'), isCrossWorld: true }
+    const visible = relation(projectId, local.id!, crossGroup.id!)
+    const hidden = relation(projectId, local.id!, otherGroup.id!)
+    const foreign = relation(otherProjectId, local.id!, crossGroup.id!)
+    const missing = relation(projectId, local.id!, outsider.id!)
+    expect(selectRelationshipGraphRowsV1(projectId, 1, [local, otherGroup, crossGroup, outsider], [visible, hidden, foreign, missing]))
+      .toEqual({ characters: [local, crossGroup], relationCount: 3, relations: [visible] })
   })
 
   it('只在受治理采纳 AI 关系后同步角色词条，手动占位关系不会污染人物关系描述', () => {

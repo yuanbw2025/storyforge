@@ -1,7 +1,7 @@
 import Dexie from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { usePromptStore } from '../../stores/prompt'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
 import { appendSimplifiedChineseOutputConstraint, appendUserConstraint } from '../ai/adapters/prompt-guards'
 import { renderPrompt } from '../ai/prompt-engine'
 import { db } from '../db/schema'
@@ -115,6 +115,7 @@ export interface PreparedCharacterRevisionCopilotV1 {
   contextEvidence: AgentContextEvidence
   snapshot: CharacterRevisionCopilotSnapshotV1
   label: string
+  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
 }
 
 interface CharacterRevisionCopilotDependenciesV1 {
@@ -475,6 +476,16 @@ async function readSnapshot(input: {
   }
 }
 
+export async function captureCharacterRevisionSourceV1(scope: WorkspaceScope, request: CharacterRevisionTaskInputV1) {
+  return (await readSnapshot({ projectId: scope.projectId, scope, request })).snapshot
+}
+
+export async function assertCharacterRevisionCandidateSourceV1(scope: WorkspaceScope, worldGroupId: number | null, original: CharacterRevisionCopilotSnapshotV1) {
+  const current = await captureCharacterRevisionSourceV1(scope, original.request)
+  if (current.serialized !== original.serialized || (original.recoveryEvidenceHash
+    && await recoveryEvidenceHash(scope, worldGroupId, current.revision) !== original.recoveryEvidenceHash)) throw new CharacterRevisionCopilotStaleError()
+}
+
 function buildMessages(input: CharacterRevisionCopilotInputV1): ChatMessage[] {
   const template = usePromptStore.getState().getActive('plot.character-revision')
   const rendered = renderPrompt(template, { revisionContext: input.assembled.text }).messages
@@ -773,7 +784,9 @@ export async function prepareCharacterRevisionCopilotV1(
     generationOverrides: input.generationOverrides,
     signal: input.signal,
   }
-  const node = createCharacterRevisionCopilotNodeV1(nodeInput, dependencies)
+  const runRaw: PreparedCharacterRevisionCopilotV1['runRaw'] = dependencies.runAI
+    ?? ((messages, result) => runCharacterRevisionModelV1(nodeInput, messages, result))
+  const node = createCharacterRevisionCopilotNodeV1(nodeInput, { ...dependencies, runAI: runRaw })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
@@ -782,17 +795,12 @@ export async function prepareCharacterRevisionCopilotV1(
     contextEvidence,
     snapshot: after.snapshot,
     label: '角色变更影响与未来大纲修订',
+    runRaw,
   }
 }
 
-export function createCharacterRevisionCopilotNodeV1(
-  input: CharacterRevisionCopilotInputV1,
-  dependencies: CharacterRevisionCopilotDependenciesV1 = {},
-): PreparedCharacterRevisionCopilotV1['node'] {
-  const readCurrent = dependencies.readCurrent ?? (async () => (
-    await readSnapshot({ projectId: input.projectId, scope: input.scope, request: input.snapshot.request })
-  ).snapshot)
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
+function runCharacterRevisionModelV1(input: CharacterRevisionCopilotInputV1, messages: ChatMessage[], result?: ChatResult) {
+  return chat(messages, input.config, {
     category: input.routingCategory,
     projectId: input.projectId,
     // B20a: only an explicit author limit caps the wire output; without one,
@@ -805,21 +813,23 @@ export function createCharacterRevisionCopilotNodeV1(
       temperature: input.generationOverrides?.temperature ?? 0.25,
     },
     contextOverflowPolicy: 'reject',
-  }, input.signal))
+  }, input.signal, result)
+}
+
+export function createCharacterRevisionCopilotNodeV1(
+  input: CharacterRevisionCopilotInputV1,
+  dependencies: CharacterRevisionCopilotDependenciesV1 = {},
+): PreparedCharacterRevisionCopilotV1['node'] {
+  const readCurrent = dependencies.readCurrent ?? (async () => (
+    await readSnapshot({ projectId: input.projectId, scope: input.scope, request: input.snapshot.request })
+  ).snapshot)
+  const runAI = dependencies.runAI ?? (messages => runCharacterRevisionModelV1(input, messages))
   return {
     id: `agent.outline.character-revision:${input.projectId}:${input.snapshot.serialized.length}`,
     kind: 'outline.character-revision',
     editableInput: true,
     assembleInput: buildMessages,
-    run: async messages => ({
-      version: 1,
-      plan: parseCharacterRevisionPlanDraftV1(
-        await runAI(messages),
-        input.snapshot.revision,
-        input.snapshot.request,
-      ),
-      decision: null,
-    }),
+    run: async messages => parseCharacterRevisionModelReplyV1(await runAI(messages), input.snapshot),
     gate: output => {
       const issues = candidateIssues(output)
       return { status: issues.length ? 'blocked' : 'pass', issues }
@@ -836,4 +846,8 @@ export function createCharacterRevisionCopilotNodeV1(
       })
     },
   }
+}
+
+export function parseCharacterRevisionModelReplyV1(raw: string, snapshot: CharacterRevisionCopilotSnapshotV1): CharacterRevisionCandidateV1 {
+  return { version: 1, plan: parseCharacterRevisionPlanDraftV1(raw, snapshot.revision, snapshot.request), decision: null }
 }

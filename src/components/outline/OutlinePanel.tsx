@@ -585,6 +585,8 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
     {authorCommandError && <div role="alert" className="mb-2 p-2 text-sm text-error border border-error/30 rounded">大纲操作未完成：{authorCommandError}。请核对当前内容后重试。</div>}
     <fieldset className="contents" disabled={authorCommandPending}>
     <PanelLayout
+      project={project}
+      layoutKind="outline"
       mobileStack
       sidebar={sidebarContent}
       sidebarTitle="📖 大纲"

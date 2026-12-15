@@ -721,14 +721,20 @@ export async function readPendingDetailedOutlineNodeIdsV1(scope: WorkspaceScope)
 export async function readLatestDetailedOutlineGenerationCandidateV1(input: {
   scope: WorkspaceScope
   outlineNodeId: number
+  recover?: boolean
 }): Promise<{ candidate: DetailedOutlineGenerationCandidateV1; event: AgentEvent & { id: number }; snapshot: AgentRunSnapshotV1 } | null> {
-  const candidates = await readPendingDetailedOutlineCandidatesV1({ ...input, recover: true })
+  const candidates = await readPendingDetailedOutlineCandidatesV1({ ...input, recover: input.recover ?? true })
   const latest = candidates.sort((left, right) => (right.event.sequence ?? 0) - (left.event.sequence ?? 0))[0]
   if (!latest) return null
   return {
     ...latest,
     snapshot: await readAgentRunV1(input.scope, latest.candidate.durable.runId),
   }
+}
+
+interface DetailedOutlineDecisionProof {
+  assertCommitAuthority: () => Promise<void>
+  recordDecision: (result: AgentRunSnapshotV1, postStateHash: string) => Promise<void>
 }
 
 export async function recoverDetailedOutlineGenerationCandidateV1(input: {
@@ -752,11 +758,16 @@ export async function rejectDetailedOutlineGenerationCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   candidate: DetailedOutlineGenerationCandidateV1
+  proof?: DetailedOutlineDecisionProof
 }): Promise<AgentRunSnapshotV1> {
-  return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(input.proof ? [db.snapshots] : [])), async () => {
     let snapshot = await readAgentRunV1(input.scope, input.runId)
     assertDetailedOutlineGenerationExecutionBindingV1(snapshot)
+    await input.proof?.assertCommitAuthority()
     const step = snapshot.projection.steps[DETAILED_OUTLINE_GENERATION_STEP_ID_V1]
+    if (input.proof && (step?.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash)) {
+      throw new Error('细纲候选已变化，不能拒绝旧候选。')
+    }
     if (!(step?.status === 'failed' && step.confirmation === 'reject')) {
       if (!step || step.status !== 'awaiting_confirmation') throw new Error('细纲候选当前不等待作者确认。')
       snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
@@ -766,7 +777,9 @@ export async function rejectDetailedOutlineGenerationCandidateV1(input: {
       })
     }
     if (['completed', 'failed', 'cancelled', 'recovery_required'].includes(snapshot.projection.state)) return snapshot
-    return append(input.scope, snapshot, 'run.failed', { code: 'author_rejected', retryable: false })
+    const final = await append(input.scope, snapshot, 'run.failed', { code: 'author_rejected', retryable: false })
+    await input.proof?.recordDecision(final, final.run.projectionHash)
+    return final
   })
 }
 
@@ -780,6 +793,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
   currentSourceSummaryHash: () => Promise<string>
   currentContextManifestHash?: () => Promise<string>
   postStateMatches?: (postState: unknown) => boolean
+  proof?: DetailedOutlineDecisionProof
 }): Promise<DetailedOutlineGenerationAdoptionResultV1> {
   input = { ...input, scope: { ...input.scope }, candidate: structuredClone(input.candidate) }
   const adoptionRevision = await captureWorkspaceContentRevisionV1({
@@ -901,10 +915,11 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
     agentRunScopeTransactionTablesV1(input.runId,
       ...adoptionTransactionTablesV1('detailedOutlines'),
       ...contentRevisionTableSpecsV1().map(spec => spec.table),
-      db.agentRuns, db.agentRunEvents,
+      db.agentRuns, db.agentRunEvents, ...(input.proof ? [db.snapshots] : []),
     ),
     async () => {
       snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+      await input.proof?.assertCommitAuthority()
       if (snapshot.projection.lastSequence !== preflightSequence) {
         throw new Error('细纲 Run 已推进，请重新读取原候选后确认。')
       }
@@ -991,6 +1006,7 @@ export async function commitDetailedOutlineGenerationAdoptionV1(input: {
       snapshot = await appendAdoptionInTransaction(input.scope, snapshot, 'verification.accepted', {
         receiptHash: receipt.receiptHash,
       })
+      await input.proof?.recordDecision(snapshot, postStateHash)
       return { snapshot, receiptHash: receipt.receiptHash, postStateHash }
     },
   ))

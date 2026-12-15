@@ -35,6 +35,16 @@ function ensureActive(signal: AbortSignal): void {
   if (signal.aborted) throw abortError()
 }
 
+async function withLabAbort<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
+  let rejectAbort: (reason: DOMException) => void = () => {}
+  const cancelled = new Promise<never>((_resolve, reject) => { rejectAbort = reject })
+  const aborted = () => rejectAbort(abortError())
+  signal.addEventListener('abort', aborted, { once: true })
+  if (signal.aborted) aborted()
+  try { return await Promise.race([operation, cancelled]) }
+  finally { signal.removeEventListener('abort', aborted) }
+}
+
 function waitWithSignal(durationMs: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     ensureActive(signal)
@@ -148,9 +158,12 @@ async function readBrowserHeapBytes(): Promise<number> {
 function nextPaint(signal: AbortSignal): Promise<number> {
   return new Promise((resolve, reject) => {
     ensureActive(signal)
-    const aborted = () => reject(abortError())
+    const aborted = () => {
+      cancelAnimationFrame(frame)
+      reject(abortError())
+    }
     signal.addEventListener('abort', aborted, { once: true })
-    requestAnimationFrame(timestamp => {
+    const frame = requestAnimationFrame(timestamp => {
       signal.removeEventListener('abort', aborted)
       if (signal.aborted) reject(abortError())
       else resolve(timestamp)
@@ -166,7 +179,7 @@ function browserName(userAgent: string): string {
   return 'browser'
 }
 
-export async function runInAppBrowserPerformanceLabV1(input: {
+interface InAppBrowserPerformanceLabInputV1 {
   scope: WorkspaceScope
   productBuildId: number
   host: HTMLElement
@@ -174,7 +187,25 @@ export async function runInAppBrowserPerformanceLabV1(input: {
   onProgress?: (progress: InAppBrowserPerformanceLabProgressV1) => void
   /** Test/smoke override. Commercial UI always omits this and runs the policy duration. */
   durationMs?: number
-}): Promise<ProductBrowserPerformanceMeasurementV1> {
+}
+
+export class ProductBrowserPerformanceLabBusy extends Error {
+  constructor() {
+    super('此 Build 已在另一个窗口进行浏览器性能验收')
+  }
+}
+
+export async function runInAppBrowserPerformanceLabV1(input: InAppBrowserPerformanceLabInputV1): Promise<ProductBrowserPerformanceMeasurementV1> {
+  ensureActive(input.signal)
+  if (!navigator.locks) return measureInAppBrowserPerformance(input)
+  const lock = `storyforge-browser-performance:${input.scope.projectId}:${input.productBuildId}`
+  return navigator.locks.request(lock, { ifAvailable: true }, async acquired => {
+    if (!acquired) throw new ProductBrowserPerformanceLabBusy()
+    return measureInAppBrowserPerformance(input)
+  })
+}
+
+async function measureInAppBrowserPerformance(input: InAppBrowserPerformanceLabInputV1): Promise<ProductBrowserPerformanceMeasurementV1> {
   ensureActive(input.signal)
   const durationMs = input.durationMs ?? PRODUCT_BROWSER_PERFORMANCE_POLICY_V1.minimumLongRunDurationMs
   const scope = await resolveScope({ scope: input.scope })
@@ -212,9 +243,13 @@ export async function runInAppBrowserPerformanceLabV1(input: {
     phase: 'preparing', elapsedMs: 0, durationMs, sceneSamples: 0, inputSamples: 0,
     memorySamples: 0, latestSceneLatencyMs: null, latestInputLatencyMs: null, latestHeapBytes: null,
   })
-  const catalog = await resolver.preload({ assetKeys, maximumBytes })
-  if (catalog.failures.length) {
+  const catalog = await withLabAbort(resolver.preload({ assetKeys, maximumBytes }), input.signal).catch(error => {
     resolver.dispose()
+    throw error
+  })
+  if (input.signal.aborted || catalog.failures.length) {
+    resolver.dispose()
+    ensureActive(input.signal)
     throw new Error(`[product-browser-performance-lab] 媒资预加载失败:${catalog.failures
       .map(row => `${row.assetKey}:${row.reason}`).join(',')}`)
   }
@@ -259,7 +294,7 @@ export async function runInAppBrowserPerformanceLabV1(input: {
   surface.appendChild(visual)
   input.host.replaceChildren(surface)
   try {
-    await Promise.all(images.map(image => image.decode().catch(() => undefined)))
+    await withLabAbort(Promise.all(images.map(image => image.decode().catch(() => undefined))), input.signal)
     renderScene()
     const measureTransition = async () => {
       ensureActive(input.signal)

@@ -124,14 +124,14 @@ import type {
   WorldRulesProfile,
   Worldview,
 } from '../types'
-import type { AIUsageEntry } from '../ai/usage-log'
+import type { AIUsageClearReceiptV1, AIUsageEntry } from '../ai/usage-log'
 import type { KnowledgeLedgerEntry } from '../types/knowledge-ledger'
 import type { NarrativeSummaryNode } from '../types/narrative-summary'
 import type { RetrievalChunk } from '../types/retrieval-chunk'
 import type { TemporalFact } from '../types/temporal-fact'
 
 export const STORYFORGE_DATABASE_NAME = 'storyforge-core'
-export const STORYFORGE_SCHEMA_VERSION = 16
+export const STORYFORGE_SCHEMA_VERSION = 22
 
 /** The hard-cutover baseline released before independent creation releases. */
 export const STORYFORGE_STORES_V1 = {
@@ -338,13 +338,49 @@ export const STORYFORGE_STORES_V15 = {
   workCoverResponseBuffers: '++id, projectId, worldId, workId, &runId, &dispatchKey, draftId, assetId, state, updatedAt',
 } as const satisfies Record<string, string>
 
-export const STORYFORGE_STORES = {
+export const STORYFORGE_STORES_V16 = {
   ...STORYFORGE_STORES_V15,
   workCoverAssets: STORYFORGE_STORES_V15.workCoverAssets + ', materializationRunId',
   workCoverAdoptions: STORYFORGE_STORES_V15.workCoverAdoptions + ', materializationRunId',
 } as const satisfies Record<string, string>
 
+export const STORYFORGE_STORES_V17 = {
+  ...STORYFORGE_STORES_V16,
+  workspaceDeletionReceipts: '++id, &operationId, expiresAt',
+} as const satisfies Record<string, string>
+
+export const STORYFORGE_STORES_V18 = {
+  ...STORYFORGE_STORES_V17,
+  worldWorkSelectionReceipts: '++id, &operationId, expiresAt',
+} as const satisfies Record<string, string>
+
+export const STORYFORGE_STORES_V19 = {
+  ...STORYFORGE_STORES_V18,
+  extensionScopeActionReceipts: '++id, &operationId, expiresAt',
+} as const satisfies Record<string, string>
+
+export const STORYFORGE_STORES_V20 = {
+  ...STORYFORGE_STORES_V19,
+  codexRunOperationReceipts: '&operationId, expiresAt',
+} as const satisfies Record<string, string>
+
+export const STORYFORGE_STORES_V21 = {
+  ...STORYFORGE_STORES_V20,
+  usageClearReceipts: '&operationId, expiresAt',
+} as const satisfies Record<string, string>
+
+export const STORYFORGE_STORES = {
+  ...STORYFORGE_STORES_V21,
+  workNoteOperationReceipts: '&operationId, expiresAt',
+} as const satisfies Record<string, string>
+
 export class StoryForgeDB extends Dexie {
+  workspaceDeletionReceipts!: Table<import('../types/project').WorkspaceDeletionReceiptV1, number>
+  worldWorkSelectionReceipts!: Table<import('../types/project').NativeWorkSelectionReceiptV1, number>
+  extensionScopeActionReceipts!: Table<import('../extensions/types').ExtensionScopeActionReceiptV1, number>
+  codexRunOperationReceipts!: Table<import('../types/codex').CodexRunOperationReceiptV1, string>
+  usageClearReceipts!: Table<AIUsageClearReceiptV1, string>
+  workNoteOperationReceipts!: Table<import('../storyforge-mcp/work-edit-receipts').WorkEditOperationReceiptV1, string>
   workCoverDrafts!: Table<WorkCoverDraftV1, number>
   workCoverAssets!: Table<WorkCoverAssetV1, number>
   workCoverAdoptions!: Table<WorkCoverAdoptionV1, number>
@@ -500,6 +536,12 @@ export class StoryForgeDB extends Dexie {
     this.version(13).stores(STORYFORGE_STORES_V13)
     this.version(14).stores(STORYFORGE_STORES_V14)
     this.version(15).stores(STORYFORGE_STORES_V15)
+    this.version(16).stores(STORYFORGE_STORES_V16)
+    this.version(17).stores(STORYFORGE_STORES_V17)
+    this.version(18).stores(STORYFORGE_STORES_V18)
+    this.version(19).stores(STORYFORGE_STORES_V19)
+    this.version(20).stores(STORYFORGE_STORES_V20)
+    this.version(21).stores(STORYFORGE_STORES_V21)
     this.version(STORYFORGE_SCHEMA_VERSION).stores(STORYFORGE_STORES)
   }
 }

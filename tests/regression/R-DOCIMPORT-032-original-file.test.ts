@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { Blob as NativeBlob } from 'node:buffer'
+import { Blob as NativeBlob, File as NativeFile } from 'node:buffer'
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 vi.hoisted(() => {
   const values = new Map<string, string>()
@@ -43,4 +44,34 @@ it('refuses another owner, mismatched file binding, missing file and a deleted s
   await useImportSessionStore.getState().deleteSession(f.id)
   expect(await db.importFiles.get(f.id)).toBeUndefined()
   await expect(readOwnedImportOriginalV1({ scope: f.scope, sessionId: f.id })).rejects.toThrow('不属于')
+})
+
+it('commits an approved original and its native session atomically, and rejects changed bytes with the same text identity', async () => {
+  const f = await seedCurrentWorkspace('原件和会话原子归档')
+  const text = '原始字节同时冻结。'
+  const file = new NativeFile(['\uFEFF', text], 'source.txt')
+  const originalSha256 = createHash('sha256').update(Buffer.from(await file.arrayBuffer())).digest('hex')
+  const input = {
+    projectId: f.scope.projectId, targetScope: f.scope, admissionUid: '7b775788-a3dd-4344-90ad-1579db16f616',
+    filename: file.name, fileHash: quickHash(text), totalChars: text.length, totalChunks: 1, chunkSize: text.length,
+    chunks: [{ index: 0, startChar: 0, endChar: text.length, charCount: text.length, status: 'pending' as const,
+      attempts: 0, sourceTextHash: await hashImportChunkTextV1(text) }],
+    merged: {}, rollingContext: '', importTarget: 'reference' as const, status: 'pending' as const, originalSha256,
+  }
+  const store = useImportSessionStore.getState()
+  const original = file as unknown as File
+  await expect(store.create(input, { original, assertCommitAuthority: async () => {
+    expect(await db.importSessions.count()).toBe(1)
+    expect(await db.importFiles.count()).toBe(1)
+    throw new Error('revoked at commit')
+  } })).rejects.toThrow('revoked at commit')
+  expect(await db.importSessions.count()).toBe(0)
+  expect(await db.importFiles.count()).toBe(0)
+  const sessionId = await store.create(input, { original, assertCommitAuthority: async () => {} })
+  const changed = new NativeBlob([text]) as unknown as Blob
+  await expect(store.saveBlob(sessionId, file.name, changed, input.fileHash)).rejects.toThrow('不一致')
+  const committed = await readOwnedImportOriginalV1({ scope: f.scope, sessionId })
+  expect(Buffer.from(await committed.blob.arrayBuffer())).toEqual(Buffer.from(await file.arrayBuffer()))
+  await db.importFiles.update(sessionId, { blob: changed, fileSize: changed.size })
+  await expect(readOwnedImportOriginalV1({ scope: f.scope, sessionId })).rejects.toThrow('字节已变化')
 })

@@ -1404,6 +1404,14 @@ async function readWorldview(projectId: number, worldGroupId?: number | null, sc
   return rows.find(w => (w.worldGroupId ?? null) === worldGroupId) ?? null
 }
 
+function formatConceptMapWorldview(wv: Worldview | null) {
+  if (!wv) return ''
+  const parts = [wv.worldOrigin && `【世界来源】${wv.worldOrigin}`, wv.worldStructure && `【世界结构】${wv.worldStructure}`,
+    wv.continentLayout && `【地貌分布】${wv.continentLayout}`, wv.mountainsRivers && `【山川水系】${wv.mountainsRivers}`,
+    wv.climateByRegion && `【气候环境】${wv.climateByRegion}`, wv.regionDimensions && `【重镇分布】${wv.regionDimensions}`].filter(Boolean)
+  return parts.length ? `\n\n=== 世界观已有设定（请保持一致）===\n${parts.join('\n')}` : ''
+}
+
 async function readGeographyContext(projectId: number, worldGroupId?: number | null, scope?: WorkspaceScope): Promise<string> {
   const resolved = scope ?? await resolveScope({ projectId })
   const rows = await readOwnedRows<Geography>(resolved, 'geographies', { owner: 'world' })
@@ -3772,7 +3780,10 @@ export const CONTEXT_SOURCES: ContextSource[] = [
     budgetTokens: 8000, // 放宽:容下完整世界观设定,超大才软截断(并配合总窗口软裁)
     requiresWorldGroupId: true,
     ownerFrom: 'world',
-    read: async input => formatWorldviewBlock(await readWorldview(input.projectId, input.worldGroupId, input.worldHistoryScope ?? input.scope)),
+    read: async input => {
+      const worldview = await readWorldview(input.projectId, input.worldGroupId, input.worldHistoryScope ?? input.scope)
+      return input.worldviewProjection === 'geography-concept-map' ? formatConceptMapWorldview(worldview) : formatWorldviewBlock(worldview)
+    },
   },
   {
     key: 'geography',

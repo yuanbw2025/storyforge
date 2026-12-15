@@ -20,7 +20,11 @@ import { applyStoryForgeTheme, resolveStoryForgeTheme } from './lib/theme-bootst
 import { registerStoryForgeServiceWorker } from './lib/pwa/register-service-worker'
 import { installRuntimeDiagnostics, recordRuntimeDiagnosticError } from './lib/diagnostics/runtime-errors'
 import FailureFeedbackPanel from './components/shared/FailureFeedbackPanel'
+import { canConnectStoryForgeMcp, canPairRemoteStoryForgeMcp } from './lib/storyforge-mcp/channel'
+import StoryForgeRemoteMcpHost from './components/settings/StoryForgeRemoteMcpHost'
 import './index.css'
+
+const StoryForgeMcpProvider = React.lazy(() => import('./components/settings/StoryForgeMcp'))
 
 // 从当前主题闭集恢复；未知值回到默认主题。
 applyStoryForgeTheme(resolveStoryForgeTheme(localStorage.getItem('storyforge-theme')))
@@ -48,6 +52,12 @@ async function requestPersistentStorage() {
 }
 
 async function bootstrap() {
+  if (window.storyforgeClient?.onRestartPreparation) {
+    const { McpAuthorWindow } = await import('./lib/storyforge-mcp/author-window')
+    const restartWindow = new McpAuthorWindow()
+    const unsubscribe = restartWindow.listenForDesktopRestart()
+    import.meta.hot?.dispose(() => { unsubscribe(); restartWindow.close() })
+  }
   if (window.storyforgeClient?.http) {
     const { installDesktopFetch } = await import('./lib/platform/desktop-fetch')
     installDesktopFetch()
@@ -98,7 +108,12 @@ async function bootstrap() {
         <ErrorBoundary>
           <BrowserRouter basename="/storyforge/">
             <ToastProvider>
-              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate><App /><ClientUpdatePanel notice /><FeedbackInbox monitor /></ClientAccountGate>}
+              {IS_SHOWCASE ? <ShowcaseShell><App /></ShowcaseShell> : <ClientAccountGate mcpLogin={canConnectStoryForgeMcp()} mcpRemoteLogin={canPairRemoteStoryForgeMcp()}>
+                {canConnectStoryForgeMcp()
+                  ? <React.Suspense fallback={null}><StoryForgeMcpProvider><App /></StoryForgeMcpProvider></React.Suspense>
+                  : canPairRemoteStoryForgeMcp() ? <StoryForgeRemoteMcpHost><App /></StoryForgeRemoteMcpHost> : <App />}
+                <ClientUpdatePanel notice /><FeedbackInbox monitor />
+              </ClientAccountGate>}
             </ToastProvider>
           </BrowserRouter>
         </ErrorBoundary>

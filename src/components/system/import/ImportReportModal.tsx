@@ -56,6 +56,7 @@ export default function ImportReportModal({
   }, [session])
 
   const allSuccess = session.status === 'done'
+  const archived = session.status === 'archived'
   const observation = evidence?.observation as {
     usage?: { inputTokens?: number; outputTokens?: number; totalTokens?: number } | null
     requestLifecycle?: { phase?: string; responseStatus?: number | null } | null
@@ -80,7 +81,7 @@ export default function ImportReportModal({
               ? <CheckCircle2 className="w-5 h-5 text-success" />
               : <AlertTriangle className="w-5 h-5 text-warning" />}
             <h3 className="text-base font-semibold text-text-primary">
-              {allSuccess ? '✓ 全部导入完成' : `导入记录（已处理 ${done} 块，失败 ${failed} 块）`}
+              {archived ? '原件已存档' : allSuccess ? '✓ 全部导入完成' : `导入记录（已处理 ${done} 块，失败 ${failed} 块）`}
             </h3>
           </div>
           <button onClick={onClose} className="p-1 hover:bg-bg-hover rounded">
@@ -95,14 +96,14 @@ export default function ImportReportModal({
               <FileText className="w-3 h-3" /> 文件
             </div>
             <div className="text-sm text-text-primary font-medium break-all">{session.filename}</div>
-            <div className="text-xs text-text-muted mt-1">
+            {!archived && <div className="text-xs text-text-muted mt-1">
               {session.totalChars.toLocaleString()} 字 · {session.totalChunks} 块 ·
               每块 {session.chunkSize.toLocaleString()} 字
-            </div>
+            </div>}
           </div>
 
           {/* 结果摘要 */}
-          <div className="grid grid-cols-5 gap-2">
+          {!archived && <><div className="grid grid-cols-5 gap-2">
             <StatCard label="成功块" value={done} color="text-success" />
             <StatCard label="失败块" value={failed} color={failed > 0 ? 'text-error' : 'text-text-muted'} />
             <StatCard label="世界观字段+" value={totalWv} color="text-accent" />
@@ -111,7 +112,7 @@ export default function ImportReportModal({
           </div>
           <div className="text-xs text-text-muted">
             大纲节点累计 +{totalOl} 个。异名角色请由作者核对；不会自动合并。
-          </div>
+          </div></>}
 
           {/* 已导入提示 —— 数据在解析时已实时入库,无需再点「导入」 */}
           {done > 0 && (
@@ -163,7 +164,7 @@ export default function ImportReportModal({
           {/* finalReport 详文 */}
           {session.finalReport && (
             <div className="bg-bg-base border border-border rounded-lg p-3">
-              <div className="text-xs text-text-secondary mb-1.5">任务汇报</div>
+              <div className="text-xs text-text-secondary mb-1.5">{archived ? '文本抽取结果' : '任务汇报'}</div>
               <pre className="text-xs text-text-primary font-mono whitespace-pre-wrap max-h-64 overflow-y-auto leading-relaxed">
                 {session.finalReport}
               </pre>

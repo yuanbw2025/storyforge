@@ -1,5 +1,6 @@
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type ChatResult } from '../ai/client'
+import { ModelDispatchGuardRejectedV1, modelDispatchWasCancelledV1 } from '../ai/codex-transport'
 import { evidencedInputBudgetV1, prepareModelCapacityV1 } from '../ai/model-capacity'
 import { createAgentSkillExecutionBindingV1 } from '../agent/execution-binding'
 import { getAgentSkillV1 } from '../agent/skill-registry'
@@ -19,6 +20,7 @@ import {
 } from '../agent/run/runtime-scope'
 import { createVerificationReceiptV1 } from '../agent/run/verification-receipt'
 import { db } from '../db/schema'
+import { recordAgentRunArtifactV1 } from '../memory/artifact-store'
 import { verifyProductRuntimeSessionSourceV1 } from '../product-production/preview-source'
 import { assembleContext } from '../registry/assemble-context'
 import type {
@@ -29,7 +31,7 @@ import type {
   WorkspaceScope,
 } from '../types'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from './runtime-api'
-import { proposeAiTownMajorChangeV1, resolveAiTownEventSeedV1 } from './runtime-commands'
+import { proposeAiTownMajorChangeV1, resolveAiTownEventSeedV1, type AiTownCommitAuthorityV1 } from './runtime-commands'
 import { aiTownMajorChangeEligibilityV1, availableAiTownEventSeedsV1 } from './runtime'
 
 export const AI_TOWN_DIRECTOR_STEP_ID_V1 = 'ai-town:director-candidate' as const
@@ -202,7 +204,8 @@ function contract(input: {
   }
 }
 
-async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
+async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown,
+  assertCommitAuthority?: () => Promise<void>) {
   return appendAgentRunEventV1({
     scope,
     runId: snapshot.run.id,
@@ -210,6 +213,7 @@ async function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, type:
     type,
     payload,
     expectedLastSequence: snapshot.projection.lastSequence,
+    assertCommitAuthority,
   } as Parameters<typeof appendAgentRunEventV1>[0])
 }
 
@@ -232,10 +236,13 @@ export async function generateAiTownDirectorCandidateV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
   onRunCreated?: (runId: number) => void | Promise<void>
+  authority?: { expectedSaveHead: { sequence: number; stateHash: string }; assertDispatch: (actual: AIConfig) => Promise<void> }
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: AiTownDirectorCandidateV1 }> {
   const objective = text(input.objective?.trim() || '在不破坏日常节奏的前提下，让当前小镇自然向前发展一步。', 'objective', 4_000)
   const skill = getAgentSkillV1('prose.ai-town-director')
   const boundary = await captureAiTownDirectorRuntimeHarnessBoundaryV1(input)
+  if (input.authority && (input.authority.expectedSaveHead.sequence !== boundary.scope.runtime.baseSequence ||
+    input.authority.expectedSaveHead.stateHash !== boundary.scope.runtime.stateHash || input.runAI)) fail('原小镇存档或受控模型配置已变化')
   const initial = await verifiedTown(input)
   const hasAvailableEvent = availableAiTownEventSeedsV1(initial.town.content, initial.town)
     .some(item => item.available)
@@ -263,6 +270,12 @@ export async function generateAiTownDirectorCandidateV1(input: {
   await input.onRunCreated?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: AI_TOWN_DIRECTOR_STEP_ID_V1 })
   snapshot = await append(input.scope, snapshot, 'step.started', { stepId: AI_TOWN_DIRECTOR_STEP_ID_V1, attempt: 1 })
+  const meta = { category: 'runtime.prose.ai-town-director' as const, projectId: input.scope.projectId, contextOverflowPolicy: 'reject' as const }
+  const route = input.authority && input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : undefined
+  const dispatch: ChatResult | undefined = route && input.authority ? { beforeModelDispatch: async () => {
+    await assertAiTownDirectorRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope })
+    await input.authority!.assertDispatch(route.config)
+  } } : undefined
   try {
     const assembled = await assembleContext({
       projectId: input.scope.projectId,
@@ -299,11 +312,10 @@ export async function generateAiTownDirectorCandidateV1(input: {
     })
     const output = input.runAI
       ? await input.runAI(prompt, input.signal)
-      : await chat(prompt, input.aiConfig!, {
-          category: 'runtime.prose.ai-town-director',
-          projectId: input.scope.projectId,
-          contextOverflowPolicy: 'reject',
-        }, input.signal)
+      : await chat(prompt, input.aiConfig!, meta, input.signal, dispatch, undefined, route)
+    snapshot = (await recordAgentRunArtifactV1({ scope: input.scope, runId: snapshot.run.id, productRuntimeSessionId: input.productRuntimeSessionId,
+      artifactKind: 'raw-response', content: output, stepId: AI_TOWN_DIRECTOR_STEP_ID_V1, attempt: 1,
+      expectedLastSequence: snapshot.projection.lastSequence })).snapshot
     snapshot = await append(input.scope, snapshot, 'model.responded', {
       stepId: AI_TOWN_DIRECTOR_STEP_ID_V1,
       attempt: 1,
@@ -348,6 +360,15 @@ export async function generateAiTownDirectorCandidateV1(input: {
     return { snapshot: saved.snapshot, candidate }
   } catch (error) {
     const current = await readInstanceAgentRunV1(input.scope, snapshot.run.id)
+    if (['completed', 'failed', 'cancelled'].includes(current.projection.state)) throw error
+    const requested = current.events.some(event => event.type === 'model.requested')
+    const retained = current.events.some(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response')
+    if (input.authority && current.projection.state === 'running' && requested && !retained &&
+      !(error instanceof ModelDispatchGuardRejectedV1 || modelDispatchWasCancelledV1(dispatch))) {
+      await append(input.scope, current, 'run.paused', { reason: 'ai-town-director-model-outcome-unknown', recoverable: false })
+      throw error
+    }
+    snapshot = current
     if (current.projection.steps[AI_TOWN_DIRECTOR_STEP_ID_V1]?.status === 'running') {
       snapshot = await append(input.scope, current, 'step.failed', {
         stepId: AI_TOWN_DIRECTOR_STEP_ID_V1,
@@ -383,22 +404,33 @@ function isCandidate(value: unknown): value is AiTownDirectorCandidateV1 {
     && (row.kind === 'ai-town-director-event-candidate' || row.kind === 'ai-town-director-major-change-candidate')
 }
 
-async function readCandidate(scope: WorkspaceScope, runId: number) {
+export async function readAiTownDirectorCandidateV1(scope: WorkspaceScope, runId: number) {
   const saved = await readLatestVerifiedAgentRunCheckpointV1(scope, runId, { owner: 'instance' })
   if (!saved || !isCandidate(saved.resumePayload)) fail('运行缺少可恢复小镇导演候选')
   const candidate = saved.resumePayload
-  if (candidate.runId !== runId || await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) fail('候选哈希或运行绑定不匹配')
+  const frozen = saved.snapshot.contract.scope.runtime
+  if (!frozen || candidate.runId !== runId || candidate.productRuntimeSessionId !== saved.snapshot.run.productRuntimeSessionId ||
+    candidate.productRuntimeSessionId !== frozen.productRuntimeSessionId || candidate.baseSequence !== frozen.baseSequence ||
+    candidate.stateHash !== frozen.stateHash || candidate.visibilityHash !== frozen.visibilityHash || candidate.releaseHash !== frozen.releaseHash ||
+    await hashCanonicalValue(candidateBody(candidate)) !== candidate.candidateHash) fail('候选哈希或运行绑定不匹配')
   return { snapshot: saved.snapshot, candidate }
 }
 
 export async function adoptAiTownDirectorCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
+  authority?: { candidateHash: string; lastSequence: number; assertWorkspace: () => Promise<void>; assertEvent: AiTownCommitAuthorityV1 }
   onDurableBoundary?: (eventType: string, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; event: ProductRuntimeEvent; receiptHash: string; candidate: AiTownDirectorCandidateV1 }> {
-  const loaded = await readCandidate(input.scope, input.runId)
+  const loaded = await readAiTownDirectorCandidateV1(input.scope, input.runId)
   let { snapshot } = loaded
   const { candidate } = loaded
+  if (input.authority) {
+    if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence) {
+      fail('原小镇导演候选或审批位置已变化')
+    }
+    await input.authority.assertWorkspace()
+  }
   let adopted = snapshot.events.find(event => event.type === 'runtime.candidate.adopted')
   if (adopted?.type === 'runtime.candidate.adopted' && snapshot.projection.state === 'completed') {
     const event = (await db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).toArray())
@@ -408,6 +440,7 @@ export async function adoptAiTownDirectorCandidateV1(input: {
   const prior = (await db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).toArray())
     .find(item => item.commandId === candidate.commandId) ?? null
   if (!adopted && !prior) {
+    if (!['running', 'awaiting_confirmation'].includes(snapshot.projection.state)) fail('原导演候选已结束')
     try { await assertAiTownDirectorRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope }) }
     catch (error) {
       snapshot = await append(input.scope, snapshot, 'candidate.staled', {
@@ -425,7 +458,7 @@ export async function adoptAiTownDirectorCandidateV1(input: {
         baseSequence: candidate.baseSequence,
         baseStateHash: candidate.stateHash,
         seedKey: candidate.seedKey,
-      })
+      }, input.authority?.assertEvent)
     : await proposeAiTownMajorChangeV1({
         sessionId: candidate.productRuntimeSessionId,
         commandId: candidate.commandId,
@@ -436,7 +469,7 @@ export async function adoptAiTownDirectorCandidateV1(input: {
         title: candidate.majorChange.title,
         summary: candidate.summary,
         residentKeys: candidate.majorChange.residentKeys,
-      }))
+      }, input.authority?.assertEvent))
   let version = await readProductRuntimeStateVersion(candidate.productRuntimeSessionId)
   if (adopted?.type === 'runtime.candidate.adopted') {
     if (adopted.payload.candidateHash !== candidate.candidateHash
@@ -512,6 +545,6 @@ export async function adoptAiTownDirectorCandidateV1(input: {
     ],
     acceptedAt: Date.now(),
   })
-  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
+  snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash }, input.authority?.assertWorkspace)
   return { snapshot, event, receiptHash: receipt.receiptHash, candidate }
 }

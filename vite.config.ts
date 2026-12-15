@@ -6,6 +6,8 @@ import { localTtsPlugin } from './scripts/ttrpg-local-tts/product-bridge.mjs'
 import { localAccountPlugin } from './scripts/local-account/bridge.mjs'
 import { execSync } from 'node:child_process'
 import { providerProxies } from './scripts/distribution/proxies.mjs'
+import { storyForgeMcpPlugin } from './scripts/storyforge-mcp/vite-plugin.mjs'
+import { adventurePlayerTemplateDevPlugin } from './scripts/adventure-player-template-dev.mjs'
 
 function resolveBuildSha(): string {
   const envSha = process.env.STORYFORGE_ANDROID_SOURCE_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA
@@ -192,6 +194,7 @@ export default defineConfig(({ mode }) => {
     ...(!showcase ? [localCodexPlugin()] : []),
     ...(!showcase ? [localTtsPlugin()] : []),
     ...(!showcase ? [localAccountPlugin()] : []),
+    ...(!showcase ? [storyForgeMcpPlugin(), adventurePlayerTemplateDevPlugin()] : []),
     ...(showcase ? [{
       name: 'storyforge-showcase-html',
       transformIndexHtml: {
@@ -209,7 +212,8 @@ export default defineConfig(({ mode }) => {
     VitePWA({
       disable: showcase || mode === 'android',
       injectRegister: null,
-      registerType: 'autoUpdate',
+      // Keep the current precache until every controlled author window closes.
+      registerType: 'prompt',
       base: '/storyforge/',
       scope: '/storyforge/',
       manifest: {
@@ -242,6 +246,7 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         globIgnores: ['ui-preview/**', 'assets/ui-preview-*', 'demo-assets/last-letter/**'],
         navigateFallback: '/storyforge/index.html',

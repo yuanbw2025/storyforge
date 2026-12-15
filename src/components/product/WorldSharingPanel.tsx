@@ -5,7 +5,7 @@ import {
   createWorldPackage, downloadWorldPackage, importWorldPackage, inspectWorldPackage,
   type WorldPackageManifest, type WorldPackageTrustReport, type WorldPackageUse,
 } from '../../lib/world-engine/world-package'
-import { exportOriginalWorldSourceWireV1, installWorldSourcePackageV1, listWorldSourceReceiptsV1 } from '../../lib/world-engine/source-receipt'
+import { exportOriginalWorldSourceWireV1, installWorldSourcePackageV1, listWorldSourceReceiptsV1, worldSourceDownloadFilenameV1 } from '../../lib/world-engine/source-receipt'
 import { downloadTextFile } from '../../lib/export/text-export'
 import { resolveWorkspaceScope } from '../../lib/workspace/ownership'
 import { listWorldReleases } from '../../lib/world-engine/releases'
@@ -103,7 +103,7 @@ export default function WorldSharingPanel({ project, worldReleaseRevision = 0, o
     try {
       const pkg = await createWorldPackage(selectedReleaseId, options)
       if (!current()) return
-      downloadWorldPackage(pkg, 'storyforge-world-' + pkg.manifest.sourceWorldCode + '-v' + pkg.manifest.sourceWorldVersion + '.json')
+      downloadWorldPackage(pkg)
       setMessage('纯语义世界分享包已生成；不包含任何产品制作、媒资或运行记录。')
     } catch (error) { if (current()) setMessage(errorText(error)) }
     finally { if (current()) setBusy(false) }
@@ -152,8 +152,7 @@ export default function WorldSharingPanel({ project, worldReleaseRevision = 0, o
     try {
       const wire = await exportOriginalWorldSourceWireV1(owner, choice.declarationHash)
       if (!current()) return
-      await downloadTextFile(wire, 'storyforge-source-' + choice.declaration.sourceWorldCode + '-v'
-        + choice.declaration.sourceWorldVersion + '-' + choice.declarationHash.slice(0, 12) + '.json', 'application/json')
+      await downloadTextFile(wire, worldSourceDownloadFilenameV1(choice.declaration), 'application/json')
       if (current()) setMessage('所选原来源包已导出；保留原始署名、用途和警告，未重新署名打包。')
     } catch (error) { if (current()) setMessage(errorText(error)) }
     finally { if (current()) setBusy(false) }

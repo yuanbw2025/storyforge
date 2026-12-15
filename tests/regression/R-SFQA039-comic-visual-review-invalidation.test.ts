@@ -198,8 +198,10 @@ describe.sequential('SFQA039 · 手工视觉编辑撤销实际视觉复核并阻
 
   it('最终根写入失败时主体和全部视觉复核都回滚', async () => {
     const f = await ready(2); const before = await state()
-    vi.spyOn(db.adaptationProjects, 'update').mockRejectedValueOnce(new Error('injected final root write failure'))
-    await expect(edit(f)).rejects.toThrow('injected final root write failure')
+    const fail = () => { throw new Error('injected final root write failure') }
+    db.adaptationProjects.hook('updating').subscribe(fail)
+    try { await expect(edit(f)).rejects.toThrow('injected final root write failure') }
+    finally { db.adaptationProjects.hook('updating').unsubscribe(fail) }
     expect(await state()).toEqual(before)
   })
 

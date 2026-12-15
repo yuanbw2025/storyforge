@@ -210,6 +210,21 @@ describe('SFQA093 missing chapter deletion protects the archived source preimage
     expect(await db.chapters.get(f.chapters[0]!.id!)).toEqual(f.chapters[0])
   })
 
+  it('verifies the first archive again after the final archive is written', async () => {
+    const f = await fixture(2)
+    const before = await values()
+    const first = `.storyforge/trash/${f.missing.plan.planId}/${f.bindings[0]!.relativePath}`
+    const last = `.storyforge/trash/${f.missing.plan.planId}/${f.bindings[1]!.relativePath}`
+    f.disk.onClose(async path => {
+      if (path === last && f.disk.files.has(first)) {
+        f.disk.files.set(first, { text: '被随后写入破坏的回收副本', modified: 1000 })
+      }
+    })
+    await expect(confirmMissingChapterFileDeletionsV1(f.input)).rejects.toThrow('回收副本')
+    expect(await values()).toEqual(before)
+    expect(await db.chapters.count()).toBe(2)
+  })
+
   for (const target of ['chapter', 'binding'] as const) it(`rolls back both content and binding on native ${target} failure`, async () => {
     const f = await fixture()
     const before = await values()

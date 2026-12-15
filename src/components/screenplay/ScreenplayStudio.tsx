@@ -1,7 +1,10 @@
 import ScreenplayPlanning, { type PlanningStage } from './ScreenplayPlanning'
 import ScreenplaySource from './ScreenplaySource'
 import type { ScreenplayProfessionalStageV1 } from '../../lib/screenplay/durable-production'
-import { readScreenplayAuthorDraft, saveScreenplayAuthorDraft } from '../../lib/screenplay/author-drafts'
+import {
+  editableScreenplaySceneV1, portableScreenplaySceneDraftV1, readScreenplayAuthorDraft, restoreScreenplaySceneDraftV1,
+  saveScreenplayAuthorDraft, screenplaySceneDraftKeyV1,
+} from '../../lib/screenplay/author-drafts'
 import { queueCandidateDraftV1, flushCandidateDraftsV1 } from '../../lib/agent/candidate-draft-coordinator'
 import { registerPendingDraftFlusherV1, flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import { useDialog } from '../shared/Dialog'
@@ -14,7 +17,7 @@ import { inspectAdaptationFreshness, listActiveSourceUnits, resyncAdaptationSour
 import { reopenAdaptationProductionV1 } from '../../lib/adaptation/completion'
 import type { AdaptationProject, AdaptationSourceUnit, CreationReleaseV1, ScreenplayBlock, ScreenplayScene, Work, WorkspaceScope } from '../../lib/types'
 import {
-  createScreenplayScene,
+  createScreenplaySceneFromNextCardV1,
   deleteScreenplayScene,
   duplicateScreenplayScene,
   listScreenplayScenes,
@@ -52,18 +55,6 @@ function convertBlock(block: ScreenplayBlock, type: ScreenplayBlock['type']): Sc
   return type === 'character' ? { id: block.id, type, name: value } : { id: block.id, type, text: value } as ScreenplayBlock
 }
 
-function editableScene(scene:ScreenplayScene) {
-  return {planSectionKey:scene.planSectionKey,episodeNumber:scene.episodeNumber,sceneNumber:scene.sceneNumber,intExt:scene.intExt,location:scene.location,timeOfDay:scene.timeOfDay,summary:scene.summary,estimatedSeconds:scene.estimatedSeconds,sourceUnitIds:scene.sourceUnitIds,blocks:scene.blocks,status:scene.status}
-}
-
-function portableSceneDraft(scene:ScreenplayScene) {
-  const {sourceUnitIds:_sourceIds,...body}=editableScene(scene)
-  return {...body,blocks:scene.blocks.map(block=>{if(block.type!=='character')return block;const {characterId:_id,...cue}=block;return cue})}
-}
-function restoreSceneDraft(scene:ScreenplayScene,draft:ReturnType<typeof portableSceneDraft>):ScreenplayScene {
-  return {...scene,...editableScene({...scene,...draft}),sourceUnitIds:scene.sourceUnitIds,blocks:draft.blocks.map(block=>{const current=scene.blocks.find(row=>row.id===block.id);return block.type==='character'&&current?.type==='character'?{...block,characterId:current.characterId}:block})}
-}
-
 export default function ScreenplayStudio({ scope, page }: Props) {
   const dialog = useDialog()
   const [sub,setSub] = useState('')
@@ -85,11 +76,11 @@ export default function ScreenplayStudio({ scope, page }: Props) {
   const [editing, setEditingRaw] = useState<ScreenplayScene | null>(null)
   const setEditing = (next:ScreenplayScene|null) => {
     editCounter.current++;setEditingRaw(next)
-    if(next)queueCandidateDraftV1({key:draftPrefix+next.id,draft:JSON.stringify(portableSceneDraft(next)),debounceMs:250,persist:text=>saveScreenplayAuthorDraft(scope,`scene:${next.stableKey}:r${next.revision}`,text),onError:c=>setError(c.message)})
+    if(next)queueCandidateDraftV1({key:draftPrefix+next.id,draft:JSON.stringify(portableScreenplaySceneDraftV1(next)),debounceMs:250,persist:text=>saveScreenplayAuthorDraft(scope,screenplaySceneDraftKeyV1(next),text),onError:c=>setError(c.message)})
   }
   const assertSaved = () => {
     const stored=scenes.find(scene=>scene.id===editing?.id)
-    if(editing&&stored&&JSON.stringify(editableScene(editing))!==JSON.stringify(editableScene(stored)))throw new Error('当前场景有未保存修改，请先保存场景，再生成、审查或改变状态。编辑草稿会为你保留。')
+    if(editing&&stored&&JSON.stringify(editableScreenplaySceneV1(editing))!==JSON.stringify(editableScreenplaySceneV1(stored)))throw new Error('当前场景有未保存修改，请先保存场景，再生成、审查或改变状态。编辑草稿会为你保留。')
   }
   const [history, setHistory] = useState<ScreenplayBlock[][]>([])
   const [future, setFuture] = useState<ScreenplayBlock[][]>([])
@@ -110,8 +101,8 @@ export default function ScreenplayStudio({ scope, page }: Props) {
   useEffect(() => {
     let cancelled=false;const initial=editCounter.current
     setEditingRaw(selectedScene?structuredClone(selectedScene):null);setHistory([]);setFuture([])
-    if(selectedScene)void readScreenplayAuthorDraft(scope,`scene:${selectedScene.stableKey}:r${selectedScene.revision}`).then(text=>{
-      if(!cancelled&&initial===editCounter.current&&text)setEditingRaw(restoreSceneDraft(selectedScene,JSON.parse(text)))
+    if(selectedScene)void readScreenplayAuthorDraft(scope,screenplaySceneDraftKeyV1(selectedScene)).then(text=>{
+      if(!cancelled&&initial===editCounter.current&&text)setEditingRaw(restoreScreenplaySceneDraftV1(selectedScene,JSON.parse(text)))
     }).catch(c=>setError(String(c)))
     return()=>{cancelled=true}
   // Reloads with the same scene revision must not replace unsaved author text.
@@ -141,18 +132,7 @@ export default function ScreenplayStudio({ scope, page }: Props) {
   const isComplete = adaptation.status === 'complete'
   const sourceLabel = freshness?.status === 'unchanged' ? '来源未变化' : freshness?.status === 'changed' ? '来源已变化' : freshness?.status === 'missing' ? '来源缺失' : '已脱离来源'
 
-  const createScene = () => {
-    void act(async () => {
-      const cards = await db.screenplaySceneCards.where('[adaptationProjectId+manifestVersion]').equals([adaptation.id!, adaptation.activeSourceManifestVersion]).sortBy('order')
-      const card = cards.find(item => !scenes.some(scene => scene.stableKey === item.stableKey))
-      if (!card) throw new Error('没有尚未写作的 Scene Card。')
-      const beat = await db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals([adaptation.id!, adaptation.activeSourceManifestVersion]).filter(item => item.stableKey === card.beatKey).first()
-      if (!beat) throw new Error('Scene Card 对应的 Beat 已缺失。')
-      const unitByKey = new Map(units.map(unit => [unit.sourceUnitKey, unit]))
-      const sourceUnitIds = card.sourceUnitKeys.map(key => unitByKey.get(key)?.id).filter((id): id is number => Number.isInteger(id))
-      return createScreenplayScene(scope, { stableKey: card.stableKey, planSectionKey: beat.sectionKey, episodeNumber: card.episodeNumber, sceneNumber: card.sceneNumber, order: card.order, intExt: 'INT', location: '待确认地点', timeOfDay: '日', summary: card.purpose, estimatedSeconds: card.estimatedSeconds, sourceUnitIds, blocks: [{ id: `block_${nanoid(12)}`, type: 'action', text: card.visibleAction }] })
-    })
-  }
+  const createScene = () => { void act(() => createScreenplaySceneFromNextCardV1(scope)) }
 
   const save = () => {
     if (!editing?.id) return

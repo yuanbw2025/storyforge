@@ -4,10 +4,11 @@ import { useChapterStore } from '../../stores/chapter'
 import { useUserStyleStore } from '../../stores/user-style'
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
+  isStyleLearningChapter,
   parseStyleRevisionPairs,
 } from '../../lib/style/style-learning'
 import { countWords, htmlToPlainText } from '../../lib/utils/html'
-import type { Project, ChapterStatus } from '../../lib/types'
+import type { Project } from '../../lib/types'
 import StyleCalibrationPanel from './StyleCalibrationPanel'
 import StyleRevisionPairsPanel from './StyleRevisionPairsPanel'
 import { useStyleLearningAI } from './useStyleLearningAI'
@@ -17,8 +18,6 @@ interface Props {
   project: Project
 }
 
-/** 可作为文风语料的章节状态:用户亲手打磨过的 */
-const CORPUS_STATUSES: ChapterStatus[] = ['revised', 'polished', 'final']
 const STATUS_LABEL: Record<string, string> = { revised: '已修改', polished: '已润色', final: '定稿' }
 
 function formatRecordedSampleCount(value: unknown): string {
@@ -52,7 +51,7 @@ export default function StyleLearningPanel({ project }: Props) {
   // 候选语料章节(已修改/已润色/定稿 + 有正文)
   const candidates = useMemo(
     () => chapters
-      .filter(c => CORPUS_STATUSES.includes(c.status) && (c.content?.trim().length ?? 0) > 0)
+      .filter(isStyleLearningChapter)
       .sort((a, b) => a.order - b.order),
     [chapters],
   )

@@ -1,8 +1,14 @@
+import { advanceMasterConversationCandidateV1, revalidateMasterConversationCandidateV1, settleMasterConversationPhaseV1 } from '../../lib/agent/master-conversation-candidates'
+import {
+  bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, masterCopilotAuthorScopeKeyV1, MASTER_COPILOT_SYNC_EVENT, notifyMasterCopilotSync,
+  readVisibleCandidateDraft, releaseMasterCopilotScope, setVisibleCandidateDraft,
+  type MasterCopilotSyncDetail, type VisibleMasterCandidateDraftV1,
+} from '../../lib/agent/master-copilot-session'
 import { isWorkAgentRunScopeV1, type AgentRunOwnerScopeV1 } from '../../lib/agent/run/owner-scope'
-import { WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
+import { MASTER_AUTHOR_CONVERSATION_PURPOSE, WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../../lib/agent/conversation-channel'
 import type { TaskLengthPlanV1 } from '../../lib/types/agent-run'
-import { persistLongformContinuationV1 } from '../../lib/agent/longform-stage-queue'
-import { revalidateDetailedOutlineCreativeDraftV1 } from '../../lib/agent/detailed-outline-copilot'
+import { planMasterConversationTurnV1, prepareMasterConversationExecutionV1, readPendingMasterConversationPlanV1,
+  recordMasterConversationRequestV1 } from '../../lib/agent/master-conversation-workflow'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   appendAgentEvent,
@@ -12,7 +18,6 @@ import {
   updateAgentEventCandidate,
 } from '../../lib/agent/conversations'
 import {
-  createMasterAgentPlan,
   type ExecutedMasterCandidate,
   type MasterAgentTask,
   type MasterAgentPlan,
@@ -29,10 +34,7 @@ import {
   readWorldviewReceivedContentV2,
   type EndableWorldviewRunV2,
   type WorldviewReceivedRunV2,
-  admitPreparedMasterPlanV2,
   recoverMasterPhaseHandoffWithWorldviewV2 as recoverLongformPhaseHandoffV1,
-  publishMasterContinuationWithWorldviewV2 as publishLongformContinuationV1,
-  prepareMasterPostAdoptionWithWorldviewV2 as prepareMasterChapterPostAdoptionV1,
   runMasterWithWorldviewV2 as runDurableMasterAgentPlanV1,
   adoptMasterWithWorldviewV2 as commitMasterAgentCandidateAdoptionV1,
   rejectMasterWithWorldviewV2 as rejectMasterAgentCandidateV1,
@@ -42,9 +44,6 @@ import {
 import type { AgentEvent, Project } from '../../lib/types'
 import { parseAgentEventPayload } from '../../lib/types'
 import { AgentTeamBudgetTracker } from '../../lib/agent/team-budget'
-import { revalidateStoryArcCreativeDraftV1 } from '../../lib/agent/story-arc-copilot'
-import { revalidateOutlineCreativeDraftV1 } from '../../lib/agent/outline-copilot'
-import { revalidateProseCreativeDraftV1 } from '../../lib/agent/prose-copilot'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 import type { CandidateLocalDraftStateV1 } from '../../lib/authoring/candidate-local-save-evidence'
 import {
@@ -56,7 +55,6 @@ import {
 } from '../../lib/agent/candidate-draft-coordinator'
 import {
   creativeArtifactCanAdoptV1,
-  type CreativeArtifactV1,
 } from '../../lib/agent/creative-reliability'
 import {
   buildPendingHarnessLifecycleEvidenceV1,
@@ -121,109 +119,12 @@ async function classifiedFailurePayload(
   }
 }
 
-const MASTER_COPILOT_SYNC_EVENT = 'storyforge:master-copilot-sync-v1'
-const MASTER_COPILOT_SCOPE_OWNERS = new Map<string, symbol>()
-
-/** Ephemeral view state only; the existing candidate queue owns all saves. */
-export interface VisibleMasterCandidateDraftV1 {
-  rawValue: string
-  error?: string
-  status: 'saving' | 'blocked' | 'failed' | 'discarding'
-}
-const visibleCandidateDrafts = new Map<string, VisibleMasterCandidateDraftV1>()
-
-function flushVisibleCandidateDrafts(): void {
-  void Promise.allSettled([...visibleCandidateDrafts.keys()].map(key => flushCandidateDraftV1(key)))
-}
-
-function protectVisibleCandidateDrafts(event: BeforeUnloadEvent): void {
-  if (!visibleCandidateDrafts.size) return
-  flushVisibleCandidateDrafts()
-  event.preventDefault()
-  event.returnValue = ''
-}
-
-function setVisibleCandidateDraft(key: string, draft?: VisibleMasterCandidateDraftV1): void {
-  const hadDrafts = visibleCandidateDrafts.size > 0
-  if (draft) visibleCandidateDrafts.set(key, draft)
-  else visibleCandidateDrafts.delete(key)
-  if (typeof window === 'undefined' || hadDrafts === (visibleCandidateDrafts.size > 0)) return
-  // Keep protecting visible edits even after a candidate tab or panel unmounts.
-  if (visibleCandidateDrafts.size) {
-    window.addEventListener('beforeunload', protectVisibleCandidateDrafts)
-    window.addEventListener('pagehide', flushVisibleCandidateDrafts)
-  } else {
-    window.removeEventListener('beforeunload', protectVisibleCandidateDrafts)
-    window.removeEventListener('pagehide', flushVisibleCandidateDrafts)
-  }
-}
-
-interface MasterCopilotSyncDetail {
-  scopeKey: string
-  busy: boolean
-}
-
-function notifyMasterCopilotSync(scopeKey: string): void {
-  if (typeof window === 'undefined') return
-  window.dispatchEvent(new CustomEvent<MasterCopilotSyncDetail>(MASTER_COPILOT_SYNC_EVENT, {
-    detail: {
-      scopeKey,
-      busy: MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey),
-    },
-  }))
-}
-
-function claimMasterCopilotScope(scopeKey: string): symbol | null {
-  if (MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) return null
-  const owner = Symbol(scopeKey)
-  MASTER_COPILOT_SCOPE_OWNERS.set(scopeKey, owner)
-  notifyMasterCopilotSync(scopeKey)
-  return owner
-}
-
-function releaseMasterCopilotScope(scopeKey: string, owner: symbol): void {
-  if (MASTER_COPILOT_SCOPE_OWNERS.get(scopeKey) !== owner) return
-  MASTER_COPILOT_SCOPE_OWNERS.delete(scopeKey)
-  notifyMasterCopilotSync(scopeKey)
-}
+export type { VisibleMasterCandidateDraftV1 } from '../../lib/agent/master-copilot-session'
 
 export interface PendingMasterCandidate {
   event: AgentEvent
   payload: MasterCandidatePayload
   lifecycle?: HarnessLifecycleEvidenceV1
-}
-
-function revalidateCandidateCreativeArtifactV1(input: {
-  draft: string
-  creativeArtifact: CreativeArtifactV1
-  payload: Readonly<Record<string, unknown>>
-}): CreativeArtifactV1 {
-  const payload = input.payload as unknown as MasterCandidatePayload
-  if (payload.skillId === 'outline.details' && payload.narrativeBrief) return revalidateDetailedOutlineCreativeDraftV1({ raw: input.draft, operation: 'enhanced', narrativeBrief: payload.narrativeBrief, previousArtifact: input.creativeArtifact })
-  if (payload.skillId === 'outline.story-arcs' && payload.storyArcKind) {
-    return revalidateStoryArcCreativeDraftV1({
-      draft: input.draft,
-      snapshot: payload.baseSnapshot as Parameters<typeof revalidateStoryArcCreativeDraftV1>[0]['snapshot'],
-      kind: payload.storyArcKind,
-      mutation: payload.storyArcMutationRequest,
-      previousArtifact: input.creativeArtifact,
-    })
-  }
-  if (payload.agentId === 'outline' && payload.outlineMode) {
-    return revalidateOutlineCreativeDraftV1({
-      draft: input.draft,
-      snapshot: payload.baseSnapshot as Parameters<typeof revalidateOutlineCreativeDraftV1>[0]['snapshot'],
-      previousArtifact: input.creativeArtifact,
-    })
-  }
-  if (payload.agentId === 'prose' && payload.informationBoundary) {
-    return revalidateProseCreativeDraftV1({
-      draft: input.draft,
-      informationBoundary: payload.informationBoundary,
-      previousArtifact: input.creativeArtifact,
-    })
-  }
-  return input.creativeArtifact
 }
 
 export function useMasterCopilot(input: {
@@ -258,7 +159,8 @@ export function useMasterCopilot(input: {
       ? { projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId }
       : undefined
   ), [project.activeWorkId, project.activeWorldId, project.id, project.workspacePurpose, input.historyAuthoring])
-  const scopeKey = `${input.historyAuthoring && project.workspacePurpose === 'world-engine' ? 'world-history' : 'work'}:${project.id}:${project.activeWorldId ?? 'unresolved'}:${project.activeWorkId ?? 'unresolved'}:${worldGroupId ?? 'global'}`
+  const scopeKey = masterCopilotAuthorScopeKeyV1({ projectId: project.id, worldId: project.activeWorldId, workId: project.activeWorkId },
+    worldGroupId, input.historyAuthoring && project.workspacePurpose === 'world-engine')
 
   activeCandidateScope.current = scopeKey
 
@@ -332,7 +234,7 @@ export function useMasterCopilot(input: {
     setActiveLengthProgress(null)
     setEndableWorldviewRun(null)
     setReceivedWorldviewRun(null)
-    setBusy(MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey))
+    setBusy(isMasterCopilotScopeBusy(scopeKey))
     setRecoveryAvailable(false)
     setError(null)
     setLoading(true)
@@ -340,7 +242,7 @@ export function useMasterCopilot(input: {
       const conversation = await getOrCreateAgentConversation({
         projectId: project.id!,
         worldGroupId,
-        purpose: workspaceScope && !isWorkAgentRunScopeV1(workspaceScope) ? WORLD_HISTORY_MASTER_PURPOSE_V1 : 'master-authoring',
+        purpose: workspaceScope && !isWorkAgentRunScopeV1(workspaceScope) ? WORLD_HISTORY_MASTER_PURPOSE_V1 : MASTER_AUTHOR_CONVERSATION_PURPOSE,
         scope: workspaceScope,
       })
       if (!active) return
@@ -351,7 +253,7 @@ export function useMasterCopilot(input: {
           await verifyMasterAgentRunV1({ scope: workspaceScope, runId })
         }
       }
-      if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && !MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) await recoverLongformPhaseHandoffV1(workspaceScope, conversation.id!)
+      if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && !isMasterCopilotScopeBusy(scopeKey)) await recoverLongformPhaseHandoffV1(workspaceScope, conversation.id!)
       const endable = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findEndableWorldviewRunV2({scope:workspaceScope,conversationId:conversation.id!}) : null
       if(active && activeCandidateScope.current===scopeKey)setEndableWorldviewRun(endable)
       const received = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await findWorldviewReceivedRunV2({ scope: workspaceScope, conversationId: conversation.id!, worldGroupId }) : null
@@ -471,6 +373,7 @@ export function useMasterCopilot(input: {
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
     const controller = new AbortController()
+    bindMasterCopilotStopV1(scopeKey, scopeOwner, controller)
     let planningTimedOut = false
     const planningTimer = options?.planningOnly ? setTimeout(() => {
       planningTimedOut = true
@@ -487,61 +390,22 @@ export function useMasterCopilot(input: {
     try {
       await flushPendingEditsV1()
       if (candidateDraftPrefix) await flushCandidateDraftsV1(candidateDraftPrefix)
-      await appendAgentEvent({
-        projectId: project.id!,
-        conversationId,
-        kind: 'message',
-        role: 'user',
-        content: request,
-        scope: workspaceScope,
-      })
+      const target = { projectId: project.id!, conversationId, scope: workspaceScope, worldGroupId }
+      await recordMasterConversationRequestV1(target, request)
       await reload(conversationId)
       // New authoring starts use the actual provider capacity. Keep one tracker
       // from planning through execution so its accounting is never reset.
       const teamBudget = new AgentTeamBudgetTracker('service-capacity')
-      let plan = options?.confirmedPlan ? { ...options.confirmedPlan, phase: undefined } : await createMasterAgentPlan({
-        projectId: project.id!,
-        scope: workspaceScope,
-        worldGroupId,
-        request,
-        budget: teamBudget,
-        signal: controller.signal,
-        pinnedTask: options?.pinnedTask,
-        planningOnly: options?.planningOnly,
-        freeDiscussion: options?.freeDiscussion,
-        discussionSource: options?.discussionSource,
-        readOnlyDiscussion: options?.planningOnly && pendingCandidates.length > 0,
-        conversationId,
-      })
+      let reviewedPlan = options?.confirmedPlan
+      if (!reviewedPlan) {
+        const drafted = await planMasterConversationTurnV1(target, { request, budget: teamBudget, signal: controller.signal,
+          pinnedTask: options?.pinnedTask, planningOnly: options?.planningOnly, freeDiscussion: options?.freeDiscussion,
+          discussionSource: options?.discussionSource, readOnlyDiscussion: options?.planningOnly && pendingCandidates.length > 0 })
+        if (drafted.published) return
+        reviewedPlan = drafted.plan
+      }
       if (controller.signal.aborted) throw new DOMException('会谈已停止', 'AbortError')
-      if (!options?.confirmedPlan && (options?.planningOnly || plan.phase === 'proposal' || plan.tasks.length === 0)) {
-        if (!options?.freeDiscussion) await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'plan', content: plan.summary, payload: { type: 'longform-plan-draft-v1', plan }, scope: workspaceScope })
-        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'message', role: 'assistant', content: plan.summary, payload: { kind: options?.freeDiscussion ? 'free-discussion' : 'planning-reply' }, scope: workspaceScope })
-        return
-      }
-      if (options?.confirmedPlan) {
-        delete plan.phase
-        await appendAgentEvent({ projectId: project.id!, conversationId, kind: 'plan', content: '作者确认开始本轮计划', payload: { type: 'longform-plan-started-v1' }, scope: workspaceScope })
-      }
-      const stages = await admitPreparedMasterPlanV2(plan)
-      plan = stages.current
-      if (stages.remaining && workspaceScope && isWorkAgentRunScopeV1(workspaceScope)) await persistLongformContinuationV1(workspaceScope, conversationId, plan, stages.remaining)
-      await appendAgentEvent({
-        projectId: project.id!,
-        conversationId,
-        kind: 'plan',
-        content: plan.summary,
-        payload: plan,
-        scope: workspaceScope,
-      })
-      await appendAgentEvent({
-        projectId: project.id!,
-        conversationId,
-        kind: 'message',
-        role: 'assistant',
-        content: `${plan.summary} 我会在后台完成 ${plan.tasks.length} 个领域任务。`,
-        scope: workspaceScope,
-      })
+      const plan = await prepareMasterConversationExecutionV1(target, reviewedPlan, { confirmed: !!options?.confirmedPlan })
       await reload(conversationId)
 
       if (!workspaceScope) {
@@ -554,6 +418,7 @@ export function useMasterCopilot(input: {
         plan,
         budget: teamBudget,
         signal: controller.signal,
+        onDurableBoundary: ({ runId }) => { bindMasterCopilotStopV1(scopeKey, scopeOwner, controller, runId) },
         onTask: recordTask,
         onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
         onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
@@ -637,16 +502,7 @@ export function useMasterCopilot(input: {
     workspaceScope,
   ])
 
-  const pendingPlan = useMemo(() => {
-    for (const event of [...events].reverse()) {
-      if (event.kind === 'message' && event.role === 'user') return null
-      if (event.kind !== 'plan') continue
-      const payload = parseAgentEventPayload<{ type?: string; plan?: MasterAgentPlan }>(event, {})
-      if (payload.type === 'longform-plan-started-v1' || payload.type === 'longform-planning-summary-v1') return null
-      if (payload.type === 'longform-plan-draft-v1') return payload.plan?.tasks?.length ? payload.plan : null
-    }
-    return null
-  }, [events])
+  const pendingPlan = useMemo(() => readPendingMasterConversationPlanV1(events)?.plan ?? null, [events])
   const discuss = useCallback((freeDiscussion = false, discussionSource: 'none' | 'worldview' | 'characters' | 'story-core' = 'none') => submitRequest(undefined, { planningOnly: true, freeDiscussion, discussionSource }), [submitRequest])
   const confirmPlan = useCallback(() => pendingPlan ? submitRequest('确认开始上述计划。', { confirmedPlan: pendingPlan }) : Promise.resolve(), [pendingPlan, submitRequest])
   const submit = useCallback(() => submitRequest(), [submitRequest])
@@ -669,6 +525,7 @@ export function useMasterCopilot(input: {
     const scopeOwner = claimMasterCopilotScope(scopeKey)
     if (!scopeOwner) return
     const controller = new AbortController()
+    bindMasterCopilotStopV1(scopeKey, scopeOwner, controller, runId)
     abortRef.current?.abort()
     abortRef.current = controller
     setBusy(true)
@@ -726,7 +583,7 @@ export function useMasterCopilot(input: {
   const updateCandidate = useCallback((eventId: number, draft: string, visible?: { rawValue: string; error?: string }): Promise<void> => {
     const key = candidateDraftKey(eventId)
     const editingScope = scopeKey
-    if (!visible && visibleCandidateDrafts.has(key)) {
+    if (!visible && readVisibleCandidateDraft(key)) {
       setError('此候选在字段面板还有未确认的编辑，请先修正或放弃该修改。')
       return Promise.resolve()
     }
@@ -758,7 +615,7 @@ export function useMasterCopilot(input: {
         workspaceScope,
         {
           revalidateCreativeArtifact: ({ creativeArtifact, payload }) => (
-            revalidateCandidateCreativeArtifactV1({
+            revalidateMasterConversationCandidateV1({
               draft: persistedDraft,
               creativeArtifact,
               payload,
@@ -768,7 +625,7 @@ export function useMasterCopilot(input: {
       ),
       onSynced: (persistedDraft, result) => {
         if (result != null && typeof result !== 'string') return
-        if (edit && !visible?.error && visibleCandidateDrafts.get(key) === edit && persistedDraft === draft) {
+        if (edit && !visible?.error && readVisibleCandidateDraft(key) === edit && persistedDraft === draft) {
           setVisibleCandidateDraft(key)
           if (activeCandidateScope.current === editingScope) refreshVisibleCandidateDraft(value => value + 1)
         }
@@ -796,7 +653,7 @@ export function useMasterCopilot(input: {
         notifyMasterCopilotSync(editingScope)
       },
       onError: syncError => {
-        if (edit && !visible?.error && visibleCandidateDrafts.get(key) === edit) {
+        if (edit && !visible?.error && readVisibleCandidateDraft(key) === edit) {
           edit.status = 'failed'
           edit.error = syncError.message
           if (activeCandidateScope.current === editingScope) refreshVisibleCandidateDraft(value => value + 1)
@@ -812,9 +669,9 @@ export function useMasterCopilot(input: {
   }, [candidateDraftKey, project.id, scopeKey, workspaceScope])
 
   const discardVisibleCandidateDraft = useCallback(async (eventId: number): Promise<void> => {
-    if (conversationId == null || MASTER_COPILOT_SCOPE_OWNERS.has(scopeKey)) return
+    if (conversationId == null || isMasterCopilotScopeBusy(scopeKey)) return
     const key = candidateDraftKey(eventId)
-    const current = visibleCandidateDrafts.get(key)
+    const current = readVisibleCandidateDraft(key)
     if (!current || current.status === 'discarding') return
     const discarding: VisibleMasterCandidateDraftV1 = { rawValue: current.rawValue, status: 'discarding' }
     const revision = (candidateSaveStates.current.get(eventId)?.revision ?? 0) + 1
@@ -833,7 +690,7 @@ export function useMasterCopilot(input: {
         return saved
       },
       onSynced: (_draft, result) => {
-        if (!result || typeof result !== 'object' || visibleCandidateDrafts.get(key) !== discarding) return
+        if (!result || typeof result !== 'object' || readVisibleCandidateDraft(key) !== discarding) return
         const saved = result as AgentEvent
         if (saved.id !== eventId || saved.kind !== 'candidate') return
         setVisibleCandidateDraft(key)
@@ -847,7 +704,7 @@ export function useMasterCopilot(input: {
         notifyMasterCopilotSync(scopeKey)
       },
       onError: syncError => {
-        if (visibleCandidateDrafts.get(key) !== discarding) return
+        if (readVisibleCandidateDraft(key) !== discarding) return
         discarding.status = 'failed'
         discarding.error = syncError.message
         if (activeCandidateScope.current === scopeKey) {
@@ -878,7 +735,7 @@ export function useMasterCopilot(input: {
       await flushPendingEditsV1()
       await flushCandidateDraftV1(candidateDraftKey(candidate.event.id))
       const persistedEvents = await readAgentEvents(conversationId, workspaceScope)
-      const visible = visibleCandidateDrafts.get(draftKey)
+      const visible = readVisibleCandidateDraft(draftKey)
       if (visible) throw new CandidateDraftSyncErrorV1(draftKey, visible.error ?? '可见编辑尚未确认保存。')
       const persistedEvent = persistedEvents.find(event => event.id === candidate.event.id && event.kind === 'candidate')
       if (!persistedEvent) throw new Error('待确认候选在同步后不存在。')
@@ -915,37 +772,18 @@ export function useMasterCopilot(input: {
           worldGroupId,
         })
         message = adoption.message
-        if (
-          adoption.snapshot.projection.state === 'running'
-          && Object.values(adoption.snapshot.projection.steps).some(step => step.status === 'scheduled')
-        ) {
-          try {
-            const advanced = await runDurableMasterAgentPlanV1({
-              scope: workspaceScope!,
-              worldGroupId,
-              runId: persistedCandidate.payload.runId!,
-              signal: controller.signal,
-              onTask: recordTask,
-        onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
-        onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
-            })
-            const generated = advanced.candidates.filter(item => (
-              item.event.id != null
-              && item.event.id !== persistedCandidate.event.id
-              && item.runtime != null
-            ))
-            for (const item of generated) {
-              runtimeCandidates.current.set(item.event.id!, item.runtime!)
-            }
-            if (generated.length) {
-              message = `${message} 已基于采纳后的最新正式内容生成下一阶段候选。`
-            }
-          } catch (advanceError) {
-            message = `${message} 下一阶段尚未生成，可从当前运行继续：${
-              advanceError instanceof Error ? advanceError.message : String(advanceError)
-            }`
-            setRecoveryAvailable(true)
-          }
+        try {
+          const generated = await advanceMasterConversationCandidateV1({
+            scope: workspaceScope!, worldGroupId, snapshot: adoption.snapshot, adoptedEventId: persistedCandidate.event.id!,
+            signal: controller.signal, onTask: recordTask,
+            onLengthPlan: plan => { if (activeCandidateScope.current === scopeKey) setActiveTaskLengthPlan(plan) },
+            onLengthProgress: progress => { if (activeCandidateScope.current === scopeKey) setActiveLengthProgress(progress) },
+          })
+          for (const item of generated) runtimeCandidates.current.set(item.event.id!, item.runtime!)
+          if (generated.length) message = `${message} 已基于采纳后的最新正式内容生成下一阶段候选。`
+        } catch (advanceError) {
+          message = `${message} 下一阶段尚未生成，可从当前运行继续：${errorMessage(advanceError)}`
+          setRecoveryAvailable(true)
         }
         const pendingLifecycle = buildPendingHarnessLifecycleEvidenceV1({
           runId: persistedCandidate.payload.runId,
@@ -957,21 +795,18 @@ export function useMasterCopilot(input: {
           promptExecutionEvidence: persistedCandidate.payload.promptExecutionEvidence,
         })
         failureStage = 'terminal'
-        const verification = await verifyMasterAgentRunV1({
+        const { verification, continued, downstream, downstreamError } = await settleMasterConversationPhaseV1({
           scope: workspaceScope!,
           runId: persistedCandidate.payload.runId!,
+          signal: controller.signal,
         })
         if (verification.accepted) {
           // Keep the business-adoption message stable for existing callers and
           // surface terminal verification as a separate auditable event.
           terminalMessage = '本轮所有步骤均已通过终态校验。'
-          if (workspaceScope && isWorkAgentRunScopeV1(workspaceScope) && await publishLongformContinuationV1(workspaceScope, persistedCandidate.payload.runId!)) terminalMessage += ' 后续任务已恢复为待确认计划，完成本章后处理后可继续。'
-          try {
-            const downstream = workspaceScope && isWorkAgentRunScopeV1(workspaceScope) ? await prepareMasterChapterPostAdoptionV1({ scope: workspaceScope, runId: persistedCandidate.payload.runId!, signal: controller.signal }) : []
-            if (downstream.length) terminalMessage += `\n${downstream.join('\n')}`
-          } catch (downstreamError) {
-            terminalMessage += ` 章后流程尚未完成：${errorMessage(downstreamError)}。正文采纳已保留，可在正文页继续。`
-          }
+          if (continued) terminalMessage += ' 后续任务已恢复为待确认计划，完成本章后处理后可继续。'
+          if (downstream.length) terminalMessage += `\n${downstream.join('\n')}`
+          if (downstreamError) terminalMessage += ` 章后流程尚未完成：${downstreamError}。正文采纳已保留，可在正文页继续。`
           lifecycleEvidence = buildSettledHarnessLifecycleEvidenceV1({
             pending: pendingLifecycle,
             adoptionHash: adoption.adoptionHash,
@@ -1121,7 +956,7 @@ export function useMasterCopilot(input: {
     readCandidateLocalDraftState: (eventId: number) => candidateSaveStates.current.get(eventId),
     flushCandidateDraft: (eventId: number) => flushCandidateDraftV1(candidateDraftKey(eventId)),
     readVisibleCandidateDraft: (eventId?: number) => eventId == null || conversationId == null
-      ? undefined : visibleCandidateDrafts.get(candidateDraftKey(eventId)),
+      ? undefined : readVisibleCandidateDraft(candidateDraftKey(eventId)),
     discardVisibleCandidateDraft,
     adoptCandidate: (candidate: PendingMasterCandidate) => resolveCandidate(candidate, 'adopted'),
     rejectCandidate: (candidate: PendingMasterCandidate) => resolveCandidate(candidate, 'rejected'),

@@ -19,7 +19,7 @@ export function useGistAutoBackup(projectId: number | null) {
       const { autoBackup, pat, backupProject } = useGistStore.getState()
       if (!autoBackup || !pat) return
       try {
-        await backupProject(projectId)
+        await backupProject(projectId, 'automatic')
       } catch (err) {
         console.error('[GistAutoBackup] 云备份失败:', err)
       }

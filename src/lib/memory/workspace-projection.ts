@@ -2,6 +2,7 @@ import { bytesToHex } from '@noble/hashes/utils.js'
 import { marked } from 'marked'
 import TurndownService from 'turndown'
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml'
+import type { Table, Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -43,6 +44,7 @@ import type {
   WorkspaceSyncReceiptV1,
   World,
 } from '../types'
+import type { WorkspacePackageRestoreIdentityV1, WorkspacePackageRestorePendingV1, WorkspacePackageRestoreReceiptV1 } from '../types/memory-engineering'
 import type { WorkspaceScope } from '../types/world-ownership'
 import { resolveWorkspaceOwnership } from '../workspace/ownership'
 import {
@@ -210,7 +212,9 @@ async function writeFileAt(
   relativePath: string,
   data: string | ArrayBuffer,
   expectedByteHash?: string | null,
+  assertCommitAuthority?: () => Promise<void>,
 ): Promise<void> {
+  if (assertCommitAuthority) await assertCommitAuthority()
   const parts = assertRelativePath(relativePath)
   const directory = await directoryAt(root, parts.slice(0, -1), true)
   const fileHandle = await directory.getFileHandle(parts[parts.length - 1], { create: expectedByteHash == null })
@@ -224,6 +228,7 @@ async function writeFileAt(
       )
     }
     await writable.write(data)
+    if (assertCommitAuthority) await assertCommitAuthority()
     if (expectedByteHash !== undefined) {
       // The target is unchanged until close commits the staged bytes. An edit
       // during write must abort rather than be hidden by that final commit.
@@ -1265,6 +1270,8 @@ export async function adoptWorkspaceFileChangesV1(input: {
   root: FileSystemDirectoryHandle
   expectedPlanHash: string
   conflictResolution?: 'reject' | 'file-wins'
+  assertCommitAuthority?: () => Promise<void>
+  assertRecordAuthority?: () => Promise<void>
 }): Promise<WorkspaceSyncReceiptV1> {
   const includeConflicts = input.conflictResolution === 'file-wins'
   const candidateSet = await buildWorkspaceFileAdoptionCandidatesV1({
@@ -1285,6 +1292,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
   })
 
   for (const candidate of candidateSet.candidates) {
+    if (input.assertCommitAuthority) await input.assertCommitAuthority()
     const scope = await scopeForWorkspaceCandidateV1(input.projectId, candidate)
     const result = await adopt({
       projectId: input.projectId,
@@ -1297,6 +1305,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
         kind: 'record-fields-value-hash',
         fields: candidate.compareAndSetFields,
         expectedHash: candidate.compareAndSetExpectedHash,
+        assertCommitAuthority: input.assertRecordAuthority,
       },
     })
     if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) {
@@ -1318,6 +1327,7 @@ export async function adoptWorkspaceFileChangesV1(input: {
     projectId: input.projectId,
     root: input.root,
     expectedPlanHash: postAdoption.plan.planHash,
+    assertCommitAuthority: input.assertCommitAuthority,
   })
   const receiptBody = {
     ...receipt,
@@ -1384,6 +1394,7 @@ export async function synchronizeProjectChangesToFolderV1(input: {
   approvedRemovedDocumentIds?: readonly string[]
   /** Internal proof that an invalid file is a target of the pending write saga. */
   approvedRecoveryDocumentIds?: readonly string[]
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<WorkspaceSyncReceiptV1> {
   const currentReport = await buildWorkspaceSelfCheckReportV1(input.projectId, input.root)
   if (currentReport.plan.planHash !== input.expectedPlanHash) {
@@ -1399,7 +1410,7 @@ export async function synchronizeProjectChangesToFolderV1(input: {
     version: 1,
     state: 'filesystem-pending',
     plan: currentReport.plan,
-  }, null, 2)}\n`)
+  }, null, 2)}\n`, undefined, input.assertCommitAuthority)
 
   for (const item of currentReport.plan.items) {
     if (!['project-changed', 'file-missing'].includes(item.changeKind)
@@ -1421,9 +1432,11 @@ export async function synchronizeProjectChangesToFolderV1(input: {
         input.root,
         `.storyforge/history/${currentReport.plan.planId}/${document.binding.relativePath}`,
         previous,
+        undefined,
+        input.assertCommitAuthority,
       )
     }
-    await writeFileAt(input.root, path, document.text, expectedByteHash)
+    await writeFileAt(input.root, path, document.text, expectedByteHash, input.assertCommitAuthority)
     const readBackFile = await fileAt(input.root, document.binding.relativePath)
     const readBack = readBackFile == null ? null : await boundedWorkspaceFileBytes(readBackFile, path)
     if (readBack == null || await workspaceByteHash(readBack) !== await sha256Text(document.text)
@@ -1458,10 +1471,11 @@ export async function synchronizeProjectChangesToFolderV1(input: {
     schemaVersion: binding.schemaVersion,
     canonicalHash: binding.baselineCanonicalHash,
   }))
-  await writeFileAt(input.root, '.storyforge/bindings.json', `${JSON.stringify(portableBindings, null, 2)}\n`)
+  await writeFileAt(input.root, '.storyforge/bindings.json', `${JSON.stringify(portableBindings, null, 2)}\n`, undefined, input.assertCommitAuthority)
   const manifest = await buildManifest(documents, revision)
   // Commit marker is deliberately the final disk write.
-  await writeFileAt(input.root, '.storyforge/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`)
+  await writeFileAt(input.root, '.storyforge/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`, undefined, input.assertCommitAuthority)
+  if (input.assertCommitAuthority) await input.assertCommitAuthority()
   await db.workspaceDocuments.bulkPut(nextBindings)
 
   const receiptBody = {
@@ -1484,6 +1498,7 @@ export async function resolveWorkspaceConflictsUsingDatabaseV1(input: {
   projectId: number
   root: FileSystemDirectoryHandle
   expectedPlanHash: string
+  assertCommitAuthority?: () => Promise<void>
 }): Promise<WorkspaceSyncReceiptV1> {
   const report = await buildWorkspaceSelfCheckReportV1(input.projectId, input.root)
   if (report.plan.planHash !== input.expectedPlanHash) {
@@ -1503,6 +1518,53 @@ export async function resolveWorkspaceConflictsUsingDatabaseV1(input: {
   })
 }
 
+export interface MissingChapterFileDeletionV1 {
+  projectId: number
+  workspaceUid: string
+  planHash: string
+  chapters: readonly {
+    chapterId: number
+    title: string
+    workId: number
+    documentId: string
+    relativePath: string
+    archivePath: string
+    archiveByteHash: string
+  }[]
+}
+
+export function inspectMissingChapterFilesV1(report: WorkspaceSelfCheckReportV1) {
+  const missing = report.plan.items.filter(item => item.changeKind === 'file-missing')
+  if (!missing.length) throw new Error('[memory-workspace] 没有待确认的缺失文件')
+  if (missing.some(item => item.identity.documentKind !== 'chapter')) {
+    throw new Error('[memory-workspace] Workspace/World/Work、语义单例和恢复证据缺失只能恢复，不允许按文件删除根记录或语义正式记录')
+  }
+  if (report.plan.items.some(item => ['file-changed', 'conflict', 'file-extra', 'invalid'].includes(item.changeKind))) {
+    throw new Error('[memory-workspace] 另有本地改动、冲突或损坏项，删除前必须先处理')
+  }
+  return missing
+}
+
+function assertDeletionSyncMatchesReviewV1(
+  before: WorkspaceSelfCheckReportV1, after: WorkspaceSelfCheckReportV1, deletion: MissingChapterFileDeletionV1,
+) {
+  const removed = new Set(deletion.chapters.map(chapter => chapter.documentId))
+  const beforePaths = new Map(before.plan.items.map(item => [item.identity.documentId, item]))
+  for (const item of after.plan.items) {
+    if (removed.has(item.identity.documentId)) continue
+    const prior = beforePaths.get(item.identity.documentId)
+    const derived = item.relativePath === '.storyforge/recovery/project.json' || item.relativePath === '.storyforge/runs/memory-index.json'
+    if (!prior || prior.relativePath !== item.relativePath || prior.fileByteHash !== item.fileByteHash
+      || prior.fileCanonicalHash !== item.fileCanonicalHash || !derived && prior.databaseCanonicalHash !== item.databaseCanonicalHash) {
+      throw new Error('[memory-workspace] 删除后工作区或硬盘另有变化，请重新检查并确认同步')
+    }
+    beforePaths.delete(item.identity.documentId)
+  }
+  if ([...beforePaths.keys()].some(id => !removed.has(id))) {
+    throw new Error('[memory-workspace] 删除后工作区或硬盘另有变化，请重新检查并确认同步')
+  }
+}
+
 /**
  * Treat missing chapter files as deletions only after an explicit author action.
  * The current database rendering is copied to trash first; reference-aware
@@ -1513,15 +1575,20 @@ export async function confirmMissingChapterFileDeletionsV1(input: {
   projectId: number
   root: FileSystemDirectoryHandle
   expectedPlanHash: string
+  assertCommitAuthority?: () => Promise<void>
+  boundary?: {
+    tables: Table[]
+    assertBeforeDelete(transaction: Transaction): Promise<void>
+    record(deletion: MissingChapterFileDeletionV1, transaction: Transaction): Promise<void>
+  }
 }): Promise<WorkspaceSyncReceiptV1> {
-  const { projectId, root, expectedPlanHash } = input
+  const { projectId, root, expectedPlanHash, assertCommitAuthority, boundary } = input
   const chapterSources = new Map<number, ChapterDeletionSourceV1>()
   const report = await buildWorkspaceSelfCheckWithChapterSourcesV1(projectId, root, chapterSources)
   if (report.plan.planHash !== expectedPlanHash) {
     throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
   }
-  const missing = report.plan.items.filter(item => item.changeKind === 'file-missing')
-  if (!missing.length) throw new Error('[memory-workspace] 没有待确认的缺失文件')
+  const missing = inspectMissingChapterFilesV1(report)
   const documents = await buildWorkspaceProjectionV1(projectId)
   const byId = new Map(documents.map(document => [document.identity.documentId, document]))
   const chapterDocuments = missing.map(item => {
@@ -1534,12 +1601,6 @@ export async function confirmMissingChapterFileDeletionsV1(input: {
     }
     return document
   })
-  const otherDiskRisks = report.plan.items.filter(item => (
-    ['file-changed', 'conflict', 'file-extra', 'invalid'].includes(item.changeKind)
-  ))
-  if (otherDiskRisks.length) {
-    throw new Error('[memory-workspace] 另有本地改动、冲突或损坏项，删除前必须先处理')
-  }
   const changed = () => new Error('[memory-workspace] 章节、绑定或所属作品已变化，删除未执行，请重新检查')
   // Capture only actual rows in a native read transaction. Rendering, hashing
   // and filesystem IO stay outside the transaction.
@@ -1576,17 +1637,28 @@ export async function confirmMissingChapterFileDeletionsV1(input: {
     const semantic = normalizeWorkspaceSemanticV1('chapters', chapterSemantic(target.record)).semanticValue
     if (await hashCanonicalValue(semantic) !== target.document.canonicalHash) throw changed()
   }
-  for (const { document } of captured) {
-    const trashPath = `.storyforge/trash/${report.plan.planId}/${document.binding.relativePath}`
-    await writeFileAt(root, trashPath, document.text)
-    if (await readTextAt(root, trashPath) !== document.text) {
-      throw new Error('[memory-workspace] 回收副本写后核对失败，原章节未删除，请重新检查')
+  const archiveEntries: MissingChapterFileDeletionV1['chapters'][number][] = []
+  for (const { document, target, record } of captured) {
+    const { relativePath } = document.binding
+    const archivePath = `.storyforge/trash/${report.plan.planId}/${relativePath}`
+    const archiveByteHash = await sha256Text(document.text)
+    const previous = await fileAt(root, archivePath)
+    if (!previous || previous.size === 0) {
+      await writeFileAt(root, archivePath, document.text, previous ? await sha256Text('') : null, assertCommitAuthority)
     }
+    archiveEntries.push({ chapterId: target.id, title: record.title, workId: target.scope.workId,
+      documentId: document.identity.documentId, relativePath, archivePath, archiveByteHash })
   }
-  for (const { document } of captured) {
-    await assertWorkspaceFilePreimage(await fileAt(root, document.binding.relativePath), document.binding.relativePath, null)
+  const deletion: MissingChapterFileDeletionV1 = {
+    projectId, workspaceUid: report.plan.workspaceUid, planHash: report.plan.planHash, chapters: archiveEntries,
   }
-  await db.transaction('rw', transactionTablesFor('deleteChapters'), async () => {
+  for (const archive of deletion.chapters) {
+    await assertWorkspaceFilePreimage(await fileAt(root, archive.relativePath), archive.relativePath, null)
+    await verifyChapterArchiveV1(root, archive.archivePath, archive.archiveByteHash)
+  }
+  await assertCommitAuthority?.()
+  await db.transaction('rw', [...transactionTablesFor('deleteChapters'), ...(boundary?.tables ?? [])], async transaction => {
+    await boundary?.assertBeforeDelete(transaction)
     for (const target of captured) {
       const current = await db.workspaceDocuments.get(target.bindingId)
       if (!current || canonicalStringify(current) !== target.bindingPreimage) throw changed()
@@ -1595,15 +1667,51 @@ export async function confirmMissingChapterFileDeletionsV1(input: {
       projectId, workspaceUid: report.plan.workspaceUid, chapters: captured.map(target => target.target),
     })
     await db.workspaceDocuments.bulkDelete(captured.map(target => target.bindingId))
+    await boundary?.record(deletion, transaction)
   })
 
   const afterDelete = await buildWorkspaceSelfCheckReportV1(projectId, root)
+  if (boundary) assertDeletionSyncMatchesReviewV1(report, afterDelete, deletion)
   return synchronizeProjectChangesToFolderV1({
     projectId,
     root,
     expectedPlanHash: afterDelete.plan.planHash,
     approvedRemovedDocumentIds: missing.map(item => item.identity.documentId),
+    assertCommitAuthority,
   })
+}
+
+async function verifyChapterArchiveV1(root: FileSystemDirectoryHandle, relativePath: string, expectedHash: string) {
+  try {
+    await assertWorkspaceFilePreimage(await fileAt(root, relativePath), relativePath, expectedHash)
+  } catch {
+    throw new Error(`[memory-workspace] 回收副本核对失败，请重新检查: ${relativePath}`)
+  }
+}
+
+export async function verifyMissingChapterDeletionReadbackV1(
+  deletion: MissingChapterFileDeletionV1, root: FileSystemDirectoryHandle, expectedPlanHash?: string,
+) {
+  const report = await buildWorkspaceSelfCheckReportV1(deletion.projectId, root)
+  if (report.plan.workspaceUid !== deletion.workspaceUid
+    || expectedPlanHash !== undefined && report.plan.planHash !== expectedPlanHash) {
+    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+  }
+  await Promise.all(deletion.chapters.map(async chapter => {
+    const [original, binding] = await Promise.all([
+      db.chapters.get(chapter.chapterId),
+      db.workspaceDocuments.where('[projectId+relativePath]').equals([deletion.projectId, chapter.relativePath]).first(),
+    ])
+    if (original || binding) throw new Error('[memory-workspace] 原章节或绑定已变化，请重新检查')
+    await assertWorkspaceFilePreimage(await fileAt(root, chapter.relativePath), chapter.relativePath, null)
+    await verifyChapterArchiveV1(root, chapter.archivePath, chapter.archiveByteHash)
+  }))
+  const manifest = await readManifest(root)
+  const removed = new Set(deletion.chapters.map(chapter => chapter.documentId))
+  const complete = manifest?.workspaceUid === deletion.workspaceUid
+    && manifest.documents.every(document => !removed.has(document.documentId))
+    && report.plan.items.every(item => item.changeKind === 'clean')
+  return { report, manifestHash: complete ? manifest?.manifestHash : undefined }
 }
 
 interface PortableWorkspaceBindingV1 {
@@ -1865,14 +1973,19 @@ async function restoredRecordIdForBindingV1(input: {
  */
 export async function restoreWorkspaceFromFolderV1(
   root: FileSystemDirectoryHandle,
+  options?: { expectedPackageHash: string; authority: WorkspacePackageCommitV1 },
 ): Promise<{ projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }> {
+  if (options) {
+    const { pkg } = await inspectWorkspaceFolderRestoreV1(root)
+    if (pkg.packageHash !== options.expectedPackageHash) throw new Error('[memory-workspace] 已选择的恢复目录在确认后变化')
+    options.authority.assertCommitAuthority()
+    return restoreWorkspaceFromSourceV1(packageDirectoryHandleV1(pkg), true, { workspaceUid: pkg.workspaceUid,
+      packageHash: pkg.packageHash, authority: options.authority }, root)
+  }
   return restoreWorkspaceFromSourceV1(root, true)
 }
 
-async function restoreWorkspaceFromSourceV1(
-  root: FileSystemDirectoryHandle, commitHarnessRebindToDirectory: boolean,
-): Promise<{ projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }> {
-  const startedAt = Date.now()
+async function prepareWorkspaceRestoreSourceV1(root: FileSystemDirectoryHandle, expectedWorkspaceUid?: string) {
   const [recoveryRaw, bindingsRaw] = await Promise.all([
     readTextAt(root, '.storyforge/recovery/project.json'),
     readTextAt(root, '.storyforge/bindings.json'),
@@ -1883,13 +1996,10 @@ async function restoreWorkspaceFromSourceV1(
   const recovery = JSON.parse(recoveryRaw) as Partial<StoryforgeRecoveryEnvelopeV1>
   assertTrustedProjectBackup(recovery.backup)
   const workspaceUid = (recovery.backup.project as Project).workspaceUid
-  if (!isWorkspaceUid(workspaceUid)
+  if (!isWorkspaceUid(workspaceUid) || (expectedWorkspaceUid !== undefined && expectedWorkspaceUid !== workspaceUid)
     || recovery.storyforge?.workspaceUid !== workspaceUid
     || recovery.storyforge?.tableName !== '__recovery__') {
     throw new Error('[memory-workspace] 恢复胶囊稳定身份不匹配')
-  }
-  if (await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
-    throw new Error('[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
   }
   const manifest = await readManifest(root)
   if (!manifest || manifest.workspaceUid !== workspaceUid) {
@@ -1900,15 +2010,75 @@ async function restoreWorkspaceFromSourceV1(
     throw new Error('[memory-workspace] 恢复胶囊与 manifest hash 不一致')
   }
   const portableBindings = parsePortableBindingsV1(bindingsRaw, workspaceUid)
-  const originalProject = recovery.backup.project as Project
-  let projectId: number | null = null
-  try {
-    projectId = await importProjectJSON(recovery.backup)
-    await db.projects.update(projectId, {
-      name: originalProject.name,
-      createdAt: originalProject.createdAt,
-      updatedAt: originalProject.updatedAt,
-    })
+  return { backup: recovery.backup, workspaceUid, manifest, portableBindings }
+}
+
+type RestoredWorkspaceV1 = { projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }
+interface WorkspacePackageCommitV1 {
+  operationId: string
+  sourceSha256: string
+  recoverOperationId?: string
+  validateRestoreSource?: (backup: ProjectExportData) => void
+  assertCommitAuthority: () => void
+}
+
+const PACKAGE_RECOVERY_PATH = '.storyforge/recovery/project.json'
+
+function readWorkspaceRecoveryBindingV1(projectId: number) {
+  return db.workspaceDocuments.where('[projectId+relativePath]').equals([projectId, PACKAGE_RECOVERY_PATH]).first()
+}
+
+export async function readPendingWorkspacePackageRestoreV1(workspaceUid: string, identity: WorkspacePackageRestoreIdentityV1) {
+  const project = await db.projects.where('workspaceUid').equals(workspaceUid).first()
+  if (project?.id == null) return undefined
+  const binding = await readWorkspaceRecoveryBindingV1(project.id)
+  const pending = binding?.restorePending
+  if (binding?.workspaceUid !== workspaceUid || !pending || binding.restoreReceipt
+    || pending.operationId !== identity.operationId || pending.packageHash !== identity.packageHash
+    || pending.sourceSha256 !== identity.sourceSha256) return undefined
+  return { projectId: project.id, pending }
+}
+
+async function restoreWorkspaceFromSourceV1(
+  sourceRoot: FileSystemDirectoryHandle, commitHarnessRebindToDirectory: boolean,
+  options?: { packageHash: string; workspaceUid: string; authority?: WorkspacePackageCommitV1 },
+  root = sourceRoot,
+): Promise<RestoredWorkspaceV1> {
+  const { backup, workspaceUid, manifest, portableBindings } = await prepareWorkspaceRestoreSourceV1(sourceRoot, options?.workspaceUid)
+  const authority = options?.authority
+  authority?.validateRestoreSource?.(backup)
+  const identity = options && authority ? {
+    operationId: authority.recoverOperationId ?? authority.operationId, sourceSha256: authority.sourceSha256, packageHash: options.packageHash,
+  } : undefined
+  const resumed = authority?.recoverOperationId && identity ? await readPendingWorkspacePackageRestoreV1(workspaceUid, identity) : undefined
+  if (authority?.recoverOperationId && !resumed) throw new Error('[memory-workspace] 未找到与所选工作区包完全一致的待核对恢复')
+  if (!resumed && await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
+    throw new Error('[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
+  }
+  const startedAt = resumed?.pending.startedAt ?? Date.now()
+  const pending: WorkspacePackageRestorePendingV1 | undefined = identity && { ...identity, startedAt }
+  const originalProject = backup.project as Project
+  const projectTimestamps = { name: originalProject.name, createdAt: originalProject.createdAt, updatedAt: originalProject.updatedAt }
+  const manifestById = new Map(manifest.documents.map(entry => [entry.documentId, entry]))
+  const buildBinding = (projectId: number, binding: PortableWorkspaceBindingV1, recordId: number): WorkspaceDocumentBindingV1 => {
+    const entry = manifestById.get(binding.documentId)
+    if (!entry || entry.relativePath !== binding.relativePath || entry.canonicalHash !== binding.canonicalHash) {
+      throw new Error(`[memory-workspace] binding ${binding.documentId} 与 manifest 不一致`)
+    }
+    return {
+      projectId, workspaceUid, documentId: binding.documentId, documentKind: binding.documentKind, tableName: binding.tableName, recordId,
+      ...(binding.worldCode ? { worldCode: binding.worldCode } : {}),
+      ...(binding.workCode ? { workCode: binding.workCode } : {}),
+      relativePath: binding.relativePath, codec: entry.codec, editPolicy: entry.editPolicy, schemaVersion: binding.schemaVersion,
+      baselineCanonicalHash: binding.canonicalHash, databaseCanonicalHash: binding.canonicalHash, fileCanonicalHash: binding.canonicalHash,
+      lastSyncRevision: manifest.revision, createdAt: startedAt, updatedAt: startedAt,
+    }
+  }
+  const recovery = portableBindings.find(binding => binding.relativePath === PACKAGE_RECOVERY_PATH
+    && binding.documentKind === 'recovery-capsule' && binding.tableName === '__recovery__')
+  if (pending && !recovery) throw new Error('[memory-workspace] 未找到原生恢复胶囊绑定')
+  const finalizeRestore = async (projectId: number): Promise<RestoredWorkspaceV1> => {
+    if (!pending) await db.projects.update(projectId, projectTimestamps)
     await resolveWorkspaceOwnership(projectId)
     const [worlds, works] = await Promise.all([
       db.worlds.where('projectId').equals(projectId).toArray(),
@@ -1916,48 +2086,33 @@ async function restoreWorkspaceFromSourceV1(
     ])
     const worldsByCode = new Map(worlds.map(world => [world.code, world]))
     const worksByCode = new Map(works.map(work => [work.code!, work]))
-    const manifestById = new Map(manifest.documents.map(entry => [entry.documentId, entry]))
-    const now = Date.now()
     const restoredBindings: WorkspaceDocumentBindingV1[] = []
     for (const binding of portableBindings) {
-      const manifestEntry = manifestById.get(binding.documentId)
-      if (!manifestEntry
-        || manifestEntry.relativePath !== binding.relativePath
-        || manifestEntry.canonicalHash !== binding.canonicalHash) {
-        throw new Error(`[memory-workspace] binding ${binding.documentId} 与 manifest 不一致`)
-      }
       const recordId = await restoredRecordIdForBindingV1({
-        projectId, root, binding, worldsByCode, worksByCode,
+        projectId, root: sourceRoot, binding, worldsByCode, worksByCode,
       })
-      restoredBindings.push({
-        projectId,
-        workspaceUid,
-        documentId: binding.documentId,
-        documentKind: binding.documentKind,
-        tableName: binding.tableName,
-        recordId,
-        ...(binding.worldCode ? { worldCode: binding.worldCode } : {}),
-        ...(binding.workCode ? { workCode: binding.workCode } : {}),
-        relativePath: binding.relativePath,
-        codec: manifestEntry.codec,
-        editPolicy: manifestEntry.editPolicy,
-        schemaVersion: binding.schemaVersion,
-        baselineCanonicalHash: binding.canonicalHash,
-        databaseCanonicalHash: binding.canonicalHash,
-        fileCanonicalHash: binding.canonicalHash,
-        lastSyncRevision: manifest.revision,
-        createdAt: now,
-        updatedAt: now,
-      })
+      restoredBindings.push(buildBinding(projectId, binding, recordId))
     }
-    await db.workspaceDocuments.bulkAdd(restoredBindings)
+    if (!pending) await db.workspaceDocuments.bulkAdd(restoredBindings)
+    else await db.transaction('rw', db.workspaceDocuments, async () => {
+      const staged = await readWorkspaceRecoveryBindingV1(projectId)
+      assertSameRestoreValueV1(pending, staged?.restorePending, '待恢复核对身份')
+      const remaining = new Map(restoredBindings.map(binding => [binding.relativePath, binding]))
+      const existing = await db.workspaceDocuments.where('projectId').equals(projectId).toArray()
+      for (const { id: _id, restorePending: _pending, ...binding } of existing) {
+        assertSameRestoreValueV1(remaining.get(binding.relativePath), binding, '恢复绑定原件')
+        remaining.delete(binding.relativePath)
+      }
+      if (remaining.size) await db.workspaceDocuments.bulkAdd([...remaining.values()])
+      authority?.assertCommitAuthority()
+    })
     const report = await buildWorkspaceSelfCheckReportV1(projectId, root)
     const divergent = report.plan.items.filter(item => item.changeKind !== 'clean')
     if (report.summary.clean !== restoredBindings.length || divergent.length) {
       const details = divergent.slice(0, 5).map(item => `${item.relativePath}:${item.changeKind}`).join('；')
       const currentBackup = await exportProjectJSON(projectId)
       currentBackup.exportedAt = 0
-      const recoveryBackup = recovery.backup as unknown as Record<string, unknown>
+      const recoveryBackup = backup as unknown as Record<string, unknown>
       const currentRecord = currentBackup as unknown as Record<string, unknown>
       const changedSections: string[] = []
       const changedSectionNames: string[] = []
@@ -2002,6 +2157,7 @@ async function restoreWorkspaceFromSourceV1(
         if (verifiedNodeCount !== null && !commitHarnessRebindToDirectory) {
           return { projectId, report, reboundHarnessRunCount: verifiedNodeCount }
         }
+        if (!commitHarnessRebindToDirectory) throw new Error('[memory-workspace] 无法在只读工作区包中同步重绑定的旧目录证据')
         // A general project import cannot trust a completed receipt whose
         // contract was rebound to new local IDs. The ledger finalizer appends
         // an explicit stale/cancel event. Workspace restore is already an
@@ -2011,6 +2167,7 @@ async function restoreWorkspaceFromSourceV1(
           projectId,
           root,
           expectedPlanHash: report.plan.planHash,
+          assertCommitAuthority: authority && (async () => { authority.assertCommitAuthority() }),
         })
         const cleanReport = await buildWorkspaceSelfCheckReportV1(projectId, root)
         const reboundHarnessRunCount = verifiedNodeCount ?? (await db.agentRunEvents.where('projectId').equals(projectId).toArray())
@@ -2035,8 +2192,40 @@ async function restoreWorkspaceFromSourceV1(
       throw new Error(`[memory-workspace] 恢复后回读核对未收敛，已撤销新项目${details ? `（${details}${sectionDetails}）` : ''}`)
     }
     return { projectId, report, reboundHarnessRunCount: 0 }
+  }
+  let projectId = resumed?.projectId ?? null
+  try {
+    projectId ??= await importProjectJSON(backup, {
+      finalizeInTransaction: authority && pending && recovery ? async id => {
+        if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) {
+          throw new Error('[memory-workspace] 恢复期间出现相同工作区身份，未创建项目')
+        }
+        authority.assertCommitAuthority()
+        await db.projects.update(id, projectTimestamps)
+        await db.workspaceDocuments.add({ ...buildBinding(id, recovery, id), restorePending: pending })
+        authority.assertCommitAuthority()
+      } : undefined,
+    })
+    authority?.assertCommitAuthority()
+    const actual = await finalizeRestore(projectId)
+    if (authority && pending && identity) {
+      const id = projectId
+      await db.transaction('rw', db.projects, db.workspaceDocuments, async () => {
+        if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 工作区身份已改变')
+        const recoveryBinding = await readWorkspaceRecoveryBindingV1(id)
+        if (!recoveryBinding?.id || recoveryBinding.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 未找到本次恢复后的原生绑定')
+        assertSameRestoreValueV1(pending, recoveryBinding.restorePending, '最终恢复核对身份')
+        const restoreReceipt: WorkspacePackageRestoreReceiptV1 = {
+          ...identity, ...(resumed ? { completionOperationId: authority.operationId } : {}),
+          planHash: actual.report.plan.planHash, cleanDocuments: actual.report.summary.clean, reboundHarnessRunCount: actual.reboundHarnessRunCount,
+        }
+        if (await db.workspaceDocuments.update(recoveryBinding.id, { restorePending: undefined, restoreReceipt }) !== 1) throw new Error('[memory-workspace] 恢复凭据未写入')
+        authority.assertCommitAuthority()
+      })
+    }
+    return actual
   } catch (error) {
-    if (projectId != null) await cascadeDeleteProject(projectId)
+    if (projectId != null && !resumed) await cascadeDeleteProject(projectId)
     throw error
   }
 }
@@ -2050,8 +2239,13 @@ async function restoreWorkspaceFromSourceV1(
 export async function recoverPendingWorkspaceSyncV1(
   projectId: number,
   root: FileSystemDirectoryHandle,
+  options?: Pick<Parameters<typeof synchronizeProjectChangesToFolderV1>[0], 'approvedRemovedDocumentIds' | 'assertCommitAuthority'>
+    & { expectedPlanHash: string },
 ): Promise<WorkspaceSyncReceiptV1> {
   const report = await buildWorkspaceSelfCheckReportV1(projectId, root)
+  if (options && options.expectedPlanHash !== report.plan.planHash) {
+    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+  }
   const pendingRaw = await readTextAt(root, '.storyforge/transactions/pending.json')
   const pending = pendingRaw == null ? null : JSON.parse(pendingRaw) as {
     version?: number
@@ -2079,12 +2273,14 @@ export async function recoverPendingWorkspaceSyncV1(
         && ['project-changed', 'file-missing'].includes(planned.changeKind)
     })
     .map(item => item.identity.documentId)
-  assertProjectToFileSafe(report, new Set(), new Set(), new Set(recoverableInvalidIds))
+  assertProjectToFileSafe(report, new Set(), new Set(options?.approvedRemovedDocumentIds), new Set(recoverableInvalidIds))
   return synchronizeProjectChangesToFolderV1({
     projectId,
     root,
     expectedPlanHash: report.plan.planHash,
     approvedRecoveryDocumentIds: recoverableInvalidIds,
+    approvedRemovedDocumentIds: options?.approvedRemovedDocumentIds,
+    assertCommitAuthority: options?.assertCommitAuthority,
   })
 }
 
@@ -2155,6 +2351,10 @@ export async function exportWorkspacePackageV1(
   if (report.plan.items.some(item => item.changeKind !== 'clean')) {
     throw new Error('[memory-workspace] 导出工作区包前必须先完成核对同步')
   }
+  return readWorkspaceFolderPackageV1(root)
+}
+
+async function readWorkspaceFolderPackageV1(root: FileSystemDirectoryHandle) {
   const manifestRaw = await readTextAt(root, '.storyforge/manifest.json')
   const bindingsRaw = await readTextAt(root, '.storyforge/bindings.json')
   const recoveryRaw = await readTextAt(root, '.storyforge/recovery/project.json')
@@ -2175,6 +2375,12 @@ export async function exportWorkspacePackageV1(
     files.push({ relativePath, text })
   }
   return workspacePackageFromFilesV1(manifest.workspaceUid, files)
+}
+
+export async function inspectWorkspaceFolderRestoreV1(
+  root: FileSystemDirectoryHandle, validateRestoreSource?: WorkspacePackageCommitV1['validateRestoreSource'],
+) {
+  return inspectWorkspacePackageImportV1(await readWorkspaceFolderPackageV1(root), validateRestoreSource)
 }
 
 async function validateWorkspacePackageV1(input: unknown): Promise<WorkspacePackageV1> {
@@ -2233,8 +2439,22 @@ function packageDirectoryHandleV1(pkg: WorkspacePackageV1): FileSystemDirectoryH
 
 /** Validate and restore an explicit package without requiring FSA support. */
 export async function importWorkspacePackageV1(
-  input: unknown,
+  input: unknown, authority?: WorkspacePackageCommitV1,
 ): Promise<{ projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }> {
   const pkg = await validateWorkspacePackageV1(input)
-  return restoreWorkspaceFromSourceV1(packageDirectoryHandleV1(pkg), false)
+  return restoreWorkspaceFromSourceV1(packageDirectoryHandleV1(pkg), false, {
+    workspaceUid: pkg.workspaceUid, packageHash: pkg.packageHash, authority,
+  })
+}
+
+/** A read-only preflight for the package and its native recovery capsule. */
+export async function inspectWorkspacePackageImportV1(input: unknown, validateRestoreSource?: WorkspacePackageCommitV1['validateRestoreSource']) {
+  const pkg = await validateWorkspacePackageV1(input)
+  const source = await prepareWorkspaceRestoreSourceV1(packageDirectoryHandleV1(pkg), pkg.workspaceUid)
+  validateRestoreSource?.(source.backup)
+  const existing = await db.projects.where('workspaceUid').equals(pkg.workspaceUid).first()
+  return { pkg, preview: {
+    projectName: (source.backup.project as Project).name, workspaceUid: pkg.workspaceUid, packageHash: pkg.packageHash,
+    recordCount: source.portableBindings.length, fileCount: pkg.files.length, alreadyExists: Boolean(existing),
+  } }
 }

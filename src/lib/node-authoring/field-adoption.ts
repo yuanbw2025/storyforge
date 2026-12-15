@@ -41,6 +41,7 @@ export interface NodeFieldAdoptionInputV1 {
   nodeId: string
   selectedVariantIndex: number
   draft: string
+  assertCommitAuthority?: () => Promise<void>
 }
 
 function fail(message: string): never { throw new Error(`节点字段采纳未完成：${message}；保留原稿和原始证据，不重新调用模型。`) }
@@ -229,6 +230,7 @@ export async function confirmNodeFieldAdoptionIntentV1(input: NodeFieldAdoptionI
   if (!same(body, await intent(f, parsed, effectiveHash))) return fail('准备期间的原依据已变化')
   await assertFresh(f)
   try { return await withAgentRunMutationLockV1(f.selected.snapshot.run.id, () => db.transaction('rw', tables(f, parsed), async () => {
+    await input.assertCommitAuthority?.()
     await f.read.assertCurrent()
     let snapshot = await readVerifiedAgentRunInTransactionV1(f.scope, f.selected.snapshot.run.id)
     if (snapshot.projection.state !== 'awaiting_confirmation') return fail('确认状态已变化')
@@ -237,6 +239,7 @@ export async function confirmNodeFieldAdoptionIntentV1(input: NodeFieldAdoptionI
     snapshot = await append(f, snapshot, 'confirmation.recorded', { stepId: STEP, candidateHash: effectiveHash, decision: 'adopt' })
     snapshot = await append(f, snapshot, 'adoption.started', { stepId: STEP, candidateHash: effectiveHash, intentHash })
     const saved = await createAgentRunCheckpointInTransactionV1({ snapshot, resumePayload: f.selected.checkpoint })
+    await input.assertCommitAuthority?.()
     return { intentHash, snapshot: saved.snapshot, created: true }
   })) } catch (error) {
     return reconcileConflict(error, async () => {
@@ -354,6 +357,7 @@ export async function commitNodeFieldBusinessV1(input: NodeFieldAdoptionInputV1)
   if (!selected || selected.intentHash !== known.intentHash) return fail('首次意图已变化')
   await assertFresh(f)
   try { return await withAgentRunMutationLockV1(f.selected.snapshot.run.id, () => db.transaction('rw', tables(f, parsed), async () => {
+    await input.assertCommitAuthority?.()
     await f.read.assertCurrent()
     const snapshot = await readVerifiedAgentRunInTransactionV1(f.scope, f.selected.snapshot.run.id)
     if (snapshot.projection.steps[STEP]?.confirmation !== 'adopt' || snapshot.projection.steps[STEP]?.adoptionHash) return fail('业务状态已变化')
@@ -379,6 +383,7 @@ export async function commitNodeFieldBusinessV1(input: NodeFieldAdoptionInputV1)
     const adoptionHash = await Dexie.waitFor(Dexie.ignoreTransaction(() => hashCanonicalValue(post.body)))
     const next = await append(f, snapshot, 'adoption.committed', { stepId: STEP,
       candidateHash: f.selected.effectiveCandidateHash, adoptionHash })
+    await input.assertCommitAuthority?.()
     return { state: 'committed' as const, intentHash: selected.intentHash, adoptionHash,
       result, writtenNow: true, snapshot: next, canonReceipt: post.canonReceipt, postState: post.body.postState }
   })) } catch (error) {

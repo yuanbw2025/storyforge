@@ -10,6 +10,7 @@ import { readProductProductionDetailsV1 } from "../../lib/product-production/ser
 import { parseProductProductionBriefV3 } from "../../lib/product-production/contracts";
 import { executeProductProductionCommand } from "../../lib/product-production/commands";
 import { generateTtrpgCampaignProposalCandidateV2 } from "../../lib/ttrpg/campaign-proposal-harness";
+import { applyTtrpgCampaignDesignToBriefV2 } from "../../lib/ttrpg/campaign-proposal";
 import { useAIConfigStore } from "../../stores/ai-config";
 import { resolveRequestConfig } from "../../lib/ai/client";
 import { isAIConfigReady } from "../../lib/ai/config-readiness";
@@ -72,20 +73,7 @@ export default function AuthorProposal({
         commandId: crypto.randomUUID(),
         expectedStateRevision: details.production.stateRevision,
         parentRevision: details.production.currentBriefRevision,
-        brief: {
-          ...brief,
-          ttrpg: { ...brief.ttrpg, campaignDesign: next },
-          unresolvedDecisionKeys: next.selection.confirmed
-            ? brief.unresolvedDecisionKeys.filter(
-                (k) => k !== "ttrpg-campaign-proposal-selection",
-              )
-            : [
-                ...new Set([
-                  ...brief.unresolvedDecisionKeys,
-                  "ttrpg-campaign-proposal-selection",
-                ]),
-              ],
-        },
+        brief: applyTtrpgCampaignDesignToBriefV2(brief, next),
       },
     });
     if (!receipt.ok)

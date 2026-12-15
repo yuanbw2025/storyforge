@@ -1,19 +1,18 @@
 import { CheckSquare, Square } from 'lucide-react'
+import type { ChapterContextPreviewOperation } from '../../lib/editor/mounted-chapter-editor'
 import type { StateCard } from '../../lib/types'
 import type { ProseGatewayAssemblyV1 } from '../../lib/prose/gateway-context'
 import { STATE_CATEGORY_LABELS } from '../../lib/types/state-card'
 
-export type ContextPreviewOperation = 'generate' | 'continue' | 'review'
-
-const OPERATION_LABELS: Record<ContextPreviewOperation, string> = {
+const OPERATION_LABELS: Record<ChapterContextPreviewOperation, string> = {
   generate: '生成正文', continue: '续写正文', review: '评审基础材料',
 }
 
 interface Props {
-  operation: ContextPreviewOperation
+  operation: ChapterContextPreviewOperation
   assembly?: ProseGatewayAssemblyV1
   error?: string
-  onOperationChange: (operation: ContextPreviewOperation) => void
+  onOperationChange: (operation: ChapterContextPreviewOperation) => void
   onRefresh: () => void
   stateCards: StateCard[]
   matchedIds: number[]
@@ -35,7 +34,7 @@ export default function ChapterContextPreview({
     <section aria-label="章节上下文预览" className="mx-6 mb-3 max-h-80 overflow-y-auto rounded-xl border border-border bg-bg-elevated p-3 text-xs text-text-muted shadow-theme-sm">
       <div className="flex items-center justify-between gap-2 mb-1">
         <label className="font-medium text-text-secondary">上下文用途
-          <select aria-label="上下文预览用途" value={operation} onChange={event => onOperationChange(event.target.value as ContextPreviewOperation)} className="ml-2 rounded border border-border bg-bg-base p-1">
+          <select aria-label="上下文预览用途" value={operation} onChange={event => onOperationChange(event.target.value as ChapterContextPreviewOperation)} className="ml-2 rounded border border-border bg-bg-base p-1">
             {Object.entries(OPERATION_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>

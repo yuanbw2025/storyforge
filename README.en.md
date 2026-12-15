@@ -178,6 +178,161 @@ Open the address printed by Vite, with the `/storyforge/` path. Keep the termina
 
 On the home page, open the top-right model/settings button (`模型与本地设置`). For API providers, choose a provider, enter your API Key, Base URL and an accessible model, then test the connection. Test a small generation before a large task. A successful connection does not establish task quality, account balance or context capacity. For browser CORS errors, follow the settings panel's local proxy instructions.
 
+### Connect Codex or an IDE to StoryForge
+
+StoryForge MCP gives clients access to authoring projects. Open **Settings → StoryForge MCP** in the local development, desktop or portable app. Use general settings to authorize library access, workspace creation or import. For a specific project, open its settings and authorize that workspace. Copy the configuration for Codex, VS Code or another stdio MCP client into the client's user settings. In VS Code, use **MCP: Open User Configuration**.
+
+The library includes your novels, adaptations, motion-drama projects, independent worlds, tabletop campaigns, character interactions, AI towns and AVG projects. Use `storyforge_workspace_create` for long or short fiction, independent worlds, tabletop campaigns, character interactions, AI towns and AVG projects. Text adventures and text open worlds use their native production flows and sources. Bundled works and their dedicated actions are excluded.
+
+**Connect to the current project.** Keep the authorized browser tab or desktop window open. Check the project, world and work with `storyforge_workspace_get` and list its available sections with `storyforge_workspace_section_list`. Authorize again after switching works. Appearance, models, prompts and workflows, Workshop, cloud backup and accounts have separate grants. The appearance grant includes reading and resetting longform input sizes. The local memory workspace switch has its own grant. Read the revision with `storyforge_device_memory_workspace_get` before requesting `storyforge_device_memory_workspace_set`. This switch applies across projects on the device and does not access folders. Complete sign-in, credential entry, file selection and author approvals inside StoryForge.
+
+**Use the prompt library.** Under the local prompt grant, inspect genre packs and the current revision with `storyforge_device_prompt_genres`. Use `storyforge_device_prompt_library_change` to switch packs or import a batch. `storyforge_device_prompt_export_all` returns the full template or workflow library. For large imports, pass a live export attachment from the same connection. Imports create personal copies and leave new templates inactive.
+
+**Run a prompt experiment.** Obtain the workflow ID and revision with `storyforge_device_workflow_list`, then authorize the target long novel or independent world for authoring. Each `storyforge_node_workflow_experiment` request requires the author to enable one step and check any model input in the original window. Use `previousAttachmentId` to continue, edit, skip or repeat. Changing an earlier step invalidates later drafts. Save needed attachments before expiry. Experiments leave the Work unchanged.
+
+**Create an interactive work.** Review the saved setup and the selected world version and usage rights. For a tabletop campaign, get the current revision with `storyforge_ttrpg_authoring_get`, request the form or save an edit, select the frozen world, review starting points and resources, then preview and save the Brief. Scripted proposals and open campaign designs have separate candidate reviews. Enabling workspace automation, authorizing a Build, running it and publishing are separate decisions. Enabling the setting does not send a model request.
+
+**Submit your own release for review.** Where the experimental community is enabled, select your local Work on the creator submission panel and authorize that panel. Use `storyforge_community_creator_status` to list locally authored releases and matching account listings. Verify a package locally with `storyforge_community_creator_preview` and pass its bundle hash to `storyforge_community_creator_submit`. Revisions also need the returned listing ID and update time. The author reviews pricing, licensing, media and distribution rights before upload. `storyforge_community_creator_withdraw` requires separate confirmation. Without a configured service and credential, only local inspection and verification are available. Changing the Work, service or credential, or leaving this panel, disconnects access. After an interruption, check the original operation before submitting again.
+
+**Review chapter outlines.** Get the volume ID and revision with `storyforge_work_outline_list`. With `storyforge_work_outline_review`, use `diagnose` for the report, `rewrite` with the report attachment and issue ID, then `apply` for selected change IDs. Each action needs separate approval. Keep the originating attachment in the same window and connection until the next action finishes. For chapter organization, `storyforge_work_chapter_organization_selection_save` saves or clears checkboxes. Adoption needs separate approval.
+
+**Check the evidence behind a saved character chat plan.** Use `storyforge_chat_author_build_get` for the current revision and `brief` identifiers. Send `productionId`, `expectedStateRevision`, the three fields inside `brief` and a fresh `requestKey` to `storyforge_chat_author_consultation_evidence_read`. After author approval, the attachment contains the adopted fields, reasons and citations for the frozen plan. Compare `total` with `available` to identify missing records. Reading evidence never regenerates missing text.
+
+**Inspect a character chat record.** List historical calls in one save with `storyforge_chat_player_narrative_context_list`. Use `storyforge_chat_player_run_progress` for the verified phase. Request the historical player view with `storyforge_chat_player_narrative_context_read`. If the original evidence is missing, the current state cannot stand in for it.
+
+**Edit history in your own character project.** Get a visible message ID from `storyforge_chat_player_history`. Check its impact with `storyforge_chat_player_message_plan`, then use the same save revision and `planHash` with `storyforge_chat_player_message_change`. Exclusion changes dialogue retrieval only. Rewrites, continuations and alternate historical choices start a separate branch. Read the child’s `pending` plan before using `storyforge_chat_player_edit_apply`. For a character edit, check the original run with `storyforge_chat_player_edit_run_get`, read the reviewed expression with `storyforge_chat_player_edit_run_read` and confirm, cancel or resume the review with `storyforge_chat_player_edit_run_decide`. The original messages remain intact.
+
+**Check text open world production.** Pass `productionId` and `buildId` to `storyforge_open_world_creator_tracks` for tasks, artifacts, blockers and usage across the three tracks. Add the returned `reportHash` and a fresh `requestKey` to request details with `storyforge_open_world_creator_tracks_read`. Refresh the summary after a state change.
+
+**Recover text open world edit records.** Inspect `relatedRuns` from `storyforge_open_world_creator_edit_target`. Use `exactTarget` to distinguish the selected entry from other entries in the same group, then inspect a candidate or interrupted run by ID. Lookup never repairs or resends a request. Historical novel-source projects can read the original production plan, task evidence and production records. Find an archived save with `storyforge_product_runtime_list` and request its event prefix and checkpoints with `storyforge_open_world_player_archive_read`. New production still requires a frozen world.
+
+**Review images in your own open world.** Select a slot with `storyforge_open_world_creator_media_workspace`. After `storyforge_open_world_creator_media_stage`, the author chooses and checks the original image and slot locally. Use the operation ID and content hash to prepare the replacement bundle. Importing an image, authorizing a replacement and reviewing each image require separate decisions. Open every original in the current approval dialog before confirming the review.
+
+**After importing your own open world**, authorize the new workspace. Find the production and current Build with `storyforge_product_production_list` and `storyforge_product_production_get`. Check `storyforge_product_production_progress`. If `importedProofRecoveryRequired` is true, use the production’s `stateRevision` as `expectedStateRevision` in `storyforge_product_production_control` with action `revalidate-import`. The author approves the local verification. Read progress again. If usage is unresolved or the outcome is uncertain, check task usage in the original project before any further action. Do not restart production.
+
+**Check publication requirements** with `storyforge_open_world_creator_quality`. Pass the returned `snapshotHash` to `storyforge_open_world_creator_quality_read` and request the author’s consent to inspect the report’s `blockers`. Image review and playtest judgments require personal sign-off. Once eligible, request the intent, package and quality receipt hashes from `storyforge_open_world_creator_release_preview`. For `storyforge_open_world_creator_publish`, the author must still confirm rights, Build and quality, immutability and immediate publication in the authorized window.
+
+**Read an open world preview result.** The author confirms a specific option from an existing candidate for `storyforge_open_world_player_model_apply`. The receipt's `resultingSequence` and `resultingStateHash` identify that choice. Follow-up events can advance the save. `observedSaveHead` records the save version observed when the reply was assembled. Read `storyforge_open_world_player_view` before submitting the next action.
+
+**Revise a self-authored AVG in the original version editor.** Pass the production ID to `storyforge_avg_revision_get` and use its `expectedRevision` for `storyforge_avg_revision_read`. Send the changed sections from the attachment’s `fields` in the `change` argument of `storyforge_avg_revision_save`. Each supplied array replaces the entire section. Call `get` again to check structure and refresh the revision. Use `draftRevision` for media imports. Submit the latest editor version with `storyforge_avg_revision_prepare`. Separate author confirmations for `storyforge_product_production_authorize` and `storyforge_product_production_run` produce a new version without model or media requests. Previous versions and saves remain available.
+
+**Check AVG visual sources.** With the image workbench enabled, use `storyforge_avg_authoring_reference_list` to find images adopted in this Work. After the author views and confirms an image, `storyforge_avg_authoring_reference_read` returns its bytes and provenance. In the professional visual workbench, call `storyforge_avg_authoring_visual_history_read` for earlier proposals or images. Use `storyforge_avg_authoring_visual_plan_change` to choose the image model for a pending Brief or provide the complete list of `selection` or `reuseSource` objects. The new Build needs its own approval.
+
+**Keep adopted AVG stage images from professional visual planning.** Read the Build revision and `previewHash` from `storyforge_product_production_get` and `expectedRevision` from `storyforge_avg_authoring_get`. For a stopped Build without a frozen preview, pass the returned `previewHash: null`. After author review, `storyforge_avg_authoring_visual_retain` preserves image provenance and prepares a Brief with zero generation calls. Starting production requires separate approval.
+
+**Plan an AVG.** Use `storyforge_avg_authoring_consult_get` to inspect turns and revisions. Use the same prefix with `generate`, `read`, `adopt` and `archive` to ask a question, disclose a turn or original response, confirm a proposal or archive the conversation. Recover a lost reply using the original operation ID. When image production is enabled, `storyforge_avg_authoring_image_draft` saves requirements, processing plans or character variants. Authors confirm reference transmission and derivative rights in the window. Saving a draft sends no image request.
+
+**Revise your own tabletop production.** Connect to the tabletop or World workspace that owns the production. Check the active Build with `storyforge_product_production_get`. Start original response recovery with `storyforge_ttrpg_production_original_options`. For a paused unpublished Build, use `storyforge_ttrpg_production_revision_options`, request the selected `revision_source`, inspect the impact and hash in `revision_preview`, then ask the author to confirm `revision_apply`. Referencing the same frozen World grants no access to another work’s production.
+
+**Export an open tabletop diagnosis.** Pass the production ID to `storyforge_ttrpg_production_diagnostics` to list author-owned playtests. Include a session ID to get the diagnostic revision. Use `storyforge_ttrpg_production_diagnostics_read` to request the native JSON report or revision draft. A GM seat or installed copy alone grants no author access. Exporting leaves the session unchanged.
+
+**Open tabletop campaigns** require the browser’s experimental preview preference. The author can approve this under the local appearance, reader and tabletop preview settings. With a separate creation grant use `tabletopFormat: "open"`. In your own campaign, obtain the actual seats and version from `storyforge_ttrpg_open_table_catalog`. Use your claimed seat with `storyforge_ttrpg_open_desk_read` to inspect a native panel and `storyforge_ttrpg_open_desk_change` to record a memory, consult an oracle, share a clue, confirm facts or create entities with separate approvals. World patch export creates a review file only. Bundled works are excluded.
+
+Use the panel’s `reviewHash` with `storyforge_ttrpg_open_model_desk`. To review an earlier candidate, supply the same `nativeRequestKey` on both calls. New requests, recovery of saved responses and author decisions are separate actions. Check the original receipt before retrying an unknown outcome. With `storyforge_ttrpg_open_audio`, the author chooses files and listens locally. After preparing a track or pronunciation, check the recipients in the original authorized window and confirm with the returned temporary ticket. Audition audio stays on the device. The client receives the approved records and decisions.
+
+**Retrieval and maps** use their respective permissions. Inspect the source and index revisions with `storyforge_work_retrieval_status`. Imported facts and accepted constitution scans still require author confirmation of each proposed fact. Narrative annotations retain the development preview gate. Native maps work directly. For image enhancement, use `atlas-image` under local model preferences to select a saved connection. Selecting it makes no image request and sends no credentials.
+
+For a long novel or independent world, use `storyforge_work_storyline_progress_source` to select a saved chapter for native storyline mapping. The author can review the original model reply, revise the draft, and adopt or reject it in StoryForge. Use `storyforge_story_arc_read` to read back accepted progress, crossings and saved chapter evidence.
+Search local projects by title or description, or use the world code shown in **My Worlds**. Set `destination: "versions"` in `storyforge_library_open` to open the native versions page after author approval.
+
+StoryForge checks the workspace identity and active work before restoring a backup. A full author backup preserves the other works and data in its workspace. Import cannot grant access to a bundled workspace.
+
+To import several full JSON backups from one folder, call `storyforge_project_import_backup_folder` with an import grant. In StoryForge, choose the folder and check the files to import. Each approved file becomes an independent workspace. If the import is interrupted, pass the returned `recoverOperationId` in a new request to select and approve the remaining unchanged files.
+
+To create a screenplay or comic directly from original material, use `storyforge_workspace_create_adaptation_from_original` with a workspace creation grant. Supply text or ask the author to choose a TXT, Markdown, DOCX, or PDF in StoryForge. The author reviews the original and target settings before StoryForge saves the source novel and adaptation as separate works. If the source is saved and adaptation creation is interrupted, request fresh author confirmation with the returned `resumeOperationId` to finish the same adaptation. If the original has changed, open its workspace to review and approve it as a new adaptation source.
+
+For **Copilot Global** in VS Code, use **Copy Copilot Global config** and merge `mcpServers.storyforge` into your Copilot user `mcp-config.json`. The default directory is `~/.copilot/`. [VS Code configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+
+Keep the authorizing window open. The copied local credential expires after one hour. The client can discover actions for the granted scope and use operation IDs to check progress. Confirm files, model requests, disclosure and changes in StoryForge. Read the returned attachments to obtain the original bytes and verify their checksums.
+
+If a response is lost before you receive an operation ID, call `storyforge_operation_find` with the full original `toolName` and its request key as `originalRequestKey`. This looks up the existing operation under the same authorization. After a Workshop upgrade, use the old tool name to find its receipt.
+
+In character-driven planning, clients can list the current Work's plans and revisions, request the original plan, edit character arcs, or copy a new version. Clients can also request generation and separately ask to read the original model reply, revise the candidate or adopt it. When adding an adopted plan to the outline, review the selected volumes in StoryForge. The client can use the original operation ID to read back the volumes and chapters that were saved.
+
+Character-change analysis uses the app's three revision options. StoryForge protects existing written chapters. The author can select changes to unwritten outlines from one option. If the update is interrupted, the client can retrieve the current candidate revision and reconfirm the saved choices.
+
+Relationship extraction uses the workspace's native model task. Select a group in a multigroup workspace, then review, adopt or reject the candidates in StoryForge. If adoption is interrupted, the client can resume the reviewed choice with the original operation ID. The author can also share the selected group's native graph nodes, links and legend.
+
+New-character generation uses StoryForge's native Prompt and dimension selection. The author can revise the candidate and approve adding the new character to the selected World group. For character supplementation, choose the dimensions and whether to include existing narrative evidence. StoryForge saves the reviewed fields on the selected character after confirmation.
+
+Manuscript consistency checks use the chapter editor's Fast Guard and Deep Audit. Authors can read the original report with verified citations and the verbatim model reply. If report saving is interrupted, resume from the original run's checkpoint. Historical reports remain readable after the manuscript changes.
+
+In a long novel or an independent world's narrative Work, use `storyforge_work_manuscript_replace_preview` to find text or preview replacement in one occurrence, one chapter, or the entire manuscript. Submit the original preview and parameters to request replacement. After author approval, StoryForge saves a snapshot before writing. Replacement history keeps the receipt and supports undo while the affected text still matches the saved result.
+
+Smart rename supports characters, locations and codex entries. Request the native impact preview to review manuscript matches, structured references and items that need manual review. After the author confirms, StoryForge takes a snapshot and updates the World record and the affected fields in the active Work. Rename history keeps the receipt so you can request an undo after reconnecting.
+
+Use `storyforge_extension_tool_stop_wait` to stop the local wait for a Workshop tool and read its saved status. With a remote task ID, request a separate task query or cancellation.
+
+To delete a workspace or one of its works, choose **Authorize deletion in this workspace**. The client previews the deletion, and the author reviews the target and backup options in StoryForge. Keep the operation ID. For 24 hours after the original request, the same author can authorize a fresh library connection and retrieve the local receipt with that ID.
+
+#### Connect from another device
+
+On the data device, open **Settings → StoryForge MCP** and grant the required access. Pass `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the copied configuration to the remote service through the local process environment. Remote clients use the HTTPS MCP URL and sign in through your OAuth provider with the identity configured as `CLIENT_ID`. Closing the authorizing window or revoking access in it stops remote delivery.
+
+From source, run `npm run mcp:serve-remote`. In the portable build, run `scripts/storyforge-mcp/serve-remote.mjs` with the bundled Node runtime. Set the following variables with the `STORYFORGE_MCP_REMOTE_` prefix.
+
+| Suffix | Value |
+| --- | --- |
+| `URL`, `TLS_CERT`, `TLS_KEY` | The HTTPS MCP URL and paths to the hostname's PEM certificate and key. |
+| `ISSUER`, `INTROSPECTION_URL` | The OAuth issuer and its HTTPS RFC 7662 endpoint. The service checks the token's issuer, audience and expiry. |
+| `INTROSPECTION_CLIENT`, `INTROSPECTION_SECRET` | Credentials used by the resource server to authenticate to the introspection endpoint. |
+| `SUBJECT`, `CLIENT_ID` | The OAuth user's `sub` and the editor's `client_id` authorized for this connection. Clients request `storyforge:connect`. |
+| `BIND`, `PORT` | Optional. Defaults to `127.0.0.1` and the HTTPS URL's port. Choose the interface that suits your deployment. |
+
+Use the authorized StoryForge window to approve operations. Check long-running work using its original operation ID. Requests return an unavailable state when the device is offline. If a token expires while a reply is pending, reauthorize and look up the original operation or retry using the original request key. [MCP transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+
+##### Pair the HTTPS web app, PWA, or Android as a data device
+
+In **Settings → StoryForge MCP** on the data device, enter the remote MCP URL and the one-time pairing code, then select the access scope. Configure your IDE or agent with the same HTTPS MCP URL and sign in through OAuth there. Enter the pairing code on the data device.
+
+The self-hosted remote service uses the TLS and OAuth settings above. Set the OAuth audience to the complete MCP URL, and set these additional `STORYFORGE_MCP_REMOTE_` variables to pair the browser window.
+
+| Suffix | Value |
+| --- | --- |
+| `BROWSER_ORIGIN` | The data device origin shown in Settings, such as `https://storyforge.example`. |
+| `BROWSER_PAIRING_CODE` | Generate 32 random bytes and encode them as 43 unpadded Base64URL characters. Use the first 32 hexadecimal characters of the code’s SHA-256 digest as the last segment of the MCP URL. |
+| `BROWSER_PAIRING_STATE_DIR` | A persistent private directory on the service host that records consumed pairing codes by digest. |
+
+For browser pairing, remove `STORYFORGE_MCP_ENDPOINT` and `STORYFORGE_MCP_TOKEN` from the service environment. Pairing codes can be used within 15 minutes of service startup. Use a fresh code and URL for each new pairing. The existing connection remains bound to its original author window, which handles approvals, receipts, and project data.
+
+In a multi-world project, use `storyforge_world_structure_generation_source` to inspect the world roster or a specific group before requesting native world suggestions or six-field expansion. The author can review the original candidate and model response, choose which suggested worlds to add, or approve the six fields for the selected group.
+
+Project backup imports and the two types of world map use the native import, generation, adoption and export workflows. Atlas artwork candidates are shared with the map editor in the authorizing window. Use `storyforge_world_map_paint_state` to find candidates for the exact map view, then request author approval to read or adopt one. Authors can also preview and use a candidate prepared through MCP in the map editor. Legacy artwork stays in the current author window. Use its temporary artwork hash to export PNG or set `artworkState: "temporary"` to export the original basemap package.
+
+Long novels and independent worlds can use the five-stage chapter outline workshop in the current chapter editor. Open the chapter with `storyforge_work_chapter_open`, then use `storyforge_work_scene_outline_workshop_get` to read its window state and revision. Authors can approve step generation, preview and edit its messages, disclose original results, select previous attempts, and adopt the final scene cards. Intermediate drafts stay in the workshop window. Adoption writes the scene cards and prohibitions to the original chapter outline.
+
+In a source development session, add `narrative-preview=1` to the independent World’s MCP authorization page to expose its native narrative compilation tools. Use `storyforge_world_narrative_compile_preview` to review the semantic sections, Work sources and comparison baseline before the author approves compilation. Clients can find and resume the original task or read its receipt and impact report. Sealing the result as a local revision requires separate approval.
+
+In the chapter editor of a long novel or independent world, use `storyforge_work_chapter_organization_focus_get` to check the editor’s matched and manually included focus cards. Use `storyforge_work_chapter_organization_focus_change` to request adding or removing one manual card in the same editor. Open a saved chapter and get its editor revision with `storyforge_work_chapter_organization_status`. An author can approve `storyforge_work_chapter_organization_start` to open the original candidate or organize the chapter with its current focus cards. The client can request the original candidate or model response, then propose selected rows with `storyforge_work_chapter_organization_adopt`. StoryForge shows the selection for author approval before applying it. If adoption is interrupted, use the original operation ID to request resumption and verify what StoryForge saved. Use `storyforge_operation_cancel` to withdraw a pending request or stop waiting for an organization run started by the same connection. If the model request entered dispatch and its result is unknown, the original run remains available for verification.
+
+With the atlas open in a long novel or independent world, `storyforge_world_map_view_status` reports the current layout's offshore location count and revision. Use that revision with `storyforge_world_map_view_offshore_read` to read the same list shown in the atlas after author approval.
+
+In a long novel, location extraction reads the saved manuscript and retains the original model reply. The author selects which locations to adopt and reviews the source evidence before confirming individual facts in the ledger.
+
+Open a specific chapter of a long or short novel in the authorizing window. For a short novel, use the revision from the chapter list. After publication, reopen its draft on the Versions page to edit it. The client can read the active chapter, editor mode, and available history actions. Select text and approve its disclosure in StoryForge. The selection keeps its current draft or saved state. Approved undo and redo use the native editor history and follow the usual autosave. Use the original operation ID to verify the saved chapter revision.
+
+The client can also request a replacement for the current selection. The author reviews the original and replacement in StoryForge. Use plain text in rich text mode and Markdown in either Markdown mode. The edit uses the usual chapter save flow and can be undone in the native editor.
+
+With a writing grant for a long novel or an editable short novel, the author can share a saved selection. StoryForge checks the editor positions against the saved manuscript and returns a `savedTarget` for polishing, rewriting, or checking the verified passage. The author approves the model request and reviews any adoption separately.
+
+The client can request a chapter status change using the revision from the chapter list. After author approval, StoryForge saves pending author edits and checks the revision again. A changed chapter needs a new approval. Style learning uses the status saved by the native editor.
+
+In a long or short novel project, the client can ask the author to share the original text of a chapter author note or sticky note. It can also request an edit, a chapter or work-wide sticky note, a color or pin change, or deletion. The original operation ID retrieves the saved receipt. Authors reopen a frozen short novel’s draft on the Versions page before editing notes.
+
+After reauthorizing the same workspace, find a registered text replacement by its original snapshot receipt. Review and approve the undo in StoryForge. The app checks the affected fields against the saved replacement and preserves unrelated later edits.
+
+List power rules and cultivation paths in an authorized long novel or independent world. The author approves disclosure of the original record. In a long novel, request a candidate for a specific rule, stage field or whole path. StoryForge allocates identities for new stages, and the author reviews affected references before confirming a stage removal.
+
+In a long novel or independent world, authors can approve manual changes to the power overview or rules, create and edit cultivation paths and stages, and review and remove stages or paths. StoryForge keeps a snapshot before the edit and returns the original record identity and affected references after saving.
+
+Reality and Fiction lets authors edit real-world references, fictional adaptations, conflict priorities, global notes, and custom dimensions in the original World group. Authors can approve access to the saved rules, AI manifest, or current unsaved editor draft, and can retry or discard that draft.
+
+After a long-novel correction, select a ready outline summary or timeline event from the original impact plan to generate a candidate. Authors can review the model answer and the saved target before adopting or rejecting it. If an approved adoption is interrupted, the client can continue the original task and read its native receipt.
+
+In browsers with directory access, authors can select, change or remove a workspace folder binding in StoryForge. MCP can inspect the native difference plan and, after author approval, write a full snapshot or the verified project changes to the bound folder. The result includes the snapshot checksum or the native synchronization receipt. If the browser has dropped access, use `storyforge_project_folder_reauthorize` to ask the author to restore read or read-write access to the bound folder before making a separate backup or synchronization request.
+
+Use `storyforge_comic_draft_export` to export the current Comic studio draft as storyboard Markdown or structure JSON. PNG ZIP, WebP ZIP, CBZ and native print HTML require visual QA to pass. The author reviews the filename and format in StoryForge before approving.
+
 ## Choose your starting point
 
 ![Current StoryForge product hub](./docs/assets/readme/home-current.png)

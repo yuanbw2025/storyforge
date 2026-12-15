@@ -1,4 +1,5 @@
-import type { Chapter, KnowledgeLedgerEntry, OutlineNode } from '../types'
+import type { Chapter, KnowledgeAction, KnowledgeLedgerEntry, OutlineNode } from '../types'
+import Dexie, { type Transaction } from 'dexie'
 import type { ConsistencyFinding } from '../ai/adapters/consistency-audit-adapter'
 import { db } from '../db/schema'
 import {
@@ -6,10 +7,11 @@ import {
   readOwnedRows,
   resolveReadScopeLike,
   resolveScopeLike,
+  scopeTransactionTables,
   type WorkspaceScopeLike,
 } from '../workspace/scope'
 import type { WorkspaceScope } from '../types/world-ownership'
-import { adopt } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import { resolveProjectionBoundary } from '../consistency/projection-boundary'
 
 export const KNOWLEDGE_ACTIONS = ['learn', 'mislearn', 'forget', 'correct'] as const
@@ -63,21 +65,75 @@ export type KnowledgeCandidateInput = Pick<
   'worldGroupId' | 'factId' | 'belief' | 'sourceChapterId' | 'sourceQuote'
 >>
 
-export async function adoptKnowledgeCandidates(args: {
+export interface ManualKnowledgeCandidateInput {
+  characterId: number
+  knowledgeKey: string
+  statement: string
+  action: KnowledgeAction
+  belief?: string
+  sourceChapterId?: number
+}
+
+export interface KnowledgeWriteAuthority {
+  assertCurrent: () => Promise<void>
+  record: (event: KnowledgeLedgerEntry & { id: number }) => Promise<void>
+}
+
+async function appendKnowledgeCandidates(args: {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId?: number | null
   candidates: KnowledgeCandidateInput[]
-}): Promise<{ written: number; skipped: number }> {
-  const result = await adopt({
+}, transaction?: Transaction) {
+  return adopt({
     projectId: args.projectId,
     scope: args.scope,
     worldGroupId: args.worldGroupId,
     target: 'knowledgeLedger',
     mode: 'add-many',
     data: args.candidates.map(candidate => ({ ...candidate, status: 'candidate' })),
-  })
+  }, transaction ? { transaction } : undefined)
+}
+
+export async function adoptKnowledgeCandidates(args: {
+  projectId: number
+  scope?: WorkspaceScope
+  worldGroupId?: number | null
+  candidates: KnowledgeCandidateInput[]
+}): Promise<{ written: number; skipped: number }> {
+  const result = await appendKnowledgeCandidates(args)
   return { written: result.written.length, skipped: result.skipped.length + result.fkErrors.length + result.typeErrors.length }
+}
+
+export async function prepareManualKnowledgeCandidate(scope: WorkspaceScope, input: ManualKnowledgeCandidateInput) {
+  const knowledgeKey = input.knowledgeKey.trim(), statement = input.statement.trim(), belief = input.belief?.trim()
+  if (!knowledgeKey || !statement || !KNOWLEDGE_ACTIONS.includes(input.action) || (input.action === 'mislearn' && !belief)) return null
+  const character = await db.characters.get(input.characterId)
+  if (!character || !await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) return null
+  if (character.homeWorldGroupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(character.homeWorldGroupId), { owner: 'world' })) return null
+  const chapter = input.sourceChapterId === undefined ? undefined : await db.chapters.get(input.sourceChapterId)
+  if (input.sourceChapterId !== undefined && (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }))) return null
+  const candidate: KnowledgeCandidateInput = {
+    characterId: input.characterId, characterName: character.name, worldGroupId: character.homeWorldGroupId ?? null,
+    knowledgeKey, statement, action: input.action, belief: input.action === 'mislearn' ? belief! : null,
+    sourceType: chapter ? 'chapter' : 'manual', sourceChapterId: input.sourceChapterId ?? null, sourceQuote: '',
+  }
+  return { candidate, chapter: chapter ? { id: chapter.id!, title: chapter.title } : null }
+}
+
+export async function createManualKnowledgeCandidate(scope: WorkspaceScope, input: ManualKnowledgeCandidateInput, authority?: KnowledgeWriteAuthority) {
+  return db.transaction('rw', scopeTransactionTables(...adoptionTransactionTablesV1('knowledgeLedger'), db.worldGroups, ...(authority ? [db.snapshots] : [])), async () => {
+    await authority?.assertCurrent()
+    const prepared = await prepareManualKnowledgeCandidate(scope, input)
+    if (!prepared) return null
+    const result = await appendKnowledgeCandidates({ projectId: scope.projectId, scope, worldGroupId: prepared.candidate.worldGroupId,
+      candidates: [prepared.candidate] }, Dexie.currentTransaction!)
+    const row = result.written[0] ? await db.knowledgeLedger.get(result.written[0].id) : undefined
+    if (!row?.id) return null
+    const event = { ...row, id: row.id }
+    await authority?.record(event)
+    return event
+  })
 }
 
 export async function listKnowledgeEvents(
@@ -94,41 +150,47 @@ export async function listKnowledgeEvents(
 export async function confirmKnowledgeCandidate(
   eventId: number,
   scopeInput?: WorkspaceScopeLike,
+  authority?: KnowledgeWriteAuthority,
 ): Promise<boolean> {
-  const existingRecord = await db.knowledgeLedger.get(eventId)
-  if (!existingRecord) return false
-  const scope = await resolveScopeLike(scopeInput ?? existingRecord.projectId)
-  const entry = await db.knowledgeLedger.get(eventId)
-  if (!await assertRecordInScope(scope, 'knowledgeLedger', entry, { owner: 'work' })) return false
-  if (!entry?.id || !['candidate', 'source-missing', 'invalid-range'].includes(entry.status)) return false
-  if (entry.characterId == null || !entry.knowledgeKey.trim() || !entry.statement.trim()) return false
-  const character = await db.characters.get(entry.characterId)
-  if (!await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) return false
-  if (entry.factId != null) {
-    const fact = await db.temporalFacts.get(entry.factId)
-    if (!await assertRecordInScope(scope, 'temporalFacts', fact, { owner: 'work' })) return false
-  }
-  if (entry.action === 'mislearn' && !entry.belief?.trim()) return false
-  if (entry.sourceChapterId != null) {
-    const chapter = await db.chapters.get(entry.sourceChapterId)
-    if (!await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' })) return false
-  }
-  await db.knowledgeLedger.update(entry.id, { status: 'confirmed', updatedAt: Date.now() })
-  return true
+  return saveKnowledgeDecision('confirmed', eventId, scopeInput, authority)
 }
 
 export async function rejectKnowledgeCandidate(
   eventId: number,
   scopeInput?: WorkspaceScopeLike,
+  authority?: KnowledgeWriteAuthority,
 ): Promise<boolean> {
+  return saveKnowledgeDecision('rejected', eventId, scopeInput, authority)
+}
+
+export const REVIEWABLE_KNOWLEDGE_STATUSES: readonly KnowledgeLedgerEntry['status'][] = ['candidate', 'source-missing', 'invalid-range']
+
+export async function canConfirmKnowledgeCandidate(scope: WorkspaceScope, entry: KnowledgeLedgerEntry) {
+  if (!REVIEWABLE_KNOWLEDGE_STATUSES.includes(entry.status) || entry.characterId == null || !entry.knowledgeKey.trim() || !entry.statement.trim() ||
+    (entry.action === 'mislearn' && !entry.belief?.trim())) return false
+  const character = await db.characters.get(entry.characterId)
+  if (!await assertRecordInScope(scope, 'characters', character, { owner: 'world' })) return false
+  if (entry.factId != null && !await assertRecordInScope(scope, 'temporalFacts', await db.temporalFacts.get(entry.factId), { owner: 'work' })) return false
+  return entry.sourceChapterId == null || await assertRecordInScope(scope, 'chapters', await db.chapters.get(entry.sourceChapterId), { owner: 'work' })
+}
+
+async function saveKnowledgeDecision(status: 'confirmed' | 'rejected', eventId: number, scopeInput?: WorkspaceScopeLike, authority?: KnowledgeWriteAuthority) {
   const existingRecord = await db.knowledgeLedger.get(eventId)
   if (!existingRecord) return false
   const scope = await resolveScopeLike(scopeInput ?? existingRecord.projectId)
-  const entry = await db.knowledgeLedger.get(eventId)
-  if (!await assertRecordInScope(scope, 'knowledgeLedger', entry, { owner: 'work' })) return false
-  if (!entry?.id || entry.status === 'confirmed') return false
-  await db.knowledgeLedger.update(entry.id, { status: 'rejected', updatedAt: Date.now() })
-  return true
+  return db.transaction('rw', scopeTransactionTables(...adoptionTransactionTablesV1('knowledgeLedger'), ...(authority ? [db.snapshots] : [])), async () => {
+    await authority?.assertCurrent()
+    const entry = await db.knowledgeLedger.get(eventId)
+    if (!entry?.id || !await assertRecordInScope(scope, 'knowledgeLedger', entry, { owner: 'work' })) return false
+    if (status === 'confirmed' ? !await canConfirmKnowledgeCandidate(scope, entry) : entry.status === 'confirmed') return false
+    if (await db.knowledgeLedger.update(entry.id, { status, updatedAt: Date.now() }) !== 1) return false
+    if (authority) {
+      const saved = await db.knowledgeLedger.get(entry.id)
+      if (saved?.status !== status || !await assertRecordInScope(scope, 'knowledgeLedger', saved, { owner: 'work' })) throw Error('认知事件状态回读失败。')
+      await authority.record({ ...saved, id: entry.id })
+    }
+    return true
+  })
 }
 
 function characterKey(entry: Pick<KnowledgeLedgerEntry, 'characterId' | 'characterName'>): string {
@@ -190,6 +252,23 @@ export function projectCharacterKnowledge(input: ProjectKnowledgeInput): Project
     || a.knowledgeKey.localeCompare(b.knowledgeKey))
 }
 
+async function readKnowledgeProjectionData(scope: WorkspaceScope) {
+  const [entries, outlineNodes, chapters] = await Promise.all([
+    readOwnedRows<KnowledgeLedgerEntry>(scope, 'knowledgeLedger', { owner: 'work' }),
+    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
+    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
+  ])
+  return { entries, outlineNodes, chapters }
+}
+
+export async function readChapterStartCharacterKnowledge(scope: WorkspaceScope, chapterId: number, characterId: number) {
+  const data = await readKnowledgeProjectionData(scope)
+  const boundary = resolveProjectionBoundary({ ...data, chapterId })
+  if (boundary.targetOrder === null) return null
+  const worldGroupId = boundary.worldOfChapter.get(chapterId) ?? null
+  return { worldGroupId, items: projectCharacterKnowledge({ ...data, chapterId, worldGroupId, characterId }) }
+}
+
 export async function readProjectCharacterKnowledge(
   projectId: number,
   chapterId?: number | null,
@@ -199,15 +278,8 @@ export async function readProjectCharacterKnowledge(
   scope?: WorkspaceScope,
 ): Promise<ProjectedKnowledge[]> {
   const resolved = scope ?? await resolveReadScopeLike(projectId)
-  const [entries, outlineNodes, chapters] = await Promise.all([
-    readOwnedRows<any>(resolved, 'knowledgeLedger', { owner: 'work' }),
-    readOwnedRows<any>(resolved, 'outlineNodes', { owner: 'work' }),
-    readOwnedRows<any>(resolved, 'chapters', { owner: 'work' }),
-  ])
   return projectCharacterKnowledge({
-    entries,
-    outlineNodes,
-    chapters,
+    ...await readKnowledgeProjectionData(resolved),
     chapterId,
     outlineNodeId,
     worldGroupId,

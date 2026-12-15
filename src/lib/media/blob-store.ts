@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { MediaBlobObject, MediaBlobObjectRecordV1, WorkspaceScope } from '../types'
 import { assertRecordInScope, resolveScope, stampNewRecord } from '../workspace/scope'
@@ -7,7 +7,7 @@ import { assertMediaBlobObjectV1 } from '../comic/contracts'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import { decodeRasterImageV1, isRasterImageMimeV1, MAX_RASTER_IMAGE_BYTES_V1 } from './raster-image'
 
-const MAX_AUDIO_BYTES = 50 * 1024 * 1024
+export const MAX_MEDIA_AUDIO_BYTES_V1 = 50 * 1024 * 1024
 
 export interface PreparedMediaBlobV1 {
   data: ArrayBuffer
@@ -46,7 +46,7 @@ export function binaryDataUrlV1(data: ArrayBuffer, mimeType: string): string {
 
 /** Sniff audio bytes instead of trusting a browser-supplied extension or MIME. */
 export function inspectAudioBytesV1(data: ArrayBuffer): { mimeType: PreparedAudioBlobV1['mimeType'] } {
-  if (!(data instanceof ArrayBuffer) || data.byteLength < 4 || data.byteLength > MAX_AUDIO_BYTES) throw new Error('[media] 音频体积非法或超过 50 MiB')
+  if (!(data instanceof ArrayBuffer) || data.byteLength < 4 || data.byteLength > MAX_MEDIA_AUDIO_BYTES_V1) throw new Error('[media] 音频体积非法或超过 50 MiB')
   const bytes = new Uint8Array(data)
   const ascii = (start: number, length: number) => String.fromCharCode(...bytes.subarray(start, start + length))
   if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WAVE') return { mimeType: 'audio/wav' }
@@ -86,14 +86,16 @@ export async function prepareAudioBlobV1(data: ArrayBuffer): Promise<PreparedAud
 export async function putPreparedAudioBlobV1(
   scope: WorkspaceScope,
   audio: PreparedAudioBlobV1,
+  transaction?: Transaction,
 ): Promise<MediaBlobObjectRecordV1 & { id: number }> {
-  const existing = await db.mediaBlobObjects.where('[workId+contentHash]').equals([scope.workId, audio.contentHash]).first()
+  const objects = transaction?.table<MediaBlobObjectRecordV1, number>(db.mediaBlobObjects.name) ?? db.mediaBlobObjects
+  const existing = await objects.where('[workId+contentHash]').equals([scope.workId, audio.contentHash]).first()
   if (existing?.id) {
     if (!await assertRecordInScope(scope, 'mediaBlobObjects', existing, { owner: 'work' })) throw new Error('[media] 同 hash Blob 越界')
     if (existing.storageState !== 'ready' || existing.byteSize !== audio.data.byteLength || existing.mimeType !== audio.mimeType) throw new Error('[media] 同 hash 音频 Blob 元数据冲突')
     if (existing.disposition === 'pending-delete') {
       const restored = { ...existing, disposition: 'available' as const, storageState: 'ready' as const, deleteRequestedAt: null, deleteReceiptHash: null, updatedAt: Date.now() }
-      await db.mediaBlobObjects.put(restored)
+      await objects.put(restored)
       return restored as MediaBlobObjectRecordV1 & { id: number }
     }
     return existing as MediaBlobObjectRecordV1 & { id: number }
@@ -106,7 +108,7 @@ export async function putPreparedAudioBlobV1(
     leaseOwner: null, leaseExpiresAt: null, lastVerifiedAt: now, disposition: 'available',
     deleteRequestedAt: null, deleteReceiptHash: null, createdAt: now, updatedAt: now,
   }, { owner: 'work' })
-  const id = await db.mediaBlobObjects.add(row) as number
+  const id = await objects.add(row) as number
   return { ...row, id }
 }
 
@@ -118,10 +120,12 @@ export async function putPreparedAudioBlobV1(
 export async function putPreparedMediaBlobV1(
   scope: WorkspaceScope,
   image: PreparedMediaBlobV1,
+  transaction?: Transaction,
 ): Promise<MediaBlobObject & { id: number }> {
   const bytes = preparedImages.get(image)
   if (!bytes) throw new Error('[media] 图片尚未经共享解码验证')
-  const existing = await db.mediaBlobObjects.where('[workId+contentHash]').equals([scope.workId, image.contentHash]).first()
+  const objects = transaction?.table<MediaBlobObjectRecordV1, number>(db.mediaBlobObjects.name) ?? db.mediaBlobObjects
+  const existing = await objects.where('[workId+contentHash]').equals([scope.workId, image.contentHash]).first()
   if (existing?.id) {
     if (!await assertRecordInScope(scope, 'mediaBlobObjects', existing, { owner: 'work' })) {
       throw new Error('[media] 同 hash Blob 越界')
@@ -140,7 +144,7 @@ export async function putPreparedMediaBlobV1(
     }
     if (existing.disposition === 'pending-delete') {
       const restored = { ...existing, disposition: 'available' as const, storageState: 'ready' as const, deleteRequestedAt: null, deleteReceiptHash: null, updatedAt: Date.now() }
-      await db.mediaBlobObjects.put(restored)
+      await objects.put(restored)
       return restored as MediaBlobObject & { id: number }
     }
     return existing as MediaBlobObject & { id: number }
@@ -154,7 +158,7 @@ export async function putPreparedMediaBlobV1(
     disposition: 'available', deleteRequestedAt: null, deleteReceiptHash: null, createdAt: now, updatedAt: now,
   }, { owner: 'work' })
   assertMediaBlobObjectV1(row)
-  const id = await db.mediaBlobObjects.add(row) as number
+  const id = await objects.add(row) as number
   return { ...row, id }
 }
 
@@ -194,13 +198,19 @@ export async function mediaBlobDataUrlV1(input: { scope: WorkspaceScope; blobObj
   return binaryDataUrlV1(row.data, row.mimeType)
 }
 
-/** Product-neutral preview helper for verified image or audio references. */
-export async function mediaObjectDataUrlV1(input: { scope: WorkspaceScope; blobObjectId: number }): Promise<string> {
+export async function readVerifiedMediaObjectV1(input: { scope: WorkspaceScope; blobObjectId: number }) {
   const scope = await resolveScope({ scope: input.scope })
   const row = await db.mediaBlobObjects.get(input.blobObjectId)
   if (!row?.id || !await assertRecordInScope(scope, 'mediaBlobObjects', row, { owner: 'work' }) || row.storageState !== 'ready' || row.disposition === 'pending-delete' || !row.data) throw new Error('[media] Blob 不存在、已回收、越界或不支持本地预览')
   if (row.data.byteLength !== row.byteSize || await sha256BinaryV1(row.data) !== row.contentHash) throw new Error('[media] Blob 内容校验失败')
   if (isRasterImageMimeV1(row.mimeType)) await assertStoredRasterImageV1(row.data, row)
+  if (row.mimeType.startsWith('audio/') && inspectAudioBytesV1(row.data).mimeType !== row.mimeType) throw new Error('[media] 音频内容与 MIME 不一致')
+  return { ...row, id: row.id, data: row.data }
+}
+
+/** Product-neutral preview helper for verified image or audio references. */
+export async function mediaObjectDataUrlV1(input: { scope: WorkspaceScope; blobObjectId: number }): Promise<string> {
+  const row = await readVerifiedMediaObjectV1(input)
   return binaryDataUrlV1(row.data, row.mimeType)
 }
 

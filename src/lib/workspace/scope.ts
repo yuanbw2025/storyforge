@@ -10,6 +10,7 @@ import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
 import type { DomainOwnerKind, TableSpec } from '../registry/types'
 import type { WorkspaceScope, WorldOwnerScope } from '../types/world-ownership'
+import type { Project, Work, World } from '../types'
 import { isWorkspaceUid } from '../memory/identity'
 import { isCurrentWorldCode } from './identity'
 import { stampResourceIdentityV1 } from '../context-gateway/resource-uid'
@@ -69,7 +70,7 @@ function fail(message: string): never {
   throw new Error(`[scope] ${message}`)
 }
 
-export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {
+export async function resolveScope(input: ScopeInput, transaction?: Transaction): Promise<WorkspaceScope> {
   if (input.scope) {
     const scope = input.scope
     if (
@@ -85,16 +86,20 @@ export async function resolveScope(input: ScopeInput): Promise<WorkspaceScope> {
     if (input.projectId != null && input.projectId !== scope.projectId) {
       fail('projectId 与 WorkspaceScope.projectId 不一致')
     }
+    const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
+    const worlds = transaction ? transaction.table<World, number>(db.worlds.name) : db.worlds
+    const works = transaction ? transaction.table<Work, number>(db.works.name) : db.works
     const [project, world, work] = await Promise.all([
-      db.projects.get(scope.projectId),
-      db.worlds.get(scope.worldId),
-      db.works.get(scope.workId),
+      projects.get(scope.projectId),
+      worlds.get(scope.worldId),
+      works.get(scope.workId),
     ])
     if (!project || world?.projectId !== scope.projectId || work?.projectId !== scope.projectId || work.worldId !== scope.worldId) {
       fail('WorkspaceScope 不是当前工作区的有效 World/Work')
     }
     return scope
   }
+  if (transaction) fail('原事务读取需要确切 WorkspaceScope')
   if (input.projectId == null) fail('缺少 projectId 或 WorkspaceScope')
   return resolveWorkspaceScope(input.projectId)
 }
@@ -255,12 +260,22 @@ export async function readOwnedRows<T = Record<string, unknown>>(
 export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
   transaction: Transaction,
   scope: WorldOwnerScope,
-  tableName: 'histories' | 'worldGroups',
-  options: ScopeReadOptions & { owner: 'world' },
+  tableName: 'histories' | 'worldGroups' | 'narrativeSummaryNodes' | 'inspirationWorkspaces' | 'agentConversations'
+    | 'workCharacterBindings' | 'characters' | 'geographies' | 'creativeRules' | 'references' | 'referenceAnalysisRuns' | 'referenceChunkAnalysis'
+    | 'outlineNodes' | 'chapters' | 'storyCores' | 'retrievalChunks' | 'temporalFacts',
+  options: ScopeReadOptions & { owner: 'world' | 'work' },
 ): Promise<T[]> {
   try {
-    if ((tableName !== 'histories' && tableName !== 'worldGroups') || options.owner !== 'world') {
-      fail('原事务读取只开放历史作者所需的 World 表')
+    const workAuthor = (tableName === 'narrativeSummaryNodes' || tableName === 'inspirationWorkspaces' || tableName === 'agentConversations'
+      || tableName === 'workCharacterBindings' || tableName === 'creativeRules'
+      || tableName === 'references' || tableName === 'referenceAnalysisRuns' || tableName === 'referenceChunkAnalysis'
+      || tableName === 'outlineNodes' || tableName === 'chapters' || tableName === 'storyCores'
+      || tableName === 'retrievalChunks' || tableName === 'temporalFacts')
+      && options.owner === 'work'
+    const worldAuthor = (tableName === 'histories' || tableName === 'worldGroups' || tableName === 'characters' || tableName === 'geographies')
+      && options.owner === 'world'
+    if (!workAuthor && !worldAuthor) {
+      fail('原事务读取只开放已登记的作者工作表')
     }
     const native = transaction.idbtrans
     const readTable: ScopeReadTableV1 = spec => {
@@ -269,7 +284,7 @@ export function readOwnedRowsInTransactionV1<T = Record<string, unknown>>(
       if (transaction.db !== db || !transaction.active || !native || transaction.idbtrans !== native
         || !root.active || root.idbtrans !== native
         || !transaction.storeNames.includes(spec.table.name) || !native.objectStoreNames.contains(spec.table.name)) {
-        fail('历史作者读取的原事务已失效或缺少注册表')
+        fail('领域读取的原事务已失效或缺少注册表')
       }
       return transaction.table<Record<string, unknown>, number>(spec.table.name)
     }
@@ -282,6 +297,7 @@ function readOwnedRowsWithReaderV1<T>(
   tableName: string,
   options: ScopeReadOptions,
   readTable: ScopeReadTableV1,
+  unindexedProject = false,
 ): Promise<T[]> {
   const spec = getTableSpec(tableName)
   assertOwnerScope(scope, spec, options)
@@ -290,7 +306,7 @@ function readOwnedRowsWithReaderV1<T>(
   // The current schema keeps projectId on physical rows. Filtering in memory here is
   // intentional until each domain table receives a dedicated owner index; correctness
   // takes precedence over an unsafe project-wide query.
-  const rows = spec.owner === 'project' || spec.owner === 'transient'
+  const rows = !unindexedProject && (spec.owner === 'project' || spec.owner === 'transient')
     ? table.where('projectId').equals(scope.projectId).toArray()
     : table.toArray()
   // Keep this to one awaited Promise while callers may be inside a Dexie
@@ -300,6 +316,40 @@ function readOwnedRowsWithReaderV1<T>(
   return rows.then(records => Dexie.Promise.all(records.map(row => (
     recordInScopeWithReaderV1(scope, tableName, row, options, readTable)
   ))).then(ownership => records.filter((_, index) => ownership[index]) as T[]))
+}
+
+/** Keep a registered Work Canon comparison on the exact author transaction.
+ * Indirect owners use the same bound table reader for their parent lookups. */
+export function readWorkContentRevisionRowsInTransactionV1<T = Record<string, unknown>>(
+  transaction: Transaction, scope: WorkspaceScope, tableName: string, options: ScopeReadOptions = {},
+): Promise<T[]> {
+  const spec = getTableSpec(tableName)
+  return readOwnedRowsWithReaderV1(scope, tableName, options, bindWorkContentRevisionReader(transaction, spec), !spec.table.schema.idxByName.projectId)
+}
+
+export function assertWorkContentRevisionRowInTransactionV1(
+  transaction: Transaction, scope: WorkspaceScope, tableName: string, row: unknown, options: ScopeReadOptions = {},
+): boolean | Promise<boolean> {
+  return recordInScopeWithReaderV1(scope, tableName, row, options, bindWorkContentRevisionReader(transaction, getTableSpec(tableName)))
+}
+
+/** Verify each affected record and its registered parents on the lifecycle transaction. */
+export function assertLifecycleRecordInTransactionV1(transaction: Transaction, scope: WorkspaceScope, tableName: string, row: unknown,
+  options: ScopeReadOptions = {}): boolean | Promise<boolean> {
+  return recordInScopeWithReaderV1(scope, tableName, row, options, bindLifecycleTransactionReader(transaction))
+}
+
+function bindWorkContentRevisionReader(transaction: Transaction, spec: TableSpec): ScopeReadTableV1 {
+  if (!spec.workspaceProjection && !spec.worldSemantic && spec.name !== 'worldGroups') fail(`${spec.name} 未登记为作品内容修订来源`)
+  return bindLifecycleTransactionReader(transaction)
+}
+
+function bindLifecycleTransactionReader(transaction: Transaction): ScopeReadTableV1 {
+  return current => {
+    if (!transaction.active || transaction.db !== db || !transaction.storeNames.includes(current.table.name)
+      || !transaction.idbtrans?.objectStoreNames.contains(current.table.name)) fail('作用域读取的原事务已失效或缺少注册表')
+    return transaction.table<Record<string, unknown>, number>(current.table.name)
+  }
 }
 
 /** Stamp a new row from trusted scope. Existing owner ids must agree or the write fails closed. */

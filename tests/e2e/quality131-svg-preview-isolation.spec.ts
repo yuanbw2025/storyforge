@@ -58,13 +58,13 @@ test('Geography SVG image preserves local drawing while host CSS, owners and URL
   await expect(panel.getByPlaceholder('描述这个世界的整体地理面貌、大陆分布、气候特征等...')).toHaveValue('131原始地理记录')
   await page.evaluate(async id => {
     const load = new Function('path', 'return import(path)') as (path: string) => Promise<unknown>
-    const [schema, sanitizer, sessions, author] = await Promise.all([
+    const [schema, sanitizer, sessions, concept] = await Promise.all([
       load('/storyforge/src/lib/db/schema.ts'),
       load('/storyforge/src/lib/utils/sanitize-svg.ts'),
       load('/storyforge/src/stores/ai-generation-session.ts'),
-      load('/storyforge/src/components/world-group/ScopedWorldAuthoringBoundary.tsx'),
+      load('/storyforge/src/lib/agent/geography-concept-preview.ts'),
     ]) as [typeof import('../../src/lib/db/schema'), typeof import('../../src/lib/utils/sanitize-svg'),
-      typeof import('../../src/stores/ai-generation-session'), typeof import('../../src/components/world-group/ScopedWorldAuthoringBoundary')]
+      typeof import('../../src/stores/ai-generation-session'), typeof import('../../src/lib/agent/geography-concept-preview')]
     const { db } = schema
     const project = await db.projects.get(id)
     if (!project?.activeWorldId || !project.activeWorkId) throw new Error('131 fixture lacks current owner roots')
@@ -97,7 +97,7 @@ test('Geography SVG image preserves local drawing while host CSS, owners and URL
       observation.created.push(url); return url
     }
     URL.revokeObjectURL = url => { observation.revoked.push(url); revoke(url) }
-    const key = sessions.createAISessionKey(id, 'geography.concept-map', author.worldAuthorViewKey({ project, activeGroupId: null }))
+    const key = concept.geographyConceptSessionKey({ projectId: id, worldId: project.activeWorldId, workId: project.activeWorkId }, project.workspaceUid, null)
     sessions.useAIGenerationSessionStore.getState().patchSession(key, { output: raw, isStreaming: false, error: null, tokenUsage: null })
   }, projectId)
   const image = panel.getByAltText('地理概念地图')

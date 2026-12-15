@@ -219,6 +219,7 @@ export function InlineTextarea({ value, onChange, placeholder, className, minRow
   const requestMarkdownEdit = useCallback((original: string) => {
     if (original === value && markdownTargetRef.current === markdownTarget) begin()
   }, [value, begin, markdownTarget])
+  const editorRoot = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLTextAreaElement>(null)
   const resize = useCallback(() => {
     const el = ref.current
@@ -242,7 +243,7 @@ export function InlineTextarea({ value, onChange, placeholder, className, minRow
       onKeyDown={event => { if (event.key === 'Escape' && !event.nativeEvent.isComposing) editor.cancel() }}
       placeholder={placeholder} autoFocus
       className={className || 'w-full bg-transparent border border-accent/30 rounded px-2 py-1 text-sm text-text-primary outline-none resize-none'} />
-  if (editor.editing) return <div className="min-w-0">
+  if (editor.editing) return <div ref={editorRoot} className="min-w-0">
     {inputAreaLayout?.enabled === true ? <ResizableInputArea options={inputAreaLayout} autoHeight={{ value: editor.draft, minRows, maxRows }} onExternalLeave={editor.saveFromEvent}>
       {renderTextarea}
     </ResizableInputArea> : renderTextarea()}
@@ -253,8 +254,8 @@ export function InlineTextarea({ value, onChange, placeholder, className, minRow
   // domain writer without opting into Natural's separate saved-status contract.
   const readView = markdownRead && typeof value === 'string' && value.length > 0
     ? <div className="min-w-0 text-sm text-text-primary leading-relaxed"><MarkdownReadView
-        key={localSave ? localSaveIdentityKeyV1(localSave.identity) : undefined} value={value}
-        onRequestEdit={requestMarkdownEdit} /></div>
+        key={localSave ? localSaveIdentityKeyV1(localSave.identity) : undefined} value={value} sourceField={localSave?.identity}
+        onRequestEdit={requestMarkdownEdit} readEditor={() => editorRoot.current?.querySelector('textarea') ?? null} /></div>
     : <div onClick={editor.begin} className={`text-sm cursor-text py-0.5 ${value ? 'text-text-primary leading-relaxed whitespace-pre-wrap' : 'text-text-muted/40'}`}>
     {value || placeholder || '点击编辑…'}
   </div>

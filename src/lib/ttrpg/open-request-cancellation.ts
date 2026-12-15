@@ -1,12 +1,22 @@
 import { readTtrpgOpenImportedCallOwnerV1 } from './open-run-portability'
 /** A human can cancel a genuinely un-dispatched request; its counted slot is retained. */
+import type { Transaction } from 'dexie'
 import type { WorkspaceScope } from '../types'
 import { assertInstanceBinding } from '../product/runtime-instances'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../product/runtime-core'
 import { parseTtrpgRuntimeStateV2 } from './open-runtime-contract'
 import { finishTtrpgOpenModelCallV1 } from './runtime-commands'
 import { appendAgentRunEventV1, readInstanceAgentRunV1, AgentRunStoreError } from '../agent/run/event-store'
-type PreparedCancellationInputV1 = { scope: WorkspaceScope; sessionId: number; viewerKey: string; runId: number; requestKey: string }
+import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
+export interface TtrpgOpenDeskAuthorityV1 {
+  assertCurrentCommit?: import('./runtime-commands').FormalTtrpgCommandEnvelope['assertCurrentCommit']
+  assertRunCommit?: (transaction?: Transaction) => Promise<void>
+  assertDispatchAuthority?: () => Promise<void>
+}
+type PreparedCancellationInputV1 = TtrpgOpenDeskAuthorityV1 & {
+  scope: WorkspaceScope; sessionId: number; viewerKey: string; runId: number; requestKey: string
+  expectedHead?: { sequence: number; stateHash: string }
+}
 export async function cancelTtrpgOpenPreparedRequestV1(input: PreparedCancellationInputV1) {
   return cancelPrepared(input, false)
 }
@@ -24,6 +34,8 @@ async function cancelPrepared(input: PreparedCancellationInputV1, common: boolea
   const imported = currentRun.run.portableRuntimeOriginJson !== undefined ? await readTtrpgOpenImportedCallOwnerV1(input) : null
   if (currentRun.run.contractHash !== call.runContractHash && !imported) throw new Error('取消需要原始请求的准确运行证明')
   const version = await readProductRuntimeStateVersion(input.sessionId)
+  if (input.expectedHead && (version.sequence !== input.expectedHead.sequence || version.stateHash !== input.expectedHead.stateHash))
+    throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
   const event = await finishTtrpgOpenModelCallV1({ ...input, commandId: 'human-cancel-prepared', baseSequence: version.sequence, baseStateHash: version.stateHash,
     status: 'failed', responseArtifactHash: null, usage: { source: 'unknown', inputTokens: 0, outputTokens: 0, actualCostUsd: 0 }, terminalReason: 'cancelled-before-dispatch' })
   if (common) return event
@@ -34,7 +46,8 @@ async function cancelPrepared(input: PreparedCancellationInputV1, common: boolea
     if (snapshot.projection.state === 'completed') throw new Error('已完成的运行不能改写成未发送取消')
     try {
       await appendAgentRunEventV1({ scope: input.scope, productRuntimeSessionId: input.sessionId, runId: input.runId, type: 'run.cancelled',
-        payload: { reason: `human-cancelled-before-dispatch:${runtime!.sessionKey}:${event.sequence}` }, expectedLastSequence: snapshot.projection.lastSequence })
+        payload: { reason: `human-cancelled-before-dispatch:${runtime!.sessionKey}:${event.sequence}` },
+        expectedLastSequence: snapshot.projection.lastSequence, assertCommitAuthority: input.assertRunCommit })
       return event
     } catch (error) { if (!(error instanceof AgentRunStoreError && error.code === 'sequence_conflict')) throw error }
   }

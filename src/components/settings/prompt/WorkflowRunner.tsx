@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Play, Square } from 'lucide-react'
-import { usePromptStore } from '../../../stores/prompt'
 import { useWorldviewStore } from '../../../stores/worldview'
 import { useCreativeRulesStore } from '../../../stores/project-singletons'
 import { useCharacterStore } from '../../../stores/character'
@@ -8,14 +7,11 @@ import { useOutlineStore } from '../../../stores/outline'
 import { useForeshadowStore } from '../../../stores/foreshadow'
 import { useWorldGroupStore } from '../../../stores/world-group'
 import { useAIStream } from '../../../hooks/useAIStream'
-import { renderPrompt } from '../../../lib/ai/prompt-engine'
-import { assembleBoundPrompt } from '../../../lib/ai/prompt-variable-bindings'
-import { assembleContext } from '../../../lib/registry/assemble-context'
+import { assembleWorkflowStepMessages } from '../../../lib/workflow/step-messages'
 import CodexPanel from '../../codex/CodexPanel'
-import type { PromptWorkflow, PromptWorkflowStep } from '../../../lib/types/workflow'
+import type { PromptWorkflow } from '../../../lib/types/workflow'
 import type { Project } from '../../../lib/types'
 import { useActiveWork } from '../../../hooks/useActiveWork'
-import { assembleWorkflowStepVars } from './workflow-helpers'
 import {
   prepareGenerationNode,
   runGenerationNode,
@@ -24,12 +20,7 @@ import { createWorkflowGenerationNode } from '../../../lib/generation/workflow-g
 import WorkflowStepCard from './WorkflowStepCard'
 import type { StepResult } from './WorkflowStepCard'
 import WorkflowExecutionGraph from './WorkflowExecutionGraph'
-import {
-  collectWorkflowUpstreamInputs,
-  compileWorkflowGraph,
-  formatWorkflowUpstreamContext,
-  groupWorkflowInputsByVariable,
-} from '../../../lib/workflow/graph'
+import { compileWorkflowGraph } from '../../../lib/workflow/graph'
 
 export { WorkflowStepCard as StepCard } from './WorkflowStepCard'
 export type { StepResult } from './WorkflowStepCard'
@@ -133,98 +124,19 @@ export default function WorkflowRunner({ workflow, project, onClose }: RunnerPro
     setCurrentIndex(startIndex)
   }
 
-  /**
-   * 为第 idx 步装配上下文(FB-1 修复 · 缺陷 B：走 assembleContext,不再裸 renderPrompt)。
-   * - 项目元信息 projectName/genres + 维度 dimension + userHint(此前全空,AI 失去依据)
-   * - 经注册表 assembleContext 拉取已存项目设定(故事核心/世界观/角色/力量/词条)+ 真实与幻想规则
-   * - 上一步输出经 ref 累加器取得(缺陷 A),与已存设定一起注入「通用前序上下文」槽位 worldContext
-   *   (worldContext 是所有工作流步骤模板都读取的通用槽位,因此 step2 世界起源也能拿到 step1 一句话故事)
-   * - 同时保留步骤声明的 inputMapping(供 chapter.content 的 chapterSummary 等特定变量)
-   */
-  const buildStepContext = async (
-    step: PromptWorkflowStep,
-  ): Promise<Record<string, string | number | undefined>> => {
-    // ① 所有工作流都只读取显式图中指向自己的入边。
-    const upstreamInputs = graphCompilation.compiled
-      ? collectWorkflowUpstreamInputs(graphCompilation.compiled, step.stepId, stepOutputsRef.current)
-      : []
-
-    // ② 走注册表拉取已存项目设定 + 真实与幻想规则(单一事实源,不在此手挑 buildXxxContext · 缺陷 B)
-    let assembledText = ''
-    let worldRulesText = ''
-    if (project?.id) {
-      const wg = project.enableMultiWorld ? activeGroupId : null
-      try {
-        assembledText = (await assembleContext({
-          projectId: project.id,
-          worldGroupId: wg,
-          sourceKeys: ['canonAssertions', 'storyCore', 'worldview', 'powerSystem', 'cultivationProgress', 'characters', 'codex'],
-        })).text
-      } catch { /* 上下文装配失败不应阻断生成 */ }
-      try {
-        worldRulesText = (await assembleContext({
-          projectId: project.id,
-          worldGroupId: wg,
-          sourceKeys: ['worldRules'],
-        })).text
-      } catch { /* ignore */ }
-    }
-
-    // ③ 纯逻辑整形(可单测,见 tests/regression/R-WF-*)
-    const ctx = assembleWorkflowStepVars({
-      step,
-      projectName: activeWork?.title,
-      genres: activeWork?.genres.join('、'),
-      assembledContext: assembledText,
-      worldRulesContext: worldRulesText,
-      userInput: userInputsRef.current.get(step.stepId),
-      upstreamInputs,
-    })
-    return ctx
-  }
-
   /** 执行第 idx 步 */
   const runStep = async (idx: number) => {
     const step = executionSteps[idx]
     if (!step) return
-    const promptState = usePromptStore.getState()
-    const tpl = step.templateId != null
-      ? promptState.templates.find(template => template.id === step.templateId)
-        ?? promptState.getActive(step.promptModuleKey)
-      : promptState.getActive(step.promptModuleKey)
-
     updateResult(step.stepId, { status: 'running', output: '', error: undefined })
 
     try {
-      let messages
-      if (tpl.variableBindings?.length) {
-        const wg = project?.enableMultiWorld ? activeGroupId : null
-        const upstreamInputs = graphCompilation.compiled
-          ? collectWorkflowUpstreamInputs(graphCompilation.compiled, step.stepId, stepOutputsRef.current)
-          : []
-        const workflowContext = formatWorkflowUpstreamContext(upstreamInputs)
-        const bound = await assembleBoundPrompt({
-          template: tpl,
-          project,
-          work: activeWork,
-          worldGroupId: wg,
-          previousOutput: workflowContext,
-          workflowValues: groupWorkflowInputsByVariable(upstreamInputs),
-          userHint: [step.userHint?.trim(), userInputsRef.current.get(step.stepId)?.trim()].filter(Boolean).join('\n'),
-          manualValues: step.inputValues,
-          parameterValues: step.parameterValues,
-        })
-        if (bound.missingScopes.length) {
-          throw new Error(`当前模板需要${bound.missingScopes.join('、')}范围，请先补齐对应项目/章节选择`)
-        }
-        if (bound.missingVariables.length) {
-          throw new Error(`请填写必填字段：${bound.missingVariables.join('、')}`)
-        }
-        messages = bound.messages
-      } else {
-        const ctx = await buildStepContext(step)
-        messages = renderPrompt(tpl, ctx, { parameterValues: step.parameterValues }).messages
-      }
+      if (!graphCompilation.compiled) return
+      const { messages } = await assembleWorkflowStepMessages({
+        project, work: activeWork, worldGroupId: project?.enableMultiWorld ? activeGroupId : null,
+        compiled: graphCompilation.compiled, step, outputs: stepOutputsRef.current,
+        userInput: userInputsRef.current.get(step.stepId),
+      })
       const generationNode = createWorkflowGenerationNode({
         workflowId: workflow.id ?? workflow.name,
         stepId: step.stepId,

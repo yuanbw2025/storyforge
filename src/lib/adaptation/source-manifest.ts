@@ -1,4 +1,4 @@
-import Dexie, { type Table } from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { nanoid } from 'nanoid'
 import { db } from '../db/schema'
 import type {
@@ -11,17 +11,20 @@ import type {
   MotionDramaProductionV1,
   MotionDramaTargetSpecV1,
   OutlineNode,
+  Project,
   ScreenplayTargetSpecV1,
   StoryCore,
   Work,
+  World,
   WorkspaceScope,
 } from '../types'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
-import { hashCanonicalValue } from '../agent/run/hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { countWords, htmlToPlainText } from '../utils/html'
 import { buildWorkRecord } from '../workspace/works'
 import { effectiveWorkKind } from '../workspace/work-kind'
-import { assertRecordInScope, readOwnedRows, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
+import { isWorkCode } from '../memory/identity'
+import { assertRecordInScope, readOwnedRows, readOwnedRowsInTransactionV1, resolveScope, scopeTransactionTables, stampNewRecord } from '../workspace/scope'
 import {
   assertAdaptationBriefV1,
   assertAdaptationPlanV1,
@@ -60,6 +63,7 @@ export interface AdaptationFreshnessReport {
   activeManifestVersion: number
   storedHash: string
   currentHash: string | null
+  currentSelectionHash?: string
   changes: Array<{ sourceUnitKey: string; kind: 'added' | 'removed' | 'changed' | 'reordered' | 'missing'; label: string }>
 }
 
@@ -84,12 +88,15 @@ export interface AdaptationSourceOptionCatalogV1 {
 }
 
 export interface AdaptationSourceSelectionPreviewV1 {
+  selectionHash: string
   coverage: ResolvedSourceManifestV1['coverage']
   writtenChapterCount: number
   totalWordCount: number
   outlineOnlyUnitCount: number
   units: Array<Pick<AdaptationSourceUnit, 'sourceUnitKey' | 'sourceKind' | 'label' | 'order' | 'wordCount' | 'summary'>>
 }
+
+export class AdaptationSourceConflictError extends Error {}
 
 function bounded(value: string): string {
   return value.trim().slice(0, SOURCE_SUMMARY_LIMIT)
@@ -170,7 +177,7 @@ function assertSelectionShape(selection: AdaptationSourceSelectionV1): void {
 
 async function hashInsideTransaction(value: unknown): Promise<string> {
   return Dexie.currentTransaction
-    ? Dexie.waitFor(hashCanonicalValue(value))
+    ? hashCanonicalValueInTransactionV1(value)
     : hashCanonicalValue(value)
 }
 
@@ -331,11 +338,12 @@ export async function resolveAdaptationSourceManifest(input: {
   }
 }
 
-async function readSourceRows(scope: WorkspaceScope): Promise<{ outlines: OutlineNode[]; chapters: Chapter[]; storyCores: StoryCore[] }> {
+async function readSourceRows(scope: WorkspaceScope, transaction?: Transaction): Promise<{ outlines: OutlineNode[]; chapters: Chapter[]; storyCores: StoryCore[] }> {
+  const read = <T>(table: 'outlineNodes' | 'chapters' | 'storyCores') => transaction
+    ? readOwnedRowsInTransactionV1<T>(transaction, scope, table, { owner: 'work' })
+    : readOwnedRows<T>(scope, table, { owner: 'work' })
   const [outlines, chapters, storyCores] = await Promise.all([
-    readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }),
-    readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' }),
-    readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }),
+    read<OutlineNode>('outlineNodes'), read<Chapter>('chapters'), read<StoryCore>('storyCores'),
   ])
   return { outlines, chapters, storyCores }
 }
@@ -394,12 +402,23 @@ export async function previewAdaptationSourceSelection(input: {
     now: 0,
   })
   return {
+    selectionHash: await sourceSelectionHash(sourceWork, input.selection, resolved.units),
     coverage: resolved.coverage,
     writtenChapterCount: resolved.writtenChapterCount,
     totalWordCount: resolved.totalWordCount,
     outlineOnlyUnitCount: resolved.outlineOnlyUnitCount,
     units: resolved.units.map(({ sourceUnitKey, sourceKind, label, order, wordCount, summary }) => ({ sourceUnitKey, sourceKind, label, order, wordCount, summary })),
   }
+}
+
+/** Source confirmation belongs to the current novel and selected content,
+ * before the adaptation assigns its own stable source-unit identifiers. */
+function sourceSelectionHash(work: Work, selection: AdaptationSourceSelectionV1, units: AdaptationSourceUnit[]) {
+  return hashInsideTransaction({
+    version: 1, workCode: work.code, mode: selection.mode,
+    units: units.map(({ sourceKind, sourceChapterId, sourceOutlineNodeId, contentHash, order }) =>
+      ({ sourceKind, sourceChapterId, sourceOutlineNodeId, contentHash, order })),
+  })
 }
 
 function selectionRootFields(selection: AdaptationSourceSelectionV1): Pick<AdaptationProject, 'sourceSelectionMode' | 'sourceOutlineRootId' | 'sourceStartChapterId' | 'sourceEndChapterId'> {
@@ -411,34 +430,54 @@ function selectionRootFields(selection: AdaptationSourceSelectionV1): Pick<Adapt
   }
 }
 
-export async function createAdaptation(input: CreateAdaptationInput): Promise<{
+export function adaptationCreationTransactionTablesV1(...tables: Table[]) {
+  return scopeTransactionTables(db.outlineNodes, db.chapters, db.storyCores, db.adaptationProjects, db.adaptationSourceUnits, db.motionDramaProductions, ...tables)
+}
+
+type AdaptationCreationResult = {
   adaptation: AdaptationProject
   targetWork: Work
   scope: WorkspaceScope
   sourceStats: Pick<ResolvedSourceManifestV1, 'coverage' | 'writtenChapterCount' | 'totalWordCount' | 'outlineOnlyUnitCount'>
-}> {
+}
+
+export async function createAdaptation(input: CreateAdaptationInput, options: {
+  expectedSourceHash?: string
+  targetWorkCode?: string
+  keepSourceActive?: boolean
+  authority?: {
+    tables: Table[]
+    assertBeforeChange: (transaction: Transaction) => Promise<void>
+    record: (result: AdaptationCreationResult, transaction: Transaction) => Promise<void>
+  }
+} = {}): Promise<AdaptationCreationResult> {
+  input = structuredClone(input)
+  const { expectedSourceHash, targetWorkCode, keepSourceActive, authority } = options
+  if (targetWorkCode !== undefined && !isWorkCode(targetWorkCode)) throw Error('[adaptation] 目标 Work 编号无效')
   if (input.medium === 'screenplay') assertScreenplayTargetSpecV1(input.targetSpec)
   else if (input.medium === 'comic') assertComicTargetSpecV1(input.targetSpec)
   else assertMotionDramaTargetSpecV1(input.targetSpec)
   const sourceScope = await resolveScope({ scope: input.sourceScope })
   if (sourceScope.workId !== input.sourceWorkId) throw new Error('[adaptation] sourceWorkId 必须等于授权 scope.workId')
   const now = Date.now()
-  return db.transaction('rw', scopeTransactionTables(
-    db.outlineNodes,
-    db.chapters,
-    db.storyCores,
-    db.adaptationProjects,
-    db.adaptationSourceUnits,
-    db.motionDramaProductions,
-  ), async () => {
+  return db.transaction('rw', adaptationCreationTransactionTablesV1(...(authority?.tables ?? [])), async transaction => {
+    const projects = transaction.table<Project, number>(db.projects.name)
+    const worlds = transaction.table<World, number>(db.worlds.name)
+    const works = transaction.table<Work, number>(db.works.name)
+    const adaptations = transaction.table<AdaptationProject, number>(db.adaptationProjects.name)
+    const sourceUnits = transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
     const [project, world, sourceWork] = await Promise.all([
-      db.projects.get(sourceScope.projectId),
-      db.worlds.get(sourceScope.worldId),
-      db.works.get(sourceScope.workId),
+      projects.get(sourceScope.projectId),
+      worlds.get(sourceScope.worldId),
+      works.get(sourceScope.workId),
     ])
     if (!project || !world || !sourceWork || sourceWork.projectId !== project.id || sourceWork.worldId !== world.id) throw new Error('[adaptation] 来源 scope 无效')
     if (effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 改编来源必须是小说 Work')
-    const rows = await readSourceRows(sourceScope)
+    if (authority) await Dexie.waitFor(authority.assertBeforeChange(transaction))
+    if (targetWorkCode !== undefined && await works.where('[projectId+code]').equals([project.id!, targetWorkCode]).count()) {
+      throw new AdaptationSourceConflictError('[adaptation] 目标 Work 编号已被使用')
+    }
+    const rows = await Dexie.Promise.resolve(readSourceRows(sourceScope, transaction))
     const targetWorkRow = buildWorkRecord({
       projectId: project.id!,
       worldId: world.id!,
@@ -454,7 +493,8 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
       },
       now,
     })
-    const targetWorkId = await db.works.add(targetWorkRow) as number
+    if (targetWorkCode !== undefined) targetWorkRow.code = targetWorkCode
+    const targetWorkId = await works.add(targetWorkRow)
     const targetScope = { projectId: project.id!, worldId: world.id!, workId: targetWorkId }
     const rootSeed = stampNewRecord(targetScope, 'adaptationProjects', {
       projectId: project.id!,
@@ -479,8 +519,9 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
       createdAt: now,
       updatedAt: now,
     } as AdaptationProject, { owner: 'work' })
-    const adaptationProjectId = await db.adaptationProjects.add(rootSeed) as number
-    const manifest = await resolveAdaptationSourceManifest({
+    const adaptationProjectId = await adaptations.add(rootSeed)
+    // Keep the caller's write transaction alive while a large selection is hashed chapter by chapter.
+    const manifest = await Dexie.waitFor(resolveAdaptationSourceManifest({
       sourceWork,
       selection: input.sourceSelection,
       ...rows,
@@ -488,15 +529,18 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
       adaptationProjectId,
       manifestVersion: 1,
       now,
-    })
+    }))
+    if (expectedSourceHash !== undefined && await sourceSelectionHash(sourceWork, input.sourceSelection, manifest.units) !== expectedSourceHash) {
+      throw new AdaptationSourceConflictError('[adaptation] 已选来源发生变化，请重新预览和确认')
+    }
     const root = { ...rootSeed, id: adaptationProjectId, sourceCoverage: manifest.coverage, activeSourceManifestHash: manifest.manifestHash } as AdaptationProject
     const targetWork = { ...targetWorkRow, id: targetWorkId }
     assertAdaptationProjectInvariant(root, targetWork, sourceWork)
-    await db.adaptationProjects.update(adaptationProjectId, {
+    await adaptations.update(adaptationProjectId, {
       sourceCoverage: manifest.coverage,
       activeSourceManifestHash: manifest.manifestHash,
     })
-    await db.adaptationSourceUnits.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
+    await sourceUnits.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
     if (input.medium === 'motion-drama') {
       const production: MotionDramaProductionV1 = stampNewRecord(targetScope, 'motionDramaProductions', {
         projectId: project.id!,
@@ -511,14 +555,12 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
         createdAt: now,
         updatedAt: now,
       }, { owner: 'work' })
-      await db.motionDramaProductions.add(production)
+      await transaction.table<MotionDramaProductionV1, number>(db.motionDramaProductions.name).add(production)
     }
-    await db.projects.update(project.id!, {
-      activeWorldId: world.id!,
-      activeWorkId: targetWork.id!,
-      updatedAt: now,
-    })
-    return {
+    if (!keepSourceActive) {
+      await projects.update(project.id!, { activeWorldId: world.id!, activeWorkId: targetWork.id!, updatedAt: now })
+    }
+    const result: AdaptationCreationResult = {
       adaptation: root,
       targetWork,
       scope: targetScope,
@@ -529,6 +571,8 @@ export async function createAdaptation(input: CreateAdaptationInput): Promise<{
         outlineOnlyUnitCount: manifest.outlineOnlyUnitCount,
       },
     }
+    if (authority) await Dexie.waitFor(authority.record(result, transaction))
+    return result
   })
 }
 
@@ -700,6 +744,7 @@ export async function inspectAdaptationFreshness(adaptationProjectId: number): P
       activeManifestVersion: root.activeSourceManifestVersion,
       storedHash: root.activeSourceManifestHash,
       currentHash: current.manifestHash,
+      currentSelectionHash: await sourceSelectionHash(sourceWork, selection, current.units),
       changes,
     }
   } catch (error) {
@@ -713,10 +758,12 @@ export async function inspectAdaptationFreshness(adaptationProjectId: number): P
 export async function resyncAdaptationSource(input: {
   adaptationProjectId: number
   expectedRevision: number
+  expectedSelectionHash?: string
   /** Product-owned draft tables that must join the source-version CAS transaction. */
   additionalTransactionTables?: readonly Table<any, any>[]
   /** Product cleanup performed atomically before the new source manifest becomes active. */
-  beforeSourceCommit?: (context: { root: AdaptationProject; nextManifestVersion: number }) => Promise<void>
+  beforeSourceCommit?: (context: { root: AdaptationProject; nextManifestVersion: number }, transaction: Transaction) => Promise<void>
+  assertCommitAuthority?: (next: AdaptationProject, transaction: Transaction) => Promise<void>
 }): Promise<AdaptationProject> {
   return db.transaction('rw', scopeTransactionTables(
     db.outlineNodes,
@@ -725,21 +772,24 @@ export async function resyncAdaptationSource(input: {
     db.adaptationProjects,
     db.adaptationSourceUnits,
     ...(input.additionalTransactionTables ?? []),
-  ), async () => {
-    const root = await db.adaptationProjects.get(input.adaptationProjectId)
+  ), async transaction => {
+    const adaptations = transaction.table<AdaptationProject, number>(db.adaptationProjects.name)
+    const units = transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
+    const root = await adaptations.get(input.adaptationProjectId)
     if (!root) throw new Error('[adaptation] 改编项目不存在')
     if (root.revision !== input.expectedRevision) throw new Error('[adaptation] 改编项目已变化，请刷新后重试')
     if (root.status === 'complete') throw new Error('[adaptation] 已完成项目必须先显式解锁，不能后台同步来源')
     if (root.lineageMode !== 'linked' || root.sourceWorkId == null) throw new Error('[adaptation] 当前来源不可重新同步')
     const sourceWork = await db.works.get(root.sourceWorkId)
-    if (!sourceWork || effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 来源小说不可用')
-    const activeUnits = await db.adaptationSourceUnits.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
+    if (!sourceWork || sourceWork.projectId !== root.projectId || sourceWork.worldId !== root.worldId || effectiveWorkKind(sourceWork) !== 'novel') throw new Error('[adaptation] 来源小说不可用')
+    const activeUnits = await units.where('[adaptationProjectId+manifestVersion]').equals([root.id!, root.activeSourceManifestVersion]).sortBy('order')
     const selection = selectionFromRoot(root, activeUnits)
     if (!selection) throw new Error('[adaptation] 来源选择已缺失，不能自动同步')
     const rows = await readSourceRows({ projectId: root.projectId, worldId: root.worldId, workId: sourceWork.id! })
     const nextVersion = root.activeSourceManifestVersion + 1
     const now = Date.now()
-    const manifest = await resolveAdaptationSourceManifest({
+    // Keep the caller's write transaction alive while a large selection is hashed chapter by chapter.
+    const manifest = await Dexie.waitFor(resolveAdaptationSourceManifest({
       sourceWork,
       selection,
       ...rows,
@@ -748,11 +798,14 @@ export async function resyncAdaptationSource(input: {
       manifestVersion: nextVersion,
       existingUnits: activeUnits,
       now,
-    })
+    }))
     if (manifest.manifestHash === root.activeSourceManifestHash) throw new Error('[adaptation] 来源没有变化，无需同步')
-    await input.beforeSourceCommit?.({ root, nextManifestVersion: nextVersion })
+    if (input.expectedSelectionHash && await sourceSelectionHash(sourceWork, selection, manifest.units) !== input.expectedSelectionHash) {
+      throw new AdaptationSourceConflictError('[adaptation] 作者批准的原著选择已变化')
+    }
+    await input.beforeSourceCommit?.({ root, nextManifestVersion: nextVersion }, transaction)
     const targetScope = { projectId: root.projectId, worldId: root.worldId, workId: root.workId }
-    await db.adaptationSourceUnits.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
+    await units.bulkAdd(manifest.units.map(unit => stampNewRecord(targetScope, 'adaptationSourceUnits', unit, { owner: 'work' })))
     const next: AdaptationProject = {
       ...root,
       sourceCoverage: manifest.coverage,
@@ -762,7 +815,7 @@ export async function resyncAdaptationSource(input: {
       revision: root.revision + 1,
       updatedAt: now,
     }
-    await db.adaptationProjects.update(root.id!, {
+    await adaptations.update(root.id!, {
       sourceCoverage: next.sourceCoverage,
       activeSourceManifestVersion: nextVersion,
       activeSourceManifestHash: next.activeSourceManifestHash,
@@ -770,29 +823,61 @@ export async function resyncAdaptationSource(input: {
       revision: next.revision,
       updatedAt: now,
     })
+    await input.assertCommitAuthority?.(next, transaction)
     return next
   })
 }
 
-export async function saveAdaptationBriefDraft(input: { adaptationProjectId: number; brief: AdaptationProject['brief']; expectedRevision: number }): Promise<AdaptationProject> {
-  if (!input.brief) throw new Error('[adaptation] Brief 不能为空')
-  assertAdaptationBriefV1(input.brief)
-  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => ({
+function applyAdaptationBriefDraft(root: AdaptationProject, brief: NonNullable<AdaptationProject['brief']>): AdaptationProject {
+  return {
     ...root,
-    brief: structuredClone(input.brief),
+    brief: structuredClone(brief),
     ...(root.medium === 'comic' ? { planSourceManifestVersion: null } : {}),
     briefSourceManifestVersion: null,
     status: 'brief-review',
-  }))
+  }
+}
+
+function applyAdaptationBriefConfirmation(root: AdaptationProject): AdaptationProject {
+  if (!root.brief) throw new Error('[adaptation] 请先保存 Brief')
+  assertAdaptationBriefV1(root.brief)
+  return { ...root, briefSourceManifestVersion: root.activeSourceManifestVersion, status: 'planning' }
+}
+
+async function assertFreshAdaptationBrief(adaptationProjectId: number) {
+  const freshness = await inspectAdaptationFreshness(adaptationProjectId)
+  if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能确认 Brief')
+}
+
+export async function saveAdaptationBriefDraft(input: { adaptationProjectId: number; brief: AdaptationProject['brief']; expectedRevision: number }): Promise<AdaptationProject> {
+  const { brief } = input
+  if (!brief) throw new Error('[adaptation] Brief 不能为空')
+  assertAdaptationBriefV1(brief)
+  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => applyAdaptationBriefDraft(root, brief))
 }
 
 export async function confirmAdaptationBrief(input: { adaptationProjectId: number; expectedRevision: number }): Promise<AdaptationProject> {
-  const freshness = await inspectAdaptationFreshness(input.adaptationProjectId)
-  if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能确认 Brief')
-  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
-    if (!root.brief) throw new Error('[adaptation] 请先保存 Brief')
-    assertAdaptationBriefV1(root.brief)
-    return { ...root, briefSourceManifestVersion: root.activeSourceManifestVersion, status: 'planning' }
+  await assertFreshAdaptationBrief(input.adaptationProjectId)
+  return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, applyAdaptationBriefConfirmation)
+}
+
+/** Save and confirm exact author text together when a caller needs one commit receipt. */
+export async function confirmAuthoredAdaptationBriefV1(input: { scope: WorkspaceScope; adaptationProjectId: number;
+  expectedRevision: number; brief: NonNullable<AdaptationProject['brief']>; commitTables?: Table[];
+  assertBeforeChange?: (transaction: Transaction) => Promise<void>;
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void> }): Promise<AdaptationProject> {
+  assertAdaptationBriefV1(input.brief)
+  return db.transaction('rw', scopeTransactionTables(...adaptationBriefTransactionTablesV1(), ...input.commitTables ?? []), async transaction => {
+    const current = await db.adaptationProjects.get(input.adaptationProjectId)
+    const { scope } = input
+    if (!current || current.projectId !== scope.projectId || current.worldId !== scope.worldId || current.workId !== scope.workId
+      || current.status === 'complete' || current.revision !== input.expectedRevision) throw new Error('[adaptation] 当前改编 Brief 不可编辑')
+    await input.assertBeforeChange?.(transaction)
+    await Dexie.waitFor(assertFreshAdaptationBrief(input.adaptationProjectId))
+    const draft = await putAdaptationRootContent(current, applyAdaptationBriefDraft(current, input.brief))
+    const confirmed = await putAdaptationRootContent(draft, applyAdaptationBriefConfirmation(draft))
+    await input.assertCommitAuthority?.(transaction)
+    return confirmed
   })
 }
 
@@ -824,14 +909,30 @@ export async function confirmComicVisualBible(input: { adaptationProjectId: numb
   })
 }
 
-export async function startAdaptationProduction(input: { adaptationProjectId: number; expectedRevision: number }): Promise<AdaptationProject> {
+export async function startAdaptationProduction(input: { adaptationProjectId: number; expectedRevision: number;
+  recordStart?: (next: AdaptationProject) => Promise<void> }): Promise<AdaptationProject> {
   const freshness = await inspectAdaptationFreshness(input.adaptationProjectId)
   if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能开始生产')
   return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => {
     if (root.briefSourceManifestVersion !== root.activeSourceManifestVersion || root.planSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[adaptation] Brief/Plan 尚未按当前来源版本确认')
     if (root.medium === 'comic' && root.visualBibleSourceManifestVersion !== root.activeSourceManifestVersion) throw new Error('[adaptation] 漫画视觉圣经尚未按当前来源版本确认')
     return { ...root, status: 'producing' }
-  }, true)
+  }, true, input.recordStart)
+}
+
+async function putAdaptationRootContent(root: AdaptationProject, next: AdaptationProject, markWorkOngoing = false): Promise<AdaptationProject> {
+  const updatedAt = Date.now()
+  next.revision = root.revision + 1
+  next.updatedAt = updatedAt
+  assertAdaptationProjectInvariant(next)
+  await db.adaptationProjects.put(next)
+  if (markWorkOngoing) {
+    const work = await db.works.get(root.workId)
+    if (!work || work.projectId !== root.projectId || work.worldId !== root.worldId) throw new Error('[adaptation] 目标作品已缺失')
+    const ongoingWork: Work = { ...work, status: 'ongoing', updatedAt }
+    await db.works.put(ongoingWork)
+  }
+  return next
 }
 
 async function updateAdaptationRootContent(
@@ -839,25 +940,14 @@ async function updateAdaptationRootContent(
   expectedRevision: number,
   mutate: (root: AdaptationProject) => AdaptationProject,
   markWorkOngoing = false,
+  recordStart?: (next: AdaptationProject) => Promise<void>,
 ): Promise<AdaptationProject> {
-  return db.transaction('rw', db.adaptationProjects, db.works, db.projects, db.worlds, async () => {
+  return db.transaction('rw', [db.adaptationProjects, db.works, db.projects, db.worlds, ...(recordStart ? [db.snapshots] : [])], async () => {
     const root = await db.adaptationProjects.get(adaptationProjectId)
     if (!root) throw new Error('[adaptation] 改编项目不存在')
     if (root.revision !== expectedRevision) throw new Error('[adaptation] 改编项目已变化，请刷新后重试')
-    const next = mutate(root)
-    const updatedAt = Date.now()
-    next.revision = root.revision + 1
-    next.updatedAt = updatedAt
-    assertAdaptationProjectInvariant(next)
-    await db.adaptationProjects.put(next)
-    if (markWorkOngoing) {
-      const work = await db.works.get(root.workId)
-      if (!work || work.projectId !== root.projectId || work.worldId !== root.worldId) {
-        throw new Error('[adaptation] 目标作品已缺失')
-      }
-      const ongoingWork: Work = { ...work, status: 'ongoing', updatedAt }
-      await db.works.put(ongoingWork)
-    }
+    const next = await putAdaptationRootContent(root, mutate(root), markWorkOngoing)
+    await recordStart?.(next)
     return next
   })
 }

@@ -4,12 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
 import MarkdownReadView from './MarkdownReadView'
+import type { WorkspaceScope } from '../../lib/types'
 
 import { LocalSaveStatus } from './InlineEdit'
 import { localSaveIdentityKeyV1, matchingLocalSaveAckV1, type LocalSaveContractV1, type LocalSaveIntentV1, type LocalSaveAckV1, type LocalSaveWitnessV1 } from '../../lib/authoring/local-save-evidence'
 
 export interface AcknowledgedTextFieldProps {
   localSave?: LocalSaveContractV1
+  sourceScope?: WorkspaceScope | null
   label: string
   rows?: number
   value: unknown
@@ -23,13 +25,14 @@ export interface AcknowledgedTextFieldProps {
   markdownRead?: boolean
 }
 
-export default function AcknowledgedTextField({ label, rows, value, onCommit, input, inputType, autoGrow, choices, placeholder, className, markdownRead = false, localSave }: AcknowledgedTextFieldProps) {
+export default function AcknowledgedTextField({ label, rows, value, onCommit, input, inputType, autoGrow, choices, placeholder, className, markdownRead = false, localSave, sourceScope }: AcknowledgedTextFieldProps) {
   const contractRef = useRef(localSave), editContract = useRef(localSave)
   contractRef.current = localSave
   const expectedWitness = useRef<LocalSaveWitnessV1 | null>(null)
   const generation = useRef(0), session = useRef('')
   const [confirmed, setConfirmed] = useState<LocalSaveWitnessV1 | null>(null)
   const markdownEnabled = markdownRead && !input && !choices
+  const editorRoot = useRef<HTMLDivElement>(null)
   const [reading, setReading] = useState(true)
   const readable = value === undefined || typeof value === 'string'
   const initial = typeof value === 'string' ? value : ''
@@ -114,7 +117,9 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
     : confirmed?.present && confirmed.value === draft && localSave && localSaveIdentityKeyV1(confirmed.identity) === localSaveIdentityKeyV1(localSave.identity) ? 'saved' : 'unconfirmed'
   const feedback = localSave ? <LocalSaveStatus status={status} error={error} retryLabel={`重试保存${label}`} retry={() => finishReading(true)} /> : null
   if (markdownEnabled && reading && draft.length > 0 && !dirty.current && !saving && !composing && !error) {
-    return <div className="flex-1 min-w-0 text-xs text-text-primary"><MarkdownReadView value={draft} onRequestEdit={() => setReading(false)} />{feedback}</div>
+    return <div className="flex-1 min-w-0 text-xs text-text-primary"><MarkdownReadView value={draft} label={label}
+      sourceField={localSave?.identity} sourceScope={sourceScope} onRequestEdit={() => setReading(false)}
+      readEditor={() => editorRoot.current?.querySelector('textarea') ?? null} />{feedback}</div>
   }
   const controlProps = {
     value: draft,
@@ -137,7 +142,7 @@ export default function AcknowledgedTextField({ label, rows, value, onCommit, in
     className: className ?? 'w-full px-2 py-1 bg-bg-base border border-border rounded text-xs text-text-primary resize-y focus:outline-none focus:border-accent',
   }
   return (
-    <div className="flex-1 min-w-0" onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }} onCompositionEndCapture={() => { composingRef.current = false; setComposing(false); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { if (dirty.current && !errorRef.current) void flushDraft().catch(() => undefined) }, 0) }}>
+    <div ref={editorRoot} className="flex-1 min-w-0" onCompositionStartCapture={() => { composingRef.current = true; setComposing(true) }} onCompositionEndCapture={() => { composingRef.current = false; setComposing(false); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { if (dirty.current && !errorRef.current) void flushDraft().catch(() => undefined) }, 0) }}>
       {choices ? <select {...controlProps} disabled={saving}>{choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select> : input ? <CInput {...controlProps} type={inputType} /> : autoGrow ? <AutoResizeTextarea {...controlProps} minRows={rows ?? 1} maxRows={10} /> : <CTextarea {...controlProps} rows={rows} />}
       {feedback}
       {!localSave && <p role={saving ? 'status' : undefined} aria-hidden={!saving} className="min-h-4 text-xs text-text-muted">{saving ? '正在保存…' : '\u00a0'}</p>}

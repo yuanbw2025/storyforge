@@ -16,7 +16,8 @@ features每行固定四项：类型、中文地名、标注级别0/1/2（0最重
     },
     {
       role: 'user',
-      content: '目标名称：' + target + '\n已登记的作品资料：\n' + source,
+      content: '目标名称：' + target + '\n已登记的作品资料：\n' + source
+        + '\n\nmapName 必须逐字等于 ' + JSON.stringify(target) + '。资料中的岛屿或地区名称用于地理要素。',
     },
   ]
 }

@@ -27,6 +27,8 @@ import {
 import { buildShortNovelPromptV1 } from '../../src/lib/short-novel/prompts'
 import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { previewMcpShortNovelRelease, publishMcpShortNovel } from '../../src/lib/storyforge-mcp/short-novel'
 import type {
   ShortNovelBriefV1,
   ShortNovelChapterDraftV1,
@@ -148,7 +150,29 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
     expect(ready.wordCount).toBeLessThanOrEqual(25_000)
 
     const beforePublish = await ensureShortNovelProductionV1(created.scope)
-    const release = await publishShortNovelReleaseV1({ scope: created.scope, expectedRevision: beforePublish.revision })
+    const auth = {
+      ...await prepareMcpGrant('workspace-author', created.scope.projectId),
+      expiresAt: Date.now() + 60_000, signal: new AbortController().signal,
+    }
+    const owner = await readAuthorizedWorkspace(auth)
+    const preview = await previewMcpShortNovelRelease(owner)
+    expect(preview).toMatchObject({ ready: true, productionRevision: beforePublish.revision, manuscriptHash: ready.manuscriptHash })
+    await expect(publishMcpShortNovel(owner, auth, {
+      requestKey: 'short-novel-publish-conflict', previewHash: '0'.repeat(64),
+    })).rejects.toMatchObject({ state: 'conflict' })
+    let guards = 0
+    await expect(publishShortNovelReleaseV1({
+      scope: created.scope, expectedRevision: beforePublish.revision,
+      assertCommitAuthority: async () => {
+        await db.projects.get(created.scope.projectId)
+        if (++guards === 2) throw new Error('Publication authority revoked')
+      },
+    })).rejects.toThrow('Publication authority revoked')
+    expect(await db.creationReleases.where('workId').equals(created.scope.workId).count()).toBe(0)
+    const receipt = await publishMcpShortNovel(owner, auth, { requestKey: 'short-novel-publish-verified', previewHash: preview.previewHash })
+    const storedRelease = (await db.creationReleases.get(receipt.releaseId!))!
+    const release = { ...storedRelease, id: receipt.releaseId! }
+    expect(release.contentHash).toBe(receipt.releaseHash)
     const manifest = await readShortNovelReleaseManifestV1(created.scope, release.id)
     const originalJson = release.manifestJson
     expect(manifest.chapters).toHaveLength(3)
@@ -326,6 +350,22 @@ describe('R-SHORT2 · 专业短篇独立生产闭环', () => {
     await closeShortNovelTaskV1(scope,generated.snapshot.run.id)
     expect(await listShortNovelTasksV1(scope)).toHaveLength(0)
     expect((await ensureShortNovelProductionV1(scope)).brief).toBeNull()
+  })
+
+  it('rolls back the formal short-novel candidate when its authority is revoked in the write transaction', async () => {
+    const { scope } = await seedCurrentWorkspace('确认短篇候选', { targetWordCount: 5000, novelProfile: 'short' })
+    const generated = await generateShortNovelCandidateV1({ scope, artifactKind: 'brief', runAI: async () => JSON.stringify(brief) })
+    let checks = 0
+    await expect(adoptShortNovelCandidateV1({
+      scope, runId: generated.snapshot.run.id, expectedCandidateHash: generated.candidate.candidateHash,
+      assertCommitAuthority: async () => {},
+      assertAuthorDraftUnchanged: async () => { if (++checks === 2) throw Error('author revoked before commit') },
+    })).rejects.toThrow('author revoked before commit')
+    expect(checks).toBe(2)
+    expect((await ensureShortNovelProductionV1(scope)).brief).toBeNull()
+    const recovery = await resumeShortNovelAdoptionV1(scope, generated.snapshot.run.id)
+    expect(recovery.snapshot.projection.state).toBe('completed')
+    expect((await ensureShortNovelProductionV1(scope)).brief).toEqual(brief)
   })
 
   it('未确认和过期章卡阻止生成，修改设计保留正文，人工 Brief 也校验章数', async () => {

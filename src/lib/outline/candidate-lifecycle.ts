@@ -1,5 +1,5 @@
 import { parseChapterOutlineOutput } from '../ai/parse-outline-output'
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import {
   appendAgentRunEventV1,
   createVerificationReceiptV1,
@@ -8,13 +8,18 @@ import {
   type AgentRunSnapshotV1,
   type GenerationNodeDurableTraceV1,
 } from '../agent/run'
+import { appendAgentRunEventWithSettlementInTransactionV1, appendPrivilegedAgentRunEventInTransactionV1, readVerifiedAgentRunInTransactionV1 } from '../agent/run/event-store'
+import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
+import { parseAgentRunEventV1 } from '../agent/run/event-schema'
 import {
   appendAgentEvent,
   readAgentEvents,
 } from '../agent/conversations'
 import { db } from '../db/schema'
+import { adoptionTransactionTablesV1 } from '../registry/adopt'
 import {
   parseAgentEventPayload,
+  type AgentConversation,
   type AgentEvent,
   type AgentRunRecord,
   type WorkspaceScope,
@@ -22,6 +27,7 @@ import {
 import {
   assertRecordInScope,
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveScope,
   resolveScopeLike,
   type WorkspaceScopeLike,
@@ -52,12 +58,19 @@ import { assertOutlineRequestTargetsUnwrittenFutureV1 } from './future-boundary'
 
 export const OUTLINE_GENERATION_CONVERSATION_PURPOSE = 'outline-generation-v1'
 export const OUTLINE_GENERATION_CANDIDATE_PAYLOAD_TYPE = 'outline-generation-candidate'
+export const OUTLINE_GENERATION_STARTED_PAYLOAD_TYPE_V1 = 'outline-generation-started'
+export const OUTLINE_BATCH_MEMBER_PAYLOAD_TYPE_V1 = 'outline-batch-member'
 
 export interface OutlineGenerationBatchRefV1 {
   batchGroupId: string
   batchIndex: number
   batchTotal: number
   predecessorCandidateHash?: string
+}
+
+export interface OutlineGenerationAuthorityV1 {
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+  operationFingerprint?: string
 }
 
 export interface ChunkedOutlineCandidateRefV1 {
@@ -234,6 +247,36 @@ export async function readOutlineGenerationCandidateV1(scope: WorkspaceScope, ru
   return candidateForSnapshot(scope, await readAgentRunV1(scope, runId))
 }
 
+export async function readOutlineGenerationRunStateV1(scope: WorkspaceScope, runId: number) {
+  const snapshot = await readAgentRunV1(scope, runId)
+  const candidate = await candidateForSnapshot(scope, snapshot)
+  const step = candidate ? snapshot.projection.steps[candidate.stepId] : undefined
+  const intent = candidate && step?.confirmation === 'adopt' ? (await adoptionIntentForSnapshot(scope, snapshot, candidate))?.intent : undefined
+  const result = candidate && intent && step?.adoptionHash
+    ? await readOutlineAdoptionPostState(candidate, scope, intent).catch(() => null) : undefined
+  return { snapshot, candidate, step, intent, result }
+}
+
+export async function listOutlineBatchMembersV1(scope: WorkspaceScope, batchGroupId?: string) {
+  const channels = (await readOwnedRows<AgentConversation>(scope, 'agentConversations', { owner: 'work' }))
+    .filter(channel => channel.purpose === OUTLINE_GENERATION_CONVERSATION_PURPOSE && channel.id != null)
+  const members = new Map<number, { runId: number; volumeId: number; batch: OutlineGenerationBatchRefV1; createdAt: number }>()
+  for (const channel of channels) {
+    for (const event of await readAgentEvents(channel.id!, scope)) {
+      if (event.kind !== 'task' && event.kind !== 'candidate') continue
+      const payload = parseAgentEventPayload<{ type?: string; runId?: number; operation?: string; batch?: unknown }>(event, {})
+      const batch = parseOutlineGenerationBatchRef(payload.batch)
+      const request = decodeGenerationOperation(payload.operation ?? null)
+      if (!Number.isSafeInteger(payload.runId) || request?.kind !== 'chapters' || !batch || batchGroupId && batch.batchGroupId !== batchGroupId) continue
+      if (event.kind === 'task' ? payload.type !== OUTLINE_BATCH_MEMBER_PAYLOAD_TYPE_V1 || event.durableRunId !== payload.runId
+        : payload.type !== OUTLINE_GENERATION_CANDIDATE_PAYLOAD_TYPE) continue
+      const runId = payload.runId!
+      if (!members.has(runId)) members.set(runId, { runId, volumeId: request.volumeId, batch, createdAt: event.createdAt })
+    }
+  }
+  return [...members.values()].sort((a, b) => b.createdAt - a.createdAt || b.runId - a.runId)
+}
+
 function parseOutlineCandidatePayload(event: AgentEvent): OutlineGenerationCandidatePayloadV1 | null {
   const payload = parseAgentEventPayload<Partial<OutlineGenerationCandidatePayloadV1>>(event, {})
   const batch = parseOutlineGenerationBatchRef(payload.batch)
@@ -357,9 +400,11 @@ function parseOutlineAdoptionIntentPayload(event: AgentEvent): OutlineGeneration
 async function resolveOutlineCandidate(input: OutlineGenerationCandidateV1): Promise<{
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
+  event: AgentEvent
 }> {
   const scope = await resolveScope({ projectId: input.projectId })
-  const snapshot = await readAgentRunV1(scope, input.runId)
+  const snapshot = Dexie.currentTransaction
+    ? await readVerifiedAgentRunInTransactionV1(scope, input.runId) : await readAgentRunV1(scope, input.runId)
   if (
     snapshot.run.conversationId !== input.conversationId
     || (snapshot.run.worldGroupId ?? null) !== input.worldGroupId
@@ -378,7 +423,26 @@ async function resolveOutlineCandidate(input: OutlineGenerationCandidateV1): Pro
     || await Dexie.waitFor(hashCanonicalValue(payload.contentRevision ?? null)) !== await Dexie.waitFor(hashCanonicalValue(input.contentRevision ?? null))
   ) throw new Error('大纲候选正文或来源证据已损坏')
   if (payload.chunked && !(await candidateForSnapshot(scope, snapshot))) throw new Error('精细章纲的原始响应或前序证据已损坏')
-  return { scope, snapshot }
+  return { scope, snapshot, event }
+}
+
+async function assertOutlineCandidateSnapshotInTransaction(
+  transaction: Transaction,
+  original: Awaited<ReturnType<typeof resolveOutlineCandidate>>,
+) {
+  const [run, event] = await Dexie.Promise.all([
+    transaction.table<AgentRunRecord, number>(db.agentRuns.name).get(original.snapshot.run.id),
+    transaction.table<AgentEvent, number>(db.agentEvents.name).get(original.event.id!),
+  ])
+  const expected = original.snapshot.run
+  if (!run || run.lastSequence !== expected.lastSequence || run.projectionHash !== expected.projectionHash
+    || run.contractHash !== expected.contractHash || run.projectId !== expected.projectId || run.workId !== expected.workId
+    || run.conversationId !== expected.conversationId || run.worldGroupId !== expected.worldGroupId
+    || !event || event.payload !== original.event.payload || event.content !== original.event.content
+    || event.conversationId !== original.event.conversationId || event.projectId !== original.event.projectId
+    || event.workId !== original.event.workId) {
+    throw new Error('大纲候选或原运行已变化，请重新核对。')
+  }
 }
 
 async function candidateForSnapshot(
@@ -504,8 +568,47 @@ export async function restoreLatestOutlineGenerationBatchV1(
 export async function beginOutlineGenerationAdoptionV1(
   candidate: OutlineGenerationCandidateV1,
   intent?: OutlineGenerationAdoptionIntentV1,
+  authority?: OutlineGenerationAuthorityV1,
 ): Promise<void> {
-  const { scope, snapshot } = await resolveOutlineCandidate(candidate)
+  const tables = scopeTransactionTables(db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents)
+  const original = await resolveOutlineCandidate(candidate)
+  if (!authority && !candidate.chunked) {
+    const step = original.snapshot.projection.steps[candidate.stepId]
+    if (step?.status === 'running' && step.confirmation === 'adopt') {
+      await freezeOutlineAdoption(candidate, intent, original)
+      return
+    }
+    await db.transaction('rw', tables, async () => {
+      await freezeOutlineAdoption(candidate, intent, await resolveOutlineCandidate(candidate))
+    })
+    return
+  }
+  const parsed = intent == null ? null : parseOutlineAdoptionIntent(intent)
+  const intentHash = parsed == null ? undefined : await hashCanonicalValue(parsed)
+  await db.transaction('rw', tables, async transaction => {
+    if (authority) await Dexie.waitFor(authority.assertCommitAuthority(transaction))
+    await Dexie.Promise.resolve(assertOutlineCandidateSnapshotInTransaction(transaction, original))
+    await Dexie.Promise.resolve(freezeOutlineAdoption(candidate, intent, original, { transaction, authority, intentHash }))
+  })
+}
+
+function appendOutlineEvent(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1,
+  type: 'confirmation.recorded' | 'adoption.started' | 'adoption.committed' | 'step.succeeded' | 'adoption.rejected' | 'run.failed',
+  payload: unknown, transaction?: Transaction,
+) {
+  const event = parseAgentRunEventV1({ version: 1, runId: snapshot.run.id, sequence: snapshot.projection.lastSequence + 1,
+    generation: snapshot.projection.generation, projectId: scope.projectId, worldGroupId: snapshot.run.worldGroupId ?? null,
+    contractHash: snapshot.projection.contractHash, type, payload, createdAt: Date.now() })
+  return Dexie.Promise.resolve(transaction && type !== 'run.failed'
+    ? appendPrivilegedAgentRunEventInTransactionV1(snapshot, event, undefined, transaction)
+    : appendAgentRunEventWithSettlementInTransactionV1({ scope, snapshot, workspaceDirty: true, event }))
+}
+
+async function freezeOutlineAdoption(candidate: OutlineGenerationCandidateV1, intent: OutlineGenerationAdoptionIntentV1 | undefined,
+  { scope, snapshot }: Awaited<ReturnType<typeof resolveOutlineCandidate>>, options?: {
+    transaction: Transaction; authority?: OutlineGenerationAuthorityV1; intentHash?: string
+  },
+) {
   const step = snapshot.projection.steps[candidate.stepId]
   if (!step) throw new Error('大纲候选对应步骤不存在')
   const parsedIntent = intent == null ? null : parseOutlineAdoptionIntent(intent)
@@ -513,94 +616,55 @@ export async function beginOutlineGenerationAdoptionV1(
   if (parsedIntent && !adoptionIntentMatchesCandidate(candidate, parsedIntent)) {
     throw new Error('大纲采纳计划与候选生成目标不匹配')
   }
-  const intentHash = parsedIntent == null ? undefined : await Dexie.waitFor(hashCanonicalValue(parsedIntent))
+  const intentHash = parsedIntent == null ? undefined : options?.intentHash ?? await Dexie.waitFor(hashCanonicalValue(parsedIntent))
   const adoptionStarted = snapshot.events.find(event => (
     event.type === 'adoption.started'
     && event.payload.stepId === candidate.stepId
     && event.payload.candidateHash === candidate.candidateHash
   ))
+  const operationFingerprint = options?.authority?.operationFingerprint
+  const recordConfirmation = () => Dexie.Promise.resolve(appendAgentEvent({
+    projectId: candidate.projectId, conversationId: candidate.conversationId, kind: 'confirmation',
+    content: '作者已确认采纳大纲候选。', scope, payload: { version: 1, runId: candidate.runId,
+      candidateEventId: candidate.candidateEventId, decision: 'adopted', ...(operationFingerprint && { operationFingerprint }) },
+  }, options?.transaction))
   if (
-    step.status === 'running'
+    (step.status === 'running' || options?.authority && step.status === 'succeeded' && step.adoptionHash)
     && step.confirmation === 'adopt'
     && adoptionStarted?.type === 'adoption.started'
   ) {
     if (intentHash != null && adoptionStarted.payload.intentHash !== intentHash) {
       throw new Error('已确认候选的采纳计划与当前计划不一致')
     }
+    if (operationFingerprint) await recordConfirmation()
     return
   }
   if (step.status !== 'awaiting_confirmation') throw new Error('大纲候选当前不等待作者确认')
 
-  await db.transaction(
-    'rw',
-    scopeTransactionTables(
-      db.agentConversations,
-      db.agentEvents,
-      db.agentRuns,
-      db.agentRunEvents,
-    ),
-    async () => {
-      if (parsedIntent && intentHash) {
-        const payload: OutlineGenerationAdoptionIntentPayloadV1 = {
-          version: 1,
-          type: OUTLINE_GENERATION_ADOPTION_INTENT_PAYLOAD_TYPE,
-          runId: candidate.runId,
-          candidateHash: candidate.candidateHash,
-          intentHash,
-          intent: parsedIntent,
-        }
-        await appendAgentEvent({
-          projectId: candidate.projectId,
-          conversationId: candidate.conversationId,
-          kind: 'plan',
-          content: '已冻结作者确认的大纲采纳计划。',
-          payload,
-          scope,
-        })
-      }
-      await appendAgentRunEventV1({
-        scope,
-        runId: candidate.runId,
-        type: 'confirmation.recorded',
-        payload: {
-          stepId: candidate.stepId,
-          candidateHash: candidate.candidateHash,
-          decision: 'adopt',
-        },
-      })
-      await appendAgentRunEventV1({
-        scope,
-        runId: candidate.runId,
-        type: 'adoption.started',
-        payload: {
-          stepId: candidate.stepId,
-          candidateHash: candidate.candidateHash,
-          ...(intentHash ? { intentHash } : {}),
-        },
-      })
-      await appendAgentEvent({
-        projectId: candidate.projectId,
-        conversationId: candidate.conversationId,
-        kind: 'confirmation',
-        content: '作者已确认采纳大纲候选。',
-        payload: {
-          version: 1,
-          runId: candidate.runId,
-          candidateEventId: candidate.candidateEventId,
-          decision: 'adopted',
-        },
-        scope,
-      })
-    },
-  )
+  if (parsedIntent && intentHash) {
+    const payload: OutlineGenerationAdoptionIntentPayloadV1 = { version: 1, type: OUTLINE_GENERATION_ADOPTION_INTENT_PAYLOAD_TYPE,
+      runId: candidate.runId, candidateHash: candidate.candidateHash, intentHash, intent: parsedIntent }
+    await Dexie.Promise.resolve(appendAgentEvent({ projectId: candidate.projectId, conversationId: candidate.conversationId, kind: 'plan',
+      content: '已冻结作者确认的大纲采纳计划。', payload, scope }, options?.transaction))
+  }
+  if (options?.transaction) await recordConfirmation()
+  const confirmed = await appendOutlineEvent(scope, snapshot, 'confirmation.recorded', {
+    stepId: candidate.stepId, candidateHash: candidate.candidateHash, decision: 'adopt',
+  })
+  await appendOutlineEvent(scope, confirmed, 'adoption.started', {
+    stepId: candidate.stepId, candidateHash: candidate.candidateHash, ...(intentHash ? { intentHash } : {}),
+  })
+  if (!options?.transaction) await recordConfirmation()
 }
 
 async function recordOutlineGenerationAdoptionV1(
   candidate: OutlineGenerationCandidateV1,
   adoptionEvidence: unknown,
+  original?: { resolved: Awaited<ReturnType<typeof resolveOutlineCandidate>>; transaction: Transaction },
 ): Promise<void> {
-  const resolved = await resolveOutlineCandidate(candidate)
-  const frozen = await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, candidate)
+  const resolved = original?.resolved ?? await resolveOutlineCandidate(candidate)
+  const frozen = candidate.batch && candidate.contentRevision
+    ? await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, candidate) : null
   let evidence = adoptionEvidence
   let appendProof = false
   if (candidate.batch && candidate.contentRevision && frozen?.intent.kind === 'chapters') {
@@ -615,17 +679,26 @@ async function recordOutlineGenerationAdoptionV1(
       intent: frozen.intent, targetIds, adoptionEvidence })
     appendProof = true
   }
-  const adoptionHash = await Dexie.waitFor(hashCanonicalValue({ candidateHash: candidate.candidateHash, evidence }))
-  await db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(appendProof ? [db.agentConversations, db.agentEvents] : [])), async () => {
-    if (appendProof) await appendAgentEvent({ projectId: candidate.projectId, scope: resolved.scope,
+  const evidenceBody = { candidateHash: candidate.candidateHash, evidence }
+  const adoptionHash = original ? hashCanonicalValueInTransactionV1(evidenceBody) : await Dexie.waitFor(hashCanonicalValue(evidenceBody))
+  const record = async (transaction?: Transaction) => {
+    if (appendProof) await Dexie.Promise.resolve(appendAgentEvent({ projectId: candidate.projectId, scope: resolved.scope,
       conversationId: candidate.conversationId, durableRunId: candidate.runId, kind: 'plan',
       content: '已核验本批新增行及完整来源；后续卷仍检查原始冻结内容。',
-      payload: { version: 1, type: OUTLINE_BATCH_APPEND_PAYLOAD_TYPE_V1, evidence } })
-    await appendAgentRunEventV1({ scope: resolved.scope, runId: candidate.runId, type: 'adoption.committed',
-      payload: { stepId: candidate.stepId, candidateHash: candidate.candidateHash, adoptionHash } })
-    await appendAgentRunEventV1({ scope: resolved.scope, runId: candidate.runId, type: 'step.succeeded',
-      payload: { stepId: candidate.stepId, attempt: 1, outputHash: candidate.candidateHash } })
-  })
+      payload: { version: 1, type: OUTLINE_BATCH_APPEND_PAYLOAD_TYPE_V1, evidence } }, transaction))
+    const current = original?.resolved.snapshot ?? await readVerifiedAgentRunInTransactionV1(resolved.scope, candidate.runId)
+    const committed = await appendOutlineEvent(resolved.scope, current, 'adoption.committed', {
+      stepId: candidate.stepId, candidateHash: candidate.candidateHash, adoptionHash,
+    }, transaction)
+    await appendOutlineEvent(resolved.scope, committed, 'step.succeeded', {
+      stepId: candidate.stepId, attempt: 1, outputHash: candidate.candidateHash,
+    }, transaction)
+  }
+  if (original) {
+    if (!original.transaction.active) throw new Error('大纲的正式写入与回执必须处于同一事务。')
+    await Dexie.Promise.resolve(record(original.transaction))
+  }
+  else await db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(appendProof ? [db.agentConversations, db.agentEvents] : [])), async () => record())
 }
 
 export async function commitOutlineGenerationAdoptionV1(
@@ -699,19 +772,26 @@ async function executeOutlineAdoptionIntent(
   scope: WorkspaceScope,
   intent: OutlineGenerationAdoptionIntentV1,
   faultInjector?: (boundary: OutlineGenerationAdoptionFaultBoundaryV1) => void | Promise<void>,
+  transaction?: Transaction,
 ): Promise<unknown> {
   const request = decodeGenerationOperation(candidate.operation)
   if (!request) throw new Error('大纲候选操作无法解析，已阻止采纳。')
-  await assertOutlineRequestTargetsUnwrittenFutureV1({
+  const future = assertOutlineRequestTargetsUnwrittenFutureV1({
     scope,
     worldGroupId: candidate.worldGroupId,
     request,
+    transaction,
   })
+  if (transaction) await Dexie.waitFor(future)
+  else await future
+  if (transaction && !transaction.active) throw new Error('原事务在正式大纲写入前已结束。')
   if (intent.kind === 'single-volume' || intent.kind === 'single-chapter') {
     const result = await adoptGeneratedOutlineSummary(
       candidate.projectId,
       intent.targetId,
       intent.summary,
+      scope,
+      transaction,
     )
     if (!result.written) throw new Error(result.reason ?? '定点大纲采纳没有写入')
     await faultInjector?.('business-write-in-progress')
@@ -733,7 +813,7 @@ async function executeOutlineAdoptionIntent(
       type,
       items: [intent.items[index]],
       startingOrder: intent.startingOrder + index,
-    })
+    }, transaction)
     writtenCount += itemResult.writtenCount
     if (firstId == null) firstId = itemResult.firstId
     itemResult.skippedReasons.forEach(reason => skippedReasons.add(reason))
@@ -750,7 +830,9 @@ async function executeOutlineAdoptionIntent(
       return true
     })
   if (expected.length === 0) throw new Error('冻结的采纳计划在确认时没有可写入条目')
-  const rows = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
+  const rows = await (transaction
+    ? readWorkContentRevisionRowsInTransactionV1<OutlineNode>(transaction, scope, 'outlineNodes', { owner: 'work' })
+    : readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }))
   const targetIds = expected.map(({ item, order }) => rows.find(row => (
     row.type === type
     && (row.parentId ?? null) === parentId
@@ -767,12 +849,13 @@ async function executeOutlineAdoptionIntent(
 async function assertOutlineAdoptionPreWriteCas(
   scope: WorkspaceScope,
   intent: OutlineGenerationAdoptionIntentV1,
+  transaction?: Transaction,
 ): Promise<void> {
   if (intent.kind === 'single-volume' || intent.kind === 'single-chapter') {
     if (typeof intent.baseSummary !== 'string') {
       throw new Error('正式定点大纲采纳缺少确认时基线摘要')
     }
-    const row = await db.outlineNodes.get(intent.targetId)
+    const row = await (transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes).get(intent.targetId)
     if (
       !row
       || !await assertRecordInScope(scope, 'outlineNodes', row, { owner: 'work' })
@@ -782,7 +865,9 @@ async function assertOutlineAdoptionPreWriteCas(
   }
   const parentId = intent.kind === 'chapters' ? intent.destinationVolumeId : null
   const type = intent.kind === 'chapters' ? 'chapter' : 'volume'
-  const rows = (await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' }))
+  const rows = (await (transaction
+    ? readWorkContentRevisionRowsInTransactionV1<OutlineNode>(transaction, scope, 'outlineNodes', { owner: 'work' })
+    : readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })))
     .filter(row => row.type === type && (row.parentId ?? null) === parentId)
     .sort((left, right) => left.order - right.order)
   const currentTitles = rows.map(row => normalizedTitle(row.title))
@@ -838,19 +923,19 @@ async function assertOutlineAdoptionRecoveryState(
 }
 
 /** Single formal adoption command: freeze intent → CAS → idempotent write → receipt. */
-async function assertOutlineCandidateContentFresh(candidate: OutlineGenerationCandidateV1, scope: WorkspaceScope) {
+async function assertOutlineCandidateContentFresh(candidate: OutlineGenerationCandidateV1, scope: WorkspaceScope, transaction?: Transaction) {
   if (!candidate.contentRevision) return
   if (candidate.batch) await assertOutlineBatchContentRevisionFreshV1(candidate.contentRevision, {
     scope, worldGroupId: candidate.worldGroupId, runId: candidate.runId,
   })
-  else await assertWorkspaceContentRevisionFreshV1(candidate.contentRevision, { scope, worldGroupId: candidate.worldGroupId })
+  else await assertWorkspaceContentRevisionFreshV1(candidate.contentRevision, { scope, worldGroupId: candidate.worldGroupId, transaction })
 }
 
 /** The author's one batch confirmation freezes every per-volume intent in one
  * transaction before any formal row is written. Existing run plans own it. */
 export async function beginOutlineGenerationBatchAdoptionV1(entries: ReadonlyArray<{
   candidate: OutlineGenerationCandidateV1; intent: OutlineGenerationAdoptionIntentV1
-}>): Promise<void> {
+}>, authority?: OutlineGenerationAuthorityV1): Promise<void> {
   if (!entries.length) throw new Error('批量确认没有候选')
   const first = entries[0].candidate
   if (!first.batch) throw new Error('批量确认缺少原始批次')
@@ -862,16 +947,29 @@ export async function beginOutlineGenerationBatchAdoptionV1(entries: ReadonlyArr
     throw new Error('批量确认候选混入其它批次或重复卷')
   }
   await db.transaction('rw', scopeTransactionTables(...contentRevisionTableSpecsV1().map(spec => spec.table),
-    db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents), async () => {
+    db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents), async transaction => {
+    // The same write transaction locks the workspace pointers, and the author
+    // boundary aborts that transaction if authorization is revoked before commit.
+    if (authority) await Dexie.waitFor(authority.assertCommitAuthority(transaction))
+    let firstScope: WorkspaceScope | undefined
     for (const { candidate, intent } of entries) {
       const resolved = await resolveOutlineCandidate(candidate)
+      firstScope ??= resolved.scope
       const frozen = await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, candidate)
       if (frozen) {
         if (await Dexie.waitFor(hashCanonicalValue(frozen.intent)) !== await Dexie.waitFor(hashCanonicalValue(intent))) throw new Error('本卷已确认，必须沿原采纳计划恢复')
         continue
       }
       await assertOutlineCandidateContentFresh(candidate, resolved.scope)
-      await beginOutlineGenerationAdoptionV1(candidate, intent)
+      await freezeOutlineAdoption(candidate, intent, resolved)
+    }
+    if (authority?.operationFingerprint) {
+      await appendAgentEvent({ projectId: first.projectId, conversationId: first.conversationId, durableRunId: first.runId, scope: firstScope,
+        kind: 'confirmation', content: '作者确认按所列原计划采纳跨卷章纲。', payload: {
+          version: 1, type: 'outline-batch-adoption-review', batchGroupId: first.batch!.batchGroupId,
+          operationFingerprint: authority.operationFingerprint,
+          runs: entries.map(({ candidate }) => ({ runId: candidate.runId, candidateHash: candidate.candidateHash })),
+        } })
     }
   })
 }
@@ -879,6 +977,7 @@ export async function beginOutlineGenerationBatchAdoptionV1(entries: ReadonlyArr
 export async function adoptOutlineGenerationCandidateV1(input: {
   candidate: OutlineGenerationCandidateV1
   intent: OutlineGenerationAdoptionIntentV1
+  authority?: OutlineGenerationAuthorityV1
   /** Development/test-only deterministic interruption hook. */
   faultInjector?: (boundary: OutlineGenerationAdoptionFaultBoundaryV1) => void | Promise<void>
 }): Promise<OutlineGenerationAdoptionResultV1> {
@@ -886,13 +985,17 @@ export async function adoptOutlineGenerationCandidateV1(input: {
     if (input.faultInjector && !import.meta.env.PROD) await input.faultInjector(boundary)
   }
   await inject('before-confirmation')
+  await input.authority?.assertCommitAuthority()
   const resolved = await resolveOutlineCandidate(input.candidate)
   const existing = resolved.snapshot.projection.steps[input.candidate.stepId]
-  if (input.candidate.batch && existing?.adoptionHash && existing.status === 'succeeded') {
+  const atomicAdoption = !input.candidate.batch && Boolean(input.authority || input.candidate.chunked)
+  if ((input.candidate.batch || atomicAdoption) && existing?.adoptionHash && existing.status === 'succeeded') {
     const frozen = await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, input.candidate)
     if (!frozen) throw new Error('待恢复采纳缺少原确认计划')
-    await assertOutlineCandidateContentFresh(input.candidate, resolved.scope)
-    const receipt = await verifyOutlineGenerationAdoptionV1(input.candidate, frozen.intent)
+    if (input.candidate.batch) await assertOutlineCandidateContentFresh(input.candidate, resolved.scope)
+    if (await hashCanonicalValue(frozen.intent) !== await hashCanonicalValue(input.intent)) throw new Error('必须沿用原确认计划恢复大纲采纳')
+    if (!input.candidate.batch && input.authority) await beginOutlineGenerationAdoptionV1(input.candidate, input.intent, input.authority)
+    const receipt = await verifyOutlineGenerationAdoptionV1(input.candidate, frozen.intent, input.authority)
     return { evidence: { recovered: true }, ...receipt }
   }
   if (input.candidate.contentRevision) {
@@ -902,6 +1005,7 @@ export async function adoptOutlineGenerationCandidateV1(input: {
       await staleOutlineGenerationCandidateV1(
         input.candidate,
         error instanceof Error ? error.message : 'content_revision_changed',
+        input.authority,
       )
       throw new Error(`大纲候选已过期：${error instanceof Error ? error.message : String(error)}`)
     }
@@ -913,18 +1017,64 @@ export async function adoptOutlineGenerationCandidateV1(input: {
     worldGroupId: input.candidate.worldGroupId,
     request,
   })
-  await beginOutlineGenerationAdoptionV1(input.candidate, input.intent)
+  try {
+    await beginOutlineGenerationAdoptionV1(input.candidate, input.intent, input.candidate.batch ? undefined : input.authority)
+  } catch (error) {
+    if (!input.candidate.batch && error instanceof Error && error.name === 'PrematureCommitError') throw new Error('大纲确认事务提前结束。')
+    throw error
+  }
   await inject('after-intent')
   const { scope } = resolved
   await inject('before-cas')
-  if (input.candidate.batch && input.candidate.contentRevision && input.intent.kind === 'chapters') {
-    // Canon reads, exact additions and their adoption evidence commit together.
-    // A failed row/proof write rolls back this volume; receipt retry never
+  if (atomicAdoption) {
+    // Canon reads, formal outline writes and their adoption evidence commit together.
+    // A failed row/proof write rolls back this operation; receipt retry never
     // replays an already evidenced formal write.
+    const original = await resolveOutlineCandidate(input.candidate)
+    let phase = '作者授权'
     const evidence = await db.transaction('rw', scopeTransactionTables(
       ...contentRevisionTableSpecsV1().map(spec => spec.table), db.agentConversations,
-      db.agentEvents, db.agentRuns, db.agentRunEvents,
-    ), async () => {
+      db.agentEvents, db.agentRuns, db.agentRunEvents, db.worldGroups, ...adoptionTransactionTablesV1('outlineNodes', undefined, { callerOwned: true }),
+    ), transaction => {
+      const authorize = Dexie.Promise.resolve(input.authority?.assertCommitAuthority(transaction))
+      return authorize.then(() => {
+        phase = '原运行与候选核对'
+        return assertOutlineCandidateSnapshotInTransaction(transaction, original)
+      }).then(() => {
+        phase = '项目内容修订核对'
+        return Dexie.waitFor(assertOutlineCandidateContentFresh(input.candidate, scope, transaction))
+      }).then(() => {
+        phase = '正式大纲当前值核对'
+        return Dexie.waitFor(assertOutlineAdoptionPreWriteCas(scope, input.intent, transaction))
+      })
+        .then(() => input.faultInjector ? inject('after-cas') : undefined)
+        .then(() => {
+          phase = '原生大纲写入'
+          return executeOutlineAdoptionIntent(input.candidate, scope, input.intent,
+            input.faultInjector && !import.meta.env.PROD ? input.faultInjector : undefined, transaction)
+        }).then(written => {
+          phase = '原运行回执'
+          return Dexie.Promise.resolve(recordOutlineGenerationAdoptionV1(input.candidate, written, { resolved: original, transaction }))
+            .then(() => written)
+        })
+    }).catch(error => {
+      if (error instanceof Error && ['PrematureCommitError', 'TransactionInactiveError', 'InvalidStateError'].includes(error.name)) {
+        throw new Error(`大纲采纳事务在${phase}阶段提前结束（${error.name}）。`)
+      }
+      throw error
+    })
+    await inject('after-business-write')
+    await inject('after-adoption-event')
+    await inject('verification-in-progress')
+    const receipt = await verifyOutlineGenerationAdoptionV1(input.candidate, input.intent, input.authority)
+    await inject('after-terminal-receipt')
+    return { evidence, ...receipt }
+  }
+  if (input.candidate.batch && input.intent.kind === 'chapters' && (input.candidate.contentRevision || input.authority)) {
+    const evidence = await db.transaction('rw', scopeTransactionTables(
+      ...contentRevisionTableSpecsV1().map(spec => spec.table), db.agentConversations, db.agentEvents, db.agentRuns, db.agentRunEvents,
+    ), async transaction => {
+      if (input.authority) await Dexie.waitFor(input.authority.assertCommitAuthority(transaction))
       await assertOutlineCandidateContentFresh(input.candidate, scope)
       await assertOutlineAdoptionPreWriteCas(scope, input.intent)
       await inject('after-cas')
@@ -1024,7 +1174,9 @@ async function readOutlineAdoptionPostState(
 export async function verifyOutlineGenerationAdoptionV1(
   candidate: OutlineGenerationCandidateV1,
   intent: OutlineGenerationAdoptionIntentV1,
+  authority?: OutlineGenerationAuthorityV1,
 ): Promise<{ receiptHash: string; postStateHash: string }> {
+  await authority?.assertCommitAuthority()
   const resolved = await resolveOutlineCandidate(candidate)
   let snapshot = resolved.snapshot
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) {
@@ -1055,6 +1207,7 @@ export async function verifyOutlineGenerationAdoptionV1(
         type: 'verification.started',
         payload: { verifierSetVersion: OUTLINE_GENERATION_TERMINAL_VERIFIER_V1 },
         expectedLastSequence: snapshot.projection.lastSequence,
+        assertCommitAuthority: authority?.assertCommitAuthority,
       })
       recordingReceipt = false
     }
@@ -1090,6 +1243,7 @@ export async function verifyOutlineGenerationAdoptionV1(
       type: 'verification.accepted',
       payload: { receiptHash: receipt.receiptHash },
       expectedLastSequence: snapshot.projection.lastSequence,
+      assertCommitAuthority: authority?.assertCommitAuthority,
     })
     recordingReceipt = false
     return { receiptHash: receipt.receiptHash, postStateHash }
@@ -1097,7 +1251,7 @@ export async function verifyOutlineGenerationAdoptionV1(
     // The volume and its exact adoption evidence already committed together.
     // An event-storage failure is not a failed content verification. Keep the
     // batch run recoverable so an explicit retry only records its receipt.
-    if (candidate.batch && candidate.contentRevision && recordingReceipt) throw error
+    if (recordingReceipt && (authority || candidate.batch && candidate.contentRevision)) throw error
     const current = await readAgentRunV1(resolved.scope, candidate.runId)
     let rejected = current
     if (rejected.projection.state === 'running') {
@@ -1205,14 +1359,11 @@ export async function recoverPendingOutlineGenerationAdoptionsV1(
 export async function rejectOutlineGenerationCandidateV1(
   candidate: OutlineGenerationCandidateV1,
   reason: string,
+  authority?: OutlineGenerationAuthorityV1,
 ): Promise<void> {
-  const { scope, snapshot } = await resolveOutlineCandidate(candidate)
-  const step = snapshot.projection.steps[candidate.stepId]
-  if (!step || step.status === 'failed' || step.status === 'stale') return
-  if (candidate.batch && step.adoptionHash && snapshot.projection.state !== 'completed') {
-    throw new Error('此卷已写入，不能撤销为拒绝。请点击“全部写入”完成原回执。')
-  }
   const content = reason.trim() || '作者未采纳大纲候选。'
+  // Resolve the full predecessor and original-response evidence before the write transaction.
+  const chunk = candidate.chunked ? await resolveOutlineCandidate(candidate) : undefined
   await db.transaction(
     'rw',
     scopeTransactionTables(
@@ -1221,28 +1372,27 @@ export async function rejectOutlineGenerationCandidateV1(
       db.agentRuns,
       db.agentRunEvents,
     ),
-    async () => {
+    async transaction => {
+      if (authority) await Dexie.waitFor(authority.assertCommitAuthority(transaction))
+      if (chunk) await Dexie.Promise.resolve(assertOutlineCandidateSnapshotInTransaction(transaction, chunk))
+      const { scope, snapshot } = chunk ?? await resolveOutlineCandidate(candidate)
+      const step = snapshot.projection.steps[candidate.stepId]
+      if (!step || step.status === 'failed' || step.status === 'stale') return
+      if (candidate.batch && step.adoptionHash && snapshot.projection.state !== 'completed') {
+        throw new Error('此卷已写入，不能撤销为拒绝。请点击“全部写入”完成原回执。')
+      }
+      let decided = snapshot
       if (step.status === 'awaiting_confirmation') {
-        await appendAgentRunEventV1({
-          scope,
-          runId: candidate.runId,
-          type: 'confirmation.recorded',
-          payload: {
-            stepId: candidate.stepId,
-            candidateHash: candidate.candidateHash,
-            decision: 'reject',
-          },
+        decided = await appendOutlineEvent(scope, snapshot, 'confirmation.recorded', {
+          stepId: candidate.stepId,
+          candidateHash: candidate.candidateHash,
+          decision: 'reject',
         })
       } else if (step.status === 'running' && step.confirmation === 'adopt') {
-        await appendAgentRunEventV1({
-          scope,
-          runId: candidate.runId,
-          type: 'adoption.rejected',
-          payload: {
-            stepId: candidate.stepId,
-            candidateHash: candidate.candidateHash,
-            code: content.slice(0, 120),
-          },
+        decided = await appendOutlineEvent(scope, snapshot, 'adoption.rejected', {
+          stepId: candidate.stepId,
+          candidateHash: candidate.candidateHash,
+          code: content.slice(0, 120),
         })
       }
       await appendAgentEvent({
@@ -1255,17 +1405,13 @@ export async function rejectOutlineGenerationCandidateV1(
           runId: candidate.runId,
           candidateEventId: candidate.candidateEventId,
           decision: 'rejected',
+          ...(authority?.operationFingerprint && { operationFingerprint: authority.operationFingerprint }),
         },
         scope,
       })
-      await appendAgentRunEventV1({
-        scope,
-        runId: candidate.runId,
-        type: 'run.failed',
-        payload: {
-          code: step.status === 'awaiting_confirmation' ? 'author_rejected' : 'adoption_rejected',
-          retryable: false,
-        },
+      await appendOutlineEvent(scope, decided, 'run.failed', {
+        code: step.status === 'awaiting_confirmation' ? 'author_rejected' : 'adoption_rejected',
+        retryable: false,
       })
     },
   )
@@ -1274,6 +1420,7 @@ export async function rejectOutlineGenerationCandidateV1(
 export async function staleOutlineGenerationCandidateV1(
   candidate: OutlineGenerationCandidateV1,
   reason = '已被新的大纲生成替代',
+  authority?: OutlineGenerationAuthorityV1,
 ): Promise<void> {
   const { scope, snapshot } = await resolveOutlineCandidate(candidate)
   const step = snapshot.projection.steps[candidate.stepId]
@@ -1288,5 +1435,6 @@ export async function staleOutlineGenerationCandidateV1(
       candidateHash: candidate.candidateHash,
       reason: reason.trim().slice(0, 200) || 'superseded',
     },
+    assertCommitAuthority: authority?.assertCommitAuthority,
   })
 }

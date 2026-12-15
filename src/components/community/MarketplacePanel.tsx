@@ -13,30 +13,27 @@ import { createCommunityRequestIntentsV1 } from '../../lib/community/request-int
 import { CommercialOperationsHttpClientV1 } from '../../lib/commercial/operations-http-client'
 import type { CommercialListingV1 } from '../../lib/commercial/authority'
 import type { CommunitySocialEdgeV1 } from '../../lib/community/authority'
-import { exportProductDistributionBundleV2, importMarketplaceProductDistributionV2 } from '../../lib/product-platform/distribution-bundle'
+import { creatorSubmissionIdsV1, prepareCreatorReleaseV1, releaseView, submitCreatorReleaseV1, type LocalReleaseView } from '../../lib/commercial/creator-submission'
+import { importMarketplaceProductDistributionV2 } from '../../lib/product-platform/distribution-bundle'
 import type { ProductDistributionBundleV2, MarketplaceImportProvenanceV2 } from '../../lib/product-platform/distribution-bundle'
 import {
-  createTextAdventureCommunitySubmissionV1,
   exportTextAdventureCommunityPackageV1,
   type TextAdventureCommunityCandidateDossierV1,
   type TextAdventureCommunityPackageV1,
 } from '../../lib/adventure/community-package'
 import type { CommercialTextAdventureReviewProjectionV1 } from '../../lib/commercial/release-delivery'
 import {
-  isProductionProductKindV1,
   type ProductionProductKindV1,
   type ProductRelease,
   type WorkspaceScope,
 } from '../../lib/types'
 import type { OnlineRoomJoinHandoffV1 } from '../../lib/online/http-transport'
+import { communityCatalogDecision } from '../../lib/community/catalog-access'
+import { StoryForgeMcpCreator, StoryForgeMcpRecruitment } from '../settings/StoryForgeMcp'
 import LfgCenterPanel from './LfgCenterPanel'
 import CommunityReviewPanel from './CommunityReviewPanel'
 import CommunitySafetyPanel from './CommunitySafetyPanel'
 import CommercialOperationsPanel from './CommercialOperationsPanel'
-import {
-  currentProductPlatformEnvironmentV1,
-  evaluateProductPlatformCapabilityV1,
-} from '../../lib/product-platform/capability-status'
 
 type MarketplaceClientV1 = Pick<CommercialHttpClientV1,
   'discover' | 'acquire' | 'downloadRelease' | 'createListing' | 'registerRelease' | 'submitListing'
@@ -46,12 +43,6 @@ type MarketplaceClientV1 = Pick<CommercialHttpClientV1,
     discoverPage?: CommercialHttpClientV1['discoverPage']
   }
 
-interface LocalReleaseView {
-  row: ProductRelease
-  productType: ProductionProductKindV1
-  title: string
-}
-
 const PRODUCT_OPTIONS: Array<{ value: '' | ProductionProductKindV1; label: string }> = [
   { value: '', label: '全部产品' }, { value: 'ttrpg', label: '跑团战役' },
   { value: 'character-interaction', label: '角色互动' },
@@ -59,22 +50,6 @@ const PRODUCT_OPTIONS: Array<{ value: '' | ProductionProductKindV1; label: strin
   { value: 'text-adventure', label: '文字冒险' }, { value: 'avg', label: 'AVG / Galgame' },
   { value: 'text-open-world', label: '文字开放世界' },
 ]
-
-function releaseView(row: ProductRelease): LocalReleaseView | null {
-  try {
-    const manifest = JSON.parse(row.manifestJson) as {
-      productType?: ProductionProductKindV1
-      runtimePackage?: { definition?: { title?: string } }
-      definition?: { title?: string }
-    }
-    if (row.productType !== manifest.productType
-      || !isProductionProductKindV1(row.productType)) return null
-    return {
-      row, productType: row.productType,
-      title: manifest.runtimePackage?.definition?.title || manifest.definition?.title || row.label,
-    }
-  } catch { return null }
-}
 
 function price(listing: CommercialListingV1): string {
   if (listing.amountMinor === 0) return '免费'
@@ -98,6 +73,7 @@ export default function MarketplacePanel(props: {
   initialServiceUrl?: string
   onImported?: (release: ProductRelease) => void | Promise<void>
   onRoomHandoff?: (handoff: OnlineRoomJoinHandoffV1) => void | Promise<void>
+  recruitmentWorldGroupId?: number | null
   exportBundle?: (input: { scope: WorkspaceScope; productReleaseId: number }) => Promise<ProductDistributionBundleV2>
   exportTextAdventureCandidate?: (input: {
     scope: WorkspaceScope
@@ -140,13 +116,7 @@ export default function MarketplacePanel(props: {
   const [socialRequests] = useState(createCommunityRequestIntentsV1)
   const socialIntentOwners = useRef(new Map<string, CommunityHttpClientV1>())
   const operationRequestIds = useRef(new Map<string, string>())
-  const submission = useRef<{
-    fingerprint: string
-    createRequestId: string
-    reviseRequestId: string
-    uploadRequestId: string
-    submitRequestId: string
-  } | null>(null)
+  const submission = useRef<({ fingerprint: string } & ReturnType<typeof creatorSubmissionIdsV1>) | null>(null)
   const discoveryEpoch = useRef(0)
 
   const generatedClient = useMemo(() => {
@@ -315,63 +285,23 @@ export default function MarketplacePanel(props: {
     if (!props.scope || selectedReleaseId == null) throw new Error('当前 Work 没有可提交的正式 ProductRelease。')
     const selected = localReleases.find(item => item.row.id === selectedReleaseId)
     if (!selected) throw new Error('所选 Release 已不存在。')
-    const candidate = selected.productType === 'text-adventure'
-      ? await (props.exportTextAdventureCandidate ?? exportTextAdventureCommunityPackageV1)({
-          scope: props.scope, productReleaseId: selectedReleaseId,
-        })
-      : null
-    if (candidate) setTextAdventureCandidate(candidate.dossier)
+    const prepared = await prepareCreatorReleaseV1({
+      scope: props.scope, productReleaseId: selectedReleaseId, productType: selected.productType,
+      exportBundle: props.exportBundle, exportTextAdventureCandidate: props.exportTextAdventureCandidate,
+    })
+    if (prepared.candidate) setTextAdventureCandidate(prepared.candidate.dossier)
+    const terms = { title: creatorTitle.trim(), summary: creatorSummary.trim(), amountMinor, allowRemix, requiresAttribution }
     const fingerprint = JSON.stringify({
-      releaseId: selectedReleaseId, title: creatorTitle.trim(), summary: creatorSummary.trim(),
-      amountMinor, allowRemix, requiresAttribution, revisionListingId,
-      candidateHash: candidate?.candidatePackageHash ?? null,
+      releaseId: selectedReleaseId, ...terms, revisionListingId, bundleHash: prepared.bundle.bundleHash,
+      candidateHash: prepared.candidate?.candidatePackageHash ?? null,
     })
     if (submission.current?.fingerprint !== fingerprint) {
-      submission.current = {
-        fingerprint,
-        createRequestId: `listing.${crypto.randomUUID()}`,
-        reviseRequestId: `listing-revise.${crypto.randomUUID()}`,
-        uploadRequestId: `upload.${crypto.randomUUID()}`,
-        submitRequestId: `submit.${crypto.randomUUID()}`,
-      }
+      submission.current = { fingerprint, ...creatorSubmissionIdsV1() }
     }
-    const ids = submission.current
-    const bundle = candidate?.distributionBundle ?? await (props.exportBundle ?? exportProductDistributionBundleV2)({
-      scope: props.scope, productReleaseId: selectedReleaseId,
+    const { listing, listings } = await submitCreatorReleaseV1({
+      client, accessToken: accessToken.trim(), prepared, ids: submission.current, terms, revisionListingId,
     })
-    const listingInput = {
-      releaseHash: bundle.productRelease.contentHash,
-      title: creatorTitle.trim(), summary: creatorSummary.trim(), contentWarnings: [] as string[],
-      license: {
-        licenseId: 'storyforge.creator-standard', licenseVersion: '1.0.0', allowOfflineExport: true,
-        allowRemix, commercialReuse: false, requiresAttribution,
-        termsUrl: 'https://storyforge.example/licenses/creator-standard-1',
-      },
-      currency: 'CNY', amountMinor, creatorShareBps: 8_000,
-    }
-    assertCurrentProductEntryV1('platform.marketplace')
-    const listing = revisionListingId
-      ? await client.reviseListing({
-          accessToken: accessToken.trim(), requestId: ids.reviseRequestId,
-          listingId: revisionListingId, ...listingInput,
-        })
-      : await client.createListing({
-          accessToken: accessToken.trim(), requestId: ids.createRequestId,
-          productType: selected.productType, ...listingInput,
-        })
-    assertCurrentProductEntryV1('platform.marketplace')
-    await client.registerRelease({
-      accessToken: accessToken.trim(), requestId: ids.uploadRequestId, bundle,
-      ...(candidate ? {
-        listingId: listing.listingId,
-        textAdventureCandidate: createTextAdventureCommunitySubmissionV1(candidate),
-      } : {}),
-    })
-    assertCurrentProductEntryV1('platform.marketplace')
-    await client.submitListing({
-      accessToken: accessToken.trim(), requestId: ids.submitRequestId, listingId: listing.listingId,
-    })
-    setCreatorListings(await client.myListings(accessToken.trim()))
+    setCreatorListings(listings)
     setRevisionListingId(null)
     setMessage(`《${listing.title}》及完整发行物已提交审核；审核通过后才会出现在公开发现页。`)
   })
@@ -446,10 +376,7 @@ export default function MarketplacePanel(props: {
     setMessage(`《${listing.title}》已撤回；已合法导出的本地副本不会被远程删除。`)
   })
 
-  const catalogDecision = evaluateProductPlatformCapabilityV1('release-catalog', {
-    environment: currentProductPlatformEnvironmentV1(), experimentalProject: false, authorOptIn: false,
-    onlineServiceConfigured: client != null, aiGmBetaGatePassed: false,
-  })
+  const catalogDecision = communityCatalogDecision(client != null)
   const selectedLocalRelease = localReleases.find(item => item.row.id === selectedReleaseId) ?? null
   const textAdventureCandidateReady = selectedLocalRelease?.productType !== 'text-adventure'
     || textAdventureCandidate?.releaseContentHash === selectedLocalRelease.row.contentHash
@@ -502,12 +429,16 @@ export default function MarketplacePanel(props: {
         <button disabled={busy != null} onClick={() => void discover(true)} className="rounded border border-accent/50 px-4 py-2 text-xs text-accent disabled:opacity-40">{busy === 'discover-more' ? '正在加载…' : '加载更多'}</button>
       </div>}
       {reviewListingId && (() => { const listing = listings.find(item => item.listingId === reviewListingId); return listing ? <div className="mt-5"><CommunityReviewPanel client={communityClient} accessToken={accessToken} subjectType="release" releaseHash={listing.releaseHash} heading={`《${listing.title}》评价`} /></div> : null })()}
-    </section> : mode === 'groups' ? <LfgCenterPanel
+    </section> : mode === 'groups' ? <>
+      {canCreate && catalogDecision.enabled && communityClient && <StoryForgeMcpRecruitment baseUrl={communityClient.baseUrl}
+        accessToken={accessToken} scope={props.scope} worldGroupId={props.recruitmentWorldGroupId ?? null} />}
+      <LfgCenterPanel
       client={communityClient}
       accessToken={accessToken}
       releases={localReleases.map(item => ({ releaseHash: item.row.contentHash, title: item.title }))}
       onRoomHandoff={props.onRoomHandoff}
-    /> : mode === 'review' ? <section className="rounded-lg border border-border bg-bg-elevated p-5" data-testid="commercial-review-queue">
+      />
+    </> : mode === 'review' ? <section className="rounded-lg border border-border bg-bg-elevated p-5" data-testid="commercial-review-queue">
       <div className="flex flex-wrap items-center gap-2"><PackageCheck className="h-4 w-4 text-accent" /><h3 className="text-sm font-semibold text-text-primary">发行物审核队列</h3><button disabled={busy != null || !client || !accessToken.trim()} onClick={() => void loadReviewQueue()} className="ml-auto flex items-center gap-1 rounded border border-border px-3 py-2 text-xs text-text-primary disabled:opacity-40"><RefreshCw className="h-3.5 w-3.5" />加载待审</button></div>
       <p className="mt-2 text-xs text-text-muted">只有 catalog:publish 权限账号可以读取队列和发布；完整发行包已在提交时通过服务端验证。</p>
       <label className="mt-4 grid max-w-md gap-1 text-[10px] text-text-muted">修改理由码<input aria-label="发行审核理由码" value={reviewReasonCode} onChange={event => setReviewReasonCode(event.target.value)} className="rounded border border-border bg-bg-base p-2 font-mono text-[10px] text-text-primary" /></label>
@@ -526,6 +457,7 @@ export default function MarketplacePanel(props: {
       })}{reviewQueue.length === 0 && <p className="rounded border border-dashed border-border p-6 text-center text-xs text-text-muted">加载后显示 submitted 且完整包已验证的目录项。</p>}</div>
     </section> : mode === 'safety' ? <CommunitySafetyPanel client={communityClient} accessToken={accessToken} /> : mode === 'operations' ? <CommercialOperationsPanel client={operationsClient} accessToken={accessToken} /> : <>
     <section className="rounded-lg border border-border bg-bg-elevated p-5">
+      {canCreate && !props.client && <StoryForgeMcpCreator baseUrl={serviceUrl} accessToken={accessToken} scope={props.scope} />}
       <div className="flex items-center gap-2"><Send className="h-4 w-4 text-accent" /><h3 className="text-sm font-semibold text-text-primary">{revisionListingId ? '修订并重新提交发行物' : '提交当前 Work 的正式发行物'}</h3>{revisionListingId && <button onClick={() => { setRevisionListingId(null); submission.current = null }} className="ml-auto rounded border border-border px-2 py-1 text-[10px] text-text-muted">取消修订</button>}</div>
       <div className="mt-4 grid gap-3 md:grid-cols-2"><label className="grid gap-2 text-[10px] text-text-muted">本地 ProductRelease<select value={selectedReleaseId ?? ''} onChange={event => { setSelectedReleaseId(Number(event.target.value) || null); setTextAdventureCandidate(null); submission.current = null }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary"><option value="">请选择正式发布</option>{localReleases.map(item => <option key={item.row.id} value={item.row.id}>{item.title} · v{item.row.version} · {item.productType}</option>)}</select></label><label className="grid gap-2 text-[10px] text-text-muted">售价（分）<input type="number" min={0} step={1} value={amountMinor} onChange={event => { setAmountMinor(Math.max(0, Number(event.target.value) || 0)); submission.current = null }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label><label className="grid gap-2 text-[10px] text-text-muted">公开标题<input value={creatorTitle} onChange={event => { setCreatorTitle(event.target.value); submission.current = null }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label><label className="grid gap-2 text-[10px] text-text-muted">简介<input value={creatorSummary} onChange={event => { setCreatorSummary(event.target.value); submission.current = null }} className="rounded border border-border bg-bg-base p-2 text-xs text-text-primary" /></label></div>
       <div className="mt-4 flex flex-wrap gap-4 text-xs text-text-secondary"><label className="flex items-center gap-2"><input type="checkbox" checked={allowRemix} onChange={event => { setAllowRemix(event.target.checked); submission.current = null }} />允许合规派生</label><label className="flex items-center gap-2"><input type="checkbox" checked={requiresAttribution} onChange={event => { setRequiresAttribution(event.target.checked); submission.current = null }} />要求署名</label></div>

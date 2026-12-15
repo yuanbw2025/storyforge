@@ -1,3 +1,4 @@
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type { AgentConversation, AgentEvent, ChatMessage, WorkspaceScope } from '../../types'
 import type { AssembleContextResult } from '../../registry/types'
@@ -15,17 +16,22 @@ import {
 } from '../conversations'
 import {
   appendAgentRunEventV1,
+  appendPrivilegedAgentRunEventInTransactionV1,
   createAgentRunV1,
   readAgentRunV1,
+  withAgentRunMutationLockV1,
   type AgentRunSnapshotV1,
 } from './event-store'
 import { createVerificationReceiptV1 } from './verification-receipt'
 import { beginAgentRunRecoveryV1, completeAgentRunRecoveryV1, createAgentRunCheckpointV1 } from './checkpoint'
-import { hashCanonicalValue } from './hash'
+import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from './hash'
+import { parseAgentRunEventV1 } from './event-schema'
+import { adoptionTransactionTablesV1 } from '../../registry/adopt'
 import { createContextManifestFromAssemblyV1, createContextManifestV2FromV1 } from './context-manifest'
 import {
   assertRecordInScope,
   readOwnedRows,
+  scopeTransactionTables,
 } from '../../workspace/scope'
 import { DETAILED_OUTLINE_GENERATION_SOURCE_KEYS_V1 } from './detailed-outline-generation-durable'
 import {
@@ -53,6 +59,18 @@ export const DETAILED_OUTLINE_BATCH_GENERATION_CONVERSATION_PURPOSE_V1 = 'detail
 export const DETAILED_OUTLINE_BATCH_GENERATION_CANDIDATE_TYPE_V1 = 'detailed-outline-batch-candidate'
 export const DETAILED_OUTLINE_BATCH_GENERATION_VERIFIER_V1 = 'detailed-outline-batch-terminal-v1'
 export const DETAILED_OUTLINE_BATCH_FORMAL_ENTRY_ID_V1 = 'outline.detail.batch'
+export const DETAILED_OUTLINE_BATCH_STARTED_V1 = 'detailed-outline-batch-started'
+export const DETAILED_OUTLINE_BATCH_ADOPTED_V1 = 'detailed-outline-batch-adopted'
+
+export interface DetailedOutlineBatchAuthorityV1 {
+  operationFingerprint?: string
+  assertCommitAuthority: (transaction?: Transaction) => Promise<void>
+}
+
+export interface DetailedOutlineBatchDecisionProofV1 extends DetailedOutlineBatchAuthorityV1 {
+  expectedLastSequence: number
+  assertBeforeAdoption?: (transaction: Transaction) => Promise<void>
+}
 
 export type DetailedOutlineBatchOperationV1 = 'enhanced'
 
@@ -239,6 +257,9 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
   scope: WorkspaceScope
   worldGroupId: number | null
   outlineNodeIds: number[]
+  authority?: DetailedOutlineBatchAuthorityV1
+  targetRevisions?: Readonly<Record<number, string>>
+  requestedNodeIds?: number[]
 }): Promise<AgentRunSnapshotV1> {
   const formalEntry = await freezeFormalAIEntryBindingV1(DETAILED_OUTLINE_BATCH_FORMAL_ENTRY_ID_V1)
   const conversation = await getOrCreateAgentConversation({
@@ -247,11 +268,25 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
     purpose: DETAILED_OUTLINE_BATCH_GENERATION_CONVERSATION_PURPOSE_V1,
     title: '批量细纲生成记录',
     scope: input.scope,
+    assertCommitAuthority: input.authority?.assertCommitAuthority,
   })
   return createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
     conversationId: conversation.id ?? null,
+    ...(input.authority && { initialize: {
+      tables: [db.agentConversations, db.agentEvents],
+      async record(snapshot, transaction) {
+        await input.authority!.assertCommitAuthority(transaction)
+        if (conversation.id == null) throw new Error('批量细纲运行缺少原生会谈。')
+        await appendAgentEvent({ projectId: input.scope.projectId, scope: input.scope, conversationId: conversation.id,
+          durableRunId: snapshot.run.id, kind: 'task', content: '开始批量生成场景细纲。', payload: {
+            version: 1, type: DETAILED_OUTLINE_BATCH_STARTED_V1, runId: snapshot.run.id,
+            operationFingerprint: input.authority!.operationFingerprint, targetRevisions: input.targetRevisions, requestedNodeIds: input.requestedNodeIds,
+          } }, transaction)
+        return snapshot
+      },
+    } }),
     contract: await buildDetailedOutlineBatchRunContractV3({
       projectId: input.scope.projectId,
       worldGroupId: input.worldGroupId,
@@ -472,13 +507,16 @@ export async function pauseDetailedOutlineBatchRunV1(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
   reason: string
+  authority?: DetailedOutlineBatchAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
   if (!['running', 'awaiting_confirmation'].includes(input.snapshot.projection.state)) {
     return input.snapshot
   }
-  return append(input.scope, input.snapshot, 'run.paused', {
-    reason: input.reason.trim().slice(0, 1_000) || '批量细纲任务已暂停。',
-    recoverable: true,
+  return appendAgentRunEventV1({
+    scope: input.scope, runId: input.snapshot.run.id, expectedLastSequence: input.snapshot.projection.lastSequence,
+    type: 'run.paused', assertCommitAuthority: input.authority?.assertCommitAuthority,
+    payload: { reason: input.reason.trim().slice(0, 1_000) || '批量细纲任务已暂停。', recoverable: true,
+      ...(input.authority?.operationFingerprint && { operationFingerprint: input.authority.operationFingerprint }) },
   })
 }
 
@@ -486,12 +524,16 @@ export async function cancelDetailedOutlineBatchRunV1(input: {
   scope: WorkspaceScope
   snapshot: AgentRunSnapshotV1
   reason?: string
+  authority?: DetailedOutlineBatchAuthorityV1
 }): Promise<AgentRunSnapshotV1> {
   if (['completed', 'failed', 'cancelled'].includes(input.snapshot.projection.state)) {
     return input.snapshot
   }
-  return append(input.scope, input.snapshot, 'run.cancelled', {
-    reason: input.reason?.trim().slice(0, 1_000) || '作者停止了批量细纲任务。',
+  return appendAgentRunEventV1({
+    scope: input.scope, runId: input.snapshot.run.id, expectedLastSequence: input.snapshot.projection.lastSequence,
+    type: 'run.cancelled', assertCommitAuthority: input.authority?.assertCommitAuthority,
+    payload: { reason: input.reason?.trim().slice(0, 1_000) || '作者停止了批量细纲任务。',
+      ...(input.authority?.operationFingerprint && { operationFingerprint: input.authority.operationFingerprint }) },
   })
 }
 
@@ -592,6 +634,8 @@ export async function readLatestDetailedOutlineBatchCandidatesV1(input: {
   scope: WorkspaceScope
   runId: number
   includeSucceeded?: boolean
+  includeRejected?: boolean
+  recover?: boolean
 }): Promise<DetailedOutlineBatchCandidateV1[]> {
   const conversations = (await readOwnedRows<AgentConversation>(input.scope, 'agentConversations', { owner: 'work' }))
     .filter(row => row.purpose === DETAILED_OUTLINE_BATCH_GENERATION_CONVERSATION_PURPOSE_V1)
@@ -629,7 +673,7 @@ export async function readLatestDetailedOutlineBatchCandidatesV1(input: {
       if (!isCandidate(candidate) || candidate.runId !== input.runId) continue
       if (await hashDetailedOutlineBatchCandidateV1(candidate) !== candidate.durable.candidateHash) continue
       const step = snapshot.projection.steps[candidate.stepId]
-      if (step?.status === 'running' && !step.candidateHash) {
+      if (input.recover !== false && step?.status === 'running' && !step.candidateHash) {
         snapshot = await recordDetailedOutlineBatchCandidateV1({
           scope: input.scope,
           snapshot,
@@ -639,7 +683,8 @@ export async function readLatestDetailedOutlineBatchCandidatesV1(input: {
       const recoveredStep = snapshot.projection.steps[candidate.stepId]
       if ((recoveredStep?.status === 'awaiting_confirmation' || (
         input.includeSucceeded && recoveredStep?.status === 'succeeded'
-      )) && recoveredStep.candidateHash === candidate.durable.candidateHash) {
+      ) || (input.includeRejected && recoveredStep?.confirmation === 'reject'))
+        && recoveredStep?.candidateHash === candidate.durable.candidateHash) {
         candidates.push(candidate)
       }
     }
@@ -689,27 +734,63 @@ async function resumeBatchCandidateDecision(scope: WorkspaceScope, snapshot: Age
   return snapshot
 }
 
+function appendBatchDecisionEvent(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, transaction: Transaction,
+  type: 'confirmation.recorded' | 'adoption.started' | 'adoption.committed' | 'step.succeeded' | 'run.paused', payload: unknown,
+) {
+  return Dexie.Promise.resolve(appendPrivilegedAgentRunEventInTransactionV1(snapshot, parseAgentRunEventV1({
+    version: 1, runId: snapshot.run.id, sequence: snapshot.projection.lastSequence + 1, createdAt: Date.now(),
+    generation: snapshot.projection.generation, projectId: scope.projectId, worldGroupId: snapshot.run.worldGroupId ?? null,
+    contractHash: snapshot.projection.contractHash, type, payload,
+  }), undefined, transaction))
+}
+
+function writeVerifiedBatchDecision<T>(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1, proof: DetailedOutlineBatchDecisionProofV1,
+  tables: Table[], write: (transaction: Transaction) => Promise<T>,
+): Promise<T> {
+  return withAgentRunMutationLockV1(snapshot.run.id, () => db.transaction('rw',
+    scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...tables), transaction => Dexie.Promise.resolve(proof.assertCommitAuthority(transaction))
+      .then(() => transaction.table(db.agentRuns.name).get(snapshot.run.id))
+      .then(row => {
+        if (!row || row.projectionHash !== snapshot.run.projectionHash || row.lastSequence !== snapshot.projection.lastSequence
+          || row.workId !== scope.workId || row.projectId !== scope.projectId) throw new Error('批量细纲运行已推进，请重新核对。')
+        return write(transaction)
+      }),
+  ))
+}
+
 export async function rejectDetailedOutlineBatchCandidateV1(input: {
   scope: WorkspaceScope
   runId: number
   candidate: DetailedOutlineBatchCandidateV1
   pauseReason?: string
+  proof?: DetailedOutlineBatchDecisionProofV1
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
+  if (input.proof && snapshot.projection.lastSequence !== input.proof.expectedLastSequence) throw new Error('批量细纲运行已推进，请重新核对。')
   const step = snapshot.projection.steps[input.candidate.stepId]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
     throw new Error('批量细纲候选当前不等待作者确认。')
   }
+  await input.proof?.assertCommitAuthority()
   snapshot = await resumeBatchCandidateDecision(input.scope, snapshot)
-  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
+  const decision = {
     stepId: input.candidate.stepId,
     candidateHash: input.candidate.durable.candidateHash,
-    decision: 'reject',
-  })
-  return append(input.scope, snapshot, 'run.paused', {
+    decision: 'reject' as const,
+  }
+  const pause = {
     reason: input.pauseReason ?? '作者拒绝了批量细纲候选；任务保留断点，等待重新运行。',
     recoverable: true,
-  })
+    ...(input.proof?.operationFingerprint && { operationFingerprint: input.proof.operationFingerprint }),
+  }
+  if (input.proof) {
+    const original = snapshot
+    return writeVerifiedBatchDecision(input.scope, original, input.proof, [], tx =>
+      appendBatchDecisionEvent(input.scope, original, tx, 'confirmation.recorded', decision)
+        .then(confirmed => appendBatchDecisionEvent(input.scope, confirmed, tx, 'run.paused', pause)))
+  }
+  snapshot = await append(input.scope, snapshot, 'confirmation.recorded', decision)
+  return append(input.scope, snapshot, 'run.paused', pause)
 }
 
 export async function commitDetailedOutlineBatchCandidateV1(input: {
@@ -718,9 +799,10 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
   candidate: DetailedOutlineBatchCandidateV1
   output: string
   currentSourceSummaryHash: () => Promise<string>
-  adopt: () => Promise<void>
-  postState: () => Promise<unknown>
+  adopt: (transaction?: Transaction) => Promise<void>
+  postState: (transaction?: Transaction) => Promise<unknown>
   postStateMatches?: (postState: unknown) => boolean
+  proof?: DetailedOutlineBatchDecisionProofV1
 }): Promise<AgentRunSnapshotV1> {
   await assertDetailedOutlineTargetsUnwrittenFutureV1({
     scope: input.scope,
@@ -728,14 +810,17 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
     outlineNodeId: input.candidate.outlineNodeId,
   })
   if (input.output !== input.candidate.output
+    || await hashCanonicalValue(input.output) !== input.candidate.outputHash
     || await hashDetailedOutlineBatchCandidateV1(input.candidate) !== input.candidate.durable.candidateHash) {
     throw new Error('批量细纲候选已变化或 hash 校验失败。')
   }
   const beforeDecision = await readAgentRunV1(input.scope, input.runId)
+  if (input.proof && beforeDecision.projection.lastSequence !== input.proof.expectedLastSequence) throw new Error('批量细纲运行已推进，请重新核对。')
   const pendingStep = beforeDecision.projection.steps[input.candidate.stepId]
   if (!pendingStep || pendingStep.status !== 'awaiting_confirmation' || pendingStep.candidateHash !== input.candidate.durable.candidateHash) {
     throw new Error('批量细纲候选不在等待作者确认状态。')
   }
+  await input.proof?.assertCommitAuthority()
   await resumeBatchCandidateDecision(input.scope, beforeDecision)
   if (await input.currentSourceSummaryHash() !== input.candidate.sourceSummaryHash) {
     let stale = await readAgentRunV1(input.scope, input.runId)
@@ -766,6 +851,37 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
   const step = snapshot.projection.steps[input.candidate.stepId]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
     throw new Error('批量细纲候选不在等待作者确认状态。')
+  }
+  if (input.proof) {
+    const { scope, candidate, proof } = input
+    const original = snapshot
+    const stepId = candidate.stepId
+    const candidateHash = candidate.durable.candidateHash
+    const intentHash = await hashCanonicalValue({ candidateHash })
+    return writeVerifiedBatchDecision(scope, original, proof,
+      scopeTransactionTables(db.chapters, db.agentConversations, db.agentEvents, ...adoptionTransactionTablesV1('detailedOutlines', undefined, { callerOwned: true })),
+      async transaction => {
+        await proof.assertBeforeAdoption?.(transaction)
+        await assertDetailedOutlineTargetsUnwrittenFutureV1({ scope, outlineNodeId: candidate.outlineNodeId, worldGroupId: candidate.worldGroupId, transaction })
+        let current = await appendBatchDecisionEvent(scope, original, transaction, 'confirmation.recorded', { stepId, candidateHash, decision: 'adopt' })
+        current = await appendBatchDecisionEvent(scope, current, transaction, 'adoption.started', { stepId, candidateHash, intentHash })
+        await input.adopt(transaction)
+        const stored = await input.postState(transaction)
+        if (!stored || !input.postStateMatches?.(stored)) throw new Error('批量细纲采纳后无法按原候选核验正式数据。')
+        const postStateHash = hashCanonicalValueInTransactionV1(stored)
+        if (current.run.conversationId == null) throw new Error('批量细纲采纳缺少原生会谈。')
+        await appendAgentEvent({ projectId: scope.projectId, scope, conversationId: current.run.conversationId, durableRunId: input.runId,
+          kind: 'confirmation', content: '作者确认采纳本章细纲。', payload: {
+            version: 1, type: DETAILED_OUTLINE_BATCH_ADOPTED_V1, runId: input.runId, outlineNodeId: candidate.outlineNodeId,
+            candidateHash, postStateHash, operationFingerprint: proof.operationFingerprint,
+          } }, transaction)
+        current = await appendBatchDecisionEvent(scope, current, transaction, 'adoption.committed', {
+          stepId, candidateHash, adoptionHash: hashCanonicalValueInTransactionV1({ candidateHash, postStateHash }),
+        })
+        return appendBatchDecisionEvent(scope, current, transaction, 'step.succeeded', {
+          stepId, attempt: candidate.durable.attempt, outputHash: candidateHash,
+        })
+      })
   }
   snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {
     stepId: input.candidate.stepId,

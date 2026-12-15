@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import Dexie from 'dexie'
 import { db } from '../lib/db/schema'
 import { exportProjectJSON, importProjectJSON } from '../lib/export/json-export'
 import type { Snapshot } from '../lib/types'
@@ -37,6 +38,29 @@ export async function readBackupOwner(projectId: number): Promise<BackupOwner> {
 }
 const readOwner = readBackupOwner
 
+interface SnapshotCommitAuthority {
+  source: Snapshot
+  assertCommitAuthority: () => Promise<void>
+}
+
+interface SnapshotRestoreAuthority extends SnapshotCommitAuthority {
+  destinationWorkspaceUid: string
+  validateRestoreSource?: (backup: unknown) => void
+}
+
+type SnapshotCreationAuthority = { operationId?: string; assertCommitAuthority: () => Promise<void> }
+
+export const AUTHOR_AUTO_BACKUP_LABEL = '作者重试自动快照'
+
+export function retryAutoBackupV1(owner: BackupOwner, authority?: SnapshotCreationAuthority) {
+  return useBackupStore.getState().createSnapshot(owner.projectId, AUTHOR_AUTO_BACKUP_LABEL, 'auto', owner.workspaceUid, authority)
+}
+
+function assertExactSnapshot(actual: Snapshot | undefined, source: Snapshot): asserts actual is Snapshot {
+  if (!actual || actual.id !== source.id || actual.projectId !== source.projectId || actual.createdAt !== source.createdAt ||
+    actual.label !== source.label || actual.data !== source.data) throw new Error('原快照已经变化或被删除。')
+}
+
 function snapshotMatchesOwner(snapshot: Snapshot, owner: BackupOwner): boolean {
   try {
     const body: unknown = JSON.parse(snapshot.data)
@@ -68,13 +92,14 @@ interface BackupStore {
   loadSnapshots: (projectId: number) => Promise<void>
 
   /** 创建快照 */
-  createSnapshot: (projectId: number, label: string, type: 'auto' | 'manual', expectedWorkspaceUid?: string) => Promise<number>
+  createSnapshot: (projectId: number, label: string, type: 'auto' | 'manual', expectedWorkspaceUid?: string,
+    options?: SnapshotCreationAuthority) => Promise<number>
 
   /** 删除快照 */
-  deleteSnapshot: (id: number) => Promise<void>
+  deleteSnapshot: (id: number, authority?: SnapshotCommitAuthority) => Promise<void>
 
   /** 从快照恢复 — 返回新创建的项目 ID */
-  restoreSnapshot: (snapshotId: number) => Promise<number>
+  restoreSnapshot: (snapshotId: number, authority?: SnapshotRestoreAuthority) => Promise<number>
 
   /** 清理旧快照（保留最新 MAX 条） */
   pruneSnapshots: (projectId: number, expectedWorkspaceUid?: string) => Promise<void>
@@ -155,7 +180,7 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     }
   },
 
-  createSnapshot: async (projectId, label, type, expectedWorkspaceUid) => {
+  createSnapshot: async (projectId, label, type, expectedWorkspaceUid, options) => {
     let owner: BackupOwner
     try { owner = await readOwner(projectId) }
     catch (error) {
@@ -191,7 +216,11 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
         createdAt = Date.now()
         id = await db.transaction('rw', db.projects, db.snapshots, async () => {
           if (!sameOwner(await readOwner(projectId), owner)) throw new Error('工作区身份已改变，未创建快照。')
-          return await db.snapshots.add({ projectId, label, type, data, size, createdAt }) as number
+          const snapshotId = await db.snapshots.add({ projectId, label, type, data, size, createdAt,
+            ...(options?.operationId ? { creationOperationId: options.operationId } : {}),
+          }) as number
+          if (options) await Dexie.waitFor(options.assertCommitAuthority())
+          return snapshotId
         })
       } catch (error) {
         updateStatus({ state: 'failed', problem: error instanceof Error && error.name === 'QuotaExceededError' ? 'quota' : phase })
@@ -219,20 +248,33 @@ export const useBackupStore = create<BackupStore>((set, get) => ({
     finally { if (autoRequests.get(key) === request) autoRequests.delete(key) }
   },
 
-  deleteSnapshot: async (id: number) => {
-    const snap = await db.snapshots.get(id)
-    await db.snapshots.delete(id)
+  deleteSnapshot: async (id: number, authority) => {
+    const snap = await db.transaction('rw', db.projects, db.snapshots, async () => {
+      const current = await db.snapshots.get(id)
+      if (authority) assertExactSnapshot(current, authority.source)
+      await db.snapshots.delete(id)
+      if (authority) await Dexie.waitFor(authority.assertCommitAuthority())
+      return current
+    })
     if (snap) {
       await get().loadSnapshots(snap.projectId)
     }
   },
 
-  restoreSnapshot: async (snapshotId: number) => {
+  restoreSnapshot: async (snapshotId: number, authority) => {
     const snap = await db.snapshots.get(snapshotId)
     if (!snap) throw new Error('快照不存在')
+    if (authority) assertExactSnapshot(snap, authority.source)
 
     const exportData = JSON.parse(snap.data)
-    const newProjectId = await importProjectJSON(exportData)
+    authority?.validateRestoreSource?.(exportData)
+    const newProjectId = await importProjectJSON(exportData, authority && {
+      destinationWorkspaceUid: authority.destinationWorkspaceUid,
+      finalizeInTransaction: async () => {
+        assertExactSnapshot(await db.snapshots.get(snapshotId), authority.source)
+        await authority.assertCommitAuthority()
+      },
+    })
     return newProjectId
   },
 

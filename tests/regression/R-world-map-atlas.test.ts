@@ -80,7 +80,9 @@ describe('实验图集的候选与作者参考布局', () => {
       source: 'inferred',
     })
     expect(cfg.atlasReference).toBeUndefined()
-    expect(atlasDraftPrompt('登记内容', '域')[1].content).toContain('登记内容')
+    const prompt = atlasDraftPrompt('登记内容', '域')[1].content
+    expect(prompt).toContain('登记内容')
+    expect(prompt).toContain('mapName 必须逐字等于 "域"')
   })
   it('区分关隘与城镇，并保留旧配置的海路、边界和未对应聚落的要塞', () => {
     const draft = parseAtlasDraft(

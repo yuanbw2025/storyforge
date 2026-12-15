@@ -1,18 +1,29 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { projectProductProductionRecordedUsageV1 } from '../../src/lib/product-production/scheduler'
 import { db } from '../../src/lib/db/schema'
 import { openContentRevisionFixtureV1 } from '../helpers/open-ttrpg-content-revision'
 
 beforeEach(async () => { await db.delete(); await db.open(); vi.stubGlobal('fetch', vi.fn(async () => { throw Error('No transport in author budget fixture') })) })
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); db.close() })
-async function fixture(upstream = false, historicalOutput = 98000) {
+async function fixture(upstream = false, extraCalls: 0 | 1 = 0) {
   const f = await openContentRevisionFixtureV1({ pause: upstream, situationFailure: !upstream })
   const build = (await db.productBuilds.get(f.buildId))!, production = (await db.productProductions.get(f.productionId))!
   const ledger = JSON.parse(build.budgetLedgerJson)
-  // Explicit accounting fixture for already charged historical work. It is
-  // never promoted to evidence of a provider call or copied into author data.
-  ledger.attempts.push({ ...ledger.attempts[0], controlEpoch: 0, runId: 987654, attempt: 1,
-    idempotencyKey: 'a'.repeat(64), outcome: 'failed', errorCode: 'fixture-prior-paid', usageKnown: true,
-    usage: { modelCalls: 1, inputTokens: 100, outputTokens: historicalOutput, mediaCalls: 0, costUsd: null, durationMs: 1, storageBytes: 0 } })
+  // A token forecast is telemetry. The author's frozen call authorization is
+  // still enforced across every epoch, including earlier failed attempts.
+  const { maximumModelCalls, maximumOutputTokens } = f.brief.productionBudget
+  const charged = projectProductProductionRecordedUsageV1(build.budgetLedgerJson)
+  const historicalCalls = maximumModelCalls + extraCalls - charged.modelCalls
+  expect(historicalCalls).toBeGreaterThan(0)
+  for (let index = 0; index < historicalCalls; index++) {
+    ledger.attempts.push({ ...ledger.attempts[0], controlEpoch: 0, runId: 987654 + index, attempt: 1,
+      idempotencyKey: index.toString(16).padStart(64, 'a'), outcome: 'failed', errorCode: 'fixture-prior-paid', usageKnown: true,
+      usage: { modelCalls: 1, inputTokens: 100, outputTokens: Math.ceil(maximumOutputTokens / historicalCalls),
+        mediaCalls: 0, costUsd: null, durationMs: 1, storageBytes: 0 } })
+  }
+  const total = projectProductProductionRecordedUsageV1(JSON.stringify(ledger))
+  expect(total.modelCalls).toBe(maximumModelCalls + extraCalls)
+  expect(total.outputTokens).toBeGreaterThan(maximumOutputTokens)
   await db.productBuilds.update(f.buildId, { budgetLedgerJson: JSON.stringify(ledger) })
   const draft = structuredClone(f.data.situationLayer)
   const visual = draft.metadata.visualBible as { characters: Array<{ expressionBaselines: unknown[] }> }
@@ -28,7 +39,7 @@ async function fixture(upstream = false, historicalOutput = 98000) {
   return { ...f, preparedCommand: command, previousAttempts: ledger.attempts, callsBefore: f.calls.length }
 }
 
-it.each([false, true])('allows an exact zero-provider author draft near the output ceiling (upstream=%s)', async upstream => {
+it.each([false, true])('allows an exact zero-provider author draft at the authorized call limit, beyond the token forecast (upstream=%s)', async upstream => {
   const f = await fixture(upstream), worlds = JSON.stringify(await db.worldReleases.toArray())
   expect((await f.command(f.preparedCommand)).ok).toBe(true)
   const result = await f.run(), build = (await db.productBuilds.get(f.buildId))!
@@ -55,11 +66,11 @@ it('retains the full reservation for a normal retry and stops before another pro
 }, 30000)
 
 it('still refuses an author draft when the historical charged usage already exceeds the lifetime limit', async () => {
-  const f = await fixture(false, 120000)
+  const f = await fixture(false, 1)
   expect((await f.command(f.preparedCommand)).ok).toBe(true)
   const result = await f.run(), build = (await db.productBuilds.get(f.buildId))!
   expect(result.terminal).toBe(false); expect(JSON.parse(build.failureJson).code).toBe('task-budget-exceeded')
-  expect(f.calls).toHaveLength(f.callsBefore)
+  expect(f.calls).toHaveLength(f.callsBefore); expect(fetch).not.toHaveBeenCalled()
   expect(JSON.parse(build.budgetLedgerJson).attempts.slice(0, f.previousAttempts.length)).toEqual(f.previousAttempts)
 }, 30000)
 

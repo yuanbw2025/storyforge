@@ -42,7 +42,9 @@ export default function ClientUpdatePanel({ notice = false }: { notice?: boolean
       {state.status === 'current' && '暂无适用于当前客户端的新版本。'}
       {state.status === 'available' && `发现新版本 ${state.version}，可以下载更新。`}
       {state.status === 'downloading' && `正在下载 ${state.version}… ${state.progress ?? 0}%`}
-      {state.status === 'downloaded' && `${state.version} 已下载并校验。请保存编辑、结束生成任务后安装。`}
+      {state.status === 'downloaded' && (state.updateOutcome === 'busy'
+        ? '仍有待保存的编辑或正在执行的操作。请处理完成后再安装更新。'
+        : `${state.version} 已下载并校验。请保存编辑、结束生成任务后安装。`)}
       {state.status === 'error' && state.error}
     </p>
     <div className="flex flex-wrap gap-2">

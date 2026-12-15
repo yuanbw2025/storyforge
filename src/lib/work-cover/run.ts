@@ -15,7 +15,7 @@ import { assertGenerationAvailable } from '../showcase/policy'
 import { assertLongformCoverWorkV1, coverRecordInScopeV1 } from './drafts'
 import { buildCoverImageRequestV1, resolveWorkCoverImageRouteV1 } from './image-recipes'
 import type { WorkCoverImageRouteV1 } from './image-recipes'
-import type { WorkCoverResponseBufferV1 } from './types'
+import type { WorkCoverCommitAuthorityV1, WorkCoverResponseBufferV1 } from './types'
 import { WORK_COVER_MAX_RESPONSE_BYTES_V1 } from './contracts'
 import { appendCoverEvidenceOnceV1, failCoverRunV1, WORK_COVER_SOURCES_V1, WORK_COVER_STEP_V1 as STEP } from './run-evidence'
 
@@ -23,15 +23,15 @@ export interface CoverImageConnectionV1 { config: AIConfig; presetId: string; im
 export interface CoverRunAuthorizationV1 { readonly runId: number; readonly dispatchKey: string; readonly route: WorkCoverImageRouteV1 }
 const permits = new WeakMap<CoverRunAuthorizationV1, {
   scope: WorkspaceScope; bufferId: number; currentConnection: () => CoverImageConnectionV1; consumed: boolean
-  skill: AgentSkillDefinitionV1; formalEntry: AgentRunFormalAIEntryBindingV1
+  skill: AgentSkillDefinitionV1; formalEntry: AgentRunFormalAIEntryBindingV1; assertCommitAuthority?: WorkCoverCommitAuthorityV1
 }>()
 export const WORK_COVER_RESPONSE_WAIT_MS_V1 = 180_000
 
 /** Explicit local recovery after the waiting page was closed. This grants no
  * dispatch permit; an eventual original response may still be saved locally. */
-export async function acknowledgeExpiredCoverWaitV1(scope: WorkspaceScope, runId: number) {
+export async function acknowledgeExpiredCoverWaitV1(scope: WorkspaceScope, runId: number, assertCommitAuthority?: WorkCoverCommitAuthorityV1) {
   await db.transaction('rw', agentRunScopeTransactionTablesV1(runId, db.workCoverResponseBuffers,
-    db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async () => {
+    db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints), async transaction => {
     await resolveScope({ scope })
     const row = await db.workCoverResponseBuffers.where('runId').equals(runId).first()
     if (!row || !coverRecordInScopeV1(scope, row)) throw new Error('图片请求不属于这部作品。')
@@ -51,14 +51,17 @@ export async function acknowledgeExpiredCoverWaitV1(scope: WorkspaceScope, runId
       kind: 'work-cover.awaiting-response', version: 1, portable: false, dispatchKey: row.dispatchKey, authorizedPost: false,
     } })
     await db.workCoverResponseBuffers.update(row.id!, { state: 'outcome-unknown', errorCode: 'image-outcome-unknown', updatedAt: now })
+    await assertCommitAuthority?.(transaction)
   })
 }
 
 export async function prepareCoverRunV1(input: {
   scope: WorkspaceScope; draftId: number; expectedDraftRevision: number
   connection: CoverImageConnectionV1; currentConnection: () => CoverImageConnectionV1; signal?: AbortSignal
+  assertCommitAuthority?: WorkCoverCommitAuthorityV1
 }): Promise<CoverRunAuthorizationV1> {
   assertGenerationAvailable(); input.signal?.throwIfAborted()
+  await input.assertCommitAuthority?.()
   const scope = await resolveScope({ scope: input.scope })
   const route = await resolveWorkCoverImageRouteV1(input.connection)
   const assembled = await assembleContext({ projectId: scope.projectId, scope, worldGroupId: null,
@@ -94,7 +97,7 @@ export async function prepareCoverRunV1(input: {
     ] as const) await recordAgentRunArtifactV1({ scope, runId, stepId: STEP, attempt: 1, artifactKind, content })
     await createAgentRunCheckpointV1({ scope, runId, resumePayload: { kind: 'work-cover.prepared', version: 1, portable: false, dispatchKey, routeHash: route.routeHash } })
     input.signal?.throwIfAborted()
-    const bufferId = await db.transaction('rw', scopeTransactionTables(db.workCoverDrafts, db.workCoverResponseBuffers), async () => {
+    const bufferId = await db.transaction('rw', scopeTransactionTables(db.workCoverDrafts, db.workCoverResponseBuffers), async transaction => {
       const work = await db.works.get(scope.workId)
       assertLongformCoverWorkV1(work, scope)
       const draft = await db.workCoverDrafts.get(input.draftId)
@@ -111,10 +114,12 @@ export async function prepareCoverRunV1(input: {
       }
       const id = await db.workCoverResponseBuffers.add(row)
       await db.workCoverDrafts.update(input.draftId, { lastRunId: runId, updatedAt: now })
+      await input.assertCommitAuthority?.(transaction)
       return id
     })
     const authorization = Object.freeze({ runId, dispatchKey, route: Object.freeze(route) })
-    permits.set(authorization, { scope, bufferId, currentConnection: input.currentConnection, consumed: false, skill: structuredClone(skill), formalEntry })
+    permits.set(authorization, { scope, bufferId, currentConnection: input.currentConnection, consumed: false,
+      skill: structuredClone(skill), formalEntry, assertCommitAuthority: input.assertCommitAuthority })
     return authorization
   } catch (error) {
     await failCoverRunV1(scope, runId, 'image-preparation-failed')
@@ -181,7 +186,7 @@ export async function submitCoverImageOnceV1(authorization: CoverRunAuthorizatio
     const { skill, formalEntry: entry } = permit
     await executeFrozenFormalImageEntryV1('work-cover.image.generate', entry, skill, 'src/lib/work-cover/run.ts', async () => {
       timeout.signal.throwIfAborted()
-      await db.transaction('rw', agentRunScopeTransactionTablesV1(authorization.runId, db.workCoverResponseBuffers, db.workCoverDrafts, db.agentRuns, db.agentRunEvents), async () => {
+      await db.transaction('rw', agentRunScopeTransactionTablesV1(authorization.runId, db.workCoverResponseBuffers, db.workCoverDrafts, db.agentRuns, db.agentRunEvents), async transaction => {
         await resolveScope({ scope })
         const live = await db.workCoverResponseBuffers.get(bufferId), draft = await db.workCoverDrafts.get(row.draftId), work = await db.works.get(scope.workId)
         assertLongformCoverWorkV1(work, scope)
@@ -196,7 +201,9 @@ export async function submitCoverImageOnceV1(authorization: CoverRunAuthorizatio
           type: 'model.requested', payload: { stepId: STEP, attempt: 1, bindingHash: route.routeHash },
         })
         await db.workCoverResponseBuffers.update(bufferId, { state: 'dispatch-intent', updatedAt: Date.now() })
+        await permit.assertCommitAuthority?.(transaction)
       })
+      await permit.assertCommitAuthority?.()
       const finalConnection = permit.currentConnection()
       if (finalConnection.presetId !== current.presetId || finalConnection.imageModel !== current.imageModel
         || finalConnection.config.apiKey !== current.config.apiKey || finalConnection.config.baseUrl !== current.config.baseUrl

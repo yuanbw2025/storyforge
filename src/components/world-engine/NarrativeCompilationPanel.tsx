@@ -80,7 +80,10 @@ export default function NarrativeCompilationPanel({ scope, selectedTables, label
     </select></label>}
     <button className="sf-button sf-button-secondary" disabled={busy || disabled || selectedTables.length === 0} onClick={() => compile(true)}>捕获并编译所选内容</button>
     {tasks.length > 0 && <label className="sf-world-pipeline-field">已保存的编译任务<select value={task?.snapshot.run.id ?? ''} disabled={busy || disabled}
-      onChange={event => void act(() => reload(Number(event.target.value)))}>{tasks.map(row => <option key={row.id} value={row.id}>任务 {row.id} · {labels[row.status] ?? row.status}</option>)}</select></label>}
+      onChange={event => {
+        const selectedRunId = Number(event.currentTarget.value)
+        void act(() => reload(selectedRunId))
+      }}>{tasks.map(row => <option key={row.id} value={row.id}>任务 {row.id} · {labels[row.status] ?? row.status}</option>)}</select></label>}
     {task && <>
       <p data-testid="narrative-compilation-state">{labels[state!] ?? state} · 已尝试 {task.snapshot.projection.steps['world.narrative.compile-v4']?.attempt ?? 0}/3 次</p>
       {sealed && <p>这份编译结果已冻结为修订 {sealed.revision}，发布状态见上方版本列表。</p>}

@@ -2,7 +2,7 @@ import { db } from '../db/schema'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { resolveScope, scopeTransactionTables } from '../workspace/scope'
 import type { WorkspaceScope, Work } from '../types'
-import type { WorkCoverBriefV1, WorkCoverDraftV1 } from './types'
+import type { WorkCoverBriefV1, WorkCoverCommitAuthorityV1, WorkCoverDraftV1 } from './types'
 import { parseWorkCoverBriefV1 } from './contracts'
 
 export function coverRecordInScopeV1(scope: WorkspaceScope, row: WorkspaceScope): boolean {
@@ -16,12 +16,13 @@ export function assertLongformCoverWorkV1(work: Work | undefined, scope: Workspa
 
 export async function saveWorkCoverDraftV1(input: {
   scope: WorkspaceScope; prompt: string; expectedRevision: number | null; expectedWorkUpdatedAt: number
+  assertCommitAuthority?: WorkCoverCommitAuthorityV1
 }): Promise<WorkCoverDraftV1 & { id: number }> {
   const brief: WorkCoverBriefV1 = { version: 1, prompt: input.prompt.trim(), selectedText: null }
   const briefJson = canonicalStringify(brief)
   parseWorkCoverBriefV1(briefJson)
   const briefHash = await hashCanonicalValue(brief)
-  return db.transaction('rw', scopeTransactionTables(db.workCoverDrafts), async () => {
+  return db.transaction('rw', scopeTransactionTables(db.workCoverDrafts), async transaction => {
     const scope = await resolveScope({ scope: input.scope })
     const work = await db.works.get(scope.workId)
     assertLongformCoverWorkV1(work, scope)
@@ -38,6 +39,7 @@ export async function saveWorkCoverDraftV1(input: {
       pendingAdoptionJson: null, lastRunId: old?.lastRunId ?? null, createdAt: old?.createdAt ?? now, updatedAt: now,
     }
     const id = await db.workCoverDrafts.put(row)
+    await input.assertCommitAuthority?.(transaction)
     return { ...row, id }
   })
 }

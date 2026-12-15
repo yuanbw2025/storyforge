@@ -1,6 +1,7 @@
 import { requireFixedBudgetValueV1 } from '../finite-budget'
 import { db } from '../../db/schema'
 import type { AIRequestSettingsV1 } from '../../ai/client'
+import { ModelDispatchGuardRejectedV1 } from '../../ai/codex-transport'
 import type {
   AIConfig,
   AgentRunContractV1,
@@ -82,6 +83,8 @@ export interface RunDurableConsistencyAuditInputV1 {
   requestSettings?: AIRequestSettingsV1
   budget: AgentTeamBudgetTracker
   call: Parameters<typeof runConsistencyAgent>[0]['call']
+  onRunPrepared?: (runId: number) => Promise<void>
+  assertMayPersist?: () => Promise<void>
   onDurableBoundary?: (boundary: ConsistencyAuditDurableBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }
 
@@ -239,7 +242,9 @@ async function finalizeCandidate(input: {
   snapshot: AgentRunSnapshotV1
   candidate: ConsistencyAgentCandidate
   onDurableBoundary?: (boundary: ConsistencyAuditDurableBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
+  assertMayPersist?: () => Promise<void>
 }): Promise<DurableConsistencyAuditResultV1> {
+  await input.assertMayPersist?.()
   let snapshot = await resumeFromCheckpoint(input.scope, input.snapshot)
   await assertCandidateFresh({ scope: input.scope, snapshot, candidate: input.candidate })
   const durable = input.candidate.durable!
@@ -257,6 +262,7 @@ async function finalizeCandidate(input: {
   if (step?.candidateHash !== durable.candidateHash) {
     throw new Error('一致性审计 Run 已存在不同候选，拒绝覆盖。')
   }
+  await input.assertMayPersist?.()
   const run = await persistConsistencyAgentCandidate(input.candidate)
   await notify(input.onDurableBoundary, 'compatibility.persisted', snapshot)
   if (step.status === 'running') {
@@ -337,6 +343,44 @@ async function recoverCandidate(
   return isConsistencyAgentCandidateV1(value) && value.durable?.runId === snapshot.run.id ? value : null
 }
 
+export async function readDurableConsistencyAuditV1(input: { scope: WorkspaceScope; chapterId: number; runId: number }) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  const contract = snapshot.contract
+  const match = /^章节 #(\d+) (fast|deep) 一致性审计（正文 ([0-9a-f]{64})）$/u.exec(contract.objective)
+  if (contract.workflowKind !== 'read-only-audit' || contract.scope.chapterIds?.length !== 1 || contract.scope.chapterIds[0] !== input.chapterId
+    || Number(match?.[1]) !== input.chapterId || !contract.verificationPlan.some(step => step.verifier === CONSISTENCY_AUDIT_VERIFIER_SET_V1)) {
+    throw new Error('运行不属于当前章节的原生一致性审计。')
+  }
+  const mode = match![2] as ExplicitConsistencyModeV1
+  const sourceTextHash = match![3]
+  const candidate = await recoverCandidate(input.scope, snapshot)
+  const step = snapshot.projection.steps[CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1]
+  if (candidate && (candidate.chapterId !== input.chapterId || candidate.mode !== mode || candidate.sourceTextHash !== sourceTextHash
+    || candidate.durable?.candidateHash !== await hashConsistencyAgentCandidateV1(candidate)
+    || (step?.candidateHash != null && step.candidateHash !== candidate.durable?.candidateHash))) throw new Error('审计报告和运行检查点不一致。')
+  return { snapshot, mode, sourceTextHash, candidate, step }
+}
+
+function auditFlightKey(scope: WorkspaceScope, chapterId: number, mode: ExplicitConsistencyModeV1, sourceTextHash: string) {
+  return [scope.projectId, scope.workId, chapterId, mode, sourceTextHash].join(':')
+}
+
+/** Finalize an already received report without invoking a provider. */
+export async function resumeDurableConsistencyAuditV1(input: { scope: WorkspaceScope; chapterId: number; runId: number;
+  expectedLastSequence: number; candidateHash: string; assertMayPersist?: () => Promise<void> }) {
+  const current = await readDurableConsistencyAuditV1(input)
+  const { snapshot, candidate } = current
+  if (!candidate || snapshot.projection.lastSequence !== input.expectedLastSequence || candidate.durable?.candidateHash !== input.candidateHash
+    || !/^[a-f0-9]{64}$/u.test(candidate.context.citationIndexHash ?? '') || !ACTIVE_STATES.has(snapshot.projection.state)) {
+    throw new Error('该运行没有当前可恢复的原生一致性报告。')
+  }
+  const key = auditFlightKey(input.scope, input.chapterId, current.mode, current.sourceTextHash)
+  if (AUDIT_IN_FLIGHT.has(key)) throw new Error('一致性审计仍在本机执行。')
+  const pending = finalizeCandidate({ scope: input.scope, candidate, snapshot, assertMayPersist: input.assertMayPersist })
+  AUDIT_IN_FLIGHT.set(key, pending)
+  return pending.finally(() => { if (AUDIT_IN_FLIGHT.get(key) === pending) AUDIT_IN_FLIGHT.delete(key) })
+}
+
 /**
  * One explicit author click creates at most one model call and one durable
  * audit Run. A checkpointed report is finalized without another call; an
@@ -375,6 +419,8 @@ async function executeDurableConsistencyAuditV1(
   if (existing) {
     const checkpointed = await recoverCandidate(input.scope, existing)
     if (checkpointed) {
+      await input.onRunPrepared?.(existing.run.id)
+      await input.assertMayPersist?.()
       if (!/^[a-f0-9]{64}$/u.test(checkpointed.context?.citationIndexHash ?? '')) {
         await append(input.scope, existing, 'run.cancelled', { reason: 'legacy-consistency-audit-citations-unverified' })
         throw new Error('旧审计候选未核验引文来源，不能补签；如需新报告，请再次明确开始。')
@@ -384,8 +430,10 @@ async function executeDurableConsistencyAuditV1(
         snapshot: existing,
         candidate: checkpointed,
         onDurableBoundary: input.onDurableBoundary,
+        assertMayPersist: input.assertMayPersist,
       })
     }
+    await input.assertMayPersist?.()
     await append(input.scope, existing, 'run.cancelled', {
       reason: 'author-explicitly-restarted-consistency-audit-without-checkpoint',
     })
@@ -396,6 +444,7 @@ async function executeDurableConsistencyAuditV1(
     worldGroupId: input.worldGroupId,
     contract,
   })
+  await input.onRunPrepared?.(snapshot.run.id)
   snapshot = await append(input.scope, snapshot, 'step.scheduled', {
     stepId: CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1,
   })
@@ -493,7 +542,7 @@ async function executeDurableConsistencyAuditV1(
     }
     if (snapshot.projection.state === 'running' && modelRequested && !modelResponded) {
       await append(input.scope, snapshot, 'run.paused', {
-        reason: 'consistency-audit-model-outcome-unknown',
+        reason: error instanceof ModelDispatchGuardRejectedV1 ? 'consistency-audit-dispatch-cancelled' : 'consistency-audit-model-outcome-unknown',
         recoverable: false,
       })
     } else if (snapshot.projection.state === 'running') {
@@ -545,6 +594,7 @@ async function executeDurableConsistencyAuditV1(
     snapshot,
     candidate: durableCandidate,
     onDurableBoundary: input.onDurableBoundary,
+    assertMayPersist: input.assertMayPersist,
   })
   return { ...finalized, reusedCheckpoint: false }
 }
@@ -556,15 +606,12 @@ export async function runDurableConsistencyAuditV1(
 ): Promise<DurableConsistencyAuditResultV1> {
   input = { ...input, scope: { ...input.scope } }
   const sourceTextHash = await hashChapterText(input.chapterContent)
-  const key = [
-    input.scope.projectId,
-    input.scope.workId,
-    input.chapterId,
-    input.mode,
-    sourceTextHash,
-  ].join(':')
+  const key = auditFlightKey(input.scope, input.chapterId, input.mode, sourceTextHash)
   const existing = AUDIT_IN_FLIGHT.get(key)
-  if (existing) return existing
+  if (existing) return existing.then(async result => {
+    await input.onRunPrepared?.(result.snapshot.run.id)
+    return result
+  })
   const pending = executeDurableConsistencyAuditV1(input)
   AUDIT_IN_FLIGHT.set(key, pending)
   return pending.finally(() => {

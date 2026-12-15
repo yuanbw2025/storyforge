@@ -1,8 +1,10 @@
 import {
   createPromptExecutionRequestV1,
+  freezePromptExecutionOptionsV1,
   verifyPromptTemplateSelectionV1,
   type PromptTemplateSelectionV1,
 } from '../agent/prompt-execution'
+import type { PromptTemplate } from '../types/prompt'
 
 export const INSPIRATION_PROMPT_CONFIG_MODULES_V1 = ['inspiration.reverse', 'inspiration.reverse.multiworld'] as const
 export type InspirationPromptConfigModuleV1 = typeof INSPIRATION_PROMPT_CONFIG_MODULES_V1[number]
@@ -68,4 +70,25 @@ export async function verifyInspirationPromptConfigV1(config: InspirationPromptC
     const choice = parsed.modes[moduleKey]
     if (choice?.kind === 'bound') await verifyPromptTemplateSelectionV1({ template: choice.template, templateHash: choice.templateHash })
   }
+}
+
+export async function selectInspirationPromptTemplateV1(template: PromptTemplate): Promise<PromptTemplateSelectionV1> {
+  if (template.moduleKey !== 'inspiration.reverse' && template.moduleKey !== 'inspiration.reverse.multiworld') throw new Error('请选择当前灵感模块的模板')
+  const frozen = await freezePromptExecutionOptionsV1({ request: createPromptExecutionRequestV1({ moduleKey: template.moduleKey }), template })
+  return { template: frozen.template, templateHash: frozen.templateHash }
+}
+
+export async function resolveInspirationPromptSelectionV1(module: InspirationPromptConfigModuleV1, templates: PromptTemplate[], rawConfig?: string) {
+  const config = parseInspirationPromptConfigV1(rawConfig)
+  if (config) await verifyInspirationPromptConfigV1(config)
+  const stored = config?.modes[module]
+  const activeUser = !stored && templates.find(row => row.moduleKey === module && row.scope === 'user' && row.isActive)
+  const defaultTemplate = templates.find(row => row.moduleKey === module && row.scope === 'system' && row.isActive)
+    ?? templates.find(row => row.moduleKey === module && row.scope === 'system')
+  const template = activeUser || defaultTemplate
+  const selection = stored?.kind === 'bound' ? { template: stored.template, templateHash: stored.templateHash }
+    : template ? await selectInspirationPromptTemplateV1(template) : null
+  if (!selection) throw new Error('当前模块的默认模板尚未加载，请重新读取')
+  const choice: InspirationPromptChoiceV1 = stored ?? (activeUser ? { kind: 'bound', ...selection } : { kind: 'follow-default' })
+  return { config, selection, choice, parameters: choice.kind === 'bound' ? choice.parameterValues ?? {} : {} }
 }

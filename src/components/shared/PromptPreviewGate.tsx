@@ -8,8 +8,10 @@ import type { ChatMessage } from '../../lib/types'
 interface Props {
   contextEvidence?: Pick<AgentContextEvidence, 'included' | 'omitted' | 'trimmed' | 'sourceEvidence'>
   messages: ChatMessage[]
+  draftMessages?: ChatMessage[]
   onBack: () => void
   onConfirm: (messages: ChatMessage[]) => void
+  onDraftChange?: (messages: ChatMessage[]) => void
   backLabel?: string
 }
 
@@ -28,14 +30,17 @@ function cloneMessages(messages: ChatMessage[]): ChatMessage[] {
  */
 export default function PromptPreviewGate({
   messages,
+  draftMessages,
   onBack,
   onConfirm,
+  onDraftChange,
   contextEvidence,
   backLabel = '返回生成依据',
 }: Props) {
-  const [draft, setDraft] = useState(() => cloneMessages(messages))
+  const [localDraft, setLocalDraft] = useState(() => cloneMessages(messages))
+  const draft = draftMessages ?? localDraft
   useEffect(() => {
-    setDraft(cloneMessages(messages))
+    setLocalDraft(cloneMessages(messages))
   }, [messages])
   const originalTokens = useMemo(
     () => messages.reduce((sum, message) => sum + estimateTokens(message.content), 0),
@@ -47,8 +52,12 @@ export default function PromptPreviewGate({
   )
   const valid = draft.length > 0 && draft.every(message => message.content.trim())
 
+  const updateDraft = (next: ChatMessage[]) => {
+    if (!draftMessages) setLocalDraft(next)
+    onDraftChange?.(next)
+  }
   const updateContent = (index: number, content: string) => {
-    setDraft(current => current.map((message, messageIndex) => (
+    updateDraft(draft.map((message, messageIndex) => (
       messageIndex === index ? { ...message, content } : message
     )))
   }
@@ -92,7 +101,7 @@ export default function PromptPreviewGate({
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <button
           type="button"
-          onClick={() => setDraft(cloneMessages(messages))}
+          onClick={() => updateDraft(cloneMessages(messages))}
           className="flex items-center gap-1 text-xs text-text-muted hover:text-text-primary"
         >
           <RotateCcw className="h-3 w-3" /> 还原拼接结果

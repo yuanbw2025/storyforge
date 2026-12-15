@@ -211,12 +211,12 @@ async function requestModelDesk(input: OracleRequest & { purpose: 'oracle' } | N
     const policy = await createTtrpgOpenOracleRuntimeReferencePolicyV1({ content: loaded.content, operations: loaded.runtime.openRun!.entityOperations ?? [],
       runtimeSourceHash: loaded.source.runtimeSourceHash, oracle, recipientActorKeys: loaded.authorization.selectedActorKeys, consumerRef })
     await loaded.assertCurrent()
-    await startTtrpgOpenEpochV1({ ...window, rawInput: TTRPG_OPEN_ORACLE_INSTANCE_INPUT_V1, oracleRuntimeReferencePolicy: policy })
+    await startTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...window, rawInput: TTRPG_OPEN_ORACLE_INSTANCE_INPUT_V1, oracleRuntimeReferencePolicy: policy })
   } else {
     const policy = await createTtrpgOpenNormalizationRuntimeReferencePolicyV1({ content: loaded.content, runtime: loaded.runtime,
       runtimeSourceHash: loaded.source.runtimeSourceHash, reviewSourceRef: input.reviewSourceRef, consumerRef })
     await loaded.assertCurrent()
-    await startTtrpgOpenEpochV1({ ...window, rawInput: TTRPG_OPEN_NORMALIZATION_INSTANCE_INPUT_V1, normalizationRuntimeReferencePolicy: policy })
+    await startTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...window, rawInput: TTRPG_OPEN_NORMALIZATION_INSTANCE_INPUT_V1, normalizationRuntimeReferencePolicy: policy })
   }
   const { purpose, ...args } = input
   const common = { ...args, ...await envelope(input.sessionId, input.purpose + '.model.desk.prepare.' + input.submissionKey), maximumCostUsd: cost,
@@ -277,6 +277,6 @@ export async function closeTtrpgOpenNormalizationModelWindowDeskV1(input: Input 
 async function closeModelWindow(input: Input & { epochKey: string; decision: 'close-this-original-oracle-window' | 'close-this-original-normalization-window' }, purpose: Purpose) {
   const page = await readModelDesk(input, purpose)
   if (input.decision !== (purpose === 'oracle' ? 'close-this-original-oracle-window' : 'close-this-original-normalization-window') || page?.closeWindowEpochKey !== input.epochKey) throw new Error('请先处理原请求及终验，再明确结束本人的原窗口。')
-  return closeTtrpgOpenEpochV1({ ...await envelope(input.sessionId, purpose + '.model.window.close.' + input.epochKey), viewerKey: input.viewerKey,
+  return closeTtrpgOpenEpochV1({ assertCurrentCommit: input.assertCurrentCommit, ...await envelope(input.sessionId, purpose + '.model.window.close.' + input.epochKey), viewerKey: input.viewerKey,
     epochKey: input.epochKey, reason: '真人明确结束本次实例事实窗口；原咨询、回答、审阅、费用和确认事实保留。' })
 }

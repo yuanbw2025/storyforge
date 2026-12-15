@@ -9,10 +9,10 @@ import { stageAvgAuthorArtifactV1 } from '../../src/lib/avg/author-artifacts'
 import { PROFESSIONAL_FIXTURES } from './avg-private-contract-fixture'
 import type { AvgProfessionalArtifactV1 } from '../../src/lib/avg/artifact-contract'
 
-export async function seedAvgAuthorArtifacts() {
+export async function seedAvgAuthorArtifacts(sourceReleaseId?: number) {
   const avg = await createAvgDraftV1('AVG 作者工件隔离夹具')
-  const source = await createMistHarborWorld()
-  const selected = await selectAvgWorldV1(avg.scope, 0, source.worldReleaseId)
+  const worldReleaseId = sourceReleaseId ?? (await createMistHarborWorld()).worldReleaseId
+  const selected = await selectAvgWorldV1(avg.scope, 0, worldReleaseId)
   const releaseId = selected.worldReleaseId!
   const suggestions = await suggestProductStartingPoints({ scope: avg.scope, worldReleaseId: releaseId })
   const brief = await draftProductProductionBriefV3({ scope: avg.scope, worldReleaseId: releaseId,

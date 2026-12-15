@@ -60,9 +60,7 @@ export async function readFactNodeSource(input: ChapterSourceInput) {
   return { assembled, chapterText, messages, sourceHash: await fingerprint(input.policy, assembled, messages) }
 }
 
-export async function readOrganizationNodeSource(input: ChapterSourceInput) {
-  const { assembled, chapterText } = await readChapterSource(input)
-  const { scope, worldGroupId } = input
+export async function readOrganizationChapterRosterV1(scope: WorkspaceScope, worldGroupId: number | null) {
   const [allCharacters, relations, foreshadows, itemRows] = await Promise.all([
     readOwnedRows<Character>(scope, 'characters', { owner: 'world' }),
     readOwnedRows<CharacterRelation>(scope, 'characterRelations', { owner: 'world' }),
@@ -72,6 +70,12 @@ export async function readOrganizationNodeSource(input: ChapterSourceInput) {
   const characters = allCharacters.filter(character => character.isCrossWorld || (character.homeWorldGroupId ?? null) === worldGroupId)
   const visibleIds = new Set(characters.flatMap(character => character.id == null ? [] : [character.id]))
   const visibleRelations = relations.filter(relation => visibleIds.has(relation.fromCharacterId) && visibleIds.has(relation.toCharacterId))
+  return { characters, visibleRelations, foreshadows, itemRows }
+}
+
+export async function readOrganizationNodeSource(input: ChapterSourceInput) {
+  const { assembled, chapterText } = await readChapterSource(input)
+  const { characters, visibleRelations, foreshadows, itemRows } = await readOrganizationChapterRosterV1(input.scope, input.worldGroupId)
   const messages = buildChapterOrganizationPrompt({
     chapterTitle: input.chapter.title, chapterText,
     stateContext: ['stateCards', 'currentFacts', 'characterKnowledge', 'storylineProgress']

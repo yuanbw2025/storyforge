@@ -7,6 +7,9 @@
  * 3. 大纲标题/内容相似度检测
  */
 
+import type { OutlineNode } from '../types'
+import type { VolumeDetectResult } from './volume-detector'
+
 // ── 1. 世界观句子级去重 ──────────────────────────────────────
 
 /**
@@ -266,6 +269,19 @@ export function detectSameNameConflictsV1(input: SameNameConflictInputV1): SameN
   return items
 }
 
+export function detectDocumentOutlineConflictsV1(
+  structure: VolumeDetectResult | null,
+  outlines: readonly Pick<OutlineNode, 'id' | 'title' | 'summary' | 'worldGroupId'>[],
+  worldGroupId: number | null,
+): SameNameConflictItemV1[] {
+  if (!structure?.totalChapters) return []
+  const chapters = [...structure.orphanChapters, ...structure.volumes.flatMap(volume => volume.chapters)]
+  return detectSameNameConflictsV1({
+    existingOutlines: outlines.filter(outline => (outline.worldGroupId ?? null) === worldGroupId),
+    incomingOutlines: chapters.map(chapter => ({ title: chapter.title, summary: '' })),
+  })
+}
+
 // ── 5. Codex 词条候选同名汇总（032-L1-d-CODEX：只读提示，不改 adopt 语义） ──
 
 /** 与 applyCodexImportCandidates 的合并口径一致：同名已有词条只补空字段。 */
@@ -340,6 +356,10 @@ export interface ReferenceDuplicateItemV1 {
   existingId?: number
   existingTitle: string
   hint: string
+}
+
+export function documentReferenceTitleV1(filename: string): string {
+  return filename.replace(/\.[^.]+$/, '')
 }
 
 export function detectReferenceDuplicatesV1(input: {

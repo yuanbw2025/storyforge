@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { resolveWorkspaceOwnership } from '../../src/lib/workspace/ownership'
+import { saveTtrpgOpenPreviewEnabledV1 } from '../../src/lib/ttrpg/open-preview-preferences'
+import { applyMcpDesk, prepareMcpDesk, recoverMcpDesk, type DeskProof } from '../../src/lib/storyforge-mcp/ttrpg-desks'
+import { listMcpTtrpgOpenSeats } from '../../src/lib/storyforge-mcp/ttrpg-open'
 import { db } from '../../src/lib/db/schema'
 import { readProductRuntimeState } from '../../src/lib/product/runtime-core'
 import { readyOpenTtrpgSessionV1, OPEN_HUMAN_VIEWER, openEnvelopeV1 } from '../helpers/open-ttrpg-session'
@@ -20,6 +25,39 @@ describe('R-TTRPGOPEN15 normal template-independent Oracle consultation', { time
   }
   const start = (input: Awaited<ReturnType<typeof setup>>['input'], submissionKey = 'start') => startTtrpgOpenConsultationDeskV1({ ...input, submissionKey, decision: 'start-this-consultation-and-sharing' })
   const ask = (input: Awaited<ReturnType<typeof setup>>['input'], submissionKey = 'oracle') => consultTtrpgOpenConsultationDeskV1({ ...input, submissionKey, oracleKey: 'oracle.yes', question: '码头会下雨吗？', likelihoodTierKey: 'even' })
+  it('MCP binds human consultation to one approved viewer, event and exact state', async () => {
+    const { f, input } = await setup()
+    saveTtrpgOpenPreviewEnabledV1(true)
+    try {
+      const owner = await resolveWorkspaceOwnership(f.scope.projectId)
+      const auth = { ...await prepareMcpGrant('workspace-author', f.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 50_000 }
+      const head = async () => {
+        const { baseSequence, baseStateHash } = await listMcpTtrpgOpenSeats(owner, f.sessionId)
+        return { sessionId: f.sessionId, viewerKey: input.viewerKey, role: 'player' as const, baseSequence, baseStateHash, requestKey: 'desk-' + baseSequence }
+      }
+      const original = await head()
+      const request = { ...original, panel: 'consultation' as const }
+      const before = await prepareMcpDesk(owner, request)
+      expect(JSON.parse(before.content!)).toMatchObject({ canStart: true })
+      expect(before.content).not.toContain('GM-SECRET-ORACLE')
+      await expect(prepareMcpDesk(owner, { ...request, role: 'host' })).rejects.toThrow()
+      for (const change of [{ kind: 'start-consultation' }, { kind: 'consult', oracleKey: 'oracle.yes', question: '码头会下雨吗？', likelihoodTierKey: 'even' },
+        { kind: 'close-consultation' }] as const) {
+        const command = { ...await head(), change }
+        const planned = await prepareMcpDesk(owner, command)
+        await expect(applyMcpDesk(owner, auth, command, { ...planned.review, name: 'another-seat' }, async () => {})).rejects.toThrow()
+        expect(await head()).toMatchObject({ baseSequence: command.baseSequence })
+        let proof: DeskProof | undefined
+        const saved = await applyMcpDesk(owner, auth, command, planned.review, async value => { proof = value })
+        expect(saved.result).toMatchObject({ action: change.kind, sequence: command.baseSequence + 1 })
+        expect(await recoverMcpDesk(owner, proof!)).toEqual(saved.result)
+        await expect(prepareMcpDesk(owner, request)).rejects.toThrow()
+      }
+      const after = await prepareMcpDesk(owner, { ...await head(), panel: 'consultation' })
+      expect(JSON.parse(after.content!).history).toHaveLength(1)
+    } finally { saveTtrpgOpenPreviewEnabledV1(false) }
+  })
+
   it('offers an ordinary consultation without dynamic templates, excludes GM tables and does not write during reads', async () => {
     const { f, input } = await setup(), before = await readProductRuntimeState(f.sessionId)
     expect(f.campaign.dynamicEntityTemplates).toEqual([])

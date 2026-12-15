@@ -1,3 +1,4 @@
+import { adaptationBriefTransactionTablesV1, inspectAdaptationFreshness } from '../adaptation/source-manifest'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { parseAndVerifyCreationReleaseManifestV1 } from '../creation-release/contracts'
 import { db } from '../db/schema'
@@ -12,7 +13,9 @@ function omitSystem<T extends Record<string, any>>(row: T): Record<string, any> 
   return structuredClone(portable)
 }
 
-export async function publishComicReleaseV1(input: { scope: WorkspaceScope; expectedAdaptationRevision: number; tier: ComicReleaseTierV1; label?: string }): Promise<CreationReleaseV1 & { id: number }> {
+type ComicReleaseInputV1 = { scope: WorkspaceScope; expectedAdaptationRevision: number; tier: ComicReleaseTierV1; label?: string }
+
+async function prepareComicRelease(input: ComicReleaseInputV1) {
   const scope = await resolveScope({ scope: input.scope })
   const [root, work, report] = await Promise.all([db.adaptationProjects.where('workId').equals(scope.workId).first(), db.works.get(scope.workId), inspectComicQualityV1(scope)])
   if (!root?.id || root.medium !== 'comic' || !work || root.projectId !== scope.projectId || root.worldId !== scope.worldId) throw new Error('[comic-release] 漫画改编不存在或越界')
@@ -48,15 +51,66 @@ export async function publishComicReleaseV1(input: { scope: WorkspaceScope; expe
   assertComicReleaseManifestV1(manifest, work.code, root.revision)
   const manifestJson = canonicalStringify(manifest); const contentHash = await hashCanonicalValue(manifest)
   const draftGuard = canonicalStringify({ rootRevision: root.revision, pages: pages.map(row => [row.stableKey, row.revision]), panels: panels.map(row => [row.stableKey, row.revision, row.selectedMediaAssetKey]), subjects: subjects.map(row => [row.stableKey, row.revision, row.selectedMediaAssetKey]), issues: issues.map(row => [row.stableKey, row.status, row.updatedAt]) })
-  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.works, db.creationReleases, db.creationReleaseAssets, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicReviewIssues, db.comicMediaAssets, db.mediaBlobObjects), async () => {
+  const version = (latest?.version ?? 0) + 1
+  const label = input.label?.trim() || `${work.title} ${input.tier === 'visual' ? '视觉版' : '分镜版'} v${version}`
+  return { scope, root, work, latest, version, label, key, manifest, manifestJson, contentHash, createdAt, draftGuard, frozenAssets, blobByAsset }
+}
+
+async function comicReleasePreviewHash(draft: Awaited<ReturnType<typeof prepareComicRelease>>) {
+  const { createdAt: _createdAt, verification, ...content } = draft.manifest
+  return hashCanonicalValue({ version: draft.version, label: draft.label, parentHash: draft.latest?.contentHash ?? null,
+    content, warnings: verification.warnings })
+}
+
+export async function previewComicReleaseV1(input: ComicReleaseInputV1) {
+  const draft = await prepareComicRelease(input)
+  if ((await inspectAdaptationFreshness(draft.root.id!)).status !== 'unchanged') throw new Error('[comic-release] 当前原作与冻结的来源不一致')
+  return { previewHash: await comicReleasePreviewHash(draft), version: draft.version, label: draft.label, tier: input.tier,
+    pageCount: draft.manifest.pages.length, sourceManifestHash: draft.root.activeSourceManifestHash,
+    warnings: draft.manifest.verification.warnings }
+}
+
+export async function publishComicReleaseV1(input: ComicReleaseInputV1 & {
+  expectedPreviewHash?: string
+  recordPublication?: (release: CreationReleaseV1 & { id: number }) => Promise<void>
+}): Promise<CreationReleaseV1 & { id: number }> {
+  const draft = await prepareComicRelease(input)
+  const { scope, root, work, latest, version, label, key, manifest, manifestJson, contentHash, createdAt, draftGuard, frozenAssets, blobByAsset } = draft
+  if (input.expectedPreviewHash !== undefined && (await comicReleasePreviewHash(draft) !== input.expectedPreviewHash
+    || (await inspectAdaptationFreshness(root.id!)).status !== 'unchanged')) throw new Error('[comic-release] 作者审核的版本预览或来源已变化')
+  return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.works, db.creationReleases, db.creationReleaseAssets, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicReviewIssues, db.comicMediaAssets, db.mediaBlobObjects,
+    ...(input.recordPublication ? [db.snapshots] : []),
+    ...(input.expectedPreviewHash !== undefined ? adaptationBriefTransactionTablesV1() : []),
+  ), async () => {
     const currentRoot = await db.adaptationProjects.get(root.id!); const currentPages = await db.comicPages.where('adaptationProjectId').equals(root.id!).sortBy('order'); const currentPanels = currentPages.length ? await db.comicPanels.where('pageId').anyOf(currentPages.map(row => row.id!)).toArray() : []; const currentSubjects = await db.comicVisualSubjects.where('adaptationProjectId').equals(root.id!).sortBy('stableKey'); const currentIssues = await db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals(key).sortBy('createdAt')
     const currentGuard = canonicalStringify({ rootRevision: currentRoot?.revision, pages: currentPages.map(row => [row.stableKey, row.revision]), panels: currentPanels.map(row => [row.stableKey, row.revision, row.selectedMediaAssetKey]), subjects: currentSubjects.map(row => [row.stableKey, row.revision, row.selectedMediaAssetKey]), issues: currentIssues.map(row => [row.stableKey, row.status, row.updatedAt]) })
     if (!currentRoot || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash || currentGuard !== draftGuard) throw new Error('[comic-release] 发布 CAS 失败：漫画产物已变化')
-    for (const asset of frozenAssets) { const current = await db.comicMediaAssets.get(asset.id!); const blob = await db.mediaBlobObjects.get(asset.blobObjectId); if (!current || current.disposition !== 'available' || current.stableKey !== asset.stableKey || !blob || blob.disposition !== 'available' || blob.contentHash !== blobByAsset.get(asset.stableKey)!.contentHash) throw new Error('[comic-release] 发布 CAS 失败：媒资或 Blob 已变化') }
-    const version = (latest?.version ?? 0) + 1; const row: CreationReleaseV1 = { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, productKind: 'comic', version, label: input.label?.trim() || `${work.title} ${input.tier === 'visual' ? '视觉版' : '分镜版'} v${version}`, parentReleaseId: latest?.id ?? null, sourceRevision: root.revision, manifestJson, contentHash, createdAt }
+    const currentWork = await db.works.get(work.id!)
+    if (!currentWork || currentWork.updatedAt !== work.updatedAt || canonicalStringify(currentWork) !== canonicalStringify(work)) {
+      throw new Error('[comic-release] 发布 CAS 失败：作品资料已变化')
+    }
+    const currentLatest = await db.creationReleases.where('[workId+productKind+version]')
+      .between([scope.workId, 'comic', 0], [scope.workId, 'comic', Number.MAX_SAFE_INTEGER]).last()
+    if (currentLatest?.id !== latest?.id || currentLatest?.contentHash !== latest?.contentHash) throw new Error('[comic-release] 发布 CAS 失败：版本链已推进')
+    if (input.expectedPreviewHash !== undefined && (await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') {
+      throw new Error('[comic-release] 发布 CAS 失败：原作已变化')
+    }
+    for (const asset of frozenAssets) {
+      const current = await db.comicMediaAssets.get(asset.id!)
+      const blob = await db.mediaBlobObjects.get(asset.blobObjectId)
+      if (!current || current.disposition !== 'available' || canonicalStringify(current) !== canonicalStringify(asset)
+        || !blob || blob.disposition !== 'available' || blob.contentHash !== blobByAsset.get(asset.stableKey)!.contentHash) {
+        throw new Error('[comic-release] 发布 CAS 失败：媒资或 Blob 已变化')
+      }
+    }
+    const row: CreationReleaseV1 = { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, productKind: 'comic',
+      version, label, parentReleaseId: latest?.id ?? null, sourceRevision: root.revision, manifestJson, contentHash, createdAt }
     const id = await db.creationReleases.add(row) as number
     if (input.tier === 'visual') { const pins: CreationReleaseAssetV1[] = frozenAssets.map(asset => stampNewRecord(scope, 'creationReleaseAssets', { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, releaseId: id, assetKey: asset.stableKey, role: asset.role, pageKey: manifest.assets.find(row => row.stableKey === asset.stableKey)?.pageKey as string | null, panelKey: manifest.assets.find(row => row.stableKey === asset.stableKey)?.panelKey as string | null, blobObjectId: asset.blobObjectId, contentHash: blobByAsset.get(asset.stableKey)!.contentHash, referenceAssetKeys: [...asset.referenceAssetKeys], createdAt }, { owner: 'work' }) as CreationReleaseAssetV1); await db.creationReleaseAssets.bulkAdd(pins) }
-    await db.adaptationProjects.update(root.id!, { status: 'complete', revision: root.revision + 1, updatedAt: createdAt }); await db.works.update(work.id!, { status: 'completed', updatedAt: createdAt }); return { ...row, id }
+    await db.adaptationProjects.update(root.id!, { status: 'complete', revision: root.revision + 1, updatedAt: createdAt }); await db.works.update(work.id!, { status: 'completed', updatedAt: createdAt })
+    const release = { ...row, id }
+    await input.recordPublication?.(release)
+    return release
   })
 }
 

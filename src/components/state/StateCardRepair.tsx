@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { StateCard } from '../../lib/types'
-import { parseFields } from '../../lib/types/state-card'
+import { parseFields, stateFieldsOriginalText } from '../../lib/types/state-card'
 import { CInput, CTextarea } from '../shared/CompositionInput'
 
 /** A damaged record is editable only through explicit, validated author repair. */
@@ -15,7 +15,7 @@ export default function StateCardRepair({ card, error, onSave }: {
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
   const [rawMode, setRawMode] = useState(false)
-  const originalText = typeof card.fields === 'string' ? card.fields : JSON.stringify(card.fields, null, 2) ?? ''
+  const originalText = stateFieldsOriginalText(card.fields)
 
   if (!editing && error === null) return null
 

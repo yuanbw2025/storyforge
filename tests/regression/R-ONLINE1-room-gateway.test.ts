@@ -254,6 +254,31 @@ describe("PLATFORM-1B · room HTTP gateway boundary", () => {
     ]);
   });
 
+  it('returns only accepted command evidence to the authenticated submitting seat', async () => {
+    const { room, gm } = await AuthoritativeOnlineRoomV1.create({ roomId: 'room.command-proof', releaseHash: 'a'.repeat(64),
+      gmDisplayName: '主持人', adapter: adapter() });
+    const invite = await room.issueInvite({ gmMemberId: gm.member.memberId, gmAuthToken: gm.authToken,
+      role: 'spectator', expiresAt: Date.now() + 60_000 });
+    const other = await room.join({ ...invite, displayName: '观战' });
+    const requestId = 'mcp.a73f672e-f261-4c79-a54d-004d09f68855';
+    const committed = await room.submit({ protocolVersion: 1, roomId: room.roomId, releaseHash: room.releaseHash,
+      requestId, memberId: gm.member.memberId, authToken: gm.authToken, actorKey: null,
+      expectedSequence: 0, kind: 'chat.message', payload: { text: '原请求内容' } });
+    const gateway = createOnlineRoomGatewayV1({ rooms: { load: async id => id === room.roomId ? room : null } });
+    const read = (memberId: string, authToken: string, id = requestId) => gateway({
+      method: 'POST', path: '/v1/rooms/commands/receipt', contentType: 'application/json',
+      body: { protocolVersion: 1, roomId: room.roomId, memberId, authToken, requestId: id },
+    });
+    expect(committed.event.privatePayload).toEqual({ secret: 'must-not-leak' });
+    const proof = await read(gm.member.memberId, gm.authToken);
+    expect(proof.status).toBe(200);
+    expect(proof.body).toEqual({ receipt: { requestId, acceptedSequence: 1, eventType: 'room.chat.message',
+      resultingStateHash: committed.event.resultingStateHash } });
+    expect((await read(other.member.memberId, other.authToken)).body).toEqual({ receipt: null });
+    expect((await read(gm.member.memberId, other.authToken)).status).toBe(401);
+    expect((await read(gm.member.memberId, gm.authToken, 'mcp.1b7cd802-c552-4597-8af8-3dbe8cb62f9c')).body).toEqual({ receipt: null });
+  });
+
   it("桥接成员列表与双确认主持移交，广播游标但不广播凭据", async () => {
     const created = await AuthoritativeOnlineRoomV1.create({
       roomId: "room.gateway-transfer",

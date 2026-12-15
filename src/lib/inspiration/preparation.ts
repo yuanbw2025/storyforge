@@ -1,6 +1,7 @@
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
 import type { ChatMessage } from '../types'
+import type { InspirationResultMode } from '../types/inspiration-workspace'
 import { parseStructuredOutputV1 } from '../agent/structured-output-pipeline'
 
 import { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_MODULES, type InspirationPreparationMode } from './preparation-contract'
@@ -26,6 +27,15 @@ export function inspirationDirectionIndexFromRequest(request: string): number | 
   if (!match) return undefined
   if (!/^[1-4]$/.test(match[1])) throw new Error('方向序号须为1—4的整数，请重新选择明确的比较方向。')
   return Number(match[1])
+}
+
+export function buildInspirationUserRequestV1(mode: InspirationResultMode, authorHint: string, directionIndex?: number): string {
+  return [
+    isInspirationPreparationMode(mode) ? `灵感准备任务=${mode}。基于所选素材生成准备候选。`
+      : `灵感反推模式=${mode}。基于作者选择的灵感碎片生成结构化灵感反推候选。`,
+    authorHint.trim() ? '作者补充要求：' + authorHint.trim() : '',
+    directionIndex != null ? `灵感方向选择=${directionIndex}。` : '',
+  ].filter(Boolean).join('\n')
 }
 export function parseInspirationPreparationDraft(raw: string, mode: InspirationPreparationMode): InspirationPreparationResult {
   return parseStructuredOutputV1({ raw, contract: { version: 1, schemaId: `inspiration-preparation-${mode}.v1`, target: 'inspirationWorkspaces.versions', root: 'object', maxChars: 40000, allowedRootFields: ['summary', 'authorMaterial', 'proposals', 'openQuestions'], requiredRootFields: ['summary', 'authorMaterial', 'proposals', 'openQuestions'] }, parse: value => {

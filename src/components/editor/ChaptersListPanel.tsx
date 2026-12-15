@@ -217,6 +217,8 @@ export default function ChaptersListPanel({ project, initialNodeId, onOpenDetail
 
   return (
     <PanelLayout
+      project={project}
+      layoutKind="chapters"
       mobileStack
       sidebar={sidebarContent}
       sidebarTitle="📖 章节"

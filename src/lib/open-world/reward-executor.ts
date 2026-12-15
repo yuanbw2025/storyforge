@@ -1,7 +1,7 @@
 import { db } from '../db/schema'
 import { readProductRuntimeState } from '../product/runtime-core'
 import type { TextOpenWorldFeedbackReceiptV1 } from '../types'
-import { commitTextOpenWorldOutcomeBatchV1 } from './events'
+import { commitTextOpenWorldOutcomeBatchV1, type TextOpenWorldOutcomeAuthorityV1 } from './events'
 import { resolveTextOpenWorldRandomEvidenceV1 } from './event-contract'
 import { createTextOpenWorldEffectCatalogV1 } from './effect-dsl'
 import { readTextOpenWorldFeedbackV1 } from './feedback'
@@ -22,7 +22,7 @@ export async function executeTextOpenWorldPendingRewardV1(input: {
   rewardKey: string
   sourceKind: 'quest' | 'combat' | 'exploration' | 'crafting' | 'system'
   sourceInstanceKey: string
-}): Promise<TextOpenWorldFeedbackReceiptV1> {
+}, authority?: TextOpenWorldOutcomeAuthorityV1): Promise<TextOpenWorldFeedbackReceiptV1> {
   const session = await db.productRuntimeSessions.get(input.sessionId)
   if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(session)
@@ -55,6 +55,6 @@ export async function executeTextOpenWorldPendingRewardV1(input: {
     sessionId: input.sessionId, commandId: input.commandId, ruleset: projection.ruleset,
     randomRequests: preparation.randomRequests, plan: resolved.effectPlan, receipt,
     outcome: 'success', reason: null, degradation: null,
-  })
+  }, authority)
   return readTextOpenWorldFeedbackV1({ sessionId: input.sessionId, commandId: input.commandId })
 }

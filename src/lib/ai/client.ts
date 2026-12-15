@@ -124,7 +124,7 @@ function usageEntry(
 }
 
 /** 可变容器，streamChat 写入 usage，调用方读取 */
-export interface StreamResult {
+export interface StreamResult extends Pick<ChatResult, 'beforeModelDispatch' | 'modelDispatchGuardCancelled' | 'requestLifecycle'> {
   usage?: TokenUsage
   finishReason?: string
   completion?: 'complete' | 'cancelled' | 'failed' | 'unknown'
@@ -416,6 +416,10 @@ export async function* streamChat(
     return
   }
   if (options && Object.keys(options).length) throw new Error('旧流式入口不能混入新的请求选项。')
+  if (result?.beforeModelDispatch) {
+    result.requestLifecycle = { phase: 'pre-dispatch', responseStatus: null }
+    delete result.modelDispatchGuardCancelled
+  }
   assertGenerationAvailable()
   const resolved = frozenResolution ?? resolveRequestConfig(config, meta)
   warnRouteFallback(resolved, meta)
@@ -458,12 +462,17 @@ export async function* streamChat(
     let response: Response | null = null
     const MAX_RETRIES = meta?.transportRetryPolicy === 'none' ? 0 : 2
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      if (result?.beforeModelDispatch) {
+        await assertModelDispatchGuardV1(result, signal)
+        result.requestLifecycle = { phase: 'request-dispatched', responseStatus: null }
+      }
       response = await fetch(req.url, {
         method: 'POST',
         headers: req.headers,
         body: req.body,
         signal,
       })
+      if (result?.beforeModelDispatch) result.requestLifecycle = { phase: 'response-observed', responseStatus: response.status }
 
       if (response.ok) break
 

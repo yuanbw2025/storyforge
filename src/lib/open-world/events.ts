@@ -1,5 +1,6 @@
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
+import { scopeTransactionTables } from '../workspace/scope'
 import { assertTextOpenWorldRuntimeNewWorkV1 } from './source-admission'
 import { canonicalProductProductionJsonV2 } from '../product-production/hash'
 import {
@@ -11,6 +12,7 @@ import {
 } from '../product/runtime-core'
 import type {
   ProductRuntimeEvent,
+  ProductRuntimeSession,
   TextOpenWorldEffectPlanV1,
   TextOpenWorldEffectReceiptV1,
   TextOpenWorldCommandOutcomeV1,
@@ -61,6 +63,14 @@ function priorReceipt(input: {
   }
 }
 
+export interface TextOpenWorldOutcomeAuthorityV1 {
+  requestFingerprint: string
+  expectedHeadSequence: number
+  expectedHeadHash: string
+  assertMaySettle: (session: ProductRuntimeSession, transaction?: Transaction) => Promise<void>
+  signal?: AbortSignal
+}
+
 /**
  * Appends the deterministic outcome of an already accepted command as one
  * atomic event batch. Random draws are derived from the frozen Session seed;
@@ -76,22 +86,23 @@ export async function commitTextOpenWorldOutcomeBatchV1(input: {
   outcome: TextOpenWorldCommandOutcomeV1
   degradation: TextOpenWorldDegradationV1 | null
   reason: TextOpenWorldOutcomeReasonV1 | null
-}): Promise<TextOpenWorldOutcomeBatchReceiptV1> {
+}, authority?: TextOpenWorldOutcomeAuthorityV1): Promise<TextOpenWorldOutcomeBatchReceiptV1> {
   if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail('sessionId无效')
   if (!Array.isArray(input.randomRequests) || input.randomRequests.length > 128) fail('randomRequests最多128项')
   const randomRequests = input.randomRequests.map((request, index) => parseTextOpenWorldRandomRequestV1(request, `randomRequests[${index}]`))
   const previewSession = await db.productRuntimeSessions.get(input.sessionId)
   if (!previewSession || previewSession.kind !== 'text-open-world') fail('文字开放世界Session不存在')
   const binding = await verifyTextOpenWorldVNextSessionBindingV1(previewSession)
-  return db.transaction('rw', [
+  const tables = [
     db.productRuntimeSessions,
     db.productRuntimeEvents,
     db.productReleases,
     db.productBuilds,
     db.productProductions,
     db.productProductionBriefs,
-  ],
-    async () => {
+  ]
+  return db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables,
+    async transaction => {
     const session = await db.productRuntimeSessions.get(input.sessionId)
     if (!session || session.kind !== 'text-open-world') fail('文字开放世界Session不存在')
     const events = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).sortBy('sequence')
@@ -104,6 +115,7 @@ export async function commitTextOpenWorldOutcomeBatchV1(input: {
     if (!commandEvent || commandEvent.type !== 'text-open-world.command.committed') fail('对应命令尚未提交')
     const command = parseTextOpenWorldCommandEventPayloadV1(payload(commandEvent))
     if (command.envelope.commandId !== input.commandId) fail('命令索引与payload不一致')
+    if (authority && command.requestFingerprint !== authority.requestFingerprint) fail('已核对的原命令回执已变化')
     const outcomeFingerprint = await createTextOpenWorldOutcomeFingerprintV1({
       commandId: input.commandId, commandSequence: commandEvent.sequence, ruleset: input.ruleset,
       randomRequests, plan: input.plan, receipt: input.receipt, outcome: input.outcome, reason: input.reason, degradation: input.degradation,
@@ -152,6 +164,11 @@ export async function commitTextOpenWorldOutcomeBatchV1(input: {
     // while the pure replay runs outside its Dexie zone.
     let currentState = await Dexie.waitFor(Dexie.ignoreTransaction(() =>
       replayProductRuntimeEventsVerifiedAsyncV1(JSON.parse(session.initialStateJson), events)))
+    if (authority) {
+      if (currentState.lastSequence !== authority.expectedHeadSequence ||
+        await hashProductRuntimeStateV1(currentState) !== authority.expectedHeadHash) fail('已核对的待结算命令或存档头已变化')
+      await authority.assertMaySettle(session, transaction)
+    }
     let sequence = projection.lastSequence
     assertTextOpenWorldVNextProjectionBindingV1(currentState.textOpenWorld, binding)
     if (currentState.textOpenWorld) {
@@ -187,16 +204,25 @@ export async function commitTextOpenWorldOutcomeBatchV1(input: {
     }
     currentState = applyProductRuntimeEvent(currentState, effectEvent); appended.push(effectEvent)
     await replayTextOpenWorldEventProtocolV1([...events, ...appended], session.seed)
-    for (const event of appended) event.id = await db.productRuntimeEvents.add(event) as number
     const stateJson = JSON.stringify(currentState)
     const stateHash = await hashProductRuntimeStateV1(currentState)
-    await updateProductRuntimeSessionHeadV1({
-      sessionId: input.sessionId,
-      sequence,
-      stateJson,
-      stateHash,
-      updatedAt: now,
-    })
-    return priorReceipt({ commandId: input.commandId, commandSequence: commandEvent.sequence, outcomeFingerprint, events: [...events, ...appended], replayed: false })
+    const abort = () => transaction.abort()
+    authority?.signal?.addEventListener('abort', abort, { once: true })
+    try {
+      await authority?.assertMaySettle(session, transaction)
+      const runtimeEvents = transaction.table<ProductRuntimeEvent, number>(db.productRuntimeEvents.name)
+      for (const event of appended) event.id = await runtimeEvents.add(event)
+      await updateProductRuntimeSessionHeadV1({
+        sessionId: input.sessionId,
+        sequence,
+        stateJson,
+        stateHash,
+        updatedAt: now,
+      })
+      await authority?.assertMaySettle(session, transaction)
+      return priorReceipt({ commandId: input.commandId, commandSequence: commandEvent.sequence, outcomeFingerprint, events: [...events, ...appended], replayed: false })
+    } finally {
+      authority?.signal?.removeEventListener('abort', abort)
+    }
   })
 }

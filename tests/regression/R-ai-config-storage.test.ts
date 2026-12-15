@@ -21,6 +21,199 @@ afterEach(() => {
 })
 
 describe('R-AI-CONFIG · API Key 存储策略', () => {
+  it('MCP only changes confirmed native model preferences and returns a redacted view', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { changeMcpModelSettings, describeMcpModelSettings, previewMcpModelSettings } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const key = 'fixture-key-only-in-this-browser'
+    const endpoint = 'https://fixture-private-model.example.invalid/v1'
+    store.getState().setConfig({ provider: 'custom', model: 'test-model', apiKey: key, baseUrl: endpoint })
+    const presetId = store.getState().saveAsPreset('沙盒连接')
+    store.getState().setTaskRoute('creation', presetId)
+    store.getState().setWorkCoverPresetId(presetId)
+    const controller = new AbortController()
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: controller.signal, expiresAt: Date.now() + 20_000 }
+    const view = await describeMcpModelSettings(auth)
+    expect(view.presets).toEqual([{ id: presetId, name: '沙盒连接', provider: 'custom', model: 'test-model', credentialConfigured: true }])
+    const { revision, ...publicView } = view
+    expect(JSON.stringify(publicView)).not.toContain(key)
+    expect(JSON.stringify(publicView)).not.toContain(endpoint)
+    expect(revision).toMatch(/^[a-f0-9]{64}$/)
+    await expect(describeMcpModelSettings({ ...auth, capability: 'library' })).rejects.toMatchObject({ state: 'not_available' })
+    const change = { kind: 'preset-delete', presetId } as const
+    expect(await previewMcpModelSettings(auth, { requestKey: 'model-fixture', expectedRevision: revision, change }))
+      .toMatchObject({ affectedRoutes: ['creation'], affectsCover: true })
+    store.getState().setConfig({ apiKey: 'rotated-fixture-key' })
+    await expect(changeMcpModelSettings(auth, { requestKey: 'stale-model', expectedRevision: revision, change }))
+      .rejects.toMatchObject({ state: 'conflict' })
+    const latest = await describeMcpModelSettings(auth)
+    const committed = await changeMcpModelSettings(auth, { requestKey: 'model-fixture', expectedRevision: latest.revision, change })
+    expect(committed).toMatchObject({ presets: [], coverPresetId: null, taskRoutes: expect.arrayContaining([{ taskKind: 'creation', presetId: null }]) })
+    expect(store.getState().config.apiKey).toBe('rotated-fixture-key')
+    expect(localStorage.getItem('storyforge-work-cover-preset-v1')).toBeNull()
+  })
+
+  it('MCP reads the native retirement plan only for the configured official model', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings } = await import('../../src/lib/storyforge-mcp/model-settings')
+    const { getModelRetirementPlan } = await import('../../src/lib/ai/provider-model-lifecycle')
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const apiKey = 'synthetic-not-a-provider-credential'
+    store.getState().setConfig({ ...PROVIDER_PRESETS.qwen, provider: 'qwen', model: 'qwen-max', apiKey })
+    const official = store.getState().config
+    const plan = getModelRetirementPlan(official)
+    expect(plan).toBeDefined()
+    expect((await describeMcpModelSettings(auth)).modelLifecycle).toEqual({ retirement: null, retirementPlan: plan })
+    expect(store.getState().config).toEqual(official)
+
+    const privateEndpoint = 'https://private-fixture.invalid/compatible-mode/v1'
+    store.getState().setConfig({ baseUrl: privateEndpoint })
+    const privateConfig = store.getState().config
+    const view = await describeMcpModelSettings(auth)
+    expect(view.modelLifecycle).toEqual({ retirement: null, retirementPlan: null })
+    expect(JSON.stringify(view)).not.toContain(apiKey)
+    expect(JSON.stringify(view)).not.toContain(privateEndpoint)
+    expect(store.getState().config).toEqual(privateConfig)
+  })
+
+  it('MCP uses the native fixed connection probe and reports an unknown dispatched result without replay', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings, previewMcpModelConnection, testMcpModelConnection } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { getLogs } = await import('../../src/lib/ai/logger')
+    const origin = 'https://native-probe.example.invalid'
+    const privateKey = 'fixture-private-test-key'
+    store.getState().setConfig({ provider: 'custom', model: 'fixture-model', baseUrl: origin + '/v1', apiKey: privateKey })
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const input = { requestKey: 'fixture-short-probe', expectedRevision: revision }
+    const preview = await previewMcpModelConnection(auth, input)
+    expect(preview).toMatchObject({ destination: origin, prompt: '请回复"连接成功"' })
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '连接成功' } }] }))
+      .mockRejectedValueOnce(new TypeError('NetworkError after dispatch'))
+    vi.stubGlobal('fetch', fetcher)
+    expect(fetcher).toHaveBeenCalledTimes(0)
+    const successful = await testMcpModelConnection(auth, input)
+    expect(successful).toMatchObject({ state: 'completed', result: { outcome: 'short-response-confirmed', statusCode: 200 } })
+    expect(getLogs().find(log => log.id === successful.result.logId)).toMatchObject({ type: 'test', status: 'success' })
+    const [url, request] = fetcher.mock.calls[0]!
+    expect(url).toBe(origin + '/v1/chat/completions')
+    expect(request?.redirect).toBe('error')
+    expect(JSON.parse(String(request?.body))).toMatchObject({ model: 'fixture-model', messages: [{ role: 'user', content: preview.prompt }] })
+    const unknown = await testMcpModelConnection(auth, { ...input, requestKey: 'fixture-dispatched-probe' })
+    expect(unknown).toMatchObject({ state: 'needs_verification', result: { outcome: 'unknown' } })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(JSON.stringify([successful, unknown])).not.toContain(privateKey)
+    expect(JSON.stringify([successful, unknown])).not.toContain(origin)
+  })
+
+  it('MCP reads real native provider metadata and local usage with only scoped disclosures', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings, readMcpModelUsage, refreshMcpModelMetadata } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { db } = await import('../../src/lib/db/schema')
+    const origin = 'https://native-metadata.example.invalid'
+    const privateKey = 'fixture-metadata-key'
+    store.getState().setConfig({ provider: 'custom', model: 'one-model', baseUrl: origin + '/v1', apiKey: privateKey })
+    const fixture = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ data: [{ id: 'one-model' }, { id: 'two-model' }, { id: privateKey }] }))
+      .mockResolvedValueOnce(Response.json({ models: [{
+        key: 'one-model', type: 'llm', loaded_instances: [{ config: { context_length: 16384 } }],
+      }] }))
+    vi.stubGlobal('fetch', fixture)
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const list = await refreshMcpModelMetadata(auth, { requestKey: 'fixture-native-list', expectedRevision: revision, metadata: { kind: 'models' } })
+    expect(list).toEqual({ state: 'completed', result: { models: ['one-model', 'two-model'], nextOffset: null, total: 2 } })
+    const capacity = await refreshMcpModelMetadata(auth, { requestKey: 'fixture-native-capacity', expectedRevision: revision, metadata: { kind: 'capacity' } })
+    expect(capacity).toMatchObject({ state: 'completed', result: { capacity: { totalWindow: 16384, confidence: 'service', outputLimitSource: 'policy' } } })
+    expect(fixture.mock.calls.map(([url, request]) => [url, request?.redirect]))
+      .toEqual([[origin + '/v1/models', 'error'], [origin + '/api/v1/models', 'error']])
+    expect(JSON.stringify([list, capacity])).not.toContain(origin)
+
+    await db.open()
+    const now = Date.now()
+    const usage = { provider: 'custom' as const, model: 'one-model', inputTokens: 10, outputTokens: 4, taskKind: null, category: 'test' }
+    const rows = await db.aiUsageLog.bulkAdd([
+      { ...usage, timestamp: now - 3000, costUsd: 1 },
+      { ...usage, timestamp: now, costUsd: 0.2 },
+      { ...usage, timestamp: now + 1, costUsd: null },
+    ], { allKeys: true })
+    try {
+      expect(await readMcpModelUsage(auth, { since: now })).toMatchObject({ calls: 2, inputTokens: 20, outputTokens: 8, estimatedUsd: 0.2, unpricedCalls: 1 })
+    } finally {
+      await db.aiUsageLog.bulkDelete(rows)
+      db.close()
+    }
+  })
+
+  it('MCP keeps author-entered connection credentials inside the existing browser store', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { describeMcpModelSettings, editMcpModelConnection, previewMcpModelConnectionEdit } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { parseMcpTool } = await import('../../scripts/storyforge-mcp/catalog.mjs')
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const request = { requestKey: 'fixture-native-connection', expectedRevision: revision, connection: 'chat' as const }
+    const secret = 'fixture-author-only-secret'
+    const baseUrl = 'https://author-only.example.invalid/v1'
+    const draft = { provider: 'custom' as const, model: 'author-model', baseUrl, credential: 'replace' as const, apiKey: secret }
+    expect(parseMcpTool('device-model-config', 'storyforge_device_model_connection_edit', { ...request, apiKey: secret }).ok).toBe(false)
+    const preview = await previewMcpModelConnectionEdit(auth, request)
+    expect(preview.providers).toContain('custom')
+    expect(preview.initial).not.toHaveProperty('apiKey')
+    const confirmed = await editMcpModelConnection(auth, request, draft)
+    expect(confirmed).toMatchObject({ connection: 'chat', model: { model: 'author-model', credentialConfigured: true } })
+    expect(JSON.stringify(confirmed)).not.toContain(secret)
+    expect(JSON.stringify(confirmed)).not.toContain(baseUrl)
+    expect(store.getState().config.apiKey).toBe(secret)
+    expect(JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}').apiKey).toBe('')
+    await editMcpModelConnection(auth, { ...request, expectedRevision: confirmed.revision, requestKey: 'fixture-other-origin' },
+      { ...draft, baseUrl: 'https://other-origin.example.invalid/v1', credential: 'keep', apiKey: '' })
+    expect(store.getState().config.apiKey).toBe('')
+  })
+
+  it('MCP exposes a Codex connection state while keeping the author login URL local', async () => {
+    const store = await freshStore()
+    const { prepareMcpGrant } = await import('../../src/lib/storyforge-mcp/authorization')
+    const { controlMcpCodexConnection, describeMcpModelSettings, readMcpCodexStatus, refreshMcpModelMetadata } =
+      await import('../../src/lib/storyforge-mcp/model-settings')
+    const { readLocalCodexHandoff } = await import('../../src/lib/ai/codex-connection')
+    store.getState().switchProvider('codex')
+    vi.stubGlobal('location', new URL('http://localhost:1111/storyforge/'))
+    const url = 'https://auth.openai.com/authorize?state=fixture-secret'
+    const head = 'a'.repeat(64)
+    const fixture = vi.fn<typeof fetch>(async path => {
+      if (String(path).endsWith('/status')) return Response.json({ state: 'login-required', label: 'fixture-account' })
+      if (String(path).endsWith('/connection')) return Response.json({ activeRequestCount: 0, revision: head })
+      if (String(path).endsWith('/login')) return Response.json({ url })
+      if (String(path).endsWith('/models')) return Response.json({ models: [{ id: 'fixture-codex' }] })
+      if (String(path).endsWith('/disconnect')) return Response.json({ disconnected: true })
+      throw new Error('unexpected path')
+    })
+    vi.stubGlobal('fetch', fixture)
+    const auth = { ...await prepareMcpGrant('device-model-config'), signal: new AbortController().signal, expiresAt: Date.now() + 20_000 }
+    const { revision } = await describeMcpModelSettings(auth)
+    const expectedRevision = revision
+    expect(await readMcpCodexStatus(auth)).toEqual({ state: 'login-required', activeRequestCount: 0, connectionRevision: head })
+    const login = await controlMcpCodexConnection(auth, { requestKey: 'fixture-login', expectedRevision, action: { kind: 'login' } })
+    expect(login).toEqual({ state: 'completed', result: { action: 'login', nativeAuthorLinkReady: true } })
+    expect(readLocalCodexHandoff()).toEqual({ kind: 'login-ready', url })
+    const models = await refreshMcpModelMetadata(auth, { requestKey: 'fixture-codex-models', expectedRevision, metadata: { kind: 'models' } })
+    expect(models).toEqual({ state: 'completed', result: { models: ['fixture-codex'], total: 1, nextOffset: null } })
+    const disconnected = await controlMcpCodexConnection(auth, { requestKey: 'fixture-disconnect', expectedRevision,
+      action: { kind: 'disconnect', connectionRevision: head } })
+    expect(disconnected).toEqual({ state: 'committed', result: { action: 'disconnect', disconnected: true } })
+    expect(readLocalCodexHandoff()).toEqual({ kind: 'disconnected' })
+    expect(fixture.mock.calls.filter(([path]) => String(path).endsWith('/disconnect'))).toHaveLength(1)
+  })
+
   it('默认只把 API Key 存入 sessionStorage,localStorage 配置不落 key', async () => {
     const useAIConfigStore = await freshStore()
     useAIConfigStore.getState().setConfig({ apiKey: 'sk-session' })

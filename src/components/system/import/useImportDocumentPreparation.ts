@@ -5,6 +5,7 @@ import type { DocxStructureV1 } from '../../../lib/import/docx-structure'
 import { publishCsvGridViewV1 } from './ImportDocOverview'
 import { chunkDocument, type ChunkPlan } from '../../../lib/import/chunker'
 import { detectVolumeStructure, type VolumeDetectResult } from '../../../lib/import/volume-detector'
+import { createPastedImportFileV1 } from '../../../lib/import/pasted-text-source'
 
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1, type ImportBlobTextSourceV1 } from '../../../lib/import/blob-text-source'
 
@@ -12,7 +13,14 @@ const DEFAULT_CHUNK_SIZE = 50000
 
 /** 032-L1-a：准备阶段遇到"没有可复制文本"时的显式状态。
  * 只拦截进入分块/候选/adopt，不改抽取文本、不改上限、不碰原件存档路径。 */
-export interface TextLayerBlockedV1 { filename: string; sizeBytes: number; pageCount?: number; status: ExtractResult['status']; warnings: ExtractResult['warnings'] }
+export interface TextLayerBlockedV1 {
+  filename: string
+  sizeBytes: number
+  pageCount?: number
+  sheetCount?: number
+  status: 'empty'
+  warnings: ExtractResult['warnings']
+}
 
 export default function useImportDocumentPreparation() {
   const [blobTextSource, setBlobTextSource] = useState<ImportBlobTextSourceV1 | null>(null)
@@ -77,9 +85,10 @@ export default function useImportDocumentPreparation() {
       const result = await extractTextFromFile(file, { signal: controller.signal, includeDocxStructure: true })
       if (request !== sourceReadSequence.current) return
       if (result.status === 'empty') {
-        // 不进入分块/候选/adopt，也不清掉已选文件：原件仍可由既有 saveBlob 路径存档。
-        setTextLayerBlocked({ filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status, warnings: result.warnings })
-        setFileError(textLayerReportLineV1({ filename: file.name, sizeBytes: file.size, pageCount: result.pageCount, status: result.status }))
+        const blocked = { filename: file.name, sizeBytes: file.size, pageCount: result.pageCount,
+          sheetCount: result.sheetCount, status: result.status, warnings: result.warnings }
+        setTextLayerBlocked(blocked)
+        setFileError(textLayerReportLineV1({ ...blocked, archived: false }))
         setCsvGrid(null)
         publishCsvGridViewV1(null)
         setRawText('')
@@ -132,11 +141,11 @@ export default function useImportDocumentPreparation() {
     const startChar = index * size, endChar = Math.min(totalChars, startChar + size)
     return { index, startChar, endChar, charCount: endChar - startChar, label: `预计区段 ${index + 1}`, text: '' }
   }) : chunkDocument(rawText, { targetChars: size })
-  const prepareConfirmation = () => {
+  const prepareConfirmation = (structure = blobTextSource ? null : detectVolumeStructure(rawText)) => {
     // 没有可复制文本时，作者手动补文字前不允许进入确认/解析。
     if (textLayerBlocked || !hasSourceText) return
     setPlans(automaticChunking ? preview() : manualPreview(chunkSize))
-    setVolumeDetect(blobTextSource ? null : detectVolumeStructure(rawText))
+    setVolumeDetect(structure)
     setShowConfirm(true)
   }
 
@@ -150,10 +159,11 @@ export default function useImportDocumentPreparation() {
     if (hasSourceText) setPlans(automatic ? preview() : manualPreview(chunkSize))
   }
 
-  const sourceBlob = () => ({
-    blob: lastUploadedFile.current ?? new Blob([rawText], { type: 'text/plain;charset=utf-8' }),
-    filename: lastUploadedFile.current?.name || filename || '粘贴内容.txt',
-  })
+  const sourceBlob = () => {
+    const uploaded = lastUploadedFile.current
+    const blob = uploaded ?? createPastedImportFileV1(rawText)
+    return { blob, filename: blob.name, sourceInput: uploaded ? undefined : 'pasted-text' as const }
+  }
 
   const previewPlans = useMemo(() => {
     if (blobTextSource || automaticChunking || !rawText.trim()) return null

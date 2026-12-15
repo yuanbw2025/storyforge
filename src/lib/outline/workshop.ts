@@ -428,39 +428,39 @@ export function evaluateWorkshopQuality(input: {
 }
 
 type WorkshopAI = Pick<UseAIStreamReturn, 'start'>
+type WorkshopDispatch = readonly [
+  resolution: NonNullable<Parameters<WorkshopAI['start']>[3]>,
+  result: NonNullable<Parameters<WorkshopAI['start']>[4]>,
+]
+
+export function outlineWorkshopModelCategory(stage: OutlineWorkshopStage) {
+  return stage === 'quality' ? 'review.outline-workshop' : `outline.workshop.${stage}` as const
+}
 
 export function createOutlineWorkshopNode(input: {
   stage: OutlineWorkshopStage
   projectId: number
   chapterIdentity: number
   ai: WorkshopAI
+  prepareDispatch?: () => WorkshopDispatch
   qualityGate?: (output: string) => GenerationGateResult
 }): GenerationNode<OutlineWorkshopNodeInput, string> {
-  const { stage, projectId, chapterIdentity, ai, qualityGate } = input
+  const { stage, projectId, chapterIdentity, ai, prepareDispatch, qualityGate } = input
   const run = (messages: ChatMessage[]) => {
-    if (stage === 'scan') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.scan', category: 'outline.workshop.scan', projectId,
-      })
+    const [resolution, result] = prepareDispatch?.() ?? []
+    const meta = { projectId, ...(prepareDispatch && { transportRetryPolicy: 'none' as const }) }
+    switch (stage) {
+      case 'scan':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.scan', category: 'outline.workshop.scan' }, resolution, result)
+      case 'motivation':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.motivation', category: 'outline.workshop.motivation' }, resolution, result)
+      case 'collision':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.collision', category: 'outline.workshop.collision' }, resolution, result)
+      case 'quality':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.quality', category: 'review.outline-workshop' }, resolution, result)
+      case 'scenes':
+        return ai.start(messages, undefined, { ...meta, formalEntryId: 'outline.workshop.scenes', category: 'outline.workshop.scenes' }, resolution, result)
     }
-    if (stage === 'motivation') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.motivation', category: 'outline.workshop.motivation', projectId,
-      })
-    }
-    if (stage === 'collision') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.collision', category: 'outline.workshop.collision', projectId,
-      })
-    }
-    if (stage === 'quality') {
-      return ai.start(messages, undefined, {
-        formalEntryId: 'outline.workshop.quality', category: 'review.outline-workshop', projectId,
-      })
-    }
-    return ai.start(messages, undefined, {
-      formalEntryId: 'outline.workshop.scenes', category: 'outline.workshop.scenes', projectId,
-    })
   }
   return {
     id: `outline.workshop.${stage}:${chapterIdentity}`,

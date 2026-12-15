@@ -3,7 +3,7 @@
  */
 import { create } from 'zustand'
 import { db } from '../lib/db/schema'
-import type { ImportantLocation } from '../lib/types'
+import type { ImportantLocation, WorkspaceScope } from '../lib/types'
 import { readLocationTagsV1 } from '../lib/types/location'
 import { clearImportantLocationReferences } from '../lib/location/lifecycle'
 import { transactionTablesForReferences } from '../lib/registry/lifecycle'
@@ -14,14 +14,20 @@ import { assertRecordInScope, readOwnedRows, resolveScopeLike, scopeTransactionT
 
 export type { LocationTreeNode } from '../lib/location/hierarchy'
 
+export interface LocationWriteAuthority {
+  scope: WorkspaceScope
+  assertCurrent: () => Promise<void>
+  record: (result: { locationId: number; removedLocationIds: number[] }) => Promise<void>
+}
+
 interface LocationStore {
   locations: ImportantLocation[]
   loading: boolean
 
   loadAll: (scope: WorkspaceScopeLike) => Promise<void>
-  addLocation: (data: Omit<ImportantLocation, 'id' | 'createdAt' | 'updatedAt'>) => Promise<number>
-  updateLocation: (id: number, patch: Partial<ImportantLocation>, options?: { expectedTags: unknown }) => Promise<void>
-  deleteLocation: (id: number) => Promise<void>
+  addLocation: (data: Omit<ImportantLocation, 'id' | 'createdAt' | 'updatedAt'>, options?: { authority: LocationWriteAuthority }) => Promise<number>
+  updateLocation: (id: number, patch: Partial<ImportantLocation>, options?: { expectedTags: unknown } | { authority: LocationWriteAuthority }) => Promise<void>
+  deleteLocation: (id: number, options?: { authority: LocationWriteAuthority }) => Promise<void>
   /** 移动地点到新父节点 */
   moveLocation: (id: number, newParentId: number | null) => Promise<void>
   /** 构建树形结构 */
@@ -39,18 +45,22 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
     set({ locations, loading: false })
   },
 
-  addLocation: async (data) => {
+  addLocation: async (data, options) => {
     const capturedData = { ...data }
     readLocationTagsV1(capturedData.tags)
     const now = Date.now()
-    const scope = await resolveScopeLike(capturedData.projectId)
-    const newRow = await db.transaction('rw', scopeTransactionTables(db.importantLocations), async () => {
+    const authority = options?.authority
+    const scope = await resolveScopeLike(authority?.scope ?? capturedData.projectId)
+    const tables = scopeTransactionTables(db.importantLocations, ...(authority ? [db.snapshots] : []))
+    const newRow = await db.transaction('rw', tables, async () => {
       await resolveScopeLike(scope)
+      await authority?.assertCurrent()
       await assertRegisteredTreeParentV1({ spec: REGISTRY_BY_NAME.get('importantLocations')!, scope, parentId: capturedData.parentId })
       const row = stampNewRecord(scope, 'importantLocations', {
         ...capturedData, createdAt: now, updatedAt: now,
       } as ImportantLocation, { owner: 'world' }) as ImportantLocation
       const id = await db.importantLocations.add(row) as number
+      await authority?.record({ locationId: id, removedLocationIds: [] })
       return { ...row, id }
     })
     // 局部 set：不触发 loading 闪烁，避免编辑中的 input 失焦
@@ -61,22 +71,26 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
   updateLocation: async (id, patch, options) => {
     const capturedPatch = { ...patch }
     if (Object.prototype.hasOwnProperty.call(capturedPatch, 'tags')) readLocationTagsV1(capturedPatch.tags)
-    const expectedTags = options ? JSON.stringify(options.expectedTags) : undefined
+    const repair = options && 'expectedTags' in options ? options : undefined
+    const authority = options && 'authority' in options ? options.authority : undefined
+    const expectedTags = repair ? JSON.stringify(repair.expectedTags) : undefined
     const now = Date.now()
     const existing = await db.importantLocations.get(id)
     if (!existing) {
-      if (options) throw new Error('地点已删除，原标签修复输入已保留。')
+      if (repair) throw new Error('地点已删除，原标签修复输入已保留。')
       return
     }
-    const scope = await resolveScopeLike(existing.projectId)
-    const nextRow = await db.transaction('rw', scopeTransactionTables(db.importantLocations), async () => {
+    const scope = await resolveScopeLike(authority?.scope ?? existing.projectId)
+    const tables = scopeTransactionTables(db.importantLocations, ...(authority ? [db.snapshots] : []))
+    const nextRow = await db.transaction('rw', tables, async () => {
       await resolveScopeLike(scope)
+      await authority?.assertCurrent()
       const current = await db.importantLocations.get(id)
       if (!current || !await assertRecordInScope(scope, 'importantLocations', current, { owner: 'world' })) {
-        if (options) throw new Error('地点已删除或归属改变，原标签修复输入已保留。')
+        if (repair) throw new Error('地点已删除或归属改变，原标签修复输入已保留。')
         return null
       }
-      if (options && JSON.stringify(current.tags) !== expectedTags) throw new Error('地点标签已被其它页面修改，修复输入已保留，请重新核对。')
+      if (repair && JSON.stringify(current.tags) !== expectedTags) throw new Error('地点标签已被其它页面修改，修复输入已保留，请重新核对。')
       const next = { ...current, ...capturedPatch, updatedAt: now }
       if ((capturedPatch.id != null && capturedPatch.id !== id)
         || !await assertRecordInScope(scope, 'importantLocations', next, { owner: 'world' })) {
@@ -86,6 +100,7 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
         await assertRegisteredTreeParentV1({ spec: REGISTRY_BY_NAME.get('importantLocations')!, scope, recordId: id, parentId: capturedPatch.parentId })
       }
       await db.importantLocations.update(id, { ...capturedPatch, updatedAt: now })
+      await authority?.record({ locationId: id, removedLocationIds: [] })
       return next
     })
     if (!nextRow) return
@@ -99,21 +114,24 @@ export const useLocationStore = create<LocationStore>((set, get) => ({
     set({ locations: next })
   },
 
-  deleteLocation: async (id) => {
+  deleteLocation: async (id, options) => {
     const loc = await db.importantLocations.get(id)
     if (!loc) return
-    const scope = await resolveScopeLike(loc.projectId)
+    const authority = options?.authority
+    const scope = await resolveScopeLike(authority?.scope ?? loc.projectId)
     const toDelete = await db.transaction(
       'rw',
-      scopeTransactionTables(...transactionTablesForReferences('importantLocations')),
+      scopeTransactionTables(...transactionTablesForReferences('importantLocations'), ...(authority ? [db.snapshots] : [])),
       async () => {
         await resolveScopeLike(scope)
+        await authority?.assertCurrent()
         const current = await db.importantLocations.get(id)
         if (!current || !await assertRecordInScope(scope, 'importantLocations', current, { owner: 'world' })) return null
         const all = await readOwnedRows<ImportantLocation>(scope, 'importantLocations', { owner: 'world' })
         const selected = collectLocationSubtreeV1(all, id)
         await clearImportantLocationReferences(scope.projectId, selected)
         await db.importantLocations.bulkDelete([...selected])
+        await authority?.record({ locationId: id, removedLocationIds: [...selected] })
         return selected
       },
     )

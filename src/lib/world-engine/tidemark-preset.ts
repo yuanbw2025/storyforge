@@ -1,7 +1,8 @@
+import { BUILTIN_WORKSPACE_UIDS } from '../workspace/builtin-identity'
 import { createAuthoredWorldPreset } from './authored-preset'
 
 export const createTidemarkWorldPreset = () => createAuthoredWorldPreset({
-  workspaceUid: 'WS-8d0fd100-b1e1-4ac7-9055-746964656d61',
+  workspaceUid: BUILTIN_WORKSPACE_UIDS.tidemark,
   workspace: { name: '潮痕 · 内置游戏', description: '白礁镇的潮汐、记忆与守灯人。', genres: ['fantasy'], status: 'drafting', targetWordCount: 30000, enableMultiWorld: false },
   world: {
     worldStructure: '白礁镇是一座依靠白昼灯塔抵御暴潮的岛镇。潮水能保存情绪强烈的记忆，却不能复活逝者。',

@@ -10,11 +10,11 @@ export async function mockAccountService(context) {
   }))
 }
 /** @param {import('@playwright/test').Page} page */
-export async function signInTestAccount(page) {
+export async function signInTestAccount(page, base = 'http://localhost:17831/storyforge/') {
   await mockAccountService(page.context())
   // Native runners can start in English; the downstream smoke uses Chinese labels.
   await page.evaluate(() => localStorage.setItem('sf_lang', 'zh-CN'))
-  await page.goto('http://localhost:17831/storyforge/home/settings')
+  await page.goto(new URL('home/settings', base).href)
   const heading = page.getByRole('heading', { name: '邮箱登录，开始创作' })
   await expect(heading.or(page.getByRole('region', { name: '问题与故障反馈' }))).toBeVisible({ timeout: 60000 })
   if (!await heading.isVisible()) return // Older client or persisted signed-in session.

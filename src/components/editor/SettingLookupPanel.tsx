@@ -1,21 +1,14 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { Search, X, BookOpen, Users, Scroll, Hash } from 'lucide-react'
-import type { CodexEntry, CodexCategory } from '../../lib/types/codex'
-import type { Character, WorldRulesProfile, Project } from '../../lib/types'
-import { characterAxesLabel } from '../../lib/character/character-axes'
-import { WORLD_RULE_TREE, type WorldRuleNodeDef } from '../../lib/types/world-rules'
+import type { Project } from '../../lib/types'
 import { parseFieldSchema, parseEntryFields } from '../../lib/types/codex'
-import { scoreCodexEntry } from '../../lib/codex/search'
-import { readOwnedRows, resolveScope } from '../../lib/workspace/scope'
+import { readEditorSettingLookup, searchEditorSettingLookup, type EditorSettingLookupTab, type EditorSettingMatch } from '../../lib/editor/setting-lookup'
+import { resolveScope } from '../../lib/workspace/scope'
 import CodexPanel from '../codex/CodexPanel'
 import LegacySettingHistory from '../agent/LegacySettingHistory'
 import { flushPendingEditsV1 } from '../../lib/authoring/pending-edit-coordinator'
 
-interface SearchResult {
-  type: 'codex' | 'character' | 'worldRule'; id: number | string; name: string; summary: string; category?: string; icon?: string; score: number
-  data: CodexEntry | Character | { node: WorldRuleNodeDef; entry?: { historicalAnchors: string; fictionalAdaptations: string; priority: string } }
-}
 export default function SettingLookupPanel({ project, worldGroupId = null, onClose }: {
   project: Project; worldGroupId?: number | null; onClose: () => void
 }) {
@@ -23,27 +16,17 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
   const [showCodex, setShowCodex] = useState(false)
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const [activeTab, setActiveTab] = useState<'all' | 'codex' | 'character' | 'worldRule'>('all')
-  const [selectedResult, setSelectedResult] = useState<SearchResult | null>(null)
-  const [codexEntries, setEntries] = useState<CodexEntry[]>([])
-  const [codexCategories, setCategories] = useState<CodexCategory[]>([])
-  const [characters, setCharacters] = useState<Character[]>([])
-  const [worldRulesProfile, setRules] = useState<WorldRulesProfile | null>(null)
+  const [activeTab, setActiveTab] = useState<EditorSettingLookupTab>('all')
+  const [selectedResult, setSelectedResult] = useState<EditorSettingMatch | null>(null)
+  const [lookup, setLookup] = useState<Awaited<ReturnType<typeof readEditorSettingLookup>> | null>(null)
   const [error, setError] = useState('')
   const activeView = useRef(0)
   useEffect(() => { const version = ++activeView.current; return () => { activeView.current = version + 1 } }, [projectId, project.activeWorkId, worldGroupId])
   useEffect(() => {
     let active = true
-    setEntries([]); setCategories([]); setCharacters([]); setRules(null); setSelectedResult(null); setError('')
-    void resolveScope({ projectId }).then(async scope => {
-      const [entries, categories, chars, rules] = await Promise.all([
-        readOwnedRows<CodexEntry>(scope, 'codexEntries'), readOwnedRows<CodexCategory>(scope, 'codexCategories'),
-        readOwnedRows<Character>(scope, 'characters'), readOwnedRows<WorldRulesProfile>(scope, 'worldRulesProfiles'),
-      ])
-      if (!active) return
-      setEntries(entries.filter(entry => (entry.worldGroupId ?? null) === worldGroupId)); setCategories(categories)
-      setCharacters(chars.filter(char => worldGroupId == null || char.homeWorldGroupId == null || char.homeWorldGroupId === worldGroupId))
-      setRules(rules.find(rule => (rule.worldGroupId ?? null) === worldGroupId) ?? null)
+    setLookup(null); setSelectedResult(null); setError('')
+    void resolveScope({ projectId }).then(scope => readEditorSettingLookup(scope, worldGroupId)).then(source => {
+      if (active) setLookup(source)
     }).catch(reason => { if (active) setError(String(reason)) })
     return () => { active = false }
   }, [projectId, project.activeWorldId, project.activeWorkId, worldGroupId])
@@ -55,105 +38,14 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
       onClose(); navigate(`/workspace/${projectId}?module=info&mode=agent&discussion=free`)
     } catch (reason) { if (activeView.current === version) setError(`尚未离开：${String(reason)}`) }
   }
-  const results = useMemo<SearchResult[]>(() => {
-    if (!query.trim()) return []
-
-    const q = query.trim()
-    const allResults: SearchResult[] = []
-
-    if (activeTab === 'all' || activeTab === 'codex') {
-      for (const entry of codexEntries) {
-        const category = codexCategories.find(c => c.id === entry.categoryId)
-        const fields = parseEntryFields(entry.fields)
-        const fieldsText = Object.values(fields).join(' ')
-        const score = scoreCodexEntry(entry.name, entry.summary, fieldsText, q)
-        if (score > 0) {
-          allResults.push({
-            type: 'codex',
-            id: entry.id!,
-            name: entry.name,
-            summary: entry.summary,
-            category: category?.name,
-            icon: category?.icon,
-            score,
-            data: entry,
-          })
-        }
-      }
-    }
-
-    if (activeTab === 'all' || activeTab === 'character') {
-      for (const char of characters) {
-        const score = scoreCodexEntry(
-          char.name,
-          char.shortDescription || '',
-          `${characterAxesLabel(char)} ${char.personality || ''} ${char.background || ''}`,
-          q,
-        )
-        if (score > 0) {
-          allResults.push({
-            type: 'character',
-            id: char.id!,
-            name: char.name,
-            summary: char.shortDescription || '暂无简介',
-            category: characterAxesLabel(char),
-            icon: '👤',
-            score,
-            data: char,
-          })
-        }
-      }
-    }
-
-    if (activeTab === 'all' || activeTab === 'worldRule') {
-      const traverseTree = (nodes: WorldRuleNodeDef[], parentLabel?: string) => {
-        for (const node of nodes) {
-          const entry = worldRulesProfile?.entries[node.id]
-          const content = entry
-            ? `${entry.historicalAnchors} ${entry.fictionalAdaptations}`
-            : node.label + (node.hints?.join(' ') || '')
-          const score = scoreCodexEntry(node.label, content, '', q)
-          if (score > 0) {
-            allResults.push({
-              type: 'worldRule',
-              id: node.id,
-              name: node.label,
-              summary: entry
-                ? (entry.historicalAnchors || entry.fictionalAdaptations).slice(0, 100) +
-                  ((entry.historicalAnchors || entry.fictionalAdaptations).length > 100 ? '...' : '')
-                : '暂无设定',
-              category: parentLabel || '世界规则',
-              icon: node.icon || '📜',
-              score,
-              data: {
-                node,
-                entry: entry
-                  ? {
-                      historicalAnchors: entry.historicalAnchors,
-                      fictionalAdaptations: entry.fictionalAdaptations,
-                      priority: entry.priority,
-                    }
-                  : undefined,
-              },
-            })
-          }
-          if (node.children) {
-            traverseTree(node.children, node.label)
-          }
-        }
-      }
-      traverseTree(WORLD_RULE_TREE)
-    }
-
-    return allResults.sort((a, b) => b.score - a.score).slice(0, 20)
-  }, [query, activeTab, codexEntries, codexCategories, characters, worldRulesProfile])
+  const results = useMemo(() => lookup ? searchEditorSettingLookup(lookup, query, activeTab) : [], [lookup, query, activeTab])
 
   const renderDetail = () => {
     if (!selectedResult) return null
 
     if (selectedResult.type === 'codex') {
-      const entry = selectedResult.data as CodexEntry
-      const category = codexCategories.find(c => c.id === entry.categoryId)
+      const entry = selectedResult.data
+      const category = lookup?.codexCategories.find(c => c.id === entry.categoryId)
       const fields = parseEntryFields(entry.fields)
       const fieldDefs = parseFieldSchema(category?.fieldSchema || '')
 
@@ -194,7 +86,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
     }
 
     if (selectedResult.type === 'character') {
-      const char = selectedResult.data as Character
+      const char = selectedResult.data
       return (
         <div className="space-y-4">
           <div className="flex items-start gap-3">
@@ -230,7 +122,7 @@ export default function SettingLookupPanel({ project, worldGroupId = null, onClo
     }
 
     if (selectedResult.type === 'worldRule') {
-      const data = selectedResult.data as { node: WorldRuleNodeDef; entry?: { historicalAnchors: string; fictionalAdaptations: string; priority: string } }
+      const data = selectedResult.data
       return (
         <div className="space-y-4">
           <div className="flex items-start gap-3">

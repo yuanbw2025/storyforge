@@ -18,8 +18,15 @@ import {
 import { assertHistoryTextSaveExpectedV1, historyTextSaveAckV1, historyTextSaveRequestV1, readHistoryTextSaveAckV1 } from '../lib/authoring/history-local-save-evidence'
 import type { LocalSaveAckV1, LocalSaveIntentV1 } from '../lib/authoring/local-save-evidence'
 
+export interface HistoryWriteAuthority<T> {
+  scope: WorldOwnerScope
+  assertCurrent: () => Promise<void>
+  record: (row: T) => Promise<void>
+}
+
 interface HistoricalTextUpdateV1<T> {
   (id: number, patch: Partial<T>, scope?: WorldOwnerScopeLike): Promise<void>
+  (id: number, patch: Partial<T>, scope: WorldOwnerScopeLike, confirmation: undefined, authority: HistoryWriteAuthority<T>): Promise<void>
   (id: number, patch: Partial<T>, scope: WorldOwnerScopeLike, confirmation: LocalSaveIntentV1): Promise<LocalSaveAckV1>
 }
 interface HistoricalStore {
@@ -34,21 +41,21 @@ interface HistoricalStore {
   /** 加载某个项目的所有历史时间线事件（按数字化年份 year 升序排序） */
   loadEvents: (scope: WorldOwnerScopeLike) => Promise<void>
   /** 添加历史事件 */
-  addEvent: (event: Omit<HistoricalTimelineEvent, 'createdAt' | 'updatedAt'>, scope?: WorldOwnerScopeLike) => Promise<number>
+  addEvent: (event: Omit<HistoricalTimelineEvent, 'createdAt' | 'updatedAt'>, scope?: WorldOwnerScopeLike, authority?: HistoryWriteAuthority<HistoricalTimelineEvent>) => Promise<number>
   /** 更新历史事件 */
   updateEvent: HistoricalTextUpdateV1<HistoricalTimelineEvent>
   /** 删除历史事件 */
-  deleteEvent: (id: number) => Promise<void>
+  deleteEvent: (id: number, authority?: HistoryWriteAuthority<HistoricalTimelineEvent>) => Promise<void>
 
   // ── 历史关键词与细节 ──
   /** 加载某个项目的所有历史关键词 */
   loadKeywords: (scope: WorldOwnerScopeLike) => Promise<void>
   /** 添加历史关键词 */
-  addKeyword: (keyword: Omit<HistoricalKeyword, 'createdAt' | 'updatedAt'>, scope?: WorldOwnerScopeLike) => Promise<number>
+  addKeyword: (keyword: Omit<HistoricalKeyword, 'createdAt' | 'updatedAt'>, scope?: WorldOwnerScopeLike, authority?: HistoryWriteAuthority<HistoricalKeyword>) => Promise<number>
   /** 更新历史关键词 */
   updateKeyword: HistoricalTextUpdateV1<HistoricalKeyword>
   /** 删除历史关键词 */
-  deleteKeyword: (id: number) => Promise<void>
+  deleteKeyword: (id: number, authority?: HistoryWriteAuthority<HistoricalKeyword>) => Promise<void>
 }
 
 function confirmedTextUpdateV1(table: 'historicalTimelineEvents' | 'historicalKeywords', id: number,
@@ -151,6 +158,8 @@ async function assertNewHistoryGroup(scope: WorldOwnerScope, groupId?: number | 
   if (groupId != null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(groupId), { owner: 'world' })) throw new Error('历史分区不属于指定 World。')
 }
 
+const historyAuthorityTables = [db.worldGroups, db.chapters, db.snapshots]
+
 export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
   events: [],
   keywords: [],
@@ -176,27 +185,31 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     }
   },
 
-  addEvent: async (event, scopeInput) => {
+  addEvent: async (event, scopeInput, authority) => {
     event = { ...event }; scopeInput = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
-    const { id, scope } = await db.transaction('rw', scopeTransactionTables(db.historicalTimelineEvents, ...(event.worldGroupId != null ? [db.worldGroups] : [])), async () => {
-      const scope = await resolveWorldOwnerScopeLike(scopeInput ?? event.projectId)
+    const { id, scope } = await db.transaction('rw', scopeTransactionTables(db.historicalTimelineEvents,
+      ...(authority ? historyAuthorityTables : event.worldGroupId != null ? [db.worldGroups] : [])), async () => {
+      const scope = await resolveWorldOwnerScopeLike(authority?.scope ?? scopeInput ?? event.projectId)
       if (scope.projectId !== event.projectId) throw new Error('历史事件工作区与目标不一致。')
+      await authority?.assertCurrent()
       await assertNewHistoryGroup(scope, event.worldGroupId)
       const now = Date.now()
       const row = stampNewRecord(scope, 'historicalTimelineEvents', { ...event, createdAt: now, updatedAt: now }, { owner: 'world' })
-      return { id: await db.historicalTimelineEvents.add(row), scope }
+      const id = await db.historicalTimelineEvents.add(row)
+      if (authority) await Dexie.Promise.resolve(authority.record({ ...row, id }))
+      return { id, scope }
     })
     await refreshEvents(scope, get, set)
     return id
   },
 
-  updateEvent: (async (id: number, patch: Partial<HistoricalTimelineEvent>, scopeInput?: WorldOwnerScopeLike, intent?: LocalSaveIntentV1) => {
+  updateEvent: (async (id: number, patch: Partial<HistoricalTimelineEvent>, scopeInput?: WorldOwnerScopeLike, intent?: LocalSaveIntentV1, authority?: HistoryWriteAuthority<HistoricalTimelineEvent>) => {
     patch = { ...patch }
     const confirmation = intent ? structuredClone(intent) : undefined
     const proof = confirmedTextUpdateV1('historicalTimelineEvents', id, patch, scopeInput, confirmation)
     const selectedScope = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
     const shown = get().events.find(event => event.id === id)
-    const scope = await db.transaction('rw', scopeTransactionTables(db.historicalTimelineEvents), async () => {
+    const scope = await db.transaction('rw', scopeTransactionTables(db.historicalTimelineEvents, ...(authority ? historyAuthorityTables : [])), async () => {
       const transaction = Dexie.currentTransaction!
       const table = transaction.table<HistoricalTimelineEvent, number>('historicalTimelineEvents')
       const event = await table.get(id)
@@ -204,16 +217,18 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
         if (selectedScope != null) throw new Error('历史事件已不存在，输入已保留')
         return
       }
-      const owner = await resolveWorldOwnerScopeLike(selectedScope ?? shown?.projectId ?? event.projectId)
+      const owner = await resolveWorldOwnerScopeLike(authority?.scope ?? selectedScope ?? shown?.projectId ?? event.projectId)
       if (!await assertRecordInScope(owner, 'historicalTimelineEvents', event, { owner: 'world' })) {
         if (selectedScope != null) throw new Error('历史事件不属于打开编辑时的世界，输入已保留')
         return
       }
       if (confirmation) await Dexie.waitFor(assertHistoryTextSaveExpectedV1(event, confirmation, transaction))
+      await authority?.assertCurrent()
       const changes = { ...patch, updatedAt: Date.now() }
       assertEventIdentityUnchanged(event, changes)
       if (await table.update(id, changes) !== 1) throw new Error('历史事件保存未完成，输入已保留')
       if (confirmation && proof) await Dexie.waitFor(historyTextSaveAckV1(await table.get(id), confirmation, proof.raw))
+      if (authority) await Dexie.Promise.resolve(authority.record({ ...event, ...changes, id }))
       return owner
     })
     const ack = confirmation && proof ? await readHistoryTextSaveAckV1(confirmation, proof.raw) : undefined
@@ -221,15 +236,17 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     return ack
   }) as HistoricalTextUpdateV1<HistoricalTimelineEvent>,
 
-  deleteEvent: async (id) => {
-    const tables = scopeTransactionTables(...transactionTablesForReferenceCascade('historicalTimelineEvents'))
+  deleteEvent: async (id, authority) => {
+    const tables = scopeTransactionTables(...transactionTablesForReferenceCascade('historicalTimelineEvents'), ...(authority ? historyAuthorityTables : []))
     const scope = await db.transaction('rw', tables, async () => {
       const event = await db.historicalTimelineEvents.get(id)
       if (!event) return
-      const owner = await resolveWorldOwnerScopeLike(event.projectId)
+      const owner = await resolveWorldOwnerScopeLike(authority?.scope ?? event.projectId)
       if (!await assertRecordInScope(owner, 'historicalTimelineEvents', event, { owner: 'world' })) return
+      await authority?.assertCurrent()
       await cascadeRegisteredReferences('historicalTimelineEvents', id)
       await db.historicalTimelineEvents.delete(id)
+      if (authority) await Dexie.Promise.resolve(authority.record(event))
       return owner
     })
     if (scope) await refreshEvents(scope, get, set)
@@ -252,31 +269,35 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     }
   },
 
-  addKeyword: async (keyword, scopeInput) => {
+  addKeyword: async (keyword, scopeInput, authority) => {
     const caller = Dexie.currentTransaction
     keyword = { ...keyword }; scopeInput = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
-    const { id, scope } = await db.transaction('rw', scopeTransactionTables(db.historicalKeywords, ...(keyword.worldGroupId != null ? [db.worldGroups] : [])), async () => {
-      const scope = await resolveWorldOwnerScopeLike(scopeInput ?? keyword.projectId)
+    const { id, scope } = await db.transaction('rw', scopeTransactionTables(db.historicalKeywords,
+      ...(authority ? historyAuthorityTables : keyword.worldGroupId != null ? [db.worldGroups] : [])), async () => {
+      const scope = await resolveWorldOwnerScopeLike(authority?.scope ?? scopeInput ?? keyword.projectId)
       if (scope.projectId !== keyword.projectId) throw new Error('历史关键词工作区与目标不一致。')
+      await authority?.assertCurrent()
       await assertNewHistoryGroup(scope, keyword.worldGroupId)
       const now = Date.now()
       const row = stampNewRecord(scope, 'historicalKeywords', { ...keyword, createdAt: now, updatedAt: now }, { owner: 'world' }) as HistoricalKeyword
-      return { id: await db.historicalKeywords.add(row) as number, scope }
+      const id = await db.historicalKeywords.add(row) as number
+      if (authority) await Dexie.Promise.resolve(authority.record({ ...row, id }))
+      return { id, scope }
     })
     if (!caller && !get().loadedKeywordsScope && !get().loadingKeywords) await get().loadKeywords(scope)
     else await refreshKeywords(scope, get, set)
     return id
   },
 
-  updateKeyword: (async (id: number, patch: Partial<HistoricalKeyword>, scopeInput?: WorldOwnerScopeLike, intent?: LocalSaveIntentV1) => {
+  updateKeyword: (async (id: number, patch: Partial<HistoricalKeyword>, scopeInput?: WorldOwnerScopeLike, intent?: LocalSaveIntentV1, authority?: HistoryWriteAuthority<HistoricalKeyword>) => {
     patch = { ...patch }
     const confirmation = intent ? structuredClone(intent) : undefined
     const proof = confirmedTextUpdateV1('historicalKeywords', id, patch, scopeInput, confirmation)
     // Existing callers keep their lookup API. Text editors supply their frozen
     // World owner so a late save cannot follow a newly selected active World.
-    const selectedScope = typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput
+    const selectedScope = authority?.scope ?? (typeof scopeInput === 'object' ? { ...scopeInput } : scopeInput)
     if (selectedScope != null) {
-      const next = await db.transaction('rw', scopeTransactionTables(db.historicalKeywords), async () => {
+      const next = await db.transaction('rw', scopeTransactionTables(db.historicalKeywords, ...(authority ? historyAuthorityTables : [])), async () => {
         const transaction = Dexie.currentTransaction!
         const table = transaction.table<HistoricalKeyword, number>('historicalKeywords')
         const scope = await resolveWorldOwnerScopeLike(selectedScope)
@@ -292,9 +313,11 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
           }
         }
         if (confirmation) await Dexie.waitFor(assertHistoryTextSaveExpectedV1(current, confirmation, transaction))
+        await authority?.assertCurrent()
         const changes = { ...patch, updatedAt: Date.now() }
         if (await table.update(id, changes) !== 1) throw new Error('历史关键词保存未完成，输入已保留')
         if (confirmation && proof) await Dexie.waitFor(historyTextSaveAckV1(await table.get(id), confirmation, proof.raw))
+        if (authority) await Dexie.Promise.resolve(authority.record({ ...current, ...changes, id }))
         return { changes, scope }
       })
       const ack = confirmation && proof ? await readHistoryTextSaveAckV1(confirmation, proof.raw) : undefined
@@ -316,7 +339,20 @@ export const useHistoricalStore = create<HistoricalStore>((set, get) => ({
     await refreshKeywords(scope, get, set)
   }) as HistoricalTextUpdateV1<HistoricalKeyword>,
 
-  deleteKeyword: async (id) => {
+  deleteKeyword: async (id, authority) => {
+    if (authority) {
+      const scope = await db.transaction('rw', scopeTransactionTables(db.historicalKeywords, ...historyAuthorityTables), async () => {
+        const scope = await resolveWorldOwnerScopeLike(authority.scope)
+        const keyword = await db.historicalKeywords.get(id)
+        if (!keyword || !await assertRecordInScope(scope, 'historicalKeywords', keyword, { owner: 'world' })) throw new Error('历史关键词已变化。')
+        await authority.assertCurrent()
+        await db.historicalKeywords.delete(id)
+        await Dexie.Promise.resolve(authority.record(keyword))
+        return scope
+      })
+      await refreshKeywords(scope, get, set)
+      return
+    }
     const existingRecord = await db.historicalKeywords.get(id)
     if (!existingRecord) return
     const scope = await resolveWorldOwnerScopeLike(existingRecord.projectId)

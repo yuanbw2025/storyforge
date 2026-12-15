@@ -6,6 +6,11 @@ import { NOVEL_CONTENT_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds-novel'
 import { usePromptStore } from '../../src/stores/prompt'
 import { CONTEXT_SOURCE_BY_KEY } from '../../src/lib/registry/context-sources'
 import { assembleBoundPrompt, promptTemplateMatchesWork } from '../../src/lib/ai/prompt-variable-bindings'
+import { prepareMcpGrant } from '../../src/lib/storyforge-mcp/authorization'
+import { McpAttachments } from '../../src/lib/storyforge-mcp/attachments'
+import { changeMcpPromptLibrary, inspectMcpPromptGenres, prepareMcpPromptLibraryChange } from '../../src/lib/storyforge-mcp/prompt-library'
+import { changeMcpPromptAsset, listMcpPromptAssets, readMcpPromptAsset, recoverMcpPromptAssetChange } from '../../src/lib/storyforge-mcp/prompt-assets'
+import { decodePromptTemplateExchange } from '../../src/lib/ai/prompt-template-exchange'
 import type { PromptTemplate, Work } from '../../src/lib/types'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
@@ -17,6 +22,79 @@ describe('小说创作 Prompt 内容回归主模板体系', () => {
   })
 
   afterEach(() => { vi.restoreAllMocks(); db.close() })
+
+  it('MCP genre activation rejects an outdated library and applies only the newly reviewed version', async () => {
+    const previous = localStorage.getItem('sf-genre-pack')
+    try {
+      localStorage.setItem('sf-genre-pack', 'general')
+      const template = SYSTEM_PROMPT_SEEDS.find(seed => seed.moduleKey === 'worldview.dimension' && seed.isActive)!
+      const base = { ...template, scope: 'system' as const, createdAt: 1, updatedAt: 1 }
+      const active = await db.promptTemplates.add({ ...base, isActive: true, genres: ['general'] })
+      const id = await db.promptTemplates.add({ ...base, name: '题材模板', isActive: false, genres: ['xianxia'] })
+      await usePromptStore.getState().reload()
+      const auth = { ...await prepareMcpGrant('device-prompt-assets'), signal: new AbortController().signal, expiresAt: Date.now() + 60_000 }
+      const files = new McpAttachments()
+      const review = async (requestKey: string) => {
+        const { expectedRevision } = await inspectMcpPromptGenres(auth)
+        const input = { requestKey, change: { kind: 'genre' as const, genreId: 'xianxia', expectedRevision } }
+        const plan = await prepareMcpPromptLibraryChange(auth, input, files)
+        return () => changeMcpPromptLibrary(auth, input, files, requestKey, plan.review)
+      }
+      const stale = await review('old-pack-approval')
+      await db.promptTemplates.update(id, { systemPrompt: '作者的另一处编辑' })
+      const before = await db.promptTemplates.toArray()
+      await expect(stale()).rejects.toMatchObject({ state: 'conflict' })
+      expect(await db.promptTemplates.toArray()).toEqual(before)
+      expect(localStorage.getItem('sf-genre-pack')).toBe('general')
+      const approved = await review('fresh-pack-approval')
+      await expect(approved()).resolves.toMatchObject({ genreId: 'xianxia', activatedTemplateIds: [id] })
+      expect(await db.promptTemplates.get(active)).toMatchObject({ isActive: false })
+      expect(await db.promptTemplates.get(id)).toMatchObject({ isActive: true, systemPrompt: '作者的另一处编辑' })
+      expect(usePromptStore.getState().genrePack).toBe('xianxia')
+    } finally {
+      if (previous == null) localStorage.removeItem('sf-genre-pack')
+      else localStorage.setItem('sf-genre-pack', previous)
+      await usePromptStore.getState().reload()
+    }
+  })
+
+  it('MCP clones, exports and activates the native template under an exact module revision', async () => {
+    const store = usePromptStore.getState()
+    const builtin = SYSTEM_PROMPT_SEEDS.find(seed => seed.moduleKey === 'worldview.dimension' && seed.isActive)!
+    const defaultId = await store.saveTemplate({ ...builtin, scope: 'system', isActive: true, createdAt: 1, updatedAt: 1 })
+    const grant = await prepareMcpGrant('device-prompt-assets')
+    const authFor = (signal: AbortSignal) => ({ ...grant, signal, expiresAt: Date.now() + 20_000 })
+    const auth = authFor(new AbortController().signal)
+    const list = () => listMcpPromptAssets(auth, { moduleKey: 'worldview.dimension' })
+    const exact = (await list()).templates[0]!
+    expect(exact).toMatchObject({ templateId: defaultId, scope: 'system', active: true })
+    expect(exact).not.toHaveProperty('systemPrompt')
+    const clone = await changeMcpPromptAsset(auth, { requestKey: 'fixture-prompt-copy', change: {
+      kind: 'clone', templateId: defaultId, expectedRevision: exact.expectedRevision, name: '作者副本',
+    } }, 'fixture-prompt-clone')
+    expect(clone).toMatchObject({ template: { parentTemplateId: defaultId, scope: 'user', active: false } })
+    if (!('template' in clone)) throw new Error('缺少原生提示词副本')
+    expect(await recoverMcpPromptAssetChange(auth, 'fixture-prompt-clone')).toEqual(clone)
+    const revision = (await list()).templates[0]!.expectedRevision
+    const read = await readMcpPromptAsset(auth, { requestKey: 'fixture-prompt-read', templateId: clone.template.templateId, expectedRevision: revision })
+    expect(decodePromptTemplateExchange(read.content)[0]).toMatchObject({ name: '作者副本', systemPrompt: builtin.systemPrompt })
+    expect(read.content).not.toContain('lastAuthorOperationId')
+    const activation = { requestKey: 'fixture-prompt-activate', change: {
+      kind: 'activate' as const, templateId: clone.template.templateId, expectedRevision: revision,
+    } }
+    const controller = new AbortController()
+    const revoke = () => controller.abort()
+    db.promptTemplates.hook('updating', revoke)
+    try {
+      await expect(changeMcpPromptAsset(authFor(controller.signal), activation, 'fixture-prompt-cancelled')).rejects.toMatchObject({ state: 'not_available' })
+    } finally { db.promptTemplates.hook('updating').unsubscribe(revoke) }
+    expect((await list()).templates.filter(row => row.active).map(row => row.templateId)).toEqual([defaultId])
+    await changeMcpPromptAsset(auth, activation, 'fixture-prompt-activated')
+    expect(store.getActive('worldview.dimension').id).toBe(clone.template.templateId)
+    await expect(changeMcpPromptAsset(auth, { requestKey: 'fixture-prompt-restore', change: {
+      kind: 'restore-default', templateId: defaultId, expectedRevision: revision,
+    } }, 'fixture-stale-restore')).rejects.toMatchObject({ state: 'conflict' })
+  })
 
   it('完整纳入 118 条系统模板，且默认不抢占激活模板', () => {
     expect(NOVEL_CONTENT_PROMPT_SEEDS).toHaveLength(118)

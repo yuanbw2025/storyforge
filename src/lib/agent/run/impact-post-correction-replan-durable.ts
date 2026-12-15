@@ -203,11 +203,13 @@ async function readExisting(input: {
 export async function executeImpactPostCorrectionReplanV1(input: {
   scope: WorkspaceScope
   handoff: ImpactHandoffV2
+  assertCommitAuthority?: () => Promise<void>
   onDurableBoundary?: (
     boundary: ImpactPostCorrectionReplanBoundaryV1,
     snapshot: AgentRunSnapshotV1,
   ) => void | Promise<void>
 }): Promise<ImpactPostCorrectionReplanResultV1> {
+  await input.assertCommitAuthority?.()
   const correction = await readCompletedImpactManualCorrectionV1(input)
   const relation = await relationFor({ runId: correction.snapshot.run.id, receiptHash: correction.receiptHash })
   const child = await readAgentRunChildV1({
@@ -347,6 +349,7 @@ export async function executeImpactPostCorrectionReplanV1(input: {
   if (snapshot.projection.state !== 'verifying') {
     throw new Error(`修正后重规划 Run 当前为 ${snapshot.projection.state}，不能签发终态回执。`)
   }
+  await input.assertCommitAuthority?.()
   const receipt = await createVerificationReceiptV1({
     version: 1,
     runId: snapshot.run.id,
@@ -371,7 +374,8 @@ export async function executeImpactPostCorrectionReplanV1(input: {
   })
   snapshot = await appendAgentRunEventV1({
     scope: input.scope, runId: snapshot.run.id, type: 'verification.accepted',
-    payload: { receiptHash: receipt.receiptHash },
+    expectedLastSequence: snapshot.projection.lastSequence, payload: { receiptHash: receipt.receiptHash },
+    assertCommitAuthority: input.assertCommitAuthority,
   })
   await input.onDurableBoundary?.('verification.accepted', snapshot)
   return { snapshot, output, receiptHash: receipt.receiptHash, reused: false }
@@ -381,6 +385,8 @@ export async function executeImpactPostCorrectionReplanV1(input: {
 export async function readCurrentImpactPostCorrectionReplanV1(input: {
   scope: WorkspaceScope
   chapterId: number
+  correctionRunId?: number
+  markHistoricalStale?: boolean
 }): Promise<ImpactPostCorrectionReplanResultV1 | null> {
   const chapter = await db.chapters.get(input.chapterId)
   if (!chapter || !await assertRecordInScope(input.scope, 'chapters', chapter, { owner: 'work' })) {
@@ -388,7 +394,8 @@ export async function readCurrentImpactPostCorrectionReplanV1(input: {
   }
   const rows = await readOwnedRows<AgentRunRecord>(input.scope, 'agentRuns', { owner: 'work' })
   const candidates = rows
-    .filter(row => row.status === 'completed' && row.parentRunId != null && row.parentRelation?.startsWith('impact-post-correction-replan:'))
+    .filter(row => row.status === 'completed' && row.parentRunId != null && row.parentRelation?.startsWith('impact-post-correction-replan:') &&
+      (input.correctionRunId == null || row.parentRunId === input.correctionRunId))
     .sort((left, right) => (right.id ?? 0) - (left.id ?? 0))
   for (const row of candidates) {
     if (row.id == null) continue
@@ -401,7 +408,7 @@ export async function readCurrentImpactPostCorrectionReplanV1(input: {
       const plan = await buildImpactRemediationPlanV1(graph)
       const targetHash = await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: output.target })
       if (plan.planHash !== output.plan.planHash || targetHash !== output.targetPostStateHash) {
-        await staleAgentRunVerificationV1({ scope: input.scope, runId: row.id, reason: 'impact-post-correction-current-plan-changed' })
+        if (input.markHistoricalStale !== false) await staleAgentRunVerificationV1({ scope: input.scope, runId: row.id, reason: 'impact-post-correction-current-plan-changed' })
         continue
       }
       const snapshot = await readAgentRunV1(input.scope, row.id)
@@ -413,7 +420,7 @@ export async function readCurrentImpactPostCorrectionReplanV1(input: {
       try {
         await readCurrentAgentRunParentV1(input.scope, snapshot)
       } catch {
-        await staleAgentRunVerificationV1({ scope: input.scope, runId: row.id, reason: 'impact-post-correction-parent-stale' })
+        if (input.markHistoricalStale !== false) await staleAgentRunVerificationV1({ scope: input.scope, runId: row.id, reason: 'impact-post-correction-parent-stale' })
         continue
       }
       if (!snapshot.projection.terminalReceiptHash) continue
@@ -423,4 +430,23 @@ export async function readCurrentImpactPostCorrectionReplanV1(input: {
     }
   }
   return null
+}
+
+/** Read the submitted receipt and the checkpoint it signed without replaying the plan. */
+export async function readSavedImpactPostCorrectionReplanV1(input: {
+  scope: WorkspaceScope; chapterId: number; correctionRunId: number; correctionReceiptHash: string; targetHash: string
+}) {
+  const relation = await relationFor({ runId: input.correctionRunId, receiptHash: input.correctionReceiptHash })
+  const snapshot = await readAgentRunChildV1({ scope: input.scope, parentRunId: input.correctionRunId, relation })
+  if (!snapshot || snapshot.contract.lineage?.parent.receiptHash !== input.correctionReceiptHash ||
+    snapshot.contract.lineage.parent.artifactHash !== input.targetHash) return null
+  const receipt = snapshot.events.find(event => event.type === 'verification.accepted')
+  if (!receipt) return null
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, snapshot.run.id)
+  if (!checkpoint) return null
+  const output = await parseOutput(checkpoint.resumePayload)
+  if (output.sourceChapterId !== input.chapterId || output.manualCorrectionRunId !== input.correctionRunId ||
+    output.manualCorrectionReceiptHash !== input.correctionReceiptHash || output.targetPostStateHash !== input.targetHash ||
+    snapshot.projection.steps[IMPACT_POST_CORRECTION_REPLAN_STEP_ID_V1]?.outputHash !== output.outputHash) return null
+  return { snapshot, output, receiptHash: receipt.payload.receiptHash }
 }

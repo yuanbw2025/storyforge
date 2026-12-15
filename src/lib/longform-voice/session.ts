@@ -5,6 +5,8 @@ import {
 
 export type VoicePhase = 'idle' | 'requesting' | 'listening' | 'transcribing' | 'preparing' | 'speaking'
 export interface VoiceSnapshot { phase: VoicePhase; preview: string; error: string; paused?: boolean }
+export type VoiceOutcome = { kind: 'transcript'; text: string } | { kind: 'played' } | { kind: 'cancelled' } | { kind: 'failed' }
+export type VoiceObserver = (outcome: VoiceOutcome) => void
 interface RecognitionResult { isFinal: boolean; 0: { transcript: string } }
 interface Recognition {
   lang: string; continuous: boolean; interimResults: boolean
@@ -48,6 +50,7 @@ export class VoiceSession {
   private disposed = false
   private volume = 1
   private pausedRemainingMs = 0
+  private observer?: VoiceObserver
   private deadlineAt = 0
   private deadlineAction?: () => void
   private resumeContinuation?: () => void
@@ -73,6 +76,11 @@ export class VoiceSession {
   private activate() {
     if (VoiceSession.active && VoiceSession.active !== this) VoiceSession.active.cancel()
     VoiceSession.active = this
+  }
+  readState() { return { snapshot: this.snapshot, generation: this.generation } }
+  canStartWithoutInterrupting() { return !this.disposed && !VoiceSession.active && this.snapshot.phase === 'idle' }
+  cancelObserved(observer: VoiceObserver) {
+    if (this.observer === observer) this.cancel()
   }
   setVolume(volume: number) {
     if (!Number.isFinite(volume) || volume < 0 || volume > 1) throw new Error('音量必须在 0 到 1 之间。')
@@ -109,7 +117,11 @@ export class VoiceSession {
       if (this.deadlineAction) this.deadline(this.pausedRemainingMs, this.deadlineAction)
     } catch (cause) {this.fail(cause, generation)}
   }
-  cancel() {
+  cancel() { this.settle({ kind: 'cancelled' }) }
+
+  private settle(outcome: VoiceOutcome, error = '') {
+    const observer = this.observer
+    this.observer = undefined
     this.generation++
     clearTimeout(this.timer)
     this.deadlineAction = undefined
@@ -144,25 +156,34 @@ export class VoiceSession {
     }
     if (this.objectUrl) URL.revokeObjectURL(this.objectUrl)
     this.objectUrl = undefined
-    this.update({ phase: 'idle', preview: '', error: '', paused: false })
+    this.update({ phase: 'idle', preview: '', error, paused: false })
+    if (outcome.kind === 'transcript') {
+      try { this.transcript(outcome.text) }
+      catch (cause) {
+        this.update({ error: voiceError(cause) })
+        observer?.({ kind: 'failed' })
+        return
+      }
+    }
+    observer?.(outcome)
   }
   dispose() { this.disposed = true; this.cancel() }
   private fail(error: unknown, generation: number) {
     if (!this.current(generation)) return
-    this.cancel()
-    this.update({ error: voiceError(error) })
+    this.settle({ kind: 'failed' }, voiceError(error))
   }
   private accept(text: string, generation: number) {
     if (!this.current(generation)) return
-    this.cancel()
-    if (text.trim().length > 2000) this.update({ error: '识别文字超过单次输入的 2000 字限制，请分成短句录入。' })
-    else if (text.trim()) this.transcript(text.trim())
-    else this.update({ error: '没有识别到文字。可以再说一次，或直接打字。' })
+    const transcript = text.trim()
+    if (transcript.length > 2000) this.settle({ kind: 'failed' }, '识别文字超过单次输入的 2000 字限制，请分成短句录入。')
+    else if (transcript) this.settle({ kind: 'transcript', text: transcript })
+    else this.settle({ kind: 'failed' }, '没有识别到文字。可以再说一次，或直接打字。')
   }
 
-  async listen(config: CompanionPreferences): Promise<void> {
+  async listen(config: CompanionPreferences, observer?: VoiceObserver): Promise<void> {
     this.cancel()
-    if (this.disposed) return
+    if (this.disposed) { observer?.({ kind: 'cancelled' }); return }
+    this.observer = observer
     this.activate()
     const generation = this.generation
     if (this.boundary === 'character-chat') assertVoiceTransport('chat.voice.input', 'src/lib/longform-voice/session.ts')
@@ -294,15 +315,16 @@ export class VoiceSession {
     return new Blob(chunks, { type: response.headers.get('content-type') || '' })
   }
 
-  async speak(text: string, config: CompanionPreferences): Promise<void> {
+  async speak(text: string, config: CompanionPreferences, observer?: VoiceObserver): Promise<void> {
     this.cancel()
-    if (this.disposed) return
+    if (this.disposed) { observer?.({ kind: 'cancelled' }); return }
+    this.observer = observer
     this.activate()
     const generation = this.generation
     if (this.boundary === 'character-chat') assertVoiceTransport('chat.voice.output', 'src/lib/longform-voice/session.ts')
     else assertVoiceTransport('longform.voice.output', 'src/lib/longform-voice/session.ts')
     const input = speechText(text)
-    if (!input) { this.update({ error: '这条消息没有可朗读的文字。' }); return }
+    if (!input) { this.fail(new Error('这条消息没有可朗读的文字。'), generation); return }
     this.update({ phase: 'preparing' })
     try {
       if (this.boundary === 'character-chat' && config.outputMode !== 'browser') throw new Error('角色聊天当前仅支持浏览器朗读，请选择设备音色。')
@@ -314,7 +336,7 @@ export class VoiceSession {
         const next = (index: number) => {
           if (!this.current(generation)) return
           if (this.snapshot.paused) {this.resumeContinuation = () => next(index); return}
-          if (index >= chunks.length) { this.cancel(); return }
+          if (index >= chunks.length) { this.settle({ kind: 'played' }); return }
           const utterance = new SpeechSynthesisUtterance(chunks[index])
           this.utterance = utterance
           utterance.lang = 'zh-CN'
@@ -345,7 +367,7 @@ export class VoiceSession {
         await sink.setSinkId(config.outputDeviceId)
       }
       if (!this.current(generation)) return
-      audio.onended = () => { if (this.current(generation)) this.cancel() }
+      audio.onended = () => { if (this.current(generation)) this.settle({ kind: 'played' }) }
       audio.onerror = () => this.fail(new Error('音频无法播放，请检查语音服务格式。'), generation)
       await audio.play()
       if (!this.current(generation)) return

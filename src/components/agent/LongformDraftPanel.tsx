@@ -8,7 +8,7 @@ import { FIELD_BY_TARGET } from '../../lib/registry/field-registry'
 import { downloadTextFile } from '../../lib/export/text-export'
 import { adoptLongformDraftV1, endLongformDraftV1 } from '../../lib/agent/run/longform-draft-adoption'
 import {
-  continueLongformDraftV1, listLongformDraftsV1, readLongformDraftV1, type LongformDraftTarget, type LongformDraftView,
+  continueLongformDraftV1, formatLongformDraftTextV1, listLongformDraftsV1, readLongformDraftV1, type LongformDraftTarget, type LongformDraftView,
 } from '../../lib/agent/run/longform-draft-durable'
 
 interface Props {
@@ -230,8 +230,7 @@ export default function LongformDraftPanel({ target, instruction, hasAuthorMessa
             {draft.state === 'adopted' && onOpenChapters && <button type="button" className={BUTTON} onClick={onOpenChapters}>打开正文</button>}
             {draft.chapters.length > 0 && (
               <button type="button" className={BUTTON} onClick={() => {
-                const text = draft.chapters.map((row, index) => '第 ' + (index + 1) + ' 章 ' + row.title + '\n\n' + row.text).join('\n\n')
-                void downloadTextFile(text, draft.title + '.txt').catch(cause => setError(message(cause)))
+                void downloadTextFile(formatLongformDraftTextV1(draft.chapters), draft.title + '.txt').catch(cause => setError(message(cause)))
               }}>导出初稿</button>
             )}
             {!ENDED.has(draft.state) && (

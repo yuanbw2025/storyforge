@@ -1,5 +1,5 @@
 /** Author confirmation for the exact paid import candidate. No model calls here. */
-import Dexie from 'dexie'
+import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
   hashImportChunkTextV1, readImportSessionAuthorityInTransactionV1, readImportSessionAuthorityV1,
@@ -31,7 +31,11 @@ interface ConfirmDocumentImportChunkInputV1 {
   candidateHash: string
   /** Exact result the author reviewed. Optional edits are included in the receipt. */
   reviewedResult?: UnifiedParseResult
+  /** Local identity for a caller that must recover this particular confirmation. */
+  confirmationKey?: string
 }
+
+export class DocumentImportReviewConflict extends Error {}
 
 function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1,
   type: Parameters<typeof appendAgentRunEventV1>[0]['type'], payload: unknown) {
@@ -42,7 +46,8 @@ function append(scope: WorkspaceScope, snapshot: AgentRunSnapshotV1,
   }))
 }
 
-function validateReviewedResult(value: UnifiedParseResult): UnifiedParseResult {
+export function resolveDocumentImportReviewV1(original: UnifiedParseResult, edited?: UnifiedParseResult): UnifiedParseResult {
+  const value = edited ? { ...edited, codexCandidates: original.codexCandidates ?? [] } : original
   const record = (v: unknown): v is Record<string, unknown> =>
     !!v && typeof v === 'object' && !Array.isArray(v)
   if (!record(value) || Object.entries(value).some(([key, field]) => {
@@ -53,7 +58,11 @@ function validateReviewedResult(value: UnifiedParseResult): UnifiedParseResult {
   return normalizeUnified(value)
 }
 
-export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportChunkInputV1) {
+export async function confirmDocumentImportChunkV1(
+  input: ConfirmDocumentImportChunkInputV1,
+  assertCommitAuthority?: () => Promise<void>,
+  assertBeforeAdoption?: (transaction: Transaction) => Promise<void>,
+) {
   input = structuredClone(input)
   const session = await readImportSessionAuthorityV1(input.sessionId, input.projectId)
   const scope = session.targetScope
@@ -64,11 +73,10 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
   const evidence = await readDocumentImportChunkEvidenceV1(input)
   const candidate = evidence?.candidate
   if (!candidate || candidate.candidateHash !== input.candidateHash || candidate.runId !== runId)
-    throw new Error('候选已变化；请重新打开并确认。')
-  const reviewed = validateReviewedResult(input.reviewedResult ? {
-    ...input.reviewedResult, codexCandidates: candidate.result.codexCandidates ?? [],
-  } : candidate.result)
+    throw new DocumentImportReviewConflict('候选已变化，请重新打开并确认。')
+  const reviewed = resolveDocumentImportReviewV1(candidate.result, input.reviewedResult)
   const editedHash = await hashCanonicalValue(reviewed)
+  const { confirmationKey } = input
   const source = await readChunkTextV1(input.sessionId, input.chunkIndex)
   const sourceHash = source === undefined ? null : await hashImportChunkTextV1(source)
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
@@ -94,8 +102,8 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
       if (liveLink.confirmation && liveChunk.status === 'done') {
         const stored = liveLink.confirmation
         if (snapshot.projection.state !== 'completed' || snapshot.projection.terminalReceiptHash !== stored.receipt.receiptHash ||
-          stored.editedHash !== editedHash)
-          throw new Error('已保存另一份确认结果，请刷新查看原收据。')
+          stored.editedHash !== editedHash || (confirmationKey !== undefined && stored.confirmationKey !== confirmationKey))
+          throw new DocumentImportReviewConflict('已保存另一份确认结果，请刷新查看原收据。')
         if (!await Dexie.waitFor(verifyVerificationReceiptIntegrityV1(stored.receipt))) throw new Error('原收据完整性校验失败。')
         return { receipt: stored.receipt, changed: false }
       }
@@ -103,8 +111,10 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
         live.chunks.find(item => item.status !== 'done')?.index !== input.chunkIndex || sourceHash !== candidate.sourceTextHash || getChunkText(input.sessionId, input.chunkIndex) !== source)
         throw new Error('候选未等待确认，或需要重新提供相同原文件后确认。')
 
+      if (assertBeforeAdoption) await Dexie.Promise.resolve(assertBeforeAdoption(transaction))
       snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId: STEP, candidateHash: candidate.candidateHash, decision: 'adopt' })
-      const intentHash = await Dexie.waitFor(hashCanonicalValue({ kind: 'document-import', candidateHash: candidate.candidateHash, editedHash }))
+      const intentHash = await Dexie.waitFor(hashCanonicalValue({ kind: 'document-import', candidateHash: candidate.candidateHash,
+        editedHash, confirmationKey }))
       snapshot = await append(scope, snapshot, 'adoption.started', { stepId: STEP, candidateHash: candidate.candidateHash, intentHash })
       const writes: { target: string; rows: { id: number; fields: string[] }[] }[] = []
       const counts = live.importTarget === 'project'
@@ -138,7 +148,8 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
           throw new Error('项目参考的正式保存未通过原作品校验。')
         postRows.push({ target: 'references', id: publishedReferenceId, importedData: published.importedData })
       }
-      const postStateHash = await Dexie.waitFor(hashCanonicalValue({ candidateHash: candidate.candidateHash, editedHash, counts, postRows, merged }))
+      const postStateHash = await Dexie.waitFor(hashCanonicalValue({ candidateHash: candidate.candidateHash, editedHash, confirmationKey,
+        counts, postRows, merged }))
       snapshot = await append(scope, snapshot, 'adoption.committed', { stepId: STEP, candidateHash: candidate.candidateHash, adoptionHash: postStateHash })
       snapshot = await append(scope, snapshot, 'step.succeeded', { stepId: STEP, attempt: 1, outputHash: postStateHash })
       snapshot = await append(scope, snapshot, 'verification.started', { verifierSetVersion: VERIFIER })
@@ -156,7 +167,7 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
       await append(scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash })
       const chunks = live.chunks.map(item => item.index !== input.chunkIndex ? item : { ...item, status: 'done' as const,
         attempts: 1, extractedCounts: counts, finishedAt: Date.now(),
-        durableParse: { ...liveLink, confirmation: { editedHash, receipt } },
+        durableParse: { ...liveLink, confirmation: { editedHash, receipt, ...(confirmationKey === undefined ? {} : { confirmationKey }) } },
       })
       const next: Partial<ImportSession> = { chunks, merged, rollingContext: '',
         status: finished ? 'done' : 'paused', fatalError: undefined, updatedAt: Date.now(),
@@ -164,6 +175,7 @@ export async function confirmDocumentImportChunkV1(input: ConfirmDocumentImportC
       }
       if (finished) next.finalReport = buildFinalReport({ ...live, ...next })
       if (!await db.importSessions.update(input.sessionId, next)) throw new Error('原导入会话已删除。')
+      if (assertCommitAuthority) await Dexie.waitFor(assertCommitAuthority())
       return { receipt, changed: true, publishedReferenceId }
     }))
   if (committed.changed) {

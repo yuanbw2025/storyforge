@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ACCEPT_ATTR, FILE_SIZE_LIMITS, NO_TEXT_LAYER_NOTICE_V1, TEXT_LAYER_MIN_TOTAL_UNITS_V1,
+  ACCEPT_ATTR, FILE_SIZE_LIMITS, NO_TEXT_LAYER_NOTICE_V1, TEXT_LAYER_MIN_TOTAL_UNITS_V1, UNARCHIVED_TEXT_LAYER_NOTICE_V1,
   assessExtractionQualityV1, extractTextFromFile, textLayerReportLineV1,
 } from '../../src/lib/doc-parser'
 import { chunkDocument } from '../../src/lib/import/chunker'
@@ -174,11 +174,11 @@ describe('032-L1-a text-layer detection and original-file preservation', () => {
     const file = new File(['scan'], '扫描件.pdf', { type: 'application/pdf' })
     await act(async () => { await prep!.handleFile(uploadEvent(file)) })
     expect(prep!.textLayerBlocked?.status).toBe('empty')
-    expect(prep!.fileError).toContain(NO_TEXT_LAYER_NOTICE_V1)
+    expect(prep!.fileError).toContain(UNARCHIVED_TEXT_LAYER_NOTICE_V1)
     expect(prep!.fileError).toContain('扫描件.pdf')
     expect(prep!.fileError).toContain('状态 无可复制文本')
-    expect(host.textContent).toContain(NO_TEXT_LAYER_NOTICE_V1)
-    expect(prep!.sourceBlob().blob).toBe(file) // existing importFiles/saveBlob path can still retain it
+    expect(host.textContent).toContain(UNARCHIVED_TEXT_LAYER_NOTICE_V1)
+    expect(prep!.sourceBlob().blob).toBe(file)
     expect(prep!.sourceBlob().filename).toBe('扫描件.pdf')
     await act(async () => { prep!.prepareConfirmation() })
     expect(prep!.showConfirm).toBe(false)

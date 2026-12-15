@@ -2,12 +2,14 @@ import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { stampCurrentFixtureResourceUidsV1 } from '../helpers/current-resource-identity'
-import { generateHistoryAgentCandidateV1, readPendingHistoryAgentCandidateV1, adoptHistoryAgentCandidateV1 } from '../../src/lib/agent/run/history-agent-durable'
+import { generateHistoryAgentCandidateV1, readHistoryAgentRunV1, readPendingHistoryAgentCandidateV1, adoptHistoryAgentCandidateV1 } from '../../src/lib/agent/run/history-agent-durable'
 import { assembleContext } from '../../src/lib/registry/assemble-context'
 import { adopt, hashAdoptFieldValueV1 } from '../../src/lib/registry/adopt'
+import { prepareMcpGrant, readAuthorizedWorkspace } from '../../src/lib/storyforge-mcp/authorization'
+import { executeMcpHistoryAnalysisControl, recoverMcpHistoryAnalysis } from '../../src/lib/storyforge-mcp/history-analysis'
 beforeEach(async () => { await db.delete(); await db.open() })
 afterEach(() => { vi.restoreAllMocks(); db.close() })
-async function seed(suffix = '') {
+async function seed(suffix = '', keepActiveWork = false) {
   const now = Date.now()
   const created = await seedCurrentWorkspace(`镜城史志${suffix}`, { enableMultiWorld: true, purpose: 'world-engine' })
   const { projectId, worldId, workId } = created.scope
@@ -44,7 +46,10 @@ async function seed(suffix = '') {
     createdAt: now, updatedAt: now,
   } as any) as number
   await stampCurrentFixtureResourceUidsV1(projectId)
-  await db.works.delete(workId); await db.projects.update(projectId, { activeWorkId: null })
+  if (!keepActiveWork) {
+    await db.works.delete(workId)
+    await db.projects.update(projectId, { activeWorkId: null })
+  }
   return {
     scope: { projectId, worldId },
     projectId, worldId, workId, worldGroupId, historyId, eventId, keywordId,
@@ -94,4 +99,38 @@ it('refuses Work sources, foreign partitions, nonanalysis fields and changed sou
   await db.historicalTimelineEvents.update(f.eventId, { description: '作者修改过的原文' })
   await expect(adoptHistoryAgentCandidateV1({ scope: f.scope, runId: generated.snapshot.run.id })).rejects.toThrow(/变化|变更/)
   expect((await db.historicalTimelineEvents.get(f.eventId))?.aiConsult).toBeUndefined()
+})
+
+it('revoked World MCP adoption rolls back the native field and later completes the same approved intent', async () => {
+  const f = await seed('撤权', true)
+  const runAI = vi.fn().mockResolvedValue(consultResult())
+  const generated = await generateHistoryAgentCandidateV1({ scope: f.scope, worldGroupId: f.worldGroupId, mode: 'consult',
+    targetKind: 'event', targetId: f.eventId, runAI })
+  const grant = await prepareMcpGrant('workspace-author', f.projectId)
+  const controller = new AbortController()
+  const auth = { ...grant, signal: controller.signal, expiresAt: Date.now() + 60_000 }
+  const owner = await readAuthorizedWorkspace(auth)
+  const operation = 'op_' + crypto.randomUUID()
+  const input = { requestKey: 'revoke-during-world-history', runId: generated.snapshot.run.id,
+    expectedLastSequence: generated.snapshot.projection.lastSequence,
+    change: { kind: 'adopt' as const, candidateHash: generated.candidate.candidateHash } }
+  const revokeOnWrite = (fields: Record<string, unknown>) => { if (Object.hasOwn(fields, 'aiConsult')) controller.abort() }
+  db.historicalTimelineEvents.hook('updating', revokeOnWrite)
+  try {
+    await expect(executeMcpHistoryAnalysisControl(owner, auth, input, operation)).rejects.toBeDefined()
+  } finally { db.historicalTimelineEvents.hook('updating').unsubscribe(revokeOnWrite) }
+  expect(controller.signal.aborted).toBe(true)
+  expect((await db.historicalTimelineEvents.get(f.eventId))?.aiConsult).toBeUndefined()
+  expect((await recoverMcpHistoryAnalysis(owner, input.runId, operation)).state).toBe('needs_verification')
+  const run = await readHistoryAgentRunV1(f.scope, input.runId)
+  expect(run.intent?.candidate.candidateHash).toBe(generated.candidate.candidateHash)
+  const renewedAuth = { ...auth, signal: new AbortController().signal }
+  const retry = 'op_' + crypto.randomUUID()
+  const completed = await executeMcpHistoryAnalysisControl(owner, renewedAuth, {
+    ...input, requestKey: 'approve-frozen-world-history', expectedLastSequence: run.snapshot.projection.lastSequence,
+  }, retry)
+  expect(completed).toMatchObject({ state: 'committed', result: { field: 'aiConsult', runState: 'completed' } })
+  expect((await db.historicalTimelineEvents.get(f.eventId))?.aiConsult).toBe(consultResult())
+  expect(await recoverMcpHistoryAnalysis(owner, input.runId, retry)).toEqual(completed)
+  expect(runAI).toHaveBeenCalledTimes(1)
 })

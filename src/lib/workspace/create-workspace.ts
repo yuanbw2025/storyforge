@@ -45,6 +45,7 @@ export function workspaceCreationTransactionTablesV1() {
 export async function createWorkspace(
   input: CreateWorkspaceInput,
   options: CreateWorkspaceOptions = {},
+  assertCommitAuthority?: () => void | Promise<void>,
 ): Promise<CreatedWorkspace> {
   input = structuredClone(input)
   options = structuredClone(options)
@@ -52,5 +53,5 @@ export async function createWorkspace(
     kind: options.kind, novelProfile: options.novelProfile, targetWordCount: input.targetWordCount,
   })))
   if ((options.purpose ?? input.workspacePurpose) === 'world-engine') assertCurrentProductEntryV1('world-engine')
-  return allocateWorkspace(input, options)
+  return allocateWorkspace(input, options, assertCommitAuthority)
 }

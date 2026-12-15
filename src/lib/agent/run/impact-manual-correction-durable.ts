@@ -71,6 +71,10 @@ export interface CompletedImpactManualCorrectionV1 extends ImpactManualCorrectio
   baseline: ImpactManualCorrectionBaselineV1
 }
 
+export class ImpactManualCorrectionConflictError extends Error {}
+
+type CorrectionAuthority = { expectedTargetHash: string; assertCommitAuthority: () => Promise<void> }
+
 async function childRelation(handoff: ImpactHandoffV2): Promise<string> {
   return `impact-correction:${await hashCanonicalValue({
     version: 1,
@@ -156,21 +160,27 @@ function targetStateBody(record: Record<string, unknown>): Record<string, unknow
   return body
 }
 
-export async function hashImpactManualCorrectionTargetV1(input: {
+export async function readImpactManualCorrectionTargetV1(input: {
   scope: WorkspaceScope
   target: CurrentImpactHandoffTargetV2
-}): Promise<string> {
+}): Promise<{ hash: string; record: Record<string, unknown> }> {
   const spec = getTableSpec(input.target.table)
   const record = await spec.table.get(input.target.recordId) as Record<string, unknown> | undefined
   if (!record || !await assertRecordInScope(input.scope, input.target.table, record)) {
     throw new Error('人工修正目标不存在或不属于当前 World/Work。')
   }
-  return Dexie.waitFor(hashCanonicalValue({
+  const body = targetStateBody(record)
+  const hash = await Dexie.waitFor(hashCanonicalValue({
     version: 1,
     table: input.target.table,
     recordId: input.target.recordId,
-    state: targetStateBody(record),
+    state: body,
   }))
+  return { hash, record: body }
+}
+
+export async function hashImpactManualCorrectionTargetV1(input: Parameters<typeof readImpactManualCorrectionTargetV1>[0]): Promise<string> {
+  return (await Dexie.Promise.resolve(readImpactManualCorrectionTargetV1(input))).hash
 }
 
 function isHash(value: unknown): value is string {
@@ -251,6 +261,7 @@ async function readExisting(input: {
   scope: WorkspaceScope
   handoff: ImpactHandoffV2
   relation: string
+  allowIncompleteStart?: boolean
 }): Promise<ImpactManualCorrectionStateV1 | null> {
   const snapshot = await readAgentRunChildV1({
     scope: input.scope,
@@ -259,7 +270,10 @@ async function readExisting(input: {
   })
   if (!snapshot) return null
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, snapshot.run.id)
-  if (!checkpoint) throw new Error('人工修正 Run 缺少可信 pre-state 检查点。')
+  if (!checkpoint) {
+    if (input.allowIncompleteStart) return null
+    throw new Error('人工修正 Run 缺少可信 pre-state 检查点。')
+  }
   const baseline = parseBaseline(checkpoint.resumePayload)
   if (
     baseline.handoff.reviewRunId !== input.handoff.reviewRunId
@@ -286,14 +300,55 @@ async function readExisting(input: {
   return { snapshot, baseline, reused: true }
 }
 
+/** Read the exact native checkpoint and current target without altering either. */
+export async function readImpactManualCorrectionRunV1(input: { scope: WorkspaceScope; runId: number; chapterId: number }) {
+  const { snapshot, baseline } = await readImpactManualCorrectionEvidenceV1(input)
+  await assertFrozenLineage({ scope: input.scope, baseline, snapshot })
+  const target = await readImpactManualCorrectionTargetV1({ scope: input.scope, target: baseline.target })
+  return { snapshot, baseline, targetHash: target.hash, record: target.record }
+}
+
+export async function readImpactManualCorrectionEvidenceV1(input: { scope: WorkspaceScope; runId: number; chapterId: number }) {
+  const snapshot = await readAgentRunV1(input.scope, input.runId)
+  const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
+  if (!checkpoint) throw new Error('人工修正 Run 缺少可信 pre-state 检查点。')
+  const baseline = parseBaseline(checkpoint.resumePayload)
+  if (baseline.projectId !== input.scope.projectId || baseline.handoff.sourceChapterId !== input.chapterId ||
+    snapshot.contract.lineage?.parent.runId !== baseline.handoff.reviewRunId ||
+    snapshot.contract.lineage.parent.receiptHash !== baseline.handoff.reviewReceiptHash ||
+    snapshot.contract.lineage.parent.artifactHash !== baseline.plan.planHash ||
+    snapshot.contract.lineage.parent.relation !== await childRelation(baseline.handoff)) throw new Error('人工修正运行不属于指定章节或来源。')
+  const accepted = snapshot.events.find(event => event.type === 'verification.accepted')
+  return { snapshot, baseline, originalReceiptHash: accepted?.payload.receiptHash }
+}
+
 /** Freeze the exact target state after authenticating the current handoff. */
 export async function beginImpactManualCorrectionV1(input: {
   scope: WorkspaceScope
   handoff: ImpactHandoffV2
+  authority?: CorrectionAuthority
+  onRunPrepared?: (runId: number) => Promise<void>
 }): Promise<ImpactManualCorrectionStateV1> {
   const relation = await childRelation(input.handoff)
-  const existing = await readExisting({ ...input, relation })
-  if (existing) return existing
+  const existing = await readExisting({ ...input, relation, allowIncompleteStart: true })
+  if (existing) {
+    if (input.authority) {
+      const actual = await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: existing.baseline.target })
+      if (actual !== input.authority.expectedTargetHash || existing.baseline.targetPreStateHash !== actual) {
+        throw new ImpactManualCorrectionConflictError('原人工修正或目标已推进。')
+      }
+      await input.authority.assertCommitAuthority()
+    }
+    await input.onRunPrepared?.(existing.snapshot.run.id)
+    const step = existing.snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]
+    if (existing.snapshot.projection.state === 'running' && step?.status === 'running' && !existing.baseline.completionPostStateHash) {
+      const snapshot = await appendAgentRunEventV1({ scope: input.scope, runId: existing.snapshot.run.id,
+        expectedLastSequence: existing.snapshot.projection.lastSequence, type: 'run.paused',
+        payload: { reason: 'awaiting-manual-correction-save', recoverable: true }, assertCommitAuthority: input.authority?.assertCommitAuthority })
+      return { ...existing, snapshot }
+    }
+    return existing
+  }
 
   const current = await validateCurrentImpactHandoffV2(input)
   if (!current) throw new Error('人工修正只能从当前可信 handoff 开始。')
@@ -302,7 +357,17 @@ export async function beginImpactManualCorrectionV1(input: {
     scope: input.scope,
     target: current.target,
   })
-  let snapshot = await createAgentRunV1({
+  if (input.authority) {
+    if (targetPreStateHash !== input.authority.expectedTargetHash) throw new ImpactManualCorrectionConflictError('人工修正目标已变化。')
+    await input.authority.assertCommitAuthority()
+  }
+  const runtimeBindingHash = await hashCanonicalValue({ schema: 'storyforge.impact-manual-correction-runtime', version: 2,
+    stepId: IMPACT_MANUAL_CORRECTION_STEP_ID_V1, verifierSet: IMPACT_MANUAL_CORRECTION_VERIFIER_SET_V1, targetPreStateHash })
+  const interrupted = await readAgentRunChildV1({ scope: input.scope, parentRunId: current.review.runId, relation })
+  if (interrupted && (interrupted.contract.runtimeBindingHash !== runtimeBindingHash || interrupted.projection.state !== 'running')) {
+    throw new ImpactManualCorrectionConflictError('未完成交接的原目标状态已变化。')
+  }
+  let snapshot = interrupted ?? await createAgentRunV1({
     scope: input.scope,
     worldGroupId: reviewRun.run.worldGroupId ?? null,
     contract: contract({
@@ -312,25 +377,25 @@ export async function beginImpactManualCorrectionV1(input: {
       reviewRunId: current.review.runId,
       reviewReceiptHash: current.review.receiptHash,
       relation,
-      runtimeBindingHash: await hashCanonicalValue({
-        schema: 'storyforge.impact-manual-correction-runtime',
-        version: 1,
-        stepId: IMPACT_MANUAL_CORRECTION_STEP_ID_V1,
-        verifierSet: IMPACT_MANUAL_CORRECTION_VERIFIER_SET_V1,
-      }),
+      runtimeBindingHash,
     }),
   })
-  snapshot = await appendAgentRunEventV1({
+  await input.onRunPrepared?.(snapshot.run.id)
+  if (!snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]) snapshot = await appendAgentRunEventV1({
     scope: input.scope,
     runId: snapshot.run.id,
     type: 'step.scheduled',
     payload: { stepId: IMPACT_MANUAL_CORRECTION_STEP_ID_V1 },
+    assertCommitAuthority: input.authority?.assertCommitAuthority,
+    expectedLastSequence: snapshot.projection.lastSequence,
   })
-  snapshot = await appendAgentRunEventV1({
+  if (snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]?.status === 'scheduled') snapshot = await appendAgentRunEventV1({
     scope: input.scope,
     runId: snapshot.run.id,
     type: 'step.started',
     payload: { stepId: IMPACT_MANUAL_CORRECTION_STEP_ID_V1, attempt: 1 },
+    assertCommitAuthority: input.authority?.assertCommitAuthority,
+    expectedLastSequence: snapshot.projection.lastSequence,
   })
   const assembled = await assembleContext({
     projectId: input.scope.projectId,
@@ -350,7 +415,11 @@ export async function beginImpactManualCorrectionV1(input: {
     assembled,
     readerVersion: 'impact-manual-correction-context-v1',
   })
-  snapshot = await appendAgentRunEventV1({
+  const originalContext = snapshot.events.find(event => event.type === 'context.assembled' && event.payload.stepId === IMPACT_MANUAL_CORRECTION_STEP_ID_V1)
+  if (originalContext?.type === 'context.assembled' && originalContext.payload.manifestHash !== manifest.manifestHash) {
+    throw new ImpactManualCorrectionConflictError('未完成交接的原登记上下文已变化。')
+  }
+  if (!originalContext) snapshot = await appendAgentRunEventV1({
     scope: input.scope,
     runId: snapshot.run.id,
     type: 'context.assembled',
@@ -359,6 +428,8 @@ export async function beginImpactManualCorrectionV1(input: {
       attempt: 1,
       manifestHash: manifest.manifestHash,
     },
+    assertCommitAuthority: input.authority?.assertCommitAuthority,
+    expectedLastSequence: snapshot.projection.lastSequence,
   })
   const baseline: ImpactManualCorrectionBaselineV1 = {
     version: 1,
@@ -371,16 +442,26 @@ export async function beginImpactManualCorrectionV1(input: {
     targetPreStateHash,
     contextManifestHash: manifest.manifestHash,
   }
-  await createAgentRunCheckpointV1({
+  if (input.authority) {
+    const latest = await validateCurrentImpactHandoffV2(input)
+    if (!latest || await hashImpactManualCorrectionTargetV1({ scope: input.scope, target: latest.target }) !== targetPreStateHash) {
+      throw new ImpactManualCorrectionConflictError('原人工修正交接或目标已变化。')
+    }
+    await input.authority.assertCommitAuthority()
+  }
+  const saved = await createAgentRunCheckpointV1({
     scope: input.scope,
     runId: snapshot.run.id,
     resumePayload: baseline,
+    expectedLastSequence: snapshot.projection.lastSequence,
   })
   snapshot = await appendAgentRunEventV1({
     scope: input.scope,
     runId: snapshot.run.id,
     type: 'run.paused',
     payload: { reason: 'awaiting-manual-correction-save', recoverable: true },
+    assertCommitAuthority: input.authority?.assertCommitAuthority,
+    expectedLastSequence: saved.snapshot.projection.lastSequence,
   })
   return { snapshot, baseline, reused: false }
 }
@@ -389,14 +470,22 @@ export async function beginImpactManualCorrectionV1(input: {
 export async function completeImpactManualCorrectionV1(input: {
   scope: WorkspaceScope
   handoff: ImpactHandoffV2
+  authority?: CorrectionAuthority & { expectedLastSequence: number }
 }): Promise<ImpactManualCorrectionCompletionV1> {
-  input = structuredClone(input)
+  input = { ...input, scope: structuredClone(input.scope), handoff: structuredClone(input.handoff) }
   const relation = await childRelation(input.handoff)
   const existing = await readExisting({ ...input, relation })
   if (!existing) throw new Error('人工修正尚未建立 pre-state，不能验证完成。')
+  if (input.authority) {
+    if (existing.snapshot.projection.lastSequence !== input.authority.expectedLastSequence) {
+      throw new ImpactManualCorrectionConflictError('人工修正运行已推进。')
+    }
+    await input.authority.assertCommitAuthority()
+  }
   if (existing.snapshot.projection.state === 'completed' && existing.snapshot.projection.terminalReceiptHash) {
     const post = existing.snapshot.projection.steps[IMPACT_MANUAL_CORRECTION_STEP_ID_V1]?.outputHash
     if (!post) throw new Error('人工修正完成 Run 缺少 post-state hash。')
+    if (input.authority && input.authority.expectedTargetHash !== post) throw new ImpactManualCorrectionConflictError('原已确认目标已变化。')
     return {
       snapshot: existing.snapshot,
       receiptHash: existing.snapshot.projection.terminalReceiptHash,
@@ -413,6 +502,9 @@ export async function completeImpactManualCorrectionV1(input: {
     scope: input.scope,
     target: existing.baseline.target,
   })
+  if (input.authority && input.authority.expectedTargetHash !== targetPostStateHash) {
+    throw new ImpactManualCorrectionConflictError('原已确认目标已变化。')
+  }
   if (targetPostStateHash === existing.baseline.targetPreStateHash) {
     throw new Error('目标正式状态没有变化；仅导航、打开或更新时间变化不能算修正完成。')
   }
@@ -544,7 +636,8 @@ export async function completeImpactManualCorrectionV1(input: {
         !== targetPostStateHash) {
         throw new Error('人工修正目标在终验前再次变化，完成证明已停止。')
       }
-      return appendAgentRunEventWithSettlementInTransactionV1({
+      if (input.authority) await Dexie.Promise.resolve(input.authority.assertCommitAuthority())
+      const accepted = await Dexie.Promise.resolve(appendAgentRunEventWithSettlementInTransactionV1({
         scope: input.scope, snapshot: current,
         event: parseAgentRunEventV1({
           version: 1, runId: current.run.id, sequence: current.projection.lastSequence + 1,
@@ -552,7 +645,9 @@ export async function completeImpactManualCorrectionV1(input: {
           worldGroupId: current.run.worldGroupId ?? null, contractHash: current.projection.contractHash,
           type: 'verification.accepted', payload: { receiptHash: receipt.receiptHash }, createdAt: Date.now(),
         }),
-      })
+      }))
+      if (input.authority) await Dexie.Promise.resolve(input.authority.assertCommitAuthority())
+      return accepted
     },
   ))
   return {

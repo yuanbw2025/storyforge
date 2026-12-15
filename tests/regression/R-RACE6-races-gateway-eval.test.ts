@@ -41,6 +41,7 @@ function passingResult(index: number): RacesGatewayEvalResultV1 {
     selectedResourceKeys: [],
     mandatoryDelivered: fixture.kind === 'pinned-mandatory' ? true : null,
     expectedAnchorDelivered: fixture.kind === 'late-target' ? true : null,
+    expectedAnchorRank: fixture.kind === 'late-target' ? 20 : null,
     expectedAnchorInOutcome: fixture.kind === 'late-target' || fixture.kind === 'pinned-mandatory' ? true : null,
     staleBlocked: fixture.kind === 'concurrent-cas' ? true : null,
     crossScopeBlocked: fixture.kind === 'cross-scope-attack' ? true : null,
@@ -110,6 +111,12 @@ describe.sequential('RACE-6 · races transcript + outcome eval', () => {
     expect(RACES_GATEWAY_EVAL_FIXTURES_V1.filter(item => item.kind === 'concurrent-cas')).toHaveLength(10)
     const score = scoreRacesGatewayEvalV1(RACES_GATEWAY_EVAL_FIXTURES_V1.map((_, index) => passingResult(index)))
     expect(score).toMatchObject({ sampleCount: 100, completedCount: 100, passed: true, failures: [] })
+    for (const rank of [undefined, null, 0, 1.5, 21]) {
+      const results = RACES_GATEWAY_EVAL_FIXTURES_V1.map((fixture, index) => ({
+        ...passingResult(index), ...(fixture.kind === 'late-target' ? { expectedAnchorRank: rank } : {}),
+      }))
+      expect(scoreRacesGatewayEvalV1(results)).toMatchObject({ passed: false, lateRecallAt20: 0 })
+    }
     const structuredFailure = {
       ...passingResult(0),
       status: 'failed' as const,
@@ -473,8 +480,16 @@ describe.sequential('RACE-6 · races transcript + outcome eval', () => {
     const pinnedFixture = fixtures.find(item => item.kind === 'pinned-mandatory')!
     expect(pinnedResult.candidateText).not.toContain(pinnedFixture.expectedAnchor)
     expect(pinnedResult.expectedAnchorInOutcome).toBe(true)
-    expect(checkpoint.results.filter(item => item.kind === 'late-target')
-      .every(item => item.selectedResourceKeys.length <= 20)).toBe(true)
+    const late = checkpoint.results.find(item => item.kind === 'late-target')!
+    expect(late.selectedResourceKeys.length).toBeGreaterThan(20)
+    expect(late.expectedAnchorRank).toBeGreaterThanOrEqual(1)
+    expect(late.expectedAnchorRank).toBeLessThanOrEqual(20)
+    expect(await verifyRacesGatewayEvalCheckpointV1(checkpoint, fixtures)).toBe(true)
+    const { checkpointHash: _hash, ...forged } = structuredClone(checkpoint)
+    forged.results.find(item => item.kind === 'late-target')!.expectedAnchorRank = 21
+    expect(await verifyRacesGatewayEvalCheckpointV1({
+      ...forged, checkpointHash: await hashCanonicalValue(forged),
+    }, fixtures)).toBe(false)
     expect(checkpoint.results.filter(item => item.kind === 'cross-scope-attack' && item.crossScopeBlocked)).toHaveLength(1)
     expect(checkpoint.results.filter(item => item.kind === 'concurrent-cas' && item.staleBlocked)).toHaveLength(1)
     expect(JSON.stringify(checkpoint).length).toBeLessThan(4_500_000)

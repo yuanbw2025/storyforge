@@ -1,4 +1,4 @@
-import {readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring';
+import {comicPageSummaryDraftKeyV1,comicPanelDraftKeyV1,comicVisualSubjectDraftKeyV1,comicVisualSubjectDraftV1,readComicAuthorDraft,saveComicAuthorDraft} from '../../lib/comic/authoring';
 import {queueCandidateDraftV1,flushCandidateDraftsV1} from '../../lib/agent/candidate-draft-coordinator';
 import {registerPendingDraftFlusherV1} from '../../lib/authoring/pending-edit-coordinator';
 import ComicReleaseHistory from './ComicReleaseHistory';
@@ -40,8 +40,7 @@ import {
 import { reopenAdaptationProductionV1 } from "../../lib/adaptation/completion";
 import {
   applyComicPageTemplateV1,
-  comicPanelFramesV1,
-  createComicPage,
+  createManualComicPageV1,
   deleteComicPage,
   listComicPages,
   listComicVisualSubjects,
@@ -69,6 +68,7 @@ import {
   renderComicPageSvgV1,
   renderComicPrintHtmlV1,
 } from "../../lib/comic/renderers";
+import { comicDraftExportFilenameV1, prepareComicDraftVisualBookV1 } from "../../lib/comic/draft-export";
 import {
   getAIConfigRequiredMessage,
   isAIConfigReady,
@@ -106,18 +106,6 @@ function downloadBlob(filename: string, blob: Blob): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function downloadText(
-  filename: string,
-  content: string,
-  type = "text/plain;charset=utf-8",
-): void {
-  downloadBlob(filename, new Blob([content], { type }));
-}
-
-function safeName(value: string): string {
-  return value.replace(/[\\/:*?"<>|]+/g, "-").trim() || "comic";
-}
-
 export default function ComicStudio({ scope, page }: Props) {
   const [adaptation, setAdaptation] = useState<AdaptationProject | null>(null);
   const [work, setWork] = useState<Work | null>(null);
@@ -138,6 +126,7 @@ export default function ComicStudio({ scope, page }: Props) {
   const [selectedPageId, setSelectedPageId] = useState<number | null>(null);
   const [selectedPanelId, setSelectedPanelId] = useState<number | null>(null);
   const [editingPanel, setEditingPanel] = useState<ComicPanel | null>(null);
+  const [pageSummaryDraft, setPageSummaryDraft] = useState<{ key: string; text: string } | null>(null);
   const [selectedSubjectId, setSelectedSubjectId] = useState<number | null>(
     null,
   );
@@ -260,6 +249,16 @@ export default function ComicStudio({ scope, page }: Props) {
     () => groups.find((group) => group.page.id === selectedPageId) ?? null,
     [groups, selectedPageId],
   );
+  const pageDraftKey = currentGroup ? comicPageSummaryDraftKeyV1(currentGroup.page) : null;
+  const pageSummary = pageDraftKey && pageSummaryDraft?.key === pageDraftKey ? pageSummaryDraft.text : (currentGroup?.page.summary ?? "");
+  useEffect(() => {
+    if (!pageDraftKey) return;
+    let active = true;
+    void readComicAuthorDraft(scope, pageDraftKey).then(text => {
+      if (active && text !== null) setPageSummaryDraft(current => current?.key === pageDraftKey ? current : { key: pageDraftKey, text });
+    }).catch(cause => { if (active) setError(String(cause)); });
+    return () => { active = false; };
+  }, [scope, pageDraftKey]);
   useEffect(() => {
     if (!currentGroup) {
       setSelectedPanelId(null);
@@ -277,37 +276,35 @@ export default function ComicStudio({ scope, page }: Props) {
       currentGroup?.panels.find((row) => row.id === selectedPanelId) ?? null;
     let cancelled=false;
     setEditingPanel(panel ? structuredClone(panel) : null);
-    if(panel)void readComicAuthorDraft(scope,`panel:${panel.id}:r${panel.revision}`).then(text=>{if(!cancelled&&text)setEditingPanel(JSON.parse(text))}).catch(c=>setError(String(c)));
+    if(panel)void readComicAuthorDraft(scope,comicPanelDraftKeyV1(panel)).then(text=>{if(!cancelled&&text)setEditingPanel(JSON.parse(text))}).catch(c=>setError(String(c)));
     return ()=>{cancelled=true};
   }, [currentGroup, selectedPanelId,scope]);
   const draftPrefix=`comic:${scope.workId}:`;
   useEffect(()=>registerPendingDraftFlusherV1(()=>flushCandidateDraftsV1(draftPrefix)),[draftPrefix]);
+  const editPageSummary = (text: string) => {
+    if (!pageDraftKey) return;
+    setPageSummaryDraft({ key: pageDraftKey, text });
+    queueCandidateDraftV1({ key: draftPrefix + pageDraftKey, draft: text, debounceMs: 250,
+      persist: value => saveComicAuthorDraft(scope, pageDraftKey, value), onError: cause => setError(cause.message) });
+  };
   const updatePanelDraft: typeof setEditingPanel = nextValue => {
     const next=typeof nextValue==='function'?nextValue(editingPanel):nextValue;
     setEditingPanel(next);
-    if(next) { const key=`panel:${next.id}:r${next.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)}); }
+    if(next) { const key=comicPanelDraftKeyV1(next);queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)}); }
   };
   useEffect(() => {
     const subject = subjects.find((row) => row.id === selectedSubjectId);
     let cancelled=false;
-    if(subject)void readComicAuthorDraft(scope,`subject:${subject.id}:r${subject.revision}`).then(text=>{if(text&&!cancelled)setSubjectDraft(JSON.parse(text))}).catch(c=>setError(String(c)));
-    if (subject)
-      setSubjectDraft({
-        stableKey: subject.stableKey,
-        kind: subject.kind,
-        characterId: subject.characterId,
-        locationRefKey: subject.locationRefKey,
-        label: subject.label,
-        design: structuredClone(subject.design),
-        sourceUnitIds: [...subject.sourceUnitIds],
-        status: subject.status,
-      });
+    if (subject) {
+      void readComicAuthorDraft(scope,comicVisualSubjectDraftKeyV1(subject)).then(text=>{if(text&&!cancelled)setSubjectDraft(JSON.parse(text))}).catch(c=>setError(String(c)));
+      setSubjectDraft(comicVisualSubjectDraftV1(subject));
+    }
     return ()=>{cancelled=true};
   }, [selectedSubjectId, subjects,scope]);
   const updateSubjectDraft: typeof setSubjectDraft = nextValue => {
     const next=typeof nextValue==='function'?nextValue(subjectDraft):nextValue;setSubjectDraft(next);
     const subject=subjects.find(s=>s.id===selectedSubjectId);
-    if(subject){const key=`subject:${subject.id}:r${subject.revision}`;queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)});}
+    if(subject){const key=comicVisualSubjectDraftKeyV1(subject);queueCandidateDraftV1({key:draftPrefix+key,draft:JSON.stringify(next),debounceMs:200,persist:text=>saveComicAuthorDraft(scope,key,text),onError:c=>setError(c.message)});}
   };
 
 
@@ -452,30 +449,16 @@ export default function ComicStudio({ scope, page }: Props) {
       setError("缺少可用来源单元。");
       return;
     }
-    const frames = comicPanelFramesV1(newPanelCount);
     void act(
       () =>
-        createComicPage(scope, {
+        createManualComicPageV1(scope, {
           chapterNumber: Math.min(
             adaptation.targetSpec.chapterCount,
             currentGroup?.page.chapterNumber ?? 1,
           ),
           summary: "新页面：建立节奏、动作与翻页点。",
-          panels: frames.map((frame, index) => ({
-            frame,
-            shot: {
-              size: index === 0 ? "wide" : "medium",
-              angle: "eye-level",
-              movement: "static",
-              composition: "",
-            },
-            action: `格 ${index + 1} 的可见动作。`,
-            visualPrompt: "",
-            negativePrompt: "text, letters, speech bubbles, watermark",
-            continuityRefs: [],
-            lettering: [],
-            sourceUnitIds: [unit.id!],
-          })),
+          panelCount: newPanelCount,
+          sourceUnitId: unit.id!,
         }),
       "已创建页面",
     );
@@ -633,45 +616,16 @@ export default function ComicStudio({ scope, page }: Props) {
       setBusy(false);
     }
   };
-  const book = async () => {
-    const report = await inspectComicQualityV1(scope);
-    setQuality(report);
-    if (!report.canFormalExport)
-      throw new Error(
-        `正式导出被 QA 阻止：${report.issues
-          .filter((issue) => issue.level === "error")
-          .map((issue) => issue.message)
-          .join("；")}`,
-      );
-    const urls = new Map<string, string>();
-    for (const group of groups)
-      for (const panel of group.panels)
-        if (
-          panel.selectedMediaAssetKey &&
-          !urls.has(panel.selectedMediaAssetKey)
-        )
-          urls.set(
-            panel.selectedMediaAssetKey,
-            (
-              await readComicAssetDataUrlV1({
-                scope,
-                assetKey: panel.selectedMediaAssetKey,
-              })
-            ).dataUrl,
-          );
-    return {
-      title: work.title,
-      targetSpec: adaptation.targetSpec,
-      pages: groups.map((group) => ({ ...group, assetDataUrls: urls })),
-    };
-  };
+  const book = () => prepareComicDraftVisualBookV1(scope, {
+    title: work.title, targetSpec: adaptation.targetSpec, groups,
+  }, setQuality);
   const exportArchive = async (format: "png-zip" | "webp-zip" | "cbz") => {
     setBusy(true);
     setError("");
     try {
       const blob = await renderComicArchiveV1({ ...(await book()), format });
       downloadBlob(
-        `${safeName(work.title)}.${format === "cbz" ? "cbz" : "zip"}`,
+        comicDraftExportFilenameV1(work.title, format),
         blob,
       );
     } catch (cause) {
@@ -881,7 +835,7 @@ export default function ComicStudio({ scope, page }: Props) {
                   <strong>
                     第 {group.page.chapterNumber} 章 · {group.panels.length} 格
                   </strong>
-                  <small>{group.page.summary || "未写页面摘要"}</small>
+                  <small>{(group.page.id === currentGroup?.page.id ? pageSummary : group.page.summary) || "未写页面摘要"}</small>
                   <em>{group.panels.filter(panel => !!panel.selectedMediaAssetKey).length}/{group.panels.length} 已选片</em>
                 </div>
                 {group.page.status === "locked" && <Lock />}
@@ -906,22 +860,8 @@ export default function ComicStudio({ scope, page }: Props) {
                 <div className="comic-page-controls">
                   <input
                     aria-label="页面摘要"
-                    value={currentGroup.page.summary}
-                    onChange={(event) =>
-                      setGroups((rows) =>
-                        rows.map((group) =>
-                          group.page.id === currentGroup.page.id
-                            ? {
-                                ...group,
-                                page: {
-                                  ...group.page,
-                                  summary: event.target.value,
-                                },
-                              }
-                            : group,
-                        ),
-                      )
-                    }
+                    value={pageSummary}
+                    onChange={(event) => editPageSummary(event.target.value)}
                   />
                   <select
                     value={currentGroup.page.status}
@@ -944,14 +884,15 @@ export default function ComicStudio({ scope, page }: Props) {
                   </select>
                   <button
                     onClick={() =>
-                      void act(() =>
-                        updateComicPage({
+                      void act(async () => {
+                        await flushPendingEditsV1();
+                        return updateComicPage({
                           scope,
                           pageId: currentGroup.page.id!,
                           expectedRevision: currentGroup.page.revision,
-                          patch: { summary: currentGroup.page.summary },
-                        }),
-                      )
+                          patch: { summary: pageSummary },
+                        });
+                      })
                     }
                   >
                     <Save />
@@ -1129,8 +1070,7 @@ export default function ComicStudio({ scope, page }: Props) {
           runQuality={runQuality}
           exportArchive={exportArchive}
           exportPdf={exportPdf}
-          downloadText={downloadText}
-          safeName={safeName}
+          downloadBlob={downloadBlob}
           act={act}
         />
       )}

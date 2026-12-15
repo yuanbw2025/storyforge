@@ -21,7 +21,7 @@ import {
   publishWorldRevision,
   stableJson,
 } from './releases'
-import { resolveScope, scopeTransactionTables } from '../workspace/scope'
+import { readOwnedRows, resolveScope, scopeTransactionTables } from '../workspace/scope'
 import { effectiveNovelProfile, effectiveWorkKind } from '../workspace/work-kind'
 import { materializeWorldReleaseBackupV1 } from './semantic-snapshot'
 
@@ -40,6 +40,9 @@ export interface DeriveNovelToWorldInput {
   /** Optional author-reviewed source preview. Omitted by existing derivation
    * callers; supplied by flows that must reject edits since their preview. */
   expectedSourceRevision?: WorkspaceContentRevisionVectorV1
+  /** Internal reservation and connection authority used by author-confirmed external operations. */
+  destinationWorkspaceUid?: string
+  assertCommitAuthority?: () => Promise<void>
 }
 
 export interface DerivedNovelWorldResult {
@@ -49,6 +52,84 @@ export interface DerivedNovelWorldResult {
   revision: WorldRevision
   release: WorldRelease | null
   derivation: WorldDerivationV1
+}
+
+export interface NovelWorldDerivationPreviewV1 {
+  sourceScope: WorkspaceScope
+  workCode: string
+  workTitle: string
+  range: 'all-confirmed-canon'
+  sourceRevision: WorkspaceContentRevisionVectorV1
+  previewHash: string
+}
+
+export class NovelWorldDerivationConflictError extends Error {}
+
+async function readDerivationSource(scope: WorkspaceScope) {
+  const [project, work] = await Promise.all([db.projects.get(scope.projectId), db.works.get(scope.workId)])
+  if (!project || !work || work.projectId !== scope.projectId || work.worldId !== scope.worldId
+    || project.workspacePurpose !== 'independent-work' || effectiveWorkKind(work) !== 'novel') {
+    throw new Error('请从一部独立长篇或短篇小说派生世界草稿。')
+  }
+  return { project, work }
+}
+
+export async function previewNovelWorldDerivationV1(scope: WorkspaceScope): Promise<NovelWorldDerivationPreviewV1> {
+  const sourceScope = await resolveScope({ scope: { ...scope } })
+  const { work } = await readDerivationSource(sourceScope)
+  const sourceRevision = await captureWorkspaceContentRevisionV1({ scope: sourceScope, worldGroupId: null })
+  const { work: current } = await readDerivationSource(sourceScope)
+  if (current.code !== work.code || current.title !== work.title || current.updatedAt !== work.updatedAt) {
+    throw new NovelWorldDerivationConflictError('预览期间源作品已变化，请重新检查。')
+  }
+  const body = {
+    sourceScope, workCode: work.code, workTitle: work.title,
+    range: 'all-confirmed-canon' as const, sourceRevision,
+  }
+  return { ...body, previewHash: await hashCanonicalValue(body) }
+}
+
+export async function verifyNovelWorldDerivationPreviewV1(input: NovelWorldDerivationPreviewV1) {
+  const preview = structuredClone(input)
+  const { previewHash, ...body } = preview
+  if (preview.range !== 'all-confirmed-canon' || await hashCanonicalValue(body) !== previewHash) {
+    throw new NovelWorldDerivationConflictError('派生预览或范围已变化，请重新检查全部已确认语义；当前不支持按卷或章节范围派生。')
+  }
+  const sourceScope = await resolveScope({ scope: preview.sourceScope })
+  const { work } = await readDerivationSource(sourceScope)
+  const checked = await verifyWorkspaceContentRevisionV1(preview.sourceRevision, { scope: sourceScope, worldGroupId: null })
+  if (work.code !== preview.workCode || work.title !== preview.workTitle || !checked.fresh) {
+    throw new NovelWorldDerivationConflictError('作者预览后源作品已变化，请重新检查后再派生世界草稿。')
+  }
+  return { sourceScope, sourceRevision: preview.sourceRevision }
+}
+
+export async function readNovelWorldDerivationResultV1(input: {
+  sourceScope: WorkspaceScope
+  targetWorkspaceUid: string
+  publish: boolean
+}) {
+  const sourceScope = await resolveScope({ scope: input.sourceScope })
+  const source = await readDerivationSource(sourceScope)
+  const target = await db.projects.where('workspaceUid').equals(input.targetWorkspaceUid).first()
+  if (!target?.id || target.workspacePurpose !== 'world-engine' || !target.activeWorldId) return undefined
+  const world = await db.worlds.get(target.activeWorldId)
+  if (!world?.id || world.projectId !== target.id || world.identityKind !== 'world-draft') return undefined
+  const scope = { projectId: target.id, worldId: world.id }
+  const evidence = (await readOwnedRows<WorldDerivationV1>(scope, 'worldDerivations', { owner: 'world' }))
+    .find(row => row.sourceWorkspaceUid === source.project.workspaceUid && row.sourceWorkCode === source.work.code)
+  if (!evidence?.id || evidence.targetRevisionId == null || Boolean(evidence.targetReleaseId) !== input.publish) return undefined
+  const revision = await db.worldRevisions.get(evidence.targetRevisionId)
+  if (!revision?.id || revision.projectId !== scope.projectId || revision.worldId !== scope.worldId) return undefined
+  const release = evidence.targetReleaseId == null ? null : await db.worldReleases.get(evidence.targetReleaseId)
+  if (input.publish && (!release?.id || release.projectId !== scope.projectId || release.worldId !== scope.worldId
+    || release.revisionId !== revision.id || release.contentHash !== revision.contentHash)) return undefined
+  return {
+    workspace: { ...scope, workspaceUid: target.workspaceUid, worldCode: world.code, name: world.name },
+    derivation: { id: evidence.id, sourceWorkCode: evidence.sourceWorkCode, sourceKind: evidence.sourceKind, sourceContentHash: evidence.sourceContentHash },
+    revision: { id: revision.id, revision: revision.revision, contentHash: revision.contentHash },
+    release: release ? { id: release.id, version: release.version, contentHash: release.contentHash } : null,
+  }
 }
 
 /** Shared metadata seam for a newly-created derived World. Never rename the
@@ -76,6 +157,7 @@ export async function nameDerivedWorldV1(scope: WorkspaceScope, name: string, de
 export async function deriveNovelToWorld(
   input: DeriveNovelToWorldInput,
 ): Promise<DerivedNovelWorldResult> {
+  const { destinationWorkspaceUid, assertCommitAuthority } = input
   const expectedSourceRevision = input.expectedSourceRevision && structuredClone(input.expectedSourceRevision)
   if (input.formatVersion !== undefined && input.formatVersion !== 3 && input.formatVersion !== 4) throw Error('[derivation] 未知派生封存格式')
   if (input.formatVersion === 4) return (await import('./narrative-derivation')).deriveNarrativeNovelToWorldV4(input)
@@ -102,7 +184,7 @@ export async function deriveNovelToWorld(
   if (expectedSourceRevision) {
     const expected = await verifyWorkspaceContentRevisionV1(expectedSourceRevision, { scope: sourceScope, worldGroupId: null })
     if (!expected.fresh || expected.current.vectorHash !== sourceRevision.vectorHash) {
-      throw new Error('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
+      throw new NovelWorldDerivationConflictError('[derivation] 作者预览后源作品已变化，请重新检查来源再派生世界草稿')
     }
   }
   const snapshot = await buildIndependentWorkWorldSnapshot({
@@ -114,7 +196,7 @@ export async function deriveNovelToWorld(
     worldGroupId: null,
   })
   if (!freshness.fresh) {
-    throw new Error(`[derivation] 捕获期间源作品发生变化：${freshness.changedTables.join('、') || '未知表'}`)
+    throw new NovelWorldDerivationConflictError(`[derivation] 捕获期间源作品发生变化：${freshness.changedTables.join('、') || '未知表'}`)
   }
 
   let targetProjectId: number | null = null
@@ -124,7 +206,19 @@ export async function deriveNovelToWorld(
     // atomically creates the public world-draft identity.
     targetProjectId = await importProjectJSON(materializeWorldReleaseBackupV1(snapshot, {
       workspacePurpose: 'independent-work',
-    }))
+    }), {
+      destinationWorkspaceUid,
+      finalizeInTransaction: assertCommitAuthority && (async () => {
+        await assertCommitAuthority()
+        const current = await readDerivationSource(sourceScope)
+        if (current.work.updatedAt !== sourceWork.updatedAt || current.work.title !== sourceWork.title
+          || !(await verifyWorkspaceContentRevisionV1(sourceRevision, { scope: sourceScope, worldGroupId: null })).fresh) {
+          throw new NovelWorldDerivationConflictError('[derivation] 派生期间源作品已变化，请重新审阅。')
+        }
+        await assertCommitAuthority()
+      }),
+    })
+    if (assertCommitAuthority) await assertCommitAuthority()
     await promoteNovelWorkspaceToWorldEngine(targetProjectId)
     const targetScope = await resolveScope({ projectId: targetProjectId })
     const targetName = input.targetName?.trim() || `${sourceWork.title} · 世界`
@@ -136,8 +230,9 @@ export async function deriveNovelToWorld(
       scope: targetScope,
       label: `源自《${sourceWork.title}》的初始世界快照`,
       selectedTables: input.selectedTables,
+      assertCommitAuthority,
     })
-    const release = input.publish ? await publishWorldRevision(revision.id!) : null
+    const release = input.publish ? await publishWorldRevision(revision.id!, undefined, { assertCommitAuthority }) : null
     const selectedResourceIds = snapshot.sourceManifest?.selectedResourceIds ?? []
     const sourceRange: WorldDerivationRangeV1 = input.selectedTables
       ? { kind: 'registered-tables', tables: [...new Set(input.selectedTables)].sort() }
@@ -157,7 +252,12 @@ export async function deriveNovelToWorld(
       targetReleaseId: release?.id ?? null,
       createdAt: Date.now(),
     }
-    const derivationId = await db.worldDerivations.add(row) as number
+    const derivationId = assertCommitAuthority
+      ? await db.transaction('rw', scopeTransactionTables(db.worldDerivations), async () => {
+        await assertCommitAuthority()
+        return db.worldDerivations.add(row)
+      }) as number
+      : await db.worldDerivations.add(row) as number
     return {
       sourceScope,
       targetScope,

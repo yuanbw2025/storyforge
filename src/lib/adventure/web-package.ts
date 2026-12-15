@@ -1,4 +1,5 @@
 import JSZip from 'jszip'
+import { isAdventureWebAssetPath } from './web-player-policy'
 import { verifyTextAdventureCommunityPackageV1, type TextAdventureCommunityPackageV1 } from './community-package'
 
 export const MAXIMUM_ADVENTURE_WEB_METADATA_BYTES_V1 = 24 * 1024 * 1024
@@ -13,6 +14,17 @@ export interface AdventureWebPackageV1 {
   /** Original verified envelope; only base64 media moves to binary files. */
   candidate: TextAdventureCommunityPackageV1
   media: Array<{ assetKey: string; byteSize: number; paths: string[] }>
+}
+
+export async function exportAdventureWebPackageFromBrowserV1(input: {
+  candidate: TextAdventureCommunityPackageV1
+  signal?: AbortSignal
+  createZip?: typeof createAdventureWebZipV1
+}) {
+  const response = await fetch(`${import.meta.env.BASE_URL}player/adventure-player-template.zip`, { cache: 'no-store', signal: input.signal })
+  if (!response.ok) throw new Error('独立播放器模板不可用，无法导出网页包。')
+  const template = await response.arrayBuffer()
+  return (input.createZip ?? createAdventureWebZipV1)({ candidate: input.candidate, template })
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -73,7 +85,7 @@ export async function createAdventureWebZipV1(input: {
   if (!html?.includes('STORYFORGE_GAME_HASH') || !zip.file('LICENSE.runtime.txt') || !zip.file('THIRD-PARTY-NOTICES.txt')) throw new Error('独立播放器模板缺失或版本不符，请重新构建项目。')
   // A template is built locally from this same revision, never downloaded from a third party.
   if (Object.keys(zip.files).some(path => !['index.html', 'LICENSE.runtime.txt', 'THIRD-PARTY-NOTICES.txt'].includes(path)
-    && !/^assets\/[\w.-]+\.(js|css|woff2?|png|jpe?g|webp|svg|gif|ico)$/.test(path) && !zip.files[path].dir)) {
+    && !isAdventureWebAssetPath(path) && !zip.files[path].dir)) {
     throw new Error('独立播放器模板含有非播放器文件。')
   }
   const candidate = structuredClone(verified)

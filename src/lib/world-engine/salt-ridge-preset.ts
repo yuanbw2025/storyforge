@@ -1,3 +1,4 @@
+import { BUILTIN_WORKSPACE_UIDS } from '../workspace/builtin-identity'
 import { db } from '../db/schema'
 import { adopt as governedAdopt } from '../registry/adopt'
 import { buildWorldReleaseManifest, createWorldRevision, publishWorldRevision } from './releases'
@@ -21,7 +22,7 @@ async function adopt(input: Parameters<typeof governedAdopt>[0]) {
   return result
 }
 
-export const SALT_RIDGE_WORKSPACE_UID = 'WS-5942cf5a-0dca-5ca2-b6de-e59863c8a9ef'
+export const SALT_RIDGE_WORKSPACE_UID = BUILTIN_WORKSPACE_UIDS.saltRidge
 
 /**
  * Canonical semantic source for the G7 vertical acceptance world.

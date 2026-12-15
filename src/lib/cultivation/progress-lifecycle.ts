@@ -1,6 +1,6 @@
 import type { Table, Transaction } from 'dexie'
 import { db } from '../db/schema'
-import { parseCultivationStages, type CultivationStage } from '../types'
+import { parseCultivationStages, type CultivationProgress, type CultivationStage } from '../types'
 import { canonicalStringify } from '../agent/run/hash'
 
 /** A lifecycle success must describe the actual native row, including retained
@@ -44,19 +44,21 @@ export async function remapCultivationProgressCharacterRefs(args: {
   fromCharacterId: number
   toCharacterId?: number
   toName?: string
-}): Promise<void> {
+}, inspect?: (row: CultivationProgress, fields: string[]) => void): Promise<void> {
   const rows = await db.cultivationProgress
     .where('projectId').equals(args.projectId)
     .filter(row => row.characterId === args.fromCharacterId)
     .toArray()
   for (const row of rows) {
     if (row.id == null) continue
-    await db.cultivationProgress.update(row.id, {
+    const patch: Partial<CultivationProgress> = {
       characterId: args.toCharacterId ?? null,
       ...(args.toCharacterId != null && args.toName ? { characterName: args.toName } : {}),
       ...(args.toCharacterId == null ? { status: 'source-missing' as const } : {}),
       updatedAt: Date.now(),
-    })
+    }
+    if (inspect) inspect(row, Object.keys(patch))
+    else await db.cultivationProgress.update(row.id, patch)
   }
 }
 
@@ -64,22 +66,20 @@ export async function remapCultivationProgressCharacterRefs(args: {
 export async function detachCultivationProgressSystems(
   projectId: number,
   systemIds: ReadonlySet<number>,
+  transaction?: Transaction,
 ): Promise<void> {
   if (!systemIds.size) return
-  const rows = await db.cultivationProgress.where('projectId').equals(projectId).toArray()
-  for (const row of rows) {
-    if (
-      row.id == null
-      || row.cultivationSystemId == null
-      || !systemIds.has(row.cultivationSystemId)
-    ) continue
-    await db.cultivationProgress.update(row.id, {
-      cultivationSystemId: null,
-      stageId: null,
-      status: 'source-missing',
-      updatedAt: Date.now(),
-    })
+  const table = cultivationLifecycleTableV1(db.cultivationProgress, transaction)
+  for (const { row, patch } of await previewCultivationProgressSystemDetachesV1(projectId, systemIds, transaction)) {
+    await table.update(row.id!, { ...patch, updatedAt: Date.now() })
   }
+}
+
+export async function previewCultivationProgressSystemDetachesV1(projectId: number, systemIds: ReadonlySet<number>, transaction?: Transaction) {
+  const table = cultivationLifecycleTableV1(db.cultivationProgress, transaction)
+  const rows = await table.where('projectId').equals(projectId).toArray()
+  return rows.filter(row => row.id != null && row.cultivationSystemId != null && systemIds.has(row.cultivationSystemId))
+    .map(row => ({ table: 'cultivationProgress', row, patch: { cultivationSystemId: null, stageId: null, status: 'source-missing' as const } }))
 }
 
 /**
@@ -102,28 +102,19 @@ export async function refreshCultivationProgressStageSources(args: {
     .toArray()
   for (const row of rows) {
     if (row.id == null || row.stageId == null) continue
-    const before = previous.get(row.stageId)
-    const after = next.get(row.stageId)
-    if (!after) {
-      const patch = {
-        stageId: null,
-        status: 'source-missing' as const,
-        updatedAt: Date.now(),
-      }
-      await verifyCultivationReferencePatchV1(table, row, patch, await update(row.id, patch))
-      continue
-    }
-    if (before && stageDefinitionChanged(before, after) && row.status === 'confirmed') {
-      const patch = {
-        status: 'stale' as const,
-        updatedAt: Date.now(),
-      }
-      await verifyCultivationReferencePatchV1(table, row, patch, await update(row.id, patch))
-    }
+    const fields = cultivationProgressStageSourceChangeV1(row.status, previous.get(row.stageId), next.get(row.stageId))
+    if (!fields) continue
+    const patch = { ...fields, updatedAt: Date.now() }
+    await verifyCultivationReferencePatchV1(table, row, patch, await update(row.id, patch))
   }
 }
 
-function stageDefinitionChanged(left: CultivationStage, right: CultivationStage): boolean {
+export function cultivationProgressStageSourceChangeV1(status: CultivationProgress['status'], before: CultivationStage | undefined, after: CultivationStage | undefined) {
+  if (!after) return { stageId: null, status: 'source-missing' as const }
+  if (before && cultivationStageDefinitionChangedV1(before, after) && status === 'confirmed') return { status: 'stale' as const }
+}
+
+export function cultivationStageDefinitionChangedV1(left: CultivationStage, right: CultivationStage): boolean {
   return left.name !== right.name
     || [...left.parentStageIds].sort().join('\u0000') !== [...right.parentStageIds].sort().join('\u0000')
 }

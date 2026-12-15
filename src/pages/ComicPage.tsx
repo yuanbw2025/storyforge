@@ -9,7 +9,7 @@ import { BookOpen } from 'lucide-react'
 import { db } from '../lib/db/schema'
 import type { Work, WorkspaceScope } from '../lib/types'
 import { effectiveWorkKind } from '../lib/workspace/work-kind'
-import { createWorkspace } from '../lib/workspace/create-workspace'
+import { createImportedAdaptationSource } from '../lib/adaptation/imported-source'
 import { switchActiveWork, updateActiveWork } from '../lib/workspace/works'
 import { deleteWork } from '../lib/workspace/lifecycle'
 import { createAdaptation } from '../lib/adaptation/source-manifest'
@@ -22,7 +22,8 @@ import { downloadJSON, exportProjectJSON } from '../lib/export/json-export'
 import '../components/longform/longform.css'
 import '../components/comic/comic-pages.css'
 import '../components/comic/comic-layout-compact.css'
-import { COMIC_PAGES, COMIC_GROUPS, COMIC_CONTENT_GROUPS, comicPageDescription } from '../components/comic/navigation'
+import { COMIC_PAGES, COMIC_GROUPS, COMIC_CONTENT_GROUPS, comicPageDescription, comicPagePath } from '../components/comic/navigation'
+import { useMountedProjectSection } from '../lib/workspace/mounted-project-section'
 import ComicTargetFields from '../components/comic/ComicTargetFields'
 const Studio=lazy(()=>import('../components/comic/ComicStudio'))
 const Settings=lazy(()=>import('../components/settings/SettingsPage'))
@@ -44,17 +45,18 @@ export default function ComicPage(){
  // eslint-disable-next-line react-hooks/exhaustive-deps
  const scope=useMemo(()=>work?{projectId:work.projectId,workId:work.id!,worldId:work.worldId}:null,[work?.id,work?.projectId,work?.worldId])
  const project=useAdaptationActiveProject(work,setError)
+ useMountedProjectSection(project ? scope : null, current === 'library' ? null : current)
  useAutoBackup(work?.projectId??null);useGistAutoBackup(work?.projectId??null)
  useEffect(()=>{const sub=liveQuery(()=>db.works.toArray()).subscribe({next:rows=>{setWorks(rows);setLoading(false)},error:c=>{setError(String(c));setLoading(false)}});return()=>sub.unsubscribe()},[])
  const {chapters,selection,setSelection}=useAdaptationSourceChapters(sourceId,sources,setError)
- const path=(id:string,selected:number|null=workId)=>`/comic/${id}${selected?`?work=${selected}`:''}`
+ const path = (id: string, selected = workId) => comicPagePath(id, selected)
  const go=async(url:string)=>{try{await flushPendingEditsV1();setMenu(false);navigate(url)}catch(c){setError(String(c))}}
  const choose=async(w:Work,id=current==='library'?'source':current)=>{try{await flushPendingEditsV1();await switchActiveWork(w.projectId,w.id!);setCreating(false);await go(path(id,w.id!))}catch(c){setError(String(c))}}
  const create=async()=>{if(busy)return;setBusy(true);setError('');try{
  if(!title.trim())throw new Error('请填写漫画名称')
  const source=sourceMode==='local'?sources.find(w=>String(w.id)===sourceId):undefined
  let sourceScope=source?{projectId:source.projectId,worldId:source.worldId,workId:source.id!}:sourceReady
- if(sourceMode==='import'&&!sourceScope){if(!text.trim())throw new Error('请粘贴或上传原作内容');const result=await createWorkspace({name:`${title.trim()} · 原作`,description:'作者导入的漫画改编来源',genres:[],status:'drafting',targetWordCount:Math.max(5000,text.length)},{purpose:'independent-work',kind:'novel',novelProfile:'long',importedNovelText:text});sourceScope=result.scope;setSourceReady(sourceScope)}
+ if(sourceMode==='import'&&!sourceScope){const result=await createImportedAdaptationSource({medium:'comic',title,text});sourceScope=result.scope;setSourceReady(sourceScope)}
  if(!sourceScope)throw new Error('请选择一部小说作为来源')
  if(sourceMode==='local'&&range==='selected'&&!selection.length)throw new Error('至少选择一章')
  const result=await createAdaptation({sourceScope,sourceWorkId:sourceScope.workId,title:title.trim(),sourceSelection:sourceMode==='local'&&range==='selected'?{mode:'chapters',chapterIds:selection}:{mode:'entire-work'},medium:'comic',targetSpec:spec})

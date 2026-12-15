@@ -33,6 +33,10 @@ const descriptorContexts = new WeakMap<AuthorizationV1, {
 const evidenceSourceKey = (value: { sourceResourceKey: string; fieldPointer: string; sourceRevision: string }) =>
   canonicalNarrativeJsonV1([value.sourceResourceKey, value.fieldPointer, value.sourceRevision])
 const same = (left: unknown, right: unknown) => canonicalNarrativeJsonV1(left) === canonicalNarrativeJsonV1(right)
+
+export async function worldNarrativeResourceKeyV1(releaseUid: string, semanticId: string): Promise<string> {
+  return `world-narrative:${await hashNarrativeBytesV1(`${releaseUid}\n${semanticId}`)}`
+}
 function freeze<T>(value: T): T {
   if (value && typeof value === 'object') { for (const item of Object.values(value)) freeze(item); Object.freeze(value) }
   return value
@@ -193,7 +197,7 @@ async function openWorldQueryAccess(input: OpenAuthorWorldQueryInputV1, purpose:
     // instead of queuing one independent WebCrypto task for every record.
     const resourceKey = new Map<string, string>()
     for (const record of projection.bundle.records) resourceKey.set(record.semanticId,
-      `world-narrative:${await hashNarrativeBytesV1(`${reference.releaseUid}\n${record.semanticId}`)}`)
+      await worldNarrativeResourceKeyV1(reference.releaseUid, record.semanticId))
     const state: AuthorizationV1 = { source, access, grant, evaluate: createWorldQueryEvaluatorV1({ reference, projection, index: source.verified.index,
       authorSourceTitles: frozenAuthorSourceTitlesV1(source.verified.manifest) }),
       byId: new Map(projection.bundle.records.map(record => [record.semanticId, record])), resourceKey,

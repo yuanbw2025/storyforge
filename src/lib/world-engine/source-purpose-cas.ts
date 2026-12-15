@@ -1,4 +1,6 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
+import type { Project, World, WorldDerivationV1, WorldRelease, WorldSourceReceiptV1 } from '../types'
 import { scopeTransactionTables } from '../workspace/scope'
 import { readWorldPublicationAuthorityRowsV1 } from './publication-authority-rows'
 import { fail, readWorldSourcePurposeDeclarationV1, type WorldSourcePurposeInputV1 } from './source-purpose-contract'
@@ -11,32 +13,37 @@ export function worldSourcePurposeTransactionTablesV1() {
 
 /** Frozen local evidence for a compare-and-swap. Cryptographic verification
  * stays outside the write transaction; inside it only reread authority rows. */
-async function readPurposeAuthorityRows(input: WorldSourcePurposeInputV1) {
+async function readPurposeAuthorityRows(input: WorldSourcePurposeInputV1, transaction?: Transaction) {
+  const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
+  const worlds = transaction ? transaction.table<World, number>(db.worlds.name) : db.worlds
+  const releases = transaction ? transaction.table<WorldRelease, number>(db.worldReleases.name) : db.worldReleases
+  const derivationRows = transaction ? transaction.table<WorldDerivationV1, number>(db.worldDerivations.name) : db.worldDerivations
+  const receiptRows = transaction ? transaction.table<WorldSourceReceiptV1, number>(db.worldSourceReceipts.name) : db.worldSourceReceipts
   const [release, project, world] = await Promise.all([
-    db.worldReleases.get(input.worldReleaseId), db.projects.get(input.expectedProjectId),
-    db.worlds.get(input.expectedWorldId),
+    releases.get(input.worldReleaseId), projects.get(input.expectedProjectId),
+    worlds.get(input.expectedWorldId),
   ])
   const origin = input.proof?.origin
   const originWorld = origin && 'authorWorld' in origin ? origin.authorWorld : undefined
   const authors = originWorld
-    ? await db.projects.where('workspaceUid').equals(originWorld.workspaceUid).toArray()
+    ? await projects.where('workspaceUid').equals(originWorld.workspaceUid).toArray()
     : []
   const authorWorlds = (await Promise.all(authors.flatMap(owner => owner.id == null ? []
-    : [db.worlds.where('projectId').equals(owner.id).filter(row => row.code === originWorld!.worldCode).toArray()]))).flat()
+    : [worlds.where('projectId').equals(owner.id).filter(row => row.code === originWorld!.worldCode).toArray()]))).flat()
   const authorityWorldIds = [...new Set([input.expectedWorldId, ...authorWorlds.flatMap(row => row.id == null ? [] : [row.id])])]
   const rows = await Promise.all(authorityWorldIds.map(async worldId => {
-    const derivations = await db.worldDerivations.where('worldId').equals(worldId).toArray()
+    const derivations = await derivationRows.where('worldId').equals(worldId).toArray()
     const hashes = new Set(derivations.flatMap(row => row.sourceReceiptBinding ? [row.sourceReceiptBinding.declarationHash] : []))
     if (origin?.kind === 'declared') hashes.add(readWorldSourcePurposeDeclarationV1(origin).declarationHash)
     const receipts = (await Promise.all([...hashes].map(declarationHash =>
-      db.worldSourceReceipts.where('[worldId+declarationHash]').equals([worldId, declarationHash]).toArray()))).flat()
+      receiptRows.where('[worldId+declarationHash]').equals([worldId, declarationHash]).toArray()))).flat()
     const linkedReleases = await Promise.all(receipts.map(row => row.worldReleaseId == null
-      ? undefined : db.worldReleases.get(row.worldReleaseId)))
-    const releases = worldId === input.expectedWorldId || !release ? [] : await db.worldReleases.where('worldId').equals(worldId)
+      ? undefined : releases.get(row.worldReleaseId)))
+    const sourceReleases = worldId === input.expectedWorldId || !release ? [] : await releases.where('worldId').equals(worldId)
       .filter(row => row.releaseUid === release.releaseUid && row.contentHash === release.contentHash).toArray()
     const publicationAuthorities = await Promise.all(
-      (worldId === input.expectedWorldId && release ? [release] : releases).map(readWorldPublicationAuthorityRowsV1))
-    return { derivations, receipts, linkedReleases, releases, publicationAuthorities }
+      (worldId === input.expectedWorldId && release ? [release] : sourceReleases).map(row => readWorldPublicationAuthorityRowsV1(row, transaction)))
+    return { derivations, receipts, linkedReleases, releases: sourceReleases, publicationAuthorities }
   }))
   return JSON.stringify({ release, project, world, authors, authorWorlds, rows })
 }
@@ -54,6 +61,6 @@ export async function prepareWorldSourcePurposeCasV1(input: WorldSourcePurposeIn
   return { input, rows }
 }
 
-export async function assertWorldSourcePurposeCasV1(witness: WorldSourcePurposeCasWitnessV1) {
-  if (witness.rows !== await readPurposeAuthorityRows(witness.input)) fail('来源权限在授权提交前变化。')
+export async function assertWorldSourcePurposeCasV1(witness: WorldSourcePurposeCasWitnessV1, transaction?: Transaction) {
+  if (witness.rows !== await readPurposeAuthorityRows(witness.input, transaction)) fail('来源权限在授权提交前变化。')
 }

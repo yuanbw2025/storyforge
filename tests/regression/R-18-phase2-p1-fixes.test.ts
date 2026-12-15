@@ -139,12 +139,14 @@ describe('R-18: world portal cleanup', () => {
 
 describe('R-18: multiworld context wiring', () => {
   it('SceneVerify uses one assembled world-scoped context for history and world rules', () => {
-    const source = readFileSync(resolve(process.cwd(), 'src/components/scene/SceneVerifyPanel.tsx'), 'utf8')
-    expect(source).toContain('worldGroupId: project.enableMultiWorld ? activeGroupId ?? null : null')
+    const panel = readFileSync(resolve(process.cwd(), 'src/components/scene/SceneVerifyPanel.tsx'), 'utf8')
+    const source = readFileSync(resolve(process.cwd(), 'src/lib/scene-verification.ts'), 'utf8')
+    expect(panel).toContain('worldGroupId: project.enableMultiWorld ? activeGroupId ?? null : null')
+    expect(panel).toContain('prepareSceneVerification(target,')
     expect(source).toContain("'historical'")
     expect(source).toContain("'worldRules'")
-    expect(source).toContain("const historyContext = part('historical')")
-    expect(source).toContain("const worldRulesContext = part('worldRules')")
+    expect(source).toContain("historyContext: contextPart('historical')")
+    expect(source).toContain("worldRulesContext: contextPart('worldRules')")
   })
 
   // The former source-string assertion is covered by the active-group UI behavior

@@ -2,35 +2,14 @@ import { useRef, useEffect, useCallback, useMemo, type ComponentRef } from 'reac
 import ForceGraph2D from 'react-force-graph-2d'
 
 type ForceGraphHandle = ComponentRef<typeof ForceGraph2D>
-import { moralAxisColor } from '../../lib/character/character-axes'
+import { buildRelationshipGraphV1, relationshipGraphLegendV1 } from '../../lib/relations/relationship-graph'
 import type { Character, CharacterRelation } from '../../lib/types'
 
-// 关系类型对应颜色
-const RELATION_COLORS: Record<string, string> = {
-  family:     '#f59e0b',
-  lover:      '#ec4899',
-  friend:     '#22c55e',
-  rival:      '#f97316',
-  enemy:      '#ef4444',
-  master:     '#a78bfa',
-  student:    '#60a5fa',
-  ally:       '#14b8a6',
-  subordinate:'#94a3b8',
-  other:      '#6b7280',
-}
-
-const RELATION_LABELS: Record<string, string> = {
-  family:'亲属', lover:'恋人', friend:'朋友', rival:'对手',
-  enemy:'敌人', master:'师父', student:'弟子', ally:'盟友',
-  subordinate:'上下级', other:'其他',
-}
-
-interface GraphNode { id: string; name: string; role: string; color: string }
-interface GraphLink { source: string; target: string; type: string; bidirectional: boolean; label: string; color: string }
-
 // react-force-graph-2d 在运行时会把 GraphNode / GraphLink 附加上 x/y 坐标属性
+type GraphNode = ReturnType<typeof buildRelationshipGraphV1>['nodes'][number]
+type GraphLink = ReturnType<typeof buildRelationshipGraphV1>['links'][number]
 type PositionedNode = GraphNode & { x: number; y: number }
-type PositionedLink = GraphLink & {
+type PositionedLink = Omit<GraphLink, 'source' | 'target'> & {
   source: PositionedNode
   target: PositionedNode
 }
@@ -45,25 +24,7 @@ interface Props {
 export default function RelationGraph({ characters, relations, width = 700, height = 480 }: Props) {
   const graphRef = useRef<ForceGraphHandle | undefined>(undefined)
 
-  const graphData = useMemo(() => {
-    const nodes: GraphNode[] = characters.map(c => ({
-      id: String(c.id),
-      name: c.name,
-      role: `${c.roleWeight}/${c.orderAxis}/${c.moralAxis}`,
-      color: moralAxisColor(c.moralAxis),
-    }))
-
-    const links: GraphLink[] = relations.map(r => ({
-      source: String(r.fromCharacterId),
-      target: String(r.toCharacterId),
-      type: r.relationType,
-      bidirectional: r.isBidirectional,
-      label: r.label ?? RELATION_LABELS[r.relationType] ?? r.relationType,
-      color: RELATION_COLORS[r.relationType] ?? '#6b7280',
-    }))
-
-    return { nodes, links }
-  }, [characters, relations])
+  const graphData = useMemo(() => buildRelationshipGraphV1(characters, relations), [characters, relations])
 
   // 初始化时居中
   useEffect(() => {
@@ -157,10 +118,10 @@ export default function RelationGraph({ characters, relations, width = 700, heig
 
       {/* 图例 */}
       <div className="p-3 border-t border-border flex flex-wrap gap-x-4 gap-y-1">
-        {Object.entries(RELATION_COLORS).map(([key, color]) => (
-          <div key={key} className="flex items-center gap-1 text-xs text-text-muted">
+        {relationshipGraphLegendV1.map(({ type, color, label }) => (
+          <div key={type} className="flex items-center gap-1 text-xs text-text-muted">
             <span className="w-3 h-0.5 inline-block rounded" style={{ backgroundColor: color }} />
-            {RELATION_LABELS[key]}
+            {label}
           </div>
         ))}
       </div>

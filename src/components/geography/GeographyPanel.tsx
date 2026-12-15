@@ -3,21 +3,24 @@ import { Plus, Trash2, ChevronDown, ChevronRight, MapPin, GitBranch, List, Spark
 import { useGeographyStore } from '../../stores/project-singletons'
 import { useWorldGroupStore } from '../../stores/world-group'
 import WorldGroupSwitcher from '../world-group/WorldGroupSwitcher'
-import { useAIStream } from '../../hooks/useAIStream'
-import { createAISessionKey } from '../../stores/ai-generation-session'
-import { buildConceptMapPrompt, buildImageMapPrompt } from '../../lib/ai/adapters/geography-adapter'
+import { selectAIGenerationSession, useAIGenerationSessionStore } from '../../stores/ai-generation-session'
+import { buildImageMapPrompt } from '../../lib/ai/adapters/geography-adapter'
+import { writeNativeClipboardText } from '../../lib/clipboard'
+import { generateGeographyConceptPreview, geographyConceptPreviewSvg, geographyConceptSessionKey, prepareGeographyConceptPrompt } from '../../lib/agent/geography-concept-preview'
 import type { Project, Location, LocationType } from '../../lib/types'
-import { nanoid } from '../../lib/utils/id'
-import { sanitizeSvg } from '../../lib/utils/sanitize-svg'
 import LocationTreeMap from './LocationTreeMap'
 import { useActiveWork } from '../../hooks/useActiveWork'
 import { useBeforeUnload } from '../../hooks/useBeforeUnload'
 import { registerPendingDraftFlusherV1 } from '../../lib/authoring/pending-edit-coordinator'
-import ScopedWorldAuthoringBoundary, { worldAuthorViewKey } from '../world-group/ScopedWorldAuthoringBoundary'
+import ScopedWorldAuthoringBoundary from '../world-group/ScopedWorldAuthoringBoundary'
 import { CInput, CTextarea } from '../shared/CompositionInput'
 import { AuthorRecordSaveScopeV1 } from '../shared/AuthorRecordSaveScope'
 import { LocalSaveStatus } from '../shared/InlineEdit'
 import { readGeographyFormV1, type GeographyFormRecordV1 } from '../../lib/authoring/geography-local-save-evidence'
+import { createGeographyLocationDraftV1, geographySubtreeIdsV1, parseGeographyLocationsV1,
+  removeLocationSubtree, updateGeographyLocationV1 } from '../../lib/authoring/geography-tree'
+
+export { removeLocationSubtree } from '../../lib/authoring/geography-tree'
 
 const LOCATION_TYPES: { value: LocationType; label: string }[] = [
   { value: 'continent', label: '大陆' },
@@ -31,18 +34,6 @@ const LOCATION_TYPES: { value: LocationType; label: string }[] = [
   { value: 'building', label: '建筑' },
   { value: 'other', label: '其他' },
 ]
-
-export function removeLocationSubtree(locations: Location[], id: string): Location[] {
-  const toDelete = new Set<string>()
-  const collect = (parentId: string) => {
-    toDelete.add(parentId)
-    for (const loc of locations) {
-      if (loc.parentId === parentId) collect(loc.id)
-    }
-  }
-  collect(id)
-  return locations.filter(l => !toDelete.has(l.id))
-}
 
 interface Props {
   project: Project
@@ -82,19 +73,16 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
   const saveErrorRef = useRef('')
   const composingRef = useRef(false)
   const [composing, setComposing] = useState(false)
-  const mounted = useRef(true)
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
   useBeforeUnload(dirty || saving || composing)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const excludedParents = useMemo(() => expandedId == null ? new Set<string>() : geographySubtreeIdsV1(locations, expandedId), [locations, expandedId])
   const [view, setView] = useState<'list' | 'map' | 'aimap'>('map')
-  const [svgContent, setSvgContent] = useState<string>('')
+  const [conceptError, setConceptError] = useState('')
   const [imagePrompt, setImagePrompt] = useState<string>('')
   const [copied, setCopied] = useState(false)
-  const ai = useAIStream(createAISessionKey(
-    project.id!,
-    'geography.concept-map',
-    worldAuthorViewKey({ project, activeGroupId }),
-  ))
+  const conceptSession = geographyConceptSessionKey(scope, project.workspaceUid, groupId)
+  const ai = useAIGenerationSessionStore(selectAIGenerationSession(conceptSession))
+  const svgContent = useMemo(() => ai.isStreaming || ai.error ? '' : geographyConceptPreviewSvg(ai.output), [ai.isStreaming, ai.error, ai.output])
 
   useEffect(() => {
     void loadAll(scope, groupId).catch(() => undefined)
@@ -104,11 +92,8 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
     if (!readReady) return
     try {
       const nextOverview = geography ? geography.overview : ''
-      const nextLocations: unknown = geography ? JSON.parse(geography.locations) : []
-      if (typeof nextOverview !== 'string' || !Array.isArray(nextLocations)
-        || nextLocations.some(value => !value || typeof value !== 'object' || typeof value.id !== 'string' || typeof value.name !== 'string')) {
-        throw new Error('地理字段格式异常')
-      }
+      const nextLocations = geography ? parseGeographyLocationsV1(geography.locations) : []
+      if (typeof nextOverview !== 'string') throw new Error('地理字段格式异常')
       if (!dirtyFields.current.has('overview')) { draft.current.overview = nextOverview; setOverview(nextOverview) }
       if (!dirtyFields.current.has('locations')) { draft.current.locations = nextLocations; setLocations(nextLocations) }
       draftGroupId.current = geography?.worldGroupId ?? groupId
@@ -177,17 +162,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
   useEffect(() => registerPendingDraftFlusherV1(() => persistRef.current(true)), [])
   useEffect(() => () => { void persistRef.current().catch(() => undefined) }, [])
 
-  useEffect(() => {
-    if (ai.isStreaming || !ai.output || svgContent) return
-    const svg = ai.output
-      .replace(/^```(?:svg|xml)?\n?/i, '')
-      .replace(/\n?```$/i, '')
-      .trim()
-    if (svg.includes('<svg')) {
-      setSvgContent(sanitizeSvg(svg))
-      setView('aimap')
-    }
-  }, [ai.isStreaming, ai.output, svgContent])
+  useEffect(() => { if (svgContent) setView('aimap') }, [svgContent])
 
   const saveLocations = (newLocations: Location[]) => {
     if (!readReady || readError) return
@@ -200,23 +175,14 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
 
   const handleAddLocation = () => {
     if (!readReady || readError) return
-    const newLoc: Location = {
-      id: nanoid(),
-      name: '新地点',
-      type: 'other',
-      description: '',
-      significance: '',
-      parentId: null,
-      order: locations.length,
-    }
+    const newLoc = createGeographyLocationDraftV1(locations)
     const updated = [...locations, newLoc]
     setExpandedId(newLoc.id)
     saveLocations(updated)
   }
 
   const handleUpdateLocation = (id: string, data: Partial<Location>) => {
-    const updated = locations.map(l => l.id === id ? { ...l, ...data } : l)
-    saveLocations(updated)
+    saveLocations(updateGeographyLocationV1(locations, id, data))
   }
 
   const handleDeleteLocation = (id: string) => {
@@ -225,20 +191,14 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
 
   // AI 概念地图
   const handleGenerateConceptMap = async () => {
-    setSvgContent('')
+    setConceptError('')
     setView('aimap')
-    const messages = buildConceptMapPrompt(overview, locations)
-    const result = await ai.start(messages, undefined, {
-      formalEntryId: 'world.map.concept', category: 'geography.concept-map', projectId: project.id!,
-    })
-    if (!mounted.current) return
-    // 提取 SVG 代码（去掉可能的 markdown code block）
-    const svg = result
-      .replace(/^```(?:svg|xml)?\n?/i, '')
-      .replace(/\n?```$/i, '')
-      .trim()
-    // 保留既有净化边界；预览以独立图片显示，SVG 样式留在图片内。
-    setSvgContent(sanitizeSvg(svg))
+    try {
+      const { messages } = await prepareGeographyConceptPrompt(scope, groupId, overview, locations)
+      await generateGeographyConceptPreview(scope, conceptSession, messages)
+    } catch (error) {
+      setConceptError(error instanceof Error ? error.message : '概念地图生成失败。')
+    }
   }
 
   // AI 图像 prompt
@@ -248,7 +208,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
   }
 
   const handleCopyPrompt = async () => {
-    await navigator.clipboard.writeText(imagePrompt)
+    await writeNativeClipboardText(imagePrompt)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -378,8 +338,8 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
               Token: ↑{ai.tokenUsage.inputTokens.toLocaleString()} ↓{ai.tokenUsage.outputTokens.toLocaleString()}
             </div>
           )}
-          {ai.error && (
-            <div className="text-error text-sm p-3 bg-error/10 rounded-lg">{ai.error}</div>
+          {(ai.error || conceptError && !svgContent && !ai.isStreaming) && (
+            <div role="alert" className="text-error text-sm p-3 bg-error/10 rounded-lg">{ai.error || conceptError}</div>
           )}
           {svgContent && (
             <GeographySvgPreview svg={svgContent} />
@@ -460,7 +420,7 @@ function ScopedGeographyPanel({ project, activeGroupId }: Props & { activeGroupI
                           className="w-full px-2 py-1.5 bg-bg-base border border-border rounded text-sm text-text-primary focus:outline-none focus:border-accent"
                         >
                           <option value="">（顶级）</option>
-                          {locations.filter(l => l.id !== loc.id).map(l => (
+                          {locations.filter(l => !excludedParents.has(l.id)).map(l => (
                             <option key={l.id} value={l.id}>{l.name}</option>
                           ))}
                         </select>

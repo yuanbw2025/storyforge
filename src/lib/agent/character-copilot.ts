@@ -1,11 +1,15 @@
 import { requireFixedBudgetValueV1 } from './finite-budget'
+import type { Table, Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { buildCharacterPrompt } from '../ai/adapters/character-adapter'
-import { chat, resolveRequestConfig } from '../ai/client'
+import { chat, resolveRequestConfig, type AICallMeta, type ChatResult } from '../ai/client'
 import {
   MORAL_AXES,
   ORDER_AXES,
   ROLE_WEIGHTS,
+  MORAL_AXIS_LABELS,
+  ORDER_AXIS_LABELS,
+  ROLE_WEIGHT_LABELS,
 } from '../character/character-axes'
 import {
   CHARACTER_DIMENSIONS,
@@ -18,7 +22,7 @@ import type {
   PreparedGenerationNode,
 } from '../generation/generation-node'
 import { prepareGenerationNode } from '../generation/generation-node'
-import { adopt } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import type { AdoptResult } from '../registry/types'
 import type { AssembleContextResult } from '../registry/types'
 import type {
@@ -30,7 +34,9 @@ import type {
   WorkspaceScope,
 } from '../types'
 import {
+  assertWorkContentRevisionRowInTransactionV1,
   readOwnedRows,
+  readWorkContentRevisionRowsInTransactionV1,
   resolveReadScopeLike,
   resolveScope,
   scopeTransactionTables,
@@ -105,6 +111,7 @@ export interface CharacterCopilotInput {
   routingCategory?: string
   signal?: AbortSignal
   beforeModelDispatch?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig) => Promise<void>
 }
 
 export interface PreparedCharacterCopilot {
@@ -117,6 +124,7 @@ export interface PreparedCharacterCopilot {
   modelIdentity: MasterCandidateModelIdentityV1
   promptExecutionEvidence?: PromptExecutionEvidenceV1
   contextGatewayExecution?: ContextGatewayExecutionV1
+  runRaw: (messages: ChatMessage[], result?: ChatResult) => Promise<string>
 }
 
 interface CharacterCopilotDependencies {
@@ -164,9 +172,11 @@ export async function readCharacterRosterSnapshot(
   projectId: number,
   worldGroupId: number | null,
   scope?: WorkspaceScope,
+  transaction?: Transaction,
 ): Promise<CharacterRosterSnapshot> {
   const resolved = scope ?? await resolveReadScopeLike(projectId)
-  const rows = await readOwnedRows<Character>(resolved, 'characters', { owner: 'world' })
+  const rows = transaction ? await readWorkContentRevisionRowsInTransactionV1<Character>(transaction, resolved, 'characters', { owner: 'world' })
+    : await readOwnedRows<Character>(resolved, 'characters', { owner: 'world' })
   const serialized = JSON.stringify(
     rows
       .map(character => ({
@@ -345,6 +355,7 @@ export async function prepareCharacterCopilot(input: {
   contextCompressionRuntime?: AgentContextCompressionRuntimeV1
   signal?: AbortSignal
   beforeModelDispatch?: () => Promise<void>
+  authorizeModelDispatch?: (config: AIConfig) => Promise<void>
 }): Promise<PreparedCharacterCopilot> {
   const project = await db.projects.get(input.projectId)
   if (!project) throw new Error('项目不存在。')
@@ -426,6 +437,7 @@ export async function prepareCharacterCopilot(input: {
     routingCategory,
     signal: input.signal,
     beforeModelDispatch: input.beforeModelDispatch,
+    authorizeModelDispatch: input.authorizeModelDispatch,
   }
   if (input.promptExecution) {
     const rendered = await renderFrozenPromptExecutionV1({
@@ -461,7 +473,8 @@ export async function prepareCharacterCopilot(input: {
     }
     nodeInput.generationOverrides = generationOverrides
   }
-  const node = createCharacterCopilotNode(nodeInput)
+  const runRaw: PreparedCharacterCopilot['runRaw'] = (messages, result) => runCharacterModel(nodeInput, messages, result)
+  const node = createCharacterCopilotNode(nodeInput, { runAI: runRaw })
   return {
     node,
     prepared: prepareGenerationNode(node, nodeInput),
@@ -472,7 +485,38 @@ export async function prepareCharacterCopilot(input: {
     modelIdentity: { provider: config.provider, model: config.model },
     promptExecutionEvidence: nodeInput.promptExecutionEvidence,
     contextGatewayExecution,
+    runRaw,
   }
+}
+
+export function characterProfileModelRouteV1(input: Pick<CharacterCopilotInput, 'projectId' | 'routingCategory' | 'generationOverrides'>): AICallMeta {
+  return {
+    category: input.routingCategory ?? 'character.generate',
+    projectId: input.projectId,
+    configOverrides: {
+      ...(input.generationOverrides?.maxTokens != null ? { maxTokens: input.generationOverrides.maxTokens } : {}),
+      ...(input.generationOverrides?.temperature != null ? { temperature: input.generationOverrides.temperature } : {}),
+    },
+    contextOverflowPolicy: 'reject',
+  }
+}
+
+function runCharacterModel(input: CharacterCopilotInput, messages: ChatMessage[], result?: ChatResult) {
+  const route = characterProfileModelRouteV1(input)
+  const meta = { ...route, category: route.category }
+  const authorize = input.authorizeModelDispatch
+  if (authorize) {
+    const resolution = resolveRequestConfig(input.config, meta)
+    const evidence = result ?? {}
+    const upstream = evidence.beforeModelDispatch ?? input.beforeModelDispatch
+    evidence.beforeModelDispatch = async () => {
+      await upstream?.()
+      await authorize(resolution.config)
+    }
+    return chat(messages, input.config, meta, input.signal, evidence, undefined, resolution)
+  }
+  return chat(messages, input.config, meta, input.signal,
+    result ?? (input.beforeModelDispatch ? { beforeModelDispatch: input.beforeModelDispatch } : undefined))
 }
 
 /**
@@ -484,51 +528,9 @@ export function createCharacterCopilotNode(
 ): GenerationNode<CharacterCopilotInput, CharacterCopilotCandidate, AdoptResult> {
   const readCurrent = dependencies.readCurrent
     ?? (() => readCharacterRosterSnapshot(input.projectId, input.worldGroupId, input.scope))
-  const saveCharacter = dependencies.saveCharacter ?? (async candidate => {
-    const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.scope })
-    return db.transaction(
-      'rw',
-      scopeTransactionTables(db.characters, db.temporalFacts),
-      async () => {
-      // 将最终重复/过期检查与 adopt 写回锁进同一事务，避免多标签页在二者之间插入同名角色。
-      const lockedCurrent = await readCharacterRosterSnapshot(input.projectId, input.worldGroupId, workspaceScope)
-      if (lockedCurrent.serialized !== input.snapshot.serialized) {
-        throw new CharacterCopilotStaleError()
-      }
-      if (lockedCurrent.visibleNames.includes(normalizeName(candidate.name))) {
-        throw new CharacterCopilotDuplicateError(candidate.name)
-      }
-      return adopt({
-        projectId: input.projectId,
-        scope: workspaceScope,
-        worldGroupId: input.worldGroupId,
-        target: 'characters',
-        mode: 'add',
-        data: {
-          ...candidate,
-          isCrossWorld: false,
-        },
-      })
-      },
-    )
-  })
-  const runAI = dependencies.runAI ?? (messages => chat(messages, input.config, {
-    category: input.routingCategory ?? 'character.generate',
-    projectId: input.projectId,
-    // B20a: only an explicit author limit caps the wire output; without one,
-    // dispatch follows the bound connection's evidenced capacity (the old
-    // fixed 6k application quota is gone).
-    configOverrides: {
-      ...(input.generationOverrides?.maxTokens != null
-        ? { maxTokens: input.generationOverrides.maxTokens }
-        : {}),
-      ...(input.generationOverrides?.temperature != null
-        ? { temperature: input.generationOverrides.temperature }
-        : {}),
-    },
-    contextOverflowPolicy: 'reject',
-  }, input.signal, ...(input.beforeModelDispatch
-    ? [{ beforeModelDispatch: input.beforeModelDispatch }] as const : [] as const)))
+  const saveCharacter = dependencies.saveCharacter ?? (candidate => adoptCharacterCopilotCandidate({ projectId: input.projectId, scope: input.scope,
+    worldGroupId: input.worldGroupId, snapshot: input.snapshot, candidate }))
+  const runAI = dependencies.runAI ?? (messages => runCharacterModel(input, messages))
 
   return {
     id: `agent.chat-copilot.character:${input.projectId}:${input.worldGroupId ?? 'global'}:${input.snapshot.serialized.length}`,
@@ -565,35 +567,50 @@ export function createCharacterCopilotNode(
 }
 
 /** 节点执行器与聊天副驾共用的正式角色采纳入口。 */
+export function assertCharacterCopilotRosterV1(current: CharacterRosterSnapshot, snapshot: CharacterRosterSnapshot, candidate: CharacterCopilotCandidate) {
+  if (current.serialized !== snapshot.serialized) throw new CharacterCopilotStaleError()
+  if (current.visibleNames.includes(normalizeName(candidate.name))) throw new CharacterCopilotDuplicateError(candidate.name)
+}
+
 export async function adoptCharacterCopilotCandidate(input: {
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
   snapshot: CharacterRosterSnapshot
   candidate: CharacterCopilotCandidate
+  authority?: { tables: readonly Table[]; assertCurrent: (transaction: Transaction) => Promise<void>;
+    record: (created: Character, adopted: AdoptResult, transaction: Transaction) => Promise<void> }
 }): Promise<AdoptResult> {
   const parsed = parseCharacterCandidateDraft(JSON.stringify(input.candidate))
+  const data = { ...parsed, isCrossWorld: false }
   const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.scope })
+  const { authority } = input
   return db.transaction(
     'rw',
-    scopeTransactionTables(db.characters, db.temporalFacts),
-    async () => {
-      const current = await readCharacterRosterSnapshot(input.projectId, input.worldGroupId, workspaceScope)
-      if (current.serialized !== input.snapshot.serialized) throw new CharacterCopilotStaleError()
-      if (current.visibleNames.includes(normalizeName(parsed.name))) {
-        throw new CharacterCopilotDuplicateError(parsed.name)
-      }
-      return adopt({
+    scopeTransactionTables(...adoptionTransactionTablesV1('characters', data, { callerOwned: true }), ...(authority?.tables ?? [])),
+    async transaction => {
+      await authority?.assertCurrent(transaction)
+      const current = await readCharacterRosterSnapshot(input.projectId, input.worldGroupId, workspaceScope, authority && transaction)
+      assertCharacterCopilotRosterV1(current, input.snapshot, parsed)
+      const result = await adopt({
         projectId: input.projectId,
         scope: workspaceScope,
         worldGroupId: input.worldGroupId,
         target: 'characters',
         mode: 'add',
-        data: {
-          ...parsed,
-          isCrossWorld: false,
-        },
-      })
+        data,
+      }, authority && { transaction, bindNewCharacterTransaction: true })
+      if (authority) {
+        const id = result.written.length === 1 ? result.written[0].id : undefined
+        const created = id == null ? undefined : await transaction.table<Character, number>(db.characters.name).get(id)
+        if (!created || !await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, 'characters', created, { owner: 'world' })
+          || (created.homeWorldGroupId ?? null) !== input.worldGroupId || created.isCrossWorld
+          || Object.entries(parsed).some(([key, value]) => (created[key as keyof Character] ?? '') !== value)) {
+          throw new Error('未能回读原 World 中新增的完整角色。')
+        }
+        await authority.record(created, result, transaction)
+      }
+      return result
     },
   )
 }
@@ -615,4 +632,21 @@ export function formatCharacterGenerationRequestV1(input: {
   if (hint) parts.push(`作者要求与本轮维度：${hint}`)
   const request = parts.join('\n')
   return request
+}
+
+export function buildCharacterGenerationRequestV1(input: {
+  characters: readonly Character[]
+  dimensions: ReadonlySet<CharacterDimensionKey>
+  hint?: string
+}) {
+  const { characters, dimensions, hint } = input
+  const counts: Record<CharacterRoleWeight, number> = { main: 0, secondary: 0, npc: 0, extra: 0 }
+  for (const character of characters) counts[character.roleWeight]++
+  const roster = `当前阵容：主要 ${counts.main}、次要 ${counts.secondary}、NPC ${counts.npc}、路人 ${counts.extra}`
+  const existing = characters.map(character => `${character.name}（${ROLE_WEIGHT_LABELS[character.roleWeight]} · ${ORDER_AXIS_LABELS[character.orderAxis]}${MORAL_AXIS_LABELS[character.moralAxis]}）`).join('、')
+  const labels = CHARACTER_DIMENSIONS.filter(dimension => dimensions.has(dimension.key)).map(dimension => dimension.label).join('、')
+  const scope = dimensions.size === 0 ? '' : dimensions.size < CHARACTER_DIMENSIONS.length
+    ? `本次只需设计以下维度，其余维度一律留空：${labels}`
+    : `请尽量完整设计以下全部维度（有内容才写，没有的留空，不要编造硬凑）：${labels}`
+  return formatCharacterGenerationRequestV1({ hint: [hint, roster, scope, `已有角色：${existing || '无'}`].filter(Boolean).join('\n') })
 }

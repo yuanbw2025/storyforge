@@ -1,5 +1,5 @@
 import type { AgentRunOwnerScopeV1 } from './owner-scope'
-import Dexie from 'dexie'
+import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../../db/schema'
 import type {
   AgentRunCheckpointRecord,
@@ -417,7 +417,12 @@ export async function createAgentRunCheckpointInTransactionV1(input: {
   return { checkpoint, snapshot: next }
 }
 
-export async function createAgentRunCheckpointV1(input: {
+export interface AgentRunCheckpointAuthorityV1 {
+  commitTables?: Table[]
+  assertCommitAuthority?: (transaction: Transaction) => Promise<void>
+}
+
+export async function createAgentRunCheckpointV1(input: AgentRunCheckpointAuthorityV1 & {
   scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
@@ -426,13 +431,13 @@ export async function createAgentRunCheckpointV1(input: {
   expectedLastSequence?: number
   now?: number
 }): Promise<{ checkpoint: AgentRunCheckpointRecord & { id: number }; snapshot: AgentRunSnapshotV1 }> {
-  const artifactTables = input.resumePayloadArtifact ? [db.agentRunArtifacts] : []
+  const commitTables = [...(input.commitTables ?? []), ...(input.resumePayloadArtifact ? [db.agentRunArtifacts] : [])]
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
     'rw',
     input.productRuntimeSessionId == null
-      ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables)
-      : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
-    async () => {
+      ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...commitTables)
+      : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...commitTables),
+    async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (
         input.productRuntimeSessionId != null
@@ -442,12 +447,15 @@ export async function createAgentRunCheckpointV1(input: {
         input.expectedLastSequence != null
         && input.expectedLastSequence !== snapshot.projection.lastSequence
       ) fail('sequence_conflict', '运行已推进，拒绝在过期序号创建检查点')
-      return createAgentRunCheckpointInTransactionV1({
+      if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
+      const saved = await createAgentRunCheckpointInTransactionV1({
         snapshot,
         resumePayload: input.resumePayload,
         ...(input.resumePayloadArtifact ? { resumePayloadArtifact: input.resumePayloadArtifact } : {}),
         now: input.now,
       })
+      if (input.assertCommitAuthority) await input.assertCommitAuthority(transaction)
+      return saved
     },
   ))
 }
@@ -517,13 +525,15 @@ export async function readLatestVerifiedAgentRunCheckpointV1(
   )
 }
 
-export async function beginAgentRunRecoveryV1(input: {
+interface AgentRunRecoveryStartV1 {
   scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
   expectedLastSequence?: number
   now?: number
-}): Promise<AgentRunRecoveryPlanV1> {
+}
+
+export async function beginAgentRunRecoveryV1(input: AgentRunRecoveryStartV1): Promise<AgentRunRecoveryPlanV1> {
   const productRuntimeSessionId = input.productRuntimeSessionId
   const artifactTables = await checkpointUsesArtifactRefV1(input.runId) ? [db.agentRunArtifacts] : []
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
@@ -531,54 +541,62 @@ export async function beginAgentRunRecoveryV1(input: {
     productRuntimeSessionId == null
       ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables)
       : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
-    async () => {
-      const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-      if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复开始的实例 owner 不匹配')
-      const checkpoint = await latestCheckpoint(input.runId)
-      if (!checkpoint) fail('checkpoint_missing', '运行没有可用检查点')
-      const verified = await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
-      const checkpointProjection = verified.projection
-
-      if (snapshot.projection.state === 'recovering') {
-        const last = snapshot.events[snapshot.events.length - 1]
-        if (last?.type !== 'recovery.started' || last.payload.checkpointHash !== checkpoint.checkpointHash) {
-          fail('recovery_state', '运行停在无法确认来源的 recovering 状态')
-        }
-        return recoveryPlan(checkpoint, checkpointProjection, snapshot, verified.resumePayload)
-      }
-      if (snapshot.projection.state !== 'paused') {
-        fail('recovery_state', `只有 paused 运行可以恢复，当前为 ${snapshot.projection.state}`)
-      }
-      if (
-        input.expectedLastSequence != null
-        && input.expectedLastSequence !== snapshot.projection.lastSequence
-      ) fail('sequence_conflict', '运行已推进，恢复基线已过期')
-      const event = parseAgentRunEventV1({
-        version: 1,
-        runId: snapshot.run.id,
-        sequence: snapshot.projection.lastSequence + 1,
-        generation: snapshot.run.generation,
-        projectId: snapshot.run.projectId,
-        worldGroupId: snapshot.run.worldGroupId ?? null,
-        contractHash: snapshot.run.contractHash,
-        type: 'recovery.started',
-        payload: { checkpointHash: checkpoint.checkpointHash },
-        createdAt: input.now ?? Date.now(),
-      })
-      const recovering = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
-      return recoveryPlan(checkpoint, checkpointProjection, recovering, verified.resumePayload)
-    },
+    async transaction => await beginAgentRunRecoveryInTransactionV1(input, transaction),
   ))
 }
 
-export async function completeAgentRunRecoveryV1(input: {
+async function beginAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryStartV1, transaction: Transaction): Promise<AgentRunRecoveryPlanV1> {
+  const { productRuntimeSessionId } = input
+  const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+  if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复开始的实例 owner 不匹配')
+  const checkpoint = await latestCheckpoint(input.runId)
+  if (!checkpoint) fail('checkpoint_missing', '运行没有可用检查点')
+  const verified = await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
+  return beginVerifiedRecovery({ checkpoint, snapshot, ...verified }, input.expectedLastSequence, input.now, transaction)
+}
+
+async function beginVerifiedRecovery(verified: VerifiedAgentRunCheckpointV1, expectedLastSequence?: number, now?: number,
+  transaction?: Transaction): Promise<AgentRunRecoveryPlanV1> {
+  const { checkpoint, snapshot, projection: checkpointProjection, resumePayload } = verified
+  if (snapshot.projection.state === 'recovering') {
+    const last = snapshot.events[snapshot.events.length - 1]
+    if (last?.type !== 'recovery.started' || last.payload.checkpointHash !== checkpoint.checkpointHash) {
+      fail('recovery_state', '运行停在无法确认来源的 recovering 状态')
+    }
+    return recoveryPlan(checkpoint, checkpointProjection, snapshot, resumePayload)
+  }
+  if (snapshot.projection.state !== 'paused') {
+    fail('recovery_state', `只有 paused 运行可以恢复，当前为 ${snapshot.projection.state}`)
+  }
+  if (
+    expectedLastSequence != null && expectedLastSequence !== snapshot.projection.lastSequence
+  ) fail('sequence_conflict', '运行已推进，恢复基线已过期')
+  const event = parseAgentRunEventV1({
+    version: 1,
+    runId: snapshot.run.id,
+    sequence: snapshot.projection.lastSequence + 1,
+    generation: snapshot.run.generation,
+    projectId: snapshot.run.projectId,
+    worldGroupId: snapshot.run.worldGroupId ?? null,
+    contractHash: snapshot.run.contractHash,
+    type: 'recovery.started',
+    payload: { checkpointHash: checkpoint.checkpointHash },
+    createdAt: now ?? Date.now(),
+  })
+  const recovering = await appendPrivilegedAgentRunEventInTransactionV1(snapshot, event, undefined, transaction)
+  return recoveryPlan(checkpoint, checkpointProjection, recovering, resumePayload)
+}
+
+interface AgentRunRecoveryFinishV1 {
   scope: AgentRunOwnerScopeV1
   runId: number
   productRuntimeSessionId?: number
   checkpointHash: string
   expectedLastSequence?: number
   now?: number
-}): Promise<AgentRunSnapshotV1> {
+}
+
+export async function completeAgentRunRecoveryV1(input: AgentRunRecoveryFinishV1): Promise<AgentRunSnapshotV1> {
   const productRuntimeSessionId = input.productRuntimeSessionId
   const artifactTables = await checkpointUsesArtifactRefV1(input.runId) ? [db.agentRunArtifacts] : []
   return withAgentRunMutationLockV1(input.runId, () => db.transaction(
@@ -586,34 +604,47 @@ export async function completeAgentRunRecoveryV1(input: {
     productRuntimeSessionId == null
       ? agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables)
       : scopeTransactionTables(db.productRuntimeSessions, db.agentRuns, db.agentRunEvents, db.agentRunCheckpoints, ...artifactTables),
-    async () => {
-      const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-      if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复完成的实例 owner 不匹配')
-      if (snapshot.projection.state !== 'recovering') {
-        fail('recovery_state', `运行当前不是 recovering，而是 ${snapshot.projection.state}`)
-      }
-      if (
-        input.expectedLastSequence != null
-        && input.expectedLastSequence !== snapshot.projection.lastSequence
-      ) fail('sequence_conflict', '运行已推进，恢复完成基线已过期')
-      const checkpoint = await latestCheckpoint(input.runId)
-      if (!checkpoint || checkpoint.checkpointHash !== input.checkpointHash) {
-        fail('checkpoint_stale', '恢复完成引用的不是最新检查点')
-      }
-      await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
-      const event = parseAgentRunEventV1({
-        version: 1,
-        runId: snapshot.run.id,
-        sequence: snapshot.projection.lastSequence + 1,
-        generation: snapshot.run.generation,
-        projectId: snapshot.run.projectId,
-        worldGroupId: snapshot.run.worldGroupId ?? null,
-        contractHash: snapshot.run.contractHash,
-        type: 'recovery.completed',
-        payload: { checkpointHash: checkpoint.checkpointHash },
-        createdAt: input.now ?? Date.now(),
-      })
-      return appendPrivilegedAgentRunEventInTransactionV1(snapshot, event)
-    },
+    async transaction => await completeAgentRunRecoveryInTransactionV1(input, transaction),
   ))
+}
+
+async function completeAgentRunRecoveryInTransactionV1(input: AgentRunRecoveryFinishV1, transaction: Transaction): Promise<AgentRunSnapshotV1> {
+  const { productRuntimeSessionId } = input
+  const snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
+  if (productRuntimeSessionId != null && snapshot.run.productRuntimeSessionId !== productRuntimeSessionId) fail('checkpoint_scope', '恢复完成的实例 owner 不匹配')
+  if (snapshot.projection.state !== 'recovering') {
+    fail('recovery_state', `运行当前不是 recovering，而是 ${snapshot.projection.state}`)
+  }
+  if (
+    input.expectedLastSequence != null
+    && input.expectedLastSequence !== snapshot.projection.lastSequence
+  ) fail('sequence_conflict', '运行已推进，恢复完成基线已过期')
+  const checkpoint = await latestCheckpoint(input.runId)
+  if (!checkpoint || checkpoint.checkpointHash !== input.checkpointHash) {
+    fail('checkpoint_stale', '恢复完成引用的不是最新检查点')
+  }
+  await verifyCheckpointAgainstSnapshot(checkpoint, snapshot)
+  return appendVerifiedRecoveryCompletion(snapshot, checkpoint.checkpointHash, input.now, transaction)
+}
+
+function appendVerifiedRecoveryCompletion(snapshot: AgentRunSnapshotV1, checkpointHash: string, now?: number, transaction?: Transaction) {
+  const event = parseAgentRunEventV1({
+    version: 1,
+    runId: snapshot.run.id,
+    sequence: snapshot.projection.lastSequence + 1,
+    generation: snapshot.run.generation,
+    projectId: snapshot.run.projectId,
+    worldGroupId: snapshot.run.worldGroupId ?? null,
+    contractHash: snapshot.run.contractHash,
+    type: 'recovery.completed',
+    payload: { checkpointHash },
+    createdAt: now ?? Date.now(),
+  })
+  return appendPrivilegedAgentRunEventInTransactionV1(snapshot, event, undefined, transaction)
+}
+
+/** The caller has locked this Run and verified this checkpoint inside the supplied transaction. */
+export async function resumeVerifiedAgentRunCheckpointInTransactionV1(verified: VerifiedAgentRunCheckpointV1, transaction: Transaction) {
+  const plan = await beginVerifiedRecovery(verified, verified.snapshot.projection.lastSequence, undefined, transaction)
+  return appendVerifiedRecoveryCompletion(plan.snapshot, plan.checkpointHash, undefined, transaction)
 }

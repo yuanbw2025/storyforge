@@ -1,4 +1,6 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
+import type { Project, Work, World, WorldRevision } from '../types'
 import type { WorldRelease } from '../types/world-release'
 import type { VerifiedWorldReleaseV1 } from './release-codec'
 
@@ -6,11 +8,15 @@ type Row = Record<string, unknown>
 type Manifest = VerifiedWorldReleaseV1['manifest']
 export type PublicationRelease = Pick<WorldRelease, 'projectId' | 'worldId' | 'revisionId' | 'manifestJson' | 'contentHash' | 'sourceWorldCode'>
 
-async function readPublicationRows(release: PublicationRelease) {
+async function readPublicationRows(release: PublicationRelease, transaction?: Transaction) {
+  const projects = transaction ? transaction.table<Project, number>(db.projects.name) : db.projects
+  const worlds = transaction ? transaction.table<World, number>(db.worlds.name) : db.worlds
+  const worldRevisions = transaction ? transaction.table<WorldRevision, number>(db.worldRevisions.name) : db.worldRevisions
+  const workRows = transaction ? transaction.table<Work, number>(db.works.name) : db.works
   const [project, world, revision, revisions, works] = await Promise.all([
-    db.projects.get(release.projectId), db.worlds.get(release.worldId), db.worldRevisions.get(release.revisionId),
-    db.worldRevisions.where('worldId').equals(release.worldId).toArray(),
-    db.works.where('worldId').equals(release.worldId).toArray(),
+    projects.get(release.projectId), worlds.get(release.worldId), worldRevisions.get(release.revisionId),
+    worldRevisions.where('worldId').equals(release.worldId).toArray(),
+    workRows.where('worldId').equals(release.worldId).toArray(),
   ])
   return { project, world, revision, revisions, works }
 }
@@ -50,8 +56,8 @@ function publicationAuthorityRows(release: PublicationRelease, captured: Awaited
 
 /** Read-only CAS projection; content/hash verification happens before the
  * transaction. This function never grants author authority by itself. */
-export async function readWorldPublicationAuthorityRowsV1(release: PublicationRelease) {
-  return publicationAuthorityRows(release, await readPublicationRows(release))
+export async function readWorldPublicationAuthorityRowsV1(release: PublicationRelease, transaction?: Transaction) {
+  return publicationAuthorityRows(release, await readPublicationRows(release, transaction))
 }
 
 /** Shared snapshot for the outside-transaction verifier and the inside-

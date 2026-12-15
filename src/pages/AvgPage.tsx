@@ -1,3 +1,4 @@
+import { useMountedProjectSection } from "../lib/workspace/mounted-project-section";
 import { assertCurrentProductEntryV1, evaluateCurrentProductEntryV1 } from '../lib/product/product-catalog'
 import BrandIcon from '../components/shared/BrandIcon'
 import { DeleteProductWorkButton } from '../components/product/ProductDeleteButton'
@@ -31,6 +32,7 @@ import { listLocalWorldReferenceChoicesV1 } from "../lib/world-engine/reference-
 import { updateWorkspace } from "../lib/workspace/works";
 import { exportProjectJSON, downloadJSON } from "../lib/export/json-export";
 import { useAutoBackup } from "../hooks/useAutoBackup";
+import { useBeforeUnload } from "../hooks/useBeforeUnload";
 import { useGistAutoBackup } from "../hooks/useGistAutoBackup";
 import { PRODUCT_NAVIGATION } from "../components/navigation/product-navigation";
 import { AVG_PAGES, AVG_PRIMARY_NAV, AVG_WORKBENCH_GROUPS, AVG_PLAYER_PAGES, avgPrimaryForPage } from "../components/avg/navigation";
@@ -110,6 +112,7 @@ export default function AvgPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [row?.project.id, row?.work.worldId, row?.work.id],
   );
+  useMountedProjectSection(scope, page[0] === "library" ? null : page[0]);
   const nativeAssembly = useMemo(()=>{
     if(params.get('assembly')==='1')return true;
     try{return !!row?.draft?.editorJson&&JSON.parse(row.draft.editorJson).schema==='storyforge.avg.author-workspace'}catch{return false}
@@ -163,16 +166,7 @@ export default function AvgPage() {
       .then(setWorlds)
       .catch((e) => setError(String(e)));
   }, [pageId, row?.draft?.worldReleaseId, narrativePreview]);
-  useEffect(() => {
-    const before = (event: BeforeUnloadEvent) => {
-      if (dirty) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", before);
-    return () => window.removeEventListener("beforeunload", before);
-  }, [dirty]);
+  useBeforeUnload(dirty);
   const path = (id: string, target = row, extra = "") =>
     `/avg/${id}${target ? `?project=${target.project.id}&work=${target.work.id}${(target === row ? productionId : target.productionId) ? `&production=${target === row ? productionId : target.productionId}` : ""}${extra}` : ""}${narrativePreview ? `${target ? '&' : '?'}narrative-preview=1` : ''}`;
   const run = async (action: () => Promise<void>) => {

@@ -246,6 +246,13 @@ export const AUTHORING_OFFICIAL_TEMPLATE_BY_ID = new Map(
   AUTHORING_OFFICIAL_TEMPLATES.map(template => [template.id, template] as const),
 )
 
+export function buildOfficialAuthoringFlowForWork(templateId: string, targetWordCount?: number) {
+  const template = AUTHORING_OFFICIAL_TEMPLATES.find(item => item.id === templateId)
+  if (!template) return undefined
+  const wordCount = targetWordCount != null && targetWordCount >= 5_000 && targetWordCount <= 25_000 ? targetWordCount : undefined
+  return { name: template.name, description: template.description, graph: buildOfficialAuthoringTemplate(template.id, { targetWordCount: wordCount }) }
+}
+
 export function buildOfficialAuthoringTemplate(
   id: AuthoringOfficialTemplateId,
   options: { targetWordCount?: number; preferredChapterCount?: number } = {},

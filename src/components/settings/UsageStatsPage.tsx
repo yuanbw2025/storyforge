@@ -4,10 +4,10 @@
  * 展示每次 AI 调用：时间 / 消耗类型(标签) / 输入 / 输出 / 花费(美元上·人民币下)。
  * 顶部汇总：总输入/输出/总花费；可调美元→人民币汇率；可清空。
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Trash2, RefreshCw, Coins } from 'lucide-react'
 import { useAIUsageStore } from '../../stores/ai-usage'
-import { categoryMeta, getUsdCnyRate, setUsdCnyRate } from '../../lib/ai/usage-log'
+import { categoryMeta, getUsdCnyRate, setUsdCnyRate, subscribeUsdCnyRate, summarizeAIUsage } from '../../lib/ai/usage-log'
 import type { Project } from '../../lib/types'
 import { useDialog } from '../shared/Dialog'
 
@@ -44,29 +44,18 @@ const TASK_KIND_LABELS = {
 export default function UsageStatsPage({ project }: Props) {
   const dialog = useDialog()
   const { entries, loading, loadAll, clearAll } = useAIUsageStore()
-  const [rate, setRate] = useState(getUsdCnyRate())
+  const rate = useSyncExternalStore(subscribeUsdCnyRate, getUsdCnyRate)
   const [scopeProject, setScopeProject] = useState(true)  // 仅当前项目 / 全部
 
   useEffect(() => {
     loadAll(scopeProject ? (project?.id ?? null) : null)
   }, [loadAll, scopeProject, project?.id])
 
-  const totals = useMemo(() => {
-    return entries.reduce(
-      (acc, e) => {
-        acc.input += e.inputTokens
-        acc.output += e.outputTokens
-        acc.usd += e.costUsd ?? 0
-        acc.count += 1
-        return acc
-      },
-      { input: 0, output: 0, usd: 0, count: 0 },
-    )
-  }, [entries])
+  const totals = useMemo(() => summarizeAIUsage(entries), [entries])
 
   const handleRateChange = (v: string) => {
     const n = Number(v)
-    if (n > 0) { setRate(n); setUsdCnyRate(n) }
+    if (Number.isFinite(n) && n > 0) setUsdCnyRate(n)
   }
 
   const handleClear = async () => {

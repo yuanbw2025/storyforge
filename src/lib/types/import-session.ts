@@ -9,9 +9,11 @@
 import type { VerificationReceiptV1 } from './agent-run'
 import type { WorkspaceScope } from './world-ownership'
 import type { UnifiedParseResult } from './import-session-data'
+import type { ExtractResult } from '../doc-parser'
 
 /** 导入目标 */
 export type ImportTarget = 'project' | 'reference'
+export type NonTextImportDiagnosticsV1 = Pick<ExtractResult, 'pageCount' | 'sheetCount' | 'warnings'>
 
 /** 会话状态 */
 export type ImportSessionStatus =
@@ -21,6 +23,7 @@ export type ImportSessionStatus =
   | 'failed'     // 所有重试都失败、被整体终止（仍可恢复）
   | 'done'       // 全部 chunk 处理完
   | 'cancelled'  // 用户放弃
+  | 'archived'   // 作者仅保存没有文字层的原件
 
 /** 单个 chunk 的状态 */
 export type ChunkStatus =
@@ -42,7 +45,7 @@ export interface ChunkState {
   durableParse?: {
     claimKey: string
     runId: number | null
-    confirmation?: { editedHash: string; receipt: VerificationReceiptV1 }
+    confirmation?: { editedHash: string; receipt: VerificationReceiptV1; confirmationKey?: string }
   }
   /** 章节/段落标题（如识别到的"第X章"）— 仅展示用 */
   label?: string
@@ -68,6 +71,14 @@ export interface ImportSession {
   projectId: number
   /** 新任务创建时确认的落点；旧记录仍可读取，但缺失时不得执行。 */
   targetScope?: WorkspaceScope
+  /** Optional local admission key for verifying a committed file and session after a lost response. */
+  admissionUid?: string
+  /** Exact original bytes when the file and session were confirmed and archived together. */
+  originalSha256?: string
+  /** The UTF-8 archive represents exact text pasted into the author window. */
+  sourceInput?: 'pasted-text'
+  /** Local extraction diagnostics for an archived original with no parseable text. */
+  archivedSource?: NonTextImportDiagnosticsV1
   /** 上传文件名 */
   filename: string
   /** 原文件的快速匹配标识；正式续跑另用逐块 SHA-256 核对原文。 */
@@ -94,6 +105,8 @@ export interface ImportSession {
   publishedReferenceId?: number
   /** Local claim for starting the published reference analysis from this import. */
   referenceAnalysisStartedAt?: number
+  /** Local receipt for a first start requested through the authorized project connection. */
+  referenceAnalysisStart?: { claimKey: string; runId: number }
   /** 整体状态 */
   status: ImportSessionStatus
   /** 失败时的终结错误信息 */

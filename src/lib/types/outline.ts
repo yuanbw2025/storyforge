@@ -36,12 +36,8 @@ export interface OutlineNode extends RagDocumentMetadata {
 }
 
 /** 章节状态 */
-export type ChapterStatus =
-  | 'outline'      // 仅有大纲
-  | 'draft'        // 初稿
-  | 'revised'      // 已修改
-  | 'polished'     // 已润色
-  | 'final'        // 定稿
+export const CHAPTER_STATUS_VALUES = ['outline', 'draft', 'revised', 'polished', 'final'] as const
+export type ChapterStatus = typeof CHAPTER_STATUS_VALUES[number]
 
 export interface ChapterContinuityHandoff {
   chapterId: number

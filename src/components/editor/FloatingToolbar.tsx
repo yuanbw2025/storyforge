@@ -145,7 +145,8 @@ export default function FloatingToolbar({
     try {
       const saved = await persistBeforeGenerate()
       if (!saved) throw new Error('保存当前章节失败。')
-      const frozen = { ...selection, sourceHtml: saved.html }
+      if (saved.html !== selection.sourceHtml) throw new Error('正文已变化，请重新选择需要处理的原文。')
+      const frozen = selection
       const generated = await generateSelectionEditCandidateV1({
         scope,
         worldGroupId,

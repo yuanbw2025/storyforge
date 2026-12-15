@@ -25,6 +25,10 @@ export interface HistoryTextSnapshotV1 {
   baseline: { recordId: number | null; overview: string; eraSystem: string }; baselineHash: string
 }
 export const HISTORY_TEXT_LABELS_V1 = { overview: '历史总述', eraSystem: '纪年体系', joint: '历史总述与纪年联合起草' } as const
+export const HISTORY_TEXT_MODEL_CATEGORY_V1 = 'agent.world-foundation.history-text'
+export function historyTextPromptModuleV1(field: HistoryTextRequestV1['field']) {
+  return field === 'joint' ? 'history.overview-calendar' : field === 'eraSystem' ? 'history.calendar' : 'history.overview'
+}
 export function parseHistoryTextRequestV1(value: unknown): HistoryTextRequestV1 {
   const row = historyAuthorRecordV1(value, ['field', 'mode'], '生成请求')
   if (!['overview', 'eraSystem', 'joint'].includes(String(row.field)) || !['expand', 'rewrite', 'polish'].includes(String(row.mode))) throw new Error('历史生成须选择总述或纪年及生成方式。')
@@ -66,7 +70,7 @@ function historyTextPatch(raw: string, request: HistoryTextRequestV1): Partial<P
   const candidate = parseHistoryJointTextCandidateV1(raw)
   return Object.fromEntries((candidate.selectedFields ?? []).map(field => [field, candidate.values[field]]))
 }
-async function readBaseline(scope: HistoryAuthorScopeV1, worldGroupId: number | null) {
+export async function readHistoryTextBaselineV1(scope: HistoryAuthorScopeV1, worldGroupId: number | null) {
   if (worldGroupId !== null && !await assertRecordInScope(scope, 'worldGroups', await db.worldGroups.get(worldGroupId), { owner: 'world' })) throw new Error('历史分区不属于当前世界。')
   const rows = (await readOwnedRows<History>(scope, 'histories', { owner: 'world' })).filter(row => (row.worldGroupId ?? null) === worldGroupId)
   if (rows.length > 1) throw new Error('该历史分区有多条记录，请先核对原始数据。')
@@ -85,7 +89,7 @@ async function assertHistoryTextSnapshotFreshV1(input: { scope: HistoryAuthorSco
   if (snapshot.scope.projectId !== input.scope.projectId || snapshot.scope.worldId !== input.scope.worldId || snapshot.scope.workId !== input.scope.workId || snapshot.worldGroupId !== input.worldGroupId) throw new Error('历史候选不属于当前作品、世界或分区。')
   if (await hashCanonicalValue(snapshot.baseline) !== snapshot.baselineHash) throw new Error('历史候选基线哈希不匹配。')
   await assertHistoryAuthorScopeV1(input.scope, input.worldGroupId)
-  const { baseline } = await readBaseline(input.scope, input.worldGroupId)
+  const { baseline } = await readHistoryTextBaselineV1(input.scope, input.worldGroupId)
   if (await hashCanonicalValue(baseline) !== snapshot.baselineHash) throw new Error('[HistoryText] 原历史内容已变化，候选保留，请重新对照。')
 }
 export async function assertHistoryTextCandidateReadyV1(input: { scope: HistoryAuthorScopeV1; worldGroupId: number | null; snapshot: HistoryTextSnapshotV1; draft: string }) {
@@ -107,7 +111,7 @@ export async function adoptRestoredHistoryTextCandidateV1(input: { scope: Histor
 }
 export async function historyTextCandidateMatchesBusinessV1(input: { scope: HistoryAuthorScopeV1; worldGroupId: number | null; snapshot: HistoryTextSnapshotV1; draft: string }) {
   input = { ...input, scope: { ...input.scope }, snapshot: parseHistoryTextSnapshotV1(input.snapshot) }
-  const { snapshot, patch } = await verified(input), { baseline } = await readBaseline(input.scope, input.worldGroupId)
+  const { snapshot, patch } = await verified(input), { baseline } = await readHistoryTextBaselineV1(input.scope, input.worldGroupId)
   return !!Object.keys(patch).length && (['overview', 'eraSystem'] as const).every(field => baseline[field] === (patch[field] ?? snapshot.baseline[field]))
 }
 
@@ -118,10 +122,10 @@ export async function prepareHistoryTextCopilotV1(input: { projectId: number; sc
   const scope = { ...await (input.scope ?? resolveReadScopeLike(input.projectId)) }
   if (scope.projectId !== input.projectId) throw new Error('历史生成项目不匹配。')
   await assertHistoryAuthorScopeV1(scope, input.worldGroupId)
-  const { baseline } = await readBaseline(scope, input.worldGroupId)
+  const { baseline } = await readHistoryTextBaselineV1(scope, input.worldGroupId)
   const snapshot: HistoryTextSnapshotV1 = { version: 1, scope, worldGroupId: input.worldGroupId, request, baseline, baselineHash: await hashCanonicalValue(baseline) }
   const skill = resolveAgentSkillV1('world-origin', 'world-origin.history-text')
-  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: 'agent.world-foundation.history-text' })
+  const resolution = resolveRequestConfig(input.configOverride ?? useAIConfigStore.getState().config, { category: HISTORY_TEXT_MODEL_CATEGORY_V1 })
   const config = resolution.config
   const { assembled, state, contextEvidence, contextGatewayExecution } = await prepareHistoryAuthoringContextV1({ scope,
     worldGroupId: input.worldGroupId, skill, config, label: HISTORY_TEXT_LABELS_V1[request.field], authorRequest: input.authorRequest,
@@ -137,7 +141,7 @@ export async function prepareHistoryTextCopilotV1(input: { projectId: number; sc
   let promptExecutionEvidence: PromptExecutionEvidenceV1 | undefined
   let generationOverrides: { temperature?: number; maxTokens?: number } = { temperature: 0.35 }
   if (input.promptExecution) {
-    const expectedModule = request.field === 'joint' ? 'history.overview-calendar' : request.field === 'overview' ? 'history.overview' : 'history.calendar'
+    const expectedModule = historyTextPromptModuleV1(request.field)
     if (input.promptExecution.moduleKey !== expectedModule) throw new Error('历史模板与原字段不匹配。')
     const rendered = await renderFrozenPromptExecutionV1({ options: input.promptExecution,
       context: { dimension: HISTORY_TEXT_LABELS_V1[request.field], generationMode: request.mode,

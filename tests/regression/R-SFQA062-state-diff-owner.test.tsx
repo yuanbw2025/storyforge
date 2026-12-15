@@ -87,8 +87,13 @@ describe('SFQA-062 · scoped state diff adoption', () => {
     const card = (await db.stateCards.get(f.aId))!
     await db.stateCards.add({ ...card, id: undefined, entityName: '阿迟', fields: JSON.stringify([{ key: '位置', value: 'C位置' }]) })
     const before = await db.stateCards.toArray()
-    const update = db.stateCards.update.bind(db.stateCards)
-    vi.spyOn(db.stateCards, 'update').mockImplementationOnce(update).mockRejectedValueOnce(new Error('测试写失败'))
+    const prototype = Object.getPrototypeOf(db.stateCards) as typeof db.stateCards
+    const update = prototype.update
+    let count = 0
+    vi.spyOn(prototype, 'update').mockImplementation(function (this: typeof db.stateCards, ...args: Parameters<typeof update>) {
+      if (this.name === 'stateCards' && ++count === 2) throw new Error('测试写失败')
+      return update.apply(this, args)
+    })
     await expect(useStateCardStore.getState().applyDiffs(f.a, [...diffs, { ...diffs[0], entityName: '阿迟', oldValue: 'C位置' }])).rejects.toThrow('测试写失败')
     expect(await db.stateCards.toArray()).toEqual(before)
   })
@@ -98,15 +103,15 @@ describe('SFQA-062 · scoped state diff adoption', () => {
     let release!: () => void, ready!: () => void
     const gate = new Promise<void>(resolve => { release = resolve })
     const reached = new Promise<void>(resolve => { ready = resolve })
-    const original = scopes.resolveScopeLike
-    vi.spyOn(scopes, 'resolveScopeLike').mockImplementationOnce(async input => {
-      const resolved = await original(input)
+    const original = scopes.resolveScope
+    vi.spyOn(scopes, 'resolveScope').mockImplementationOnce(async (...args) => {
+      const resolved = await original(...args)
       ready(); await gate
       return resolved
     })
     const candidate = structuredClone(diffs)
     const adopting = useStateCardStore.getState().applyDiffs(f.a, candidate)
-    await reached
+    await Promise.race([reached, adopting.then(() => { throw new Error('State adoption missed the scope check') })])
     await db.projects.update(f.a.projectId, { activeWorkId: f.b.workId })
     await useStateCardStore.getState().loadAll(f.b)
     const displayedB = useStateCardStore.getState().cards

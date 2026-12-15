@@ -80,8 +80,8 @@ import {
   readTtrpgSessionParticipantsV2,
 } from "../../lib/ttrpg/participants";
 import {
-  createTtrpgAutomaticSessionRecapsV2,
   createTtrpgViewerProjectionV1,
+  planTtrpgSessionRecapCommitV2,
   type TtrpgViewerProjectionV1,
   type TtrpgViewerRoleV1,
 } from "../../lib/ttrpg/viewer-projection";
@@ -249,6 +249,7 @@ export default function TtrpgCampaignGuide(props: {
   onRestoreCheckpoint: (checkpointId: number) => Promise<number>;
   onChanged: () => Promise<void>;
   initialOnlineHandoff?: OnlineRoomJoinHandoffV1 | null;
+  keepOnlineRoomOpen?: boolean;
   onOnlineHandoffConsumed?: () => void;
 }) {
   const [frozen, setFrozen] = useState<FrozenCampaignView | null>(null);
@@ -1619,10 +1620,13 @@ export default function TtrpgCampaignGuide(props: {
         </>}
         {props.panel === "room" && frozen.onlineReleaseHash == null && <p>在线房间需要已发布战役。当前是制作预览，可先进行本地试玩。</p>}
         {(!props.panel || props.panel === "room") && frozen.onlineReleaseHash != null &&
-          (product.sessionZero.completed ||
+          (props.panel === 'room' || product.sessionZero.completed ||
+            props.keepOnlineRoomOpen ||
             props.initialOnlineHandoff != null) && (
             <TtrpgOnlineRoomPanel
               releaseHash={frozen.onlineReleaseHash}
+              workspaceScope={props.workspaceScope}
+              sessionId={props.session.id}
               selectedCharacterKeys={[
                 ...new Set([
                   ...product.sessionZero.selectedCharacterKeys,
@@ -5276,18 +5280,16 @@ export default function TtrpgCampaignGuide(props: {
                           const version = await readProductRuntimeStateVersion(
                             props.session.id!,
                           );
-                          const automaticRecaps =
-                            createTtrpgAutomaticSessionRecapsV2({
-                              state: props.state,
-                              campaign,
-                              rulePack,
-                              sessionKey: activeCampaignSession.sessionKey,
-                              participantKeys:
-                                activeCampaignSession.participantKeys,
-                            });
-                          const publicSummary = automaticRecaps.publicSummary;
-                          const authorSupplement =
-                            campaignSessionSummary.trim();
+                          const recap = planTtrpgSessionRecapCommitV2({
+                            state: props.state,
+                            campaign,
+                            rulePack,
+                            sessionKey: activeCampaignSession.sessionKey,
+                            participantKeys: activeCampaignSession.participantKeys,
+                            completionSequence: version.sequence + 1,
+                            publicSupplement: campaignSessionSummary,
+                            memory: { summary: campaignMemorySummary, audience: campaignMemoryAudience },
+                          });
                           await completeTtrpgCampaignSessionV2({
                             sessionId: props.session.id!,
                             commandId: commandId(
@@ -5299,32 +5301,7 @@ export default function TtrpgCampaignGuide(props: {
                             baseSequence: version.sequence,
                             baseStateHash: version.stateHash,
                             sessionKey: activeCampaignSession.sessionKey,
-                            summary: authorSupplement
-                              ? `${publicSummary}\n主持补充：${authorSupplement}`.slice(
-                                  0,
-                                  20_000,
-                                )
-                              : publicSummary,
-                            memories: [
-                              ...automaticRecaps.memories,
-                              ...(campaignMemorySummary.trim()
-                                ? [
-                                    {
-                                      memoryKey: `memory.${activeCampaignSession.sessionKey}.${version.sequence + 1}`,
-                                      subjectKey:
-                                        campaignMemoryAudience.startsWith(
-                                          "actor:",
-                                        )
-                                          ? campaignMemoryAudience.slice(
-                                              "actor:".length,
-                                            )
-                                          : product.campaignKey,
-                                      summary: campaignMemorySummary.trim(),
-                                      audience: campaignMemoryAudience,
-                                    },
-                                  ]
-                                : []),
-                            ],
+                            ...recap,
                             gmKey: "gm",
                           });
                           setCampaignSessionSummary("");

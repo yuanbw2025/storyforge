@@ -1629,6 +1629,10 @@ async function restorePortableSharedMediaObject(
 export async function deriveImportProjectJSON(input: unknown, options: ProjectImportOptionsV1 = {}): Promise<number> {
   // Direct callers receive the same immutable input boundary as the facade.
   input = structuredClone(input)
+  const destinationWorkspaceUid = options.destinationWorkspaceUid
+  if (destinationWorkspaceUid !== undefined && !isWorkspaceUid(destinationWorkspaceUid)) {
+    throw new Error('[deriveImport] 目标 workspaceUid 无效')
+  }
   const finalizeInTransaction = options.finalizeInTransaction
   const detachedChapters: BackupReferenceIssue[] = []
   const normalized = normalizeProjectBackup(input, detachedChapters)
@@ -1673,8 +1677,12 @@ export async function deriveImportProjectJSON(input: unknown, options: ProjectIm
       ? await db.projects.where('workspaceUid').equals(requestedWorkspaceUid).first()
       : null
     if (!isWorkspaceUid(requestedWorkspaceUid)) throw new Error('[deriveImport] workspaceUid 无效')
+    if (destinationWorkspaceUid && (destinationWorkspaceUid === requestedWorkspaceUid
+      || await db.projects.where('workspaceUid').equals(destinationWorkspaceUid).first())) {
+      throw new Error('[deriveImport] 目标 workspaceUid 已被使用')
+    }
     const newProjectId = await db.projects.add({
-      workspaceUid: workspaceUidCollision ? generateWorkspaceUid() : requestedWorkspaceUid,
+      workspaceUid: destinationWorkspaceUid ?? (workspaceUidCollision ? generateWorkspaceUid() : requestedWorkspaceUid),
       workspacePurpose: projectData.workspacePurpose,
       name: `${data.project.name}（导入）`,
       enableMultiWorld: projectData.enableMultiWorld,
@@ -2018,12 +2026,12 @@ export async function deriveImportProjectJSON(input: unknown, options: ProjectIm
     }
 
     await retireKnownHistoryDataV1(newProjectId)
-    if (finalizeInTransaction) await Dexie.Promise.resolve(finalizeInTransaction(newProjectId))
     for (const spec of PROJECT_TABLES.filter(spec => spec.portableData?.kind === 'work-cover-draft')) {
       for (const row of await spec.table.where('projectId').equals(newProjectId).toArray()) {
         await spec.table.update(row.id, { briefHash: await Dexie.waitFor(hashCanonicalValue(JSON.parse(row.briefJson))) })
       }
     }
+    if (finalizeInTransaction) await Dexie.Promise.resolve(finalizeInTransaction(newProjectId))
     return newProjectId
   })
   return importedProjectId

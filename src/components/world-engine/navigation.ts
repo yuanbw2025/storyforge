@@ -21,6 +21,10 @@ export const WORLD_PAGES: {id:string;label:string;description:string;modules?:[S
 export function worldPageForModule(module:string):string {
   return WORLD_PAGES.find(page=>page.modules?.some(([id])=>id===canonicalPowerModule(module)))?.id ?? 'story'
 }
+export function worldPagePath(page: string, projectId?: number | null) {
+  return `/world/${page}${projectId == null ? '' : `?project=${projectId}`}`
+}
+
 export function worldModulePath(projectId:number|string,module:string,params?:URLSearchParams):string {
   if(module==='version-history')return `/world/versions?project=${projectId}`
   if(module==='export')module='data-management'

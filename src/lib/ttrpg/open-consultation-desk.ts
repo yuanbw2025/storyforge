@@ -1,4 +1,6 @@
 /** General Oracle entry independent of dynamic entity templates. No AI or new domain owner. */
+import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
+type CommitAuthority = FormalTtrpgCommandEnvelope['assertCurrentCommit']
 import { loadTtrpgOpenConsultationStateV1, ttrpgOpenConsultationAvailabilityV1, ttrpgOpenConsultationEnvelopeV1,
   type TtrpgOpenConsultationInputV1 } from './open-human-consultation'
 import { projectTtrpgOpenClueSharingV1 } from './open-knowledge-share-desk'
@@ -24,15 +26,15 @@ export async function readTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultati
     unavailable: flags.unavailable, remainingConsultations: Math.max(0, 2 - run.consultedThisWorldTurn), tables, history, sharing }
 }
 export type TtrpgOpenConsultationDeskV1 = Awaited<ReturnType<typeof readTtrpgOpenConsultationDeskV1>>
-export async function startTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultationInputV1 & { submissionKey: string; decision: 'start-this-consultation-and-sharing' }) {
+export async function startTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultationInputV1 & { submissionKey: string; decision: 'start-this-consultation-and-sharing' }, assertCurrentCommit?: CommitAuthority) {
   if (input.decision !== 'start-this-consultation-and-sharing') throw new Error('请明确开始本次咨询与交流')
   const loaded = await loadTtrpgOpenConsultationStateV1(input)
   if (!ttrpgOpenConsultationAvailabilityV1(loaded, input.viewerKey).canStart) throw new Error('请先完成并结束原窗口，或恢复冒险')
   await loaded.assertCurrent()
-  return startTtrpgOpenEpochV1({ ...await ttrpgOpenConsultationEnvelopeV1(input, loaded, 'consultation.start', input.submissionKey), viewerKey: input.viewerKey,
+  return startTtrpgOpenEpochV1({ assertCurrentCommit, ...await ttrpgOpenConsultationEnvelopeV1(input, loaded, 'consultation.start', input.submissionKey), viewerKey: input.viewerKey,
     triggerKind: loaded.seat!.role === 'gm' ? 'continue-host' : 'submit-action', rawInput: '真人明确开始本次受限咨询与已知线索交流' })
 }
-export async function consultTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultationInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null }) {
+export async function consultTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultationInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null }, assertCurrentCommit?: CommitAuthority) {
   const loaded = await loadTtrpgOpenConsultationStateV1(input), flags = ttrpgOpenConsultationAvailabilityV1(loaded, input.viewerKey)
   const envelope = await ttrpgOpenConsultationEnvelopeV1(input, loaded, 'consultation.oracle', input.submissionKey)
   const prior = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, envelope.commandId]).first()
@@ -42,13 +44,13 @@ export async function consultTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsult
     envelope.baseSequence = prior.baseSequence; envelope.baseStateHash = prior.baseStateHash
   }
   await loaded.assertCurrent()
-  return consultTtrpgOracleV1({ ...envelope, viewerKey: input.viewerKey,
+  return consultTtrpgOracleV1({ assertCurrentCommit, ...envelope, viewerKey: input.viewerKey,
     askedBy: loaded.seat!.role === 'gm' ? 'gm' : `player:${loaded.seat!.actorKey!}`, oracleKey: input.oracleKey, question: input.question, likelihoodTierKey: input.likelihoodTierKey })
 }
-export async function closeTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultationInputV1 & { submissionKey: string }) {
+export async function closeTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultationInputV1 & { submissionKey: string }, assertCurrentCommit?: CommitAuthority) {
   const loaded = await loadTtrpgOpenConsultationStateV1(input), flags = ttrpgOpenConsultationAvailabilityV1(loaded, input.viewerKey)
   if (!flags.canClose) throw new Error('请先处理原行动、请求或专用窗口，再明确结束')
   await loaded.assertCurrent()
-  return closeTtrpgOpenEpochV1({ ...await ttrpgOpenConsultationEnvelopeV1(input, loaded, 'consultation.close', input.submissionKey), viewerKey: input.viewerKey,
+  return closeTtrpgOpenEpochV1({ assertCurrentCommit, ...await ttrpgOpenConsultationEnvelopeV1(input, loaded, 'consultation.close', input.submissionKey), viewerKey: input.viewerKey,
     epochKey: flags.epoch!.epochKey, reason: '真人明确结束本次受限咨询与已知线索交流' })
 }

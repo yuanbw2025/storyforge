@@ -1,3 +1,4 @@
+import type { Transaction } from 'dexie'
 import { storeReferenceProgressV1, restoreReferenceProgressV1, type StoredReferenceProgressV1 } from './progress-evidence'
 import { createAgentRunCheckpointV1, readLatestVerifiedAgentRunCheckpointV1, type VerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { buildReferenceCrossRangeMessagesV1, readReferenceDerivedPromptTemplateSnapshotV1 } from './derived-agent-plan'
@@ -33,13 +34,14 @@ import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { recordAgentRunArtifactV1, readAgentRunArtifactExactV1 } from '../memory/artifact-store'
 import { resolveWorkspaceScope } from '../workspace/ownership'
 import { ANALYSIS_DIMENSIONS } from '../types/reference'
+import type { AIConfig } from '../types'
 import type { AgentRunEventTypeV1 } from '../types/agent-run'
 import type { WorkspaceScope } from '../types/world-ownership'
 import { getAIConfigRequiredMessage, isAIConfigReady } from '../ai/config-readiness'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { quickHash, type ChunkPlan } from '../import/chunker'
 import type { ReferenceChunkAnalysis, ReferenceAnalysisDepth } from '../types'
-import { adopt } from '../registry/adopt'
+import { adopt, adoptionTransactionTablesV1 } from '../registry/adopt'
 import {
   completeReferenceAnalysisRun,
   createReferenceAnalysisRun,
@@ -121,24 +123,12 @@ export async function writeShallowAnalysisFromTechniques(
 ): Promise<void> {
   const ref = await db.references.get(refId)
   if (!ref) throw new Error(`参考 #${refId} 不存在`)
-  const run = await createReferenceAnalysisRun({
-    referenceId: refId,
-    depth: 'quick',
-    sourceFilename: source?.filename ?? ref.importedData?.sourceFilename ?? ref.title,
-    fileHash: source?.fileHash ?? ref.fileHash ?? `reference-${refId}-${Date.now()}`,
-    totalChars: Math.max(1, source?.totalChars ?? ref.totalChars ?? 1),
-    expectedChunks: 1,
-    sourceKind: 'unknown',
-    usageScope: 'analysis-only',
-    rightsNote: '由项目导入解析生成；尚未在版本面板补充来源声明',
-    rightsConfirmed: false,
-  }, firstStart)
   const w = wt || {}
   const hasAny = Object.values(w).some(v => typeof v === 'string' && v.trim())
-  if (hasAny) {
-    const row: ReferenceChunkAnalysis = {
+  const finish = async (runId: number, scope: WorkspaceScope, transaction?: Transaction) => {
+    if (hasAny) await writeAnalysisRow(ref.projectId, {
       referenceId: refId,
-      analysisRunId: run.id!,
+      analysisRunId: runId,
       chunkIndex: 0,
       label: '全书',
       narrativeStyle: trim(w.narrativeStyle),
@@ -155,14 +145,31 @@ export async function writeShallowAnalysisFromTechniques(
       worldBuilding: trim(w.worldBuilding),
       otherTechniques: trim(w.otherTechniques),
       createdAt: Date.now(),
-    }
-    await writeAnalysisRow(ref.projectId, row)
+    }, scope, transaction)
+    await completeReferenceAnalysisRun(runId, hasAny ? 1 : 0, hasAny ? undefined : '解析未产出写作技法,无法生成浅层分析', transaction)
   }
-  await completeReferenceAnalysisRun(
-    run.id!,
-    hasAny ? 1 : 0,
-    hasAny ? undefined : '解析未产出写作技法,无法生成浅层分析',
-  )
+  const run = await createReferenceAnalysisRun({
+    referenceId: refId,
+    depth: 'quick',
+    sourceFilename: source?.filename ?? ref.importedData?.sourceFilename ?? ref.title,
+    fileHash: source?.fileHash ?? ref.fileHash ?? `reference-${refId}-${Date.now()}`,
+    totalChars: Math.max(1, source?.totalChars ?? ref.totalChars ?? 1),
+    expectedChunks: 1,
+    sourceKind: 'unknown',
+    usageScope: 'analysis-only',
+    rightsNote: '由项目导入解析生成；尚未在版本面板补充来源声明',
+    rightsConfirmed: false,
+  }, firstStart && {
+    ...firstStart,
+    transactionTables: [...firstStart.transactionTables,
+      ...['references', 'referenceAnalysisRuns', 'referenceChunkAnalysis'].flatMap(target => adoptionTransactionTablesV1(target))],
+    finalizeInTransaction: finish,
+  })
+  if (!firstStart) {
+    const scope = await resolveWorkspaceScope(ref.projectId)
+    if (scope.workId !== run.workId) throw new Error('当前作品已切换，分析结果已留在原运行。')
+    await finish(run.id!, scope)
+  }
 }
 
 // ── 深层主入口 ─────────────────────────────────────────────────
@@ -171,7 +178,15 @@ export async function writeShallowAnalysisFromTechniques(
  * 跑一次参考作品深层分析(逐块深析)。
  * 前置：必须已创建 run；原文优先从 registerRefChunks() 读取，刷新后从本地 source 恢复。
  */
-export async function runRefAnalysis(refId: number, requestedRunId?: number): Promise<void> {
+export interface ReferenceAnalysisExecutionGuardV1 {
+  signal: AbortSignal
+  assertCurrent: () => Promise<void>
+  assertModel: (config: AIConfig) => Promise<void>
+}
+
+export async function runRefAnalysis(refId: number, requestedRunId?: number, authority?: ReferenceAnalysisExecutionGuardV1): Promise<void> {
+  authority?.signal.throwIfAborted()
+  await authority?.assertCurrent()
   if (activeController) {
     listener.onActivity?.('warn', '已有参考分析正在运行，请等待或先取消')
     listener.onDone?.(refId, false, requestedRunId)
@@ -201,6 +216,8 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number): Pr
     return
   }
   const chunks = await readReferenceAnalysisChunkPlanV1(run.id)
+  await authority?.assertCurrent()
+  authority?.signal.throwIfAborted()
   if (!chunks || chunks.length === 0) {
     await patchReferenceAnalysisRun(run.id, {
       status: 'failed',
@@ -217,24 +234,26 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number): Pr
   }
   const depth = run.depth
   activeController = new AbortController()
+  const signal = authority ? AbortSignal.any([activeController.signal, authority.signal]) : activeController.signal
   activePaused = { value: false }
   activeRefId = refId
   activeRunId = run.id
 
   try {
+    const existing = await getReferenceAnalysisRunChunks(refId, run.id)
+    const scope = await resolveWorkspaceScope(ref.projectId)
+    const doneSet = new Set(existing.map(row => row.chunkIndex))
+    let completed = doneSet.size
+    const total = chunks.length
+    signal.throwIfAborted()
     await patchReferenceAnalysisRun(run.id, {
       status: 'analyzing',
-      progress: 0,
+      completedChunks: completed,
+      progress: Math.min(100, Math.round(completed / total * 100)),
       error: null,
     })
     listener.onActivity?.('info', `▶ 开始分析「${ref.title}」v${run.version}，共 ${chunks.length} 块（${depth}）`)
 
-    // 已有分析 → 断点续跑
-    const existing = await getReferenceAnalysisRunChunks(refId, run.id)
-    const doneSet = new Set(existing.map(r => r.chunkIndex))
-
-    let completed = doneSet.size
-    const total = chunks.length
     for (const planned of chunks) {
       if (activePaused.value) {
         listener.onActivity?.('warn', '⏸ 分析已中止')
@@ -242,14 +261,16 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number): Pr
         listener.onDone?.(refId, false, run.id)
         return
       }
+      await authority?.assertCurrent()
       if (doneSet.has(planned.index)) continue
       const chunk = await readReferenceAnalysisChunkV1(run.id, planned.index)
       if (!chunk) throw new Error('本次参考分块原文已丢失，未发送模型请求。')
 
       const analysis = await analyzeChunkDurably({
         runId: run.id, ref, depth, chunk, totalChunks: total,
-        maxTokens: 0, signal: activeController.signal,
-      })
+        maxTokens: 0, signal,
+      }, authority)
+      signal.throwIfAborted()
       const row: ReferenceChunkAnalysis = {
         referenceId: refId,
         analysisRunId: run.id,
@@ -280,7 +301,10 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number): Pr
         rawExcerpt:         verifiedRawExcerpt(analysis.rawExcerpt, chunk.text),
         createdAt: Date.now(),
       }
-      await writeAnalysisRow(ref.projectId, row)
+      await authority?.assertCurrent()
+      signal.throwIfAborted()
+      if (scope.workId !== run.workId) throw new Error('当前作品已切换，分析结果已留在原运行。')
+      await writeAnalysisRow(ref.projectId, row, scope)
       completed++
       const progress = Math.min(100, Math.round((completed / total) * 100))
       await patchReferenceAnalysisRun(run.id, { completedChunks: completed, progress })
@@ -290,6 +314,8 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number): Pr
 
     // 收尾
     const finalAnalyses = await getReferenceAnalysisRunChunks(refId, run.id)
+    await authority?.assertCurrent()
+    signal.throwIfAborted()
     const successRatio = total > 0 ? finalAnalyses.length / total : 0
     const errMsg = successRatio < 1
       ? `共 ${total} 块，成功 ${finalAnalyses.length}，失败 ${total - finalAnalyses.length}`
@@ -300,7 +326,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number): Pr
     listener.onDone?.(refId, finalStatus !== 'failed', run.id)
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
-    if ((err as Error).name === 'AbortError') {
+    if (signal.aborted || (err as Error).name === 'AbortError') {
       listener.onActivity?.('warn', '已中止')
       await patchReferenceAnalysisRun(run.id, { status: 'cancelled', error: '用户取消' })
     } else {
@@ -479,7 +505,7 @@ async function readReferenceReport(scope: WorkspaceScope, snapshot: AgentRunSnap
   return analysis
 }
 
-async function analyzeChunkDurably(input: ReferenceChunkInput): Promise<RawAnalysis> {
+async function analyzeChunkDurably(input: ReferenceChunkInput, authority?: ReferenceAnalysisExecutionGuardV1): Promise<RawAnalysis> {
   const scope = await resolveWorkspaceScope(input.ref.projectId)
   let source = await readReferenceChunkAuthorityV1(scope, input.runId, input.chunk.index)
   for (;;) {
@@ -502,7 +528,7 @@ async function analyzeChunkDurably(input: ReferenceChunkInput): Promise<RawAnaly
       catch (error) { if (!safeProgress || !(error instanceof PartialReferenceReportError)) throw error }
       if (parsed) return parsed
       if (safeProgress) {
-        await dispatchReferenceAttempt(input, source, checkpoint!)
+        await dispatchReferenceAttempt(input, source, checkpoint!, authority)
         source = await readReferenceChunkAuthorityV1(scope, input.runId, input.chunk.index)
         continue
       }
@@ -523,7 +549,7 @@ async function analyzeChunkDurably(input: ReferenceChunkInput): Promise<RawAnaly
       await sleep(RETRY_DELAY_MS)
     }
     input.signal?.throwIfAborted()
-    await dispatchReferenceAttempt(input, source)
+    await dispatchReferenceAttempt(input, source, undefined, authority)
     source = await readReferenceChunkAuthorityV1(scope, input.runId, input.chunk.index)
   }
 }
@@ -537,12 +563,14 @@ interface PrivateReferenceProgressV1 {
   state: StoredReferenceProgressV1
 }
 
-async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: BoundSource, resume?: VerifiedAgentRunCheckpointV1) {
+async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: BoundSource, resume?: VerifiedAgentRunCheckpointV1,
+  authority?: ReferenceAnalysisExecutionGuardV1) {
   const scope = source.scope
   const config = { ...useAIConfigStore.getState().config, maxTokens: 0 }
   const metadata = { category: 'reference.analysis', projectId: scope.projectId, contextOverflowPolicy: 'reject' as const,
     configOverrides: { maxTokens: 0 } }
   const routing = resolveRequestConfig(config, metadata)
+  await authority?.assertModel(routing.config)
   const resolved = { ...routing, config: await prepareModelCapacityV1(routing.config) }
   if (!isAIConfigReady(resolved.config)) throw new Error(getAIConfigRequiredMessage(resolved.config))
   const skill = getAgentSkillV1(PRIVATE_SKILL, 'inspiration')
@@ -585,6 +613,7 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
   if (!resume) snapshot = await appendReferenceEvent(scope, snapshot, 'context.assembled', { stepId: STEP, attempt: 1, manifestHash: manifest.manifestHash })
   let result: ChatResult = { beforeModelDispatch: async () => {
     input.signal?.throwIfAborted()
+    await authority?.assertModel(resolved.config)
     const live = await readReferenceChunkAuthorityV1(scope, input.runId, source.chunk.index)
     if (live.run.status !== 'analyzing' || live.latest?.agentRunId !== snapshot.run.id ||
       await privateBinding(live, live.latest) !== runtimeBindingHash) throw new Error('原文、作品或请求已变化，未发送。')
@@ -709,16 +738,17 @@ async function dispatchReferenceAttempt(input: ReferenceChunkInput, source: Boun
   }
 }
 
-async function writeAnalysisRow(projectId: number, row: ReferenceChunkAnalysis): Promise<void> {
+async function writeAnalysisRow(projectId: number, row: ReferenceChunkAnalysis, scope: WorkspaceScope, transaction?: Transaction): Promise<void> {
   // createdAt is an adoption-owned stamp.  The current candidate contract must
   // not carry persistence metadata merely because the stored row type does.
   const { createdAt: _createdAt, id: _id, ...candidate } = row
   const result = await adopt({
     projectId,
+    scope,
     target: 'referenceChunkAnalysis',
     mode: 'add',
     data: candidate as unknown as Record<string, unknown>,
-  })
+  }, transaction && { transaction, bindReferenceAnalysisTransaction: true })
   if (result.written.length === 0) {
     throw new Error(`参考分析写回被拒绝: ${result.skipped[0]?.reason
       ?? result.typeErrors[0]?.field

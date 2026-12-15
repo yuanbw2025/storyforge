@@ -1,5 +1,6 @@
+import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
-import { remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
+import { previewNarrativeReferenceRemovalV1, remapNarrativeDomainReferencesV1 } from '../narrative-domain/lifecycle'
 import { parseEntryRefs, stringifyEntryRefs } from '../types/codex'
 
 /**
@@ -11,12 +12,25 @@ import { parseEntryRefs, stringifyEntryRefs } from '../types/codex'
 export async function removeCodexEntryReferences(
   projectId: number,
   deletedIds: ReadonlySet<number>,
+  transaction?: Transaction,
 ): Promise<void> {
   if (deletedIds.size === 0) return
-  for (const id of deletedIds) await remapNarrativeDomainReferencesV1({ table: 'codexEntries', fromId: id })
-  const rows = await db.codexEntries.where('projectId').equals(projectId).toArray()
-  for (const row of rows) {
-    if (row.id == null || deletedIds.has(row.id)) continue
+  for (const id of deletedIds) await remapNarrativeDomainReferencesV1({ table: 'codexEntries', fromId: id }, transaction)
+  const changes = await directCodexEntryReferenceRemovals(projectId, deletedIds, transaction)
+  for (const change of changes) {
+    const table = transaction ? transaction.table(change.table) : db.table(change.table)
+    await table.update(change.row.id!, { ...change.patch, updatedAt: Date.now() })
+  }
+}
+
+async function directCodexEntryReferenceRemovals(projectId: number, deletedIds: ReadonlySet<number>, transaction?: Transaction) {
+  const entriesTable: typeof db.codexEntries = transaction?.table(db.codexEntries.name) ?? db.codexEntries
+  const charactersTable: typeof db.characters = transaction?.table(db.characters.name) ?? db.characters
+  const [entries, characters] = await Promise.all([
+    entriesTable.where('projectId').equals(projectId).toArray(), charactersTable.where('projectId').equals(projectId).toArray(),
+  ])
+  const codex = entries.flatMap(row => {
+    if (row.id == null || deletedIds.has(row.id)) return []
     const refs = parseEntryRefs(row.refs)
     let changed = false
     const next: Record<string, number[]> = {}
@@ -25,17 +39,26 @@ export async function removeCodexEntryReferences(
       if (kept.length !== ids.length) changed = true
       next[field] = kept
     }
-    if (changed) {
-      await db.codexEntries.update(row.id, {
-        refs: stringifyEntryRefs(next),
-        updatedAt: Date.now(),
-      })
+    return changed ? [{ table: 'codexEntries' as const, row, patch: { refs: stringifyEntryRefs(next) } }] : []
+  })
+  const races = characters.filter(row => row.id != null && row.raceEntryId != null && deletedIds.has(row.raceEntryId))
+    .map(row => ({ table: 'characters' as const, row, patch: { raceEntryId: null } }))
+  return [...codex, ...races]
+}
+
+export async function previewCodexEntryReferenceRemovalV1(projectId: number, entryId: number) {
+  return previewCodexEntryReferenceRemovalsV1(projectId, new Set([entryId]))
+}
+
+export async function previewCodexEntryReferenceRemovalsV1(projectId: number, deletedIds: ReadonlySet<number>, transaction?: Transaction) {
+  if (!deletedIds.size) return []
+  const direct = await directCodexEntryReferenceRemovals(projectId, deletedIds, transaction)
+  const narrative = []
+  for (const fromId of deletedIds) {
+    const changes = await previewNarrativeReferenceRemovalV1({ table: 'codexEntries', fromId }, transaction)
+    for (const change of changes) {
+      if (change.table !== 'codexEntries' || !deletedIds.has(change.row.id as number)) narrative.push(change)
     }
   }
-  const characters = await db.characters.where('projectId').equals(projectId).toArray()
-  for (const character of characters) {
-    if (character.id != null && character.raceEntryId != null && deletedIds.has(character.raceEntryId)) {
-      await db.characters.update(character.id, { raceEntryId: null, updatedAt: Date.now() })
-    }
-  }
+  return [...direct, ...narrative]
 }

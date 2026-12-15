@@ -1,3 +1,4 @@
+import { BUILTIN_WORKSPACE_UIDS } from '../workspace/builtin-identity'
 import { adopt as governedAdopt } from '../registry/adopt'
 import { db } from '../db/schema'
 import { PROJECT_TABLES } from '../registry/project-tables'
@@ -1203,7 +1204,7 @@ async function ensureAuthoringStructure(
 
 /** Installs a separate authored world atomically; never changes the user's active workspace. */
 export async function createMistHarborWorld() {
-  const uid = 'WS-7a0b2b8b-b950-524f-8246-d840b07e2caa'
+  const uid = BUILTIN_WORKSPACE_UIDS.mistHarbor
   const existing = await db.projects.filter((row) => row.workspaceUid === uid).first()
   const scope = existing
     ? await resolveWorkspaceScope(existing.id!)

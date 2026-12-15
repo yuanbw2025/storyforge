@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "mcp:serve-remote": "node scripts/storyforge-mcp/serve-remote.mjs",
     "predev": "node scripts/check-dev-checkout.mjs",
     "dev": "vite",
     "avg:local-foreground": "bash scripts/avg-local-foreground/start.sh",
@@ -74,7 +75,7 @@
     "build:showcase": "tsc -b && npm run build:adventure-player && vite build --mode showcase",
     "test:showcase": "playwright test --config playwright.showcase.config.ts",
     "build:adventure-player": "node scripts/build-adventure-player.mjs",
-    "build:portable": "tsc -b && tsc -p ui-preview/tsconfig.json && npm run build:adventure-player && vite build --mode portable",
+    "build:portable": "tsc -b && tsc -p ui-preview/tsconfig.json && npm run build:adventure-player && vite build --mode portable && node scripts/storyforge-mcp/build-portable.mjs",
     "test:distribution": "node --test scripts/distribution/*.test.mjs",
     "build:linux": "npm run build:portable && node scripts/distribution/notices.mjs && electron-builder --config electron-builder.config.cjs --linux dir --x64 --publish never --config.directories.output=release/linux",
     "build:windows": "npm run build:portable && node scripts/distribution/notices.mjs && electron-builder --config electron-builder.config.cjs --win --x64 --publish never",
@@ -99,6 +100,7 @@
     "@lezer/markdown": "1.8.1",
     "@modelcontextprotocol/client": "2.3.1",
     "@modelcontextprotocol/ext-tasks": "0.2.2",
+    "@modelcontextprotocol/server": "2.3.1",
     "@noble/hashes": "2.4.0",
     "@supabase/supabase-js": "^2.118.0",
     "@tiptap/core": "3.31.0",
@@ -130,6 +132,7 @@
     "turndown": "^7.2.0",
     "tus-js-client": "^4.3.1",
     "yaml": "^2.4.5",
+    "zod": "4.6.7",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -146,6 +149,7 @@
     "autoprefixer": "^10.4.20",
     "electron": "44.10.0",
     "electron-builder": "26.15.3",
+    "esbuild": "0.25.12",
     "eslint": "^9.39.4",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react-hooks": "^7.1.1",
