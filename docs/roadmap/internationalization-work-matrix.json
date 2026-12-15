@@ -3777,6 +3777,40 @@
         "evidence": []
       },
       {
+        "entryId": "prose.selection.execute",
+        "callers": [
+          "src/lib/agent/run/selection-edit-durable.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.selection.audit",
+        "callers": [
+          "src/lib/agent/run/selection-edit-durable.ts"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
         "entryId": "prose.selection.polish",
         "callers": [
           "src/components/editor/ChapterEditor.tsx"
@@ -3832,6 +3866,23 @@
         "callers": [
           "src/lib/prose/post-adoption-runner.ts",
           "src/components/editor/ChapterEditor.tsx"
+        ],
+        "boundary": "durable-run",
+        "scopeExpansion": "pending",
+        "localeStatus": {
+          "zh-CN": "pending",
+          "en": "pending",
+          "fr": "pending",
+          "de": "pending",
+          "it": "pending",
+          "es": "pending"
+        },
+        "evidence": []
+      },
+      {
+        "entryId": "prose.chapter.memory.manual.v2",
+        "callers": [
+          "src/lib/agent/run/chapter-memory-durable.ts"
         ],
         "boundary": "durable-run",
         "scopeExpansion": "pending",
@@ -3951,7 +4002,7 @@
       {
         "entryId": "prose.review.consistency",
         "callers": [
-          "src/components/editor/ReviewPanel.tsx"
+          "src/lib/agent/run/consistency-audit-model.ts"
         ],
         "boundary": "durable-run",
         "scopeExpansion": "pending",
@@ -3968,7 +4019,7 @@
       {
         "entryId": "world.map.concept",
         "callers": [
-          "src/components/geography/GeographyPanel.tsx"
+          "src/lib/agent/geography-concept-preview.ts"
         ],
         "boundary": "authoring-draft",
         "scopeExpansion": "pending",
@@ -4156,7 +4207,8 @@
       {
         "entryId": "outline.detail.scene",
         "callers": [
-          "src/components/outline/useDetailedOutlineGenerationController.ts"
+          "src/components/outline/useDetailedOutlineGenerationController.ts",
+          "src/lib/outline/detail-generation.ts"
         ],
         "boundary": "durable-run",
         "scopeExpansion": "pending",
@@ -4174,6 +4226,7 @@
         "entryId": "outline.detail.enhance",
         "callers": [
           "src/components/outline/useDetailedOutlineGenerationController.ts",
+          "src/lib/outline/detail-generation.ts",
           "src/lib/agent/detailed-outline-authoring.ts"
         ],
         "boundary": "durable-run",
@@ -4208,7 +4261,7 @@
       {
         "entryId": "world.scene.verify",
         "callers": [
-          "src/components/scene/SceneVerifyPanel.tsx"
+          "src/lib/scene-verification.ts"
         ],
         "boundary": "read-only",
         "scopeExpansion": "pending",
@@ -4361,7 +4414,7 @@
       {
         "entryId": "style.calibration.preview",
         "callers": [
-          "src/components/style/StyleCalibrationPanel.tsx"
+          "src/lib/style/calibration-preview.ts"
         ],
         "boundary": "authoring-draft",
         "scopeExpansion": "pending",
