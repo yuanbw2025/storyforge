@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { STORY_CORE_PREVIOUS_SEEDS } from '../lib/ai/story-core-seed-history'
 import { isRetiredPromptModuleKey } from '../lib/types/prompt'
 import { GENRE_PACKS } from '../lib/ai/prompt-seeds-genre-packs'
@@ -79,7 +80,7 @@ async function activateTemplate(id: number, options?: PromptWriteOptions, operat
   const target = await db.promptTemplates.get(id)
   if (!target) throw new Error(`template ${id} not found`)
   if (expectedModuleKey !== undefined && target.moduleKey !== expectedModuleKey) {
-    throw new Error('模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。')
+    throw new SfProjectCopyError("/source_0f0041035f856d09d6f60f96", '模板所属模块已在其他位置改变，激活未执行；请先核对当前模块。')
   }
   // Resolve the actual route and siblings in the same native transaction
   // that changes activation, including concurrent tabs and content saves.
