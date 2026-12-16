@@ -41,6 +41,7 @@ function validateOfflineDevelopmentEntry(value) {
 export function analyzeOfflineDevelopmentSource(source, contractSource, file = offlineDevelopment.caller) {
   const definition = developmentDefinitions.find(entry => entry.caller === file)
   if (!definition) return ['OFFLINE_DEVELOPMENT_CALLER_INVALID']
+  const { entryId } = definition
   const guard = definition === offlineDevelopment ? 'assertSourceTranslationEntry' : 'assertConfiguredSourceTranslationEntry'
   const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
   const contract = ts.createSourceFile(offlineDevelopment.contract, contractSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
@@ -66,7 +67,7 @@ export function analyzeOfflineDevelopmentSource(source, contractSource, file = o
   let declaredId = false
   /** @param {ts.Node} node */
   function contractVisit(node) {
-    if (ts.isStringLiteralLike(node) && node.text === definition.entryId) declaredId = true
+    if (ts.isStringLiteralLike(node) && node.text === entryId) declaredId = true
     ts.forEachChild(node, contractVisit)
   }
   contractVisit(contract)

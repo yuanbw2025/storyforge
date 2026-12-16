@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -305,7 +306,7 @@ async function readSnapshot(input: {
 export async function readCharacterLifecycleSnapshotV1(scope: WorkspaceScope, worldGroupId: number | null, input: CharacterLifecycleTaskInputV1) {
   const request = parseCharacterLifecycleTaskInputV1(input)
   const { snapshot, character } = await readSnapshot({ scope, worldGroupId, request })
-  if (snapshot.character.narrativeStatus === request.targetStatus) throw new Error('目标角色已经处于该状态，无需生成变化候选。')
+  if (snapshot.character.narrativeStatus === request.targetStatus) throw new SfProjectCopyError2("/source_ce789c233a40c186fa80b5d8", '目标角色已经处于该状态，无需生成变化候选。')
   return { snapshot, character }
 }
 

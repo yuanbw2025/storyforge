@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfMainConcatError } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -68,7 +69,7 @@ export async function adoptLongformBookV1(target: LongformDraftTarget, runId: nu
     const last = content.volumes[content.volumes.length - 1]?.snapshot
     const candidate = last?.projection.steps[BOOK_REVIEW_STEP]?.candidateHash
     if (!last || isImportedDraft(last) || !candidate || candidate !== visibleHash) throw new SfProjectCopyError("/source_5fddf3ad3449f0c9c0ead1a8", '请重新打开全书初稿并核对后采纳。')
-    if (authority && await bookRevisionV1(root, last) !== authority.expectedRevision) throw new Error('全书初稿状态已改变，请刷新。')
+    if (authority && await bookRevisionV1(root, last) !== authority.expectedRevision) throw new SfProjectCopyError2("/source_99ef30f88719e91b651a6cca", '全书初稿状态已改变，请刷新。')
     if (last.projection.state === 'completed') return
     if (last.projection.state !== 'awaiting_confirmation' || !content.design.foundation) throw new SfProjectCopyError("/source_fbfd3275347f952d4f0ffdd6", '全书初稿当前无法采纳。')
     const proof = await certifyBookContentV1(content, setup)

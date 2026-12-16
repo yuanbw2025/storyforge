@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { archiveNonTextImportSourceV1, cancelImportSessionInScopeV1, hashImportChunkTextV1, hasArchivedImportOriginalV1,
@@ -57,7 +58,7 @@ type DocumentImportMatches =
 async function extractDocument(file: File, signal: AbortSignal, includeDocxStructure = false) {
   if (isLargeImportTextFileV1(file)) {
     const source = await openImportBlobTextSourceV1(file, { signal })
-    if (!source.hasText) throw new Error('原文件没有可解析的正文。')
+    if (!source.hasText) throw new SfProjectCopyError("/source_26af1a6b98a877bb850603e9", '原文件没有可解析的正文。')
     return { kind: 'streamed' as const, source, characters: source.totalChars, excerpt: source.preview, diagnostics: {} }
   }
   const { extractTextFromFile } = await import('../doc-parser')
