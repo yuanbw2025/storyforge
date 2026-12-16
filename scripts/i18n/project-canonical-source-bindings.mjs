@@ -61,7 +61,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
   },
   {
     "path": "src/components/node-authoring/NodeAuthoringWorkspace.tsx",
-    "sha256": "1207a53777da4774f8dcb65c5e58016806a379c946677fdbd23ca6f6ce77e0ca"
+    "sha256": "fbfdd1da78112e833d2a58717944adfc405e4719f8f6a66b9369ba1772b0e0f3"
   },
   {
     "path": "src/lib/node-authoring/executor.ts",
