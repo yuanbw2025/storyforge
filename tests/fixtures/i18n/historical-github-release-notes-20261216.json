@@ -1,0 +1,115 @@
+{
+  "schema": "storyforge.i18n.published-release-note-originals.v1",
+  "verifiedAt": "2026-12-16",
+  "comparison": "GitHub Release bodies, tagged source files and tracked originals matched byte for byte.",
+  "records": [
+    {
+      "file": ".github/release-notes/v4.0.0.md",
+      "tag": "v4.0.0",
+      "commit": "78416965c592a851b55ce8da9256680cf09f4a0d",
+      "contentHash": "ff61ac589a363e7b2189b85e8561c6ded5b07cff8d6f1303b3427f280483fafc",
+      "publishedBodyHash": "ff61ac589a363e7b2189b85e8561c6ded5b07cff8d6f1303b3427f280483fafc",
+      "publishedAt": "2026-10-13T13:54:22Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.0"
+    },
+    {
+      "file": ".github/release-notes/v4.0.1.md",
+      "tag": "v4.0.1",
+      "commit": "e8ce0a0dbab8b25be6851cf7d77c9e7c4786ed2b",
+      "contentHash": "ac5a57d80cb59c126e64ec1a215daa671c95decedc03deaa35b8632f7a578fcc",
+      "publishedBodyHash": "ac5a57d80cb59c126e64ec1a215daa671c95decedc03deaa35b8632f7a578fcc",
+      "publishedAt": "2026-10-15T14:23:28Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.1"
+    },
+    {
+      "file": ".github/release-notes/v4.0.10.md",
+      "tag": "v4.0.10",
+      "commit": "f645f138ad1e01f0a2344693b27826dc3030345c",
+      "contentHash": "950458542f8b21c5f1bf9397d9f05e968e3f6079fcf278a13ec6691e82f40683",
+      "publishedBodyHash": "950458542f8b21c5f1bf9397d9f05e968e3f6079fcf278a13ec6691e82f40683",
+      "publishedAt": "2026-11-30T07:57:19Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.10"
+    },
+    {
+      "file": ".github/release-notes/v4.0.11.md",
+      "tag": "v4.0.11",
+      "commit": "d9bc8d7c280f39a8d5b87170d8b5087afdac3909",
+      "contentHash": "959d11db5eb215fb7a9d734b0b5e14bffbd31700d670008cc34733396bfd915c",
+      "publishedBodyHash": "959d11db5eb215fb7a9d734b0b5e14bffbd31700d670008cc34733396bfd915c",
+      "publishedAt": "2026-11-30T19:48:48Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.11"
+    },
+    {
+      "file": ".github/release-notes/v4.0.12.md",
+      "tag": "v4.0.12",
+      "commit": "b1fec6612a89024f98e651168248e5e108d8607d",
+      "contentHash": "cd8b79de6173cf00c8b5ed9cc18c98c6fdef7f35172974d99d5d9985bfba5611",
+      "publishedBodyHash": "cd8b79de6173cf00c8b5ed9cc18c98c6fdef7f35172974d99d5d9985bfba5611",
+      "publishedAt": "2026-12-02T02:38:38Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.12"
+    },
+    {
+      "file": ".github/release-notes/v4.0.2.md",
+      "tag": "v4.0.2",
+      "commit": "04de86d75e874fdf292f4f7766871c5f2b741c7e",
+      "contentHash": "830bde7ed843242ab5e6209aefd4ca37b1d37c43f1c990ded700a334afb519e9",
+      "publishedBodyHash": "830bde7ed843242ab5e6209aefd4ca37b1d37c43f1c990ded700a334afb519e9",
+      "publishedAt": "2026-10-16T12:30:26Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.2"
+    },
+    {
+      "file": ".github/release-notes/v4.0.3.md",
+      "tag": "v4.0.3",
+      "commit": "eb1fb49d3d99d15f7c212960ba1b97e88afd0713",
+      "contentHash": "5ee0c4a8ec62e5159efa1fb9bff21e819e4422e1ec27420bea2119cd6f4392f3",
+      "publishedBodyHash": "5ee0c4a8ec62e5159efa1fb9bff21e819e4422e1ec27420bea2119cd6f4392f3",
+      "publishedAt": "2026-10-22T14:16:56Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.3"
+    },
+    {
+      "file": ".github/release-notes/v4.0.4.md",
+      "tag": "v4.0.4",
+      "commit": "d90961a252f8ded8e073ada931e973efcb3da5be",
+      "contentHash": "8aa6d3ad4d103431674f5cc34a35f93ef4aac1947e6b8b66d826e1c7f6587137",
+      "publishedBodyHash": "8aa6d3ad4d103431674f5cc34a35f93ef4aac1947e6b8b66d826e1c7f6587137",
+      "publishedAt": "2026-10-23T03:17:53Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.4"
+    },
+    {
+      "file": ".github/release-notes/v4.0.5.md",
+      "tag": "v4.0.5",
+      "commit": "4dd8a4a1c9b6ef49924520c65cff5fb652f123c5",
+      "contentHash": "3d1d53d6b351a3155bea1518c81b77574409e545b712ff5a5e1ddb7943b2272a",
+      "publishedBodyHash": "3d1d53d6b351a3155bea1518c81b77574409e545b712ff5a5e1ddb7943b2272a",
+      "publishedAt": "2026-10-30T13:15:50Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.5"
+    },
+    {
+      "file": ".github/release-notes/v4.0.7.md",
+      "tag": "v4.0.7",
+      "commit": "869a9ba79457da10d787c78165173b95e71d2825",
+      "contentHash": "f2d063f2fea915559cd004b1d6620ae04a56fb3b47bfc23865f718de772996b5",
+      "publishedBodyHash": "f2d063f2fea915559cd004b1d6620ae04a56fb3b47bfc23865f718de772996b5",
+      "publishedAt": "2026-11-13T13:49:25Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.7"
+    },
+    {
+      "file": ".github/release-notes/v4.0.8.md",
+      "tag": "v4.0.8",
+      "commit": "41a6e8652499e0805f44798fbd54ca39d3c51234",
+      "contentHash": "a347d94648b2193d13f9aaf890828939187ff7a1f508b12e94664abb1b34e223",
+      "publishedBodyHash": "a347d94648b2193d13f9aaf890828939187ff7a1f508b12e94664abb1b34e223",
+      "publishedAt": "2026-11-19T16:02:36Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.8"
+    },
+    {
+      "file": ".github/release-notes/v4.0.9.md",
+      "tag": "v4.0.9",
+      "commit": "717e6a0be2fb6759cb1a504486c192d4c23f3748",
+      "contentHash": "396027f30dd7c8850f7dc9bb0bf4a7014ff5d27cfe66ce5dcd29ff5bc1f2d8ff",
+      "publishedBodyHash": "396027f30dd7c8850f7dc9bb0bf4a7014ff5d27cfe66ce5dcd29ff5bc1f2d8ff",
+      "publishedAt": "2026-11-28T22:42:55Z",
+      "url": "https://github.com/yuanbw2025/storyforge/releases/tag/v4.0.9"
+    }
+  ]
+}

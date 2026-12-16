@@ -20,6 +20,9 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: `http://127.0.0.1:${port}/storyforge/`,
+    // The existing authoring assertions use Simplified Chinese. Locale-specific
+    // scenarios supply their own browser or application language.
+    locale: 'zh-CN',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

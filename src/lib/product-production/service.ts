@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { productionCommandError } from '../../i18n/production-command'
 import { projectCapabilityIssueCopyV1 } from '../../i18n/capability-readiness-copy'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -827,7 +828,7 @@ export async function inspectTextAdventureMediaReplacementV1(file: File) {
   const mimeType = detectProductMediaMimeTypeV1(data)
   if ((mimeType !== 'image/png' && mimeType !== 'image/jpeg' && mimeType !== 'image/webp')
     || (file.type && file.type.trim().toLowerCase() !== mimeType)) {
-    throw new Error('[product-production-service] 只允许 PNG、JPEG 或 WebP 图片')
+    throw new SfProjectCopyError2("/source_3a7659adfe6a59a47bab35b0", '[product-production-service] 只允许 PNG、JPEG 或 WebP 图片')
   }
   const { width, height } = await decodeUploadedImageSize(file)
   if (width < 1 || height < 1 || width > 10_000 || height > 10_000) throw new Error('[product-production-service] 图片超出尺寸范围')
@@ -1453,7 +1454,7 @@ function readUnresolvedProductPauseReservationsV1(build: ProductBuildRecordV1) {
   let failure: Record<string, unknown>
   try {
     const parsed = JSON.parse(build.failureJson) as unknown
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid')
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new SfProjectCopyError2("/source_f1234d75178d892a133a4103", 'invalid')
     failure = parsed as Record<string, unknown>
   } catch {
     throw new SfProjectCopyError('/source_a81003c738db4a44830ef0ad', '[product-production-service] 暂停恢复证据损坏')
@@ -1472,38 +1473,38 @@ function readUnresolvedProductPauseReservationsV1(build: ProductBuildRecordV1) {
   const currentAttempts = ledger.version === 2 && Array.isArray(ledger.attempts) ? ledger.attempts : []
   const reservations = (failure.pausedProviderReservations as unknown[]).flatMap((value, index) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
-      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 损坏`)
+      throw ((sfErrorP09) => new SfProjectCopyError2("/source_10e84d4ed66fd2842b596a79", `[product-production-service] 暂停 reservation #${sfErrorP09} 损坏`, {p0: sfErrorP09}))(`${(index + 1)}`)
     }
     const reservation = value as Record<string, unknown>
     if (typeof reservation.taskKey !== 'string'
       || !Number.isSafeInteger(reservation.runId) || Number(reservation.runId) < 1
       || !Number.isSafeInteger(reservation.attempt) || Number(reservation.attempt) < 1
       || !Number.isSafeInteger(reservation.controlEpoch) || Number(reservation.controlEpoch) < 0) {
-      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 身份损坏`)
+      throw ((sfErrorP08) => new SfProjectCopyError2("/source_ae186c3c01180c556a25d0d7", `[product-production-service] 暂停 reservation #${sfErrorP08} 身份损坏`, {p0: sfErrorP08}))(`${(index + 1)}`)
     }
     const matchingAttempts = currentAttempts.filter(current => (
       current.runId === reservation.runId && current.attempt === reservation.attempt
     ))
     if (matchingAttempts.length > 1) {
-      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 重复封账`)
+      throw ((sfErrorP07) => new SfProjectCopyError2("/source_ddcde5735e588a15703c079d", `[product-production-service] 暂停 reservation #${sfErrorP07} 重复封账`, {p0: sfErrorP07}))(`${(index + 1)}`)
     }
     const current = matchingAttempts[0]
     if (!current) {
-      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少精确封账证据`)
+      throw ((sfErrorP06) => new SfProjectCopyError2("/source_8a9d5025dcc344fe88b7017c", `[product-production-service] 暂停 reservation #${sfErrorP06} 缺少精确封账证据`, {p0: sfErrorP06}))(`${(index + 1)}`)
     }
     if (current.taskKey !== reservation.taskKey
       || current.runId !== reservation.runId
       || current.attempt !== reservation.attempt
       || current.controlEpoch !== reservation.controlEpoch) {
-      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 与当前账本不一致`)
+      throw ((sfErrorP05) => new SfProjectCopyError2("/source_4d3693eceb45ed6fd0f3f6bd", `[product-production-service] 暂停 reservation #${sfErrorP05} 与当前账本不一致`, {p0: sfErrorP05}))(`${(index + 1)}`)
     }
     if (current.usageKnown !== true && current.usageKnown !== false) {
-      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 当前账本损坏`)
+      throw ((sfErrorP04) => new SfProjectCopyError2("/source_632b13f67ebe05a21fc7ccf9", `[product-production-service] 暂停 reservation #${sfErrorP04} 当前账本损坏`, {p0: sfErrorP04}))(`${(index + 1)}`)
     }
     if (current.usageKnown) return []
     const upperBoundUsage = current.usage
     if (!upperBoundUsage || typeof upperBoundUsage !== 'object' || Array.isArray(upperBoundUsage)) {
-      throw new Error(`[product-production-service] 暂停 reservation #${index + 1} 缺少冻结预留上限`)
+      throw ((sfErrorP03) => new SfProjectCopyError2("/source_940a8c1c1daf7f6c2de497c3", `[product-production-service] 暂停 reservation #${sfErrorP03} 缺少冻结预留上限`, {p0: sfErrorP03}))(`${(index + 1)}`)
     }
     return [{
       taskKey: reservation.taskKey,

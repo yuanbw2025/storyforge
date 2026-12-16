@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { MotionMessageErrorV1 } from '../../i18n/motion-diagnostics'
 import type { Table, Transaction } from 'dexie'
 import { nanoid } from 'nanoid'
@@ -302,7 +303,7 @@ export async function updateMotionDramaReviewIssueStatusV1(input: MotionDramaNat
     const productions = motionTable(db.motionDramaProductions, transaction)
     const [issue, production] = await Promise.all([issues.get(input.issueId), productions.get(roots.production.id)])
     if (!issue || issue.adaptationProjectId !== roots.adaptation.id || issue.workId !== roots.scope.workId || issue.projectId !== roots.scope.projectId
-      || !production || production.revision !== input.expectedProductionRevision) throw new Error('[motion-drama] 问题不存在、越界或生产内容已变化')
+      || !production || production.revision !== input.expectedProductionRevision) throw new SfProjectCopyError("/source_9733ee7c5dd840347bd3bf59", '[motion-drama] 问题不存在、越界或生产内容已变化')
     await input.assertBeforeChange?.(transaction)
     const now = Date.now()
     await issues.update(input.issueId, { status: input.status, updatedAt: now })
@@ -480,8 +481,8 @@ export async function removeMotionMaterialSubject(input: MotionDramaNativeWriteV
   await requireMotionDramaRootsV1(input.scope, true)
   await db.transaction('rw', scopeTransactionTables(...motionMaterialRemovalTables(), ...input.commitTables ?? []), async transaction => {
     const { subject, versions, referenced, production } = await inspectMotionMaterialRemovalV1(input.scope, input.subjectKey, transaction)
-    if (!subject?.id || production.revision !== input.expectedRevision) throw new Error('物料或制作内容已变化，请刷新')
-    if (referenced) throw new Error('该物料仍被剧本、分镜或参考绑定引用，请先处理引用后再删除')
+    if (!subject?.id || production.revision !== input.expectedRevision) throw new SfProjectCopyError("/source_fe6355a7d27566a5dbb75822", '物料或制作内容已变化，请刷新')
+    if (referenced) throw new SfProjectCopyError("/source_b38ca908a1840a135194992a", '该物料仍被剧本、分镜或参考绑定引用，请先处理引用后再删除')
     await input.assertBeforeChange?.(transaction)
     await motionTable(db.motionDramaAssetSubjects, transaction).delete(subject.id)
     await motionTable(db.motionDramaAssetVersions, transaction).bulkDelete(versions.flatMap(row => row.id == null ? [] : [row.id]))

@@ -23428,6 +23428,174 @@
           "sha256": "82dfd67a438b89d557175e3400fec129eba88be4f033c934f5f54ca346927a45"
         }
       ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.0.md",
+      "contentHash": "ff61ac589a363e7b2189b85e8561c6ded5b07cff8d6f1303b3427f280483fafc",
+      "literalHash": "ff61ac589a363e7b2189b85e8561c6ded5b07cff8d6f1303b3427f280483fafc",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.1.md",
+      "contentHash": "ac5a57d80cb59c126e64ec1a215daa671c95decedc03deaa35b8632f7a578fcc",
+      "literalHash": "ac5a57d80cb59c126e64ec1a215daa671c95decedc03deaa35b8632f7a578fcc",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.10.md",
+      "contentHash": "950458542f8b21c5f1bf9397d9f05e968e3f6079fcf278a13ec6691e82f40683",
+      "literalHash": "950458542f8b21c5f1bf9397d9f05e968e3f6079fcf278a13ec6691e82f40683",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.11.md",
+      "contentHash": "959d11db5eb215fb7a9d734b0b5e14bffbd31700d670008cc34733396bfd915c",
+      "literalHash": "959d11db5eb215fb7a9d734b0b5e14bffbd31700d670008cc34733396bfd915c",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.12.md",
+      "contentHash": "cd8b79de6173cf00c8b5ed9cc18c98c6fdef7f35172974d99d5d9985bfba5611",
+      "literalHash": "cd8b79de6173cf00c8b5ed9cc18c98c6fdef7f35172974d99d5d9985bfba5611",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.2.md",
+      "contentHash": "830bde7ed843242ab5e6209aefd4ca37b1d37c43f1c990ded700a334afb519e9",
+      "literalHash": "830bde7ed843242ab5e6209aefd4ca37b1d37c43f1c990ded700a334afb519e9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.3.md",
+      "contentHash": "5ee0c4a8ec62e5159efa1fb9bff21e819e4422e1ec27420bea2119cd6f4392f3",
+      "literalHash": "5ee0c4a8ec62e5159efa1fb9bff21e819e4422e1ec27420bea2119cd6f4392f3",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.4.md",
+      "contentHash": "8aa6d3ad4d103431674f5cc34a35f93ef4aac1947e6b8b66d826e1c7f6587137",
+      "literalHash": "8aa6d3ad4d103431674f5cc34a35f93ef4aac1947e6b8b66d826e1c7f6587137",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.5.md",
+      "contentHash": "3d1d53d6b351a3155bea1518c81b77574409e545b712ff5a5e1ddb7943b2272a",
+      "literalHash": "3d1d53d6b351a3155bea1518c81b77574409e545b712ff5a5e1ddb7943b2272a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.7.md",
+      "contentHash": "f2d063f2fea915559cd004b1d6620ae04a56fb3b47bfc23865f718de772996b5",
+      "literalHash": "f2d063f2fea915559cd004b1d6620ae04a56fb3b47bfc23865f718de772996b5",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.8.md",
+      "contentHash": "a347d94648b2193d13f9aaf890828939187ff7a1f508b12e94664abb1b34e223",
+      "literalHash": "a347d94648b2193d13f9aaf890828939187ff7a1f508b12e94664abb1b34e223",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
+    },
+    {
+      "file": ".github/release-notes/v4.0.9.md",
+      "contentHash": "396027f30dd7c8850f7dc9bb0bf4a7014ff5d27cfe66ce5dcd29ff5bc1f2d8ff",
+      "literalHash": "396027f30dd7c8850f7dc9bb0bf4a7014ff5d27cfe66ce5dcd29ff5bc1f2d8ff",
+      "count": 1,
+      "category": "author-original",
+      "reason": "This exact file is the published original for a released tag. Keep its dated release record; edits and unpublished notes stay in the source check.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/historical-github-release-notes-20261216.json",
+          "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
+        }
+      ]
     }
   ]
 }

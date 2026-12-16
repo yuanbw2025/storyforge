@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CreateWorkspaceInput } from '../types'
 import { countWords } from '../utils/html'
 import { createWorkspace } from '../workspace/create-workspace'
@@ -10,7 +11,7 @@ export function inspectMotionNovelSourceV1(input: MotionNovelInput) {
   const text = input.text.trim()
   if (!text) throw Error(input.mode === 'premise' ? '请填写一句话故事' : '请填写来源正文')
   const words = countWords(text)
-  if (input.mode === 'manuscript' && words > MAX_IMPORTED_WORDS) throw Error('超过 25,000 字的原著请先在长篇中导入，再选择本地小说')
+  if (input.mode === 'manuscript' && words > MAX_IMPORTED_WORDS) throw new SfProjectCopyError("/source_9553722e7a58386d9f893ad4", '超过 25,000 字的原著请先在长篇中导入，再选择本地小说')
   return { mode: input.mode, text, words }
 }
 
@@ -23,7 +24,7 @@ export async function readMotionNovelFileV1(file: File, signal?: AbortSignal) {
 
 export async function createMotionNovelSourceV1(input: { title: string; source: MotionNovelInput; workspaceUid?: CreateWorkspaceInput['workspaceUid'] }) {
   const title = input.title.trim()
-  if (!title) throw Error('请填写漫剧素材名称')
+  if (!title) throw new SfProjectCopyError("/source_55f2e94e186fcc1cbc5b84ef", '请填写漫剧素材名称')
   const source = inspectMotionNovelSourceV1(input.source)
   const premise = source.mode === 'premise'
   return createWorkspace({ workspaceUid: input.workspaceUid, name: `${title} · 原著`, description: premise ? source.text : source.text.slice(0, 240),
