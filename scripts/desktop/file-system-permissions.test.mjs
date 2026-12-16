@@ -27,12 +27,12 @@ function fixture(locale = 'zh-CN') {
  const session=Object.assign(new EventEmitter(),{setPermissionRequestHandler:/** @param {RequestHandler} fn */ fn=>{request=fn}})
  const frame={url:'http://localhost:17831/storyforge/settings',frames:/** @type {unknown[]} */ ([])}
  const contents=Object.assign(new EventEmitter(),{mainFrame:frame,isDestroyed:()=>false});const window={webContents:contents,isDestroyed:()=>false}
- /** @type {[unknown,{cancelId:number,defaultId:number}][]} */
+ /** @type {[unknown, import('electron').MessageBoxOptions][]} */
  const prompts=[];let answer=0;let fail=false
  /** @type {undefined|(()=>Promise<{response:number}>)} */
  let respond
- const dialog={showMessageBox:async (/** @type {[unknown,{cancelId:number,defaultId:number}]} */ ...args)=>{prompts.push(args);if(fail)throw Error('system error');return respond?await respond():{response:answer}}}
- installFileSystemPermissions(/** @type {Parameters<typeof installFileSystemPermissions>[0]} */ (/** @type {unknown} */ ({session,window,dialog,origin:'http://localhost:17831',text:(key,params)=>nativeClientText(locale,key,params)})))
+ const dialog={showMessageBox:async (/** @type {[unknown, import('electron').MessageBoxOptions]} */ ...args)=>{prompts.push(args);if(fail)throw Error('system error');return respond?await respond():{response:answer}}}
+ installFileSystemPermissions(/** @type {Parameters<typeof installFileSystemPermissions>[0]} */ (/** @type {unknown} */ ({session,window,dialog,origin:'http://localhost:17831',text:(/** @type {string} */ key, /** @type {Record<string, string | number> | undefined} */ params)=>nativeClientText(locale,key,params)})))
  const details={requestingUrl:frame.url,isMainFrame:false,isDirectory:true,filePath:join(tmpdir(),'synthetic-project'),fileAccessType:'writable'}
  return {session,frame,contents,window,prompts,details,allow:()=>{answer=1},fail:()=>{fail=true},defer:/** @param {()=>Promise<{response:number}>} fn */ fn=>{respond=fn},
   request:(permission='fileSystem',/** @type {Record<string,unknown>} */ d=details,/** @type {unknown} */ c=contents)=>new Promise(resolve=>request(c,permission,resolve,d)),
