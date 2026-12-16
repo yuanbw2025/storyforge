@@ -11,7 +11,10 @@ const types = await fs.readFile(path.join(root, 'src/lib/extensions/types.ts'), 
 await fs.writeFile(path.join(root, 'tools/plugin-sdk/index.d.ts'), types)
 const folders = (await fs.readdir(path.join(root,'examples/plugins'),{withFileTypes:true})).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort()
 const catalogPath = path.join(root, 'public/workshop/catalog.json')
+/** @typedef {{id: string, version: string, digest: string}} CatalogIdentity */
+/** @type {{entries: CatalogIdentity[]}} */
 const previous = JSON.parse(await fs.readFile(catalogPath, 'utf8'))
+/** @type {CatalogIdentity[]} */
 const retired = JSON.parse(await fs.readFile(path.join(root,'tools/plugin-sdk/reference-retirements.json'),'utf8')).entries
 const entries=[]
 for(const folder of folders){
