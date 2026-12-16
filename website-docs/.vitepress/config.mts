@@ -1,13 +1,13 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
-import type { LangCode } from '../../src/i18n/catalog'
 import type { ProjectCopyKey } from '../../src/i18n/project-copy-core.mjs'
 import { readFileSync } from 'node:fs'
-import catalog from '../../src/i18n/catalog.json'
-import { projectDocText, type ProjectDocBundle } from './project-doc-copy.mjs'
+import catalog from '../../src/i18n/catalog.json' with { type: 'json' }
+import { projectDocLocale, projectDocText, type ProjectDocBundle } from './project-doc-copy.mjs'
 import { installProjectDocMarkdown } from './project-doc-markdown.mjs'
 import { projectDocThemeLabels } from './project-doc-theme.mjs'
-import anchorCompatibility from './i18n-legacy-anchors.json'
+import anchorCompatibility from './i18n-legacy-anchors.json' with { type: 'json' }
 
+type LangCode = keyof typeof catalog
 const githubUrl = 'https://github.com/yuanbw2025/storyforge'
 const zhNav: DefaultTheme.NavItem[] = [
   { text: "/source_650738feecf7947858861b74", link: 'https://storyforge-lab.com/', target: '_self' },
@@ -299,5 +299,5 @@ head: [
   ],
  themeConfig:{i18nRouting:true,search:{provider:'local',options:{translations:localizeUi('zh-CN',searchSource),locales:Object.fromEntries(languages.map(locale=>[locale==='zh-CN'?'root':locale,{translations:localizeUi(locale,searchSource)}]))}}},
  locales,
- markdown:{config(md){installProjectDocMarkdown(md,(locale)=>projectDocText(locale,bundles[locale],codeCopyKey),anchorCompatibility)}},
+ markdown:{config(md){installProjectDocMarkdown(md,(locale)=>projectDocText(locale,bundles[projectDocLocale(locale)],codeCopyKey),anchorCompatibility)}},
 })
