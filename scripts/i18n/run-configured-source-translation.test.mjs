@@ -5,7 +5,7 @@ import { parseConfiguredTranslation, buildConfiguredTranslationRequest } from '.
 import { assertConfiguredSourceTranslationEntry, assertSourceTranslationEntry } from './translate-source-table.mjs'
 
 test('configured translation is explicitly registered without author adoption or changing native transport', () => {
-  const registry = JSON.parse(fs.readFileSync(new URL('../../src/lib/agent/ai-entry-registry.json', import.meta.url)))
+  const registry = JSON.parse(fs.readFileSync(new URL('../../src/lib/agent/ai-entry-registry.json', import.meta.url), 'utf8'))
   assert.equal(assertSourceTranslationEntry(registry).transport, 'local-codex-subscription')
   assert.equal(assertConfiguredSourceTranslationEntry(registry).transport, 'configured-chat-text-v1')
   for (const patch of [{ adoptAllowed: true }, { boundary: 'formal' }, { transport: 'local-codex-subscription' }, { caller: 'scripts/other.mjs' }]) {
@@ -20,6 +20,7 @@ test('configured translation is explicitly registered without author adoption or
 
 test('configured response binds every alias and locale and retains control failures for review', () => {
   const groups = [{ id: 1, tasks: [{ id: 'task1', key: 'key1', sourceHash: 'hash1', source: '保存 {p0}', targetLocale: 'en' }] }]
+  /** @param {Record<string, string>} translations */
   const response = translations => JSON.stringify({ results: [{ id: 1, translations }] })
   assert.equal(parseConfiguredTranslation(response({ en: 'Save {p0}' }), groups)[0].validation.valid, true)
   assert.equal(parseConfiguredTranslation(response({ en: 'Save' }), groups)[0].validation.valid, false)
@@ -30,6 +31,7 @@ test('configured response binds every alias and locale and retains control failu
 
 test('configured translation reuses source hints and filled terminology without requesting filled columns', () => {
   const task = { id: 't', catalog: 'domain:project-source', key: '/source_example', sourceHash: 'hash', source: '车卡', sourceLocale: 'zh-CN', targetLocale: 'fr' }
+  /** @type {Parameters<typeof buildConfiguredTranslationRequest>[1]} */
   const table = { columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: [[task.catalog, task.key, '车卡', 'Character creation', null, null, null, null]] }
   const files = [{ path: 'src/components/ttrpg/CharacterSetup.tsx', disposition: 'project-source', occurrences: [{ purpose: 'project-fixed-text', context: 'title', references: [[task.catalog, task.key]] }] }]
   const request = buildConfiguredTranslationRequest([task], table, files)

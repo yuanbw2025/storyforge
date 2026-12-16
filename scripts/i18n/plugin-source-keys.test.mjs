@@ -10,6 +10,15 @@ import {appProjectSourceKeys} from './project-source-projection.mjs'
 import {projectResourceRows} from './registered-project-copy.mjs'
 import {messageParameters} from '../../src/i18n/message-contract.mjs'
 
+/** @typedef {{path: string; sha256: string; id: string; version: string; members: {name: string; sha256: string}[]}} ArchiveEdition */
+/** @typedef {{id: string; version: string; name: string; description: string; entry?: string;
+ * dependencies: Record<string, string>}} PluginManifest */
+/** @typedef {{id: string; version: string; digest: string; name: string; description: string;
+ * dependencies: Record<string, string>}} CatalogEntry */
+/** @typedef {{wholeProjectAccepted: boolean; resources: {masterSha256: string; keys: string[]}; catalog: {path: string};
+ * packages: ArchiveEdition[]; manifests: {path: string; sha256: string; previous: PluginManifest}[];
+ * sourceFiles: {path: string; bindings: {key: string}[]}[]}} ReferenceEvidence */
+
 const key = '/source_91c0c39dab4b1bd5a10816a4'
 const source = `import type {ExtensionContext as Ctx} from '@storyforge/plugin-sdk'; export default {activate(ctx:Ctx) {function View(){return ctx.i18n.text('${key}')} ctx.ui.registerView('view',View)}}`
 
@@ -34,7 +43,7 @@ test('projects dynamic reference-module dependencies into the App only, without 
 
 test('every shipped reference read has all six master resources with its exact declared parameter contract', () => {
   const root = path.resolve(import.meta.dirname, '../..')
-  const rows = new Map(projectResourceRows(JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json')))).map(entry=>[entry.key,entry]))
+  const rows = new Map(projectResourceRows(JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'),'utf8'))).map(entry=>[entry.key,entry]))
   const files = referencePluginSourceBindings(root).filter(file=>file.bindings.length)
   assert.equal(files.length,10)
   const nodeTailKeys = new Set(['/source_9a6ee23aa591a9f54270c355', '/source_7ba8c1df82bdc7f8f48d5127',
@@ -43,9 +52,11 @@ test('every shipped reference read has all six master resources with its exact d
     const entry = rows.get(binding.key)
     assert.ok(entry, file.file+':'+binding.key)
     for (const [index, locale] of ['zh-CN','en','fr','de','it','es'].entries()) {
+      /** @type {string | null} */
       const cell = entry.row[index+2]
+      assert.ok(typeof cell==='string',file.file+':'+binding.key)
       assert.deepEqual(messageParameters(cell).sort(), binding.parameters, file.file+':'+binding.key)
-      const loaded = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/project-copy', locale, binding.key[8]+'.json')))
+      const loaded = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/project-copy', locale, binding.key[8]+'.json'),'utf8'))
       assert.equal(loaded[binding.key], cell, 'App resource: '+locale+':'+binding.key)
       // These labels keep their existing input element after the translated
       // text. A future translation cannot silently move or drop that node.
@@ -55,14 +66,18 @@ test('every shipped reference read has all six master resources with its exact d
 })
 
 test('new reference packages retain exact metadata/data authority and bind their shipped code to the native source receipt', async () => {
-  const root = path.resolve(import.meta.dirname, '../..'), read = file => fs.readFileSync(path.join(root,file))
+  const root = path.resolve(import.meta.dirname, '../..')
+  /** @param {string} file */
+  const read = file => fs.readFileSync(path.join(root,file))
+  /** @param {string | Buffer} bytes */
   const sha = bytes => createHash('sha256').update(bytes).digest('hex')
-  const proof = JSON.parse(read('tests/fixtures/i18n/reference-plugin-views-20261211.json'))
+  /** @type {ReferenceEvidence} */
+  const proof = JSON.parse(read('tests/fixtures/i18n/reference-plugin-views-20261211.json').toString('utf8'))
   assert.equal(proof.wholeProjectAccepted,false)
   // The archived 1.0.1 receipt covers the table at 6633ec0e0. Compare its
   // exact six-language rows in receipt order as the rest of the table grows.
   assert.equal(proof.resources.masterSha256, '5016157e2cdcce10022c07073cb05507dcbb4a7b3107be20cf37ef1c94f1fb91')
-  const rows = new Map(projectResourceRows(JSON.parse(read('i18n/translations.json'))).map(entry => [entry.key, entry.row]))
+  const rows = new Map(projectResourceRows(JSON.parse(read('i18n/translations.json').toString('utf8'))).map(entry => [entry.key, entry.row]))
   const archived = proof.resources.keys.map(key => {
     const row = rows.get(key)
     assert.ok(row, key)
@@ -72,14 +87,20 @@ test('new reference packages retain exact metadata/data authority and bind their
   assert.equal(sha(JSON.stringify(archived)), 'deb2b6c4f7906f49a38eabc1be6dcc4ad4ffd2bbbc29e5aac1e9cefc81c9762a')
   // These are immutable 1.0.1 archive receipts. Current editable examples can
   // advance; the tests above check their actual SDK calls/resources separately.
-  const catalog = JSON.parse(read(proof.catalog.path))
+  /** @type {{entries: CatalogEntry[]}} */
+  const catalog = JSON.parse(read(proof.catalog.path).toString('utf8'))
   // The catalog can append versions; each retained archive entry is checked
   // against its own digest, original manifest and dependency tuple below.
   for (const pkg of proof.packages) {
     const bytes = read(pkg.path)
     assert.equal(sha(bytes),pkg.sha256)
-    const zip = await JSZip.loadAsync(bytes), manifest = JSON.parse(await zip.file('manifest.json').async('string'))
+    const zip = await JSZip.loadAsync(bytes)
+    const manifestEntry = zip.file('manifest.json')
+    assert.ok(manifestEntry)
+    /** @type {PluginManifest} */
+    const manifest = JSON.parse(await manifestEntry.async('string'))
     const source = proof.manifests.find(source=>source.previous.id===pkg.id)
+    assert.ok(source)
     const expected = structuredClone(source.previous)
     expected.version=pkg.version
     for (const id of Object.keys(expected.dependencies)) if (proof.packages.some(pkg=>pkg.id===id)) expected.dependencies[id]='1.0.1'
@@ -87,16 +108,24 @@ test('new reference packages retain exact metadata/data authority and bind their
     assert.deepEqual(manifest,expected)
     const entry = catalog.entries.find(entry=>entry.id===pkg.id&&entry.version===pkg.version)
     if(!entry){
-      const retired=JSON.parse(read('tools/plugin-sdk/reference-retirements.json')).entries
+      /** @type {Pick<CatalogEntry, 'id' | 'version' | 'digest'>[]} */
+      const retired=JSON.parse(read('tools/plugin-sdk/reference-retirements.json').toString('utf8')).entries
       assert.ok(retired.some(item=>item.id===pkg.id&&item.version===pkg.version&&item.digest===pkg.sha256),'Unlisted archive must have an exact retirement record')
       continue
     }
     assert.equal(entry.digest,pkg.sha256); assert.equal(entry.name,manifest.name); assert.equal(entry.description,manifest.description)
     assert.deepEqual(entry.dependencies,manifest.dependencies)
-    for (const member of pkg.members) assert.equal(sha(await zip.file(member.name).async('nodebuffer')),member.sha256)
+    for (const member of pkg.members) {
+      const file = zip.file(member.name)
+      assert.ok(file,member.name)
+      assert.equal(sha(await file.async('nodebuffer')),member.sha256)
+    }
     if (manifest.entry) {
-      const code = await zip.file(manifest.entry).async('string')
+      const entry = zip.file(manifest.entry)
+      assert.ok(entry)
+      const code = await entry.async('string')
       const module = proof.sourceFiles.find(file=>file.path===path.posix.join(path.posix.dirname(source.path),'src/index.tsx'))
+      assert.ok(module)
       for (const binding of module.bindings) assert.ok(code.includes(binding.key))
     }
   }
