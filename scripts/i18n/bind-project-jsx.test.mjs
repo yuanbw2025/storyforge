@@ -7,7 +7,9 @@ import { collectRepositorySource } from './collect-source-text.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { findHan } from './inventory.mjs'
 
+/** @param {string} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
+/** @param {string} source */
 function convert(source) {
   const file = 'src/pages/Test.tsx'
   const result = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
@@ -22,10 +24,10 @@ test('rewrites complete JSX with raw author nodes and nested attributes while pr
   assert.match(result.source, /const sfProjectCopy = useSfProjectCopy\(\)/)
   assert.match(result.source, /p0: \(<strong title=\{sfProjectCopy\.text\(/)
   assert.match(result.source, /p1: \(counter\+\+\)/)
-  assert.equal(result.source.match(/counter\+\+/g).length, 1)
+  assert.equal(result.source.match(/counter\+\+/g)?.length, 1)
   assert.match(result.source, /\{" "\}<SfProjectMessage id=.* \/>\{" "\}/)
   assert.equal(collectProjectCopyBindings(ts.createSourceFile('src/pages/Test.tsx', result.source, ts.ScriptTarget.Latest, true)).length, 3)
-  assert.equal(result.rows.find(row => row[1] === '/source_' + sha('欢迎，{p0}！{p1}').slice(0, 24))[2], '欢迎，{p0}！{p1}')
+  assert.equal(result.rows.find(row => row[1] === '/source_' + sha('欢迎，{p0}！{p1}').slice(0, 24))?.[2], '欢迎，{p0}！{p1}')
 })
 
 test('leaves form values, module labels and dependency-captured attributes for explicit consumer integration', () => {
@@ -42,7 +44,10 @@ test('avoids existing names, retains directives and does not translate already r
   const result = convert(`'use client';\nconst SfProjectMessage = 1; export const Panel=()=> <p>你好</p>`)
   assert.ok(result.source.startsWith("'use client';"))
   assert.match(result.source, /ProjectCopyMessage as SfProjectMessage2/)
-  const registered = bindProjectJsx('src/pages/Test.tsx', 'const x=<p>保存</p>', [{kind:'jsx-text',start:11,end:13,references:[['core','/save']]}])
+  const registered = bindProjectJsx('src/pages/Test.tsx', 'const x=<p>保存</p>', [{
+    kind: 'jsx-text', start: 11, end: 13, params: [], binding: 'requires-review',
+    reusedExistingTranslation: true, references: [['core', '/save']],
+  }])
   assert.equal(registered.source, 'const x=<p>保存</p>')
 })
 
@@ -62,7 +67,7 @@ test('translates rendered fallbacks and template attributes without changing aut
   assert.match(result.source, /title=\{sfProjectCopy\.text\(/)
   assert.match(result.source, /p0: \(`\$\{\(author\)\}`\)/)
   assert.match(result.source, /value\.includes\("原始匹配"\)/)
-  assert.equal(result.source.match(/work\.title/g).length, 1)
+  assert.equal(result.source.match(/work\.title/g)?.length, 1)
   assert.equal(result.bindings.length, 4)
 })
 
