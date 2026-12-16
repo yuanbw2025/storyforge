@@ -774,6 +774,7 @@ export default function AiTownPage() {
                         >
                           <SfProjectMessage id="/source_744627fada7abfc17e5573fa" /></button>
                         <input
+                          className="author-library-search"
                           aria-label={sfProjectCopy.text("/source_c7ce2c729da481b9d2112713")}
                           placeholder={sfProjectCopy.text("/source_352a01f80b26ede84018a293")}
                           value={search}

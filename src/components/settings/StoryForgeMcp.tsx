@@ -8,6 +8,7 @@ import type { McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { allowsMcpWorkshopTools, type WorkshopTool } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { useAIStream } from '../../hooks/useAIStream'
 import { useTranslation } from '../../i18n'
+import { useProjectCopy } from '../../i18n/project-copy-react'
 import { subscribeClientAccount } from '../../lib/account/client-account'
 import { ClientAccountWindowContext } from '../account/account-window'
 import { communityClientConfig } from '../../lib/community-works/config'
@@ -31,28 +32,6 @@ async function updateWorkshopCatalog(connection: McpConnection, tools: WorkshopT
   if (signal.aborted || key === connection.workshopCatalogKey) return
   connection.workshopCatalogKey = key
   await publishMcpWorkshopTools(connection.window, ++connection.workshopCatalogSequence, tools, signal)
-}
-
-const LOCAL_GRANT_TITLES: Partial<Record<McpGrantScope, { zh: string; en: string }>> = {
-  library: { zh: '本机作品与世界列表', en: 'Local library' },
-  'project-create': { zh: '创建新工作区', en: 'Create a workspace' },
-  'project-import': { zh: '导入新工作区', en: 'Import a new workspace' },
-  'device-memory-workspace': { zh: '本机记忆工作区启停', en: 'Local memory workspace switch' },
-  'device-appearance': { zh: '本机外观、阅读与跑团试用设置', en: 'Device appearance, reading and tabletop preview' },
-  'device-model-config': { zh: '本机模型连接与预设', en: 'Local model connections and presets' },
-  'device-account': { zh: '本机登录和账号', en: 'Local sign-in and account' },
-  'device-client-update': { zh: '桌面客户端更新', en: 'Desktop client updates' },
-  'device-usage-maintenance': { zh: '本机 AI 消耗统计清空', en: 'Clearing local AI usage records' },
-  'device-cloud-backup': { zh: 'GitHub 云备份账户与本机设置', en: 'GitHub backup account and local settings' },
-  'device-community-works': { zh: '当前社区作品集账号的投稿', en: 'Submissions for the current community account' },
-  'community-works-discovery': { zh: '社区公开作品', en: 'Public community works' },
-  'community-creator': { zh: '当前作品的社区发行申请', en: 'Community submissions for this Work' },
-  'community-lfg-discovery': { zh: '社区公开招募', en: 'Public community recruitment' },
-  'community-lfg-account': { zh: '当前账号的社区招募与在线席位', en: 'Recruitment and online seats for the current community account' },
-  'workspace-ttrpg-online': { zh: '当前在线跑团房间和席位', en: 'The current online tabletop room and seat' },
-  'device-feedback': { zh: '本机反馈与处理进展', en: 'Feedback and follow-up in this browser' },
-  'device-prompt-assets': { zh: '本机提示词模板与实验工作流', en: 'Local prompt templates and experiments' },
-  'device-workshop': { zh: '本机工坊与已安装的插件包', en: 'Local Workshop and installed plugin packages' },
 }
 
 const AuthorApproval = lazy(() => import('./mcp-approval/AuthorApproval'))
@@ -323,27 +302,27 @@ function useMcpPairingControls(context: McpSettingsContext | null) {
   return { url, setUrl, code, setCode, ready, open }
 }
 
-function McpRemotePairingFields({ pairing, disabled, zh }: { pairing: ReturnType<typeof useMcpPairingControls>; disabled: boolean; zh: boolean }) {
+function McpRemotePairingFields({ pairing, disabled }: { pairing: ReturnType<typeof useMcpPairingControls>; disabled: boolean }) {
+  const native = useProjectCopy()
   return <div className="my-2 grid w-full gap-2 text-sm">
     <label className="grid gap-1">
-      {zh ? '远程 MCP 地址' : 'Remote MCP URL'}
+      {native.text('/source_8d0600ed2ff900eef8cd0c44')}
       <input className="rounded border border-border bg-bg-base px-2 py-1" type="url" value={pairing.url} disabled={disabled}
         onChange={event => pairing.setUrl(event.target.value)} autoComplete="off" inputMode="url" />
     </label>
     <label className="grid gap-1">
-      {zh ? '一次性配对码' : 'One-time pairing code'}
+      {native.text('/source_d9a8f207ead2b92da22db83f')}
       <input className="rounded border border-border bg-bg-base px-2 py-1" type="password" value={pairing.code} disabled={disabled}
         onChange={event => pairing.setCode(event.target.value)} autoComplete="off" />
     </label>
-    <p className="break-all text-text-secondary">{zh ? '当前数据设备来源' : 'Current data device origin'} · {location.origin}</p>
+    <p className="break-all text-text-secondary">{native.text('/source_4e1b4d7503d56cfa2ddc0740')} · {location.origin}</p>
   </div>
 }
 
 export function StoryForgeMcpCreator({ baseUrl, accessToken, scope }: Pick<CommunityRecruitmentDraft, 'baseUrl' | 'accessToken' | 'scope'>) {
   const context = useContext(McpContext)
   const pairing = useMcpPairingControls(context)
-  const { lang } = useTranslation()
-  const zh = lang === 'zh-CN'
+  const native = useProjectCopy()
   const lifetime = useRef<AbortController | null>(null)
   useLayoutEffect(() => {
     const panel = new AbortController()
@@ -353,17 +332,17 @@ export function StoryForgeMcpCreator({ baseUrl, accessToken, scope }: Pick<Commu
   if (!context || !scope) return null
   if (context.connection?.app.auth.communityCreator) return <StoryForgeMcpSettings />
   const connected = Boolean(baseUrl.trim() && accessToken?.trim())
-  return <section aria-label={zh ? '创作者发行 MCP' : 'Creator submission MCP'} className="mb-3 space-y-2 text-sm">
-    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} zh={zh} />}
+  return <section aria-label={native.text('/source_162ef36cd1c0bdc90928dc03')} className="mb-3 space-y-2 text-sm">
+    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} />}
     <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || Boolean(context.connection)}
       onClick={() => {
         const panel = lifetime.current?.signal
         if (panel) pairing.open('community-creator', undefined, { baseUrl, accessToken, scope, panel })
       }}>
-      {connected ? (zh ? '授权管理当前作品的发行申请' : 'Authorize submissions for this Work')
-        : (zh ? '授权复验当前作品的本地发行包' : 'Authorize local package verification')}
+      {connected ? (native.text('/source_e595e6fdd55016b66adb5f16'))
+        : (native.text('/source_f6e9c623e18b4bdf58fd1a19'))}
     </button>
-    <p>{zh ? '仅限所选作品。切换作品、服务、凭据或离开此页会断开授权。' : 'Limited to this Work. Switching Work, service, credentials or leaving this panel disconnects access.'}</p>
+    <p>{native.text('/source_87f11d902c0655e8215bf689')}</p>
     {context.notice && <p role="status">{context.notice}</p>}
   </section>
 }
@@ -371,8 +350,7 @@ export function StoryForgeMcpCreator({ baseUrl, accessToken, scope }: Pick<Commu
 export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGroupId }: CommunityRecruitmentDraft) {
   const context = useContext(McpContext)
   const pairing = useMcpPairingControls(context)
-  const { lang } = useTranslation()
-  const zh = lang === 'zh-CN'
+  const native = useProjectCopy()
   const connection = context?.connection?.app.auth.communityRecruitment
   const disconnect = context?.disconnect
   const bound = connection?.workspace?.scope
@@ -387,15 +365,15 @@ export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGro
   if (connection) return <StoryForgeMcpSettings />
   if (!browserEndpoint) return null
   const draft = { baseUrl, accessToken, scope, worldGroupId }
-  return <section aria-label={zh ? '社区招募 MCP' : 'Community recruitment MCP'} className="mb-3 flex flex-wrap gap-2 text-sm">
-    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} zh={zh} />}
+  return <section aria-label={native.text('/source_fef287b1a5afca620899fb22')} className="mb-3 flex flex-wrap gap-2 text-sm">
+    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} />}
     <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || Boolean(context.connection)}
       onClick={() => pairing.open('community-lfg-discovery', undefined, draft)}>
-      {zh ? '授权浏览社区招募' : 'Authorize public recruitment'}
+      {native.text('/source_15bf4baaea5ece1a9f271648')}
     </button>
     <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || Boolean(context.connection) || !accessToken?.trim()}
       onClick={() => pairing.open('community-lfg-account', undefined, draft)}>
-      {zh ? '授权管理本账号招募和在线席位' : 'Authorize this account’s recruitment and seats'}
+      {native.text('/source_27cd973f6874ab93f18135b9')}
     </button>
     {context.notice && <p role="status">{context.notice}</p>}
   </section>
@@ -404,15 +382,14 @@ export function StoryForgeMcpRecruitment({ baseUrl, accessToken, scope, worldGro
 export function StoryForgeMcpOnlineRoom({ bindingKey, roomId }: { bindingKey: string; roomId: string }) {
   const context = useContext(McpContext)
   const pairing = useMcpPairingControls(context)
-  const { lang } = useTranslation()
-  const zh = lang === 'zh-CN'
+  const native = useProjectCopy()
   if (!context) return null
   if (context.connection) return <StoryForgeMcpSettings />
-  return <section className="mt-3 text-sm" aria-label={zh ? '在线跑团 MCP' : 'Online tabletop MCP'}>
-    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} zh={zh} />}
+  return <section className="mt-3 text-sm" aria-label={native.text('/source_ef089af51378f658e6911e2c')}>
+    {context.remote && <McpRemotePairingFields pairing={pairing} disabled={context.busy} />}
     <button type="button" className="lf-action" disabled={context.busy || !pairing.ready || !roomId}
       onClick={() => pairing.open('workspace-ttrpg-online', undefined, undefined, bindingKey)}>
-      {zh ? '授权操作当前在线房间' : 'Authorize this online room'}
+      {native.text('/source_a64b240cd8b2501a3d40247d')}
     </button>
     {context.notice && <p role="status">{context.notice}</p>}
   </section>
@@ -422,13 +399,13 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
   const context = useContext(McpContext)
   const pairing = useMcpPairingControls(context)
   const accountWindow = useContext(ClientAccountWindowContext)
-  const [copied, setCopied] = useState('')
+  const [copied, setCopied] = useState<'remote-copied' | 'remote-denied' | 'config-copied' | 'config-denied' | null>(null)
   const [clientUpdatesAvailable, setClientUpdatesAvailable] = useState(false)
   const [pairableProjectId, setPairableProjectId] = useState<number | null>(null)
   const projectId = project?.id
   const connectionAvailable = context !== null
   const { lang } = useTranslation()
-  const zh = lang === 'zh-CN'
+  const native = useProjectCopy()
   useEffect(() => {
     if (projectId == null || accountOnly || !connectionAvailable) return
     const watch = liveQuery(() => prepareMcpGrant('workspace-read', projectId).then(() => projectId, () => null))
@@ -444,14 +421,41 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
   }, [accountOnly])
   if (!context) return null
   const { connection, notice, busy } = context
+  const grantedTitles: Partial<Record<McpGrantScope, string>> = {
+    library: native.text('/source_e54ddc64f5af5c8f3dae5159'),
+    'project-create': native.text('/source_62d14776ec9a27f67c4e44be'),
+    'project-import': native.text('/source_b37ab7b133a7e298feb5e2f2'),
+    'device-memory-workspace': native.text('/source_b832a74c9d66078e598008fb'),
+    'device-appearance': native.text('/source_91d6e66d4860fdf5401397c4'),
+    'device-model-config': native.text('/source_b639487a6a1b2520ae79525e'),
+    'device-account': native.text('/source_ce15f4d044392d7a41428bdd'),
+    'device-client-update': native.text('/source_4d456bc6601c8470f04f13a4'),
+    'device-usage-maintenance': native.text('/source_e530e1feed35261b6595953b'),
+    'device-cloud-backup': native.text('/source_fde1168c20d74dfe1f8d8200'),
+    'device-community-works': native.text('/source_148e3a43b2e92d7d0a733359'),
+    'community-works-discovery': native.text('/source_8496e5408c69e2bc7fd339c3'),
+    'community-creator': native.text('/source_ebcf44fe496242e3793aaa4b'),
+    'community-lfg-discovery': native.text('/source_bad69a1002d9742a67abbecd'),
+    'community-lfg-account': native.text('/source_1c524894150017926f44e707'),
+    'workspace-ttrpg-online': native.text('/source_515e82765c04643ac88ff659'),
+    'device-feedback': native.text('/source_c65059386cc4c99231644e2e'),
+    'device-prompt-assets': native.text('/source_7a5e9228ad989f33b5e6f1b2'),
+    'device-workshop': native.text('/source_d00c960cc0d43c207852f37a'),
+  }
+  const clipboardNotices = {
+    'remote-copied': native.text('/source_2e3b77879b78aea297c00ec8'),
+    'remote-denied': native.text('/source_d7809ca1e730681a6ded8ee5'),
+    'config-copied': native.text('/source_fa51e0be4e60f3cb2a52c481'),
+    'config-denied': native.text('/source_821adc218b7d74a1a8af3dfa'),
+  }
   const copy = async (format: 'codex' | 'vscode' | 'copilot' | 'json') => {
     if (!connection) return
     if ('remoteUrl' in connection.window) {
       try {
         await navigator.clipboard.writeText(connection.window.remoteUrl)
-        setCopied(zh ? '已复制。请在客户端填入此地址，再通过 OAuth 登录。' : 'Copied. Enter this URL in your client and sign in with OAuth.')
+        setCopied('remote-copied')
       } catch {
-        setCopied(zh ? '无法写入剪贴板。可直接复制上方地址。' : 'Clipboard access is unavailable. Copy the address shown above.')
+        setCopied('remote-denied')
       }
       return
     }
@@ -463,98 +467,98 @@ export function StoryForgeMcpSettings({ project, accountOnly = false }: { projec
       const config = format === 'vscode' ? { servers: { storyforge: stdio } }
         : { mcpServers: { storyforge: format === 'copilot' ? stdio : { command, args, env } } }
       await navigator.clipboard.writeText(format === 'codex' ? lines.join('\n') : JSON.stringify(config, null, 2))
-      setCopied(zh ? '已复制。请粘贴到客户端的用户配置。' : 'Copied. Paste into your client’s user configuration.')
+      setCopied('config-copied')
     } catch {
-      setCopied(zh ? '无法写入剪贴板。请允许浏览器访问剪贴板。' : 'Clipboard access is unavailable. Allow clipboard access in the browser.')
+      setCopied('config-denied')
     }
   }
   return <section className="mb-4 rounded-xl border border-border bg-bg-surface p-4" aria-label="StoryForge MCP">
     <h3 className="font-semibold text-text-primary">StoryForge MCP</h3>
     {connection ? <>
       <p className="my-2 text-sm text-text-secondary">
-        {connection.app.auth.workspace?.title ?? LOCAL_GRANT_TITLES[connection.app.auth.capability]?.[zh ? 'zh' : 'en']}
-        {connection.app.auth.capability === 'workspace-lifecycle' && (zh ? ' · 项目与作品删除' : ' · Project and work deletion')}
+        {connection.app.auth.workspace?.title ?? grantedTitles[connection.app.auth.capability]}
+        {connection.app.auth.capability === 'workspace-lifecycle' && (native.text('/source_2891af4124dfdd0aa9d95228'))}
         {' · '}{connection.window.expiresAt === null
-          ? (zh ? '当前窗口已授权，可随时撤销' : 'This window is authorized. Revoke at any time.')
-          : (zh ? '授权至 ' : 'Authorized until ') + new Date(connection.window.expiresAt).toLocaleTimeString()}
+          ? (native.text('/source_eb49eb5b1cf4d8ddfda8d447'))
+          : native.text('/source_06092b37e2622094c78bc1cb', { p0: new Date(connection.window.expiresAt).toLocaleTimeString(lang) })}
       </p>
       {'remoteUrl' in connection.window && <p className="my-2 break-all text-sm"><code>{connection.window.remoteUrl}</code></p>}
       <div className="flex flex-wrap gap-2 text-sm">
         {'remoteUrl' in connection.window ? (
-          <button type="button" className="lf-action" onClick={() => { void copy('json') }}>{zh ? '复制远程 MCP 地址' : 'Copy remote MCP URL'}</button>
+          <button type="button" className="lf-action" onClick={() => { void copy('json') }}>{native.text('/source_4c5ec94e01d5fa7a5b3cc73b')}</button>
         ) : <>
-          <button type="button" className="lf-action" onClick={() => { void copy('codex') }}>{zh ? '复制 Codex 配置' : 'Copy Codex config'}</button>
-          <button type="button" className="lf-action" onClick={() => { void copy('vscode') }}>{zh ? '复制 VS Code 配置' : 'Copy VS Code config'}</button>
-          <button type="button" className="lf-action" onClick={() => { void copy('copilot') }}>{zh ? '复制 Copilot Global 配置' : 'Copy Copilot Global config'}</button>
-          <button type="button" className="lf-action" onClick={() => { void copy('json') }}>{zh ? '复制 MCP JSON' : 'Copy MCP JSON'}</button>
+          <button type="button" className="lf-action" onClick={() => { void copy('codex') }}>{native.text('/source_8ae60b86979890e205d8a681')}</button>
+          <button type="button" className="lf-action" onClick={() => { void copy('vscode') }}>{native.text('/source_ad2a978460ec8dac901f7624')}</button>
+          <button type="button" className="lf-action" onClick={() => { void copy('copilot') }}>{native.text('/source_2a7b7a35c04a09a428cec6d6')}</button>
+          <button type="button" className="lf-action" onClick={() => { void copy('json') }}>{native.text('/source_4741b7b83ec2f52307760dd1')}</button>
         </>}
-        <button type="button" className="lf-action" onClick={() => { setCopied(''); context.disconnect() }}>{zh ? '撤销连接' : 'Revoke connection'}</button>
+        <button type="button" className="lf-action" onClick={() => { setCopied(null); context.disconnect() }}>{native.text('/source_720e20a183294c935e3e00b8')}</button>
       </div>
-      {copied && <p role="status" className="mt-2 text-sm">{copied}</p>}
+      {copied && <p role="status" className="mt-2 text-sm">{clipboardNotices[copied]}</p>}
     </> : <>
       <p className="my-2 text-sm text-text-secondary">{context.remote
-        ? (zh ? '填写配对信息并选择授权范围。请保持此窗口打开。' : 'Enter the pairing details and choose a scope. Keep this window open.')
-        : (zh ? '选择本机客户端的授权范围。请保持此窗口打开。' : 'Choose the local client’s scope. Keep this window open.')}</p>
-      {context.remote && <McpRemotePairingFields pairing={pairing} disabled={busy} zh={zh} />}
+        ? (native.text('/source_5348475c99878db4d910e6da'))
+        : (native.text('/source_b2237a419d97459e2d8f994c'))}</p>
+      {context.remote && <McpRemotePairingFields pairing={pairing} disabled={busy} />}
       <div className="flex flex-wrap gap-2 text-sm">
         {accountWindow?.read().required && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-account') }}>
-          {zh ? '授权管理本机登录' : 'Authorize local account actions'}
+          {native.text('/source_94f4b34a0f4cdfc52092ae88')}
         </button>}
         {!accountOnly && <>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('library') }}>
-          {zh ? '授权浏览本机作品列表' : 'Authorize local library access'}
+          {native.text('/source_9212f118b301bba3f6cac800')}
         </button>
         {projectId != null && pairableProjectId === projectId && <>
           <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-read', projectId) }}>
-            {zh ? '授权读取当前工作区' : 'Authorize workspace reads'}
+            {native.text('/source_d5b1ad5e399ebd5ef11cfe88')}
           </button>
           <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-author', projectId) }}>
-            {zh ? '授权操作当前工作区' : 'Authorize workspace actions'}
+            {native.text('/source_092d55400b5379645f64bbf3')}
           </button>
           <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('workspace-lifecycle', projectId) }}>
-            {zh ? '授权删除当前工作区或其中作品' : 'Authorize deletion in this workspace'}
+            {native.text('/source_bbb52312e51a37d0f8ef4dfd')}
           </button>
         </>}
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('project-import') }}>
-          {zh ? '授权导入新工作区' : 'Authorize a new workspace import'}
+          {native.text('/source_922cb9cada783167a299d322')}
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('project-create') }}>
-          {zh ? '授权创建新工作区' : 'Authorize workspace creation'}
+          {native.text('/source_438e5f903a1dd819564e08c3')}
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-memory-workspace') }}>
-          {zh ? '授权启停本机记忆工作区' : 'Authorize the local memory workspace switch'}
+          {native.text('/source_83e09d47ca9ba0f4c9b9e4e0')}
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-appearance') }}>
-          {zh ? '授权调整本机外观、阅读与跑团试用设置' : 'Authorize appearance, reader and tabletop preview settings'}
+          {native.text('/source_35c0e742ec39ed0b762044d9')}
         </button>
         {clientUpdatesAvailable && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-client-update') }}>
-          {zh ? '授权桌面客户端更新' : 'Authorize desktop client updates'}
+          {native.text('/source_9d12de430713564c17ad1d86')}
         </button>}
         {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-model-config') }}>
-          {zh ? '授权管理本机模型配置' : 'Authorize local model configuration'}
+          {native.text('/source_c6ac2c931f8a0bb78ab20c8d')}
         </button>}
         {!IS_MODEL_DISABLED_BUILD && <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-usage-maintenance') }}>
-          {zh ? '授权清空本机 AI 消耗记录' : 'Authorize clearing local AI usage records'}
+          {native.text('/source_fe8b69d7e557aa5dfb0fc0e3')}
         </button>}
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-cloud-backup') }}>
-          {zh ? '授权管理 GitHub 云备份' : 'Authorize GitHub cloud backups'}
+          {native.text('/source_f7323466ce5d3f5dacfdba1a')}
         </button>
         {communityClientConfig() && <>
           <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('community-works-discovery') }}>
-            {zh ? '授权浏览社区公开作品' : 'Authorize public community reading'}
+            {native.text('/source_12381f34f7f6f46c5aadd2c3')}
           </button>
           <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-community-works') }}>
-            {zh ? '授权管理社区作品集投稿' : 'Authorize community submissions'}
+            {native.text('/source_c2f59dcb9a38f147e92acfab')}
           </button>
         </>}
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-feedback') }}>
-          {zh ? '授权管理本机反馈' : 'Authorize feedback in this browser'}
+          {native.text('/source_0d921315f1cda9854a46557f')}
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-prompt-assets') }}>
-          {zh ? '授权管理本机提示词模板与工作流' : 'Authorize local prompt assets'}
+          {native.text('/source_9afa326df7358494c2f99c74')}
         </button>
         <button type="button" className="lf-action" disabled={busy || !pairing.ready} onClick={() => { pairing.open('device-workshop') }}>
-          {zh ? '授权管理本机工坊插件包' : 'Authorize local Workshop packages'}
+          {native.text('/source_210fe074cbe84b672c4da290')}
         </button>
         </>}
       </div>
