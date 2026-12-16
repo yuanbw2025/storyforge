@@ -23,7 +23,9 @@ import { reconcileCanonicalSourceBindings } from './project-canonical-source-bin
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const containerReader = path.join(root, 'scripts/i18n/read-source-containers.py')
 const han = /\p{Script=Han}/u
+/** @param {string | Buffer} text */
 const sha = text => createHash('sha256').update(text).digest('hex')
+/** @param {string} text */
 const escape = text => text.replaceAll('{', '{{').replaceAll('}', '}}')
 const pendingCatalog = SOURCE_COLLECTION_CATALOG
 const reportDirectory = 'docs/roadmap/internationalization-source-index'
@@ -48,14 +50,76 @@ const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
 const code = /\.[cm]?[jt]sx?$/i
 const englishSource = /\.(?:[cm]?[jt]sx?|java|py|json|css|ya?ml|md|html|vue|xml|svg|fountain|fdx|txt|desktop)$/i
 const sourceMap = /(?:\.(?:map|lock)|(?:^|\/)(?:package-lock|npm-shrinkwrap)\.json)$/i
+/** @typedef {{purpose: string; context?: string; sourceAction?: string; binding?: string; argument?: number; retain?: never}} CandidatePurpose */
+/** @typedef {{retain: string; rule?: string; purpose?: never} | CandidatePurpose} LiteralRole */
+/** @typedef {{text: string; literal?: ts.Node; expression?: never} | {expression: ts.Node; text?: never; literal?: never}} MessagePart */
+/** @typedef {{start: number; end: number; kind: string; binding?: string; decodedRange?: number[]}} SourceSpan */
+/** @typedef {{retain?: string; contentLanguage?: string; sourceTranslations?: Record<string, string>;
+ * sourceTranslationTexts?: Record<string, string>}} InlineLocaleMatch */
+/** @typedef {SourceSpan & {line: number; text: string; params: string[]; purpose: string;
+ * binding: string; context?: string; sourceAction?: string; sourceLanguage?: string; encodedText?: string; optionValue?: string; argument?: number;
+ * sourceTranslations?: Record<string, string>; sourceTranslationTexts?: Record<string, string>;
+ * paramKinds?: string[]; paramLocations?: SourceSpan[]}} CodeOccurrence */
+/** @typedef {SourceSpan & {contentLanguage?: string; lookupKey?: string; params?: string[]; paramLocations?: SourceSpan[]}} RetainedCodeSpan */
+/** @typedef {import('./translation-table.mjs').TranslationRow} TranslationRow */
+/** @typedef {import('./translate-source-table.mjs').CollectedTranslationRow} CollectedTranslationRow */
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {Pick<TranslationTable, 'rows'> & Partial<Pick<TranslationTable, 'version' | 'columns'>>} SourceTable */
+/** @typedef {import('./project-documents.mjs').DocumentProjection} DocumentProjection */
+/** @typedef {import('./inventory.mjs').Span} InventorySpan */
+/** @typedef {import('./check-changed-source.mjs').Review} Review */
+/** @typedef {Pick<Review, 'category' | 'contentHash' | 'literalHash' | 'count'> & Partial<Pick<Review, 'file' | 'reason' | 'evidence'>>} SourceReview */
+/** @typedef {[catalog: string, key: string]} ResourceReference */
+/** @typedef {{reference: ResourceReference; field: string; pair: ReturnType<typeof promptVariablePairs>[number]; ready: boolean}} PromptPairCandidate */
+/** @typedef {{text: string; box?: unknown}} MediaCaption */
+/** @typedef {{classification: string; fixedText?: MediaCaption[]}} SourceMediaReview */
+/** @typedef {{method: string; status: string; recognizedLines: number;
+ * hanLines: {textHash: string; confidence: number; box: unknown; existingTableReferences: ResourceReference[]}[]; error?: string}} MediaDiscovery */
+/** @typedef {{path: string; sha256: string; error?: string; lines?: Array<{text: string; confidence: number; box: unknown}>}} MediaOcrInput */
+/** @typedef {SourceMediaReview & {path: string; sha256: string; reason: string; method: string; evidence?: Review['evidence']}} AssetReviewInput */
+/** @typedef {{path: string; sha256?: string; mediaDiscovery?: MediaDiscovery; mediaReview?: {classification: string;
+ * fixedText?: Array<Partial<MediaCaption> & {textHash?: string; references?: ResourceReference[]}>}}} HistoricalMediaFile */
+/** @typedef {{path: string; sha256: string; entries: Array<{name: string; bytes: number; sha256: string; text?: string}>}} SourceArchive */
+/** @typedef {{path: string; status: string; area?: string; sha256?: string; han?: {line: number; spans?: InventorySpan[]}[];
+ * pathHasHan?: boolean; container?: string; archiveMembers?: {name: string; sha256: string}[];
+ * mediaDiscovery?: MediaDiscovery; mediaReview?: SourceMediaReview}} SourceInventoryItem */
+/** @typedef {{kind: string; text: string; start?: number; end?: number; line?: number | null; binding: string; purpose?: string; params?: string[];
+ * positionUnit?: string; sourceAction?: string; box?: unknown; pointer?: string; paramLocations?: SourceSpan[];
+ * sourceLanguage?: string; encodedText?: string; sourceTranslations?: Record<string, string>;
+ * sourceTranslationTexts?: Record<string, string>; projection?: DocumentProjection}} SourceDiscovery */
+/** @typedef {{kind: string; start?: number; end?: number; line?: number | null; paramLocations?: SourceSpan[]; pointer?: string}} SourcePosition */
+/** @typedef {SourceDiscovery & {start: number; end: number; contentLanguage?: string; translate?: string;
+ * attribute?: string; attributePurpose?: string; tag?: string; tagPath?: string[]}} ContainerRecord */
+/** @typedef {SourcePosition & {contentLanguage?: string; binding?: string}} ContainerRetention */
+/** @typedef {{kind: string; start: number; end: number; text: string; contentLanguage?: string; lang?: string; encoded?: boolean}} MarkupSegment */
+/** @typedef {{records: ContainerRecord[]; retained: ContainerRetention[]; parseErrors: number; unsupported?: unknown[]}} ContainerScan */
+/** @typedef {{records: SourceDiscovery[]; retained?: ContainerRetention[]; parseErrors: number; bilingualHelpers?: string[]}} MarkupSectionScan */
+/** @typedef {{kind: string; binding: string; key: string; parameterNames: string[]; start: number; end: number; line: number;
+ * legacyText?: string; legacySource?: string; projectedLocale?: string; projectedText?: string}} SourceBinding */
+/** @typedef {{records: SourceDiscovery[]; retained?: IndexedRetention[]; bindings?: SourceBinding[];
+ * parseErrors: number; diagnostics?: unknown[]; unsupported?: unknown[]}} SourceScan */
+/** @typedef {import('./source-coverage.mjs').CoverageOccurrence
+ * & Omit<SourceDiscovery, 'text' | 'encodedText' | 'sourceTranslations' | 'sourceTranslationTexts'> & {
+ * textHash?: string; sourceTranslationHashes?: Record<string, string>; reusedExistingTranslation: boolean; references: ResourceReference[];
+ * resourceKind?: 'registered-table-alias'; diagnosticSourceHash?: string}} IndexedOccurrence */
+/** @typedef {import('./source-coverage.mjs').CoverageToken & {pointer?: string; contentLanguage?: string}} IndexedRetention */
+/** @typedef {Omit<import('./source-coverage.mjs').CoverageFile, 'occurrences' | 'retainedTokens' | 'mediaReview' | 'uncollectedHanLines' | 'uncollectedHanSpans'> & {
+ * disposition: string; occurrences: IndexedOccurrence[]; retainedTokens?: IndexedRetention[];
+ * hanLines?: number[]; hanSpans?: [number, [number, number, ...string[]][]][]; hanLineCount?: number;
+ * pathHasHan?: boolean; archiveMembers?: {name: string; sha256: string}[]; mediaDiscovery?: MediaDiscovery;
+ * mediaReview?: {classification: string; fixedText?: {box: unknown; textHash?: string; references: ResourceReference[]}[]};
+ * existingReviews?: SourceReview[]; diagnostics?: unknown[]; unsupported?: unknown[];
+ * uncollectedHanLines: number[]; uncollectedHanSpans: {line: number; spans: InventorySpan[]}[]}} IndexedSource */
 const identityProperties = new Set(['id', 'key', 'code', 'schema', 'schemaId', 'assetId', 'sourceKey', 'resourceKey', 'field', 'fieldKey', 'table', 'tableName'])
 const displayProperties = new Set(['type', 'kind', 'status', 'mode'])
+/** @type {Set<ts.SyntaxKind>} */
 const comparisons = new Set([ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.InKeyword])
 const visibleProperties = new Set(['name', 'title', 'label', 'description', 'placeholder', 'defaultValue', 'message', 'error', 'helpText', 'tooltip', 'systemPrompt', 'userPrompt', 'instruction', 'text', 'content', 'aria-label', 'aria-description', 'alt'])
 const technicalNames = new Set(['StoryForge', 'Codex', 'OpenAI', 'GitHub', 'JSON', 'WAV', 'MP3', 'MP4', 'PNG', 'JPEG', 'JPG', 'WebP', 'SVG', 'PDF', 'ZIP', 'CPU', 'GPU', 'RAM', 'Hz', 'kHz', 'MHz', 'KB', 'MB', 'GB', 'dB', 'BPM', 'FPS', 'HTTP', 'HTTPS', 'URL', 'URI', 'UTF-8', 'UUID', 'ID', 'UID', 'S1', 'S2', 'S3'])
 const styleCalls = new Set(['cn', 'clsx', 'classNames', 'twMerge', 'cva'])
 
+/** @param {string} text @param {CandidatePurpose} purpose @param {string} kind */
 function projectEnglish(text, purpose, kind) {
   const value = text.replace(/\{p\d+\}/g, '').trim()
   const contextField = purpose.context?.split('.').at(-1)?.replace(/^["']|["']$/g, '')
@@ -69,7 +133,7 @@ function projectEnglish(text, purpose, kind) {
   return sentence || ['jsx-text', 'jsx-message'].includes(kind)
     || purpose.purpose === 'validation-or-error-message'
     || purpose.purpose === 'protocol-display-label'
-    || ['project-fixed-metadata', 'ui-attribute'].includes(purpose.purpose) && visibleProperties.has(contextField)
+    || ['project-fixed-metadata', 'ui-attribute'].includes(purpose.purpose) && contextField !== undefined && visibleProperties.has(contextField)
     || purpose.purpose === 'ui-attribute' && purpose.context === 'value'
     || /^set(?:Error|Notice|Message|Status|Title|Label|Name|Description|Summary)$/.test(purpose.context ?? '')
     || /^[A-Z][a-z]+$/.test(value)
@@ -78,16 +142,22 @@ const inlineTags = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'br', 'button', 'cit
 
 // JSX's first/last lines retain intentional edge spaces. Interior indentation
 // is removed and surviving lines are joined with one space, as in TS emission.
+/** @param {string} text */
 function jsxWhitespace(text) {
-  return text.split(/\r\n|[\n\r\u2028\u2029]/).map((line, i, lines) => {
+  return text.split(/\r\n|[\n\r\u2028\u2029]/).map(/** @param {string} line @param {number} i */ (line, i, lines) => {
     const start = i ? line.trimStart() : line
     return i < lines.length - 1 ? start.trimEnd() : start
   }).filter(Boolean).join(' ')
 }
 
-/** Decode only JSX literals using the installed compiler, without executing it. */
+/** Decode only JSX literals using the installed compiler, without executing it.
+ * @param {ts.SourceFile} tree */
 function jsxValues(tree) {
-  const nodes = [], values = new WeakMap()
+  /** @type {(ts.JsxText | ts.StringLiteralLike)[]} */
+  const nodes = []
+  /** @type {WeakMap<ts.Node, string>} */
+  const values = new WeakMap()
+  /** @param {ts.Node} node */
   function visit(node) {
     if ((ts.isJsxText(node) || ts.isStringLiteralLike(node) && ts.isJsxAttribute(node.parent)) && /&(?:#\w+|\w+);/.test(node.text)) nodes.push(node)
     ts.forEachChild(node, visit)
@@ -97,16 +167,23 @@ function jsxValues(tree) {
   const elements = nodes.map(node => ts.isJsxText(node) ? '<span>' + node.text + '</span>' : '<span title=' + node.getText(tree) + ' />')
   const output = ts.transpileModule('const values=[' + elements.join(',') + '];', { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ESNext } }).outputText
   const emitted = ts.createSourceFile('jsx-literals.js', output, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS)
-  const calls = emitted.statements[0]?.declarationList?.declarations[0]?.initializer?.elements
+  const statement = emitted.statements[0]
+  const initializer = statement && ts.isVariableStatement(statement) ? statement.declarationList.declarations[0]?.initializer : undefined
+  const calls = initializer && ts.isArrayLiteralExpression(initializer) ? initializer.elements : undefined
   if (!calls || calls.length !== nodes.length) throw new Error('Unable to collect decoded JSX literals')
   nodes.forEach((node, i) => {
-    const value = ts.isJsxText(node) ? calls[i].arguments[2] : calls[i].arguments[1]?.properties[0]?.initializer
+    const call = calls[i]
+    if (!ts.isCallExpression(call)) throw new Error('Unexpected JSX literal emission')
+    const options = call.arguments[1]
+    const property = options && ts.isObjectLiteralExpression(options) ? options.properties[0] : undefined
+    const value = ts.isJsxText(node) ? call.arguments[2] : property && ts.isPropertyAssignment(property) ? property.initializer : undefined
     if (value && !ts.isStringLiteralLike(value)) throw new Error('Unexpected JSX literal emission')
     values.set(node, value?.text ?? '')
   })
   return values
 }
 
+/** @param {ts.Node} node @returns {boolean} */
 function hasTextOperand(node) {
   if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) return true
   if (ts.isParenthesizedExpression(node)) return hasTextOperand(node.expression)
@@ -114,6 +191,7 @@ function hasTextOperand(node) {
     && (hasTextOperand(node.left) || hasTextOperand(node.right))
 }
 
+/** @param {ts.Node} node @returns {MessagePart[]} */
 function messageParts(node) {
   if (ts.isStringLiteralLike(node)) return [{ text: node.text, literal: node }]
   if (ts.isTemplateExpression(node)) return [{ text: node.head.text, literal: node.head }, ...node.templateSpans.flatMap(span => [{ expression: span.expression }, { text: span.literal.text, literal: span.literal }])]
@@ -124,6 +202,7 @@ function messageParts(node) {
   return [{ expression: node }]
 }
 
+/** @param {readonly MessagePart[]} parts @param {ts.SourceFile} tree */
 function messageFrame(parts, tree) {
   const params = [], paramLocations = [], text = [], encoded = []
   for (const part of parts) {
@@ -137,6 +216,7 @@ function messageFrame(parts, tree) {
   return { text: text.join(''), encodedText: encoded.join(''), params, paramLocations }
 }
 
+/** @param {ts.SourceFile} tree */
 function bilingualHelperNames(tree) {
   const result = []
   for (const statement of tree.statements) {
@@ -156,9 +236,11 @@ function bilingualHelperNames(tree) {
   return result
 }
 
+/** @param {ts.Node} node @param {ts.SourceFile} tree @returns {InlineLocaleMatch | undefined} */
 function inlineLocaleMessage(node, tree) {
   const languages = new Map([['zh', 'zh-CN'], ['zh-CN', 'zh-CN'], ['en', 'en'], ['fr', 'fr'], ['de', 'de'], ['it', 'it'], ['es', 'es']])
-  const name = property => property.name?.getText(tree).replace(/^["']|["']$/g, '')
+  /** @param {ts.ObjectLiteralElementLike} property */
+  const name = property => property.name?.getText(tree).replace(/^["']|["']$/g, '') ?? ''
   // These are existing language-specific parser dictionaries, not messages.
   // The exact owning file/declaration plus explicit language is the witness;
   // a UI object merely named profiles must still be collected normally.
@@ -182,14 +264,21 @@ function inlineLocaleMessage(node, tree) {
       if (ts.isObjectLiteralExpression(object) && languages.has(name(parent))
         && object.properties.filter(property => ts.isPropertyAssignment(property) && languages.has(name(property))).length >= 2) {
         const locale = languages.get(name(parent))
+        if (!locale) return undefined
         if (locale !== 'zh-CN') return { retain: 'existing-inline-language-resource', contentLanguage: locale }
+        /** @type {Record<string, string>} */
         const translated = {}
         if (ts.isStringLiteralLike(node)) for (const property of object.properties) {
           const language = languages.get(name(property))
           if (!language || language === 'zh-CN' || !ts.isPropertyAssignment(property)) continue
+          /** @type {ts.Expression | undefined} */
           let value = property.initializer
-          for (const field of [...path].reverse()) value = value && ts.isObjectLiteralExpression(value)
-            ? value.properties.find(property => ts.isPropertyAssignment(property) && name(property) === field)?.initializer : undefined
+          for (const field of [...path].reverse()) {
+            /** @type {ts.ObjectLiteralElementLike | undefined} */
+            const item = value && ts.isObjectLiteralExpression(value)
+              ? value.properties.find(candidate => ts.isPropertyAssignment(candidate) && name(candidate) === field) : undefined
+            value = item && ts.isPropertyAssignment(item) ? item.initializer : undefined
+          }
           if (value && ts.isStringLiteralLike(value)) translated[language] = value.text
         }
         if (Object.keys(translated).length) return {
@@ -202,9 +291,10 @@ function inlineLocaleMessage(node, tree) {
   }
 }
 
+/** @param {ts.PropertyAssignment} property @param {ts.SourceFile} tree */
 function propertyContext(property, tree) {
   const names = []
-  for (let current = property; current; current = current.parent) {
+  for (let current = /** @type {ts.Node} */ (property); current; current = current.parent) {
     if (ts.isPropertyAssignment(current)) {
       if (!ts.isIdentifier(current.name)) return property.name.getText(tree)
       names.unshift(current.name.text)
@@ -217,7 +307,9 @@ function propertyContext(property, tree) {
   return result.length <= 80 ? result : property.name.getText(tree)
 }
 
-/** Syntactic identities are retained; this never inspects user input at runtime. */
+/** Syntactic identities are retained; this never inspects user input at runtime.
+ * @param {ts.Node} node @param {ts.SourceFile} tree @param {ReturnType<typeof createSourceCodeRoles>} [roles]
+ * @returns {LiteralRole} */
 function literalPurpose(node, tree, roles) {
   if (isExampleWorkValue(tree.fileName, node, ts)) return { retain: 'example-work-original' }
   for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
@@ -239,19 +331,22 @@ function literalPurpose(node, tree, roles) {
   if (initializerRole) return { retain: initializerRole }
   if (ts.isBinaryExpression(parent) && comparisons.has(parent.operatorToken.kind)) return { retain: 'comparison-identity' }
   if (ts.isCaseClause(parent) && parent.expression === value) return { retain: 'enum-or-case-identity' }
+  /** @param {string} context */
   const displayLabel = context => ({ purpose: 'protocol-display-label', context, sourceAction: 'retain-machine-value', binding: 'requires-display-mapping' })
   if (ts.isEnumMember(parent)) return displayLabel('enum-initializer')
   if (ts.isPropertyAssignment(parent) && parent.initializer === value) {
     const name = parent.name.getText(tree).replace(/^["']|["']$/g, '')
     if (tree.fileName === 'src/lib/editor/novel-markdown-codec.ts' && name === 'name') {
       const rule = parent.parent, rules = rule.parent, field = rules?.parent, object = field?.parent, declaration = object?.parent
+      const declaredType = ts.isVariableDeclaration(declaration) && declaration.type
+      const typeName = declaredType && ts.isTypeReferenceNode(declaredType) && ts.isIdentifier(declaredType.typeName) ? declaredType.typeName.text : undefined
       if (ts.isArrayLiteralExpression(rules) && ts.isPropertyAssignment(field) && field.name.getText(tree) === 'parseBlock'
         && ts.isVariableDeclaration(declaration) && declaration.initializer === object && declaration.name.getText(tree) === 'novelPhysicalParagraphs'
-        && declaration.type && ts.isTypeReferenceNode(declaration.type) && ts.isIdentifier(declaration.type.typeName)
-        && tree.statements.some(statement => ts.isImportDeclaration(statement) && statement.moduleSpecifier.text === '@lezer/markdown'
+        && typeName && tree.statements.some(statement => ts.isImportDeclaration(statement)
+          && ts.isStringLiteral(statement.moduleSpecifier) && statement.moduleSpecifier.text === '@lezer/markdown'
           && statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings)
-          && statement.importClause.namedBindings.elements.some(binding => (binding.propertyName ?? binding.name).text === 'MarkdownConfig'
-            && binding.name.text === declaration.type.typeName.text))) return { retain: 'markdown-parser-rule-identity' }
+          && statement.importClause.namedBindings.elements.some(binding =>
+            (binding.propertyName ?? binding.name).text === 'MarkdownConfig' && binding.name.text === typeName))) return { retain: 'markdown-parser-rule-identity' }
     }
     if (name === 'stepId') return { retain: 'step-identity-value' }
     if (identityProperties.has(name)) return { retain: 'protocol-identity-value' }
@@ -284,7 +379,7 @@ function literalPurpose(node, tree, roles) {
   }
   const call = ts.isCallExpression(parent) || ts.isNewExpression(parent) ? parent : undefined
   if (call) {
-    const expression = call.expression, name = expression.getText(tree), argument = call.arguments?.indexOf(value) ?? -1
+    const expression = call.expression, name = expression.getText(tree), argument = call.arguments?.findIndex(parameter => parameter === value) ?? -1
     if (name === 'RegExp' && argument === 0) return { retain: 'matching-rule' }
     const role = roles?.roleForArgument(call, argument)
     if (role) return { retain: role }
@@ -305,6 +400,7 @@ function literalPurpose(node, tree, roles) {
   return { purpose: 'project-fixed-text', context: ts.SyntaxKind[parent.kind] }
 }
 
+/** @param {string} file @param {string} status */
 export function sourceDisposition(file, status) {
   if (file.startsWith(reportDirectory + '/') || file === 'i18n/translations.json') return 'generated-index-or-master'
   if (file.startsWith('src/i18n/domains/project-source/')) return 'generated-pending-resource'
@@ -337,10 +433,18 @@ export function sourceDisposition(file, status) {
   return 'project-source'
 }
 
-/** Source text is collected without evaluating an application module or rewriting a value. */
+/** Source text is collected without evaluating an application module or rewriting a value.
+ * @param {string} file @param {string} source
+ * @param {{includeEnglish?: boolean; bilingualHelpers?: readonly string[]}} [options] */
 export function collectCodeText(file, source, { includeEnglish = false, bilingualHelpers = [] } = {}) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
-  const records = [], retained = [], comments = new Set(), literalRanges = []
+  /** @type {CodeOccurrence[]} */
+  const records = []
+  /** @type {RetainedCodeSpan[]} */
+  const retained = []
+  /** @type {[number, number][]} */
+  const literalRanges = []
+  const comments = new Set()
   const jsx = jsxValues(tree), groupedText = new WeakSet()
   const localBilingualHelpers = bilingualHelperNames(tree)
   const bilingual = new Set([...bilingualHelpers, ...localBilingualHelpers])
@@ -349,10 +453,14 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const bindingKeys = new Set(bindings.map(binding => binding.keyStart + ':' + binding.keyEnd))
   const legacyDiagnostics = new Map(bindings.filter(binding => ['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind))
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
+  /** @param {ts.JsxText} node */
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
+  /** @param {ts.Node} node @param {string} kind @param {Partial<RetainedCodeSpan>} [extra] */
   function retain(node, kind, extra = {}) {
     if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value', 'project-field-selector-identity'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
   }
+  /** @param {ts.Node} node @param {string} text @param {string} kind @param {string[]} [params]
+   * @param {Partial<CodeOccurrence>} [extra] */
   function add(node, text, kind, params = [], extra = {}) {
     const existingLocale = inlineLocaleMessage(node, tree)
     if (existingLocale?.retain) {
@@ -361,7 +469,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
     }
     const purpose = literalPurpose(node, tree, roles)
     const chinese = han.test(text)
-    if (purpose.retain) { retain(node, purpose.retain); return false }
+    if (purpose.purpose === undefined) { retain(node, purpose.retain); return false }
     if (!chinese && (!includeEnglish || !projectEnglish(text, purpose, kind))) return false
     const start = node.getStart(tree), end = node.end
     const line = tree.getLineAndCharacterOfPosition(start).line + 1
@@ -369,10 +477,14 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       ...(!chinese ? { sourceLanguage: 'en' } : {}), ...purpose, ...existingLocale, ...extra })
     return true
   }
+  /** @param {ts.JsxElement | ts.JsxFragment} node */
   function jsxMessages(node) {
     const children = node.children
     if (!children) return
-    const groups = []; let group = []
+    /** @type {ts.JsxChild[][]} */
+    const groups = []
+    /** @type {ts.JsxChild[]} */
+    let group = []
     for (const child of children) {
       const tag = ts.isJsxElement(child) ? child.openingElement.tagName : ts.isJsxSelfClosingElement(child) ? child.tagName : undefined
       const inline = ts.isJsxText(child) || ts.isJsxExpression(child) || ts.isJsxFragment(child)
@@ -382,19 +494,20 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
     }
     groups.push(group)
     for (const group of groups) {
-      const parts = group.flatMap(child => ts.isJsxText(child) ? [{ text: jsxText(child) }]
+      const parts = group.flatMap(/** @returns {MessagePart[]} */ child => ts.isJsxText(child) ? [{ text: jsxText(child) }]
         : ts.isJsxExpression(child) ? child.expression ? [{ expression: child.expression }] : [] : [{ expression: child }])
       if (!parts.some(part => part.expression) || !parts.some(part => part.text && (han.test(part.text)
         || includeEnglish && projectEnglish(part.text, { purpose: 'ui-text' }, 'jsx-text')))) continue
       const frame = messageFrame(parts, tree)
       if (add(node, frame.text, 'jsx-message', frame.params, { encodedText: frame.encodedText,
-        start: group[0].pos, end: group.at(-1).end, line: tree.getLineAndCharacterOfPosition(group[0].pos).line + 1,
+        start: group[0].pos, end: group[group.length - 1].end, line: tree.getLineAndCharacterOfPosition(group[0].pos).line + 1,
         purpose: 'ui-complete-message', binding: 'requires-react-node-message',
         sourceAction: 'replace-child-range-preserving-slots', paramKinds: frame.params.map(() => 'react-node'), paramLocations: frame.paramLocations })) {
         for (const child of group) if (ts.isJsxText(child)) groupedText.add(child)
       }
     }
   }
+  /** @param {ts.Node} node */
   function visit(node) {
     if (bindingKeys.has(node.getStart(tree) + ':' + node.end)) {
       retained.push({ start: node.getStart(tree), end: node.end, kind: 'project-copy-key-identity' })
@@ -487,7 +600,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
         || ts.isCallExpression(p) && p.expression.kind === ts.SyntaxKind.ImportKeyword)
       if (modulePath) { retain(node, 'module-path'); return }
       if (p && (ts.isLiteralTypeNode(p) || ts.isPropertySignature(p) && p.name === node)) { retain(node, 'type-or-field-contract'); return }
-      if (p && (p.name === node || ts.isComputedPropertyName(p) || ts.isElementAccessExpression(p) && p.argumentExpression === node)) {
+      if (p && ('name' in p && p.name === node || ts.isComputedPropertyName(p) || ts.isElementAccessExpression(p) && p.argumentExpression === node)) {
         retain(node, 'property-or-lookup-identity'); return
       }
       if (p && (ts.isNewExpression(p) || ts.isCallExpression(p)) && p.expression.getText(tree) === 'RegExp') {
@@ -529,17 +642,28 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
       }
     }
   }
-  return { records, retained, bindings, parseErrors: tree.parseDiagnostics.length, bilingualHelpers: localBilingualHelpers }
+  const diagnostics = 'parseDiagnostics' in tree ? tree.parseDiagnostics : undefined
+  if (!Array.isArray(diagnostics)) throw new Error('The parser did not provide source diagnostics')
+  return { records, retained, bindings, parseErrors: diagnostics.length, bilingualHelpers: localBilingualHelpers }
 }
 
+/** @param {string} source */
 function cssText(source, { includeEnglish = false } = {}) {
-  const records = [], retained = []
+  /** @type {SourceDiscovery[]} */
+  const records = []
+  /** @type {SourceSpan[]} */
+  const retained = []
   let tree
   try { tree = postcss.parse(source) } catch { return { records, retained, parseErrors: 1 } }
-  const token = (node, kind) => ({ start: node.source.start.offset, end: node.source.end.offset + 1, kind })
+  /** @param {import('postcss').Node} node @param {string} kind */
+  const token = (node, kind) => {
+    const start = node.source?.start, end = node.source?.end
+    if (start?.offset === undefined || end?.offset === undefined) throw Error('I18N_CSS_SOURCE_POSITION_INVALID')
+    return { start: start.offset, end: end.offset + 1, kind }
+  }
   tree.walkComments(node => { if (findHan(node.text).length) retained.push(token(node, 'engineering-comment')) })
   tree.walkRules(node => { if (findHan(node.selector).length) {
-    const start = node.source.start.offset
+    const {start} = token(node, 'selector-requires-locale-review')
     retained.push({ start, end: start + node.selector.length, kind: 'selector-requires-locale-review' })
   } })
   tree.walkDecls(node => {
@@ -549,7 +673,7 @@ function cssText(source, { includeEnglish = false } = {}) {
     const quoted = node.value.match(/^(["'])([\s\S]*)\1$/)
     const text = quoted ? quoted[2] : node.value
     if (!chinese && (!quoted || !projectEnglish(text, { purpose: 'ui-text' }, 'jsx-text'))) return
-    records.push({ ...token(node, 'css-content'), line: node.source.start.line, text,
+    records.push({ ...token(node, 'css-content'), line: node.source?.start?.line, text,
       ...(!chinese ? { sourceLanguage: 'en' } : {}),
       params: [], binding: 'requires-syntax-review' })
   })
@@ -562,11 +686,23 @@ function isWorkflowDispatchOption(parts) {
     && parts[2] === 'inputs' && parts[4] === 'options'
 }
 
+/** @param {string} source */
 function yamlText(source, { includeEnglish = false, file = '' } = {}) {
-  const doc = parseDocument(source), records = [], retained = [], scalarRanges = []
+  const doc = parseDocument(source)
   const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/.test(file)
+  /** @type {(SourceDiscovery & {context: unknown})[]} */
+  const records = []
+  /** @type {SourceSpan[]} */
+  const retained = []
+  /** @type {[number, number][]} */
+  const scalarRanges = []
+  /** @param {unknown} node @param {boolean} [key] @param {unknown} [field] @param {unknown[]} [parts] */
   function visit(node, key = false, field = '', parts = []) {
-    if (isMap(node)) for (const pair of node.items) { visit(pair.key, true); visit(pair.value, false, pair.key?.value, [...parts, pair.key?.value]) }
+    if (isMap(node)) for (const pair of node.items) {
+      const name = isScalar(pair.key) ? pair.key.value : undefined
+      visit(pair.key, true)
+      visit(pair.value, false, name, [...parts, name])
+    }
     else if (isSeq(node)) for (const child of node.items) visit(child, false, field, parts)
     else if (isScalar(node) && node.range) {
       const [start, end] = node.range
@@ -579,9 +715,9 @@ function yamlText(source, { includeEnglish = false, file = '' } = {}) {
         retained.push({ start, end, kind: 'workflow-dispatch-option-identity' }); return
       }
       const chinese = han.test(node.value)
-      if (!chinese && (!includeEnglish || !['name', 'title', 'description', 'label', 'placeholder', 'message', 'about', 'options'].includes(field)
+      if (!chinese && (!includeEnglish || typeof field !== 'string' || !['name', 'title', 'description', 'label', 'placeholder', 'message', 'about', 'options'].includes(field)
         || !projectEnglish(node.value, { purpose: 'project-fixed-metadata', context: 'label' }, 'yaml-value'))) return
-      if (key || identityProperties.has(field)) retained.push({ start, end, kind: 'yaml-field-identity' })
+      if (key || typeof field === 'string' && identityProperties.has(field)) retained.push({ start, end, kind: 'yaml-field-identity' })
       else records.push({ start, end, line: source.slice(0, start).split('\n').length, kind: 'yaml-value',
         text: node.value, params: [], purpose: 'yaml-project-message', context: field,
         ...(!chinese ? { sourceLanguage: 'en' } : {}), binding: 'requires-owner-review' })
@@ -599,14 +735,17 @@ function yamlText(source, { includeEnglish = false, file = '' } = {}) {
   return { records, retained, parseErrors: doc.errors.length }
 }
 
+/** @param {ContainerRecord} row */
 function containerEnglish(row) {
-  const purpose = ['error-message', 'diagnostic-message', 'cli-help-message'].includes(row.purpose)
+  const purpose = ['error-message', 'diagnostic-message', 'cli-help-message'].includes(row.purpose ?? '')
     ? { purpose: 'validation-or-error-message' }
-    : row.purpose === 'human-message-field' ? { purpose: 'project-fixed-metadata', context: 'label' } : { purpose: row.purpose }
+    : row.purpose === 'human-message-field' ? { purpose: 'project-fixed-metadata', context: 'label' } : { purpose: row.purpose ?? '' }
   return projectEnglish(row.text, purpose, row.purpose === 'markup-human-text' ? 'jsx-text' : row.kind)
 }
 
+/** @param {string} source */
 function pythonText(source, { includeEnglish = false } = {}) {
+  /** @type {ContainerScan} */
   const result = JSON.parse(execFileSync('python3', [containerReader, '--python'], {
     input: JSON.stringify({ source }), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
   }))
@@ -616,17 +755,22 @@ function pythonText(source, { includeEnglish = false } = {}) {
   return result
 }
 
+/** @param {string} file @param {string} source @param {Parameters<typeof collectCodeText>[2]} options */
 function expressionText(file, source, options) {
   // A Vue object expression is not a JavaScript statement block. Wrapping as
   // an expression disambiguates it, then offsets are restored to the source.
   const wrapped = collectCodeText(file, '(' + source + ')', options)
   if (wrapped.parseErrors) return collectCodeText(file, source, options)
+  /** @template {SourceSpan & {paramLocations?: SourceSpan[]}} T
+   * @param {T} row @returns {T} */
   const shift = row => ({ ...row, start: row.start - 1, end: row.end - 1,
     ...(row.paramLocations ? { paramLocations: row.paramLocations.map(shift) } : {}) })
   return { ...wrapped, records: wrapped.records.map(shift), retained: wrapped.retained.map(shift) }
 }
 
+/** @param {string} file @param {string} source */
 function markupText(file, source, { includeEnglish = false } = {}) {
+  /** @type {ContainerScan & {segments?: MarkupSegment[]}} */
   const result = JSON.parse(execFileSync('python3', [containerReader, '--markup'], {
     input: JSON.stringify({ source }), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
   }))
@@ -636,66 +780,80 @@ function markupText(file, source, { includeEnglish = false } = {}) {
       result.retained.push({ ...row, kind: 'explicit-source-language-retained', binding: 'requires-existing-language-association' })
       return false
     }
-    if (row.attribute && retainedAttribute.test(row.attributePurpose)) {
+    if (row.attribute && row.attributePurpose && retainedAttribute.test(row.attributePurpose)) {
       result.retained.push({ ...row, kind: row.attributePurpose }); return false
     }
     if (row.tag === 'item' && row.tagPath?.includes('style')) {
       result.retained.push({ ...row, kind: 'native-style-identity' }); return false
     }
     return han.test(row.text) || includeEnglish && (row.attribute
-      ? ['human-facing-attribute', 'document-metadata-message'].includes(row.attributePurpose) && projectEnglish(row.text, { purpose: 'ui-attribute', context: 'title' }, row.kind)
+      ? ['human-facing-attribute', 'document-metadata-message'].includes(row.attributePurpose ?? '') && projectEnglish(row.text, { purpose: 'ui-attribute', context: 'title' }, row.kind)
       : containerEnglish(row))
   }).map(row => ({ ...row, ...(!han.test(row.text) ? { sourceLanguage: 'en' } : {}) }))
   result.retained = result.retained.filter(row => row.kind === 'explicit-source-language-retained' || findHan(source.slice(row.start, row.end)).length)
+  /** @type {string[]} */
   const helpers = []
   // Vue setup declarations apply to template expressions even if the template
   // precedes the script in the file. No project source is evaluated here.
+  if (!Array.isArray(result.segments)) throw Error('Invalid markup segment inventory')
   const segments = [...result.segments].sort((a, b) => Number(b.kind === 'script') - Number(a.kind === 'script'))
-  const scriptTypescript = segments.some(segment => segment.kind === 'script' && /^(?:ts|typescript)$/.test(segment.lang))
+  const scriptTypescript = segments.some(segment => segment.kind === 'script' && /^(?:ts|typescript)$/.test(segment.lang ?? ''))
   for (const segment of segments) {
     if (segment.contentLanguage && !['zh-CN', 'en'].includes(segment.contentLanguage)) {
       result.retained.push({ start: segment.start, end: segment.end, kind: 'explicit-source-language-retained', contentLanguage: segment.contentLanguage }); continue
     }
     if (!includeEnglish && !findHan(segment.text).length) continue
+    /** @type {MarkupSectionScan} */
     const parsed = segment.kind === 'json-script' ? jsonText(file + '.json', segment.text, { includeEnglish })
       : segment.kind === 'style' ? cssText(segment.text, { includeEnglish })
-        : (segment.kind === 'vue-expression' ? expressionText : collectCodeText)(file + (/^(?:ts|typescript)$/.test(segment.lang) || segment.kind === 'vue-expression' && scriptTypescript ? '.ts' : '.js'), segment.text, { includeEnglish, bilingualHelpers: helpers })
+        : (segment.kind === 'vue-expression' ? expressionText : collectCodeText)(file + (/^(?:ts|typescript)$/.test(segment.lang ?? '') || segment.kind === 'vue-expression' && scriptTypescript ? '.ts' : '.js'), segment.text, { includeEnglish, bilingualHelpers: helpers })
     if (segment.kind === 'script') helpers.push(...(parsed.bilingualHelpers ?? []))
     result.parseErrors += parsed.parseErrors
     const lineOffset = source.slice(0, segment.start).split('\n').length - 1
-    for (const [rows, target] of [[parsed.records, result.records], [parsed.retained ?? [], result.retained]]) {
-      for (const row of rows) target.push({ ...row,
-        ...(row.start !== undefined && !segment.encoded ? { start: segment.start + row.start, end: segment.start + row.end }
-          : { start: segment.start, end: segment.end }),
-        ...(segment.encoded && row.start !== undefined ? { decodedRange: [row.start, row.end] } : {}),
-        ...(row.paramLocations ? { paramLocations: row.paramLocations.map(parameter => ({ ...parameter,
-          start: segment.encoded ? segment.start : segment.start + parameter.start,
-          end: segment.encoded ? segment.end : segment.start + parameter.end,
-          ...(segment.encoded ? { decodedRange: [parameter.start, parameter.end], binding: 'requires-entity-parameter-mapping' } : {}),
-        })) } : {}),
-        ...(row.line ? { line: lineOffset + row.line } : {}), segment: segment.kind })
-    }
+    /** @template {SourcePosition} T @param {T} row */
+    const relocate = row => ({ ...row,
+      ...(row.start !== undefined && row.end !== undefined && !segment.encoded ? { start: segment.start + row.start, end: segment.start + row.end }
+        : { start: segment.start, end: segment.end }),
+      ...(segment.encoded && row.start !== undefined ? { decodedRange: [row.start, row.end] } : {}),
+      ...(row.paramLocations ? { paramLocations: row.paramLocations.map(parameter => ({ ...parameter,
+        start: segment.encoded ? segment.start : segment.start + parameter.start,
+        end: segment.encoded ? segment.end : segment.start + parameter.end,
+        ...(segment.encoded ? { decodedRange: [parameter.start, parameter.end], binding: 'requires-entity-parameter-mapping' } : {}),
+      })) } : {}),
+      ...(row.line ? { line: lineOffset + row.line } : {}), segment: segment.kind })
+    for (const row of parsed.records) result.records.push(relocate(row))
+    for (const row of parsed.retained ?? []) result.retained.push(relocate(row))
   }
   delete result.segments
   return result
 }
 
+/** @param {string} file @param {string} source */
 function jsonText(file, source, { includeEnglish = false } = {}) {
+  /** @type {unknown} */
   let value
   try { value = JSON.parse(source) } catch { return { records: [], parseErrors: 1 } }
-  const records = [], retained = []
+  /** @type {(SourceDiscovery & {pointer: string; context: string})[]} */
+  const records = []
+  /** @type {{pointer: string; kind: string; contentLanguage?: string; textHash?: string}[]} */
+  const retained = []
+  const schema = value && typeof value === 'object' && 'schema' in value ? value.schema : undefined
   const locales = new Set(['zh-CN', 'zh', 'en', 'fr', 'de', 'it', 'es'])
-  const patchProfileSchema = {
+  /** @type {Record<string, string>} */
+  const patchProfiles = {
     'scripts/ttrpg-local-tts/native-voice-eval-profile.json': 'storyforge.ttrpg-native-voice-fixture-eval',
     'scripts/ttrpg-local-tts/qwen-native-eval-profile.json': 'storyforge.ttrpg-qwen-native-fixture-eval',
     'scripts/ttrpg-local-tts/qwen-native-eval-profile-v1.json': 'storyforge.ttrpg-qwen-native-fixture-eval',
-  }[file]
+  }
+  const patchProfileSchema = patchProfiles[file]
+  /** @param {unknown} item @param {string} pointer @param {string} [field] @param {string} [contentLanguage]
+   * @param {Record<string, unknown>} [originalTranslations] */
   function visit(item, pointer, field = '', contentLanguage, originalTranslations = {}) {
     if (typeof item === 'string' && file === 'scripts/ttrpg-local-tts/runtime-profile.json'
-      && value.schema === 'storyforge.ttrpg-local-tts-runtime-profile' && /^\/pythonPackages\/\d+\/licenseMetadata$/.test(pointer)) {
+      && schema === 'storyforge.ttrpg-local-tts-runtime-profile' && /^\/pythonPackages\/\d+\/licenseMetadata$/.test(pointer)) {
       retained.push({ pointer, kind: 'package-license-metadata-identity', textHash: sha(item) }); return
     }
-    if (typeof item === 'string' && patchProfileSchema && value.schema === patchProfileSchema
+    if (typeof item === 'string' && patchProfileSchema && schema === patchProfileSchema
       && /^\/patches\/\d+\/edits\/\d+\/(?:old|new)$/.test(pointer)) {
       retained.push({ pointer, kind: 'engineering-source-patch-witness', textHash: sha(item) }); return
     }
@@ -711,16 +869,18 @@ function jsonText(file, source, { includeEnglish = false } = {}) {
     }
     if (typeof item === 'string' && (han.test(item) || includeEnglish && projectEnglish(item, { purpose: 'project-fixed-metadata', context: field }, 'json-value'))) {
       if (identityProperties.has(field)) { retained.push({ pointer, kind: 'json-identity-value' }); return }
+      const translations = Object.entries(originalTranslations).flatMap(([locale,text]) =>
+        typeof text === 'string' ? [/** @type {[string, string]} */ ([locale,text])] : [])
       records.push({ pointer, line: null, kind: 'json-value', text: item, params: [],
-        ...(han.test(item) && Object.values(originalTranslations).some(value => typeof value === 'string') ? {
-          sourceTranslations: Object.fromEntries(Object.entries(originalTranslations).filter(([, value]) => typeof value === 'string').map(([locale, value]) => [locale, escape(value)])),
-          sourceTranslationTexts: Object.fromEntries(Object.entries(originalTranslations).filter(([, value]) => typeof value === 'string')),
+        ...(han.test(item) && translations.length ? {
+          sourceTranslations: Object.fromEntries(translations.map(([locale,text]) => [locale,escape(text)])),
+          sourceTranslationTexts: Object.fromEntries(translations),
         } : {}),
         ...(!han.test(item) ? { sourceLanguage: 'en' } : {}), context: field, binding: 'requires-owner-review' })
     } else if (typeof item === 'string' && findHan(item).length) {
       retained.push({ pointer, kind: 'encoded-json-value-requires-locale-review' })
     } else if (Array.isArray(item)) item.forEach((child, i) => visit(child, pointer + '/' + i, field, contentLanguage,
-      Object.fromEntries(Object.entries(originalTranslations).map(([locale, value]) => [locale, value?.[i]]))))
+      Object.fromEntries(Object.entries(originalTranslations).map(([locale,value]) => [locale, value == null ? undefined : Reflect.get(Object(value),i)]))))
     else if (item && typeof item === 'object') for (const [key, child] of Object.entries(item)) {
       const next = pointer + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1')
       if (findHan(key).length) retained.push({ pointer: next, kind: 'json-identity-or-field-key' })
@@ -733,13 +893,14 @@ function jsonText(file, source, { includeEnglish = false } = {}) {
       }
       visit(child, next, key, locale, languageTable && locale === 'zh-CN'
         ? Object.fromEntries(Object.entries(item).filter(([language]) => locales.has(language) && !['zh', 'zh-CN'].includes(language)))
-        : Object.fromEntries(Object.entries(originalTranslations).map(([language, value]) => [language, value?.[key]])))
+        : Object.fromEntries(Object.entries(originalTranslations).map(([language,value]) => [language, value == null ? undefined : Reflect.get(Object(value),key)])))
     }
   }
   visit(value, '')
   return { records, retained, parseErrors: 0 }
 }
 
+/** @param {string} source */
 function* paragraphBlocks(source, start = 0, end = source.length) {
   let cursor = start
   for (const block of source.slice(start, end).split(/(\r?\n\s*\r?\n)/)) {
@@ -749,6 +910,7 @@ function* paragraphBlocks(source, start = 0, end = source.length) {
 
 // The repository's Markdown uses backtick fences. Keep each complete fence as
 // one source span, including internal blank lines; this is not a Markdown parser.
+/** @param {string} source */
 function* markdownBlocks(source) {
   let cursor = 0, fence
   for (const match of source.matchAll(/[^\n]*(?:\n|$)/g)) {
@@ -773,7 +935,8 @@ function* markdownBlocks(source) {
 }
 
 /** This generated manual quotes registry identities. Keep those exact while
- * collecting independent captions and budget explanations as whole cells. */
+ * collecting independent captions and budget explanations as whole cells.
+ * @param {string} file @param {string} source @param {number} start @param {number} end */
 function generatedRegistryTableCells(file, source, start, end) {
   if (file !== 'docs/AI-FUNCTIONS-MANUAL.generated.md') return undefined
   const block = source.slice(start, end), lines = block.split('\n')
@@ -783,8 +946,8 @@ function generatedRegistryTableCells(file, source, start, end) {
   ])
   const profile = profiles.get(lines[0])
   if (!profile || !/^\|(?:-+\|)+$/.test(lines[1] ?? '') || block.includes('\\|')) return undefined
-  const rows = lines.slice(2).map(line => [...line.matchAll(/\|([^|]*)/g)].filter(match => match.index !== line.length - 1))
-  if (rows.some(row => row.length !== profile.columns || row.some((cell, i) => !profile.textColumns.includes(i) && han.test(cell[1])))) return undefined
+  const rows = lines.slice(2).map(/** @param {string} line */ line => [...line.matchAll(/\|([^|]*)/g)].filter(match => match.index !== line.length - 1))
+  if (rows.some(row => row.length !== profile.columns || row.some(/** @param {string[]} cell @param {number} i */ (cell, i) => !profile.textColumns.includes(i) && han.test(cell[1])))) return undefined
   const firstLine = source.slice(0, start).split('\n').length
   const records = [{ start, end: start + lines[0].length, line: firstLine, kind: 'text-block', text: lines[0], params: [],
     purpose: 'project-fixed-metadata', context: profile.registry + '.header', binding: 'requires-owner-review' }]
@@ -803,6 +966,7 @@ function generatedRegistryTableCells(file, source, start, end) {
   return { records, retained }
 }
 
+/** @param {string} file @param {string} source */
 function plainText(file, source, { includeEnglish = false } = {}) {
   if (file.endsWith('.md') || file.endsWith('.fountain') || file.endsWith('.fdx') || file.endsWith('.txt')) {
     // Complete paragraphs retain links, examples and prose context; no sentence fragments.
@@ -830,7 +994,7 @@ function plainText(file, source, { includeEnglish = false } = {}) {
     for (const [index, line] of source.split('\n').entries()) {
       const match = line.match(/^([^#;=]+)=([\s\S]*)$/)
       const field = match?.[1].match(/^(Name|Comment)(?:\[(zh_CN|en|fr|de|it|es)\])?$/)
-      if (file === 'scripts/distribution/arch/storyforge.desktop' && field) {
+      if (file === 'scripts/distribution/arch/storyforge.desktop' && match && field && (field[1] === 'Name' || field[1] === 'Comment')) {
         const locale = field[2] === 'zh_CN' ? 'zh-CN' : field[2] ?? 'en'
         bindings.push({ start: offset + match[1].length + 1, end: offset + line.length, line: index + 1,
           key: DESKTOP_ENTRY_SOURCE_KEYS[field[1]], parameterNames: [], kind: 'native-desktop-projection', binding: 'bound-table-lookup',
@@ -866,8 +1030,11 @@ function plainText(file, source, { includeEnglish = false } = {}) {
   return { records, retained, parseErrors: 0 }
 }
 
+/** @param {TranslationRow} row */
 function messageText(row, locale = 'zh-CN') {
+  /** @type {string[]} */
   const values = []
+  /** @param {unknown} value */
   function visit(value) {
     if (typeof value === 'string') {
       values.push(value)
@@ -885,18 +1052,21 @@ function messageText(row, locale = 'zh-CN') {
 const promptDocument = /^website-docs\/prompts\/(?:[\w-]+\/)*[\w.-]+\.md$/
 const promptTemplateFields = ['systemPrompt', 'userPromptTemplate']
 
+/** @param {string} text @param {string} value */
 function literalCount(text, value) { return text.split(value).length - 1 }
 
+/** @param {unknown} source @param {unknown} value @returns {boolean} */
 function completePromptValue(source, value) {
   if (typeof source === 'string') return typeof value === 'string' && (!source.trim() || Boolean(value.trim()))
   if (Array.isArray(source)) return Array.isArray(value) && source.length === value.length
     && source.every((item, index) => completePromptValue(item, value[index]))
-  if (source && typeof source === 'object') return value && typeof value === 'object' && !Array.isArray(value)
+  if (source && typeof source === 'object') return value !== null && typeof value === 'object' && !Array.isArray(value)
     && Object.keys(source).length === Object.keys(value).length
-    && Object.keys(source).every(key => Object.hasOwn(value, key) && completePromptValue(source[key], value[key]))
+    && Object.keys(source).every(key => Object.hasOwn(value, key) && completePromptValue(Reflect.get(source,key), Reflect.get(value,key)))
   return source === value
 }
 
+/** @param {string} template */
 function promptVariablePairs(template) {
   return [...template.matchAll(/<([^<>/{}="'\r\n]+)>(\s*)\{\{([A-Za-z_]\w*)\}\}(\s*)<\/\1>/gu)]
     .filter(match => match[1] === match[1].trim() && /^[\p{L}_][\p{L}\p{N}_ .:-]*$/u.test(match[1]))
@@ -904,19 +1074,21 @@ function promptVariablePairs(template) {
       variable: match[3], slot: '{{' + match[3] + '}}' }))
 }
 
+/** @param {SourceTable} table */
 function registeredPromptPairs(table) {
+  /** @type {PromptPairCandidate[]} */
   const candidates = []
   for (const row of table.rows) {
     if (row[0] !== 'prompts' || !row[2] || typeof row[2] !== 'object' || Array.isArray(row[2])) continue
     for (const field of promptTemplateFields) {
-      const source = row[2][field]
+      const source = Reflect.get(row[2],field)
       if (typeof source !== 'string') continue
       for (const pair of promptVariablePairs(source)) {
         // Incomplete or invalid alternatives still participate in ambiguity
         // detection; another ready row must not silently win over them.
-        const ready = row.length === 8 && row.slice(2).every(value => {
+        const ready = row.length === 8 && row.slice(2).every(/** @param {unknown} value */ value => {
           if (!value || typeof value !== 'object' || Array.isArray(value) || !completePromptValue(row[2], value)) return false
-          const template = value?.[field], variables = value?.variables
+          const template = Reflect.get(value,field), variables = Reflect.get(value,'variables')
           if (typeof template !== 'string' || !template.trim() || !Array.isArray(variables)
             || variables.filter(variable => variable === pair.variable).length !== 1
             || literalCount(template, pair.slot) !== 1) return false
@@ -931,6 +1103,7 @@ function registeredPromptPairs(table) {
   return candidates
 }
 
+/** @param {string} raw */
 function documentFragment(raw) {
   const match = raw.match(/^(\s*(?:\d+\.[ \t]+)?)(\S[\s\S]*?)(\s*)$/)
   if (!match) return undefined
@@ -940,13 +1113,15 @@ function documentFragment(raw) {
   let decoded = encoding.angleBrackets === 'markdown-escaped' ? content.replace(/\\([<>])/g, '$1') : content
   if (encoding.braces === 'html-decimal') decoded = decoded.replaceAll('&#123;', '{').replaceAll('&#125;', '}')
   let roundTrip = encoding.braces === 'html-decimal' ? decoded.replaceAll('{', '&#123;').replaceAll('}', '&#125;') : decoded
-  if (encoding.angleBrackets === 'markdown-escaped') roundTrip = roundTrip.replace(/[<>]/g, value => '\\' + value)
+  if (encoding.angleBrackets === 'markdown-escaped') roundTrip = roundTrip.replace(/[<>]/g, /** @param {string} value */ value => '\\' + value)
   if (roundTrip !== content) return undefined
   return { prefix, suffix, encoding, decoded }
 }
 
+/** @param {string} file @param {string} source @param {PromptPairCandidate[]} candidates */
 function promptDocumentProjection(file, source, candidates) {
   if (!promptDocument.test(file)) return () => undefined
+  /** @type {Array<{start: number, fragment: ReturnType<typeof documentFragment>}>} */
   const lines = []
   for (const match of source.matchAll(/[^\n]*(?:\n|$)/g)) {
     if (!match[0]) continue
@@ -955,24 +1130,27 @@ function promptDocumentProjection(file, source, candidates) {
     const fragment = documentFragment(raw)
     lines.push({ start: match.index + (fragment?.prefix.length ?? 0), fragment })
   }
+  /** @type {Map<string, PromptPairCandidate[]>} */
   const proven = new Map()
   for (const candidate of candidates) for (let index = 0; index + 2 < lines.length; index++) {
     const parts = [candidate.pair.opening, candidate.pair.slot, candidate.pair.closing]
     if (!parts.every((part, offset) => lines[index + offset].fragment?.decoded === part)) continue
-    for (const [offset, part] of [[0, 'opening-tag'], [2, 'closing-tag']]) {
+    for (const [offset, part] of /** @type {const} */ ([[0, 'opening-tag'], [2, 'closing-tag']])) {
       const key = lines[index + offset].start + '\0' + part
-      if (!proven.has(key)) proven.set(key, [])
-      proven.get(key).push(candidate)
+      const matches = proven.get(key) ?? []
+      matches.push(candidate)
+      proven.set(key, matches)
     }
   }
-  return record => {
-    if (record.kind !== 'text-block' || !Number.isInteger(record.start)) return undefined
+  return /** @param {SourceDiscovery} record */ record => {
+    if (record.kind !== 'text-block' || record.start === undefined || !Number.isInteger(record.start)) return undefined
     const fragment = documentFragment(record.text)
     if (!fragment) return undefined
     const { decoded, prefix, suffix, encoding } = fragment, start = record.start + prefix.length
+    /** @type {Array<{candidate: PromptPairCandidate, part: DocumentProjection['part']}>} */
     const matches = candidates.filter(candidate => candidate.pair.full === decoded)
       .map(candidate => ({ candidate, part: 'tag-pair' }))
-    for (const part of ['opening-tag', 'closing-tag']) for (const candidate of proven.get(start + '\0' + part) ?? []) {
+    for (const part of /** @type {const} */ (['opening-tag', 'closing-tag'])) for (const candidate of proven.get(start + '\0' + part) ?? []) {
       if (decoded === candidate.pair[part === 'opening-tag' ? 'opening' : 'closing']) matches.push({ candidate, part })
     }
     if (matches.length !== 1 || !matches[0].candidate.ready) return undefined
@@ -983,15 +1161,20 @@ function promptDocumentProjection(file, source, candidates) {
 }
 
 function gitFiles() {
+  /** @param {string[]} args */
   const list = args => execFileSync('git', ['ls-files', '-z', ...args], { cwd: root, maxBuffer: 128 * 1024 * 1024 })
     .toString().split('\0').filter(Boolean)
   return [...new Set([...list(['--cached']), ...list(['--others', '--exclude-standard'])])].sort()
 }
 
+/** @template {SourceDiscovery} T
+ * @param {T[]} records @param {string} source @param {SourceReview[]} reviews @param {string | undefined} contentHash */
 function splitReviewedMarkdownTableHeaders(records, source, reviews, contentHash) {
   const machineReviews = new Map(reviews.filter(review => review.category === 'machine-contract'
     && review.contentHash === contentHash).map(review => [review.literalHash, review]))
-  const candidates = new Map(), counts = new Map()
+  /** @type {Map<T, {header: string, body: string, newline: number, hash: string}>} */
+  const candidates = new Map()
+  const counts = new Map()
   for (const record of records) {
     if (record.kind !== 'text-block' || record.params?.length || source.slice(record.start, record.end) !== record.text) continue
     const newline = record.text.indexOf('\n')
@@ -1005,17 +1188,23 @@ function splitReviewedMarkdownTableHeaders(records, source, reviews, contentHash
   }
   return records.flatMap(record => {
     const candidate = candidates.get(record)
-    if (!candidate || machineReviews.get(candidate.hash).count !== counts.get(candidate.hash)) return [record]
+    if (!candidate || record.start === undefined || record.line == null || machineReviews.get(candidate.hash)?.count !== counts.get(candidate.hash)) return [record]
     return [{ ...record, text: candidate.header, end: record.start + candidate.header.length },
       { ...record, text: candidate.body, start: record.start + candidate.newline + 1, line: record.line + 1, sourceLanguage: 'en' }]
   })
 }
 
 /** Only already-classified rule tokens can carry an exact locale review.
- * Display records and neighboring literals never consume these allowances. */
+ * Display records and neighboring literals never consume these allowances.
+ * @template {IndexedRetention} T
+ * @param {string} source @param {T[]} tokens @param {SourceReview[]} reviews @param {string | undefined} contentHash
+ * @returns {Array<T & IndexedRetention>} */
 export function applyLocaleRuleReviews(source, tokens, reviews, contentHash) {
+  /** @param {T} token @returns {token is T & SourceSpan} */
   const eligible = token => /matching-rule|requires-locale-review/.test(token.kind)
+    && token.start !== undefined && token.end !== undefined
     && Number.isSafeInteger(token.start) && Number.isSafeInteger(token.end) && token.start >= 0 && token.end > token.start && token.end <= source.length
+  /** @param {SourceSpan} token */
   const signature = token => sha(source.slice(token.start, token.end))
   const counts = new Map()
   for (const token of tokens.filter(eligible)) { const key = signature(token); counts.set(key, (counts.get(key) ?? 0) + 1) }
@@ -1023,55 +1212,79 @@ export function applyLocaleRuleReviews(source, tokens, reviews, contentHash) {
     && review.contentHash === contentHash && counts.get(review.literalHash) === review.count
     && review.evidence?.length).map(review => [review.literalHash, review]))
   return tokens.map(token => {
-    const review = eligible(token) && checked.get(signature(token))
-    return !review ? token : {...token, kind: 'reviewed-locale-rule', literalHash: signature(token),
+    if (!eligible(token)) return token
+    const literalHash = signature(token), proof = checked.get(literalHash)?.evidence?.[0]
+    return !proof ? token : {...token, kind: 'reviewed-locale-rule', literalHash,
       localeRuleReview: {sourceHash: contentHash, originalKind: token.kind,
-        manifest: review.evidence[0].path, manifestHash: review.evidence[0].sha256}}
+        manifest: proof.path, manifestHash: proof.sha256}}
   })
 }
 
+/** @param {{table: SourceTable; files: SourceInventoryItem[]; readFile: (file: string) => string | undefined;
+ * reviews?: ReadonlyMap<string, SourceReview[]>; includeEnglish?: boolean}} input */
 export function collectRepositorySource({ table, files, readFile, reviews = new Map(), includeEnglish = false }) {
-  const known = new Map(), newRows = new Map(), indexed = []
+  /** @type {Map<string, ResourceReference[]>} */
+  const known = new Map()
+  /** @type {Map<string, CollectedTranslationRow>} */
+  const newRows = new Map()
+  /** @type {IndexedSource[]} */
+  const indexed = []
   const promptPairs = registeredPromptPairs(table)
   const registeredCopies = new Map(registeredProjectCopies(table).map(entry => [entry.reference.join('\0'), entry]))
   for (const row of table.rows) if (row[0] !== pendingCatalog) for (const locale of ['zh-CN', 'en']) for (const text of messageText(row, locale)) {
     const id = locale + '\0' + text
-    if (!known.has(id)) known.set(id, [])
-    known.get(id).push([row[0], row[1]])
+    const refs = known.get(id) ?? []
+    refs.push([row[0], row[1]])
+    known.set(id, refs)
   }
   const previous = new Map(table.rows.filter(row => row[0] === pendingCatalog).map(row => [row[1], row]))
   let sourceIdentities
   const tableById = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
+  /** @param {{path: string; occurrences: IndexedOccurrence[]}} file @param {SourceDiscovery} record @param {ResourceReference} [registeredReference] */
   function register(file, record, registeredReference) {
     const { text, encodedText, sourceTranslations, sourceTranslationTexts, ...position } = record, sourceLanguage = record.sourceLanguage ?? 'zh-CN'
     let matches = registeredReference ? [registeredReference] : known.get(sourceLanguage + '\0' + text)
     if (sourceTranslations?.en && matches) {
-      matches = matches.filter(reference => messageText(tableById.get(reference.join('\0')), 'en').includes(sourceTranslationTexts.en))
+      const translated = sourceTranslationTexts?.en
+      if (translated === undefined) throw Error('Missing inline translation witness: ' + file.path)
+      matches = matches.filter(reference => {
+        const row = tableById.get(reference.join('\0'))
+        if (!row) throw Error('Missing source translation row: ' + file.path)
+        return messageText(row, 'en').includes(translated)
+      })
       if (!matches.length) matches = undefined
     }
     const encoded = encodedText ?? (record.kind === 'template'
-      ? text.split(/(\{p\d+\})/).map(part => /^\{p\d+\}$/.test(part) ? part : escape(part)).join('') : escape(text)
+      ? text.split(/(\{p\d+\})/).map(/** @param {string} part */ part => /^\{p\d+\}$/.test(part) ? part : escape(part)).join('') : escape(text)
     )
     const key = '/source_' + sha(encoded + (sourceTranslations?.en ? '\0' + sourceTranslations.en : '')).slice(0, 24)
     if (!matches) {
       const sourceColumn = sourceLanguage === 'en' ? 3 : 2
-      const row = [pendingCatalog, key, null, null, null, null, null, null], old = previous.get(key)
+      /** @type {CollectedTranslationRow} */
+      const row = [pendingCatalog, key, null, null, null, null, null, null]
+      const old = previous.get(key)
       row[sourceColumn] = encoded
-      if (old && old[sourceColumn] === encoded) row.splice(2, 6, ...old.slice(2))
+      if (old && old[sourceColumn] === encoded) {
+        const translations = old.slice(2)
+        if (!translations.every(cell => cell === null || typeof cell === 'string')) throw Error('Invalid collected source translation cells: ' + key)
+        row.splice(2, 6, ...translations)
+      }
       for (const [locale, text] of Object.entries(sourceTranslations ?? {})) {
         const column = LOCALES.indexOf(locale) + 2
         if (column < 2) throw Error('Unknown inline translation language')
         if (row[column] !== null && row[column] !== text) throw Error('Changed inline translation requires review: ' + file.path)
         row[column] = text
       }
-      if (newRows.has(key) && newRows.get(key)[sourceColumn] !== encoded) throw new Error('Source key collision')
-      if (newRows.has(key)) for (let column = 2; column < 8; column++) {
-        const earlier = newRows.get(key)[column]
+      const existing = newRows.get(key)
+      if (existing && existing[sourceColumn] !== encoded) throw new Error('Source key collision')
+      if (existing) for (let column = 2; column < 8; column++) {
+        const earlier = existing[column]
         if (earlier !== null && row[column] !== null && earlier !== row[column]) throw Error('Conflicting inline translations require context review: ' + file.path)
         if (row[column] === null) row[column] = earlier
       }
       newRows.set(key, row)
     }
+    /** @type {IndexedOccurrence} */
     const occurrence = { ...position, textHash: sha(text),
       ...(sourceTranslations ? { sourceTranslationHashes: Object.fromEntries(Object.entries(sourceTranslations).map(([locale, value]) => [locale, sha(value)])) } : {}),
       references: matches ?? [[pendingCatalog, key]], reusedExistingTranslation: Boolean(matches) }
@@ -1085,8 +1298,10 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
   }
   for (const entry of files) {
     const disposition = sourceDisposition(entry.path, entry.status)
+    const hanLines = entry.han?.map(hit => hit.line) ?? []
+    /** @type {IndexedSource} */
     const file = { path: entry.path, sha256: entry.sha256, area: entry.area,
-      disposition, hanLines: entry.han?.map(hit => hit.line) ?? [],
+      disposition, hanLines,
       hanSpans: entry.han?.map(hit => [hit.line, hit.spans?.map(span => [span.column, span.length, ...(span.form === 'literal' ? [] : [span.form])]) ?? []]) ?? [],
       pathHasHan: entry.pathHasHan,
       occurrences: [], uncollectedHanLines: [], uncollectedHanSpans: [] }
@@ -1094,30 +1309,35 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     if (entry.archiveMembers) file.archiveMembers = entry.archiveMembers
     if (entry.mediaDiscovery) file.mediaDiscovery = entry.mediaDiscovery
     const mediaReview = disposition === 'authored-work-retained' ? undefined : entry.mediaReview
+    /** @type {NonNullable<IndexedSource['mediaReview']>['fixedText']} */
+    let translatedCaptions
     if (mediaReview) {
       const { fixedText, ...review } = mediaReview
-      file.mediaReview = { ...review, ...(fixedText ? { fixedText: [] } : {}) }
+      translatedCaptions = fixedText ? [] : undefined
+      file.mediaReview = { ...review, ...(translatedCaptions ? { fixedText: translatedCaptions } : {}) }
     }
     for (const caption of mediaReview?.fixedText ?? []) {
       if (!han.test(caption.text)) continue
       const occurrence = register(file, { ...caption, params: [], kind: 'asset-overlay', purpose: 'project-fixed-artwork-caption',
         positionUnit: 'normalized rectangle; bottom origin', binding: 'requires-localized-asset', sourceAction: 'localize-project-overlay-only' })
-      file.mediaReview.fixedText.push({ box: caption.box, textHash: occurrence.textHash, references: occurrence.references })
+      if (!translatedCaptions) throw Error('Missing media review output: ' + file.path)
+      translatedCaptions.push({ box: caption.box, textHash: occurrence.textHash, references: occurrence.references })
     }
     indexed.push(file)
     if (disposition !== 'project-source') {
-      file.hanLineCount = file.hanLines.length
+      file.hanLineCount = hanLines.length
       delete file.hanLines; delete file.hanSpans
       continue
     }
     if (!entry.han?.length && !code.test(entry.path) && !(includeEnglish && englishSource.test(entry.path))) continue
     const source = readFile(entry.path)
+    if (source === undefined) throw Error('Missing source scan input: ' + entry.path)
     const previousReviews = reviews.get(entry.path) ?? []
     if (previousReviews.length) file.existingReviews = previousReviews
     if (previousReviews.some(review => review.category === 'author-original' && review.count === 1
       && review.contentHash === entry.sha256 && review.literalHash === entry.sha256)) {
       file.disposition = 'reviewed-author-original-retained'
-      file.hanLineCount = file.hanLines.length
+      file.hanLineCount = hanLines.length
       delete file.hanLines; delete file.hanSpans
       continue
     }
@@ -1134,9 +1354,10 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
       machineLines.set(key, count - 1); return true
     })) {
       file.disposition = 'verified-machine-contract-retained'
-      file.hanLineCount = file.hanLines.length
+      file.hanLineCount = hanLines.length
       continue
     }
+    /** @type {SourceScan} */
     const result = code.test(entry.path) ? collectCodeText(entry.path, source, { includeEnglish })
       : /\.java$/i.test(entry.path) ? collectNativeText(entry.path, source, { includeEnglish })
         : entry.path.endsWith('.json') ? jsonText(entry.path, source, { includeEnglish })
@@ -1146,15 +1367,26 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
                 : /\.(?:html|vue|xml|svg)$/i.test(entry.path) ? markupText(entry.path, source, { includeEnglish }) : plainText(entry.path, source, { includeEnglish })
     file.parseErrors = result.parseErrors
     if (result.bindings?.length) {
-      sourceIdentities ??= new Map(projectResourceRows(table).map(row => [row.key, row]))
+      if (sourceIdentities === undefined) {
+        if (table.version === undefined || table.columns === undefined) throw Error('Invalid translation table header')
+        sourceIdentities = new Map(projectResourceRows(/** @type {TranslationTable} */ (table)).map(row => [row.key, row]))
+      }
       for (const binding of result.bindings) {
         const entry = sourceIdentities.get(binding.key)
         if (!entry) throw Error('I18N_PROJECT_BINDING_SOURCE_MISSING: ' + file.path + ':' + binding.key)
         if (JSON.stringify(messageParameters(entry.source).sort()) !== JSON.stringify(binding.parameterNames)) throw Error('I18N_PROJECT_BINDING_PARAMETERS_CHANGED: ' + file.path + ':' + binding.key)
-        if (binding.kind === 'native-desktop-projection' && binding.projectedText !== encodeDesktopEntryValue(entry.row[LOCALES.indexOf(binding.projectedLocale) + 2])) throw Error('I18N_NATIVE_PROJECTION_CHANGED: ' + file.path + ':' + binding.key)
+        if (binding.kind === 'native-desktop-projection') {
+          const value = entry.row[LOCALES.indexOf(binding.projectedLocale ?? '') + 2]
+          if (typeof value !== 'string' || binding.projectedText !== encodeDesktopEntryValue(value)) {
+            throw Error('I18N_NATIVE_PROJECTION_CHANGED: ' + file.path + ':' + binding.key)
+          }
+        }
         if (['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind)) {
-          const slots = Object.fromEntries(binding.parameterNames.map(name => [name, '{' + name + '}']))
-          if (entry.reference ? !['zh-CN', 'en'].some(locale => formatMessage(locale, entry.key, entry.row[LOCALES.indexOf(locale) + 2], slots) === binding.legacyText)
+          const slots = Object.fromEntries(binding.parameterNames.map(/** @param {string} name */ name => [name, '{' + name + '}']))
+          if (entry.reference ? !['zh-CN', 'en'].some(locale => {
+            const value = entry.row[LOCALES.indexOf(locale) + 2]
+            return typeof value === 'string' && formatMessage(locale, entry.key, value, slots) === binding.legacyText
+          })
             : entry.source !== binding.legacySource) throw Error('I18N_PROJECT_BINDING_DIAGNOSTIC_CHANGED: ' + file.path + ':' + binding.key)
         }
         if (!entry.reference) newRows.set(binding.key, [...entry.row])
@@ -1171,14 +1403,18 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     // Only a checksum/count-bound machine-body review permits this split.
     // The visible header stays project copy; neither ASCII tables in general
     // nor changed bodies receive an exemption.
-    if (entry.path.endsWith('.md')) result.records = splitReviewedMarkdownTableHeaders(result.records, source, previousReviews, entry.sha256)
-    const covered = new Set(), ranges = []
+    const records = entry.path.endsWith('.md')
+      ? splitReviewedMarkdownTableHeaders(result.records, source, previousReviews, entry.sha256) : result.records
+    const covered = new Set()
+    /** @type {Array<[number, number | undefined]>} */
+    const ranges = []
     for (const binding of result.bindings ?? []) if (binding.kind === 'native-desktop-projection') {
       ranges.push([binding.start, binding.end])
       covered.add(binding.line)
     }
-    file.retainedTokens = applyLocaleRuleReviews(source, result.retained ?? [], previousReviews, entry.sha256)
-    for (const token of file.retainedTokens) if (token.start !== undefined) {
+    const retained = applyLocaleRuleReviews(source, result.retained ?? [], previousReviews, entry.sha256)
+    file.retainedTokens = retained
+    for (const token of retained) if (token.start !== undefined) {
       ranges.push([token.start, token.end])
       const first = source.slice(0, token.start).split('\n').length
       const last = first + source.slice(token.start, token.end).split('\n').length - 1
@@ -1186,16 +1422,16 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     }
     const projectPrompt = promptDocumentProjection(file.path, source, promptPairs)
     const recordCounts = new Map()
-    for (const record of result.records) {
+    for (const record of records) {
       const hash = sha(record.text.trim())
       recordCounts.set(hash, (recordCounts.get(hash) ?? 0) + 1)
     }
     const reviewedRecords = new Map(previousReviews.filter(review => review.contentHash === entry.sha256
       && ['author-original', 'machine-contract'].includes(review.category)
       && recordCounts.get(review.literalHash) === review.count).map(review => [review.literalHash, review]))
-    for (const record of result.records) {
+    for (const record of records) {
       const review = reviewedRecords.get(sha(record.text.trim()))
-      if (review) file.retainedTokens.push({ start: record.start, end: record.end,
+      if (review) retained.push({ start: record.start, end: record.end,
         kind: 'reviewed-' + review.category, literalHash: review.literalHash })
       else {
         const projected = projectPrompt(record)
@@ -1211,13 +1447,13 @@ export function collectRepositorySource({ table, files, readFile, reviews = new 
     }
     // Comments, regexes, identifiers, type contracts and encoded/unsupported
     // syntax are visible review items, never silently declared translated.
-    file.uncollectedHanLines = file.hanLines.filter(line => !covered.has(line))
+    file.uncollectedHanLines = hanLines.filter(line => !covered.has(line))
     const lineStarts = [0]
     for (let i = source.indexOf('\n'); i >= 0; i = source.indexOf('\n', i + 1)) lineStarts.push(i + 1)
     for (const hit of entry.han ?? []) {
       const spans = (hit.spans ?? []).filter(span => {
         const start = lineStarts[hit.line - 1] + span.column - 1, end = start + span.length
-        return !ranges.some(([a, b]) => start >= a && end <= b)
+        return !ranges.some(([a, b]) => start >= a && b !== undefined && end <= b)
       })
       if (spans.length) file.uncollectedHanSpans.push({ line: hit.line, spans })
     }
@@ -1250,14 +1486,18 @@ function main() {
   if (pendingReportArg >= 0 && (!pendingReport || !path.isAbsolute(pendingReport))) throw new Error('I18N_PENDING_REPORT_PATH_INVALID')
   const inventoryArg = args.indexOf('--inventory')
   if (inventoryArg < 0 || !args[inventoryArg + 1]) throw new Error('Usage: collect-source-text.mjs --inventory /absolute/inventory.json [--write | --write-index]')
+  /** @type {{head: string; files: SourceInventoryItem[]}} */
   const inventory = JSON.parse(fs.readFileSync(args[inventoryArg + 1], 'utf8'))
-  const tableFile = path.join(root, 'i18n/translations.json'), tableBytes = fs.readFileSync(tableFile), table = JSON.parse(tableBytes)
+  const tableFile = path.join(root, 'i18n/translations.json'), tableBytes = fs.readFileSync(tableFile)
+  /** @type {TranslationTable} */
+  const table = JSON.parse(tableBytes.toString('utf8'))
   const tableByIdentity = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   const entries = new Map(inventory.files.map(entry => [entry.path, entry]))
   // Generated reports and the unbound output scaffold are not source inputs;
   // excluding them prevents recursive inventories and self-hash drift.
   const current = gitFiles().filter(file => !file.startsWith(reportDirectory + '/')
     && !file.startsWith('src/i18n/domains/project-source/'))
+  /** @type {SourceInventoryItem[]} */
   const files = current.map(file => {
     const absolute = path.join(root, file), old = entries.get(file)
     const stat = fs.lstatSync(absolute)
@@ -1270,16 +1510,18 @@ function main() {
     return { path: file, area: areaFor(file), sha256: hash, pathHasHan: han.test(file),
       status: decoded ? 'text-scanned' : 'binary-or-encoding-review', han: decoded ? findHan(decoded.text) : [] }
   })
+  /** @type {Map<string, string>} */
   const archiveSources = new Map()
   const archivePaths = files.filter(file => /\.(?:sfplugin|zip)$/.test(file.path)).map(file => file.path)
   if (archivePaths.length) {
+    /** @type {SourceArchive[]} */
     const archives = JSON.parse(execFileSync('python3', [containerReader, '--archives'], {
       cwd: root, input: JSON.stringify(archivePaths), encoding: 'utf8', maxBuffer: 128 * 1024 * 1024,
     }))
     const containers = new Map(files.map(file => [file.path, file]))
     for (const archive of archives) {
       const container = containers.get(archive.path)
-      if (container.sha256 !== archive.sha256) throw new Error('Archive changed during collection: ' + archive.path)
+      if (!container || container.sha256 !== archive.sha256) throw new Error('Archive changed during collection: ' + archive.path)
       container.status = 'archive-indexed'
       container.archiveMembers = archive.entries.map(entry => ({ name: entry.name, bytes: entry.bytes, sha256: entry.sha256 }))
       for (const entry of archive.entries) {
@@ -1294,31 +1536,38 @@ function main() {
   // OCR evidence remains a discovery queue, never a translation of artwork or
   // author text. Preserve only hashes/positions and exact existing table links.
   const previousIndex = path.join(root, reportDirectory, 'index.json')
+  /** @type {Map<string, {sha256?: string; discovery?: MediaDiscovery; review?: SourceMediaReview}>} */
   const media = new Map()
   if (fs.existsSync(previousIndex)) for (const area of JSON.parse(fs.readFileSync(previousIndex, 'utf8')).areas) {
-    for (const file of JSON.parse(fs.readFileSync(path.join(root, reportDirectory, area + '.json'), 'utf8')).files) {
-      let review = file.mediaReview
-      if (review?.fixedText) review = { ...review, fixedText: review.fixedText.map(caption => {
-        if (typeof caption.text === 'string') return caption
+    /** @type {{files: HistoricalMediaFile[]}} */
+    const previous = JSON.parse(fs.readFileSync(path.join(root, reportDirectory, area + '.json'), 'utf8'))
+    for (const file of previous.files) {
+      const original = file.mediaReview
+      const review = original && { ...original, ...(original.fixedText ? { fixedText: original.fixedText.map(caption => {
+        if (typeof caption.text === 'string') return { ...caption, text: caption.text }
         const text = (caption.references ?? []).flatMap(reference => {
           const row = tableByIdentity.get(reference.join('\0'))
           return row ? messageText(row) : []
         }).find(value => sha(value) === caption.textHash)
         if (text === undefined) throw new Error('Asset caption source is missing or changed in the master: ' + file.path)
         return { text, box: caption.box }
-      }) }
+      }) } : { fixedText: undefined }) }
       if (file.mediaDiscovery || review) media.set(file.path, { sha256: file.sha256, discovery: file.mediaDiscovery, review })
     }
   }
   const mediaArg = args.indexOf('--media')
   if (mediaArg >= 0) {
     if (!args[mediaArg + 1]) throw new Error('Missing --media JSON path')
+    /** @type {Map<string, ResourceReference[]>} */
     const known = new Map()
     for (const row of table.rows) if (row[0] !== pendingCatalog) for (const text of messageText(row)) {
-      if (!known.has(text)) known.set(text, [])
-      known.get(text).push([row[0], row[1]])
+      const references = known.get(text) ?? []
+      references.push([row[0], row[1]])
+      known.set(text, references)
     }
-    for (const image of JSON.parse(fs.readFileSync(args[mediaArg + 1], 'utf8'))) {
+    /** @type {MediaOcrInput[]} */
+    const images = JSON.parse(fs.readFileSync(args[mediaArg + 1], 'utf8'))
+    for (const image of images) {
       const relative = path.isAbsolute(image.path) ? path.relative(root, image.path) : image.path
       if (relative.startsWith('../') || path.isAbsolute(relative)) throw new Error('Media evidence is outside source root')
       const previous = media.get(relative)
@@ -1338,7 +1587,9 @@ function main() {
   const assetReviewArg = args.indexOf('--asset-reviews')
   if (assetReviewArg >= 0) {
     if (!args[assetReviewArg + 1]) throw new Error('Missing --asset-reviews JSON path')
-    for (const review of JSON.parse(fs.readFileSync(args[assetReviewArg + 1], 'utf8'))) {
+    /** @type {AssetReviewInput[]} */
+    const assetReviews = JSON.parse(fs.readFileSync(args[assetReviewArg + 1], 'utf8'))
+    for (const review of assetReviews) {
       if (!review.path || path.isAbsolute(review.path) || review.path.split('/').includes('..')
         || !/^[a-f0-9]{64}$/.test(review.sha256) || !review.classification || !review.reason || !review.method
         || (review.fixedText ?? []).some(row => typeof row.text !== 'string' || !row.text.trim()
@@ -1347,36 +1598,48 @@ function main() {
         if (!proof.path || path.isAbsolute(proof.path) || proof.path.split('/').includes('..')
           || !/^[a-f0-9]{64}$/.test(proof.sha256) || sha(fs.readFileSync(path.join(root, proof.path))) !== proof.sha256) throw new Error('Stale asset source evidence: ' + proof.path)
       }
-      const previous = media.get(review.path)
-      media.set(review.path, { sha256: review.sha256, review: { ...review, path: undefined, sha256: undefined },
-        ...(previous?.sha256 === review.sha256 && previous.discovery ? { discovery: previous.discovery } : {}) })
+      const { path: reviewPath, sha256: reviewHash, ...evidence } = review
+      const previous = media.get(reviewPath)
+      media.set(reviewPath, { sha256: reviewHash, review: evidence,
+        ...(previous?.sha256 === reviewHash && previous.discovery ? { discovery: previous.discovery } : {}) })
     }
   }
   for (const file of files) {
     const evidence = media.get(file.path)
-    if (evidence?.sha256 === file.sha256) {
+    if (evidence && evidence.sha256 === file.sha256) {
       if (evidence.discovery) file.mediaDiscovery = evidence.discovery
       if (evidence.review) file.mediaReview = evidence.review
     }
   }
   const sourceEntries = new Map(files.map(file => [file.path, file]))
+  /** @type {Map<string, Review[]>} */
   const validatedReviews = new Map()
   for (const review of parseReviews(JSON.parse(fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8')))) {
     if (sourceEntries.get(review.file)?.sha256 !== review.contentHash
       || !review.evidence.every(proof => sourceEntries.get(proof.path)?.sha256 === proof.sha256)) continue
-    if (!validatedReviews.has(review.file)) validatedReviews.set(review.file, [])
-    validatedReviews.get(review.file).push(review)
+    const matches = validatedReviews.get(review.file) ?? []
+    matches.push(review)
+    validatedReviews.set(review.file, matches)
   }
-  const result = collectRepositorySource({ table, files, reviews: validatedReviews, includeEnglish: true, readFile: file => {
-    if (archiveSources.has(file)) return archiveSources.get(file)
+  const result = collectRepositorySource({ table, files, reviews: validatedReviews, includeEnglish: true, /** @param {string} file */ readFile: file => {
+    const archived = archiveSources.get(file)
+    if (archived !== undefined) return archived
     const bytes = fs.readFileSync(path.join(root, file))
-    if (sha(bytes) !== sourceEntries.get(file).sha256) throw new Error('Source changed during collection: ' + file)
+    if (sha(bytes) !== sourceEntries.get(file)?.sha256) throw new Error('Source changed during collection: ' + file)
     const decoded = decodeText(bytes)
     if (!decoded) throw new Error('Source encoding requires review: ' + file)
     return decoded.text
   } })
+  /** @type {Map<string, import('./source-coverage.mjs').ManifestProof>} */
+  const localeRuleProofs = new Map()
+  for (const file of result.indexed) for (const token of file.retainedTokens ?? []) {
+    if (token.kind !== 'reviewed-locale-rule') continue
+    if (!token.localeRuleReview) throw Error('Missing locale rule evidence: ' + file.path)
+    const { manifest, manifestHash } = token.localeRuleReview
+    localeRuleProofs.set(manifest + '\0' + manifestHash, {manifest, manifestHash})
+  }
   const projectionProofs = {
-    localeRules: [...new Map(result.indexed.flatMap(file => (file.retainedTokens ?? []).filter(token => token.kind === 'reviewed-locale-rule').map(token => token.localeRuleReview)).map(proof => [proof.manifest + '\0' + proof.manifestHash, {manifest:proof.manifest,manifestHash:proof.manifestHash}])).values()],
+    localeRules: [...localeRuleProofs.values()],
     ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed), publicReadmes: reconcileReadmeSourceBindings(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),
@@ -1438,8 +1701,15 @@ function main() {
       fs.writeFileSync(tableFile, JSON.stringify({ ...table, rows: nextRows }, null, 2) + '\n')
     }
     const target = path.join(root, reportDirectory); fs.mkdirSync(target, { recursive: true })
+    /** @type {Map<string, IndexedSource[]>} */
     const groups = new Map()
-    for (const file of result.indexed) { if (!groups.has(file.area)) groups.set(file.area, []); groups.get(file.area).push(file) }
+    for (const file of result.indexed) {
+      const area = file.area
+      if (!area) throw Error('Missing source area: ' + file.path)
+      const records = groups.get(area) ?? []
+      records.push(file)
+      groups.set(area, records)
+    }
     for (const [area, records] of groups) {
       const header = JSON.stringify({ schema: 'storyforge-i18n-source-area.v1', area })
       fs.writeFileSync(path.join(target, area + '.json'), header.slice(0, -1) + ',"files":[\n'

@@ -22505,7 +22505,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-copy-bindings.mjs",
-          "sha256": "483e22ca398086dbadaffc20804f6cc9391242981e1275d0faafbf489a7989e4"
+          "sha256": "ec6252f20a5290f1a7c33ad8c6a70439ee5a619d38bc47f88db1e91c8de69e05"
         },
         {
           "path": "tests/regression/R-LONGFORM-million-word-book.test.ts",
@@ -22523,7 +22523,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-copy-bindings.mjs",
-          "sha256": "483e22ca398086dbadaffc20804f6cc9391242981e1275d0faafbf489a7989e4"
+          "sha256": "ec6252f20a5290f1a7c33ad8c6a70439ee5a619d38bc47f88db1e91c8de69e05"
         },
         {
           "path": "tests/regression/R-LONGFORM-one-click-draft.test.ts",
@@ -22541,7 +22541,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-copy-bindings.mjs",
-          "sha256": "483e22ca398086dbadaffc20804f6cc9391242981e1275d0faafbf489a7989e4"
+          "sha256": "ec6252f20a5290f1a7c33ad8c6a70439ee5a619d38bc47f88db1e91c8de69e05"
         },
         {
           "path": "tests/regression/R-TTRPG4B-private-guidance.test.ts",
@@ -22763,7 +22763,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-copy-bindings.mjs",
-          "sha256": "483e22ca398086dbadaffc20804f6cc9391242981e1275d0faafbf489a7989e4"
+          "sha256": "ec6252f20a5290f1a7c33ad8c6a70439ee5a619d38bc47f88db1e91c8de69e05"
         },
         {
           "path": "scripts/i18n/project-copy-error.test.mjs",
@@ -22781,7 +22781,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-copy-bindings.mjs",
-          "sha256": "483e22ca398086dbadaffc20804f6cc9391242981e1275d0faafbf489a7989e4"
+          "sha256": "ec6252f20a5290f1a7c33ad8c6a70439ee5a619d38bc47f88db1e91c8de69e05"
         },
         {
           "path": "scripts/i18n/project-copy-error.test.mjs",

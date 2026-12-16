@@ -34,6 +34,12 @@ export class McpAuthorWindow {
     if (!navigator.locks || this.closed.signal.aborted) return
     await new Promise<void>(resolve => {
       this.shared = navigator.locks.request(LOCK_NAME, { mode: 'shared', signal: this.closed.signal }, async () => {
+        // The browser can grant the lock before it runs this callback. An
+        // unmounted window must release a grant whose callback arrives later.
+        if (this.closed.signal.aborted) {
+          resolve()
+          return
+        }
         await new Promise<void>(release => { this.release = release; resolve() })
       }).then(() => {}, () => resolve())
     })
