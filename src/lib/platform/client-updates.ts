@@ -1,3 +1,7 @@
+import type { DesktopRestartRequest } from './client-restart-request'
+
+export type { DesktopRestartRequest } from './client-restart-request'
+
 export type ClientUpdateAction = 'check' | 'download' | 'install'
 export type ClientUpdatePhase = 'accepted' | 'checked' | 'downloaded' | 'handed-off' | 'cancelled' | 'failed'
 
@@ -28,11 +32,6 @@ export interface ClientUpdateReceipt {
   startedFrom: string
   targetVersion: string | null
   recordedAt: number
-}
-
-export interface DesktopRestartRequest {
-  id: string
-  installOperationId?: string
 }
 
 export interface ClientBridge {

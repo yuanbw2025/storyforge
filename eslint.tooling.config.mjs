@@ -10,6 +10,7 @@ export default [
     languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: globals.nodeBuiltin } },
   { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },
   { files: ['**/*.{ts,tsx,mts,cts}'], languageOptions: { parser: tseslint.parser, ecmaVersion: 2022,
-    sourceType: 'module', globals: globals.nodeBuiltin }, rules: { ...js.configs.recommended.rules, 'no-undef': 'off' } },
+    sourceType: 'module', globals: globals.nodeBuiltin }, plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: { ...js.configs.recommended.rules, 'no-undef': 'off', 'no-unused-vars': 'off', '@typescript-eslint/no-unused-vars': 'error' } },
   { files: ['**/*.cts'], languageOptions: { sourceType: 'commonjs', globals: globals.node } },
 ]

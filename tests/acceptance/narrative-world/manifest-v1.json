@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261216-release-skill-recheck-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261216-release-engineering-contracts-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-release-skill-recheck-v1.json",
+        "sha256": "645edce6586b6a78cb8bbbe59b16971f116f24d0466b44e13f783aedb2a79a1d",
+        "note": "Previous deterministic receipt verified before the release engineering and desktop type corrections."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261216-release-semver-v1.json",
         "sha256": "d0cd21c0afe311e01f4d4826c600022a53f332c096673c87c1c4967c30ce91df",

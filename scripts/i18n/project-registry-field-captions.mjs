@@ -194,7 +194,7 @@ export async function generateRegistryFieldCaptions(projectRoot, write = false) 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const mode = process.argv[2]
   if (!['--write', '--check'].includes(mode) || process.argv.length !== 3) throw Error('I18N_REGISTRY_CAPTION_MODE_INVALID')
-  const { plan, ...report } = await generateRegistryFieldCaptions(root, mode === '--write')
-  process.stdout.write(JSON.stringify(report) + '\n')
-  if (mode === '--check' && (report.changed || report.manifestChanged)) process.exitCode = 1
+  const { fields, readers, keys, changed, manifestChanged, origins } = await generateRegistryFieldCaptions(root, mode === '--write')
+  process.stdout.write(JSON.stringify({ fields, readers, keys, changed, manifestChanged, origins }) + '\n')
+  if (mode === '--check' && (changed || manifestChanged)) process.exitCode = 1
 }

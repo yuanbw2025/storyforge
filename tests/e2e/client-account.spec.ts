@@ -31,7 +31,7 @@ test('a native account switch revokes the project grant and isolates author rece
     })
   })
   await context.route('https://accounts.storyforge-lab.com/account/client/**', async route => {
-    const action = new URL(route.request().url()).pathname.split('/').at(-1)
+    const action = new URL(route.request().url()).pathname.split('/').pop()
     let json: Record<string, string | number | boolean> = { accepted: true }
     if (action === 'start') {
       const { email, nonce } = route.request().postDataJSON() as { email: string; nonce: string }
