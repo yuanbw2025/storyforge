@@ -39,17 +39,14 @@ const singleResult = {
 }
 
 async function addProject(enableMultiWorld = false): Promise<number> {
-  const now = Date.now()
-  return await seedCurrentProject({
+  return seedCurrentProject({
     name: enableMultiWorld ? '多世界灵感' : '灵感项目',
     genres: ['fantasy'],
     status: 'drafting',
     description: '',
     targetWordCount: 100_000,
     enableMultiWorld,
-    createdAt: now,
-    updatedAt: now,
-  }) as number
+  })
 }
 
 async function addWorkspace(projectId: number) {
@@ -91,6 +88,7 @@ function nodeInput(
     genres: 'fantasy',
     mode: 'single',
     authorRequest: '强化记忆与身份冲突',
+    inputGuidance: '',
     contextText: '【本次参与融合的灵感碎片】\n旧城每次下雨都会忘记一个人',
     selectedFragmentIds: ['idea-selected'],
     parentVersionId: null,

@@ -256,9 +256,9 @@ describe('AUDIT-6 · 文档导入视图', () => {
     await Promise.all(locales.map(locale => prepareProjectCopyLocale(locale)))
     const filename = '原稿 {p0}.md'
     const store = useImportStatusStore
-    const evidence = { state: 'failed', raw: null, candidate: null,
+    const evidence = { state: 'failed', raw: null, candidate: null, providerOutcomeUnknown: false,
       observation: { usage: { inputTokens: 125, outputTokens: 53, totalTokens: 178 } }
-    } as React.ComponentProps<typeof ImportReportModal>['evidence']
+    } satisfies React.ComponentProps<typeof ImportReportModal>['evidence']
     store.setState({phase: 'running', filename, finishedChunks: 1, failedChunks: 1, totalChunks: 4})
     const before = store.getState()
     const status = await mount(<ImportStatusBar />)
