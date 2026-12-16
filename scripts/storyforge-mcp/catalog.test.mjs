@@ -4,9 +4,20 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { isProjectMcpTool, listMcpTools, MCP_GRANT_SCOPES, parseMcpTool } from './catalog.mjs'
+import { parsePublishedMcpTool } from './workshop-tools.mjs'
 
 const workspaceGrants = /** @type {const} */ (['workspace-read', 'workspace-author'])
 const workspaceAndLifecycle = /** @type {const} */ ([...workspaceGrants, 'workspace-lifecycle'])
+
+test('published tools pass a registered scope through the original tool contract', () => {
+  const name = 'storyforge_world_release_list'
+  const product = 'world-engine'
+  assert.deepEqual(parsePublishedMcpTool({ scope: 'workspace-read', product }, name, {}),
+    parseMcpTool('workspace-read', name, {}, product))
+  assert.deepEqual(parsePublishedMcpTool({ scope: 'unregistered-scope', product }, name, {}), {
+    ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.',
+  })
+})
 
 // Negative cases probe constructed names which may not exist in the fixed registry.
 /**

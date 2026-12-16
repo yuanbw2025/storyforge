@@ -1,4 +1,4 @@
-import { ProjectCopyText, projectCopyParts, projectCopyErrorMessage, type ProjectCopyFragment } from './project-copy-value'
+import { ProjectCopyText, projectCopyParts, projectCopyErrorMessage, type ProjectCopyFragment } from './project-copy-value.js'
 
 /** Optional structured-clone metadata; no locale resources or author data
  * stores enter a worker. The original diagnostic remains a separate field. */

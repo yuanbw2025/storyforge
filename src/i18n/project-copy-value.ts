@@ -1,7 +1,7 @@
-import type { LangCode } from './catalog'
+import type { LangCode } from './catalog.js'
 import type { ProjectCopyKey, ProjectCopyParams } from './project-copy-core.mjs'
 import { MessageContractError } from './message-contract.mjs'
-import { LocalizedDomainError } from './domain-error'
+import { LocalizedDomainError } from './domain-error.js'
 
 type ProjectCopyReader = (locale: LangCode) => {
   text(key: ProjectCopyKey, params?: ProjectCopyParams): string
