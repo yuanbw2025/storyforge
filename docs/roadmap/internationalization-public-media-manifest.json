@@ -359,6 +359,146 @@
       }
     },
     {
+      "id": "openworld-showcase-start",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-showcase-start.webp",
+          "sha256": "58ceb2a94c57063b3d02ca8f70a98b3e2f562c830fee6c085e9b6ef49618f3fb"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-showcase-start.png",
+          "sha256": "ec8b1c6b13cfceca7928f3a780b478095b824084ea5ed8a1b88cc81ae058ea48"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-showcase-start.png",
+          "sha256": "a803eec047feb9ad0d8ec131975435ed3f8640f40385225006c2de7b4955ae92"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-showcase-start.png",
+          "sha256": "6e63287726dcf41411c817c79b326f2e79e4281c653fe613a21e65f06375308e"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-showcase-start.png",
+          "sha256": "29e607094370d1c5a71429530bfbb46021dddf8e0f904c4614fd7ce51da57018"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-showcase-start.png",
+          "sha256": "f9966d614d967aa2f56a4e37d4b0e205985abf42180f61da97dc89e1a9ee1be0"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
+        "sha256": "4afcc7be7f3446d9bed5ac0ff369a93d79e0c7c753e788ab9f9c7995b2111e91"
+      }
+    },
+    {
+      "id": "openworld-player-scene",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-player-scene.webp",
+          "sha256": "e209d8f2d2cba7f5b945ce8086807c92c05912ab12a21004318924883c89e5bb"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-player-scene.png",
+          "sha256": "ca2574d05e15380627d6f8a17c9881364fb4f52beeed7880fab48ffd53dbe015"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-player-scene.png",
+          "sha256": "f99e39525a7cd4ac78396b62b1d0879e71bd890c07d8208a09c74c921fbaa2ba"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-player-scene.png",
+          "sha256": "f6f98cdb1ab964806e264fa7d42ea9cd46488c5871db05d75348f9f03565a0b6"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-player-scene.png",
+          "sha256": "546f6765865b5b3f2013f08b848bcf88e993cbd45de75856fe04c87fba9d446b"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-player-scene.png",
+          "sha256": "19d8e509e9f9361456724620e1600e2508218e91a03f0a2f2e479a143dba7667"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
+        "sha256": "4afcc7be7f3446d9bed5ac0ff369a93d79e0c7c753e788ab9f9c7995b2111e91"
+      }
+    },
+    {
+      "id": "openworld-player-map",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-player-map.webp",
+          "sha256": "b94b4ef767bbe8aa2151da53aae155eae5a5f546e5dd5558f9a1c9f0d8b995b4"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-player-map.png",
+          "sha256": "00a8203c93576e417360b1c98afdc9cbd5dbacf5c0107c5f7dd040f833c1a1dd"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-player-map.png",
+          "sha256": "7e03cc1403cd2f49c79e143e0764606f3715faafe0743bc66c9d888b7ffa4b3d"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-player-map.png",
+          "sha256": "5935e4539aea5022d85a22ac9925591075399085c90ce915e75081bd816a234c"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-player-map.png",
+          "sha256": "e3b94c9972eb6cd2e8a16a3fe6d82598765eb34c305a9fe92166e0ec66c29465"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-player-map.png",
+          "sha256": "e2c9c8e9f6b02da7fab412cdae6cb0b0c28f1919f3701beac010b020e60b24cd"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
+        "sha256": "4afcc7be7f3446d9bed5ac0ff369a93d79e0c7c753e788ab9f9c7995b2111e91"
+      }
+    },
+    {
+      "id": "openworld-player-saves",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/openworld-player-saves.webp",
+          "sha256": "6a95266b9a9d17103b9a94fe0e518314b813f0668fa1c5299711796f0c8c8d63"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/openworld-player-saves.png",
+          "sha256": "21f86fab08b10749e23db044b5e5b142dd3f4cadac8699ccc7f158c759ba415e"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/openworld-player-saves.png",
+          "sha256": "b21e85da154a0692262cce193535970228db891a05ee1e87c22fd56d84fbc118"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/openworld-player-saves.png",
+          "sha256": "8fd4a7dc3f9380a3e14a4c8da7840a1d8ded8fca1dc9703afa3df655f7415d5b"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/openworld-player-saves.png",
+          "sha256": "348835791131a8a4e9f65d667f386fc8ba9eef867c355d67f31ae9ba0f463952"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/openworld-player-saves.png",
+          "sha256": "30d788fe1d3af3058924a3f88dc41504e56db2a587840f453967949e208e65ac"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/salt-ridge-openworld-guide-media-20261216.json",
+        "sha256": "4afcc7be7f3446d9bed5ac0ff369a93d79e0c7c753e788ab9f9c7995b2111e91"
+      }
+    },
+    {
       "id": "ttrpg-library",
       "sources": [
         {

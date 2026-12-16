@@ -129,22 +129,22 @@ Normale Änderungen am Entwurf wirken sich nicht auf veröffentlichte Inhalte au
 
 Behalten Sie bei einem Ausfall des Modelldienstes den aktuellen Spielzug und die Aufgabe bei und prüfen Sie zuerst, ob das Ergebnis bereits übermittelt wurde. Eine Antwort, die nach einem Spielstandwechsel eintrifft, darf nicht als Ergebnis für den neuen Spielstand gelten. Kehren Sie zum ursprünglichen Spielstand zurück und nutzen Sie dessen ursprüngliche Wiederherstellungsoption.
 
-[![Öffnen Sie über „Zuerst Salzgrat: Die Nacht, in der der Strom versiegte ausprobieren“ die Übersicht des integrierten Werks und klicken Sie dann auf „Installieren und starten“. Alle folgenden Bilder aus Spielersicht stammen aus diesem spielfertigen Beispielwerk.](/images/tutorials/interactive/openworld-showcase-start.webp)](/images/tutorials/interactive/openworld-showcase-start.webp)
+[![Öffnen Sie über „Zuerst Salzgrat: Die Nacht, in der der Strom versiegte ausprobieren“ die Übersicht des integrierten Werks und klicken Sie dann auf „Installieren und starten“. Alle folgenden Bilder aus Spielersicht stammen aus diesem spielfertigen Beispielwerk.](/images/tutorials/de/interactive/openworld-showcase-start.png)](/images/tutorials/de/interactive/openworld-showcase-start.png)
 
 *Abb. 7: Wähle „Salzgrat: Die Nacht, in der das Wasser versiegte ausprobieren“, um die Einführung in das integrierte Werk zu öffnen. Klicke dann auf „Installieren und starten“. Alle folgenden Bilder der Spieleransicht stammen aus diesem fertigen Beispielwerk.*
 
 
-[![Tatsächliche Spieleransicht: Die veröffentlichte Version ist oben angeheftet. Links kannst du zwischen Szenen, Karten, Quests und Figuren wechseln. Lies zuerst, welche Aktionen gerade möglich sind.](/images/tutorials/interactive/openworld-player-scene.webp)](/images/tutorials/interactive/openworld-player-scene.webp)
+[![Tatsächliche Spieleransicht: Die veröffentlichte Version ist oben angeheftet. Links kannst du zwischen Szenen, Karten, Quests und Figuren wechseln. Lies zuerst, welche Aktionen gerade möglich sind.](/images/tutorials/de/interactive/openworld-player-scene.png)](/images/tutorials/de/interactive/openworld-player-scene.png)
 
 *Abbildung 8: Die tatsächliche Spieleransicht. Oben ist die veröffentlichte Version angeheftet; links wechseln Sie zwischen Szene, Karte, Aufgaben und Figuren. Lesen Sie zuerst, welche Aktionen gerade möglich sind.*
 
 
-[![Wähle „Karte“, um deinen Standort, verbundene Orte und Reiseaktionen zu sehen. Prüfe zuerst die Voraussetzungen und Kosten.](/images/tutorials/interactive/openworld-player-map.webp)](/images/tutorials/interactive/openworld-player-map.webp)
+[![Wähle „Karte“, um deinen Standort, verbundene Orte und Reiseaktionen zu sehen. Prüfe zuerst die Voraussetzungen und Kosten.](/images/tutorials/de/interactive/openworld-player-map.png)](/images/tutorials/de/interactive/openworld-player-map.png)
 
 *Abb. 9: Klicke auf „Karte“, um deinen aktuellen Standort, verbundene Orte und Reiseaktionen zu sehen. Prüfe zuerst die Voraussetzungen und Kosten.*
 
 
-[![Scrolle unter „Mehr“ nach unten zu „Spielstände, Zweige und Einstellungen“, fülle „Aktuellen Fortschritt benennen“ aus und speichere. Der Screenshot zeigt den tatsächlich gespeicherten Spielstand „Tutorial-Demo: Vor dem Aufbruch“.](/images/tutorials/interactive/openworld-player-saves.webp)](/images/tutorials/interactive/openworld-player-saves.webp)
+[![Scrolle unter „Mehr“ nach unten zu „Spielstände, Zweige und Einstellungen“, fülle „Aktuellen Fortschritt benennen“ aus und speichere. Der Screenshot zeigt den tatsächlich gespeicherten Spielstand „Tutorial-Demo: Vor dem Aufbruch“.](/images/tutorials/de/interactive/openworld-player-saves.png)](/images/tutorials/de/interactive/openworld-player-saves.png)
 
 *Abb. 10: Scrollen Sie unter „Mehr“ nach unten zu „Spielstände, Zweige und Einstellungen“, füllen Sie „Aktuellen Fortschritt benennen“ aus und speichern Sie. Der Spielstand „Tutorial-Demo: Vor dem Aufbruch“ wurde in diesem Beispiel tatsächlich gespeichert.*
 
