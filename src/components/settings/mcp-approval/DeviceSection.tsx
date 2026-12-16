@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import {
@@ -9,6 +10,9 @@ import type { ApprovalView } from './use-approval'
 export function DeviceSection({
   approval, zh, experimentEnabled, setExperimentEnabled, referenceRightsConfirmed, setReferenceRightsConfirmed,
 }: ApprovalView['device']) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   return <>
     {approval.candidate && <p className="mt-2 break-all text-sm">
       <SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: approval.candidate.runId}} /> · <code>{approval.candidate.hash}</code>
@@ -159,9 +163,9 @@ export function DeviceSection({
     {approval.referenceSource && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (zh ? <SfProjectMessage2 id="/source_d94c1ab9bb5845d0906fa358" /> : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)}</p>
       <p>{zh ? {
-        'own-work': '本人原创', authorized: '已获授权', 'public-domain': '公版 / 明确许可', research: '研究资料', unknown: '来源待确认',
+        'own-work': sfDisplayCopy.text("/source_c5a9f92c470ab2d372156fe0"), authorized: sfDisplayCopy.text("/source_e2a7b494b5790730a4145adb"), 'public-domain': sfDisplayCopy.text("/source_71a5d9b9b1df966088f81647"), research: sfDisplayCopy.text("/source_e7a8dc093f5a7e726c9e04f9"), unknown: sfDisplayCopy.text("/source_980ad8407d16e07b1fa00cb6"),
       }[approval.referenceSource.sourceKind] : approval.referenceSource.sourceKind} · {zh ? {
-        'analysis-only': '仅分析', 'creative-reference': '创作参考', 'continuation-authorized': '已获续写授权',
+        'analysis-only': sfDisplayCopy.text("/source_d9b405017f108017c83edf41"), 'creative-reference': sfDisplayCopy.text("/source_756c9966a8498e36069bf69f"), 'continuation-authorized': sfDisplayCopy.text("/source_e834c765d2ed0b17bb4b3a74"),
       }[approval.referenceSource.usageScope] : approval.referenceSource.usageScope}</p>
       {approval.referenceSource.rightsNote && <p className="whitespace-pre-wrap">{approval.referenceSource.rightsNote}</p>}
       <label className="flex items-start gap-2">

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
@@ -5,6 +6,9 @@ import { ChatExperienceSummary } from './Production'
 import { WorldPatchReview } from './World'
 
 export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpApproval; zh: boolean }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   return <>
     {approval.chatExperience && <div className="mt-2 max-h-60 space-y-1 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.chatExperience.label} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {approval.chatExperience.releaseVersion}</p>
@@ -44,7 +48,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       <p>{<SfProjectMessage id="/source_efdb5a3cd4d5216023e8bd86" />} {approval.townBuild.buildNumber}</p>
       <code className="text-xs">{approval.townBuild.previewHash}</code>
       {approval.townBuild.page && <p>{zh ? ({
-        characters: '居民与初始关系', schedule: '居民日程与事件', media: '小镇与设施', 'media-all': '素材管理',
+        characters: '居民与初始关系', schedule: '居民日程与事件', media: sfDisplayCopy.text("/source_1086271cdb8de7c231330022"), 'media-all': sfDisplayCopy.text("/source_9eedd5faf6ec5ab0a79b6966"),
       })[approval.townBuild.page] : approval.townBuild.page}</p>}
       {approval.townBuild.asset && <p>{approval.townBuild.asset.name} · {approval.townBuild.asset.mimeType} · {approval.townBuild.asset.license}</p>}
       {approval.townBuild.lanes && <p>{approval.townBuild.lanes.join(' · ')}</p>}
@@ -53,12 +57,12 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
     {approval.townPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townPlayer.title}</p>
       <p>{zh ? `第 ${approval.townPlayer.day} 天` : `Day ${approval.townPlayer.day}`} · {approval.townPlayer.slot} · #{approval.townPlayer.baseSequence}</p>
-      <p>{(zh && ({ enter: '进入小镇', move: '前往地点', act: '执行行动', wait: '等待或休息', event: '触发生活事件',
-        offline: '推进离线演化', 'major-change': '决定重大变化', history: '披露公开档案', checkpoint: '保存检查点',
+      <p>{(zh && ({ enter: sfDisplayCopy.text("/source_3742e29ca7cea7035b4cb132"), move: '前往地点', act: sfDisplayCopy.text("/source_94b70b7dc118b2482883c8dd"), wait: '等待或休息', event: '触发生活事件',
+        offline: '推进离线演化', 'major-change': '决定重大变化', history: '披露公开档案', checkpoint: sfDisplayCopy.text("/source_f045a6471e5971a886eca60d"),
         fork: '创建存档分支', send: '发送消息', integrate: '记录实际对话', 'reply-generate': '生成居民回复',
         'reply-candidate': '核对居民回复', 'reply-end': '结束回复运行', 'director-generate': '委托小镇导演',
         'director-candidate': '核对导演提议', 'director-response': '披露导演原答', 'director-end': '结束导演运行',
-        'remove-save': '删除小镇存档', media: '披露冻结媒资' } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
+        'remove-save': sfDisplayCopy.text("/source_ffc60a648e8901ea21fb2c35"), media: '披露冻结媒资' } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
         {approval.townPlayer.target && ` · ${approval.townPlayer.target}`}{approval.townPlayer.detail && ` · ${approval.townPlayer.detail}`}</p>
       {approval.townPlayer.days != null && <p>{zh ? `推进 ${approval.townPlayer.days} 个游戏日` : `Advance ${approval.townPlayer.days} in-game days`}</p>}
       {approval.townPlayer.branchCount != null && <p>{zh ? `删除存档后保留 ${approval.townPlayer.branchCount} 个独立分支` : `Keep ${approval.townPlayer.branchCount} independent branches after deleting the save`}</p>}
@@ -69,7 +73,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       <p>{approval.chatPlayer.scene} · #{approval.chatPlayer.baseSequence}</p>
       {approval.chatPlayer.historyEdit && <>
         <p>{zh ? ({ retrieval: '对话检索', edit: '历史改写', continue: '保留原文续写', option: '历史候选改选', pending: '读取改写草稿',
-          cancel: '取消', player: '写入分支中的玩家消息', generate: '生成角色改写候选并独立审查，采纳前不写入对话', adopt: '采纳这条候选及其后果',
+          cancel: sfDisplayCopy.text("/source_215e853d69bb5f2b982b1335"), player: '写入分支中的玩家消息', generate: '生成角色改写候选并独立审查，采纳前不写入对话', adopt: '采纳这条候选及其后果',
           read: '读取候选', 'resume-review': '恢复原审查' })[approval.chatPlayer.historyEdit.kind] : approval.chatPlayer.historyEdit.kind}
           {' · '}{approval.chatPlayer.historyEdit.messageId} {approval.chatPlayer.historyEdit.optionKey}</p>
         {approval.chatPlayer.historyEdit.excluded !== undefined && <p>{approval.chatPlayer.historyEdit.excluded
@@ -104,7 +108,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       </>}
       {approval.chatPlayer.visuals?.slots && <>
         <p>{zh ? `本次新增 ${approval.chatPlayer.visuals.slots.length} 个图片请求` : `${approval.chatPlayer.visuals.slots.length} new image requests`}</p>
-        {approval.chatPlayer.visuals.slots.map((slot, index) => <p key={`${slot.kind}-${index}`}>{zh ? ({ background: '背景', cg: '剧情画面', 'character-expression': '角色立绘' })[slot.kind] : slot.kind} · {slot.label}</p>)}
+        {approval.chatPlayer.visuals.slots.map((slot, index) => <p key={`${slot.kind}-${index}`}>{zh ? ({ background: '背景', cg: '剧情画面', 'character-expression': sfDisplayCopy.text("/source_82d38587d720c0a1bb0e8823") })[slot.kind] : slot.kind} · {slot.label}</p>)}
         {approval.chatPlayer.visuals.retryFailed && <p>{zh ? '允许重新请求已确认失败的图片' : 'Retry confirmed image failures'}</p>}
         {!!approval.chatPlayer.visuals.recoverable && <p>{zh ? `补齐 ${approval.chatPlayer.visuals.recoverable} 个原请求的回执` : `Finish ${approval.chatPlayer.visuals.recoverable} retained receipts`}</p>}
       </>}
@@ -155,12 +159,12 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         ? `${zh ? '剩余一次审查调用' : 'One review call remains'} · ${approval.chatPlayer.maxOutputTokens} tokens`
         : zh ? '使用已保存的审查答复' : 'Use the retained review response'}</p>}
       {approval.chatPlayer.record && <>
-        <p>{zh ? ({ memory: '记忆', relationship: '关系', commitment: '约定' })[approval.chatPlayer.record.kind] : approval.chatPlayer.record.kind}
+        <p>{zh ? ({ memory: sfDisplayCopy.text("/source_6eb2ec895fcee2a02c45206a"), relationship: '关系', commitment: '约定' })[approval.chatPlayer.record.kind] : approval.chatPlayer.record.kind}
           {' · '}{approval.chatPlayer.record.label}{approval.chatPlayer.record.participant && ` · ${approval.chatPlayer.record.participant}`}
           {approval.chatPlayer.record.count !== undefined && ` · ${approval.chatPlayer.record.count}`}</p>
         <p>{approval.chatPlayer.record.identity}</p>
-        {approval.chatPlayer.record.change && <p>{zh ? ({ accept: '采用', reject: '拒绝', disable: '停用', enable: '恢复使用', revoke: '撤回',
-          pin: '固定', unpin: '取消固定', correct: '依据原话修正' })[approval.chatPlayer.record.change] : approval.chatPlayer.record.change}</p>}
+        {approval.chatPlayer.record.change && <p>{zh ? ({ accept: sfDisplayCopy.text("/source_6f6004072ae719c784673f59"), reject: '拒绝', disable: sfDisplayCopy.text("/source_4e6fd0e28c55860b8905d8ed"), enable: sfDisplayCopy.text("/source_03544575037057b0f94150ca"), revoke: '撤回',
+          pin: '固定', unpin: sfDisplayCopy.text("/source_20590a6a7b9a6ab98794d0a3"), correct: '依据原话修正' })[approval.chatPlayer.record.change] : approval.chatPlayer.record.change}</p>}
         {approval.chatPlayer.record.text && <p>{approval.chatPlayer.record.text}</p>}
         {approval.chatPlayer.record.evidence && <p>{zh ? '摘录' : 'Excerpt'} · {approval.chatPlayer.record.evidence}</p>}
         {approval.chatPlayer.record.reason && <p>{zh ? <SfProjectMessage2 id="/source_2d7ddcf8d90eec83105323fa" /> : 'Correction reason'} · {approval.chatPlayer.record.reason}</p>}

@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import CommunitySnapshotPreview from '../../community-works/CommunitySnapshotPreview'
@@ -12,6 +13,9 @@ export function CommunitySection({
   communityRightsConfirmed, setCommunityRightsConfirmed, feedbackImages, reading, setError, setReading, app,
   feedbackFollowupConfirmed, setFeedbackFollowupConfirmed,
 }: ApprovalView['community']) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   return <>
     {approval.cloudBackupUpload && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{zh ? '将以明文把以下完整工作区 JSON 上传到 GitHub 私密 Gist。' : 'StoryForge will upload this full workspace as plaintext JSON to a secret GitHub Gist.'}</p>
@@ -117,7 +121,7 @@ export function CommunitySection({
       <p>{approval.onlineManagement.member?.displayName} · {approval.onlineManagement.member?.role}</p>
       {approval.onlineManagement.action.kind === 'invite' && <>
         <p>{approval.onlineManagement.action.role === 'spectator' ? (zh ? '观战席位' : 'Spectator seat')
-          : `${zh ? '玩家角色' : 'Player character'} · ${approval.onlineManagement.action.actorKey}`}</p>
+          : `${zh ? sfDisplayCopy.text("/source_4d9fb9f3e16c900b96f9aa86") : 'Player character'} · ${approval.onlineManagement.action.actorKey}`}</p>
         <p>{zh ? '邀请 30 分钟内可用一次。请在跑团房间内复制凭据。' : 'The invitation is single-use and expires after 30 minutes. Copy it in the tabletop room.'}</p>
       </>}
       {approval.onlineManagement.targetMember && <p>{zh ? '新主持人' : 'New GM'} · {approval.onlineManagement.targetMember.displayName} · {approval.onlineManagement.targetMember.actorKey}</p>}
