@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import CommunitySnapshotPreview from '../../community-works/CommunitySnapshotPreview'
 import { feedbackStageLabels } from '../../../lib/feedback/followup-contract'
 import { PRODUCTION_ACTIONS } from './labels'
@@ -50,7 +51,7 @@ export function CommunitySection({
       <p>{zh ? '以下内容将送交社区作品集审核。' : 'The community works collection will receive the following content for review.'}</p>
       <p>{approval.communitySubmission.account} · {approval.communitySubmission.destination}</p>
       <p>{approval.communitySubmission.publicPenName} · {approval.communitySubmission.license === 'cc-by-4.0'
-        ? 'CC BY 4.0' : zh ? '保留所有权利' : 'All rights reserved'}</p>
+        ? 'CC BY 4.0' : <SfProjectMessage id="/source_488c89ffafe9c0d775697e86" />}</p>
       <p className="break-all">SHA-256 <code>{approval.communitySubmission.sha256}</code> · {approval.communitySubmission.byteLength.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
       <CommunitySnapshotPreview snapshot={approval.communitySubmission.snapshot} />
       <label className="flex items-start gap-2">

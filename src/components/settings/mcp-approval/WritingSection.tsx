@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATE_PRODUCT_NAMES } from './labels'
 import { LongformDraftApproval, LongformConversationApproval, LongformCandidateApproval, CharacterReferenceList } from './Manuscript'
 import { NarrativeReviewDetails } from './Narrative'
@@ -155,13 +156,13 @@ export function WritingSection({
       {approval.storyArc.affected && <div>
         <p>{zh ? '将随故事线变更的原生记录' : 'Native records affected by this removal'} · {approval.storyArc.affected.length}</p>
         <ul>{approval.storyArc.affected.map(item => <li key={`${item.table}:${item.id}`}>
-          {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+          {item.action === 'delete' ? (<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />) : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
     </div>}
     {approval.nodeFlow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.nodeFlow.label}</p>
-      {approval.nodeFlow.action && <p>{zh ? '动作' : 'Action'} · {approval.nodeFlow.action}</p>}
+      {approval.nodeFlow.action && <p>{<SfProjectMessage id="/source_a49a9c5f38692f1d881fa86b" />} · {approval.nodeFlow.action}</p>}
       {approval.nodeFlow.group && <p>{zh ? '所属世界分组' : 'World group'} · {approval.nodeFlow.group}</p>}
       {!!approval.nodeFlow.models?.length && <ul>{approval.nodeFlow.models.map((entry, index) =>
         <li key={`${entry.node}:${index}`}>{entry.node} · {entry.provider} · {entry.model} · {entry.destination}</li>)}</ul>}
@@ -176,7 +177,7 @@ export function WritingSection({
       {approval.nodeFlow.affected && <div>
         <p>{zh ? '将随节点图变更的原生记录' : 'Native records affected by this removal'} · {approval.nodeFlow.affected.length}</p>
         <ul>{approval.nodeFlow.affected.map(item => <li key={`${item.table}:${item.id}`}>
-          {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+          {item.action === 'delete' ? (<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />) : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
     </div>}
@@ -186,7 +187,7 @@ export function WritingSection({
         : approval.storyTimeline.action === 'edit' ? (zh ? '保存故事年表事件修改' : 'Save story timeline edits')
           : approval.storyTimeline.action === 'remove' ? (zh ? '删除故事年表事件' : 'Remove story timeline event')
             : (zh ? '披露已保存的故事年表事件' : 'Disclose the saved story timeline event')}</p>
-      {approval.storyTimeline.chapter && <p>{zh ? '来源章节' : 'Source chapter'} · {approval.storyTimeline.chapter.title} · #{approval.storyTimeline.chapter.id}</p>}
+      {approval.storyTimeline.chapter && <p>{<SfProjectMessage id="/source_ab49a7d391a5b87136607dbe" />} · {approval.storyTimeline.chapter.title} · #{approval.storyTimeline.chapter.id}</p>}
       {approval.storyTimeline.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.before, null, 2)}</pre></div>}
       {approval.storyTimeline.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>

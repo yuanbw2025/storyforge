@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../../../lib/open-world/experience-feedback-form'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
@@ -112,7 +113,7 @@ export function ProductBlockerReview({ review, zh }: { review: McpApproval['prod
     retry: zh ? '按冻结任务输入重试' : 'Retry using the frozen task inputs',
   }
   return <div className="mt-2 max-h-64 space-y-1 overflow-auto break-words text-sm">
-    <p>Build #{buildNumber} · {taskKey ?? failureCode}</p>
+    <p><SfProjectMessage id="/source_f0c4507b08b834d956a0fbc4" params={{p0: (buildNumber), p1: (taskKey ?? failureCode)}} /></p>
     {review.decision && <pre className="whitespace-pre-wrap">{JSON.stringify(review.decision, null, 2)}</pre>}
     <p>{actions[action]}</p>
     {accounting && <div>
@@ -158,7 +159,7 @@ export function TtrpgProductionOriginalReview({ review, zh }: { review: McpAppro
     'author-draft': zh ? '向申请的客户端披露从已核费用的原回答载入的修订草稿。' : 'Disclose the editable draft loaded from the booked original response.',
   }
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {review.taskKey}{review.model && <> · {review.model}</>}</p>
+    <p><SfProjectMessage id="/source_ff748ad2a5766e287a9c4a12" params={{p0: (review.buildNumber), p1: (review.taskKey), p2: (review.model && <> · {review.model}</>)}} /></p>
     <p>Run #{review.runId} · {zh ? '尝试' : 'Attempt'} {review.attempt}</p>
     <p>{confirmation[review.kind]}</p>
     {review.requestHash && <p>{zh ? '原请求摘要' : 'Original request hash'} · <code>{review.requestHash}</code></p>}
