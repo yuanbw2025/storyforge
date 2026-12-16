@@ -845641,6 +845641,16 @@
       "Erstellt aus Commit `{revision}`",
       "Generato dal commit `{revision}`",
       "Generado a partir del commit `{revision}`"
+    ],
+    [
+      "domain:project-source",
+      "/source_ae51b03e0c6e1443fd5aaf51",
+      "> L4 工程操作说明。正式客户端的版本、附件和更新说明以 [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases) 为准。",
+      "> L4 engineering guide. [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases) lists the official client versions, downloads, and release notes.",
+      "> Guide technique L4. Consultez les versions officielles du client, les téléchargements et les notes de version dans [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases).",
+      "> Technischer Leitfaden der Stufe L4. Offizielle Clientversionen, Downloads und Versionshinweise finden Sie unter [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases).",
+      "> Guida tecnica L4. Le versioni ufficiali del client, i download e le note di rilascio sono disponibili in [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases).",
+      "> Guía técnica L4. Consulta las versiones oficiales del cliente, las descargas y sus notas de publicación en [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases)."
     ]
   ]
 }

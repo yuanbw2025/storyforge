@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer } from 'vitepress'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 import { collectRepositorySource } from './collect-source-text.mjs'
+import { parseReviews } from './check-changed-source.mjs'
 import { findHan } from './inventory.mjs'
 import { DOCUMENT_LOCALES, resolveDocumentMessage } from './project-documents.mjs'
 import { documentControls } from './project-readmes.mjs'
+import { GENERATED_AI_MANUAL, NATIVE_REFERENCE_GUIDES, referenceEditionPath } from './project-ai-manual-source.mjs'
 
-const sourceFile = 'docs/AI-FUNCTIONS-MANUAL.generated.md'
-const manifestFile = 'docs/roadmap/internationalization-ai-manual-manifest.json'
 const locales = DOCUMENT_LOCALES.slice(1)
 const sourceCatalog = 'domain:project-source'
 const parameterizedBlocks = [
@@ -54,8 +54,6 @@ const tableHeaders = new Map([
 const sha = value => createHash('sha256').update(value).digest('hex')
 /** @param {string} reason @returns {never} */
 const fail = reason => { throw Error('I18N_AI_MANUAL_' + reason) }
-/** @param {string} locale */
-const targetFile = locale => sourceFile.replace(/\.md$/, '.' + locale + '.md')
 /** @param {string} source @returns {Reference} */
 const sourceReference = source => [sourceCatalog, '/source_' + sha(source).slice(0, 24)]
 
@@ -109,8 +107,8 @@ function contextReference(entry, lines) {
   return entry.references.find(ref => ref[0] === 'domain:node-workspace' && ref[1] === key)
 }
 
-/** @param {string} source @param {TranslationTable} table @param {Occurrence[]} occurrences */
-export function buildAiManualEditions(source, table, occurrences) {
+/** @param {string} source @param {TranslationTable} table @param {Occurrence[]} occurrences @param {string} [file] */
+export function buildAiManualEditions(source, table, occurrences, file = GENERATED_AI_MANUAL.source) {
   const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   const lines = source.split('\n')
   /** @type {NativeBinding[]} */
@@ -122,7 +120,7 @@ export function buildAiManualEditions(source, table, occurrences) {
     cursor = end
     const original = source.slice(start, end)
     if (typeof textHash !== 'string' || sha(original) !== textHash) fail('SOURCE_TEXT_CHANGED:' + entry.line)
-    const structured = renderStructuredBlock(rows, original)
+    const structured = file === GENERATED_AI_MANUAL.source ? renderStructuredBlock(rows, original) : undefined
     if (structured) {
       bindings.push({ start, end, textHash, reference: structured.reference, translations: structured.translations })
       continue
@@ -144,28 +142,43 @@ export function buildAiManualEditions(source, table, occurrences) {
         offset = binding.end
       }
       chunks.push(source.slice(offset))
-      return { locale, path: targetFile(locale), text: chunks.join('') }
+      return { locale, path: referenceEditionPath(file, locale), text: chunks.join('') }
     }),
   }
 }
 
-/** @param {string} root @param {boolean} write */
-async function projectAiManual(root, write) {
+/**
+ * @param {string} root @param {TranslationTable} table
+ * @param {import('./project-ai-manual-source.mjs').ReferenceProfile} profile
+ */
+async function projectReferenceDocument(root, table, { source: sourceFile, manifest: manifestFile }) {
   const source = fs.readFileSync(path.join(root, sourceFile), 'utf8')
   const sourceHash = sha(source)
-  const table = /** @type {TranslationTable} */ (JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8')))
-  const { indexed: [file] } = collectRepositorySource({ table, includeEnglish: true,
+  const reviewed = parseReviews(JSON.parse(fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8')))
+    .filter(row => row.file === sourceFile && row.contentHash === sourceHash)
+  for (const row of reviewed) if (row.evidence.some(item => sha(fs.readFileSync(path.join(root, item.path))) !== item.sha256)) fail('REVIEW_WITNESS_CHANGED:' + sourceFile)
+  const reviews = new Map([[sourceFile, reviewed]])
+  const { indexed: [file] } = collectRepositorySource({ table, reviews, includeEnglish: true,
     files: [{ path: sourceFile, area: 'engineering-documents', status: 'text-scanned', sha256: sourceHash, han: findHan(source) }], readFile: () => source })
   if (!file || file.parseErrors || file.uncollectedHanSpans?.length || !file.occurrences?.length) fail('SOURCE_NOT_COLLECTED')
-  const { bindings, editions } = buildAiManualEditions(source, table, file.occurrences)
+  const { bindings, editions } = buildAiManualEditions(source, table, file.occurrences, sourceFile)
   const md = await createMarkdownRenderer(path.join(root, 'website-docs'))
   /** @param {string} value */
   const controls = value => {
     const { links, code, fences, tokens } = documentControls(md, value)
-    return JSON.stringify({ links, code, fences, headings: tokens.filter(token => token.type === 'heading_open').map(token => token.tag) })
+    return JSON.stringify({ links, code: [...code].sort(), fences, headings: tokens.filter(token => token.type === 'heading_open').map(token => token.tag) })
   }
   const originalControls = controls(source)
   for (const edition of editions) if (controls(edition.text) !== originalControls) fail('CODE_OR_MARKUP_CHANGED:' + edition.locale)
+  // Code labels can move for native word order inside a translated paragraph.
+  // Require the byte-identical literals to remain in that same paragraph.
+  if (sourceFile !== GENERATED_AI_MANUAL.source) {
+    for (const binding of bindings) {
+      const original = documentControls(md, source.slice(binding.start, binding.end))
+      const exact = JSON.stringify([...original.code].sort())
+      for (const text of binding.translations) if (JSON.stringify(documentControls(md, text).code.sort()) !== exact) fail('PARAGRAPH_LITERAL_CHANGED:' + sourceFile)
+    }
+  }
   const manifest = {
     schema: 'storyforge.i18n.ai-manual.v1',
     source: { path: sourceFile, sha256: sourceHash },
@@ -173,15 +186,39 @@ async function projectAiManual(root, write) {
     targets: editions.map(edition => ({ locale: edition.locale, path: edition.path, sha256: sha(edition.text) })),
     bindings: bindings.map(({ start, end, textHash, reference }) => ({ start, end, textHash, reference })),
   }
-  for (const entry of [...editions, { path: manifestFile, text: JSON.stringify(manifest, null, 2) + '\n' }]) {
-    const target = path.join(root, entry.path)
-    if (write) fs.writeFileSync(target, entry.text)
-    else if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== entry.text) fail('OUTPUT_STALE:' + entry.path)
-  }
-  return { origins: bindings.length, editions: editions.length }
+  return { sourceFile, sourceHash, origins: bindings.length, editions: editions.length, manifestFile,
+    outputs: [...editions, { path: manifestFile, text: JSON.stringify(manifest, null, 2) + '\n' }] }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.length !== 3 || !['--write', '--check'].includes(process.argv[2])) fail('MODE')
-  console.log(JSON.stringify(await projectAiManual(path.resolve(import.meta.dirname, '../..'), process.argv[2] === '--write')))
+  const [mode, includeGuides, extra] = process.argv.slice(2)
+  if (!['--write', '--check'].includes(mode) || extra !== undefined || (includeGuides !== undefined && includeGuides !== '--include-guides')) fail('MODE')
+  const root = path.resolve(import.meta.dirname, '../..')
+  const master = path.join(root, 'i18n/translations.json')
+  const tableBytes = fs.readFileSync(master)
+  const table = /** @type {TranslationTable} */ (JSON.parse(tableBytes.toString('utf8')))
+  const profiles = includeGuides ? [GENERATED_AI_MANUAL, ...NATIVE_REFERENCE_GUIDES] : [GENERATED_AI_MANUAL]
+  /** @type {Awaited<ReturnType<typeof projectReferenceDocument>>[]} */
+  const plans = []
+  for (const profile of profiles) plans.push(await projectReferenceDocument(root, table, profile))
+  if (sha(fs.readFileSync(master)) !== sha(tableBytes)) fail('MASTER_CHANGED_DURING_GENERATION')
+  for (const plan of plans) if (sha(fs.readFileSync(path.join(root, plan.sourceFile))) !== plan.sourceHash) fail('SOURCE_CHANGED_DURING_GENERATION')
+  if (mode === '--write') {
+    for (const plan of plans) {
+      const previousPath = path.join(root, plan.manifestFile)
+      /** @type {import('./project-ai-manual-source.mjs').ManualManifest | undefined} */
+      const previous = fs.existsSync(previousPath) ? JSON.parse(fs.readFileSync(previousPath, 'utf8')) : undefined
+      for (const entry of plan.outputs.filter(item => item.path !== plan.manifestFile)) {
+        const target = path.join(root, entry.path)
+        const digest = previous?.targets.find(item => item.path === entry.path)?.sha256
+        if (fs.existsSync(target) && (!fs.lstatSync(target).isFile() || ![digest, sha(entry.text)].includes(sha(fs.readFileSync(target))))) fail('EDITED_EDITION:' + entry.path)
+      }
+    }
+  }
+  for (const plan of plans) for (const entry of plan.outputs) {
+    const target = path.join(root, entry.path)
+    if (mode === '--write') fs.writeFileSync(target, entry.text)
+    else if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== entry.text) fail('OUTPUT_STALE:' + entry.path)
+  }
+  console.log(JSON.stringify(plans.map(({ sourceFile, origins, editions }) => ({ sourceFile, origins, editions }))))
 }

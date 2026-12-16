@@ -4,7 +4,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { createHash } from 'node:crypto'
 import { buildAiManualEditions } from './project-ai-manual.mjs'
-import { isAiManualEdition, reconcileAiManualSource } from './project-ai-manual-source.mjs'
+import { GENERATED_AI_MANUAL, NATIVE_REFERENCE_GUIDES, isNativeReferenceEdition, reconcileNativeReferenceSources } from './project-ai-manual-source.mjs'
 import { DOCUMENT_LOCALES } from './project-documents.mjs'
 
 /** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
@@ -34,19 +34,20 @@ test('generated count blocks require complete translations but retain the actual
 })
 
 test('the real six-language manual binds every source position and rejects a stale indexed target before mutation', () => {
-  const manifest = 'docs/roadmap/internationalization-ai-manual-manifest.json'
-  /** @type {ManualManifest} */
-  const plan = JSON.parse(fs.readFileSync(path.join(root, manifest), 'utf8'))
-  /** @type {NonNullable<IndexedManualFile['occurrences']>} */
-  const occurrences = plan.bindings.map(item => ({ start: item.start, end: item.end, textHash: item.textHash,
-    binding: 'requires-owner-review', references: [] }))
-  const files = [{ ...plan.source, occurrences }, ...plan.targets]
-  assert.ok(plan.targets.every(file => isAiManualEdition(file.path)))
-  assert.ok(!isAiManualEdition('docs/other.generated.en.md'))
-  assert.throws(() => reconcileAiManualSource(root, [files[0], { ...files[1], sha256: sha('changed') }, ...files.slice(2)]), /WITNESS_CHANGED/)
+  /** @type {IndexedManualFile[]} */
+  const files = [GENERATED_AI_MANUAL, ...NATIVE_REFERENCE_GUIDES].flatMap(({ manifest }) => {
+    /** @type {ManualManifest} */
+    const plan = JSON.parse(fs.readFileSync(path.join(root, manifest), 'utf8'))
+    assert.ok(plan.targets.every(file => isNativeReferenceEdition(file.path)))
+    return [{ ...plan.source, occurrences: plan.bindings.map(item => ({ start: item.start, end: item.end, textHash: item.textHash,
+      binding: 'requires-owner-review', references: [] })) }, ...plan.targets]
+  })
+  const occurrences = files.flatMap(file => file.occurrences ?? [])
+  assert.ok(!isNativeReferenceEdition('docs/other.generated.en.md'))
+  assert.throws(() => reconcileNativeReferenceSources(root, [...files.slice(0, -1), { ...files[files.length - 1], sha256: sha('changed') }]), /WITNESS_CHANGED/)
   assert.ok(occurrences.every(item => item.binding === 'requires-owner-review'))
-  const result = reconcileAiManualSource(root, files)
-  assert.equal(result.editions, 5)
-  assert.equal(result.bindings, plan.bindings.length)
+  const results = reconcileNativeReferenceSources(root, files)
+  assert.deepEqual(results.map(result => result.editions), [5, 5, 5])
+  assert.equal(results.reduce((total, result) => total + result.bindings, 0), occurrences.length)
   assert.ok(occurrences.every(item => item.binding === 'bound-document-projection' && item.references?.length === 1))
 })
