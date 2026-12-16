@@ -1,4 +1,5 @@
 import { useProjectCopy } from '../../../i18n/project-copy-react'
+import { ProjectCopyError } from '../../../i18n/project-copy-value'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from '../../../i18n'
@@ -20,7 +21,7 @@ export type ApprovalProps = { approval: McpApproval; app: McpApplication; onRevi
 // Consent and transient inputs stay local to this operation. Only pass each section its own fields.
 export function useApproval({ approval, app, onReview }: ApprovalProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<string | ProjectCopyError>('')
   const [reading, setReading] = useState(false)
   const [pastedSource, setPastedSource] = useState('')
   const [tableAudio, setTableAudio] = useState<import('../../../lib/storyforge-mcp/ttrpg-audio').AudioConsent>({})
@@ -246,7 +247,8 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
     },
     actions: {
       productionReview, visualInspectionConfirmed, setVisualInspectionConfirmed, zh, otherCharacterWorkReferences,
-      characterReferencesConfirmed, setCharacterReferencesConfirmed, reading, approval, error, withdraw, dialog,
+      characterReferencesConfirmed, setCharacterReferencesConfirmed, reading, approval,
+      error: typeof error === 'string' ? error : error.formatNative(lang), withdraw, dialog,
       onReview, navigate, filePicker, tableAudio, importingBackupFolder, backupFolder, selectedBackups,
       choosingReferenceSource, referenceRightsConfirmed, communityRightsConfirmed, feedbackImages,
       feedbackFollowupConfirmed, choosingFolder, restoringFolder, experimentEnabled, chatPictures,
