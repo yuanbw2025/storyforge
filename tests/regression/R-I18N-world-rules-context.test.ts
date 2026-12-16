@@ -132,7 +132,7 @@ it.each(SUPPORTED_LOCALES)('%s: actual registered readers/assembly fix their lan
   expect(assembled.text).toContain('Selected primary'); expect(assembled.text).toContain('Another group'); expect(assembled.text).toContain('Original passage')
   expect(assembled.segments.map(segment => segment.label).sort()).toEqual([t('labelWorldGroups'), t('labelWorldRules')].sort())
   for (const secret of ['FOREIGN_GROUP', 'FOREIGN_PROFILE', 'UNSELECTED_PROFILE', 'UNSELECTED_EVENT', 'UNSELECTED_KEYWORD']) expect(assembled.text).not.toContain(secret)
-  if (locale !== 'zh-CN') expect(assembled.text.replaceAll(selected.globalNote!, '')).not.toMatch(/\p{Script=Han}/u)
+  if (locale !== 'zh-CN') expect(assembled.text.split(selected.globalNote!).join('')).not.toMatch(/\p{Script=Han}/u)
   expect(assembled.sourceEvidence?.map(row => row.key)).toEqual(['worldGroups', 'worldRules']); expect(await exportHash(f.scope.projectId)).toBe(before)
   for (const key of ['worldGroups', 'worldRules'] as const) {
     const input = { locale, projectId: f.scope.projectId, scope: f.scope, worldGroupId: groupId }, pending = source(key).read(input)

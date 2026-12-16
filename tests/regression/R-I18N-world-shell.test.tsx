@@ -58,7 +58,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves every canonical navigation identity, or
 it('rejects stale navigation source metadata instead of silently missing a new translation', () => { const old = WORLD_PAGES[0].label; try { WORLD_PAGES[0].label = 'Changed source'; expect(() => assertWorldNavigationSources()).toThrow('I18N_WORLD_NAV_SOURCE_STALE') } finally { WORLD_PAGES[0].label = old } })
 it.each(SUPPORTED_LOCALES)('%s translates actual draft domain metadata without mutating the semantic projection', async l => {
  const f = await fixture(), p = await loadWorldProjection(f.project), original = structuredClone(p)
- for (const d of Object.values(p.domains)) expect(worldDomainLabel(l, d)).toBe(t(l, `domain_${d.key.replaceAll('-', '_')}` as keyof typeof WORLD_ENGINE_CATALOGS['zh-CN']))
+ for (const d of Object.values(p.domains)) expect(worldDomainLabel(l, d)).toBe(t(l, `domain_${d.key.split('-').join('_')}` as keyof typeof WORLD_ENGINE_CATALOGS['zh-CN']))
  expect(p).toEqual(original); expect(Object.keys(p.domains)).toHaveLength(10)
  await locale(l); const node = await mount(<Summary project={f.project}/>); await until(() => expect(node.querySelectorAll('dt')).toHaveLength(10))
  expect(node.textContent).toContain(t(l, 'summaryCounts', { count: 0, active: 0, total: p.domains.foundation.tableCount }))

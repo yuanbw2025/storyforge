@@ -8,7 +8,7 @@ const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es'], id = 'SF.TEST.BUILTIN',
 const file = 'src/lib/ai/prompt-seeds-core.ts', sha = /** @param {string | Buffer} value */ value => createHash('sha256').update(value).digest('hex')
 function fixture() {
   /** @type {import('../../src/lib/ai/prompt-seed-type.js').PromptSeed} */
-  const seed = { assetId: id, scope: 'system', moduleKey: 'novel', name: '内置模板', description: '项目说明',
+  const seed = { assetId: id, scope: 'system', moduleKey: 'story.generate', name: '内置模板', description: '项目说明',
     systemPrompt: '遵循固定规范', userPromptTemplate: '根据 {{content}} 创作', promptType: 'creative',
     variables: ['content'], isActive: true }
   /** @type {import('../../src/lib/types/prompt.js').PromptParameter} */
@@ -24,7 +24,7 @@ function fixture() {
 const CORE_PROMPT_BASE_SEEDS = ${JSON.stringify([seed])};
 export const CORE_PROMPT_SEEDS = CORE_PROMPT_BASE_SEEDS.map(withPreparationContentMethods);
 const unrelated = "内置模板";`]]), templates: [{ seed, hash }], table: { rows }, cells,
-    catalog: { version: 1, entries: { [id]: { sourceHash: hash, moduleKey: 'novel' } } },
+    catalog: { version: 1, entries: { [id]: { sourceHash: hash, moduleKey: seed.moduleKey } } },
     resources: Object.fromEntries(locales.slice(1).map((locale, i) => [locale, { version: 1, locale,
       entries: { [id]: { sourceHash: hash, template: structuredClone(cells[i + 1]) } } }])) }
 }

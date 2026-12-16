@@ -51,7 +51,7 @@ function checkNative(element: HTMLElement, locale: string, originalAttributeValu
     let value = ['aria-label', 'title', 'placeholder'].map(key => node.getAttribute(key) ?? '').join('\n')
     // Every supplied author attribute value is independently checked at its
     // actual control below; no whole-container content is exempted.
-    for (const original of originalAttributeValues) value = value.replaceAll(original, '')
+    for (const original of originalAttributeValues) value = value.split(original).join('')
     expect(value).not.toMatch(/\p{Script=Han}/u)
   }
 }

@@ -125,7 +125,9 @@ describe('LFQ9 · 可组合的范围修订节点', () => {
     const receipt = await applyMcpNodeCandidateChange(owner, auth, decision, operationId, approvalHash)
     expect(receipt).toMatchObject({ state: 'cancelled', result: { action: 'reject', chapterDecision: { chapterId: f.chapterId,
       runId: nativeBefore?.runId, decision: 'reject' } } })
-    expect((await getMcpNodeCandidate(owner, { ...ref, expectedRevision: receipt.result.expectedRevision })).summary.status).toBe('rejected')
+    const result = receipt.result
+    if (!('expectedRevision' in result) || typeof result.expectedRevision !== 'string') throw Error('Missing the committed rejection revision')
+    expect((await getMcpNodeCandidate(owner, { ...ref, expectedRevision: result.expectedRevision })).summary.status).toBe('rejected')
     expect((await readLatestQualityRevisionV1({ scope: f.scope, chapterId: f.chapterId }))?.state).toBe('cancelled')
     expect(await recoverMcpNodeCandidateChange(owner, operationId)).toEqual(receipt)
     expect((await db.chapters.get(f.chapterId))?.content).toBe(f.content)

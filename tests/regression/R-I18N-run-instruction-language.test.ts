@@ -33,7 +33,7 @@ it.each(gold.rows)('$kind: absent language keeps independently captured complete
   expect(actual.contract).toEqual(row.accepted); expect(actual.contractHash).toBe(row.contractHash)
   expect(canonicalStringify(actual.contract)).toBe(row.canonical)
   expect(createHash('sha256').update(row.canonical).digest('hex')).toBe(row.canonicalSHA256)
-  expect(Object.hasOwn(actual.contract.executionBindings![0], 'instructionLocale')).toBe(false)
+  expect(Object.prototype.hasOwnProperty.call(actual.contract.executionBindings![0], 'instructionLocale')).toBe(false)
   await changeLanguage('fr')
   expect(await acceptAgentRunContractV1(row.input)).toEqual(actual)
   expect(JSON.stringify(row.input)).toBe(before)

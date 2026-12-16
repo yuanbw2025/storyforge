@@ -19,8 +19,10 @@ async function fixture(){
   return {brief,source,key}
 }
 function withSources(brief:Awaited<ReturnType<typeof fixture>>['brief'],sources:AvgVisualRawReuseSourceV4[]){
-  const next={...brief,avgVisualPlanning:{...brief.avgVisualPlanning!,rawReuse:sources},
-    capabilityRequirements:brief.capabilityRequirements.map(c=>c.mediaClass==='image'?{...c,required:sources.length<brief.avgVisualPlanning!.scope.templates.length}:c)}
+  const planning = brief.avgVisualPlanning
+  if (planning?.version !== 4) throw Error('Expected the frozen AVG V4 planning fixture')
+  const next={...brief,avgVisualPlanning:{...planning,rawReuse:sources},
+    capabilityRequirements:brief.capabilityRequirements.map(c=>c.mediaClass==='image'?{...c,required:sources.length<planning.scope.templates.length}:c)}
   next.productionBudget=avgVisualPlanningBudgetV4(next)
   next.capabilityRequirements=next.capabilityRequirements.map(c=>({...c,maximumTotalCost:next.productionBudget.maximumCostUsd}))
   next.completionContract={...next.completionContract,requiredGateIds:avgVisualPlanningGateIdsV4(next)}
@@ -29,15 +31,18 @@ function withSources(brief:Awaited<ReturnType<typeof fixture>>['brief'],sources:
 describe('AVG V4 frozen raw reuse topology is actual zero-call policy',()=>{
   it('freezes one local image revalidation instead of charging or binding that provider task',async()=>{
     const {brief,source,key}=await fixture(),next=parseProductProductionBriefV3(withSources(brief,[source]))
+    const planning = next.avgVisualPlanning
+    if (planning?.version !== 4) throw Error('Expected the parsed AVG V4 planning fixture')
     expect(next.productionBudget.maximumMediaCalls).toBe(0)
     expect(next.capabilityRequirements.find(c=>c.mediaClass==='image')!.required).toBe(false)
-    const briefHash=await hashProductProductionValueV2(next),plan=buildAvgVisualPlanningPlanV4({brief:{...next,avgVisualPlanning:next.avgVisualPlanning!},briefHash,buildNumber:2,controlEpoch:0})
+    const checkedBrief = { ...next, avgVisualPlanning: planning }
+    const briefHash=await hashProductProductionValueV2(next),plan=buildAvgVisualPlanningPlanV4({brief:checkedBrief,briefHash,buildNumber:2,controlEpoch:0})
     const task=plan.tasks.find(t=>t.taskKey===`avg.media.generate.${key}`)!
     expect(task).toMatchObject({kind:'avg-media-image-reuse',executionMode:'deterministic',skillId:null,contextProfile:'avg-visual-planning-v4',
       capabilityRequirementKeys:[],maxAttempts:1,reuse:null,budgetReservation:{modelCalls:0,mediaCalls:0,maximumCostUsd:0}})
     expect(plan.tasks.some(t=>t.executionMode==='media-provider')).toBe(false)
     expect(parseProductProductionPlanV3(plan,next,briefHash)).toEqual(plan)
-    expect(()=>buildAvgVisualPlanningPlanV4({brief:{...next,avgVisualPlanning:next.avgVisualPlanning!},briefHash,buildNumber:1,controlEpoch:0})).toThrow()
+    expect(()=>buildAvgVisualPlanningPlanV4({brief:checkedBrief,briefHash,buildNumber:1,controlEpoch:0})).toThrow()
   })
   it('keeps old no-reuse Brief and Plan bytes and required image policy unchanged',async()=>{
     const {brief}=await fixture(),bytes=canonicalProductProductionJsonV2(brief)

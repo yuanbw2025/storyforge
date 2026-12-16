@@ -46,7 +46,7 @@ it.each(SUPPORTED_LOCALES)('%s renders nested error identities without translati
     expect(native).toBeInstanceOf(StateFieldsParseError); expect(native.name).toBe(original.name)
     expect(native.identity).toEqual(original.identity); expect(Object.isFrozen(native.identity)).toBe(true)
     expect(native.message).toBe(stateFieldsFailureText(locale, original))
-    if (locale !== 'zh-CN') expect(native.message.replaceAll('作者 {name} <tag> 😀', '')).not.toMatch(/\p{Script=Han}/u)
+    if (locale !== 'zh-CN') expect(native.message.split('作者 {name} <tag> 😀').join('')).not.toMatch(/\p{Script=Han}/u)
     expect(stateFieldsFailureText('zh-CN', native)).toBe(row.message)
     expect(native.message).not.toContain('private-key'); expect(native.message).not.toContain('private-value')
     if (row.mode === 'named') expect(native.message).toContain('作者 {name} <tag> 😀')
@@ -88,7 +88,7 @@ it.each(SUPPORTED_LOCALES)('%s preserves corrupt storage and refuses ordinary, p
     const error = await call().catch(cause => cause)
     expect(error).toBeInstanceOf(StateFieldsParseError)
     expect(error.message).toBe(stateFieldsFailureText(locale, error))
-    if (locale !== 'zh-CN') expect(error.message.replaceAll('作者 {name} <tag> 😀', '')).not.toMatch(/\p{Script=Han}/u)
+    if (locale !== 'zh-CN') expect(error.message.split('作者 {name} <tag> 😀').join('')).not.toMatch(/\p{Script=Han}/u)
     expect(error.message).not.toContain('private-key')
   }
   expect((await db.stateCards.get(id))!.fields).toBe(fields)
