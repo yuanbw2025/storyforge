@@ -6,6 +6,7 @@ import { operationInput, rt } from './open-ttrpg-branch-recovery'
 import { closeTtrpgOpenStageV1, recordTtrpgOpenHumanNarrationV1 } from '../../src/lib/ttrpg/runtime-commands'
 import { resumeTtrpgOpenChecksV1 } from '../../src/lib/ttrpg/open-checks-coordinator'
 import { resumeTtrpgOpenPlayV1 } from '../../src/lib/ttrpg/open-play-coordinator'
+import { isTtrpgRuntimeContentV2 } from '../../src/lib/ttrpg/content-version'
 import { finishTtrpgOpenTableWindowV1 } from '../../src/lib/ttrpg/open-table-service'
 
 export async function setupClosedStageOpeningV1(released = false) {
@@ -18,7 +19,8 @@ export async function setupClosedStageOpeningV1(released = false) {
   await finishTtrpgOpenTableWindowV1({ scope: f.f.scope, sessionId: f.command.sessionId, viewerKey: f.command.viewerKey })
   const state = await readProductRuntimeState(f.command.sessionId)
   const session = (await db.productRuntimeSessions.get(f.command.sessionId))!
-  const content = f.f.runtimePackage.ttrpg!
+  const content = f.f.runtimePackage.ttrpg
+  if (!content || !isTtrpgRuntimeContentV2(content)) throw new Error('Expected open tabletop protocol v2 in the stage-opening fixture')
   const templateKeys = [rt(state).openRun!.situations.active[0].templateKey]
   return { f, input: { state, content, runtimeSourceHash: session.runtimeSourceHash, viewerKey: f.command.viewerKey, commandId: 'next-stage.explicit', templateKeys } }
 }

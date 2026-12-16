@@ -75,7 +75,8 @@ describe('R-TTRPGOPEN6 explicit next-stage preparation', { timeout: 30000 }, () 
     await openTtrpgNextStageV1({ ...await openEnvelopeV1(f.command.sessionId, input.commandId), viewerKey: input.viewerKey,
       templateKeys: input.templateKeys, expectedPlanHash: plan.planHash })
     const backup = await exportProjectJSON(f.f.scope.projectId)
-    const event = backup.productRuntimeEvents.find((e: { type: string }) => e.type === 'ttrpg.open.stage.opened')
+    const event = backup.productRuntimeEvents.find(e => e.type === 'ttrpg.open.stage.opened')
+    if (!event) throw new Error('Expected the stage-opening event in the exported backup')
     const payload = JSON.parse(event._portablePayloadJson ?? event.payloadJson)
     payload.receipt.plan.humanChecks[0].evaluationHash = 'c'.repeat(64)
     const { planHash: _, ...body } = payload.receipt.plan
