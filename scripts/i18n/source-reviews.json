@@ -26546,6 +26546,48 @@
           "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
         }
       ]
+    },
+    {
+      "file": "src/lib/agent/field-generation-request-mode.ts",
+      "contentHash": "e041511f65103ef163247a0cc5526b7190a0a4652eb8ae08eca89f4e353cd1c3",
+      "literalHash": "56840e87b6717a402b432bf88d2a8ded9308599f7b1d805524c8ca1c4e5deb61",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese edit commands share the same generation mode parser and cases as the stable mode header and the five other supported author languages.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-core-presentation.test.ts",
+          "sha256": "fc81a9f4cf352427086dee75d42542b348ef62a529a3dbc0e1d986ad99beff54"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/field-generation-request-mode.ts",
+      "contentHash": "e041511f65103ef163247a0cc5526b7190a0a4652eb8ae08eca89f4e353cd1c3",
+      "literalHash": "497339f2591a1b163f1eb79b2cf1eab4e462c81782c32146e592e5ba2937ed5c",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese edit commands share the same generation mode parser and cases as the stable mode header and the five other supported author languages.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-core-presentation.test.ts",
+          "sha256": "fc81a9f4cf352427086dee75d42542b348ef62a529a3dbc0e1d986ad99beff54"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/field-generation-request-mode.ts",
+      "contentHash": "e041511f65103ef163247a0cc5526b7190a0a4652eb8ae08eca89f4e353cd1c3",
+      "literalHash": "a2243fe657a7780fffa24ee6a50e7ae17a0ba47c8afa14820cf0f6d83654f17f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese edit commands share the same generation mode parser and cases as the stable mode header and the five other supported author languages.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-core-presentation.test.ts",
+          "sha256": "fc81a9f4cf352427086dee75d42542b348ef62a529a3dbc0e1d986ad99beff54"
+        }
+      ]
     }
   ]
 }
