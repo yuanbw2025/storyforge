@@ -11,14 +11,25 @@ import { projectKitLocales } from './kit-localization.mjs'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const check = process.argv.includes('--check')
 const source = 'tools/plugin-sdk/authoring'
+/** @type {Map<string, Buffer>} */
 const files = new Map()
+/** @type {Record<string, {source: string, sha256: string}>} */
 const sources = {}
+/** @param {Buffer} bytes */
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
+/** @param {ReadonlyMap<string, Buffer>} input @param {string} name */
+function requiredFile(input, name) {
+  const bytes = input.get(name)
+  if (!bytes) throw new Error('KIT_REQUIRED_FILE_MISSING:' + name)
+  return bytes
+}
+/** @param {string} target @param {string} filename */
 async function add(target, filename) {
   const bytes = await fs.readFile(path.join(root, filename))
   files.set(target, bytes)
   sources[target] = { source: filename, sha256: digest(bytes) }
 }
+/** @param {string} prefix @param {string} folder */
 async function tree(prefix, folder) {
   for (const item of (await fs.readdir(path.join(root, folder), { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
     if (item.isSymbolicLink()) throw new Error(`Unexpected link: ${folder}/${item.name}`)
@@ -37,7 +48,7 @@ await tree('examples', 'examples/plugins')
 await tree('guides', 'website-docs/workshop')
 for (const locale of ['en','fr','de','it','es']) await tree('guides/'+locale, 'website-docs/'+locale+'/workshop')
 const hostTypes = await fs.readFile(path.join(root, 'src/lib/extensions/types.ts'))
-if (!hostTypes.equals(files.get('references/index.d.ts'))) throw new Error('Public SDK types drifted; run npm run plugins:build-examples first')
+if (!hostTypes.equals(requiredFile(files, 'references/index.d.ts'))) throw new Error('Public SDK types drifted; run npm run plugins:build-examples first')
 const sdk = JSON.parse(await fs.readFile(path.join(root, 'tools/plugin-sdk/package.json'), 'utf8'))
 const metadata = {
   format: 1, api: 1, sdk: sdk.version, status: 'development-preview',
@@ -51,7 +62,10 @@ const metadata = {
   sources,
 }
 let nativeEditions
-try { nativeEditions = await projectKitLocales(root, files, sources) } catch (error) { if (error.issues) console.error(JSON.stringify(error.issues)); throw error }
+try { nativeEditions = await projectKitLocales(root, files, sources) } catch (error) {
+  if (error instanceof Error && 'issues' in error && error.issues) console.error(JSON.stringify(error.issues))
+  throw error
+}
 const metadataBytes = Buffer.from(JSON.stringify(metadata, null, 2) + '\n')
 files.set('developer-kit.json', metadataBytes)
 const zip = new JSZip()
@@ -60,7 +74,7 @@ for (const [name, bytes] of [...files].sort(([a], [b]) => a.localeCompare(b, 'en
   zip.file(`storyforge-plugin-author/${name}`, bytes, { date, createFolders: false })
 }
 const archive = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE', compressionOptions: { level: 6 } })
-const outputs = { 'storyforge-plugin-author.zip': archive, 'developer-prompt.txt': files.get('developer-prompt.txt'), 'developer-kit.json': metadataBytes }
+const outputs = { 'storyforge-plugin-author.zip': archive, 'developer-prompt.txt': requiredFile(files, 'developer-prompt.txt'), 'developer-kit.json': metadataBytes }
 for (const folder of ['public/workshop', 'website-docs/public/downloads/workshop']) {
   if (!check) await fs.mkdir(path.join(root, folder), { recursive: true })
   for (const [name, bytes] of Object.entries(outputs)) {
@@ -83,16 +97,17 @@ console.log(`Developer kit ${check ? 'verified' : 'built'}: ${files.size} files,
 const projectorSha256 = digest(await fs.readFile(path.join(root, 'tools/plugin-sdk/kit-localization.mjs')))
 for (const edition of nativeEditions) {
   const editionFiles = new Map(edition.files)
-  const editionSources = Object.fromEntries([...editionFiles].map(([name, bytes]) => [name, {
-    ...sources[name], ...edition.sources[name], sha256: digest(bytes),
-  }]))
+  const editionSources = Object.fromEntries([...editionFiles].map(([name, bytes]) => {
+    const projection = edition.sources[name]
+    return [name, { ...sources[name], ...(projection && typeof projection === 'object' ? projection : {}), sha256: digest(bytes) }]
+  }))
   const editionMetadata = Buffer.from(JSON.stringify({...metadata, locale:edition.locale,
     translationProjection:{projectorSha256,resourceHash:edition.resourceHash},sources:editionSources},null,2)+'\n')
   editionFiles.set('developer-kit.json', editionMetadata)
   const nativeZip = new JSZip()
   for (const [name, bytes] of [...editionFiles].sort(([a],[b])=>a.localeCompare(b,'en'))) nativeZip.file('storyforge-plugin-author/'+name,bytes,{date,createFolders:false})
   const nativeArchive=await nativeZip.generateAsync({type:'nodebuffer',compression:'DEFLATE',compressionOptions:{level:6}})
-  const nativeOutputs={'storyforge-plugin-author.zip':nativeArchive,'developer-prompt.txt':editionFiles.get('developer-prompt.txt'),'developer-kit.json':editionMetadata}
+  const nativeOutputs={'storyforge-plugin-author.zip':nativeArchive,'developer-prompt.txt':requiredFile(editionFiles, 'developer-prompt.txt'),'developer-kit.json':editionMetadata}
   for(const folder of ['public/workshop','website-docs/public/downloads/workshop']) {
     const directory=path.join(root,folder,edition.locale)
     if(!check)await fs.mkdir(directory,{recursive:true})
