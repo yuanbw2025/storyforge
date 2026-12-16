@@ -1,5 +1,5 @@
-import type { LangCode } from './catalog'
-import type { ProjectCopyFragment } from './project-copy-value'
+import type { LangCode } from './catalog.js'
+import type { ProjectCopyFragment } from './project-copy-value.js'
 
 /** Preserve DOMException/AbortError behavior while the UI keeps a text key. */
 export class ProjectCopyAbortError extends DOMException {
