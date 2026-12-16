@@ -4,7 +4,7 @@
     "path": "src/lib/open-world/creator-artifact-governance.ts",
     "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
   },
-  "generatorHash": "5caadd64873e77a0c6c6cb477a6167be0a72d3690b04f1a7d95dab8442551770",
+  "generatorHash": "d4cd6d06a3e10fc0924ed183969af8235e7f8c41f35e408d19e0a4b2173d20f2",
   "runtime": {
     "path": "src/i18n/creator-artifact-captions.generated.ts",
     "sha256": "10424c81890b559253dbaaeda31be565c3bc728c14d68ec6e3e17c106366191d"

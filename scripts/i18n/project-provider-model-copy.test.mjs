@@ -7,8 +7,10 @@ import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import { providerModelCopyPlan, providerModelCopyModule, projectProviderModelCopy, PROVIDER_MODEL_COPY_CONSUMERS } from './project-provider-model-copy.mjs'
 
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
 const file = 'src/lib/types/ai.ts'
 const source = 'export const PROVIDER_MODELS = { demo: [{value:"same-id",label:"标签一",desc:"说明一"},{value:"same-id",label:"标签二",desc:"说明二"}] };'
+/** @param {string} text @returns {TranslationTable} */
 function tableFor(text) {
   const collected = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
     files: [{ path: file, area: 'application', status: 'text-scanned', han: findHan(text) }], readFile: () => text })
@@ -31,12 +33,14 @@ test('ordered duplicate IDs retain separate exact source fields and compile to s
 test('missing columns, changed copy, dynamic fields, spreads and unknown properties cannot be emitted', () => {
   const original = tableFor(source), missing = structuredClone(original)
   missing.rows[0][4] = null
-  for (const [text, table] of [
+  /** @type {[string, TranslationTable][]} */
+  const cases = [
     [source, missing], [source.replace('说明一', '未归表的新说明'), original],
     [source.replace('label:"标签一"', 'label:compute()'), original],
     [source.replace('value:"same-id",label:"标签一"', '...external,value:"same-id",label:"标签一"'), original],
     [source.replace('desc:"说明一"', 'desc:"说明一",extra:"字段"'), original],
-  ]) assert.throws(() => providerModelCopyPlan(text, table))
+  ]
+  for (const [text, table] of cases) assert.throws(() => providerModelCopyPlan(text, table))
 })
 
 test('proper product names are retained only at their reviewed canonical identities', () => {
@@ -57,6 +61,7 @@ test('machine model identifiers remain exact while their display keys stay bound
 
 test('generator checks drift without overwriting and rejects new or changed canonical-data readers', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sf-model-copy-'))
+  /** @param {string} file @param {string | Buffer} value */
   const put = (file, value) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), value) }
   try {
     put(file, source); put('i18n/translations.json', JSON.stringify(tableFor(source)))
