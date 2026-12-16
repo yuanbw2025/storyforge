@@ -2,7 +2,7 @@ import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as Fail
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from './finite-budget'
-import type { LangCode } from '../../i18n/catalog'
+import { SUPPORTED_LOCALES, type LangCode } from '../../i18n/catalog'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../i18n/builtin-prompts'
 import { prepareMasterGenerationLocale } from '../../i18n/master-generation'
 import { prepareWorldFieldGenerationLocale, WorldFieldGenerationErrorV1, worldFieldGenerationTranslator, worldFieldHardSystemV1, worldFieldLabelV1, worldFieldRequestV1 } from '../../i18n/world-field-generation'
@@ -283,6 +283,10 @@ function assertAuthorRequest(value: string): string {
   return request
 }
 
+function normalizeFieldLabel(value: string): string {
+  return ` ${value.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()} `
+}
+
 export function resolveWorldviewAgentFieldV1(request: string): WorldviewAgentField {
   const explicit = /(?:目标字段|\btargetField)\s*=\s*([A-Za-z][A-Za-z0-9]*)\b/.exec(request)?.[1]
   if (explicit && WORLDVIEW_AGENT_FIELDS.includes(explicit as WorldviewAgentField)) {
@@ -308,7 +312,13 @@ export function resolveWorldviewAgentFieldV1(request: string): WorldviewAgentFie
     ['itemDesign', /道具与器物|物品体系|器物体系/],
     ['worldOrigin', /世界来源|世界起源|创世起源|时代背景|世界观|背景设定/],
   ]
-  return aliases.find(([, pattern]) => pattern.test(request))?.[0] ?? 'worldOrigin'
+  const legacyField = aliases.find(([, pattern]) => pattern.test(request))?.[0]
+  if (legacyField) return legacyField
+  const normalized = normalizeFieldLabel(request)
+  const matches = WORLDVIEW_AGENT_FIELDS.filter(field => SUPPORTED_LOCALES.some(locale =>
+    locale !== 'zh-CN' && normalized.includes(normalizeFieldLabel(worldFieldLabelV1(locale, field))),
+  ))
+  return matches.length === 1 ? matches[0] : 'worldOrigin'
 }
 
 export function resolveWorldviewFieldModeV1(request: string): FieldGenerationMode {
