@@ -27,7 +27,7 @@ Cette entrée se trouve dans l’**Atelier de fiction longue autonome → Agent 
 4. Vérifiez le nombre de volumes et chapitres et le nombre d'appels au modèle estimé sous le bouton, et préparez la connexion effective selon [Configuration du modèle](/fr/getting-started/model-config). L'objectif par défaut d'un million de caractères affiche une estimation de 691 appels ; les corrections de formatage ou le contenu complémentaire peuvent augmenter le nombre ; l'estimation n'est pas une limite de coût ni une garantie de durée.
 5. Cliquez sur « Fiction longue en un clic » pour commencer les appels au modèle. Gardez la page ouverte pour afficher l'étape « En cours de génération », le nombre de chapitres générés et le nombre de caractères « Validé ». Ne modifiez pas les paramètres, modèles ou connexions dont cette exécution dépend pendant l'écriture.
 
-![Bouton d'écriture de fiction longue en un clic, planification des volumes et chapitres par défaut, nombre d'appels estimé et réglages de longueur](/images/tutorials/longform/one-click-book.png)
+![Bouton d'écriture de fiction longue en un clic, planification des volumes et chapitres par défaut, nombre d'appels estimé et réglages de longueur](/images/tutorials/fr/longform/one-click-book.png)
 
 La capture montre une œuvre d’exemple vide dans l’interface locale réelle. Elle présente uniquement les réglages de longueur ; aucune génération par modèle n’a été lancée.
 
