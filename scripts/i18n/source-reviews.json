@@ -23742,6 +23742,916 @@
       ]
     },
     {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "8f9d5347ab3a76fb6112429146c498b4d18e5148f66d41e64898c314a21f25b8",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "4c1e27fc59fd00a6a14c020e67ffc81de193383b23631d62d2d1368e35fcd242",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "5d2ddf60cae77712cbe6cd4f8188bb30ef22c7a494d4abb999088b590ab40b6a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "df1c20b0f65e2ecb0d9bbeac65e18e081eeaae9a64de54aa568a6763ee70a695",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "782bc11d757ebe52b1c1f99cc0eed23d9810b7026254b77524514c3f3903d024",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "fcfafbfa75c6c6207dadd9ade2e9380c9071db6c5715cbdad7977863cfb45e33",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "1266e2196e9d21ec12273f32071d56d6e68c036b32d02a6e674643f0f8ca4e55",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "a1bd318db5c9e6356a69b9cc06d0138ea42e7904cee7ea75a21f1280141e8c0a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "580d23f2da50bd2ee8da274cf9626e048061e7aa2d205809b8dd0d121a6342b3",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "d7036a179f6fbfa22605740e44686efe30a3cc8764cd06f0ada8dbdc5ada6353",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "969f6a634a96aa43c618dd32a4f251635a654144cf9ac2682adc34d936c41a1a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "0629699a0372cee1362413f12a9c26f3f832ad3f66b536739f6fbf7c6b4657c5",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact source delimiter selecting a checked-in TypeScript range. The compactor removes comments, and existing tests confirm identical wire bytes in every supported language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "9954bd75ddf5f06612787d4114e58426ecf78a24b63709788b05732fd9546c66",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "4ae0cc952ecfa30542cddb44c72c8629e1397add3d54c5ad7123035d460727b8",
+      "count": 2,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "a1c0594153a11da8b405cd9fac648d22c4275922d3262a9595a20c677375fb51",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "2478a93652247686d44f8693957296831a11febf35327897fe8fb5528b976fef",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "5db935d4e1d33d2c6f048da622278589223ded8573fa0649650849a4abf60286",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "db24e22a75ada6e262bf436ef6c1fd395d308a1f33534f8a3582f6b74ea0d6e6",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "a65e058b51c3e34a242d4d77b572749644cb5ec41e2170702a56aab9c353701f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "574c0cda95d14036077e20f38944779c981896e93844105d389ef527ec62dd63",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "9f8a539546570edfbf6b46191b572e10e94068f97ee1def1d5cd762aa3b17224",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "1836494cff78507ec4fc9836b62412a15fdc2f8d9b3564f60b9161168033f754",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "083cd7ae16eb75a947dc6a14dc141bbefbd0bba1e71d16b05c0d31d387118fcc",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "f59b14a55431d7ed43a715668cdd3d15f512f305a7ad6566ec40d09cd077b4da",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "5a05eb8bfdbae93084ff365056d39223e622db317529421db46a5c197fa86b76",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "c7406e82dc966e1abe64eb6d01e62dae00f2c93d790dbc1658c6c7205383e999",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "5b1b9550e6f9dbaafc16096c9be0b837b5bd6246a90042a574d50ec23ddf6d51",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact source delimiter selecting a checked-in TypeScript range. The compactor removes comments, and existing tests confirm identical wire bytes in every supported language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "091de1ff7864d567dbebae515cb0f5a773f18e6c33471cf0276a45b55b397e70",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "f42a7135c36e69f45e91922da43d9853686fb2e10e5b910eeb954abff42019ee",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "9cf6c314db7ce346f0454b9d9005ab43326829d2c173542ce329222c9c82094e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "27212bf9543d1718fa6870a4ee70bf7f570c4d05ca913fde3924ece7c3a91459",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "78ef97b59e5c36a16f08f6d635744d9f3a977d2037c7e34ce3d2a23849687602",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "b4f8f1e922de12577c0c9f4a509d74c08e2bac56285e46d0bcb839ed67cff879",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "0bf652748ef01ac3fd87dcb89a594e6d0dde0744a209b76bd7bb5bdce4485f53",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-production-prompts.ts",
+      "contentHash": "40477cf4000b5c44f7799b0fd765a44c1b18b2b310761aa6692eaaebdbb6f96a",
+      "literalHash": "2b81da1e36607212c52c32c580d18ecb6fcf64ed8d6b8e2a6211e0e72655fe42",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact TypeScript declaration delimiter selecting checked-in wire types. Both locale and wire parser tests verify that marker identities are shared by every language.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-prompts.test.ts",
+          "sha256": "6c4b03934be97ccbba6ed601527feb880c6cdfeaae1921b48bc61a03754e7fe1"
+        },
+        {
+          "path": "tests/fixtures/i18n/ttrpg-open-production-prompts-20261202.json",
+          "sha256": "615556263c542bee3ab8b1e44327d38684367837169568dd222bdd1bc3c84906"
+        },
+        {
+          "path": "src/lib/ttrpg/output-type-documentation.ts",
+          "sha256": "7b645d3401b5a644a9d6f6eba4ef9356fc9bbf5ab6ad71378c91f8cb7e902b8d"
+        },
+        {
+          "path": "tests/regression/R-TTRPGOPEN2-production-wire-v2.test.ts",
+          "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
+        }
+      ]
+    },
+    {
       "file": "website-docs/public/images/tutorials/en/longform/one-click-book.png",
       "contentHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
       "literalHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",

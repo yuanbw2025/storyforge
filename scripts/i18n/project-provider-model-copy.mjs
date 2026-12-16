@@ -11,7 +11,17 @@ const sourceFile = 'src/lib/types/ai.ts'
 const outputFile = 'src/i18n/provider-model-copy.ts'
 const manifestFile = 'docs/roadmap/internationalization-provider-model-copy-manifest.json'
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {'label' | 'desc'} DisplayField */
+/** @typedef {{provider: string; index: number; value: string; field: DisplayField;
+ * origin: {start: number; end: number; textHash: string}}} ModelFieldOrigin */
+/** @typedef {ModelFieldOrigin & {key: string; reference: [string, string]}} ModelFieldBinding */
+/** @typedef {{provider: string; index: number; value: string; fields: ModelFieldBinding[]; identityLabel?: true}} ModelCopy */
+/** @typedef {{groups: {provider: string; models: ModelCopy[]}[]; entries: ModelFieldBinding[];
+ * identities: (ModelFieldOrigin & {original: string})[]}} ProviderModelPlan */
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
+/** @param {string} code @returns {never} */
 const fail = code => { throw Error('I18N_PROVIDER_MODEL_' + code) }
 const identityLabels = new Map([
   ['doubao\0doubao-1-5-pro-32k-250115', 'Doubao 1.5 Pro 32K'],
@@ -22,28 +32,43 @@ export const PROVIDER_MODEL_COPY_CONSUMERS = Object.freeze([
   { path: 'src/components/settings/RacesGatewayEvalPanel.tsx', sha256: '13d8277099a04c796f5581876f03485406bd44b787270b51698d07c572de3341' },
 ])
 
-/** Ordered source rows, rather than model IDs, own presentation: a provider
- * may list one ID twice with different descriptions. Never deduplicate it. */
+/** @param {string} file @param {string} source @param {string} failure */
+function parseModelSource(file, source, failure) {
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
+  if (!('parseDiagnostics' in tree) || !Array.isArray(tree.parseDiagnostics) || tree.parseDiagnostics.length) fail(failure)
+  return tree
+}
+
+/** Ordered source rows own presentation. A provider may list one ID twice
+ * with different descriptions.
+ * @param {string} source @param {TranslationTable} table @returns {ProviderModelPlan}
+ */
 export function providerModelCopyPlan(source, table) {
-  const tree = ts.createSourceFile(sourceFile, source, ts.ScriptTarget.Latest, true)
-  if (tree.parseDiagnostics.length) fail('SOURCE_SYNTAX')
+  const tree = parseModelSource(sourceFile, source, 'SOURCE_SYNTAX')
+  /** @type {ts.VariableDeclaration[]} */
   const declarations = []
+  /** @param {ts.Node} node */
   function visit(node) {
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'PROVIDER_MODELS') declarations.push(node)
     ts.forEachChild(node, visit)
   }
   visit(tree)
-  if (declarations.length !== 1 || !ts.isObjectLiteralExpression(declarations[0].initializer)) fail('SOURCE_SHAPE')
-  const resources = projectResourceRows(table), groups = [], entries = [], identities = [], providers = new Set()
-  for (const property of declarations[0].initializer.properties) {
+  const initializer = declarations[0]?.initializer
+  if (declarations.length !== 1 || !initializer || !ts.isObjectLiteralExpression(initializer)) fail('SOURCE_SHAPE')
+  const resources = projectResourceRows(table), providers = new Set()
+  /** @type {ProviderModelPlan} */
+  const plan = { groups: [], entries: [], identities: [] }
+  for (const property of initializer.properties) {
     if (!ts.isPropertyAssignment(property) || !ts.isArrayLiteralExpression(property.initializer)
       || !(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))) fail('PROVIDER_SHAPE')
     const provider = property.name.text
     if (providers.has(provider)) fail('DUPLICATE_PROVIDER')
     providers.add(provider)
+    /** @type {ModelCopy[]} */
     const models = []
     for (const [index, item] of property.initializer.elements.entries()) {
       if (!ts.isObjectLiteralExpression(item)) fail('OPTION_SHAPE')
+      /** @type {Map<string, ts.StringLiteral>} */
       const fields = new Map()
       for (const field of item.properties) {
         if (!ts.isPropertyAssignment(field) || !(ts.isIdentifier(field.name) || ts.isStringLiteral(field.name))
@@ -51,9 +76,12 @@ export function providerModelCopyPlan(source, table) {
           || !ts.isStringLiteral(field.initializer) || !field.initializer.text.trim()) fail('FIELD_SHAPE')
         fields.set(field.name.text, field.initializer)
       }
-      if (!fields.has('value') || !fields.has('label')) fail('OPTION_IDENTITY')
-      const value = fields.get('value').text, model = { provider, index, value, fields: [] }
-      for (const field of ['label', 'desc']) {
+      const valueField = fields.get('value')
+      if (!valueField || !fields.has('label')) fail('OPTION_IDENTITY')
+      const value = valueField.text
+      /** @type {ModelCopy} */
+      const model = { provider, index, value, fields: [] }
+      for (const field of /** @type {const} */ (['label', 'desc'])) {
         const node = fields.get(field)
         if (!node) continue
         const origin = { start: node.getStart(tree), end: node.end, textHash: sha(node.text) }
@@ -61,7 +89,7 @@ export function providerModelCopyPlan(source, table) {
         if (identity) {
           if (node.text !== identity) fail('BRAND_IDENTITY_CHANGED')
           model.identityLabel = true
-          identities.push({ provider, index, value, field, original: node.text, origin })
+          plan.identities.push({ provider, index, value, field, original: node.text, origin })
           continue
         }
         const matches = resources.filter(row => row.row[2] === node.text)
@@ -73,23 +101,30 @@ export function providerModelCopyPlan(source, table) {
           if (column && (/\p{Script=Han}/u.test(translated)
             || !validateSourceTranslation(row.source, translated, { targetLocale: locale }).valid)) fail('TRANSLATION_CONTROLS')
         }
-        const entry = { provider, index, value, field, key: row.key, reference: row.row.slice(0, 2), origin }
-        entries.push(entry); model.fields.push(entry)
+        /** @type {ModelFieldBinding} */
+        const entry = { provider, index, value, field, key: row.key, reference: [row.row[0], row.row[1]], origin }
+        plan.entries.push(entry); model.fields.push(entry)
       }
       models.push(model)
     }
-    groups.push({ provider, models })
+    plan.groups.push({ provider, models })
   }
-  if (!entries.length) fail('EMPTY_CATALOG')
-  return { groups, entries, identities }
+  if (!plan.entries.length) fail('EMPTY_CATALOG')
+  return plan
 }
 
+/** @param {ProviderModelPlan} plan */
 export function providerModelCopyModule(plan) {
   let module = "import { getProjectCopy } from './project-copy-browser'\nimport { PROVIDER_MODELS } from '../lib/types/ai'\n\ninterface ProviderModelCopy { label: string; desc?: string }\ntype ModelCopyReader = (canonicalLabel: string) => ProviderModelCopy\n\n// Generated fixed presentation; edit only the master table and canonical model metadata.\nconst modelCopy: Record<string, readonly ModelCopyReader[]> = {\n"
   for (const group of plan.groups) {
     module += '  ' + JSON.stringify(group.provider) + ': [\n'
     for (const model of group.models) {
-      const read = field => 'copy.text(' + JSON.stringify(model.fields.find(entry => entry.field === field).key) + ')'
+      /** @param {DisplayField} field */
+      const read = field => {
+        const selected = model.fields.find(entry => entry.field === field)
+        if (!selected) fail('FIELD_BINDING_MISSING')
+        return 'copy.text(' + JSON.stringify(selected.key) + ')'
+      }
       module += '    ' + (model.identityLabel ? 'canonicalLabel' : '()') + ' => {\n      const copy = getProjectCopy()\n      return { label: '
         + (model.identityLabel ? 'canonicalLabel' : read('label'))
         + (model.fields.some(entry => entry.field === 'desc') ? ', desc: ' + read('desc') : '') + ' }\n    },\n'
@@ -97,15 +132,17 @@ export function providerModelCopyModule(plan) {
     module += '  ],\n'
   }
   module += `}\n\n/** Custom names and stored configurations are never rewritten. An omitted\n * option index keeps the original first-match selection for duplicate IDs. */\nexport function getProviderModelCopy(provider: string, model: string, optionIndex?: number): ProviderModelCopy | undefined {\n  const options = Object.prototype.hasOwnProperty.call(PROVIDER_MODELS, provider) ? PROVIDER_MODELS[provider] : undefined\n  const index = optionIndex ?? options?.findIndex(option => option.value === model) ?? -1\n  const canonical = options?.[index]\n  if (!canonical || canonical.value !== model) return undefined\n  const read = Object.prototype.hasOwnProperty.call(modelCopy, provider) ? modelCopy[provider][index] : undefined\n  if (!read) throw new Error('I18N_PROVIDER_MODEL_COPY_MISSING')\n  return read(canonical.label)\n}\n`
-  if (ts.createSourceFile(outputFile, module, ts.ScriptTarget.Latest, true).parseDiagnostics.length) fail('GENERATED_SYNTAX')
+  parseModelSource(outputFile, module, 'GENERATED_SYNTAX')
   return module
 }
 
+/** @param {string} root */
 function assertConsumers(root) {
   for (const consumer of PROVIDER_MODEL_COPY_CONSUMERS) {
     if (sha(fs.readFileSync(path.join(root, consumer.path))) !== consumer.sha256) fail('CONSUMER_REVIEW_REQUIRED')
   }
   const allowed = new Set([sourceFile, outputFile, ...PROVIDER_MODEL_COPY_CONSUMERS.map(c => c.path)])
+  /** @param {string} directory */
   function walk(directory) {
     for (const entry of fs.readdirSync(path.join(root, directory), { withFileTypes: true })) {
       const file = directory + '/' + entry.name
@@ -117,6 +154,7 @@ function assertConsumers(root) {
   walk('src')
 }
 
+/** @param {string} root */
 export function projectProviderModelCopy(root, write = false) {
   assertConsumers(root)
   const source = fs.readFileSync(path.join(root, sourceFile), 'utf8')
