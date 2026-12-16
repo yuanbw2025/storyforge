@@ -40,7 +40,7 @@
 .town-author-app .lf-library-grid :is(img,audio){max-width:100%;max-height:240px;object-fit:contain}
 .town-author-app .town-library-tools{margin-bottom:12px;min-width:0}
 .town-author-app .town-library-tools .avg-actions{margin:0 0 8px}
-.town-author-app .town-library-tools input[aria-label="搜索小镇"]{width:320px;flex:0 1 320px;margin:0}
+.town-author-app .town-library-tools input.author-library-search{width:320px;flex:0 1 320px;margin:0}
 .town-author-app .town-library-hint,.town-author-app .town-library-empty{font-size:14px;line-height:1.7;margin:6px 0}
 .town-author-app .town-library-empty .lf-action{margin-left:8px}
 .town-author-app .town-library-card{display:flex;flex-direction:column;align-items:start}
@@ -69,7 +69,7 @@
   .town-author-app .lf-mobile-controls{padding:0 0 4px}
   .town-author-app .avg-form{grid-template-columns:minmax(0,1fr)}
   .town-author-app .town-community article{grid-template-columns:minmax(0,1fr)}
-  .town-author-app .town-library-tools input[aria-label="搜索小镇"]{width:auto;flex:1 1 180px}
+  .town-author-app .town-library-tools input.author-library-search{width:auto;flex:1 1 180px}
   .town-author-app .town-community [data-testid="community-prototype-gallery"]>header{display:grid;grid-template-columns:20px minmax(0,1fr)}
   .town-author-app .town-community [data-testid="community-prototype-gallery"]>header>span{grid-column:2;justify-self:start}
   .town-author-app .town-community article>img{height:80px;aspect-ratio:auto}

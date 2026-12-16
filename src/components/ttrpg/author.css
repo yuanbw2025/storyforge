@@ -40,7 +40,7 @@
 .ttrpg-author-app .avg-actions{flex-wrap:wrap}
 .ttrpg-library-tools{margin-bottom:12px}
 .ttrpg-library-tools .avg-actions{gap:8px}
-.ttrpg-library-tools input[aria-label="搜索战役"]{width:320px;max-width:100%;min-width:0;flex:0 1 320px}
+.ttrpg-library-tools input.author-library-search{width:320px;max-width:100%;min-width:0;flex:0 1 320px}
 .ttrpg-library-options{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-top:8px;font-size:14px}
 .ttrpg-library-options details{min-width:0}
 .ttrpg-library-options summary{cursor:pointer}
