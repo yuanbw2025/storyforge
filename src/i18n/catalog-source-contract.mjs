@@ -8,7 +8,7 @@ const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 /** @param {Record<string, unknown>} value */
 const keys = value => Object.keys(value).sort().join('|')
 /** @param {string} code @returns {never} */
-const fail = code => { throw new Error(code) }
+function fail(code) { throw new Error(code) }
 
 /** @param {unknown} source */
 export function messageCatalogSourceHash(source) {

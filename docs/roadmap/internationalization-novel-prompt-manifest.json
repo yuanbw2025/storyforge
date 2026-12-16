@@ -26605,7 +26605,7 @@
     },
     {
       "path": "src/i18n/prompt-contract.mjs",
-      "sha256": "8b05985a3c716dbd172c2221099f34ab3346143e0266edb3693c20a7a8ed5c5b"
+      "sha256": "fe2b9406dd017a4875f504fe7dd3747c6cbc47aac32d0abc4923990b4961841e"
     },
     {
       "path": "src/i18n/prompts/catalog.json",
