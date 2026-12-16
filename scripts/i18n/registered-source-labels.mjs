@@ -13,27 +13,38 @@ const readerFile='src/i18n/registered-context.ts'
 const outputFile='src/i18n/registered-source-labels.generated.ts'
 const proofFile='docs/roadmap/internationalization-source-label-manifest.json'
 const locales=['zh-CN','en','fr','de','it','es']
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
+/** @typedef {{sourceKey: string; sourceHash: string;
+ * origin: {start: number; end: number; line: number; textHash: string};
+ * reference?: [string, string]; existingReader?: true; resourceKey?: string; resourceSourceHash?: string; key?: string}} SourceLabel */
+/** @param {string | Buffer} value */
 const sha=value=>createHash('sha256').update(value).digest('hex')
 
-/** Exact metadata only: no application imports, source reads, user records or models execute. */
+/** Exact metadata only: no application imports, source reads, user records or models execute.
+ * @param {string} source @param {string} reader @param {TranslationTable} table */
 export function registeredSourceLabelPlan(source, reader, table) {
   const tree=ts.createSourceFile(registryFile,source,ts.ScriptTarget.Latest,true)
   const presentation=ts.createSourceFile(readerFile,reader,ts.ScriptTarget.Latest,true)
-  if(tree.parseDiagnostics.length||presentation.parseDiagnostics.length)throw Error('I18N_SOURCE_LABEL_SYNTAX')
-  const declaration=tree.statements.filter(ts.isVariableStatement).flatMap(s=>s.declarationList.declarations)
-    .find(d=>ts.isIdentifier(d.name)&&d.name.text==='CONTEXT_SOURCES')
-  if(!declaration||!ts.isArrayLiteralExpression(declaration.initializer))throw Error('I18N_SOURCE_LABEL_REGISTRY_SHAPE')
-  const render=presentation.statements.find(s=>ts.isFunctionDeclaration(s)&&s.name?.text==='registeredContextSourceLabel')
+  if([tree,presentation].some(file=>!('parseDiagnostics' in file)||!Array.isArray(file.parseDiagnostics)
+    ||file.parseDiagnostics.length))throw Error('I18N_SOURCE_LABEL_SYNTAX')
+  const initializer=tree.statements.filter(ts.isVariableStatement).flatMap(s=>s.declarationList.declarations)
+    .find(d=>ts.isIdentifier(d.name)&&d.name.text==='CONTEXT_SOURCES')?.initializer
+  if(!initializer||!ts.isArrayLiteralExpression(initializer))throw Error('I18N_SOURCE_LABEL_REGISTRY_SHAPE')
+  const render=presentation.statements.filter(ts.isFunctionDeclaration).find(s=>s.name?.text==='registeredContextSourceLabel')
   if(!render?.body)throw Error('I18N_SOURCE_LABEL_READER_MISSING')
   const switches=render.body.statements.filter(ts.isSwitchStatement)
   if(switches.length!==1)throw Error('I18N_SOURCE_LABEL_READER_SHAPE')
+  /** @type {Map<string, {reference?: [string, string]; resourceKey?: string}>} */
   const handled=new Map()
   for(const clause of switches[0].caseBlock.clauses)if(ts.isCaseClause(clause)){
     if(!ts.isStringLiteralLike(clause.expression)||handled.has(clause.expression.text)
       ||clause.statements.length!==1||!ts.isReturnStatement(clause.statements[0]))throw Error('I18N_SOURCE_LABEL_READER_SHAPE')
     const value=clause.statements[0].expression
-    let reference,resourceKey
-    if(ts.isCallExpression(value)&&value.arguments.length===1&&ts.isStringLiteralLike(value.arguments[0])){
+    /** @type {[string, string] | undefined} */
+    let reference
+    let resourceKey
+    if(value&&ts.isCallExpression(value)&&value.arguments.length===1&&ts.isStringLiteralLike(value.arguments[0])){
       const name=value.arguments[0].text,callee=value.expression
       if(ts.isIdentifier(callee)&&callee.text==='t')reference=['domain:registered-context','/'+name]
       else if(ts.isCallExpression(callee)&&ts.isIdentifier(callee.expression)&&callee.expression.text==='outlineRulesGenerationTranslator')reference=['domain:outline-rules-generation','/'+name]
@@ -43,29 +54,47 @@ export function registeredSourceLabelPlan(source, reader, table) {
     if(!reference&&!resourceKey)throw Error('I18N_SOURCE_LABEL_READER_SHAPE')
     handled.set(clause.expression.text,{reference,resourceKey})
   }
-  const rowsByText=new Map(),entries=[],ids=new Set()
+  /** @type {Map<string, ProjectResourceRow[]>} */
+  const rowsByText=new Map()
+  /** @type {SourceLabel[]} */
+  const entries=[]
+  const ids=new Set()
   const resourceRows=projectResourceRows(table)
+  /** @param {ProjectResourceRow | undefined} row @param {string} key */
   const assertTranslation=(row,key)=>{
     if(!row)throw Error('I18N_SOURCE_LABEL_READER_RESOURCE_MISSING:'+key)
-    for(const[i,locale]of locales.entries())if(typeof row.row[i+2]!=='string'||!row.row[i+2].trim()||messageParameters(row.row[i+2]).length
-      ||locale!=='zh-CN'&&(!validateSourceTranslation(row.source,row.row[i+2],{targetLocale:locale}).valid||/\p{Script=Han}/u.test(row.row[i+2])))throw Error('I18N_SOURCE_LABEL_TRANSLATION_INVALID:'+key)
+    for(const[i,locale]of locales.entries()){
+      const text=row.row[i+2]
+      if(typeof text!=='string'||!text.trim()||messageParameters(text).length
+        ||locale!=='zh-CN'&&(!validateSourceTranslation(row.source,text,{targetLocale:locale}).valid||/\p{Script=Han}/u.test(text)))throw Error('I18N_SOURCE_LABEL_TRANSLATION_INVALID:'+key)
+    }
     return row
   }
   for(const row of resourceRows){
     try{
       if(messageParameters(row.source).length)continue
-      const text=formatMessage('zh-CN',row.key,row.row[2],{})
-      if(!rowsByText.has(text))rowsByText.set(text,[])
-      rowsByText.get(text).push(row)
+      const original=row.row[2]
+      if(typeof original!=='string')continue
+      const text=formatMessage('zh-CN',row.key,original,{})
+      const matches=rowsByText.get(text)??[]
+      matches.push(row)
+      rowsByText.set(text,matches)
     }catch{ /* Structured templates are not metadata labels. */ }
   }
-  for(const object of declaration.initializer.elements){
+  for(const object of initializer.elements){
     if(!ts.isObjectLiteralExpression(object)||object.properties.some(ts.isSpreadAssignment))throw Error('I18N_SOURCE_LABEL_REGISTRY_SHAPE')
-    const property=name=>{const found=object.properties.filter(p=>ts.isPropertyAssignment(p)&&p.name.getText(tree).replace(/^["']|["']$/g,'')===name);if(found.length!==1||!ts.isStringLiteralLike(found[0].initializer)||!found[0].initializer.text.trim())throw Error('I18N_SOURCE_LABEL_REGISTRY_SHAPE');return found[0].initializer}
+    /** @param {string} name */
+    const property=name=>{
+      const found=object.properties.filter(ts.isPropertyAssignment)
+        .filter(p=>p.name.getText(tree).replace(/^["']|["']$/g,'')===name)
+      if(found.length!==1||!ts.isStringLiteralLike(found[0].initializer)||!found[0].initializer.text.trim())throw Error('I18N_SOURCE_LABEL_REGISTRY_SHAPE')
+      return found[0].initializer
+    }
     const key=property('key'),label=property('label');if(ids.has(key.text))throw Error('I18N_SOURCE_LABEL_DUPLICATE');ids.add(key.text)
+    /** @type {SourceLabel} */
     const entry={sourceKey:key.text,sourceHash:messageCatalogSourceHash(label.text),origin:{start:label.getStart(tree),end:label.end,line:tree.getLineAndCharacterOfPosition(label.getStart(tree)).line+1,textHash:sha(label.text)}}
-    if(handled.has(key.text)){
-      const current=handled.get(key.text)
+    const current=handled.get(key.text)
+    if(current){
       const row=assertTranslation(resourceRows.find(r=>current.reference?JSON.stringify(r.reference)===JSON.stringify(current.reference):r.key===current.resourceKey),key.text)
       entry.existingReader=true
       entry.resourceKey=row.key
@@ -80,8 +109,7 @@ export function registeredSourceLabelPlan(source, reader, table) {
         ??choices.find(r=>r.reference?.[0]==='domain:node-workspace'&&r.reference[1]==='/source_'+key.text)
         ??choices.find(r=>r.key===direct)??(variants.size===1?choices[0]:undefined)
       if(!chosen)throw Error('I18N_SOURCE_LABEL_RESOURCE_AMBIGUOUS:'+key.text)
-      for(const[i,locale]of locales.entries())if(typeof chosen.row[i+2]!=='string'||!chosen.row[i+2].trim()||messageParameters(chosen.row[i+2]).length
-        ||locale!=='zh-CN'&&(!validateSourceTranslation(chosen.source,chosen.row[i+2],{targetLocale:locale}).valid||/\p{Script=Han}/u.test(chosen.row[i+2])))throw Error('I18N_SOURCE_LABEL_TRANSLATION_INVALID:'+key.text)
+      assertTranslation(chosen,key.text)
       entry.key=chosen.key;entry.reference=chosen.reference??['domain:project-source',chosen.key]
     }
     entries.push(entry)
@@ -90,6 +118,7 @@ export function registeredSourceLabelPlan(source, reader, table) {
   return entries
 }
 
+/** @param {readonly SourceLabel[]} entries */
 export function registeredSourceLabelModule(entries) {
   return `// Generated from CONTEXT_SOURCES and the one master translation table. Do not edit.
 import { CONTEXT_SOURCE_BY_KEY } from '../lib/registry/context-sources'
@@ -120,6 +149,7 @@ export function registeredSourceLabelTextV1(locale: LangCode, key: string): stri
 `
 }
 
+/** @param {string} root */
 export function projectRegisteredSourceLabels(root, write=false) {
   const source=fs.readFileSync(path.join(root,registryFile),'utf8'),reader=fs.readFileSync(path.join(root,readerFile),'utf8')
   const table=JSON.parse(fs.readFileSync(path.join(root,'i18n/translations.json'),'utf8'))
