@@ -122,6 +122,7 @@
     "check:i18n:readmes": "node scripts/i18n/project-readmes.mjs --check",
     "check:i18n:chat-action-instructions": "node scripts/i18n/project-chat-action-instructions.mjs --check",
     "check:i18n:public-media": "node scripts/i18n/public-document-media.mjs --check",
+    "check:i18n:map-study-media": "node scripts/i18n/project-map-study-media.mjs --check",
     "check:i18n:documents": "node scripts/i18n/project-documents.mjs --check"
   },
   "dependencies": {
