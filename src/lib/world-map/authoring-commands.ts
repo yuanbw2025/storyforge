@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Table, Transaction } from 'dexie'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -77,7 +78,7 @@ export async function applyWorldNodeChange(scope: WorkspaceScope, change: WorldN
     await authority?.assertCurrent(transaction)
     if (change.kind === 'create') {
       if (change.data.parentId != null && !await ownedNode(change.data.parentId)) {
-        throw new Error('[WorldNode] 父节点不属于当前 World')
+        throw new SfProjectCopyError("/source_a0e5e5be38ee3122fe7db978", '[WorldNode] 父节点不属于当前 World')
       }
       result.nodeId = await table.add(stampNewRecord(scope, 'worldNodes', {
         ...change.data, createdAt: now, updatedAt: now,

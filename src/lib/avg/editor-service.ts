@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie, { type Table, type Transaction } from 'dexie';
@@ -221,7 +222,7 @@ export async function readAvgDraftMediaAssetByKeyV1(scopeInput: WorkspaceScope, 
   const rows = await media.where('workId').equals(scope.workId)
     .filter(row => JSON.parse(row.assetJson).assetKey === assetKey).limit(2).toArray();
   const [row] = rows;
-  if (rows.length !== 1 || !await assertRecordInScope(scope, 'avgDraftMedia', row, { owner: 'work' })) throw new Error('素材引用不属于当前 AVG');
+  if (rows.length !== 1 || !await assertRecordInScope(scope, 'avgDraftMedia', row, { owner: 'work' })) throw new SfProjectCopyError2("/source_f42e6da073de5843d9b6a0ff", '素材引用不属于当前 AVG');
   return parseAvgExecutableStageV1({ version: 1, cues: [], assets: [JSON.parse(row.assetJson)] }).assets[0];
 }
 
