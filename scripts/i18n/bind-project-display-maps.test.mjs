@@ -6,8 +6,12 @@ import { bindProjectDisplayMaps } from './bind-project-display-maps.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { collectCodeText } from './collect-source-text.mjs'
 
+/** @param {string} source */
 function transform(source) {
-  const tree = ts.createSourceFile('src/pages/Card.tsx', source, ts.ScriptTarget.Latest, true), occurrences = []
+  const tree = ts.createSourceFile('src/pages/Card.tsx', source, ts.ScriptTarget.Latest, true)
+  /** @type {import('./bind-project-display-maps.mjs').DisplayOccurrence[]} */
+  const occurrences = []
+  /** @param {ts.Node} node */
   function visit(node) {
     if (ts.isStringLiteralLike(node) && /\p{Script=Han}/u.test(node.text)) occurrences.push({ start: node.getStart(tree), end: node.end,
       line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1, params: [], references: [
@@ -214,6 +218,7 @@ test('rejects alternate callback argument access to the original label-bearing d
 })
 
 test('binds nested scalar captions only through live display and the actual imported message parameters', () => {
+  /** @param {string} source */
   const realTransform = source => bindProjectDisplayMaps('src/pages/Card.tsx', source,
     collectCodeText('src/pages/Card.tsx', source).records.map(row => ({ ...row, references: [
       ['domain:project-source', '/source_' + createHash('sha256').update(row.encodedText ?? row.text).digest('hex').slice(0, 24)],
