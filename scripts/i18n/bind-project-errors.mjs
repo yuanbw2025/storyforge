@@ -8,6 +8,8 @@ import { collectCodeText, collectRepositorySource } from './collect-source-text.
 import { createSourceSymbolChecker } from './project-copy-bindings.mjs'
 import { findHan } from './inventory.mjs'
 import { codeLiterals, parseReviews } from './check-changed-source.mjs'
+import { matchPendingDiscoveries } from './merge-discoveries.mjs'
+import { projectResourceRows, translatableSourceOccurrences } from './registered-project-copy.mjs'
 
 const sha = value => createHash('sha256').update(value).digest('hex')
 
@@ -97,6 +99,7 @@ function main() {
     .filter(file => /\.[cm]?[jt]sx?$/.test(file) && !file.startsWith('src/i18n/'))
   const sources = new Map(files.map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]))
   const table = JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8'))
+  const master = new Map(projectResourceRows(table).map(row => [row.key, row]))
   const hashes = new Map([...sources].map(([file, text]) => [file, sha(text)])), reviews = new Map()
   for (const review of parseReviews(JSON.parse(fs.readFileSync(path.join(root, 'scripts/i18n/source-reviews.json'), 'utf8')))) {
     if (hashes.get(review.file) !== review.contentHash) continue
@@ -111,7 +114,8 @@ function main() {
     files: files.map(file => ({ path: file, area: 'application', status: 'text-scanned', sha256: hashes.get(file), han: findHan(sources.get(file)) })), readFile: file => sources.get(file) })
   const prepared = []
   for (const file of result.indexed) {
-    const before = sources.get(file.path), transformed = bindProjectErrors(file.path, before, file.occurrences)
+    const before = sources.get(file.path)
+    const transformed = bindProjectErrors(file.path, before, translatableSourceOccurrences(file.occurrences, master))
     if (transformed.source === before && !transformed.skipped.length) continue
     prepared.push({ path: file.path, before: sha(before), after: sha(transformed.source), ...transformed })
   }
@@ -142,10 +146,22 @@ function main() {
     files: prepared.filter(file => file.before !== file.after).map(file => ({ path: file.path, area: 'application', status: 'text-scanned', sha256: file.after, han: findHan(file.source) })),
     readFile: file => prepared.find(item => item.path === file).source })
   const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
-  for (const row of checked.rows) if (JSON.stringify(rows.get(row[0] + '\0' + row[1])) !== JSON.stringify(row)) {
-    const uses = checked.indexed.flatMap(file => file.occurrences.filter(item => item.references?.some(reference => reference[0] === row[0] && reference[1] === row[1]))
-      .map(item => ({ path: file.path, line: item.line, kind: item.kind })))
-    throw Error('I18N_ERROR_MASTER_IDENTITY_CHANGED: ' + JSON.stringify({ key: row[1], source: row[2] ?? row[3], uses }))
+  const previousProposals = new Map(result.rows.map(row => [row[0] + '\0' + row[1], row]))
+  const pending = matchPendingDiscoveries(result.indexed, checked.indexed, new Set(master.keys()))
+  /** @type {{path: string; occurrences: {references?: string[][]; line?: number; kind: string}[]}[]} */
+  const checkedFiles = checked.indexed
+  for (const row of checked.rows) {
+    const identity = row[0] + '\0' + row[1]
+    const existing = rows.get(identity)
+    if (JSON.stringify(existing) === JSON.stringify(row)) continue
+    const uses = checkedFiles.flatMap(file => file.occurrences
+      .filter(item => item.references?.some(reference => reference[0] === row[0] && reference[1] === row[1]))
+      .map(item => ({ file, item })))
+    if (!existing && JSON.stringify(previousProposals.get(identity)) === JSON.stringify(row)
+      && uses.length && uses.every(({ item }) => pending.has(item))) continue
+    throw Error('I18N_ERROR_MASTER_IDENTITY_CHANGED: ' + JSON.stringify({
+      key: row[1], source: row[2] ?? row[3], uses: uses.map(({ file, item }) => ({ path: file.path, line: item.line, kind: item.kind })),
+    }))
   }
   const report = args.indexOf('--report')
   if (report >= 0) fs.writeFileSync(args[report + 1], JSON.stringify(prepared.map(({ path, before, after, bindings, skipped }) => ({ path, before, after, bindings, skipped })), null, 2) + '\n', { flag: 'wx' })
