@@ -105,6 +105,27 @@ test('the source inventory retains MCP protocol evidence and still collects the 
   assert.deepEqual(result.records.map(entry => entry.text), ['The selected manuscript changed. Review its recorded revision.'])
 })
 
+test('world contract errors preserve the first argument of proven constructors and functions', () => {
+  const file = 'src/lib/world-engine/example.ts'
+  const source = `import { narrativeFail as report, NarrativeContractErrorV1 } from './narrative-json'
+    import { worldQueryFailV1 as unsupported, WorldQueryErrorV1 } from '@/lib/context-gateway/world-query-contract'
+    import { worldQueryFailV1 } from './unrelated'
+    report('owner', 'The saved source belongs to another owner.')
+    unsupported('access-unavailable', 'Your access to the world has expired.')
+    new NarrativeContractErrorV1('release-reference', 'A released record is missing.')
+    new WorldQueryErrorV1('scope', 'This query belongs to another scope.')
+    worldQueryFailV1('The title remains human copy.', 'An unrelated API.')
+    function page(report) { report('The record needs author review.', 'A shadowed API.') }`
+  const result = collectCodeText(file, source, { includeEnglish: true })
+  const retained = result.retained.filter(entry => entry.kind === 'world-contract-error-code-identity')
+  assert.deepEqual(retained.map(entry => source.slice(entry.start, entry.end)), ["'owner'", "'access-unavailable'", "'release-reference'", "'scope'"])
+  assert.deepEqual(result.records.map(entry => entry.text), [
+    'The saved source belongs to another owner.', 'Your access to the world has expired.',
+    'A released record is missing.', 'This query belongs to another scope.', 'The title remains human copy.',
+    'An unrelated API.', 'The record needs author review.', 'A shadowed API.',
+  ])
+})
+
 test('lexical shadows, imports and mutations cannot borrow another declaration code role', () => {
   const found = argumentsIn(`
     import { foreign } from './never-read-or-executed';
