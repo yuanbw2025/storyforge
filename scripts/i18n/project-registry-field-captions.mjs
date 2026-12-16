@@ -13,6 +13,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const destination = 'src/i18n/registered-field-captions.ts'
 const sourcePath = 'src/lib/registry/field-registry.ts'
 const manifestPath = 'docs/roadmap/internationalization-registry-field-captions-manifest.json'
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {{target: string; field: string; labels?: readonly string[]}} RegisteredLabel */
+/** @typedef {{target: string; field: string; sourceHash: string} & (
+ * {key: string; reference: [string, string]; retained?: undefined} |
+ * {key?: undefined; reference?: undefined; retained: 'machine-alias'})} RegistryCaption */
+/** @typedef {{target: string; field: string; key: string; reference: [string,string];
+ * origin: {start: number; end: number; line: number; textHash: string}}} CaptionOrigin */
+/** @param {string | Buffer} value */
 const hash = value => createHash('sha256').update(value).digest('hex')
 
 /** Reviewed actual display readers; --write does not renew approval hashes. */
@@ -43,11 +51,13 @@ export const REGISTRY_FIELD_CAPTION_CONSUMERS = [
   }
 ]
 
-/** Compiled registry metadata only. This never accepts authored records. */
+/** Compiled registry metadata only.
+ * @param {readonly RegisteredLabel[]} fields @param {TranslationTable} table @returns {RegistryCaption[]}
+ */
 export function registryCaptionPlan(fields, table) {
   const rows = projectResourceRows(table), ids = new Set()
   return fields.filter(field => field.labels?.length).map(field => {
-    const id = field.target + '\0' + field.field, source = field.labels[0]
+    const id = field.target + '\0' + field.field, source = field.labels?.[0]
     if (ids.has(id)) throw Error('I18N_REGISTRY_CAPTION_DUPLICATE_ID')
     ids.add(id)
     if (typeof source !== 'string' || !source) throw Error('I18N_REGISTRY_CAPTION_SOURCE_INVALID')
@@ -69,20 +79,27 @@ export function registryCaptionPlan(fields, table) {
     const row = preferred.map(ref => choices.find(row => row.reference?.join('\0') === ref.join('\0'))).find(Boolean)
       ?? (variants.size === 1 ? choices[0] : undefined)
     if (!row) throw Error('I18N_REGISTRY_CAPTION_CONTEXT_MISSING:' + field.target + '.' + field.field)
-    if (row.row.slice(2).length !== 6 || row.row.slice(2).some(cell => typeof cell !== 'string' || !cell.trim())) {
+    const cells = row.row.slice(2)
+    if (cells.length !== 6 || !cells.every(cell => typeof cell === 'string' && cell.trim().length > 0)) {
       throw Error('I18N_REGISTRY_CAPTION_TRANSLATION_MISSING:' + field.target + '.' + field.field)
     }
-    if (row.row.slice(2).some(cell => messageParameters(cell).length !== 0)) throw Error('I18N_REGISTRY_CAPTION_PARAMETERS_CHANGED')
+    if (cells.some(cell => typeof cell !== 'string' || messageParameters(cell).length !== 0)) throw Error('I18N_REGISTRY_CAPTION_PARAMETERS_CHANGED')
     return { target: field.target, field: field.field, key: row.key, sourceHash: messageCatalogSourceHash(source), reference: row.reference ?? ['domain:project-source', row.key] }
   })
 }
 
 /** Associate only the first registered display alias. Remaining aliases and
- * generation labels have their own source roles and are never accepted here. */
+ * generation labels have their own source roles.
+ * @param {string} source @param {readonly RegistryCaption[]} plan
+ */
 export function registryCaptionOrigins(source, plan) {
   const tree = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true)
-  const expected = new Map(plan.map(row => [row.target + '\0' + row.field, row])), found = new Map()
+  const expected = new Map(plan.map(row => [row.target + '\0' + row.field, row]))
+  /** @type {Map<string, CaptionOrigin>} */
+  const found = new Map()
+  /** @param {ts.Node | undefined} node */
   const literal = node => node && ts.isStringLiteralLike(node) ? node.text : undefined
+  /** @param {string | undefined} target @param {string | undefined} field @param {ts.Node | undefined} labels */
   function add(target, field, labels) {
     if (target === undefined || field === undefined || !labels || !ts.isArrayLiteralExpression(labels)) return
     const row = expected.get(target + '\0' + field), first = labels.elements[0]
@@ -94,10 +111,11 @@ export function registryCaptionOrigins(source, plan) {
     found.set(target + '\0' + field, {target, field, key: row.key, reference: row.reference,
       origin: {start: first.getStart(tree), end: first.end, line: tree.getLineAndCharacterOfPosition(first.getStart(tree)).line + 1, textHash: hash(text)}})
   }
+  /** @param {ts.Node} node */
   function visit(node) {
     let declaration = node
     while (declaration && !ts.isVariableDeclaration(declaration)) declaration = declaration.parent
-    const registered = ['FIELD_REGISTRY','WORLDVIEW_GENERATABLE_FIELD_SPECS','STORY_CORE_GENERATABLE_FIELD_SPECS'].includes(declaration?.name.getText(tree))
+    const registered = declaration && ['FIELD_REGISTRY','WORLDVIEW_GENERATABLE_FIELD_SPECS','STORY_CORE_GENERATABLE_FIELD_SPECS'].includes(declaration.name.getText(tree))
     if (registered && ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
       const name = node.expression.text
       if (['text','longtext','num','bool','json','object','arr','enumeration'].includes(name)) {
@@ -117,6 +135,7 @@ export function registryCaptionOrigins(source, plan) {
   return [...found.values()].sort((a,b) => a.origin.start - b.origin.start)
 }
 
+/** @param {readonly RegistryCaption[]} plan */
 export function registryCaptionModule(plan) {
   return `// Generated from the actual FIELD_REGISTRY and i18n/translations.json. Do not edit.
 import { FIELD_REGISTRY } from '../lib/registry/field-registry'
@@ -160,6 +179,7 @@ export function registeredFirstFieldLabels(locale: LangCode): Record<string, str
 `
 }
 
+/** @param {string} projectRoot */
 export async function generateRegistryFieldCaptions(projectRoot, write = false) {
   const originalFetch = globalThis.fetch
   let server
@@ -170,8 +190,11 @@ export async function generateRegistryFieldCaptions(projectRoot, write = false) 
       optimizeDeps: { noDiscovery: true, entries: [] }, ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
       server: { middlewareMode: true, watch: null, hmr: false } })
     const { FIELD_REGISTRY } = await server.ssrLoadModule('/src/lib/registry/field-registry.ts')
+    if (!Array.isArray(FIELD_REGISTRY)) throw Error('I18N_REGISTRY_CAPTION_SOURCE_INVALID')
+    /** @type {readonly RegisteredLabel[]} */
+    const fields = FIELD_REGISTRY
     const table = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8'))
-    const plan = registryCaptionPlan(FIELD_REGISTRY, table), content = registryCaptionModule(plan), file = path.join(projectRoot, destination)
+    const plan = registryCaptionPlan(fields, table), content = registryCaptionModule(plan), file = path.join(projectRoot, destination)
     const changed = !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content
     if (write && changed) fs.writeFileSync(file, content)
     const source = fs.readFileSync(path.join(projectRoot, sourcePath), 'utf8')
