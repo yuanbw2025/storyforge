@@ -5,6 +5,10 @@ import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import ts from 'typescript'
 
+/** @param {string} source
+ * @param {import('./collect-source-text.mjs').SourceTable} [table]
+ * @param {{noticeCallbacks?: boolean}} [options]
+ */
 function convert(source, table = {version:1,columns:['catalog','key','zh-CN','en','fr','de','it','es'],rows:[]}, options) {
   const file = 'src/components/Panel.tsx'
   const { indexed, rows } = collectRepositorySource({ table, includeEnglish: true,
@@ -80,14 +84,34 @@ test('captures template parameters once in original conversion order and keeps a
   const result = convert(source)
   assert.equal(result.states.length, 1)
   const tree = ts.createSourceFile('Panel.tsx', result.source, ts.ScriptTarget.Latest, true)
+  /** @type {string | undefined} */
   let expression
+  /** @param {ts.Node} node */
   const visit = node => { if (ts.isCallExpression(node) && node.expression.getText(tree) === 'setNotice') expression = node.arguments[0].getText(tree); ts.forEachChild(node, visit) }
   visit(tree)
-  const events = [], author = 'Auteur 中文 {keep} 😀'
-  class Copy { constructor(key, original, params) { this.key=key;this.original=original;this.params=params } toString(){ return this.original } }
+  assert.ok(expression)
+  /** @type {string[]} */
+  const events = []
+  const author = 'Auteur 中文 {keep} 😀'
+  class Copy {
+    /** @param {string} key @param {string} original @param {Record<string, string>} params */
+    constructor(key, original, params) { this.key=key;this.original=original;this.params=params }
+    toString(){ return this.original }
+  }
+  /** @param {unknown} value */
   const capture = value => value instanceof Copy ? value : `${value}`
+  function first() {
+    events.push('first')
+    return {
+      /** @param {string} hint */
+      [Symbol.toPrimitive](hint) {
+        events.push(hint)
+        return author
+      },
+    }
+  }
   const value = new Function('SfProjectCopyText','captureSfFeedbackParameter','first','second',`return ${expression}`)(Copy,capture,
-    ()=>{events.push('first');return {[Symbol.toPrimitive](hint){events.push(hint);return author}}},()=>{events.push('second');return 7})
+    first,()=>{events.push('second');return 7})
   assert.deepEqual(events,['first','string','second'])
   assert.equal(String(value),`保存 ${author}，结果 7`)
   assert.deepEqual(value.params,{p0:author,p1:'7'})
