@@ -3,6 +3,7 @@ import test from 'node:test'
 import { createHash } from 'node:crypto'
 import { craftedPromptOrigins, assertStaticCraftFactory } from './project-crafted-prompt-origins.mjs'
 
+/** @param {string | Buffer} text */
 const sha = text => createHash('sha256').update(text).digest('hex')
 function fixture(extra = '') {
   const source = `const CRAFT_SYSTEM='固定规范';
@@ -16,8 +17,12 @@ export const CRAFT_PROMPT_SEEDS=[craft({id:'ONE',moduleKey:'novel',name:'固定�
     variableBindings: [{ variable: 'text', label: '输入材料', placeholder: '项目示例' }], isActive: false }
   const native = { ...seed, name: 'Workshop | Task', description: 'Description', systemPrompt: 'Fixed contract',
     userPromptTemplate: 'Complete task\nInput {{text}}', variableBindings: [{ variable: 'text', label: 'Input', placeholder: 'Example' }] }
+  /** @type {(Omit<typeof seed, 'userPromptTemplate'> & {userPromptTemplate?: string})[]} */
+  const cells = [seed, ...Array.from({ length: 5 }, () => structuredClone(native))]
+  /** @type {import('./translation-table.mjs').TranslationRow} */
+  const row = ['prompts', '/CRAFT-ONE', ...cells]
   return { root: process.cwd(), source, templates: [{ seed, hash: 'a'.repeat(64) }],
-    rows: new Map([['CRAFT-ONE', ['prompts', '/CRAFT-ONE', seed, ...Array.from({ length: 5 }, () => structuredClone(native))]]]) }
+    rows: new Map([['CRAFT-ONE', row]]), cells }
 }
 
 test('compiled factory origins restore every field and project complete native instruction fields', async () => {
@@ -26,10 +31,13 @@ test('compiled factory origins restore every field and project complete native i
   assert.equal(result.compilerTrace.templates, 1)
   assert.equal(result.compilerTrace.fullCompiledContentRestoredExactly, true)
   const label = result.bindings.find(b => b.textHash === sha('输入材料'))
+  assert.ok(label)
   assert.ok(label.projections.some(p => p.property === '/variableBindings/0/label'))
   assert.ok(label.projections.some(p => p.property === '/userPromptTemplate'))
-  assert.equal(label.projections.find(p => p.property === '/userPromptTemplate').localeValueHashes.en,
-    sha(input.rows.get('CRAFT-ONE')[3].userPromptTemplate))
+  const instruction = label.projections.find(p => p.property === '/userPromptTemplate')
+  const fixtureInstruction = input.cells[1].userPromptTemplate
+  assert.ok(instruction && fixtureInstruction)
+  assert.equal(instruction.localeValueHashes.en, sha(fixtureInstruction))
   assert.ok(result.bindings.every(b => b.projections.every(p => p.valueRole === 'compiled-native-field')))
 })
 
@@ -48,8 +56,8 @@ test('only reviewed literal data and the closed factory can execute; missing or 
     input.source.replace("name:'固定任务'", 'name:externalValue'),
     input.source.replace('function craft(spec:any)', 'function craft(spec:any=fetch("x"))'),
   ]) assert.throws(() => assertStaticCraftFactory(source), /I18N_CRAFT_PROMPT_ORIGIN_INVALID/)
-  const stale = fixture(); stale.rows.get('CRAFT-ONE')[2].name = 'Unexpected'
+  const stale = fixture(); stale.cells[0].name = 'Unexpected'
   await assert.rejects(craftedPromptOrigins(stale), /I18N_CRAFT_PROMPT_ORIGIN_INVALID/)
-  const missing = fixture(); delete missing.rows.get('CRAFT-ONE')[4].userPromptTemplate
+  const missing = fixture(); delete missing.cells[2].userPromptTemplate
   await assert.rejects(craftedPromptOrigins(missing), /I18N_CRAFT_PROMPT_ORIGIN_INVALID/)
 })
