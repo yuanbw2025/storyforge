@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { artifactCaptionPlan, artifactCaptionModule } from './project-artifact-captions.mjs'
 
+/** @typedef {import('./translation-table.mjs').TranslationRow} TranslationRow */
 const source = `const ARTIFACT_PRESENTATION={'fixed.kind':{label:'资料',group:'source'}};
 const ENTITY_COLLECTIONS={'fixed.kind':[{references:[ref('附属','item',[]),ref('附属','item',[])]}]};
 function presentation(kind){return {label:kind === 'image' ? '资料' : '资料'}}`
+/** @param {string} key @param {string} text @returns {TranslationRow} */
 const row = (key,text) => ['domain:fixture',key,text,'Material','Documents','Material','Materiale','Material']
+/** @param {TranslationRow[]} rows */
 const table = rows => ({version:1,columns:['catalog','key','zh-CN','en','fr','de','it','es'],rows})
 const rows = [row('/one','资料'),row('/two','附属')]
 
