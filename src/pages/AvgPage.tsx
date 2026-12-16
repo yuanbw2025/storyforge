@@ -420,6 +420,7 @@ export default function AvgPage() {
                         >
                           <SfProjectMessage id="/source_c9246744ddc2eba9f9468533" /></button>
                         <input
+                          className="author-library-search"
                           aria-label={sfProjectCopy.text("/source_11b02b4ed2f97313b5b587df")}
                           placeholder={sfProjectCopy.text("/source_f02a9cc3b2fd267c604f65a0")}
                           value={search}

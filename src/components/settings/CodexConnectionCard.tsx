@@ -52,7 +52,7 @@ export default function CodexConnectionCard() {
     finally { setBusy(false) }
   }
   const button = 'rounded border border-border px-3 py-1.5 text-xs hover:border-accent disabled:opacity-40'
-  return <section aria-label={sfProjectCopy.text("/source_1643d1af77f8d61072042f28")} className="space-y-3 rounded-lg border border-border bg-bg-base p-4 text-sm text-text-secondary">
+  return <section aria-label={sfProjectCopy.text("/source_1643d1af77f8d61072042f28")} className="codex-local-connection space-y-3 rounded-lg border border-border bg-bg-base p-4 text-sm text-text-secondary">
     <p className="font-medium text-text-primary"><SfProjectMessage id="/source_f14c286d24ff1404f75832ab" /></p>
     <p className="text-xs"><SfProjectMessage id="/source_78721446436386f4224bf586" /></p>
     {!isLocalCodexHost() ? <p role="status"><SfProjectMessage id="/source_59fb274bc6087a9b447fb42e" /></p> : <>
