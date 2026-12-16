@@ -8,7 +8,7 @@ import gold from '../fixtures/i18n/world-group-ui-v1.json'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 import { stampNewRecord } from '../../src/lib/workspace/scope'
-import { changeLanguage, setLang } from '../../src/i18n'
+import { changeLanguage, prepareLocale, setLang } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { translateWorldGroup as t, worldGroupNotice, worldGroupFailure, WorldGroupUiError, worldGroupIssueText, worldGroupOriginalDiagnostic, WORLD_GROUP_CATALOGS } from '../../src/i18n/world-group'
 import { WorldGroupSafetyError, translateWorldGroupSafety, WORLD_GROUP_SAFETY_CATALOGS } from '../../src/i18n/world-group-safety'
@@ -67,10 +67,14 @@ const dom = {
 }
 
 beforeAll(async () => {
-  vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1')
-  for (const locale of SUPPORTED_LOCALES) { await changeLanguage(locale); await prepareRegisteredContextLocale(locale); await prepareWorkIntentLocale(locale) }
-  setLang('zh-CN')
-})
+  vi.stubEnv('DEV', true)
+  window.history.replaceState(null, '', '/?i18nPreview=1')
+  await Promise.all(SUPPORTED_LOCALES.map(locale => Promise.all([
+    prepareLocale(locale), prepareRegisteredContextLocale(locale), prepareWorkIntentLocale(locale),
+  ])))
+  await changeLanguage('zh-CN')
+  // A cold CI worker compiles and verifies every real language bundle here.
+}, 30_000)
 beforeEach(async () => {
   vi.stubEnv('DEV', true); window.history.replaceState(null, '', '/?i18nPreview=1'); setLang('zh-CN')
   vi.stubGlobal('fetch', vi.fn(() => { throw Error('NO_NETWORK_IN_WORLD_GROUP_UI') }))
