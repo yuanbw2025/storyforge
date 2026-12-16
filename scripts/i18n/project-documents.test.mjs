@@ -10,18 +10,22 @@ import { projectDocText, createProjectDocCopy } from '../../website-docs/.vitepr
 import { installProjectDocMarkdown } from '../../website-docs/.vitepress/project-doc-markdown.mjs'
 import { projectDocThemeLabels } from '../../website-docs/.vitepress/project-doc-theme.mjs'
 const key = '/source_0123456789abcdef01234567'
+/** @param {string} s */
 const sha = s => createHash('sha256').update(s).digest('hex')
 
 test('upstream theme label adapter is limited to the three exact Vue components and rejects changed slots', () => {
- const plugin = projectDocThemeLabels()
+ const {transform} = projectDocThemeLabels()
+ assert.ok(typeof transform === 'function')
+ /** @param {string} code @param {string} id */
+ const render = (code, id) => Reflect.apply(transform, undefined, [code, id])
  for (const name of ['VPNavBarMenu', 'VPNavBarExtra', 'VPNavBarHamburger']) {
   const file = fs.realpathSync('node_modules/vitepress/dist/client/theme-default/components/' + name + '.vue')
   const source = fs.readFileSync(file, 'utf8')
-  const result = plugin.transform(source, file)
-  assert.ok(result.includes('theme.projectDocsNative.'))
-  assert.equal(plugin.transform(source,file+'?vue&type=script'),undefined)
-  assert.equal(plugin.transform(source,'src/'+name+'.vue'),undefined)
-  assert.throws(()=>plugin.transform('<template/>',file),/DOC_THEME_LABEL_SLOT_CHANGED/)
+  const result = render(source, file)
+  assert.ok(typeof result === 'string' && result.includes('theme.projectDocsNative.'))
+  assert.equal(render(source,file+'?vue&type=script'),undefined)
+  assert.equal(render(source,'src/'+name+'.vue'),undefined)
+  assert.throws(()=>render('<template/>',file),/DOC_THEME_LABEL_SLOT_CHANGED/)
  }
 })
 
@@ -38,13 +42,19 @@ test('selected locale reads one bundle; author parameters stay exact, missing/mi
 })
 
 test('exact paragraph binding supports English originals and corresponding structured fields; ambiguity fails', () => {
+  /** @type {[string, string]} */
   const reference=['domain:project-source',key]
-  const rows=new Map([[reference.join('\0'),[...reference, {text:'原文'}, ...['en','fr','de','it','es'].map(lang=>({text:lang+' paragraph'}))]]])
-  const o={references:[reference]}
+  /** @type {{text: string | null}} */
+  const french = {text:'fr paragraph'}
+  /** @type {import('./translation-table.mjs').TranslationRow} */
+  const row = [...reference, {text:'原文'}, {text:'en paragraph'}, french,
+    ...['de','it','es'].map(lang=>({text:lang+' paragraph'}))]
+  const rows=new Map([[reference.join('\0'),row]])
+  const o={references:[reference],binding:'requires-owner-review'}
   assert.equal(resolveDocumentMessage(rows,o,'原文','fr').text,'fr paragraph')
   assert.equal(resolveDocumentMessage(rows,{...o,sourceLanguage:'en'},'en paragraph','de').text,'de paragraph')
   assert.throws(()=>resolveDocumentMessage(rows,o,'原','fr'),/DOC_RESOURCE/)
-  rows.get(reference.join('\0'))[4].text=null
+  french.text=null
   assert.throws(()=>resolveDocumentMessage(rows,o,'原文','en'),/DOC_TRANSLATION_MISSING/)
 })
 

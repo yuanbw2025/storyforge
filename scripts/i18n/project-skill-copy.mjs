@@ -11,6 +11,11 @@ const sourceFile='src/lib/agent/skill-registry.ts'
 const outputFile='src/i18n/registered-skill-copy.generated.ts'
 const manifestFile='docs/roadmap/internationalization-skill-copy-manifest.json'
 const locales=['zh-CN','en','fr','de','it','es']
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
+/** @typedef {{role: string; key: string; sourceHash: string; reference: [string, string];
+ * origin: {start: number; end: number; line: number; textHash: string}}} SkillCopyEntry */
+/** @param {string | Buffer} value */
 const sha=value=>createHash('sha256').update(value).digest('hex')
 const contextualRows=new Map([
  ['完善已有历史事件',['domain:history-generation','/labelEventRefine']],
@@ -19,18 +24,23 @@ const contextualRows=new Map([
 ])
 
 /** Only fixed Skill captions and input-policy instructions. Definitions remain
- * canonical run identities; translations are read from the one master table. */
+ * canonical run identities; translations are read from the one master table.
+ * @param {string} source @param {TranslationTable} table */
 export function skillCopyPlan(source,table) {
  const tree=ts.createSourceFile(sourceFile,source,ts.ScriptTarget.Latest,true)
- if(tree.parseDiagnostics.length)throw Error('I18N_SKILL_COPY_SYNTAX')
+ if(!('parseDiagnostics' in tree)||!Array.isArray(tree.parseDiagnostics)||tree.parseDiagnostics.length)throw Error('I18N_SKILL_COPY_SYNTAX')
+ /** @type {Map<string, ProjectResourceRow[]>} */
  const byText=new Map()
  for(const row of projectResourceRows(table))try{
   if(messageParameters(row.source).length)continue
   const text=formatMessage('zh-CN',row.key,row.row[2],{})
-  if(!byText.has(text))byText.set(text,[])
-  byText.get(text).push(row)
+  const matches=byText.get(text)??[]
+  matches.push(row)
+  byText.set(text,matches)
  }catch{/* Structured messages are not fixed scalar metadata. */}
+ /** @type {SkillCopyEntry[]} */
  const entries=[]
+ /** @param {ts.Node} node */
  function visit(node){
   if(ts.isPropertyAssignment(node)&&['label','instruction'].includes(node.name.getText(tree))){
    if(!ts.isStringLiteralLike(node.initializer))throw Error('I18N_SKILL_COPY_DYNAMIC_METADATA')
@@ -40,8 +50,11 @@ export function skillCopyPlan(source,table) {
    const row=(reference?choices.find(r=>JSON.stringify(r.reference)===JSON.stringify(reference)):undefined)??choices.find(r=>r.key===direct)
     ??(new Set(choices.map(r=>JSON.stringify(r.row.slice(2)))).size===1?choices[0]:undefined)
    if(!row)throw Error('I18N_SKILL_COPY_RESOURCE_AMBIGUOUS:'+tree.getLineAndCharacterOfPosition(literal.getStart(tree)).line+':'+text)
-   for(let i=0;i<locales.length;i++)if(typeof row.row[i+2]!=='string'||!row.row[i+2].trim()
-    ||messageParameters(row.row[i+2]).length||i>0&&/\p{Script=Han}/u.test(row.row[i+2]))throw Error('I18N_SKILL_COPY_TRANSLATION:'+row.key)
+   for(let i=0;i<locales.length;i++){
+    const value=row.row[i+2]
+    if(typeof value!=='string'||!value.trim()||messageParameters(value).length
+     ||i>0&&/\p{Script=Han}/u.test(value))throw Error('I18N_SKILL_COPY_TRANSLATION:'+row.key)
+   }
    entries.push({role:node.name.getText(tree),key:row.key,sourceHash:messageCatalogSourceHash(text),reference:row.reference??['domain:project-source',row.key],
     origin:{start:literal.getStart(tree),end:literal.end,line:tree.getLineAndCharacterOfPosition(literal.getStart(tree)).line+1,textHash:sha(text)}})
   }
@@ -49,6 +62,7 @@ export function skillCopyPlan(source,table) {
  }
  visit(tree)
  if(!entries.length)throw Error('I18N_SKILL_COPY_EMPTY')
+ /** @type {Map<string, SkillCopyEntry>} */
  const distinct=new Map()
  for(const entry of entries){
   const id=entry.role+'\0'+entry.sourceHash,previous=distinct.get(id)
@@ -58,6 +72,7 @@ export function skillCopyPlan(source,table) {
  return {entries,distinct:[...distinct.values()]}
 }
 
+/** @param {ReturnType<typeof skillCopyPlan>} plan */
 export function skillCopyModule(plan){
  return `// Generated from fixed Skill metadata and i18n/translations.json. Do not edit.
 import type { LangCode } from './catalog'
@@ -84,6 +99,7 @@ export function registeredSkillInstructionV1(locale: LangCode, original: string)
 `
 }
 
+/** @param {string} root @param {boolean} write */
 export function projectSkillCopy(root,write=false){
  const source=fs.readFileSync(path.join(root,sourceFile),'utf8'),table=JSON.parse(fs.readFileSync(path.join(root,'i18n/translations.json'),'utf8'))
  const plan=skillCopyPlan(source,table),module=skillCopyModule(plan)

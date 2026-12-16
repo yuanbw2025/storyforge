@@ -5,6 +5,7 @@ import { dirname, resolve, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** @param {string} dir @returns {string[]} */
 const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
   e.name.startsWith('.') || e.name === 'public' || e.name === 'AGENTS.md' ? [] :
     e.isDirectory() ? walk(resolve(dir, e.name)) : e.name.endsWith('.md') ? [relative(root, resolve(dir, e.name))] : [])
@@ -12,6 +13,7 @@ const files = walk(root)
 const languages = ['en', 'fr', 'de', 'it', 'es']
 const source = files.filter(f => !/^(?:en|fr|de|it|es)\//.test(f))
 const errors = []
+/** @param {string} s */
 const decode = s => s.replaceAll('&#123;', '{').replaceAll('&#125;', '}').replaceAll('\\_', '_')
 for (const locale of languages) for (const file of source) {
   const target = resolve(root, locale, file)
