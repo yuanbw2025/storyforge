@@ -8,7 +8,7 @@
     "path": "src/i18n/registered-field-captions.ts",
     "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
   },
-  "generatorHash": "8e2c810337a17e5beb1bdf7b807153c4115f326c8d752f8b080f44dcd14fd0c1",
+  "generatorHash": "e0fce260fa33b631ba954040c2e4cefb5791d59ce6d8753349ec3ffdecb03922",
   "locales": [
     "zh-CN",
     "en",

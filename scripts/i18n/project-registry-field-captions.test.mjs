@@ -4,8 +4,11 @@ import test from 'node:test'
 import { registryCaptionPlan, registryCaptionModule, registryCaptionOrigins } from './project-registry-field-captions.mjs'
 import { messageCatalogSourceHash } from '../../src/i18n/catalog-source-contract.mjs'
 
+/** @typedef {import('./translation-table.mjs').TranslationRow} TranslationRow */
+/** @returns {TranslationRow} */
 const row = (catalog = 'domain:canon-context', key = '/field_characters_name', source = '名称') =>
   [catalog, key, source, 'Name', 'Nom', 'Name', 'Nome', 'Nombre']
+/** @param {TranslationRow[]} rows */
 const table = rows => ({ version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows })
 const field = { target: 'characters', field: 'name', labels: ['名称'] }
 test('uses the same master row and compiled field identity in a generated native reader without copying source text', () => {
