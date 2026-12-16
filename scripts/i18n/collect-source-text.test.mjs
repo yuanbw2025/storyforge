@@ -791,7 +791,7 @@ test('generated registry tables retain wire identities and collect complete capt
   assert.ok(scan(source,'other.md').rows.some(row=>row[2]?.includes('source.alpha')))
   assert.ok(scan(source.replace('project |','未知作用域 |')).rows.some(row=>row[2]?.includes('source.alpha')))
   const revision = '生成时间基准:commit `2e28446b4`'
-  assert.equal(scan(revision).rows.length, 0)
+  assert.ok(scan(revision).rows.some(row => row[2] === revision))
   assert.ok(scan(revision, 'other.md').rows.length)
   assert.ok(scan(revision + ' 正文').rows.length)
 })

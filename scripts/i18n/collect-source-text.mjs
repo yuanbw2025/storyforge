@@ -16,6 +16,7 @@ import { createSourceCodeRoles } from './source-code-roles.mjs'
 import { collectProjectCopyBindings, collectNativeProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
 import { reconcileDocumentSourceBindings, reconcileReadmeSourceBindings } from './project-document-source-bindings.mjs'
+import { isNativeReferenceEdition, reconcileNativeReferenceSources } from './project-ai-manual-source.mjs'
 import { reconcileNovelPromptSourceBindings } from './project-novel-prompt-source-bindings.mjs'
 import { reconcileBuiltinPromptSourceBindings } from './project-builtin-prompt-source-bindings.mjs'
 import { reconcileCanonicalSourceBindings } from './project-canonical-source-bindings.mjs'
@@ -417,7 +418,7 @@ export function sourceDisposition(file, status) {
     || /^scripts\/(?:i18n\/|quality\/|quality-evals\/|(?:check-|evaluate-|benchmark-|probe-|audit-|measure-)[^/]+\.[cm]?[jt]s$)/.test(file)) return 'engineering-evidence-retained'
   if (engineeringGovernanceDocuments.has(file) || /^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'website-docs/AGENTS.md' || file === 'i18n/README.md'
     || file === 'docs/guides/I18N.md' || /^\.(?:gitignore|gitattributes)$/.test(file)) return 'engineering-instructions-retained'
-  if (/^README\.(?:en|fr|de|it|es)\.md$/.test(file)) return 'generated-language-document'
+  if (/^README\.(?:en|fr|de|it|es)\.md$/.test(file) || isNativeReferenceEdition(file)) return 'generated-language-document'
   if (/^README\.(?:ja|ko|pt)\.md$/.test(file)
     || /^website-docs\/(?:en|fr|de|it|es)\//.test(file)
     || /(?:^|\/)locales\/(?:en|fr|de|it|es)(?:\/|\.(?:md|html|txt|fountain|fdx)$)/.test(file)) return 'existing-foreign-document-retained'
@@ -985,10 +986,6 @@ function plainText(file, source, { includeEnglish = false } = {}) {
     const records = [], retained = [], blocks = file.endsWith('.md') ? markdownBlocks(source) : paragraphBlocks(source)
     for (const { start, end } of blocks) {
       const block = source.slice(start, end)
-      if (file === 'docs/AI-FUNCTIONS-MANUAL.generated.md' && /^生成时间基准:commit `[0-9a-f]{7,40}`$/.test(block.trim())) {
-        retained.push({ start, end, kind: 'generated-registry-commit' })
-        continue
-      }
       if (developerKitShellGuides.has(file) && developerKitShellFences.has(sha(block.trim()))) {
         retained.push({ start, end, kind: 'developer-kit-shell-example-identity' })
         continue
@@ -1656,7 +1653,8 @@ function main() {
   }
   const projectionProofs = {
     localeRules: [...localeRuleProofs.values()],
-    ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed), publicReadmes: reconcileReadmeSourceBindings(root, result.indexed) } : {}),
+    ...(reconcileDocuments ? { documents: reconcileDocumentSourceBindings(root, result.indexed),
+      publicReadmes: reconcileReadmeSourceBindings(root, result.indexed), referenceGuides: reconcileNativeReferenceSources(root, result.indexed) } : {}),
     ...(reconcileNovelPrompts ? { novelPrompts: reconcileNovelPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileBuiltinPrompts ? { builtinPrompts: reconcileBuiltinPromptSourceBindings(root, result.indexed) } : {}),
     ...(reconcileCanonical ? { canonicalPresentations: reconcileCanonicalSourceBindings(root, result.indexed) } : {}),
