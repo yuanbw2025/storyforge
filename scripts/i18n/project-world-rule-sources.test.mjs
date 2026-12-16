@@ -6,6 +6,8 @@ import {collectCodeText} from './collect-source-text.mjs'
 
 const file='src/lib/types/world-rules.ts',source=fs.readFileSync(file,'utf8')
 const mapping=fs.readFileSync('src/lib/ai/world-rules-context-text.ts','utf8')
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @type {TranslationTable} */
 const table=JSON.parse(fs.readFileSync('i18n/translations.json','utf8'))
 
 test('world-rule proof covers every actual fixed taxonomy source span with an existing single-table address',()=>{
@@ -33,11 +35,21 @@ test('world-rule proof rejects stale labels, added/removed hints, duplicate iden
 })
 
 test('world-rule proof rejects missing translations, hardcoded Chinese in a foreign column and missing native resource rows',()=>{
- for(const mutate of[
-  t=>{t.rows.find(r=>r[0]==='domain:registered-context'&&r[1]==='/ruleNode_era')[4]=null},
-  t=>{t.rows.find(r=>r[0]==='domain:registered-context'&&r[1]==='/ruleNode_era')[5]='时代背景'},
+ /** @type {((table: TranslationTable) => void)[]} */
+ const mutations=[
+  t=>{
+   const row=t.rows.find(r=>r[0]==='domain:registered-context'&&r[1]==='/ruleNode_era')
+   assert.ok(row)
+   row[4]=null
+  },
+  t=>{
+   const row=t.rows.find(r=>r[0]==='domain:registered-context'&&r[1]==='/ruleNode_era')
+   assert.ok(row)
+   row[5]='时代背景'
+  },
   t=>{t.rows=t.rows.filter(r=>!(r[0]==='domain:world-rules-ui'&&r[1]==='/hint_era_period_0'))},
- ]){
+ ]
+ for(const mutate of mutations){
   const changed=structuredClone(table);mutate(changed)
   assert.throws(()=>worldRuleSourcePlan(source,mapping,changed),/WORLD_RULE_SOURCE_PROOF_INVALID/)
  }
