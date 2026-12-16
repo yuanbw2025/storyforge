@@ -6,6 +6,7 @@ import test from 'node:test'
 import { createProjectCopyService } from '../../src/i18n/project-copy-core.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+/** @param {string} file */
 const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
 
 test('app and player editions retain the complete inherited history rule before its extension', async () => {
