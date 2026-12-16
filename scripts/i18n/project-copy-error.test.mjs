@@ -3,9 +3,11 @@ import test from 'node:test'
 import { build } from 'esbuild'
 import { Buffer } from 'node:buffer'
 
-/** @param {string} locale */
+/** @typedef {typeof import('../../src/i18n/project-copy-value.js')} ProjectCopyBundle */
+
+/** @type {Parameters<ProjectCopyBundle['installProjectCopyReader']>[0]} */
 function fixtureReader(locale) {
-  return { text: (/** @type {string} */ _key, /** @type {{p0: string}} */ params) => locale + ': ' + params.p0 }
+  return { text: (_key, params) => locale + ': ' + params?.p0 }
 }
 
 test('forwarded diagnostics preserve raw evidence and only render explicitly tagged project text', async () => {
@@ -13,7 +15,9 @@ test('forwarded diagnostics preserve raw evidence and only render explicitly tag
     platform: 'node', format: 'esm', target: 'es2020', logLevel: 'silent' })
   const source = result.outputFiles[0].text
   assert.doesNotMatch(source, /import\.meta\.glob|indexedDB|window\.|localStorage|from ['"]react/)
-  const { ProjectCopyDiagnosticError, ProjectCopyText, installProjectCopyReader } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64') + '#forwarded-diagnostic-contract')
+  /** @type {ProjectCopyBundle} */
+  const bundle = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64') + '#forwarded-diagnostic-contract')
+  const { ProjectCopyDiagnosticError, ProjectCopyText, installProjectCopyReader } = bundle
   const author = 'Author 原文 {keep} 😀', raw = '固定提示：' + author
   const plain = new ProjectCopyDiagnosticError(author, '[machine:code] ')
   assert.equal(plain.formatNative('en'), '[machine:code] ' + author)
@@ -37,7 +41,9 @@ test('shared errors bundle and retain legacy diagnostics in Node without browser
     platform: 'node', format: 'esm', target: 'es2020', logLevel: 'silent' })
   const source = result.outputFiles[0].text
   assert.doesNotMatch(source, /import\.meta\.glob|indexedDB|window\.|localStorage|from ['"]react/)
-  const { ProjectCopyError, installProjectCopyReader, readPreparedProjectCopy, formatProjectCopyText } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))
+  /** @type {ProjectCopyBundle} */
+  const bundle = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))
+  const { ProjectCopyError, installProjectCopyReader, readPreparedProjectCopy, formatProjectCopyText } = bundle
   const parameters = { p0: '作者原文 / texte {p1}' }
   const error = new ProjectCopyError('/source_000000000000000000000000', '原始诊断：' + parameters.p0, parameters)
   assert.ok(error instanceof Error)
@@ -70,7 +76,8 @@ test('structured output failures retain evidence and render native messages in a
   try { parseStructuredOutputV1({ raw: '', contract: { version: 1, schemaId: 'test.native', target: 'test', root: 'object', maxChars: 4096 },
     parse: (/** @type {unknown} */ value) => value }) }
   catch (error) { failure = error }
-  assert.ok(failure instanceof Error && failure instanceof StructuredOutputPipelineErrorV1)
+  assert.ok(failure instanceof Error)
+  assert.equal(failure instanceof StructuredOutputPipelineErrorV1, true)
   assert.ok('formatNative' in failure && typeof failure.formatNative === 'function' && 'retryable' in failure)
   const legacy = failure.message, serialized = JSON.stringify(failure)
   assert.match(failure.formatNative('en'), /JSON/)

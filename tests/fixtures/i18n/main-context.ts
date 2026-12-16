@@ -9,7 +9,7 @@ export function mainMessages(key: string, messages: readonly { role: string; con
   if (!inserts) throw Error('Missing main context fixture for ' + key)
   return messages.map(message => {
     let content = message.content
-    for (const { before, blocks } of inserts) content = content.replaceAll(before, () => [...blocks, before].join('\n\n'))
+    for (const { before, blocks } of inserts) content = content.split(before).join([...blocks, before].join('\n\n'))
     return { ...message, content }
   })
 }
