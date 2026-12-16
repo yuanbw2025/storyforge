@@ -129,11 +129,14 @@ it('uses the selected language for the approved run label and keeps the candidat
   const root = createRoot(host)
   const originalUrl = location.href
   const operationHash = 'a'.repeat(64)
+  const authorProfile = '作者原文 / style profile {literal}'
+  const styleDigest = 'b'.repeat(64)
   const approval: McpApproval = {
     name: 'storyforge_worldview_candidate_adopt',
     operationId: 'localized-approval-fixture',
     title: 'Candidate',
     candidate: { runId: 42, hash: operationHash },
+    styleLearning: { action: 'adopt', digest: styleDigest, profile: authorProfile },
   }
   const setExperimentEnabled = vi.fn()
   const setReferenceRightsConfirmed = vi.fn()
@@ -162,12 +165,19 @@ it('uses the selected language for the approved run label and keeps the candidat
     const extension = host.querySelector('[aria-label="Extension"]')
     const hashCell = device?.querySelector('code')
     expect(hashCell?.textContent).toBe(operationHash)
-    for (const [locale, label, size] of [
-      ['zh-CN', '运行 #42', '8 字节'], ['en', 'Run #42', '8 bytes'], ['fr', 'Exécution nº 42', '8 octets'],
-      ['de', 'Ausführung Nr. 42', '8 Byte'], ['it', 'Esecuzione n. 42', '8 byte'], ['es', 'Ejecución n.º 42', '8 bytes'],
+    for (const [locale, label, size, styleAction] of [
+      ['zh-CN', '运行 #42', '8 字节', '将此候选采纳为当前作品的文风画像'],
+      ['en', 'Run #42', '8 bytes', 'Adopt this style profile for the active work'],
+      ['fr', 'Exécution nº 42', '8 octets', 'Adopter ce profil stylistique pour l’œuvre active'],
+      ['de', 'Ausführung Nr. 42', '8 Byte', 'Dieses Stilprofil für das aktive Werk übernehmen'],
+      ['it', 'Esecuzione n. 42', '8 byte', 'Adotta questo profilo stilistico per l’opera attiva'],
+      ['es', 'Ejecución n.º 42', '8 bytes', 'Adoptar este perfil de estilo para la obra activa'],
     ] as const) {
       await act(async () => { await changeLanguage(locale) })
-      expect(device?.textContent).toBe(label + ' · ' + operationHash)
+      expect(device?.textContent).toContain(styleAction)
+      expect(device?.querySelector('pre')?.textContent).toBe(authorProfile)
+      expect(Array.from(device?.querySelectorAll('code') ?? []).some(node => node.textContent === styleDigest)).toBe(true)
+      expect(hashCell?.parentElement?.textContent).toBe(label + ' · ' + operationHash)
       expect(device?.querySelector('code')).toBe(hashCell)
       expect(extension?.textContent).toContain('73 · ' + size + ' · SHA-256 ' + attachmentHash)
       expect(extension?.querySelector('pre')?.textContent).toBe(extensionReview.preview)

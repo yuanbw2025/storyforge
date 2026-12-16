@@ -96,9 +96,9 @@ export function EvidenceSection({
       }}>{t.text("/source_1a886fa72d44397cb1b82398")}</button>
     </div>}
     {filePicker && <label className="mt-3 block text-sm">
-      {filePicker[zh ? 'zh' : 'en'][0]}
+      {filePicker.label(lang)}
       <input
-        aria-label={filePicker[zh ? 'zh' : 'en'][1]}
+        aria-label={filePicker.ariaLabel(lang)}
         className="mt-2 block w-full text-sm"
         type="file" accept={filePicker.accept} disabled={reading}
         onChange={event => {

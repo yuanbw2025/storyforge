@@ -844644,6 +844644,726 @@
     ],
     [
       "domain:project-source",
+      "/source_6178babba2921022be379c50",
+      "选择 StoryForge 插件安装包",
+      "Choose a StoryForge plugin package",
+      "Choisir un paquet d’installation de plugin StoryForge",
+      "StoryForge-Pluginpaket auswählen",
+      "Seleziona un pacchetto di installazione per un plugin StoryForge",
+      "Seleccionar un paquete de instalación de complemento de StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce98bb0ad1c98f8fe50ec00f",
+      "选择 MCP 插件安装包",
+      "Choose the MCP plugin package",
+      "Choisir le paquet d’installation de plugin pour MCP",
+      "Pluginpaket für MCP auswählen",
+      "Seleziona il pacchetto del plugin per MCP",
+      "Seleccionar el paquete del complemento para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9be0927314ba54189b18699",
+      "选择作品封面的原始图片",
+      "Choose the original image for the Work cover",
+      "Choisir l’image originale de la couverture de l’œuvre",
+      "Originalbild für das Werkcover auswählen",
+      "Seleziona l’immagine originale per la copertina dell’opera",
+      "Seleccionar la imagen original de la portada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_cebd6cdcad784705821a863e",
+      "选择 MCP 作品封面",
+      "Choose the MCP Work cover",
+      "Choisir la couverture de l’œuvre pour MCP",
+      "Werkcover für MCP auswählen",
+      "Seleziona la copertina dell’opera per MCP",
+      "Seleccionar la portada de la obra para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_14480766f7906a0554912ef7",
+      "选择此媒资槽位的原始图片",
+      "Choose the original image for this slot",
+      "Choisir l’image originale pour cet emplacement",
+      "Originalbild für diesen Platz auswählen",
+      "Seleziona l’immagine originale per questo spazio",
+      "Seleccionar la imagen original para este espacio"
+    ],
+    [
+      "domain:project-source",
+      "/source_f823da1f5160720606ab2fa4",
+      "选择 MCP Creator 原图",
+      "Choose the original Creator image",
+      "Choisir l’image originale pour l’atelier de création",
+      "Originalbild für den Erstellungsbereich auswählen",
+      "Seleziona l’immagine originale per l’area di creazione",
+      "Seleccionar la imagen original para el espacio de creación"
+    ],
+    [
+      "domain:project-source",
+      "/source_bf1e02e21d94f4ed14c4e67e",
+      "选择要导入到 AVG 的原始图片或音频",
+      "Choose the original AVG image or audio",
+      "Choisir l’image ou l’audio d’origine à importer dans l’AVG",
+      "Originalbild oder Originalaudio für den AVG-Import auswählen",
+      "Seleziona l’immagine o l’audio originale da importare nell’AVG",
+      "Seleccionar la imagen o el audio original que se importará en el AVG"
+    ],
+    [
+      "domain:project-source",
+      "/source_17a958817600cb2512e4c972",
+      "选择 MCP AVG 作者素材",
+      "Choose the MCP AVG author media",
+      "Choisir le média de l’auteur de l’AVG pour MCP",
+      "AVG-Autorenmedium für MCP auswählen",
+      "Seleziona il contenuto multimediale dell’autore dell’AVG per MCP",
+      "Seleccionar el recurso multimedia del autor del AVG para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_5becefaf416ca15fe2791f6a",
+      "选择本地 Character Card V2 JSON 或 PNG",
+      "Choose a local Character Card V2 JSON or PNG",
+      "Choisir un fichier local Character Card V2 au format JSON ou PNG",
+      "Lokale Character Card V2 als JSON oder PNG auswählen",
+      "Seleziona un file locale Character Card V2 in formato JSON o PNG",
+      "Seleccionar un archivo local Character Card V2 en formato JSON o PNG"
+    ],
+    [
+      "domain:project-source",
+      "/source_5ccf63de919d312e55fc4118",
+      "选择 MCP 角色卡文件",
+      "Choose the MCP character card file",
+      "Choisir le fichier de la fiche personnage pour MCP",
+      "Datei der Charakterkarte für MCP auswählen",
+      "Seleziona il file della scheda personaggio per MCP",
+      "Seleccionar el archivo de la ficha de personaje para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_a7ace6e313cc3e818ee3ba4b",
+      "选择原生角色聊天体验包 JSON",
+      "Choose the native character chat experience JSON",
+      "Choisir le paquet natif de conversation avec un personnage au format JSON",
+      "Natives JSON-Paket für den Charakterchat auswählen",
+      "Seleziona il pacchetto nativo della chat con il personaggio in formato JSON",
+      "Seleccionar el paquete nativo de conversación con un personaje en formato JSON"
+    ],
+    [
+      "domain:project-source",
+      "/source_2fe53e97ab28b4612619309e",
+      "选择 MCP 角色聊天体验包",
+      "Choose the MCP character chat experience package",
+      "Choisir le paquet de conversation avec un personnage pour MCP",
+      "Charakterchat-Paket für MCP auswählen",
+      "Seleziona il pacchetto della chat con il personaggio per MCP",
+      "Seleccionar el paquete de conversación con un personaje para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_bae6d16e90b8fe726debad99",
+      "选择已核验的文字冒险社区包",
+      "Choose a verified text adventure community package",
+      "Choisir un paquet vérifié d’aventure textuelle de la communauté",
+      "Geprüftes Community-Paket für ein Textabenteuer auswählen",
+      "Seleziona un pacchetto verificato di avventura testuale della community",
+      "Seleccionar un paquete verificado de aventura de texto de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_8a9b6ecc456f9bb0bf63e98d",
+      "选择 MCP 文字冒险社区包",
+      "Choose the MCP text adventure package",
+      "Choisir le paquet d’aventure textuelle pour MCP",
+      "Textabenteuer-Paket für MCP auswählen",
+      "Seleziona il pacchetto dell’avventura testuale per MCP",
+      "Seleccionar el paquete de aventura de texto para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_3466cf3a115862c0b2dde62e",
+      "选择原生文字冒险修订 JSON 文件",
+      "Choose a native Text Adventure revision JSON file",
+      "Choisir le fichier JSON natif de révision de l’aventure textuelle",
+      "Native JSON-Datei für die Textabenteuer-Überarbeitung auswählen",
+      "Seleziona il file JSON nativo della revisione dell’avventura testuale",
+      "Seleccionar el archivo JSON nativo de revisión de la aventura de texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_3c4d5d4e55ea59c504d7b43d",
+      "选择 MCP 文字冒险修订文件",
+      "Choose the MCP Text Adventure revision file",
+      "Choisir le fichier de révision de l’aventure textuelle pour MCP",
+      "Überarbeitungsdatei des Textabenteuers für MCP auswählen",
+      "Seleziona il file di revisione dell’avventura testuale per MCP",
+      "Seleccionar el archivo de revisión de la aventura de texto para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_c809bba9dbd7dd785e39226b",
+      "选择替换用的原始图片",
+      "Choose the original replacement image",
+      "Choisir l’image originale de remplacement",
+      "Originaldatei des Ersatzbilds auswählen",
+      "Seleziona l’immagine originale sostitutiva",
+      "Seleccionar la imagen original de reemplazo"
+    ],
+    [
+      "domain:project-source",
+      "/source_5fd5fcd96c2f63f5f42a39f5",
+      "选择 MCP 文字冒险替换图片",
+      "Choose the MCP Text Adventure replacement image",
+      "Choisir l’image de remplacement pour l’aventure textuelle via MCP",
+      "Ersatzbild des Textabenteuers für MCP auswählen",
+      "Seleziona l’immagine sostitutiva dell’avventura testuale per MCP",
+      "Seleccionar la imagen de reemplazo de la aventura de texto para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_170d355747f0f095be9e445c",
+      "选择要上传的漫画原图",
+      "Choose the original comic image",
+      "Choisir l’image originale de la bande dessinée à importer",
+      "Originalbild für den Comic-Upload auswählen",
+      "Seleziona l’immagine originale del fumetto da caricare",
+      "Seleccionar la imagen original del cómic que se va a subir"
+    ],
+    [
+      "domain:project-source",
+      "/source_13b056f1e361cc9f8a7acd52",
+      "选择 MCP 漫画原图",
+      "Choose the MCP comic image",
+      "Choisir l’image originale de la bande dessinée pour MCP",
+      "Comic-Originalbild für MCP auswählen",
+      "Seleziona l’immagine originale del fumetto per MCP",
+      "Seleccionar la imagen original del cómic para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_f154f9a69a02083b01b0ca77",
+      "选择漫剧参考图或试听音频原件",
+      "Choose the original motion-drama image or audio",
+      "Choisir l’image de référence ou le fichier audio original pour la BD animée",
+      "Referenzbild oder Original-Audiodatei für den Motion Comic auswählen",
+      "Seleziona l’immagine di riferimento o l’audio originale per il fumetto animato",
+      "Seleccionar la imagen de referencia o el audio original para el cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_fd8c64bc0a34e6d17ebb8a47",
+      "选择 MCP 漫剧参考素材",
+      "Choose MCP motion-drama reference media",
+      "Choisir le média de référence de la BD animée pour MCP",
+      "Referenzmedium des Motion Comics für MCP auswählen",
+      "Seleziona il contenuto di riferimento del fumetto animato per MCP",
+      "Seleccionar el recurso de referencia del cómic animado para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_6251f9aecac7925fbf3d56c5",
+      "选择要导入的改编原作",
+      "Choose an original for the adaptation",
+      "Choisir l’œuvre originale à adapter",
+      "Vorlage für die Adaption auswählen",
+      "Seleziona l’opera originale da adattare",
+      "Seleccionar la obra original para la adaptación"
+    ],
+    [
+      "domain:project-source",
+      "/source_ac383bc738c0726c9ffb2a3a",
+      "选择 MCP 改编原作文件",
+      "Choose the MCP adaptation original",
+      "Choisir le fichier de l’œuvre originale pour l’adaptation via MCP",
+      "Datei der Adaptionsvorlage für MCP auswählen",
+      "Seleziona il file dell’opera originale da adattare con MCP",
+      "Seleccionar el archivo de la obra original para la adaptación mediante MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_8df3420dce227410cca1100e",
+      "选择要导入为漫剧来源的原著",
+      "Choose an original manuscript for motion-drama",
+      "Choisir le manuscrit original pour la BD animée",
+      "Originalmanuskript für den Motion Comic auswählen",
+      "Seleziona il manoscritto originale per il fumetto animato",
+      "Seleccionar el manuscrito original para el cómic animado"
+    ],
+    [
+      "domain:project-source",
+      "/source_475e30677b37643bd20e4373",
+      "选择 MCP 漫剧原著文件",
+      "Choose MCP motion-drama manuscript",
+      "Choisir le manuscrit de la BD animée pour MCP",
+      "Manuskript des Motion Comics für MCP auswählen",
+      "Seleziona il manoscritto del fumetto animato per MCP",
+      "Seleccionar el manuscrito del cómic animado para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_13112bda03b661b7f1c2d43f",
+      "选择要导入的 StoryForge JSON 备份",
+      "Choose the StoryForge JSON backup to import",
+      "Choisir la sauvegarde JSON StoryForge à importer",
+      "Zu importierende StoryForge-JSON-Sicherung auswählen",
+      "Seleziona il backup JSON di StoryForge da importare",
+      "Seleccionar la copia de seguridad JSON de StoryForge que se va a importar"
+    ],
+    [
+      "domain:project-source",
+      "/source_efe3f8a8efcced53b4430c56",
+      "选择 MCP 导入备份",
+      "Choose MCP import backup",
+      "Choisir la sauvegarde à importer via MCP",
+      "Sicherungsdatei für den MCP-Import auswählen",
+      "Seleziona il backup da importare con MCP",
+      "Seleccionar la copia de seguridad que se importará mediante MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_bb65525f612459184484f626",
+      "选择可校验的 StoryForge 工作区包",
+      "Choose the native StoryForge workspace package",
+      "Choisir un paquet d’espace de travail StoryForge vérifiable",
+      "Überprüfbares StoryForge-Arbeitsbereichspaket auswählen",
+      "Seleziona un pacchetto verificabile dello spazio di lavoro di StoryForge",
+      "Seleccionar un paquete verificable del espacio de trabajo de StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_826fea22d79fc808ec43dca1",
+      "选择 MCP 工作区包",
+      "Choose MCP workspace package",
+      "Choisir le paquet d’espace de travail pour MCP",
+      "Arbeitsbereichspaket für MCP auswählen",
+      "Seleziona il pacchetto dello spazio di lavoro per MCP",
+      "Seleccionar el paquete del espacio de trabajo para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_255699742b542a169917d7c2",
+      "选择要导入的 TXT 或 Markdown 原文",
+      "Choose the TXT or Markdown manuscript",
+      "Choisir le manuscrit TXT ou Markdown à importer",
+      "Manuskript zum Import als TXT oder Markdown auswählen",
+      "Seleziona il manoscritto TXT o Markdown da importare",
+      "Seleccionar el manuscrito TXT o Markdown que se va a importar"
+    ],
+    [
+      "domain:project-source",
+      "/source_866711aa7254a869dc0c07d8",
+      "选择 MCP 导入原文",
+      "Choose MCP import manuscript",
+      "Choisir le manuscrit à importer via MCP",
+      "Manuskriptdatei für den MCP-Import auswählen",
+      "Seleziona il manoscritto da importare con MCP",
+      "Seleccionar el manuscrito que se importará mediante MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_ff301f63eb74223dd798d677",
+      "选择要导入解析的文档",
+      "Choose the document to prepare for import",
+      "Choisir le document à préparer pour l’importation",
+      "Dokument für die Importvorbereitung auswählen",
+      "Seleziona il documento da preparare per l’importazione",
+      "Seleccionar el documento que se preparará para la importación"
+    ],
+    [
+      "domain:project-source",
+      "/source_04e29b6ec44c3a84ea610bed",
+      "选择 MCP 解析文档",
+      "Choose an MCP source document",
+      "Choisir le document source pour MCP",
+      "Quelldokument für MCP auswählen",
+      "Seleziona il documento sorgente per MCP",
+      "Seleccionar el documento de origen para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_39dca8813a499554a9c203bf",
+      "选择用于拆书的 TXT 或 Markdown",
+      "Choose the TXT or Markdown source for analysis",
+      "Choisir le texte source TXT ou Markdown à analyser",
+      "TXT- oder Markdown-Quelle für die Werkanalyse auswählen",
+      "Seleziona il testo di riferimento TXT o Markdown da analizzare",
+      "Seleccionar el texto de referencia en TXT o Markdown que se analizará"
+    ],
+    [
+      "domain:project-source",
+      "/source_2a9f8debd56b7bfadd2a956e",
+      "选择 MCP 拆书原文",
+      "Choose MCP reference analysis source",
+      "Choisir le texte de référence à analyser via MCP",
+      "Quelldatei für die Werkanalyse mit MCP auswählen",
+      "Seleziona il testo di riferimento da analizzare con MCP",
+      "Seleccionar el texto de referencia que se analizará mediante MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_b312f95c0e62cc89cafb3ebc",
+      "选择 StoryForge 世界分享包",
+      "Choose a StoryForge world package",
+      "Choisir un paquet de partage de monde StoryForge",
+      "StoryForge-Weltpaket zum Teilen auswählen",
+      "Seleziona un pacchetto di condivisione del mondo di StoryForge",
+      "Seleccionar un paquete para compartir un mundo de StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_f717f225c909ae43e7266fc8",
+      "选择 MCP 世界分享包",
+      "Choose MCP world package",
+      "Choisir le paquet de monde pour MCP",
+      "Weltpaket für MCP auswählen",
+      "Seleziona il pacchetto del mondo per MCP",
+      "Seleccionar el paquete de mundo para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_15486eaceec81cd0986573a2",
+      "选择地图参考布局 JSON",
+      "Choose the atlas reference layout JSON",
+      "Choisir le fichier JSON de disposition de référence de la carte",
+      "JSON-Datei des Kartenreferenzlayouts auswählen",
+      "Seleziona il file JSON della disposizione di riferimento della mappa",
+      "Seleccionar el archivo JSON del diseño de referencia del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_00696676e9be18da36fb510f",
+      "选择 MCP 地图参考布局",
+      "Choose MCP atlas reference layout",
+      "Choisir la disposition de référence de la carte pour MCP",
+      "Kartenreferenzlayout für MCP auswählen",
+      "Seleziona la disposizione di riferimento della mappa per MCP",
+      "Seleccionar el diseño de referencia del mapa para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_98c1e475831248e307c7db95",
+      "选择绘画底图或底图包",
+      "Choose the local atlas artwork or basemap package",
+      "Choisir l’illustration locale ou un paquet de fond de carte",
+      "Lokales Kartenbild oder Basiskartenpaket auswählen",
+      "Seleziona l’illustrazione locale o un pacchetto della mappa di base",
+      "Seleccionar la ilustración local o un paquete de mapa base"
+    ],
+    [
+      "domain:project-source",
+      "/source_f9220c0059e3aa4a1e723044",
+      "选择 MCP 地图底图",
+      "Choose MCP atlas artwork",
+      "Choisir l’illustration de la carte pour MCP",
+      "Kartenbild für MCP auswählen",
+      "Seleziona l’illustrazione della mappa per MCP",
+      "Seleccionar la ilustración del mapa para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_72ea14952d402f5344113f3d",
+      "导出原生提示词 JSON",
+      "Export the native prompt JSON",
+      "Exporter le JSON natif du prompt",
+      "Natives Prompt-JSON exportieren",
+      "Esporta il JSON nativo del prompt",
+      "Exportar el JSON nativo del prompt"
+    ],
+    [
+      "domain:project-source",
+      "/source_c8ff874dcd6b22567f4e9d9a",
+      "创建个人模板",
+      "Create a personal template",
+      "Créer un modèle personnel",
+      "Persönliche Vorlage erstellen",
+      "Crea un modello personale",
+      "Crear una plantilla personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_11ecf6e75d17d60bb3577cf8",
+      "保存模板字段",
+      "Save template fields",
+      "Enregistrer les champs du modèle",
+      "Vorlagenfelder speichern",
+      "Salva i campi del modello",
+      "Guardar los campos de la plantilla"
+    ],
+    [
+      "domain:project-source",
+      "/source_75549b057e81a30c2deac9ee",
+      "克隆为个人模板",
+      "Clone as a personal template",
+      "Dupliquer en tant que modèle personnel",
+      "Als persönliche Vorlage duplizieren",
+      "Duplica come modello personale",
+      "Duplicar como plantilla personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_98e1c5749a09695a7187ac1b",
+      "激活模板",
+      "Activate the template",
+      "Activer le modèle",
+      "Vorlage aktivieren",
+      "Attiva il modello",
+      "Activar la plantilla"
+    ],
+    [
+      "domain:project-source",
+      "/source_59270deff70d846243037e1e",
+      "启用系统默认模板",
+      "Activate the system default template",
+      "Activer le modèle par défaut du système",
+      "Systemstandardvorlage aktivieren",
+      "Attiva il modello predefinito del sistema",
+      "Activar la plantilla predeterminada del sistema"
+    ],
+    [
+      "domain:project-source",
+      "/source_6fad80386593d205fcaffab8",
+      "永久删除个人模板",
+      "Permanently delete the personal template",
+      "Supprimer définitivement le modèle personnel",
+      "Persönliche Vorlage endgültig löschen",
+      "Elimina definitivamente il modello personale",
+      "Eliminar definitivamente la plantilla personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_de000861956bfd320c81853e",
+      "导出原生工作流 JSON",
+      "Export the native workflow JSON",
+      "Exporter le JSON natif du flux de travail",
+      "Natives Workflow-JSON exportieren",
+      "Esporta il JSON nativo del flusso di lavoro",
+      "Exportar el JSON nativo del flujo de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ed8c866d026a8cdb2bfc70dc",
+      "创建个人工作流",
+      "Create a personal workflow",
+      "Créer un flux de travail personnel",
+      "Persönlichen Workflow erstellen",
+      "Crea un flusso di lavoro personale",
+      "Crear un flujo de trabajo personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_793825424e8ead433fc40447",
+      "保存工作流图",
+      "Save the workflow graph",
+      "Enregistrer le graphe du flux de travail",
+      "Workflow-Graph speichern",
+      "Salva il grafo del flusso di lavoro",
+      "Guardar el grafo del flujo de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_92e8131c28452ad3377d448b",
+      "克隆为个人工作流",
+      "Clone as a personal workflow",
+      "Dupliquer en tant que flux de travail personnel",
+      "Als persönlichen Workflow duplizieren",
+      "Duplica come flusso di lavoro personale",
+      "Duplicar como flujo de trabajo personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_1cf5e6696bd4b9ddc1bc9393",
+      "永久删除个人工作流",
+      "Permanently delete the personal workflow",
+      "Supprimer définitivement le flux de travail personnel",
+      "Persönlichen Workflow endgültig löschen",
+      "Elimina definitivamente il flusso di lavoro personale",
+      "Eliminar definitivamente el flujo de trabajo personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_aba23c374bc3664642faaa8d",
+      "按选定章节和已有改稿样本学习文风",
+      "Learn from selected chapters and saved revisions",
+      "Apprendre à partir des chapitres sélectionnés et des révisions enregistrées",
+      "Aus ausgewählten Kapiteln und gespeicherten Überarbeitungen lernen",
+      "Apprendi dai capitoli selezionati e dalle revisioni salvate",
+      "Aprender de los capítulos seleccionados y las revisiones guardadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_3f6e77ea81a22abc89951dc2",
+      "导出文风画像候选",
+      "Export the style profile candidate",
+      "Exporter la proposition de profil stylistique",
+      "Vorgeschlagenes Stilprofil exportieren",
+      "Esporta il profilo stilistico proposto",
+      "Exportar la propuesta de perfil de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_9cf4692a4c5798cd0e973c24",
+      "导出模型原答",
+      "Export the original model response",
+      "Exporter la réponse originale du modèle",
+      "Originalantwort des Modells exportieren",
+      "Esporta la risposta originale del modello",
+      "Exportar la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_28d52ffee7e59ff6f6ad6119",
+      "将此候选采纳为当前作品的文风画像",
+      "Adopt this style profile for the active work",
+      "Adopter ce profil stylistique pour l’œuvre active",
+      "Dieses Stilprofil für das aktive Werk übernehmen",
+      "Adotta questo profilo stilistico per l’opera attiva",
+      "Adoptar este perfil de estilo para la obra activa"
+    ],
+    [
+      "domain:project-source",
+      "/source_6cdad7fff6d6486fe19f532f",
+      "拒绝此文风候选",
+      "Reject this style candidate",
+      "Refuser cette proposition de profil stylistique",
+      "Diesen Stilvorschlag ablehnen",
+      "Rifiuta questa proposta di profilo stilistico",
+      "Rechazar esta propuesta de perfil de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_155d07508cd2f5a84a2f3ef3",
+      "结束此文风学习运行",
+      "Abandon this style-learning run",
+      "Mettre fin à cet apprentissage du style",
+      "Diesen Lauf zum Erlernen des Stils beenden",
+      "Termina questa sessione di apprendimento dello stile",
+      "Dar por finalizada esta sesión de aprendizaje de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_1986a8f871be83534a286e7d",
+      "导出画像、改稿样本和校准反馈",
+      "Export the profile, revision samples, and calibration feedback",
+      "Exporter le profil, les exemples de révision et les retours d’étalonnage",
+      "Profil, Überarbeitungsbeispiele und Kalibrierungsfeedback exportieren",
+      "Esporta il profilo, gli esempi di revisione e il feedback di calibrazione",
+      "Exportar el perfil, las muestras de revisión y los comentarios de calibración"
+    ],
+    [
+      "domain:project-source",
+      "/source_71ce83ade1096a99e2cb059e",
+      "保存作者手改的文风画像",
+      "Save the author’s profile edit",
+      "Enregistrer les modifications de l’auteur dans le profil",
+      "Änderungen des Autors am Stilprofil speichern",
+      "Salva le modifiche dell’autore al profilo stilistico",
+      "Guardar los cambios del autor en el perfil de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_27e06a267d78d9801c73f5f8",
+      "调整文风画像在后续写作中的使用",
+      "Change whether writing uses this profile",
+      "Choisir si le profil stylistique est utilisé pour la suite de la rédaction",
+      "Festlegen, ob das Stilprofil beim weiteren Schreiben verwendet wird",
+      "Scegli se usare il profilo stilistico per la scrittura successiva",
+      "Elegir si se usará el perfil de estilo al seguir escribiendo"
+    ],
+    [
+      "domain:project-source",
+      "/source_16bf07f1e7f2270456a2e037",
+      "保存改稿样本说明",
+      "Save the revision sample’s note",
+      "Enregistrer la note de l’exemple de révision",
+      "Notiz zum Überarbeitungsbeispiel speichern",
+      "Salva la nota dell’esempio di revisione",
+      "Guardar la nota de la muestra de revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_6daefde1d697c106af813354",
+      "移除此改稿对照",
+      "Remove this revision sample",
+      "Supprimer cet exemple de révision",
+      "Dieses Überarbeitungsbeispiel entfernen",
+      "Rimuovi questo esempio di revisione",
+      "Quitar esta muestra de revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_01856d6ec3c0e726c07e0b90",
+      "清除本作品的文风画像与学习数据",
+      "Clear the Work’s style profile and learning data",
+      "Effacer le profil stylistique et les données d’apprentissage de cette œuvre",
+      "Stilprofil und Lerndaten dieses Werks löschen",
+      "Cancella il profilo stilistico e i dati di apprendimento di quest’opera",
+      "Borrar el perfil de estilo y los datos de aprendizaje de esta obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_d241ff81197a35c73534e0d7",
+      "按当前文风画像校准指定短文",
+      "Calibrate the selected passage against the current profile",
+      "Étalonner le passage sélectionné à partir du profil actuel",
+      "Ausgewählten Absatz anhand des aktuellen Profils kalibrieren",
+      "Calibra il brano selezionato in base al profilo attuale",
+      "Calibrar el pasaje seleccionado con el perfil actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6fb31632cd8dc435ce571f86",
+      "披露校准稿",
+      "Disclose the calibration draft",
+      "Communiquer le brouillon d’étalonnage",
+      "Kalibrierungsentwurf offenlegen",
+      "Condividi la bozza di calibrazione",
+      "Compartir el borrador de calibración"
+    ],
+    [
+      "domain:project-source",
+      "/source_028229da3caff02d7da2198b",
+      "披露模型原答",
+      "Disclose the original model response",
+      "Communiquer la réponse originale du modèle",
+      "Originalantwort des Modells offenlegen",
+      "Condividi la risposta originale del modello",
+      "Compartir la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8dc66e991c875a193b739627",
+      "记录作者的校准反馈",
+      "Record the author’s calibration feedback",
+      "Enregistrer le retour d’étalonnage de l’auteur",
+      "Kalibrierungsfeedback des Autors speichern",
+      "Registra il feedback di calibrazione dell’autore",
+      "Registrar los comentarios de calibración del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_711f4467a12a10d8491e03b3",
+      "保存改前改后对照",
+      "Save the before-and-after sample",
+      "Enregistrer le comparatif avant et après révision",
+      "Vorher-nachher-Vergleich speichern",
+      "Salva il confronto prima e dopo la revisione",
+      "Guardar la comparación antes y después de la revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_8b265b80fa15701ef5056d08",
+      "[查看 StoryForge 爱发电赞助二维码（原始中文卡片）](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[View the StoryForge support QR code on Afdian (original Chinese card)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[Voir le code QR de soutien à StoryForge sur Afdian (carte originale en chinois)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[QR-Code zur Unterstützung von StoryForge auf Afdian ansehen (chinesische Originalkarte)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[Visualizza il codice QR per sostenere StoryForge su Afdian (scheda originale in cinese)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[Ver el código QR para apoyar a StoryForge en Afdian (tarjeta original en chino)](./docs/assets/support/afdian-aloneone.jpeg)"
+    ],
+    [
+      "domain:project-source",
       "/source_2d1bad3679731aa7585e165e",
       "内容警告",
       "Content warnings",

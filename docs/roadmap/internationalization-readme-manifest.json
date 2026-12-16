@@ -10,7 +10,7 @@
   ],
   "generator": {
     "path": "scripts/i18n/project-readmes.mjs",
-    "sha256": "7a23dfc0f7a33071222e2c75946da3282cc38599603575239f98066562ce43c7"
+    "sha256": "404382bbbbf48e30680fdb8080d70d9916bce6209fa92e3b7471ec2c977abb39"
   },
   "media": [
     {
@@ -24,13 +24,25 @@
   ],
   "source": {
     "path": "README.md",
-    "sha256": "ad6fa49bc336bf1f8d6bdd69b7522eb538ca5d7fdbc9984b6f97f042130a8658"
+    "sha256": "c92902dad9cb8018d15137aa8ac44a2810998845d087fa2f99e7e6822524424c"
   },
   "aliases": {
     "path": "i18n/readme-anchor-identities.json",
     "sha256": "58f5146b834c51bb1d2e16ef4117d71f584862c6c6b9e9d53450ab64de4487f1"
   },
-  "referencesHash": "e4f8a9780512813100726c7a5cd87495f412b8fb7065af5c1d0c3f931ff021a7",
+  "supportProfile": {
+    "path": "docs/assets/support/afdian-aloneone.jpeg",
+    "sha256": "18dadce2cca661191179fe041791614bf7bf022d8bc876d034cc7578cccdb49a",
+    "labels": {
+      "zh-CN": "c9bc52a0cf9b7358c01c58f8485f121a33a81f355aa8ef018eb704559a7ad68d",
+      "en": "cc930cf5c5fc688d5c7415cc22e16a0ecbd39b39b4ad878dfaabf506c57e3c6b",
+      "fr": "2f9b968d35fe51a4dcbac61bfa2f1fcb875bab306a5f28610a4608d16c7dbf74",
+      "de": "d9f4ef47a4508e5218ec81c033677c7059c168d65fb374cba19eef9ced962ce5",
+      "it": "a5fac75536a31d5dcdba3fe4ba4f6995b61ebc94027bb1ce92d34236928605aa",
+      "es": "8d563871afa8a03b495a4e5c9d5ef5e879bfd50258ff56c498ad81a577f3957a"
+    }
+  },
+  "referencesHash": "37475560e8bcb53ef7ead679ed5e95575d2d20aed33d2385915c039fec56399d",
   "bilingualSupplement": {
     "section": "StoryForge MCP",
     "zh": "0c8d6dee7552c8c763b594676edfa200f1e9fbb00f9375c1f0c09d2976482ef8",
@@ -4465,27 +4477,27 @@
     },
     {
       "start": 43206,
-      "end": 43326,
-      "textHash": "f841de4688a1b3de8a40c9392d9646fb51171609c3feb7f67615867d566a5b8a",
+      "end": 43282,
+      "textHash": "8b265b80fa15701ef5056d08d4f53afe5afdb5022e87b6ff9f0819ca5780a678",
       "sourceLanguage": "zh-CN",
       "references": [
         [
           "domain:project-source",
-          "/source_f841de4688a1b3de8a40c939"
+          "/source_8b265b80fa15701ef5056d08"
         ]
       ],
       "translations": {
-        "zh-CN": "f841de4688a1b3de8a40c9392d9646fb51171609c3feb7f67615867d566a5b8a",
-        "en": "2437cf233aa6ed7565359c5187215ddf596eb0b22c38b3776ceb541e0c3950c5",
-        "fr": "51f69750bb239c8dd606dff632f295adb0e926ca155891dcd15376fffb8ad932",
-        "de": "76f3e5ec18c8bd77a867cf95852ab7bcc4142a1deaf6c2ccd0a231707589a310",
-        "it": "67aee409d5cd560eb9c67a852a8246dc434113569d4381063935497b9ca3ae3d",
-        "es": "d5fccf161b3223990cb1319c3e0e8e040486463cd99c49d98d4a08b03257bba0"
+        "zh-CN": "8b265b80fa15701ef5056d08d4f53afe5afdb5022e87b6ff9f0819ca5780a678",
+        "en": "1fadd6dd83b6ec726ab3e2b33c3c027e4e6295f7922d24b9d8e23e8661e2ffb9",
+        "fr": "24bc096efd9582cbe8a8db8585c0cb482444c7b429bf289948ed7defade44e68",
+        "de": "4bd4601a266c2ae6c49f91612b1792783fb21fa0d2e71c12ea195572872ca95c",
+        "it": "a0ac4dd64987a1bec540039f29b1c4989db61cdaf78b191a6ba5f496744caf64",
+        "es": "0ff0c23f8d19653f6c77a7f24aa10518ebe8f264ed4997620eb8f808a128f1da"
       }
     },
     {
-      "start": 43328,
-      "end": 43333,
+      "start": 43284,
+      "end": 43289,
       "textHash": "bc4f910aa9eb7eafe7030cd1061c3dc48d517c6e0875ba6794550d3b09c8f8a2",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4504,8 +4516,8 @@
       }
     },
     {
-      "start": 43335,
-      "end": 43456,
+      "start": 43291,
+      "end": 43412,
       "textHash": "05cb95605405b15c222d0c26b974af55d5c07cb1dd64349f141afcc684a3dedf",
       "sourceLanguage": "zh-CN",
       "references": [
@@ -4541,27 +4553,27 @@
   "targets": [
     {
       "path": "README.en.md",
-      "sha256": "a2c6eba7475159e83294f500da5c9b13cf6ac036425d490e0d4968209446d4cd",
+      "sha256": "c189a230aa9b65f62c966d932451cbf838a526945df5025826589ce38d0a324a",
       "links": 143
     },
     {
       "path": "README.fr.md",
-      "sha256": "396d55ee480dd7f7a98c0248f6d367ada30667345206c1fabd430862b6498542",
+      "sha256": "f8e17f70c9061b5e01b978bda53f09eea02e14350991fc4fec42362ad008837c",
       "links": 140
     },
     {
       "path": "README.de.md",
-      "sha256": "33f2db8b4fb5847d29ccdbcae492d5a3dee6af328f72a7c73dfe9cd701e50fd9",
+      "sha256": "1c989374cf7b79eabade200ff834c324cb0430ec2b7aab50471f02aa6e29b28c",
       "links": 140
     },
     {
       "path": "README.it.md",
-      "sha256": "34ff19b493b75b329309ef5536d3eadbe61086575fed3a884aa733f32d2504a5",
+      "sha256": "521059d870fc61e14d07af05a9b6bfbb6285dbe1657edf9e603b59b47a6b17fc",
       "links": 140
     },
     {
       "path": "README.es.md",
-      "sha256": "d3f7844dacae3e71d4ac6aca169cd761ee72a97ed3159595f1fd59c90e66d6a8",
+      "sha256": "22c66cfff48de76e46fc938157fd2a5ca8e428dc4362a4958a47d64817096353",
       "links": 140
     }
   ],

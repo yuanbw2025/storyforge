@@ -1,3 +1,5 @@
+/// <reference lib="es2024.promise" />
+
 /* global localStorage, navigator, window */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -48,7 +50,8 @@ const modelServer = createServer((request, response) => {
 modelServer.listen(0, '127.0.0.1')
 await once(modelServer, 'listening')
 
-let app
+/** @type {import('@playwright/test').ElectronApplication | undefined} */
+let application
 /** @type {string | undefined} */
 let backupFolder
 /** @type {Client | undefined} */
@@ -59,7 +62,7 @@ function activeClient() {
   return client
 }
 try {
-  app = await electron.launch({
+  const app = application = await electron.launch({
     executablePath, args: [], timeout: 60_000,
     env: { ...process.env, STORYFORGE_TEST_USER_DATA: profile, STORYFORGE_TEST_BACKGROUND: '1' },
   })
@@ -216,7 +219,7 @@ try {
     const generation = await invoke('world_map_generate', request)
     assert.equal(generation.state, 'awaiting_author')
     const startingCalls = modelCalls
-    const release = Promise.withResolvers()
+    const release = /** @type {PromiseWithResolvers<void>} */ (Promise.withResolvers())
     heldModelReply = release.promise
     try {
       await approve()
@@ -555,11 +558,12 @@ try {
   const contentHash = createHash('sha256').update(exactContext).digest('hex')
   assert.equal(approvedContext.packetHash, packetHash)
   assert.equal(approvedContext.contentHash, contentHash)
+  /** @type {unknown} */
   const packet = JSON.parse((await bytes(approvedContext.attachment)).toString('utf8'))
-  assert.equal(packet.version, 'context-packet-v1')
-  assert.equal(packet.packetHash, packetHash)
-  assert.equal(packet.content, exactContext)
-  assert.ok(packet.sourceRefs.some(ref => ref.table === 'detailedOutlines'))
+  assert.partialDeepStrictEqual(packet, { version: 'context-packet-v1', packetHash, content: exactContext })
+  assert.ok(packet && typeof packet === 'object' && 'sourceRefs' in packet && Array.isArray(packet.sourceRefs))
+  assert.ok(packet.sourceRefs.some((/** @type {unknown} */ ref) =>
+    ref && typeof ref === 'object' && 'table' in ref && ref.table === 'detailedOutlines'))
   await invoke('attachment_release', { attachmentId: approvedContext.attachment.id })
   assert.equal((await invoke('operation_get', { operationId: disclosure.operationId })).state, 'not_available')
   assert.equal(modelCalls, callsBeforeContext)
@@ -609,8 +613,11 @@ try {
     assert.equal(frozen.workId, adaptation.workId)
     assert.equal(frozen.sourceWorkId, source.workId)
     assert.equal(frozen.manifestHash, adaptation.manifestHash)
-    const chapter = frozen.sourceUnits.find(unit => unit.sourceKind === 'chapter')
-    assert.ok(chapter)
+    assert.ok(Array.isArray(frozen.sourceUnits))
+    const chapter = frozen.sourceUnits.find((/** @type {unknown} */ unit) =>
+      unit && typeof unit === 'object' && 'sourceKind' in unit && unit.sourceKind === 'chapter')
+    assert.ok(chapter && 'sourceUnitKey' in chapter && typeof chapter.sourceUnitKey === 'string'
+      && 'label' in chapter && typeof chapter.label === 'string')
     const disclosure = await invoke('adaptation_source_read', { requestKey: 'desktop-direct-adaptation-source-' + original.target.medium,
       manifestVersion: frozen.manifestVersion, manifestHash: frozen.manifestHash, sourceUnitKeys: [chapter.sourceUnitKey] })
     assert.equal(disclosure.state, 'awaiting_author')
@@ -641,9 +648,9 @@ try {
       verifiedAttachmentRevocation: true, verifiedInvalidBackupRejection: true, verifiedApprovedBackupDigest: true } }))
 } finally {
   await closeClient()
-  if (app) {
-    await app.evaluate(({ app }) => app.exit()).catch(() => {})
-    await app.close().catch(() => {})
+  if (application) {
+    await application.evaluate(({ app }) => app.exit()).catch(() => {})
+    await application.close().catch(() => {})
   }
   modelServer.closeAllConnections()
   modelServer.close()

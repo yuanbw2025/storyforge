@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { ACCEPT_ATTR } from '../../../lib/doc-parser'
 
 export const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界',
@@ -27,48 +29,48 @@ export const EXTENSION_CHANGE_BUTTONS = {
 }
 
 export const PROMPT_ASSET_ACTIONS = {
-  read: { zh: '导出原生提示词 JSON', en: 'Export the native prompt JSON' },
-  create: { zh: '创建个人模板', en: 'Create a personal template' },
-  replace: { zh: '保存模板字段', en: 'Save template fields' },
-  clone: { zh: '克隆为个人模板', en: 'Clone as a personal template' },
-  activate: { zh: '激活模板', en: 'Activate the template' },
-  'restore-default': { zh: '启用系统默认模板', en: 'Activate the system default template' },
-  delete: { zh: '永久删除个人模板', en: 'Permanently delete the personal template' },
-}
+  read: locale => readPreparedProjectCopy(locale).text("/source_72ea14952d402f5344113f3d"),
+  create: locale => readPreparedProjectCopy(locale).text("/source_c8ff874dcd6b22567f4e9d9a"),
+  replace: locale => readPreparedProjectCopy(locale).text("/source_11ecf6e75d17d60bb3577cf8"),
+  clone: locale => readPreparedProjectCopy(locale).text("/source_75549b057e81a30c2deac9ee"),
+  activate: locale => readPreparedProjectCopy(locale).text("/source_98e1c5749a09695a7187ac1b"),
+  'restore-default': locale => readPreparedProjectCopy(locale).text("/source_59270deff70d846243037e1e"),
+  delete: locale => readPreparedProjectCopy(locale).text("/source_6fad80386593d205fcaffab8"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const PROMPT_WORKFLOW_ACTIONS = {
-  read: { zh: '导出原生工作流 JSON', en: 'Export the native workflow JSON' },
-  create: { zh: '创建个人工作流', en: 'Create a personal workflow' },
-  replace: { zh: '保存工作流图', en: 'Save the workflow graph' },
-  clone: { zh: '克隆为个人工作流', en: 'Clone as a personal workflow' },
-  delete: { zh: '永久删除个人工作流', en: 'Permanently delete the personal workflow' },
-}
+  read: locale => readPreparedProjectCopy(locale).text("/source_de000861956bfd320c81853e"),
+  create: locale => readPreparedProjectCopy(locale).text("/source_ed8c866d026a8cdb2bfc70dc"),
+  replace: locale => readPreparedProjectCopy(locale).text("/source_793825424e8ead433fc40447"),
+  clone: locale => readPreparedProjectCopy(locale).text("/source_92e8131c28452ad3377d448b"),
+  delete: locale => readPreparedProjectCopy(locale).text("/source_1cf5e6696bd4b9ddc1bc9393"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const STYLE_LEARNING_ACTIONS = {
-  start: { zh: '按选定章节和已有改稿样本学习文风', en: 'Learn from selected chapters and saved revisions' },
-  candidate: { zh: '导出文风画像候选', en: 'Export the style profile candidate' },
-  original: { zh: '导出模型原答', en: 'Export the original model response' },
-  adopt: { zh: '将此候选采纳为当前作品的文风画像', en: 'Adopt this style profile for the active work' },
-  reject: { zh: '拒绝此文风候选', en: 'Reject this style candidate' },
-  abandon: { zh: '结束此文风学习运行', en: 'Abandon this style-learning run' },
-}
+  start: locale => readPreparedProjectCopy(locale).text("/source_aba23c374bc3664642faaa8d"),
+  candidate: locale => readPreparedProjectCopy(locale).text("/source_3f6e77ea81a22abc89951dc2"),
+  original: locale => readPreparedProjectCopy(locale).text("/source_9cf4692a4c5798cd0e973c24"),
+  adopt: locale => readPreparedProjectCopy(locale).text("/source_28d52ffee7e59ff6f6ad6119"),
+  reject: locale => readPreparedProjectCopy(locale).text("/source_6cdad7fff6d6486fe19f532f"),
+  abandon: locale => readPreparedProjectCopy(locale).text("/source_155d07508cd2f5a84a2f3ef3"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const STYLE_PROFILE_ACTIONS = {
-  read: { zh: '导出画像、改稿样本和校准反馈', en: 'Export the profile, revision samples, and calibration feedback' },
-  text: { zh: '保存作者手改的文风画像', en: 'Save the author’s profile edit' },
-  enabled: { zh: '调整文风画像在后续写作中的使用', en: 'Change whether writing uses this profile' },
-  note: { zh: '保存改稿样本说明', en: 'Save the revision sample’s note' },
-  'remove-pair': { zh: '移除此改稿对照', en: 'Remove this revision sample' },
-  clear: { zh: '清除本作品的文风画像与学习数据', en: 'Clear the Work’s style profile and learning data' },
-}
+  read: locale => readPreparedProjectCopy(locale).text("/source_1986a8f871be83534a286e7d"),
+  text: locale => readPreparedProjectCopy(locale).text("/source_71ce83ade1096a99e2cb059e"),
+  enabled: locale => readPreparedProjectCopy(locale).text("/source_27e06a267d78d9801c73f5f8"),
+  note: locale => readPreparedProjectCopy(locale).text("/source_16bf07f1e7f2270456a2e037"),
+  'remove-pair': locale => readPreparedProjectCopy(locale).text("/source_6daefde1d697c106af813354"),
+  clear: locale => readPreparedProjectCopy(locale).text("/source_01856d6ec3c0e726c07e0b90"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const STYLE_CALIBRATION_ACTIONS = {
-  start: { zh: '按当前文风画像校准指定短文', en: 'Calibrate the selected passage against the current profile' },
-  draft: { zh: '披露校准稿', en: 'Disclose the calibration draft' },
-  original: { zh: '披露模型原答', en: 'Disclose the original model response' },
-  feedback: { zh: '记录作者的校准反馈', en: 'Record the author’s calibration feedback' },
-  pair: { zh: '保存改前改后对照', en: 'Save the before-and-after sample' },
-}
+  start: locale => readPreparedProjectCopy(locale).text("/source_d241ff81197a35c73534e0d7"),
+  draft: locale => readPreparedProjectCopy(locale).text("/source_6fb31632cd8dc435ce571f86"),
+  original: locale => readPreparedProjectCopy(locale).text("/source_028229da3caff02d7da2198b"),
+  feedback: locale => readPreparedProjectCopy(locale).text("/source_8dc66e991c875a193b739627"),
+  pair: locale => readPreparedProjectCopy(locale).text("/source_711f4467a12a10d8491e03b3"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const MODEL_SETTING_NAMES = {
   'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },
@@ -109,108 +111,108 @@ export const APPEARANCE_NAMES = {
 
 export const FILE_CHOOSERS = {
   'workshop-package': {
-    zh: ['选择 StoryForge 插件安装包', '选择 MCP 插件安装包'],
-    en: ['Choose a StoryForge plugin package', 'Choose the MCP plugin package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_6178babba2921022be379c50"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_ce98bb0ad1c98f8fe50ec00f"),
     accept: '.sfplugin,.zip,application/zip',
   },
   'work-cover': {
-    zh: ['选择作品封面的原始图片', '选择 MCP 作品封面'],
-    en: ['Choose the original image for the Work cover', 'Choose the MCP Work cover'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_d9be0927314ba54189b18699"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_cebd6cdcad784705821a863e"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'creator-media': {
-    zh: ['选择此媒资槽位的原始图片', '选择 MCP Creator 原图'],
-    en: ['Choose the original image for this slot', 'Choose the original Creator image'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_14480766f7906a0554912ef7"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_f823da1f5160720606ab2fa4"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'avg-author-media': {
-    zh: ['选择要导入到 AVG 的原始图片或音频', '选择 MCP AVG 作者素材'],
-    en: ['Choose the original AVG image or audio', 'Choose the MCP AVG author media'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_bf1e02e21d94f4ed14c4e67e"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_17a958817600cb2512e4c972"),
     accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
   },
   'chat-card': {
-    zh: ['选择本地 Character Card V2 JSON 或 PNG', '选择 MCP 角色卡文件'],
-    en: ['Choose a local Character Card V2 JSON or PNG', 'Choose the MCP character card file'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_5becefaf416ca15fe2791f6a"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_5ccf63de919d312e55fc4118"),
     accept: '.json,.png,application/json,image/png',
   },
   'chat-experience': {
-    zh: ['选择原生角色聊天体验包 JSON', '选择 MCP 角色聊天体验包'],
-    en: ['Choose the native character chat experience JSON', 'Choose the MCP character chat experience package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_a7ace6e313cc3e818ee3ba4b"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_2fe53e97ab28b4612619309e"),
     accept: '.json,application/json',
   },
   'adventure-package': {
-    zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
-    en: ['Choose a verified text adventure community package', 'Choose the MCP text adventure package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_bae6d16e90b8fe726debad99"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_8a9b6ecc456f9bb0bf63e98d"),
     accept: '.storyforge-adventure.json,application/json',
   },
   'adventure-content-revision': {
-    zh: ['选择原生文字冒险修订 JSON 文件', '选择 MCP 文字冒险修订文件'],
-    en: ['Choose a native Text Adventure revision JSON file', 'Choose the MCP Text Adventure revision file'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_3466cf3a115862c0b2dde62e"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_3c4d5d4e55ea59c504d7b43d"),
     accept: '.json,application/json',
   },
   'adventure-media-replacement': {
-    zh: ['选择替换用的原始图片', '选择 MCP 文字冒险替换图片'],
-    en: ['Choose the original replacement image', 'Choose the MCP Text Adventure replacement image'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_c809bba9dbd7dd785e39226b"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_5fd5fcd96c2f63f5f42a39f5"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'comic-media': {
-    zh: ['选择要上传的漫画原图', '选择 MCP 漫画原图'],
-    en: ['Choose the original comic image', 'Choose the MCP comic image'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_170d355747f0f095be9e445c"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_13b056f1e361cc9f8a7acd52"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'motion-media': {
-    zh: ['选择漫剧参考图或试听音频原件', '选择 MCP 漫剧参考素材'],
-    en: ['Choose the original motion-drama image or audio', 'Choose MCP motion-drama reference media'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_f154f9a69a02083b01b0ca77"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_fd8c64bc0a34e6d17ebb8a47"),
     accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
   },
   'adaptation-original': {
-    zh: ['选择要导入的改编原作', '选择 MCP 改编原作文件'],
-    en: ['Choose an original for the adaptation', 'Choose the MCP adaptation original'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_6251f9aecac7925fbf3d56c5"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_ac383bc738c0726c9ffb2a3a"),
     accept: '.txt,.md,.docx,.pdf,text/plain,text/markdown,application/pdf',
   },
   'motion-novel': {
-    zh: ['选择要导入为漫剧来源的原著', '选择 MCP 漫剧原著文件'],
-    en: ['Choose an original manuscript for motion-drama', 'Choose MCP motion-drama manuscript'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_8df3420dce227410cca1100e"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_475e30677b37643bd20e4373"),
     accept: '.txt,.md,.docx,.pdf,text/plain,text/markdown,application/pdf',
   },
   backup: {
-    zh: ['选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
-    en: ['Choose the StoryForge JSON backup to import', 'Choose MCP import backup'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_13112bda03b661b7f1c2d43f"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_efe3f8a8efcced53b4430c56"),
     accept: '.json,application/json',
   },
   'workspace-package': {
-    zh: ['选择可校验的 StoryForge 工作区包', '选择 MCP 工作区包'],
-    en: ['Choose the native StoryForge workspace package', 'Choose MCP workspace package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_bb65525f612459184484f626"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_826fea22d79fc808ec43dca1"),
     accept: '.json,application/json',
   },
   original: {
-    zh: ['选择要导入的 TXT 或 Markdown 原文', '选择 MCP 导入原文'],
-    en: ['Choose the TXT or Markdown manuscript', 'Choose MCP import manuscript'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_255699742b542a169917d7c2"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_866711aa7254a869dc0c07d8"),
     accept: '.txt,.md,text/plain,text/markdown',
   },
   document: {
-    zh: ['选择要导入解析的文档', '选择 MCP 解析文档'],
-    en: ['Choose the document to prepare for import', 'Choose an MCP source document'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_ff301f63eb74223dd798d677"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_04e29b6ec44c3a84ea610bed"),
     accept: ACCEPT_ATTR,
   },
   'reference-source': {
-    zh: ['选择用于拆书的 TXT 或 Markdown', '选择 MCP 拆书原文'],
-    en: ['Choose the TXT or Markdown source for analysis', 'Choose MCP reference analysis source'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_39dca8813a499554a9c203bf"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_2a9f8debd56b7bfadd2a956e"),
     accept: '.txt,.md,text/plain,text/markdown',
   },
   'world-package': {
-    zh: ['选择 StoryForge 世界分享包', '选择 MCP 世界分享包'],
-    en: ['Choose a StoryForge world package', 'Choose MCP world package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_b312f95c0e62cc89cafb3ebc"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_f717f225c909ae43e7266fc8"),
     accept: '.json,application/json',
   },
   'atlas-reference': {
-    zh: ['选择地图参考布局 JSON', '选择 MCP 地图参考布局'],
-    en: ['Choose the atlas reference layout JSON', 'Choose MCP atlas reference layout'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_15486eaceec81cd0986573a2"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_00696676e9be18da36fb510f"),
     accept: '.json,application/json',
   },
   'atlas-paint': {
-    zh: ['选择绘画底图或底图包', '选择 MCP 地图底图'],
-    en: ['Choose the local atlas artwork or basemap package', 'Choose MCP atlas artwork'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_98c1e475831248e307c7db95"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_f9220c0059e3aa4a1e723044"),
     accept: 'image/png,image/jpeg,image/webp,.json',
   },
-}
+} satisfies Record<string, { label: (locale: LangCode) => string; ariaLabel: (locale: LangCode) => string; accept: string }>

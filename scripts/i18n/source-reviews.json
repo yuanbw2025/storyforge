@@ -9877,7 +9877,7 @@
     },
     {
       "file": "README.md",
-      "contentHash": "ad6fa49bc336bf1f8d6bdd69b7522eb538ca5d7fdbc9984b6f97f042130a8658",
+      "contentHash": "c92902dad9cb8018d15137aa8ac44a2810998845d087fa2f99e7e6822524424c",
       "literalHash": "35c2176bce37d6022d2407f066eb241704be8f22dad360198bd2bccbcb8e48ea",
       "count": 1,
       "category": "machine-contract",
@@ -9885,13 +9885,13 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
     {
       "file": "README.md",
-      "contentHash": "ad6fa49bc336bf1f8d6bdd69b7522eb538ca5d7fdbc9984b6f97f042130a8658",
+      "contentHash": "c92902dad9cb8018d15137aa8ac44a2810998845d087fa2f99e7e6822524424c",
       "literalHash": "7fda62caf3a96731a125c62256b7b923e79782d77cbf66a62631ee289bc4aeab",
       "count": 1,
       "category": "machine-contract",
@@ -9899,7 +9899,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16315,7 +16315,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16329,7 +16329,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16343,7 +16343,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16357,7 +16357,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16371,7 +16371,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16385,7 +16385,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16399,7 +16399,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16413,7 +16413,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16427,7 +16427,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16441,7 +16441,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16455,7 +16455,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16469,7 +16469,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16483,7 +16483,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16497,7 +16497,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16511,7 +16511,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16525,7 +16525,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16539,7 +16539,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16553,7 +16553,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16567,7 +16567,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16581,7 +16581,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16595,7 +16595,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16609,7 +16609,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16623,7 +16623,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16637,7 +16637,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16651,7 +16651,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16665,7 +16665,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16679,7 +16679,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16693,7 +16693,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16707,7 +16707,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16721,7 +16721,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16735,7 +16735,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16749,7 +16749,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16763,7 +16763,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -16777,7 +16777,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "47a629f6393ac59061c131ff9388cb8213b503c9313021a2a00b155d571f7747"
+          "sha256": "92a8a5427db78a8dc2d62ec5c4cb2e42ddbbdd37e3229317fd27bb35d3943ac4"
         }
       ]
     },
@@ -24652,96 +24652,6 @@
       ]
     },
     {
-      "file": "website-docs/public/images/tutorials/en/longform/one-click-book.png",
-      "contentHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
-      "literalHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
-      "count": 1,
-      "category": "localized-public-content",
-      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
-      "evidence": [
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
-        },
-        {
-          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
-          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
-        }
-      ]
-    },
-    {
-      "file": "website-docs/public/images/tutorials/fr/longform/one-click-book.png",
-      "contentHash": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
-      "literalHash": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
-      "count": 1,
-      "category": "localized-public-content",
-      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
-      "evidence": [
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
-        },
-        {
-          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
-          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
-        }
-      ]
-    },
-    {
-      "file": "website-docs/public/images/tutorials/de/longform/one-click-book.png",
-      "contentHash": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
-      "literalHash": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
-      "count": 1,
-      "category": "localized-public-content",
-      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
-      "evidence": [
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
-        },
-        {
-          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
-          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
-        }
-      ]
-    },
-    {
-      "file": "website-docs/public/images/tutorials/it/longform/one-click-book.png",
-      "contentHash": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
-      "literalHash": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
-      "count": 1,
-      "category": "localized-public-content",
-      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
-      "evidence": [
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
-        },
-        {
-          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
-          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
-        }
-      ]
-    },
-    {
-      "file": "website-docs/public/images/tutorials/es/longform/one-click-book.png",
-      "contentHash": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
-      "literalHash": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
-      "count": 1,
-      "category": "localized-public-content",
-      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
-      "evidence": [
-        {
-          "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
-        },
-        {
-          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
-          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
-        }
-      ]
-    },
-    {
       "file": "src/lib/ai/author-length-intent.ts",
       "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
       "literalHash": "377e9edd782432b060ee9d420fd5db61b7d8acb9ca649d9e04870098c32dfcf9",
@@ -25596,6 +25506,96 @@
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
           "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/longform/one-click-book.png",
+      "contentHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
+      "literalHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/longform/one-click-book.png",
+      "contentHash": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
+      "literalHash": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/longform/one-click-book.png",
+      "contentHash": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
+      "literalHash": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/longform/one-click-book.png",
+      "contentHash": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
+      "literalHash": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/longform/one-click-book.png",
+      "contentHash": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
+      "literalHash": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "b5cfc933473c195436ec2132fc693f0a6449e208e3384cf0758a40783e5abaa3"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
         }
       ]
     }

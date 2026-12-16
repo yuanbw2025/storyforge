@@ -950,9 +950,7 @@ All StoryForge features and future updates are available on the same terms wheth
 
 Thank you for every bit of support. We hope StoryForge helps more people turn the ideas in their heads into finished works, and gives the worlds within those works a life of their own: to be read about, played in, created together, and continually evolved.
 
-<p align="center">
-  <img src="./docs/assets/support/afdian-aloneone.jpeg" alt="QR code to support StoryForge on Afdian" width="420" />
-</p>
+[View the StoryForge support QR code on Afdian (original Chinese card)](./docs/assets/support/afdian-aloneone.jpeg)
 
 <a id="section-310c625425f014d8"></a>
 
