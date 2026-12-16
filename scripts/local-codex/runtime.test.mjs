@@ -9,18 +9,27 @@ import { createHash } from 'node:crypto'
 import { CodexRuntime, ISOLATION } from './runtime.mjs'
 
 /** @typedef {import('./runtime.mjs').RuntimeSpawnOptions} RuntimeSpawnOptions */
-/** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>, declaredInstructionSources?: Array<{path:string,sha256:string}>, beforeReply?: (message: {method?: string}, calls: unknown[]) => void}} FixtureOptions */
+/** @typedef {{ephemeral?: boolean; allowProviderModelFallback?: boolean; environments?: unknown[];
+ * config?: typeof ISOLATION; developerInstructions?: string; outputSchema?: unknown}} FixtureParams */
+/** @typedef {{id?: number; method?: string; params?: FixtureParams; error?: {code?: number}}} FixtureRpc */
+/** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>, declaredInstructionSources?: Array<{path:string,sha256:string}>, beforeReply?: (message: FixtureRpc, calls: readonly FixtureRpc[]) => void}} FixtureOptions */
 /** @param {import('node:test').TestContext} t @param {FixtureOptions} [options] */
 function fixture(t, { account = { type: 'chatgpt', email: 'test@example.com' }, config = ISOLATION, instructions = [], model = 'test', tool = false, version = '0.162.0', terminal = 'completed', foreignTerminal = false, disconnected = false, codexErrorInfo, events = [], completion, useGlobalInstructions = false, declaredInstructionSources = [], beforeReply } = {}) {
-  const calls = []; const spawned = []
+  /** @type {FixtureRpc[]} */
+  const calls = []
+  /** @type {{executable: string; args: string[]; options: RuntimeSpawnOptions}[]} */
+  const spawned = []
   const runtime = new CodexRuntime({ useGlobalInstructions, declaredInstructionSources, spawnProcess: (executable, args, options) => {
     spawned.push({ executable, args, options })
     const stdout = new PassThrough()
     /** @param {unknown} message */
     const emit = message => stdout.write(JSON.stringify(message) + '\n')
     const child = Object.assign(new EventEmitter(), { stdout, stderr: new PassThrough(), kill: () => { stdout.end() }, stdin: new Writable({ write(chunk, _encoding, done) {
-      const m = JSON.parse(chunk.toString()); calls.push(m)
+      /** @type {FixtureRpc} */
+      const m = JSON.parse(chunk.toString())
+      calls.push(m)
       if (!m.id || !m.method) { done(); return }
+      /** @type {Record<string, unknown>} */
       const replies = {
         initialize: { userAgent: `storyforge/${version} (test)` }, 'config/read': { config }, 'skills/list': { data: [] },
         'account/read': { account }, 'model/list': { data: [{ model: 'test', displayName: 'Test', isDefault: true }] },
@@ -61,11 +70,12 @@ test('reuses native auth, isolates thread, disables tools/retries, preserves sch
   assert.equal(updates.find(v => v.usage)?.usage.totalTokens, 15)
   assert.deepEqual(updates.find(v => v.providerTurn)?.providerTurn, { threadId: 'thread', turnId: 'turn', status: 'completed' })
   assert.equal(calls.some(v => v.method === 'account/login/start'), false)
-  const thread = calls.find(v => v.method === 'thread/start').params
+  const thread = calls.find(v => v.method === 'thread/start')?.params
+  assert.ok(thread?.config)
   assert.equal(thread.ephemeral, true); assert.equal(thread.allowProviderModelFallback, false)
   assert.deepEqual(thread.environments, []); assert.equal(thread.config.web_search, 'disabled')
   assert.equal(thread.developerInstructions, 'StoryForge context')
-  assert.deepEqual(calls.find(v => v.method === 'turn/start').params.outputSchema, input.outputSchema)
+  assert.deepEqual(calls.find(v => v.method === 'turn/start')?.params?.outputSchema, input.outputSchema)
   assert.equal(spawned[0].options.env.OPENAI_API_KEY, undefined)
   assert.equal(thread.config.model_providers['storyforge-subscription'].stream_max_retries, 0)
   for (const key of ['skill_search', 'view_image', 'sleep_tool', 'unbounded_connection_retries', 'daemon_auto_start']) assert.equal(thread.config.features[key], false)
@@ -85,6 +95,7 @@ test('unknown model, inherited instructions and too-old protocol fail before gen
   }
 })
 
+/** @param {import('node:test').TestContext} t */
 function providedInstructions(t) {
   const directory = mkdtempSync(join(tmpdir(), 'storyforge-known-instructions-')), prior = process.env.CODEX_HOME
   process.env.CODEX_HOME = directory
@@ -101,6 +112,7 @@ function providedInstructions(t) {
 test('default instruction policy still rejects an undeclared global AGENTS source', async t => {
   const source = providedInstructions(t), { runtime, calls } = fixture(t, { instructions: [source.path] })
   await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), error => {
+    assert.ok(error instanceof Error && 'code' in error)
     assert.equal(error.message, 'Codex 模型或上下文隔离检查失败；已停止生成。')
     assert.equal(error.code, 'CODEX_INSTRUCTION_SOURCES_MISMATCH')
     return true
@@ -110,14 +122,20 @@ test('default instruction policy still rejects an undeclared global AGENTS sourc
 
 test('exact declared user-provided global instructions are verified and retained before dispatch', async t => {
   const source = providedInstructions(t), declaration = [{ ...source }]
-  const { runtime, calls } = fixture(t, { instructions: [source.path], declaredInstructionSources: declaration }), updates = []
+  const { runtime, calls } = fixture(t, { instructions: [source.path], declaredInstructionSources: declaration })
+  /** @typedef {{instructionSources?: readonly import('./runtime.mjs').DeclaredInstructionSource[]; dispatched?: boolean}} InstructionUpdate */
+  /** @type {InstructionUpdate[]} */
+  const updates = []
   declaration[0].sha256 = '0'.repeat(64)
-  await runtime.generate(input, update => updates.push(update), new AbortController().signal)
+  await runtime.generate(input, (/** @type {InstructionUpdate} */ update) => updates.push(update), new AbortController().signal)
   assert.deepEqual(updates.find(update => update.instructionSources)?.instructionSources, [source])
   assert.ok(updates.findIndex(update => update.instructionSources) < updates.findIndex(update => update.dispatched))
   assert.equal(calls.filter(call => call.method === 'turn/start').length, 1)
-  assert.equal(calls.find(call => call.method === 'thread/start').params.allowProviderModelFallback, false)
+  assert.equal(calls.find(call => call.method === 'thread/start')?.params?.allowProviderModelFallback, false)
   assert.ok(Object.isFrozen(runtime.declaredInstructionSources[0]))
+  assert.deepEqual(Object.getOwnPropertyDescriptor(runtime, 'declaredInstructionSources'), {
+    value: [source], writable: false, enumerable: false, configurable: false,
+  })
 })
 
 test('extra sources and instruction hash drift cannot dispatch even with a declaration', async t => {
@@ -143,7 +161,8 @@ test('an explicit local configuration accepts only the inherited Codex global in
   const compatible = fixture(t, { useGlobalInstructions: true, instructions: options => [globalPath(options)] })
   await compatible.runtime.generate(input, () => {}, new AbortController().signal)
   assert.equal(compatible.calls.filter(call => call.method === 'turn/start').length, 1)
-  const thread = compatible.calls.find(call => call.method === 'thread/start').params
+  const thread = compatible.calls.find(call => call.method === 'thread/start')?.params
+  assert.ok(thread?.config)
   assert.equal(thread.config.project_doc_max_bytes, 0)
   assert.equal(thread.config.features.shell_tool, false)
   assert.deepEqual(thread.environments, [])
@@ -164,7 +183,7 @@ test('an explicit local configuration accepts only the inherited Codex global in
 test('unexpected approval/tool RPC is denied and cannot become successful output', async t => {
   const { runtime, calls } = fixture(t, { tool: true })
   await assert.rejects(runtime.generate(input, () => {}, new AbortController().signal), /工具/)
-  assert.ok(calls.some(v => v.id === 900 && v.error.code === -32601))
+  assert.ok(calls.some(v => v.id === 900 && v.error?.code === -32601))
 })
 test('managed policy that keeps tools enabled blocks inference', async t => {
   const { runtime, calls } = fixture(t, { config: { ...ISOLATION, features: { ...ISOLATION.features, shell_tool: true } } })

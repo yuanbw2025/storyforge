@@ -91,18 +91,22 @@ export class CodexTurnError extends Error {
 
 // Opt-in provenance for one global instruction file already supplied by the
 // caller's authorizing user. Ordinary product sessions keep the zero-source rule.
+/** @typedef {{readonly path: string; readonly sha256: string}} DeclaredInstructionSource */
+
+/** @param {unknown} value @returns {readonly DeclaredInstructionSource[]} */
 function declaredInstructions(value) {
   if (!Array.isArray(value) || value.length > 1) throw new Error('CODEX_DECLARED_INSTRUCTIONS_INVALID')
   const globalPath = join(resolve(process.env.CODEX_HOME || join(homedir(), '.codex')), 'AGENTS.md')
-  return Object.freeze(value.map(entry => {
+  return Object.freeze(value.map((/** @type {unknown} */ entry) => {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)
       || JSON.stringify(Object.keys(entry).sort()) !== JSON.stringify(['path', 'sha256'])
-      || typeof entry.path !== 'string' || !isAbsolute(entry.path) || entry.path !== globalPath
-      || typeof entry.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw new Error('CODEX_DECLARED_INSTRUCTIONS_INVALID')
+      || !('path' in entry) || typeof entry.path !== 'string' || !isAbsolute(entry.path) || entry.path !== globalPath
+      || !('sha256' in entry) || typeof entry.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(entry.sha256)) throw new Error('CODEX_DECLARED_INSTRUCTIONS_INVALID')
     return Object.freeze({ path: entry.path, sha256: entry.sha256 })
   }))
 }
 
+/** @param {string} path */
 function instructionFileHash(path) {
   let descriptor
   try {
@@ -117,7 +121,8 @@ function instructionFileHash(path) {
 /** @typedef {{cwd: string, env: NodeJS.ProcessEnv, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: boolean}} RuntimeSpawnOptions */
 /** @typedef {Pick<import('node:child_process').ChildProcessWithoutNullStreams, 'stdin'|'stdout'|'stderr'> & {kill: () => unknown, on: (event: 'error'|'exit', listener: () => void) => unknown}} RuntimeProcess */
 export class CodexRuntime {
-  /** @param {{executable?: string, spawnProcess?: (executable: string, args: string[], options: RuntimeSpawnOptions) => RuntimeProcess, useGlobalInstructions?: boolean, declaredInstructionSources?: Array<{path:string,sha256:string}>}} [options] */
+  /** @param {{executable?: string, spawnProcess?: (executable: string, args: string[], options: RuntimeSpawnOptions) => RuntimeProcess,
+   * useGlobalInstructions?: boolean, declaredInstructionSources?: readonly DeclaredInstructionSource[]}} [options] */
   constructor({
     executable = process.env.STORYFORGE_CODEX_BIN || 'codex',
     spawnProcess = spawn,
@@ -126,7 +131,9 @@ export class CodexRuntime {
   } = {}) {
     this.executable = executable; this.spawnProcess = spawnProcess
     this.useGlobalInstructions = useGlobalInstructions === true
-    Object.defineProperty(this, 'declaredInstructionSources', { value: declaredInstructions(declaredInstructionSources), writable: false })
+    /** @readonly */
+    this.declaredInstructionSources = declaredInstructions(declaredInstructionSources)
+    Object.defineProperty(this, 'declaredInstructionSources', { writable: false, enumerable: false, configurable: false })
     this.pending = new Map(); this.listeners = new Set(); this.sequence = 0
   }
   verifyDeclaredInstructionFiles() {
@@ -134,11 +141,12 @@ export class CodexRuntime {
       if (instructionFileHash(entry.path) !== entry.sha256) throw new Error('CODEX_INSTRUCTION_SOURCE_DRIFT')
     }
   }
+  /** @param {unknown} actual @returns {readonly DeclaredInstructionSource[]} */
   verifyInstructionSources(actual) {
     if (!this.declaredInstructionSources.length && this.useGlobalInstructions) {
       if (!Array.isArray(actual)) throw new Error('Codex 未返回可核验的指令来源列表；未发送生成请求。')
       if (!actual.length) return Object.freeze([])
-      if (actual.length !== 1 || typeof actual[0] !== 'string' || !isAbsolute(actual[0]) || !this.globalInstructionSources.has(actual[0])) {
+      if (actual.length !== 1 || typeof actual[0] !== 'string' || !isAbsolute(actual[0]) || !this.globalInstructionSources?.has(actual[0])) {
         throw new Error('Codex 会话含有未预期的指令来源；未发送生成请求。')
       }
       return Object.freeze([])
@@ -150,8 +158,9 @@ export class CodexRuntime {
       throw Object.assign(new Error(this.declaredInstructionSources.length ? code : 'Codex 模型或上下文隔离检查失败；已停止生成。'), { code })
     }
     return Object.freeze(actual.map(path => {
+      const declared = this.declaredInstructionSources.find(entry => entry.path === path)
       const sha256 = instructionFileHash(path)
-      if (sha256 !== this.declaredInstructionSources.find(entry => entry.path === path).sha256) throw new Error('CODEX_INSTRUCTION_SOURCE_DRIFT')
+      if (!declared || sha256 !== declared.sha256) throw new Error('CODEX_INSTRUCTION_SOURCE_DRIFT')
       return Object.freeze({ path, sha256 })
     }))
   }

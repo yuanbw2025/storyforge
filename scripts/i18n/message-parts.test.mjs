@@ -17,11 +17,14 @@ for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es']) {
       const params = { name: 'Exact {count}', count }
       assert.equal(formatMessageParts(locale, 'plural', value, params).map(part => part.text).join(''), formatMessage(locale, 'plural', value, params))
     }
-    for (const [message, params] of [['{missing}', {}], ['{name}', { name: 'X', extra: 'Y' }], ['{bad-key}', {}], ['broken}', {}], [value, { count: NaN, name: 'X' }], [value, { count: 1 }], ['{name}', { name: {} }]]) {
+    const invalid = [['{missing}', {}], ['{name}', { name: 'X', extra: 'Y' }], ['{bad-key}', {}], ['broken}', {}],
+      [value, { count: NaN, name: 'X' }], [value, { count: 1 }], ['{name}', { name: {} }]]
+    for (const [message, params] of invalid) {
       let expected
-      try { formatMessage(locale, 'invalid', message, params) } catch (error) { expected = error }
-      assert.ok(expected)
-      assert.throws(() => formatMessageParts(locale, 'invalid', message, params), { name: expected.name, message: expected.message })
+      try { Reflect.apply(formatMessage, undefined, [locale, 'invalid', message, params]) } catch (error) { expected = error }
+      assert.ok(expected instanceof Error)
+      assert.throws(() => Reflect.apply(formatMessageParts, undefined, [locale, 'invalid', message, params]),
+        { name: expected.name, message: expected.message })
     }
   })
 }
