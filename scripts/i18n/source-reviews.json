@@ -23262,6 +23262,174 @@
       ]
     },
     {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "contentHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+      "literalHash": "9f6f5de3a287a6578bf7e32599ebcc42e5036a5dea3bd8ae90203d62d5d7210e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Freedesktop desktop entry type validated against the actual installed package.",
+      "evidence": [
+        {
+          "path": "scripts/distribution/arch/PKGBUILD",
+          "sha256": "4080951d5e05586852d5934e4146ca4016541e22845af705ee0b33b1d88917b7"
+        },
+        {
+          "path": "scripts/distribution/arch/test-package.sh",
+          "sha256": "c6f27679b25606bc223eeff0ec5244b5a4d3d7d934d8303304d849b44044f44a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "contentHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+      "literalHash": "5669e398c6faa75dedd711ce9d4b26d2f3532edfe4debfcd1f91b4ad56062b97",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Freedesktop launch command and URL placeholder used by the installed StoryForge entry.",
+      "evidence": [
+        {
+          "path": "scripts/distribution/arch/PKGBUILD",
+          "sha256": "4080951d5e05586852d5934e4146ca4016541e22845af705ee0b33b1d88917b7"
+        },
+        {
+          "path": "scripts/distribution/arch/test-package.sh",
+          "sha256": "c6f27679b25606bc223eeff0ec5244b5a4d3d7d934d8303304d849b44044f44a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "contentHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+      "literalHash": "da208ceee351320d90c9255b19c8e1640fb528771aa260dfe9e4833bceafc68a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Installed icon name is the shared identity used by the Arch package recipe.",
+      "evidence": [
+        {
+          "path": "scripts/distribution/arch/PKGBUILD",
+          "sha256": "4080951d5e05586852d5934e4146ca4016541e22845af705ee0b33b1d88917b7"
+        },
+        {
+          "path": "scripts/distribution/arch/test-package.sh",
+          "sha256": "c6f27679b25606bc223eeff0ec5244b5a4d3d7d934d8303304d849b44044f44a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "contentHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+      "literalHash": "9b499c0f8d1f8ebaff866915d37568315a1f5e8b4add77302046ac9b40801587",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Desktop entry boolean tells the app launcher to run the installed graphical application.",
+      "evidence": [
+        {
+          "path": "scripts/distribution/arch/PKGBUILD",
+          "sha256": "4080951d5e05586852d5934e4146ca4016541e22845af705ee0b33b1d88917b7"
+        },
+        {
+          "path": "scripts/distribution/arch/test-package.sh",
+          "sha256": "c6f27679b25606bc223eeff0ec5244b5a4d3d7d934d8303304d849b44044f44a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/arch/storyforge.desktop",
+      "contentHash": "d58aa9afd26017636c9060549176d07fdb2308574364f2165d1d17ee777f2c28",
+      "literalHash": "6f35f39c5d496d11526283948086af4f1aba3f9eae651161388577986b717dd6",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Freedesktop category identity is validated by the Arch desktop entry acceptance check.",
+      "evidence": [
+        {
+          "path": "scripts/distribution/arch/PKGBUILD",
+          "sha256": "4080951d5e05586852d5934e4146ca4016541e22845af705ee0b33b1d88917b7"
+        },
+        {
+          "path": "scripts/distribution/arch/test-package.sh",
+          "sha256": "c6f27679b25606bc223eeff0ec5244b5a4d3d7d934d8303304d849b44044f44a"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/verify-android-source.py",
+      "contentHash": "b29e28e0956ea28146b7c056ad755cec4ea94104732aff15f4fadcc28c28156b",
+      "literalHash": "e2907c607a082d105eb162e4c76a522dbcfd01791fc7d5c945a17fefffda7006",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact argparse operation consumed by the candidate APK build and upgrade workflow.",
+      "evidence": [
+        {
+          "path": ".github/workflows/clients.yml",
+          "sha256": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd"
+        },
+        {
+          "path": ".github/workflows/client-release-upgrade.yml",
+          "sha256": "07fb8eeb936d1e02c9e1577387fdce7f91166f8e8d22718072ec37497bc60a0c"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "sha256": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503"
+        },
+        {
+          "path": "scripts/distribution/android-release-source.test.mjs",
+          "sha256": "82dfd67a438b89d557175e3400fec129eba88be4f033c934f5f54ca346927a45"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/verify-android-source.py",
+      "contentHash": "b29e28e0956ea28146b7c056ad755cec4ea94104732aff15f4fadcc28c28156b",
+      "literalHash": "7afbefb529fd6286d4fe0b0f0a9b2b7ddaae691ccd49088219a63d7f77839592",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact argparse operation consumed by the Android upgrade workflow to bind the tested artifact.",
+      "evidence": [
+        {
+          "path": ".github/workflows/clients.yml",
+          "sha256": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd"
+        },
+        {
+          "path": ".github/workflows/client-release-upgrade.yml",
+          "sha256": "07fb8eeb936d1e02c9e1577387fdce7f91166f8e8d22718072ec37497bc60a0c"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "sha256": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503"
+        },
+        {
+          "path": "scripts/distribution/android-release-source.test.mjs",
+          "sha256": "82dfd67a438b89d557175e3400fec129eba88be4f033c934f5f54ca346927a45"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/verify-android-source.py",
+      "contentHash": "b29e28e0956ea28146b7c056ad755cec4ea94104732aff15f4fadcc28c28156b",
+      "literalHash": "57dc00775b4c62994e4072736110529e1c6c59ba96f6905028202ba4a8365054",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact argparse operation used to verify the tested Android artifact before publication.",
+      "evidence": [
+        {
+          "path": ".github/workflows/clients.yml",
+          "sha256": "b9e09911cea75bc2933d05499024b29b6b767d78f508ae0dff35fd6f7bd8dacd"
+        },
+        {
+          "path": ".github/workflows/client-release-upgrade.yml",
+          "sha256": "07fb8eeb936d1e02c9e1577387fdce7f91166f8e8d22718072ec37497bc60a0c"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "sha256": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503"
+        },
+        {
+          "path": "scripts/distribution/android-release-source.test.mjs",
+          "sha256": "82dfd67a438b89d557175e3400fec129eba88be4f033c934f5f54ca346927a45"
+        }
+      ]
+    },
+    {
       "file": "website-docs/public/images/tutorials/mcp/authorization.png",
       "contentHash": "634d433aa5f9e852b51c1da2700a6d583135e40ac2bdd16cf9900b962b348f25",
       "literalHash": "634d433aa5f9e852b51c1da2700a6d583135e40ac2bdd16cf9900b962b348f25",

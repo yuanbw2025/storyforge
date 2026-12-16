@@ -1,7 +1,7 @@
 {
   "schema": "storyforge.i18n.reference-plugin-origins.v1",
   "generator": "scripts/i18n/project-reference-plugins.mjs",
-  "generatorSha256": "3352cc1c67eff1282a726a88780f5620352dcd2ac83c8ac778446b103b875982",
+  "generatorSha256": "5f384ca85102ee285a1f457588939a178d71392dab9715977d90f9b835bebeb3",
   "sources": [
     {
       "path": "examples/plugins/calendar-service/manifest.json",

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createHash} from 'node:crypto'
 import {assertSharedCaptionConsumers,sharedCaptionConsumerPaths,sharedCaptionPlan} from './project-shared-captions.mjs'
-const hash=x=>createHash('sha256').update(x).digest('hex')
+/** @param {string} text */
+const hash=text=>createHash('sha256').update(text).digest('hex')
 const files=new Map([
  ['src/lib/types/codex.ts','const BUILTIN_CATEGORIES=[]'],
  ['src/lib/types/project.ts','const GENRE_OPTIONS=[]'],
@@ -25,7 +26,9 @@ const sourceTexts={'src/lib/types/codex.ts':"const BUILTIN_CATEGORIES=[{name:'�
 const data={CODEX_DOMAIN_LABELS:{},CODEX_COMMON_LABELS:{},WORK_STATUS_LABELS:{},BUILTIN_CATEGORIES:[{builtInKey:'one',name:'分类',fields:[{key:'field',label:'字段',options:['选项']}]}],GENRE_OPTIONS:[{value:'one',label:'题材',group:'分组'}]}
 const originals={'codex-ui':{category_one:'分类'},'codex-fields':{field_one_field_label:'字段',field_one_field_option_0:'选项'},'work-info':{genre_one:'题材',group_one:'分组'},'work-intent':{workGenre_one:'题材'}}
 const locales=['zh-CN','en','fr','de','it','es'],catalogs=Object.fromEntries(Object.entries(originals).map(([domain,values])=>[domain,Object.fromEntries(locales.map((l,i)=>[l,Object.fromEntries(Object.entries(values).map(([k,v])=>[k,i?l+' '+k:v]))]))]))
-const table={version:1,columns:['catalog','key',...locales],rows:Object.entries(originals).flatMap(([d,v])=>Object.keys(v).map(k=>['domain:'+d,'/'+k,...locales.map(l=>catalogs[d][l][k])]))}
+/** @type {import('./translation-table.mjs').TranslationTable} */
+const table={version:1,columns:['catalog','key',...locales],rows:Object.entries(originals).flatMap(([d,v])=>
+ Object.keys(v).map(/** @returns {import('./translation-table.mjs').TranslationRow} */ k=>['domain:'+d,'/'+k,...locales.map(l=>catalogs[d][l][k])]))}
 test('checks native labels and stable option/group captions against all six columns without rewriting canonical metadata',()=>{
  const before=JSON.stringify(data),plan=sharedCaptionPlan(sourceTexts,data,catalogs,table)
  assert.equal(plan.entries.length,5);assert.equal(plan.uses,6)
@@ -34,4 +37,5 @@ test('checks native labels and stable option/group captions against all six colu
  assert.throws(()=>sharedCaptionPlan(sourceTexts,data,changed,table),/CONTRACT_INVALID/)
  assert.throws(()=>sharedCaptionPlan({...sourceTexts,'src/lib/types/codex.ts':sourceTexts['src/lib/types/codex.ts']+";const extra={label:'遗漏'}"},data,catalogs,table),/UNBOUND/)
  assert.throws(()=>sharedCaptionPlan({...sourceTexts,'src/lib/types/codex.ts':sourceTexts['src/lib/types/codex.ts']+";const extra={label:'字段'}"},data,catalogs,table),/UNBOUND/)
+ assert.throws(()=>sharedCaptionPlan({...sourceTexts,'src/lib/types/codex.ts':sourceTexts['src/lib/types/codex.ts']+';const broken ='},data,catalogs,table),/CONTRACT_INVALID/)
 })
