@@ -167,7 +167,7 @@ export function reconcileKitSourceBindings(root,indexed){
   if(source.format!==1||source.generator!==builder||source.generatorSha256!==sha(fs.readFileSync(path.join(root,builder)))
     ||documents.generatorHash!==sha(fs.readFileSync(path.join(root,docs)))||!same(documents.locales,locales))fail()
   const readers=[{path:docs,sha256:documents.generatorHash},
-    {path:markdown,sha256:'2c40bde391a4cc018852b6f8905ecf213a2a51fb0785f2cafe91ec8d5f275b89'},
+    {path:markdown,sha256:'c1d42e8306e88f5b5a3c799474e38807cf87a1c91f96d557f058727c9c11add2'},
     {path:projector,sha256:sha(fs.readFileSync(path.join(root,projector)))}]
   if(sha(fs.readFileSync(path.join(root,markdown)))!==readers[1].sha256)throw Error('I18N_KIT_LINK_READER_REVIEW_REQUIRED')
   for(const locale of locales){
