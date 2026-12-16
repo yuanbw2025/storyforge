@@ -30322,7 +30322,7 @@
     },
     {
       "path": "scripts/i18n/project-builtin-prompt-source-bindings.mjs",
-      "sha256": "9e4bc6cb0c2cb260ce870a593de99f1797f3536bbcade7d5aaebca73efa50d2b"
+      "sha256": "f9cc999e89eed741cfd9399a347fe5f94d52cbb5ddd77a918386be3200e9f266"
     },
     {
       "path": "src/lib/storyforge-mcp/prompt-library.ts",
