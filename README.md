@@ -849,9 +849,7 @@ StoryForge 的全部功能与后续更新不会因是否赞助而有区别。赞
 
 感谢每一份支持。希望 StoryForge 能帮助更多人把脑海中的想法完成为真正的作品，再让作品中的世界获得被阅读、游玩、共同创造和持续演化的生命。
 
-<p align="center">
-  <img src="./docs/assets/support/afdian-aloneone.jpeg" alt="StoryForge 爱发电赞助二维码" width="420" />
-</p>
+[查看 StoryForge 爱发电赞助二维码（原始中文卡片）](./docs/assets/support/afdian-aloneone.jpeg)
 
 ## 许可
 

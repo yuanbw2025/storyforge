@@ -2,12 +2,22 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createMarkdownRenderer} from 'vitepress'
 import {readFileSync} from 'node:fs'
-import {nativeMcpReadmeSections,documentControls,plainCommandFence,stabilizeReadme} from './project-readmes.mjs'
+import {nativeMcpReadmeSections,documentControls,plainCommandFence,stabilizeReadme,supportProfileLabel} from './project-readmes.mjs'
 
 const md = await createMarkdownRenderer(process.cwd() + '/website-docs')
 const source = '# 快速开始\n\n[开始](#快速开始) · [安装](https://docs.storyforge-lab.com/getting-started/install)\n\n```bash\nnpm ci\n```\n'
 const translated = '# Quick start\n\n[Start](#快速开始) · [Install](https://docs.storyforge-lab.com/getting-started/install)\n\n```bash\nnpm ci\n```\n'
 const aliases = {root:['previous-root'],sections:{'快速开始':['previous-start']}}
+
+test('keeps the support QR at the original address behind a localized README link', () => {
+  const original = './docs/assets/support/afdian-aloneone.jpeg'
+  const link = '[Voir le code QR (carte originale en chinois)](' + original + ')'
+  assert.equal(supportProfileLabel(link, 'fr'), 'Voir le code QR (carte originale en chinois)')
+  assert.throws(() => supportProfileLabel('!' + link, 'fr'), /SUPPORT_PROFILE_LINK_INVALID/)
+  assert.throws(() => supportProfileLabel(link + '\n' + link, 'fr'), /SUPPORT_PROFILE_LINK_INVALID/)
+  assert.throws(() => supportProfileLabel(link.replace('.jpeg', '.png'), 'fr'), /SUPPORT_PROFILE_LINK_INVALID/)
+  assert.throws(() => supportProfileLabel('[原始二维码](' + original + ')', 'fr'), /SUPPORT_PROFILE_LABEL_INVALID/)
+})
 
 test('keeps existing section addresses and executable examples while routing the translated guide to its own language',()=>{
   const result=stabilizeReadme(source,translated,'fr',md,aliases,new Set(['/getting-started/install']))
