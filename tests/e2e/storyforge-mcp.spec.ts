@@ -31356,7 +31356,7 @@ test('MCP pairs a secure web data device and protects its unpaired author tabs',
   try {
     await context.route(dataOrigin + '/**', async route => {
       const original = new URL(route.request().url())
-      const served = await route.fetch({ url: new URL(original.pathname + original.search, baseURL).href })
+      const served = await route.fetch({ url: new URL(original.pathname + original.search, baseURL).href, maxRetries: 2 })
       await route.fulfill({ response: served })
     })
     await context.route(pairingOrigin + '/**', async route => {

@@ -7,15 +7,20 @@ import { DESKTOP_ENTRY_SOURCE_KEYS, desktopEntryFromMessages } from './translati
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
 const original = '你好，{p0}', key = '/source_' + sha(original).slice(0, 24)
+/** @type {[string, string, ...string[]]} */
 const row = ['domain:project-source', key, original, 'Hello, {p0}', 'Bonjour, {p0}', 'Hallo, {p0}', 'Ciao, {p0}', 'Hola, {p0}']
 const table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: [row] }
+/** @param {string} source */
 const scan = source => collectProjectCopyBindings(ts.createSourceFile('src/pages/Test.tsx', source, ts.ScriptTarget.Latest, true))
+/** @param {string} source */
 const collect = source => collectRepositorySource({ table, includeEnglish: true,
   files: [{ path: 'src/pages/Test.tsx', area: 'application', status: 'text-scanned', sha256: sha(source), han: findHan(source) }], readFile: () => source })
 
 test('native host bindings require the actual default/factory imports and preserve lexical shadowing', () => {
+  /** @param {string} source */
   const scanNative = (source,file='scripts/desktop/updater.mjs') => collectNativeProjectCopyBindings(ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true))
   const prefix="import {nativeClientText} from './language.mjs';const sourceText=(key,params)=>nativeClientText('zh-CN',key,params);"
   const source=prefix+`export function installUpdater({text=sourceText}){return text('${key}')}`
@@ -31,11 +36,13 @@ test('native host bindings require the actual default/factory imports and preser
 })
 
 test('native desktop projection proves each actual displayed cell and rejects stale translations', () => {
+  /** @type {Array<[string, string, ...string[]]>} */
   const rows=[['domain:project-source',DESKTOP_ENTRY_SOURCE_KEYS.Name,'叙事熔炉','StoryForge','Nom','Name','Nome','Nombre'],
     ['domain:project-source',DESKTOP_ENTRY_SOURCE_KEYS.Comment,'AI 写作工作区','AI writing workspace','Description','Beschreibung','Descrizione','Descripción']]
   const locales=table.columns.slice(2),nativeTable={...table,rows}
   const messages=Object.fromEntries(locales.map((locale,i)=>[locale,Object.fromEntries(rows.map(row=>[row[1],row[i+2]]))]))
   const source=desktopEntryFromMessages('Name=StoryForge\nComment=AI writing workspace\nExec=storyforge %U\n',messages)
+  /** @param {string} text */
   const scanEntry=text=>collectRepositorySource({table:nativeTable,includeEnglish:true,
     files:[{path:'scripts/distribution/arch/storyforge.desktop',area:'native-clients',status:'text-scanned',sha256:sha(text),han:findHan(text)}],readFile:()=>text})
   const result=scanEntry(source)
@@ -102,7 +109,7 @@ test('localized errors bind the original diagnostic witness without collecting i
   assert.equal(file.occurrences.length, 1)
   assert.equal(file.occurrences[0].kind, 'project-copy-error')
   assert.equal(file.occurrences[0].diagnosticSourceHash, sha(original))
-  assert.ok(file.retainedTokens.some(token => token.kind === 'legacy-diagnostic-original'))
+  assert.ok(file.retainedTokens?.some(token => token.kind === 'legacy-diagnostic-original'))
   assert.deepEqual(file.uncollectedHanSpans, [])
   assert.throws(() => collect(prefix + `throw new CopyError('${key}', '另一条原始错误', {p0: name})`), /DIAGNOSTIC_CHANGED/)
   assert.throws(() => scan(prefix + `new CopyError('${key}', diagnostic, {p0: name})`), /DIAGNOSTIC_DYNAMIC/)

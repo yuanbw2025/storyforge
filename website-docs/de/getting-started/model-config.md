@@ -73,7 +73,7 @@ Dieser Schalter erlaubt nur eine einzige, passende Codex-Global-Befehlsquelle; e
 
 Der aktuelle Hauptzweig, unter „Allgemeine Einstellungen → KI-Modellkonfiguration“, zeigt einen Abschreibungsplan für **`qwen-max`** der offiziellen Tongyi Qwen-Verbindung. Die Prüfung zeigt, dass die [offizielle Erklärung von Alibaba Cloud](https://help.aliyun.com/zh/model-studio/model-depreciation) festlegt: **Neukauf wird am 30. Dezember 2026 eingestellt und der Service am 1. März 2027 beendet**, vorbehaltlich tatsächlicher Änderungen durch den Anbieter. Einstellung des Neukaufs und Beendigung des Services sind unterschiedliche Meilensteine; die Deprecationsanzeige wird das Modell nicht vorzeitig deaktivieren oder Ihre gespeicherten Konfigurationen ändern.
 
-![Tatsächliche Modell-Einstellung: Rückzugsplan für qwen-max bei der offiziellen Qwen-Verbindung](/images/tutorials/settings/qwen-retirement-plan.png)
+![Tatsächliche Modell-Einstellung: Rückzugsplan für qwen-max bei der offiziellen Qwen-Verbindung](/images/tutorials/de/settings/qwen-retirement-plan.png)
 
 Screenshot der tatsächlichen Einstellungen-Seite aus dem Stamm `b21280a5`, mit einem separaten leeren Browser, ohne ausgefüllte Schlüssel oder aufgerufene Modelle.
 

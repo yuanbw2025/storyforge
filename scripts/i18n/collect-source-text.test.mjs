@@ -90,6 +90,19 @@ test('only local constants used exclusively as JSX classes are retained as styli
   assert.ok(global.records.some(row => row.text === 'Global class value'))
 })
 
+test('the atlas sample retains original world data and editorial coordinates', () => {
+  for (const file of ['examples/world-map-atlas/world.json', 'examples/world-map-atlas/known-world.anchors.json']) {
+    assert.equal(sourceArea(file), 'example-work')
+    assert.equal(sourceDisposition(file, 'text-scanned'), 'authored-work-retained')
+  }
+  assert.equal(sourceDisposition('examples/world-map-atlas/demo/project.json.gz', 'archive-indexed'), 'authored-work-retained')
+  for (const file of ['examples/world-map-atlas/demo/index.html', 'examples/world-map-atlas/RESEARCH.md',
+    'examples/world-map-atlas/other-world.json']) {
+    assert.equal(sourceArea(file), 'product-source', file)
+    assert.equal(sourceDisposition(file, 'text-scanned'), 'project-source', file)
+  }
+})
+
 test('sample stories, scripts, comics, video examples and their titles never enter translation', () => {
   const paths = ['showcase/short-novel/book/story.md', 'showcase/screenplay/work/script.fountain',
     'showcase/comic/work/1.png', 'showcase/motion-drama/work/seedance-execution-pack.md',
