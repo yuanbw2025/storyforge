@@ -17,8 +17,9 @@ import { CodexRuntime } from '../local-codex/runtime.mjs'
 /** @typedef {{threadId:string,turnId:string,status:'completed'|'failed'|'interrupted'}} ProviderTurn */
 /** @typedef {{maxCalls:number,maxObservedOutputTokens:number,maxObservedInputTokens:number,maxResponseBytes:number,timeoutSeconds:number,maxSourceCharacters:number,concurrency:number}} Limits */
 /** @typedef {Limits & {model?:string,outputDirectory:string,instructionContext?:string,notSubmittedReview?:string,execute?:boolean,reviewOnly?:boolean,continueIndependentFailures?:boolean}} Options */
-/** @typedef {{id:string,sourceCatalogHash:string,preparedTableHash:string,doNotReplayHash:string|null,locales:string[],coverage:{sourceRows:number},limits:Json,tasks:Task[],batches:{id:string,taskIds:string[],sourceCharacters:number}[]}} Plan */
-/** @typedef {{table:{rows:Json[][]},plan:Plan,doNotReplay:Json,options:Options}} RunInput */
+/** @typedef {import('./translate-source-table.mjs').TranslationPlan} Plan */
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {{table:TranslationTable,plan:Plan,doNotReplay:Json,options:Options}} RunInput */
 /** @typedef {{start:()=>Promise<void>,account:()=>Promise<{state:string}>,models:()=>Promise<{id:string,isDefault:boolean}[]>,generate:(input:Json,notify:(update:Json)=>void,signal:AbortSignal)=>Promise<void>,close:()=>void}} Runtime */
 /** @typedef {{path:string,sha256:string}} InstructionSource */
 /** @typedef {{registry:Json,ledgerRoot:string,sourceIndexFiles?:Json[],createRuntime:(options:{declaredInstructionSources:InstructionSource[]})=>Runtime}} Dependencies */
@@ -634,8 +635,10 @@ export async function runSourceTranslation(input, dependencies) {
     const row = rows.get(task.key) ?? fail('SOURCE_ROW_MISSING')
     if (row[plan.locales.indexOf(task.sourceLocale) + 2] !== task.source) fail('SOURCE_ROW_CHANGED')
     if (row[plan.locales.indexOf(task.targetLocale) + 2] !== null) fail('SOURCE_TARGET_ALREADY_FILLED')
-    const existingTranslations = Object.fromEntries(plan.locales.flatMap((locale, i) =>
-      locale !== task.sourceLocale && typeof row[i + 2] === 'string' ? [[locale, row[i + 2]]] : []))
+    const existingTranslations = Object.fromEntries(plan.locales.flatMap((locale, i) => {
+      const value = row[i + 2]
+      return locale !== task.sourceLocale && typeof value === 'string' ? [[locale, value]] : []
+    }))
     tasks.set(task.id, { ...task, existingTranslations, witnessHash: sha(JSON.stringify(existingTranslations)) })
   }
   if (review && !context.proofHash) fail('FIRST_SUBMISSION_REQUIRES_EXPLICIT_INSTRUCTION_CONTEXT')
@@ -668,7 +671,7 @@ export async function runSourceTranslation(input, dependencies) {
   }
   if (fresh.length > limits.maxCalls) fail('RUN_CALL_BUDGET_EXCEEDED')
   if (options.reviewOnly && fresh.length) fail('REVIEW_REQUIRES_RECEIVED_RESPONSES')
-  if (!options.execute && !options.reviewOnly) return { status: 'dry-run', attemptedCalls: 0, plannedCalls: fresh.length,
+  if (!options.execute && !options.reviewOnly) return { status: /** @type {const} */ ('dry-run'), attemptedCalls: 0, plannedCalls: fresh.length,
     provider: 'codex', modelSelection: options.model ? 'explicit-existing-model' : 'runtime-default',
     selectedCells: plan.tasks.length, reusedCells: results.size, limits, serverEnforcedOutputTokenLimit: null,
     instructionContextProofHash: context.proofHash, declaredInstructionSourceCount: context.declaredInstructionSources.length,
@@ -775,7 +778,7 @@ export async function runSourceTranslation(input, dependencies) {
     const partial = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
       results: plan.tasks.flatMap(task => results.has(task.id) ? [results.get(task.id)] : []) }
     const receipt = { schema: 'storyforge.i18n.source-translation-partial-run.v1', entryId: SOURCE_TRANSLATION_ENTRY,
-      status: 'partial-review-required', planId: plan.id, sourceCatalogHash: plan.sourceCatalogHash, doNotReplayHash: plan.doNotReplayHash,
+      status: /** @type {const} */ ('partial-review-required'), planId: plan.id, sourceCatalogHash: plan.sourceCatalogHash, doNotReplayHash: plan.doNotReplayHash,
       attemptedCalls: calls, receivedCells: results.size, missingCells: plan.tasks.length - results.size,
       reviewRequiredCells: reviewRequired.length, independentFailures, allSelectedCellsReturned: false,
       provider: 'codex', transport: 'local-codex-subscription', automaticRetries: 0,
@@ -788,7 +791,8 @@ export async function runSourceTranslation(input, dependencies) {
     results: plan.tasks.map(task => results.get(task.id)) }
   if (results.size !== plan.tasks.length || result.results.some(item => !item)) fail('TRANSLATION_RESULT_SET_INCOMPLETE')
   const receipt = { schema: 'storyforge.i18n.source-translation-run.v1', entryId: SOURCE_TRANSLATION_ENTRY,
-    status: reviewRequired.length ? 'review-required' : 'results-prepared', planId: plan.id, sourceCatalogHash: plan.sourceCatalogHash, doNotReplayHash: plan.doNotReplayHash,
+    status: reviewRequired.length ? /** @type {const} */ ('review-required') : /** @type {const} */ ('results-prepared'),
+    planId: plan.id, sourceCatalogHash: plan.sourceCatalogHash, doNotReplayHash: plan.doNotReplayHash,
     attemptedCalls: calls, translatedCells: results.size, reusedCells: results.size - fresh.reduce((sum, batch) => sum + batch.tasks.length, 0),
     reviewRequiredCells: reviewRequired.length,
     provider: 'codex', transport: 'local-codex-subscription', serverEnforcedOutputTokenLimit: null,
