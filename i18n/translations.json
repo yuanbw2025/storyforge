@@ -730,6 +730,16 @@
     ],
     [
       "core",
+      "/startup/versionMismatch",
+      "当前版本无法打开这个本地作品库。请勿清除应用数据或浏览器网站数据。请在原设备和原用户配置下，使用上次成功打开此作品库的版本或兼容的更新版本。",
+      "This version cannot open your local library. Do not clear app or browser site data. On the same device and user profile, use the version that last opened this library successfully or a compatible newer version.",
+      "Cette version ne peut pas ouvrir votre bibliothèque locale. N’effacez ni les données de l’application ni celles du site dans le navigateur. Sur le même appareil et avec le même profil, utilisez la dernière version qui a pu ouvrir cette bibliothèque ou une version plus récente compatible.",
+      "Diese Version kann deine lokale Bibliothek nicht öffnen. Lösche weder die App-Daten noch die Websitedaten im Browser. Verwende auf demselben Gerät mit demselben Profil die Version, mit der du diese Bibliothek zuletzt öffnen konntest, oder eine kompatible neuere Version.",
+      "Questa versione non può aprire la libreria locale. Non cancellare i dati dell’app o quelli del sito nel browser. Sullo stesso dispositivo e con lo stesso profilo, usa la versione con cui hai aperto la libreria l’ultima volta o una versione più recente compatibile.",
+      "Esta versión no puede abrir la biblioteca local. No borres los datos de la aplicación ni los del sitio en el navegador. En el mismo dispositivo y con el mismo perfil, usa la última versión que pudo abrir esta biblioteca o una versión posterior compatible."
+    ],
+    [
+      "core",
       "/startup/diagnostics",
       "原始诊断信息",
       "Original diagnostic information",
