@@ -44,7 +44,7 @@ In “Text Adventure Product Contract,” use the “Quick Wizard.” Check that
 
 When you need exact quantities, switch to “Advanced controls” and check each setting in turn: macro-regions, regions, locations, scenes, side quests, regional events, minimum viable routes, and choice density. Higher counts generally increase production and review costs; don’t max out every setting just for the sake of “completeness.”
 
-[![Scroll down to “Text Adventure Product Contract” to configure source handling, point of view, consequence transparency, and emotional goals.](/images/tutorials/interactive/adventure-wizard.webp)](/images/tutorials/interactive/adventure-wizard.webp)
+[![Scroll down to “Text Adventure Product Contract” to configure source handling, point of view, consequence transparency, and emotional goals.](/images/tutorials/en/interactive/adventure-wizard.png)](/images/tutorials/en/interactive/adventure-wizard.png)
 
 *Figure 3: Scroll down to “Text Adventure Product Contract” to configure source handling, point of view, consequence transparency, and emotional goals.*
 

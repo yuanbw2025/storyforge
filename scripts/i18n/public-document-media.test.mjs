@@ -45,7 +45,7 @@ test('the Qwen settings guide reads each locale edition and keeps unrelated scre
 
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,24);assert.equal(result.editions,95);assert.equal(result.locales,5)
+  assert.equal(result.sources,25);assert.equal(result.editions,100);assert.equal(result.locales,5)
 })
 
 test('missing editions, altered evidence, traversal, source drift and substituted images fail before document generation',()=>{

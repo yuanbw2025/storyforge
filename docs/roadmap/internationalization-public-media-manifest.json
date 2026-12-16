@@ -604,6 +604,41 @@
       }
     },
     {
+      "id": "adventure-wizard",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-wizard.webp",
+          "sha256": "ff43757d6b3f54d5b9114c9ac9c747caa6465aa3f679996a2856f447fb2f60b6"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-wizard.png",
+          "sha256": "258d0f18c86b87b7a7d0a5b738af391f02e5271782bd59e8c7e70abdf755260c"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-wizard.png",
+          "sha256": "9ed3876996c0df96bc90b18b2071c14d2062000913ed1bb6e1047cf0df4a9b23"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-wizard.png",
+          "sha256": "bc5f2f7b02daee9e36f2ee91e9b626c930da8fe4e076b4189b86290355a67d98"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-wizard.png",
+          "sha256": "ad0df4412500df308cd695c904149b6702d77e630efd32cf788c83eaf002e635"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-wizard.png",
+          "sha256": "d21948c9d7867025bda35b2d8f4a0543579c67d0a094e9de11245dc2d1b31083"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+        "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+      }
+    },
+    {
       "id": "qwen-retirement-plan",
       "sources": [
         {

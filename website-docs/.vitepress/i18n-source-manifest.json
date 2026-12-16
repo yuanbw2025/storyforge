@@ -57803,31 +57803,31 @@
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "en",
       "target": "website-docs/en/guides/text-adventure-first-game.md",
-      "targetHash": "14c9f0b4e987805f1471d8c3b4672388634d6ad9f07cfc7015ed63d22dcede01"
+      "targetHash": "ae9601e9d4c411409e07bd3e9abfb515f4a167a833455b28d8b72a8ea9e284f1"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "fr",
       "target": "website-docs/fr/guides/text-adventure-first-game.md",
-      "targetHash": "747db55cf8fe9200f68d426ee5a012f69ffa5382959ca36a7c651192d7475870"
+      "targetHash": "b681f2ccffc9ce5fe0770f9a553cbfc88f9628b1cf6e69649b3f05f98bd4e227"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "de",
       "target": "website-docs/de/guides/text-adventure-first-game.md",
-      "targetHash": "2b9c1d435b3d326c28f2b0e266ef6d496514d0fd7eacf97fd3c14241d1032807"
+      "targetHash": "88aa4b63a0429b3da7ed1b724290d44dced033a2a9062ef399df55c4b4b1247b"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "it",
       "target": "website-docs/it/guides/text-adventure-first-game.md",
-      "targetHash": "bc38d2af920cfed4ac3e4a7b13c526d7e3dad88fb9a33e3251e4bc7ee336b565"
+      "targetHash": "9fad18286486ac6f0479063709e8bcecf3327a8faed438e58aeeb75753dd081b"
     },
     {
       "source": "website-docs/guides/text-adventure-first-game.md",
       "locale": "es",
       "target": "website-docs/es/guides/text-adventure-first-game.md",
-      "targetHash": "f0474bdf882abf3c7518acebc5127fa7cf69a77b5322aa86d215824823afa228"
+      "targetHash": "ec17b2ff6989acbd98a4666fc45d62e607728b27173df2c8a850e5298a686866"
     },
     {
       "source": "website-docs/guides/token-cost.md",

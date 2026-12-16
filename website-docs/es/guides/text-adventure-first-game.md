@@ -44,7 +44,7 @@ En «Contrato de producto de la aventura de texto», usa el «Asistente rápido�
 
 Cuando necesites cantidades exactas, cambia a «Controles avanzados» y comprueba cada ajuste: macrorregiones, regiones, lugares, escenas, misiones secundarias, eventos regionales, número mínimo de rutas viables y densidad de opciones. Cuanto mayores sean las cantidades, mayor suele ser el coste de producción y revisión; no lleves todos los ajustes al máximo solo por afán de «exhaustividad».
 
-[![Desplázate hacia abajo hasta «Contrato de producto de la aventura de texto» para configurar el tratamiento de las fuentes, el punto de vista, la transparencia de las consecuencias y los objetivos emocionales.](/images/tutorials/interactive/adventure-wizard.webp)](/images/tutorials/interactive/adventure-wizard.webp)
+[![Desplázate hacia abajo hasta «Contrato de producto de la aventura de texto» para configurar el tratamiento de las fuentes, el punto de vista, la transparencia de las consecuencias y los objetivos emocionales.](/images/tutorials/es/interactive/adventure-wizard.png)](/images/tutorials/es/interactive/adventure-wizard.png)
 
 *Figura 3: Desplázate hacia abajo hasta «Contrato de producto de la aventura de texto» para configurar el tratamiento de las fuentes, el punto de vista, la transparencia de las consecuencias y los objetivos emocionales.*
 

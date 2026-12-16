@@ -44,7 +44,7 @@ Nel «Contratto di prodotto per l’avventura testuale», usa la «Procedura gui
 
 Quando servono quantità precise, passa a «Controlli avanzati» e verifica ogni voce: macroregioni, regioni, luoghi, scene, missioni secondarie, eventi regionali, numero minimo di percorsi praticabili e densità delle scelte. Quantità maggiori di solito comportano costi di produzione e revisione più alti; non impostare tutto al massimo solo per «completezza».
 
-[![Scorri fino a «Contratto di prodotto dell’avventura testuale» per configurare la gestione delle fonti, il punto di vista, la trasparenza delle conseguenze e gli obiettivi emotivi.](/images/tutorials/interactive/adventure-wizard.webp)](/images/tutorials/interactive/adventure-wizard.webp)
+[![Scorri fino a «Contratto di prodotto dell’avventura testuale» per configurare la gestione delle fonti, il punto di vista, la trasparenza delle conseguenze e gli obiettivi emotivi.](/images/tutorials/it/interactive/adventure-wizard.png)](/images/tutorials/it/interactive/adventure-wizard.png)
 
 *Figura 3: Scorri verso il basso fino a «Contratto di prodotto dell’avventura testuale» per configurare la gestione delle fonti, il punto di vista, la trasparenza delle conseguenze e gli obiettivi emotivi.*
 

@@ -44,7 +44,7 @@ Nutze im „Produktvertrag für Textabenteuer“ den „Schnellassistenten“. P
 
 Wenn du genaue Mengen brauchst, wechsle zu „Erweiterte Steuerung“ und prüfe jeden Punkt einzeln: Großregionen, Regionen, Orte, Szenen, Nebenquests, regionale Ereignisse, Mindestanzahl gangbarer Routen und Dichte der Wahlmöglichkeiten. Höhere Zahlen bedeuten meist mehr Aufwand für Produktion und Prüfung. Setze nicht alles nur der „Vollständigkeit“ halber auf den Höchstwert.
 
-[![Scrolle nach unten zu „Produktvertrag für Textabenteuer“ und lege dort den Umgang mit Quellen, die Perspektive, die Transparenz der Konsequenzen und die emotionalen Ziele fest.](/images/tutorials/interactive/adventure-wizard.webp)](/images/tutorials/interactive/adventure-wizard.webp)
+[![Scrolle nach unten zu „Produktvertrag für Textabenteuer“ und lege dort den Umgang mit Quellen, die Perspektive, die Transparenz der Konsequenzen und die emotionalen Ziele fest.](/images/tutorials/de/interactive/adventure-wizard.png)](/images/tutorials/de/interactive/adventure-wizard.png)
 
 *Abbildung 3: Scrolle nach unten zum „Produktvertrag für das Textabenteuer“, um den Umgang mit Quellen, die Erzählperspektive, die Transparenz der Konsequenzen und die emotionalen Ziele festzulegen.*
 

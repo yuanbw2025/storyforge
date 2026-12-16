@@ -44,7 +44,7 @@ Dans « Contrat produit de l’aventure textuelle », utilisez l’« Assistant 
 
 Si vous avez besoin de quantités précises, passez aux « Contrôles avancés » et vérifiez chaque réglage : grandes régions, régions, lieux, scènes, quêtes secondaires, événements régionaux, nombre minimal d’itinéraires viables et densité des choix. Des quantités plus élevées augmentent généralement les coûts de production et de révision ; ne poussez pas chaque réglage au maximum par simple souci d’« exhaustivité ».
 
-[![Faites défiler la page jusqu’à « Contrat produit de l’aventure textuelle » pour configurer le traitement des sources, le point de vue, la transparence des conséquences et les objectifs émotionnels.](/images/tutorials/interactive/adventure-wizard.webp)](/images/tutorials/interactive/adventure-wizard.webp)
+[![Faites défiler la page jusqu’à « Contrat produit de l’aventure textuelle » pour configurer le traitement des sources, le point de vue, la transparence des conséquences et les objectifs émotionnels.](/images/tutorials/fr/interactive/adventure-wizard.png)](/images/tutorials/fr/interactive/adventure-wizard.png)
 
 *Figure 3 : Faites défiler la page jusqu’au « Contrat produit de l’aventure textuelle » pour configurer le traitement des sources, le point de vue, la transparence des conséquences et les objectifs émotionnels.*
 
