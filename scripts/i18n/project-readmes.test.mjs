@@ -12,6 +12,7 @@ const aliases = {root:['previous-root'],sections:{'快速开始':['previous-star
 test('keeps existing section addresses and executable examples while routing the translated guide to its own language',()=>{
   const result=stabilizeReadme(source,translated,'fr',md,aliases,new Set(['/getting-started/install']))
   const links=documentControls(md,result.text).links
+  assert.ok(links[0])
   assert.match(links[0],/^#section-[a-f0-9]{16}$/)
   assert.equal(links[1],'https://docs.storyforge-lab.com/fr/getting-started/install')
   assert.ok(result.text.includes('id="previous-root"'))
@@ -56,6 +57,7 @@ test('Markdown and HTML screenshot URLs select native editions after source-link
 })
 
 test('the upstream MCP supplement retains both native sections and refuses changes on either side', () => {
+  /** @param {string} name */
   const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8')
   const zh = read('README.md'), en = read('README.en.md')
   const pair = nativeMcpReadmeSections(zh, en)

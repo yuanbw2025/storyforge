@@ -9,25 +9,43 @@ import {findHan} from './inventory.mjs'
 import {resolveDocumentMessage} from './project-documents.mjs'
 import {localizePublicDocumentMedia,checkPublicDocumentMedia,PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
 
+/** @typedef {Awaited<ReturnType<typeof createMarkdownRenderer>>} MarkdownRenderer */
+/** @typedef {ReturnType<MarkdownRenderer['parse']>[number]} MarkdownToken */
+/** @typedef {{root?: string[]; sections?: Record<string, string[]>}} ReadmeAliases */
+/** @typedef {{schema: string; locales: Record<string, ReadmeAliases>}} ReadmeAliasManifest */
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+
 export const README_LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 export const README_MANIFEST = 'docs/roadmap/internationalization-readme-manifest.json'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
+/** @param {string} code @returns {never} */
 const fail = code => { throw Error('I18N_README_' + code) }
+/** @param {string} text */
 const identity = text => text.normalize('NFC').toLowerCase().replace(/[^\p{Letter}\p{Number}]/gu, '')
 
+/** @param {string} value */
 export function plainCommandFence(value) {
   const match = value.match(/^```bash\r?\n([\s\S]*?)\r?\n```$/)
   return !!match && !/\p{Script=Han}|#/u.test(match[1])
-    && match[1].split(/\r?\n/).every(line => /^(?:git|cd|npm)\s+\S+(?:[^\r\n]*)$/.test(line))
+    && match[1].split(/\r?\n/).every(/** @param {string} line */ line => /^(?:git|cd|npm)\s+\S+(?:[^\r\n]*)$/.test(line))
 }
 
+/** @param {readonly MarkdownToken[]} tokens @param {(token: MarkdownToken) => void} visitor */
 function walkTokens(tokens, visitor) {
   for (const token of tokens) { visitor(token); if (token.children) walkTokens(token.children, visitor) }
 }
 
+/** @param {MarkdownRenderer} md @param {string} text */
 export function documentControls(md, text) {
-  const tokens = md.parse(text, {}), links = [], code = [], fences = []
+  const tokens = md.parse(text, {})
+  /** @type {(string | null)[]} */
+  const links = []
+  /** @type {string[]} */
+  const code = []
+  /** @type {{info: string; control: string}[]} */
+  const fences = []
   walkTokens(tokens, token => {
     if (token.type === 'link_open' && token.attrGet('class') !== 'header-anchor') links.push(token.attrGet('href'))
     if (token.type === 'image') links.push(token.attrGet('src'))
@@ -36,7 +54,7 @@ export function documentControls(md, text) {
       const control = token.info === 'mermaid'
         ? token.content.replace(/"(?:[^"\\]|\\.)*"/g, '""')
           .replace(/\[[^\]\r\n]*\]/g, '[]').replace(/\|[^|\r\n]*\|/g, '||').replace(/\s+/g, ' ').trim()
-        : token.content.split('\n').map(line => line.replace(/\s+#.*$/, '').trimEnd()).join('\n')
+        : token.content.split('\n').map(/** @param {string} line */ line => line.replace(/\s+#.*$/, '').trimEnd()).join('\n')
       fences.push({info: token.info, control})
     }
     if (token.type === 'html_block' || token.type === 'html_inline') {
@@ -46,25 +64,33 @@ export function documentControls(md, text) {
   return {tokens, links, code, fences}
 }
 
+/** @param {readonly MarkdownToken[]} tokens */
 function headings(tokens) {
-  return tokens.flatMap((token, index) => token.type === 'heading_open'
-    ? [{level: token.tag, line: token.map[0], id: token.attrGet('id'), text: tokens[index + 1].content}]
-    : [])
+  return tokens.flatMap((token, index) => {
+    if (token.type !== 'heading_open') return []
+    const id = token.attrGet('id'), content = tokens[index + 1]
+    if (!token.map || !id || !content) fail('HEADING_STRUCTURE_CHANGED')
+    return [{level: token.tag, line: token.map[0], id, text: content.content}]
+  })
 }
 
-/** Addresses only. No translated text is maintained outside translations.json. */
+/** @param {string} source @param {string} translated @param {string} locale
+ * @param {MarkdownRenderer} md @param {ReadmeAliases} aliases @param {ReadonlySet<string>} [documentRoutes] */
 export function stabilizeReadme(source, translated, locale, md, aliases, documentRoutes = new Set()) {
   const sourceControl = documentControls(md, source), targetControl = documentControls(md, translated)
   const original = headings(sourceControl.tokens), native = headings(targetControl.tokens)
   if (original.length !== native.length || original.some((h, i) => h.level !== native[i].level)) fail('HEADING_STRUCTURE_CHANGED')
   const addresses = new Map(), byName = new Map()
-  for (const [i, h] of original.entries()) {
+  const canonicalIds = original.map(h => {
     const id = 'section-' + sha(h.text).slice(0, 16)
-    addresses.set(h.id, id); byName.set(identity(h.text), id)
-    native[i].canonicalId = id
-  }
+    addresses.set(h.id, id)
+    byName.set(identity(h.text), id)
+    return id
+  })
   if (Object.keys(aliases?.sections ?? {}).some(id => !addresses.has(id))) fail('ANCHOR_REVIEW_REQUIRED')
+  /** @param {string | null} href */
   const localize = href => {
+    if (href === null) return href
     const media = localizePublicDocumentMedia(href, locale)
     if (media !== href) return media
     if (!href?.startsWith('#')) {
@@ -86,11 +112,13 @@ export function stabilizeReadme(source, translated, locale, md, aliases, documen
   if (JSON.stringify(sourceControl.code) !== JSON.stringify(targetControl.code)) fail('INLINE_MACHINE_TOKEN_CHANGED:' + locale)
   const lines = translated.split('\n'), fenced = new Set()
   for (const token of targetControl.tokens.filter(t => t.type === 'fence' || t.type === 'code_block')) {
+    if (!token.map) fail('CODE_OR_DIAGRAM_CONTROL_CHANGED:' + locale)
     for (let i = token.map[0]; i < token.map[1]; i++) fenced.add(i)
   }
+  /** @param {string} value */
   const escape = value => md.utils.escapeHtml(value)
   for (const [i, h] of native.entries()) {
-    const ids = new Set([h.canonicalId, ...(aliases?.sections?.[original[i].id] ?? [])])
+    const ids = new Set([canonicalIds[i], ...(aliases?.sections?.[original[i].id] ?? [])])
     const anchors = [...ids].map(id => '<a id="' + escape(id) + '"></a>').join('\n')
     lines[h.line] = anchors + '\n\n' + lines[h.line]
   }
@@ -108,14 +136,16 @@ export function stabilizeReadme(source, translated, locale, md, aliases, documen
   const attributes = [...rendered.matchAll(/\b(?:alt|title|aria-label)="([^"]*)"/g)].map(match => match[1]).join(' ')
   const visible = md.utils.unescapeAll(rendered.replace(/<[^>]*>/g, '').replace(/https?:\/\/\S+/g, '') + ' ' + attributes)
   if (/\p{Script=Han}/u.test(visible)) fail('VISIBLE_CHINESE:' + locale)
-  return {text:result, sections:original.map((h, i) => ({source:h.id,id:native[i].canonicalId})), links:final.links.length}
+  return {text:result, sections:original.map((h, i) => ({source:h.id,id:canonicalIds[i]})), links:final.links.length}
 }
 
 // The MCP instructions arrived in #991 as an independently maintained pair.
 // Pin both exact chapters until their four additional translations land. Keep
 // them visible to discovery without claiming six-language coverage for them.
+/** @param {string} zh @param {string} en */
 export function nativeMcpReadmeSections(zh, en) {
   const anchor = '<a id="section-c9d595f176898f8a"></a>'
+  /** @param {string} text @param {string} heading @param {string} boundary @param {string} digest */
   function section(text, heading, boundary, digest) {
     const start = text.indexOf(heading)
     const end = text.indexOf(boundary, start + heading.length)
@@ -135,19 +165,22 @@ export async function projectReadmes(projectRoot = root) {
   const sourceFile = 'README.md', source = fs.readFileSync(path.join(projectRoot, sourceFile), 'utf8')
   const {original: mcp, english, anchor} = nativeMcpReadmeSections(source, fs.readFileSync(path.join(projectRoot, 'README.en.md'), 'utf8'))
   const sharedSource = source.slice(0, mcp.start) + source.slice(mcp.end)
-  const table = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8'))
+  const table = /** @type {TranslationTable} */ (JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8')))
   const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
-  const aliasesFile = 'i18n/readme-anchor-identities.json', aliases = JSON.parse(fs.readFileSync(path.join(projectRoot, aliasesFile), 'utf8'))
+  const aliasesFile = 'i18n/readme-anchor-identities.json'
+  const aliases = /** @type {ReadmeAliasManifest} */ (JSON.parse(fs.readFileSync(path.join(projectRoot, aliasesFile), 'utf8')))
   if (aliases.schema !== 'storyforge.i18n.readme-anchor-identities.v1'
     || JSON.stringify(Object.keys(aliases.locales).sort()) !== JSON.stringify(README_LOCALES.slice(1).sort())) fail('ANCHOR_REVIEW_REQUIRED')
   const audit = collectRepositorySource({table, includeEnglish:true,
     files:[{path:sourceFile,area:'root-and-other',status:'text-scanned',sha256:sha(source),han:findHan(source)}], readFile:() => source}).indexed[0]
   if (audit.parseErrors || audit.uncollectedHanSpans.length) fail('UNCOLLECTED_SOURCE')
   const retained = [], origins = [], outputs = [], referenced = new Set()
-  const sharedEntries = audit.occurrences.filter(({start, end}) => {
-    if (end <= mcp.start || start >= mcp.end) return true
+  const sharedEntries = audit.occurrences.flatMap(entry => {
+    const {start, end} = entry
+    if (start === undefined || end === undefined) fail('UNCOLLECTED_SOURCE')
+    if (end <= mcp.start || start >= mcp.end) return [{...entry, start, end}]
     if (start < mcp.start || end > mcp.end) fail('MCP_SECTION_BOUNDARY')
-    return false
+    return []
   })
   for (const entry of sharedEntries) {
     const original = source.slice(entry.start, entry.end)
@@ -160,6 +193,7 @@ export async function projectReadmes(projectRoot = root) {
   }
   const md = await createMarkdownRenderer(path.join(projectRoot, 'website-docs'))
   const documentRoutes = new Set()
+  /** @param {string} directory */
   function documents(directory) {
     for (const entry of fs.readdirSync(path.join(projectRoot,directory),{withFileTypes:true})) {
       const file = directory + '/' + entry.name
