@@ -63,11 +63,11 @@
       },
       {
         "path": "src/lib/ttrpg/open-local-voice-transport.ts",
-        "sha256": "70ef93032245856fe151618d2e9c9e47da4f1034a1d89b2f719f9ed9a61af423"
+        "sha256": "b448022d599e2e56efd496499129c87fa8ce6436cd6377b6c6337a24fc81faa2"
       },
       {
         "path": "src/lib/ttrpg/open-voice-execution.ts",
-        "sha256": "672ec4fc1f9d36e5ba57a69496eb83ad6bfea01e8bd877b87f4ddbc1bb0a6197"
+        "sha256": "edff76b6769e407717c33410c6037ef140b11c2c02b705b2ddd21ffbffbbd0ec"
       },
       {
         "path": "scripts/ttrpg-local-tts/qwen-product.py",
@@ -79,11 +79,11 @@
       },
       {
         "path": "src/lib/ttrpg/open-voice-execution-input.ts",
-        "sha256": "b8adf69ea9718100b5eb8c3e94f19648af1e21af478a49fa49d6bee9fbcc6629"
+        "sha256": "b26324cabaf5cdaf28c9ae60d63e64b6e50064d1672d128eb35aa1267d05e569"
       },
       {
         "path": "src/lib/ttrpg/open-voice-product-profile.ts",
-        "sha256": "fba9ca87defd7cbfcfe77376551b6dd53040cf65af6ec98d6de051b38725d56d"
+        "sha256": "b4b0aee394632dc262953d6e9928c394000e37cb347b7344902c87a994b99f11"
       }
     ]
   },
