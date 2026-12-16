@@ -26605,7 +26605,7 @@
     },
     {
       "path": "src/i18n/prompt-contract.mjs",
-      "sha256": "8b05985a3c716dbd172c2221099f34ab3346143e0266edb3693c20a7a8ed5c5b"
+      "sha256": "fe2b9406dd017a4875f504fe7dd3747c6cbc47aac32d0abc4923990b4961841e"
     },
     {
       "path": "src/i18n/prompts/catalog.json",
@@ -26633,7 +26633,7 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "ccf9e8e26502d6075722dea786b095c91014e9b159bd2477978e21d0f441cb3a"
+      "sha256": "5353ace46631c411f57e8a282272c70e624abede3f73f055cb70f0a376715cc0"
     }
   ],
   "generatorHash": "953105edc96e23db6773ae9755a28551c72032acfc67dbd036913f7c6422c5c4"

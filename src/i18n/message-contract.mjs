@@ -1,9 +1,15 @@
 /** Shared by the runtime and the build check; no React, DOM, database or network. */
 const pluralCategories = new Set(['zero', 'one', 'two', 'few', 'many', 'other'])
+/** @typedef {import('./types.js').MessageParams} MessageParams */
+/** @typedef {import('./types.js').PluralMessage} PluralMessage */
+/** @typedef {Map<string, { plural: boolean; parameters: string[] }>} CatalogMessages */
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+/** @param {object} value @param {PropertyKey} key */
 const owns = (value, key) => Object.prototype.hasOwnProperty.call(value, key)
 
 export class MessageContractError extends Error {
+  /** @param {string} code @param {string} locale @param {string} key */
   constructor(code, locale, key) {
     super(`[${code}] ${locale}:${key}`)
     this.name = 'MessageContractError'
@@ -13,13 +19,15 @@ export class MessageContractError extends Error {
   }
 }
 
+/** @param {unknown} value @returns {value is PluralMessage} */
 export function isPluralMessage(value) {
   return record(value) && Object.keys(value).length === 1 && record(value.$plural)
     && typeof value.$plural.other === 'string'
     && Object.entries(value.$plural).every(([key, text]) => pluralCategories.has(key) && typeof text === 'string' && text.trim())
 }
 
-/** UI slots use {name}; doubled braces are literal text. Prompt rendering is separate. */
+/** UI slots use {name}; doubled braces are literal text. Prompt rendering is separate.
+ * @param {unknown} text */
 function parseMessage(text) {
   if (typeof text !== 'string' || !text.trim()) throw new Error('Invalid message')
   const tokens = []
@@ -43,11 +51,14 @@ function parseMessage(text) {
   return tokens
 }
 
+/** @param {unknown} text */
 export function messageParameters(text) {
   return [...new Set(parseMessage(text).filter(token => typeof token !== 'string').map(token => token.name))].sort()
 }
 
+/** @param {string} locale @param {string} key @param {unknown} value @param {MessageParams} params */
 function preparedMessage(locale, key, value, params) {
+  /** @type {(code: string) => never} */
   const fail = code => { throw new MessageContractError(code, locale, key) }
   if (!record(params)) fail('I18N_INVALID_PARAMETER')
   let message = value
@@ -57,7 +68,7 @@ function preparedMessage(locale, key, value, params) {
     message = value.$plural[new Intl.PluralRules(locale).select(params.count)] ?? value.$plural.other
   }
   let required
-  try { required = messageParameters(message) } catch { fail('I18N_INVALID_MESSAGE') }
+  try { required = messageParameters(message) } catch { return fail('I18N_INVALID_MESSAGE') }
   if (plural && !required.includes('count')) required.push('count')
   if (!record(params) || Object.keys(params).some(name => !required.includes(name))) fail('I18N_UNEXPECTED_PARAMETER')
   for (const name of required) {
@@ -68,25 +79,36 @@ function preparedMessage(locale, key, value, params) {
   return parseMessage(message)
 }
 
+/** @param {string} locale @param {string | number} value */
+function parameterText(locale, value) {
+  return typeof value === 'number' ? new Intl.NumberFormat(locale).format(value) : value
+}
+
+/** @param {string} locale @param {string} key @param {unknown} value @param {MessageParams} [params] */
 export function formatMessage(locale, key, value, params = {}) {
   return preparedMessage(locale, key, value, params).map(token => typeof token === 'string' ? token
-    : typeof params[token.name] === 'number' ? new Intl.NumberFormat(locale).format(params[token.name])
-      : params[token.name]).join('')
+    : parameterText(locale, params[token.name])).join('')
 }
 
 /** Preserve parameter boundaries so views can mark exact original leaves without
- * exempting the translated sentence or parsing author text a second time. */
+ * exempting the translated sentence or parsing author text a second time.
+ * @param {string} locale @param {string} key @param {unknown} value @param {MessageParams} [params]
+ * @returns {import('./message-contract.mjs').MessagePart[]} */
 export function formatMessageParts(locale, key, value, params = {}) {
   return preparedMessage(locale, key, value, params).map(token => typeof token === 'string'
     ? { kind: 'literal', text: token }
-    : { kind: 'parameter', name: token.name, text: typeof params[token.name] === 'number'
-      ? new Intl.NumberFormat(locale).format(params[token.name]) : params[token.name] })
+    : { kind: 'parameter', name: token.name, text: parameterText(locale, params[token.name]) })
 }
 
-/** Emits every issue, rather than accepting equal key counts as coverage. */
+/** Emits every issue, rather than accepting equal key counts as coverage.
+ * @param {Record<string, unknown>} catalogs @param {readonly string[]} localeCodes @param {string} [sourceLocale] */
 export function validateMessageCatalogs(catalogs, localeCodes, sourceLocale = 'zh-CN') {
+  /** @type {{code: string; locale: string; key: string}[]} */
   const issues = []
+  /** @param {string} code @param {string} locale @param {string} key */
   const issue = (code, locale, key) => issues.push({ code, locale, key })
+  /** @param {unknown} node @param {string} locale @param {string} [prefix]
+   * @param {CatalogMessages} [result] @returns {CatalogMessages} */
   const flatten = (node, locale, prefix = '', result = new Map()) => {
     if (typeof node === 'string' || (record(node) && owns(node, '$plural'))) {
       const forms = typeof node === 'string' ? [node] : isPluralMessage(node) ? Object.values(node.$plural) : null
@@ -112,6 +134,7 @@ export function validateMessageCatalogs(catalogs, localeCodes, sourceLocale = 'z
     } else issue('I18N_INVALID_CATALOG', locale, prefix)
     return result
   }
+  /** @type {Map<string, CatalogMessages>} */
   const maps = new Map()
   for (const locale of localeCodes) {
     if (!owns(catalogs, locale)) { issue('I18N_MISSING_RESOURCE', locale, ''); continue }

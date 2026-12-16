@@ -1,8 +1,9 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
 export function ExtensionPublicationApproval({ review, zh }: { review: NonNullable<McpApproval['extensionPublication']>; zh: boolean }) {
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{review.pluginId} · v{review.version} · {review.contributionId}</p>
+    <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (review.pluginId), p1: (review.version), p2: (review.contributionId)}} /></p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
     {review.kind === 'world-semantics' ? <>
       <p>{zh ? '所选内容将写入可编辑的世界词条。' : 'The selected content will be copied into editable world entries.'}</p>
@@ -60,7 +61,8 @@ export function ExtensionToolApproval({ review, zh }: { review: NonNullable<McpA
     <p>{owner} · {review.kind === 'start' ? `${review.pluginName} · v${review.version}` : review.pluginId} · {review.tool}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
     {review.kind === 'read' ? <>
-      <p>{zh ? '运行' : 'Run'} #{review.runId} · {review.size} {zh ? '字节' : 'bytes'} · SHA-256 {review.sha256}</p>
+      <p><SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: review.runId}} /> · <SfProjectMessage
+        id="/source_006fd636e8b98c4e54bec8c1" params={{p0: review.size, p1: review.sha256}} /></p>
       <details>
         <summary>{zh ? '核对将披露的结果 JSON' : 'Review the result JSON to disclose'}</summary>
         <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
@@ -78,7 +80,7 @@ export function ExtensionToolApproval({ review, zh }: { review: NonNullable<McpA
 
 export function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApproval['extensionAi']>; zh: boolean }) {
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{review.pluginName} · v{review.pluginVersion} · {review.taskTitle}</p>
+    <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (review.pluginName), p1: (review.pluginVersion), p2: (review.taskTitle)}} /></p>
     <p>{review.owner === 'world' ? (zh ? '当前世界' : 'Current World') : (zh ? '当前作品' : 'Current Work')}
       {' · '}{review.recordKey} · {review.outputSchema}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
@@ -121,7 +123,7 @@ export function ExtensionChangeApproval({ review, zh }: { review: NonNullable<Mc
   return <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
     <p>{review.owner === 'world' ? (zh ? '目标数据归当前世界' : 'The selected World owns the data')
       : (zh ? '目标数据归当前作品' : 'The selected Work owns the data')}</p>
-    {review.profile && <p>{zh ? '当前版本和数据代' : 'Current version and data generation'} · v{review.profile.version} · {review.profile.generation}</p>}
+    {review.profile && <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (zh ? '当前版本和数据代' : 'Current version and data generation'), p1: (review.profile.version), p2: (review.profile.generation)}} /></p>}
     {packages.map(pkg => <div key={pkg.digest} className="rounded border border-border p-2">
       <p>{pkg.name} · {pkg.author} · v{pkg.version}</p>
       <p>{pkg.pluginId} · <code className="break-all">{pkg.digest}</code></p>

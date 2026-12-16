@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATOR_QUALITY_CHECKS } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { VisualApprovalImage } from './Media'
 import { CreatorEditFields } from './Production'
@@ -26,7 +27,7 @@ export function CreatorSection({
       </label>)}
     </fieldset>}
     {creatorRelease && <fieldset className="mt-2 space-y-1 text-sm">
-      <legend>{creatorRelease.label} · v{creatorRelease.releaseVersion}</legend>
+      <legend><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (creatorRelease.label), p1: (creatorRelease.releaseVersion)}} /></legend>
       <dl className="max-h-40 overflow-auto break-all">
         {([
           [zh ? '来源凭据' : 'Source pin', creatorRelease.sourcePinHash],

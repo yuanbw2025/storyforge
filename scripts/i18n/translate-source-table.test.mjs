@@ -9,23 +9,38 @@ import { spawnSync } from 'node:child_process'
 import { LOCALES, SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
 import { prepareSourceTranslationPlan, importSourceTranslationResults, validateSourceTranslationPlan, assertSourceTranslationEntry, sourceTranslationTextHashes } from './translate-source-table.mjs'
 
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {import('./translate-source-table.mjs').CollectedTranslationRow} CollectedTranslationRow */
+/** @typedef {import('./translate-source-table.mjs').TranslationPlan} TranslationPlan */
+/** @typedef {import('./translate-source-table.mjs').TranslationResults} TranslationResults */
+/** @typedef {import('./translate-source-table.mjs').SourceRoleReview} SourceRoleReview */
+
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
+/** @param {unknown} value @returns {string | undefined} */
 const canonical = value => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']'
-  : value !== null && typeof value === 'object' ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(value[key])).join(',') + '}'
+  : value !== null && typeof value === 'object' ? '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + canonical(Reflect.get(value,key))).join(',') + '}'
     : JSON.stringify(value)
+/** @param {TranslationPlan} plan */
 function reidentifyPlan(plan) {
+  /** @type {Record<string, unknown>} */
   const body = { ...plan }; delete body.id
-  plan.id = 'plan_' + sha(canonical(body))
+  const encoded = canonical(body)
+  assert.ok(encoded)
+  plan.id = 'plan_' + sha(encoded)
   return plan
 }
 const originals = { chinese: '保存文件 {name}。', english: 'Retry the upload.' }
+/** @type {Record<string, Record<string, string>>} */
 const translations = {
   [originals.chinese]: { en: 'Save the file {name}.', fr: 'Enregistrer le fichier {name}.', de: 'Datei {name} speichern.', it: 'Salva il file {name}.', es: 'Guardar el archivo {name}.' },
   [originals.english]: { 'zh-CN': '重试上传。', fr: 'Réessayer le téléversement.', de: 'Upload erneut versuchen.', it: 'Riprova il caricamento.', es: 'Reintentar la carga.' },
 }
+/** @param {string} locale @param {string} source @param {Record<string, string>} [existing] @returns {CollectedTranslationRow} */
 function row(locale, source, existing = {}) {
   return [SOURCE_COLLECTION_CATALOG, '/source_' + sha(source).slice(0, 24), ...LOCALES.map(target => target === locale ? source : existing[target] ?? null)]
 }
+/** @returns {TranslationTable} */
 function fixture() {
   return { version: 1, columns: ['catalog', 'key', ...LOCALES], rows: [
     ['core', '/structured', ...LOCALES.map(() => ({ $plural: { other: '{count} items' } }))],
@@ -33,20 +48,27 @@ function fixture() {
     row('en', originals.english, { es: 'Traducción existente conservada.' }),
   ] }
 }
+/** @param {TranslationPlan} plan */
 function results(plan) {
   return { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
     results: plan.tasks.map(task => ({ taskId: task.id, sourceHash: task.sourceHash,
       targetLocale: task.targetLocale, translation: translations[task.source][task.targetLocale] })) }
 }
 const script = fileURLToPath(new URL('./translate-source-table.mjs', import.meta.url))
+/** @param {string[]} arguments_ */
 const run = arguments_ => spawnSync(process.execPath, [script, ...arguments_], { encoding: 'utf8' })
 
 test('the development registry guard rejects adoption, extra callers and cross-layer aliases', () => {
+  /** @type {{version: number; bindingVersion: number; scope: string; offlineEvaluations: {caller: string}[];
+   * limitedTransports: {allowedCallers: string[]}[]; entries: {entryId: string}[];
+   * offlineDevelopment: {entryId: string; boundary: string; adoptAllowed: boolean; caller: string;
+   * contract: string; transport: string; reason: string; allowedCallers?: string[]}[]}} */
   const registry = { version: 2, bindingVersion: 1, scope: 'formal-ai-execution-entry', offlineEvaluations: [], limitedTransports: [], entries: [],
     offlineDevelopment: [{ entryId: 'development.i18n.source-translation', boundary: 'development-only', adoptAllowed: false,
       caller: 'scripts/i18n/run-source-translation.mjs', contract: 'scripts/i18n/translate-source-table.mjs', transport: 'local-codex-subscription', reason: 'Only fixed project text translations.' }] }
   assert.ok(Object.isFrozen(assertSourceTranslationEntry(registry)))
-  for (const change of [
+  /** @type {((value: typeof registry) => unknown)[]} */
+  const changes = [
     value => { value.offlineDevelopment[0].adoptAllowed = true },
     value => { value.offlineDevelopment[0].boundary = 'eval-only' },
     value => { value.offlineDevelopment[0].allowedCallers = ['extra'] },
@@ -56,7 +78,8 @@ test('the development registry guard rejects adoption, extra callers and cross-l
     value => value.entries.push({ entryId: 'development.i18n.source-translation' }),
     value => value.offlineEvaluations.push({ caller: 'scripts/i18n/run-source-translation.mjs' }),
     value => value.limitedTransports.push({ allowedCallers: ['scripts/i18n/run-source-translation.mjs'] }),
-  ]) {
+  ]
+  for (const change of changes) {
     const changed = structuredClone(registry); change(changed)
     assert.throws(() => assertSourceTranslationEntry(changed), /SOURCE_TRANSLATION_ENTRY_/)
   }
@@ -113,7 +136,9 @@ test('imports shuffled complete results while preserving existing translations a
   const table = fixture(), before = structuredClone(table), { plan } = prepareSourceTranslationPlan(table), result = results(plan)
   result.results.reverse()
   const current = structuredClone(table); current.rows.reverse()
-  current.rows.find(item => item[0] === 'core')[3] = { $plural: { other: 'Existing edited value {count}' } }
+  const edited = current.rows.find(item => item[0] === 'core')
+  assert.ok(edited)
+  edited[3] = { $plural: { other: 'Existing edited value {count}' } }
   const snapshot = structuredClone(current), imported = importSourceTranslationResults(current, plan, result)
   assert.deepEqual(table, before)
   assert.deepEqual(current, snapshot)
@@ -124,6 +149,7 @@ test('imports shuffled complete results while preserving existing translations a
   assert.deepEqual(imported.table.rows.find(item => item[0] === 'core'), current.rows.find(item => item[0] === 'core'))
   for (const old of table.rows.filter(item => item[0] === SOURCE_COLLECTION_CATALOG)) {
     const after = imported.table.rows.find(item => item[1] === old[1])
+    assert.ok(after)
     old.slice(2).forEach((value, index) => { if (value !== null) assert.equal(after[index + 2], value) })
   }
 })
@@ -131,6 +157,7 @@ test('imports shuffled complete results while preserving existing translations a
 test('download filename imports require explicit source and translation bound role reviews', () => {
   const source = '开放设计草稿.json', table = { ...fixture(), rows: [row('zh-CN', source)] }
   const { plan } = prepareSourceTranslationPlan(table)
+  /** @type {Record<string, string>} */
   const names = { en: 'Open design draft.json', fr: 'Brouillon de conception ouverte.json', de: 'Entwurf für offenes Design.json', it: 'Bozza di progettazione aperta.json', es: 'Borrador de diseño abierto.json' }
   const result = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
     results: plan.tasks.map(task => ({ taskId: task.id, sourceHash: task.sourceHash, targetLocale: task.targetLocale, translation: names[task.targetLocale] })) }
@@ -141,14 +168,16 @@ test('download filename imports require explicit source and translation bound ro
   assert.equal(imported.receipt.importedCells, 5)
   assert.deepEqual(imported.receipt.reviewedSourceRoles, reviews)
   assert.deepEqual(table.rows[0].slice(3), [null, null, null, null, null])
-  for (const mutate of [
+  /** @type {((values: SourceRoleReview[]) => unknown)[]} */
+  const mutations = [
     values => { values[0].sourceHash = '0'.repeat(64) },
     values => { values[0].translationHash = '0'.repeat(64) },
     values => { values[0].role = 'protocol-path' },
     values => { values[0].sourceEvidence.path = 'src/../private/file.ts' },
     values => { values[0].sourceEvidence.purpose = 'ordinary-message' },
     values => { values.push(values[0]) },
-  ]) {
+  ]
+  for (const mutate of mutations) {
     const changed = structuredClone(reviews); mutate(changed)
     assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed filename/)
   }
@@ -159,6 +188,7 @@ test('download filename imports require explicit source and translation bound ro
 test('static preview filename reviews require their own purpose and exact preview consumer', () => {
   const source = '第三章 · 海水退去以后.md', table = { ...fixture(), rows: [row('zh-CN', source)] }
   const { plan } = prepareSourceTranslationPlan(table)
+  /** @type {Record<string, string>} */
   const names = { en: 'Chapter Three · After the Tide Recedes.md', fr: 'Chapitre trois · Après le retrait de la mer.md', de: 'Kapitel drei · Nachdem das Meer zurückgewichen ist.md', it: 'Capitolo tre · Dopo il ritiro del mare.md', es: 'Capítulo tres · Después de la retirada del mar.md' }
   const result = { schema: 'storyforge.i18n.source-translation-results', version: 1, planId: plan.id,
     results: plan.tasks.map(task => ({ taskId: task.id, sourceHash: task.sourceHash, targetLocale: task.targetLocale, translation: names[task.targetLocale] })) }
@@ -166,14 +196,16 @@ test('static preview filename reviews require their own purpose and exact previe
     role: 'preview-filename', sourceEvidence: { path: 'ui-preview/src/workspaces.tsx', sha256: '1'.repeat(64), purpose: 'localized-static-preview-filename' } }))
   assert.throws(() => importSourceTranslationResults(table, plan, result), /translation controls failed/)
   assert.equal(importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: reviews }).receipt.importedCells, result.results.length)
-  for (const mutate of [
+  /** @type {((values: SourceRoleReview[]) => unknown)[]} */
+  const mutations = [
     values => { values[0].sourceEvidence.path = 'src/works/saved-name.ts' },
     values => { values[0].sourceEvidence.path = 'ui-preview/src/../src/workspaces.tsx' },
     values => { values[0].sourceEvidence.purpose = 'localized-download-filename' },
     values => { values[0].role = 'download-filename' },
     values => { values[0].sourceHash = '0'.repeat(64) },
     values => { values[0].translationHash = '0'.repeat(64) },
-  ]) {
+  ]
+  for (const mutate of mutations) {
     const changed = structuredClone(reviews); mutate(changed)
     assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed filename/)
   }
@@ -197,9 +229,11 @@ test('documented examples require exact owner purpose and result-bound role evid
       sourceEvidence: { path, sha256: '1'.repeat(64), purpose } }))
     assert.throws(() => importSourceTranslationResults(table, plan, result), /translation controls failed/)
     assert.equal(importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: reviews }).receipt.importedCells, 5)
-    for (const mutate of [values => { values[0].sourceEvidence.path = 'src/saved-user-data.ts' },
+    /** @type {((values: SourceRoleReview[]) => unknown)[]} */
+    const mutations = [values => { values[0].sourceEvidence.path = 'src/saved-user-data.ts' },
       values => { values[0].sourceEvidence.purpose = 'ordinary-file-path' }, values => { values[0].translationHash = '0'.repeat(64) },
-      values => { values[0].sourceHash = '0'.repeat(64) }, values => { values[0].role = 'download-filename' }]) {
+      values => { values[0].sourceHash = '0'.repeat(64) }, values => { values[0].role = 'download-filename' }]
+    for (const mutate of mutations) {
       const changed = structuredClone(reviews); mutate(changed)
       assert.throws(() => importSourceTranslationResults(table, plan, result, { reviewedSourceRoles: changed }), /reviewed filename or example/)
     }
@@ -209,6 +243,7 @@ test('documented examples require exact owner purpose and result-bound role evid
 
 test('rejects incomplete, duplicate, unexpected and malformed results instead of applying a partial batch', () => {
   const table = fixture(), { plan } = prepareSourceTranslationPlan(table), before = structuredClone(table)
+  /** @type {((value: TranslationResults) => unknown)[]} */
   const mutations = [
     value => value.results.pop(),
     value => value.results.push(value.results[0]),
@@ -217,8 +252,8 @@ test('rejects incomplete, duplicate, unexpected and malformed results instead of
     value => { value.results[0].targetLocale = 'unknown' },
     value => { value.results[0].translation = '' },
     value => { value.results[0].translation = { text: 'wrong type' } },
-    value => { value.results[0].explanation = 'Unknown schema field' },
-    value => { value.extra = true },
+    value => Reflect.set(value.results[0], 'explanation', 'Unknown schema field'),
+    value => Reflect.set(value, 'extra', true),
   ]
   for (const mutate of mutations) {
     const result = results(plan); mutate(result)
@@ -236,7 +271,9 @@ test('rejects drifted originals and refuses to overwrite a translation filled af
   const staleKey = structuredClone(table); staleKey.rows[index][2] = '修改后的原文 {name}。'
   assert.throws(() => importSourceTranslationResults(staleKey, plan, result), /Source key does not match/)
   const concurrent = structuredClone(table), task = plan.tasks[0]
-  concurrent.rows.find(item => item[1] === task.key)[LOCALES.indexOf(task.targetLocale) + 2] = 'Existing author-reviewed translation'
+  const concurrentRow = concurrent.rows.find(item => item[1] === task.key)
+  assert.ok(concurrentRow)
+  concurrentRow[LOCALES.indexOf(task.targetLocale) + 2] = 'Existing author-reviewed translation'
   const snapshot = structuredClone(concurrent)
   assert.throws(() => importSourceTranslationResults(concurrent, plan, result), /refusing to overwrite/)
   assert.deepEqual(concurrent, snapshot)
@@ -283,7 +320,9 @@ test('bilingual helper identities preserve existing English and French translati
 
 test('target control mismatches reject import, while unresolved originals remain explicit deferred work', () => {
   const table = fixture(), { plan } = prepareSourceTranslationPlan(table), result = results(plan)
-  result.results.find(item => plan.tasks.find(task => task.id === item.taskId).source === originals.chinese).translation = 'The name slot was lost.'
+  const changed = result.results.find(item => plan.tasks.find(task => task.id === item.taskId)?.source === originals.chinese)
+  assert.ok(changed)
+  changed.translation = 'The name slot was lost.'
   assert.throws(() => importSourceTranslationResults(table, plan, result), /translation controls failed/)
   const unresolved = { ...fixture(), rows: [row('en', 'Use `opaque` before starting.')] }, prepared = prepareSourceTranslationPlan(unresolved)
   assert.equal(prepared.plan.tasks.length, 0)
