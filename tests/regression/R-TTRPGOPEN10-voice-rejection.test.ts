@@ -63,7 +63,13 @@ describe('R-TTRPGOPEN10 durable original voice rejection',{timeout:120000},()=>{
   })
   it('recovers an actual rejected confirmation after its return is lost and that same original Run is paused, preserving the original declaration',async()=>{
     const f=await fixture(),actual=ledger.appendAgentRunEventV1
-    const lost=vi.spyOn(ledger,'appendAgentRunEventV1').mockImplementation(async input=>{const out=await actual(input);if(input.type==='confirmation.recorded'&&input.payload.decision==='reject')throw Error('actual-rejection-confirmation-lost');return out})
+    const lost = vi.spyOn(ledger, 'appendAgentRunEventV1').mockImplementation(async input => {
+      const output = await actual(input)
+      if (input.type === 'confirmation.recorded' && 'decision' in input.payload && input.payload.decision === 'reject') {
+        throw Error('actual-rejection-confirmation-lost')
+      }
+      return output
+    })
     await expect(api.rejectTtrpgOpenVoiceCandidateReviewV1(f.reject)).rejects.toThrow('actual-rejection-confirmation-lost');lost.mockRestore()
     const pending=(await api.readTtrpgOpenVoiceCandidateRejectionV1(f.input))!,snapshot=await ledger.readInstanceAgentRunV1(f.input.scope,f.candidate.runId)
     expect(pending.complete).toBe(false)
