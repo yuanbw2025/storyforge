@@ -8,6 +8,26 @@ import { masterCandidateLabelV1 } from '../../src/i18n/master-candidate-label'
 import { STORY_CORE_GENERATABLE_FIELD_SPECS } from '../../src/lib/registry/field-registry'
 import { formatStoryCoreGenerationRequestV1, resolveStoryCoreFieldV1, resolveStoryCoreModeV1, type StoryCoreField } from '../../src/lib/agent/story-core-copilot'
 import { resolveFieldGenerationRequestModeV1 } from '../../src/lib/agent/field-generation-request-mode'
+import { resolveWorldviewFieldModeV1 } from '../../src/lib/agent/worldview-field-copilot'
+
+it.each([
+  ['zh-CN', '重写这个字段', '请润色这个字段', '补充这个字段'],
+  ['en', 'Please rewrite this field.', 'Please polish this field.', 'Do not rewrite this field.'],
+  ['fr', 'S’il vous plaît, réécrivez ce champ.', 'Peaufiner ce champ.', 'Ne réécrivez pas ce champ.'],
+  ['de', 'Bitte schreibe das Feld neu.', 'Verbessere die Formulierung.', 'Bitte schreibe das Feld nicht neu.'],
+  ['it', 'Per favore, riscrivi il campo.', 'Rifinisci il campo.', 'Non riscrivere il campo.'],
+  ['es', 'Por favor, reescribe el campo.', 'Mejora la redacción.', 'No reescribas el campo.'],
+] as const)('%s routes clear author actions across story and world fields', (_locale, rewrite, polish, preserve) => {
+  for (const resolve of [resolveStoryCoreModeV1, resolveWorldviewFieldModeV1]) {
+    expect(resolve(rewrite.normalize('NFD'))).toBe('rewrite')
+    expect(resolve(polish)).toBe('polish')
+    expect(resolve(preserve)).toBe('expand')
+    expect(resolve(`generationMode=expand. ${rewrite}`)).toBe('expand')
+    expect(resolve(`生成模式=polish。 ${rewrite}`)).toBe('polish')
+  }
+  expect(resolveFieldGenerationRequestModeV1('The character says “Rewrite this field.”')).toBe('expand')
+  expect(resolveFieldGenerationRequestModeV1('Rewriteable instructions for the character.')).toBe('expand')
+})
 
 it('retains all 63 independently captured legacy requests and eight moved labels in all six languages', () => {
   expect(gold.cases).toHaveLength(63)
