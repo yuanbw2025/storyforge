@@ -9590,6 +9590,198 @@
       ]
     },
     {
+      "file": "src/i18n/story-arc-generation-source.ts",
+      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
+      "literalHash": "0b3a510b50a3dbb612d9b604327d1a2b6fd8c30fbd9d7957b6a963a5cd714b92",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
+          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        },
+        {
+          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
+          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/story-arc-generation-source.ts",
+      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
+      "literalHash": "930d982c781dad3683a1901a11fcbc81b4183dc9e4f4be7006d2214c97d29fa6",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
+          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        },
+        {
+          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
+          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/story-arc-generation-source.ts",
+      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
+      "literalHash": "fe982f757737f3bbadbeb69fb345659c4c53708ecb848ed83cda1c0359c494e7",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
+          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        },
+        {
+          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
+          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "7f2e14ede062816fe63efce364b9f1ad7f0ed933952f9b7201c588a313fc470c",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/creative-execution.ts",
+          "sha256": "5764dc6c1030069a8a9323b9bd7d57a1678b0d1568472dadbb93eb575faa3caa"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "37bfda422d1fbf3ff461fdb5b336ca1bdd2e9007fbef725bfea8880ad74ac3c8",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-harness.ts",
+          "sha256": "8609456b604d32b27ba8ce334d57ced494f11545da4a6c0b8fc51cfc339bfe75"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "e5da9156af3428dc4c888df3a25e76ef01cabc887af9ca9e62672ac5b556db13",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/outline-copilot.ts",
+          "sha256": "8b37ae5d61f617e51bbd9690abc8ec8bce3c7b38cdf126aa0f6ed88cc1c04e66"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "2d4557467f623be4dc4804f2dba3ce9529478121782868d72f5d7dd1ef6a3f75",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/outline-copilot.ts",
+          "sha256": "8b37ae5d61f617e51bbd9690abc8ec8bce3c7b38cdf126aa0f6ed88cc1c04e66"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "97e99531cbf204023859098803751b87230709249818bad37cdbd0fb9d2b2bdc",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "f2b511c1e3c415ecf8633df2984e960e23fa42614a162accc682bf64a9bae6f5",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "f416d98247837863fbd2d537ba6db454d8e33e7a44c3a67caeb374d3120fd335",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        }
+      ]
+    },
+    {
       "file": "src/i18n/power-authoring.ts",
       "contentHash": "e885f9c72d60b66197e6ba62bb1f2aca47358c3874f6533e04de79197c54aeca",
       "literalHash": "a2cf39ad7d761259f76069096d578b80f87aae0fc72ac4394bca3cdd80b8681b",
