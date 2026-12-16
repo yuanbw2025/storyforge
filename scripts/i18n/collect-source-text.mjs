@@ -454,11 +454,15 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const bindingKeys = new Set(bindings.map(binding => binding.keyStart + ':' + binding.keyEnd))
   const legacyDiagnostics = new Map(bindings.filter(binding => ['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind))
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
+  const englishRoles = ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule',
+    'step-identity-value', 'project-field-selector-identity', 'mcp-action-state-identity']
   /** @param {ts.JsxText} node */
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   /** @param {ts.Node} node @param {string} kind @param {Partial<RetainedCodeSpan>} [extra] */
   function retain(node, kind, extra = {}) {
-    if (findHan(node.getText(tree)).length || includeEnglish && ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule', 'step-identity-value', 'project-field-selector-identity'].includes(kind)) retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
+    if (findHan(node.getText(tree)).length || includeEnglish && englishRoles.includes(kind)) {
+      retained.push({ start: node.getStart(tree), end: node.end, kind, ...extra })
+    }
   }
   /** @param {ts.Node} node @param {string} text @param {string} kind @param {string[]} [params]
    * @param {Partial<CodeOccurrence>} [extra] */

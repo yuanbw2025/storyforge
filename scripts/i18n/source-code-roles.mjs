@@ -103,6 +103,8 @@ export function createSourceCodeRoles(tree) {
     ['textOpenWorldRuntimeFailureFieldTextV1', { index: 2, fields: ['message', 'recovery'] }],
   ])
   const fieldReaderImports = new Map()
+  /** @type {Map<string, ts.ImportSpecifier>} */
+  const mcpErrorImports = new Map()
   for (const statement of tree.statements) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)
       || !statement.importClause || statement.importClause.isTypeOnly
@@ -110,10 +112,17 @@ export function createSourceCodeRoles(tree) {
     const specifier = statement.moduleSpecifier.text
     const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
       : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(tree.fileName), specifier)) : ''
-    if (resolved.replace(/\.tsx?$/, '') !== 'src/i18n/open-world-player-errors.generated') continue
+    const module = resolved.replace(/\.tsx?$/, '')
     for (const element of statement.importClause.namedBindings.elements) {
-      const spec = fieldReaderExports.get((element.propertyName ?? element.name).text)
-      if (spec && !element.isTypeOnly) fieldReaderImports.set(element.name.text, { ...spec, declaration: element })
+      if (element.isTypeOnly) continue
+      const exportedName = (element.propertyName ?? element.name).text
+      if (module === 'src/i18n/open-world-player-errors.generated') {
+        const spec = fieldReaderExports.get(exportedName)
+        if (spec) fieldReaderImports.set(element.name.text, { ...spec, declaration: element })
+      }
+      if (exportedName === 'McpActionError' && (module === 'src/lib/storyforge-mcp/action-error' || module === 'src/lib/storyforge-mcp/authorization')) {
+        mcpErrorImports.set(element.name.text, element)
+      }
     }
   }
   /** @param {ts.Node} node @param {Set<string>} names */
@@ -190,6 +199,13 @@ export function createSourceCodeRoles(tree) {
     writes(tree)
     binding = { checker, mutated }
     return binding
+  }
+
+  /** @param {ts.Identifier} reference @param {ts.ImportSpecifier} declaration */
+  function hasImportRole(reference, declaration) {
+    const { checker, mutated } = bind()
+    const symbol = checker.getSymbolAtLocation(reference)
+    return symbol && !mutated.has(symbol) && symbol.declarations?.length === 1 && symbol.declarations[0] === declaration
   }
 
   /** A transparent string expression may only reach the first argument of the
@@ -314,11 +330,14 @@ export function createSourceCodeRoles(tree) {
       const fieldReader = fieldReaderImports.get(name)
       if (fieldReader && ts.isCallExpression(call) && !call.questionDotToken && argumentIndex === fieldReader.index) {
         const argument = call.arguments[argumentIndex]
-        const { checker, mutated } = bind()
-        const symbol = checker.getSymbolAtLocation(expression)
-        if (symbol && !mutated.has(symbol) && symbol.declarations?.length === 1
-          && symbol.declarations[0] === fieldReader.declaration && ts.isStringLiteralLike(argument)
-          && fieldReader.fields.includes(argument.text)) return 'project-field-selector-identity'
+        if (ts.isStringLiteralLike(argument) && fieldReader.fields.includes(argument.text)
+          && hasImportRole(expression, fieldReader.declaration)) return 'project-field-selector-identity'
+      }
+      const mcpError = mcpErrorImports.get(name)
+      if (mcpError && ts.isNewExpression(call) && argumentIndex === 0) {
+        const state = unwrapped(call.arguments?.[0])
+        if (state && ts.isStringLiteralLike(state) && ['not_available', 'conflict', 'invalid_input'].includes(state.text)
+          && hasImportRole(expression, mcpError)) return 'mcp-action-state-identity'
       }
       if (argumentIndex === 0 && globalEvents.has(name)) {
         const { checker } = bind()
