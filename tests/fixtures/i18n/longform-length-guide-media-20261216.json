@@ -1,0 +1,101 @@
+{
+  "schema": "storyforge.i18n.longform-help-screenshot.v1",
+  "sourceHead": "9a465b7dc25786dd4614953c141fc112a70cbf4b",
+  "route": "/long",
+  "nativeComponent": "src/components/agent/LongformDraftPanel.tsx",
+  "browser": "Chromium",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "deviceScaleFactor": 1
+  },
+  "theme": "ember",
+  "scenario": "Author enters the Longform Agent workspace, types a sample manuscript idea, reviews the default volume and chapter plan, and expands its length settings.",
+  "modelRequests": 0,
+  "localeReadback": [
+    {
+      "locale": "zh-CN",
+      "width": 495,
+      "height": 182,
+      "sha256": "0a0436c6854dc96c09f25767dc520e42b33695eb604ead0499b08c301611b17c",
+      "labels": [
+        "一键写长篇",
+        "篇幅设置"
+      ],
+      "lengthInputs": [
+        "1000000",
+        "3000"
+      ]
+    },
+    {
+      "locale": "en",
+      "width": 463,
+      "height": 304,
+      "sha256": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
+      "labels": [
+        "Draft a full-length novel in one click",
+        "Length Settings"
+      ],
+      "lengthInputs": [
+        "1000000",
+        "3000"
+      ]
+    },
+    {
+      "locale": "fr",
+      "width": 463,
+      "height": 320,
+      "sha256": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
+      "labels": [
+        "Rédiger un roman en un clic",
+        "Paramètres de longueur"
+      ],
+      "lengthInputs": [
+        "1000000",
+        "3000"
+      ]
+    },
+    {
+      "locale": "de",
+      "width": 463,
+      "height": 304,
+      "sha256": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
+      "labels": [
+        "Einen Roman mit einem Klick entwerfen",
+        "Längeneinstellungen"
+      ],
+      "lengthInputs": [
+        "1000000",
+        "3000"
+      ]
+    },
+    {
+      "locale": "it",
+      "width": 463,
+      "height": 304,
+      "sha256": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
+      "labels": [
+        "Scrivi un romanzo in un clic",
+        "Impostazioni di lunghezza"
+      ],
+      "lengthInputs": [
+        "1000000",
+        "3000"
+      ]
+    },
+    {
+      "locale": "es",
+      "width": 463,
+      "height": 320,
+      "sha256": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
+      "labels": [
+        "Redactar una novela con un clic",
+        "Configuraciones de longitud"
+      ],
+      "lengthInputs": [
+        "1000000",
+        "3000"
+      ]
+    }
+  ]
+}
