@@ -844491,6 +844491,146 @@
       "Diese native Aufgabe oder den Arbeitsbereich ihres Werks öffnen",
       "Apri questa attività nativa o l’area di lavoro della sua opera",
       "Abrir esta tarea nativa o el espacio de trabajo de su obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_7fc8650c2eaaee604d8ce495",
+      "水彩图标",
+      "Watercolor symbols",
+      "Symboles à l’aquarelle",
+      "Aquarellsymbole",
+      "Simboli ad acquerello",
+      "Símbolos de acuarela"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa773f31b0ce1848b0489eb6",
+      "墨线图标",
+      "Ink-line symbols",
+      "Symboles à l’encre",
+      "Tuschesymbole",
+      "Simboli a inchiostro",
+      "Símbolos trazados con tinta"
+    ],
+    [
+      "domain:project-source",
+      "/source_b8051b5651415185aef75a74",
+      "程序绘制",
+      "Procedural rendering",
+      "Rendu procédural",
+      "Prozedurales Rendering",
+      "Resa procedurale",
+      "Renderizado procedimental"
+    ],
+    [
+      "domain:project-source",
+      "/source_ceb73a3a0d7cccbbc2848d5f",
+      "已保存的增强底图",
+      "Saved artwork",
+      "Fond de carte enrichi enregistré",
+      "Gespeicherte erweiterte Basiskarte",
+      "Mappa di base migliorata salvata",
+      "Mapa base mejorado guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_bc95b4693b45f7d31234a75a",
+      "保留旧底图原有的地形指纹",
+      "Keep the old basemap’s original terrain fingerprint",
+      "Conserver l’empreinte d’origine du terrain du fond de carte",
+      "Den ursprünglichen Terrain-Fingerabdruck der alten Basiskarte beibehalten",
+      "Mantieni l’impronta originale del terreno della vecchia mappa di base",
+      "Conservar la huella original del terreno del mapa base anterior"
+    ],
+    [
+      "domain:project-source",
+      "/source_06917f9dcf1e11af7b9bb7ec",
+      "使用已保存的参考地形",
+      "Use the saved reference geometry",
+      "Utiliser le relief de référence enregistré",
+      "Das gespeicherte Referenzterrain verwenden",
+      "Usa il terreno di riferimento salvato",
+      "Usar el terreno de referencia guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_2f157ef227d85a336a82e216",
+      "使用地图自动视图的地形",
+      "Use the automatic atlas geometry",
+      "Utiliser le relief de la vue automatique de l’atlas",
+      "Das Terrain der automatischen Atlasansicht verwenden",
+      "Usa il terreno della vista automatica dell’atlante",
+      "Usar el terreno de la vista automática del atlas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f10da13791275ba9bac7c83f",
+      "旧底图包",
+      "Old basemap package",
+      "Ancien paquet de fond de carte",
+      "Altes Basiskartenpaket",
+      "Vecchio pacchetto della mappa di base",
+      "Paquete anterior del mapa base"
+    ],
+    [
+      "domain:project-source",
+      "/source_97326505402b139c9fce65dc",
+      "当前窗口的临时底图",
+      "Temporary artwork in this window",
+      "Fond de carte temporaire dans cette fenêtre",
+      "Temporäre Basiskarte in diesem Fenster",
+      "Mappa di base temporanea in questa finestra",
+      "Mapa base temporal en esta ventana"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c96c98727076c150d8ef956",
+      "目标底图",
+      "Selected artwork",
+      "Fond de carte sélectionné",
+      "Ausgewählte Basiskarte",
+      "Mappa di base selezionata",
+      "Mapa base seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_cc1791198d96975f65eaf083",
+      "程序原图",
+      "Procedural original",
+      "Original généré par procédure",
+      "Prozedural erzeugte Originalkarte",
+      "Mappa originale procedurale",
+      "Mapa original procedimental"
+    ],
+    [
+      "domain:project-source",
+      "/source_c5e9cfbf0797a42fe891e723",
+      "地图文字大小",
+      "Label size",
+      "Taille des libellés",
+      "Beschriftungsgröße",
+      "Dimensione delle etichette",
+      "Tamaño de las etiquetas"
+    ],
+    [
+      "domain:project-source",
+      "/source_af70a5930949b6663f24d41c",
+      "显示",
+      "Shown",
+      "Affiché",
+      "Sichtbar",
+      "Visibile",
+      "Visible"
+    ],
+    [
+      "domain:project-source",
+      "/source_a5dc22b98310cb22d9764d24",
+      "隐藏",
+      "Hidden",
+      "Masqué",
+      "Ausgeblendet",
+      "Nascosto",
+      "Oculto"
     ]
   ]
 }

@@ -1,6 +1,8 @@
-import { ProjectCopyMessage as SfProjectMessage, useProjectCopy } from "../../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TextAdventurePlaytestAssessmentFields } from '../../product/TextAdventurePlaytestAssessmentFields'
-import { ATLAS_STYLES, ATLAS_SYMBOL_STYLES, ATLAS_DISPLAY_MODES } from './labels'
+import { atlasDisplayModeLabels, atlasStyleLabels, atlasSymbolLabels } from '../../../i18n/atlas-copy'
+import { useTranslation } from '../../../i18n'
+import { projectCopyTranslator } from '../../../i18n/project-copy'
 import { AtlasConsent, WorldPackageConsent } from './World'
 import { ApprovalMediaPreview } from './Media'
 import {
@@ -17,7 +19,8 @@ export function EvidenceSection({
   pastedSource, reading, app, setError, setPastedSource, setReading, filePicker, choosingReferenceSource,
   setReferenceRightsConfirmed, attachingSource, archivingDocument, appending,
 }: ApprovalView['evidence']) {
-  const t = useProjectCopy()
+  const { lang } = useTranslation()
+  const t = projectCopyTranslator(lang)
   return <>
     <ProductPerformanceApproval review={approval.productPerformance} zh={zh} />
     <ProductMediaApproval review={approval.productMedia} zh={zh} />
@@ -54,12 +57,12 @@ export function EvidenceSection({
       <p className="break-all"><code>{approval.derivation.sourcePreviewHash}</code></p>
     </div>}
     {approval.sharing && <WorldPackageConsent declaration={approval.sharing} zh={zh} />}
-    {approval.atlas && <AtlasConsent atlas={approval.atlas} zh={zh} />}
+    {approval.atlas && <AtlasConsent atlas={approval.atlas} />}
     {approval.atlasPaint && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? ATLAS_STYLES[approval.atlasPaint.style] : approval.atlasPaint.style} · {zh ? ATLAS_SYMBOL_STYLES[approval.atlasPaint.symbols] : approval.atlasPaint.symbols}
+      <p>{atlasStyleLabels(lang)[approval.atlasPaint.style]} · {atlasSymbolLabels(lang)[approval.atlasPaint.symbols]}
         {' · '}{approval.atlasPaint.geometry === 'saved-reference' ? (t.text("/source_279c29a8337c00e2f90a50d5")) : (t.text("/source_2ce09f5c4301c8d429fa95fc"))}</p>
-      {approval.atlasPaint.modeChange && <p>{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.from][zh ? 'zh' : 'en']}
-        {' → '}{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.to][zh ? 'zh' : 'en']}</p>}
+      {approval.atlasPaint.modeChange && <p>{atlasDisplayModeLabels(lang)[approval.atlasPaint.modeChange.from]}
+        {' → '}{atlasDisplayModeLabels(lang)[approval.atlasPaint.modeChange.to]}</p>}
       {approval.atlasPaint.candidateHash && <p className="break-all">{t.text("/source_98b84fcd0b4191e8ebddc02d")} <code>{approval.atlasPaint.candidateHash}</code></p>}
       {approval.atlasPaint.cacheDamage && <p>{approval.atlasPaint.cacheDamage === 'invalid-entry'
         ? (t.text("/source_1af549dc79a507b54ad35123"))
