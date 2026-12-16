@@ -30214,7 +30214,7 @@
     },
     {
       "path": "src/i18n/message-contract.mjs",
-      "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+      "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
     },
     {
       "path": "src/i18n/project-copy-value.ts",
@@ -30374,7 +30374,7 @@
     },
     {
       "path": "src/i18n/prompt-contract.mjs",
-      "sha256": "8b05985a3c716dbd172c2221099f34ab3346143e0266edb3693c20a7a8ed5c5b"
+      "sha256": "fe2b9406dd017a4875f504fe7dd3747c6cbc47aac32d0abc4923990b4961841e"
     },
     {
       "path": "src/i18n/prompts/catalog.json",
@@ -30402,7 +30402,7 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "ea4f03cf7640fb0153d7af408e1ac17acb32f833e9d9137350b50573f4e577a1"
+      "sha256": "1841e116f46835bb86f20928bc9f9e7cc529656d4a03c10348a1745dce72bfdc"
     }
   ],
   "generatorHash": "860dd3e58cddf937c557cf7843c5a4b2779f1031e2872d7ab03d2f7642481712"

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TableAudioApproval, VisualApprovalImage, ChatBuildOriginalImage } from './Media'
 import { InteractiveWorkReviewDetails } from './Interactive'
 import type { ApprovalView } from './use-approval'
@@ -10,9 +11,9 @@ export function AdventureSection({
   return <>
     {approval.adventureAuthorReview && <div className="mt-2 space-y-1 break-words text-sm">
       <p className="font-medium">{approval.adventureAuthorReview.title}</p>
-      <p>{zh ? '制作版本' : 'Build'} {approval.adventureAuthorReview.buildNumber} · {approval.adventureAuthorReview.artifactKey} v{approval.adventureAuthorReview.version}</p>
+      <p>{<SfProjectMessage id="/source_efdb5a3cd4d5216023e8bd86" />} {approval.adventureAuthorReview.buildNumber} · {approval.adventureAuthorReview.artifactKey} v{approval.adventureAuthorReview.version}</p>
       {approval.adventureAuthorReview.label && <p>{approval.adventureAuthorReview.label}</p>}
-      {approval.adventureAuthorReview.license && <p>{zh ? '许可' : 'License'} · {approval.adventureAuthorReview.license}</p>}
+      {approval.adventureAuthorReview.license && <p>{<SfProjectMessage id="/source_2e1ad00d88a33ad10fac47d2" />} · {approval.adventureAuthorReview.license}</p>}
       <p className="break-all"><code>{approval.adventureAuthorReview.contentHash}</code></p>
       {approval.adventureAuthorReview.action && <>
         <p>{zh ? ({ lock: '锁定图片', unlock: '解锁图片', regenerate: '按原评审意见准备重生成', 'upload-replacement': '上传作者原图替换' })[approval.adventureAuthorReview.action]
@@ -22,11 +23,11 @@ export function AdventureSection({
       </>}
       {adventureReplacement && <div className="mt-2 space-y-1">
         <p>{zh ? '新图片许可' : 'Replacement license'} · {adventureReplacement.license}</p>
-        <p>{zh ? '权利声明' : 'Rights declaration'} · {adventureReplacement.declaration}</p>
+        <p>{<SfProjectMessage id="/source_dec1838814be097734dca142" />} · {adventureReplacement.declaration}</p>
         {adventureReplacement.attribution && <p>{zh ? '署名' : 'Attribution'} · {adventureReplacement.attribution}</p>}
         {adventureReplacement.altText && <p>{zh ? '替代文本' : 'Alternative text'} · {adventureReplacement.altText}</p>}
-        <p>{zh ? '允许商用' : 'Commercial use'} · {adventureReplacement.commercialUse ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
-        <p>{zh ? '允许再分发' : 'Redistribution'} · {adventureReplacement.redistribution ? (zh ? '是' : 'Yes') : (zh ? '否' : 'No')}</p>
+        <p>{zh ? '允许商用' : 'Commercial use'} · {adventureReplacement.commercialUse ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
+        <p>{zh ? '允许再分发' : 'Redistribution'} · {adventureReplacement.redistribution ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
       </div>}
     </div>}
     {adventureRevision && <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
@@ -44,7 +45,7 @@ export function AdventureSection({
     </div>}
     {adventureVisual && <fieldset className="mt-2 space-y-2 text-sm">
       <legend>{zh ? '逐图确认' : 'Review each image'} · {reviewImagesViewed.size}/{adventureVisual.assets.length}</legend>
-      <p>{adventureVisual.title} · {zh ? '制作版本' : 'Build'} {adventureVisual.buildNumber}</p>
+      <p>{adventureVisual.title} · {<SfProjectMessage id="/source_efdb5a3cd4d5216023e8bd86" />} {adventureVisual.buildNumber}</p>
       <div className="max-h-80 space-y-2 overflow-auto">
         {adventureVisual.assets.map(asset => <VisualApprovalImage key={asset.assetKey} imageKey={asset.assetKey}
           asset={asset} app={app} operationId={approval.operationId} zh={zh}
@@ -70,7 +71,7 @@ export function AdventureSection({
       {approval.adventurePlayer.modelDecision === 'discard' && <p>{zh ? '放弃候选' : 'Discard candidate'}</p>}
     </div>}
     {approval.adventurePackage && <div className="mt-2 space-y-1 text-sm">
-      <p className="font-medium">{approval.adventurePackage.title} · v{approval.adventurePackage.releaseVersion}</p>
+      <p className="font-medium"><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.adventurePackage.title), p1: (approval.adventurePackage.releaseVersion)}} /></p>
       {'format' in approval.adventurePackage ? <>
         <p>{approval.adventurePackage.format === 'web-zip'
           ? (zh ? '独立网页游戏 ZIP' : 'Standalone web game ZIP')

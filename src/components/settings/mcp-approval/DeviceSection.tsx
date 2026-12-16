@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import {
   VIEW_NAMES, SEARCH_NAMES, PROMPT_ASSET_ACTIONS, PROMPT_WORKFLOW_ACTIONS, STYLE_LEARNING_ACTIONS,
   STYLE_PROFILE_ACTIONS, STYLE_CALIBRATION_ACTIONS, MODEL_SETTING_NAMES, APPEARANCE_NAMES,
@@ -9,7 +10,7 @@ export function DeviceSection({
 }: ApprovalView['device']) {
   return <>
     {approval.candidate && <p className="mt-2 break-all text-sm">
-      {zh ? '运行' : 'Run'} #{approval.candidate.runId} · <code>{approval.candidate.hash}</code>
+      <SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: approval.candidate.runId}} /> · <code>{approval.candidate.hash}</code>
     </p>}
     {approval.worldRevision && <div className="mt-2 break-all text-sm">
       {!!approval.worldRevision.sections?.length && <p>{approval.worldRevision.sections.join(' · ')}</p>}
@@ -86,7 +87,7 @@ export function DeviceSection({
         <p>{zh ? '模型将接收下列内容，可能产生费用。本次仅生成一步。'
           : 'One model step sends the content below and may incur charges.'} {approval.experiment.template}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.experiment.messages, null, 2)}</pre>
-      </> : <p>{approval.experiment.kind === 'skip' ? (zh ? '跳过此步' : 'Skip this step') : (zh ? '编辑实验草稿' : 'Edit the experiment draft')}</p>}
+      </> : <p>{approval.experiment.kind === 'skip' ? (<SfProjectMessage id="/source_67c3b774495af4bcf45fd176" />) : (zh ? '编辑实验草稿' : 'Edit the experiment draft')}</p>}
       {approval.experiment.original !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
         {zh ? '原稿' : 'Original'} · {approval.experiment.original}</pre>}
       {approval.experiment.edited !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
@@ -140,7 +141,7 @@ export function DeviceSection({
         : 'The project backup preserves exportable records. This action deletes the selected analysis chunks and their local source copies.'}</p>}
     {approval.referenceAnalysis && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.referenceAnalysis.title} · v{approval.referenceAnalysis.version} · {approval.referenceAnalysis.depth === 'deep'
-        ? (zh ? '深层' : 'Deep') : (zh ? '浅层' : 'Quick')} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>
+        ? (zh ? '深层' : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>
       <p>{approval.referenceAnalysis.action === 'resume'
         ? (zh ? '应用将用所列模型分析原文未完成的范围，可能消耗服务额度。结果在书架等待作者激活。'
           : 'The listed model will analyze unread source ranges and may consume quota. The result awaits activation in the bookshelf.')
@@ -155,7 +156,7 @@ export function DeviceSection({
       </details>}
     </div>}
     {approval.referenceSource && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (zh ? '深层' : 'Deep') : (zh ? '浅层' : 'Quick')}</p>
+      <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (zh ? '深层' : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)}</p>
       <p>{zh ? {
         'own-work': '本人原创', authorized: '已获授权', 'public-domain': '公版 / 明确许可', research: '研究资料', unknown: '来源待确认',
       }[approval.referenceSource.sourceKind] : approval.referenceSource.sourceKind} · {zh ? {

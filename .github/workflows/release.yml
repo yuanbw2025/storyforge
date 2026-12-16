@@ -74,6 +74,7 @@ jobs:
           path: ${{ runner.temp }}/coverage-input/
       - name: Complete release checks and enforce aggregate coverage
         env:
+          NODE_OPTIONS: --max-old-space-size=6500
           STORYFORGE_COVERAGE_SHARDS: ${{ runner.temp }}/coverage-input
         run: npm run ci
 

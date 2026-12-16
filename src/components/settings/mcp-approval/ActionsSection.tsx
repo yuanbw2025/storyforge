@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { isTextOpenWorldExperienceFeedbackConfirmedV1 } from '../../../lib/open-world/experience-feedback-form'
 import { creatorQualityChecksComplete } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { isMcpProductPlaytestConfirmed } from '../../../lib/storyforge-mcp/production-playtest-attestation'
@@ -147,7 +148,7 @@ export function ActionsSection({
             : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
             : approval.workshop?.kind === 'safe-mode' ? (approval.workshop.enabled ? (zh ? '开启工坊安全模式' : 'Enable Workshop safe mode')
               : (zh ? '退出工坊安全模式' : 'Exit Workshop safe mode'))
-            : approval.shortNovelExpansion ? (zh ? '备份并扩写' : 'Back up and expand')
+            : approval.shortNovelExpansion ? (<SfProjectMessage id="/source_050308b369755b6ae970b1ea" />)
             : approval.name === 'storyforge_longform_completion_commit' ? (zh ? '确认作品完成并备份' : 'Confirm completion and back up')
             : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
             : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',

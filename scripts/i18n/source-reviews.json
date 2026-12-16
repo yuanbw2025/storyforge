@@ -22559,7 +22559,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
-          "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -22593,7 +22593,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
-          "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -22627,7 +22627,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
-          "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -22661,7 +22661,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
-          "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -22695,7 +22695,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
-          "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -22729,7 +22729,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
-          "sha256": "3380e85760926792141502bde4fc2318f0fe0945b77b588c8ddad20ffa7bc4a1"
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -22786,6 +22786,370 @@
         {
           "path": "scripts/i18n/project-copy-error.test.mjs",
           "sha256": "2a1bf11a18cb67e61f4411b449f1323258b49da05052064bd7887b8f11f2e0f4"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "3d8a6cad566e5d995f05fbfbce071f6d02920493a4e1d6bd60c3e1d78d6a329a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Android locale alias and the registered client-message parameter and escape syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "26ab4b495289822b020a3c647c67e78b2875f715285637462e849f4f947e7f62",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Android locale alias and the registered client-message parameter and escape syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "273a1e141df222b7ff0c130d776a940e9822be1600b6f090dd042ee318913c03",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Android locale alias and the registered client-message parameter and escape syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "0202ca782b9810f23306e88787bf4acf58bb0852621658915ff1d02fcefba51a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Android locale alias and the registered client-message parameter and escape syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "contentHash": "9f05d95794251766c93e8283544c3f1366d9aece1ccc593c269b6e85d432e695",
+      "literalHash": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Wire values for update-state transitions, release-tag parsing, preview configuration and integrity checksum validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "contentHash": "9f05d95794251766c93e8283544c3f1366d9aece1ccc593c269b6e85d432e695",
+      "literalHash": "d1a4dc8b61ef51fa5f72b229df8d29b26f391b9fbbd3ec9078b7c9f66b9cc59a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Wire values for update-state transitions, release-tag parsing, preview configuration and integrity checksum validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "contentHash": "9f05d95794251766c93e8283544c3f1366d9aece1ccc593c269b6e85d432e695",
+      "literalHash": "686c3e7630721994f403df00efd2aa97cfd44cc3805b4af4924db9327c737bec",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Wire values for update-state transitions, release-tag parsing, preview configuration and integrity checksum validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "contentHash": "9f05d95794251766c93e8283544c3f1366d9aece1ccc593c269b6e85d432e695",
+      "literalHash": "8b7092cc4b053d88fdfb7df09c11c9242c36aba5d07e422786913868eda34bfc",
+      "count": 2,
+      "category": "locale-rule",
+      "reason": "Wire values for update-state transitions, release-tag parsing, preview configuration and integrity checksum validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "contentHash": "9f05d95794251766c93e8283544c3f1366d9aece1ccc593c269b6e85d432e695",
+      "literalHash": "ba0fc1a919bbaeeb7e96585509514798fb919c818490ab03c6eb27c030c94011",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Wire values for update-state transitions, release-tag parsing, preview configuration and integrity checksum validation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "6ca928ff94fedfd9a484e2d8a60df2fd20486904a498f693aee4b4c7a876733d",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "0e8a04ae10b707acbe3431118272eafec08bf1c739ce65fbcefdff78615e8d6f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "f7fb094b065d000dcf7c9299b1b47ce220914f77f7dc67ea57e415e49c45997f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "6e81007eb2cb8ef0e393c66338e76a8054b06b4e0b8b57f543fa1942f420118d",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "3d8f0ca05bdffe0eff8fdcab328ff9f9e723e74ecdcc0b364fe9ff1023133017",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "bd7c26ad0a4e8eb409fe016ab82e4dc7ba92be0d942afb0a375efd5ed8284194",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "7f19ed69329f55a889efd447e36e5e57d69cfc57a27a1594e00b2a80fc30d325",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeFilesPlugin.java",
+      "contentHash": "a94afd8a5adea676f9f9fd8f85047c3db5bf0e6bd93e0b2a1eea5e643cc9bfc2",
+      "literalHash": "40245c9fde283e5a761fcd07fe01778e94473a1ff74bfe37564e0942336a70a3",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Path separator sanitization and its safe replacement in the Android export filename.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeFilesPlugin.java",
+      "contentHash": "a94afd8a5adea676f9f9fd8f85047c3db5bf0e6bd93e0b2a1eea5e643cc9bfc2",
+      "literalHash": "080390646b2497878dd1321ed9780c229a3d08ac5b158117f943d92e225425f7",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Path separator sanitization and its safe replacement in the Android export filename.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "4f5900ef2efc09f82b89859be74c7d1853016b2a250a979fcf0592c78b7784c5",
+      "count": 2,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "7c06fed4f7ba6430f1e2ba03a1616ceda5754bb4e4bf5b9c53ae1809622feeef",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "e46d3ae943664116b752137af856edb5f377c6d8012a39e3ef7f39f80a802cac",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "f7fb094b065d000dcf7c9299b1b47ce220914f77f7dc67ea57e415e49c45997f",
+      "count": 3,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "e62c1c090b46507d918567756c90b6547e348e779338fc6cf38a10de2b109e62",
+      "count": 2,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "60867c243b1ff62c878f45feb90f15dfd4b580f54aecd81b12a2507b27bc596a",
+      "count": 2,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "9afbbb6f70789fbe6146981507af54bd7ab4f2c4394b38341a1bdff98b0099f4",
+      "count": 2,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "contentHash": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "literalHash": "39067bc986ef228b469271aadf403fb70a56abd110ce00d52c401769ddc9ea93",
+      "count": 2,
+      "category": "locale-rule",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/android-machine-contracts-20261216-v1.json",
+          "sha256": "05b2922a7fa9af8e9fe555a020db69bb756149c165c033e5de6e6a2cf7a3feb8"
         }
       ]
     },
