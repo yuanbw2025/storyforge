@@ -1,0 +1,101 @@
+{
+  "schema": "storyforge.i18n.qwen-settings-guide-media.v1",
+  "date": "2026-12-16",
+  "baseCommit": "d488cfdceeac421de630bec24d64e34a9269d829",
+  "route": "/storyforge/home/settings",
+  "method": "Chromium at 1440 × 1000 via the native model settings page on a loopback server, with isolated browser contexts and a blank API key",
+  "runtimeInputs": [
+    {
+      "path": "src/components/settings/AIConfigPanel.tsx",
+      "sha256": "65e2a1e7675133bdfc22a5a6773408fadbd1c876e0a8c05cccd5eca7a64cdc8f"
+    },
+    {
+      "path": "i18n/translations.json",
+      "sha256": "ea4f03cf7640fb0153d7af408e1ac17acb32f833e9d9137350b50573f4e577a1"
+    },
+    {
+      "path": "src/i18n/project-copy/catalog.json",
+      "sha256": "ed98882503478a523a633eceddd830ee4ebde805c71f113a820b769da250fe89"
+    }
+  ],
+  "captures": {
+    "zh-CN": {
+      "text": "官方下线计划：停止新购 2026-12-30；停止服务 2027-03-01，以官方实际变更为准。当前配置已保留，请先验证替代型号，再自行切换。 官方说明",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "65c32e91415598f0d04f9bf248b935d5caf71c30b36bdd393099e4b39c9e7650",
+      "noticeBounds": {
+        "x": 818,
+        "y": 503,
+        "width": 565,
+        "height": 57
+      },
+      "modelRequests": 0
+    },
+    "en": {
+      "text": "Official model retirement plan. New purchases end on 2026-12-30 and service ends on 2027-03-01. Follow the provider’s official notices for any changes. Your current configuration has been preserved. Verify a replacement model before switching. Official documentation",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "70cb8f165adf507921e4c3bfe9854c5a218bb27424c9a1485bc6d5e041805dc6",
+      "noticeBounds": {
+        "x": 818,
+        "y": 484,
+        "width": 565,
+        "height": 96
+      },
+      "modelRequests": 0
+    },
+    "fr": {
+      "text": "Calendrier officiel de retrait du modèle. Les nouveaux achats prennent fin le 2026-12-30 et le service s’arrête le 2027-03-01. Consultez les annonces officielles du fournisseur pour connaître les éventuels changements. Votre configuration actuelle est conservée. Vérifiez un modèle de remplacement avant de le sélectionner. Documentation officielle",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "9b4fc283e910d4eaf6ff116d184641a2cd53d227061ed10e0f595872556fc9fe",
+      "noticeBounds": {
+        "x": 818,
+        "y": 483.5,
+        "width": 565,
+        "height": 96
+      },
+      "modelRequests": 0
+    },
+    "de": {
+      "text": "Offizieller Zeitplan für die Einstellung des Modells. Ab dem 2026-12-30 sind keine Neukäufe mehr möglich. Der Dienst endet am 2027-03-01. Beachten Sie bei Änderungen die offiziellen Mitteilungen des Anbieters. Ihre aktuelle Konfiguration bleibt erhalten. Prüfen Sie ein Ersatzmodell, bevor Sie wechseln. Offizielle Dokumentation",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "40ee64f38b46805d0c198ada815646f2426d2c54f98975bfa5dc37d19856c733",
+      "noticeBounds": {
+        "x": 818,
+        "y": 483.5,
+        "width": 565,
+        "height": 96
+      },
+      "modelRequests": 0
+    },
+    "it": {
+      "text": "Piano ufficiale di dismissione del modello. Dal 2026-12-30 non sarà più possibile effettuare nuovi acquisti e il servizio terminerà il 2027-03-01. Per eventuali modifiche, consulta le comunicazioni ufficiali del fornitore. La configurazione attuale è stata conservata. Verifica un modello sostitutivo prima di passare a quello nuovo. Documentazione ufficiale",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "dc1ac412f08df6028f7bfd108c6c7a6b20b21d71c326473ed608d1975dae6b30",
+      "noticeBounds": {
+        "x": 818,
+        "y": 474.5,
+        "width": 565,
+        "height": 115.5
+      },
+      "modelRequests": 0
+    },
+    "es": {
+      "text": "Calendario oficial de retirada del modelo. A partir del 2026-12-30 no se podrán realizar nuevas compras y el servicio finalizará el 2027-03-01. Consulta los avisos oficiales del proveedor para conocer posibles cambios. Se ha conservado tu configuración actual. Verifica un modelo de sustitución antes de cambiarlo. Documentación oficial",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "a415f1a1d41c84bfbecf11aff0bb17c2fe97ea152655433aae586eecd58549fb",
+      "noticeBounds": {
+        "x": 818,
+        "y": 484,
+        "width": 565,
+        "height": 96
+      },
+      "modelRequests": 0
+    }
+  }
+}
