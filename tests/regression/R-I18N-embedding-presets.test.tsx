@@ -34,3 +34,39 @@ it('switches all five preset captions while preserving the existing form, focus 
     }
   } finally { await act(async () => root.unmount()); host.remove() }
 })
+
+it('shows the key rotation deadline only for SiliconFlow embedding targets without inspecting or replacing the credential', async () => {
+  const host = document.createElement('div')
+  const root = createRoot(host)
+  const select = async (baseUrl: string) => {
+    await act(async () => {
+      useAIConfigStore.setState({ embedding: { ...previousEmbedding, enabled: true, provider: 'custom', model: 'BAAI/bge-m3', baseUrl, apiKey: '' } })
+    })
+  }
+  try {
+    await select('https://api.siliconflow.cn/v1/')
+    await act(async () => root.render(<EmbeddingConfigCard />))
+    const before = useAIConfigStore.getState().embedding
+    for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      const note = host.querySelector('[role="note"]')
+      expect(note?.id).toBeTruthy()
+      expect(note?.textContent).toContain('2027-01-01')
+      expect(note?.textContent).toContain('2026-12-09 20:00')
+      expect(host.querySelector('input[type="password"]')?.getAttribute('aria-describedby')).toBe(note?.id)
+      expect(useAIConfigStore.getState().embedding).toBe(before)
+      if (locale !== 'zh-CN') expect(note?.textContent).not.toMatch(/\p{Script=Han}/u)
+    }
+    await select('/siliconflow-proxy/v1')
+    expect(host.textContent).toContain('2027-01-01')
+    for (const address of [
+      'https://example.invalid/v1', 'https://api.siliconflow.cn.example.invalid/v1',
+      'https://api.siliconflow.com/v1', 'https://api.siliconflow.cn/v1?other=1',
+      'https://api.siliconflow.cn/v1/private', '/glm-proxy/api/paas/v4', '/siliconflow-proxy/v1/custom',
+    ]) {
+      await select(address)
+      expect(host.textContent).not.toContain('2027-01-01')
+      expect(host.querySelector('input[type="password"]')?.hasAttribute('aria-describedby')).toBe(false)
+    }
+  } finally { await act(async () => root.unmount()) }
+})
