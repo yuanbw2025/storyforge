@@ -15,6 +15,7 @@ for (let offset = 0; offset < routes.length; offset += 8) await Promise.all(rout
 }))
 const browser = await chromium.launch({ headless: true })
 const errors = []
+/** @param {import('@playwright/test').Page} page */
 const watch = async page => {
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort())
   page.on('pageerror', error => errors.push(error.message))
@@ -66,7 +67,8 @@ try {
   await page.locator('#localsearch-list a').first().waitFor()
   if (!await page.locator('#localsearch-list').innerText().then(text => text.includes('漫剧'))) errors.push('Search did not find new guide')
   const searchLinks = await page.locator('#localsearch-list a').evaluateAll(links => links.map(a => a.getAttribute('href')))
-  if (searchLinks.some(href => href.includes('/archive/') || href.includes('historical-feature-updates'))) errors.push('Historical results leaked into search')
+  if (searchLinks.some(href => href === null)) errors.push('Search returned a link without a destination')
+  if (searchLinks.some(href => href?.includes('/archive/') || href?.includes('historical-feature-updates'))) errors.push('Historical results leaked into search')
   await page.keyboard.press('Escape')
   await page.locator('.VPSwitchAppearance').first().click()
   await page.screenshot({ path: join(output, 'home-light.png'), fullPage: true })
