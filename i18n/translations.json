@@ -842211,6 +842211,196 @@
       "Ein Referenzlayout für die Karte importieren",
       "Importa una disposizione di riferimento per la mappa",
       "Importar un diseño de referencia para el mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_76346871346635574c3fd908",
+      "将完整工作区快照保存到已绑定文件夹",
+      "Write a native full backup to the bound workspace folder",
+      "Enregistrer un instantané complet dans le dossier associé",
+      "Vollständigen Arbeitsbereich-Schnappschuss im verknüpften Ordner speichern",
+      "Salva un’istantanea completa dell’area di lavoro nella cartella associata",
+      "Guardar una instantánea completa en la carpeta vinculada"
+    ],
+    [
+      "domain:project-source",
+      "/source_2d6d1e46e62133a33edc99ac",
+      "选取此工作区的存储文件夹",
+      "Bind a directory selected in StoryForge to this workspace",
+      "Choisir le dossier de stockage de cet espace de travail",
+      "Speicherordner für diesen Arbeitsbereich auswählen",
+      "Scegli la cartella di archiviazione di questa area di lavoro",
+      "Elegir la carpeta de almacenamiento de este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_274ad2d4636e149cfb2779db",
+      "重新授权当前工作区的存储文件夹",
+      "Restore browser access to the bound workspace folder",
+      "Rétablir l’accès au dossier de cet espace de travail",
+      "Zugriff auf den Ordner des Arbeitsbereichs wiederherstellen",
+      "Ripristina l’accesso alla cartella dell’area di lavoro",
+      "Restablecer el acceso a la carpeta del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_76626c39bc0f15590fad6fee",
+      "解除此工作区的文件夹关联",
+      "Remove this workspace’s native directory binding",
+      "Dissocier le dossier de cet espace de travail",
+      "Ordnerverknüpfung für diesen Arbeitsbereich lösen",
+      "Scollega la cartella da questa area di lavoro",
+      "Desvincular la carpeta de este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_cab689806315f86c5526ecee",
+      "从选定目录恢复原工作区",
+      "Restore a workspace from an author-selected native folder",
+      "Restaurer l’espace de travail depuis le dossier sélectionné",
+      "Arbeitsbereich aus dem ausgewählten Ordner wiederherstellen",
+      "Ripristina l’area di lavoro dalla cartella selezionata",
+      "Restaurar el espacio de trabajo desde la carpeta seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_8fb35906448601e710c44993",
+      "披露此工作区的原生文件夹差异报告",
+      "Disclose the inspected native workspace difference plan",
+      "Partager le rapport des différences relevées dans le dossier",
+      "Geprüften Ordnervergleich für diesen Arbeitsbereich freigeben",
+      "Condividi il rapporto sulle differenze rilevate nella cartella",
+      "Compartir el informe de diferencias detectadas en la carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_194202efec374d1c1a3f8b58",
+      "将已核对的项目改动写入绑定文件夹",
+      "Write checked project changes into the bound directory",
+      "Écrire les modifications vérifiées dans le dossier associé",
+      "Geprüfte Projektänderungen im verknüpften Ordner speichern",
+      "Scrivi le modifiche verificate nella cartella associata",
+      "Escribir los cambios verificados en la carpeta vinculada"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9870b219ef9ecc3a6707098",
+      "保留文件历史并用项目内容解决已核对的冲突",
+      "Resolve inspected folder conflicts using the project version",
+      "Résoudre les conflits vérifiés avec la version du projet et conserver l’historique",
+      "Geprüfte Ordnerkonflikte mit dem Projektstand lösen und den Dateiverlauf erhalten",
+      "Risolvi i conflitti verificati con la versione del progetto e conserva la cronologia dei file",
+      "Resolver los conflictos verificados con la versión del proyecto y conservar el historial"
+    ],
+    [
+      "domain:project-source",
+      "/source_90573988a16d60d9dffaf8f7",
+      "披露工作区文件的原生改动候选",
+      "Disclose the exact native candidates from the bound folder",
+      "Partager les modifications proposées à partir du dossier associé",
+      "Änderungsvorschläge aus dem verknüpften Ordner freigeben",
+      "Condividi le proposte di modifica della cartella associata",
+      "Compartir los cambios propuestos a partir de la carpeta vinculada"
+    ],
+    [
+      "domain:project-source",
+      "/source_1d7933015eee07e7fb28b19d",
+      "采纳已核对的本地文件改动",
+      "Adopt verified edits from the bound folder into the project",
+      "Appliquer les modifications vérifiées du dossier au projet",
+      "Geprüfte Dateiänderungen aus dem Ordner ins Projekt übernehmen",
+      "Applica al progetto le modifiche verificate nella cartella",
+      "Aplicar al proyecto los cambios verificados de la carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8f6a76ab6650ab3c5cb5e81",
+      "确认删除目录中缺失的章节",
+      "Confirm deletion of the chapters missing from the bound folder",
+      "Confirmer la suppression des chapitres absents du dossier",
+      "Löschen der im Ordner fehlenden Kapitel bestätigen",
+      "Conferma l’eliminazione dei capitoli mancanti nella cartella",
+      "Confirmar la eliminación de los capítulos que faltan en la carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_609a605da1c8daf7a40a60cf",
+      "导入完整项目备份",
+      "Import a full StoryForge JSON backup",
+      "Importer une sauvegarde complète du projet",
+      "Vollständige Projektsicherung importieren",
+      "Importa un backup completo del progetto",
+      "Importar una copia de seguridad completa del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_30d9964690b39297efaad7f2",
+      "从文件夹导入项目备份",
+      "Import selected full JSON backups from a folder",
+      "Importer les sauvegardes sélectionnées dans un dossier",
+      "Ausgewählte Projektsicherungen aus einem Ordner importieren",
+      "Importa i backup selezionati da una cartella",
+      "Importar las copias de seguridad seleccionadas de una carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_81dd686ef5a4aeff39e710f6",
+      "从工作区包恢复原工作区",
+      "Restore a native StoryForge workspace package",
+      "Restaurer l’espace de travail depuis son paquet",
+      "Arbeitsbereich aus seinem Paket wiederherstellen",
+      "Ripristina l’area di lavoro dal pacchetto",
+      "Restaurar el espacio de trabajo desde su paquete"
+    ],
+    [
+      "domain:project-source",
+      "/source_6bc402223db02ed3003bd495",
+      "将原文导入为独立长篇",
+      "Import a source manuscript as a new long novel",
+      "Importer le manuscrit comme nouveau roman long",
+      "Manuskript als eigenständigen Roman importieren",
+      "Importa il manoscritto come nuovo romanzo",
+      "Importar el manuscrito como una nueva novela larga"
+    ],
+    [
+      "domain:project-source",
+      "/source_b573dae805cb615ec67df195",
+      "导入可编辑的独立世界副本",
+      "Import a licensed world package as a new editable world",
+      "Importer une copie indépendante et modifiable du monde",
+      "Eigenständige, bearbeitbare Kopie der Welt importieren",
+      "Importa una copia indipendente e modificabile del mondo",
+      "Importar una copia independiente y editable del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa12b3bd7381b77f3fd7c81a",
+      "导出完整项目备份",
+      "Export the authorized workspace backup",
+      "Exporter une sauvegarde complète du projet",
+      "Vollständige Projektsicherung exportieren",
+      "Esporta un backup completo del progetto",
+      "Exportar una copia de seguridad completa del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_13fba5141e0c8fbd89d11306",
+      "导出工作区包",
+      "Export the native StoryForge workspace package",
+      "Exporter le paquet de l’espace de travail",
+      "Arbeitsbereichspaket exportieren",
+      "Esporta il pacchetto dell’area di lavoro",
+      "Exportar el paquete del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8105af84cec6c4ee7b64ff75",
+      "永久删除选定工作区或作品",
+      "Delete a workspace or a work with author confirmation",
+      "Supprimer définitivement l’espace de travail ou l’œuvre sélectionnés",
+      "Ausgewählten Arbeitsbereich oder ausgewähltes Werk endgültig löschen",
+      "Elimina definitivamente l’area di lavoro o l’opera selezionata",
+      "Eliminar de forma permanente el espacio de trabajo o la obra seleccionada"
     ]
   ]
 }
