@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { authorLengthFromInstructionV1, createAuthorLengthIntentV1, parseAuthorLengthIntentV1,
+import { authorLengthFromInstructionV1, authorLengthInstructionNoticeKeyV1, createAuthorLengthIntentV1, parseAuthorLengthIntentV1,
   describeTaskLengthPlanV1, parseTaskLengthPlanV1, resolveTaskLengthPlanV1 } from '../../src/lib/ai/author-length-intent'
 
 describe('author length intent and automatic task arrangement', () => {
@@ -39,6 +39,32 @@ describe('author length intent and automatic task arrangement', () => {
     for (const instruction of ['他说：“至少3000字”。', '上章写了600字，本章顺其自然', '主角写600字的信，放在门口', '> 最多600字\n按场景收尾', '```\n至少5000字\n```']) {
       expect(authorLengthFromInstructionV1(instruction, 'final-text')).toBeNull()
     }
+  })
+  it.each([
+    ['Please write exactly 1,250 characters.', 'exact', 1250, 1250, 'final-text'],
+    ['Veuillez écrire environ 1\u202f200 caractères.', 'approximate', 960, 1440, 'final-text'],
+    ['Ergänze mindestens 1.400 Zeichen.', 'at-least', 1400, null, 'additional-text'],
+    ['Scrivi da rivedere. In totale al massimo 1.150 caratteri.', 'at-most', null, 1150, 'final-text'],
+    ['Por favor escribe 1.200 a 1.400 caracteres.', 'range', 1200, 1400, 'final-text'],
+    ['只写600字。Write exactly 900 characters.', 'exact', 900, 900, 'final-text'],
+    ['Write exactly 900 characters. 改为1100～1300字。', 'range', 1100, 1300, 'final-text'],
+  ] as const)('recognizes the explicit character-count instruction %s', (instruction, quantifier, minWords, maxWords, basis) => {
+    expect(authorLengthFromInstructionV1(instruction, 'final-text')).toMatchObject({
+      quantifier, basis, source: 'instruction', acceptance: { minWords, maxWords },
+    })
+  })
+
+  it('preserves uncountable requirements and ignores counts inside localized quotations', () => {
+    for (const text of ['Write 1,250 words', 'Écris 600 mots', 'Schreibe 600 Wörter', 'Scrivi 600 parole', 'Escribe 600 palabras',
+      'Write exactly 12,50 characters', 'Escribe exactamente 1,5 caracteres']) {
+      expect(authorLengthFromInstructionV1(text, 'final-text')).toBeNull()
+      expect(authorLengthInstructionNoticeKeyV1(text, 'final-text')).toBe('instructionNotice')
+    }
+    for (const text of ['Il dit : « Écris exactement 500 caractères. »', '„Schreibe 500 Zeichen.“', 'He read a letter of 300 characters.',
+      'Write a letter with exactly 300 characters.', '> Écris 500 caractères\nPoursuis la scène']) {
+      expect(authorLengthFromInstructionV1(text, 'final-text')).toBeNull()
+    }
+    expect(authorLengthInstructionNoticeKeyV1('Write 400 to 300 characters.', 'final-text')).toBe('errorBounds')
   })
   it('accepts large author limits without the old 200000 gate, and rejects inconsistent frozen bounds', () => {
     const intent = createAuthorLengthIntentV1({ quantifier: 'at-least', minWords: 500000, basis: 'final-text', source: 'control' })

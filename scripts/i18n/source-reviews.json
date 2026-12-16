@@ -23596,6 +23596,370 @@
           "sha256": "8654bcc922f3e2c2964f8b68243293e8952ec8778d00dfd10fea4f86f5362e67"
         }
       ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "377e9edd782432b060ee9d420fd5db61b7d8acb9ca649d9e04870098c32dfcf9",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "ff7b8ce2bd6d27158b6662285cedbec2be25cf03bc2fc7599124531bd1c7ba4a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "01ca1714abc894cbc7fc5f05b4303278112fc03be95e8b70366615b96d87f220",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "c820b24058be9940899d8c732815bfb0e26d890cf272780fef07f546561735f0",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "fc4eab0a7bdca3d37140492ebd8aef48c988eb0d8d933d82e117324d6750e144",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "e216578257ed251a07b9db433fed9ea54a3b63dea4d6b49305aec80e86eb1e6f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "dd3f651056583f28c5554144c3afea3564d6712e9c1ba8c8a34029948a9c2b12",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "182058be632f219ccc039a875e4b1eaaac74c9d3f86056382e42bdfdbc59c500",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "e5624349940fc7f7e55fa4563ab67d204752099873d8c8ca1f9169b16b87519e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "ba7b0fa11ad2aa8b7dfc7c3d682f1b0f228f704415394d93c2f361034e99e8dc",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "bafede3a4bd019b8c8f8592c9cc92f67b01d2cc606a4a481dd657fdddb02b2c9",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "387f42dd8ec38b6f7197e7e5033fe4807e83b6267d55e64bfd9db32e4b6aa55f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "e2551a4534aec083ea360406ff23ebda7c90e3ca63ef6377f098332142a7fb13",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "9f804cd1d023445b210f2e657703ef383530d3dade3be14c7b2d9bec5469579d",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Original Chinese number notice detects unsupported counts without turning them into a target. International word and malformed character counts use the same existing notice and preserve author input.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
     }
   ]
 }
