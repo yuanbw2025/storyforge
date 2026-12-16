@@ -9,9 +9,12 @@ import { createProjectCopyService } from '../../src/i18n/project-copy-core.mjs'
 
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const source = '项目规则：{p0}；索引={{"index":{p1}}}'
-const key = '/source_' + createHash('sha256').update(source).digest('hex').slice(0, 24)
+/** @type {import('../../src/i18n/project-copy-core.mjs').ProjectCopyKey} */
+const key = `/source_${createHash('sha256').update(source).digest('hex').slice(0, 24)}`
 const secondSource = '固定按钮'
-const secondKey = '/source_' + createHash('sha256').update(secondSource).digest('hex').slice(0, 24)
+/** @type {import('../../src/i18n/project-copy-core.mjs').ProjectCopyKey} */
+const secondKey = `/source_${createHash('sha256').update(secondSource).digest('hex').slice(0, 24)}`
+/** @type {import('./translation-table.mjs').TranslationTable} */
 const table = { version: 1, columns: ['catalog', 'key', ...locales], rows: [
   ['domain:project-source', key, source, 'Project rule: {p0}; index={{"index":{p1}}}', 'Règle : {p0} ; index={{"index":{p1}}}', 'Regel: {p0}; Index={{"index":{p1}}}', 'Regola: {p0}; indice={{"index":{p1}}}', 'Regla: {p0}; índice={{"index":{p1}}}'],
   ['domain:project-source', secondKey, secondSource, 'Fixed button', 'Bouton fixe', 'Feste Schaltfläche', 'Pulsante fisso', 'Botón fijo'],
@@ -90,9 +93,12 @@ test('does not publish a partial locale or fall back after a corrupt or failed r
 test('rejects missing translations, changed source identities and changed parameter names before projection', () => {
   const missing = structuredClone(table); missing.rows[0][4] = null
   assert.throws(() => projectSourceResources(missing, [key]), /I18N_PROJECT_TRANSLATION_MISSING/)
-  const changed = structuredClone(table); changed.rows[0][2] += '新增规则'
+  const changed = structuredClone(table); changed.rows[0][2] = source + '新增规则'
   assert.throws(() => projectSourceResources(changed, [key]), /Source key does not match/)
-  const slots = structuredClone(table); slots.rows[0][4] = slots.rows[0][4].replace('{p0}', '{p2}')
+  const slots = structuredClone(table)
+  const french = slots.rows[0][4]
+  assert.ok(typeof french === 'string')
+  slots.rows[0][4] = french.replace('{p0}', '{p2}')
   assert.throws(() => projectSourceResources(slots, [key]), /I18N_PROJECT_PARAMETERS_CHANGED/)
   assert.throws(() => projectSourceResources(table, [key, key]), /I18N_PROJECT_PROJECTION_INVALID/)
   assert.throws(() => projectSourceResources(table, ['/source_000000000000000000000000']), /I18N_PROJECT_SOURCE_MISSING/)
@@ -100,6 +106,7 @@ test('rejects missing translations, changed source identities and changed parame
 
 test('player dependency projection excludes editor-only text and never executes imported source', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-project-copy-scope-'))
+  /** @param {string} file @param {string} value */
   const write = (file, value) => { const target = path.join(root, file); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, value) }
   try {
     write('src/adventure-web-entry.ts', 'import "./player"; import "#project-copy-host"; throw Error("DO_NOT_EXECUTE");')
