@@ -6,6 +6,11 @@ import {createHash} from 'node:crypto'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 
+/** @typedef {import('./translation-table.mjs').TranslationRow} TranslationRow */
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {{'a/b~c'?: {message: string}; count: {$plural: {one?: string; other: string}};
+ * empty: string; numeric: number; newMessage?: string}} FixtureCatalog */
+/** @returns {{id: string; values: Record<string, FixtureCatalog>}} */
 const group=()=>({id:'core',values:Object.fromEntries(LOCALES.map(locale=>[locale,{
   'a/b~c':{message:locale==='zh-CN'?'完整正文\n{value} “台词”':'Full text\n{value} “dialogue”'},
   count:{$plural:locale==='zh-CN'?{other:'{count} 项'}:{one:'{count} item',other:'{count} items'}},
@@ -14,6 +19,7 @@ const group=()=>({id:'core',values:Object.fromEntries(LOCALES.map(locale=>[local
 
 test('Linux launcher names and descriptions project all six master columns without changing invocation identities',()=>{
   const source='[Desktop Entry]\nType=Application\nName=StoryForge\nName[zh_CN]=叙事熔炉\nComment=AI writing workspace\nExec=storyforge %U\nIcon=storyforge\nTerminal=false\nCategories=Office;\nStartupWMClass=StoryForge\n'
+  /** @type {TranslationRow[]} */
   const rows=[
     [SOURCE_COLLECTION_CATALOG,DESKTOP_ENTRY_SOURCE_KEYS.Name,'叙事熔炉','StoryForge','Nom français','Deutscher Name','Nome italiano','Nombre español'],
     [SOURCE_COLLECTION_CATALOG,DESKTOP_ENTRY_SOURCE_KEYS.Comment,'AI 写作工作区','AI writing workspace','Description française','Deutsche Beschreibung','Descrizione italiana','Descripción española'],
@@ -25,7 +31,8 @@ test('Linux launcher names and descriptions project all six master columns witho
     assert.ok(output.includes(`${field}[${locale==='zh-CN'?'zh_CN':locale}]=${messages[locale][key]}\n`))
     assert.equal(messages[locale][key],rows[field==='Name'?0:1][i+2])
   }
-  const machine=value=>value.split('\n').filter(line=>!/^(?:Name|Comment)(?:\[[^\]]+\])?=/.test(line))
+  /** @param {string} value */
+  const machine=value=>value.split('\n').filter(/** @param {string} line */ line=>!/^(?:Name|Comment)(?:\[[^\]]+\])?=/.test(line))
   assert.deepEqual(machine(output),machine(source))
   assert.equal(desktopEntryFromMessages(output,messages),output)
   const invalid=structuredClone(messages);delete invalid.fr[DESKTOP_ENTRY_SOURCE_KEYS.Comment]
@@ -45,11 +52,14 @@ test('Linux launcher names and descriptions project all six master columns witho
 
 test('native source projection preserves six master cells and rejects missing, changed or malformed translations',()=>{
   const source='Invalid transfer {id}',key='/source_'+createHash('sha256').update(source).digest('hex').slice(0,24)
+  /** @type {TranslationRow} */
   const row=[SOURCE_COLLECTION_CATALOG,key,'传输无效 {id}',source,'Transfert invalide {id}','Ungültige Übertragung {id}','Trasferimento non valido {id}','Transferencia no válida {id}']
   const table={version:1,columns:['catalog','key',...LOCALES],rows:[row]}
   const values=nativeClientSourceMessages(table,[key])
   for(const[i,locale]of LOCALES.entries())assert.equal(values[locale][key],row[i+2])
-  for(const mutation of [t=>{t.rows[0][5]=null},t=>{t.rows[0][6]='Missing parameter'},t=>{t.rows[0][3]='Changed original'}]) {
+  /** @type {((t: TranslationTable) => void)[]} */
+  const mutations=[t=>{t.rows[0][5]=null},t=>{t.rows[0][6]='Missing parameter'},t=>{t.rows[0][3]='Changed original'}]
+  for(const mutation of mutations) {
     const invalid=structuredClone(table);mutation(invalid);assert.throws(()=>nativeClientSourceMessages(invalid,[key]))
   }
   assert.throws(()=>nativeClientSourceMessages(table,[key,key]))
@@ -109,6 +119,7 @@ test('refresh retains edits to a foreign column and discovers new source rows',(
 })
 test('refresh preserves collected source columns without projecting them into runtime catalogs',()=>{
   const source=group(),before=tableFromCatalogs([source])
+  /** @type {TranslationRow} */
   const pending=[SOURCE_COLLECTION_CATALOG,'/source_0123456789abcdef01234567','完整未接入指令 {value}','Complete instruction {value}',null,null,null,null]
   before.rows.push(pending)
   const after=tableFromCatalogs([source],before)
@@ -121,7 +132,9 @@ test('refresh preserves collected source columns without projecting them into ru
   const duplicate=structuredClone(before);duplicate.rows.push(pending)
   assert.throws(()=>tableFromCatalogs([source],duplicate),/Duplicate collected/)
   assert.throws(()=>catalogsFromTable(duplicate,[source]),/duplicate/)
-  const invalid=structuredClone(before);invalid.rows.at(-1)[3]={text:'wrong cell'}
+  const invalid=structuredClone(before),invalidRow=invalid.rows.at(-1)
+  assert.ok(invalidRow)
+  invalidRow[3]={text:'wrong cell'}
   assert.throws(()=>tableFromCatalogs([source],invalid),/Invalid collected/)
   const english=tableFromCatalogs([source]);english.rows.push([SOURCE_COLLECTION_CATALOG,'/source_abcdef0123456789abcdef01',null,'Original project instruction',null,null,null,null])
   assert.deepEqual(tableFromCatalogs([source],english).rows.at(-1),english.rows.at(-1))
@@ -132,33 +145,40 @@ test('missing translation remains explicit and never becomes Chinese fallback',(
   const table=tableFromCatalogs([source]),result=catalogsFromTable(table,[source])
   assert.equal(table.rows[0][7],null)
   assert.deepEqual(result.missing,['core/a~1b~0c/message:es'])
-  assert.deepEqual(result.values.get('core').es,{count:source.values.es.count,empty:'',numeric:12})
+  assert.deepEqual(result.values.get('core')?.es,{count:source.values.es.count,empty:'',numeric:12})
 })
 test('changed source text invalidates only its translation row instead of silently reapproving old copy',()=>{
   const source=group(),before=tableFromCatalogs([source])
-  source.values['zh-CN']['a/b~c'].message='修改后的完整指令 {value}'
+  const original=source.values['zh-CN']['a/b~c']
+  assert.ok(original)
+  original.message='修改后的完整指令 {value}'
   const after=tableFromCatalogs([source],before)
   assert.deepEqual(after.rows[0].slice(3),[null,null,null,null,null])
   assert.deepEqual(after.rows.slice(1),before.rows.slice(1))
 })
 test('rejects duplicates, unknown catalogs, dropped sources and malformed pointer escapes before writing',()=>{
   const source=group(),table=tableFromCatalogs([source])
-  for(const mutate of [x=>x.rows.push(x.rows[0]),x=>x.rows[0][0]='../../outside',x=>x.rows.pop(),x=>x.rows[0][1]='/bad~2escape']){
+  /** @type {((table: TranslationTable) => unknown)[]} */
+  const invalid=[x=>x.rows.push(x.rows[0]),x=>x.rows[0][0]='../../outside',x=>x.rows.pop(),x=>x.rows[0][1]='/bad~2escape']
+  for(const mutate of invalid){
     const bad=structuredClone(table);mutate(bad)
     assert.throws(()=>catalogsFromTable(bad,[source]))
   }
 })
 test('legacy built-in source is read-only while its foreign columns remain editable',()=>{
   const source={id:'prompts',atomic:true,values:Object.fromEntries(LOCALES.map(locale=>[locale,{P:{name:locale,systemPrompt:'Full instruction'}}]))}
-  const table=tableFromCatalogs([source]);table.rows[0][3].systemPrompt='Edited foreign instruction'
-  assert.equal(catalogsFromTable(table,[source]).values.get('prompts').en.P.systemPrompt,'Edited foreign instruction')
-  table.rows[0][2].name='Changed legacy source'
+  const table=tableFromCatalogs([source]),translated={...source.values.en.P,systemPrompt:'Edited foreign instruction'}
+  table.rows[0][3]=translated
+  assert.deepEqual(catalogsFromTable(table,[source]).values.get('prompts')?.en.P,translated)
+  table.rows[0][2]={...source.values['zh-CN'].P,name:'Changed legacy source'}
   assert.throws(()=>catalogsFromTable(table,[source]))
 })
 test('owned full-text editions reject changed originals, nontext cells and untranslated target text',()=>{
   const source={id:'raw:sample',rawText:true,values:Object.fromEntries(LOCALES.map(locale=>[locale,{body:locale==='zh-CN'?'完整原文':'Complete edition'}]))}
   const table=tableFromCatalogs([source])
-  for(const mutate of [row=>row[2]='changed original',row=>row[3]='残留中文',row=>row[4]={body:'wrong cell type'}]){
+  /** @type {((row: TranslationRow) => unknown)[]} */
+  const invalid=[row=>row[2]='changed original',row=>row[3]='残留中文',row=>row[4]={body:'wrong cell type'}]
+  for(const mutate of invalid){
     const bad=structuredClone(table);mutate(bad.rows[0]);assert.throws(()=>catalogsFromTable(bad,[source]))
   }
   assert.deepEqual(catalogsFromTable(table,[source]).values.get('raw:sample'),source.values)

@@ -6,11 +6,32 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {messageParameters} from '../../src/i18n/message-contract.mjs'
 
+/** @typedef {Pick<import('./translation-table.mjs').TranslationTable, 'rows'>} CoverageTable */
+/** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
+/** @typedef {{manifest: string; manifestHash: string}} ManifestProof */
+/** @typedef {{path: string; sha256?: string; status?: string; archiveMembers?: {name: string; sha256: string}[]}} SnapshotInput */
+/** @typedef {{kind: string; start?: number; end?: number; literalHash?: string;
+ * localeRuleReview?: ManifestProof & {sourceHash?: string; originalKind: string}}} CoverageToken */
+/** @typedef {{binding?: string; references?: [string, string][]; lookupKey?: string; sourceHash?: string;
+ * parameterNames?: string[]; canonicalProjection?: ManifestProof; line?: number | null; start?: number; end?: number}} CoverageOccurrence */
+/** @typedef {{path: string; sha256?: string; disposition?: string; area?: string; container?: string;
+ * parseErrors?: number; uncollectedHanLines?: unknown[]; uncollectedHanSpans?: unknown[];
+ * historicalOriginal?: ManifestProof; mediaReview?: {classification: string}; retainedTokens?: CoverageToken[];
+ * occurrences?: CoverageOccurrence[]}} CoverageFile */
+/** @typedef {{schema: string; collectorHash: string; masterHash: string; head: string;
+ * requested?: Record<string, boolean>; projectionProofs?: Record<string, unknown>;
+ * inputs: SnapshotInput[]; indexed: CoverageFile[]; summary?: Record<string, unknown>}} SourceSnapshot */
+/** @typedef {{collectorHash: string; masterHash: string; inputPaths: string[]; readCurrent: (file: string) => string}} SnapshotScope */
+/** @typedef {{table: CoverageTable; files?: CoverageFile[]; resources: ReadonlyMap<string, ProjectResourceRow>;
+ * scopeErrors?: string[]; evidence?: ReadonlyMap<string, string>; inherited?: ReadonlySet<CoverageOccurrence>}} CoverageInput */
+
 const sourceCatalog = 'domain:project-source'
 const indexDirectory = 'docs/roadmap/internationalization-source-index/'
 const masterFile = 'i18n/translations.json'
 const collectorFile = 'scripts/i18n/collect-source-text.mjs'
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
+/** @param {unknown} value @returns {value is string} */
 const isHash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 const direct = 'bound-table-lookup'
 const projected = new Set(['bound-document-projection','bound-native-prompt-projection','bound-native-metadata-projection'])
@@ -21,12 +42,15 @@ const dispositions = new Set(['project-source','verified-machine-contract-retain
   'engineering-instructions-retained','third-party-build-artifact-retained','generated-or-lock-retained',
   'existing-foreign-document-retained','generated-language-document','generated-index-or-master',
   'generated-pending-resource','private-configuration-retained'])
+/** @param {unknown} a @param {unknown} b */
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b)
-const safePath = value => typeof value === 'string' && value && !path.isAbsolute(value)
+/** @param {unknown} value @returns {value is string} */
+const safePath = value => typeof value === 'string' && value.length > 0 && !path.isAbsolute(value)
   && !value.split(/[\\/]/).includes('..') && !value.includes('\0')
 
 /** A snapshot is produced by a fresh collection and its actual native
- * reconcilers. Cached occurrence flags are never accepted as a live scan. */
+ * reconcilers. Cached occurrence flags are never accepted as a live scan.
+ * @param {SourceSnapshot} snapshot @param {SnapshotScope} scope */
 export function validateSnapshotScope(snapshot, {collectorHash,masterHash,inputPaths,readCurrent}) {
   const errors = []
   if (snapshot?.schema !== 'storyforge.i18n.live-source-snapshot.v1'
@@ -38,6 +62,7 @@ export function validateSnapshotScope(snapshot, {collectorHash,masterHash,inputP
   const supplied = snapshot.inputs.map(input => input.path)
   if (supplied.some(file => !safePath(file)) || new Set(supplied).size !== supplied.length
     || !same([...supplied].sort(),[...inputPaths].sort())) errors.push('repository-input-set-changed')
+  /** @type {Map<string, SnapshotInput>} */
   const inputs = new Map()
   for (const input of snapshot.inputs) {
     if (!safePath(input.path)) continue
@@ -47,6 +72,7 @@ export function validateSnapshotScope(snapshot, {collectorHash,masterHash,inputP
     try { current = readCurrent(input.path) } catch {errors.push('unreadable-input:'+input.path);continue}
     if (current !== input.sha256) errors.push('source-changed:'+input.path)
   }
+  /** @type {Map<string, Map<string, string>>} */
   const members = new Map()
   for (const input of snapshot.inputs) if (Array.isArray(input.archiveMembers)) {
     members.set(input.path,new Map(input.archiveMembers.map(member => [member.name,member.sha256])))
@@ -55,22 +81,29 @@ export function validateSnapshotScope(snapshot, {collectorHash,masterHash,inputP
   const indexedRoots=new Set(snapshot.indexed.filter(file=>!file.container).map(file=>file.path))
   for(const input of snapshot.inputs)if(!indexedRoots.has(input.path))errors.push('unindexed-input:'+input.path)
   for (const file of snapshot.indexed) {
-    if(!dispositions.has(file.disposition))errors.push('unclassified-source:'+file.path)
+    if(!file.disposition || !dispositions.has(file.disposition))errors.push('unclassified-source:'+file.path)
     if (file.container) {
       const name = file.path.slice(file.container.length + 2)
       if (!safePath(file.container) || file.path !== file.container + '!/' + name
         || !isHash(file.sha256) || members.get(file.container)?.get(name) !== file.sha256) errors.push('archive-member-not-witnessed:'+file.path)
-    } else if (!inputs.has(file.path) || inputs.get(file.path).sha256 !== file.sha256) errors.push('indexed-source-not-witnessed:'+file.path)
+    } else if (!inputs.has(file.path) || inputs.get(file.path)?.sha256 !== file.sha256) errors.push('indexed-source-not-witnessed:'+file.path)
   }
+  /** @type {Map<string, Set<string>>} */
   const indexedMembers=new Map()
-  for(const file of snapshot.indexed)if(file.container){if(!indexedMembers.has(file.container))indexedMembers.set(file.container,new Set());indexedMembers.get(file.container).add(file.path.slice(file.container.length+2))}
-  for(const [container,entries]of members)if(entries.size!==(inputs.get(container).archiveMembers.length)
+  for (const file of snapshot.indexed) if (file.container) {
+    const names = indexedMembers.get(file.container) ?? new Set()
+    names.add(file.path.slice(file.container.length + 2))
+    indexedMembers.set(file.container, names)
+  }
+  for(const [container,entries]of members)if(entries.size!==inputs.get(container)?.archiveMembers?.length
     ||[...entries.keys()].some(name=>!indexedMembers.get(container)?.has(name)))errors.push('archive-input-set-changed:'+container)
+  /** @type {Map<string, string>} */
   const evidence = new Map()
+  /** @param {unknown} value */
   function proofs(value) {
     if (!value || typeof value !== 'object') return
-    if (typeof value.manifest === 'string') {
-      if (!safePath(value.manifest) || !isHash(value.manifestHash)
+    if ('manifest' in value && typeof value.manifest === 'string') {
+      if (!safePath(value.manifest) || !('manifestHash' in value) || !isHash(value.manifestHash)
         || inputs.get(value.manifest)?.sha256 !== value.manifestHash) errors.push('native-manifest-changed:'+value.manifest)
       else evidence.set(value.manifest,value.manifestHash)
     }
@@ -82,19 +115,22 @@ export function validateSnapshotScope(snapshot, {collectorHash,masterHash,inputP
 
 /** Source rows remain in the one master after their original code is removed.
  * A row is covered only when every current occurrence is bound or explicitly
- * retained. A key used elsewhere cannot cover an unresolved occurrence. */
+ * retained. A key used elsewhere cannot cover an unresolved occurrence.
+ * @param {CoverageInput} input */
 export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],evidence=new Map(),inherited=new Set()}) {
   const rows = new Map(table.rows.map(row => [row[0]+'\0'+row[1],row]))
   const states = new Map(table.rows.filter(row => row[0]===sourceCatalog)
     .map(row => [row[1],{bound:0,retained:0,pending:0}]))
   const errors = [...scopeErrors], pending = [], rules = [], media = [], byFile = new Map()
+  /** @type {Map<string, string[] | null>} */
   const checkedResources = new Map()
+  /** @param {ProjectResourceRow} resource */
   function parameters(resource) {
     if(!checkedResources.has(resource.key)){
       try{
         const expected=messageParameters(resource.source).sort()
         if(!Array.isArray(resource.row)||resource.row.slice(2).length!==6
-          ||resource.row.slice(2).some(value=>typeof value!=='string'||!value.trim()||!same(messageParameters(value).sort(),expected)))throw Error('CHANGED')
+          ||resource.row.slice(2).some(/** @param {unknown} value */ value=>typeof value!=='string'||!value.trim()||!same(messageParameters(value).sort(),expected)))throw Error('CHANGED')
         checkedResources.set(resource.key,expected)
       }catch{checkedResources.set(resource.key,null)}
     }
@@ -106,8 +142,9 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
     if (file.parseErrors || file.uncollectedHanLines?.length || file.uncollectedHanSpans?.length) errors.push('uncollected-source:'+file.path)
     for (const token of file.retainedTokens ?? []) {
       const reviewed = token.kind === 'reviewed-locale-rule', proof = token.localeRuleReview
+      const {start,end}=token
       const validReview = reviewed && isHash(proof?.sourceHash) && proof.sourceHash === file.sha256 && isHash(token.literalHash)
-        && Number.isSafeInteger(token.start) && token.start >= 0 && Number.isSafeInteger(token.end) && token.end > token.start
+        && start !== undefined && Number.isSafeInteger(start) && start >= 0 && end !== undefined && Number.isSafeInteger(end) && end > start
         && /matching-rule|requires-locale-review/.test(proof?.originalKind ?? '')
         && safePath(proof?.manifest) && isHash(proof?.manifestHash) && evidence.get(proof.manifest) === proof.manifestHash
       if (reviewed && !validReview) errors.push('locale-rule-review-invalid:'+file.path)
@@ -116,7 +153,7 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
       }
     }
     if (/needs-localized|needs-localization/.test(file.mediaReview?.classification ?? '')
-      || ['binary-archive-or-media-review','font-or-icon-review'].includes(file.disposition) && !file.mediaReview) media.push(file.path)
+      || ['binary-archive-or-media-review','font-or-icon-review'].includes(file.disposition ?? '') && !file.mediaReview) media.push(file.path)
     for (const occurrence of file.occurrences ?? []) {
       occurrences++
       const references = occurrence.references
@@ -124,19 +161,23 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
       if (!Array.isArray(references) || !references.length || references.some(ref => !Array.isArray(ref) || ref.length!==2 || ref.some(value=>typeof value!=='string') || !rows.has(ref.join('\0')) && !inherited.has(occurrence))) {
         errors.push('unregistered-reference:'+file.path+':'+(occurrence.line ?? occurrence.start ?? 'asset'))
       }
+      /** @type {'pending' | 'bound' | 'retained'} */
       let role = 'pending'
       if (occurrence.binding === direct) {
         const key = occurrence.lookupKey ?? refs.find(ref=>ref[0]===sourceCatalog)?.[1]
-        const resource = resources.get(key)
+        const resource = key === undefined ? undefined : resources.get(key)
         if (!resource || occurrence.sourceHash !== resource.sourceHash
           || !same([...(occurrence.parameterNames ?? [])].sort(),parameters(resource))) errors.push('direct-resource-contract-changed:'+file.path+':'+key)
         else role = 'bound'
-      } else if (projected.has(occurrence.binding) || retained.has(occurrence.binding)) {
+      } else if (occurrence.binding && (projected.has(occurrence.binding) || retained.has(occurrence.binding))) {
         const proof = occurrence.binding==='retained-historical-original' ? file.historicalOriginal : occurrence.canonicalProjection
         if (!proof || evidence.get(proof.manifest) !== proof.manifestHash) errors.push('native-projection-not-witnessed:'+file.path)
         else role = retained.has(occurrence.binding) ? 'retained' : 'bound'
       } else if (!/^requires-/.test(occurrence.binding ?? '')) errors.push('unknown-source-binding:'+file.path)
-      for (const [catalog,key] of refs) if (catalog===sourceCatalog && states.has(key)) states.get(key)[role]++
+      for (const [catalog,key] of refs) if (catalog===sourceCatalog) {
+        const state=states.get(key)
+        if(state)state[role]++
+      }
       if (role === 'bound') bound++
       else if (role === 'retained') originals++
       else {
@@ -163,7 +204,9 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
 }
 
 /** Read-only live collection. Temporary inputs and expanded snapshot are owned
- * by this invocation and removed on both success and failure. */
+ * by this invocation and removed on both success and failure.
+ * @param {string} root @param {CoverageTable} table @param {ReadonlyMap<string, ProjectResourceRow>} resources
+ * @param {{snapshotOutput?: string; compareBase?: (files: CoverageFile[]) => ReadonlySet<CoverageOccurrence>}} [options] */
 export function collectLiveSourceCoverage(root,table,resources,{snapshotOutput,compareBase}={}) {
   if (snapshotOutput && (!path.isAbsolute(snapshotOutput) || path.relative(root,snapshotOutput).split(path.sep)[0] !== '..')) throw Error('I18N_COVERAGE_SNAPSHOT_OUTSIDE_REPOSITORY_REQUIRED')
   const directory = fs.mkdtempSync(path.join(os.tmpdir(),'storyforge-i18n-coverage-'))
@@ -179,6 +222,7 @@ export function collectLiveSourceCoverage(root,table,resources,{snapshotOutput,c
       .split('\0').filter(Boolean).filter(file=>!file.startsWith(indexDirectory)&&!file.startsWith('src/i18n/domains/project-source/'))
     const scope = validateSnapshotScope(snapshot,{collectorHash:sha(fs.readFileSync(path.join(root,collectorFile))),
       masterHash:sha(fs.readFileSync(path.join(root,masterFile))),inputPaths:[...new Set(inputPaths)],
+      /** @param {string} file */
       readCurrent:file=>{const absolute=path.join(root,file);if(!fs.lstatSync(absolute).isFile()||fs.lstatSync(absolute).isSymbolicLink())throw Error('NON_FILE');return sha(fs.readFileSync(absolute))}})
     const inherited = !scope.errors.length && compareBase ? compareBase(snapshot.indexed) : new Set()
     const report = inspectSourceCoverage({table,files:snapshot.indexed,resources,scopeErrors:scope.errors,evidence:scope.evidence,inherited})

@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TextAdventurePlaytestAssessmentFields } from '../../product/TextAdventurePlaytestAssessmentFields'
 import { ATLAS_STYLES, ATLAS_SYMBOL_STYLES, ATLAS_DISPLAY_MODES } from './labels'
 import { AtlasConsent, WorldPackageConsent } from './World'
@@ -174,7 +175,7 @@ export function EvidenceSection({
         </details>}
         {!!approval.file.card.origin.unsupportedFields.length && <p>{zh ? '未转换字段' : 'Unmapped fields'} · {approval.file.card.origin.unsupportedFields.join(' · ')}</p>}
       </> : approval.file.kind === 'chat-experience' ? <div className="max-h-72 space-y-1 overflow-auto">
-        <p className="font-medium">{approval.file.review.title} · {zh ? '版本' : 'Version'} {approval.file.preview.releaseVersion}</p>
+        <p className="font-medium">{approval.file.review.title} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {approval.file.preview.releaseVersion}</p>
         <p className="whitespace-pre-wrap">{approval.file.review.description}</p>
         <ChatExperienceSummary summary={approval.file.review.summary} zh={zh} />
         {approval.file.review.existing.map(version => <p key={version.releaseId}>
@@ -190,7 +191,7 @@ export function EvidenceSection({
         <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'workshop-package' ? <>
-        <p>{approval.file.preview.name} · v{approval.file.preview.version} · {approval.file.preview.author}</p>
+        <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (approval.file.preview.name), p1: (approval.file.preview.version), p2: (approval.file.preview.author)}} /></p>
         <p>{zh ? '声明的能力' : 'Declared capabilities'} · {approval.file.preview.permissions.join('、') || (zh ? '无' : 'None')}</p>
         <p>{zh ? '安装包保存在本机。启用时需要作者确认。' : 'Store the package locally. Activation requires author approval.'}</p>
       </> : approval.file.kind === 'reference-source' ? <>
@@ -204,7 +205,7 @@ export function EvidenceSection({
           ? (zh ? '原件字节摘要一致。' : 'The stored original digest matches.')
           : (zh ? '旧会话按已保存的分块及文本摘要核对。' : 'This older import was verified against its frozen text and ranges.')}</p>
       </> : approval.file.kind === 'adventure-package' ? <>
-        <p>{approval.file.preview.title} · v{approval.file.preview.releaseVersion}</p>
+        <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.file.preview.title), p1: (approval.file.preview.releaseVersion)}} /></p>
         <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
         <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.file.preview.candidateHash}</code></p>
       </> : approval.file.kind === 'adventure-media-replacement' ? <>

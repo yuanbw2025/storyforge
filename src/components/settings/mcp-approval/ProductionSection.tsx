@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { SHORT_NOVEL_STAGES } from './labels'
 import { ApprovalMediaPreview } from './Media'
 import { ProductResumeReview, ProductRuntimeApproval, CreatorEditFields } from './Production'
@@ -88,7 +89,7 @@ export function ProductionSection({
     </div>}
     {approval.shortNovelAuthoring && <div className="mt-2 space-y-2 text-sm">
       <p className="font-medium">{approval.shortNovelAuthoring.action === 'reopen'
-        ? (zh ? '重新打开草稿' : 'Reopen draft')
+        ? (<SfProjectMessage id="/source_d64b97c803a8d33c7990568c" />)
         : approval.shortNovelAuthoring.action === 'decide-issue'
           ? (zh ? '处理审校问题' : 'Decide review issue')
           : (zh ? SHORT_NOVEL_STAGES[approval.shortNovelAuthoring.stage] : approval.shortNovelAuthoring.stage)}</p>
@@ -149,11 +150,11 @@ export function ProductionSection({
     </div>}
     {approval.openWorldCreator && <div className="mt-2 max-h-72 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldCreator.label}{approval.openWorldCreator.worldName && ` · ${approval.openWorldCreator.worldName}`}</p>
-      {approval.openWorldCreator.buildNumber != null && <p>Build #{approval.openWorldCreator.buildNumber}</p>}
+      {approval.openWorldCreator.buildNumber != null && <p><SfProjectMessage id="/source_6af06334a966e1e6e415cf55" params={{p0: (approval.openWorldCreator.buildNumber)}} /></p>}
       {approval.openWorldCreator.license && <p>{approval.openWorldCreator.license}</p>}
       {approval.openWorldCreator.releaseHash && <p className="break-all"><code>{approval.openWorldCreator.releaseHash}</code></p>}
       {approval.openWorldCreator.draftHash && <p className="break-all">#{approval.openWorldCreator.sequence} · <code>{approval.openWorldCreator.draftHash}</code></p>}
-      {approval.openWorldCreator.briefHash && <p className="break-all">v{approval.openWorldCreator.briefRevision} · <code>{approval.openWorldCreator.briefHash}</code></p>}
+      {approval.openWorldCreator.briefHash && <p className="break-all"><SfProjectMessage id="/source_cc6d4ea1e502c5fdddb707ad" params={{p0: (approval.openWorldCreator.briefRevision), p1: (<code>{approval.openWorldCreator.briefHash}</code>)}} /></p>}
       {approval.openWorldCreator.warnings?.map(warning => <p key={warning}>{warning}</p>)}
       {!!approval.openWorldCreator.changes?.length && <p>{approval.openWorldCreator.changes.join(' · ')}</p>}
       {approval.openWorldCreator.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.draft, null, 2)}</pre>}
@@ -181,9 +182,7 @@ export function ProductionSection({
       <ProductResumeReview review={creatorResume} zh={zh} restored={creatorResume.revision ? 'building' : undefined} />
       {creatorResume.revision && <div className="space-y-1">
         <p>{creatorResume.revision.taskKey} · {creatorResume.revision.note}</p>
-        <ul>{creatorResume.revision.expectedArtifacts.map(item => <li className="break-all" key={item.artifactKey}>
-          {item.artifactKey} · v{item.version} · <code>{item.contentHash}</code>
-        </li>)}</ul>
+        <ul>{creatorResume.revision.expectedArtifacts.map(item => <li className="break-all" key={item.artifactKey}><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (item.artifactKey), p1: (item.version), p2: (<code>{item.contentHash}</code>)}} /></li>)}</ul>
         <pre className="whitespace-pre-wrap break-words">{creatorResume.revision.authorDraftJson}</pre>
       </div>}
     </div>}
