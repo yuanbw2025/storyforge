@@ -26978,6 +26978,366 @@
           "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
         }
       ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/en.html",
+      "contentHash": "a3906462f03cc5c31326fb255a773163467af268ca06015187774d8c18ee7441",
+      "literalHash": "d3d7846390e6157ab88df5c767c581879c55edb272959223a58efbefbfb7ec28",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/en.html",
+      "contentHash": "a3906462f03cc5c31326fb255a773163467af268ca06015187774d8c18ee7441",
+      "literalHash": "19f821b64b4e76dbbc70990a42ba23481889d491da31b6619e57e6e64ebb86f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/en.html",
+      "contentHash": "a3906462f03cc5c31326fb255a773163467af268ca06015187774d8c18ee7441",
+      "literalHash": "4273927857d29d34c192295181b88d31509feed13d287878c329ca5b2307769f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/en.html",
+      "contentHash": "a3906462f03cc5c31326fb255a773163467af268ca06015187774d8c18ee7441",
+      "literalHash": "ebaee24317c46c780b219e91ed758371cb9e9dc9991a6dea5133d948783a5515",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/fr.html",
+      "contentHash": "2e362163e7ade5a0864651ef472bc9d1c228800dd32e956edeae929d8d9e5c13",
+      "literalHash": "d3d7846390e6157ab88df5c767c581879c55edb272959223a58efbefbfb7ec28",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/fr.html",
+      "contentHash": "2e362163e7ade5a0864651ef472bc9d1c228800dd32e956edeae929d8d9e5c13",
+      "literalHash": "19f821b64b4e76dbbc70990a42ba23481889d491da31b6619e57e6e64ebb86f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/fr.html",
+      "contentHash": "2e362163e7ade5a0864651ef472bc9d1c228800dd32e956edeae929d8d9e5c13",
+      "literalHash": "4273927857d29d34c192295181b88d31509feed13d287878c329ca5b2307769f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/fr.html",
+      "contentHash": "2e362163e7ade5a0864651ef472bc9d1c228800dd32e956edeae929d8d9e5c13",
+      "literalHash": "ebaee24317c46c780b219e91ed758371cb9e9dc9991a6dea5133d948783a5515",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/de.html",
+      "contentHash": "b1da44e915128c2d9168baa785bf47d4864c4ce52433004c3297a4e14e4e0971",
+      "literalHash": "d3d7846390e6157ab88df5c767c581879c55edb272959223a58efbefbfb7ec28",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/de.html",
+      "contentHash": "b1da44e915128c2d9168baa785bf47d4864c4ce52433004c3297a4e14e4e0971",
+      "literalHash": "19f821b64b4e76dbbc70990a42ba23481889d491da31b6619e57e6e64ebb86f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/de.html",
+      "contentHash": "b1da44e915128c2d9168baa785bf47d4864c4ce52433004c3297a4e14e4e0971",
+      "literalHash": "4273927857d29d34c192295181b88d31509feed13d287878c329ca5b2307769f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/de.html",
+      "contentHash": "b1da44e915128c2d9168baa785bf47d4864c4ce52433004c3297a4e14e4e0971",
+      "literalHash": "ebaee24317c46c780b219e91ed758371cb9e9dc9991a6dea5133d948783a5515",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/it.html",
+      "contentHash": "adf421ff3814aca91559c39373f1c8d2d72fc08d38b95f63daca8ab3b7de22e0",
+      "literalHash": "d3d7846390e6157ab88df5c767c581879c55edb272959223a58efbefbfb7ec28",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/it.html",
+      "contentHash": "adf421ff3814aca91559c39373f1c8d2d72fc08d38b95f63daca8ab3b7de22e0",
+      "literalHash": "19f821b64b4e76dbbc70990a42ba23481889d491da31b6619e57e6e64ebb86f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/it.html",
+      "contentHash": "adf421ff3814aca91559c39373f1c8d2d72fc08d38b95f63daca8ab3b7de22e0",
+      "literalHash": "4273927857d29d34c192295181b88d31509feed13d287878c329ca5b2307769f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/it.html",
+      "contentHash": "adf421ff3814aca91559c39373f1c8d2d72fc08d38b95f63daca8ab3b7de22e0",
+      "literalHash": "ebaee24317c46c780b219e91ed758371cb9e9dc9991a6dea5133d948783a5515",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/es.html",
+      "contentHash": "4caffa5418c1aae1e6b1f05c28b414640f6f73a76b7f9a42dcc0d0fdc6990fa0",
+      "literalHash": "d3d7846390e6157ab88df5c767c581879c55edb272959223a58efbefbfb7ec28",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/es.html",
+      "contentHash": "4caffa5418c1aae1e6b1f05c28b414640f6f73a76b7f9a42dcc0d0fdc6990fa0",
+      "literalHash": "19f821b64b4e76dbbc70990a42ba23481889d491da31b6619e57e6e64ebb86f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/es.html",
+      "contentHash": "4caffa5418c1aae1e6b1f05c28b414640f6f73a76b7f9a42dcc0d0fdc6990fa0",
+      "literalHash": "4273927857d29d34c192295181b88d31509feed13d287878c329ca5b2307769f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
+    },
+    {
+      "file": "examples/world-map-atlas/comparison/locales/es.html",
+      "contentHash": "4caffa5418c1aae1e6b1f05c28b414640f6f73a76b7f9a42dcc0d0fdc6990fa0",
+      "literalHash": "ebaee24317c46c780b219e91ed758371cb9e9dc9991a6dea5133d948783a5515",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This generated image element references the exact original sample asset and its authored place name. The independent caption elements use the six-language master.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-map-study-media-manifest.json",
+          "sha256": "d65603b48437d13135ba60db0005629afb3393d1949d271e8d57e0a2349803f0"
+        },
+        {
+          "path": "scripts/i18n/project-map-study-media.mjs",
+          "sha256": "7ff803fc52df0b4e43200886734e13ea348b5183386fd76c1041227f2e57bd2d"
+        }
+      ]
     }
   ]
 }
