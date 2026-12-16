@@ -10,9 +10,9 @@ Ce tutoriel explique comment utiliser Codex, un IDE ou un autre client MCP pour 
 3. Sur le même ordinateur, préparez un client compatible MCP. Le client interprète votre objectif et appelle les outils. Vos œuvres restent dans leur espace de travail StoryForge d’origine. La création de contenu par IA utilise toujours la connexion au modèle configurée dans StoryForge.
 4. Ouvrez « Paramètres généraux → StoryForge MCP ». Les paramètres de la page d’accueil permettent d’autoriser la consultation de la bibliothèque, la création, l’importation et la gestion des paramètres locaux. Pour lire ou modifier une œuvre existante, entrez d’abord dans son espace de travail, puis ouvrez ses paramètres généraux.
 
-![Écran des paramètres de l’application. Sélectionnez d’abord les autorisations nécessaires pour cette session.](/images/tutorials/mcp/authorization-en.png)
+![Écran des paramètres de l’application. Sélectionnez d’abord les autorisations nécessaires pour cette session.](/images/tutorials/fr/mcp/authorization.png)
 
-La capture d’écran a été réalisée dans un navigateur isolé avec un profil vierge, à partir du commit `a22a49ef` de la branche principale. Elle montre uniquement les boutons d’autorisation. Aucun identifiant de connexion n’a été créé, aucun modèle n’a été appelé et aucune donnée d’auteur n’a été utilisée.
+Les captures montrent les boutons d’autorisation de StoryForge dans un navigateur isolé. Aucune connexion n’a été établie, aucun modèle n’a été appelé et aucune donnée d’auteur n’a été utilisée.
 
 ## <span id="premiere-connexion-et-affichage-de-la-liste-des-œuvres" class="project-doc-anchor" aria-hidden="true"></span>Première connexion et affichage de la liste des œuvres {#第一次连接-先列出作品}
 

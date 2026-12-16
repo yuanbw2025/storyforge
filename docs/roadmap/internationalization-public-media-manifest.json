@@ -637,6 +637,50 @@
           "sha256": "a415f1a1d41c84bfbecf11aff0bb17c2fe97ea152655433aae586eecd58549fb"
         }
       }
+    },
+    {
+      "id": "mcp-authorization",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/mcp/authorization.png",
+          "sha256": "634d433aa5f9e852b51c1da2700a6d583135e40ac2bdd16cf9900b962b348f25"
+        },
+        {
+          "path": "website-docs/public/images/tutorials/mcp/authorization-en.png",
+          "sha256": "964db8946761b57788831461b6b5baa97d02868c444b4c2beb6fefb805dff1fa"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/mcp/authorization.png",
+          "sha256": "124929616b589f69104edfd826d9629c1d687a64115f3f1587e87cfb0ecae43b",
+          "height": 283
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/mcp/authorization.png",
+          "sha256": "85c1107086306410e82e1e6ee428997dcb6874a9328d76890120c3e37397f193",
+          "height": 383
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/mcp/authorization.png",
+          "sha256": "5895cca2e5603cf0c8f3a1c1620e47e859f154edae2d5a8e1f27b594bba304c3",
+          "height": 333
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/mcp/authorization.png",
+          "sha256": "01d982d89212479243ba78754db6a27d653cbeb4f0aa080c0a4b7d5837e9b001",
+          "height": 383
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/mcp/authorization.png",
+          "sha256": "6ba474bd421227c8d18e98f5a9df8d2f21ca0afd3b1507e41c39ae0c3fd3bab6",
+          "height": 383
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
+        "sha256": "13c214d0349ee27c02cf774a728d018691920b7de2e0295f662c01ab8264850d"
+      }
     }
   ]
 }

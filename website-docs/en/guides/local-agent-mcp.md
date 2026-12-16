@@ -10,9 +10,9 @@ Use Codex, an IDE or another MCP client to operate an open, authorized StoryForg
 3. Prepare an MCP client on the same computer. It interprets your goal and calls tools; works remain in their original StoryForge workspace. AI content production continues through model connections configured in StoryForge.
 4. Open **General settings → StoryForge MCP**. Home settings grant library, creation, import and device-setting access. For an existing work, enter its workspace first and open that workspace’s settings.
 
-![Actual settings: choose the required authorization scope](/images/tutorials/mcp/authorization-en.png)
+![Actual settings: choose the required authorization scope](/images/tutorials/en/mcp/authorization.png)
 
-Captured from mainline `a22a49ef` in a separate empty browser. Only scope buttons are shown; no connection credentials, model calls or author data were created or used.
+The screenshots show the StoryForge permission buttons in an isolated browser. No connections were opened, models called or author data used.
 
 ## <span id="first-connection-list-works" class="project-doc-anchor" aria-hidden="true"></span>First connection: list works {#第一次连接-先列出作品}
 

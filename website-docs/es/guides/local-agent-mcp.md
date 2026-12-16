@@ -10,9 +10,9 @@ Esta guía explica cómo usar Codex, un IDE u otro cliente MCP para operar en la
 3. Configura en el mismo equipo un cliente compatible con MCP. El cliente interpreta tu objetivo e invoca las herramientas. Las obras se guardan en su espacio de trabajo original de StoryForge. Para crear contenido con IA se sigue usando la conexión al modelo configurada en StoryForge.
 4. Abre «Ajustes generales → StoryForge MCP». En los ajustes de la página de inicio puedes autorizar la consulta de la lista de obras, la creación, la importación y la gestión de los ajustes locales. Para leer o modificar una obra existente, entra primero en su espacio de trabajo y abre los ajustes generales desde allí.
 
-![Pantalla de ajustes de la aplicación. Selecciona primero los permisos necesarios para esta sesión.](/images/tutorials/mcp/authorization-en.png)
+![Pantalla de ajustes de la aplicación. Selecciona primero los permisos necesarios para esta sesión.](/images/tutorials/es/mcp/authorization.png)
 
-La captura se hizo en un navegador aislado con un perfil vacío, usando el commit `a22a49ef` de la rama principal. Solo muestra los botones de autorización. No se crearon credenciales de conexión, no se invocó ningún modelo ni se usaron datos de autores.
+Las capturas muestran los botones de autorización de StoryForge en un navegador aislado. No se abrieron conexiones, no se llamó a ningún modelo y no se usaron datos de autor.
 
 ## <span id="primera-conexion-y-consulta-de-la-lista-de-obras" class="project-doc-anchor" aria-hidden="true"></span>Primera conexión y consulta de la lista de obras {#第一次连接-先列出作品}
 
