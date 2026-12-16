@@ -19,7 +19,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>, current: MasterCopilotController | undefined
 function Harness({ project }: { project: Project }) {
   current = useMasterCopilot({ project, worldGroupId: null, historyAuthoring: project.workspacePurpose === 'world-engine' })
-  const { lang } = useTranslation(), message = current.events.filter(event => event.kind === 'message' && event.role === 'assistant').at(-1)
+  const { lang } = useTranslation(), message = current.events.filter(event => event.kind === 'message' && event.role === 'assistant').slice(-1)[0]
   return <>{message && <p data-system-text>{masterMessageViewV1(lang, message).body}</p>}{current.error && <MasterFailure error={current.error} cause={current.errorCause} />}</>
 }
 async function settled(check: () => void) {
@@ -70,7 +70,7 @@ it.each(SUPPORTED_LOCALES)('%s captures stop/timeout event language while displa
     let running!: Promise<void>
     await act(async () => { running = current!.submitRequest('Exact author 原文 {request}', { planningOnly: true }) })
     await settled(() => expect(complete).toHaveBeenCalledTimes(callCount + 1))
-    expect(complete.mock.calls.at(-1)?.[0].instructionLocale).toBe(locale)
+    expect(complete.mock.lastCall?.[0].instructionLocale).toBe(locale)
     const before = await snapshot(), reads = read.mock.calls.length
     const next = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length]
     await act(async () => { await changeLanguage(next) })
@@ -85,9 +85,9 @@ it.each(SUPPORTED_LOCALES)('%s captures stop/timeout event language while displa
     await settled(() => expect(current?.busy).toBe(false))
     const key = mode === 'stop' ? 'systemStopped' : 'systemPlanningTimeout'
     expect(host.querySelector('[data-system-text]')?.textContent).toBe(displayMasterUI(next, key))
-    const message = current!.events.filter(event => event.kind === 'message' && event.role === 'assistant').at(-1)!
+    const message = current!.events.filter(event => event.kind === 'message' && event.role === 'assistant').slice(-1)[0]!
     expect(message.content).toBe(displayMasterUI(locale, key)); expect(JSON.parse(message.payload).ownedText.locale).toBe(locale)
-    expect(current!.events.filter(event => event.role === 'user').at(-1)?.content).toBe('Exact author 原文 {request}')
+    expect(current!.events.filter(event => event.role === 'user').slice(-1)[0]?.content).toBe('Exact author 原文 {request}')
     if (mode === 'timeout') {
       expect(current!.error).toBe(legacy.messages.systemPlanningTimeout.text); expect(current!.errorCause).toBeInstanceOf(MasterUIErrorV1)
       expect(host.querySelector('[role=alert] p')?.textContent).toBe(displayMasterUI(next, key))
