@@ -33,7 +33,7 @@ export function EvidenceSection({
           <input value={playtestParticipant} onChange={event => setPlaytestParticipant(event.currentTarget.value)}
             maxLength={200} className="rounded border border-border bg-bg-base p-2" />
         </label>
-        <TextAdventurePlaytestAssessmentFields draft={playtestDraft} onChange={setPlaytestDraft} zh={zh} />
+        <TextAdventurePlaytestAssessmentFields draft={playtestDraft} onChange={setPlaytestDraft} />
       </>}
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={playtestConfirmed} onChange={event => setPlaytestConfirmed(event.currentTarget.checked)} />

@@ -841981,6 +841981,36 @@
       "[short-novel] Für dieses Werk fehlt der Produktionseintrag für die Kurzgeschichte.",
       "[short-novel] Quest’opera è priva del record di produzione del racconto.",
       "[short-novel] Esta obra no tiene un registro de producción del relato."
+    ],
+    [
+      "domain:project-source",
+      "/source_fb36be9756f7eeaa9775d575",
+      "{p0} 分",
+      "{p0}",
+      "{p0}",
+      "{p0}",
+      "{p0}",
+      "{p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_9ad8b998e04e1d9fa6c64bec",
+      "{p0}（没有时明确写“无”）",
+      "{p0} (enter “None” if applicable)",
+      "{p0} (écrivez « Aucun » s’il n’y a rien à signaler)",
+      "{p0} (bei Bedarf „Keine“ eintragen)",
+      "{p0} (scrivi «Nessuno» se non hai osservazioni)",
+      "{p0} (escribe «Ninguno» si no hay nada que señalar)"
+    ],
+    [
+      "domain:project-source",
+      "/source_aad1874c736172ae150d8792",
+      "尚未关闭的阻断问题（每行一项，没有时留空）",
+      "Open blocking issues (one per line, leave blank if there are none)",
+      "Problèmes bloquants en cours (un par ligne, laissez vide s’il n’y en a pas)",
+      "Offene blockierende Probleme (eines pro Zeile, sonst leer lassen)",
+      "Problemi bloccanti ancora aperti (uno per riga, lascia vuoto se non ce ne sono)",
+      "Problemas bloqueantes pendientes (uno por línea, déjalo en blanco si no hay ninguno)"
     ]
   ]
 }
