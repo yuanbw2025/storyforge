@@ -6,12 +6,37 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
-import { assertCompatiblePins, assertNoDebtInFiles, assertRootCoverage, compareDebt, compileRoots, currentScope, debtEntries, lintNode, portablePins, stableDiagnosticMessage } from './check-engineering.mjs'
+import { assertCompatiblePins, assertNoDebtInFiles, assertRootCoverage, compareDebt, compileRoots, currentScope, debtEntries, lintNode, portablePins, splitOverflowingCohort, stableDiagnosticMessage } from './check-engineering.mjs'
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const options = { strict: true, noEmit: true, skipLibCheck: true, types: [],
   target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext }
 const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), 'sf-engineering-fault-'))
+
+test('only a V8 heap failure splits a cohort and the complete compiler evidence is retained', () => {
+  const root = temporary()
+  try {
+    const roots = ['a.ts', 'b.ts', 'c.ts']
+    const shared = 'shared.d.ts'
+    fs.writeFileSync(path.join(root, shared), 'declare function fixture(value: number): void;')
+    fs.writeFileSync(path.join(root, roots[0]), 'fixture("wrong");')
+    fs.writeFileSync(path.join(root, roots[1]), 'fixture(42);')
+    fs.writeFileSync(path.join(root, roots[2]), 'fixture();')
+    const limit = { status: null,
+      stderr: 'FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory\n' }
+    const halves = splitOverflowingCohort(roots, limit)
+    assert.deepEqual(halves, [['a.ts', 'b.ts'], ['c.ts']])
+    assertRootCoverage(roots, halves)
+    const combined = debtEntries(compileRoots(root, [shared, ...roots], options).diagnostics)
+    const separated = debtEntries(halves.flatMap(files => compileRoots(root, [shared, ...files], options).diagnostics))
+    assert.equal(combined.length, 2)
+    assert.deepEqual(separated, combined)
+    assert.equal(splitOverflowingCohort(['a.ts'], limit), undefined)
+    assert.equal(splitOverflowingCohort(roots, { status: 2, stderr: limit.stderr }), undefined)
+    assert.equal(splitOverflowingCohort(roots, { status: null, stderr: 'SIGTERM' }), undefined)
+    assert.equal(splitOverflowingCohort(roots, { ...limit, error: new Error('Spawn failed') }), undefined)
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
 
 test('real compiler wrong arguments and undefined helpers fail with an existing debt entry present', () => {
   const root = temporary()
