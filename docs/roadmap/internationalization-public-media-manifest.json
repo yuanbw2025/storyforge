@@ -604,6 +604,251 @@
       }
     },
     {
+      "id": "adventure-wizard",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-wizard.webp",
+          "sha256": "ff43757d6b3f54d5b9114c9ac9c747caa6465aa3f679996a2856f447fb2f60b6"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-wizard.png",
+          "sha256": "258d0f18c86b87b7a7d0a5b738af391f02e5271782bd59e8c7e70abdf755260c"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-wizard.png",
+          "sha256": "9ed3876996c0df96bc90b18b2071c14d2062000913ed1bb6e1047cf0df4a9b23"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-wizard.png",
+          "sha256": "bc5f2f7b02daee9e36f2ee91e9b626c930da8fe4e076b4189b86290355a67d98"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-wizard.png",
+          "sha256": "ad0df4412500df308cd695c904149b6702d77e630efd32cf788c83eaf002e635"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-wizard.png",
+          "sha256": "d21948c9d7867025bda35b2d8f4a0543579c67d0a094e9de11245dc2d1b31083"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+        "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+      }
+    },
+    {
+      "id": "adventure-direction",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-direction.webp",
+          "sha256": "11ba21a857a8cc02db7bfb0777616d374b38ff811ddf075cc439cd40a7de1b84"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-direction.png",
+          "sha256": "f8a582e18cace6b4b2392e9c30dc78363756396dac4258da0ee283a012c1b54f"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-direction.png",
+          "sha256": "a0501cbff17fdcb8eb10856f10b923aef476dbbae7488d8ce0aa7664b7792e99"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-direction.png",
+          "sha256": "de4f695b92355ffe50eb49ed170195ae5af24596e8b4d8974a9708504f7404cf"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-direction.png",
+          "sha256": "0d39f660cf29d311e91ed685b1ab7a53663d2cac15d95b8be6b6a60be8f5a508"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-direction.png",
+          "sha256": "fb5074b1624fff0571ed290ed0c343594138c72912d1dc221e358c068bb66886"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+        "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+      }
+    },
+    {
+      "id": "adventure-analysis-entry",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-analysis-entry.webp",
+          "sha256": "3e34d4f1319b5ecdb2c02eec390bb209cdbb763b6ce4a4a4c7d1349b68edcb09"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-analysis-entry.png",
+          "sha256": "8a756f4f84454d94e2a9a17171760b9db88e213f3b9f1cf8911e49c2850905e0"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-analysis-entry.png",
+          "sha256": "c4de0323af0781731914ad5fbcf62b4456dfc050a990abcbb70477792699db4a"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-analysis-entry.png",
+          "sha256": "06018bc2bbc63cde3b61ab087937f384ce54ec8fb87fbb12ad31bca31064673c"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-analysis-entry.png",
+          "sha256": "5b6c8d53bf9e91433b0bb854e8e7796dab0f251c16bd0e3f3563b2a83c143ec4"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-analysis-entry.png",
+          "sha256": "be37788256855f20235298b6f75be1604c8d147580d36f0c9b29829414d0304e"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+        "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+      }
+    },
+    {
+      "id": "adventure-starting-points",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-starting-points.webp",
+          "sha256": "d8e34b363c0bacd1af3704f8dd29a2a03eca8020803a7709f6f03cbf3e1e4b0c"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-starting-points.png",
+          "sha256": "173a8392d0a7ade35b3afceb2383f40688520f834a06fa502ce98c3e53071809"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-starting-points.png",
+          "sha256": "663c30a3fe713d37497180d48faeb854c4383dd1a5a130033f50d2dc36d7bc01"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-starting-points.png",
+          "sha256": "a15cd16a49e9a918daa26ac14e4756dcf1312f5920802fd58d0de528756a3c8d"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-starting-points.png",
+          "sha256": "9e6ef68df064cf75bb90d05da27ece5854560c50e5f8812d304e809701c3edaf"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-starting-points.png",
+          "sha256": "f91493e3b70d46215ebcb72405cf035dacd2c6f945f42984cbac0f36c389e809"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+        "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+      }
+    },
+    {
+      "id": "adventure-brief-save",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-brief-save.webp",
+          "sha256": "911c5b773fce492e53e1d18668159bce4029fe6c66d5f981e3a9dc226910ebbc"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-brief-save.png",
+          "sha256": "6326853df37ee1382c7abaf5c8c5529875458cb0e11c102d4b84f74a433a13bc"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-brief-save.png",
+          "sha256": "bb2ec77cd0c2fed191e985ae73233ed2f56c0b0f48db0208b1fa5402cef3ab2d"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-brief-save.png",
+          "sha256": "b9d45dfd71aba495ed5c8d50627058ed13f46cfb76f4c0bb316bcf80c969f930"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-brief-save.png",
+          "sha256": "c9d6202532d61918f2ba3e0b2ee22d18609a745af77ea84ef2941f23dbc9a6e5"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-brief-save.png",
+          "sha256": "27bea3f3e6a21ea4e36188b33d0500cdbacf6ab86458c64c4be5ccb85023c4c4"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+        "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+      }
+    },
+    {
+      "id": "adventure-production-start",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-production-start.webp",
+          "sha256": "4bf5e7de3eda616cffed1eba58d9dc0e8b9fcd43d6ff03a86cd2024a57a70a5e"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-production-start.png",
+          "sha256": "c4050a09900c56f00db24558101fd9988e5cd1763e52c36982a5b12a5e2490e6"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-production-start.png",
+          "sha256": "005d8e713e101d766cadc244d39729158dcc4e63b0e4385397d4aa43278e14fb"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-production-start.png",
+          "sha256": "9e14ac0372aff3bbf989d09a8b817592fc606c4a49ca658ee3b8c50ec3beef75"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-production-start.png",
+          "sha256": "dc087d68d54819797a7ab11ca0d8fec183f32b03efb6bec942ef421a012fc640"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-production-start.png",
+          "sha256": "edfb0a4e417e656816679ceba1d31dcdf7853070a5d900e467f69e9f191896b7"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+        "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+      }
+    },
+    {
+      "id": "adventure-export-gates",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/adventure-export-gates.webp",
+          "sha256": "91fbeba01e7c1b94a23312bd7401ee7b67667b868ca9370f95f62ecc4f26139e"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/adventure-export-gates.png",
+          "sha256": "db6c692cd7f2f184dce06b922536c4f062f1803035b6eecb0cde6913d89f5a08"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/adventure-export-gates.png",
+          "sha256": "af7a9f020e3162a591f68f16e8b55c69f762e4db0253acb8441ceebf68e7e685"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/adventure-export-gates.png",
+          "sha256": "e38a3730e9c6bade939edeaaae1d788909fda39e42b634107c7a9aa4a7039495"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/adventure-export-gates.png",
+          "sha256": "147074f164621e7299e390035b98d70bce0f384731c6b52d22a274e710137d82"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/adventure-export-gates.png",
+          "sha256": "bc6b23b279c2d41711d0f5d7e752d5af9c7dd869830db50b02d6aa984fd1e5e7"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+        "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+      }
+    },
+    {
       "id": "qwen-retirement-plan",
       "sources": [
         {

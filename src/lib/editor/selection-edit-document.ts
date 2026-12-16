@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state'
 import { DOMParser as ProseMirrorDOMParser, Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { SelectionSnapshotV1 } from '../agent/run/selection-edit-durable'
@@ -50,7 +51,7 @@ export function resolveSelectionEditTargetV1(sourceHtml: string, target: Selecti
     const doc = parseAuthoringPmProofV1(sourceHtml)
     const from = TextSelection.atStart(doc).from, to = TextSelection.atEnd(doc).to
     const text = htmlToPlainText(sourceHtml)
-    if (!text.trim() || to <= from) throw new Error('当前章节正文为空。')
+    if (!text.trim() || to <= from) throw new SfProjectCopyError("/source_577fc5012e1bffaec0cb7c89", '当前章节正文为空。')
     return { from, to, text, sourceHtml }
   }
   const doc = new AuthoringRichTextSessionV1(sourceHtml).getDocument()

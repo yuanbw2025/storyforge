@@ -1,0 +1,551 @@
+{
+  "schema": "storyforge.i18n.browser-media-capture.v1",
+  "sourceCommit": "7f5399dece1250e06e3a6df89b32382944f4754f",
+  "sourceDocument": {
+    "path": "website-docs/guides/text-adventure-first-game.md",
+    "sha256": "1622c7ae5da42f93214b92cd48f2066ba25a5b2979f29d1fac6cb67be8fcadb0"
+  },
+  "originalAssets": [
+    {
+      "path": "website-docs/public/images/tutorials/interactive/adventure-direction.webp",
+      "sha256": "11ba21a857a8cc02db7bfb0777616d374b38ff811ddf075cc439cd40a7de1b84"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/adventure-analysis-entry.webp",
+      "sha256": "3e34d4f1319b5ecdb2c02eec390bb209cdbb763b6ce4a4a4c7d1349b68edcb09"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/adventure-starting-points.webp",
+      "sha256": "d8e34b363c0bacd1af3704f8dd29a2a03eca8020803a7709f6f03cbf3e1e4b0c"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/adventure-brief-save.webp",
+      "sha256": "911c5b773fce492e53e1d18668159bce4029fe6c66d5f981e3a9dc226910ebbc"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/adventure-production-start.webp",
+      "sha256": "4bf5e7de3eda616cffed1eba58d9dc0e8b9fcd43d6ff03a86cd2024a57a70a5e"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/adventure-export-gates.webp",
+      "sha256": "91fbeba01e7c1b94a23312bd7401ee7b67667b868ca9370f95f62ecc4f26139e"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "tests/helpers/current-product-world.ts",
+      "sha256": "dd179f7ad664264e8e3416b4ff7588a6c8eb46a5851df1f9206626db82662045"
+    },
+    {
+      "path": "src/components/text-game/TextAdventureProductionWizard.tsx",
+      "sha256": "ebdca94bbfaa65c805574fe3eb3cc419befcfdc96c65e95d5ad96f80a42f6a66"
+    },
+    {
+      "path": "src/components/product/ProductProductionStudio.tsx",
+      "sha256": "3eed6eeb585d65ecdfab98b5e829d330164487cff3296f931ceda86983db4b20"
+    },
+    {
+      "path": "src/components/product/TextAdventurePackagePanel.tsx",
+      "sha256": "c1818f11092a5b37aa7d2ed73de267e9a00b2dfd775fa913863eec87c393ae3a"
+    },
+    {
+      "path": "src/pages/TextGameDevelopmentPage.tsx",
+      "sha256": "b1b1506f0ebf295e6fda06965e1aa0713fb06badeb1f182c6e43a3568a5a9d73"
+    },
+    {
+      "path": "src/i18n/domains/product-production/zh-CN.json",
+      "sha256": "7bb2cd1b30257cdb4cdac243fb0c5c7ee096924f265fc42d3d35e5a10df297f4"
+    },
+    {
+      "path": "src/i18n/domains/product-production/en.json",
+      "sha256": "7b0ae4b7d5d877439be9fe890e41ec9df37ba596eaab5b864f1b504f5c9508be"
+    },
+    {
+      "path": "src/i18n/domains/product-production/fr.json",
+      "sha256": "85dc3a73070ca45f20722a4561bcce5cf5ea330835c1b884ead68a4d3c1fb93d"
+    },
+    {
+      "path": "src/i18n/domains/product-production/de.json",
+      "sha256": "f2823340ed0500e0bc39ac91a3c044945158306cf6bfac99606dec05aa4d4efd"
+    },
+    {
+      "path": "src/i18n/domains/product-production/it.json",
+      "sha256": "f57d93216250da9fb11a0b3bd1c6ee73fc9a96d0732b5f2c08eb80e3da1c6580"
+    },
+    {
+      "path": "src/i18n/domains/product-production/es.json",
+      "sha256": "17475f39f9b7dd445e16ba633a02b2f265382b0cd4beeaef194c69e2e560ea37"
+    }
+  ],
+  "steps": [
+    "Fill the real Product Direction form using an isolated project with a frozen WorldRelease.",
+    "Acknowledge the four boundaries, run the native analysis and select a starting point.",
+    "Generate the strict brief, check its summary and save the brief through the native button.",
+    "Read the independent production authorization while leaving it untouched.",
+    "Open Publishing and export, then verify that both exports are disabled without a Release."
+  ],
+  "capture": [
+    {
+      "id": "adventure-direction",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "3c32d87688f481522825a1297a735aef0013b9e5ee97a0a7d6ccadbb186da832",
+      "labels": [
+        "游戏标题",
+        "玩家身份 / 主角",
+        "你想玩的第一幕与核心目标"
+      ],
+      "authorExample": "港湾灯影",
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-analysis-entry",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "2322ae9872bb6a525702b82c8b0d3a39663285d146e6aa0c3962b1f96550c1fc",
+      "labels": [
+        "分析可玩起点"
+      ],
+      "boundariesAcknowledged": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-starting-points",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "15494835c9f33e7632575e482da1eff3060e7d13c4a0ddeae8710538bc818c29",
+      "labels": [
+        "可追溯起点"
+      ],
+      "options": 5,
+      "choiceSelected": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-brief-save",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "863f71403e764aeeed5db54a2a98609e19be2801eac13f7df854c5fae922d702",
+      "labels": [
+        "生成严格 Brief",
+        "保存 Brief revision"
+      ],
+      "summaryPresent": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-production-start",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "e4d0d2576dd1294eea0417a1490d36601a5f029292062d11d417c39e4c1c0c66",
+      "labels": [
+        "作者授权并开始自动制作"
+      ],
+      "authorizeButtonClicked": false,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-export-gates",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "7985a7942b1ebb385a08e35b8505b9830542cd448f01bd2ece767450e1e2ef1a",
+      "labels": [
+        "复验并导出产品包",
+        "导出独立网页游戏"
+      ],
+      "exportsDisabled": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-direction",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f8a582e18cace6b4b2392e9c30dc78363756396dac4258da0ee283a012c1b54f",
+      "labels": [
+        "Game title",
+        "Player role / protagonist",
+        "Your opening act and main goal"
+      ],
+      "authorExample": "Harbor Lantern",
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-analysis-entry",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "8a756f4f84454d94e2a9a17171760b9db88e213f3b9f1cf8911e49c2850905e0",
+      "labels": [
+        "Analyze playable starting points"
+      ],
+      "boundariesAcknowledged": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-starting-points",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "173a8392d0a7ade35b3afceb2383f40688520f834a06fa502ce98c3e53071809",
+      "labels": [
+        "Traceable starting points"
+      ],
+      "options": 5,
+      "choiceSelected": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-brief-save",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "6326853df37ee1382c7abaf5c8c5529875458cb0e11c102d4b84f74a433a13bc",
+      "labels": [
+        "Generate strict brief",
+        "Save brief revision"
+      ],
+      "summaryPresent": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-production-start",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c4050a09900c56f00db24558101fd9988e5cd1763e52c36982a5b12a5e2490e6",
+      "labels": [
+        "Authorize and start automatic production"
+      ],
+      "authorizeButtonClicked": false,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-export-gates",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "db6c692cd7f2f184dce06b922536c4f062f1803035b6eecb0cde6913d89f5a08",
+      "labels": [
+        "Verify and export product package",
+        "Export standalone web game"
+      ],
+      "exportsDisabled": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-direction",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "a0501cbff17fdcb8eb10856f10b923aef476dbbae7488d8ce0aa7664b7792e99",
+      "labels": [
+        "Titre du jeu",
+        "Rôle du joueur / protagoniste",
+        "Votre premier acte et votre objectif principal"
+      ],
+      "authorExample": "La lanterne du port",
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-analysis-entry",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c4de0323af0781731914ad5fbcf62b4456dfc050a990abcbb70477792699db4a",
+      "labels": [
+        "Analyser les points de départ jouables"
+      ],
+      "boundariesAcknowledged": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-starting-points",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "663c30a3fe713d37497180d48faeb854c4383dd1a5a130033f50d2dc36d7bc01",
+      "labels": [
+        "Points de départ traçables"
+      ],
+      "options": 5,
+      "choiceSelected": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-brief-save",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "bb2ec77cd0c2fed191e985ae73233ed2f56c0b0f48db0208b1fa5402cef3ab2d",
+      "labels": [
+        "Générer un brief strict",
+        "Enregistrer la révision du brief"
+      ],
+      "summaryPresent": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-production-start",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "005d8e713e101d766cadc244d39729158dcc4e63b0e4385397d4aa43278e14fb",
+      "labels": [
+        "Autoriser et lancer la production automatique"
+      ],
+      "authorizeButtonClicked": false,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-export-gates",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "af7a9f020e3162a591f68f16e8b55c69f762e4db0253acb8441ceebf68e7e685",
+      "labels": [
+        "Vérifier et exporter le paquet produit",
+        "Exporter le jeu web autonome"
+      ],
+      "exportsDisabled": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-direction",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "de4f695b92355ffe50eb49ed170195ae5af24596e8b4d8974a9708504f7404cf",
+      "labels": [
+        "Spieltitel",
+        "Spielerrolle / Hauptfigur",
+        "Ihr erster Akt und Hauptziel"
+      ],
+      "authorExample": "Die Hafenlaterne",
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-analysis-entry",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "06018bc2bbc63cde3b61ab087937f384ce54ec8fb87fbb12ad31bca31064673c",
+      "labels": [
+        "Spielbare Ausgangspunkte analysieren"
+      ],
+      "boundariesAcknowledged": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-starting-points",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "a15cd16a49e9a918daa26ac14e4756dcf1312f5920802fd58d0de528756a3c8d",
+      "labels": [
+        "Nachvollziehbare Ausgangspunkte"
+      ],
+      "options": 5,
+      "choiceSelected": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-brief-save",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "b9d45dfd71aba495ed5c8d50627058ed13f46cfb76f4c0bb316bcf80c969f930",
+      "labels": [
+        "Striktes Briefing erzeugen",
+        "Briefingrevision speichern"
+      ],
+      "summaryPresent": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-production-start",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "9e14ac0372aff3bbf989d09a8b817592fc606c4a49ca658ee3b8c50ec3beef75",
+      "labels": [
+        "Automatische Produktion autorisieren und starten"
+      ],
+      "authorizeButtonClicked": false,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-export-gates",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "e38a3730e9c6bade939edeaaae1d788909fda39e42b634107c7a9aa4a7039495",
+      "labels": [
+        "Produktpaket prüfen und exportieren",
+        "Eigenständiges Webspiel exportieren"
+      ],
+      "exportsDisabled": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-direction",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "0d39f660cf29d311e91ed685b1ab7a53663d2cac15d95b8be6b6a60be8f5a508",
+      "labels": [
+        "Titolo del gioco",
+        "Ruolo del giocatore / protagonista",
+        "Atto iniziale e obiettivo principale"
+      ],
+      "authorExample": "La lanterna del porto",
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-analysis-entry",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "5b6c8d53bf9e91433b0bb854e8e7796dab0f251c16bd0e3f3563b2a83c143ec4",
+      "labels": [
+        "Analizza i punti di partenza giocabili"
+      ],
+      "boundariesAcknowledged": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-starting-points",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "9e6ef68df064cf75bb90d05da27ece5854560c50e5f8812d304e809701c3edaf",
+      "labels": [
+        "Punti di partenza tracciabili"
+      ],
+      "options": 5,
+      "choiceSelected": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-brief-save",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c9d6202532d61918f2ba3e0b2ee22d18609a745af77ea84ef2941f23dbc9a6e5",
+      "labels": [
+        "Genera un brief rigoroso",
+        "Salva revisione del brief"
+      ],
+      "summaryPresent": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-production-start",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "dc087d68d54819797a7ab11ca0d8fec183f32b03efb6bec942ef421a012fc640",
+      "labels": [
+        "Autorizza e avvia la produzione automatica"
+      ],
+      "authorizeButtonClicked": false,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-export-gates",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "147074f164621e7299e390035b98d70bce0f384731c6b52d22a274e710137d82",
+      "labels": [
+        "Verifica ed esporta il pacchetto prodotto",
+        "Esporta il gioco web autonomo"
+      ],
+      "exportsDisabled": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-direction",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "fb5074b1624fff0571ed290ed0c343594138c72912d1dc221e358c068bb66886",
+      "labels": [
+        "Título del juego",
+        "Rol del jugador / protagonista",
+        "Tu acto inicial y objetivo principal"
+      ],
+      "authorExample": "La linterna del puerto",
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-analysis-entry",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "be37788256855f20235298b6f75be1604c8d147580d36f0c9b29829414d0304e",
+      "labels": [
+        "Analizar puntos de partida jugables"
+      ],
+      "boundariesAcknowledged": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-starting-points",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f91493e3b70d46215ebcb72405cf035dacd2c6f945f42984cbac0f36c389e809",
+      "labels": [
+        "Puntos de partida trazables"
+      ],
+      "options": 5,
+      "choiceSelected": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-brief-save",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "27bea3f3e6a21ea4e36188b33d0500cdbacf6ab86458c64c4be5ccb85023c4c4",
+      "labels": [
+        "Generar brief estricto",
+        "Guardar revisión del brief"
+      ],
+      "summaryPresent": true,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-production-start",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "edfb0a4e417e656816679ceba1d31dcdf7853070a5d900e467f69e9f191896b7",
+      "labels": [
+        "Autorizar e iniciar la producción automática"
+      ],
+      "authorizeButtonClicked": false,
+      "modelRequests": 0
+    },
+    {
+      "id": "adventure-export-gates",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "bc6b23b279c2d41711d0f5d7e752d5af9c7dd869830db50b02d6aa984fd1e5e7",
+      "labels": [
+        "Verificar y exportar el paquete",
+        "Exportar el juego web independiente"
+      ],
+      "exportsDisabled": true,
+      "modelRequests": 0
+    }
+  ]
+}

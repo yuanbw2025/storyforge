@@ -45,6 +45,12 @@ afterEach(() => { expect(fetch).not.toHaveBeenCalled(); db.close(); setLang('zh-
 const next = (locale: LangCode) => SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length]
 const modules = { driven: 'plot.character-driven', revision: 'plot.character-revision', rules: 'rules.generate' } as const
 
+function drivenVolumes() {
+  const volumes = outlineRulesSyntheticOutput('driven')
+  if (!Array.isArray(volumes)) throw new Error('Expected the character-driven volume fixture')
+  return volumes
+}
+
 it('preserves all independent original Chinese defaults, rejected-patch warnings and authored lookalikes', () => {
   const { snapshot, cases } = outlineRulesContentCasesV1()
   for (const { id, raw } of cases) expect(parseCharacterRevisionOutput(JSON.stringify(raw), snapshot.revision, snapshot.request)).toEqual(old.normalized.find(row => row.id === id)!.value)
@@ -95,7 +101,7 @@ it.each(SUPPORTED_LOCALES)('%s blocks a changed host-content resource before a n
   } finally { OUTLINE_RULES_CONTENT_CATALOGS[locale].option_light = original }
 })
 it.each(SUPPORTED_LOCALES)('%s captures the annotation before scope waits, passes exact author bytes to the original registry and never rewrites an existing row on language changes', async locale => {
-  const f = await seedOutlineRulesLanguageFixture(), volumes = outlineRulesSyntheticOutput('driven') as Parameters<typeof adoptCharacterDrivenVolumes>[0]['volumes']
+  const f = await seedOutlineRulesLanguageFixture(), volumes = drivenVolumes()
   const chapter = volumes[0].chapters[0], summary = '  AUTHOR summary 原文\r\n$& {key} e\u0301  ', progress = '  AUTHOR arc 原文\r\n$& {arc} e\u0301  '
   chapter.summary = summary; chapter.arcProgress = progress
   const before = await db.outlineNodes.toArray(), prose = await db.chapters.toArray(), content = captureOutlineRulesContentV1(locale), resolve = scopes.resolveScopeLike
@@ -122,13 +128,13 @@ it.each(SUPPORTED_LOCALES)('%s captures the annotation before scope waits, passe
   } finally { release(); OUTLINE_RULES_CONTENT_CATALOGS[locale].arcSuffix = oldSuffix }
 })
 it.each(SUPPORTED_LOCALES)('%s retains the exact old outline suffix when no language channel was supplied', async locale => {
-  setLang(locale); const f = await seedOutlineRulesLanguageFixture(), volumes = outlineRulesSyntheticOutput('driven') as Parameters<typeof adoptCharacterDrivenVolumes>[0]['volumes']
+  setLang(locale); const f = await seedOutlineRulesLanguageFixture(), volumes = drivenVolumes()
   await adoptCharacterDrivenVolumes({ projectId: f.scope.projectId, scope: f.scope, volumes })
   const rows = (await db.outlineNodes.toArray()).filter(row => row.id! > f.nodeIds[2]).map(({ id, parentId, type, title, summary, order, workId }) => ({ id, parentId, type, title, summary, order, workId }))
   expect(rows).toEqual(old.adopted)
 })
 it.each(SUPPORTED_LOCALES)('%s renders a concrete volume failure and preserves its old diagnostic and Error shape', async locale => {
-  const f = await seedOutlineRulesLanguageFixture(), volumes = outlineRulesSyntheticOutput('driven') as Parameters<typeof adoptCharacterDrivenVolumes>[0]['volumes'], before = await db.outlineNodes.toArray()
+  const f = await seedOutlineRulesLanguageFixture(), volumes = drivenVolumes(), before = await db.outlineNodes.toArray()
   vi.spyOn(adoption, 'adopt').mockResolvedValue({ written: [], unknown: [], typeErrors: [], fkErrors: [], skipped: [] })
   let failure: unknown
   try { await adoptCharacterDrivenVolumes({ projectId: f.scope.projectId, scope: f.scope, volumes, locale }) } catch (error) { failure = error }

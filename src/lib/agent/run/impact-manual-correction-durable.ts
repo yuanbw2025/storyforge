@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../../db/schema'
@@ -312,7 +313,7 @@ export async function readImpactManualCorrectionRunV1(input: { scope: WorkspaceS
 export async function readImpactManualCorrectionEvidenceV1(input: { scope: WorkspaceScope; runId: number; chapterId: number }) {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
-  if (!checkpoint) throw new Error('人工修正 Run 缺少可信 pre-state 检查点。')
+  if (!checkpoint) throw new SfProjectCopyError2("/source_e2a2b3772f8137c599a3f919", '人工修正 Run 缺少可信 pre-state 检查点。')
   const baseline = parseBaseline(checkpoint.resumePayload)
   if (baseline.projectId !== input.scope.projectId || baseline.handoff.sourceChapterId !== input.chapterId ||
     snapshot.contract.lineage?.parent.runId !== baseline.handoff.reviewRunId ||

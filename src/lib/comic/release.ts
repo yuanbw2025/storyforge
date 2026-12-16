@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { ComicMessageErrorV1, comicDiagnosticTextV1, comicOwnedDiagnosticTextV1 } from '../../i18n/comic-diagnostics'
 import { adaptationBriefTransactionTablesV1, inspectAdaptationFreshness } from '../adaptation/source-manifest'
@@ -103,7 +104,7 @@ export async function publishComicReleaseV1(input: ComicReleaseInputV1 & {
       const blob = await db.mediaBlobObjects.get(asset.blobObjectId)
       if (!current || current.disposition !== 'available' || canonicalStringify(current) !== canonicalStringify(asset)
         || !blob || blob.disposition !== 'available' || blob.contentHash !== blobByAsset.get(asset.stableKey)!.contentHash) {
-        throw new Error('[comic-release] 发布 CAS 失败：媒资或 Blob 已变化')
+        throw new SfProjectCopyError("/source_810dd27d228eb24ca94590a3", '[comic-release] 发布 CAS 失败：媒资或 Blob 已变化')
       }
     }
     const row: CreationReleaseV1 = { projectId: scope.projectId, worldId: scope.worldId, workId: scope.workId, productKind: 'comic',
