@@ -44,8 +44,8 @@
     {
       "id": "TOW-G7-H06",
       "title": "运行时费用只能记录服务商后台实值或明确声明当前不可获得",
-      "evidenceFile": "src/components/text-game/TextOpenWorldCreatorQualityStudio.tsx",
-      "testName": "服务商未提供可归因费用"
+      "evidenceFile": "tests/regression/R-OPEN-WORLD5-creator-quality.test.ts",
+      "testName": "费用来源与实值必须匹配"
     },
     {
       "id": "TOW-G7-H07",
