@@ -24,6 +24,7 @@ import {
   TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_CRITERIA_V1,
   TEXT_OPEN_WORLD_CREATOR_FULL_PLAYTEST_GATE_ID_V1,
   parseTextOpenWorldCreatorCalibrationEvidenceV1,
+  parseTextOpenWorldCreatorFullPlaytestEvidenceV1,
   parseTextOpenWorldCreatorGrayboxEvidenceV1,
   parseTextOpenWorldCreatorUpdateVerificationEvidenceV1,
 } from '../../src/lib/open-world/creator-quality-contract'
@@ -974,7 +975,7 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
       .where('[buildId+gateId]').equals([seeded.buildId, 'text-open-world.creator.release-quality']).count()).toBe(0)
   })
 
-  it('真人完整试玩必须绑定两个不同结局、运行时AI与十项人工判断，并在问题集变化后失效', async () => {
+  it('真人完整试玩必须绑定双结局与运行证据，费用来源与实值必须匹配，问题集变化后回执失效', async () => {
     const seeded = await fixture({ advisories: false })
     await insertCalibrationReceipt(seeded)
     const firstSessionId = await insertCompletedPlaytestRoute(seeded, 'ending.harbor', 'harbor')
@@ -1011,6 +1012,16 @@ describe('TOW-G5-09 · Creator质量、灰盒和问题回执', () => {
     expect(receipt.evidence.runtimeAi.freeInputResponseCount).toBe(2)
     expect(receipt.evidence.runtimeAi.totalObservedWaitMs).toBe(400)
     expect(receipt.evidence.routes.every(route => !('sessionId' in route.session))).toBe(true)
+
+    const reported = receipt.evidence.costObservation
+    expect(reported).toMatchObject({ source: 'provider-dashboard', runtimeCostUsd: 0.42 })
+    const unavailable = { ...reported, source: 'not-available', runtimeCostUsd: null }
+    expect(parseTextOpenWorldCreatorFullPlaytestEvidenceV1({ ...receipt.evidence, costObservation: unavailable }).costObservation)
+      .toEqual(unavailable)
+    for (const costObservation of [{ ...reported, runtimeCostUsd: null }, { ...unavailable, runtimeCostUsd: 0.42 }]) {
+      expect(() => parseTextOpenWorldCreatorFullPlaytestEvidenceV1({ ...receipt.evidence, costObservation }))
+        .toThrow(/服务商后台费用来源与费用值不一致/)
+    }
 
     await recordTextOpenWorldCreatorIssueV1({
       scope: seeded.scope, productionId: seeded.productionId, buildId: seeded.buildId,
