@@ -9,6 +9,7 @@ import { screenplayUiTextV1 } from '../../src/i18n/screenplay-ui'
 import { setLang } from '../../src/i18n'
 import type { AdaptationProject, AdaptationSourceUnit } from '../../src/lib/types'
 import { listAdaptationAnalysisV1 } from '../../src/lib/adaptation/analysis'
+import { defaultComicTargetSpec, defaultScreenplayTargetSpec } from '../../src/lib/adaptation/target-defaults'
 import { saveAdaptationBriefDraft } from '../../src/lib/adaptation/source-manifest'
 
 prepareLanguageSwitches(['en', 'fr'])
@@ -56,7 +57,14 @@ async function fill(field: HTMLInputElement | HTMLTextAreaElement, value: string
 
 it.each(['comic', 'screenplay'] as const)('%s keeps English initialization and submits actual authored or cleared fields after a display switch', async medium => {
   const scope = { projectId: 11, worldId: 12, workId: 13 }, units: AdaptationSourceUnit[] = [], changed = vi.fn(async () => undefined)
-  const adaptation = { id: 14, revision: 1, brief: null, visualBible: null, activeSourceManifestVersion: 1, status: 'draft', medium } as AdaptationProject
+  const source = { ...scope, id: 14, sourceWorkId: 15, lineageMode: 'linked', status: 'source-frozen',
+    sourceSelectionMode: 'entire-work', sourceOutlineRootId: null, sourceStartChapterId: null, sourceEndChapterId: null,
+    sourceCoverage: 'full-text', brief: null, plan: null, visualBible: null, activeSourceManifestVersion: 1,
+    activeSourceManifestHash: 'a'.repeat(64), briefSourceManifestVersion: null, planSourceManifestVersion: null,
+    visualBibleSourceManifestVersion: null, revision: 1, createdAt: 1, updatedAt: 1 } as const
+  const adaptation: AdaptationProject = medium === 'comic'
+    ? { ...source, medium, targetSpec: defaultComicTargetSpec('en') }
+    : { ...source, medium, targetSpec: defaultScreenplayTargetSpec('en') }
   await act(async () => root.render(medium === 'comic'
     ? <ComicPlanning scope={scope} root={adaptation} units={units} stage="brief" onChanged={changed}/>
     : <ScreenplayPlanning scope={scope} root={adaptation} units={units} stage="brief" onChanged={changed}/>))

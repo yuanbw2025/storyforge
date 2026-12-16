@@ -113,7 +113,6 @@ it.each((['deadline', 'legacy-retry', 'abandoned'] as const).flatMap(mode => (['
     expect(forged.ok).toBe(false)
   }
   expect((await db.productBuilds.get(before.id!))!.budgetLedgerJson).toBe(originalLedger)
-  let accounting: unknown
   if (mode === 'deadline') {
     const owner = await resolveWorkspaceOwnership(data.scope.projectId)
     const auth = { ...await prepareMcpGrant('workspace-author', data.scope.projectId), signal: new AbortController().signal, expiresAt: Date.now() + 25_000 }
@@ -126,14 +125,14 @@ it.each((['deadline', 'legacy-retry', 'abandoned'] as const).flatMap(mode => (['
     await expect(previewMcpProductionBlocker(owner, request)).rejects.toThrow(/accounting/)
     await expect(previewMcpProductionBlocker(owner, { ...request, blockerHash: 'f'.repeat(64) })).rejects.toThrow()
     const receipt = await resolveMcpProductionBlocker(owner, auth, { ...request, accounting: 'charge-reservation-upper-bound' }, request.requestKey)
-    expect(receipt).toMatchObject({ state: 'committed', result: { ...exact, taskKey, action } })
+    expect(receipt).toMatchObject({ state: 'committed', result: { ...exact, taskKey, action,
+      accounting: { effectiveDisposition: 'author-charged-reservation-upper-bound' } } })
     expect(await recoverMcpProductionBlocker(owner, exact, request.requestKey)).toEqual(receipt)
-    accounting = (receipt?.result?.accounting as { effectiveDisposition?: string })?.effectiveDisposition
   } else {
-    accounting = await retryProductProductionBlockerV1({ scope: data.scope, details,
+    const accounting = await retryProductProductionBlockerV1({ scope: data.scope, details,
       unknownResultDisposition: 'charge-reservation-upper-bound', ...(action === 'author-edit' ? { authorDraftJson } : {}) })
+    expect(accounting).toBe('author-charged-reservation-upper-bound')
   }
-  expect(accounting).toBe('author-charged-reservation-upper-bound')
   const booked = (await db.productBuilds.get(before.id!))!
   const bookedAttempt = JSON.parse(booked.budgetLedgerJson).attempts.find((a: {runId: number}) => a.runId === provenance.runId)
   expect(bookedAttempt.usageKnown).toBe(true)
