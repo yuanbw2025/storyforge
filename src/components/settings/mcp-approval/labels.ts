@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { ACCEPT_ATTR } from '../../../lib/doc-parser'
 import type { WorldPackageUse } from '../../../lib/types/world-sharing'
 
@@ -115,108 +117,108 @@ export const APPEARANCE_NAMES = {
 
 export const FILE_CHOOSERS = {
   'workshop-package': {
-    zh: ['选择 StoryForge 插件安装包', '选择 MCP 插件安装包'],
-    en: ['Choose a StoryForge plugin package', 'Choose the MCP plugin package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_6178babba2921022be379c50"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_ce98bb0ad1c98f8fe50ec00f"),
     accept: '.sfplugin,.zip,application/zip',
   },
   'work-cover': {
-    zh: ['选择作品封面的原始图片', '选择 MCP 作品封面'],
-    en: ['Choose the original image for the Work cover', 'Choose the MCP Work cover'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_d9be0927314ba54189b18699"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_cebd6cdcad784705821a863e"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'creator-media': {
-    zh: ['选择此媒资槽位的原始图片', '选择 MCP Creator 原图'],
-    en: ['Choose the original image for this slot', 'Choose the original Creator image'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_14480766f7906a0554912ef7"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_f823da1f5160720606ab2fa4"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'avg-author-media': {
-    zh: ['选择要导入到 AVG 的原始图片或音频', '选择 MCP AVG 作者素材'],
-    en: ['Choose the original AVG image or audio', 'Choose the MCP AVG author media'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_bf1e02e21d94f4ed14c4e67e"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_17a958817600cb2512e4c972"),
     accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
   },
   'chat-card': {
-    zh: ['选择本地 Character Card V2 JSON 或 PNG', '选择 MCP 角色卡文件'],
-    en: ['Choose a local Character Card V2 JSON or PNG', 'Choose the MCP character card file'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_5becefaf416ca15fe2791f6a"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_5ccf63de919d312e55fc4118"),
     accept: '.json,.png,application/json,image/png',
   },
   'chat-experience': {
-    zh: ['选择原生角色聊天体验包 JSON', '选择 MCP 角色聊天体验包'],
-    en: ['Choose the native character chat experience JSON', 'Choose the MCP character chat experience package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_a7ace6e313cc3e818ee3ba4b"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_2fe53e97ab28b4612619309e"),
     accept: '.json,application/json',
   },
   'adventure-package': {
-    zh: ['选择已核验的文字冒险社区包', '选择 MCP 文字冒险社区包'],
-    en: ['Choose a verified text adventure community package', 'Choose the MCP text adventure package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_bae6d16e90b8fe726debad99"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_8a9b6ecc456f9bb0bf63e98d"),
     accept: '.storyforge-adventure.json,application/json',
   },
   'adventure-content-revision': {
-    zh: ['选择原生文字冒险修订 JSON 文件', '选择 MCP 文字冒险修订文件'],
-    en: ['Choose a native Text Adventure revision JSON file', 'Choose the MCP Text Adventure revision file'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_3466cf3a115862c0b2dde62e"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_3c4d5d4e55ea59c504d7b43d"),
     accept: '.json,application/json',
   },
   'adventure-media-replacement': {
-    zh: ['选择替换用的原始图片', '选择 MCP 文字冒险替换图片'],
-    en: ['Choose the original replacement image', 'Choose the MCP Text Adventure replacement image'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_c809bba9dbd7dd785e39226b"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_5fd5fcd96c2f63f5f42a39f5"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'comic-media': {
-    zh: ['选择要上传的漫画原图', '选择 MCP 漫画原图'],
-    en: ['Choose the original comic image', 'Choose the MCP comic image'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_170d355747f0f095be9e445c"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_13b056f1e361cc9f8a7acd52"),
     accept: '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp',
   },
   'motion-media': {
-    zh: ['选择漫剧参考图或试听音频原件', '选择 MCP 漫剧参考素材'],
-    en: ['Choose the original motion-drama image or audio', 'Choose MCP motion-drama reference media'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_f154f9a69a02083b01b0ca77"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_fd8c64bc0a34e6d17ebb8a47"),
     accept: '.png,.jpg,.jpeg,.webp,.wav,.mp3,.ogg,.m4a,image/png,image/jpeg,image/webp,audio/wav,audio/mpeg,audio/ogg,audio/mp4',
   },
   'adaptation-original': {
-    zh: ['选择要导入的改编原作', '选择 MCP 改编原作文件'],
-    en: ['Choose an original for the adaptation', 'Choose the MCP adaptation original'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_6251f9aecac7925fbf3d56c5"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_ac383bc738c0726c9ffb2a3a"),
     accept: '.txt,.md,.docx,.pdf,text/plain,text/markdown,application/pdf',
   },
   'motion-novel': {
-    zh: ['选择要导入为漫剧来源的原著', '选择 MCP 漫剧原著文件'],
-    en: ['Choose an original manuscript for motion-drama', 'Choose MCP motion-drama manuscript'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_8df3420dce227410cca1100e"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_475e30677b37643bd20e4373"),
     accept: '.txt,.md,.docx,.pdf,text/plain,text/markdown,application/pdf',
   },
   backup: {
-    zh: ['选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
-    en: ['Choose the StoryForge JSON backup to import', 'Choose MCP import backup'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_13112bda03b661b7f1c2d43f"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_efe3f8a8efcced53b4430c56"),
     accept: '.json,application/json',
   },
   'workspace-package': {
-    zh: ['选择可校验的 StoryForge 工作区包', '选择 MCP 工作区包'],
-    en: ['Choose the native StoryForge workspace package', 'Choose MCP workspace package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_bb65525f612459184484f626"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_826fea22d79fc808ec43dca1"),
     accept: '.json,application/json',
   },
   original: {
-    zh: ['选择要导入的 TXT 或 Markdown 原文', '选择 MCP 导入原文'],
-    en: ['Choose the TXT or Markdown manuscript', 'Choose MCP import manuscript'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_255699742b542a169917d7c2"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_866711aa7254a869dc0c07d8"),
     accept: '.txt,.md,text/plain,text/markdown',
   },
   document: {
-    zh: ['选择要导入解析的文档', '选择 MCP 解析文档'],
-    en: ['Choose the document to prepare for import', 'Choose an MCP source document'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_ff301f63eb74223dd798d677"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_04e29b6ec44c3a84ea610bed"),
     accept: ACCEPT_ATTR,
   },
   'reference-source': {
-    zh: ['选择用于拆书的 TXT 或 Markdown', '选择 MCP 拆书原文'],
-    en: ['Choose the TXT or Markdown source for analysis', 'Choose MCP reference analysis source'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_39dca8813a499554a9c203bf"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_2a9f8debd56b7bfadd2a956e"),
     accept: '.txt,.md,text/plain,text/markdown',
   },
   'world-package': {
-    zh: ['选择 StoryForge 世界分享包', '选择 MCP 世界分享包'],
-    en: ['Choose a StoryForge world package', 'Choose MCP world package'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_b312f95c0e62cc89cafb3ebc"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_f717f225c909ae43e7266fc8"),
     accept: '.json,application/json',
   },
   'atlas-reference': {
-    zh: ['选择地图参考布局 JSON', '选择 MCP 地图参考布局'],
-    en: ['Choose the atlas reference layout JSON', 'Choose MCP atlas reference layout'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_15486eaceec81cd0986573a2"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_00696676e9be18da36fb510f"),
     accept: '.json,application/json',
   },
   'atlas-paint': {
-    zh: ['选择绘画底图或底图包', '选择 MCP 地图底图'],
-    en: ['Choose the local atlas artwork or basemap package', 'Choose MCP atlas artwork'],
+    label: locale => readPreparedProjectCopy(locale).text("/source_98c1e475831248e307c7db95"),
+    ariaLabel: locale => readPreparedProjectCopy(locale).text("/source_f9220c0059e3aa4a1e723044"),
     accept: 'image/png,image/jpeg,image/webp,.json',
   },
-}
+} satisfies Record<string, { label: (locale: LangCode) => string; ariaLabel: (locale: LangCode) => string; accept: string }>

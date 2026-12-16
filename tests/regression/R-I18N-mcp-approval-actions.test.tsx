@@ -41,23 +41,37 @@ it('keeps the same pending approval and file requirement while displaying six lo
     const dialog = host.querySelector('dialog')
     const advance = dialog?.querySelector<HTMLButtonElement>('.lf-action-primary')
     const decline = dialog?.querySelector<HTMLButtonElement>('button[autofocus], .lf-action:not(.lf-action-primary)')
+    const fileInput = dialog?.querySelector<HTMLInputElement>('input[type="file"]')
+    const selectFile = vi.spyOn(app, 'selectImportFile')
     expect(advance?.disabled).toBe(true)
     expect(decline?.disabled).toBe(false)
-    for (const [locale, label, approve, reject] of [
-      ['zh-CN', 'StoryForge MCP 操作确认', '确认导入', '拒绝请求'],
-      ['en', 'StoryForge MCP approval', 'Confirm import', 'Decline request'],
-      ['fr', 'Approbation d’une opération MCP de StoryForge', 'Confirmer l’importation', 'Refuser la demande'],
-      ['de', 'StoryForge-MCP-Vorgang bestätigen', 'Import bestätigen', 'Anfrage ablehnen'],
-      ['it', 'Approvazione di un’operazione MCP di StoryForge', 'Conferma importazione', 'Rifiuta la richiesta'],
-      ['es', 'Aprobación de una operación MCP de StoryForge', 'Confirmar importación', 'Rechazar la solicitud'],
+    expect(fileInput?.accept).toBe('.json,application/json')
+    for (const [locale, label, approve, reject, fileLabel, fileName] of [
+      ['zh-CN', 'StoryForge MCP 操作确认', '确认导入', '拒绝请求',
+        '选择要导入的 StoryForge JSON 备份', '选择 MCP 导入备份'],
+      ['en', 'StoryForge MCP approval', 'Confirm import', 'Decline request',
+        'Choose the StoryForge JSON backup to import', 'Choose MCP import backup'],
+      ['fr', 'Approbation d’une opération MCP de StoryForge', 'Confirmer l’importation', 'Refuser la demande',
+        'Choisir la sauvegarde JSON StoryForge à importer', 'Choisir la sauvegarde à importer via MCP'],
+      ['de', 'StoryForge-MCP-Vorgang bestätigen', 'Import bestätigen', 'Anfrage ablehnen',
+        'Zu importierende StoryForge-JSON-Sicherung auswählen', 'Sicherungsdatei für den MCP-Import auswählen'],
+      ['it', 'Approvazione di un’operazione MCP di StoryForge', 'Conferma importazione', 'Rifiuta la richiesta',
+        'Seleziona il backup JSON di StoryForge da importare', 'Seleziona il backup da importare con MCP'],
+      ['es', 'Aprobación de una operación MCP de StoryForge', 'Confirmar importación', 'Rechazar la solicitud',
+        'Seleccionar la copia de seguridad JSON de StoryForge que se va a importar',
+        'Seleccionar la copia de seguridad que se importará mediante MCP'],
     ] as const) {
       await act(async () => { await changeLanguage(locale) })
       expect(dialog?.getAttribute('aria-label')).toBe(label)
       expect(advance?.textContent).toBe(approve)
       expect(advance?.disabled).toBe(true)
       expect(decline?.textContent).toBe(reject)
+      expect(fileInput?.closest('label')?.textContent).toBe(fileLabel)
+      expect(fileInput?.getAttribute('aria-label')).toBe(fileName)
+      expect(dialog?.querySelector('input[type="file"]')).toBe(fileInput)
       expect(approvals).toEqual([approval])
     }
+    expect(selectFile).not.toHaveBeenCalled()
     const cancel = vi.spyOn(app, 'cancel')
     await act(async () => {
       decline?.click()
