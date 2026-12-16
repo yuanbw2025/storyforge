@@ -842851,6 +842851,16 @@
       "Lokaler Workshop und installierte Erweiterungspakete",
       "Workshop locale e pacchetti di estensioni installati",
       "Taller local y paquetes de extensiones instalados"
+    ],
+    [
+      "domain:project-source",
+      "/source_37b2707f5192e1eb22c29d3a",
+      "截图来自隔离的空白浏览器，只展示 StoryForge 的授权范围按钮。截图没有建立连接、调用模型或使用作者资料。",
+      "The screenshots show the StoryForge permission buttons in an isolated browser. No connections were opened, models called or author data used.",
+      "Les captures montrent les boutons d’autorisation de StoryForge dans un navigateur isolé. Aucune connexion n’a été établie, aucun modèle n’a été appelé et aucune donnée d’auteur n’a été utilisée.",
+      "Die Screenshots zeigen die StoryForge-Berechtigungen in einem isolierten Browser. Es wurden keine Verbindungen hergestellt, keine Modelle aufgerufen und keine Autorendaten verwendet.",
+      "Le schermate mostrano i pulsanti di autorizzazione di StoryForge in un browser isolato. Non sono state aperte connessioni, non sono stati chiamati modelli e non sono stati usati dati dell’autore.",
+      "Las capturas muestran los botones de autorización de StoryForge en un navegador aislado. No se abrieron conexiones, no se llamó a ningún modelo y no se usaron datos de autor."
     ]
   ]
 }
