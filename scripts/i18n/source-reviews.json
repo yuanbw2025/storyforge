@@ -27606,6 +27606,272 @@
           "sha256": "6d5bc79359fdbf2a02cc1f01a792bca0f117ded64201c71e93dd995a919a3d49"
         }
       ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "16962fcc3faa857ae49ac800a7ad929c4cccafdefced5e7d9b63b4db91698889",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "a13632e93f36cb903912d390947d18a5465f2cf0705259d8aa452d1ba8ad769e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "8333d631191894bd03702adbb17ccfd58ea21ac686d90e5c0a462f6dfc13704e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "fa7bbcec8d811848a31f5c170dcf97cad1859d43ed0cdd9f2b06be13890d918b",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "5b1abad5a7023f9c620a88040cc985b54f2d3e9a9dd23c5b4014b1313ff674ca",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "16db7f97a6305c486009d111ceee24c317d83cd25a23293e3031cc8b8a7b52b3",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "db1085319feae8bd31f113b93b5d1126c38b23a9eb3594ed846229f1ee1fd073",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "4adaa9887c3a2eaa95b76361590dffc5ed5d72ae4a7d5dd6a9074c87386f0053",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "2fbf9da1ff940036978d1ef72e2102502b45f8603ba8c02a5592ab770261a0b8",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "b9d0558f7aea201098393f0b8cb6b03c68d32021bd22ec069d12fe46d51891a4",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "cff5b448d00ea0b0ea325430c18298f8cf828615bc9a85a86c371beb697735c3",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "5ae513098cc8f937716a14115cce5ecf11dd935fa7797f5e2a80fcf684d9a4c8",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "9eaa3f4a7b93f25a4c8a2dcd2e99cd56aa2785969f06c22e94070e6c3174c22c",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "90ab0419d3a8fa35978283bb50ab454d6368ca51387ecf31f9b45cbf4daf5775",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "35874293a42503aa5462edd8cca181e4b6da6809834be14cb86edd5ff6c04e07",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "e9dda3bf4b31a175f1b71edd9c66111d76f1b984c17fc5ceeff3306a572ed1e7",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "ff0d89cb4e90ebc2559a63c52928074a0b32d6d3d2fefbf48f03d1f8dd490c45",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "30bde26a1374c582f9236d1c46fbbc1f1d8e5ad177e7eb98e944b25bf8f51d1e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/worldview-field-copilot.ts",
+      "contentHash": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "literalHash": "78802350b190b87545f8dc52d91307ab2c2b87c7f3a331cde689411eeea421af",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy Chinese field routing remains readable alongside the stable explicit field ID and the same field labels rendered by all six locale catalogs. The original matching tokens do not supply user-facing copy.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
+          "sha256": "776d5bbe06942da65b501cbe3fd5cfbdaed2b66dcc33dff5bc9e240f227214c9"
+        }
+      ]
     }
   ]
 }
