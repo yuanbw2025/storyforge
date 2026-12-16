@@ -843651,6 +843651,686 @@
       "Ausgewählten Arbeitsbereich oder ausgewähltes Werk endgültig löschen",
       "Elimina definitivamente l’area di lavoro o l’opera selezionata",
       "Eliminar de forma permanente el espacio de trabajo o la obra seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_5dce573eb912b7d7f61125ea",
+      "试玩验收",
+      "Playtest review",
+      "Validation du test de jeu",
+      "Spieltest prüfen",
+      "Verifica del playtest",
+      "Validación de la prueba de juego"
+    ],
+    [
+      "domain:project-source",
+      "/source_f439c1700bd848576966a4f2",
+      "会话",
+      "Session",
+      "Session",
+      "Sitzung",
+      "Sessione",
+      "Sesión"
+    ],
+    [
+      "domain:project-source",
+      "/source_949f627f264f46915d775549",
+      "次选择",
+      "choices",
+      "choix",
+      "Entscheidungen",
+      "scelte",
+      "decisiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_9a88e619d0648213af67c6d2",
+      "实测时长",
+      "Recorded playtime",
+      "Durée de jeu enregistrée",
+      "Erfasste Spielzeit",
+      "Tempo di gioco registrato",
+      "Tiempo de juego registrado"
+    ],
+    [
+      "domain:project-source",
+      "/source_c0a6680bddbf3738b68c8711",
+      "分钟",
+      "minutes",
+      "min",
+      "Min.",
+      "min",
+      "min"
+    ],
+    [
+      "domain:project-source",
+      "/source_fe529a3dbfd21ebde708d59e",
+      "个不同有效行动",
+      "distinct effective actions",
+      "actions distinctes et pertinentes",
+      "unterschiedliche wirksame Aktionen",
+      "azioni efficaci distinte",
+      "acciones efectivas distintas"
+    ],
+    [
+      "domain:project-source",
+      "/source_8101ba979a34dea3469a2de4",
+      "试玩者公开代号",
+      "Playtester alias",
+      "Pseudonyme public du testeur",
+      "Öffentlicher Name der Testperson",
+      "Alias pubblico del tester",
+      "Alias público del probador"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e39452cbc96069a0db270bd",
+      "我未参与该版本的制作，并亲自在此会话中完成试玩。",
+      "I completed this session myself as a playtester independent of production.",
+      "J’ai effectué moi-même cette session de test, sans avoir participé à la production de cette version.",
+      "Ich habe diese Sitzung selbst getestet und war nicht an der Produktion dieser Version beteiligt.",
+      "Ho completato personalmente questa sessione di prova e non ho partecipato alla produzione di questa versione.",
+      "He completado personalmente esta sesión de prueba y no he participado en la producción de esta versión."
+    ],
+    [
+      "domain:project-source",
+      "/source_132889b2d521bcb61b957e05",
+      "我是此版本的作者，并亲自在此会话中完成试玩。",
+      "I am the author and completed this playtest session myself.",
+      "Je suis l’auteur de cette version et j’ai effectué moi-même cette session de test.",
+      "Ich bin der Autor dieser Version und habe diese Sitzung selbst getestet.",
+      "Sono l’autore di questa versione e ho completato personalmente questa sessione di prova.",
+      "Soy el autor de esta versión y he completado personalmente esta sesión de prueba."
+    ],
+    [
+      "domain:project-source",
+      "/source_c0befefc093f7301b63374ea",
+      "复制已确认的语义内容、封存初始修订并发布到本机。",
+      "Copy confirmed source content, seal its initial revision and publish it locally.",
+      "Copier le contenu sémantique confirmé, sceller sa révision initiale et la publier sur cet appareil.",
+      "Freigegebene semantische Inhalte kopieren, ihre erste Revision versiegeln und auf diesem Gerät veröffentlichen.",
+      "Copiare il contenuto semantico confermato, sigillarne la revisione iniziale e pubblicarla su questo dispositivo.",
+      "Copia el contenido semántico confirmado, sella su revisión inicial y publícala en este dispositivo."
+    ],
+    [
+      "domain:project-source",
+      "/source_b2243270aee6d9cbeb0ade44",
+      "复制已确认的语义内容并封存初始修订。",
+      "Copy confirmed source content and seal its initial revision.",
+      "Copier le contenu sémantique confirmé et sceller sa révision initiale.",
+      "Freigegebene semantische Inhalte kopieren und ihre erste Revision versiegeln.",
+      "Copiare il contenuto semantico confermato e sigillarne la revisione iniziale.",
+      "Copia el contenido semántico confirmado y sella su revisión inicial."
+    ],
+    [
+      "domain:project-source",
+      "/source_279c29a8337c00e2f90a50d5",
+      "已保存的参考布局",
+      "Saved reference",
+      "Mise en page de référence enregistrée",
+      "Gespeichertes Referenzlayout",
+      "Impostazione di riferimento salvata",
+      "Trazado de referencia guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_2ce09f5c4301c8d429fa95fc",
+      "程序地图布局",
+      "Procedural layout",
+      "Tracé procédural de la carte",
+      "Prozedurales Kartenlayout",
+      "Tracciato procedurale della mappa",
+      "Trazado procedural del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_98b84fcd0b4191e8ebddc02d",
+      "候选校验",
+      "Candidate hash",
+      "Empreinte du candidat",
+      "Prüfsumme des Kandidaten",
+      "Impronta del candidato",
+      "Huella del candidato"
+    ],
+    [
+      "domain:project-source",
+      "/source_1af549dc79a507b54ad35123",
+      "这条本机底图记录格式无效。确认后清除当前地图与画风的损坏缓存。",
+      "This local basemap record has an invalid format. Approval clears the damaged entry for the selected map and style.",
+      "Cette entrée locale de fond de carte a un format incorrect. La confirmation efface l’entrée endommagée pour la carte et le style sélectionnés.",
+      "Dieser lokale Basiskarteneintrag hat ein ungültiges Format. Die Bestätigung löscht den beschädigten Cache-Eintrag für die gewählte Karte und den Stil.",
+      "Questa voce locale della mappa di base ha un formato non valido. La conferma cancella la voce danneggiata per la mappa e lo stile selezionati.",
+      "Esta entrada local del mapa base tiene un formato no válido. Al confirmar se borra la entrada dañada del mapa y el estilo seleccionados."
+    ],
+    [
+      "domain:project-source",
+      "/source_ab7aa2b8ea9b0a7a21de6dab",
+      "这张缓存的底图无法解码。确认后清除当前地图与画风的损坏缓存。",
+      "This cached artwork could not be decoded. Approval clears the damaged entry for the selected map and style.",
+      "Cette image en cache ne peut pas être décodée. La confirmation efface l’entrée endommagée pour la carte et le style sélectionnés.",
+      "Dieses zwischengespeicherte Bild lässt sich nicht dekodieren. Die Bestätigung löscht den beschädigten Cache-Eintrag für die gewählte Karte und den Stil.",
+      "Impossibile decodificare l’immagine in cache. La conferma cancella la voce danneggiata per la mappa e lo stile selezionati.",
+      "No se puede decodificar esta imagen en caché. Al confirmar se borra la entrada dañada del mapa y el estilo seleccionados."
+    ],
+    [
+      "domain:project-source",
+      "/source_3707bcb0f9a398b6d3b70941",
+      "应用会向所列图片连接发送一张由选定布局渲染的地形参考图，可能产生费用。结果等待作者核对。",
+      "The listed image provider receives a rendered terrain reference and may charge for one request. The result awaits author review.",
+      "Le fournisseur d’images indiqué reçoit une référence de terrain rendue à partir du tracé choisi et peut facturer une requête. Le résultat attend la vérification de l’auteur.",
+      "Der angegebene Bildanbieter erhält eine aus dem gewählten Layout gerenderte Geländereferenz und kann eine Anfrage berechnen. Das Ergebnis wartet auf die Prüfung durch den Autor.",
+      "Il fornitore di immagini indicato riceve un riferimento del terreno derivato dal tracciato scelto e può addebitare una richiesta. Il risultato attende la verifica dell’autore.",
+      "El proveedor de imágenes indicado recibe una referencia del terreno generada a partir del trazado elegido y puede cobrar una solicitud. El resultado queda pendiente de revisión por el autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_3cd2de1246ae1bd1dbf98735",
+      "旧版底图只在当前作者窗口查看。",
+      "The legacy artwork is shown in the current author window.",
+      "L’ancien fond de carte est visible dans la fenêtre actuelle de l’auteur.",
+      "Die frühere Kartenbasis ist im aktuellen Autorenfenster sichtbar.",
+      "La mappa di base precedente è visibile nella finestra corrente dell’autore.",
+      "El mapa base anterior se puede ver en la ventana actual del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_8e486ac14dc33d1c42f8a3fc",
+      "当前画风已有底图，确认后会替换它。",
+      "Approval replaces the cached artwork for this style.",
+      "La confirmation remplace le fond de carte en cache pour ce style.",
+      "Die Bestätigung ersetzt die gespeicherte Kartenbasis dieses Stils.",
+      "La conferma sostituisce la mappa di base in cache per questo stile.",
+      "Al confirmar se sustituye el mapa base en caché para este estilo."
+    ],
+    [
+      "domain:project-source",
+      "/source_818a122c3bb21f9dfd44492d",
+      "拟采纳的地图底图",
+      "Proposed atlas artwork",
+      "Fond de carte proposé",
+      "Vorgeschlagene Kartenbasis",
+      "Mappa di base proposta",
+      "Mapa base propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_705621f7c2128959c7277da6",
+      "确认后，已连接的客户端可以读取导出的正文和项目资料。",
+      "After approval, the connected client can read the manuscripts and project data in the export.",
+      "Après confirmation, le client connecté pourra lire les manuscrits et les données de projet compris dans l’exportation.",
+      "Nach der Bestätigung kann der verbundene Client die Manuskripte und Projektdaten im Export lesen.",
+      "Dopo la conferma, il client connesso potrà leggere i manoscritti e i dati di progetto inclusi nell’esportazione.",
+      "Tras confirmar, el cliente conectado podrá leer los manuscritos y los datos del proyecto incluidos en la exportación."
+    ],
+    [
+      "domain:project-source",
+      "/source_83077d306c488f2d823a2db6",
+      "粘贴 MCP 原文",
+      "Paste the MCP source text",
+      "Coller le texte source MCP",
+      "MCP-Quelltext einfügen",
+      "Incolla il testo sorgente MCP",
+      "Pegar el texto original de MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_1a886fa72d44397cb1b82398",
+      "预览粘贴内容",
+      "Preview pasted text",
+      "Prévisualiser le texte collé",
+      "Eingefügten Text anzeigen",
+      "Anteprima del testo incollato",
+      "Previsualizar el texto pegado"
+    ],
+    [
+      "domain:project-source",
+      "/source_86eb3e0ec9f3456e9572dda3",
+      "条记录",
+      "records",
+      "enregistrements",
+      "Datensätze",
+      "record",
+      "registros"
+    ],
+    [
+      "domain:project-source",
+      "/source_b4be79b4757a64968851ef91",
+      "导入会创建独立工作区副本。",
+      "The import creates a separate workspace copy.",
+      "L’importation crée une copie indépendante de l’espace de travail.",
+      "Beim Import wird eine eigenständige Kopie des Arbeitsbereichs erstellt.",
+      "L’importazione crea una copia indipendente dell’area di lavoro.",
+      "La importación crea una copia independiente del espacio de trabajo."
+    ],
+    [
+      "domain:project-source",
+      "/source_b1efdcbcf497edb4cd06823c",
+      "个文件",
+      "files",
+      "fichiers",
+      "Dateien",
+      "file",
+      "archivos"
+    ],
+    [
+      "domain:project-source",
+      "/source_fc3a93535516a97196eab64d",
+      "份绑定文档",
+      "bound documents",
+      "documents associés",
+      "verknüpfte Dokumente",
+      "documenti collegati",
+      "documentos vinculados"
+    ],
+    [
+      "domain:project-source",
+      "/source_123b32602aae713ef0de3432",
+      "工作区身份",
+      "Workspace identity",
+      "Identité de l’espace de travail",
+      "Identität des Arbeitsbereichs",
+      "Identità dell’area di lavoro",
+      "Identidad del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8038df8da50523542eccf72c",
+      "续验上次导入的这个工作区。应用将核对原始文件及现有数据。",
+      "Verify the interrupted restore against the original file and the existing workspace.",
+      "Reprendre la vérification de la restauration interrompue de cet espace de travail à partir du fichier original et des données existantes.",
+      "Die unterbrochene Wiederherstellung dieses Arbeitsbereichs mit der Originaldatei und den vorhandenen Daten abgleichen.",
+      "Riprendere la verifica del ripristino interrotto di quest’area di lavoro usando il file originale e i dati esistenti.",
+      "Reanuda la verificación de la restauración interrumpida de este espacio de trabajo con el archivo original y los datos existentes."
+    ],
+    [
+      "domain:project-source",
+      "/source_068891773c723a1c2f1cb7db",
+      "此工作区已存在。可在工作区列表打开原作品。",
+      "This workspace already exists. Open it from the workspace list.",
+      "Cet espace de travail existe déjà. Ouvrez-le depuis la liste des espaces de travail.",
+      "Dieser Arbeitsbereich ist bereits vorhanden. Öffnen Sie ihn über die Liste der Arbeitsbereiche.",
+      "Quest’area di lavoro esiste già. Aprila dall’elenco delle aree di lavoro.",
+      "Este espacio de trabajo ya existe. Ábrelo desde la lista de espacios de trabajo."
+    ],
+    [
+      "domain:project-source",
+      "/source_590cbe028cdfce4937c6a8e3",
+      "保存原始分享包和来源回执。",
+      "Store the original package and its source receipt.",
+      "Conserver le paquet partagé original et son justificatif de provenance.",
+      "Das ursprüngliche Freigabepaket und seinen Herkunftsnachweis speichern.",
+      "Conservare il pacchetto condiviso originale e la relativa attestazione di provenienza.",
+      "Conserva el paquete compartido original y su comprobante de procedencia."
+    ],
+    [
+      "domain:project-source",
+      "/source_11735e3b0beefe4a96421403",
+      "导入后将创建独立的可编辑世界。",
+      "Import creates a separate editable world.",
+      "L’importation crée un monde indépendant et modifiable.",
+      "Beim Import wird eine eigenständige, bearbeitbare Welt erstellt.",
+      "L’importazione crea un mondo indipendente e modificabile.",
+      "La importación crea un mundo independiente y editable."
+    ],
+    [
+      "domain:project-source",
+      "/source_9ec1b3e9cb08886c32e00ce3",
+      "个地图要素",
+      "map features",
+      "éléments cartographiques",
+      "Kartenelemente",
+      "elementi cartografici",
+      "elementos del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_696abada7b2b35089c0cdd4c",
+      "布局校验",
+      "Layout hash",
+      "Empreinte du tracé",
+      "Layout-Prüfsumme",
+      "Impronta del tracciato",
+      "Huella del trazado"
+    ],
+    [
+      "domain:project-source",
+      "/source_ab8066cb0493a73b57dbb489",
+      "从选定文件读取的底图",
+      "Atlas artwork from the selected file",
+      "Fond de carte issu du fichier sélectionné",
+      "Kartenbasis aus der gewählten Datei",
+      "Mappa di base dal file selezionato",
+      "Mapa base del archivo seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_849ec7a1fc877eacde7fb71c",
+      "当前地形校验",
+      "Current terrain hash",
+      "Empreinte du terrain actuel",
+      "Prüfsumme des aktuellen Geländes",
+      "Impronta del terreno attuale",
+      "Huella del terreno actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_7aea233eedd34d069f45a675",
+      "旧版底图包可在地图页面临时查看。",
+      "The map page can display this legacy package temporarily.",
+      "Ce paquet d’une ancienne version peut être affiché temporairement sur la page de la carte.",
+      "Dieses Paket aus einer früheren Version kann vorübergehend auf der Kartenseite angezeigt werden.",
+      "Questo pacchetto di una versione precedente si può visualizzare temporaneamente nella pagina della mappa.",
+      "Este paquete de una versión anterior se puede ver temporalmente en la página del mapa."
+    ],
+    [
+      "domain:project-source",
+      "/source_cebbe9e4597cbc2f2ad9224f",
+      "本次确认所用漫画图片",
+      "Comic image selected for this approval",
+      "Image de bande dessinée sélectionnée pour cette confirmation",
+      "Für diese Bestätigung ausgewähltes Comicbild",
+      "Immagine del fumetto selezionata per questa conferma",
+      "Imagen del cómic seleccionada para esta confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_842b2c8ed63043707ab80e44",
+      "本次确认所用漫剧参考素材",
+      "Motion-drama reference selected for this approval",
+      "Référence de la bande dessinée animée sélectionnée pour cette confirmation",
+      "Für diese Bestätigung ausgewählte Motion-Drama-Referenz",
+      "Riferimento del fumetto animato selezionato per questa conferma",
+      "Referencia del cómic animado seleccionada para esta confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_111c49fb013fcff6e5d07109",
+      "个字符",
+      "characters",
+      "caractères",
+      "Zeichen",
+      "caratteri",
+      "caracteres"
+    ],
+    [
+      "domain:project-source",
+      "/source_49af219ec626618b29ce949f",
+      "核对提取的原作正文",
+      "Review the extracted original manuscript",
+      "Vérifier le manuscrit original extrait",
+      "Extrahiertes Originalmanuskript prüfen",
+      "Verifica il manoscritto originale estratto",
+      "Revisar el manuscrito original extraído"
+    ],
+    [
+      "domain:project-source",
+      "/source_a94b0a7aac4419b05d1ac42f",
+      "字词",
+      "words and characters",
+      "mots et caractères",
+      "Wörter und Zeichen",
+      "parole e caratteri",
+      "palabras y caracteres"
+    ],
+    [
+      "domain:project-source",
+      "/source_11669a0b8032f2662e82f1f0",
+      "核对提取的原著正文",
+      "Review the extracted manuscript text",
+      "Vérifier le texte extrait du manuscrit",
+      "Extrahierten Manuskripttext prüfen",
+      "Verifica il testo estratto dal manoscritto",
+      "Revisar el texto extraído del manuscrito"
+    ],
+    [
+      "domain:project-source",
+      "/source_876486fa9b2186708c4a15db",
+      "说话方式参考",
+      "Voice examples",
+      "Exemples de façon de parler",
+      "Beispiele für die Sprechweise",
+      "Esempi di parlato",
+      "Ejemplos de forma de hablar"
+    ],
+    [
+      "domain:project-source",
+      "/source_b4001805e0e9dd37ae4c726d",
+      "原卡作者说明与场景",
+      "Original notes and scenario",
+      "Notes de l’auteur de la fiche d’origine et scénario",
+      "Anmerkungen des Autors der Originalkarte und Szenario",
+      "Note dell’autore della scheda originale e scenario",
+      "Notas del autor de la ficha original y escenario"
+    ],
+    [
+      "domain:project-source",
+      "/source_f7904fafc410f2ad1a2588eb",
+      "未转换字段",
+      "Unmapped fields",
+      "Champs non convertis",
+      "Nicht übernommene Felder",
+      "Campi non convertiti",
+      "Campos sin convertir"
+    ],
+    [
+      "domain:project-source",
+      "/source_b058210d4f49c57ac0cc2461",
+      "本机版本",
+      "Local version",
+      "Version locale",
+      "Lokale Version",
+      "Versione locale",
+      "Versión local"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e5a797937dd34f85c1c693c",
+      "复用相同版本",
+      "Reuse the identical version",
+      "Réutiliser la version identique",
+      "Identische Version wiederverwenden",
+      "Riutilizza la versione identica",
+      "Reutilizar la versión idéntica"
+    ],
+    [
+      "domain:project-source",
+      "/source_573c52293ba7f1ea34d5885e",
+      "保留现有版本",
+      "Keep the existing version",
+      "Conserver la version existante",
+      "Vorhandene Version beibehalten",
+      "Mantieni la versione esistente",
+      "Conservar la versión existente"
+    ],
+    [
+      "domain:project-source",
+      "/source_2a9e73647d42e586f21ec3e8",
+      "该发行版本在当前作品中有冲突或已损坏。请选择另一份有效体验包。",
+      "The existing release with this version is conflicting or damaged. Choose a different valid package.",
+      "Cette version présente un conflit ou est endommagée dans l’œuvre actuelle. Choisissez un autre paquet d’expérience valide.",
+      "Diese Version steht im aktuellen Werk in Konflikt mit einer vorhandenen Version oder ist beschädigt. Wählen Sie ein anderes gültiges Erlebnispaket.",
+      "Questa versione è in conflitto o è danneggiata nell’opera corrente. Scegli un altro pacchetto di esperienza valido.",
+      "Esta versión entra en conflicto en la obra actual o está dañada. Elige otro paquete de experiencia válido."
+    ],
+    [
+      "domain:project-source",
+      "/source_faafd06e4e16464e19ba0b55",
+      "本次选取的媒资原图",
+      "Original image for this media slot",
+      "Image originale choisie pour cet emplacement",
+      "Originalbild für diesen Medienplatz",
+      "Immagine originale scelta per questo spazio multimediale",
+      "Imagen original elegida para este espacio de recursos"
+    ],
+    [
+      "domain:project-source",
+      "/source_4e4c848c2573f76ff71e8b10",
+      "选取的封面",
+      "Selected cover",
+      "Couverture sélectionnée",
+      "Gewähltes Cover",
+      "Copertina selezionata",
+      "Portada seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_99d1d43b58600e8da5bfe689",
+      "声明的能力",
+      "Declared capabilities",
+      "Fonctionnalités déclarées",
+      "Deklarierte Funktionen",
+      "Funzionalità dichiarate",
+      "Capacidades declaradas"
+    ],
+    [
+      "domain:project-source",
+      "/source_a854d44f5c7510b24a06471a",
+      "无",
+      "None",
+      "Aucune",
+      "Keine",
+      "Nessuna",
+      "Ninguna"
+    ],
+    [
+      "domain:project-source",
+      "/source_c85fb15db8548c5d7a05b989",
+      "安装包保存在本机。启用时需要作者确认。",
+      "Store the package locally. Activation requires author approval.",
+      "Le paquet d’installation est conservé sur cet appareil. Son activation requiert l’accord de l’auteur.",
+      "Das Installationspaket wird auf diesem Gerät gespeichert. Zur Aktivierung ist die Freigabe des Autors erforderlich.",
+      "Il pacchetto di installazione viene conservato su questo dispositivo. Per attivarlo serve l’approvazione dell’autore.",
+      "El paquete de instalación se guarda en este dispositivo. Para activarlo se necesita la aprobación del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_19165ca63ad32429f91303a3",
+      "字符",
+      "characters",
+      "caractères",
+      "Zeichen",
+      "caratteri",
+      "caracteres"
+    ],
+    [
+      "domain:project-source",
+      "/source_6e436861f8ebc92a9e69f8e0",
+      "块",
+      "chunks",
+      "segments",
+      "Abschnitte",
+      "segmenti",
+      "segmentos"
+    ],
+    [
+      "domain:project-source",
+      "/source_86495f820fa5da5ece4dcf5e",
+      "保存用于续跑的本机原文。模型分析需要另行确认。",
+      "Save the local source for resume. Model analysis requires a separate confirmation.",
+      "Conserver le texte original sur cet appareil pour reprendre le travail. L’analyse par un modèle requiert une confirmation séparée.",
+      "Den lokalen Originaltext zum Fortsetzen speichern. Die Modellanalyse erfordert eine separate Bestätigung.",
+      "Conservare il testo originale su questo dispositivo per riprendere il lavoro. L’analisi con un modello richiede una conferma separata.",
+      "Guarda el texto original en este dispositivo para reanudar el trabajo. El análisis con un modelo requiere una confirmación aparte."
+    ],
+    [
+      "domain:project-source",
+      "/source_6614da8bc1b44594a15fe52f",
+      "此原件仅作本机存档",
+      "This original is kept in the local archive",
+      "Cet original est conservé uniquement dans les archives locales.",
+      "Dieses Original bleibt nur im lokalen Archiv.",
+      "Questo originale è conservato solo nell’archivio locale.",
+      "El original se conserva solo en el archivo local."
+    ],
+    [
+      "domain:project-source",
+      "/source_0c9a4d8d5a4be29d1ce7338d",
+      "原件字节摘要一致。",
+      "The stored original digest matches.",
+      "L’empreinte du fichier original correspond.",
+      "Die Prüfsumme der Originaldatei stimmt überein.",
+      "L’impronta del file originale corrisponde.",
+      "La huella del archivo original coincide."
+    ],
+    [
+      "domain:project-source",
+      "/source_175174569a15bb2b36043a10",
+      "旧会话按已保存的分块及文本摘要核对。",
+      "This older import was verified against its frozen text and ranges.",
+      "Cette ancienne importation a été vérifiée à partir du texte et des plages enregistrées.",
+      "Dieser ältere Import wurde anhand des gespeicherten Textes und der unveränderlichen Textbereiche geprüft.",
+      "Questa importazione precedente è stata verificata confrontando il testo e gli intervalli salvati.",
+      "Esta importación anterior se verificó con el texto y los intervalos guardados."
+    ],
+    [
+      "domain:project-source",
+      "/source_69127c02e44b078502dcbc52",
+      "份冻结媒资",
+      "frozen media files",
+      "fichiers multimédias figés",
+      "unveränderliche Mediendateien",
+      "file multimediali congelati",
+      "archivos multimedia congelados"
+    ],
+    [
+      "domain:project-source",
+      "/source_58c71da84f410e74e02e630a",
+      "候选包校验",
+      "Community package hash",
+      "Empreinte du paquet communautaire",
+      "Prüfsumme des Community-Pakets",
+      "Impronta del pacchetto della community",
+      "Huella del paquete de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_9fbce7c7138ca73dfdcaf3b6",
+      "本次确认的替换原图",
+      "Original replacement selected for this approval",
+      "Image originale de remplacement choisie pour cette confirmation",
+      "Für diese Bestätigung ausgewähltes Original-Ersatzbild",
+      "Immagine originale sostitutiva scelta per questa conferma",
+      "Imagen original de reemplazo elegida para esta confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_2620191c9f95246f8c71ade4",
+      "页",
+      "pages",
+      "pages",
+      "Seiten",
+      "pagine",
+      "páginas"
+    ],
+    [
+      "domain:project-source",
+      "/source_d54c67ebfbbaeef5dea73991",
+      "个工作表",
+      "worksheets",
+      "feuilles de calcul",
+      "Tabellenblätter",
+      "fogli di lavoro",
+      "hojas de cálculo"
+    ],
+    [
+      "domain:project-source",
+      "/source_a42994b9c24750c300d44e12",
+      "部分页面文字极少",
+      "Some pages have very little text.",
+      "Certaines pages contiennent très peu de texte.",
+      "Einige Seiten enthalten nur sehr wenig Text.",
+      "Alcune pagine contengono pochissimo testo.",
+      "Algunas páginas contienen muy poco texto."
+    ],
+    [
+      "domain:project-source",
+      "/source_4307c1c1f20f2e830c505ce7",
+      "查看开头的抽取结果",
+      "Preview the extracted opening",
+      "Prévisualiser le début du texte extrait",
+      "Anfang des extrahierten Textes anzeigen",
+      "Anteprima dell’inizio del testo estratto",
+      "Previsualizar el inicio del texto extraído"
     ]
   ]
 }

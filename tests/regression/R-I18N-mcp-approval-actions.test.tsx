@@ -78,3 +78,71 @@ it('keeps the same pending approval and file requirement while displaying six lo
     history.replaceState(null, '', originalUrl)
   }
 })
+
+it('changes the live source-evidence labels without losing pasted author input or advancing the import', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const originalUrl = location.href
+  const showModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal')
+  const controller = new AbortController()
+  const actor = new McpAuthorWindow()
+  let approvals: readonly McpApproval[] = []
+  const app = new McpApplication({
+    ...await prepareMcpGrant('project-import'), expiresAt: null, signal: controller.signal,
+  }, actor, rows => { approvals = rows }, vi.fn(), vi.fn(), { start: vi.fn() })
+  const onReview = vi.fn()
+  const requestKey = crypto.randomUUID()
+  const previewInput = vi.spyOn(app, 'selectPastedImport')
+
+  history.replaceState(null, '', '/')
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: vi.fn() })
+  try {
+    const queued = await app.dispatch('storyforge_project_import_original', { requestKey, source: 'paste' })
+    const approval = approvals[0]
+    expect(queued).toMatchObject({ state: 'awaiting_author', operationId: approval.operationId })
+    expect(approval.pastedImport).toBe(true)
+    await act(async () => {
+      await changeLanguage('zh-CN')
+      root.render(<MemoryRouter><AuthorApproval approval={approval} app={app} onReview={onReview} /></MemoryRouter>)
+    })
+    const field = host.querySelector('textarea')!
+    const label = field.closest('label')
+    const preview = [...host.querySelectorAll('button')].find(button => button.textContent === '预览粘贴内容')!
+    expect(preview.disabled).toBe(true)
+    const raw = '原创章节 e\u0301 🧭'
+    await act(async () => {
+      field.focus()
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(field, raw)
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    expect(preview.disabled).toBe(false)
+    for (const [locale, fieldLabel, button] of [
+      ['zh-CN', '粘贴 MCP 原文', '预览粘贴内容'],
+      ['en', 'Paste the MCP source text', 'Preview pasted text'],
+      ['fr', 'Coller le texte source MCP', 'Prévisualiser le texte collé'],
+      ['de', 'MCP-Quelltext einfügen', 'Eingefügten Text anzeigen'],
+      ['it', 'Incolla il testo sorgente MCP', 'Anteprima del testo incollato'],
+      ['es', 'Pegar el texto original de MCP', 'Previsualizar el texto pegado'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(label?.textContent?.trim().startsWith(fieldLabel)).toBe(true)
+      expect(preview.textContent).toBe(button)
+      expect(host.querySelector('textarea')).toBe(field)
+      expect(field.value).toBe(raw)
+      expect(document.activeElement).toBe(field)
+      expect(approvals).toEqual([approval])
+    }
+    expect(previewInput).not.toHaveBeenCalled()
+    expect(onReview).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
+    controller.abort()
+    app.dispose()
+    actor.close()
+    host.remove()
+    if (showModal) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', showModal)
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+    history.replaceState(null, '', originalUrl)
+  }
+})
