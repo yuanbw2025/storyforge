@@ -21,7 +21,7 @@ export function CommunitySection({
       <p>{zh ? '将以明文把以下完整工作区 JSON 上传到 GitHub 私密 Gist。' : 'StoryForge will upload this full workspace as plaintext JSON to a secret GitHub Gist.'}</p>
       <p>{approval.cloudBackupUpload.projectName} · GitHub @{approval.cloudBackupUpload.account}</p>
       <p>{new Date(approval.cloudBackupUpload.capturedAt).toLocaleString()}</p>
-      <p>{approval.cloudBackupUpload.filename} · {approval.cloudBackupUpload.size.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+      <p>{approval.cloudBackupUpload.filename} · {approval.cloudBackupUpload.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupUpload.sourceSha256}</code></p>
       <p className="break-all">{approval.cloudBackupUpload.previousRevision ? <>
         {zh ? '更新当前云备份' : 'Update the existing backup'} · <code>{approval.cloudBackupUpload.previousRevision}</code>
@@ -57,7 +57,7 @@ export function CommunitySection({
       <p>{approval.communitySubmission.account} · {approval.communitySubmission.destination}</p>
       <p>{approval.communitySubmission.publicPenName} · {approval.communitySubmission.license === 'cc-by-4.0'
         ? 'CC BY 4.0' : <SfProjectMessage id="/source_488c89ffafe9c0d775697e86" />}</p>
-      <p className="break-all">SHA-256 <code>{approval.communitySubmission.sha256}</code> · {approval.communitySubmission.byteLength.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+      <p className="break-all">SHA-256 <code>{approval.communitySubmission.sha256}</code> · {approval.communitySubmission.byteLength.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <CommunitySnapshotPreview snapshot={approval.communitySubmission.snapshot} />
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={communityRightsConfirmed} onChange={event => setCommunityRightsConfirmed(event.target.checked)} />
@@ -176,7 +176,7 @@ export function CommunitySection({
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
         {approval.snapshot.type && <> · {zh ? (approval.snapshot.type === 'auto' ? <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" /> : <SfProjectMessage2 id="/source_65b96c4fe53d25e2ba6ac9b2" />) : approval.snapshot.type}</>}
-        {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} {zh ? '字节' : 'bytes'}</>}</p>}
+        {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></>}</p>}
       {approval.snapshot.sourceSha256 && <p className="break-all">SHA-256 <code>{approval.snapshot.sourceSha256}</code></p>}
       {approval.name === 'storyforge_project_auto_snapshot_retry' && <>
         {approval.snapshot.problem && <p>{zh ? '上次出现问题的步骤' : 'Previous failure'} · {({

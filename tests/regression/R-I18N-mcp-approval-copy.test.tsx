@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { DeviceSection } from '../../src/components/settings/mcp-approval/DeviceSection'
 import { ExtensionToolApproval } from '../../src/components/settings/mcp-approval/Extensions'
+import { NarrativeReviewDetails } from '../../src/components/settings/mcp-approval/Narrative'
 import { AtlasConsent, GeographyReview, LocationChangeReview, WorldPackageConsent } from '../../src/components/settings/mcp-approval/World'
 import { approvalTitle } from '../../src/components/settings/mcp-approval/titles'
 import { changeLanguage, prepareLocale, useTranslation } from '../../src/i18n'
@@ -122,6 +123,55 @@ it('localizes map approval titles while retaining the active English operation a
     expect(approvalTitle(unrelated, locale)).toBe(locale === 'zh-CN' ? '打开工作区页面' : unrelated.title)
   }
 })
+
+it('localizes a pending foreshadowing decision and keeps its original evidence', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const originalUrl = location.href
+  const approval: McpApproval = {
+    name: 'storyforge_work_foreshadow_candidate_decide',
+    operationId: 'localized-foreshadow-decision',
+    title: 'Review foreshadowing suggestions',
+    foreshadowSuggestion: {
+      title: '作者原始标题',
+      sources: ['confirmed:chapter-2'],
+      decision: 'reject',
+      rows: [{ sourceId: 13, authorText: '待核伏笔' }],
+    },
+  }
+  const original = structuredClone(approval)
+  function View() {
+    const { lang } = useTranslation()
+    return <NarrativeReviewDetails approval={approval} zh={lang === 'zh-CN'} />
+  }
+
+  history.replaceState(null, '', '/')
+  try {
+    await act(async () => { await changeLanguage('zh-CN'); root.render(<View />) })
+    const evidence = host.querySelector('pre')
+    for (const [locale, source, decision] of [
+      ['zh-CN', '本次读取的登记来源', '拒绝本批伏笔建议。'],
+      ['en', 'Registered sources for this request', 'Reject this batch of suggestions.'],
+      ['fr', 'Sources enregistrées lues pour cette demande', 'Rejeter ce lot de suggestions de préparation narrative.'],
+      ['de', 'Für diese Anfrage gelesene registrierte Quellen', 'Diese Gruppe von Vorschlägen zur Vorausdeutung ablehnen.'],
+      ['it', 'Fonti registrate lette per questa richiesta', 'Rifiuta questo gruppo di suggerimenti di anticipazione narrativa.'],
+      ['es', 'Fuentes registradas consultadas para esta solicitud', 'Rechazar este lote de sugerencias de anticipación narrativa.'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(source + ' · confirmed:chapter-2')
+      expect(host.textContent).toContain(decision)
+      expect(host.textContent).toContain('作者原始标题')
+      expect(host.querySelector('pre')).toBe(evidence)
+      expect(evidence?.textContent).toBe(JSON.stringify(approval.foreshadowSuggestion?.rows, null, 2))
+    }
+    expect(approval).toEqual(original)
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
+    host.remove()
+    history.replaceState(null, '', originalUrl)
+  }
+}, 20_000)
 
 it('renders character disclosure and adoption titles in the selected language', async () => {
   const generation = { name: 'storyforge_character_generation_read', title: 'Read the exact native result' } as const

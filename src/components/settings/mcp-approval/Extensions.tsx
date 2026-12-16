@@ -29,7 +29,7 @@ export function ExtensionPublicationApproval({ review, zh }: { review: NonNullab
 
 export function ExtensionPublicationReadApproval({ review, zh }: { review: NonNullable<McpApproval['extensionPublicationRead']>; zh: boolean }) {
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{review.pluginId} · {review.contributionId} · {review.size} {zh ? '字节' : 'bytes'}</p>
+    <p>{review.pluginId} · {review.contributionId} · {review.size} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
     <p>SHA-256 · <code className="break-all">{review.sha256}</code></p>
     {review.changedSincePublication && <p>{zh ? '保存的记录在导入后有过更新。' : 'The saved records have changed since the import.'}</p>}
     <details>
@@ -94,7 +94,7 @@ export function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApp
       <p>{zh ? '原生运行' : 'Native run'} #{review.runId} · {zh ? '当前序号' : 'Current sequence'} {review.sequence}</p>
       {review.sha256 && <details>
         <summary>{zh ? '核对本次内容' : 'Review the text'}</summary>
-        <p>{review.size} {zh ? '字节' : 'bytes'} · SHA-256 · <code className="break-all">{review.sha256}</code></p>
+        <p>{review.size} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /> · SHA-256 · <code className="break-all">{review.sha256}</code></p>
         <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
         {review.previewTruncated && <p>{zh ? '此处显示开头。' : 'The preview shows the beginning.'}</p>}
       </details>}
@@ -108,7 +108,7 @@ export function ExtensionRecordApproval({ review, zh }: { review: NonNullable<Mc
     <p>{review.owner === 'world' ? (zh ? <SfProjectMessage2 id="/source_a68bf12b8eb4fb35f7e95b0d" /> : 'Current World') : (zh ? <SfProjectMessage2 id="/source_3affe56c87ba204f25e52534" /> : 'Current Work')}
       {' · '}{plugin.pluginId} · v{plugin.version}</p>
     <p>{record.key} · {zh ? '数据代' : 'Data generation'} {record.generation} · {zh ? '记录修订' : 'Record revision'} {record.revision}</p>
-    <p>{record.schemaId} v{record.schemaVersion} · {review.size} {zh ? '字节' : 'bytes'}</p>
+    <p>{record.schemaId} v{record.schemaVersion} · {review.size} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>
     <p>SHA-256 · <code className="break-all">{review.sha256}</code></p>
     <details>
       <summary>{zh ? '核对保存的 JSON' : 'Review the saved JSON'}</summary>
@@ -140,6 +140,6 @@ export function ExtensionChangeApproval({ review, zh }: { review: NonNullable<Mc
       : 'Upgrade runs this version’s migration and verifies its output. Earlier data generations are kept for recovery.'}</p>}
     {review.kind === 'restore' && <p>{zh ? '将选定数据代复制到新数据代，保留较新的编辑。'
       : 'Copy the selected generation into a new generation and keep the newer records.'}</p>}
-    {review.generation != null && <p>{zh ? '所选数据代' : 'Selected generation'} · {review.generation} · {review.records} {zh ? '条记录' : 'records'}</p>}
+    {review.generation != null && <p>{zh ? '所选数据代' : 'Selected generation'} · {review.generation} · {review.records} <SfProjectMessage2 id="/source_86eb3e0ec9f3456e9572dda3" /></p>}
   </div>
 }

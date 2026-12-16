@@ -846311,6 +846311,156 @@
       "Die Einladung zur Online-Rollenspielrunde oder die Übergabe der Spielleitung bestätigen",
       "Conferma l’invito alla sessione di gioco di ruolo online o il passaggio del ruolo di narratore",
       "Confirmar la invitación a la partida de rol en línea o el traspaso de la dirección de juego"
+    ],
+    [
+      "domain:project-source",
+      "/source_01b7c753d35563b6ed55985d",
+      "本次读取的登记来源",
+      "Registered sources for this request",
+      "Sources enregistrées lues pour cette demande",
+      "Für diese Anfrage gelesene registrierte Quellen",
+      "Fonti registrate lette per questa richiesta",
+      "Fuentes registradas consultadas para esta solicitud"
+    ],
+    [
+      "domain:project-source",
+      "/source_f63b9d0535b468eb12ad199b",
+      "拒绝本批伏笔建议。",
+      "Reject this batch of suggestions.",
+      "Rejeter ce lot de suggestions de préparation narrative.",
+      "Diese Gruppe von Vorschlägen zur Vorausdeutung ablehnen.",
+      "Rifiuta questo gruppo di suggerimenti di anticipazione narrativa.",
+      "Rechazar este lote de sugerencias de anticipación narrativa."
+    ],
+    [
+      "domain:project-source",
+      "/source_b979593fca24c244df6de668",
+      "放弃已暂停的运行并保留其记录。",
+      "Abandon the paused run and retain its evidence.",
+      "Abandonner l’exécution suspendue et conserver ses éléments de preuve.",
+      "Den pausierten Lauf aufgeben und seine Nachweise aufbewahren.",
+      "Abbandona l’esecuzione in pausa e conserva le relative prove.",
+      "Abandonar la ejecución pausada y conservar sus evidencias."
+    ],
+    [
+      "domain:project-source",
+      "/source_302ca42cd97217b7d137017e",
+      "将以下所选候选正式写入作品伏笔。",
+      "Write the selected suggestions to the work’s foreshadowing records.",
+      "Inscrire les suggestions sélectionnées dans les notes de préparation narrative de l’œuvre.",
+      "Die ausgewählten Vorschläge in die Vorausdeutungen des Werks übernehmen.",
+      "Registra i suggerimenti selezionati tra le anticipazioni narrative dell’opera.",
+      "Registrar las sugerencias seleccionadas en las anticipaciones narrativas de la obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_0d7abdee3ff7f0c2649a9dbe",
+      "将选中的候选正式写入作品的修炼进度。",
+      "Write the selected events into the work’s cultivation progress.",
+      "Inscrire les événements sélectionnés dans la progression de cultivation de l’œuvre.",
+      "Die ausgewählten Ereignisse in den Kultivierungsfortschritt des Werks übernehmen.",
+      "Registra gli eventi selezionati nei progressi di coltivazione dell’opera.",
+      "Registrar los eventos seleccionados en el progreso de cultivo de la obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_ac9cd780f5bad16ab9224290",
+      "拒绝原候选，保留运行凭据。",
+      "Reject this candidate and retain the run evidence.",
+      "Rejeter cette proposition et conserver les éléments de preuve de l’exécution.",
+      "Diesen Entwurf ablehnen und die Nachweise des Laufs aufbewahren.",
+      "Rifiuta questa proposta e conserva le prove dell’esecuzione.",
+      "Rechazar esta propuesta y conservar las evidencias de la ejecución."
+    ],
+    [
+      "domain:project-source",
+      "/source_4e8e0dccdd3bc812f3748a00",
+      "结束原运行，保留已保存的证据。",
+      "End the original run and retain its stored evidence.",
+      "Mettre fin à l’exécution d’origine et conserver les éléments de preuve enregistrés.",
+      "Den ursprünglichen Lauf beenden und die gespeicherten Nachweise aufbewahren.",
+      "Termina l’esecuzione originale e conserva le prove salvate.",
+      "Finalizar la ejecución original y conservar las evidencias guardadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_e692c853dec73bf051842fd8",
+      "删除以下事件，剩余进度会重新投影。",
+      "Remove the event and reproject the remaining progress.",
+      "Supprimer l’événement ci-dessous et recalculer la progression restante.",
+      "Das folgende Ereignis entfernen und den verbleibenden Fortschritt neu berechnen.",
+      "Rimuovi l’evento seguente e ricalcola i progressi rimanenti.",
+      "Eliminar el evento siguiente y recalcular el progreso restante."
+    ],
+    [
+      "domain:project-source",
+      "/source_900fc5353b5a76f235917d8a",
+      "保存伏笔修改",
+      "Save foreshadowing edits",
+      "Enregistrer les modifications de la préparation narrative",
+      "Änderungen der Vorausdeutung speichern",
+      "Salva le modifiche all’anticipazione narrativa",
+      "Guardar los cambios de la anticipación narrativa"
+    ],
+    [
+      "domain:project-source",
+      "/source_13bf50c457b3a3e6ae2fa6ba",
+      "删除伏笔及清理引用",
+      "Remove record and clean up references",
+      "Supprimer la préparation narrative et nettoyer les références",
+      "Vorausdeutung entfernen und Verweise bereinigen",
+      "Rimuovi l’anticipazione narrativa e ripulisci i riferimenti",
+      "Eliminar la anticipación narrativa y limpiar las referencias"
+    ],
+    [
+      "domain:project-source",
+      "/source_d7f5b2b5d13052ca985760f0",
+      "披露已保存的伏笔记录",
+      "Disclose the saved record",
+      "Communiquer la note enregistrée de préparation narrative",
+      "Die gespeicherte Vorausdeutung offenlegen",
+      "Condividi l’anticipazione narrativa salvata",
+      "Compartir la anticipación narrativa guardada"
+    ],
+    [
+      "domain:project-source",
+      "/source_118026f0d89543424d6072e6",
+      "拟保存内容",
+      "Proposed content",
+      "Contenu proposé",
+      "Vorgeschlagener Inhalt",
+      "Contenuto proposto",
+      "Contenido propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_48f5b60b3e09fccbb3233070",
+      "解除引用",
+      "Detach",
+      "Dissocier",
+      "Verknüpfung lösen",
+      "Scollega",
+      "Desvincular"
+    ],
+    [
+      "domain:project-source",
+      "/source_f094e7e07ede5fd5a8873320",
+      "已保存原文",
+      "Saved text",
+      "Texte enregistré",
+      "Gespeicherter Text",
+      "Testo salvato",
+      "Texto guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce4777781fc09fe80536bf62",
+      "拟保存内容",
+      "Proposed text",
+      "Texte proposé",
+      "Vorgeschlagener Text",
+      "Testo proposto",
+      "Texto propuesto"
     ]
   ]
 }
