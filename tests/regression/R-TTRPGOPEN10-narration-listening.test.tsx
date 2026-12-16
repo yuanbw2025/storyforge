@@ -97,21 +97,32 @@ it('changes fixed voice captions with the setting while retaining native sample,
   try {
     await changeLanguage('en')
     saveTtrpgNarratorVoiceV1('qwen.serena'); saveTtrpgNarrationRateV1(0.8)
-    const saved = localStorage.getItem('storyforge:ttrpg:narration-listening:v1')
     await act(async () => root.render(createElement(Settings)))
-    const voice = host.querySelectorAll('select')[1], audio = host.querySelector('audio')!, src = audio.src
+    const voice = host.querySelectorAll('select')[1]
     const options = () => [...voice.options].map(option => option.textContent)
     expect(options()).toEqual(['Calm, steady male voice · Uncle_Fu', 'Soft female voice · Serena', 'Basic Chinese narration · Melo'])
     await act(async () => { await changeLanguage('fr') })
     expect(options()).toEqual(['Voix masculine calme et posée · Uncle_Fu', 'Voix féminine douce · Serena', 'Voix de narration chinoise de base · Melo'])
-    for (const locale of ['fr', 'de', 'it', 'es', 'zh-CN', 'en'] as const) {
-      if (locale !== 'fr') await act(async () => { await changeLanguage(locale) })
-      expect(host.textContent).toContain(productProductionText(locale, 'narrationSampleLanguage'))
-      expect(voice.value).toBe('qwen.serena')
-      expect(host.querySelector('audio')).toBe(audio)
+    const sources = new Set<string>()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    for (const voiceId of ['qwen.serena', 'qwen.uncle_fu', 'melo.zh'] as const) {
+      await act(async () => { saveTtrpgNarratorVoiceV1(voiceId) })
+      const audio = host.querySelector('audio')!
+      const src = audio.src
+      const saved = localStorage.getItem('storyforge:ttrpg:narration-listening:v1')
+      sources.add(src)
+      for (const locale of ['fr', 'de', 'it', 'es', 'zh-CN', 'en'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        expect(host.textContent).toContain(productProductionText(locale, 'narrationSampleLanguage'))
+        expect(voice.value).toBe(voiceId)
+        expect(host.querySelector('audio')).toBe(audio)
+        expect(audio.src).toBe(src)
+        expect(audio.playbackRate).toBe(0.8)
+        expect(localStorage.getItem('storyforge:ttrpg:narration-listening:v1')).toBe(saved)
+      }
     }
-    expect(audio.src).toBe(src); expect(audio.playbackRate).toBe(0.8)
-    expect(localStorage.getItem('storyforge:ttrpg:narration-listening:v1')).toBe(saved)
+    expect(sources.size).toBe(3)
+    expect(play).not.toHaveBeenCalled()
   } finally {
     await act(async () => { await changeLanguage('zh-CN') })
     history.replaceState(null, '', originalUrl)

@@ -13,6 +13,38 @@ test('mixed reader files keep authored metadata and collect software actions', (
   assert.deepEqual(collectCodeText(file, code).records.map(r => r.text), ['复制'])
 })
 
+test('only local constants used exclusively as JSX classes are retained as styling', () => {
+  const source = `
+    import { transform } from './example';
+    const classOnly = 'layout flex grow';
+    const conditionalClass = 'active gap-2';
+    const shared = 'Display this label';
+    const labelForExport = 'Publish the label';
+    export { labelForExport as publicLabel };
+    export const outside = 'Provide this description';
+    const shorthand = 'An option description';
+    const record = { shorthand };
+    const nested = 'Return this message';
+    function prepare() { return transform(nested) }
+    const condition = 'Show this condition';
+    const view = <><p className={classOnly + (enabled ? conditionalClass : '')} />
+      <p className={shared} title={shared} />
+      <p className={labelForExport} />
+      <p className={outside} />
+      <p className={shorthand} />
+      <p className={nested} />
+      <p className={condition ? 'hidden' : 'inline'} />
+    </>;
+  `
+  const copy = collectCodeText('src/Card.tsx', source, { includeEnglish: true }).records.map(row => row.text)
+  assert.ok(!copy.includes('layout flex grow'))
+  assert.ok(!copy.includes('active gap-2'))
+  for (const value of ['Display this label','Publish the label','Provide this description',
+    'An option description','Return this message','Show this condition']) assert.ok(copy.includes(value), value)
+  const global = collectCodeText('src/Card.tsx', 'const cls = "Global class value"; const view = <p className={cls} />', { includeEnglish: true })
+  assert.ok(global.records.some(row => row.text === 'Global class value'))
+})
+
 test('sample stories, scripts, comics, video examples and their titles never enter translation', () => {
   const paths = ['showcase/short-novel/book/story.md', 'showcase/screenplay/work/script.fountain',
     'showcase/comic/work/1.png', 'showcase/motion-drama/work/seedance-execution-pack.md',
@@ -24,6 +56,41 @@ test('sample stories, scripts, comics, video examples and their titles never ent
   assert.equal(result.indexed.length, paths.length)
   for (const file of result.indexed) assert.equal(file.disposition, 'authored-work-retained', file.path)
   assert.equal(sourceDisposition('src/components/examples/ExampleLibrary.tsx', 'text-scanned'), 'project-source')
+})
+
+test('workflow dispatch choice values are retained without hiding labels and public messages', () => {
+  const workflow = '.github/workflows/clients.yml'
+  const issueForm = '.github/ISSUE_TEMPLATE/bug.yml'
+  const text = new Map([
+    [workflow, `name: Build client packages
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 发行渠道
+        type: choice
+        options: [Public Preview, Stable Release]
+jobs:
+  pack:
+    name: Package desktop
+    steps:
+      - name: 创建安装包
+        with:
+          message: 用户可见的发行说明
+`],
+    [issueForm, 'name: 提交问题\ndescription: 告诉我们发生了什么\n'],
+  ])
+  const report = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: [...text].map(([path, value]) => ({ path, area: 'engineering-documents', status: 'text-scanned', han: findHan(value) })),
+    readFile: path => text.get(path) })
+  const workflows = report.indexed.find(file => file.path === workflow)
+  const issue = report.indexed.find(file => file.path === issueForm)
+  assert.ok(workflows)
+  assert.ok(issue)
+  assert.equal(workflows.retainedTokens.filter(token => token.kind === 'workflow-dispatch-option-identity').length, 2)
+  assert.equal(workflows.retainedTokens.filter(token => token.kind === 'workflow-job-name-identity').length, 1)
+  assert.equal(workflows.occurrences.length, 4)
+  assert.equal(issue.occurrences.length, 2)
 })
 
 test('full and incremental scans exclude bundled games and keep shared tools in scope', () => {
