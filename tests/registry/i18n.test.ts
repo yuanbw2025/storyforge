@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { changeLanguage, getLang, initializeLanguage, setLang, t } from '../../src/i18n'
+import { changeLanguage, getLang, initializeLanguage, setLang, subscribeLanguage, subscribeTranslationIssues, t } from '../../src/i18n'
 import { SUPPORTED_LOCALES, type LangCode } from '../../src/i18n/catalog'
 import { createTranslator, translate, translateForDisplay, validateMessageCatalogs } from '../../src/i18n/core'
 import { CORE_CATALOGS } from '../../src/i18n/resources'
@@ -18,14 +18,25 @@ describe('six-language message contract', () => {
     expect(validateMessageCatalogs(CORE_CATALOGS, SUPPORTED_LOCALES)).toEqual([])
   })
 
-  it('synchronizes public languages across tabs without writing back or admitting an unknown locale', async () => {
+  it('synchronizes public languages across tabs without writing back or admitting an unknown locale', async ({ onTestFinished }) => {
     initializeLanguage()
     const persist = vi.spyOn(Storage.prototype, 'setItem')
-    window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'fr', storageArea: localStorage }))
-    await vi.waitFor(() => expect(getLang()).toBe('fr'))
+    const switchInOtherTab = (newValue: LangCode) => new Promise<LangCode>((resolve, reject) => {
+      const stopWatchingLanguage = subscribeLanguage(() => {
+        stopWatchingLanguage()
+        stopWatchingIssues()
+        resolve(getLang())
+      })
+      const stopWatchingIssues = subscribeTranslationIssues(reject)
+      onTestFinished(() => {
+        stopWatchingLanguage()
+        stopWatchingIssues()
+      })
+      window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue, storageArea: localStorage }))
+    })
+    await expect(switchInOtherTab('fr')).resolves.toBe('fr')
     expect(persist).not.toHaveBeenCalled()
-    window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'en', storageArea: localStorage }))
-    await vi.waitFor(() => expect(getLang()).toBe('en'))
+    await expect(switchInOtherTab('en')).resolves.toBe('en')
     window.dispatchEvent(new StorageEvent('storage', { key: 'sf_lang', newValue: 'xx', storageArea: localStorage }))
     await Promise.resolve()
     expect(getLang()).toBe('en')
