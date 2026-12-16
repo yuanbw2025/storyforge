@@ -94,7 +94,7 @@ it.each(SUPPORTED_LOCALES)('%s retains exact author braces, names, markup and Ha
   for (const original of originals) {
     const template = usePromptStore.getState().getActive(original.moduleKey, locale), output = text(template, values, locale)
     expect(output.split(author)).toHaveLength(original.variables.length + 1)
-    if (locale !== 'zh-CN') expect(output.replaceAll(author, '')).not.toMatch(/\p{Script=Han}/u)
+    if (locale !== 'zh-CN') expect(output.split(author).join('')).not.toMatch(/\p{Script=Han}/u)
   }
   expect(await db.promptTemplates.toArray()).toEqual(originals)
 })

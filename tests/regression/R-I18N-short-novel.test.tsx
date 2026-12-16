@@ -92,7 +92,7 @@ for (const locale of locales) describe(locale, () => {
     await produce('story-design', design)
     const plan = Array.from({ length: 3 }, (_, i) => ({ stableKey: `chapter-${i + 1}`, order: i, title: t('chapterNumber', { number: i + 1 }), purpose: t('purpose') + ' ' + (i + 1), viewpoint: t('chapterViewpoint'), openingPressure: t('openingPressure'), conflict: t('conflict'), turn: t('turn'), exitState: t('exitState'), targetWordCount: i === 2 ? 1666 : 1667 }))
     await produce('scene-plan', plan)
-    const planRequest = requests.at(-1)!.find(message => message.role === 'user')!.content
+    const planRequest = requests.slice(-1)[0]!.find(message => message.role === 'user')!.content
     expect(planRequest).toMatch(/"targetWordCount"\s*:\s*1666\b/)
     expect(planRequest).toContain('5000')
     expect(planRequest).toMatch(/\b3\b/)
