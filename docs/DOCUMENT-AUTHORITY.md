@@ -102,6 +102,17 @@
 - `docs/audits/TEXT-OPEN-WORLD-PR134-STAGE-SUMMARY-20261026.md`：L4 开放世界 PR134 阶段交接；记录已合并能力、真实预览通关、待办和恢复入口，不改变产品契约或代替真人/Release验收。
 
 - `docs/AI-FUNCTIONS-MANUAL.generated.md`：代码生成，不手改。
+
+以下参考译本由 `scripts/i18n/project-ai-manual.mjs` 从中文文档及翻译总表生成。对应中文原文决定文档范围。
+
+- `docs/AI-FUNCTIONS-MANUAL.generated.en.md`、`docs/AI-FUNCTIONS-MANUAL.generated.fr.md`、`docs/AI-FUNCTIONS-MANUAL.generated.de.md`、`docs/AI-FUNCTIONS-MANUAL.generated.it.md`、`docs/AI-FUNCTIONS-MANUAL.generated.es.md`
+- `docs/AI-FUNCTIONS-MANUAL.semantic.en.md`、`docs/AI-FUNCTIONS-MANUAL.semantic.fr.md`、`docs/AI-FUNCTIONS-MANUAL.semantic.de.md`、`docs/AI-FUNCTIONS-MANUAL.semantic.it.md`、`docs/AI-FUNCTIONS-MANUAL.semantic.es.md`
+- `docs/guides/CLIENT-DISTRIBUTION.en.md`、`docs/guides/CLIENT-DISTRIBUTION.fr.md`、`docs/guides/CLIENT-DISTRIBUTION.de.md`、`docs/guides/CLIENT-DISTRIBUTION.it.md`、`docs/guides/CLIENT-DISTRIBUTION.es.md`
+- `docs/roadmap/internationalization-ai-manual-manifest.json`
+- `docs/roadmap/internationalization-ai-semantic-guide-manifest.json`
+- `docs/roadmap/internationalization-client-distribution-guide-manifest.json`
+- `docs/roadmap/internationalization-map-study-media-manifest.json`
+
 国际化生成清单从现行源码、唯一翻译总表和实际读取器派生，只提供来源、语言与资源检查证据，不创造产品契约，也不代表全项目国际化、发布或用户验收完成。原文或总表修改后由对应生成器更新：
 
 - `docs/roadmap/internationalization-artifact-captions-manifest.json`
