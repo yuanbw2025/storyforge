@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { describeTaskLengthPlanV1 } from '../../../lib/ai/author-length-intent'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import {
@@ -124,7 +125,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         {approval.worldRules.affected.map(node => <li key={node.id}>{node.label}</li>)}
       </ul>}
       {approval.worldRules.before !== undefined && <div><p>{['draft', 'discard-draft'].includes(approval.worldRules.action)
-        ? (zh ? '未保存草稿' : 'Unsaved draft') : (zh ? '原内容' : 'Original content')}</p>
+        ? (zh ? '未保存草稿' : 'Unsaved draft') : (<SfProjectMessage id="/source_9f1e759cb8f453d184af2fe3" />)}</p>
         <pre className="whitespace-pre-wrap">{typeof approval.worldRules.before === 'string' ? approval.worldRules.before : JSON.stringify(approval.worldRules.before, null, 2)}</pre>
       </div>}
       {approval.worldRules.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
@@ -179,7 +180,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         <li key={chapter.id}>#{chapter.id} · {chapter.title}</li>)}</ul>}
       {approval.history.affected && <div><p>{zh ? '将随历史条目变更的原生记录' : 'Native records affected by this removal'} · {approval.history.affected.length}</p>
         <ul>{approval.history.affected.map(item => <li key={`${item.table}:${item.id}`}>
-          {item.action === 'delete' ? (zh ? '删除' : 'Delete') : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
+          {item.action === 'delete' ? (<SfProjectMessage id="/source_8b419ccfd7946b7829bd38fb" />) : (zh ? '断开引用' : 'Detach')} · {item.table} #{item.id} · {item.title}
         </li>)}</ul>
       </div>}
     </div>}
@@ -330,7 +331,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
       <div><p>{zh ? '修订理由' : 'Reason for repair'}</p><p className="whitespace-pre-wrap">{approval.impactPatch.reason}</p></div>
     </div>}
     {approval.consistencyAudit && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p className="font-medium">{approval.consistencyAudit.title} · {approval.consistencyAudit.mode === 'fast' ? 'Fast Guard' : 'Deep Audit'}</p>
+      <p className="font-medium">{approval.consistencyAudit.title} · {approval.consistencyAudit.mode === 'fast' ? <SfProjectMessage id="/source_9b634da641b1665c7dd2ac6a" /> : <SfProjectMessage id="/source_19cccd4c9029ff2536f85ccb" />}</p>
       {approval.consistencyAudit.worldGroup && <p>{approval.consistencyAudit.worldGroup}</p>}
       {approval.consistencyAudit.runId && <p>{zh ? '原运行' : 'Original run'} · #{approval.consistencyAudit.runId}</p>}
       {approval.consistencyAudit.contentHash && <p><code>{approval.consistencyAudit.contentHash}</code></p>}
@@ -422,7 +423,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
           <p className="whitespace-pre-wrap">{row.text}</p>
         </li>)}</ul>
       </> : <ul>
-        {approval.chapterMemory.hasSummary && <li>{zh ? '章节摘要' : 'Chapter summary'}</li>}
+        {approval.chapterMemory.hasSummary && <li>{<SfProjectMessage id="/source_066f1913c79332aca64a4f0d" />}</li>}
         {approval.chapterMemory.hasHandoff && <li>{zh ? '连续性交接记忆' : 'Continuity handoff'}</li>}
         {approval.chapterMemory.hasReconciliation && <li>{zh ? '计划正文对账' : 'Plan-to-manuscript reconciliation'}</li>}
       </ul>}
@@ -516,7 +517,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         {approval.prose.downstream.estimate && <p>
           {zh ? '预计正文后处理的模型调用次数' : 'Estimated after-chapter model calls'} · {approval.prose.downstream.estimate.modelCalls}
           {' · '}{zh ? '费用上限估算' : 'Estimated cost ceiling'} · {approval.prose.downstream.estimate.costUsd
-            ? `$${approval.prose.downstream.estimate.costUsd.max.toFixed(4)}` : (zh ? '未知' : 'Unknown')}
+            ? `$${approval.prose.downstream.estimate.costUsd.max.toFixed(4)}` : (<SfProjectMessage id="/source_f1632d9b47563ba85c183880" />)}
         </p>}
         {approval.prose.downstream.reason && <p>{approval.prose.downstream.reason}</p>}
         {approval.prose.action === 'adopt' && approval.prose.downstream.policy === 'auto-with-budget' && !approval.prose.downstream.reason

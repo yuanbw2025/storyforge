@@ -1,0 +1,144 @@
+{
+  "schema": "storyforge.i18n.android-machine-contracts.v1",
+  "files": [
+    {
+      "path": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "sha256": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "reason": "Android locale alias and the registered client-message parameter and escape syntax.",
+      "values": [
+        {
+          "source": "\"[A-Za-z][A-Za-z0-9_]*\"",
+          "count": 1
+        },
+        {
+          "source": "\"zh\"",
+          "count": 1
+        },
+        {
+          "source": "\"{{\"",
+          "count": 1
+        },
+        {
+          "source": "\"}}\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/com/storyforge/client/ClientUpdatePlugin.java",
+      "sha256": "9f05d95794251766c93e8283544c3f1366d9aece1ccc593c269b6e85d432e695",
+      "reason": "Wire values for update-state transitions, release-tag parsing, preview configuration and integrity checksum validation.",
+      "values": [
+        {
+          "source": "\"1\"",
+          "count": 1
+        },
+        {
+          "source": "\"v\"",
+          "count": 1
+        },
+        {
+          "source": "\"sha256:[a-f0-9]{64}\"",
+          "count": 1
+        },
+        {
+          "source": "\"available\"",
+          "count": 2
+        },
+        {
+          "source": "\"downloaded\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "sha256": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "reason": "Stable release version syntax and the allowed HTTPS release asset origins and path.",
+      "values": [
+        {
+          "source": "\"(0|[1-9][0-9]{0,2})\\\\.(0|[1-9][0-9]{0,2})\\\\.(0|[1-9][0-9]{0,2})\"",
+          "count": 1
+        },
+        {
+          "source": "\"\\\\.\"",
+          "count": 1
+        },
+        {
+          "source": "\"https\"",
+          "count": 1
+        },
+        {
+          "source": "\"github.com\"",
+          "count": 1
+        },
+        {
+          "source": "\"/yuanbw2025/storyforge/releases/download/\"",
+          "count": 1
+        },
+        {
+          "source": "\"release-assets.githubusercontent.com\"",
+          "count": 1
+        },
+        {
+          "source": "\"objects.githubusercontent.com\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/com/storyforge/client/StoryForgeFilesPlugin.java",
+      "sha256": "a94afd8a5adea676f9f9fd8f85047c3db5bf0e6bd93e0b2a1eea5e643cc9bfc2",
+      "reason": "Path separator sanitization and its safe replacement in the Android export filename.",
+      "values": [
+        {
+          "source": "\"[/\\\\\\\\]\"",
+          "count": 1
+        },
+        {
+          "source": "\"_\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "android/app/src/main/java/com/storyforge/client/StoryForgeHttpPlugin.java",
+      "sha256": "2ecc34f32d7e661e3a9dd10c588f998418c91983ce7f5fd236c48fbe2d3487dc",
+      "reason": "Transport method, HTTPS scheme, disallowed header field names and request ID and checksum syntax.",
+      "values": [
+        {
+          "source": "\"[a-f0-9-]{36}\"",
+          "count": 2
+        },
+        {
+          "source": "\"[a-f0-9]{64}\"",
+          "count": 1
+        },
+        {
+          "source": "\"POST\"",
+          "count": 1
+        },
+        {
+          "source": "\"https\"",
+          "count": 3
+        },
+        {
+          "source": "\"host\"",
+          "count": 2
+        },
+        {
+          "source": "\"cookie\"",
+          "count": 2
+        },
+        {
+          "source": "\"content-length\"",
+          "count": 2
+        },
+        {
+          "source": "\"set-cookie\"",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}
