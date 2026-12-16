@@ -198,7 +198,7 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
     const ts = now()
     const scope = await resolveScopeLike(options?.scope ? { ...options.scope } : input.projectId)
     if (scope.projectId !== input.projectId) throw new Error('分类保存目标与工作区作用域不一致。')
-    if (codexCategoryFormatIssueV1(input)) throw new Error('专属字段格式异常，请检查字段名称、类型及选项。')
+    if (codexCategoryFormatIssueV1(input)) throw new SfProjectCopyError("/source_48f3fc1aabc93026263396a9", '专属字段格式异常，请检查字段名称、类型及选项。')
     const created = await db.transaction('rw', scopeTransactionTables(db.codexCategories, ...(authority ? [db.snapshots] : [])), async transaction => {
       await resolveScopeLike(scope)
       if (authority) await Dexie.Promise.resolve(authority.assertCurrent(transaction))
