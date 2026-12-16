@@ -12,18 +12,42 @@ import { LOCALES } from './translation-table.mjs'
 export const CHAT_AUDIENCE_TOKEN = '__SF_I18N_AUDIENCE_29843__'
 export const CHAT_WIRE_TOKEN = '__SF_I18N_WIRE_29748__'
 export const CHAT_CONSOLIDATED_VERSIONS = ['68', '69', '70', '71', '72'].map(v => 'chat-narrative-action-v' + v)
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
+/** @typedef {'audience' | 'wire' | 'disclosureChecklist' | null} InstructionParameter */
+/** @typedef {{key: string; parameter: InstructionParameter}} InstructionEntry */
+/** @typedef {{path: string; key: string; reference: [string, string]; policyHash: string;
+ * origin: {start: number; end: number; textHash: string}}} InstructionOrigin */
+/** @typedef {ReturnType<typeof chatInstructionViews> extends Generator<infer View> ? View : never} PolicyView */
+/** @typedef {{
+ * CHAT_REVIEW_DISCLOSURE_TOKEN: string;
+ * chatRuntimeConsolidatedActionPromptV1: (view: PolicyView, audience: string[], wire: string, version: string) => string;
+ * chatActionPromptFeaturesV1: (view: PolicyView) => Record<string, boolean | number | string>;
+ * chatActionChoiceInstructionPartsV1: (version: string) => readonly string[];
+ * chatActionChoiceExampleV1: (version: string) => {directions: {action: string; changes: string; evidenceFactKeys: string[]}[]; decisionSummary: string};
+ * chatActionChoiceProposalInstructionPartsV1: (choice: {directions: {id: string; kind: string}[]; selectedId: string}, version: string) => readonly string[];
+ * chatRuntimeReviewInstructionPartsV1: (request: {candidate: {kind: string} & Record<string, unknown>; promptVersion: string; roleContext?: PolicyView; disclosureChecklist?: string}) => readonly string[];
+ * runtimeInstructionPartsV1: (request: {skillId: string; producerVersion: string; roleContext: PolicyView; audience: string[]; wireExample: string}) => readonly string[];
+ * }} PolicyFactories */
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
 const defaultRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const outputFile = 'src/i18n/chat-action-instructions.generated.ts'
 const manifestFile = 'docs/roadmap/internationalization-chat-action-instructions.json'
 
+/** @param {string} root */
 function currentChatInstructionVersions(root) {
   const file = 'src/lib/agent/skill-registry.ts', source = fs.readFileSync(path.join(root, file), 'utf8')
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true), versions = {}
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
+  /** @type {Record<string, string>} */
+  const versions = {}
   const ids = ['character.chat-narrative-action', 'character.chat-narrative-action-review', 'character.chat-narrative-options-review', 'character.chat-situation-review', 'character.interaction-reply', 'character.chat-action-revision', 'character.chat-narrative-options', 'character.chat-situation-construction', 'character.ai-town-reply', 'prose.interaction-scene-director', 'character.interaction-memory-curator']
+  /** @param {ts.Node} node */
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
-      const value = name => node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText(tree) === name)?.initializer
+      const properties = node.properties.filter(ts.isPropertyAssignment)
+      /** @param {string} name */
+      const value = name => properties.find(p => p.name.getText(tree) === name)?.initializer
       const id = value('id'), version = value('promptVersion')
       if (id && ts.isStringLiteral(id) && ids.includes(id.text)) {
         if (!version || !ts.isStringLiteral(version) || versions[id.text]) throw Error('I18N_CHAT_SKILL_VERSION_AMBIGUOUS')
@@ -42,6 +66,7 @@ export function* chatInstructionViews({exhaustive = false} = {}) {
   const masks = exhaustive ? Array.from({length: 1024}, (_, i) => i) : [0, 1023, ...Array.from({ length: 10 }, (_, i) => 1 << i),
     ...Array.from({ length: 10 }, (_, i) => 1023 ^ (1 << i)), 927]
   for (const mask of masks) for (const count of [0, 1, 2]) for (const kind of ['player-response', 'continue', 'return']) for (const edit of [null, 'single', 'option']) {
+    /** @param {number} i */
     const bit = i => Boolean(mask & (1 << i))
     yield { participantKey: 'actor', relationships: bit(0) ? [{ toParticipantKey: 'player' }] : [], chatNarrative: {
       goals: Array.from({ length: count }, (_, i) => ({ goalKey: 'goal' + i, status: 'active' })),
@@ -53,8 +78,10 @@ export function* chatInstructionViews({exhaustive = false} = {}) {
   }
 }
 
+/** @param {string} root @param {TranslationTable} table @param {{collectMissing?: boolean}} [options] */
 export async function projectChatActionInstructions(root, table, {collectMissing = false} = {}) {
   const currentSkills = currentChatInstructionVersions(root)
+  /** @param {string} id @param {string} prefix */
   const versionNumber = (id, prefix) => {
     const version = currentSkills.versions[id]
     if (!version.startsWith(prefix) || !/^\d+$/.test(version.slice(prefix.length))) throw Error('I18N_CHAT_SKILL_VERSION_INVALID')
@@ -62,14 +89,22 @@ export async function projectChatActionInstructions(root, table, {collectMissing
   }
   const entry = 'src/lib/character-interaction/action-instructions.ts'
   const compiled = await build({ absWorkingDir: root, stdin: {contents: `export * from './src/lib/character-interaction/action-instructions.ts'; export {chatActionPromptFeaturesV1} from './src/lib/character-interaction/narrative-action-prompt.ts'; export {chatActionChoiceInstructionPartsV1, chatActionChoiceExampleV1, chatActionChoiceProposalInstructionPartsV1} from './src/lib/character-interaction/action-choice-contract.ts'; export {chatRuntimeReviewInstructionPartsV1, CHAT_REVIEW_DISCLOSURE_TOKEN} from './src/lib/character-interaction/review-instructions.ts'; export {runtimeInstructionPartsV1} from './src/lib/character-interaction/runtime-instructions.ts'`, resolveDir: root, sourcefile: 'storyforge-i18n-chat-entry.mjs'}, bundle: true, platform: 'node', format: 'esm', write: false, metafile: true, logLevel: 'silent' })
+  /** @type {PolicyFactories} */
   const factory = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].contents).toString('base64'))
-  const resources = projectResourceRows(table), byKey = new Map(resources.map(row => [row.key, row])), byText = new Map()
+  const resources = projectResourceRows(table), byKey = new Map(resources.map(row => [row.key, row]))
+  /** @type {Map<string, ProjectResourceRow>} */
+  const byText = new Map()
   for (const row of resources) {
     const slots = Object.fromEntries(messageParameters(row.source).map(p => [p, '{' + p + '}']))
     const text = formatMessage('zh-CN', row.key, row.source, slots)
     if (!byText.has(text)) byText.set(text, row)
   }
-  const paragraphs = new Map(), missing = new Map(), seenParts = new Set()
+  /** @type {Map<string, InstructionEntry>} */
+  const paragraphs = new Map()
+  /** @type {Map<string, InstructionEntry & {source: string; original: string}>} */
+  const missing = new Map()
+  const seenParts = new Set()
+  /** @param {string} line */
   function addPart(line) {
     if (!line.trim() || seenParts.has(line)) return
     seenParts.add(line)
@@ -80,15 +115,17 @@ export async function projectChatActionInstructions(root, table, {collectMissing
     const encoded = parameter ? text.split('{p0}').map(s => s.replaceAll('{', '{{').replaceAll('}', '}}')).join('{p0}')
       : text.replaceAll('{', '{{').replaceAll('}', '}}')
     const row = byKey.get('/source_' + sha(encoded).slice(0, 24)) ?? byText.get(text)
-    if (!row || row.row.slice(2).some(cell => typeof cell !== 'string' || !cell.trim())) {
+    const cells = row?.row.slice(2)
+    if (!row || !cells || !cells.every(cell => typeof cell === 'string' && cell.trim().length > 0)) {
       if (!collectMissing) throw Error('I18N_CHAT_INSTRUCTION_MISSING: ' + sha(encoded))
       missing.set(sourceHash, {key: row?.key ?? '/source_' + sha(encoded).slice(0, 24), source: encoded, original: line, parameter})
       return
     }
     const expected = parameter ? ['p0'] : []
     for (const [i, locale] of LOCALES.entries()) {
-      if (JSON.stringify(messageParameters(row.row[i + 2])) !== JSON.stringify(expected)) throw Error('I18N_CHAT_INSTRUCTION_PARAMETERS')
-      const value = formatMessage(locale, row.key, row.row[i + 2], parameter ? { p0: '' } : {})
+      const cell = cells[i]
+      if (typeof cell !== 'string' || JSON.stringify(messageParameters(cell)) !== JSON.stringify(expected)) throw Error('I18N_CHAT_INSTRUCTION_PARAMETERS')
+      const value = formatMessage(locale, row.key, cell, parameter ? { p0: '' } : {})
       if (locale !== 'zh-CN' && /\p{Script=Han}/u.test(value)) throw Error('I18N_CHAT_INSTRUCTION_HAN')
     }
     paragraphs.set(sourceHash, { key: row.key, parameter })
@@ -132,7 +169,11 @@ export async function projectChatActionInstructions(root, table, {collectMissing
     {...allFields, kind: 'complete', goalStatus: 'fulfilled'}]
   // Enumerate the finite policy booleans once, then retain one native view
   // per reachable feature vector. No author values or business calls.
-  const selectedViews = new Set(), featureVectors = new Set(), reviewViews = new Set(), reviewEdges = new Set()
+  /** @type {Set<PolicyView>} */
+  const selectedViews = new Set()
+  /** @type {Set<PolicyView>} */
+  const reviewViews = new Set()
+  const featureVectors = new Set(), reviewEdges = new Set()
   for (const view of chatInstructionViews({exhaustive: true})) {
     const features = factory.chatActionPromptFeaturesV1(view), vector = JSON.stringify(features)
     for (const [name, value] of Object.entries(features)) {
@@ -159,7 +200,9 @@ export async function projectChatActionInstructions(root, table, {collectMissing
     for (const part of factory.chatRuntimeReviewInstructionPartsV1({candidate: {kind: 'chat-control-handoff-candidate', handoff: {version}}, promptVersion})) addPart(part)
   }
   const runtimeSkills = ['character.interaction-reply', 'character.chat-action-revision', 'character.chat-narrative-options', 'character.chat-situation-construction', 'character.ai-town-reply', 'prose.interaction-scene-director', 'character.interaction-memory-curator', 'character.chat-narrative-action']
-  const runtimeVersions = {}, runtimeSeen = new Set()
+  /** @type {Record<string, string[]>} */
+  const runtimeVersions = {}
+  const runtimeSeen = new Set()
   let runtimeScenarios = 0
   for (const skillId of runtimeSkills) {
     const current = currentSkills.versions[skillId], number = Number(current.match(/\d+$/)?.[0])
@@ -192,15 +235,18 @@ export async function projectChatActionInstructions(root, table, {collectMissing
     .map(file => ({ path: file, sha256: sha(fs.readFileSync(path.join(root, file))) }))
   // Exact canonical literals already emitted by the checked policy factories.
   // Partial fragments, author parameters and unrelated diagnostics stay open.
+  /** @type {InstructionOrigin[]} */
   const origins = []
   for (const dependency of dependencies.filter(source => source.path.startsWith('src/lib/character-interaction/') && source.path.endsWith('.ts'))) {
     const source = fs.readFileSync(path.join(root, dependency.path), 'utf8')
     const tree = ts.createSourceFile(dependency.path, source, ts.ScriptTarget.Latest, true)
+    /** @param {ts.Node} node */
     function visit(node) {
       if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && /\p{Script=Han}/u.test(node.text)) {
         const policyHash = messageCatalogSourceHash(node.text), entry = paragraphs.get(policyHash)
         if (entry && entry.parameter === null) {
           const resource = byKey.get(entry.key)
+          if (!resource) throw Error('I18N_CHAT_INSTRUCTION_RESOURCE_MISSING')
           origins.push({ path: dependency.path, key: entry.key,
             reference: resource.reference ?? ['domain:project-source', entry.key], policyHash,
             origin: { start: node.getStart(tree), end: node.end, textHash: sha(node.text) } })
@@ -225,6 +271,7 @@ async function main() {
   if (!['--write', '--check'].includes(mode)) throw Error('Use --write or --check')
   const table = JSON.parse(fs.readFileSync(path.join(defaultRoot, 'i18n/translations.json'), 'utf8'))
   const result = await projectChatActionInstructions(defaultRoot, table), differences = []
+  if (!result.files || !result.manifest) throw Error('I18N_CHAT_INSTRUCTIONS_MISSING')
   for (const [file, expected] of Object.entries(result.files)) {
     const absolute = path.join(defaultRoot, file)
     if (!fs.existsSync(absolute) || fs.readFileSync(absolute, 'utf8') !== expected) {
