@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { prepareScreenplayGenerationLocaleV1, screenplayGenerationTextV1, screenplayRoleLabelV1 } from '../../i18n/screenplay-generation'
 import { LocalizedDomainError } from '../../i18n/domain-error'
@@ -649,7 +650,7 @@ export async function readScreenplayProfessionalRunV1(scope: WorkspaceScope, run
   const value = await latest(scope, runId)
   const { candidate } = value
   if (candidate.projectId !== scope.projectId || candidate.worldId !== scope.worldId || candidate.workId !== scope.workId) {
-    throw new Error('[screenplay-run] 候选越过当前 Work')
+    throw new SfProjectCopyError("/source_5c4f972392426ab413363239", '[screenplay-run] 候选越过当前 Work')
   }
   return { snapshot, ...value }
 }

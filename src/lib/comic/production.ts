@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
@@ -358,8 +359,8 @@ export async function adoptComicImageRequestV1(input: { locale?: LangCode; scope
 export async function adoptComicRepairRequestV1(input: { locale?: LangCode; scope: WorkspaceScope; expectedAdaptationRevision: number; candidate: ComicRepairRequestCandidateV1 } & ComicFormalCommitV1): Promise<ComicPanel> {
   assertComicRepairRequestCandidateV1(input.candidate)
   const { root } = await requireRoot(input.scope, input.expectedAdaptationRevision); const issues = await db.comicReviewIssues.where('[adaptationProjectId+manifestVersion]').equals([root.id, root.activeSourceManifestVersion]).toArray()
-  if (input.candidate.issueKeys.some(key => !issues.some(issue => issue.stableKey === key && issue.status === 'open' && issue.panelKey === input.candidate.panelKey))) throw new Error('[comic-production] 修复请求包含不存在、非开放或跨格问题')
-  if (input.candidate.repairMode !== 'full-regenerate') throw new Error('[comic-production] 当前图片 provider 未登记 image edit/inpainting；只能显式降级为 full-regenerate')
+  if (input.candidate.issueKeys.some(key => !issues.some(issue => issue.stableKey === key && issue.status === 'open' && issue.panelKey === input.candidate.panelKey))) throw new SfProjectCopyError("/source_a15f0249263965f5136e7c78", '[comic-production] 修复请求包含不存在、非开放或跨格问题')
+  if (input.candidate.repairMode !== 'full-regenerate') throw new SfProjectCopyError("/source_6f86607b5c9edafd7fb9958b", '[comic-production] 当前图片 provider 未登记 image edit/inpainting；只能显式降级为 full-regenerate')
   const { panelKey, expectedPanelRevision, visualPrompt, negativePrompt, referenceSubjectKeys, protectedAreas } = input.candidate
   return applyImageRequest(input.scope, input.expectedAdaptationRevision,
     { panelKey, expectedPanelRevision, visualPrompt, negativePrompt, referenceSubjectKeys, protectedAreas }, input)
