@@ -15,6 +15,8 @@
   "title": "Inicia sesión y empieza a escribir",
   "intro": "Usa tu cuenta existente de la comunidad. Al verificar una dirección de correo nueva se crea una cuenta. La aplicación sigue siendo gratuita.",
   "email": "Correo electrónico",
+  "invalidEmail": "Revisa tu correo antes de solicitar un código.",
+  "domainTypo": "¿Querías escribir @{domain}? Corrige el dominio antes de enviar.",
   "sendCode": "Enviar código",
   "resendWait": "Volver a enviar en {seconds} s",
   "codeLabel": "Código del correo electrónico",

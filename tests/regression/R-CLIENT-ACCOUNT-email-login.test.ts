@@ -90,3 +90,10 @@ it('uses the server email window and caps invalid durations', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ accepted: true, cooldownSeconds: 60, expiresInSeconds: 86400 }))))
   expect(await sendClientCode(session.email, clientLoginNonce())).toEqual({ cooldownSeconds: 60, expiresInSeconds: 86400 })
 })
+
+it('reports a rejected email address separately from a rejected OTP', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 400 })))
+  try {
+    await expect(sendClientCode('name@example.test', clientLoginNonce())).rejects.toMatchObject({ kind: 'email' })
+  } finally { vi.unstubAllGlobals() }
+})
