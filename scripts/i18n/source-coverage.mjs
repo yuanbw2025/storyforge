@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {messageParameters} from '../../src/i18n/message-contract.mjs'
 import {PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
+import {MAP_STUDY_MANIFEST, MAP_STUDY_MEDIA_CLASSIFICATION} from './project-map-study-media.mjs'
 
 /** @typedef {Pick<import('./translation-table.mjs').TranslationTable, 'rows'>} CoverageTable */
 /** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
@@ -154,11 +155,15 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
         rules.push({file:file.path,start:token.start,end:token.end,kind:token.kind})
       }
     }
-    if (file.mediaReview?.classification === 'public-media-complete-locale-editions') {
-      const proof=file.mediaReview.publicEdition
-      if (!proof || proof.manifest!==PUBLIC_MEDIA_MANIFEST || !isHash(proof.manifestHash)
+    const mediaClassification = file.mediaReview?.classification
+    if (mediaClassification === 'public-media-complete-locale-editions' || mediaClassification === MAP_STUDY_MEDIA_CLASSIFICATION) {
+      const proof=file.mediaReview?.publicEdition
+      const mapStudy = mediaClassification === MAP_STUDY_MEDIA_CLASSIFICATION
+      const manifest = mapStudy ? MAP_STUDY_MANIFEST : PUBLIC_MEDIA_MANIFEST
+      if (!proof || proof.manifest!==manifest || !isHash(proof.manifestHash)
         || evidence.get(proof.manifest)!==proof.manifestHash || !isHash(proof.assetHash)
-        || proof.assetHash!==file.sha256 || !['source','edition'].includes(proof.role)) {
+        || proof.assetHash!==file.sha256 || !['source','edition'].includes(proof.role)
+        || mapStudy && proof.role!=='source') {
         errors.push('public-media-projection-not-witnessed:'+file.path)
         media.push(file.path)
       }

@@ -5,6 +5,7 @@ import {inspectSourceCoverage,validateSnapshotScope} from './source-coverage.mjs
 import {projectResourceRows} from './registered-project-copy.mjs'
 import {LOCALES,catalogsFromTable,tableCheckFailed} from './translation-table.mjs'
 import {PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
+import {MAP_STUDY_MANIFEST, MAP_STUDY_MEDIA_CLASSIFICATION} from './project-map-study-media.mjs'
 
 /** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
 /** @typedef {import('./source-coverage.mjs').CoverageOccurrence} CoverageOccurrence */
@@ -87,6 +88,26 @@ test('published media requires an independently checked manifest and the invento
   assert.ok(inspectSourceCoverage(input).complete)
   file.sha256='0'.repeat(64)
   assert.deepEqual(inspectSourceCoverage(input).errors,['public-media-projection-not-witnessed:'+file.path])
+})
+
+test('atlas research captions require their own checked manifest, inventoried source hash and source role',()=>{
+  const input=fixture()
+  /** @type {NonNullable<TestFile['mediaReview']>} */
+  const mediaReview={classification:MAP_STUDY_MEDIA_CLASSIFICATION,
+    publicEdition:{manifest:MAP_STUDY_MANIFEST,manifestHash:hash,assetHash:hash,role:'source'}}
+  const file={path:'examples/world-map-atlas/comparison/map.jpg',sha256:hash,
+    disposition:'binary-archive-or-media-review',occurrences:[],mediaReview}
+  input.files.push(file)
+  input.evidence=new Map([[PUBLIC_MEDIA_MANIFEST,hash]])
+  assert.equal(inspectSourceCoverage(input).summary.mediaPending,1)
+  input.evidence=new Map([[MAP_STUDY_MANIFEST,hash]])
+  assert.ok(inspectSourceCoverage(input).complete)
+  assert.ok(mediaReview.publicEdition)
+  mediaReview.publicEdition.role='edition'
+  assert.equal(inspectSourceCoverage(input).summary.mediaPending,1)
+  mediaReview.publicEdition.role='source'
+  file.sha256='0'.repeat(64)
+  assert.equal(inspectSourceCoverage(input).summary.mediaPending,1)
 })
 
 test('stale scope, unknown bindings, missing slots and missing table references fail closed',()=>{
