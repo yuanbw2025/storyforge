@@ -8,9 +8,11 @@ export const PUBLIC_MEDIA_LOCALES = ['en','fr','de','it','es']
 export const PUBLIC_MEDIA_NAMES = ['home-current','longform-create-current','longform-outline-current','data-current','ttrpg-current']
 export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget', "ttrpg-library", "ttrpg-world-selection", "ttrpg-vision", "ttrpg-rules", "ttrpg-seats", "ttrpg-plan-confirmation", "shared-world-release"]
 export const PUBLIC_SETTINGS_MEDIA_NAMES = ['qwen-retirement-plan']
+const MCP_AUTHORIZATION_MEDIA = 'mcp-authorization'
+const MCP_AUTHORIZATION_SOURCES = ['/images/tutorials/mcp/authorization.png', '/images/tutorials/mcp/authorization-en.png']
 
 /** @typedef {{path: string, sha256: string}} FileProof */
-/** @typedef {{id: string, sources: FileProof[], editions: Record<string, FileProof>, captureProof?: FileProof}} MediaAsset */
+/** @typedef {{id: string, sources: FileProof[], editions: Record<string, FileProof & {height?: number}>, captureProof?: FileProof}} MediaAsset */
 /** @typedef {{schema: string, locales: string[], captureProof: FileProof, assets: MediaAsset[]}} PublicMediaManifest */
 
 /** @param {string} name */
@@ -23,11 +25,10 @@ function tutorialMediaSource(name) {
  * external media, unknown assets and executable examples retain their URLs.
  * @param {string} href @param {string} locale */
 export function localizePublicDocumentMedia(href, locale) {
-  // The MCP window currently has two editions. Match its English fallback until the other locales land.
-  const mcp = typeof href === 'string' && href.match(/^\/images\/tutorials\/mcp\/authorization\.png([?#].*)?$/)
+  const mcp = typeof href === 'string' && href.match(/^\/images\/tutorials\/mcp\/authorization(?:-en)?\.png([?#].*)?$/)
   if (mcp && locale !== 'zh-CN') {
     if (!PUBLIC_MEDIA_LOCALES.includes(locale)) throw Error('I18N_PUBLIC_MEDIA_LOCALE_INVALID')
-    return '/images/tutorials/mcp/authorization-en.png' + (mcp[1] ?? '')
+    return '/images/tutorials/' + locale + '/mcp/authorization.png' + (mcp[1] ?? '')
   }
   const tutorialMatch = typeof href === 'string' && href.match(/^\/images\/tutorials\/(interactive|settings)\/([a-z-]+)\.(webp|png)([?#].*)?$/)
   const tutorial = tutorialMatch ? tutorialMediaSource(tutorialMatch[2]) : undefined
@@ -48,7 +49,9 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
   /** @type {() => never} */
   const fail = () => { throw Error('I18N_PUBLIC_MEDIA_MANIFEST_INVALID') }
   if (manifest.schema !== 'storyforge.i18n.public-document-media.v1' || JSON.stringify(manifest.locales) !== JSON.stringify(PUBLIC_MEDIA_LOCALES)
-    || !Array.isArray(manifest.assets) || JSON.stringify(manifest.assets.map(a => a.id)) !== JSON.stringify([...PUBLIC_MEDIA_NAMES, ...PUBLIC_TUTORIAL_MEDIA_NAMES, ...PUBLIC_SETTINGS_MEDIA_NAMES])) fail()
+    || !Array.isArray(manifest.assets) || JSON.stringify(manifest.assets.map(a => a.id)) !== JSON.stringify([
+      ...PUBLIC_MEDIA_NAMES, ...PUBLIC_TUTORIAL_MEDIA_NAMES, ...PUBLIC_SETTINGS_MEDIA_NAMES, MCP_AUTHORIZATION_MEDIA,
+    ])) fail()
   /** @param {FileProof | undefined} row */
   const file = row => {
     if (!row || typeof row.path !== 'string' || path.isAbsolute(row.path) || row.path.split('/').includes('..') || !/^[a-f0-9]{64}$/.test(row.sha256 ?? '')) fail()
@@ -62,19 +65,39 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
   let sources = 0, editions = 0, bytes = 0
   for (const asset of manifest.assets) {
     const tutorial = tutorialMediaSource(asset.id)
-    const canonical = tutorial ? ['website-docs/public/images/tutorials/' + tutorial.directory + '/' + asset.id + '.' + tutorial.extension]
+    const mcp = asset.id === MCP_AUTHORIZATION_MEDIA
+    const canonical = mcp ? MCP_AUTHORIZATION_SOURCES.map(url => 'website-docs/public' + url)
+      : tutorial ? ['website-docs/public/images/tutorials/' + tutorial.directory + '/' + asset.id + '.' + tutorial.extension]
       : ['docs/assets/readme/' + asset.id + '.png', ...(asset.id === 'ttrpg-current' ? [] : ['website-docs/public/assets/current/' + asset.id + '.png'])]
     if (tutorial) file(asset.captureProof)
+    /** @type {Map<string, {locale: string; sha256: string; width: number; height: number}>} */
+    const capturedSizes = new Map()
+    if (mcp) {
+      const { localeReadback } = JSON.parse(file(asset.captureProof).toString('utf8'))
+      if (!Array.isArray(localeReadback) || localeReadback.length !== PUBLIC_MEDIA_LOCALES.length + 1) fail()
+      for (const capture of localeReadback) {
+        if (!capture || typeof capture.locale !== 'string' || capturedSizes.has(capture.locale)) fail()
+        capturedSizes.set(capture.locale, capture)
+      }
+      if (!capturedSizes.has('zh-CN')) fail()
+    }
     if (!Array.isArray(asset.sources) || JSON.stringify(asset.sources.map(s => s.path)) !== JSON.stringify(canonical)
       || JSON.stringify(Object.keys(asset.editions ?? {})) !== JSON.stringify(PUBLIC_MEDIA_LOCALES)) fail()
     for (const source of asset.sources) { file(source); sources++ }
     for (const locale of PUBLIC_MEDIA_LOCALES) {
       const row = asset.editions[locale]
-      const expected = tutorial ? 'website-docs/public/images/tutorials/' + locale + '/' + tutorial.directory + '/' + asset.id + '.png'
+      const expected = mcp ? 'website-docs/public/images/tutorials/' + locale + '/mcp/authorization.png'
+        : tutorial ? 'website-docs/public/images/tutorials/' + locale + '/' + tutorial.directory + '/' + asset.id + '.png'
         : 'website-docs/public/assets/current/' + locale + '/' + asset.id + '.png'
-      if (row.path !== expected) fail()
+      if (row?.path !== expected) fail()
       const image = file(row)
-      if (image.subarray(0,8).toString('hex') !== '89504e470d0a1a0a' || image.readUInt32BE(16) !== 1440 || image.readUInt32BE(20) !== 1000) fail()
+      const capture = capturedSizes.get(locale)
+      const width = mcp ? 1192 : 1440
+      const height = mcp ? row.height : 1000
+      if (mcp && (!capture || capture.width !== width || capture.height !== height || capture.sha256 !== row.sha256)) fail()
+      if (height === undefined || !Number.isSafeInteger(height) || height <= 0 || image.length < 24
+        || image.subarray(0,8).toString('hex') !== '89504e470d0a1a0a'
+        || image.readUInt32BE(16) !== width || image.readUInt32BE(20) !== height) fail()
       editions++; bytes += image.length
     }
   }

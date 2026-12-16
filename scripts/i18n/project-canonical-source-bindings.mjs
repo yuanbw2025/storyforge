@@ -12,10 +12,33 @@ import { REGISTRY_FIELD_CAPTION_CONSUMERS } from './project-registry-field-capti
 import { NATIVE_NAVIGATION_CONSUMERS, NATIVE_NAVIGATION_SOURCES, NATIVE_NAVIGATION_RUNTIME, NATIVE_NAVIGATION_MANIFEST, nativeNavigationReader } from './project-native-navigation.mjs'
 
 const locales=['zh-CN','en','fr','de','it','es']
+/** @typedef {{path: string; sha256: string}} HashedPath */
+/** @typedef {{manifest: string; script: string; schema: string; runtime: string; source?: string; multiSource?: boolean}} ProjectionProfile */
+/** @typedef {{start?: number; end?: number; textHash?: string}} LiteralLocation */
+/** @typedef {LiteralLocation & {
+ * path?: string; sha256?: string; key?: string; resourceKey?: string; reference?: string[];
+ * reader?: string; readerHash?: string; policyHash?: string; origin?: LiteralLocation;
+ * line?: number; masterSourceHash?: string; existingReader?: boolean}} ManifestOrigin */
+/** @typedef {{schema: string; locales: string[]; runtime?: HashedPath; generatorHash?: string; source?: HashedPath;
+ * sources?: ManifestOrigin[]; entries?: ManifestOrigin[]; dependencies?: HashedPath[]}} CanonicalManifest */
+/** @typedef {import('./source-coverage.mjs').CoverageOccurrence & {
+ * textHash?: string; canonicalProjection?: import('./source-coverage.mjs').ManifestProof &
+ * {profile?: string; runtime?: string; role?: string}}} CanonicalOccurrence */
+/** @typedef {{path: string; sha256?: string; occurrences?: CanonicalOccurrence[]}} CanonicalSourceFile */
+/** @typedef {{occurrences: number; bindingReviewOccurrences: number; boundCanonicalPresentationOccurrences: number}} IndexCounts */
+/** @typedef {{schema: string; area: string; files: CanonicalSourceFile[]}} CanonicalSourceArea */
+/** @typedef {{schema: string; head: string; areas: string[]; summary: IndexCounts; projectionProofs?: Record<string, unknown>}} CanonicalSourceIndex */
+/** @typedef {{verifiedOrigins: number; canonicalBindings: number; retainedOrigins?: number; retainedBindings?: number;
+ * reviewedConsumers: readonly HashedPath[]}} ReconciledProfile */
+/** @param {string | Buffer} value */
 const hash=value=>createHash('sha256').update(value).digest('hex')
+/** @param {unknown} value @returns {value is string} */
 const isHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value)
+/** @returns {never} */
 const fail=()=>{throw Error('I18N_CANONICAL_SOURCE_BINDING_INVALID')}
+/** @type {readonly HashedPath[]} */
 const sharedCaptionConsumers=JSON.parse(fs.readFileSync(new URL('./shared-caption-consumers.json',import.meta.url),'utf8')).consumers
+/** @type {Readonly<Record<string, readonly HashedPath[]>>} */
 const reviewedConsumers={
  factPredicates: FACT_PREDICATE_CONSUMERS,
  nativeNavigation: NATIVE_NAVIGATION_CONSUMERS,
@@ -212,6 +235,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     }
   ]
 }
+/** @type {Readonly<Record<string, ProjectionProfile>>} */
 const profiles={
  factPredicates:{manifest:FACT_PREDICATE_MANIFEST,script:'scripts/i18n/project-fact-predicate-copy.mjs',schema:'storyforge.i18n.fact-predicate-native-copy.v1',source:FACT_PREDICATE_SOURCE,runtime:FACT_PREDICATE_RUNTIME},
  nativeNavigation:{manifest:NATIVE_NAVIGATION_MANIFEST,script:'scripts/i18n/project-native-navigation.mjs',schema:'storyforge.i18n.native-navigation.v1',multiSource:true,runtime:NATIVE_NAVIGATION_RUNTIME},
@@ -235,39 +259,49 @@ nodeCatalog:{"manifest":"docs/roadmap/internationalization-node-catalog-copy-man
 }
 
 /** Checked native presenters retain exact canonical definition positions.
- * This resolves their source role, not all other uses or the whole project. */
+ * @param {readonly CanonicalSourceFile[]} indexed @param {string} profileName
+ * @param {CanonicalManifest} manifest @param {string} manifestHash
+ */
 export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifestHash) {
  const profile=profiles[profileName]
  if(!profile||manifest.schema!==profile.schema||JSON.stringify(manifest.locales)!==JSON.stringify(locales)
    ||!isHash(manifestHash)||manifest.runtime?.path!==profile.runtime||!isHash(manifest.runtime?.sha256))fail()
  const source=profileName==='preview'?manifest.source:manifest.sources?.find(s=>s.path===profile.source)??manifest.source
  const sources=profile.multiSource?manifest.sources:[source]
- if(!Array.isArray(sources)||!sources.length||sources.some(source=>!source||!isHash(source.sha256)
-   ||(profile.multiSource? !(profileName==='nativeNavigation'?NATIVE_NAVIGATION_SOURCES.includes(source.path):/^src\/lib\/character-interaction\/[a-z0-9-]+\.ts$/.test(source.path))
-     ||!manifest.dependencies?.some(dependency=>dependency.path===source.path&&dependency.sha256===source.sha256)
-     :source.path!==profile.source)))fail()
- const sourcesByPath=new Map(sources.map(source=>[source.path,source]))
- if(sourcesByPath.size!==sources.length)fail()
+ if(!Array.isArray(sources)||!sources.length)fail()
+ /** @type {Map<string, HashedPath>} */
+ const sourcesByPath=new Map()
+ for(const source of sources){
+  if(!source||typeof source.path!=='string'||!isHash(source.sha256)||sourcesByPath.has(source.path))fail()
+  const {path,sha256}=source
+  if(profile.multiSource? !(profileName==='nativeNavigation'?NATIVE_NAVIGATION_SOURCES.includes(path):/^src\/lib\/character-interaction\/[a-z0-9-]+\.ts$/.test(path))
+    ||!manifest.dependencies?.some(dependency=>dependency.path===path&&dependency.sha256===sha256)
+    :path!==profile.source)fail()
+  sourcesByPath.set(path,{path,sha256})
+ }
  const declaredOrigins=profileName==='preview'?manifest.sources:manifest.entries
  if(!Array.isArray(declaredOrigins)||!declaredOrigins.length)fail()
  if(profileName!=='preview'&&declaredOrigins.some(entry=>entry.path!==undefined&&!manifest.sources?.some(source=>source.path===entry.path)))fail()
  const origins=declaredOrigins.filter(entry=>profile.multiSource||profileName==='preview'||entry.path===undefined||entry.path===profile.source)
  if(!origins.length)fail()
+ /** @type {Map<string, {start: number; end: number; textHash: string; reference: [string, string]}>} */
  const positions=new Map()
  for(const entry of origins){
   const origin=profileName==='preview'?entry:entry.origin
   const reference=entry.reference
-  if(profile.multiSource&&(!sourcesByPath.has(entry.path)||(profileName==='nativeNavigation'
+  if(profile.multiSource&&(typeof entry.path!=='string'||!sourcesByPath.has(entry.path)||(profileName==='nativeNavigation'
     ?entry.reader!==nativeNavigationReader(entry.path)||!isHash(entry.readerHash)
       ||!NATIVE_NAVIGATION_CONSUMERS.some(item=>item.path===entry.reader&&item.sha256===entry.readerHash)
       ||!manifest.dependencies?.some(item=>item.path===entry.reader&&item.sha256===entry.readerHash)
     :!isHash(entry.policyHash))))fail()
-  if(!Number.isSafeInteger(origin?.start)||!Number.isSafeInteger(origin?.end)||origin.start<0||origin.end<=origin.start
+  if(!origin||typeof origin.start!=='number'||typeof origin.end!=='number'
+    ||!Number.isSafeInteger(origin.start)||!Number.isSafeInteger(origin.end)||origin.start<0||origin.end<=origin.start
     ||!isHash(origin.textHash)||!Array.isArray(reference)||reference.length!==2||reference.some(s=>typeof s!=='string'||!s)
-    ||!/^\/source_[a-f0-9]{24}$/.test(entry.key??entry.resourceKey))fail()
-  const id=(profile.multiSource?entry.path+'\0':'')+origin.start+':'+origin.end
+    ||!/^\/source_[a-f0-9]{24}$/.test(entry.key??entry.resourceKey??''))fail()
+  const {start,end,textHash}=origin
+  const id=(profile.multiSource?entry.path+'\0':'')+start+':'+end
   if(positions.has(id))fail()
-  positions.set(id,{...origin,reference})
+  positions.set(id,{start,end,textHash,reference:[reference[0],reference[1]]})
  }
  let bindings=0,files=0
  for(const file of indexed){
@@ -277,12 +311,11 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
   let matched=0
   for(const occurrence of file.occurrences??[]){
    const origin=positions.get((profile.multiSource?file.path+'\0':'')+occurrence.start+':'+occurrence.end)
-   const existing=occurrence.binding==='bound-native-metadata-projection'
-    &&occurrence.canonicalProjection?.profile===profileName
-   if(!origin||!/^requires-/.test(occurrence.binding)&&!existing)continue
-   if(existing&&(occurrence.canonicalProjection.manifest!==profile.manifest
-    ||occurrence.canonicalProjection.runtime!==profile.runtime
-    ||occurrence.canonicalProjection.role!=='canonical-native-presentation'))fail()
+   const projection=occurrence.canonicalProjection,status=occurrence.binding??''
+   const existing=status==='bound-native-metadata-projection'&&projection?.profile===profileName
+   if(!origin||!/^requires-/.test(status)&&!existing)continue
+   if(existing&&(projection.manifest!==profile.manifest||projection.runtime!==profile.runtime
+    ||projection.role!=='canonical-native-presentation'))fail()
    if(occurrence.textHash!==origin.textHash)fail()
    occurrence.binding='bound-native-metadata-projection'
    occurrence.references=[origin.reference]
@@ -295,8 +328,11 @@ export function bindCheckedCanonicalSources(indexed,profileName,manifest,manifes
    validation:{script:profile.script,args:['--check']},scope:{exactOrigins:true,unrelatedSourcesAccepted:false,canonicalIdentitiesRetained:true,wholeProjectAccepted:false}}
 }
 
+/** @param {string} root @param {readonly CanonicalSourceFile[]} indexed */
 export function reconcileCanonicalSourceBindings(root,indexed) {
- const result={},checkedScripts=new Set()
+ /** @type {Record<string, ReconciledProfile>} */
+ const result={}
+ const checkedScripts=new Set()
  for(const[name,profile]of Object.entries(profiles)){
   assertReviewedCanonicalConsumers(root,name)
   // Check the actual proof generator, translations and reviewed native reader before
@@ -305,8 +341,10 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
    execFileSync(process.execPath,[path.join(root,profile.script),'--check'],{cwd:root,stdio:['ignore','pipe','pipe'],maxBuffer:2*1024*1024})
    checkedScripts.add(profile.script)
   }
-  const bytes=fs.readFileSync(path.join(root,profile.manifest)),manifest=JSON.parse(bytes)
-  if(manifest.runtime.sha256!==hash(fs.readFileSync(path.join(root,profile.runtime))))fail()
+  const bytes=fs.readFileSync(path.join(root,profile.manifest))
+  /** @type {CanonicalManifest} */
+  const manifest=JSON.parse(bytes.toString('utf8'))
+  if(manifest.runtime?.sha256!==hash(fs.readFileSync(path.join(root,profile.runtime))))fail()
   if(name!=='preview'&&manifest.generatorHash!==hash(fs.readFileSync(path.join(root,profile.script))))fail()
   result[name]={...bindCheckedCanonicalSources(indexed,name,manifest,hash(bytes)),reviewedConsumers:reviewedConsumers[name]}
  }
@@ -315,21 +353,25 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
  return result
 }
 
+/** @param {string} root @param {string} name @param {(file: string) => Buffer | string} [read] */
 export function assertReviewedCanonicalConsumers(root,name,read=file=>fs.readFileSync(file)) {
  if(!reviewedConsumers[name])fail()
  for(const consumer of reviewedConsumers[name])if(hash(read(path.join(root,consumer.path)))!==consumer.sha256)throw Error('I18N_CANONICAL_CONSUMER_REVIEW_REQUIRED:'+consumer.path)
 }
 
-/** Refresh only already inventoried exact definitions. No source is removed,
- * no unresolved row is exempted, and no whole-project gate is accepted. */
+/** Refresh only already inventoried exact definitions.
+ * @template {IndexCounts} T
+ * @param {T} previous @param {readonly {occurrences?: readonly {binding?: string}[]}[]} files
+ */
 export function canonicalIndexSummary(previous,files) {
  const occurrences=files.flatMap(file=>file.occurrences??[])
  if(occurrences.length!==previous.occurrences)throw Error('I18N_CANONICAL_INDEX_SCOPE_CHANGED')
  return {...previous,
-  bindingReviewOccurrences:occurrences.filter(o=>/^requires-/.test(o.binding)).length,
+  bindingReviewOccurrences:occurrences.filter(o=>/^requires-/.test(o.binding??'')).length,
   boundCanonicalPresentationOccurrences:occurrences.filter(o=>o.binding==='bound-native-metadata-projection').length}
 }
 
+/** @param {CanonicalSourceArea} value */
 export function serializeCanonicalSourceArea(value) {
  if(value.schema!=='storyforge-i18n-source-area.v1'||typeof value.area!=='string'||!Array.isArray(value.files)
   ||Object.keys(value).sort().join(',')!=='area,files,schema')fail()
@@ -337,13 +379,18 @@ export function serializeCanonicalSourceArea(value) {
  return header.slice(0,-1)+',"files":[\n'+value.files.map(file=>JSON.stringify(file)).join(',\n')+'\n]}\n'
 }
 
+/** @param {string} root */
 function reconcileExistingIndex(root) {
  const directory=path.join(root,'docs/roadmap/internationalization-source-index')
- const indexFile=path.join(directory,'index.json'),index=JSON.parse(fs.readFileSync(indexFile,'utf8'))
+ const indexFile=path.join(directory,'index.json')
+ /** @type {CanonicalSourceIndex} */
+ const index=JSON.parse(fs.readFileSync(indexFile,'utf8'))
  if(index.schema!=='storyforge-i18n-source-index.v1'||!Array.isArray(index.areas))fail()
  const areas=index.areas.map(name=>{
   if(typeof name!=='string'||!/^[a-z-]+$/.test(name))fail()
-  const file=path.join(directory,name+'.json'),bytes=fs.readFileSync(file,'utf8'),value=JSON.parse(bytes)
+  const file=path.join(directory,name+'.json'),bytes=fs.readFileSync(file,'utf8')
+  /** @type {CanonicalSourceArea} */
+  const value=JSON.parse(bytes)
   if(!Array.isArray(value.files))fail()
   return {file,bytes,value}
  })

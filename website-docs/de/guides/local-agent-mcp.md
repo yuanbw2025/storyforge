@@ -10,9 +10,9 @@ In dieser Anleitung erfährst du, wie Codex, eine IDE oder ein anderer MCP-Clien
 3. Richte auf demselben Computer einen MCP-fähigen Client ein. Er erfasst dein Ziel und ruft die Werkzeuge auf. Deine Werke bleiben im ursprünglichen StoryForge-Arbeitsbereich gespeichert. Für die Erstellung von Inhalten mit KI wird weiterhin die in StoryForge konfigurierte Modellverbindung verwendet.
 4. Öffne „Allgemeine Einstellungen → StoryForge MCP“. In den Einstellungen der Startseite kannst du das Auflisten der Werke, das Erstellen und Importieren sowie die Verwaltung lokaler Einstellungen erlauben. Um ein vorhandenes Werk zu lesen oder zu bearbeiten, wechsle zuerst in dessen Arbeitsbereich und öffne dort die allgemeinen Einstellungen.
 
-![Einstellungen in der App. Wähle zuerst die für diese Sitzung benötigten Berechtigungen aus.](/images/tutorials/mcp/authorization-en.png)
+![Einstellungen in der App. Wähle zuerst die für diese Sitzung benötigten Berechtigungen aus.](/images/tutorials/de/mcp/authorization.png)
 
-Der Screenshot stammt aus einer isolierten Browserinstanz mit leerem Profil und zeigt den Stand `a22a49ef` des Hauptzweigs. Er zeigt nur die Schaltflächen für die Berechtigungen. Dabei wurden keine Zugangsdaten erstellt, keine Modelle aufgerufen und keine Daten von Autorinnen oder Autoren verwendet.
+Die Screenshots zeigen die StoryForge-Berechtigungen in einem isolierten Browser. Es wurden keine Verbindungen hergestellt, keine Modelle aufgerufen und keine Autorendaten verwendet.
 
 ## <span id="bei-der-ersten-verbindung-die-werke-auflisten" class="project-doc-anchor" aria-hidden="true"></span>Bei der ersten Verbindung die Werke auflisten {#第一次连接-先列出作品}
 

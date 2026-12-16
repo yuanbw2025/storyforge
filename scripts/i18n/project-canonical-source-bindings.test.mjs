@@ -6,6 +6,10 @@ import {fileURLToPath} from 'node:url'
 import {bindCheckedCanonicalSources,assertReviewedCanonicalConsumers,canonicalIndexSummary,serializeCanonicalSourceArea} from './project-canonical-source-bindings.mjs'
 
 const hash='a'.repeat(64),proofHash='b'.repeat(64),textHash='c'.repeat(64),key='/source_'+ 'd'.repeat(24)
+/** @typedef {import('./project-canonical-source-bindings.mjs').CanonicalManifest} CanonicalManifest */
+/** @typedef {import('./project-canonical-source-bindings.mjs').ManifestOrigin} ManifestOrigin */
+/** @typedef {import('./project-canonical-source-bindings.mjs').CanonicalOccurrence} CanonicalOccurrence */
+/** @type {Record<string, [string, string, string]>} */
 const profiles={
  factPredicates:['storyforge.i18n.fact-predicate-native-copy.v1','src/lib/registry/fact-predicate-registry.ts','src/i18n/fact-predicate-copy.ts'],
  registryCaptions:['storyforge.i18n.registry-field-captions.v1','src/lib/registry/field-registry.ts','src/i18n/registered-field-captions.ts'],
@@ -23,12 +27,15 @@ nodeCatalog:["storyforge.i18n.node-catalog-copy.v1", "src/lib/node-authoring/cat
  sourceLabels:['storyforge.i18n.registered-source-labels.v1','src/lib/registry/context-sources.ts','src/i18n/registered-source-labels.generated.ts'],
  artifactCaptions:['storyforge.i18n.artifact-captions.v1','src/lib/open-world/creator-artifact-governance.ts','src/i18n/creator-artifact-captions.generated.ts'],
 }
+/** @param {string} name */
 function fixture(name){
  const[schema,source,runtime]=profiles[name],origin={start:4,end:12,textHash},entry={origin,key,reference:['domain:example','/label']}
+ /** @type {CanonicalManifest & {runtime: {path: string; sha256: string}}} */
  const manifest={schema,locales:['zh-CN','en','fr','de','it','es'],runtime:{path:runtime,sha256:hash}}
  if(name==='preview'){manifest.source={path:source,sha256:hash};manifest.sources=[{...origin,key,reference:entry.reference}]}
  else if(name==='sourceLabels'){manifest.sources=[{path:source,sha256:hash}];manifest.entries=[{...entry,key:undefined,resourceKey:key,existingReader:true}]}
  else{manifest.source={path:source,sha256:hash};manifest.entries=[entry]}
+ /** @type {{path: string; sha256: string; occurrences: CanonicalOccurrence[]}[]} */
  const files=[{path:source,sha256:hash,occurrences:[{...origin,binding:'requires-owner-review'},{start:20,end:26,textHash,binding:'requires-other-review'}]}]
  return{manifest,files}
 }
@@ -41,15 +48,22 @@ for(const name of Object.keys(profiles))test(name+' binds only the exact checked
  assert.equal(files[0].occurrences[1].binding,'requires-other-review')
 })
 test('rejects stale sources, changed literal content, duplicate spans, missing locales and wrong runtime identities',()=>{
- for(const alter of[
+ /** @type {((input: ReturnType<typeof fixture>, entries: ManifestOrigin[]) => void)[]} */
+ const mutations=[
   f=>{f.files[0].sha256='e'.repeat(64)},
   f=>{f.files[0].occurrences[0].textHash='f'.repeat(64)},
-  f=>{f.manifest.entries.push({...f.manifest.entries[0]})},
+  (_f,entries)=>{entries.push({...entries[0]})},
   f=>{f.manifest.locales.pop()},
   f=>{f.manifest.runtime.path='src/unrelated.ts'},
-  f=>{f.manifest.entries[0].reference=[]},
-  f=>{f.manifest.entries[0].key='/unregistered'},
- ]){const f=fixture('artifactCaptions');alter(f);assert.throws(()=>bindCheckedCanonicalSources(f.files,'artifactCaptions',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)}
+  (_f,entries)=>{entries[0].reference=[]},
+  (_f,entries)=>{entries[0].key='/unregistered'},
+ ]
+ for(const alter of mutations){
+  const f=fixture('artifactCaptions'),entries=f.manifest.entries
+  assert.ok(entries)
+  alter(f,entries)
+  assert.throws(()=>bindCheckedCanonicalSources(f.files,'artifactCaptions',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)
+ }
 })
 
 test('player error profiles bind only their own exact fields from a shared native manifest',()=>{
@@ -85,7 +99,9 @@ test('revalidates the same exact native source proof without changing unrelated 
  const again=bindCheckedCanonicalSources(f.files,'worldRules',f.manifest,proofHash)
  assert.equal(again.canonicalBindings,1)
  assert.deepEqual(f.files,before)
- f.files[0].occurrences[0].canonicalProjection.runtime='src/unreviewed.ts'
+ const projection=f.files[0].occurrences[0].canonicalProjection
+ assert.ok(projection)
+ projection.runtime='src/unreviewed.ts'
  assert.throws(()=>bindCheckedCanonicalSources(f.files,'worldRules',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)
 })
 
@@ -106,9 +122,12 @@ test('canonical index reconciliation keeps the existing compact area format and 
 function chatFixture(){
  const paths=['src/lib/character-interaction/action-instructions.ts','src/lib/character-interaction/narrative-action-prompt.ts']
  const sources=paths.map(path=>({path,sha256:hash}))
+ /** @type {CanonicalManifest & {sources: {path: string; sha256: string}[];
+  * dependencies: {path: string; sha256: string}[]; entries: ManifestOrigin[]}} */
  const manifest={schema:'storyforge.i18n.chat-action-instructions.v1',locales:['zh-CN','en','fr','de','it','es'],
   runtime:{path:'src/i18n/chat-action-instructions.generated.ts',sha256:hash},sources,dependencies:structuredClone(sources),
   entries:paths.map((path,index)=>({path,key,reference:['domain:example','/policy'+index],policyHash:'e'.repeat(64),origin:{start:4,end:12,textHash}}))}
+ /** @type {{path: string; sha256: string; occurrences: CanonicalOccurrence[]}[]} */
  const files=paths.map(path=>({path,sha256:hash,occurrences:[{start:4,end:12,textHash,binding:'requires-review'}]}))
  files.push({path:'src/unrelated.ts',sha256:hash,occurrences:[{start:4,end:12,textHash,binding:'requires-review'}]})
  return {manifest,files}
@@ -126,7 +145,8 @@ test('chat policies bind exact literals in multiple checked files without confus
 })
 
 test('chat policy binding refuses uncompiled sources, escaped paths, duplicate spans and incomplete identities',()=>{
- for(const alter of[
+ /** @type {((input: ReturnType<typeof chatFixture>) => void)[]} */
+ const mutations=[
   f=>{f.manifest.sources[0].path='src/unrelated.ts'},
   f=>{f.manifest.dependencies[0].sha256='f'.repeat(64)},
   f=>{f.manifest.sources.push({...f.manifest.sources[0]})},
@@ -135,5 +155,6 @@ test('chat policy binding refuses uncompiled sources, escaped paths, duplicate s
   f=>{delete f.manifest.entries[0].policyHash},
   f=>{f.files[1].sha256='f'.repeat(64)},
   f=>{f.files[1].occurrences[0].textHash='f'.repeat(64)},
- ]){const f=chatFixture();alter(f);assert.throws(()=>bindCheckedCanonicalSources(f.files,'chatInstructions',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)}
+ ]
+ for(const alter of mutations){const f=chatFixture();alter(f);assert.throws(()=>bindCheckedCanonicalSources(f.files,'chatInstructions',f.manifest,proofHash),/SOURCE_BINDING_INVALID/)}
 })

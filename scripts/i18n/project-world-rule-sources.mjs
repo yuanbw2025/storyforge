@@ -11,14 +11,22 @@ const mappingFile='src/lib/ai/world-rules-context-text.ts'
 const runtimeFile='src/i18n/world-rules-ui.ts'
 const manifestFile='docs/roadmap/internationalization-world-rule-source-manifest.json'
 const locales=['zh-CN','en','fr','de','it','es']
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {{kind: 'priority' | 'label'; id: string} | {kind: 'hint'; id: string; index: number}} SourceCoordinate */
+/** @typedef {{coordinate: SourceCoordinate; origin: {start: number; end: number; line: number; textHash: string};
+ * reference: readonly [string, string]; resourceKey: string}} WorldRuleBinding */
+/** @param {string | Buffer} value */
 const hash=value=>createHash('sha256').update(value).digest('hex')
+/** @returns {never} */
 const fail=()=>{throw Error('I18N_WORLD_RULE_SOURCE_PROOF_INVALID')}
 
+/** @param {string} file @param {string} source */
 function tree(file,source){
  const value=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true)
- if(value.parseDiagnostics.length)fail()
+ if(!('parseDiagnostics' in value)||!Array.isArray(value.parseDiagnostics)||value.parseDiagnostics.length)fail()
  return value
 }
+/** @param {ts.SourceFile} ast @param {string} name */
 function declaration(ast,name){
  const declarations=ast.statements.filter(ts.isVariableStatement)
   .filter(s=>s.modifiers?.some(m=>m.kind===ts.SyntaxKind.ExportKeyword))
@@ -29,9 +37,12 @@ function declaration(ast,name){
   &&value.arguments.length===1)value=value.arguments[0]
  return value
 }
+/** @param {ts.Node | undefined} node */
 function text(node){if(!node||!ts.isStringLiteralLike(node)||!node.text.trim())fail();return node.text}
+/** @param {ts.Node | undefined} node */
 function object(node){
  if(!node||!ts.isObjectLiteralExpression(node))fail()
+ /** @type {Map<string, ts.Expression>} */
  const result=new Map()
  for(const p of node.properties){
   if(!ts.isPropertyAssignment(p)||!(ts.isIdentifier(p.name)||ts.isStringLiteral(p.name)))fail()
@@ -41,18 +52,25 @@ function object(node){
  }
  return result
 }
+/** @param {ts.Node | undefined} node */
 function array(node){if(!node||!ts.isArrayLiteralExpression(node)||node.elements.some(ts.isSpreadElement))fail();return node.elements}
 
 /** A proof map for existing native readers, not another translation catalog.
  * Only exact owned taxonomy labels/hints/priorities are accepted. Runtime
- * values, schema identities and author-owned nodes are never rewritten. */
+ * values, schema identities and author-owned nodes are never rewritten.
+ * @param {string} source @param {string} mappingSource @param {TranslationTable} table
+ */
 export function worldRuleSourcePlan(source,mappingSource,table){
  const ast=tree(sourceFile,source),mapping=tree(mappingFile,mappingSource)
  const nodes=object(declaration(mapping,'WORLD_RULE_NODE_MESSAGE_KEYS'))
  const priorities=object(declaration(mapping,'RULE_PRIORITY_MESSAGE_KEYS'))
  const aliases=new Map(registeredProjectCopies(table).map(e=>[e.reference.join('\0'),e]))
- const entries=[],seenIds=new Set(),seenSpans=new Set()
+ /** @type {WorldRuleBinding[]} */
+ const entries=[]
+ const seenIds=new Set(),seenSpans=new Set()
+ /** @param {ts.Node | undefined} node @param {string} catalog @param {string} key @param {SourceCoordinate} coordinate */
  function add(node,catalog,key,coordinate){
+  if(!node)fail()
   const value=text(node),entry=aliases.get(catalog+'\0/'+key)
   if(!entry||entry.source!==value||entry.parameters.length
    ||entry.row.slice(2).some((v,i)=>typeof v!=='string'||!v.trim()||messageParameters(v).length
@@ -69,6 +87,7 @@ export function worldRuleSourcePlan(source,mappingSource,table){
   if(!priorities.has(id))fail()
   add(node,'domain:registered-context',text(priorities.get(id)),{kind:'priority',id})
  }
+ /** @param {ts.Node} value */
  function node(value){
   const fields=object(value)
   if([...fields.keys()].some(k=>!['id','label','icon','hints','children'].includes(k)))fail()
@@ -88,8 +107,11 @@ export function worldRuleSourcePlan(source,mappingSource,table){
  return entries.sort((a,b)=>a.origin.start-b.origin.start)
 }
 
+/** @param {string} root */
 export function worldRuleSourceProof(root){
- const tableFile=path.join(root,'i18n/translations.json'),table=JSON.parse(fs.readFileSync(tableFile,'utf8'))
+ const tableFile=path.join(root,'i18n/translations.json')
+ /** @type {TranslationTable} */
+ const table=JSON.parse(fs.readFileSync(tableFile,'utf8'))
  const source=fs.readFileSync(path.join(root,sourceFile),'utf8'),mapping=fs.readFileSync(path.join(root,mappingFile),'utf8')
  const entries=worldRuleSourcePlan(source,mapping,table)
  for(const locale of locales){
