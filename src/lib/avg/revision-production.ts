@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { productionCommandError } from '../../i18n/production-command'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Author-edited AVG revisions use the same durable production graph and gates.
@@ -111,7 +112,7 @@ export async function prepareAvgRevisionV1(input: AvgRevisionInputV1, authority?
 }) {
   const { details, base, prior, pkg } = await inspectAvgRevisionV1(input);
   if (authority && details.production.stateRevision !== authority.expectedStateRevision)
-    throw new Error("制作版本已变化，请刷新后重新编辑");
+    throw new SfProjectCopyError2("/source_85bc49632f97b3a736e89ac6", "制作版本已变化，请刷新后重新编辑");
   const evolved = await beginProductProductionEvolutionV1({
     commandId: authority && authority.commandId + ".evolve",
     assertCommitAuthority: authority?.assertCommitAuthority,

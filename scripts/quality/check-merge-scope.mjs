@@ -228,8 +228,9 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-artifact-captions.test.mjs')
   }
   const chatPolicyManifest = 'docs/roadmap/internationalization-chat-action-instructions.json'
-  const chatPolicyDependencies = new Set(existsSync(chatPolicyManifest)
-    ? JSON.parse(readFileSync(chatPolicyManifest, 'utf8')).dependencies?.map(source => source.path) ?? [] : [])
+  /** @type {{dependencies?: readonly {path: string}[]}} */
+  const chatPolicy = existsSync(chatPolicyManifest) ? JSON.parse(readFileSync(chatPolicyManifest, 'utf8')) : {}
+  const chatPolicyDependencies = new Set(chatPolicy.dependencies?.map(source => source.path) ?? [])
   const chatCanonicalBindings = paths.some(path => chatPolicyDependencies.has(path) || [chatPolicyManifest,
     'scripts/i18n/project-chat-action-instructions.mjs', 'src/i18n/chat-action-instructions.ts', 'src/i18n/runtime-instructions.ts',
     'src/i18n/chat-review-instructions.ts', 'src/lib/character-interaction/harness.ts',

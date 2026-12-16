@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { parseLegacyIdArray } from '../utils/legacy-id-array'
@@ -562,7 +563,7 @@ export function referenceRemovalTransactionTablesV1() {
 export async function inspectReferenceRemovalV1(scope: WorkspaceScope, referenceId: number, transaction: Transaction,
   analysisRunId?: number) {
   const reference = await transaction.table<Reference, number>(db.references.name).get(referenceId)
-  if (!reference?.id || !await assertRecordInScope(scope, 'references', reference, { owner: 'work' })) throw new Error('参考资料不存在或不属于当前作品')
+  if (!reference?.id || !await assertRecordInScope(scope, 'references', reference, { owner: 'work' })) throw new SfProjectCopyError2("/source_1dd74abdaf44d209faa1ae1a", '参考资料不存在或不属于当前作品')
   const versions = await transaction.table<ReferenceAnalysisRun, number>(db.referenceAnalysisRuns.name).where('referenceId').equals(referenceId)
     .filter(run => analysisRunId == null || run.id === analysisRunId).sortBy('version')
   const ownership = await Promise.all(versions.map(row => assertRecordInScope(scope, 'referenceAnalysisRuns', row, { owner: 'work' })))
