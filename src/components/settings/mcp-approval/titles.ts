@@ -1,6 +1,8 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
-export const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
+const APPROVAL_TITLES: Record<McpApproval['name'], string | ((locale: LangCode) => string)> = {
   storyforge_character_generation_read: '披露新角色候选或模型原答',
   storyforge_character_supplement_read: '披露角色维度候选或模型原答',
   storyforge_work_storyline_progress_read: '披露故事线映射候选或模型原答',
@@ -870,27 +872,27 @@ export const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_ttrpg_open_hosting_change: '核对本轮跑团自动主持决定',
   storyforge_ttrpg_open_finish_turn: '结束当前跑团轮次的原生授权',
   storyforge_ttrpg_open_safety_change: '确认跑团安全暂停或恢复及原因',
-  storyforge_world_map_manual_change: '核对世界树或地图修改',
-  storyforge_world_map_recover: '核对中断的地图运行',
-  storyforge_world_map_generate: '生成世界地图候选',
-  storyforge_world_map_candidate_read: '披露原生世界地图候选',
-  storyforge_world_map_adopt: '采纳世界地图候选',
-  storyforge_world_map_reject: '拒绝世界地图候选',
-  storyforge_world_map_export_native: '导出已保存的世界地图',
-  storyforge_world_map_atlas_png: '导出所选画风和图层的地图 PNG',
-  storyforge_world_map_basemap_export: '导出地图底图包',
-  storyforge_world_map_paint_generate: '生成地图美术增强候选',
-  storyforge_world_map_paint_import: '选择地图美术底图或底图包',
-  storyforge_world_map_paint_read: '向连接的客户端披露地图美术候选',
-  storyforge_world_map_paint_adopt: '采纳选定的地图底图',
-  storyforge_world_map_paint_mode_change: '切换地图图集的显示方式',
-  storyforge_world_map_view_change: '调整当前世界地图视图',
-  storyforge_world_map_view_export_png: '分享当前世界地图的原生 PNG',
-  storyforge_world_map_view_offshore_read: '分享当前地图图集的离岸地点',
-  storyforge_world_map_paint_reject: '丢弃选定的地图底图候选',
-  storyforge_world_map_paint_remove: '移除已保存的本机地图底图',
-  storyforge_world_map_paint_cache_clear: '清除已核对的损坏底图缓存',
-  storyforge_world_map_reference_import: '导入地图参考布局',
+  storyforge_world_map_manual_change: locale => readPreparedProjectCopy(locale).text('/source_8f42fe78fb1289c729ea3e1b'),
+  storyforge_world_map_recover: locale => readPreparedProjectCopy(locale).text('/source_70d30455078032ff035a2ff1'),
+  storyforge_world_map_generate: locale => readPreparedProjectCopy(locale).text('/source_b732f8496a48a3b57a666a87'),
+  storyforge_world_map_candidate_read: locale => readPreparedProjectCopy(locale).text('/source_b8e8ff677eda29686ab4ad61'),
+  storyforge_world_map_adopt: locale => readPreparedProjectCopy(locale).text('/source_3ec68bbd710d20471e883bdb'),
+  storyforge_world_map_reject: locale => readPreparedProjectCopy(locale).text('/source_767132568a7b31f9ca426e37'),
+  storyforge_world_map_export_native: locale => readPreparedProjectCopy(locale).text('/source_c02d21ed8cd9469df8af6335'),
+  storyforge_world_map_atlas_png: locale => readPreparedProjectCopy(locale).text('/source_422479e852963db979d982cc'),
+  storyforge_world_map_basemap_export: locale => readPreparedProjectCopy(locale).text('/source_5fd52551b61c7bcdd1f44a7c'),
+  storyforge_world_map_paint_generate: locale => readPreparedProjectCopy(locale).text('/source_ce7e23a8cc584f1e744d53ca'),
+  storyforge_world_map_paint_import: locale => readPreparedProjectCopy(locale).text('/source_be685670e8a6f6bb8977ac41'),
+  storyforge_world_map_paint_read: locale => readPreparedProjectCopy(locale).text('/source_2207134d58978096191b59fc'),
+  storyforge_world_map_paint_adopt: locale => readPreparedProjectCopy(locale).text('/source_9af02cc91f674bf294316e5b'),
+  storyforge_world_map_paint_mode_change: locale => readPreparedProjectCopy(locale).text('/source_0168583cfc0f385d09a78a9f'),
+  storyforge_world_map_view_change: locale => readPreparedProjectCopy(locale).text('/source_0706b921a3eb52d084c2ebc4'),
+  storyforge_world_map_view_export_png: locale => readPreparedProjectCopy(locale).text('/source_1bb53967013c40e44906e8dd'),
+  storyforge_world_map_view_offshore_read: locale => readPreparedProjectCopy(locale).text('/source_7f85afb4aecae53dfb734c8d'),
+  storyforge_world_map_paint_reject: locale => readPreparedProjectCopy(locale).text('/source_1a39b489cee195f5df47c59e'),
+  storyforge_world_map_paint_remove: locale => readPreparedProjectCopy(locale).text('/source_5a649aa6f5fd3f88e530daba'),
+  storyforge_world_map_paint_cache_clear: locale => readPreparedProjectCopy(locale).text('/source_60a223c91f75e9ba6b658d74'),
+  storyforge_world_map_reference_import: locale => readPreparedProjectCopy(locale).text('/source_175cb2a1c9c4e7da2c8b0ca1'),
   storyforge_world_release_read: '读取冻结世界的资源或原文',
   storyforge_world_narrative_query_options: '查看封存世界的叙事查询选项',
   storyforge_world_narrative_query: '查询封存世界的叙事内容',
@@ -905,4 +907,11 @@ export const APPROVAL_TITLES: Record<McpApproval['name'], string> = {
   storyforge_world_release_export_package: '导出已发布世界的分享包',
   storyforge_world_source_attach: '保存只读世界来源',
   storyforge_world_source_export: '导出所选的原始世界来源包',
+}
+
+export function approvalTitle(approval: Pick<McpApproval, 'name' | 'title'>, locale: LangCode): string {
+  if (locale === 'en') return approval.title
+  const title = APPROVAL_TITLES[approval.name]
+  if (typeof title === 'function') return title(locale)
+  return locale === 'zh-CN' ? title : approval.title
 }

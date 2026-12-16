@@ -11,12 +11,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const inputs = ['src/lib/agent/tool-registry.ts', 'src/lib/agent/context-gateway-tools.ts']
 const output = 'src/i18n/agent-tool-description-keys.json'
 
-/** Source metadata only. No registry modules, stores or model adapters execute. */
+/** Source metadata only. No registry modules, stores or model adapters execute.
+ * @param {ReadonlyMap<string, string>} sources
+ * @param {import('./translation-table.mjs').TranslationTable} table */
 export function agentToolDescriptionPlan(sources, table) {
-  const rows = projectResourceRows(table), entries = new Map()
+  const rows = projectResourceRows(table)
+  /** @type {Map<string, {sourceHash: string; key: string; origins: {file: string; start: number; end: number}[]}>} */
+  const entries = new Map()
   for (const [file, source] of sources) {
     const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
-    if (tree.parseDiagnostics.length) throw Error('I18N_AGENT_TOOL_SOURCE_PARSE')
+    if (!('parseDiagnostics' in tree) || !Array.isArray(tree.parseDiagnostics) || tree.parseDiagnostics.length) throw Error('I18N_AGENT_TOOL_SOURCE_PARSE')
+    /** @param {ts.Node} node */
     function visit(node) {
       if (ts.isPropertyAssignment(node) && node.name.getText(tree).replace(/^["']|["']$/g, '') === 'description'
         && ts.isStringLiteralLike(node.initializer)) {
@@ -29,10 +34,11 @@ export function agentToolDescriptionPlan(sources, table) {
         if (!chosen || chosen.row.slice(2).some(c => typeof c !== 'string' || !c.trim())) {
           throw Error('I18N_AGENT_TOOL_DESCRIPTION_UNBOUND:' + file + ':' + (tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1))
         }
-        const sourceHash = messageCatalogSourceHash(value), previous = entries.get(sourceHash)
-        if (previous && previous.key !== chosen.key) throw Error('I18N_AGENT_TOOL_DESCRIPTION_AMBIGUOUS')
-        if (!previous) entries.set(sourceHash, { sourceHash, key: chosen.key, origins: [] })
-        entries.get(sourceHash).origins.push({ file, start: node.initializer.getStart(tree), end: node.initializer.end })
+        const sourceHash = messageCatalogSourceHash(value)
+        const entry = entries.get(sourceHash) ?? { sourceHash, key: chosen.key, origins: [] }
+        if (entry.key !== chosen.key) throw Error('I18N_AGENT_TOOL_DESCRIPTION_AMBIGUOUS')
+        entry.origins.push({ file, start: node.initializer.getStart(tree), end: node.initializer.end })
+        entries.set(sourceHash, entry)
       }
       ts.forEachChild(node, visit)
     }
