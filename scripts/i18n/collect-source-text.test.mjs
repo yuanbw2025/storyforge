@@ -75,6 +75,41 @@ test('sample stories, scripts, comics, video examples and their titles never ent
   assert.equal(sourceDisposition('src/components/examples/ExampleLibrary.tsx', 'text-scanned'), 'project-source')
 })
 
+test('workflow dispatch choice values are retained without hiding labels and public messages', () => {
+  const workflow = '.github/workflows/clients.yml'
+  const issueForm = '.github/ISSUE_TEMPLATE/bug.yml'
+  const text = new Map([
+    [workflow, `name: Build client packages
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 发行渠道
+        type: choice
+        options: [Public Preview, Stable Release]
+jobs:
+  pack:
+    name: Package desktop
+    steps:
+      - name: 创建安装包
+        with:
+          message: 用户可见的发行说明
+`],
+    [issueForm, 'name: 提交问题\ndescription: 告诉我们发生了什么\n'],
+  ])
+  const report = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
+    files: [...text].map(([path, value]) => ({ path, area: 'engineering-documents', status: 'text-scanned', han: findHan(value) })),
+    readFile: path => text.get(path) })
+  const workflows = report.indexed.find(file => file.path === workflow)
+  const issue = report.indexed.find(file => file.path === issueForm)
+  assert.ok(workflows)
+  assert.ok(issue)
+  assert.equal(workflows.retainedTokens.filter(token => token.kind === 'workflow-dispatch-option-identity').length, 2)
+  assert.equal(workflows.retainedTokens.filter(token => token.kind === 'workflow-job-name-identity').length, 1)
+  assert.equal(workflows.occurrences.length, 4)
+  assert.equal(issue.occurrences.length, 2)
+})
+
 test('full and incremental scans exclude bundled games and keep shared tools in scope', () => {
   const paths = ['src/pages/MistHarborPage.tsx', 'src/pages/TidemarkEchoPage.tsx',
     'src/content/salt-ridge/showcase-package.ts', 'src/lib/tidemark/definition.ts',
