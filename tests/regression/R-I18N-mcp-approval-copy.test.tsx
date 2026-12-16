@@ -3,11 +3,52 @@ import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { DeviceSection } from '../../src/components/settings/mcp-approval/DeviceSection'
 import { ExtensionToolApproval } from '../../src/components/settings/mcp-approval/Extensions'
+import { AtlasConsent } from '../../src/components/settings/mcp-approval/World'
 import { approvalTitle } from '../../src/components/settings/mcp-approval/titles'
 import { changeLanguage, prepareLocale, useTranslation } from '../../src/i18n'
+import { atlasDisplayModeLabels } from '../../src/i18n/atlas-copy'
 import type { McpApproval } from '../../src/lib/storyforge-mcp/application'
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+it('localizes the native atlas approval while preserving the exact artwork and layer settings', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const atlas = {
+    style: 'sketch', symbols: 'watercolor', geometry: 'saved-reference',
+    layers: { rivers: true, roads: false }, textScale: 1.2, artworkState: 'stale', artHash: 'a'.repeat(64),
+  } satisfies NonNullable<McpApproval['atlas']>
+  const identity = JSON.stringify(atlas)
+  const originalUrl = location.href
+  history.replaceState(null, '', '/')
+  try {
+    await act(async () => { await changeLanguage('zh-CN'); root.render(<AtlasConsent atlas={atlas} />) })
+    const hashCell = host.querySelector('code')
+    for (const [locale, symbols, size, mode] of [
+      ['zh-CN', '水彩图标', '地图文字大小', '程序绘制'],
+      ['en', 'Watercolor symbols', 'Label size', 'Procedural rendering'],
+      ['fr', 'Symboles à l’aquarelle', 'Taille des libellés', 'Rendu procédural'],
+      ['de', 'Aquarellsymbole', 'Beschriftungsgröße', 'Prozedurales Rendering'],
+      ['it', 'Simboli ad acquerello', 'Dimensione delle etichette', 'Resa procedurale'],
+      ['es', 'Símbolos de acuarela', 'Tamaño de las etiquetas', 'Renderizado procedimental'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(symbols)
+      expect(host.textContent).toContain(size + ' · 120%')
+      expect(host.querySelectorAll('li')).toHaveLength(2)
+      expect(host.querySelector('code')).toBe(hashCell)
+      expect(hashCell?.textContent).toBe(atlas.artHash)
+      expect(atlasDisplayModeLabels(locale).procedural).toBe(mode)
+      if (locale !== 'zh-CN') expect(host.textContent).not.toMatch(/\p{Script=Han}|\/source_/u)
+    }
+    expect(JSON.stringify(atlas)).toBe(identity)
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
+    host.remove()
+    history.replaceState(null, '', originalUrl)
+  }
+}, 20_000)
 
 it('localizes map approval titles while retaining the active English operation and existing fallbacks', async () => {
   const generation = { name: 'storyforge_world_map_generate', title: 'Generate the map for the selected world' } as const
