@@ -542,8 +542,15 @@ function cssText(source, { includeEnglish = false } = {}) {
   return { records, retained, parseErrors: 0 }
 }
 
+/** @param {readonly unknown[]} parts */
+function isWorkflowDispatchOption(parts) {
+  return parts.length === 5 && parts[0] === 'on' && parts[1] === 'workflow_dispatch'
+    && parts[2] === 'inputs' && parts[4] === 'options'
+}
+
 function yamlText(source, { includeEnglish = false, file = '' } = {}) {
   const doc = parseDocument(source), records = [], retained = [], scalarRanges = []
+  const workflow = /^\.github\/workflows\/[^/]+\.ya?ml$/.test(file)
   function visit(node, key = false, field = '', parts = []) {
     if (isMap(node)) for (const pair of node.items) { visit(pair.key, true); visit(pair.value, false, pair.key?.value, [...parts, pair.key?.value]) }
     else if (isSeq(node)) for (const child of node.items) visit(child, false, field, parts)
@@ -551,8 +558,11 @@ function yamlText(source, { includeEnglish = false, file = '' } = {}) {
       const [start, end] = node.range
       scalarRanges.push([start, end])
       if (typeof node.value !== 'string') return
-      if (!key && file.startsWith('.github/workflows/') && parts.length === 3 && parts[0] === 'jobs' && parts[2] === 'name') {
+      if (!key && workflow && parts.length === 3 && parts[0] === 'jobs' && parts[2] === 'name') {
         retained.push({ start, end, kind: 'workflow-job-name-identity' }); return
+      }
+      if (!key && workflow && isWorkflowDispatchOption(parts) && doc.getIn([...parts.slice(0, -1), 'type']) === 'choice') {
+        retained.push({ start, end, kind: 'workflow-dispatch-option-identity' }); return
       }
       const chinese = han.test(node.value)
       if (!chinese && (!includeEnglish || !['name', 'title', 'description', 'label', 'placeholder', 'message', 'about', 'options'].includes(field)
