@@ -157,7 +157,7 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
     }
     const mediaClassification = file.mediaReview?.classification
     if (mediaClassification === 'public-media-complete-locale-editions' || mediaClassification === MAP_STUDY_MEDIA_CLASSIFICATION) {
-      const proof=file.mediaReview.publicEdition
+      const proof=file.mediaReview?.publicEdition
       const mapStudy = mediaClassification === MAP_STUDY_MEDIA_CLASSIFICATION
       const manifest = mapStudy ? MAP_STUDY_MANIFEST : PUBLIC_MEDIA_MANIFEST
       if (!proof || proof.manifest!==manifest || !isHash(proof.manifestHash)
