@@ -30210,7 +30210,7 @@
   "evidence": [
     {
       "path": "src/i18n/domain-error.ts",
-      "sha256": "79248c1cc9cbe74e59c13ce2c3a6df951f8ba20ca0e0b1b70a41d5b1c2a941ed"
+      "sha256": "27b9b2727c23dfe65410ad7f245b3116cf8e399ce4f95a7aefde1ab38c3db802"
     },
     {
       "path": "src/i18n/message-contract.mjs",
@@ -30218,7 +30218,7 @@
     },
     {
       "path": "src/i18n/project-copy-value.ts",
-      "sha256": "749e6b18f424c6c900813368dad66216b4745b1ce61567b404c3123c1c76c4db"
+      "sha256": "4ad7347f6c6909296e570bfd5517b263cec798a75a6ee06721eb0f65f15f7705"
     },
     {
       "path": "src/lib/ai/prompt-seed-bindings-novel.ts",

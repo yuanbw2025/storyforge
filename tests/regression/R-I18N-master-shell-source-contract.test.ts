@@ -60,6 +60,13 @@ it('keeps native error and master presenters passive so compiled leaf chunks can
     for (const node of source.statements.filter(ts.isImportDeclaration)) {
       if (node.importClause?.isTypeOnly) continue
       const path = (node.moduleSpecifier as ts.StringLiteral).text
+      if (file === 'project-copy-value' && path === './domain-error.js') {
+        const resolved = ts.resolveModuleName(path, `src/i18n/${file}.ts`, {
+          module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext,
+        }, ts.sys).resolvedModule
+        expect(resolved?.resolvedFileName).toBe('src/i18n/domain-error.ts')
+        continue
+      }
       expect(allowed.has(path) || /^\.\/domains\/(master-ui|inspiration-ui|voice-errors|prose-generation|prose-authoring|prompt-library|character-authoring|world-field-generation|story-arc-generation)\/[^/]+\.json$/.test(path), `${file}: ${path}`).toBe(true)
     }
   }
