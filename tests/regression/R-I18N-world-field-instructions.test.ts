@@ -5,9 +5,9 @@ import { getAgentSkillV1 } from '../../src/lib/agent/skill-registry'
 import gold from '../fixtures/i18n/world-field-instructions-legacy-v1.json'
 import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
 import { setLang } from '../../src/i18n'
-import { prepareWorldFieldGenerationLocale, worldFieldGenerationTranslator } from '../../src/i18n/world-field-generation'
+import { prepareWorldFieldGenerationLocale, worldFieldGenerationTranslator, worldFieldLabelV1 } from '../../src/i18n/world-field-generation'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
-import { WORLDVIEW_AGENT_FIELD_CAPABILITIES, formatWorldviewFieldGenerationRequestV1, formatWorldviewFieldGenerationRequestV2,
+import { WORLDVIEW_AGENT_FIELDS, WORLDVIEW_AGENT_FIELD_CAPABILITIES, formatWorldviewFieldGenerationRequestV1, formatWorldviewFieldGenerationRequestV2,
   resolveWorldviewAgentFieldV1, resolveWorldviewFieldModeV1, worldviewFieldHardSystemV2,
   type WorldviewFieldCopilotSnapshot, type WorldviewAgentField, type WorldviewFieldOperationV1 } from '../../src/lib/agent/worldview-field-copilot'
 import { freezeWorldviewFieldPromptV2, parseWorldviewFieldTaskV2, type WorldviewFieldRootV2 } from '../../src/lib/agent/worldview-field-v2-contract'
@@ -39,6 +39,35 @@ function shape(value: unknown): unknown {
   return value
 }
 function lastJSON(text: string) { const lines = text.split('\n'); return JSON.parse(lines[lines.length - 1]) as unknown }
+
+it('routes all six sets of displayed field labels, while retaining explicit IDs and legacy Chinese aliases', () => {
+  const requestFrames = {
+    'zh-CN': (label: string) => `请生成${label}。`,
+    en: (label: string) => `Create the ${label.toLowerCase()}.`,
+    fr: (label: string) => `Créer le champ « ${label.normalize('NFD')} ».`,
+    de: (label: string) => `Bitte ${label} erstellen.`,
+    it: (label: string) => `Crea il campo « ${label} ».`,
+    es: (label: string) => `Crea el campo « ${label} ».`,
+  }
+  for (const field of WORLDVIEW_AGENT_FIELDS) {
+    for (const locale of SUPPORTED_LOCALES) {
+      const request = requestFrames[locale](worldFieldLabelV1(locale, field))
+      expect(resolveWorldviewAgentFieldV1(request), request).toBe(field)
+    }
+  }
+  const legacy = {
+    divineDesign: '宗教', powerHierarchy: '修炼体系', worldStructure: '空间层级', worldDimensions: '疆域范围',
+    continentLayout: '地形格局', mountainsRivers: '山脉', climateByRegion: '自然灾害', naturalResources: '物产分类明细',
+    naturalResourceOverview: '物产分布', races: '民族', factionLayout: '阵营格局', regionDimensions: '核心城市',
+    politicsOverview: '政体', economyOverview: '税赋', cultureOverview: '文化习俗', internalConflicts: '阶级冲突',
+    itemDesign: '器物体系', worldOrigin: '创世起源',
+  } satisfies Record<WorldviewAgentField, string>
+  for (const [field, alias] of Object.entries(legacy)) expect(resolveWorldviewAgentFieldV1(`请补充${alias}。`)).toBe(field)
+  expect(resolveWorldviewAgentFieldV1('目标字段=climateByRegion 宗教')).toBe('climateByRegion')
+  expect(resolveWorldviewAgentFieldV1('targetField=climateByRegion. Create the Power system.')).toBe('climateByRegion')
+  expect(resolveWorldviewAgentFieldV1('Create the World structure and the Power system.')).toBe('worldOrigin')
+  expect(resolveWorldviewAgentFieldV1('Develop this otherpower system.')).toBe('worldOrigin')
+})
 
 it('retains all independently captured Chinese hard instructions, both request APIs, old carriers and anchored expansion contracts byte-for-byte', async () => {
   expect(gold.hard).toHaveLength(216); expect(gold.requests).toHaveLength(162)
