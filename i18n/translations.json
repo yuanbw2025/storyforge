@@ -303214,6 +303214,16 @@
     ],
     [
       "domain:project-source",
+      "/source_dfff3176defa75a1c7173dad",
+      "硅基流动旧密钥停用日为 2027-01-01。如果这里的密钥创建于 2026-12-09 20:00 前，请在硅基流动控制台创建新密钥，在这里替换，再删除旧密钥。",
+      "SiliconFlow’s cutoff for legacy keys is 2027-01-01. If you created this key before 2026-12-09 20:00, create a new one in the SiliconFlow console, replace it here, then delete the old key.",
+      "SiliconFlow désactive les anciennes clés le 2027-01-01. Si cette clé date d’avant le 2026-12-09 20:00, créez une clé dans la console SiliconFlow, remplacez-la ici, puis supprimez l’ancienne clé.",
+      "SiliconFlow deaktiviert alte Schlüssel am 2027-01-01. Wurde dieser Schlüssel vor 2026-12-09 20:00 erstellt, erstellen Sie in der SiliconFlow-Konsole einen neuen, ersetzen Sie hier den bisherigen und löschen Sie anschließend den alten Schlüssel.",
+      "SiliconFlow disattiva le vecchie chiavi il 2027-01-01. Se hai creato questa chiave prima del 2026-12-09 20:00, creane una nuova nella console SiliconFlow, sostituiscila qui e poi elimina quella vecchia.",
+      "SiliconFlow desactiva las claves antiguas el 2027-01-01. Si creaste esta clave antes del 2026-12-09 20:00, crea una nueva en la consola de SiliconFlow, sustituye aquí la anterior y luego elimina la clave antigua."
+    ],
+    [
+      "domain:project-source",
       "/source_20c614f7d0c9c007d1ce16e4",
       "硅基流动 · bge-m3",
       "SiliconFlow · bge-m3",

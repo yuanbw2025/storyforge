@@ -6,10 +6,13 @@ test.beforeEach(async ({ page }) => { await mockClientAccount(page) })
 const production = process.env.PLAYWRIGHT_PRODUCTION_PREVIEW === '1'
 
 test('settings select environment-appropriate proxies and preserve explicit endpoints after refresh', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'e2e'))
+  await page.addInitScript(() => {
+    localStorage.setItem('sf_lang', 'zh-CN')
+    localStorage.setItem('storyforge_guide_completed', 'e2e')
+  })
   await page.goto('./home/settings')
-  await page.locator('label:has-text("提供商") + select').selectOption('deepseek')
-  const chatBase = page.locator('label:has-text("Base URL") + input').first()
+  await page.getByRole('combobox', { name: '提供商', exact: true }).selectOption('deepseek')
+  const chatBase = page.getByRole('textbox', { name: '基础 URL', exact: true })
   await chatBase.fill('https://api.deepseek.com/v1')
   const proxy = page.getByRole('button', { name: '🔄 切换到本地代理', exact: true })
   if (production) {
@@ -30,7 +33,7 @@ test('settings select environment-appropriate proxies and preserve explicit endp
   await embedding.locator('summary').click()
   await embedding.getByRole('checkbox').check()
   await embedding.getByRole('button', { name: /硅基流动 · bge-m3/ }).click()
-  const embeddingBase = embedding.locator('label:has-text("Base URL") + input')
+  const embeddingBase = embedding.getByRole('textbox', { name: '语义检索服务 Base URL', exact: true })
   const expected = production ? 'https://api.siliconflow.cn/v1' : '/siliconflow-proxy/v1'
   await expect(embeddingBase).toHaveValue(expected)
   await page.reload()
@@ -43,4 +46,34 @@ test('settings select environment-appropriate proxies and preserve explicit endp
   await expect(embeddingBase).toHaveValue('/glm-proxy/api/paas/v4')
   await embedding.getByRole('button', { name: /切换到直连/ }).click()
   await expect(embeddingBase).toHaveValue('https://open.bigmodel.cn/api/paas/v4')
+})
+
+test('SiliconFlow embedding rotation notice follows the actual endpoint across reloads', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('sf_lang', 'en')
+    localStorage.setItem('storyforge_guide_completed', 'e2e')
+  })
+  const requests: string[] = []
+  await page.route('**/embeddings', route => {
+    requests.push(route.request().method())
+    return route.abort()
+  })
+  await page.goto('./home/settings')
+  const summary = page.locator('summary').filter({ hasText: 'Standalone semantic retrieval service' })
+  await summary.click()
+  const card = page.locator('details').filter({ has: summary })
+  await card.getByRole('checkbox').check()
+  const note = card.getByRole('note')
+  await expect(note).toHaveCount(0)
+  await card.getByRole('button', { name: /SiliconFlow · bge-m3/ }).click()
+  await expect(note).toContainText('2027-01-01')
+  if (!production) await card.getByRole('button', { name: /Switch to a direct connection/ }).click()
+  await page.reload()
+  await summary.click()
+  const address = card.getByLabel('Semantic search service base URL')
+  await expect(address).toHaveValue('https://api.siliconflow.cn/v1')
+  await expect(card.getByLabel('Semantic search service API key')).toHaveAccessibleDescription(/2026-12-09 20:00/)
+  await address.fill('https://example.invalid/v1')
+  await expect(note).toHaveCount(0)
+  expect(requests).toEqual([])
 })
