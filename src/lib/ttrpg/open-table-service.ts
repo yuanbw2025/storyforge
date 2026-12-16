@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
 import { tableRow, tableValue } from '../../i18n/ttrpg-table-view'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
@@ -540,7 +541,7 @@ export async function readTtrpgOpenManualSubmissionV1(input: TtrpgOpenTableInput
 export async function previewTtrpgOpenManualActionV1(input: Omit<ManualActionInput, 'submissionKey'>) {
   const catalog = await readTtrpgOpenManualActionCatalogV1(input), request = parseTtrpgOpenRuleRequestV1(input.request)
   const rule = catalog.rules.find(r => r.ruleKey === request.ruleKey && r.route === request.route && r.interactionKey === request.interactionKey)
-  if (catalog.actorKey !== request.actorKey || request.controllerMode !== 'human') throw new Error('只能提交本人已认领角色的人工行动')
+  if (catalog.actorKey !== request.actorKey || request.controllerMode !== 'human') throw new SfProjectCopyError2("/source_8207f3b95277a164cf1ee505", '只能提交本人已认领角色的人工行动')
   if (catalog.basisHash !== input.basisHash || !catalog.canPropose)
     throw new TtrpgOpenReadConflictV1('人工行动目录已变化或当前不能提出行动')
   if (!rule?.available || !rule.targets.some(t => t.key === request.targetKey))
@@ -947,11 +948,11 @@ export async function previewTtrpgOpenTableClarificationV1(input: TableClarifica
   const { review } = inspected
   if (!review.canClarify || review.attempts !== input.expectedCount) throw new TtrpgOpenReadConflictV1('原澄清线程已更新')
   const selection = parseTtrpgOpenIntentSelectionV1(input.selection)
-  if (selection.method !== null && !review.catalog.rules.some(rule => (rule.interactionKey ?? rule.ruleKey) === selection.method)) throw new Error('请选择双方可见的冻结规则方法')
+  if (selection.method !== null && !review.catalog.rules.some(rule => (rule.interactionKey ?? rule.ruleKey) === selection.method)) throw new SfProjectCopyError2("/source_f7a24682b925765737c664a7", '请选择双方可见的冻结规则方法')
   const effectBindings = input.effectBindings ?? {}
   const { request, sceneScope } = await prepareTtrpgOpenClarifiedRuleRequestV2({ inspected, candidate, selection,
     bindings: effectBindings, discovery: input.discovery, state: f.state, content: f.content, runtimeSourceHash: f.session.runtimeSourceHash })
-  if (!request && (Object.keys(effectBindings).length || input.discovery)) throw new Error('尚未明确裁定方式，不能附加后果或线索绑定')
+  if (!request && (Object.keys(effectBindings).length || input.discovery)) throw new SfProjectCopyError2("/source_59ed66a0545ecd2e4ef7213f", '尚未明确裁定方式，不能附加后果或线索绑定')
   const head = await readProductRuntimeStateVersion(input.sessionId)
   if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('澄清预览期间团局进度已变化')
   return { head, selection, request, sceneScope: sceneScope ?? null, attempt: review.attempts + 1 }
@@ -1256,7 +1257,7 @@ export async function readTtrpgOpenTablePreparedCancellationV1(input: TtrpgOpenT
   const snapshot = await readTtrpgOpenOriginalLocalCallRunV1({ ...input, call })
   const historical = snapshot ? null : await (await import('./open-run-portability')).readTtrpgOpenImportedCallOwnerV1(input)
   const runId = snapshot?.run.id ?? historical?.runId
-  if (!runId) throw new Error('原请求尚未保存完整，无法安全取消')
+  if (!runId) throw new SfProjectCopyError2("/source_0381bd8c52f032e4de51da0a", '原请求尚未保存完整，无法安全取消')
   const cancelled = call.status === 'failed' && call.terminalReason === 'cancelled-before-dispatch' && !call.dispatchRef
   const event = cancelled && call.terminalRef?.sessionKey === f.runtime.sessionKey
     ? await db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, call.terminalRef.sequence]).first() : undefined
@@ -1302,7 +1303,7 @@ export async function readTtrpgOpenTableConversationV1(input: TtrpgOpenTableInpu
 }
 export async function previewTtrpgOpenTableMessageV1(input: TtrpgOpenTableInputV1 & { request: TtrpgOpenTableMessageRequestV1 }) {
   const f = await humanDesk(input), run = f.runtime.openRun, authorization = f.runtime.authorization
-  if (!run || !authorization) throw new Error('讨论需要已经开始的冒险')
+  if (!run || !authorization) throw new SfProjectCopyError2("/source_929e81931f7cc74fba760fa5", '讨论需要已经开始的冒险')
   const message = createTtrpgOpenTableMessageV1({ authorization, viewerKey: input.viewerKey, request: input.request,
     messages: run.tableMessages ?? [], messageKey: await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-message', [input.viewerKey, crypto.randomUUID()]),
     sourceRef: { sessionKey: f.runtime.sessionKey, sequence: f.state.lastSequence + 1 } })

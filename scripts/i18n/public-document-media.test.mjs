@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
 import {PUBLIC_MEDIA_MANIFEST,PUBLIC_MEDIA_LOCALES,PUBLIC_MEDIA_NAMES,PUBLIC_TUTORIAL_MEDIA_NAMES,localizePublicDocumentMedia,checkPublicDocumentMedia} from './public-document-media.mjs'
+import {reconcilePublicDocumentMedia} from './project-document-source-bindings.mjs'
 
 test('the MCP guide uses the authorization capture matching the selected language',()=>{
   const href='/images/tutorials/mcp/authorization.png?v=1#screen'
@@ -45,7 +46,25 @@ test('the Qwen settings guide reads each locale edition and keeps unrelated scre
 
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,24);assert.equal(result.editions,95);assert.equal(result.locales,5)
+  assert.equal(result.sources,32);assert.equal(result.editions,135);assert.equal(result.locales,5)
+})
+
+test('live collection uses the checked original and localized editions, leaving unrelated media pending',()=>{
+  /** @type {import('./public-document-media.mjs').PublicMediaManifest} */
+  const manifest=JSON.parse(fs.readFileSync(PUBLIC_MEDIA_MANIFEST,'utf8'))
+  /** @type {import('./project-document-source-bindings.mjs').IndexedDocument[]} */
+  const indexed=manifest.assets.flatMap(asset=>[...asset.sources,...Object.values(asset.editions)])
+  const unrelated={path:'public/unchecked.png',mediaReview:{classification:'fixed-ui-screenshot-needs-localized-edition'}}
+  indexed.push(unrelated)
+  const result=reconcilePublicDocumentMedia(process.cwd(),indexed)
+  assert.equal(result.files,indexed.length-1)
+  assert.equal(unrelated.mediaReview.classification,'fixed-ui-screenshot-needs-localized-edition')
+  assert.ok(indexed.slice(0,-1).every(file=>file.mediaReview?.publicEdition?.assetHash===file.sha256))
+  assert.ok(indexed.some(file=>file.mediaReview?.publicEdition?.role==='source'))
+  assert.ok(indexed.some(file=>file.mediaReview?.publicEdition?.role==='edition'))
+  assert.throws(()=>reconcilePublicDocumentMedia(process.cwd(),indexed.slice(1)),/I18N_DOCUMENT_PROJECTION_PROOF_INVALID/)
+  indexed[0].sha256='0'.repeat(64)
+  assert.throws(()=>reconcilePublicDocumentMedia(process.cwd(),indexed),/I18N_DOCUMENT_PROJECTION_PROOF_INVALID/)
 })
 
 test('missing editions, altered evidence, traversal, source drift and substituted images fail before document generation',()=>{

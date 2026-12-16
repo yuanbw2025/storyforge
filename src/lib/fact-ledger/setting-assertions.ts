@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as formatConstitutionText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
@@ -642,7 +643,7 @@ export async function previewSettingAssertionSourceStatusV1(args: SettingAsserti
 
 export async function refreshSettingAssertionSourceStatus(args: SettingAssertionSourceStatusInput, transaction?: Transaction): Promise<{ touched: number }> {
   if (!CANON_ASSERTION_SOURCE_REGISTRY.some(item => item.table === args.table)) return { touched: 0 }
-  if (transaction && transaction.mode !== 'readwrite') throw new Error('Canon 来源状态缺少原生写事务')
+  if (transaction && transaction.mode !== 'readwrite') throw new SfProjectCopyError2("/source_21fed8817f4b4694d5a87109", 'Canon 来源状态缺少原生写事务')
   const record = await settingAssertionStatusTable(db.table(args.table), transaction).get(args.recordId) as Record<string, unknown> | undefined
   const changes = await previewSettingAssertionSourceStatusV1(args, record, transaction)
   const factTable = settingAssertionStatusTable(db.temporalFacts, transaction), updateFact = db.temporalFacts.update.bind(factTable)

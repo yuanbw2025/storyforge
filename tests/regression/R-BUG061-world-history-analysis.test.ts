@@ -114,7 +114,7 @@ it('revoked World MCP adoption rolls back the native field and later completes t
   const input = { requestKey: 'revoke-during-world-history', runId: generated.snapshot.run.id,
     expectedLastSequence: generated.snapshot.projection.lastSequence,
     change: { kind: 'adopt' as const, candidateHash: generated.candidate.candidateHash } }
-  const revokeOnWrite = (fields: Record<string, unknown>) => { if (Object.hasOwn(fields, 'aiConsult')) controller.abort() }
+  const revokeOnWrite = (fields: object) => { if (Object.prototype.hasOwnProperty.call(fields, 'aiConsult')) controller.abort() }
   db.historicalTimelineEvents.hook('updating', revokeOnWrite)
   try {
     await expect(executeMcpHistoryAnalysisControl(owner, auth, input, operation)).rejects.toBeDefined()

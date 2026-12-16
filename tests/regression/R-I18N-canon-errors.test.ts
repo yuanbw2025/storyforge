@@ -44,7 +44,7 @@ it.each(SUPPORTED_LOCALES)('%s translates actual refusal paths without altering 
   for (const error of actual) {
     expect(error.identity).toBeDefined()
     expect(error.message).toBe(`[canon-resource:${error.code}] ${t(error.identity!.key, error.identity!.params)}`)
-    if (locale !== 'zh-CN') expect(error.message.replaceAll('作者 {fields} 😀', '').replaceAll('作者 {table} 😀', '').replaceAll('作者 {resource} 😀', '')).not.toMatch(/\p{Script=Han}/u)
+    if (locale !== 'zh-CN') expect(error.message.split('作者 {fields} 😀').join('').split('作者 {table} 😀').join('').split('作者 {resource} 😀').join('')).not.toMatch(/\p{Script=Han}/u)
   }
   expect(actual.find(e => e.name === 'not-found')!.message).toContain('作者 {resource} 😀')
   expect(actual.find(e => e.name === 'time-unknown')!.message).toContain('作者 {fields} 😀')

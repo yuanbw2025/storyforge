@@ -25,10 +25,11 @@ describe('R-TTRPGOPEN6 compatible immutable release continuation', { timeout: 60
   beforeEach(async () => { await db.delete(); await db.open() }); afterEach(() => db.close())
   async function versions() {
     const f = await setupClosedStageOpeningV1(true)
-    const pkg = structuredClone(f.f.f.runtimePackage)
-    pkg.ttrpg!.campaign.stageClosurePolicy.triggers[0].summaryPrompt = '新发布明确保留阶段后续。'
+    const pkg = structuredClone(f.f.f.runtimePackage), content = pkg.ttrpg
+    if (!content || !isTtrpgRuntimeContentV2(content)) throw new Error('Expected open tabletop protocol v2 for release continuation')
+    content.campaign.stageClosurePolicy.triggers[0].summaryPrompt = '新发布明确保留阶段后续。'
     const target = await seedOpenFixtureReleaseV1(f.f.f.scope, pkg, f.f.f.published!)
-    return { ...f, target, pkg }
+    return { ...f, target, pkg, content }
   }
   it('creates one reviewed child, preserves original business and seed, then requires fresh seats and a new opening', async () => {
     const f = await versions(), parentId = f.f.command.sessionId, before = await readProductRuntimeState(parentId)
@@ -81,7 +82,9 @@ describe('R-TTRPGOPEN6 compatible immutable release continuation', { timeout: 60
     await expect(importProjectJSON(changedState)).rejects.toThrow(/续团不得改写原资源/)
     const altered = structuredClone(backup), row = altered.productRuntimeEvents.find(e =>
       e.type === 'ttrpg.session-zero.completed' && JSON.parse(e._portablePayloadJson ?? e.payloadJson).continuationOpening)
-    const payload = JSON.parse(row._portablePayloadJson ?? row.payloadJson); payload.continuationOpening.gateBasisHash = 'c'.repeat(64)
+    if (!row) throw new Error('Expected the continuation opening event in the exported backup')
+    const payload = JSON.parse(row._portablePayloadJson ?? row.payloadJson)
+    payload.continuationOpening.gateBasisHash = 'c'.repeat(64)
     if (typeof row._portablePayloadJson === 'string') row._portablePayloadJson = JSON.stringify(payload)
     else row.payloadJson = JSON.stringify(payload)
     const count = await db.projects.count()
@@ -99,7 +102,9 @@ describe('R-TTRPGOPEN6 compatible immutable release continuation', { timeout: 60
     await resumeTtrpgOpenChecksV1(f.command)
     const before = await readProductRuntimeState(f.command.sessionId), original = rt(before).openRun!.operations[0]
     expect(original.status).toBe('executing')
-    const pkg = structuredClone(f.f.runtimePackage); pkg.ttrpg!.campaign.stageClosurePolicy.triggers[0].summaryPrompt = '续团阶段'
+    const pkg = structuredClone(f.f.runtimePackage), content = pkg.ttrpg
+    if (!content || !isTtrpgRuntimeContentV2(content)) throw new Error('Expected open tabletop protocol v2 for the interrupted narration fixture')
+    content.campaign.stageClosurePolicy.triggers[0].summaryPrompt = '续团阶段'
     const target = await seedOpenFixtureReleaseV1(f.f.scope, pkg, f.f.published!)
     const current = await readProductRuntimeState(f.command.sessionId)
     const preview = await previewTtrpgOpenContinuationV1({ scope: f.f.scope, parentSessionId: f.command.sessionId, targetProductReleaseId: target.id,
@@ -121,7 +126,7 @@ describe('R-TTRPGOPEN6 compatible immutable release continuation', { timeout: 60
     preview.parentStateHash = await hashProductRuntimeStateV1({ ...f.input.state, lastSequence: f.input.state.lastSequence - 1 })
     await expect(createTtrpgOpenContinuationFromPlanV1({ scope: f.f.f.scope, preview, title: '过时续团' })).rejects.toThrow(/变化/)
     expect(await db.productRuntimeSessions.count()).toBe(count)
-    f.pkg.ttrpg!.campaign.stageClosurePolicy.maximumWorldTurns += 1
+    f.content.campaign.stageClosurePolicy.maximumWorldTurns += 1
     const incompatible = await seedOpenFixtureReleaseV1(f.f.f.scope, f.pkg, f.target)
     await expect(previewTtrpgOpenContinuationV1({ ...input, targetProductReleaseId: incompatible.id })).rejects.toThrow(/兼容|上限/)
   })

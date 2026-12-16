@@ -27,7 +27,7 @@ Dieser Einstiegspunkt befindet sich in **Standalone Lange-Erzählungs-Arbeitspla
 4. Anzahl der Bände/Kapitel und die geschätzte Modellaufrufzahl unter dem Button prüfen und die tatsächliche Verbindung gemäß [Modellkonfiguration](/de/getting-started/model-config) vorbereiten. Das Standardziel von einer Million Zeichen zeigt eine Schätzung von 691 Aufrufen an; Formatkorrekturen oder Inhaltsergänzungen können die Anzahl erhöhen; die Schätzung ist keine Kostenobergrenze oder Zeitgarantie.
 5. Auf „Langen Fiktion in einem Klick“ klicken, um die Modellaufrufe zu starten. Die Seite geöffnet halten, um den „Wird generiert“-Status, die Anzahl der generierten Kapitel und die „Validierte“ Wortanzahl anzuzeigen. Während des Schreibprozesses keine Einstellungen, Vorlagen oder Verbindungen ändern, von denen diese Ausführung abhängt.
 
-![Schalter zum Ein-Klick-Schreiben von langen Erzählungen, Standard-Volumen/Kapitel-Planung, geschätzte Aufrufanzahl und Längeneinstellungen](/images/tutorials/longform/one-click-book.png)
+![Schalter zum Ein-Klick-Schreiben von langen Erzählungen, Standard-Volumen/Kapitel-Planung, geschätzte Aufrufanzahl und Längeneinstellungen](/images/tutorials/de/longform/one-click-book.png)
 
 Der Screenshot zeigt ein leeres Beispielwerk in der tatsächlichen lokalen Oberfläche. Er zeigt nur die Längeneinstellungen; es wurde keine Modellgenerierung gestartet.
 

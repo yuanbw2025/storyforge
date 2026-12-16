@@ -6,10 +6,11 @@ import {fileURLToPath} from 'node:url'
 export const PUBLIC_MEDIA_MANIFEST = 'docs/roadmap/internationalization-public-media-manifest.json'
 export const PUBLIC_MEDIA_LOCALES = ['en','fr','de','it','es']
 export const PUBLIC_MEDIA_NAMES = ['home-current','longform-create-current','longform-outline-current','data-current','ttrpg-current']
-export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget', "ttrpg-library", "ttrpg-world-selection", "ttrpg-vision", "ttrpg-rules", "ttrpg-seats", "ttrpg-plan-confirmation", "shared-world-release"]
+export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget', "ttrpg-library", "ttrpg-world-selection", "ttrpg-vision", "ttrpg-rules", "ttrpg-seats", "ttrpg-plan-confirmation", "shared-world-release", "adventure-wizard", "adventure-direction", "adventure-analysis-entry", "adventure-starting-points", "adventure-brief-save", "adventure-production-start", "adventure-export-gates"]
 export const PUBLIC_SETTINGS_MEDIA_NAMES = ['qwen-retirement-plan']
 const MCP_AUTHORIZATION_MEDIA = 'mcp-authorization'
 const MCP_AUTHORIZATION_SOURCES = ['/images/tutorials/mcp/authorization.png', '/images/tutorials/mcp/authorization-en.png']
+const LONGFORM_LENGTH_MEDIA = 'one-click-book'
 
 /** @typedef {{path: string, sha256: string}} FileProof */
 /** @typedef {{id: string, sources: FileProof[], editions: Record<string, FileProof & {height?: number}>, captureProof?: FileProof}} MediaAsset */
@@ -19,6 +20,7 @@ const MCP_AUTHORIZATION_SOURCES = ['/images/tutorials/mcp/authorization.png', '/
 function tutorialMediaSource(name) {
   if (PUBLIC_TUTORIAL_MEDIA_NAMES.includes(name)) return { directory: 'interactive', extension: 'webp' }
   if (PUBLIC_SETTINGS_MEDIA_NAMES.includes(name)) return { directory: 'settings', extension: 'png' }
+  if (name === LONGFORM_LENGTH_MEDIA) return { directory: 'longform', extension: 'png' }
 }
 
 /** Only reviewed project screenshots have locale editions. Work artwork,
@@ -30,7 +32,7 @@ export function localizePublicDocumentMedia(href, locale) {
     if (!PUBLIC_MEDIA_LOCALES.includes(locale)) throw Error('I18N_PUBLIC_MEDIA_LOCALE_INVALID')
     return '/images/tutorials/' + locale + '/mcp/authorization.png' + (mcp[1] ?? '')
   }
-  const tutorialMatch = typeof href === 'string' && href.match(/^\/images\/tutorials\/(interactive|settings)\/([a-z-]+)\.(webp|png)([?#].*)?$/)
+  const tutorialMatch = typeof href === 'string' && href.match(/^\/images\/tutorials\/(interactive|settings|longform)\/([a-z-]+)\.(webp|png)([?#].*)?$/)
   const tutorial = tutorialMatch ? tutorialMediaSource(tutorialMatch[2]) : undefined
   if (tutorial && tutorialMatch && tutorial.directory === tutorialMatch[1] && tutorial.extension === tutorialMatch[3] && locale !== 'zh-CN') {
     if (!PUBLIC_MEDIA_LOCALES.includes(locale)) throw Error('I18N_PUBLIC_MEDIA_LOCALE_INVALID')
@@ -50,7 +52,7 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
   const fail = () => { throw Error('I18N_PUBLIC_MEDIA_MANIFEST_INVALID') }
   if (manifest.schema !== 'storyforge.i18n.public-document-media.v1' || JSON.stringify(manifest.locales) !== JSON.stringify(PUBLIC_MEDIA_LOCALES)
     || !Array.isArray(manifest.assets) || JSON.stringify(manifest.assets.map(a => a.id)) !== JSON.stringify([
-      ...PUBLIC_MEDIA_NAMES, ...PUBLIC_TUTORIAL_MEDIA_NAMES, ...PUBLIC_SETTINGS_MEDIA_NAMES, MCP_AUTHORIZATION_MEDIA,
+      ...PUBLIC_MEDIA_NAMES, ...PUBLIC_TUTORIAL_MEDIA_NAMES, ...PUBLIC_SETTINGS_MEDIA_NAMES, MCP_AUTHORIZATION_MEDIA, LONGFORM_LENGTH_MEDIA,
     ])) fail()
   /** @param {FileProof | undefined} row */
   const file = row => {
@@ -66,17 +68,23 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
   for (const asset of manifest.assets) {
     const tutorial = tutorialMediaSource(asset.id)
     const mcp = asset.id === MCP_AUTHORIZATION_MEDIA
+    const longform = asset.id === LONGFORM_LENGTH_MEDIA
     const canonical = mcp ? MCP_AUTHORIZATION_SOURCES.map(url => 'website-docs/public' + url)
       : tutorial ? ['website-docs/public/images/tutorials/' + tutorial.directory + '/' + asset.id + '.' + tutorial.extension]
       : ['docs/assets/readme/' + asset.id + '.png', ...(asset.id === 'ttrpg-current' ? [] : ['website-docs/public/assets/current/' + asset.id + '.png'])]
     if (tutorial) file(asset.captureProof)
     /** @type {Map<string, {locale: string; sha256: string; width: number; height: number}>} */
     const capturedSizes = new Map()
-    if (mcp) {
-      const { localeReadback } = JSON.parse(file(asset.captureProof).toString('utf8'))
+    if (mcp || longform) {
+      const witness = JSON.parse(file(asset.captureProof).toString('utf8'))
+      const { localeReadback } = witness
+      if (longform && (witness.schema !== 'storyforge.i18n.longform-help-screenshot.v1'
+        || witness.nativeComponent !== 'src/components/agent/LongformDraftPanel.tsx' || witness.route !== '/long'
+        || witness.modelRequests !== 0 || !/^[a-f0-9]{40}$/.test(witness.sourceHead))) fail()
       if (!Array.isArray(localeReadback) || localeReadback.length !== PUBLIC_MEDIA_LOCALES.length + 1) fail()
       for (const capture of localeReadback) {
         if (!capture || typeof capture.locale !== 'string' || capturedSizes.has(capture.locale)) fail()
+        if (longform && JSON.stringify(capture.lengthInputs) !== JSON.stringify(['1000000','3000'])) fail()
         capturedSizes.set(capture.locale, capture)
       }
       if (!capturedSizes.has('zh-CN')) fail()
@@ -92,10 +100,11 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
       if (row?.path !== expected) fail()
       const image = file(row)
       const capture = capturedSizes.get(locale)
-      const width = mcp ? 1192 : 1440
-      const height = mcp ? row.height : 1000
-      if (mcp && (!capture || capture.width !== width || capture.height !== height || capture.sha256 !== row.sha256)) fail()
-      if (height === undefined || !Number.isSafeInteger(height) || height <= 0 || image.length < 24
+      const width = longform ? capture?.width : mcp ? 1192 : 1440
+      const height = mcp || longform ? row.height : 1000
+      if ((mcp || longform) && (!capture || capture.width !== width || capture.height !== height || capture.sha256 !== row.sha256)) fail()
+      if (width === undefined || !Number.isSafeInteger(width) || width <= 0
+        || height === undefined || !Number.isSafeInteger(height) || height <= 0 || image.length < 24
         || image.subarray(0,8).toString('hex') !== '89504e470d0a1a0a'
         || image.readUInt32BE(16) !== width || image.readUInt32BE(20) !== height) fail()
       editions++; bytes += image.length

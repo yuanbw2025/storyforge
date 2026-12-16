@@ -54,8 +54,8 @@ it.each(SUPPORTED_LOCALES)('%s: every populated owned field and heading is nativ
   expect(w + s).not.toContain('DO_NOT_OUTPUT_UNKNOWN_FIELD'); expect(JSON.stringify(full)).toBe(before)
 })
 it.each(SUPPORTED_LOCALES)('%s: controlled Latin author material leaves no system Han, including divinity and all four resource categories', locale => {
-  const w = JSON.parse(JSON.stringify(worldview).replaceAll('作者原文', 'Author original')) as Worldview
-  const s = JSON.parse(JSON.stringify(storyCore).replaceAll('作者原文', 'Author original')) as StoryCore
+  const w = JSON.parse(JSON.stringify(worldview).split('作者原文').join('Author original')) as Worldview
+  const s = JSON.parse(JSON.stringify(storyCore).split('作者原文').join('Author original')) as StoryCore
   const t = registeredContextTranslator(locale), text = formatWorldviewBlock(w, t) + '\n' + formatStoryCoreBlock(s, t)
   if (locale !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}/u)
   expect(text).toContain('{value}'); expect(text).toContain('*Original markdown*')

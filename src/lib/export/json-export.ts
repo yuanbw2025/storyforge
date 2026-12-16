@@ -596,7 +596,7 @@ export interface ProjectExportData {
   productRuntimeEvents: (
     Omit<ProductRuntimeEvent, 'id' | 'projectId' | 'worldGroupId' | 'sessionId'>
     & WorldGroupExportRef
-    & { _productRuntimeSessionExportId: number }
+    & { _productRuntimeSessionExportId: number; _portablePayloadJson?: string }
   )[]
   productRuntimeCheckpoints: (
     Omit<ProductRuntimeCheckpoint, 'id' | 'projectId' | 'worldGroupId' | 'sessionId'>

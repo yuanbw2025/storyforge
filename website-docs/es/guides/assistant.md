@@ -27,7 +27,7 @@ Este punto de entrada se encuentra en **Taller de narrativa larga independiente 
 4. Compruebe el número de volúmenes y capítulos y la cantidad estimada de llamadas al modelo debajo del botón y prepare la conexión real según [Configuración del modelo](/es/getting-started/model-config). El objetivo predeterminado de un millón de caracteres muestra una estimación de 691 llamadas; las correcciones de formato o la complementariedad del contenido pueden aumentar la cantidad; la estimación no es un límite de costo ni una garantía de tiempo.
 5. Haga clic en "Narrativa larga con un clic" para comenzar a llamar al modelo. Mantenga la página abierta para ver la etapa "Generando", el número de capítulos generados y el número de caracteres "Validadas". No modifique las configuraciones, plantillas ni conexiones de las que depende esta ejecución mientras escribe.
 
-![Botón de escritura de narrativa larga en un clic, planificación de volúmenes y capítulos predeterminada, número estimado de llamadas y ajustes de longitud](/images/tutorials/longform/one-click-book.png)
+![Botón de escritura de narrativa larga en un clic, planificación de volúmenes y capítulos predeterminada, número estimado de llamadas y ajustes de longitud](/images/tutorials/es/longform/one-click-book.png)
 
 La captura muestra una obra de ejemplo vacía en la interfaz local real. Solo presenta los ajustes de extensión; no se inició ninguna generación del modelo.
 

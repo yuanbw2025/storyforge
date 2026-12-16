@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
 import { prepareLocale } from "../../../i18n"
 import { ProjectCopyText as SfMainDiagnosticText } from "../../../i18n/project-copy-value"
@@ -408,7 +409,7 @@ export async function continueLongformDraftV1(target: LongformDraftTarget, runId
     let snapshot = saved.snapshot
     const state = snapshot.projection.state
     if (controls.expectedLastSequence !== undefined && controls.expectedLastSequence !== snapshot.projection.lastSequence) {
-      throw new Error('初稿状态已变化，请重新核对。')
+      throw new SfProjectCopyError2("/source_206ef4f16488b81583bca137", '初稿状态已变化，请重新核对。')
     }
     if (controls.assertAuthority) await controls.assertAuthority()
     if (!local || !['planned', 'paused', 'recovering', 'running'].includes(state)

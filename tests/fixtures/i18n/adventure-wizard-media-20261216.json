@@ -1,0 +1,90 @@
+{
+  "schema": "storyforge.i18n.browser-media-capture.v1",
+  "asset": "adventure-wizard",
+  "sourceCommit": "02f997ca0c2f426cec0657ab558981b2a3e2ee96",
+  "route": "adventure/vision?project=<isolated>&work=<isolated>",
+  "sourceImage": {
+    "path": "website-docs/public/images/tutorials/interactive/adventure-wizard.webp",
+    "sha256": "ff43757d6b3f54d5b9114c9ac9c747caa6465aa3f679996a2856f447fb2f60b6"
+  },
+  "sourceDocument": {
+    "path": "website-docs/guides/text-adventure-first-game.md",
+    "sha256": "1622c7ae5da42f93214b92cd48f2066ba25a5b2979f29d1fac6cb67be8fcadb0"
+  },
+  "fixture": [
+    {
+      "path": "tests/helpers/current-product-world.ts",
+      "sha256": "dd179f7ad664264e8e3416b4ff7588a6c8eb46a5851df1f9206626db82662045"
+    },
+    {
+      "path": "src/components/text-game/TextAdventureProductionWizard.tsx",
+      "sha256": "ebdca94bbfaa65c805574fe3eb3cc419befcfdc96c65e95d5ad96f80a42f6a66"
+    },
+    {
+      "path": "src/components/product/ProductProductionStudio.tsx",
+      "sha256": "3eed6eeb585d65ecdfab98b5e829d330164487cff3296f931ceda86983db4b20"
+    }
+  ],
+  "steps": [
+    "Open the isolated fixture in the normal production route",
+    "Explicitly enable production for the test project",
+    "Open Product Direction through the native link",
+    "Scroll the actual wizard into view and read its four controls"
+  ],
+  "localeReadback": [
+    {
+      "locale": "zh-CN",
+      "sha256": "1abf7ce0b2860ff0f9f7bc3423f596991c3f9646f4d1dca0d95f025a37e61d93",
+      "width": 1440,
+      "height": 1000,
+      "title": "文字冒险产品契约",
+      "controls": 4,
+      "modelRequests": 0
+    },
+    {
+      "locale": "en",
+      "sha256": "258d0f18c86b87b7a7d0a5b738af391f02e5271782bd59e8c7e70abdf755260c",
+      "width": 1440,
+      "height": 1000,
+      "title": "Text Adventure Product Contract",
+      "controls": 4,
+      "modelRequests": 0
+    },
+    {
+      "locale": "fr",
+      "sha256": "9ed3876996c0df96bc90b18b2071c14d2062000913ed1bb6e1047cf0df4a9b23",
+      "width": 1440,
+      "height": 1000,
+      "title": "Contrat produit de l’aventure textuelle",
+      "controls": 4,
+      "modelRequests": 0
+    },
+    {
+      "locale": "de",
+      "sha256": "bc5f2f7b02daee9e36f2ee91e9b626c930da8fe4e076b4189b86290355a67d98",
+      "width": 1440,
+      "height": 1000,
+      "title": "Produktvertrag für das Textadventure",
+      "controls": 4,
+      "modelRequests": 0
+    },
+    {
+      "locale": "it",
+      "sha256": "ad0df4412500df308cd695c904149b6702d77e630efd32cf788c83eaf002e635",
+      "width": 1440,
+      "height": 1000,
+      "title": "Contratto di prodotto per l’avventura testuale",
+      "controls": 4,
+      "modelRequests": 0
+    },
+    {
+      "locale": "es",
+      "sha256": "d21948c9d7867025bda35b2d8f4a0543579c67d0a094e9de11245dc2d1b31083",
+      "width": 1440,
+      "height": 1000,
+      "title": "Contrato de producto de la aventura textual",
+      "controls": 4,
+      "modelRequests": 0
+    }
+  ]
+}

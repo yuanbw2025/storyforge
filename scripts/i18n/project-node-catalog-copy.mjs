@@ -10,10 +10,11 @@ import {messageCatalogSourceHash} from '../../src/i18n/catalog-source-contract.m
 const sourceFile='src/lib/node-authoring/catalog.ts',runtimeFile='src/i18n/node-catalog.ts',bindingFile='src/i18n/node-catalog-bindings.json'
 const manifestFile='docs/roadmap/internationalization-node-catalog-copy-manifest.json',locales=['zh-CN','en','fr','de','it','es']
 /** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
-/** @typedef {import('../../src/lib/node-authoring/contracts.js').AuthoringNodeTemplate} AuthoringNodeTemplate */
-/** @typedef {Pick<import('../../src/lib/node-authoring/contracts.js').AuthoringPortDefinition, 'id' | 'label'>} NodePortCaption */
-/** @typedef {Pick<import('../../src/lib/node-authoring/contracts.js').AuthoringParameterDefinition, 'key' | 'label' | 'options' | 'defaultValue'>} ParameterCaption */
-/** @typedef {Pick<AuthoringNodeTemplate, 'id' | 'label' | 'description' | 'category'> & {
+/** The Node verifier reads these fields from the Vite-loaded catalog after
+ * checking the full source hash.
+ * @typedef {{id: string; label: string}} NodePortCaption */
+/** @typedef {{key: string; label: string; options?: readonly string[]}} ParameterCaption */
+/** @typedef {{id: string; label: string; description: string; category: string;
  * inputs: readonly NodePortCaption[]; outputs: readonly NodePortCaption[]; parameters?: readonly ParameterCaption[]}} NodeCaption */
 /** @typedef {{label: string; description: string; category: string; inputs: Record<string, string>; outputs: Record<string, string>;
  * parameters: Record<string, {label: string; options: readonly string[]}>}} CaptionBinding */
@@ -28,7 +29,7 @@ const fail=()=>{throw Error('I18N_NODE_CATALOG_PROJECTION_INVALID')}
  * select values. No executable catalogue or stored graph is rewritten.
  * @param {string} source @param {readonly NodeCaption[]} templates
  * @param {CatalogBindings} bindings @param {Readonly<Record<string, Readonly<Record<string, unknown>>>>} catalogs
- * @param {TranslationTable} table @param {readonly Pick<import('../../src/lib/character/character-dimensions.js').CharacterDimensionSpec, 'key' | 'group'>[]} dimensions
+ * @param {TranslationTable} table @param {readonly {key: string; group: string}[]} dimensions
  */
 export function nodeCatalogCopyPlan(source,templates,bindings,catalogs,table,dimensions=[]){
  if(bindings.version!==1||messageCatalogSourceHash(JSON.parse(JSON.stringify(templates)))!==bindings.sourceHash)fail()

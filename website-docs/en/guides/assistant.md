@@ -27,7 +27,7 @@ This entry point is located in **Standalone Long fiction Workbench → Agent →
 4. Check the number of volumes and chapters and the estimated model calls below the button, and prepare the actual connection according to [Model Configuration](/en/getting-started/model-config). The default one-million-character target displays an estimate of 691 calls; format corrections or content completion may increase the number; the estimate is not a cost cap or a time guarantee.
 5. Click "One-Click Long Fiction" to start calling the model. Keep the page open to view the "Generating" stage, generated chapter count, and "Validated" character count. Do not modify settings, templates, or connections that this run depends on while writing.
 
-![Button for one-click long fiction writing, default volume and chapter planning, estimated call count and length settings](/images/tutorials/longform/one-click-book.png)
+![Button for one-click long fiction writing, default volume and chapter planning, estimated call count and length settings](/images/tutorials/en/longform/one-click-book.png)
 
 The screenshot shows a blank sample work in the actual local interface. It only shows length settings; no model generation was started.
 

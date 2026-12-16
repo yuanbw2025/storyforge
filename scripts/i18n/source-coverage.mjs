@@ -5,6 +5,7 @@ import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {messageParameters} from '../../src/i18n/message-contract.mjs'
+import {PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
 
 /** @typedef {Pick<import('./translation-table.mjs').TranslationTable, 'rows'>} CoverageTable */
 /** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
@@ -16,7 +17,8 @@ import {messageParameters} from '../../src/i18n/message-contract.mjs'
  * parameterNames?: string[]; canonicalProjection?: ManifestProof; line?: number | null; start?: number; end?: number}} CoverageOccurrence */
 /** @typedef {{path: string; sha256?: string; disposition?: string; area?: string; container?: string;
  * parseErrors?: number; uncollectedHanLines?: unknown[]; uncollectedHanSpans?: unknown[];
- * historicalOriginal?: ManifestProof; mediaReview?: {classification: string}; retainedTokens?: CoverageToken[];
+ * historicalOriginal?: ManifestProof; mediaReview?: {classification: string;
+ * publicEdition?: ManifestProof & {assetHash: string; role: 'source' | 'edition'}}; retainedTokens?: CoverageToken[];
  * occurrences?: CoverageOccurrence[]}} CoverageFile */
 /** @typedef {{schema: string; collectorHash: string; masterHash: string; head: string;
  * requested?: Record<string, boolean>; projectionProofs?: Record<string, unknown>;
@@ -152,7 +154,15 @@ export function inspectSourceCoverage({table,files=[],resources,scopeErrors=[],e
         rules.push({file:file.path,start:token.start,end:token.end,kind:token.kind})
       }
     }
-    if (/needs-localized|needs-localization/.test(file.mediaReview?.classification ?? '')
+    if (file.mediaReview?.classification === 'public-media-complete-locale-editions') {
+      const proof=file.mediaReview.publicEdition
+      if (!proof || proof.manifest!==PUBLIC_MEDIA_MANIFEST || !isHash(proof.manifestHash)
+        || evidence.get(proof.manifest)!==proof.manifestHash || !isHash(proof.assetHash)
+        || proof.assetHash!==file.sha256 || !['source','edition'].includes(proof.role)) {
+        errors.push('public-media-projection-not-witnessed:'+file.path)
+        media.push(file.path)
+      }
+    } else if (/needs-localized|needs-localization/.test(file.mediaReview?.classification ?? '')
       || ['binary-archive-or-media-review','font-or-icon-review'].includes(file.disposition ?? '') && !file.mediaReview) media.push(file.path)
     for (const occurrence of file.occurrences ?? []) {
       occurrences++

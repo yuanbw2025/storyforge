@@ -9590,198 +9590,6 @@
       ]
     },
     {
-      "file": "src/i18n/story-arc-generation-source.ts",
-      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
-      "literalHash": "0b3a510b50a3dbb612d9b604327d1a2b6fd8c30fbd9d7957b6a963a5cd714b92",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
-          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
-        },
-        {
-          "path": "src/lib/agent/story-arc-copilot.ts",
-          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
-        },
-        {
-          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
-          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/story-arc-generation-source.ts",
-      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
-      "literalHash": "930d982c781dad3683a1901a11fcbc81b4183dc9e4f4be7006d2214c97d29fa6",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
-          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
-        },
-        {
-          "path": "src/lib/agent/story-arc-copilot.ts",
-          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
-        },
-        {
-          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
-          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/story-arc-generation-source.ts",
-      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
-      "literalHash": "fe982f757737f3bbadbeb69fb345659c4c53708ecb848ed83cda1c0359c494e7",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
-          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
-        },
-        {
-          "path": "src/lib/agent/story-arc-copilot.ts",
-          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
-        },
-        {
-          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
-          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/creative-issues.ts",
-      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
-      "literalHash": "7f2e14ede062816fe63efce364b9f1ad7f0ed933952f9b7201c588a313fc470c",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
-          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
-        },
-        {
-          "path": "src/lib/agent/creative-execution.ts",
-          "sha256": "5764dc6c1030069a8a9323b9bd7d57a1678b0d1568472dadbb93eb575faa3caa"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/creative-issues.ts",
-      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
-      "literalHash": "37bfda422d1fbf3ff461fdb5b336ca1bdd2e9007fbef725bfea8880ad74ac3c8",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
-          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
-        },
-        {
-          "path": "src/lib/ttrpg/open-intent-harness.ts",
-          "sha256": "8609456b604d32b27ba8ce334d57ced494f11545da4a6c0b8fc51cfc339bfe75"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/creative-issues.ts",
-      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
-      "literalHash": "e5da9156af3428dc4c888df3a25e76ef01cabc887af9ca9e62672ac5b556db13",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
-          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
-        },
-        {
-          "path": "src/lib/agent/outline-copilot.ts",
-          "sha256": "8b37ae5d61f617e51bbd9690abc8ec8bce3c7b38cdf126aa0f6ed88cc1c04e66"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/creative-issues.ts",
-      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
-      "literalHash": "2d4557467f623be4dc4804f2dba3ce9529478121782868d72f5d7dd1ef6a3f75",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
-          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
-        },
-        {
-          "path": "src/lib/agent/outline-copilot.ts",
-          "sha256": "8b37ae5d61f617e51bbd9690abc8ec8bce3c7b38cdf126aa0f6ed88cc1c04e66"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/creative-issues.ts",
-      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
-      "literalHash": "97e99531cbf204023859098803751b87230709249818bad37cdbd0fb9d2b2bdc",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
-          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
-        },
-        {
-          "path": "src/lib/agent/story-arc-copilot.ts",
-          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/creative-issues.ts",
-      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
-      "literalHash": "f2b511c1e3c415ecf8633df2984e960e23fa42614a162accc682bf64a9bae6f5",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
-          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
-        },
-        {
-          "path": "src/lib/agent/story-arc-copilot.ts",
-          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/creative-issues.ts",
-      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
-      "literalHash": "f416d98247837863fbd2d537ba6db454d8e33e7a44c3a67caeb374d3120fd335",
-      "count": 1,
-      "category": "locale-rule",
-      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
-      "evidence": [
-        {
-          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
-          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
-        },
-        {
-          "path": "src/lib/agent/story-arc-copilot.ts",
-          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
-        }
-      ]
-    },
-    {
       "file": "src/i18n/power-authoring.ts",
       "contentHash": "e885f9c72d60b66197e6ba62bb1f2aca47358c3874f6533e04de79197c54aeca",
       "literalHash": "a2cf39ad7d761259f76069096d578b80f87aae0fc72ac4394bca3cdd80b8681b",
@@ -10077,7 +9885,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -10091,7 +9899,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16507,7 +16315,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16521,7 +16329,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16535,7 +16343,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16549,7 +16357,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16563,7 +16371,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16577,7 +16385,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16591,7 +16399,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16605,7 +16413,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16619,7 +16427,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16633,7 +16441,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16647,7 +16455,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16661,7 +16469,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16675,7 +16483,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16689,7 +16497,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16703,7 +16511,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16717,7 +16525,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16731,7 +16539,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16745,7 +16553,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16759,7 +16567,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16773,7 +16581,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16787,7 +16595,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16801,7 +16609,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16815,7 +16623,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16829,7 +16637,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16843,7 +16651,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16857,7 +16665,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16871,7 +16679,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16885,7 +16693,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16899,7 +16707,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16913,7 +16721,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16927,7 +16735,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16941,7 +16749,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16955,7 +16763,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -16969,7 +16777,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-readme-manifest.json",
-          "sha256": "64be1a881a4aa8da3386dca6e5d8dd898577e922f775ab69dc847ada17c73464"
+          "sha256": "d4d2722f6222a86c4de35d482700d67e2d620d4ac86da65688e7763c123700b6"
         }
       ]
     },
@@ -17993,7 +17801,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18011,7 +17819,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18029,7 +17837,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18047,7 +17855,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18065,7 +17873,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18083,7 +17891,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18101,7 +17909,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18119,7 +17927,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18137,7 +17945,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18155,7 +17963,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18173,7 +17981,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18191,7 +17999,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18209,7 +18017,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18227,7 +18035,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18245,7 +18053,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18263,7 +18071,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18281,7 +18089,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18299,7 +18107,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18317,7 +18125,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18335,7 +18143,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18353,7 +18161,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18371,7 +18179,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18389,7 +18197,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18407,7 +18215,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18425,7 +18233,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/public-media-20261212.json",
@@ -18443,7 +18251,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18461,7 +18269,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18479,7 +18287,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18497,7 +18305,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18515,7 +18323,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18533,7 +18341,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18551,7 +18359,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18569,7 +18377,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18587,7 +18395,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18605,7 +18413,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18623,7 +18431,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18641,7 +18449,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18659,7 +18467,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18677,7 +18485,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18695,7 +18503,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18713,7 +18521,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18731,7 +18539,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18749,7 +18557,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18767,7 +18575,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18785,7 +18593,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18803,7 +18611,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18821,7 +18629,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18839,7 +18647,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18857,7 +18665,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18875,7 +18683,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18893,7 +18701,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18911,7 +18719,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18929,7 +18737,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18947,7 +18755,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -18965,7 +18773,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/tutorial-action-media-20261212.json",
@@ -19159,7 +18967,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19177,7 +18985,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19195,7 +19003,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19213,7 +19021,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19231,7 +19039,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19249,7 +19057,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19267,7 +19075,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19285,7 +19093,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19303,7 +19111,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19321,7 +19129,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19339,7 +19147,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19357,7 +19165,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19375,7 +19183,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19393,7 +19201,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19411,7 +19219,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19429,7 +19237,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19447,7 +19255,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19465,7 +19273,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19483,7 +19291,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19501,7 +19309,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19519,7 +19327,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19537,7 +19345,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19555,7 +19363,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19573,7 +19381,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19591,7 +19399,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19609,7 +19417,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19627,7 +19435,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19645,7 +19453,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19663,7 +19471,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19681,7 +19489,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19699,7 +19507,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19717,7 +19525,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19735,7 +19543,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19753,7 +19561,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19771,7 +19579,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19789,7 +19597,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19807,7 +19615,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19825,7 +19633,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19843,7 +19651,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19861,7 +19669,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19879,7 +19687,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -19897,7 +19705,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/ttrpg-tutorial-media-20261212.json",
@@ -23355,7 +23163,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23373,7 +23181,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23391,7 +23199,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23409,7 +23217,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23427,7 +23235,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23445,7 +23253,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
@@ -23799,7 +23607,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23817,7 +23625,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23835,7 +23643,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23853,7 +23661,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23871,7 +23679,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23889,7 +23697,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23907,7 +23715,7 @@
       "evidence": [
         {
           "path": "docs/roadmap/internationalization-public-media-manifest.json",
-          "sha256": "46787de7da836772145e3ca7cf94ba38bd6cf9987fb749d55cf6b932ad151c6c"
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -23925,7 +23733,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "b983f6b1342dd203d793672f3fe6266c8b7323c2c4e44fc51be7aa3bca2263bb"
+          "sha256": "375d62b78ec571844c81ae6b36d8a3ea45d17dac4c1fcd49b2cf455510757ab5"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -25698,6 +25506,1044 @@
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
           "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/adventure-wizard.webp",
+      "contentHash": "ff43757d6b3f54d5b9114c9ac9c747caa6465aa3f679996a2856f447fb2f60b6",
+      "literalHash": "ff43757d6b3f54d5b9114c9ac9c747caa6465aa3f679996a2856f447fb2f60b6",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The original project wizard image has five native-language screenshots captured in the real Product Direction route. Each isolated capture shows the same four controls, with no generation request.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+          "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/adventure-wizard.png",
+      "contentHash": "258d0f18c86b87b7a7d0a5b738af391f02e5271782bd59e8c7e70abdf755260c",
+      "literalHash": "258d0f18c86b87b7a7d0a5b738af391f02e5271782bd59e8c7e70abdf755260c",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The original project wizard image has five native-language screenshots captured in the real Product Direction route. Each isolated capture shows the same four controls, with no generation request.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+          "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/adventure-wizard.png",
+      "contentHash": "9ed3876996c0df96bc90b18b2071c14d2062000913ed1bb6e1047cf0df4a9b23",
+      "literalHash": "9ed3876996c0df96bc90b18b2071c14d2062000913ed1bb6e1047cf0df4a9b23",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The original project wizard image has five native-language screenshots captured in the real Product Direction route. Each isolated capture shows the same four controls, with no generation request.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+          "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/adventure-wizard.png",
+      "contentHash": "bc5f2f7b02daee9e36f2ee91e9b626c930da8fe4e076b4189b86290355a67d98",
+      "literalHash": "bc5f2f7b02daee9e36f2ee91e9b626c930da8fe4e076b4189b86290355a67d98",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The original project wizard image has five native-language screenshots captured in the real Product Direction route. Each isolated capture shows the same four controls, with no generation request.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+          "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/adventure-wizard.png",
+      "contentHash": "ad0df4412500df308cd695c904149b6702d77e630efd32cf788c83eaf002e635",
+      "literalHash": "ad0df4412500df308cd695c904149b6702d77e630efd32cf788c83eaf002e635",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The original project wizard image has five native-language screenshots captured in the real Product Direction route. Each isolated capture shows the same four controls, with no generation request.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+          "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/adventure-wizard.png",
+      "contentHash": "d21948c9d7867025bda35b2d8f4a0543579c67d0a094e9de11245dc2d1b31083",
+      "literalHash": "d21948c9d7867025bda35b2d8f4a0543579c67d0a094e9de11245dc2d1b31083",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The original project wizard image has five native-language screenshots captured in the real Product Direction route. Each isolated capture shows the same four controls, with no generation request.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-wizard-media-20261216.json",
+          "sha256": "fced5fe4702528eca6eb148a6dfb917151577114ec67757385e9bdbd787a6283"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/adventure-direction.webp",
+      "contentHash": "11ba21a857a8cc02db7bfb0777616d374b38ff811ddf075cc439cd40a7de1b84",
+      "literalHash": "11ba21a857a8cc02db7bfb0777616d374b38ff811ddf075cc439cd40a7de1b84",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/adventure-direction.png",
+      "contentHash": "f8a582e18cace6b4b2392e9c30dc78363756396dac4258da0ee283a012c1b54f",
+      "literalHash": "f8a582e18cace6b4b2392e9c30dc78363756396dac4258da0ee283a012c1b54f",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/adventure-direction.png",
+      "contentHash": "a0501cbff17fdcb8eb10856f10b923aef476dbbae7488d8ce0aa7664b7792e99",
+      "literalHash": "a0501cbff17fdcb8eb10856f10b923aef476dbbae7488d8ce0aa7664b7792e99",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/adventure-direction.png",
+      "contentHash": "de4f695b92355ffe50eb49ed170195ae5af24596e8b4d8974a9708504f7404cf",
+      "literalHash": "de4f695b92355ffe50eb49ed170195ae5af24596e8b4d8974a9708504f7404cf",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/adventure-direction.png",
+      "contentHash": "0d39f660cf29d311e91ed685b1ab7a53663d2cac15d95b8be6b6a60be8f5a508",
+      "literalHash": "0d39f660cf29d311e91ed685b1ab7a53663d2cac15d95b8be6b6a60be8f5a508",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/adventure-direction.png",
+      "contentHash": "fb5074b1624fff0571ed290ed0c343594138c72912d1dc221e358c068bb66886",
+      "literalHash": "fb5074b1624fff0571ed290ed0c343594138c72912d1dc221e358c068bb66886",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/adventure-analysis-entry.webp",
+      "contentHash": "3e34d4f1319b5ecdb2c02eec390bb209cdbb763b6ce4a4a4c7d1349b68edcb09",
+      "literalHash": "3e34d4f1319b5ecdb2c02eec390bb209cdbb763b6ce4a4a4c7d1349b68edcb09",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/adventure-analysis-entry.png",
+      "contentHash": "8a756f4f84454d94e2a9a17171760b9db88e213f3b9f1cf8911e49c2850905e0",
+      "literalHash": "8a756f4f84454d94e2a9a17171760b9db88e213f3b9f1cf8911e49c2850905e0",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/adventure-analysis-entry.png",
+      "contentHash": "c4de0323af0781731914ad5fbcf62b4456dfc050a990abcbb70477792699db4a",
+      "literalHash": "c4de0323af0781731914ad5fbcf62b4456dfc050a990abcbb70477792699db4a",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/adventure-analysis-entry.png",
+      "contentHash": "06018bc2bbc63cde3b61ab087937f384ce54ec8fb87fbb12ad31bca31064673c",
+      "literalHash": "06018bc2bbc63cde3b61ab087937f384ce54ec8fb87fbb12ad31bca31064673c",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/adventure-analysis-entry.png",
+      "contentHash": "5b6c8d53bf9e91433b0bb854e8e7796dab0f251c16bd0e3f3563b2a83c143ec4",
+      "literalHash": "5b6c8d53bf9e91433b0bb854e8e7796dab0f251c16bd0e3f3563b2a83c143ec4",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/adventure-analysis-entry.png",
+      "contentHash": "be37788256855f20235298b6f75be1604c8d147580d36f0c9b29829414d0304e",
+      "literalHash": "be37788256855f20235298b6f75be1604c8d147580d36f0c9b29829414d0304e",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/adventure-starting-points.webp",
+      "contentHash": "d8e34b363c0bacd1af3704f8dd29a2a03eca8020803a7709f6f03cbf3e1e4b0c",
+      "literalHash": "d8e34b363c0bacd1af3704f8dd29a2a03eca8020803a7709f6f03cbf3e1e4b0c",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/adventure-starting-points.png",
+      "contentHash": "173a8392d0a7ade35b3afceb2383f40688520f834a06fa502ce98c3e53071809",
+      "literalHash": "173a8392d0a7ade35b3afceb2383f40688520f834a06fa502ce98c3e53071809",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/adventure-starting-points.png",
+      "contentHash": "663c30a3fe713d37497180d48faeb854c4383dd1a5a130033f50d2dc36d7bc01",
+      "literalHash": "663c30a3fe713d37497180d48faeb854c4383dd1a5a130033f50d2dc36d7bc01",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/adventure-starting-points.png",
+      "contentHash": "a15cd16a49e9a918daa26ac14e4756dcf1312f5920802fd58d0de528756a3c8d",
+      "literalHash": "a15cd16a49e9a918daa26ac14e4756dcf1312f5920802fd58d0de528756a3c8d",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/adventure-starting-points.png",
+      "contentHash": "9e6ef68df064cf75bb90d05da27ece5854560c50e5f8812d304e809701c3edaf",
+      "literalHash": "9e6ef68df064cf75bb90d05da27ece5854560c50e5f8812d304e809701c3edaf",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/adventure-starting-points.png",
+      "contentHash": "f91493e3b70d46215ebcb72405cf035dacd2c6f945f42984cbac0f36c389e809",
+      "literalHash": "f91493e3b70d46215ebcb72405cf035dacd2c6f945f42984cbac0f36c389e809",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/adventure-brief-save.webp",
+      "contentHash": "911c5b773fce492e53e1d18668159bce4029fe6c66d5f981e3a9dc226910ebbc",
+      "literalHash": "911c5b773fce492e53e1d18668159bce4029fe6c66d5f981e3a9dc226910ebbc",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/adventure-brief-save.png",
+      "contentHash": "6326853df37ee1382c7abaf5c8c5529875458cb0e11c102d4b84f74a433a13bc",
+      "literalHash": "6326853df37ee1382c7abaf5c8c5529875458cb0e11c102d4b84f74a433a13bc",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/adventure-brief-save.png",
+      "contentHash": "bb2ec77cd0c2fed191e985ae73233ed2f56c0b0f48db0208b1fa5402cef3ab2d",
+      "literalHash": "bb2ec77cd0c2fed191e985ae73233ed2f56c0b0f48db0208b1fa5402cef3ab2d",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/adventure-brief-save.png",
+      "contentHash": "b9d45dfd71aba495ed5c8d50627058ed13f46cfb76f4c0bb316bcf80c969f930",
+      "literalHash": "b9d45dfd71aba495ed5c8d50627058ed13f46cfb76f4c0bb316bcf80c969f930",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/adventure-brief-save.png",
+      "contentHash": "c9d6202532d61918f2ba3e0b2ee22d18609a745af77ea84ef2941f23dbc9a6e5",
+      "literalHash": "c9d6202532d61918f2ba3e0b2ee22d18609a745af77ea84ef2941f23dbc9a6e5",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/adventure-brief-save.png",
+      "contentHash": "27bea3f3e6a21ea4e36188b33d0500cdbacf6ab86458c64c4be5ccb85023c4c4",
+      "literalHash": "27bea3f3e6a21ea4e36188b33d0500cdbacf6ab86458c64c4be5ccb85023c4c4",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/adventure-production-start.webp",
+      "contentHash": "4bf5e7de3eda616cffed1eba58d9dc0e8b9fcd43d6ff03a86cd2024a57a70a5e",
+      "literalHash": "4bf5e7de3eda616cffed1eba58d9dc0e8b9fcd43d6ff03a86cd2024a57a70a5e",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/adventure-production-start.png",
+      "contentHash": "c4050a09900c56f00db24558101fd9988e5cd1763e52c36982a5b12a5e2490e6",
+      "literalHash": "c4050a09900c56f00db24558101fd9988e5cd1763e52c36982a5b12a5e2490e6",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/adventure-production-start.png",
+      "contentHash": "005d8e713e101d766cadc244d39729158dcc4e63b0e4385397d4aa43278e14fb",
+      "literalHash": "005d8e713e101d766cadc244d39729158dcc4e63b0e4385397d4aa43278e14fb",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/adventure-production-start.png",
+      "contentHash": "9e14ac0372aff3bbf989d09a8b817592fc606c4a49ca658ee3b8c50ec3beef75",
+      "literalHash": "9e14ac0372aff3bbf989d09a8b817592fc606c4a49ca658ee3b8c50ec3beef75",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/adventure-production-start.png",
+      "contentHash": "dc087d68d54819797a7ab11ca0d8fec183f32b03efb6bec942ef421a012fc640",
+      "literalHash": "dc087d68d54819797a7ab11ca0d8fec183f32b03efb6bec942ef421a012fc640",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/adventure-production-start.png",
+      "contentHash": "edfb0a4e417e656816679ceba1d31dcdf7853070a5d900e467f69e9f191896b7",
+      "literalHash": "edfb0a4e417e656816679ceba1d31dcdf7853070a5d900e467f69e9f191896b7",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/interactive/adventure-export-gates.webp",
+      "contentHash": "91fbeba01e7c1b94a23312bd7401ee7b67667b868ca9370f95f62ecc4f26139e",
+      "literalHash": "91fbeba01e7c1b94a23312bd7401ee7b67667b868ca9370f95f62ecc4f26139e",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/interactive/adventure-export-gates.png",
+      "contentHash": "db6c692cd7f2f184dce06b922536c4f062f1803035b6eecb0cde6913d89f5a08",
+      "literalHash": "db6c692cd7f2f184dce06b922536c4f062f1803035b6eecb0cde6913d89f5a08",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/interactive/adventure-export-gates.png",
+      "contentHash": "af7a9f020e3162a591f68f16e8b55c69f762e4db0253acb8441ceebf68e7e685",
+      "literalHash": "af7a9f020e3162a591f68f16e8b55c69f762e4db0253acb8441ceebf68e7e685",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/interactive/adventure-export-gates.png",
+      "contentHash": "e38a3730e9c6bade939edeaaae1d788909fda39e42b634107c7a9aa4a7039495",
+      "literalHash": "e38a3730e9c6bade939edeaaae1d788909fda39e42b634107c7a9aa4a7039495",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/interactive/adventure-export-gates.png",
+      "contentHash": "147074f164621e7299e390035b98d70bce0f384731c6b52d22a274e710137d82",
+      "literalHash": "147074f164621e7299e390035b98d70bce0f384731c6b52d22a274e710137d82",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/interactive/adventure-export-gates.png",
+      "contentHash": "bc6b23b279c2d41711d0f5d7e752d5af9c7dd869830db50b02d6aa984fd1e5e7",
+      "literalHash": "bc6b23b279c2d41711d0f5d7e752d5af9c7dd869830db50b02d6aa984fd1e5e7",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The native tutorial path was run in an isolated project in every locale. Every source and language edition uses the independently verified screenshot bytes.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/adventure-guide-workflow-media-20261216.json",
+          "sha256": "61ccbed9a33690892b179277567278b7188202aebbd579fa603910c1592d935a"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/story-arc-generation-source.ts",
+      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
+      "literalHash": "0b3a510b50a3dbb612d9b604327d1a2b6fd8c30fbd9d7957b6a963a5cd714b92",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
+          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        },
+        {
+          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
+          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/story-arc-generation-source.ts",
+      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
+      "literalHash": "930d982c781dad3683a1901a11fcbc81b4183dc9e4f4be7006d2214c97d29fa6",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
+          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        },
+        {
+          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
+          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/story-arc-generation-source.ts",
+      "contentHash": "18ab28cb7ccf253ac5fd15d6a7eed4c995ff5b7d1404067ef090901dd7bd5c18",
+      "literalHash": "fe982f757737f3bbadbeb69fb345659c4c53708ecb848ed83cda1c0359c494e7",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Reviewed bounded request recognizer with positive and negative cases for all six locales. The recognized scope follows the original author request, explicit operation and unchanged execution and adoption boundaries.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-story-arc-requests.test.ts",
+          "sha256": "f40ee90f24c995ce5c0fa1829d76fc4bf4941c09d5c9ffd6b6e1d6ffd4660e32"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        },
+        {
+          "path": "tests/fixtures/i18n/story-arc-legacy-v1.json",
+          "sha256": "e0fe82fda3a4501b270a0fe170ac8ed9986ba7aad526e71f7118fb4e30f87f40"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "7f2e14ede062816fe63efce364b9f1ad7f0ed933952f9b7201c588a313fc470c",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/creative-execution.ts",
+          "sha256": "5764dc6c1030069a8a9323b9bd7d57a1678b0d1568472dadbb93eb575faa3caa"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "37bfda422d1fbf3ff461fdb5b336ca1bdd2e9007fbef725bfea8880ad74ac3c8",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/ttrpg/open-intent-harness.ts",
+          "sha256": "8609456b604d32b27ba8ce334d57ced494f11545da4a6c0b8fc51cfc339bfe75"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "e5da9156af3428dc4c888df3a25e76ef01cabc887af9ca9e62672ac5b556db13",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/outline-copilot.ts",
+          "sha256": "8b37ae5d61f617e51bbd9690abc8ec8bce3c7b38cdf126aa0f6ed88cc1c04e66"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "2d4557467f623be4dc4804f2dba3ce9529478121782868d72f5d7dd1ef6a3f75",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/outline-copilot.ts",
+          "sha256": "8b37ae5d61f617e51bbd9690abc8ec8bce3c7b38cdf126aa0f6ed88cc1c04e66"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "97e99531cbf204023859098803751b87230709249818bad37cdbd0fb9d2b2bdc",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "f2b511c1e3c415ecf8633df2984e960e23fa42614a162accc682bf64a9bae6f5",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/creative-issues.ts",
+      "contentHash": "00b351f6568eec4830be0809420ad052eeec000be51033f0872d1a28861d05ed",
+      "literalHash": "f416d98247837863fbd2d537ba6db454d8e33e7a44c3a67caeb374d3120fd335",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact matching of the fixed legacy envelope under a known creative diagnostic code before reading the six-language presentation. The producer, captured arguments, original receipt and unknown-code pass-through were checked.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-creative-diagnostic-receipts.test.ts",
+          "sha256": "3db5fc0f822b5a9b7300fc0aad86f9c0fe49fedf42658b8765ed72ce96755a18"
+        },
+        {
+          "path": "src/lib/agent/story-arc-copilot.ts",
+          "sha256": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/en/longform/one-click-book.png",
+      "contentHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
+      "literalHash": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/fr/longform/one-click-book.png",
+      "contentHash": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
+      "literalHash": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/de/longform/one-click-book.png",
+      "contentHash": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
+      "literalHash": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/it/longform/one-click-book.png",
+      "contentHash": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
+      "literalHash": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/public/images/tutorials/es/longform/one-click-book.png",
+      "contentHash": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
+      "literalHash": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
+      "count": 1,
+      "category": "localized-public-content",
+      "reason": "The one-click Longform guide uses the actual settings panel captured in this language. The original Chinese guide image remains available.",
+      "evidence": [
+        {
+          "path": "docs/roadmap/internationalization-public-media-manifest.json",
+          "sha256": "461cee1cf2d8282eb5b959acc5bebac8d13ade423d425bae61269b91877fad96"
+        },
+        {
+          "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+          "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
         }
       ]
     }

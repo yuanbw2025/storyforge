@@ -33,7 +33,7 @@ it.each(SUPPORTED_LOCALES)('%s rejects actual invalid preparation and protected 
   expect(actual.map(({ name }) => name)).toEqual(legacy.cases.map(({ name }) => name))
   for (const failure of actual) {
     expect(failure.key).toBeDefined(); expect(failure.message).toBe(t(failure.key!, failure.params))
-    if (locale !== 'zh-CN') expect(failure.message.replaceAll('作者 {title} 😀', '')).not.toMatch(/\p{Script=Han}/u)
+    if (locale !== 'zh-CN') expect(failure.message.split('作者 {title} 😀').join('')).not.toMatch(/\p{Script=Han}/u)
   }
   expect(actual.find(e => e.name === 'future-outline-title')!.params).toEqual({ title: '作者 {title} 😀' })
   expect(actual.find(e => e.name === 'future-detail-title')!.params).toEqual({ title: '作者 {title} 😀' })
