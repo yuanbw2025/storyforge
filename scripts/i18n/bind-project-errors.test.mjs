@@ -6,12 +6,14 @@ import { bindProjectErrors } from './bind-project-errors.mjs'
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 
+/** @param {string} source */
 function convert(source) {
   const file = 'src/lib/Pilot.ts'
   const result = collectRepositorySource({ table: { rows: [] }, includeEnglish: true,
     files: [{ path: file, area: 'application', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
   return bindProjectErrors(file, source, result.indexed[0].occurrences)
 }
+/** @param {string} source */
 async function executable(source) {
   const result = await build({ stdin: { contents: source, sourcefile: 'Pilot.ts', resolveDir: path.resolve('src/lib'), loader: 'ts' },
     bundle: true, write: false, format: 'esm', platform: 'node', target: 'es2020', logLevel: 'silent' })
@@ -22,10 +24,21 @@ test('real shared errors preserve diagnostic bytes, original template coercion o
   const source = 'export function run(value, next){try{throw new Error(`无法读取 ${value}：${next()}`)}catch(error){return error}}'
   const result = convert(source), before = await executable(source), after = await executable(result.source)
   assert.equal(result.bindings.length, 1)
+  /** @param {(value: unknown, next: () => unknown) => Error} fn */
   const exercise = fn => {
+    /** @type {string[]} */
     const events = []
-    const value = { [Symbol.toPrimitive](hint) { events.push('first:' + hint); return '作者原文 / texte {p1}' } }
-    const next = () => { events.push('next'); return { [Symbol.toPrimitive](hint) { events.push('second:' + hint); return 10000 } } }
+    const value = {
+      /** @param {string} hint */
+      [Symbol.toPrimitive](hint) { events.push('first:' + hint); return '作者原文 / texte {p1}' },
+    }
+    const next = () => {
+      events.push('next')
+      return {
+        /** @param {string} hint */
+        [Symbol.toPrimitive](hint) { events.push('second:' + hint); return 10000 },
+      }
+    }
     const error = fn(value, next)
     return { message: error.message, name: error.name, json: JSON.stringify(error), events }
   }

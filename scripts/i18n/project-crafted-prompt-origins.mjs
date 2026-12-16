@@ -7,19 +7,28 @@ import { collectCodeText } from './collect-source-text.mjs'
 
 export const CRAFT_PROMPT_SOURCE = 'src/lib/ai/prompt-seeds-craft.ts'
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
+/** @returns {never} */
 const fail = () => { throw Error('I18N_CRAFT_PROMPT_ORIGIN_INVALID') }
+/** @typedef {readonly (string | number)[]} SourcePath */
+/** @typedef {{assetId: string; parts: SourcePath}} NativeUse */
+/** @typedef {import('./translation-table.mjs').TranslationRow} TranslationRow */
+/** @param {SourcePath} parts */
 const property = parts => '/' + parts.map(p => String(p).replaceAll('~', '~0').replaceAll('/', '~1')).join('/')
-const at = (value, parts) => parts.reduce((v, p) => v?.[p], value)
+/** @param {unknown} value @param {SourcePath} parts */
+const at = (value, parts) => parts.reduce((v, p) => v && typeof v === 'object'
+  ? (/** @type {Record<string | number, unknown>} */ (v))[p] : undefined, value)
+/** @param {SourcePath} parts */
 const displayed = parts => /^(?:name|description|systemPrompt|userPromptTemplate)$/.test(parts.join('/'))
   || /^variableBindings\/\d+\/(?:label|placeholder)$/.test(parts.join('/'))
   || /^examples\/(?:good|bad)\/\d+\/(?:text|note)$/.test(parts.join('/'))
 
 /** Only the existing closed factory and literal specs may be replayed. There
- * are no runtime imports, side effects, external values, getters or calls. */
+ * are no runtime imports, side effects, external values, getters or calls. @param {string} source */
 export function assertStaticCraftFactory(source) {
   const tree = ts.createSourceFile(CRAFT_PROMPT_SOURCE, source, ts.ScriptTarget.Latest, true)
-  if (tree.parseDiagnostics.length) fail()
+  if (!('parseDiagnostics' in tree) || !Array.isArray(tree.parseDiagnostics) || tree.parseDiagnostics.length) fail()
   let factory, system, seeds
   for (const statement of tree.statements) {
     if (ts.isImportDeclaration(statement)) { if (!statement.importClause?.isTypeOnly) fail(); continue }
@@ -35,13 +44,15 @@ export function assertStaticCraftFactory(source) {
       && statement.modifiers?.length === 1 && statement.modifiers[0].kind === ts.SyntaxKind.ExportKeyword) seeds = declaration
     else fail()
   }
-  if (!factory || !system || !seeds || !ts.isStringLiteralLike(system.initializer)
+  const statement = factory?.body?.statements[0]
+  if (!factory || !system?.initializer || !seeds?.initializer || !ts.isStringLiteralLike(system.initializer)
     || factory.parameters.length !== 1 || factory.parameters[0].name.getText(tree) !== 'spec'
     || factory.parameters[0].initializer || factory.parameters[0].dotDotDotToken || factory.parameters[0].questionToken || factory.parameters[0].modifiers?.length
-    || !factory.body || factory.body.statements.length !== 1 || !ts.isReturnStatement(factory.body.statements[0])
+    || factory.body?.statements.length !== 1 || !statement || !ts.isReturnStatement(statement)
     || !ts.isArrayLiteralExpression(seeds.initializer)) fail()
   const members = new Set(['id', 'moduleKey', 'name', 'description', 'task', 'inputLabel', 'placeholder',
     'optionalInput', 'example', 'before', 'after', 'note'])
+  /** @param {ts.Node | undefined} node @param {boolean} [spec] @returns {boolean} */
   function expression(node, spec = false) {
     if (!node) return false
     if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) return expression(node.expression, spec)
@@ -59,11 +70,12 @@ export function assertStaticCraftFactory(source) {
     return ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken
       && expression(node.left, spec) && expression(node.right, spec)
   }
-  if (!expression(factory.body.statements[0].expression, true)) fail()
+  if (!expression(statement.expression, true)) fail()
   for (const item of seeds.initializer.elements) if (!ts.isCallExpression(item) || item.expression.getText(tree) !== 'craft'
     || item.arguments.length !== 1 || !ts.isObjectLiteralExpression(item.arguments[0]) || !expression(item.arguments[0])) fail()
 }
 
+/** @param {string} root @param {string} source @returns {Promise<{assetId: string}[]>} */
 async function compile(root, source) {
   const result = await build({ stdin: { contents: source, resolveDir: path.join(root, path.dirname(CRAFT_PROMPT_SOURCE)),
     sourcefile: path.basename(CRAFT_PROMPT_SOURCE), loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', write: false, logLevel: 'silent' })
@@ -72,13 +84,15 @@ async function compile(root, source) {
 
 /** Mark text expressions without changing their evaluation; stripping marks
  * must restore every compiled field exactly. Origins bind only when every use
- * reaches an existing translated display/instruction field of the same asset. */
+ * reaches an existing translated display/instruction field of the same asset.
+ * @param {{root: string; source: string; templates: readonly {seed: {assetId: string}}[]; rows: ReadonlyMap<string, TranslationRow>}} input */
 export async function craftedPromptOrigins({ root, source, templates, rows }) {
   assertStaticCraftFactory(source)
   const found = collectCodeText(CRAFT_PROMPT_SOURCE, source, { includeEnglish: true })
   if (found.parseErrors || source.includes('__SF_CRAFT_ORIGIN_')) fail()
   const records = found.records.filter(r => /\p{Script=Han}/u.test(r.text))
   if (records.some(r => !['string', 'template'].includes(r.kind))) fail()
+  /** @param {number} i @param {string} side */
   const marker = (i, side) => '__SF_CRAFT_ORIGIN_' + i + '_' + side + '__'
   let traced = source
   const edits = records.flatMap((r, i) => [{ at: r.start, text: '(' + JSON.stringify(marker(i, 'BEGIN')) + '+(' },
@@ -88,13 +102,17 @@ export async function craftedPromptOrigins({ root, source, templates, rows }) {
   const expected = templates.filter(t => t.seed.assetId.startsWith('CRAFT-')).map(t => t.seed)
   if (!originals?.length || !same(originals, expected) || marked.length !== originals.length) fail()
   for (const seed of originals) if (!same(seed, rows.get(seed.assetId)?.[2])) fail()
-  const uses = new Map(records.map((_, i) => [i, []])), forbidden = new Set()
+  /** @type {Map<number, NativeUse[]>} */
+  const uses = new Map(records.map((_, i) => [i, []]))
+  const forbidden = new Set()
+  /** @param {unknown} value @param {string} assetId @param {SourcePath} [parts] @returns {unknown} */
   function restore(value, assetId, parts = []) {
     if (typeof value === 'string') {
       for (const match of value.matchAll(/__SF_CRAFT_ORIGIN_(\d+)_BEGIN__/g)) {
-        const i = Number(match[1]); if (!uses.has(i) || !value.includes(marker(i, 'END'))) fail()
+        const i = Number(match[1]), locations = uses.get(i)
+        if (!locations || !value.includes(marker(i, 'END'))) fail()
         if (!displayed(parts)) forbidden.add(i)
-        uses.get(i).push({ assetId, parts })
+        locations.push({ assetId, parts })
       }
       return value.replace(/__SF_CRAFT_ORIGIN_\d+_(?:BEGIN|END)__/g, '')
     }
@@ -105,10 +123,14 @@ export async function craftedPromptOrigins({ root, source, templates, rows }) {
   if (!same(originals, marked.map((seed, i) => restore(seed, originals[i].assetId)))) fail()
   const bindings = [], remaining = []
   for (const [i, record] of records.entries()) {
-    if (!uses.get(i).length || forbidden.has(i)) { remaining.push({ start: record.start, end: record.end, kind: record.kind }); continue }
-    const projections = [...new Map(uses.get(i).map(({ assetId, parts }) => {
-      const row = rows.get(assetId), values = locales.map((_, n) => at(row?.[n + 2], parts))
-      if (values.some(v => typeof v !== 'string' || !v.trim())) fail()
+    const locations = uses.get(i)
+    if (!locations?.length || forbidden.has(i)) { remaining.push({ start: record.start, end: record.end, kind: record.kind }); continue }
+    const projections = [...new Map(locations.map(({ assetId, parts }) => {
+      const row = rows.get(assetId), values = locales.map((_, n) => {
+        const value = at(row?.[n + 2], parts)
+        if (typeof value !== 'string' || !value.trim()) fail()
+        return value
+      })
       return [assetId + '\0' + property(parts), { assetId, property: property(parts), valueRole: 'compiled-native-field',
         localeValueHashes: Object.fromEntries(locales.map((locale, n) => [locale, sha(values[n])])) }]
     })).values()]

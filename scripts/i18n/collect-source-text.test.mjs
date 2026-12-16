@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { collectCodeText, collectRepositorySource, sourceDisposition, applyLocaleRuleReviews } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import { createHash } from 'node:crypto'
@@ -746,6 +747,31 @@ test('keeps registered prompt document candidates when ownership or any target p
     [source.replace('key_scenes', 'another_variable'), 'website-docs/prompts/c/c-05.md']]) {
     assert.equal(collect([row], text, path).rows.length, 1)
   }
+})
+
+test('retains only the reviewed terminal examples in the developer guide and its archived copies', () => {
+  const path = 'website-docs/workshop/develop.md'
+  const source = readFileSync(path, 'utf8')
+  const archivePaths = [
+    'public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md',
+    'website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md',
+  ]
+  /** @param {string} file @param {string} contents */
+  function scan(file, contents) {
+    return collectRepositorySource({table:{rows:[]}, includeEnglish:true,
+      files:[{path:file, status:'text-scanned', area:'test', han:findHan(contents)}], readFile:()=>contents}).indexed[0]
+  }
+  for (const file of [path, ...archivePaths]) {
+    const results = scan(file, source)
+    const fences = results.retainedTokens?.filter(token => token.kind === 'developer-kit-shell-example-identity')
+    assert.equal(fences?.length, 3, file)
+    assert.ok(fences?.every(fence => !results.occurrences.some(item => item.start === fence.start)), file)
+  }
+  const mutated = source.replace('npm ci\n', 'npm ci # 安装宿主依赖\n')
+  const results = scan(path, mutated)
+  assert.equal(results.retainedTokens?.filter(token => token.kind === 'developer-kit-shell-example-identity').length, 2)
+  assert.ok(results.occurrences.some(item => item.line === 17))
+  assert.ok(scan('website-docs/workshop/other.md', source).occurrences.some(item => item.line === 17))
 })
 
 test('generated registry tables retain wire identities and collect complete caption cells without a file-wide exemption', () => {

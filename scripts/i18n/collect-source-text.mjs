@@ -966,6 +966,18 @@ function generatedRegistryTableCells(file, source, start, end) {
   return { records, retained }
 }
 
+// Exact terminal examples in the original guide and its packaged copies.
+const developerKitShellGuides = new Set([
+  'website-docs/workshop/develop.md',
+  'public/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md',
+  'website-docs/public/downloads/workshop/storyforge-plugin-author.zip!/storyforge-plugin-author/guides/develop.md',
+])
+const developerKitShellFences = new Set([
+  'a1beebe8f1f33088d649497680a1b1cbc21124d62faebf6beb3a1562e0e4b1e7', // Clone and install.
+  'ef9e07cdf27f999726bf18e2dfa76043adf67bb5b0f40f68d5af9712eab1971f', // Create the example.
+  'cfffb5ab0583e372adff1227ea23644cfc2ac036dd623998202852d6786516c6', // Check and package.
+])
+
 /** @param {string} file @param {string} source */
 function plainText(file, source, { includeEnglish = false } = {}) {
   if (file.endsWith('.md') || file.endsWith('.fountain') || file.endsWith('.fdx') || file.endsWith('.txt')) {
@@ -975,6 +987,10 @@ function plainText(file, source, { includeEnglish = false } = {}) {
       const block = source.slice(start, end)
       if (file === 'docs/AI-FUNCTIONS-MANUAL.generated.md' && /^生成时间基准:commit `[0-9a-f]{7,40}`$/.test(block.trim())) {
         retained.push({ start, end, kind: 'generated-registry-commit' })
+        continue
+      }
+      if (developerKitShellGuides.has(file) && developerKitShellFences.has(sha(block.trim()))) {
+        retained.push({ start, end, kind: 'developer-kit-shell-example-identity' })
         continue
       }
       const registryCells = generatedRegistryTableCells(file, source, start, end)

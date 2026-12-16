@@ -14,11 +14,12 @@ test('the current reference projection exactly matches shipped manifests, catalo
 
 test('a reference rule asset cannot advertise a package version different from its rule identity',async()=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'storyforge-rule-version-'))
+  /** @param {string} file @param {unknown} value */
   const write=(file,value)=>{fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),JSON.stringify(value))}
   try{
     const repository=path.resolve(import.meta.dirname,'../..')
-    const manifest=JSON.parse(fs.readFileSync(path.join(repository,'examples/plugins/harbor-rules/manifest.json')))
-    const rules=JSON.parse(fs.readFileSync(path.join(repository,'examples/plugins/harbor-rules/assets/rules.json')))
+    const manifest=JSON.parse(fs.readFileSync(path.join(repository,'examples/plugins/harbor-rules/manifest.json'),'utf8'))
+    const rules=JSON.parse(fs.readFileSync(path.join(repository,'examples/plugins/harbor-rules/assets/rules.json'),'utf8'))
     fs.mkdirSync(path.join(root,'i18n'),{recursive:true});fs.copyFileSync(path.join(repository,'i18n/translations.json'),path.join(root,'i18n/translations.json'))
     write('public/workshop/catalog.json',{entries:[]});write('examples/plugins/harbor-rules/manifest.json',manifest)
     write('examples/plugins/harbor-rules/assets/rules.json',{...rules,ruleSystemVersion:'0.0.0'})
@@ -28,12 +29,13 @@ test('a reference rule asset cannot advertise a package version different from i
 
 test('missing translations, schema-invalid native seeds and unsafe package origins cannot produce a successful reference projection', async () => {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'storyforge-reference-copy-'))
+  /** @param {string} file @param {unknown} value */
   const write=(file,value)=>{fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),JSON.stringify(value))}
   try {
-    const table=JSON.parse(fs.readFileSync(new URL('../../i18n/translations.json',import.meta.url)))
+    const table=JSON.parse(fs.readFileSync(new URL('../../i18n/translations.json',import.meta.url),'utf8'))
     const allRows=table.rows
-    table.rows=table.rows.filter(row=>['/source_db3c7d76457e9c3eee80a50d','/source_df638a506a9ad8191fec9a4a'].includes(row[1]))
-    const manifest={id:'test.reference',version:'1.0.0',name:table.rows.find(row=>row[1]==='/source_db3c7d76457e9c3eee80a50d')[2],description:table.rows.find(row=>row[1]==='/source_df638a506a9ad8191fec9a4a')[2]}
+    table.rows=table.rows.filter(/** @param {string[]} row */ row=>['/source_db3c7d76457e9c3eee80a50d','/source_df638a506a9ad8191fec9a4a'].includes(row[1]))
+    const manifest={id:'test.reference',version:'1.0.0',name:table.rows.find(/** @param {string[]} row */ row=>row[1]==='/source_db3c7d76457e9c3eee80a50d')[2],description:table.rows.find(/** @param {string[]} row */ row=>row[1]==='/source_df638a506a9ad8191fec9a4a')[2]}
     write('i18n/translations.json',table); write('examples/plugins/reference/manifest.json',manifest); write('public/workshop/catalog.json',{entries:[]})
     fs.mkdirSync(path.join(root,'src/i18n'),{recursive:true}); fs.mkdirSync(path.join(root,'docs/roadmap'),{recursive:true})
     assert.deepEqual(referencePluginCopyKeys(root),[])
@@ -41,7 +43,7 @@ test('missing translations, schema-invalid native seeds and unsafe package origi
     assert.equal(referencePluginCopyKeys(root).length,2)
     const missing=structuredClone(table); missing.rows[0][3]=null; write('i18n/translations.json',missing)
     await assert.rejects(projectReferencePlugins(root))
-    const seed=allRows.find(row=>row[1]==='/source_c499ec83c91d203a288b63f3')
+    const seed=allRows.find(/** @param {string[]} row */ row=>row[1]==='/source_c499ec83c91d203a288b63f3')
     write('i18n/translations.json',{...table,rows:[...table.rows,seed]})
     write('examples/plugins/reference/manifest.json',{...manifest,
       schemas:{card:{version:1,schema:{type:'object',properties:{text:{type:'string',maxLength:3}},required:['text'],additionalProperties:false}}},
