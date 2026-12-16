@@ -35,48 +35,48 @@ export const EXTENSION_CHANGE_BUTTONS = {
 }
 
 export const PROMPT_ASSET_ACTIONS = {
-  read: { zh: '导出原生提示词 JSON', en: 'Export the native prompt JSON' },
-  create: { zh: '创建个人模板', en: 'Create a personal template' },
-  replace: { zh: '保存模板字段', en: 'Save template fields' },
-  clone: { zh: '克隆为个人模板', en: 'Clone as a personal template' },
-  activate: { zh: '激活模板', en: 'Activate the template' },
-  'restore-default': { zh: '启用系统默认模板', en: 'Activate the system default template' },
-  delete: { zh: '永久删除个人模板', en: 'Permanently delete the personal template' },
-}
+  read: locale => readPreparedProjectCopy(locale).text("/source_72ea14952d402f5344113f3d"),
+  create: locale => readPreparedProjectCopy(locale).text("/source_c8ff874dcd6b22567f4e9d9a"),
+  replace: locale => readPreparedProjectCopy(locale).text("/source_11ecf6e75d17d60bb3577cf8"),
+  clone: locale => readPreparedProjectCopy(locale).text("/source_75549b057e81a30c2deac9ee"),
+  activate: locale => readPreparedProjectCopy(locale).text("/source_98e1c5749a09695a7187ac1b"),
+  'restore-default': locale => readPreparedProjectCopy(locale).text("/source_59270deff70d846243037e1e"),
+  delete: locale => readPreparedProjectCopy(locale).text("/source_6fad80386593d205fcaffab8"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const PROMPT_WORKFLOW_ACTIONS = {
-  read: { zh: '导出原生工作流 JSON', en: 'Export the native workflow JSON' },
-  create: { zh: '创建个人工作流', en: 'Create a personal workflow' },
-  replace: { zh: '保存工作流图', en: 'Save the workflow graph' },
-  clone: { zh: '克隆为个人工作流', en: 'Clone as a personal workflow' },
-  delete: { zh: '永久删除个人工作流', en: 'Permanently delete the personal workflow' },
-}
+  read: locale => readPreparedProjectCopy(locale).text("/source_de000861956bfd320c81853e"),
+  create: locale => readPreparedProjectCopy(locale).text("/source_ed8c866d026a8cdb2bfc70dc"),
+  replace: locale => readPreparedProjectCopy(locale).text("/source_793825424e8ead433fc40447"),
+  clone: locale => readPreparedProjectCopy(locale).text("/source_92e8131c28452ad3377d448b"),
+  delete: locale => readPreparedProjectCopy(locale).text("/source_1cf5e6696bd4b9ddc1bc9393"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const STYLE_LEARNING_ACTIONS = {
-  start: { zh: '按选定章节和已有改稿样本学习文风', en: 'Learn from selected chapters and saved revisions' },
-  candidate: { zh: '导出文风画像候选', en: 'Export the style profile candidate' },
-  original: { zh: '导出模型原答', en: 'Export the original model response' },
-  adopt: { zh: '将此候选采纳为当前作品的文风画像', en: 'Adopt this style profile for the active work' },
-  reject: { zh: '拒绝此文风候选', en: 'Reject this style candidate' },
-  abandon: { zh: '结束此文风学习运行', en: 'Abandon this style-learning run' },
-}
+  start: locale => readPreparedProjectCopy(locale).text("/source_aba23c374bc3664642faaa8d"),
+  candidate: locale => readPreparedProjectCopy(locale).text("/source_3f6e77ea81a22abc89951dc2"),
+  original: locale => readPreparedProjectCopy(locale).text("/source_9cf4692a4c5798cd0e973c24"),
+  adopt: locale => readPreparedProjectCopy(locale).text("/source_28d52ffee7e59ff6f6ad6119"),
+  reject: locale => readPreparedProjectCopy(locale).text("/source_6cdad7fff6d6486fe19f532f"),
+  abandon: locale => readPreparedProjectCopy(locale).text("/source_155d07508cd2f5a84a2f3ef3"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const STYLE_PROFILE_ACTIONS = {
-  read: { zh: '导出画像、改稿样本和校准反馈', en: 'Export the profile, revision samples, and calibration feedback' },
-  text: { zh: '保存作者手改的文风画像', en: 'Save the author’s profile edit' },
-  enabled: { zh: '调整文风画像在后续写作中的使用', en: 'Change whether writing uses this profile' },
-  note: { zh: '保存改稿样本说明', en: 'Save the revision sample’s note' },
-  'remove-pair': { zh: '移除此改稿对照', en: 'Remove this revision sample' },
-  clear: { zh: '清除本作品的文风画像与学习数据', en: 'Clear the Work’s style profile and learning data' },
-}
+  read: locale => readPreparedProjectCopy(locale).text("/source_1986a8f871be83534a286e7d"),
+  text: locale => readPreparedProjectCopy(locale).text("/source_71ce83ade1096a99e2cb059e"),
+  enabled: locale => readPreparedProjectCopy(locale).text("/source_27e06a267d78d9801c73f5f8"),
+  note: locale => readPreparedProjectCopy(locale).text("/source_16bf07f1e7f2270456a2e037"),
+  'remove-pair': locale => readPreparedProjectCopy(locale).text("/source_6daefde1d697c106af813354"),
+  clear: locale => readPreparedProjectCopy(locale).text("/source_01856d6ec3c0e726c07e0b90"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const STYLE_CALIBRATION_ACTIONS = {
-  start: { zh: '按当前文风画像校准指定短文', en: 'Calibrate the selected passage against the current profile' },
-  draft: { zh: '披露校准稿', en: 'Disclose the calibration draft' },
-  original: { zh: '披露模型原答', en: 'Disclose the original model response' },
-  feedback: { zh: '记录作者的校准反馈', en: 'Record the author’s calibration feedback' },
-  pair: { zh: '保存改前改后对照', en: 'Save the before-and-after sample' },
-}
+  start: locale => readPreparedProjectCopy(locale).text("/source_d241ff81197a35c73534e0d7"),
+  draft: locale => readPreparedProjectCopy(locale).text("/source_6fb31632cd8dc435ce571f86"),
+  original: locale => readPreparedProjectCopy(locale).text("/source_028229da3caff02d7da2198b"),
+  feedback: locale => readPreparedProjectCopy(locale).text("/source_8dc66e991c875a193b739627"),
+  pair: locale => readPreparedProjectCopy(locale).text("/source_711f4467a12a10d8491e03b3"),
+} satisfies Record<string, (locale: LangCode) => string>
 
 export const MODEL_SETTING_NAMES = {
   'preset-create': { zh: '保存为新预设', en: 'Save as new preset' },

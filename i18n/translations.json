@@ -845061,6 +845061,306 @@
       "Kartenbild für MCP auswählen",
       "Seleziona l’illustrazione della mappa per MCP",
       "Seleccionar la ilustración del mapa para MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_72ea14952d402f5344113f3d",
+      "导出原生提示词 JSON",
+      "Export the native prompt JSON",
+      "Exporter le JSON natif du prompt",
+      "Natives Prompt-JSON exportieren",
+      "Esporta il JSON nativo del prompt",
+      "Exportar el JSON nativo del prompt"
+    ],
+    [
+      "domain:project-source",
+      "/source_c8ff874dcd6b22567f4e9d9a",
+      "创建个人模板",
+      "Create a personal template",
+      "Créer un modèle personnel",
+      "Persönliche Vorlage erstellen",
+      "Crea un modello personale",
+      "Crear una plantilla personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_11ecf6e75d17d60bb3577cf8",
+      "保存模板字段",
+      "Save template fields",
+      "Enregistrer les champs du modèle",
+      "Vorlagenfelder speichern",
+      "Salva i campi del modello",
+      "Guardar los campos de la plantilla"
+    ],
+    [
+      "domain:project-source",
+      "/source_75549b057e81a30c2deac9ee",
+      "克隆为个人模板",
+      "Clone as a personal template",
+      "Dupliquer en tant que modèle personnel",
+      "Als persönliche Vorlage duplizieren",
+      "Duplica come modello personale",
+      "Duplicar como plantilla personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_98e1c5749a09695a7187ac1b",
+      "激活模板",
+      "Activate the template",
+      "Activer le modèle",
+      "Vorlage aktivieren",
+      "Attiva il modello",
+      "Activar la plantilla"
+    ],
+    [
+      "domain:project-source",
+      "/source_59270deff70d846243037e1e",
+      "启用系统默认模板",
+      "Activate the system default template",
+      "Activer le modèle par défaut du système",
+      "Systemstandardvorlage aktivieren",
+      "Attiva il modello predefinito del sistema",
+      "Activar la plantilla predeterminada del sistema"
+    ],
+    [
+      "domain:project-source",
+      "/source_6fad80386593d205fcaffab8",
+      "永久删除个人模板",
+      "Permanently delete the personal template",
+      "Supprimer définitivement le modèle personnel",
+      "Persönliche Vorlage endgültig löschen",
+      "Elimina definitivamente il modello personale",
+      "Eliminar definitivamente la plantilla personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_de000861956bfd320c81853e",
+      "导出原生工作流 JSON",
+      "Export the native workflow JSON",
+      "Exporter le JSON natif du flux de travail",
+      "Natives Workflow-JSON exportieren",
+      "Esporta il JSON nativo del flusso di lavoro",
+      "Exportar el JSON nativo del flujo de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ed8c866d026a8cdb2bfc70dc",
+      "创建个人工作流",
+      "Create a personal workflow",
+      "Créer un flux de travail personnel",
+      "Persönlichen Workflow erstellen",
+      "Crea un flusso di lavoro personale",
+      "Crear un flujo de trabajo personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_793825424e8ead433fc40447",
+      "保存工作流图",
+      "Save the workflow graph",
+      "Enregistrer le graphe du flux de travail",
+      "Workflow-Graph speichern",
+      "Salva il grafo del flusso di lavoro",
+      "Guardar el grafo del flujo de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_92e8131c28452ad3377d448b",
+      "克隆为个人工作流",
+      "Clone as a personal workflow",
+      "Dupliquer en tant que flux de travail personnel",
+      "Als persönlichen Workflow duplizieren",
+      "Duplica come flusso di lavoro personale",
+      "Duplicar como flujo de trabajo personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_1cf5e6696bd4b9ddc1bc9393",
+      "永久删除个人工作流",
+      "Permanently delete the personal workflow",
+      "Supprimer définitivement le flux de travail personnel",
+      "Persönlichen Workflow endgültig löschen",
+      "Elimina definitivamente il flusso di lavoro personale",
+      "Eliminar definitivamente el flujo de trabajo personal"
+    ],
+    [
+      "domain:project-source",
+      "/source_aba23c374bc3664642faaa8d",
+      "按选定章节和已有改稿样本学习文风",
+      "Learn from selected chapters and saved revisions",
+      "Apprendre à partir des chapitres sélectionnés et des révisions enregistrées",
+      "Aus ausgewählten Kapiteln und gespeicherten Überarbeitungen lernen",
+      "Apprendi dai capitoli selezionati e dalle revisioni salvate",
+      "Aprender de los capítulos seleccionados y las revisiones guardadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_3f6e77ea81a22abc89951dc2",
+      "导出文风画像候选",
+      "Export the style profile candidate",
+      "Exporter la proposition de profil stylistique",
+      "Vorgeschlagenes Stilprofil exportieren",
+      "Esporta il profilo stilistico proposto",
+      "Exportar la propuesta de perfil de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_9cf4692a4c5798cd0e973c24",
+      "导出模型原答",
+      "Export the original model response",
+      "Exporter la réponse originale du modèle",
+      "Originalantwort des Modells exportieren",
+      "Esporta la risposta originale del modello",
+      "Exportar la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_28d52ffee7e59ff6f6ad6119",
+      "将此候选采纳为当前作品的文风画像",
+      "Adopt this style profile for the active work",
+      "Adopter ce profil stylistique pour l’œuvre active",
+      "Dieses Stilprofil für das aktive Werk übernehmen",
+      "Adotta questo profilo stilistico per l’opera attiva",
+      "Adoptar este perfil de estilo para la obra activa"
+    ],
+    [
+      "domain:project-source",
+      "/source_6cdad7fff6d6486fe19f532f",
+      "拒绝此文风候选",
+      "Reject this style candidate",
+      "Refuser cette proposition de profil stylistique",
+      "Diesen Stilvorschlag ablehnen",
+      "Rifiuta questa proposta di profilo stilistico",
+      "Rechazar esta propuesta de perfil de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_155d07508cd2f5a84a2f3ef3",
+      "结束此文风学习运行",
+      "Abandon this style-learning run",
+      "Mettre fin à cet apprentissage du style",
+      "Diesen Lauf zum Erlernen des Stils beenden",
+      "Termina questa sessione di apprendimento dello stile",
+      "Dar por finalizada esta sesión de aprendizaje de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_1986a8f871be83534a286e7d",
+      "导出画像、改稿样本和校准反馈",
+      "Export the profile, revision samples, and calibration feedback",
+      "Exporter le profil, les exemples de révision et les retours d’étalonnage",
+      "Profil, Überarbeitungsbeispiele und Kalibrierungsfeedback exportieren",
+      "Esporta il profilo, gli esempi di revisione e il feedback di calibrazione",
+      "Exportar el perfil, las muestras de revisión y los comentarios de calibración"
+    ],
+    [
+      "domain:project-source",
+      "/source_71ce83ade1096a99e2cb059e",
+      "保存作者手改的文风画像",
+      "Save the author’s profile edit",
+      "Enregistrer les modifications de l’auteur dans le profil",
+      "Änderungen des Autors am Stilprofil speichern",
+      "Salva le modifiche dell’autore al profilo stilistico",
+      "Guardar los cambios del autor en el perfil de estilo"
+    ],
+    [
+      "domain:project-source",
+      "/source_27e06a267d78d9801c73f5f8",
+      "调整文风画像在后续写作中的使用",
+      "Change whether writing uses this profile",
+      "Choisir si le profil stylistique est utilisé pour la suite de la rédaction",
+      "Festlegen, ob das Stilprofil beim weiteren Schreiben verwendet wird",
+      "Scegli se usare il profilo stilistico per la scrittura successiva",
+      "Elegir si se usará el perfil de estilo al seguir escribiendo"
+    ],
+    [
+      "domain:project-source",
+      "/source_16bf07f1e7f2270456a2e037",
+      "保存改稿样本说明",
+      "Save the revision sample’s note",
+      "Enregistrer la note de l’exemple de révision",
+      "Notiz zum Überarbeitungsbeispiel speichern",
+      "Salva la nota dell’esempio di revisione",
+      "Guardar la nota de la muestra de revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_6daefde1d697c106af813354",
+      "移除此改稿对照",
+      "Remove this revision sample",
+      "Supprimer cet exemple de révision",
+      "Dieses Überarbeitungsbeispiel entfernen",
+      "Rimuovi questo esempio di revisione",
+      "Quitar esta muestra de revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_01856d6ec3c0e726c07e0b90",
+      "清除本作品的文风画像与学习数据",
+      "Clear the Work’s style profile and learning data",
+      "Effacer le profil stylistique et les données d’apprentissage de cette œuvre",
+      "Stilprofil und Lerndaten dieses Werks löschen",
+      "Cancella il profilo stilistico e i dati di apprendimento di quest’opera",
+      "Borrar el perfil de estilo y los datos de aprendizaje de esta obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_d241ff81197a35c73534e0d7",
+      "按当前文风画像校准指定短文",
+      "Calibrate the selected passage against the current profile",
+      "Étalonner le passage sélectionné à partir du profil actuel",
+      "Ausgewählten Absatz anhand des aktuellen Profils kalibrieren",
+      "Calibra il brano selezionato in base al profilo attuale",
+      "Calibrar el pasaje seleccionado con el perfil actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6fb31632cd8dc435ce571f86",
+      "披露校准稿",
+      "Disclose the calibration draft",
+      "Communiquer le brouillon d’étalonnage",
+      "Kalibrierungsentwurf offenlegen",
+      "Condividi la bozza di calibrazione",
+      "Compartir el borrador de calibración"
+    ],
+    [
+      "domain:project-source",
+      "/source_028229da3caff02d7da2198b",
+      "披露模型原答",
+      "Disclose the original model response",
+      "Communiquer la réponse originale du modèle",
+      "Originalantwort des Modells offenlegen",
+      "Condividi la risposta originale del modello",
+      "Compartir la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8dc66e991c875a193b739627",
+      "记录作者的校准反馈",
+      "Record the author’s calibration feedback",
+      "Enregistrer le retour d’étalonnage de l’auteur",
+      "Kalibrierungsfeedback des Autors speichern",
+      "Registra il feedback di calibrazione dell’autore",
+      "Registrar los comentarios de calibración del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_711f4467a12a10d8491e03b3",
+      "保存改前改后对照",
+      "Save the before-and-after sample",
+      "Enregistrer le comparatif avant et après révision",
+      "Vorher-nachher-Vergleich speichern",
+      "Salva il confronto prima e dopo la revisione",
+      "Guardar la comparación antes y después de la revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_8b265b80fa15701ef5056d08",
+      "[查看 StoryForge 爱发电赞助二维码（原始中文卡片）](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[View the StoryForge support QR code on Afdian (original Chinese card)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[Voir le code QR de soutien à StoryForge sur Afdian (carte originale en chinois)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[QR-Code zur Unterstützung von StoryForge auf Afdian ansehen (chinesische Originalkarte)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[Visualizza il codice QR per sostenere StoryForge su Afdian (scheda originale in cinese)](./docs/assets/support/afdian-aloneone.jpeg)",
+      "[Ver el código QR para apoyar a StoryForge en Afdian (tarjeta original en chino)](./docs/assets/support/afdian-aloneone.jpeg)"
     ]
   ]
 }
