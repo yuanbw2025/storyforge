@@ -161,10 +161,12 @@ test('queued cancellation prevents dispatch; disconnect does not call account/lo
   assert.equal((await (await f.request(`/requests/${first.id}`)).json()).status, 'unknown')
 })
 test('approved disconnect rejects a changed active request set before interrupting the native connection', async t => {
-  const f = await fixture(t, async (_input, notify, signal) => {
+  /** @param {unknown} _input @param {(event: {dispatched: true}) => void} notify @param {AbortSignal} signal */
+  const generateUntilAbort = async (_input, notify, signal) => {
     notify({ dispatched: true })
     await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }))
-  })
+  }
+  const f = await fixture(t, generateUntilAbort)
   const baseline = await (await f.request('/connection')).json()
   assert.equal(baseline.activeRequestCount, 0)
   const savedRequest = input()
