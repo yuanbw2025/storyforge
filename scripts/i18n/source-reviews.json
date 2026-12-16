@@ -26598,6 +26598,62 @@
           "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
         }
       ]
+    },
+    {
+      "file": "src/components/character/CharacterStatusPanel.tsx",
+      "contentHash": "1d5cabc7cdee7cc833e3d868cc305399e0b673f3f946b6391195111bb6d9beb1",
+      "literalHash": "9a87a72b62d15c206902e03cedc9ef2cbc12f7bf711434d66f5425644f77e57e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy status label matching selects decorative icons alongside equivalents for the other supported languages. The recorded state label and value appear as the original authored text.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-character-panels-ui.test.tsx",
+          "sha256": "1343e6d7945d5d76edf5521366c1e5e200cda88afe387e8f79f37423e03366c4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/character/CharacterStatusPanel.tsx",
+      "contentHash": "1d5cabc7cdee7cc833e3d868cc305399e0b673f3f946b6391195111bb6d9beb1",
+      "literalHash": "1dc6d7eee32b56aae8afe5952f380a7a53a403dd8cb213f355cc07e65dedd5eb",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy status label matching selects decorative icons alongside equivalents for the other supported languages. The recorded state label and value appear as the original authored text.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-character-panels-ui.test.tsx",
+          "sha256": "1343e6d7945d5d76edf5521366c1e5e200cda88afe387e8f79f37423e03366c4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/character/CharacterStatusPanel.tsx",
+      "contentHash": "1d5cabc7cdee7cc833e3d868cc305399e0b673f3f946b6391195111bb6d9beb1",
+      "literalHash": "b7ba68026a0a0a8623b1822d5e36d5f117f51564d5d888190b9d4ff98edb03e2",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy status label matching selects decorative icons alongside equivalents for the other supported languages. The recorded state label and value appear as the original authored text.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-character-panels-ui.test.tsx",
+          "sha256": "1343e6d7945d5d76edf5521366c1e5e200cda88afe387e8f79f37423e03366c4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/character/CharacterStatusPanel.tsx",
+      "contentHash": "1d5cabc7cdee7cc833e3d868cc305399e0b673f3f946b6391195111bb6d9beb1",
+      "literalHash": "578004cb6f28e2634984aa68292bd164177b710749c676edabc08d9ae9d1ea3b",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Legacy status label matching selects decorative icons alongside equivalents for the other supported languages. The recorded state label and value appear as the original authored text.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-character-panels-ui.test.tsx",
+          "sha256": "1343e6d7945d5d76edf5521366c1e5e200cda88afe387e8f79f37423e03366c4"
+        }
+      ]
     }
   ]
 }
