@@ -10,7 +10,7 @@
       "sha256": "7cf5ec8932f347dad7e6c1d50a0eb3b3ae9f7e88ce9f1db1efd06fa3db7a641a"
     }
   ],
-  "generatorHash": "c97084b9a94c2d82d482b975895b33476484b1ddb0118bc0104d44a2ca186e57",
+  "generatorHash": "7a08ef15fbee0a45a35af5e61a619f010422cefb24c96482ab77e81be6e1ac64",
   "runtimes": [
     {
       "path": "src/i18n/codex-fields.ts",
