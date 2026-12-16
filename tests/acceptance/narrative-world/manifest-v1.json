@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261216-release-semver-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261216-release-skill-recheck-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-release-semver-v1.json",
+        "sha256": "d0cd21c0afe311e01f4d4826c600022a53f332c096673c87c1c4967c30ce91df",
+        "note": "Preserve release fixture evidence before renewing 93 Skill records, including two consultation Skills crossing the verification cutoff. Observations and recorded gaps match."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261216-release-lint-v1.json",
         "sha256": "11881014d93f7ee0a68f11dc99b7dfe4af900bb46a6376d1c2a585128f9a94b6",
