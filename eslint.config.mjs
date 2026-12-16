@@ -26,12 +26,19 @@ export default tseslint.config(
   {
     files: [
       'services/feedback/*.mjs',
+      'tests/manual/diagnostic-transfer-browser.mjs',
       'tools/plugin-sdk/kit-localization.mjs',
       'website-docs/.vitepress/check-feedback.mjs',
       'website-docs/.vitepress/check-feedback-followup.mjs',
       'website-docs/.vitepress/check-preview.mjs',
     ],
     languageOptions: { globals: globals.nodeBuiltin },
+  },
+  {
+    // VS Code loads its extension test runner as CommonJS.
+    files: ['tests/fixtures/vscode-mcp-probe/probe.cjs'],
+    languageOptions: { globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
     // Historical Node diagnostic sources keep their original bytes and lint

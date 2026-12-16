@@ -1,5 +1,3 @@
-/* global Buffer, exports, process, require */
-/* eslint-disable @typescript-eslint/no-require-imports -- VS Code loads its extension test runner as CommonJS. */
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const fs = require('node:fs/promises')
