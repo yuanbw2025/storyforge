@@ -252,8 +252,8 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         <ul>{approval.worldMapManual.portalSources.map(node => <li key={node.id}>#{node.id} · {node.name}</li>)}</ul>
       </div>}
     </div>}
-    {approval.location && <LocationChangeReview location={approval.location} zh={zh} />}
-    {approval.geography && <GeographyReview geography={approval.geography} zh={zh} />}
+    {approval.location && <LocationChangeReview location={approval.location} />}
+    {approval.geography && <GeographyReview geography={approval.geography} />}
     {approval.geographyPreview && <div className="mt-3 space-y-1 break-words text-sm">
       <p>{approval.geographyPreview.title}{approval.geographyPreview.groupName && ` · ${approval.geographyPreview.groupName}`}</p>
       {'locationCount' in approval.geographyPreview && <p>{zh ? <SfProjectMessage2 id="/source_c542b634c4a52d239277bc83" /> : 'Locations'} · {approval.geographyPreview.locationCount}</p>}

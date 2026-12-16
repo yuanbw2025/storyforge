@@ -2,18 +2,31 @@ import { randomUUID } from 'node:crypto'
 
 /** @typedef {{isCurrent: () => boolean, resume: () => void}} RestartReadiness */
 
-/** @param {{window: import('electron').BrowserWindow, ipcMain: import('electron').IpcMain, origin: string,
+/** @typedef {Pick<import('electron').WebFrameMain, 'url'>} RestartFrame */
+/** @typedef {{sender: unknown; senderFrame: RestartFrame | null}} RestartAcknowledgement */
+/** @typedef {(event: RestartAcknowledgement, id: unknown, ready: unknown) => void} RestartListener */
+/** @typedef {Pick<import('electron').WebContentsDidStartNavigationEventParams, 'isMainFrame' | 'isSameDocument'>} RestartNavigation */
+/** @typedef {{mainFrame: RestartFrame | null;
+ * send: (event: string, payload: string | {id: string, installOperationId: string | undefined}) => void;
+ * on(event: 'did-start-navigation', listener: (details: RestartNavigation) => void): void;
+ * on(event: 'render-process-gone', listener: () => void): void}} RestartContents */
+/** @typedef {{webContents: RestartContents; isDestroyed: () => boolean;
+ * once(event: 'closed', listener: () => void): void}} RestartWindow */
+/** @typedef {{on(event: 'client-restart:ready', listener: RestartListener): void;
+ * removeListener(event: 'client-restart:ready', listener: RestartListener): void}} RestartIpc */
+
+/** @param {{window: RestartWindow, ipcMain: RestartIpc, origin: string,
  * setInvocationsPaused: (paused: boolean) => void, timeoutMs?: number}} options */
 export function installDesktopRestartReadiness({ window, ipcMain, origin, setInvocationsPaused, timeoutMs = 5_000 }) {
   const owner = window.webContents
-  /** @type {{id:string,frame:import('electron').WebFrameMain,resolve:(value:RestartReadiness|undefined)=>void,
+  /** @type {{id:string,frame:RestartFrame,resolve:(value:RestartReadiness|undefined)=>void,
    * timer: ReturnType<typeof setTimeout> | undefined} | undefined} */
   let active
   let closed = false
 
-  /** @param {import('electron').WebFrameMain | null} frame */
+  /** @param {RestartFrame | null} frame @returns {frame is RestartFrame} */
   function isAuthorFrame(frame) {
-    return !closed && !window.isDestroyed() && frame && frame === owner.mainFrame && frame.url.startsWith(origin + '/storyforge/')
+    return !closed && !window.isDestroyed() && frame != null && frame === owner.mainFrame && frame.url.startsWith(origin + '/storyforge/')
   }
 
   function resume() {
@@ -27,7 +40,7 @@ export function installDesktopRestartReadiness({ window, ipcMain, origin, setInv
     catch { /* The previous renderer can no longer receive the resume message. */ }
   }
 
-  /** @param {import('electron').IpcMainEvent} event @param {unknown} id @param {unknown} ready */
+  /** @param {RestartAcknowledgement} event @param {unknown} id @param {unknown} ready */
   function acknowledge(event, id, ready) {
     const attempt = active
     if (!attempt?.timer || event.sender !== owner || event.senderFrame !== attempt.frame || !isAuthorFrame(attempt.frame)
@@ -42,8 +55,8 @@ export function installDesktopRestartReadiness({ window, ipcMain, origin, setInv
   }
 
   ipcMain.on('client-restart:ready', acknowledge)
-  owner.on('did-start-navigation', ({ isInPlace, isMainFrame }) => {
-    if (isMainFrame && !isInPlace) resume()
+  owner.on('did-start-navigation', ({ isSameDocument, isMainFrame }) => {
+    if (isMainFrame && !isSameDocument) resume()
   })
   owner.on('render-process-gone', resume)
   window.once('closed', () => {

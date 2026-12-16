@@ -1066,6 +1066,46 @@
         "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
         "sha256": "13c214d0349ee27c02cf774a728d018691920b7de2e0295f662c01ab8264850d"
       }
+    },
+    {
+      "id": "one-click-book",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/longform/one-click-book.png",
+          "sha256": "c43f2f00ce6b4bf88a508bd8e0f838ed885759161d3ead07eff05bc9586510ab"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/longform/one-click-book.png",
+          "sha256": "f2b56243723199b4009a3fc8128679b257b81adc2bc0ae2d03369802be1c5796",
+          "height": 304
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/longform/one-click-book.png",
+          "sha256": "78b5cd253c7d2e16e4ab5d0e1db05bb69dd4d242f1b59144ebecb8e334cbce83",
+          "height": 320
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/longform/one-click-book.png",
+          "sha256": "6f742f77acebccfdd6100d305b9a5a28c2b8fb1ac6299e99f1c961d382999c11",
+          "height": 304
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/longform/one-click-book.png",
+          "sha256": "aef50dd0efdb7b901c6b1d9bb30b09d83ad3fbd4087fff46c52b3c53e3fd7c90",
+          "height": 304
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/longform/one-click-book.png",
+          "sha256": "ed84d88306c5df2546866c6419458fe36b9981d8d4873e2f8286ae29dd0a7a6b",
+          "height": 320
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/longform-length-guide-media-20261216.json",
+        "sha256": "86c538d2e052633efd188772aec0302445f045fa1af5e69176e2666f7b546f3d"
+      }
     }
   ]
 }

@@ -1,7 +1,6 @@
 import type { LangCode } from '../../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { ACCEPT_ATTR } from '../../../lib/doc-parser'
-import type { WorldPackageUse } from '../../../lib/types/world-sharing'
 
 export const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界',
   'character-interaction': '角色聊天', 'ai-town': 'AI 小镇', avg: 'AVG', ttrpg: '跑团' }
@@ -13,11 +12,6 @@ export const SEARCH_NAMES: Record<string, string> = { all: '全部', works: '作
 export const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', stop: '停止并保留 Build', archive: '归档', restore: '恢复归档',
   'delete-adventure-draft': '删除尚未开工的文字冒险制作草稿。保留原作品、世界和其他制作记录。',
   'revalidate-import': '在当前作品复验导入的制作记录。保留原有用量、未完成任务和阻塞状态，不调用模型。',
-}
-
-export const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
-  'world-remix': '复制并改编世界', ttrpg: '跑团', 'character-interaction': '角色互动', 'ai-town': 'AI 小镇',
-  'text-adventure': '文字冒险', avg: 'AVG', 'text-open-world': '文字开放世界',
 }
 
 export const SHORT_NOVEL_STAGES = {
