@@ -777,7 +777,7 @@ Agradecemos las mejoras en la experiencia de uso, la compatibilidad con modelos,
 | [Estándar del marco de ejecución](./docs/HARNESS-QUALITY-STANDARD.md) | Agentes, propuestas, recuperación y contexto a largo plazo |
 | [Estándar de calidad de ingeniería](./docs/ENGINEERING-QUALITY-STANDARD.md) | Calidad de las pruebas, los datos y las publicaciones |
 | [Contratos de producto](./docs/products/README.md) | Límites de cada producto independiente |
-| [Inventario del comportamiento de la IA](./docs/AI-FUNCTIONS-MANUAL.generated.md) | Registro factual del comportamiento de la IA generado a partir del código |
+| [Inventario del comportamiento de la IA](./docs/AI-FUNCTIONS-MANUAL.generated.es.md) | Registro factual del comportamiento de la IA generado a partir del código |
 | [Autoridad de la documentación](./docs/DOCUMENT-AUTHORITY.md) | Documentos vigentes y archivos históricos |
 | [Mantenimiento de la interfaz multilingüe](./docs/guides/I18N.md) | Reglas de traducción y mantenimiento |
 

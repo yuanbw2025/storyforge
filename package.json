@@ -42,7 +42,7 @@
     "check:canon-coverage": "node scripts/check-canon-coverage.mjs",
     "gen:project-metrics": "node scripts/generate-project-metrics.mjs",
     "check:project-metrics": "node scripts/generate-project-metrics.mjs --check",
-    "gen:ai-manual": "node scripts/generate-ai-manual.mjs",
+    "gen:ai-manual": "node scripts/generate-ai-manual.mjs && node scripts/i18n/project-ai-manual.mjs --write",
     "check:ai-manual": "node scripts/generate-ai-manual.mjs --check",
     "check:ai-entry-registry": "node scripts/check-ai-entry-registry.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",

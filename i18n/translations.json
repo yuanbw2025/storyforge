@@ -845591,6 +845591,56 @@
       "Zu löschende Geografieknoten",
       "Nodi geografici da eliminare",
       "Nodos geográficos que se eliminarán"
+    ],
+    [
+      "domain:project-source",
+      "/source_2ac2731a5fb24ef76944f8c1",
+      "共 {modules} 个唯一 moduleKey，{templates} 条内置模板定义。",
+      "Unique moduleKey values: {modules}. Built-in template definitions: {templates}.",
+      "Valeurs moduleKey distinctes : {modules}. Définitions de modèles intégrés : {templates}.",
+      "Eindeutige moduleKey-Werte: {modules}. Integrierte Vorlagendefinitionen: {templates}.",
+      "Valori moduleKey univoci: {modules}. Definizioni dei modelli integrati: {templates}.",
+      "Valores únicos de moduleKey: {modules}. Definiciones de plantillas integradas: {templates}."
+    ],
+    [
+      "domain:project-source",
+      "/source_459f3a4c6258a0ceb22251a9",
+      "共 {count} 个上下文源。assembleContext({{ sourceKeys }}) 按 key 装配。",
+      "Context sources: {count}. assembleContext({{ sourceKeys }}) assembles them by key.",
+      "Sources de contexte : {count}. assembleContext({{ sourceKeys }}) les assemble par clé.",
+      "Kontextquellen: {count}. assembleContext({{ sourceKeys }}) stellt sie anhand ihrer Schlüssel zusammen.",
+      "Fonti di contesto: {count}. assembleContext({{ sourceKeys }}) le assembla in base alla chiave.",
+      "Fuentes de contexto: {count}. assembleContext({{ sourceKeys }}) las ensambla por clave."
+    ],
+    [
+      "domain:project-source",
+      "/source_81749c5e82769ff0f9f1f9e4",
+      "共 {categories} 个 category。\n未分类调用: {uncategorized} 个。动态 category 调用: {dynamic} 个。",
+      "Category values: {categories}.\nUncategorized calls: {uncategorized}. Calls with a dynamic category: {dynamic}.",
+      "Valeurs de category : {categories}.\nAppels non classés : {uncategorized}. Appels avec une catégorie dynamique : {dynamic}.",
+      "category-Werte: {categories}.\nNicht kategorisierte Aufrufe: {uncategorized}. Aufrufe mit dynamischer Kategorie: {dynamic}.",
+      "Valori di category: {categories}.\nChiamate senza categoria: {uncategorized}. Chiamate con categoria dinamica: {dynamic}.",
+      "Valores de category: {categories}.\nLlamadas sin categoría: {uncategorized}. Llamadas con categoría dinámica: {dynamic}."
+    ],
+    [
+      "domain:project-source",
+      "/source_523ae2d6bdec5df72f84f5bf",
+      "共 {count} 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。",
+      "Operation-level bindings: {count}. At runtime, each entryId is checked against its category and Skill. Adoption permissions are enforced by the contract. Explicit outputModality=audio/image selects the frozen audio executor or the temporary image-preview executor, respectively. Text entry points leave the default field unset.",
+      "Liaisons au niveau des opérations : {count}. À l’exécution, chaque entryId est vérifié par rapport à sa category et à son Skill. Le contrat détermine les droits d’adoption. La valeur explicite outputModality=audio/image sélectionne respectivement l’exécuteur audio figé ou l’exécuteur d’aperçu temporaire d’image. Les points d’entrée texte laissent le champ sans valeur par défaut.",
+      "Bindungen auf Vorgangsebene: {count}. Zur Laufzeit werden category und Skill anhand der entryId geprüft. Der Vertrag bestimmt die Berechtigungen für die Übernahme. Das explizite outputModality=audio/image wählt den eingefrorenen Audio-Executor beziehungsweise den temporären Executor für die Bildvorschau. Texteinstiege lassen das Feld ohne Standardwert.",
+      "Associazioni a livello di operazione: {count}. In esecuzione, category e Skill vengono verificati in base a entryId. Il contratto stabilisce le autorizzazioni di adozione. Il valore esplicito outputModality=audio/image seleziona, rispettivamente, l’esecutore audio congelato o l’esecutore temporaneo di anteprima delle immagini. I punti di ingresso testuali lasciano il campo privo di un valore predefinito.",
+      "Vinculaciones a nivel de operación: {count}. En tiempo de ejecución, se comprueban category y Skill a partir de entryId. El contrato determina los permisos de adopción. El valor explícito outputModality=audio/image selecciona, respectivamente, el ejecutor de audio congelado o el ejecutor temporal de vista previa de imágenes. Los puntos de entrada de texto dejan el campo sin valor predeterminado."
+    ],
+    [
+      "domain:project-source",
+      "/source_af404e9fdf9d11e8de99a047",
+      "生成时间基准:commit `{revision}`",
+      "Generated from commit `{revision}`",
+      "Généré à partir du commit `{revision}`",
+      "Erstellt aus Commit `{revision}`",
+      "Generato dal commit `{revision}`",
+      "Generado a partir del commit `{revision}`"
     ]
   ]
 }
