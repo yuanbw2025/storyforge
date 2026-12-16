@@ -1,19 +1,25 @@
 import { projectDocLocale } from './project-doc-copy.mjs'
 
+/** @typedef {ReturnType<typeof documentPathLocale>} DocumentLocale */
+/** @typedef {{sources: {source: string; headings: {anchor: string; aliases: string[]}[]}[]}} AnchorCompatibility */
+
 export function documentPathLocale(relativePath = '') {
   const first = relativePath.replaceAll('\\', '/').replace(/^\//, '').split('/')[0]
   return ['en', 'fr', 'de', 'it', 'es'].includes(first) ? projectDocLocale(first) : 'zh-CN'
 }
 
 /** Localize generated Markdown controls, without changing escaped code,
- * section identities, source content or clipboard behavior. */
+ * section identities, source content or clipboard behavior.
+ * @param {import('markdown-it').default} md
+ * @param {(locale: DocumentLocale, key: 'copy') => string} text
+ * @param {AnchorCompatibility} compatibility */
 export function installProjectDocMarkdown(md, text, compatibility = { sources: [] }) {
   const fence = md.renderer.rules.fence
   if (!fence) throw Error('DOC_FENCE_RENDERER_MISSING')
   md.renderer.rules.fence = (tokens, index, options, env, self) => {
     const html = fence(tokens, index, options, env, self)
     const label = md.utils.escapeHtml(text(documentPathLocale(env.relativePath), 'copy'))
-    return html.replace(/<button\b(?=[^>]*\bclass="[^"\n]*\bcopy\b[^"\n]*")([^>]*)>/g, (button, attrs) => {
+    return html.replace(/<button\b(?=[^>]*\bclass="[^"\n]*\bcopy\b[^"\n]*")([^>]*)>/g, (_button, attrs) => {
       const attributes = /\btitle="[^"]*"/.test(attrs) ? attrs.replace(/\btitle="[^"]*"/, 'title="' + label + '"') : ' title="' + label + '"' + attrs
       return '<button' + attributes + '>'
     })
@@ -23,7 +29,7 @@ export function installProjectDocMarkdown(md, text, compatibility = { sources: [
     for (const token of state.tokens) for (const child of token.children ?? []) {
       if (child.type !== 'link_open') continue
       const href = child.attrGet('href')
-      if (/^\/downloads\/workshop\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(href ?? '')) {
+      if (href && /^\/downloads\/workshop\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)$/.test(href)) {
         child.attrSet('href', '/downloads/workshop/' + locale + '/' + href.slice(href.lastIndexOf('/') + 1))
       }
     }

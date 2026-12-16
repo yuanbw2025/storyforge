@@ -4,11 +4,14 @@ import { bindCheckedNovelPromptSources } from './project-novel-prompt-source-bin
 
 const files = ['src/lib/ai/prompt-seeds-novel.ts', 'src/lib/ai/prompt-seed-bindings-novel.ts']
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es'], hash = 'a'.repeat(64), textHash = 'b'.repeat(64), proofHash = 'c'.repeat(64)
+/** @returns {import('./project-novel-prompt-source-bindings.mjs').PromptManifest} */
 function fixture() {
   return { schema: 'storyforge.i18n.novel-prompt-projection.v1', locales, assets: ['SF.TEST'], generatorHash: 'd'.repeat(64),
     sources: files.map(source => ({ source, sourceHash: hash, bindings: [{ start: 4, end: 9, textHash, assetId: 'SF.TEST',
       property: '/name', references: [['prompts', '/SF.TEST']], localeValueHashes: Object.fromEntries(locales.map(locale => [locale, hash])) }] })) }
 }
+/** @returns {(import('./project-novel-prompt-source-bindings.mjs').IndexedPromptFile & {
+ * occurrences: import('./project-novel-prompt-source-bindings.mjs').IndexedPromptOccurrence[]})[]} */
 function input() {
   return [{ path: files[0], sha256: hash, occurrences: [
     { start: 4, end: 9, textHash, lookupKey: 'source_existing', binding: 'requires-owner-review', references: [['old', '/old']] },
@@ -28,14 +31,16 @@ test('only exact hashed origins are covered; resource availability keys and unre
 })
 
 test('stale source, duplicate spans, incomplete languages and wrong atomic references fail closed', () => {
-  for (const change of [
+  /** @type {((manifest: ReturnType<typeof fixture>) => void)[]} */
+  const mutations = [
     m => { m.sources[0].sourceHash = 'e'.repeat(64) },
     m => { m.sources[0].bindings.push({ ...m.sources[0].bindings[0] }) },
     m => { delete m.sources[0].bindings[0].localeValueHashes.es },
     m => { m.sources[0].bindings[0].references = [['prompts', '/UNREVIEWED']] },
     m => { m.sources[0].bindings[0].property = '/invalid~escape' },
     m => { m.sources[1].source = 'src/unrelated.ts' },
-  ]) {
+  ]
+  for (const change of mutations) {
     const manifest = fixture(); change(manifest)
     assert.throws(() => bindCheckedNovelPromptSources(input(), manifest, proofHash), /PROOF_INVALID/)
   }
