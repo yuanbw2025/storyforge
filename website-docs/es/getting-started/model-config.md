@@ -73,7 +73,7 @@ Este conmutador permite solo una única fuente de instrucciones globales de Code
 
 La rama principal actual, en “Ajustes generales → Configuración de modelo de IA”, muestra un programa de deprecación para el **`qwen-max` de la conexión oficial de Tongyi Qwen**. La verificación indica que la [declaración oficial de Alibaba Cloud](https://help.aliyun.com/zh/model-studio/model-depreciation) especifica: **las nuevas adquisiciones cesarán el 30 de diciembre de 2026 y el servicio terminará el 1 de marzo de 2027**, sujeto a los cambios reales del proveedor. La cesación de nuevas adquisiciones y la terminación del servicio son hitos distintos; el aviso de deprecación no desactivará el modelo de forma anticipada ni modificará las configuraciones guardadas.
 
-![Configuración de modelo real: plan de retirada de qwen-max para la conexión oficial de Qwen](/images/tutorials/settings/qwen-retirement-plan.png)
+![Configuración de modelo real: plan de retirada de qwen-max para la conexión oficial de Qwen](/images/tutorials/es/settings/qwen-retirement-plan.png)
 
 Captura de pantalla de la página de ajustes real del trunk `b21280a5`, usando un navegador vacío separado, sin claves rellenadas ni modelos invocados.
 

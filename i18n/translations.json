@@ -834736,11 +834736,11 @@
       "domain:project-source",
       "/source_d7291c7ceafa89fb9802483b",
       "官方下线计划：停止新购 {p0}；停止服务 {p1}，以官方实际变更为准。当前配置已保留，请先验证替代型号，再自行切换。{p2}{p3}",
-      "Official discontinuation plan: stop purchasing {p0}; stop service {p1}, subject to actual changes from the official. Current configuration has been preserved; please verify the alternative model first, then switch it yourself. {p2}{p3}",
-      "Plan de discontinuation officiel : cessez l'achat de {p0} ; cessez le service {p1}, sous réserve des changements réels de l'officiel. La configuration actuelle a été conservée ; veuillez d'abord vérifier le modèle alternatif, puis effectuer le changement vous-même. {p2}{p3}",
-      "Offizieller Einstellungspan: Kaufen Sie {p0} nicht mehr; beenden Sie den Dienst {p1}, vorbehaltlich der tatsächlichen Änderungen des Offiziellen. Die aktuelle Konfiguration wurde beibehalten; bitte überprüfen Sie zuerst das alternative Modell und wechseln Sie dann selbst. {p2}{p3}",
-      "Piano ufficiale di dismissione: smetti di acquistare {p0}; smetti di fornire il servizio {p1}, soggetto a modifiche reali da parte dell'ufficiale. La configurazione attuale è stata conservata; si prega di verificare prima il modello alternativo, quindi passare in autonomia. {p2}{p3}",
-      "Plan de discontinuación oficial: deje de comprar {p0}; deje el servicio {p1}, sujeto a los cambios reales del oficial. La configuración actual se ha conservado; verifique primero el modelo alternativo y luego cambie usted mismo. {p2}{p3}"
+      "Official model retirement plan. New purchases end on {p0} and service ends on {p1}. Follow the provider’s official notices for any changes. Your current configuration has been preserved. Verify a replacement model before switching. {p2}{p3}",
+      "Calendrier officiel de retrait du modèle. Les nouveaux achats prennent fin le {p0} et le service s’arrête le {p1}. Consultez les annonces officielles du fournisseur pour connaître les éventuels changements. Votre configuration actuelle est conservée. Vérifiez un modèle de remplacement avant de le sélectionner. {p2}{p3}",
+      "Offizieller Zeitplan für die Einstellung des Modells. Ab dem {p0} sind keine Neukäufe mehr möglich. Der Dienst endet am {p1}. Beachten Sie bei Änderungen die offiziellen Mitteilungen des Anbieters. Ihre aktuelle Konfiguration bleibt erhalten. Prüfen Sie ein Ersatzmodell, bevor Sie wechseln. {p2}{p3}",
+      "Piano ufficiale di dismissione del modello. Dal {p0} non sarà più possibile effettuare nuovi acquisti e il servizio terminerà il {p1}. Per eventuali modifiche, consulta le comunicazioni ufficiali del fornitore. La configurazione attuale è stata conservata. Verifica un modello sostitutivo prima di passare a quello nuovo. {p2}{p3}",
+      "Calendario oficial de retirada del modelo. A partir del {p0} no se podrán realizar nuevas compras y el servicio finalizará el {p1}. Consulta los avisos oficiales del proveedor para conocer posibles cambios. Se ha conservado tu configuración actual. Verifica un modelo de sustitución antes de cambiarlo. {p2}{p3}"
     ],
     [
       "domain:project-source",

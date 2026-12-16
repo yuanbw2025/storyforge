@@ -73,7 +73,7 @@ Questa opzione consente solo una singola sorgente di istruzioni globali Codex co
 
 La branch principale actuelle, dans « Paramètres généraux → Configuration du modèle IA », affiche un calendrier de dépréciation pour le **`qwen-max` de la connexion officielle Tongyi Qwen**. La vérification montre que l’[énoncé officiel d’Alibaba Cloud](https://help.aliyun.com/zh/model-studio/model-depreciation) précise : **l’arrêt des nouvelles acquisitions le 30 décembre 2026 et l’arrêt du service le 1er mars 2027**, sous réserve des changements effectifs de l’éditeur. L’arrêt des nouvelles acquisitions et l’arrêt du service sont des jalons distincts ; l’avis de dépréciation ne désactivera pas le modèle de manière anticipée ni ne modifiera vos configurations enregistrées.
 
-![Impostazione modello reale: piano di ritiro di qwen-max per la connessione Qwen ufficiale](/images/tutorials/settings/qwen-retirement-plan.png)
+![Impostazione modello reale: piano di ritiro di qwen-max per la connessione Qwen ufficiale](/images/tutorials/it/settings/qwen-retirement-plan.png)
 
 Screenshot della pagina delle impostazioni reale del trunk `b21280a5`, usando un browser vuoto separato, senza chiavi inserite o modelli chiamati.
 
