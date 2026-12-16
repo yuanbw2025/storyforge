@@ -834656,11 +834656,11 @@
       "domain:project-source",
       "/source_f95a100d10650c5809568d26",
       "{p0}一键写长篇",
-      "Write {p0} in one go",
-      "Écrire {p0} en un clic",
-      "{p0} in einem Schritt schreiben",
-      "Scrivi {p0} in un clic",
-      "Escribir {p0} en un clic"
+      "{p0} Draft a full-length novel in one click",
+      "{p0} Rédiger un roman en un clic",
+      "{p0} Einen Roman mit einem Klick entwerfen",
+      "{p0} Scrivi un romanzo in un clic",
+      "{p0} Redactar una novela con un clic"
     ],
     [
       "domain:project-source",
@@ -834708,7 +834708,7 @@
       "全书目标字数 {p0}",
       "Book target character count {p0}",
       "Nombre de caractères cible du livre {p0}",
-      "Zielwortzahl des Buches {p0}",
+      "Zielzeichenzahl für das Buch {p0}",
       "Obiettivo di caratteri per il libro {p0}",
       "Meta de caracteres del libro {p0}"
     ],
@@ -834718,7 +834718,7 @@
       "每章目标字数 {p0}",
       "Target character count per chapter {p0}",
       "Nombre de caractères cible par chapitre {p0}",
-      "Zielwortanzahl pro Kapitel {p0}",
+      "Zielzeichenzahl pro Kapitel {p0}",
       "Obiettivo di caratteri per capitolo {p0}",
       "Objetivo de caracteres por capítulo {p0}"
     ],
@@ -845361,6 +845361,476 @@
       "[QR-Code zur Unterstützung von StoryForge auf Afdian ansehen (chinesische Originalkarte)](./docs/assets/support/afdian-aloneone.jpeg)",
       "[Visualizza il codice QR per sostenere StoryForge su Afdian (scheda originale in cinese)](./docs/assets/support/afdian-aloneone.jpeg)",
       "[Ver el código QR para apoyar a StoryForge en Afdian (tarjeta original en chino)](./docs/assets/support/afdian-aloneone.jpeg)"
+    ],
+    [
+      "domain:project-source",
+      "/source_2d1bad3679731aa7585e165e",
+      "内容警告",
+      "Content warnings",
+      "Avertissements de contenu",
+      "Inhaltswarnungen",
+      "Avvertenze sui contenuti",
+      "Advertencias de contenido"
+    ],
+    [
+      "domain:project-source",
+      "/source_85b5d694f578f4eb5603caae",
+      "发布版本校验",
+      "Release hash",
+      "Empreinte de la version publiée",
+      "Hash der veröffentlichten Version",
+      "Hash della versione pubblicata",
+      "Hash de la versión publicada"
+    ],
+    [
+      "domain:project-source",
+      "/source_e49e1a51f1d3972d06cd5d8c",
+      "披露地点",
+      "Disclose location",
+      "Communiquer le lieu",
+      "Ort offenlegen",
+      "Mostra il luogo",
+      "Compartir la ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_dd7e79fc28319f6ee4bb10dc",
+      "新增地点",
+      "Add location",
+      "Ajouter un lieu",
+      "Ort hinzufügen",
+      "Aggiungi un luogo",
+      "Añadir ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_6bf8a8f71991059686bbbde2",
+      "编辑地点",
+      "Edit location",
+      "Modifier le lieu",
+      "Ort bearbeiten",
+      "Modifica il luogo",
+      "Editar ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_b3e73e3f3a93b0b16ba253ac",
+      "移动地点",
+      "Move location",
+      "Déplacer le lieu",
+      "Ort verschieben",
+      "Sposta il luogo",
+      "Mover ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_0c24f3e3caa13662a4609a72",
+      "删除地点子树",
+      "Remove location subtree",
+      "Supprimer le lieu et ses sous-lieux",
+      "Ort und untergeordnete Orte löschen",
+      "Elimina il luogo e i suoi sottoluoghi",
+      "Eliminar la ubicación y sus ubicaciones subordinadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f1ac2686f63b56967c6745ba",
+      "目标上级",
+      "Destination parent",
+      "Parent de destination",
+      "Übergeordnetes Ziel",
+      "Elemento padre di destinazione",
+      "Elemento superior de destino"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c5f99fd6a90ed3cb26356fe",
+      "根层级",
+      "Root",
+      "Racine",
+      "Wurzelebene",
+      "Livello radice",
+      "Nivel raíz"
+    ],
+    [
+      "domain:project-source",
+      "/source_c068e6379e80ac209ff907a0",
+      "拟保存字段",
+      "Proposed fields",
+      "Champs proposés",
+      "Vorgeschlagene Felder",
+      "Campi proposti",
+      "Campos propuestos"
+    ],
+    [
+      "domain:project-source",
+      "/source_3806a1930c73e387b48741bf",
+      "以下地点将被删除。",
+      "These locations will be removed.",
+      "Les lieux suivants seront supprimés.",
+      "Die folgenden Orte werden gelöscht.",
+      "I luoghi seguenti verranno eliminati.",
+      "Se eliminarán las siguientes ubicaciones."
+    ],
+    [
+      "domain:project-source",
+      "/source_1cb86081282d5aee75dc46d2",
+      "原生生命周期会清理地点引用。",
+      "The native lifecycle clears these location links.",
+      "La gestion des données de StoryForge supprimera ces références aux lieux.",
+      "StoryForge entfernt diese Ortsverweise bei der Datenbereinigung.",
+      "La gestione dei dati di StoryForge rimuoverà questi riferimenti ai luoghi.",
+      "La gestión de datos de StoryForge eliminará estas referencias a ubicaciones."
+    ],
+    [
+      "domain:project-source",
+      "/source_84699abc77b018d4b8203e3e",
+      "披露地理原件",
+      "Disclose geography",
+      "Communiquer les données géographiques d’origine",
+      "Ursprüngliche Geografiedaten offenlegen",
+      "Mostra i dati geografici originali",
+      "Compartir los datos geográficos originales"
+    ],
+    [
+      "domain:project-source",
+      "/source_dd66f22a537ae38b608b356d",
+      "保存地理总述",
+      "Save geography overview",
+      "Enregistrer la synthèse géographique",
+      "Geografieübersicht speichern",
+      "Salva il riepilogo geografico",
+      "Guardar el resumen geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_81d5e824a649792b3e628063",
+      "新增地理节点",
+      "Add geography node",
+      "Ajouter un nœud géographique",
+      "Geografieknoten hinzufügen",
+      "Aggiungi un nodo geografico",
+      "Añadir un nodo geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_8668cd10bfac54d2ed68916f",
+      "编辑地理节点",
+      "Edit geography node",
+      "Modifier le nœud géographique",
+      "Geografieknoten bearbeiten",
+      "Modifica il nodo geografico",
+      "Editar el nodo geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_eed10d36b9729d25ca58be6b",
+      "移动地理节点",
+      "Move geography node",
+      "Déplacer le nœud géographique",
+      "Geografieknoten verschieben",
+      "Sposta il nodo geografico",
+      "Mover el nodo geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_0dde91502e3428cfbd098cf5",
+      "删除地理子树",
+      "Remove geography subtree",
+      "Supprimer la branche géographique",
+      "Geografischen Teilbaum löschen",
+      "Elimina il ramo geografico",
+      "Eliminar la rama geográfica"
+    ],
+    [
+      "domain:project-source",
+      "/source_cf9f39314dcda7ca77889d07",
+      "地理总述字符数",
+      "Overview characters",
+      "Caractères de la synthèse",
+      "Zeichen in der Übersicht",
+      "Caratteri del riepilogo",
+      "Caracteres del resumen"
+    ],
+    [
+      "domain:project-source",
+      "/source_1c22966a68247e09100290ef",
+      "地点树原件字符数",
+      "Tree JSON characters",
+      "Caractères du JSON d’origine de l’arborescence",
+      "Zeichen im ursprünglichen JSON des Ortsbaums",
+      "Caratteri del JSON originale dell’albero dei luoghi",
+      "Caracteres del JSON original del árbol de ubicaciones"
+    ],
+    [
+      "domain:project-source",
+      "/source_af22ce9db2433d8e6cfd026a",
+      "当前保存内容",
+      "Saved content",
+      "Contenu actuellement enregistré",
+      "Aktuell gespeicherter Inhalt",
+      "Contenuto attualmente salvato",
+      "Contenido guardado actualmente"
+    ],
+    [
+      "domain:project-source",
+      "/source_036f357c0f7cd3c3ea42def4",
+      "确认保存内容",
+      "Content to save",
+      "Contenu à enregistrer",
+      "Zu speichernder Inhalt",
+      "Contenuto da salvare",
+      "Contenido que se guardará"
+    ],
+    [
+      "domain:project-source",
+      "/source_41a42077e3ca4fce2e5e1026",
+      "删除的地理节点",
+      "Geography nodes to remove",
+      "Nœuds géographiques à supprimer",
+      "Zu löschende Geografieknoten",
+      "Nodi geografici da eliminare",
+      "Nodos geográficos que se eliminarán"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c629068a90d0343d3ccdcad",
+      "披露新角色候选或模型原答",
+      "Disclose the original new-character candidate or model reply",
+      "Communiquer la proposition de nouveau personnage ou la réponse originale du modèle",
+      "Den Entwurf für die neue Figur oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta di un nuovo personaggio o la risposta originale del modello",
+      "Compartir la propuesta de un personaje nuevo o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_7e663d13c316d22af716e726",
+      "披露角色维度候选或模型原答",
+      "Disclose the original character supplement candidate or reply",
+      "Communiquer la proposition sur les aspects du personnage ou la réponse originale du modèle",
+      "Den Entwurf zu Figurenmerkmalen oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta per gli aspetti del personaggio o la risposta originale del modello",
+      "Compartir la propuesta para los aspectos del personaje o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_23e3dfbd06b9cae899ead90c",
+      "披露故事线映射候选或模型原答",
+      "Disclose the storyline mapping candidate or model reply",
+      "Communiquer la proposition de correspondance avec les fils narratifs ou la réponse originale du modèle",
+      "Den Entwurf zur Zuordnung von Handlungssträngen oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta di associazione ai filoni narrativi o la risposta originale del modello",
+      "Compartir la propuesta de correspondencia con las tramas o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_570311eef02b2d8b0ed44c7e",
+      "披露角色驱动任务中的原件",
+      "Disclose a native character-driven run attachment",
+      "Communiquer une pièce originale de la tâche de planification à partir des personnages",
+      "Eine Originaldatei des figurenbasierten Planungslaufs offenlegen",
+      "Condividi un allegato originale dell’attività di pianificazione basata sui personaggi",
+      "Compartir un archivo original de la tarea de planificación basada en personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_5523f080d16cae03b94877b5",
+      "披露角色改动任务的原始证据",
+      "Disclose original native character-revision evidence",
+      "Communiquer les éléments d’origine qui documentent la révision du personnage",
+      "Die Originalbelege zur Überarbeitung der Figur offenlegen",
+      "Condividi le prove originali della revisione del personaggio",
+      "Compartir las pruebas originales de la revisión del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_dafceabee1337fa05ad88e91",
+      "复制角色重规划方案",
+      "Copy the original character-revision plan to the author’s clipboard",
+      "Copier le plan de révision du personnage",
+      "Den Plan zur Überarbeitung der Figur kopieren",
+      "Copia il piano di revisione del personaggio",
+      "Copiar el plan de revisión del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_a605ebbd9983aecd550b1589",
+      "披露原生角色关系图",
+      "Disclose the native relationship graph",
+      "Communiquer le graphe natif des relations entre personnages",
+      "Das native Beziehungsdiagramm der Figuren offenlegen",
+      "Condividi il grafo nativo delle relazioni fra personaggi",
+      "Compartir el grafo nativo de relaciones entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_d5c6742f676d5c632718c5da",
+      "披露角色关系候选或模型原答",
+      "Disclose an original relationship candidate or model reply",
+      "Communiquer la proposition de relations entre personnages ou la réponse originale du modèle",
+      "Den Entwurf zu Figurenbeziehungen oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta di relazioni fra personaggi o la risposta originale del modello",
+      "Compartir la propuesta de relaciones entre personajes o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_94967fda99e8ba16e2b756bf",
+      "通过原生角色 Agent 生成新角色",
+      "Generate a new character through the native Character Agent",
+      "Générer un nouveau personnage avec l’agent de personnages intégré",
+      "Mit dem integrierten Figurenagenten eine neue Figur erzeugen",
+      "Genera un nuovo personaggio con l’agente personaggi integrato",
+      "Generar un personaje nuevo con el agente de personajes integrado"
+    ],
+    [
+      "domain:project-source",
+      "/source_62d99571b6a540b46471590d",
+      "确认新角色候选的编辑、采纳或拒绝",
+      "Revise, adopt or reject the original new-character candidate",
+      "Confirmer la modification, l’adoption ou le rejet de la proposition de nouveau personnage",
+      "Bearbeitung, Übernahme oder Ablehnung des Entwurfs für die neue Figur bestätigen",
+      "Conferma la modifica, l’adozione o il rifiuto della proposta di un nuovo personaggio",
+      "Confirmar la edición, la adopción o el rechazo de la propuesta de un personaje nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_81f7d5b6542d4424b05d8914",
+      "生成所选角色维度的候选",
+      "Generate a native candidate for selected character dimensions",
+      "Générer une proposition pour les aspects sélectionnés du personnage",
+      "Einen Entwurf für die ausgewählten Figurenmerkmale erzeugen",
+      "Genera una proposta per gli aspetti selezionati del personaggio",
+      "Generar una propuesta para los aspectos seleccionados del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_3df3182f3c6aae29b40ccdc2",
+      "确认角色维度候选的编辑、采纳或拒绝",
+      "Revise, adopt or reject the native character supplement candidate",
+      "Confirmer la modification, l’adoption ou le rejet de la proposition sur les aspects du personnage",
+      "Bearbeitung, Übernahme oder Ablehnung des Entwurfs zu Figurenmerkmalen bestätigen",
+      "Conferma la modifica, l’adozione o il rifiuto della proposta per gli aspetti del personaggio",
+      "Confirmar la edición, la adopción o el rechazo de la propuesta para los aspectos del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_6efffb4c9caaab6b03fedee6",
+      "映射当前章节的故事线进度与交汇",
+      "Map a saved chapter to native storylines",
+      "Repérer l’avancement et le croisement des fils narratifs dans le chapitre actuel",
+      "Fortschritt und Überschneidungen der Handlungsstränge im aktuellen Kapitel erfassen",
+      "Individua l’avanzamento e gli incroci dei filoni narrativi nel capitolo attuale",
+      "Identificar el avance y los cruces de las tramas en el capítulo actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6e46ca9f4a23c5da85effc07",
+      "确认故事线映射候选的编辑、采纳或拒绝",
+      "Revise, adopt or reject the native storyline mapping candidate",
+      "Confirmer la modification, l’adoption ou le rejet de la proposition de correspondance avec les fils narratifs",
+      "Bearbeitung, Übernahme oder Ablehnung des Entwurfs zur Zuordnung von Handlungssträngen bestätigen",
+      "Conferma la modifica, l’adozione o il rifiuto della proposta di associazione ai filoni narrativi",
+      "Confirmar la edición, la adopción o el rechazo de la propuesta de correspondencia con las tramas"
+    ],
+    [
+      "domain:project-source",
+      "/source_be1dfb59c92fde61528f9ae7",
+      "从角色生成卷纲和章纲候选",
+      "Generate native character-driven volume and chapter candidates",
+      "Générer des propositions de plans de tomes et de chapitres à partir des personnages",
+      "Aus den Figuren Entwürfe für Band- und Kapitelpläne ableiten",
+      "Genera proposte di scalette per volumi e capitoli a partire dai personaggi",
+      "Generar propuestas de esquemas de volúmenes y capítulos a partir de los personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_cb3a83200c4b744490dda921",
+      "确认角色驱动任务的候选决定",
+      "Review a decision on a native character-driven candidate",
+      "Confirmer la décision sur une proposition issue de la planification à partir des personnages",
+      "Die Entscheidung über einen Entwurf aus der figurenbasierten Planung bestätigen",
+      "Conferma la decisione sulla proposta della pianificazione basata sui personaggi",
+      "Confirmar la decisión sobre la propuesta de la planificación basada en personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_77908a79a1da8c08270d1ae8",
+      "分析角色改动的三种方案",
+      "Analyze a character change using the native three-option planner",
+      "Analyser trois options pour modifier le personnage",
+      "Drei Möglichkeiten zur Änderung der Figur analysieren",
+      "Analizza tre opzioni per modificare il personaggio",
+      "Analizar tres opciones para modificar el personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_f80bcef772cb1998dd6477bb",
+      "应用所选修订或拒绝角色改动候选",
+      "Apply selected safe patches or reject the native character-revision candidate",
+      "Appliquer les révisions sélectionnées ou rejeter la proposition de modification du personnage",
+      "Ausgewählte Überarbeitungen anwenden oder die vorgeschlagene Figurenänderung ablehnen",
+      "Applica le revisioni selezionate o rifiuta la proposta di modifica del personaggio",
+      "Aplicar las revisiones seleccionadas o rechazar la propuesta de modificación del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_3c5caf01ddfef5dc79cdf49d",
+      "运行原生角色关系抽取",
+      "Run native character-relationship extraction",
+      "Lancer l’extraction native des relations entre personnages",
+      "Die native Ermittlung von Figurenbeziehungen starten",
+      "Avvia l’estrazione nativa delle relazioni fra personaggi",
+      "Ejecutar la extracción nativa de relaciones entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_74cef41bd03959ac217e4704",
+      "确认、拒绝或续接角色关系候选的采纳",
+      "Adopt selected native relationships, resume an approved adoption or reject the candidate",
+      "Confirmer, refuser ou reprendre l’adoption de la proposition de relations entre personnages",
+      "Die Übernahme des Entwurfs zu Figurenbeziehungen bestätigen, ablehnen oder fortsetzen",
+      "Conferma, rifiuta o riprendi l’adozione della proposta di relazioni fra personaggi",
+      "Confirmar, rechazar o reanudar la adopción de la propuesta de relaciones entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_1a6647e2bfafe1553aadfa77",
+      "找回原节点运行结果",
+      "Recover the original native node run",
+      "Récupérer le résultat original de l’exécution du nœud",
+      "Das ursprüngliche Ergebnis der Knotenausführung wiederherstellen",
+      "Recupera il risultato originale dell’esecuzione del nodo",
+      "Recuperar el resultado original de la ejecución del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ff09d81d851f45304570a1b4",
+      "从已确认的节点断点继续",
+      "Continue an approved native node checkpoint",
+      "Reprendre l’exécution du nœud au point de reprise confirmé",
+      "Die Knotenausführung am bestätigten Wiederaufnahmepunkt fortsetzen",
+      "Riprendi l’esecuzione del nodo dal punto di ripresa confermato",
+      "Reanudar la ejecución del nodo desde el punto de reanudación confirmado"
+    ],
+    [
+      "domain:project-source",
+      "/source_d655cdc7246d421f84ae5252",
+      "暂停或取消原生活动节点运行",
+      "Pause or cancel an active native node execution",
+      "Mettre en pause ou annuler l’exécution native du nœud en cours",
+      "Die laufende native Knotenausführung pausieren oder abbrechen",
+      "Metti in pausa o annulla l’esecuzione nativa del nodo in corso",
+      "Pausar o cancelar la ejecución nativa del nodo que está en curso"
+    ],
+    [
+      "domain:project-source",
+      "/source_79c9b6e866e892cbf1975bbd",
+      "确认在线跑团邀请或主持权交接",
+      "Request a native room invitation or two-party GM handover",
+      "Confirmer l’invitation à la partie de jeu de rôle en ligne ou le transfert du rôle de meneur",
+      "Die Einladung zur Online-Rollenspielrunde oder die Übergabe der Spielleitung bestätigen",
+      "Conferma l’invito alla sessione di gioco di ruolo online o il passaggio del ruolo di narratore",
+      "Confirmar la invitación a la partida de rol en línea o el traspaso de la dirección de juego"
     ],
     [
       "domain:project-source",

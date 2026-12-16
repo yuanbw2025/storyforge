@@ -8,7 +8,7 @@
     "path": "src/i18n/registered-field-captions.ts",
     "sha256": "e203bb8538e546a5a8cadb36bc8b2c6911aaa5ce5f9c6046aa4c1317996182e6"
   },
-  "generatorHash": "e0fce260fa33b631ba954040c2e4cefb5791d59ce6d8753349ec3ffdecb03922",
+  "generatorHash": "2f67d031346e0fdfae41d0b961d80a275f1e26b907779eb9ecb2c7f61d272f9f",
   "locales": [
     "zh-CN",
     "en",
@@ -2798,7 +2798,7 @@
     },
     {
       "path": "src/components/agent/LongformDraftPanel.tsx",
-      "sha256": "d62ccf6cff991cda60355ea5c22d2d995ffeb17f64d386ddfc1cef4ace714d46"
+      "sha256": "ccfbacadf1b23a263fdb821365e6522a0ce10fcd73291967e39f83c56187e717"
     },
     {
       "path": "src/lib/home/search.ts",
