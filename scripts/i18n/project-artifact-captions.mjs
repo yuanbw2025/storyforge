@@ -12,6 +12,12 @@ const sourceFile='src/lib/open-world/creator-artifact-governance.ts'
 const outputFile='src/i18n/creator-artifact-captions.generated.ts'
 const manifestFile='docs/roadmap/internationalization-artifact-captions-manifest.json'
 const locales=['zh-CN','en','fr','de','it','es']
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
+/** @typedef {'artifact' | 'reference'} CaptionRole */
+/** @typedef {{role: CaptionRole; id: string; key: string; sourceHash: string; reference: [string, string];
+ * origin: {start: number; end: number; line: number; textHash: string}}} CaptionEntry */
+/** @param {string | Buffer} s */
 const sha=s=>createHash('sha256').update(s).digest('hex')
 // Resolve already translated labels by their reviewed meaning in this product.
 // These are row addresses; translations remain exclusively in the master table.
@@ -27,19 +33,29 @@ const contextualRows=new Map([
  ['character\0角色',['domain:canon-context','/table_characters']],
 ])
 
+/** @param {string} source @param {TranslationTable} table */
 export function artifactCaptionPlan(source,table) {
  const tree=ts.createSourceFile(sourceFile,source,ts.ScriptTarget.Latest,true)
- if(tree.parseDiagnostics.length)throw Error('I18N_ARTIFACT_CAPTION_SYNTAX')
+ if(!('parseDiagnostics' in tree)||!Array.isArray(tree.parseDiagnostics)||tree.parseDiagnostics.length)throw Error('I18N_ARTIFACT_CAPTION_SYNTAX')
  const declarations=tree.statements.filter(ts.isVariableStatement).flatMap(s=>s.declarationList.declarations)
- const object=name=>{const value=declarations.find(d=>ts.isIdentifier(d.name)&&d.name.text===name)?.initializer;if(!value||!ts.isObjectLiteralExpression(value))throw Error('I18N_ARTIFACT_CAPTION_SHAPE');return value}
+ /** @param {string} name */
+ const object=name=>{
+  const value=declarations.find(d=>ts.isIdentifier(d.name)&&d.name.text===name)?.initializer
+  if(!value||!ts.isObjectLiteralExpression(value))throw Error('I18N_ARTIFACT_CAPTION_SHAPE')
+  return value
+ }
+ /** @type {Map<string, ProjectResourceRow[]>} */
  const byText=new Map()
  for(const row of projectResourceRows(table))try{
   if(messageParameters(row.source).length)continue
   const value=formatMessage('zh-CN',row.key,row.row[2],{})
-  if(!byText.has(value))byText.set(value,[])
-  byText.get(value).push(row)
+  const matches=byText.get(value)??[]
+  matches.push(row)
+  byText.set(value,matches)
  }catch{ /* Structured messages are not scalar captions. */ }
+ /** @type {CaptionEntry[]} */
  const entries=[]
+ /** @param {CaptionRole} role @param {string} id @param {ts.Node | undefined} node */
  const add=(role,id,node)=>{
   if(!node||!ts.isStringLiteralLike(node))throw Error('I18N_ARTIFACT_CAPTION_SHAPE')
   const text=node.text,choices=byText.get(text)??[],reference=contextualRows.get(id)
@@ -47,17 +63,21 @@ export function artifactCaptionPlan(source,table) {
   const entry=(reference?choices.find(r=>JSON.stringify(r.reference)===JSON.stringify(reference)):undefined)
     ??choices.find(r=>r.key===direct)??(new Set(choices.map(r=>JSON.stringify(r.row.slice(2)))).size===1?choices[0]:undefined)
   if(!entry)throw Error('I18N_ARTIFACT_CAPTION_RESOURCE_AMBIGUOUS:'+role+':'+id)
-  for(let i=0;i<locales.length;i++)if(typeof entry.row[i+2]!=='string'||!entry.row[i+2].trim()
-    ||messageParameters(entry.row[i+2]).length||i>0&&(!validateSourceTranslation(entry.source,entry.row[i+2],{targetLocale:locales[i]}).valid||/\p{Script=Han}/u.test(entry.row[i+2])))throw Error('I18N_ARTIFACT_CAPTION_TRANSLATION:'+id)
+  for(const [i,locale] of locales.entries()){
+   const translated=entry.row[i+2]
+   if(typeof translated!=='string'||!translated.trim()||messageParameters(translated).length
+     ||i>0&&(!validateSourceTranslation(entry.source,translated,{targetLocale:locale}).valid||/\p{Script=Han}/u.test(translated)))throw Error('I18N_ARTIFACT_CAPTION_TRANSLATION:'+id)
+  }
   entries.push({role,id,key:entry.key,sourceHash:messageCatalogSourceHash(text),reference:entry.reference??['domain:project-source',entry.key],origin:{start:node.getStart(tree),end:node.end,line:tree.getLineAndCharacterOfPosition(node.getStart(tree)).line+1,textHash:sha(text)}})
  }
  for(const p of object('ARTIFACT_PRESENTATION').properties){
   if(!ts.isPropertyAssignment(p)||!ts.isStringLiteralLike(p.name)||!ts.isObjectLiteralExpression(p.initializer))throw Error('I18N_ARTIFACT_CAPTION_SHAPE')
-  const labels=p.initializer.properties.filter(p=>ts.isPropertyAssignment(p)&&p.name.getText(tree)==='label')
+  const labels=p.initializer.properties.filter(ts.isPropertyAssignment).filter(p=>p.name.getText(tree)==='label')
   if(labels.length!==1)throw Error('I18N_ARTIFACT_CAPTION_SHAPE')
   add('artifact',p.name.text,labels[0].initializer)
  }
  const refs=object('ENTITY_COLLECTIONS')
+ /** @param {ts.Node} n */
  function visit(n){
   if(ts.isCallExpression(n)&&ts.isIdentifier(n.expression)&&n.expression.text==='ref'){
    if(n.arguments.length<3||!ts.isStringLiteralLike(n.arguments[0])||!ts.isStringLiteralLike(n.arguments[1]))throw Error('I18N_ARTIFACT_CAPTION_SHAPE')
@@ -68,17 +88,20 @@ export function artifactCaptionPlan(source,table) {
  visit(refs)
  const presentation=tree.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='presentation')
  let fallbackLabels=0
+ /** @param {ts.Node} n */
  function fallback(n){if(ts.isPropertyAssignment(n)&&n.name.getText(tree)==='label'&&ts.isConditionalExpression(n.initializer)){
    const c=n.initializer;if(c.condition.getText(tree)!=="kind === 'image'")throw Error('I18N_ARTIFACT_CAPTION_SHAPE')
    add('artifact','image',c.whenTrue);add('artifact','audio',c.whenFalse);fallbackLabels++
   }ts.forEachChild(n,fallback)}
  if(!presentation)throw Error('I18N_ARTIFACT_CAPTION_SHAPE');fallback(presentation)
  if(fallbackLabels!==1)throw Error('I18N_ARTIFACT_CAPTION_SHAPE')
+ /** @type {Map<string, CaptionEntry>} */
  const distinct=new Map()
  for(const e of entries){const id=e.role+'\0'+e.id,p=distinct.get(id);if(p&&(e.role==='artifact'||p.key!==e.key||p.sourceHash!==e.sourceHash))throw Error('I18N_ARTIFACT_CAPTION_DUPLICATE');distinct.set(id,e)}
  return {entries,distinct:[...distinct.values()]}
 }
 
+/** @param {ReturnType<typeof artifactCaptionPlan>} plan */
 export function artifactCaptionModule(plan) {
  return `// Generated from fixed Creator metadata and i18n/translations.json. Do not edit.
 import type { LangCode } from './catalog'
@@ -106,6 +129,7 @@ export function creatorReferenceFieldLabel(locale: LangCode, targetKind: string,
 `
 }
 
+/** @param {string} root */
 export function projectArtifactCaptions(root,write=false) {
  const source=fs.readFileSync(path.join(root,sourceFile),'utf8'),table=JSON.parse(fs.readFileSync(path.join(root,'i18n/translations.json'),'utf8'))
  const plan=artifactCaptionPlan(source,table),module=artifactCaptionModule(plan)

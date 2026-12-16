@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { Suspense } from 'react'
 import { AvgReferencePreview, AvgAudioApproval, AvgRecoveryOriginal } from './Media'
@@ -10,7 +11,7 @@ export function AvgSection({
   return <>
     {approval.avgAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.avgAuthoring.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.avgAuthoring.revision}</p>
+      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.avgAuthoring.revision}</p>
       {approval.avgAuthoring.imageDraft && <>
         <p>{zh ? '仅保存图片草稿。生成、评审与选用需要另行确认。' : 'Save the image draft only. Production, review and selection require separate approval.'}</p>
         <pre className="whitespace-pre-wrap">{approval.avgAuthoring.imageDraft.json}</pre>
@@ -30,7 +31,7 @@ export function AvgSection({
       </>}
       {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
       {approval.avgAuthoring.revisionSource && <div>
-        <p>{zh ? '制作' : 'Production'} #{approval.avgAuthoring.revisionSource.productionId} · Build #{approval.avgAuthoring.revisionSource.buildId}</p>
+        <p>{zh ? <SfProjectMessage2 id="/source_da2dadcd3ff9c5bc455a1fb2" /> : <SfProjectMessage2 id="/source_13a7c655a7d4213c0c7e77e8" />} #{approval.avgAuthoring.revisionSource.productionId} · Build #{approval.avgAuthoring.revisionSource.buildId}</p>
         <p>{zh ? '原预览' : 'Original preview'} · <code>{approval.avgAuthoring.revisionSource.previewHash}</code></p>
         {approval.avgAuthoring.revisionSource.replacesPrior && <p>{zh ? '保存后，前一版本的编辑草稿将保留在备份中。' : 'The previous version’s draft will remain in the backup.'}</p>}
         {!approval.avgAuthoring.revisionSource.valid && <p>{zh ? '结构校验未通过，仅能保留草稿。' : 'Structural validation failed. Only a draft can be saved.'}</p>}
@@ -42,7 +43,7 @@ export function AvgSection({
         {approval.avgAuthoring.editor.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.editor.json}</pre>}
       </div>}
       {approval.avgAuthoring.assembly && <div>
-        {approval.avgAuthoring.assembly.productionId != null && <p>{zh ? '既有制作' : 'Existing production'} #{approval.avgAuthoring.assembly.productionId}</p>}
+        {approval.avgAuthoring.assembly.productionId != null && <p>{zh ? '既有制作' : <SfProjectMessage2 id="/source_b4dea4ae8bcff4cfa3c0fc54" />} #{approval.avgAuthoring.assembly.productionId}</p>}
         <p>{zh ? '冻结世界' : 'Frozen world'} <code className="text-xs">{approval.avgAuthoring.assembly.sourceHash}</code></p>
         {approval.avgAuthoring.assembly.editorHash && <p>{zh ? '已保存配置' : 'Saved configuration'} <code className="text-xs">{approval.avgAuthoring.assembly.editorHash}</code></p>}
         {approval.avgAuthoring.assembly.briefHash && <p>Brief <code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code></p>}
@@ -113,7 +114,7 @@ export function AvgSection({
         </details> : approval.avgAuthoring.voiceDraft.change === 'processing' && <p>{zh ? '清除已有配音音量设置。' : 'Clear the saved voice volume settings.'}</p>}
       </div>}
       {avgRecovery && <div className="space-y-2">
-        <p>{zh ? '原制作版本' : 'Original build'} #{avgRecovery.buildId} · {zh ? '修订' : 'Revision'} {avgRecovery.buildRevision}</p>
+        <p>{zh ? '原制作版本' : 'Original build'} #{avgRecovery.buildId} · {zh ? <SfProjectMessage2 id="/source_71fa2ce89be16bee46b03e88" /> : 'Revision'} {avgRecovery.buildRevision}</p>
         <p>{avgRecovery.declaration}</p>
         {avgRecovery.maximumVoiceRequests == null
           ? <p>{zh ? '另行确认开始后，图片允许的最高请求数' : 'Maximum image requests after a separate start approval'} · {avgRecovery.maximumImageRequests}</p>
@@ -121,7 +122,7 @@ export function AvgSection({
             {' · '}{avgRecovery.maximumVoiceRequests} / {avgRecovery.maximumImageRequests}</p>}
         <ul className="max-h-64 space-y-2 overflow-auto">
           {avgRecovery.items.map(item => <li key={`${item.kind}:${item.requirementKey}`}>
-            <p>{item.label} · {item.retained ? (zh ? '保留原件' : 'Retain original') : (zh ? '重做' : 'Regenerate')}
+            <p>{item.label} · {item.retained ? (zh ? '保留原件' : 'Retain original') : (zh ? <SfProjectMessage2 id="/source_1b195efb42674709d728442f" /> : 'Regenerate')}
               {item.voiceId && ` · ${item.voiceId}`}</p>
             {item.kind === 'voice' && <p>{zh ? '原始费用' : 'Original cost'} · {item.costUsd == null ? (<SfProjectMessage id="/source_f1632d9b47563ba85c183880" />) : `USD ${item.costUsd}`}</p>}
             {item.retained && <AvgRecoveryOriginal app={app} operationId={approval.operationId} item={item} zh={zh}
@@ -139,7 +140,7 @@ export function AvgSection({
       {avgReference && <>
         <p>{avgReference.asset.name} · {avgReference.asset.license}</p>
         <p>{zh ? '仅向本次连接披露原图和来源。外发或衍生使用需要另行确认。' : 'Disclose the original image and source to this connection. Sending or adapting it needs separate permission.'}</p>
-        <Suspense fallback={<p>{zh ? '核对原图…' : 'Verifying image…'}</p>}>
+        <Suspense fallback={<p>{zh ? '核对原图…' : <SfProjectMessage2 id="/source_79d8f147a7f30794ea76fda7" />}</p>}>
           <AvgReferencePreview key={avgReference.hash} scope={avgReference.scope} asset={avgReference.asset} generatedSource={avgReference.source}
             onObserved={() => { if (app.observeAvgReference(approval.operationId, avgReference.hash)) setAvgReferenceHash(avgReference.hash) }} />
         </Suspense>

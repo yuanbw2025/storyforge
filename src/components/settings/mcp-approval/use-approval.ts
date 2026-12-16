@@ -1,3 +1,4 @@
+import { useProjectCopy } from '../../../i18n/project-copy-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from '../../../i18n'
@@ -83,6 +84,7 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
   const navigate = useNavigate()
   const { lang } = useTranslation()
   const zh = lang === 'zh-CN'
+  const copy = useProjectCopy()
   const characterAffectedLabel = approval.name === 'storyforge_character_relation_remove'
     ? (zh ? '将标为来源已移除的引用' : 'References whose source will be marked as removed')
     : (zh ? '受影响的原生记录' : 'Affected native records')
@@ -190,7 +192,7 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
   const title = approvalTitle(approval, lang)
   const productionReview = approval.screenplay ?? approval.comic ?? approval.motion
   const adventureRevision = approval.adventureContentRevision ?? (approval.file?.kind === 'adventure-content-revision' ? approval.file.preview : undefined)
-  const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }
+  const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(copy.text('/source_2409268e624f6a57bf779542'))) }
   return {
     dialog, withdraw, zh,
     header: {

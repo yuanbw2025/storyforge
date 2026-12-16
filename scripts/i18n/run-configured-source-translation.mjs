@@ -10,9 +10,19 @@ import { validateSourceTranslation } from './translation-controls.mjs'
 import { buildSourceTranslationRequest } from './run-source-translation.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+/** @typedef {import('./translate-source-table.mjs').TranslationTask} TranslationTask */
+/** @typedef {import('./translate-source-table.mjs').TranslationPlan} TranslationPlan */
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {{id: number; tasks: Pick<TranslationTask, 'id' | 'key' | 'sourceHash' | 'source' | 'targetLocale'>[]}} ConfiguredGroup */
+/** @typedef {{id: number; sourceHints?: import('./run-source-translation.mjs').SourceHint[]}} RequestAlias */
+/** @typedef {ReturnType<typeof parseConfiguredTranslation>[number]} ReceivedCell */
+/** @param {string | Buffer} value */
 const hash = value => createHash('sha256').update(value).digest('hex')
+/** @param {string} file */
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
+/** @param {string} file @param {unknown} value */
 const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+/** @param {string} file */
 const external = file => {
   assert.ok(path.isAbsolute(file), 'EXTERNAL_PATH_REQUIRED')
   const parent = fs.realpathSync(path.dirname(file)), resolved = path.join(parent, path.basename(file))
@@ -21,7 +31,9 @@ const external = file => {
   return resolved
 }
 
-/** Reuse the existing project terminology and bounded source-context assembly. */
+/** Reuse the existing project terminology and bounded source-context assembly.
+ * @param {TranslationTask[]} tasks @param {Pick<TranslationTable, 'columns' | 'rows'>} table
+ * @param {unknown[]} sourceFiles */
 export function buildConfiguredTranslationRequest(tasks, table, sourceFiles) {
   const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
   const enriched = tasks.map(task => ({ ...task, existingTranslations: Object.fromEntries(
@@ -30,6 +42,7 @@ export function buildConfiguredTranslationRequest(tasks, table, sourceFiles) {
       return typeof value === 'string' && locale !== task.sourceLocale ? [[locale, value]] : []
     })) }))
   const prepared = buildSourceTranslationRequest(enriched, table, sourceFiles)
+  /** @type {{sources: RequestAlias[]}} */
   const body = JSON.parse(prepared.messages[1].content)
   for (const source of body.sources) source.id++
   const messages = [{ role: 'system', content: prepared.messages[0].content
@@ -40,27 +53,34 @@ export function buildConfiguredTranslationRequest(tasks, table, sourceFiles) {
 
 function sourceContextFiles() {
   const directory = path.join(root, 'docs/roadmap/internationalization-source-index')
+  /** @type {{schema: string; areas: string[]}} */
   const manifest = read(path.join(directory, 'index.json'))
   assert.ok(manifest.schema === 'storyforge-i18n-source-index.v1' && Array.isArray(manifest.areas) && manifest.areas.length <= 30)
   return manifest.areas.flatMap(area => {
     assert.match(area, /^[a-z][a-z-]*$/)
     const file = path.join(directory, area + '.json')
     assert.ok(!fs.lstatSync(file).isSymbolicLink() && fs.realpathSync(file).startsWith(fs.realpathSync(directory) + path.sep))
+    /** @type {{schema: string; area: string; files: unknown[]}} */
     const shard = read(file)
     assert.equal(shard.schema, 'storyforge-i18n-source-area.v1'); assert.equal(shard.area, area)
     return shard.files
   })
 }
 
-/** Strict JSON plus duplicate object-key detection. Never repair provider output. */
+/** Strict JSON plus duplicate object-key detection. Never repair provider output.
+ * @param {string} text @param {ConfiguredGroup[]} groups */
 export function parseConfiguredTranslation(text, groups) {
-  const parsed = JSON.parse(text), stack = []
+  /** @type {{results: {id: number; translations: Record<string, unknown>}[]}} */
+  const parsed = JSON.parse(text)
+  /** @type {({keys: Set<string>; key: boolean} | null)[]} */
+  const stack = []
   for (const token of text.match(/"(?:\\[\s\S]|[^"\\])*"|[{}[\]:,]/g) ?? []) {
     if (token === '{') stack.push({ keys: new Set(), key: true })
     else if (token === '[') stack.push(null)
     else if (token === '}' || token === ']') stack.pop()
-    else if (stack.at(-1)) {
+    else {
       const frame = stack.at(-1)
+      if (!frame) continue
       if (token === ',') frame.key = true
       else if (token === ':') frame.key = false
       else if (token.startsWith('"') && frame.key) {
@@ -103,6 +123,7 @@ async function main() {
   assert.ok(typeof profileId === 'string' && /^[a-z0-9-]+$/.test(profileId))
   const tableFile = path.join(root, 'i18n/translations.json'), table = read(tableFile), exclusion = read(exclusionFile)
   const metadata = { authorizationHash, exclusionHash: hash(fs.readFileSync(exclusionFile)), lineageHash: hash(fs.readFileSync(lineageFile)), profileId, maxCalls }
+  const scopeFields = /** @type {(keyof typeof metadata)[]} */ (Object.keys(metadata))
   if (mode === 'prepare') {
     const { plan } = prepareSourceTranslationPlan(table, { maxBatches: maxCalls, maxCellsPerBatch: 40, maxSourceCharactersPerBatch: 3500, doNotReplay: exclusion })
     assert.ok(plan.tasks.length > 0, 'NO_SELECTED_CELLS')
@@ -112,8 +133,10 @@ async function main() {
     console.log(JSON.stringify({ prepared: plan.tasks.length, calls: plan.batches.length, deferred: plan.coverage.deferredCells }))
     return
   }
-  const scope = read(path.join(out, 'authorization.json')), plan = read(path.join(out, 'plan.json'))
-  for (const [key, value] of Object.entries(metadata)) assert.equal(scope[key], value, 'AUTHORIZATION_SCOPE_CHANGED')
+  const scope = read(path.join(out, 'authorization.json'))
+  /** @type {TranslationPlan} */
+  const plan = read(path.join(out, 'plan.json'))
+  for (const key of scopeFields) assert.equal(scope[key], metadata[key], 'AUTHORIZATION_SCOPE_CHANGED')
   assert.equal(scope.planId, plan.id)
   const tasks = validateSourceTranslationPlan(plan, { doNotReplay: exclusion })
   const apiHome = process.env.STORYFORGE_LOCAL_API_HOME || path.join(os.homedir(), '.config/storyforge/api')
@@ -133,9 +156,11 @@ async function main() {
     const attempt = path.join(out, batch.id)
     if (fs.existsSync(attempt)) {
       assert.equal(mode, 'continue-unsubmitted', 'PRIOR_ATTEMPT_NOT_REPLAYED')
-      const pending = read(path.join(attempt, 'pending.json')), response = read(path.join(attempt, 'response.json'))
+      /** @type {typeof metadata & {planId: string; batchId: string; tasks: TranslationTask[]}} */
+      const pending = read(path.join(attempt, 'pending.json'))
+      const response = read(path.join(attempt, 'response.json'))
       assert.equal(pending.planId, plan.id); assert.equal(pending.batchId, batch.id)
-      for (const [key, value] of Object.entries(metadata)) assert.equal(pending[key], value, 'PRIOR_ATTEMPT_SCOPE_CHANGED')
+      for (const key of scopeFields) assert.equal(pending[key], metadata[key], 'PRIOR_ATTEMPT_SCOPE_CHANGED')
       assert.ok(['stop', 'length'].includes(response.finishReason), 'UNKNOWN_PRIOR_ATTEMPT_STOPS_CONTINUATION')
       assert.deepEqual(pending.tasks.map(task => task.id), batch.taskIds)
       for (const task of pending.tasks) {
@@ -144,12 +169,18 @@ async function main() {
       }
       state.calls++
       if (fs.existsSync(path.join(attempt, 'received.json'))) {
+        /** @type {ReceivedCell[]} */
         const cells = read(path.join(attempt, 'received.json'))
         state.receivedCells += cells.length; state.reviewRequired += cells.filter(cell => !cell.validation.valid).length
       } else state.reviewRequired += pending.tasks.length
       continue
     }
-    const foreignClaims = batch.taskIds.map(id => tasks.get(id)).filter(task =>
+    const selected = batch.taskIds.map(id => {
+      const task = tasks.get(id)
+      assert.ok(task, 'PLAN_TASK_UNKNOWN')
+      return task
+    })
+    const foreignClaims = selected.filter(task =>
       fs.existsSync(path.join(claimRoot, hash(task.targetLocale + '\0' + task.sourceHash) + '.json')))
     if (foreignClaims.length) {
       assert.ok(foreignClaims.every(task => read(path.join(claimRoot, hash(task.targetLocale + '\0' + task.sourceHash) + '.json')).planId !== plan.id), 'PARTIAL_PRIOR_CLAIM_STOPS_CONTINUATION')
@@ -158,14 +189,19 @@ async function main() {
       continue
     }
     assert.ok(fs.statfsSync(out).bavail * fs.statfsSync(out).bsize > 268435456, 'RECEIPT_SPACE_LOW')
-    const fresh = read(tableFile), rows = new Map(fresh.rows.map(row => [row[0] + '\0' + row[1], row]))
-    const selected = batch.taskIds.map(id => tasks.get(id)), grouped = new Map()
+    /** @type {TranslationTable} */
+    const fresh = read(tableFile)
+    const rows = new Map(fresh.rows.map(row => [row[0] + '\0' + row[1], row]))
+    /** @type {Map<string, ConfiguredGroup & {source: string; sourceLocale: string}>} */
+    const grouped = new Map()
     for (const task of selected) {
       const row = rows.get(task.catalog + '\0' + task.key)
-      assert.equal(row?.[fresh.columns.indexOf(task.sourceLocale)], task.source, 'SOURCE_CHANGED')
+      assert.ok(row, 'SOURCE_CHANGED')
+      assert.equal(row[fresh.columns.indexOf(task.sourceLocale)], task.source, 'SOURCE_CHANGED')
       assert.equal(row[fresh.columns.indexOf(task.targetLocale)], null, 'CELL_ALREADY_FILLED')
-      if (!grouped.has(task.key)) grouped.set(task.key, { id: grouped.size + 1, source: task.source, sourceLocale: task.sourceLocale, tasks: [] })
-      grouped.get(task.key).tasks.push(task)
+      const group = grouped.get(task.key)
+      if (group) group.tasks.push(task)
+      else grouped.set(task.key, { id: grouped.size + 1, source: task.source, sourceLocale: task.sourceLocale, tasks: [task] })
     }
     const groups = [...grouped.values()]
     fs.mkdirSync(attempt, { mode: 0o700 })

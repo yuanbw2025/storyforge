@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
 export const FEEDBACK_ACTION_BUTTONS = {
@@ -47,7 +48,7 @@ export function CommunityLfgApproval({ review, zh }: { review: NonNullable<McpAp
     {post && <p>{post.title}</p>}
     {review.action.kind === 'create' && <p>{zh ? '开团时间' : 'Starts at'} · {new Date(review.action.startsAt).toLocaleString()}</p>}
     <pre className="max-h-60 overflow-auto whitespace-pre-wrap">{JSON.stringify(fields, null, 2)}</pre>
-    {safetyTags && <p>{zh ? '安全工具' : 'Safety tools'} · {safetyTags.join(' · ')}</p>}
+    {safetyTags && <p>{zh ? <SfProjectMessage id="/source_edc919b4fbc920659c199874" /> : 'Safety tools'} · {safetyTags.join(' · ')}</p>}
   </div>
 }
 
@@ -72,7 +73,7 @@ export function FeedbackReportPreview({ review, zh }: { review: NonNullable<McpA
   return <div className="space-y-2">
     <p>{zh ? '接收方为 StoryForge 维护者。请检查文字和截图中的私人信息。' : 'StoryForge maintainers receive this report. Check the text and screenshots for private information.'}</p>
     <p className="break-all">{review.destination}</p>
-    <h3 className="font-medium">{bug ? (zh ? '报告 Bug' : 'Bug report') : (zh ? '功能建议' : 'Feature suggestion')} · {contents.title}</h3>
+    <h3 className="font-medium">{bug ? (zh ? <SfProjectMessage id="/source_73f51333d0697081b8148fe3" /> : <SfProjectMessage id="/source_a79b02e8595f17a86de43d45" />) : (zh ? <SfProjectMessage id="/source_84d5b86f3bfe250eca1ac219" /> : 'Feature suggestion')} · {contents.title}</h3>
     {review.originalFeedbackId && <p>{zh ? '原反馈回执' : 'Original feedback receipt'} · {review.originalFeedbackId}</p>}
     <dl>{fields.filter(([, value]) => value).map(([label, value]) => <div key={label} className="mt-2">
       <dt className="font-medium">{label}</dt><dd className="whitespace-pre-wrap break-words">{value}</dd>

@@ -18,12 +18,6 @@ export const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
   'text-adventure': '文字冒险', avg: 'AVG', 'text-open-world': '文字开放世界',
 }
 
-export const ATLAS_STYLES = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
-
-export const ATLAS_SYMBOL_STYLES = { watercolor: '水彩图标', ink: '墨线图标' }
-
-export const ATLAS_DISPLAY_MODES = { procedural: { zh: '程序绘制', en: 'Procedural rendering' }, artwork: { zh: '已保存的增强底图', en: 'Saved artwork' } }
-
 export const SHORT_NOVEL_STAGES = {
   brief: '创作意图', 'story-design': '故事设计', 'scene-plan': '章节卡', 'chapter-draft': '章节正文',
   'continuity-review': '连续性审校', 'targeted-rewrite': '按审校问题重写',
