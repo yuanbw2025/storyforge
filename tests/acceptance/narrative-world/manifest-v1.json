@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261215-release-chunks-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261216-release-lint-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261215-release-chunks-v1.json",
+        "sha256": "4133d5640bea4709ef10022acd7b78a05fb75ed808506f7af179f17086c1eaa2",
+        "note": "Preserve the previous release fixture evidence. The lint and architecture input updates reproduced all recorded observations and gaps."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261215-i18n-merge-v1.json",
         "sha256": "01d33a213cca6f6b1986c33daedabc4301698140997682e3ac5abd1f98436a21",

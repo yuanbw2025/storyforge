@@ -170,7 +170,7 @@ describe('Text Open World vNext · disclosure-safe player combat projection', ()
       mode: value.mode,
       phase: [value.phase.round, value.phase.playerTurn, value.phase.waitingForSettlement],
       actors: [value.player, ...value.enemies].map(actor => [actor.combatantKey, actor.label, actor.currentHealth, actor.maximumHealth, actor.activeActor]),
-      actions: value.actions.map(({ label, description, unavailableReasons, effectDetails, ...action }) => ({ ...action, label, description })),
+      actions: value.actions.map(({ label, description, unavailableReasons: _unavailableReasons, effectDetails: _effectDetails, ...action }) => ({ ...action, label, description })),
     })
     expect(controls(native)).toEqual(controls(legacy))
     expect(native.phase.statusLabel).not.toMatch(/\p{Script=Han}/u)
