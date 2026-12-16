@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { DeviceSection } from '../../src/components/settings/mcp-approval/DeviceSection'
 import { ExtensionToolApproval } from '../../src/components/settings/mcp-approval/Extensions'
-import { AtlasConsent } from '../../src/components/settings/mcp-approval/World'
+import { AtlasConsent, GeographyReview, LocationChangeReview, WorldPackageConsent } from '../../src/components/settings/mcp-approval/World'
 import { approvalTitle } from '../../src/components/settings/mcp-approval/titles'
 import { changeLanguage, prepareLocale, useTranslation } from '../../src/i18n'
 import { atlasDisplayModeLabels } from '../../src/i18n/atlas-copy'
@@ -43,6 +43,60 @@ it('localizes the native atlas approval while preserving the exact artwork and l
       if (locale !== 'zh-CN') expect(host.textContent).not.toMatch(/\p{Script=Han}|\/source_/u)
     }
     expect(JSON.stringify(atlas)).toBe(identity)
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
+    host.remove()
+    history.replaceState(null, '', originalUrl)
+  }
+}, 20_000)
+
+it('localizes world sharing, place deletion and geography review without rewriting author evidence', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const releaseHash = 'b'.repeat(64)
+  const sharing = {
+    authorName: '作者甲', attribution: '原作者保留说明', license: 'CC-BY-4.0', releaseHash,
+    contentWarnings: ['作者警告'],
+    allowedUses: { 'world-remix': true, ttrpg: false, 'character-interaction': true, 'ai-town': false,
+      'text-adventure': false, avg: true, 'text-open-world': false },
+  } satisfies NonNullable<McpApproval['sharing']>
+  const place = {
+    action: 'remove', name: '白石桥', removedLocations: [{ id: 7, name: '北岸' }],
+    links: [{ table: 'characters', recordId: 12, locationId: 7, name: '阿澜' }],
+  } satisfies NonNullable<McpApproval['location']>
+  const geography = {
+    action: 'overview', title: '原世界', groupName: null, original: '原始地理描述', revised: '作者修订内容',
+  } satisfies NonNullable<McpApproval['geography']>
+  const before = structuredClone({ sharing, place, geography })
+  const originalUrl = location.href
+  history.replaceState(null, '', '/')
+  try {
+    await act(async () => {
+      await changeLanguage('zh-CN')
+      root.render(<><WorldPackageConsent declaration={sharing} /><LocationChangeReview location={place} />
+        <GeographyReview geography={geography} /></>)
+    })
+    const hashCell = host.querySelector('code')
+    for (const [locale, releaseLabel, placeAction, editableOverview] of [
+      ['zh-CN', '发布版本校验', '删除地点子树', '确认保存内容'],
+      ['en', 'Release hash', 'Remove location subtree', 'Content to save'],
+      ['fr', 'Empreinte de la version publiée', 'Supprimer le lieu et ses sous-lieux', 'Contenu à enregistrer'],
+      ['de', 'Hash der veröffentlichten Version', 'Ort und untergeordnete Orte löschen', 'Zu speichernder Inhalt'],
+      ['it', 'Hash della versione pubblicata', 'Elimina il luogo e i suoi sottoluoghi', 'Contenuto da salvare'],
+      ['es', 'Hash de la versión publicada', 'Eliminar la ubicación y sus ubicaciones subordinadas', 'Contenido que se guardará'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(releaseLabel + ' ' + releaseHash)
+      expect(host.textContent).toContain(placeAction + ' · ' + place.name)
+      expect(host.textContent).toContain(editableOverview)
+      expect(host.textContent).toContain(sharing.contentWarnings[0])
+      expect(host.textContent).toContain('#7 · 北岸')
+      expect(host.textContent).toContain('#12 · 阿澜')
+      expect(host.querySelector('code')).toBe(hashCell)
+      expect(Array.from(host.querySelectorAll('pre'), node => node.textContent)).toEqual(['原始地理描述', '作者修订内容'])
+    }
+    expect({ sharing, place, geography }).toEqual(before)
   } finally {
     await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
     host.remove()

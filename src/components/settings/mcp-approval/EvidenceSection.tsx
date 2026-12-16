@@ -56,7 +56,7 @@ export function EvidenceSection({
         : (t.text("/source_b2243270aee6d9cbeb0ade44"))}</p>
       <p className="break-all"><code>{approval.derivation.sourcePreviewHash}</code></p>
     </div>}
-    {approval.sharing && <WorldPackageConsent declaration={approval.sharing} zh={zh} />}
+    {approval.sharing && <WorldPackageConsent declaration={approval.sharing} />}
     {approval.atlas && <AtlasConsent atlas={approval.atlas} />}
     {approval.atlasPaint && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{atlasStyleLabels(lang)[approval.atlasPaint.style]} · {atlasSymbolLabels(lang)[approval.atlasPaint.symbols]}
@@ -130,7 +130,7 @@ export function EvidenceSection({
         <p>{attachingSource
           ? (t.text("/source_590cbe028cdfce4937c6a8e3"))
           : (t.text("/source_11735e3b0beefe4a96421403"))}</p>
-        <WorldPackageConsent declaration={approval.file.preview.declaration} zh={zh} />
+        <WorldPackageConsent declaration={approval.file.preview.declaration} />
       </> : approval.file.kind === 'atlas-reference' ? <>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.features} {t.text("/source_9ec1b3e9cb08886c32e00ce3")}</p>
         <p className="break-all">{t.text("/source_696abada7b2b35089c0cdd4c")} <code>{approval.file.preview.referenceHash}</code></p>
