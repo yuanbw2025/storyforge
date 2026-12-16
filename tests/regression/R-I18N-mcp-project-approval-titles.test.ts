@@ -19,3 +19,21 @@ it('reads all six titles for project import and permanent workspace deletion', a
     expect(approvalTitle(removal, locale)).toBe(removalTitle)
   }
 }, 20_000)
+
+it('uses native six-language approval titles for desktop updates and saved cover removal', async () => {
+  const update = { name: 'storyforge_device_update_control', title: 'Confirm the requested desktop update action' } as const
+  const removeCover = { name: 'storyforge_work_cover_remove', title: 'Review the cover backup and removal' } as const
+  const cases = [
+    ['zh-CN', '确认客户端更新操作', '备份并移除已保存的作品封面'],
+    ['en', update.title, removeCover.title],
+    ['fr', 'Confirmer l’action de mise à jour du client', 'Sauvegarder puis supprimer la couverture enregistrée de l’œuvre'],
+    ['de', 'Die Aktion zur Aktualisierung des Clients bestätigen', 'Das gespeicherte Cover des Werks sichern und entfernen'],
+    ['it', 'Conferma l’operazione di aggiornamento del client', 'Esegui il backup e rimuovi la copertina salvata dell’opera'],
+    ['es', 'Confirmar la acción de actualización del cliente', 'Hacer una copia de seguridad y quitar la portada guardada de la obra'],
+  ] as const
+  await Promise.all(cases.map(([locale]) => prepareLocale(locale)))
+  for (const [locale, updateTitle, coverTitle] of cases) {
+    expect(approvalTitle(update, locale)).toBe(updateTitle)
+    expect(approvalTitle(removeCover, locale)).toBe(coverTitle)
+  }
+}, 20_000)
