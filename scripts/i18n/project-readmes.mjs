@@ -17,6 +17,8 @@ import {localizePublicDocumentMedia,checkPublicDocumentMedia,PUBLIC_MEDIA_MANIFE
 
 export const README_LOCALES = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 export const README_MANIFEST = 'docs/roadmap/internationalization-readme-manifest.json'
+const supportProfilePath = 'docs/assets/support/afdian-aloneone.jpeg'
+const supportProfileSha256 = '18dadce2cca661191179fe041791614bf7bf022d8bc876d034cc7578cccdb49a'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 /** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
@@ -24,6 +26,16 @@ const sha = value => createHash('sha256').update(value).digest('hex')
 const fail = code => { throw Error('I18N_README_' + code) }
 /** @param {string} text */
 const identity = text => text.normalize('NFC').toLowerCase().replace(/[^\p{Letter}\p{Number}]/gu, '')
+
+/** @param {string} text @param {string} locale */
+export function supportProfileLabel(text, locale) {
+  const destination = '](' + './' + supportProfilePath + ')'
+  const lines = text.split('\n').filter(line => line.includes(supportProfilePath))
+  if (lines.length !== 1 || !lines[0].startsWith('[') || !lines[0].endsWith(destination)) fail('SUPPORT_PROFILE_LINK_INVALID')
+  const label = lines[0].slice(1, -destination.length)
+  if (!label.trim() || label.includes('[') || label.includes(']') || locale !== 'zh-CN' && /\p{Script=Han}/u.test(label)) fail('SUPPORT_PROFILE_LABEL_INVALID')
+  return label
+}
 
 /** @param {string} value */
 export function plainCommandFence(value) {
@@ -163,6 +175,9 @@ export function nativeMcpReadmeSections(zh, en) {
 export async function projectReadmes(projectRoot = root) {
   checkPublicDocumentMedia(projectRoot)
   const sourceFile = 'README.md', source = fs.readFileSync(path.join(projectRoot, sourceFile), 'utf8')
+  const profile = fs.readFileSync(path.join(projectRoot, supportProfilePath))
+  if (sha(profile) !== supportProfileSha256) fail('SUPPORT_PROFILE_ORIGINAL_CHANGED')
+  const supportLabels = [['zh-CN', sha(supportProfileLabel(source, 'zh-CN'))]]
   const {original: mcp, english, anchor} = nativeMcpReadmeSections(source, fs.readFileSync(path.join(projectRoot, 'README.en.md'), 'utf8'))
   const sharedSource = source.slice(0, mcp.start) + source.slice(mcp.end)
   const table = /** @type {TranslationTable} */ (JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8')))
@@ -218,6 +233,7 @@ export async function projectReadmes(projectRoot = root) {
       result.text = result.text.replace(anchor, () => english.body + anchor)
       result.links += documentControls(md, english.body).links.length
     }
+    supportLabels.push([locale, sha(supportProfileLabel(result.text, locale))])
     outputs.push({path:'README.'+locale+'.md',...result})
   }
   const manifest = {schema:'storyforge.i18n.readme-native-source.v1',locales:README_LOCALES,
@@ -225,6 +241,7 @@ export async function projectReadmes(projectRoot = root) {
     media:[{path:'scripts/i18n/public-document-media.mjs',sha256:sha(fs.readFileSync(path.join(projectRoot,'scripts/i18n/public-document-media.mjs')))},
       {path:PUBLIC_MEDIA_MANIFEST,sha256:sha(fs.readFileSync(path.join(projectRoot,PUBLIC_MEDIA_MANIFEST)))}],
     source:{path:sourceFile,sha256:sha(source)},aliases:{path:aliasesFile,sha256:sha(fs.readFileSync(path.join(projectRoot,aliasesFile)))},
+    supportProfile:{path:supportProfilePath,sha256:supportProfileSha256,labels:Object.fromEntries(supportLabels)},
     referencesHash:sha(JSON.stringify([...referenced].sort().map(id=>rows.get(id)))),
     bilingualSupplement:{section:'StoryForge MCP', zh:mcp.digest, en:english.digest, pending:README_LOCALES.slice(2)},
     origins,retained:retained.map(({start,end,textHash,role})=>({start,end,textHash,role})),
