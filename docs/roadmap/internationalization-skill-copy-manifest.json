@@ -2,7 +2,7 @@
   "schema": "storyforge.i18n.skill-copy.v1",
   "source": {
     "path": "src/lib/agent/skill-registry.ts",
-    "sha256": "841f1199d5dfba6d3c1843cb676ad3b028aa9e33db234c61e3efa066da78e5d6"
+    "sha256": "45834de426263427b8435330aa2a5c7b22158916e5cd6575ec2c2f1425d9d6d8"
   },
   "generatorHash": "145e2575a7863e6c3ae1e316bfc87f1099c6dd6a17e038b1d7d92f6a1e61dfeb",
   "runtime": {

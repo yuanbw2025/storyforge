@@ -4461,7 +4461,7 @@ export const AGENT_SKILLS = [
     executionMode: 'product-production', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: ['ai-town.authoring'], optionalContextSourceKeys: [],
     inputPolicy: productProductionInputPolicy(['ai-town.authoring']), contextCompression: compressionPolicy(['ai-town.authoring']),
-    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-10-31', regressionTests: ['R-AITOWN6-consultation'],
+    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-12-16', regressionTests: ['R-AITOWN6-consultation'],
   },
   {
     version: 1, id: 'avg.consult.v1', agentId: 'outline', defaultForAgent: false,
@@ -4469,7 +4469,7 @@ export const AGENT_SKILLS = [
     executionMode: 'product-production', contextTaskKind: 'agent-outline', readToolNames: [],
     contextSourceKeys: ['avg.authoring'], optionalContextSourceKeys: [],
     inputPolicy: productProductionInputPolicy(['avg.authoring']), contextCompression: compressionPolicy(['avg.authoring']),
-    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-10-31', regressionTests: ['R-AVG4-consultation'],
+    maxOutputTokens: 8000, writeTargets: [], lastVerifiedAt: '2026-12-16', regressionTests: ['R-AVG4-consultation'],
   },
   {
     version: 1, id: 'chat.consult.v2', agentId: 'outline', defaultForAgent: false,
