@@ -11,10 +11,14 @@ import { findHan } from './inventory.mjs'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 
 const file = 'src/lib/Pilot.ts'
+/** @typedef {import('./collect-source-text.mjs').SourceTable} SourceTable */
+/** @typedef {{message: string; formatNative?: (locale: string) => string}} RuntimeError */
+/** @param {string} source @param {SourceTable} [table] */
 function collect(source, table = { rows: [] }) {
   return collectRepositorySource({ table, includeEnglish: true,
     files: [{ path: file, area: 'application', status: 'text-scanned', han: findHan(source) }], readFile: () => source })
 }
+/** @param {string} source */
 function convert(source) {
   const original = collect(source), table = { version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows: original.rows }
   const errors = bindProjectErrors(file, source, original.indexed[0].occurrences).source
@@ -24,10 +28,21 @@ function convert(source) {
   assert.deepEqual(verified.rows, original.rows)
   return { ...result, table }
 }
+/** @param {string} source */
 async function executable(source) {
   const result = await build({ stdin: { contents: source, sourcefile: 'Pilot.ts', resolveDir: path.resolve('src/lib'), loader: 'ts' },
     bundle: true, write: false, format: 'esm', platform: 'node', target: 'es2020', logLevel: 'silent' })
   return import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'))
+}
+/** @param {Pick<typeof import('../../src/i18n/project-copy-value.js'), 'installProjectCopyReader'>} target
+ * @param {SourceTable} table @param {(source: string) => string} translate */
+function installFixtureCopy(target, table, translate) {
+  const native = Object.fromEntries(table.rows.map(row => {
+    const source = row[2] ?? row[3]
+    assert.ok(typeof source === 'string')
+    return [row[1], translate(source)]
+  }))
+  target.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
 }
 const helpers = 'function fail(message:string):never{throw new Error(`[parser] ${message}`)}\n'
 
@@ -66,16 +81,22 @@ test('inline multi-parameter validation errors retain localized labels and origi
   const result = convert(source), before = await executable(source), after = await executable(result.source)
   assert.equal(result.bindings.length, 1)
   assert.equal(result.paths, 1)
+  /** @param {(input: unknown, next: () => unknown) => RuntimeError} run */
   const exercise = run => {
-    const events = [], value = { [Symbol.toPrimitive](hint) { events.push('value:' + hint); return '作者 {keep} 😀' } }
+    /** @type {string[]} */
+    const events = []
+    const value = {
+      /** @param {string} hint */
+      [Symbol.toPrimitive](hint) { events.push('value:' + hint); return '作者 {keep} 😀' },
+    }
     const error = run(null, () => { events.push('next'); return value })
     return { error, events }
   }
   const a = exercise(before.run), b = exercise(after.run)
   assert.equal(b.error.message, a.error.message); assert.equal(JSON.stringify(b.error), JSON.stringify(a.error))
   assert.deepEqual(b.events, a.events); assert.deepEqual(b.events, ['next', 'value:string'])
-  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Field').replace('必须是字符串，最多', 'must be a string with at most').replace('字符', 'characters')]))
-  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  installFixtureCopy(after, result.table, source => source.replace('固定字段', 'Field').replace('必须是字符串，最多', 'must be a string with at most').replace('字符', 'characters'))
+  assert.ok(b.error.formatNative)
   assert.equal(b.error.formatNative('en'), 'Field 作者 {keep} 😀[0].key must be a string with at most 100 characters')
   assert.equal(after.external('Author 原文 😀', '作者标签'), before.external('Author 原文 😀', '作者标签'))
   assert.equal(after.external(null, '作者标签').formatNative('en'), '作者标签 must be a string with at most 100 characters')
@@ -99,8 +120,7 @@ test('const block-arrow validators share the same diagnostic closure while mutab
   const result = convert(source), before = await executable(source), after = await executable(result.source)
   assert.equal(result.bindings.length, 1); assert.equal(result.paths, 1)
   assert.equal(after.run().message, before.run().message)
-  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Field').replace('无效', 'invalid')]))
-  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  installFixtureCopy(after, result.table, source => source.replace('固定字段', 'Field').replace('无效', 'invalid'))
   assert.equal(after.run().formatNative('en'), 'Field.key invalid')
   assert.equal(convert(source.replace('const check=', 'let check=')).bindings.length, 0)
   assert.equal(convert(source.replace('if(value===null)', 'consume(arguments[0]);if(value===null)')).bindings.length, 0)
@@ -128,8 +148,7 @@ test('a direct diagnostic-forwarding sink localizes proven helper inputs without
   assert.equal(result.bindings.length, 2)
   const a = before.run(), b = after.run()
   assert.equal(b.message, a.message); assert.equal(JSON.stringify(b), JSON.stringify(a))
-  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Field').replace('无效', 'invalid')]))
-  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  installFixtureCopy(after, result.table, source => source.replace('固定字段', 'Field').replace('无效', 'invalid'))
   assert.equal(b.formatNative('en'), 'Field invalid')
   const fake = source.replace('../i18n/project-copy-value', '../other')
   assert.equal(convert(fake).bindings.length, 0)
@@ -143,10 +162,19 @@ test('diagnostic-only helper closure localizes nested field labels and paths, pr
   const result = convert(source), before = await executable(source), after = await executable(result.source)
   assert.equal(result.bindings.length, 2)
   assert.equal(result.paths, 1)
+  /** @param {(input: unknown, next: () => unknown) => RuntimeError} run */
   const exercise = run => {
+    /** @type {string[]} */
     const events = []
-    const first = { [Symbol.toPrimitive](hint) { events.push('first:' + hint); return '作者原文 {p1}' } }
-    const error = run(first, () => { events.push('next'); return { [Symbol.toPrimitive](hint) { events.push('index:' + hint); return 10000 } } })
+    const first = {
+      /** @param {string} hint */
+      [Symbol.toPrimitive](hint) { events.push('first:' + hint); return '作者原文 {p1}' },
+    }
+    const index = {
+      /** @param {string} hint */
+      [Symbol.toPrimitive](hint) { events.push('index:' + hint); return 10000 },
+    }
+    const error = run(first, () => { events.push('next'); return index })
     return { error, events }
   }
   const a = exercise(before.run), b = exercise(after.run)
@@ -154,8 +182,8 @@ test('diagnostic-only helper closure localizes nested field labels and paths, pr
   assert.deepEqual(b.events, a.events)
   assert.equal(b.error.message, a.error.message)
   assert.equal(JSON.stringify(b.error), JSON.stringify(a.error))
-  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Fixed field').replace('无效', 'is invalid')]))
-  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  installFixtureCopy(after, result.table, source => source.replace('固定字段', 'Fixed field').replace('无效', 'is invalid'))
+  assert.ok(b.error.formatNative)
   assert.equal(b.error.formatNative('en'), '[parser] Fixed field 作者原文 {p1}[10000].key is invalid')
   assert.equal(b.error.message, a.error.message)
   assert.equal(JSON.stringify(b.error), '{}')
@@ -195,8 +223,7 @@ test('type witnesses and function-value injection preserve the diagnostic body w
   assert.equal(after.local().message, before.local().message)
   const author = 'Author / 作者 {keep}'
   assert.equal(after.external(author).message, before.external(author).message)
-  const native = Object.fromEntries(result.table.rows.map(r => [r[1], (r[2] ?? r[3]).replace('固定字段', 'Fixed field').replace('无效', 'is invalid')]))
-  after.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key, native[key], params) }))
+  installFixtureCopy(after, result.table, source => source.replace('固定字段', 'Fixed field').replace('无效', 'is invalid'))
   assert.equal(after.local().formatNative('en'), '[parser] Fixed field is invalid')
   assert.equal(after.external(author).formatNative('en'), `[parser] ${author} is invalid`)
 })
@@ -214,8 +241,13 @@ test('comma expressions inside interpolation remain one ordered capture argument
   const source = helpers + 'function check(label:string){fail(`${label} 无效`)}\n'
     + 'export function run(first,tick){try{check(`固定字段 ${tick(),first}`)}catch(error){return error.message}}'
   const result = convert(source), before = await executable(source), after = await executable(result.source)
+  /** @type {string[]} */
   const events = []
-  const value = { [Symbol.toPrimitive](hint) { events.push(hint); return '作者' } }
+  const value = {
+    /** @param {string} hint */
+    [Symbol.toPrimitive](hint) { events.push(hint); return '作者' },
+  }
+  /** @param {(value: unknown, tick: () => number) => string} fn */
   const run = fn => { let ticks = 0; const message = fn(value, () => ticks++); return { message, ticks } }
   assert.deepEqual(run(after.run), run(before.run))
   assert.deepEqual(events, ['string', 'string'])
