@@ -841991,6 +841991,16 @@
       "[short-novel] Für dieses Werk fehlt der Produktionseintrag für die Kurzgeschichte.",
       "[short-novel] Quest’opera è priva del record di produzione del racconto.",
       "[short-novel] Esta obra no tiene un registro de producción del relato."
+    ],
+    [
+      "domain:project-source",
+      "/source_006fd636e8b98c4e54bec8c1",
+      "{p0} 字节 · SHA-256 {p1}",
+      "{p0} bytes · SHA-256 {p1}",
+      "{p0} octets · SHA-256 {p1}",
+      "{p0} Byte · SHA-256 {p1}",
+      "{p0} byte · SHA-256 {p1}",
+      "{p0} bytes · SHA-256 {p1}"
     ]
   ]
 }

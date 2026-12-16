@@ -2,6 +2,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { DeviceSection } from '../../src/components/settings/mcp-approval/DeviceSection'
+import { ExtensionToolApproval } from '../../src/components/settings/mcp-approval/Extensions'
 import { changeLanguage, useTranslation } from '../../src/i18n'
 import type { McpApproval } from '../../src/lib/storyforge-mcp/application'
 
@@ -21,26 +22,40 @@ it('uses the selected language for the approved run label and keeps the candidat
   }
   const setExperimentEnabled = vi.fn()
   const setReferenceRightsConfirmed = vi.fn()
+  const attachmentHash = 'c'.repeat(64)
+  const extensionReview: Extract<NonNullable<McpApproval['extensionTool']>, {kind: 'read'}> = {
+    kind: 'read', owner: 'work', runId: 73, createdAt: Date.parse('2026-12-16T00:00:00Z'),
+    pluginId: 'fixture-plugin', packageDigest: 'a'.repeat(64), connectorId: 'fixture-connector',
+    connectorTitle: 'Fixture connector', tool: 'read', status: 'completed', sequence: 3,
+    callHash: 'b'.repeat(64), receiptHash: null, hasResult: true, historicalOnly: false,
+    pendingRemoteTask: false, remoteStatus: null, size: 8, sha256: attachmentHash,
+    preview: '{"x":42}', previewTruncated: false,
+  }
 
   function View() {
     const { lang } = useTranslation()
-    return <DeviceSection approval={approval} zh={lang === 'zh-CN'} experimentEnabled={false}
+    return <><section aria-label="Device"><DeviceSection approval={approval} zh={lang === 'zh-CN'} experimentEnabled={false}
       setExperimentEnabled={setExperimentEnabled} referenceRightsConfirmed={false}
-      setReferenceRightsConfirmed={setReferenceRightsConfirmed} />
+      setReferenceRightsConfirmed={setReferenceRightsConfirmed} /></section>
+    <section aria-label="Extension"><ExtensionToolApproval review={extensionReview} zh={lang === 'zh-CN'} /></section></>
   }
 
   history.replaceState(null, '', '/')
   try {
     await act(async () => { await changeLanguage('zh-CN'); root.render(<View />) })
-    const hashCell = host.querySelector('code')
+    const device = host.querySelector('[aria-label="Device"]')
+    const extension = host.querySelector('[aria-label="Extension"]')
+    const hashCell = device?.querySelector('code')
     expect(hashCell?.textContent).toBe(operationHash)
-    for (const [locale, label] of [
-      ['zh-CN', '运行 #42'], ['en', 'Run #42'], ['fr', 'Exécution nº 42'],
-      ['de', 'Ausführung Nr. 42'], ['it', 'Esecuzione n. 42'], ['es', 'Ejecución n.º 42'],
+    for (const [locale, label, size] of [
+      ['zh-CN', '运行 #42', '8 字节'], ['en', 'Run #42', '8 bytes'], ['fr', 'Exécution nº 42', '8 octets'],
+      ['de', 'Ausführung Nr. 42', '8 Byte'], ['it', 'Esecuzione n. 42', '8 byte'], ['es', 'Ejecución n.º 42', '8 bytes'],
     ] as const) {
       await act(async () => { await changeLanguage(locale) })
-      expect(host.textContent).toBe(label + ' · ' + operationHash)
-      expect(host.querySelector('code')).toBe(hashCell)
+      expect(device?.textContent).toBe(label + ' · ' + operationHash)
+      expect(device?.querySelector('code')).toBe(hashCell)
+      expect(extension?.textContent).toContain('73 · ' + size + ' · SHA-256 ' + attachmentHash)
+      expect(extension?.querySelector('pre')?.textContent).toBe(extensionReview.preview)
     }
     expect(approval.candidate).toEqual({ runId: 42, hash: operationHash })
     expect(setExperimentEnabled).not.toHaveBeenCalled()

@@ -61,7 +61,8 @@ export function ExtensionToolApproval({ review, zh }: { review: NonNullable<McpA
     <p>{owner} · {review.kind === 'start' ? `${review.pluginName} · v${review.version}` : review.pluginId} · {review.tool}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
     {review.kind === 'read' ? <>
-      <p><SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: review.runId}} /> · {review.size} {zh ? '字节' : 'bytes'} · SHA-256 {review.sha256}</p>
+      <p><SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: review.runId}} /> · <SfProjectMessage
+        id="/source_006fd636e8b98c4e54bec8c1" params={{p0: review.size, p1: review.sha256}} /></p>
       <details>
         <summary>{zh ? '核对将披露的结果 JSON' : 'Review the result JSON to disclose'}</summary>
         <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">{review.preview}</pre>
