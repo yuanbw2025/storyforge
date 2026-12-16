@@ -845591,6 +845591,266 @@
       "Zu löschende Geografieknoten",
       "Nodi geografici da eliminare",
       "Nodos geográficos que se eliminarán"
+    ],
+    [
+      "domain:project-source",
+      "/source_ee9f4c470b71e4f5a7ad35fb",
+      "将原文追加到当前长篇",
+      "Append a source manuscript to the authorized long novel",
+      "Ajouter le texte original à la suite du roman en cours",
+      "Den Originaltext an den aktuellen Langroman anhängen",
+      "Aggiungi il testo originale in coda al romanzo in corso",
+      "Añadir el texto original al final de la novela actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_c2a06b465f40e0dd618da5d5",
+      "准备文档导入并保存原件",
+      "Prepare a native document import with its original file",
+      "Préparer l’importation du document et enregistrer le fichier original",
+      "Den Dokumentimport vorbereiten und die Originaldatei speichern",
+      "Prepara l’importazione del documento e salva il file originale",
+      "Preparar la importación del documento y guardar el archivo original"
+    ],
+    [
+      "domain:project-source",
+      "/source_07b73e902b0a43d71dc0eeb8",
+      "用模型解析下一原文分块",
+      "Parse the next frozen document chunk",
+      "Analyser le segment suivant du texte original avec le modèle",
+      "Den nächsten Abschnitt des Originaltexts mit dem Modell analysieren",
+      "Analizza con il modello il prossimo segmento del testo originale",
+      "Analizar con el modelo el siguiente fragmento del texto original"
+    ],
+    [
+      "domain:project-source",
+      "/source_fcdfb998dffcff00f10fc62e",
+      "向连接的客户端披露文档候选",
+      "Read a specific document import candidate",
+      "Communiquer la proposition issue du document au client connecté",
+      "Den Dokumententwurf dem verbundenen Client offenlegen",
+      "Condividi la proposta tratta dal documento con il client connesso",
+      "Compartir la propuesta extraída del documento con el cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_cfb25bf0e5f3937901661e9a",
+      "向连接的客户端披露原始文档解析答复",
+      "Export the original model response for a native document chunk",
+      "Communiquer la réponse originale de l’analyse du document au client connecté",
+      "Die ursprüngliche Antwort der Dokumentanalyse dem verbundenen Client offenlegen",
+      "Condividi la risposta originale dell’analisi del documento con il client connesso",
+      "Compartir la respuesta original del análisis del documento con el cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_48e8e2a9830cadc4415c604f",
+      "采纳选定的文档解析候选",
+      "Adopt a specific document import candidate",
+      "Adopter la proposition d’analyse du document sélectionnée",
+      "Den ausgewählten Entwurf aus der Dokumentanalyse übernehmen",
+      "Adotta la proposta selezionata dall’analisi del documento",
+      "Adoptar la propuesta seleccionada del análisis del documento"
+    ],
+    [
+      "domain:project-source",
+      "/source_9e84c034f120369159559bb2",
+      "开始已确认导入参考的原生拆书",
+      "Start native bookshelf analysis from the confirmed document import",
+      "Lancer l’analyse intégrée du livre pour la référence importée confirmée",
+      "Die integrierte Buchanalyse für die bestätigte importierte Referenz starten",
+      "Avvia l’analisi integrata del libro per il riferimento importato e confermato",
+      "Iniciar el análisis integrado del libro para la referencia importada y confirmada"
+    ],
+    [
+      "domain:project-source",
+      "/source_7c89743eea148f9de20cf8af",
+      "将已确认的导入参考复用到项目设定库",
+      "Reuse a confirmed reference import in the project setting library",
+      "Réutiliser la référence importée et confirmée dans la bibliothèque d’univers du projet",
+      "Die bestätigte importierte Referenz in der Weltbibliothek des Projekts wiederverwenden",
+      "Riutilizza il riferimento importato e confermato nella raccolta di ambientazioni del progetto",
+      "Reutilizar la referencia importada y confirmada en la biblioteca de ambientación del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_187e74078c7f371c1243312f",
+      "将已确认的设定导入复用为项目参考",
+      "Reuse a confirmed project import as a bookshelf reference",
+      "Réutiliser l’importation d’univers confirmée comme référence du projet",
+      "Den bestätigten Weltimport als Projektreferenz wiederverwenden",
+      "Riutilizza l’ambientazione importata e confermata come riferimento del progetto",
+      "Reutilizar la ambientación importada y confirmada como referencia del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_810c32e565641d76c2b16c97",
+      "取消所选文档导入并保留原件",
+      "Cancel a document import and retain its evidence",
+      "Annuler l’importation du document sélectionné et conserver le fichier original",
+      "Den ausgewählten Dokumentimport abbrechen und die Originaldatei behalten",
+      "Annulla l’importazione selezionata e conserva il file originale",
+      "Cancelar la importación seleccionada y conservar el archivo original"
+    ],
+    [
+      "domain:project-source",
+      "/source_bbe8bbe5ad9da5d6b9443268",
+      "清理所选文档导入会话及本机原件",
+      "Clear a native document import session and original file",
+      "Supprimer la session d’importation sélectionnée et son fichier original local",
+      "Die ausgewählte Dokumentimportsitzung und ihre lokale Originaldatei löschen",
+      "Elimina la sessione di importazione selezionata e il file originale locale",
+      "Eliminar la sesión de importación seleccionada y su archivo original local"
+    ],
+    [
+      "domain:project-source",
+      "/source_896a804f618d3b1df097af56",
+      "读取导入报告中等待审查的词条",
+      "Read the native document report’s setting entries awaiting review",
+      "Lire les entrées en attente de vérification dans le rapport d’importation",
+      "Die noch zu prüfenden Einträge im Importbericht lesen",
+      "Leggi le voci in attesa di revisione nel rapporto di importazione",
+      "Leer las entradas pendientes de revisión en el informe de importación"
+    ],
+    [
+      "domain:project-source",
+      "/source_d181dfe892cd532754088372",
+      "将选定的文档词条候选采纳到项目",
+      "Adopt selected setting entries from the native document report",
+      "Adopter dans le projet les entrées proposées du document qui ont été sélectionnées",
+      "Die ausgewählten Eintragsentwürfe aus dem Dokument ins Projekt übernehmen",
+      "Adotta nel progetto le voci candidate selezionate dal documento",
+      "Adoptar en el proyecto las entradas candidatas seleccionadas del documento"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c6f0be95b7b3c3cb391e2da",
+      "向连接的客户端导出原生导入报告",
+      "Export the completed native document import report",
+      "Exporter le rapport d’importation intégré vers le client connecté",
+      "Den integrierten Importbericht an den verbundenen Client exportieren",
+      "Esporta il rapporto di importazione integrato al client connesso",
+      "Exportar el informe de importación integrado al cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_90e35586ea94f3311e285458",
+      "向连接的客户端导出原件",
+      "Export the archived original document",
+      "Exporter le fichier original vers le client connecté",
+      "Die Originaldatei an den verbundenen Client exportieren",
+      "Esporta il file originale al client connesso",
+      "Exportar el archivo original al cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_1e7bd8529cdb3bf90ac0e73e",
+      "恢复导入会话的原件",
+      "Restore the source of an existing document import",
+      "Restaurer le fichier original de la session d’importation",
+      "Die Originaldatei der Importsitzung wiederherstellen",
+      "Ripristina il file originale della sessione di importazione",
+      "Restaurar el archivo original de la sesión de importación"
+    ],
+    [
+      "domain:project-source",
+      "/source_d8d0c6129c5d4f2a054c4dc2",
+      "从 GitHub 云备份恢复为新工作区",
+      "Restore an exact GitHub cloud backup as a new workspace",
+      "Restaurer une sauvegarde GitHub dans un nouvel espace de travail",
+      "Eine GitHub-Cloudsicherung in einem neuen Arbeitsbereich wiederherstellen",
+      "Ripristina un backup cloud di GitHub in una nuova area di lavoro",
+      "Restaurar una copia de seguridad en la nube de GitHub en un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8c66cdee3cb11c7945370b83",
+      "上传完整工作区备份到 GitHub Gist",
+      "Upload the approved full workspace backup to a private GitHub Gist",
+      "Envoyer la sauvegarde complète de l’espace de travail vers GitHub Gist",
+      "Die vollständige Arbeitsbereichssicherung auf GitHub Gist hochladen",
+      "Carica il backup completo dell’area di lavoro su GitHub Gist",
+      "Subir la copia de seguridad completa del espacio de trabajo a GitHub Gist"
+    ],
+    [
+      "domain:project-source",
+      "/source_89c2e75245c1d73ab334dfff",
+      "结束等待本次云备份结果",
+      "End local waiting for an unverified GitHub backup upload",
+      "Cesser d’attendre le résultat de cette sauvegarde en ligne",
+      "Nicht länger auf das Ergebnis dieser Cloudsicherung warten",
+      "Interrompi l’attesa del risultato di questo backup cloud",
+      "Dejar de esperar el resultado de esta copia de seguridad en la nube"
+    ],
+    [
+      "domain:project-source",
+      "/source_20f16b24a0342d4e24f10bb9",
+      "从 GitHub 账户恢复备份为新工作区",
+      "Recover a GitHub account backup as a new workspace",
+      "Restaurer une sauvegarde du compte GitHub dans un nouvel espace de travail",
+      "Eine Sicherung aus dem GitHub-Konto in einem neuen Arbeitsbereich wiederherstellen",
+      "Ripristina un backup dall’account GitHub in una nuova area di lavoro",
+      "Restaurar una copia de seguridad de la cuenta de GitHub en un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_70cbd4abb6b9ca5f07a99ac8",
+      "更改本机 GitHub 云备份设置",
+      "Change the native GitHub cloud backup connection or auto backup preference",
+      "Modifier les réglages de sauvegarde GitHub de cet appareil",
+      "Die Einstellungen für GitHub-Cloudsicherungen dieses Geräts ändern",
+      "Modifica le impostazioni del backup cloud di GitHub su questo dispositivo",
+      "Cambiar la configuración de copias de seguridad en la nube de GitHub de este dispositivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_68488359c2440bc221a90379",
+      "在版本历史创建手动快照",
+      "Create a native manual backup snapshot",
+      "Créer un instantané manuel dans l’historique des versions",
+      "Einen manuellen Schnappschuss im Versionsverlauf erstellen",
+      "Crea un’istantanea manuale nella cronologia delle versioni",
+      "Crear una instantánea manual en el historial de versiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_b151c546f0cf37d60c4bc791",
+      "重试当前工作区的自动快照",
+      "Retry the original automatic snapshot",
+      "Réessayer l’instantané automatique de l’espace de travail actuel",
+      "Den automatischen Schnappschuss des aktuellen Arbeitsbereichs erneut versuchen",
+      "Riprova a creare l’istantanea automatica dell’area di lavoro corrente",
+      "Reintentar la instantánea automática del espacio de trabajo actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6002ddd034c1e2275fc73339",
+      "将指定快照恢复为新工作区",
+      "Restore a verified snapshot as a separate workspace",
+      "Restaurer l’instantané indiqué dans un nouvel espace de travail",
+      "Den angegebenen Schnappschuss in einem neuen Arbeitsbereich wiederherstellen",
+      "Ripristina l’istantanea indicata in una nuova area di lavoro",
+      "Restaurar la instantánea indicada en un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ae5f74234ffcd6139519d586",
+      "向连接的客户端披露快照原件",
+      "Export the exact saved snapshot as native JSON",
+      "Communiquer l’instantané original au client connecté",
+      "Den ursprünglichen Schnappschuss dem verbundenen Client offenlegen",
+      "Condividi l’istantanea originale con il client connesso",
+      "Compartir la instantánea original con el cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_5a90e38512ae8e6fb3fa3a6e",
+      "永久删除指定备份快照",
+      "Delete the specifically approved backup snapshot",
+      "Supprimer définitivement l’instantané de sauvegarde indiqué",
+      "Den angegebenen Sicherungsschnappschuss endgültig löschen",
+      "Elimina definitivamente l’istantanea di backup indicata",
+      "Eliminar definitivamente la instantánea de copia de seguridad indicada"
     ]
   ]
 }

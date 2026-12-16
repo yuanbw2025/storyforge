@@ -11,6 +11,25 @@ import type { McpApproval } from '../../src/lib/storyforge-mcp/application'
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
+it('keeps disclosure, retention and permanent deletion distinct in document and backup approvals', async () => {
+  const candidate = { name: 'storyforge_document_import_candidate_read', title: 'Read a specific document import candidate' } as const
+  const cancel = { name: 'storyforge_document_import_cancel', title: 'Cancel a document import and retain its evidence' } as const
+  const remove = { name: 'storyforge_project_snapshot_delete', title: 'Delete the specifically approved backup snapshot' } as const
+  for (const [locale, shared, retained, deleted] of [
+    ['zh-CN', '向连接的客户端披露文档候选', '取消所选文档导入并保留原件', '永久删除指定备份快照'],
+    ['en', candidate.title, cancel.title, remove.title],
+    ['fr', 'Communiquer la proposition issue du document au client connecté', 'Annuler l’importation du document sélectionné et conserver le fichier original', 'Supprimer définitivement l’instantané de sauvegarde indiqué'],
+    ['de', 'Den Dokumententwurf dem verbundenen Client offenlegen', 'Den ausgewählten Dokumentimport abbrechen und die Originaldatei behalten', 'Den angegebenen Sicherungsschnappschuss endgültig löschen'],
+    ['it', 'Condividi la proposta tratta dal documento con il client connesso', 'Annulla l’importazione selezionata e conserva il file originale', 'Elimina definitivamente l’istantanea di backup indicata'],
+    ['es', 'Compartir la propuesta extraída del documento con el cliente conectado', 'Cancelar la importación seleccionada y conservar el archivo original', 'Eliminar definitivamente la instantánea de copia de seguridad indicada'],
+  ] as const) {
+    await prepareLocale(locale)
+    expect(approvalTitle(candidate, locale)).toBe(shared)
+    expect(approvalTitle(cancel, locale)).toBe(retained)
+    expect(approvalTitle(remove, locale)).toBe(deleted)
+  }
+}, 20_000)
+
 it('localizes the native atlas approval while preserving the exact artwork and layer settings', async () => {
   const host = document.createElement('div')
   document.body.append(host)
