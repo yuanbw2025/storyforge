@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { findHan } from './inventory.mjs'
 import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
-import { projectResourceRows } from './registered-project-copy.mjs'
+import { projectResourceRows, translatableSourceOccurrences } from './registered-project-copy.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 import { parseReviews } from './check-changed-source.mjs'
 
@@ -206,7 +206,8 @@ function main() {
     files: files.map(file => ({ path: file, sha256: hashes.get(file), area: 'application', status: 'text-scanned', han: findHan(sources.get(file)) })), reviews, readFile: file => sources.get(file) })
   const report = []
   for (const file of result.indexed) {
-    const before = sources.get(file.path), transformed = bindProjectJsx(file.path, before, file.occurrences)
+    const before = sources.get(file.path)
+    const transformed = bindProjectJsx(file.path, before, translatableSourceOccurrences(file.occurrences, master))
     if (transformed.source === before && !transformed.skipped.length) continue
     for (const binding of collectProjectCopyBindings(ts.createSourceFile(file.path, transformed.source, ts.ScriptTarget.Latest, true))) {
       const entry = master.get(binding.key)
