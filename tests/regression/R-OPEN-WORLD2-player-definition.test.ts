@@ -54,7 +54,7 @@ async function worldFixture() {
   const module = await createNarrativeModule({ scope: owned.scope, owner: 'world', kind: 'main', title: '潮线' })
   await addNarrativeNode({ scope: owned.scope, moduleId: module.id!, key: 'entry', kind: 'entry', title: '归港', summary: '阿洛归港。', successorKeys: ['ending'], order: 0 })
   await addNarrativeNode({ scope: owned.scope, moduleId: module.id!, key: 'ending', kind: 'ending', title: '潮线以外', summary: '阿洛作出选择。', order: 1 })
-  const revision = await createWorldRevision({ scope: owned.scope, label: '主角来源', selectedNarrativeModuleIds: [module.id!] })
+  const revision = await createWorldRevision({ scope: owned.scope, label: '主角来源' })
   const worldRelease = await publishWorldRevision(revision.id!)
   const catalog = await openWorldSemanticResourceCatalogV1({
     localReleaseRecordId: worldRelease.id!,

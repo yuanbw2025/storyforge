@@ -177,8 +177,8 @@ describe.sequential('R-HARNESS44 · 影响 patch 候选与作者确认写回', (
         fields: { summary: '需要作者授权的后续摘要' }, reason: '核对授权中断后的事务', evidenceRefs: [] },
     })
     let allowed = true
-    const revokeAtWrite = (changes: Record<string, unknown>, key: unknown) => {
-      if (key === fixture.downstreamOutlineId && changes.summary) allowed = false
+    const revokeAtWrite = (changes: object, key: unknown) => {
+      if (key === fixture.downstreamOutlineId && 'summary' in changes && changes.summary) allowed = false
     }
     db.outlineNodes.hook('updating', revokeAtWrite)
     try {

@@ -344,6 +344,7 @@ const nativeNodeKey = z.string().min(1).max(180)
 const nodeExecutionChoice = { flowId: id, expectedRevision: hash, targetNodeId: nativeNodeKey.optional(),
   rerun: z.strictObject({ mode: z.enum(['stale', 'target']), runId: id, expectedRevision: hash }).optional() }
 const canvasPosition = z.strictObject({ x: z.number().finite(), y: z.number().finite() })
+/** @param {number} minimum */
 const canvasSelection = minimum => z.array(nativeNodeKey).min(minimum).refine(ids => new Set(ids).size === ids.length)
 const nodeContextFieldKey = z.string().min(1).max(400)
 const nodePromptText = z.string().max(400_000)
@@ -5948,7 +5949,7 @@ export function isProjectMcpTool(name) {
   return name === 'storyforge_extension_workflow_copy' || Object.hasOwn(registry, name)
 }
 
-/** @param {string} scope @param {string} name @param {string[]} toolScopes @param {string | undefined} product @param {boolean} narrativePreview */
+/** @param {string} scope @param {string} name @param {readonly string[]} toolScopes @param {string | undefined} product @param {boolean} narrativePreview */
 function canUseProjectTool(scope, name, toolScopes, product, narrativePreview) {
   if (scope === 'community-creator' && product !== 'platform.marketplace') return false
   const discovery = (scope === 'community-creator' || scope === 'community-lfg-discovery' || scope === 'community-lfg-account') && product === 'platform.marketplace'

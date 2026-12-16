@@ -187,6 +187,6 @@ it.each(SUPPORTED_LOCALES)('%s renders plural evidence and the stated USD estima
   expect(body).toContain(displayMasterUI(locale, 'assumptionsCount', { count: 2 }))
   expect(body).toContain(formatNumber(locale, 0.000123, { style: 'currency', currency: 'USD', minimumFractionDigits: 6, maximumFractionDigits: 6 }))
   expect(body).toContain('Author 原文 {value}')
-  if (locale !== 'zh-CN') expect(body.replaceAll('Author 原文 {value}', '')).not.toMatch(/\p{Script=Han}/u)
+  if (locale !== 'zh-CN') expect(body.split('Author 原文 {value}').join('')).not.toMatch(/\p{Script=Han}/u)
   expect(JSON.stringify(artifact)).toBe(original)
 })
