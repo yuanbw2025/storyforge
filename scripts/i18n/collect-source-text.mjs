@@ -30,6 +30,20 @@ const reportDirectory = 'docs/roadmap/internationalization-source-index'
 const protectedPaths = /(?:^|\/)(?:\.env[^/]*$|(?:credentials?|secrets?|private[-_]config)(?:\/|\.|$))/i
 const historicalEvidence = /(?:^|\/)(?:release-evidence|acceptance-receipt|original-task-plan)\.json$/
 const engineering = /^(?:tests\/|docs\/(?:audits|roadmap|products|research|architecture|decisions)\/|product-planning\/|\.claude\/)/
+// The repository's development authority and collaboration instructions are
+// inventoried as engineering material. Public help and generated product copy
+// keep their ordinary source classification.
+const engineeringGovernanceDocuments = new Set([
+  'docs/PROJECT-MASTER-CHARTER.md',
+  'docs/DOCUMENT-AUTHORITY.md',
+  'docs/CONTEXT-ROUTING.md',
+  'docs/ARCHITECTURE.md',
+  'docs/DATA-GOVERNANCE.md',
+  'docs/HARNESS-QUALITY-STANDARD.md',
+  'docs/ENGINEERING-QUALITY-STANDARD.md',
+  'docs/COLLAB-WORKFLOW.md',
+  'docs/LOCAL-API-CONFIG.md',
+])
 const markup = /\.(?:md|html|vue|xml|svg|fountain|fdx|txt)$/i
 const code = /\.[cm]?[jt]sx?$/i
 const englishSource = /\.(?:[cm]?[jt]sx?|java|py|json|css|ya?ml|md|html|vue|xml|svg|fountain|fdx|txt|desktop)$/i
@@ -305,7 +319,7 @@ export function sourceDisposition(file, status) {
     || /^src\/lib\/evals\/.+\/fixtures\.[jt]s$/.test(file)
     || /^website-docs\/\.vitepress\/check-[^/]+\.mjs$/.test(file)
     || /^scripts\/(?:i18n\/|quality\/|quality-evals\/|(?:check-|evaluate-|benchmark-|probe-|audit-|measure-)[^/]+\.[cm]?[jt]s$)/.test(file)) return 'engineering-evidence-retained'
-  if (/^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'website-docs/AGENTS.md' || file === 'i18n/README.md'
+  if (engineeringGovernanceDocuments.has(file) || /^(?:AGENTS|CLAUDE|CHANGELOG)\.md$/.test(file) || file === 'website-docs/AGENTS.md' || file === 'i18n/README.md'
     || file === 'docs/guides/I18N.md' || /^\.(?:gitignore|gitattributes)$/.test(file)) return 'engineering-instructions-retained'
   if (/^README\.(?:en|fr|de|it|es)\.md$/.test(file)) return 'generated-language-document'
   if (/^README\.(?:ja|ko|pt)\.md$/.test(file)
