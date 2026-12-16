@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { MotionMessageErrorV1 } from '../../i18n/motion-diagnostics'
 import type { LangCode } from '../../i18n/catalog'
 import { motionMetadataTextV1 } from '../../i18n/motion-metadata'
@@ -188,7 +189,7 @@ async function editMotionDramaPromptV1(input: MotionPromptSlotV1, instruction: s
 
 export async function saveMotionDramaPromptOverrideV1(input: MotionPromptSlotV1 & { instruction: string; trackHistory?: boolean }): Promise<MotionDramaPromptOverrideV1> {
   const instruction = input.instruction.trim()
-  if (!instruction) throw Error('[motion-drama-prompt] 覆盖提示词不能为空')
+  if (!instruction) throw new SfProjectCopyError("/source_86d6a7fa19311d93488dad09", '[motion-drama-prompt] 覆盖提示词不能为空')
   return (await editMotionDramaPromptV1(input, instruction, input.trackHistory))!
 }
 

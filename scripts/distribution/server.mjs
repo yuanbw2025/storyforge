@@ -82,6 +82,7 @@ export function createPortableServer({ webRoot = resolve(dirname(fileURLToPath(i
       const rewritten = proxy.rewrite(url.pathname + url.search)
       if (!rewritten.startsWith('/') || rewritten.startsWith('//')) return finish(res, 400, 'Invalid provider path.')
       const target = new URL(proxy.target)
+      /** @type {import('node:http').OutgoingHttpHeaders} */
       const headers = {}
       for (const key of ['authorization', 'content-type', 'accept', 'anthropic-version', 'anthropic-beta', 'x-api-key', 'x-goog-api-key']) if (req.headers[key]) headers[key] = req.headers[key]
       // Fixed upstream, verified TLS, streaming bodies; no arbitrary URL proxy or credential logging.
