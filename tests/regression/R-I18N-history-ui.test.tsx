@@ -86,9 +86,9 @@ it.each(SUPPORTED_LOCALES)('%s preserves the active era editor buffer/IME/select
   const next = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length]
   await language(next); expect(write).toHaveBeenCalledOnce()
   await input(element, historyEraLabel(next, 'modern'))
-  expect(write.mock.calls.at(-1)).toEqual(['modern'])
+  expect(write.mock.lastCall).toEqual(['modern'])
   const original = ' 作者原始纪年 {era} $& <script> 👩🏽‍🚀　 '
-  await input(element, original); expect(write.mock.calls.at(-1)).toEqual([original])
+  await input(element, original); expect(write.mock.lastCall).toEqual([original])
   await language(locale); expect(element.value).toBe(original); expect(write).toHaveBeenCalledTimes(3)
   await act(async () => element.blur()); expect(element.value).toBe(original)
 })
@@ -118,8 +118,8 @@ it.each(SUPPORTED_LOCALES)('%s translates the chapter empty state and keeps auth
   await act(async () => ui.root.render(<HistoryChapterPicker chapters={chapters} relatedChapterIds={[17]} onChange={change} />))
   const buttons = [...ui.host.querySelectorAll('button')]
   expect(buttons.map(node => node.textContent)).toEqual(chapters.map(row => row.title))
-  await act(async () => buttons[0].click()); expect(change.mock.calls.at(-1)).toEqual([[]])
-  await act(async () => buttons[1].click()); expect(change.mock.calls.at(-1)).toEqual([[17, 29]])
+  await act(async () => buttons[0].click()); expect(change.mock.lastCall).toEqual([[]])
+  await act(async () => buttons[1].click()); expect(change.mock.lastCall).toEqual([[17, 29]])
   await language('zh-CN'); expect([...ui.host.querySelectorAll('button')].map(node => node.textContent)).toEqual(chapters.map(row => row.title))
 })
 

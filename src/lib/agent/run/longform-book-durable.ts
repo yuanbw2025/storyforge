@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { prepareMasterGenerationLocale } from "../../../i18n/master-generation"
 import { prepareLocale } from "../../../i18n"
 import { getLang } from "../../../i18n"
@@ -514,7 +515,7 @@ export async function endLongformBookV1(target: LongformDraftTarget, runId: numb
   return withLongformDraftLockV1(target, async () => {
     const { root, setup } = await readBookRootV1(target, runId)
     if (authority && (await inspectLongformBookV1(target, runId, { root, setup })).revision !== authority.expectedRevision) {
-      throw new Error('全书初稿状态已改变，请刷新。')
+      throw new SfProjectCopyError2("/source_99ef30f88719e91b651a6cca", '全书初稿状态已改变，请刷新。')
     }
     await authority?.assertAuthority()
     if (setup && !setup.local || isImportedDraft(root)) throw new SfProjectCopyError("/source_fe42e0964e0b6a278c5f3b24", '该历史初稿没有本机执行授权。')

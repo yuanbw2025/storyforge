@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { contentRevisionTableSpecsV1 } from '../../authoring/content-revision'
@@ -64,7 +65,7 @@ export async function adoptLongformDraftV1(target: LongformDraftTarget, runId: n
     if (!local || !review?.candidateHash || review.candidateHash !== visibleCandidateHash) {
       throw new SfProjectCopyError("/source_d7f09dab3c901157d8df9c4f", '请重新打开本轮初稿并核对后采纳。')
     }
-    if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('初稿状态已变化，请重新核对。')
+    if (authority && authority.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError2("/source_206ef4f16488b81583bca137", '初稿状态已变化，请重新核对。')
     if (snapshot.projection.state === 'completed') return
     if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_3fcbbd69684ad8ed3d08b565", '初稿当前无法采纳。')
     const content = await readLongformDraftContentV1(snapshot, authorization)

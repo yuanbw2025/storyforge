@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { getLang, type LangCode } from '../../../i18n'
 import { isLangCode } from '../../../i18n/catalog'
 import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
@@ -1054,7 +1055,7 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
   let evidence = await currentEvidence(input.scope, candidate)
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash && intent) {
     if (!evidence.sourceFresh || !evidence.contextFresh || !evidence.promptFresh || !evidence.postMatches) {
-      if (assertCommit) throw new Error('参考派生 Agent 完成回执已过期。')
+      if (assertCommit) throw new SfProjectCopyError2("/source_c016b818c98f0dfbb1d484cb", '参考派生 Agent 完成回执已过期。')
       snapshot = await staleAgentRunVerificationV1({
         scope: input.scope,
         runId: snapshot.run.id,

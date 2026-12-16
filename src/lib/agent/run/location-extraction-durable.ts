@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { getLang, type LangCode } from '../../../i18n'
 import { isLangCode } from '../../../i18n/catalog'
 import { prepareBuiltinPromptLocale } from '../../../i18n/builtin-prompts'
@@ -1068,7 +1069,7 @@ export async function adoptLocationExtractionCandidateV1(input: {
         const applied = await Dexie.Promise.resolve(adopt(request, { transaction }))
         if (!transaction.active || Dexie.currentTransaction !== transaction) throw Error('原生地点采纳事务已失效。')
         if (applied.written.length !== intent!.formalItems.length || applied.unknown.length || applied.typeErrors.length || applied.fkErrors.length || applied.skipped.length) {
-          throw Error('地点采纳未完整通过注册表校验。')
+          throw new SfProjectCopyError2("/source_2e293dc8761c99bb54b83efb", '地点采纳未完整通过注册表校验。')
         }
         await assertCommitAuthority()
         return applied
