@@ -1472,6 +1472,7 @@ const reviewedJsonValueRoles = Object.freeze({
   }
 })
 
+/** @param {unknown} source */
 function jsonValueRolesForSource(source) {
   return typeof source === 'string' ? reviewedJsonValueRoles[createHash('sha256').update(source).digest('hex')] : undefined
 }
@@ -1496,6 +1497,7 @@ const documentedCommandExamples = new Map([
 const hexFingerprint = /^(?=[a-fA-F\d]{7,64}$)(?=.*[a-fA-F])(?=.*\d)[a-fA-F\d]+$/
 const printf = /%(?:\d+\$)?[-#+ 0,(<]*(?:\d+)?(?:\.\d+)?(?:[tT][A-Za-z]|[bBhHsScCdoxXeEfgGaAn%])/g
 
+/** @param {string} source */
 function printfControls(source) {
   return bag([...source.matchAll(printf)].filter(match => {
     // In prose, "12% of", "90%, then" and "16%, 40%" are percentage
@@ -1508,22 +1510,49 @@ function printfControls(source) {
     return !(quantity && (proseWord || nextPercentage))
   }).map(match => match[0]))
 }
+/** @template T @param {T} value @returns {T} */
 const freeze = value => {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.values(value).forEach(freeze); Object.freeze(value) }
   return value
 }
+/** @param {unknown} left @param {unknown} right */
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right)
+/** @param {unknown} key */
 const pointer = key => String(key).replaceAll('~', '~0').replaceAll('/', '~1')
-const bag = values => [...values.reduce((result, value) => result.set(value, (result.get(value) ?? 0) + 1), new Map())].sort(([a], [b]) => a.localeCompare(b))
+/** @param {readonly string[]} values */
+const bag = values => [...values.reduce((result, value) => result.set(value, (result.get(value) ?? 0) + 1), /** @type {Map<string, number>} */ (new Map()))].sort(([a], [b]) => a.localeCompare(b))
 
+/** @typedef {{start: number; end: number}} Span */
+/** @typedef {Span & {text: string}} TextSpan */
+/** @typedef {{code: string; start?: number; end?: number; side?: string; path?: string; control?: string; form?: string}} ControlIssue */
+/** @typedef {Span & {kind: 'string'; value: string}} JsonString */
+/** @typedef {Span & {kind: 'object'; properties: {key: string; keyNode: JsonString; value: JsonNode}[]}} JsonObject */
+/** @typedef {JsonString | JsonObject | (Span & {kind: 'scalar'; value: string}) | (Span & {kind: 'array'; elements: JsonNode[]})} JsonNode */
+/** @typedef {Span & {node: JsonNode; braces: number[]; positions: Span[] | null}} JsonExample */
+/** @typedef {Readonly<Record<string, 'text' | 'machine'>>} JsonValueRoles */
+/** @typedef {{targetLocale?: string; sourceRole?: string}} TranslationOptions */
+/** @typedef {{valid: boolean; errors: ControlIssue[]; reviewRequired: boolean; reviews: ControlIssue[]}} TranslationCheck */
+/** @typedef {[string, number]} ControlCount */
+/** @typedef {[number, number]} TextRange */
+/** @typedef {{immutable?: ControlCount[]; spans?: number; fences?: {marker: string; language: string}[];
+ * instructionExamples?: ControlCount[]; illustration?: ReturnType<typeof mermaidLabelShape>}} CodeControls */
+/** @typedef {{slots: ControlCount[]; escapedBraces: string[]; templates: string[]; json: JsonControl[];
+ * code: CodeControls; printf: ControlCount[]; bare: ControlCount[]; indexedFields: ControlCount[];
+ * links: ControlCount[]; headingAnchors: ControlCount[]; reviewedFrame?: string} & Record<string, unknown>} MessageControls */
+/** @typedef {{controls: MessageControls; errors: ControlIssue[]; reviewRequired: boolean; reviews: ControlIssue[]}} MessageInspection */
+
+/** @param {string} source */
 function indexedFieldPaths(source) {
   return [...source.matchAll(/(?<![\w$])(?:\{p\d+\}|[A-Za-z_$][\w$]*)(?:\.[A-Za-z_$][\w$]*|\[(?:\d+|\{p\d+\})\])+/g)]
     .filter(match => /\[\{p\d+\}\]/.test(match[0]))
     .map(match => ({ start: match.index, end: match.index + match[0].length, text: match[0] }))
 }
 
+/** @param {string} source */
 function sourceLinks(source) {
+  /** @type {TextSpan[]} */
   const links = []
+  /** @param {number} start @param {string} text */
   const add = (start, text) => { if (text) links.push({ start, end: start + text.length, text }) }
   // These bounded Markdown targets contain no whitespace or nested brackets;
   // link labels and optional human titles remain translatable.
@@ -1542,6 +1571,7 @@ function sourceLinks(source) {
   return links
 }
 
+/** @param {string} source */
 function headingAnchors(source) {
   return [...source.matchAll(/^ {0,3}#{1,6}[ \t]+[^\r\n]*?[ \t]+(\{#[^\s{}]+\}|\{\{#[^\s{}]+\}\})[ \t]*$/gm)]
     .map(match => { const start = match.index + match[0].lastIndexOf(match[1]); return { start, end: start + match[1].length, text: match[1] } })
@@ -1549,9 +1579,11 @@ function headingAnchors(source) {
 
 // JSON is parsed as data, never evaluated. Retain numeric spelling, object keys
 // and exact container shape while leaving explicit prose fields translatable.
+/** @param {string} text @param {number} start */
 function jsonNode(text, start) {
   let cursor = start
   const white = () => { while (/\s/.test(text[cursor] ?? '') && cursor < text.length) cursor++ }
+  /** @returns {JsonString} */
   const string = () => {
     const first = cursor++
     while (cursor < text.length) {
@@ -1560,6 +1592,7 @@ function jsonNode(text, start) {
     }
     throw Error('Unclosed JSON string')
   }
+  /** @returns {JsonNode} */
   function read() {
     white(); const first = cursor
     if (text[cursor] === '"') return string()
@@ -1596,7 +1629,9 @@ function jsonNode(text, start) {
   return node
 }
 
+/** @param {string} source @param {ControlIssue[]} reviews */
 function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
+  /** @type {{text: string; positions: Span[] | null}[]} */
   const views = [{ text: source, positions: null }]
   // A source-table string can contain doubled literal braces. Try that form in
   // addition to raw JSON, retaining original UTF-16 offsets for both views.
@@ -1607,7 +1642,9 @@ function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
   }
   if (decoded !== source) views.push({ text: decoded, positions })
   const markdown = [...source.matchAll(/!?\[[^\]\r\n]*\]\(([^\s()]+)(?:[ \t]+(?:"[^"\r\n]*"|'[^'\r\n]*'))?\)/g)].map(match => [match.index, match.index + match[0].length])
-  const found = [], suspects = []
+  /** @type {JsonExample[]} */
+  const found = []
+  const suspects = []
   for (const view of views) for (let start = 0; start < view.text.length; start++) {
     if (!['{', '['].includes(view.text[start])) continue
     // A Markdown-escaped opening bracket is displayed text, not the start
@@ -1626,7 +1663,9 @@ function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
     try {
       const node = jsonNode(view.text, start)
       const rawStart = view.positions?.[start].start ?? start, rawEnd = view.positions?.[node.end - 1].end ?? node.end
+      /** @type {number[]} */
       const braces = []
+      /** @param {JsonNode} item */
       const visit = item => {
         if (item.kind === 'object' || item.kind === 'array') {
           for (const index of [item.start, item.end - 1]) {
@@ -1646,12 +1685,14 @@ function jsonExamples(source, reviews, indexes = indexedFieldPaths(source)) {
   return examples
 }
 
+/** @param {false | string} fixed @param {string} field */
 function jsonFixedScope(fixed, field) {
   // enum/const/required remain immutable even inside an options example.
   if (fixed && fixed !== 'options') return fixed
   return fixedSubtrees.has(field) ? field : fixed
 }
 
+/** @param {string} field @param {false | string} fixed @param {JsonObject | null} parent */
 function optionsReviewReason(field, fixed, parent) {
   if (field !== 'reason' || fixed !== 'options' || parent?.kind !== 'object'
     || !same(parent.properties.map(property => property.key).sort(), ['check', 'passed', 'reason'])) return false
@@ -1664,6 +1705,8 @@ function optionsReviewReason(field, fixed, parent) {
     && fields.passed.kind === 'scalar' && ['true', 'false'].includes(fields.passed.value) && fields.reason.kind === 'string'
 }
 
+/** @param {string} field @param {false | string} fixed @param {JsonObject | null} parent
+ * @param {'text' | 'machine' | undefined} reviewedRole */
 function jsonStringRole(field, fixed, parent, reviewedRole) {
   if (optionsReviewReason(field, fixed, parent)) return 'text'
   if (fixed || field === 'default' && parent?.properties.some(property => property.key === 'enum')) return 'machine'
@@ -1671,16 +1714,24 @@ function jsonStringRole(field, fixed, parent, reviewedRole) {
   // Only their exact source digest and JSON pointer permit translated guidance.
   if (reviewedRole === 'text') return 'text'
   if (machineFields.has(field)) return 'machine'
-  if (reviewedRole === 'text' || reviewedRole === 'machine') return reviewedRole
+  if (reviewedRole === 'machine') return reviewedRole
   return textFields.has(field) ? 'text' : 'review'
 }
 
+/** @typedef {{kind: 'object'; properties: [string, JsonControl][]} | {kind: 'array'; elements: JsonControl[]}
+ * | {kind: 'scalar'; value: string} | {kind: 'string'; role: 'text' | 'machine' | 'review'; value?: string; blank?: boolean}} JsonControl */
+/** @param {JsonNode} node @param {ControlIssue[]} errors @param {ControlIssue[]} reviews
+ * @param {string} [path] @param {string} [field] @param {false | string} [fixed]
+ * @param {JsonObject | null} [parent] @param {JsonValueRoles} [reviewedRoles]
+ * @param {number} [example] @returns {JsonControl} */
 function jsonShape(node, errors, reviews, path = '', field = '', fixed = false, parent = null, reviewedRoles, example = 0) {
   if (node.kind === 'object') {
     const keys = node.properties.map(property => property.key)
     if (new Set(keys).size !== keys.length) errors.push({ code: 'JSON_DUPLICATE_KEY', path })
-    return { kind: 'object', properties: node.properties.map(property => [property.key,
-      jsonShape(property.value, errors, reviews, path + '/' + pointer(property.key), property.key, jsonFixedScope(fixed, property.key), node, reviewedRoles, example)]).sort(([a], [b]) => a.localeCompare(b)) }
+    const properties = node.properties.map((/** @type {JsonObject['properties'][number]} */ property) =>
+      /** @type {[string, JsonControl]} */ ([property.key, jsonShape(property.value, errors, reviews, path + '/' + pointer(property.key), property.key,
+        jsonFixedScope(fixed, property.key), node, reviewedRoles, example)]))
+    return { kind: 'object', properties: properties.sort(([a], [b]) => a.localeCompare(b)) }
   }
   if (node.kind === 'array') return { kind: 'array', elements: node.elements.map((item, index) => jsonShape(item, errors, reviews, path + '/' + index, field, fixed, parent, reviewedRoles, example)) }
   if (node.kind === 'scalar') return { kind: 'scalar', value: node.value }
@@ -1691,10 +1742,12 @@ function jsonShape(node, errors, reviews, path = '', field = '', fixed = false, 
   return { kind: 'string', role: 'review' }
 }
 
+/** @param {string} text */
 function pluginInstructionExample(text) {
   if (!text.startsWith('ctx.ai.propose(')) return null
   const tree = ts.createSourceFile('plugin-example.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
-  if (tree.parseDiagnostics.length || tree.statements.length !== 1 || !ts.isExpressionStatement(tree.statements[0])) return null
+  const diagnostics = 'parseDiagnostics' in tree ? tree.parseDiagnostics : undefined
+  if (!Array.isArray(diagnostics) || diagnostics.length || tree.statements.length !== 1 || !ts.isExpressionStatement(tree.statements[0])) return null
   const call = tree.statements[0].expression
   if (!ts.isCallExpression(call) || call.questionDotToken || call.typeArguments?.length
     || call.expression.getText(tree) !== 'ctx.ai.propose' || call.arguments.length !== 3
@@ -1707,6 +1760,7 @@ function pluginInstructionExample(text) {
     instruction: { role: 'text', blank: !instruction.text.trim() } }
 }
 
+/** @param {string} source @param {ControlIssue[]} reviews @param {JsonExample[]} examples */
 function inlineCode(source, reviews, examples) {
   const immutable = [], fences = [], instructionExamples = []; let spans = 0
   for (let i = 0; i < source.length;) {
@@ -1746,6 +1800,7 @@ function inlineCode(source, reviews, examples) {
     ...(instructionExamples.length ? { instructionExamples: bag(instructionExamples.map(item => JSON.stringify(item))) } : {}) }
 }
 
+/** @param {string} source @param {ControlIssue[]} reviews @param {TextSpan[]} links */
 function bareMachineControls(source, reviews, links) {
   const tokens = []
   const codeRanges = [...source.matchAll(/(`+)[\s\S]*?\1/g)].map(match => [match.index, match.index + match[0].length])
@@ -1774,8 +1829,8 @@ function bareMachineControls(source, reviews, links) {
     else if (match[0] === 'schema/version') tokens.push('field-names:schema/version')
     else if (contractIdentityGroups.has(match[0]) && !/^(?:[/\\]|\.[A-Za-z_$\d])/.test(source.slice(match.index + match[0].length))) tokens.push('contract-identities:' + match[0])
     else if (proseChoiceGroups.has(match[0]) && !/^(?:[/\\]|\.[A-Za-z_$\d])/.test(source.slice(match.index + match[0].length))) continue
-    else if (values.every(value => states.has(value))) values.forEach(value => tokens.push('state-choice:' + value))
-    else if (narrativeChoiceSets.some(choices => values.every(value => choices.has(value)))) values.forEach(value => tokens.push('narrative-choice:' + value))
+    else if (values.every(/** @param {string} value */ value => states.has(value))) values.forEach(/** @param {string} value */ value => tokens.push('state-choice:' + value))
+    else if (narrativeChoiceSets.some(choices => values.every(/** @param {string} value */ value => choices.has(value)))) values.forEach(/** @param {string} value */ value => tokens.push('narrative-choice:' + value))
     else if (!codeRanges.some(([start, end]) => match.index >= start && match.index + match[0].length <= end)
       && !links.some(link => match.index >= link.start && match.index + match[0].length <= link.end)
       && !/[./\\]/.test(source[match.index + match[0].length] ?? '')) reviews.push({ code: 'BARE_CHOICE_REQUIRES_REVIEW', start: match.index })
@@ -1792,15 +1847,20 @@ const reviewedIndexedDisplaySources = new Set([
   "3e5668762609254b9f3ff42a7805e902cc3b2c2ccd70253ceb56ee2bc1018915",
   "a6072df97773a5b68c6ed8521a70c9de3b7be5e97bab3324b297a882e564317a"
 ])
+/** @param {unknown} value */
 const indexedDisplayTokens = value => typeof value === 'string' ? value.match(/\[\{p\d+\}\]/g) ?? [] : []
+/** @param {string} value */
 const indexedDisplayView = value => value.replace(/\[(\{p\d+\})\]/g, '$1')
+/** @param {unknown} source @returns {source is string} */
 function isReviewedIndexedDisplay(source) {
   return typeof source === 'string' && reviewedIndexedDisplaySources.has(createHash('sha256').update(source).digest('hex'))
 }
+/** @param {string} source */
 function inspectIndexedDisplay(source) {
   const inspected = inspectMessage(indexedDisplayView(source))
   return freeze({ ...inspected, controls: { ...inspected.controls, indexedFields: bag(indexedDisplayTokens(source)) } })
 }
+/** @param {string} source @param {unknown} translated @param {TranslationOptions | null} options @returns {TranslationCheck} */
 function validateIndexedDisplay(source, translated, options) {
   if (typeof translated !== 'string') return freeze({ valid: false, errors: [{ code: 'MESSAGE_UNSUPPORTED_SOURCE_TYPE' }], reviewRequired: false, reviews: [] })
   const result = validateSourceTranslation(indexedDisplayView(source), indexedDisplayView(translated), options)
@@ -1827,41 +1887,52 @@ const reviewedProseNotations = new Map([
   ["7f83609fa696564b9ccbb34b8dec5ea756b17fda3d2c241a4894cec61bd44220", "display-brackets"],
   ["6556d959626c6cbb20c8a895fd5542874eb9739626ae386b1148a5d2d1d05263", "display-brackets"],
 ])
+/** @param {unknown} source */
 function proseNotationMode(source) {
   return typeof source === 'string' ? reviewedProseNotations.get(createHash('sha256').update(source).digest('hex')) : undefined
 }
-function proseNotationView(text, mode) {
-  if (typeof text !== 'string') return null
-  const tokens = [], humanQueries = []
+/** @param {unknown} value @param {string} mode */
+function proseNotationView(value, mode) {
+  if (typeof value !== 'string') return null
+  let text = value
+  /** @type {string[]} */
+  const tokens = []
+  /** @type {string[]} */
+  const humanQueries = []
+  /** @param {RegExp} pattern @param {(match: string) => string} signature @param {(match: string) => string} view */
   const transform = (pattern, signature, view) => text.replace(pattern, match => { tokens.push(signature(match)); return view(match) })
   if (mode === 'reviewed-explanatory-prose') {
     // These four exact README paragraphs describe storage and security in
     // prose. Slash compounds are words; quoted paths and platform identifiers
     // keep their exact byte identity and multiplicity.
     tokens.push('reviewed-explanatory-prose')
-    text = transform(/`([^`\r\n]+)`/g, value => 'inline:' + value, () => 'identity')
+    text = transform(/`([^`\r\n]+)`/g, /** @param {string} value */ value => 'inline:' + value, () => 'identity')
     for (const value of ['StoryForge', 'CORS', 'JSON', 'POSIX', 'Host', 'Android', 'Playwright', 'macOS', 'Windows', 'LocalAppData', 'Application Support', 'Linux']) {
-      text = transform(new RegExp('(?<![A-Za-z0-9_])' + illustrativeEscape(value) + '(?![A-Za-z0-9_])', 'g'), token => 'identity:' + token, () => 'identity')
+      text = transform(new RegExp('(?<![A-Za-z0-9_])' + illustrativeEscape(value) + '(?![A-Za-z0-9_])', 'g'), /** @param {string} token */ token => 'identity:' + token, () => 'identity')
     }
     text = text.replace(/(?<![\p{Letter}\p{Number}_./\\-])[\p{Letter}][\p{Letter}\p{Number}-]*(?:\/[\p{Letter}][\p{Letter}\p{Number}-]*)+(?![\p{Letter}\p{Number}_./\\-])/gu, 'term')
   }
   else if (mode === 'literal-backticks') text = transform(/\x60\x60/g, value => value, () => ' ')
   else if (mode === 'literal-json-delimiters') text = transform(/\x60\x60\x60json|\{\{|\[/g, value => value, () => ' ')
   else if (mode === 'display-brackets') text = transform(/\[[^[\]\r\n]*\{p\d+\}[^[\]\r\n]*\]/g,
+    /** @param {string} value */
     value => '[' + (value.match(/\{p\d+\}/g) ?? []).join(',') + ']', value => value.slice(1, -1))
-  else if (mode === 'source-interval') text = transform(/\[\{p\d+\},\{p\d+\}\)/g, value => value, value => '(' + value.slice(1))
+  else if (mode === 'source-interval') text = transform(/\[\{p\d+\},\{p\d+\}\)/g, value => value, /** @param {string} value */ value => '(' + value.slice(1))
   else if (mode === 'documented-checker-paths') text = transform(/website-docs\/\.vitepress\/check-(?:content|i18n|links|preview|feedback)\.mjs/g, value => value, () => 'checker')
   else if (mode === 'documented-source-filename') text = transform(/(?<![\p{Letter}\p{Number}_./\\-])故事熔炉bug收集表\.dbt(?![\p{Letter}\p{Number}_./\\-])/gu, value => value, () => 'source-file.dbt')
-  else if (mode === 'documented-search-query') text = text.replace(/\/api\/feedback\?search=([^&\s\x60]+)&page=1/g, (match, query) => { tokens.push('/api/feedback?search={example}&page=1'); humanQueries.push(query); return '/api/feedback?search=EXAMPLE&page=1' })
+  else if (mode === 'documented-search-query') text = text.replace(/\/api\/feedback\?search=([^&\s\x60]+)&page=1/g, (_match, query) => { tokens.push('/api/feedback?search={example}&page=1'); humanQueries.push(query); return '/api/feedback?search=EXAMPLE&page=1' })
   else if (mode === 'optional-cli-flag') text = transform(/\[--output report\.json\]/g, value => value, value => value.slice(1, -1))
   else return null
   if (mode === 'documented-search-query') for (const match of text.matchAll(/`([^`]+)`/g)) tokens.push('inline:' + match[1])
   return tokens.length ? { text, tokens: bag(tokens), humanQueries } : null
 }
+/** @param {unknown} source @param {string} mode */
 function inspectReviewedProseNotation(source, mode) {
   const view = proseNotationView(source, mode)
   return inspectMessage(view?.text ?? source)
 }
+/** @param {unknown} source @param {unknown} translated @param {TranslationOptions | null} options
+ * @param {string} mode @returns {TranslationCheck} */
 function validateReviewedProseNotation(source, translated, options, mode) {
   const before = proseNotationView(source, mode), after = proseNotationView(translated, mode)
   if (!before || !after || !same(before.tokens, after.tokens)) return freeze({ valid: false, errors: [{ code: 'MESSAGE_PROSE_NOTATION_CHANGED' }], reviewRequired: false, reviews: [] })
@@ -1941,6 +2012,7 @@ const reviewedIllustrativeObjectSources = new Set([
   "4fce1b3ef7725fa6a2455a7a6e2bc51ee17f70b276532755c8756fb389fc249f",
   "e31aab37c04b2d9d2a5f8ac8e9afc1b9c9969cf9c3d3174a07cd17ff3696743b",
 ])
+/** @param {unknown} source @returns {source is string} */
 function isReviewedIllustrativeObject(source) {
   return typeof source === 'string' && reviewedIllustrativeObjectSources.has(createHash('sha256').update(source).digest('hex'))
 }
@@ -1948,6 +2020,7 @@ const reviewedFencedIllustrations = new Set([
   "84920723862480a73a9fbb66160713749f8b8d296dcb040e76bb5544c3d34387",
   "17879369d386666ed8c933a247a3232341fa53a82fb8f6c171c90d0fb8239ba2",
 ])
+/** @param {string} text */
 function illustrativeObjectRanges(text) {
   const ranges = []
   for (let i = 0; i < text.length;) {
@@ -1978,10 +2051,14 @@ function illustrativeObjectRanges(text) {
   }
   return ranges.length ? ranges : null
 }
+/** @param {string} text */
 const illustrativeEscape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** @param {string} text */
 function illustrativeObjectPattern(text) {
   let pattern = '', i = 0
+  /** @type {{body: string; quoted: string}[]} */
   const holes = []
+  /** @param {string} body */
   const human = (body, quoted = '', comment = false) => {
     holes.push({ body, quoted })
     pattern += quoted ? '((?:\\\\[\\s\\S]|[^' + illustrativeEscape(quoted) + '\\\\\\r\\n])*)' : comment ? '([^\\r\\n]+?)' : '([^{}\\[\\],:|;\\r\\n]+?)'
@@ -2012,25 +2089,31 @@ function illustrativeObjectPattern(text) {
   }
   return { pattern: new RegExp('^' + pattern + '$', 'u'), holes }
 }
+/** @param {string} source @param {string} translated */
 function illustrativeHumanControls(source, translated) {
   const before = inspectMessage(source), after = inspectMessage(translated)
   if (before.errors.length || after.errors.length || before.reviewRequired || after.reviewRequired) return false
   return same(bag(source.match(/\d+(?:[.,]\d+)*/g) ?? []), bag(translated.match(/\d+(?:[.,]\d+)*/g) ?? []))
     && ['slots', 'escapedBraces', 'templates', 'printf', 'bare', 'links'].every(field => same(before.controls[field], after.controls[field]))
 }
+/** @param {string} source @param {string} translated */
 function illustrativeObjectViews(source, translated) {
   const before = illustrativeObjectRanges(source), after = illustrativeObjectRanges(translated)
   if (!before || !after || before.length !== after.length) return null
   for (let i = 0; i < before.length; i++) {
-    const shape = illustrativeObjectPattern(before[i].text), match = shape?.pattern.exec(after[i].text)
+    const shape = illustrativeObjectPattern(before[i].text)
+    if (!shape) return null
+    const match = shape.pattern.exec(after[i].text)
     if (!match || match.length !== shape.holes.length + 1) return null
     for (let j = 0; j < shape.holes.length; j++) if (!illustrativeHumanControls(shape.holes[j].body, match[j + 1])) return null
   }
-  const view = (text, ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + '( )' + text.slice(ranges[i].end); return text }
+  /** @param {string} text */
+  const view = (text, /** @type {Span[]} */ ranges) => { for (let i = ranges.length - 1; i >= 0; i--) text = text.slice(0, ranges[i].start) + '( )' + text.slice(ranges[i].end); return text }
   const views = { source: view(source, before), translated: view(translated, after) }
   // These two complete prompts contain both a JSON example and literal fence
   // instructions. Keep every marker, including the literal ones, in order.
   if (reviewedFencedIllustrations.has(createHash('sha256').update(source).digest('hex'))) {
+    /** @param {string} value */
     const markers = value => value.match(/`{3}(?:json)?/g) ?? []
     if (!same(markers(source), markers(translated))) return null
     views.source = views.source.replace(/`{3}(?:json)?/g, ' ')
@@ -2038,11 +2121,13 @@ function illustrativeObjectViews(source, translated) {
   }
   return views
 }
+/** @param {string} source */
 function inspectReviewedIllustrativeObject(source) {
   const views = illustrativeObjectViews(source, source)
   if (!views) return inspectMessage(source)
   return inspectMessage(views.source)
 }
+/** @param {string} source @param {unknown} translated @param {TranslationOptions | null} options @returns {TranslationCheck} */
 function validateReviewedIllustrativeObject(source, translated, options) {
   if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(key => key !== 'targetLocale')) return freeze({ valid: false, errors: [{ code: 'MESSAGE_TRANSLATION_OPTIONS_INVALID' }], reviewRequired: false, reviews: [] })
   if (typeof translated !== 'string') return freeze({ valid: false, errors: [{ code: 'MESSAGE_UNSUPPORTED_SOURCE_TYPE' }], reviewRequired: false, reviews: [] })
@@ -2065,9 +2150,11 @@ const reviewedMermaidSources = new Set([
   "46260b1169d72a1d14835ce0d860f421ee12559e34b1e89b6aecc170c2f1d1a1",
   "f61865291e1eaba3913f2877d9e8a6be63b736751d4653bd66b46611c303b047"
 ])
+/** @param {unknown} source @returns {source is string} */
 function isReviewedMermaid(source) {
   return typeof source === 'string' && reviewedMermaidSources.has(createHash('sha256').update(source).digest('hex'))
 }
+/** @param {string} source */
 function mermaidLabelShape(source) {
   if (!/^\x60{3}mermaid\r?\n[\s\S]*\r?\n\x60{3}$/.test(source)) return null
   const labels = [], ranges = []
@@ -2086,8 +2173,14 @@ function mermaidLabelShape(source) {
   for (let i = ranges.length - 1; i >= 0; i--) skeleton = skeleton.slice(0, ranges[i][0]) + 'I18N_LABEL_' + i + skeleton.slice(ranges[i][1])
   return { skeleton, labels }
 }
+/** @param {string} source @returns {MessageInspection} */
 function inspectReviewedMermaid(source) {
-  const shape = mermaidLabelShape(source), errors = [], reviews = []
+  const shape = mermaidLabelShape(source)
+  /** @type {ControlIssue[]} */
+  const errors = []
+  /** @type {ControlIssue[]} */
+  const reviews = []
+  /** @type {string[]} */
   let slots = []
   try { slots = messageParameters(source) } catch { errors.push({ code: 'MESSAGE_INVALID_BRACE' }) }
   if (!shape) errors.push({ code: 'MESSAGE_DIAGRAM_SYNTAX_INVALID' })
@@ -2100,9 +2193,11 @@ function inspectReviewedMermaid(source) {
     links: bag(links.map(link => link.text)), headingAnchors: [] }
   return freeze({ controls, errors, reviewRequired: reviews.length > 0, reviews })
 }
+/** @param {string} source @param {unknown} translated @param {TranslationOptions | null} options @returns {TranslationCheck} */
 function validateReviewedMermaid(source, translated, options) {
   if (typeof translated !== 'string' || !translated.trim()) return freeze({ valid: false, errors: [{ code: 'MESSAGE_EMPTY' }], reviewRequired: false, reviews: [] })
   const expected = inspectReviewedMermaid(source), actual = inspectReviewedMermaid(translated)
+  /** @type {ControlIssue[]} */
   const errors = [...expected.errors.map(e => ({ ...e, side: 'source' })), ...actual.errors.map(e => ({ ...e, side: 'translation' }))]
   const reviews = [...expected.reviews, ...actual.reviews]
   if (!same(expected.controls.code, actual.controls.code)) errors.push({ code: 'MESSAGE_CODE_CONTROLS_CHANGED', control: 'code' })
@@ -2120,7 +2215,7 @@ function validateReviewedMermaid(source, translated, options) {
 /** The selector's registered example is deliberately JSON-like: index is a
  * human description, not a literal value. Its actual parser in
  * action-choice-continuation.ts fixes zero-based order, the four dispositions
- * and a 160-character reason. Only those two descriptions may be translated. */
+ * and a 160-character reason. Only those two descriptions may be translated. @param {string} template @param {string} prefix */
 function possibilityCheckExampleTemplate(template, prefix) {
   if (!/\bpossibilityChecks\b/.test(prefix)) return undefined
   const body = template.replace(/^\{+|\}+$/g, '').trim()
@@ -2132,9 +2227,14 @@ function possibilityCheckExampleTemplate(template, prefix) {
     disposition: match[2], reason: 'display-description:160'})
 }
 
+/** @param {unknown} source @param {JsonValueRoles} [reviewedJsonRoles] @returns {MessageInspection} */
 function inspectMessage(source, reviewedJsonRoles) {
+  /** @type {MessageControls} */
   const controls = { slots: [], escapedBraces: [], templates: [], json: [], code: {}, printf: [], bare: [], indexedFields: [], links: [], headingAnchors: [] }
-  const errors = [], reviews = []
+  /** @type {ControlIssue[]} */
+  const errors = []
+  /** @type {ControlIssue[]} */
+  const reviews = []
   if (typeof source !== 'string' || !source.trim()) {
     errors.push({ code: typeof source === 'string' ? 'MESSAGE_EMPTY' : 'MESSAGE_UNSUPPORTED_SOURCE_TYPE' })
     return freeze({ controls, errors, reviewRequired: true, reviews })
@@ -2195,8 +2295,9 @@ function inspectMessage(source, reviewedJsonRoles) {
   return freeze({ controls, errors, reviewRequired: reviews.length > 0, reviews })
 }
 
+/** @param {unknown} source @returns {MessageInspection} */
 export function inspectSourceMessage(source) {
-  if (reviewedSourceFrameMode(source)) {
+  if (typeof source === 'string' && reviewedSourceFrameMode(source)) {
     const frame = reviewedSourceFrame(source)
     if (frame) {
       const inspected = inspectMessage('Reviewed source frame')
@@ -2213,14 +2314,21 @@ export function inspectSourceMessage(source) {
 
 // Only project translation results reach this check. Exempt exact, source-bound
 // machine occurrences, never all matching source characters or all JSON text.
+/** @param {string} source @param {string} translated @param {MessageInspection} expected @param {MessageInspection} actual
+ * @param {ControlIssue[]} errors @param {ControlIssue[]} reviews @param {TextRange[]} [reviewedIdentityRanges] */
 function inspectTargetHan(source, translated, expected, actual, errors, reviews, reviewedIdentityRanges = []) {
   const sourceExamples = jsonExamples(source, []), targetExamples = jsonExamples(translated, [])
   const reviewedJsonRoles = jsonValueRolesForSource(source)
-  const allowed = [...reviewedIdentityRanges], ambiguous = []
+  const allowed = [...reviewedIdentityRanges]
+  /** @type {TextRange[]} */
+  const ambiguous = []
+  /** @param {JsonExample} example @param {JsonNode} node */
   const permit = (example, node) => allowed.push([example.positions?.[node.start].start ?? node.start,
     example.positions?.[node.end - 1].end ?? node.end])
   for (const [index, example] of targetExamples.entries()) {
     if (!sourceExamples[index] || !same(expected.controls.json[index], actual.controls.json[index])) continue
+    /** @param {JsonNode} before @param {JsonNode} after @param {string} [field]
+     * @param {false | string} [fixed] @param {JsonObject | null} [parent] */
     function visit(before, after, field = '', fixed = false, parent = null, path = '') {
       if (before.kind === 'object' && after.kind === 'object') {
         for (const property of after.properties) {
@@ -2267,24 +2375,29 @@ function inspectTargetHan(source, translated, expected, actual, errors, reviews,
   }
 }
 
+/** @param {unknown} source @param {unknown} translated @param {string} role */
 function reviewedExampleViews(source, translated, role) {
   if (typeof source !== 'string' || typeof translated !== 'string') return null
+  /** @param {string} value */
   const spans = value => [...value.matchAll(/(?<!`)(`{1,2})([^`\r\n]+)\1(?!`)/g)]
+  /** @param {string} value @param {RegExpExecArray} span */
   const normalize = (value, span) => value.slice(0, span.index) + span[1] + 'REVIEWED_EXAMPLE' + span[1] + value.slice(span.index + span[0].length)
   if (role === 'example-project-directory') {
+    /** @param {string} value */
     const parse = value => value.match(/^([A-Za-z]:)(\\{1,2})StoryForge\2([^\\/\r\n`]+)\2$/u)
     const before = spans(source).filter(span => parse(span[2])), after = spans(translated).filter(span => parse(span[2]))
     if (before.length !== 1 || after.length !== 1) return null
     const a = parse(before[0][2]), b = parse(after[0][2])
-    if (a[1] !== b[1] || a[2] !== b[2] || before[0][1] !== after[0][1]
+    if (!a || !b || a[1] !== b[1] || a[2] !== b[2] || before[0][1] !== after[0][1]
       || !/\p{Script=Han}/u.test(a[3]) || /\p{Script=Han}/u.test(b[3])
       || !/^[\p{Letter}\p{Number}][\p{Letter}\p{Mark}\p{Number} _'’-]*[\p{Letter}\p{Number}]$/u.test(b[3])) return null
     return { source: normalize(source, before[0]), translated: normalize(translated, after[0]) }
   }
   if (role === 'engineering-baseline-command-example') {
+    /** @param {string} value */
     const parse = value => {
       const match = value.match(/^npm run check:engineering -- --capture-baseline (\/[\p{Letter}\p{Mark}\p{Number}_./-]+\.json) --report (\/[\p{Letter}\p{Mark}\p{Number}_./-]+\.json)$/u)
-      return match && match.slice(1).every(path => path.split('/').slice(1).every(part => part && part !== '.' && part !== '..')) ? match : null
+      return match && match.slice(1).every(/** @param {string} path */ path => path.split('/').slice(1).every(/** @param {string} part */ part => part && part !== '.' && part !== '..')) ? match : null
     }
     const before = spans(source).filter(span => parse(span[2])), after = spans(translated).filter(span => parse(span[2]))
     if (before.length !== 1 || after.length !== 1 || before[0][1] !== after[0][1]
@@ -2292,8 +2405,10 @@ function reviewedExampleViews(source, translated, role) {
     return { source: normalize(source, before[0]), translated: normalize(translated, after[0]) }
   }
   if (role === 'preview-document-description') {
+    /** @param {string} value */
     const parse = value => value.match(/^([\p{Letter}\p{Mark}\p{Number} _'’-]+)\.([A-Za-z0-9]{1,12}) · (\d[\d,. \u00a0\u202f]*) ([\p{Letter}\p{Mark} ]+)$/u)
     const a = parse(source), b = parse(translated)
+    /** @param {string} value */
     const digits = value => value.replace(/[,. \u00a0\u202f]/g, '')
     if (!a || !b || a[2] !== b[2] || digits(a[3]) !== digits(b[3])
       || !/\p{Script=Han}/u.test(a[1]) || /\p{Script=Han}/u.test(b[1])) return null
@@ -2306,8 +2421,10 @@ function reviewedExampleViews(source, translated, role) {
 // narrative-annotation-durable.ts uses these two illustrative reference shapes.
 // Their human placeholders are examples, while every key, null and root marker
 // is protocol syntax. This role is explicit; ordinary templates stay exact.
+/** @param {unknown} source @param {unknown} translated @param {string | undefined} targetLocale */
 function reviewedTypedReferenceExampleViews(source, translated, targetLocale) {
   if (typeof source !== 'string' || typeof translated !== 'string') return null
+  /** @param {string} value */
   const parse = value => {
     const uid = [...value.matchAll(/\{\{characterId:null,sourceUid:"([^"\\{}\r\n]{1,100})"\}\}/g)]
     const reference = [...value.matchAll(/\{\{kind,source:([\p{Letter}\p{Mark} '\u2019-]{1,100}),subKey:"root"\}\}/gu)]
@@ -2317,15 +2434,19 @@ function reviewedTypedReferenceExampleViews(source, translated, targetLocale) {
   if (!before || !after || before.uid[1] !== '所选角色UID' || before.reference[1] !== '分类型引用'
     || !after.uid[1].trim() || !after.reference[1].trim()
     || targetLocale !== 'zh-CN' && /\p{Script=Han}/u.test(after.uid[1] + after.reference[1])) return null
+  /** @param {string} value @param {NonNullable<ReturnType<typeof parse>>} spans */
   const normalize = (value, spans) => value.replace(spans.uid[0], '{{REFERENCE_UID_EXAMPLE}}')
     .replace(spans.reference[0], '{{TYPED_REFERENCE_EXAMPLE}}')
   return { source: normalize(source, before), translated: normalize(translated, after) }
 }
 
+/** @param {unknown} source @param {unknown} translated */
 function reviewedServiceIdentityRanges(source, translated) {
   if (typeof source !== 'string' || typeof translated !== 'string') return null
   const pairs = [['“', '”'], ['"', '"'], ['«', '»'], ['„', '“'], ['‘', '’'], ["'", "'"]]
+  /** @param {string} value @param {string} token */
   const quoted = (value, token) => {
+    /** @type {Map<number, TextRange>} */
     const ranges = new Map()
     for (const [open, close] of pairs) {
       // Both delimiters and tokens are closed literals from the historical
@@ -2350,8 +2471,9 @@ function reviewedServiceIdentityRanges(source, translated) {
 /** A result can pass only when exact known controls agree and neither side has
  * unresolved syntax/ownership. Optional targetLocale additionally rejects Han
  * leakage in project translations; this does not detect or constrain author input.
- */
+ * @param {string} source @param {unknown} translated @param {TranslationOptions | null} options @returns {TranslationCheck} */
 function validateReviewedSourceFrame(source, translated, options) {
+  /** @param {string} code */
   const fail = code => freeze({ valid: false, errors: [{ code }], reviewRequired: false, reviews: [] })
   const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
   if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(key => key !== 'targetLocale')) return fail('MESSAGE_TRANSLATION_OPTIONS_INVALID')
@@ -2388,8 +2510,10 @@ function validateReviewedSourceFrame(source, translated, options) {
   return freeze({ valid: true, errors: [], reviewRequired: false, reviews: [] })
 }
 
+/** @param {unknown} source @param {unknown} translated @param {TranslationOptions | null} [options]
+ * @returns {TranslationCheck} */
 export function validateSourceTranslation(source, translated, options = {}) {
-  if (reviewedSourceFrameMode(source)) return validateReviewedSourceFrame(source, translated, options)
+  if (typeof source === 'string' && reviewedSourceFrameMode(source)) return validateReviewedSourceFrame(source, translated, options)
   const notation = proseNotationMode(source)
   if (notation) return validateReviewedProseNotation(source, translated, options, notation)
   if (isReviewedIllustrativeObject(source)) return validateReviewedIllustrativeObject(source, translated, options)
@@ -2403,6 +2527,7 @@ export function validateSourceTranslation(source, translated, options = {}) {
   const reviewedJsonRoles = jsonValueRolesForSource(source)
   const expected = inspectMessage(source, reviewedJsonRoles), actual = inspectMessage(translated, reviewedJsonRoles)
   const actualReviews = actual.reviews.filter(issue => issue.code !== 'PROJECT_LANGUAGE_ASSUMPTION_REQUIRES_REVIEW')
+  /** @type {ControlIssue[]} */
   const errors = [...expected.errors.map(issue => ({ ...issue, side: 'source' })), ...actual.errors.map(issue => ({ ...issue, side: 'translation' }))]
   const reviews = [...expected.reviews.map(issue => ({ ...issue, side: 'source' })), ...actualReviews.map(issue => ({ ...issue, side: 'translation' }))]
   // Fields' compact display data carries a literal widget type in its last
@@ -2412,7 +2537,9 @@ export function validateSourceTranslation(source, translated, options = {}) {
     if (before.length === 3 && ['area', 'select', 'text'].includes(before[2])
       && (after.length !== 3 || after[2] !== before[2])) errors.push({ code: 'MESSAGE_COMPACT_FIELD_CONTROLS_CHANGED' })
   }
-  let filename = false, exampleViews, reviewedIdentityRanges = []
+  let filename = false, exampleViews
+  /** @type {TextRange[]} */
+  let reviewedIdentityRanges = []
   if (options?.sourceRole !== undefined) {
     if (options.sourceRole === 'documented-service-identities') {
       const ranges = reviewedServiceIdentityRanges(source, translated)
@@ -2422,6 +2549,7 @@ export function validateSourceTranslation(source, translated, options = {}) {
       exampleViews = reviewedExampleViews(source, translated, options.sourceRole)
       if (!exampleViews) errors.push({ code: 'MESSAGE_REVIEWED_EXAMPLE_CHANGED' })
     } else if (['download-filename', 'preview-filename', 'import-filename'].includes(options.sourceRole)) {
+      /** @param {unknown} value */
       const flat = value => typeof value === 'string' && !/[\p{Cc}<>:"/\\|?*]/u.test(value)
         && /[\p{Letter}\p{Number}]/u.test(value.replace(/\.[A-Za-z0-9]{1,12}$/, ''))
         && value.match(/\.([A-Za-z0-9]{1,12})$/)?.[1]

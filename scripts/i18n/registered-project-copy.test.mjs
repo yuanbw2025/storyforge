@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { registeredProjectCopies, registeredCopyForOccurrence } from './registered-project-copy.mjs'
+import { projectResourceRows, registeredProjectCopies, registeredCopyForOccurrence, translatableSourceOccurrences } from './registered-project-copy.mjs'
+import { bindProjectJsx } from './bind-project-jsx.mjs'
 import { collectRepositorySource } from './collect-source-text.mjs'
 import { projectSourceResources } from './project-source-projection.mjs'
 import { createProjectCopyService } from '../../src/i18n/project-copy-core.mjs'
@@ -8,6 +9,26 @@ import { findHan } from './inventory.mjs'
 
 const row = ['core', '/common.save', '保存', 'Save', 'Enregistrer', 'Speichern', 'Salva', 'Guardar']
 const table = rows => ({ version: 1, columns: ['catalog', 'key', 'zh-CN', 'en', 'fr', 'de', 'it', 'es'], rows })
+
+test('a binding run can use a complete alias while missing and partial translations remain in the source', () => {
+  const path = 'src/pages/Test.tsx'
+  const code = 'export function Panel(){return <><button>保存</button><p>尚未翻译</p><p>部分翻译</p></>}'
+  /** @param {{version: number; columns: string[]; rows: unknown[][]}} master */
+  const collect = master => collectRepositorySource({ table: master, includeEnglish: true,
+    files: [{ path, area: 'application', status: 'text-scanned', han: findHan(code) }], readFile: () => code })
+  const initial = table([row])
+  const partial = collect(initial).rows.find(line => line[2] === '部分翻译')
+  assert.ok(partial)
+  const master = table([row, [partial[0], partial[1], partial[2], 'Partial translation', null, null, null, null]])
+  const resources = new Map(projectResourceRows(master).map(item => [item.key, item]))
+  /** @type {Parameters<typeof translatableSourceOccurrences>[0]} */
+  const occurrences = collect(master).indexed[0].occurrences
+  const candidates = translatableSourceOccurrences(occurrences, resources)
+  const result = bindProjectJsx(path, code, candidates)
+  assert.equal(result.bindings.length, 1)
+  assert.equal(result.bindings[0].key, registeredProjectCopies(master)[0].key)
+  assert.match(result.source, /<p>尚未翻译<\/p><p>部分翻译<\/p>/)
+})
 
 test('registered copies use the same master row through projection, collection and the real shared reader', async () => {
   const master = table([row]), alias = registeredProjectCopies(master)[0]

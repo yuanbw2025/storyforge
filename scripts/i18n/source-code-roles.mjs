@@ -11,12 +11,35 @@ const events = new Set(['addEventListener', 'removeEventListener', 'on', 'once',
   'addListener', 'removeListener', 'removeAllListeners', 'emit'])
 const globalEvents = new Set(['addEventListener', 'removeEventListener'])
 const matchingMethods = new Set(['indexOf', 'lastIndexOf', 'includes', 'startsWith', 'endsWith', 'match', 'matchAll', 'search', 'split', 'replace', 'replaceAll'])
+const classAttributes = new Set(['className', 'class'])
 
 /** @param {ts.Node | undefined} node */
 function unwrapped(node) {
   while (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node)
     || ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node))) node = node.expression
   return node
+}
+
+/** Follow only expression positions that can pass the source value through.
+ * @param {ts.Node} value */
+function enclosingStringExpression(value) {
+  for (;;) {
+    const parent = value.parent
+    if (parent && unwrapped(parent) === value) value = parent
+    else if (parent && ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.PlusToken
+      && (parent.left === value || parent.right === value)) value = parent
+    else if (parent && ts.isTemplateSpan(parent) && parent.expression === value) value = parent.parent
+    else if (parent && ts.isConditionalExpression(parent) && (parent.whenTrue === value || parent.whenFalse === value)) value = parent
+    else return value
+  }
+}
+
+/** @param {ts.Node} reference */
+function isJsxClassOperand(reference) {
+  const expression = enclosingStringExpression(reference)
+  const container = expression.parent
+  return container && ts.isJsxExpression(container) && container.expression === expression
+    && ts.isJsxAttribute(container.parent) && classAttributes.has(container.parent.name.getText())
 }
 
 /** @param {ts.Node} declaration */
@@ -69,7 +92,10 @@ function validArgument(call, argumentIndex) {
  */
 export function createSourceCodeRoles(tree) {
   const candidates = new Set()
+  /** @type {Set<string>} */
   const regexOperands = new Set()
+  /** @type {Set<string>} */
+  const classOperands = new Set()
   const fieldReaderExports = new Map([
     ['textOpenWorldPlayerIssueFieldCopyV1', { index: 1, fields: ['title', 'message', 'guidance'] }],
     ['textOpenWorldPlayerIssueFieldTextV1', { index: 2, fields: ['title', 'message', 'guidance'] }],
@@ -90,15 +116,21 @@ export function createSourceCodeRoles(tree) {
       if (spec && !element.isTypeOnly) fieldReaderImports.set(element.name.text, { ...spec, declaration: element })
     }
   }
+  /** @param {ts.Node} node @param {Set<string>} names */
+  function collectNames(node, names) {
+    if (ts.isIdentifier(node)) names.add(node.text)
+    ts.forEachChild(node, child => collectNames(child, names))
+  }
+
   /** @param {ts.Node} node */
   function findCandidates(node) {
     if ((ts.isCallExpression(node) || ts.isNewExpression(node)) && ts.isIdentifier(node.expression)
       && node.expression.text === 'RegExp' && node.arguments?.[0]) {
-      const names = value => {
-        if (ts.isIdentifier(value)) regexOperands.add(value.text)
-        ts.forEachChild(value, names)
-      }
-      names(node.arguments[0])
+      collectNames(node.arguments[0], regexOperands)
+    }
+    if (ts.isJsxAttribute(node) && classAttributes.has(node.name.getText(tree))
+      && node.initializer && ts.isJsxExpression(node.initializer) && node.initializer.expression) {
+      collectNames(node.initializer.expression, classOperands)
     }
     const fn = callable(node)
     if (fn && (fn.parameters.some(parameter => !parameter.dotDotDotToken && ts.isIdentifier(parameter.name) && parameter.name.text === 'code')
@@ -165,15 +197,7 @@ export function createSourceCodeRoles(tree) {
    * deliberately excluded. @param {ts.Node} value */
   function regexOperand(value) {
     const { checker } = bind()
-    for (;;) {
-      const parent = value.parent
-      if (parent && unwrapped(parent) === value) value = parent
-      else if (parent && ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.PlusToken
-        && (parent.left === value || parent.right === value)) value = parent
-      else if (parent && ts.isTemplateSpan(parent) && parent.expression === value) value = parent.parent
-      else if (parent && ts.isConditionalExpression(parent) && (parent.whenTrue === value || parent.whenFalse === value)) value = parent
-      else break
-    }
+    value = enclosingStringExpression(value)
     const call = value.parent
     if (!call || !(ts.isCallExpression(call) || ts.isNewExpression(call)) || !validArgument(call, 0)
       || call.arguments?.[0] !== value) return false
@@ -182,6 +206,36 @@ export function createSourceCodeRoles(tree) {
   }
 
   const matchingParameters = new Map(), matchingInitializers = new Map()
+  /** A non-exported constant used only as a class attribute has the same role
+   * as a class literal written inline. Every reference must be accounted for.
+   * @param {ts.VariableDeclaration} declaration
+   * @param {ts.Identifier} name */
+  function classInitializer(declaration, name) {
+    const statement = declaration.parent.parent
+    if (!ts.isVariableStatement(statement) || statement.modifiers?.some(item => item.kind === ts.SyntaxKind.ExportKeyword)
+      || ts.isSourceFile(statement.parent) && !ts.isExternalModule(tree)) return false
+    const { checker, mutated } = bind()
+    const symbol = checker.getSymbolAtLocation(name)
+    if (!symbol || mutated.has(symbol)) return false
+
+    let used = false
+    let otherUse = false
+    /** @param {ts.Node} node */
+    function visit(node) {
+      if (node === name || otherUse) return
+      if (ts.isExportSpecifier(node) && checker.getExportSpecifierLocalTargetSymbol(node) === symbol
+        || ts.isShorthandPropertyAssignment(node) && checker.getShorthandAssignmentValueSymbol(node) === symbol) {
+        otherUse = true
+      } else if (ts.isIdentifier(node) && node.text === name.text && checker.getSymbolAtLocation(node) === symbol) {
+        if (isJsxClassOperand(node)) used = true
+        else otherUse = true
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(tree)
+    return used && !otherUse
+  }
+
   /** A local helper may only use this parameter as a matching operand, its
    * length, or a transparent pattern expression passed to the global RegExp.
    * A returned/displayed parameter invalidates the proof.
@@ -221,14 +275,18 @@ export function createSourceCodeRoles(tree) {
       const declaration = node.parent
       if (!ts.isStringLiteralLike(node) || !declaration || !ts.isVariableDeclaration(declaration)
         || declaration.initializer !== node || !ts.isIdentifier(declaration.name)
-        || !regexOperands.has(declaration.name.text) || !ts.isVariableDeclarationList(declaration.parent)
+        || !ts.isVariableDeclarationList(declaration.parent)
         || !(declaration.parent.flags & ts.NodeFlags.Const)) return
+      if (classOperands.has(declaration.name.text) && classInitializer(declaration, declaration.name)) return 'style-or-test-identity'
+      if (!regexOperands.has(declaration.name.text)) return
       if (matchingInitializers.has(declaration)) return matchingInitializers.get(declaration)
+      /** @type {ts.Node | undefined} */
       let scope = declaration.parent
       while (scope && !ts.isSourceFile(scope) && !ts.isFunctionLike(scope)) scope = scope.parent
-      if (!scope || ts.isSourceFile(scope) || !scope.body) return
+      if (!scope || ts.isSourceFile(scope) || !('body' in scope) || !scope.body) return
       const { checker, mutated } = bind(), symbol = checker.getSymbolAtLocation(declaration.name)
       let matching = false, invalid = !symbol || mutated.has(symbol)
+      /** @param {ts.Node} value */
       const visit = value => {
         if (value === declaration.name) return
         if (ts.isIdentifier(value) && checker.getSymbolAtLocation(value) === symbol) {
