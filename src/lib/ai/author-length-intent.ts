@@ -80,7 +80,7 @@ export function parseAuthorLengthIntentV1(value: unknown): AuthorLengthIntentV1 
 function maskQuotedMaterial(text: string): string {
   const blank = (value: string) => value.replace(/[^\r\n]/g, ' ')
   let masked = text.replace(/```[\s\S]*?```/g, blank).replace(/^\s*>.*$/gm, blank)
-  for (const pair of [['“', '”'], ['‘', '’'], ['「', '」'], ['『', '』'], ['"', '"'], ['`', '`']]) {
+  for (const pair of [['«', '»'], ['‹', '›'], ['„', '“'], ['‚', '‘'], ['“', '”'], ['‘', '’'], ['「', '」'], ['『', '』'], ['"', '"'], ['`', '`']]) {
     let start = 0
     while (start < masked.length) {
       const opening = masked.indexOf(pair[0], start)
@@ -94,10 +94,100 @@ function maskQuotedMaterial(text: string): string {
   }
   return masked
 }
+
+interface CharacterLengthRule {
+  command: RegExp
+  additional: RegExp
+  total: RegExp
+  quantity: RegExp
+  unit: RegExp
+  range: RegExp
+  groupedCount: RegExp
+}
+
+// The persisted counter measures non-whitespace UTF-16 units. Match explicit
+// character instructions while leaving word-count requests in the author text.
+const internationalCharacterLengthRules: readonly CharacterLengthRule[] = [
+  {
+    command: /^(?:please\s+)?(?:write|generate|keep(?:\s+it\s+to)?|(?:set|change)\s+(?:the\s+)?(?:length|target)\s+to|add|append|continue\s+with|(?:in\s+)?total|final\s+length)[\s:]+/iu,
+    additional: /\b(?:add|append|continue)\b/iu,
+    total: /\b(?:total|final\s+length)\b/iu,
+    quantity: /^(?:(?<min>at\s+least|no\s+fewer\s+than)|(?<max>at\s+most|no\s+more\s+than|up\s+to)|(?<exact>exactly|precisely)|(?<approx>about|around|approximately))\s+/iu,
+    unit: /\s+characters?$/iu,
+    range: /\s*(?:[-–—~])\s*|\s+to\s+/iu,
+    groupedCount: /^\d{1,3}([,\u00a0\u202f ])\d{3}(?:\1\d{3})*$/u,
+  },
+  {
+    command: /^(?:veuillez\s+)?(?:écris|écrivez|écrire|générer|générez|limiter\s+à|fixer\s+à|ajouter|ajoute|ajoutez|au\s+total|longueur\s+finale)[\s:]+/iu,
+    additional: /\b(?:ajouter|ajoute|ajoutez)\b/iu,
+    total: /\b(?:au\s+total|longueur\s+finale)\b/iu,
+    quantity: /^(?:(?<min>au\s+moins|pas\s+moins\s+de)|(?<max>au\s+plus|pas\s+plus\s+de|jusqu[’']à)|(?<exact>exactement|précisément)|(?<approx>environ|à\s+peu\s+près))\s+/iu,
+    unit: /\s+caractères?$/iu,
+    range: /\s*(?:[-–—~])\s*|\s+à\s+/iu,
+    groupedCount: /^\d{1,3}([\u00a0\u202f ])\d{3}(?:\1\d{3})*$/u,
+  },
+  {
+    command: /^(?:bitte\s+)?(?:schreib(?:e|en)?|erstelle|generiere|begrenze\s+auf|(?:füge|fügen)\s+hinzu|ergänze|insgesamt|gesamtlänge)[\s:]+/iu,
+    additional: /\b(?:füge|fügen|ergänze)\b/iu,
+    total: /\b(?:insgesamt|gesamtlänge)\b/iu,
+    quantity: /^(?:(?<min>mindestens|nicht\s+weniger\s+als)|(?<max>höchstens|maximal|nicht\s+mehr\s+als|bis\s+zu)|(?<exact>genau|exakt)|(?<approx>etwa|ungefähr|circa))\s+/iu,
+    unit: /\s+zeichen$/iu,
+    range: /\s*(?:[-–—~])\s*|\s+bis\s+/iu,
+    groupedCount: /^\d{1,3}([.\u00a0\u202f ])\d{3}(?:\1\d{3})*$/u,
+  },
+  {
+    command: /^(?:per\s+favore\s+)?(?:scrivi|scrivere|genera|generare|limita\s+a|aggiungi|aggiungere|in\s+totale|lunghezza\s+finale)[\s:]+/iu,
+    additional: /\b(?:aggiungi|aggiungere)\b/iu,
+    total: /\b(?:in\s+totale|lunghezza\s+finale)\b/iu,
+    quantity: /^(?:(?<min>almeno|non\s+meno\s+di)|(?<max>al\s+massimo|non\s+più\s+di|fino\s+a)|(?<exact>esattamente|precisamente)|(?<approx>circa|all[’']incirca))\s+/iu,
+    unit: /\s+caratter[ei]$/iu,
+    range: /\s*(?:[-–—~])\s*|\s+a\s+/iu,
+    groupedCount: /^\d{1,3}([.\u00a0\u202f ])\d{3}(?:\1\d{3})*$/u,
+  },
+  {
+    command: /^(?:por\s+favor\s+)?(?:escribe|escribir|genera|generar|limita\s+a|añade|añadir|agrega|agregar|en\s+total|longitud\s+final)[\s:]+/iu,
+    additional: /\b(?:añade|añadir|agrega|agregar)\b/iu,
+    total: /\b(?:en\s+total|longitud\s+final)\b/iu,
+    quantity: /^(?:(?<min>al\s+menos|como\s+mínimo|no\s+menos\s+de)|(?<max>como\s+máximo|no\s+más\s+de|hasta)|(?<exact>exactamente|justo)|(?<approx>aproximadamente|alrededor\s+de|unos))\s+/iu,
+    unit: /\s+(?:carácter|caracteres)$/iu,
+    range: /\s*(?:[-–—~])\s*|\s+a\s+/iu,
+    groupedCount: /^\d{1,3}([.\u00a0\u202f ])\d{3}(?:\1\d{3})*$/u,
+  },
+]
+
+function internationalCharacterLength(clause: string, fallbackBasis: LengthBasisV1): AuthorLengthIntentV1 | null {
+  for (const rule of internationalCharacterLengthRules) {
+    const unit = clause.match(rule.unit)
+    if (!unit) continue
+    const instruction = clause.slice(0, unit.index).trim()
+    const command = instruction.match(rule.command)?.[0] ?? ''
+    const body = instruction.slice(command.length)
+    const quantity = body.match(rule.quantity)
+    const values = body.slice(quantity?.[0].length ?? 0).split(rule.range)
+    const numbers = values.map(value => /^\d+$/u.test(value) || rule.groupedCount.test(value) ? Number(value.replace(/\D/g, '')) : null)
+    const [first, second] = numbers
+    if (first === null || values.length > 2 || values.length > 1 && (quantity || second === null)) return null
+    const basis = rule.additional.test(command) ? 'additional-text' : rule.total.test(command) ? 'final-text' : fallbackBasis
+    if (values.length === 2 && second !== null) return createAuthorLengthIntentV1({ quantifier: 'range', minWords: first, maxWords: second, basis, source: 'instruction' })
+    if (!quantity && !command) return null
+    const { min, max, exact } = quantity?.groups ?? {}
+    if (min) return createAuthorLengthIntentV1({ quantifier: 'at-least', minWords: first, basis, source: 'instruction' })
+    if (max) return createAuthorLengthIntentV1({ quantifier: 'at-most', maxWords: first, basis, source: 'instruction' })
+    return createAuthorLengthIntentV1({ quantifier: exact ? 'exact' : 'approximate', targetWords: first, basis, source: 'instruction' })
+  }
+  return null
+}
+
 export function authorLengthFromInstructionV1(text: string, fallbackBasis: LengthBasisV1): AuthorLengthIntentV1 | null {
   let result: AuthorLengthIntentV1 | null = null
-  for (const clause of maskQuotedMaterial(text).split(/[。！？\n，,；;]/)) {
+  const masked = maskQuotedMaterial(text)
+  for (const clause of masked.split(/[。！？\n，；;!?]|(?<!\d)[,.]|[,.](?!\d)/u)) {
     const trimmed = clause.trim()
+    const internationalIntent = internationalCharacterLength(trimmed, fallbackBasis)
+    if (internationalIntent) {
+      result = internationalIntent
+      continue
+    }
     const prefix = trimmed.match(/^(?:(?:目标字数|目标篇幅|本轮|本次|本章|这章|章节|正文|本项|设定|世界观|字数|篇幅|目标|长度|要求|控制在|调整为|改成|改为|总共|总计|全文|净新增|新增|追加|只写|续写|扩写|生成|请|写)(?:\s|[:：]|为|是)*)+/)?.[0] ?? ''
     const body = trimmed.slice(prefix.length).trim()
     const finalIndex = Math.max(prefix.lastIndexOf('全文'), prefix.lastIndexOf('总共'), prefix.lastIndexOf('总计'))
@@ -117,7 +207,10 @@ export function authorLengthFromInstructionV1(text: string, fallbackBasis: Lengt
   return result
 }
 function unparsedInstructionNoticeKeyV1(text: string, basis: LengthBasisV1): 'instructionNotice' | null {
-  return authorLengthFromInstructionV1(text, basis) === null && /(?:\d|[一二两三四五六七八九十百千万亿]).{0,12}字/.test(maskQuotedMaterial(text))
+  if (authorLengthFromInstructionV1(text, basis)) return null
+  const masked = maskQuotedMaterial(text)
+  return /(?:\d|[一二两三四五六七八九十百千万亿]).{0,12}字/.test(masked)
+    || /\d[\d.,\u00a0\u202f ]*\s+(?:characters?|words?|caractères?|mots?|zeichen|wörter|caratter[ei]|parole|carácter|caracteres|palabras)\b/iu.test(masked)
     ? 'instructionNotice' : null
 }
 export type AuthorLengthNoticeKeyV1 = 'instructionNotice' | AuthorLengthErrorKey

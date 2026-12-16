@@ -24650,6 +24650,864 @@
           "sha256": "11b8df76c49130e332bd9d9c1cf8a15cbd428d96fcb2642cc619169ad673ca0b"
         }
       ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "377e9edd782432b060ee9d420fd5db61b7d8acb9ca649d9e04870098c32dfcf9",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "ff7b8ce2bd6d27158b6662285cedbec2be25cf03bc2fc7599124531bd1c7ba4a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "01ca1714abc894cbc7fc5f05b4303278112fc03be95e8b70366615b96d87f220",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "c820b24058be9940899d8c732815bfb0e26d890cf272780fef07f546561735f0",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "fc4eab0a7bdca3d37140492ebd8aef48c988eb0d8d933d82e117324d6750e144",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "e216578257ed251a07b9db433fed9ea54a3b63dea4d6b49305aec80e86eb1e6f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "dd3f651056583f28c5554144c3afea3564d6712e9c1ba8c8a34029948a9c2b12",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese basis discriminator retained for legacy instructions. The five international grammars resolve explicit totals and additions to the same immutable length basis.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "182058be632f219ccc039a875e4b1eaaac74c9d3f86056382e42bdfdbc59c500",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "e5624349940fc7f7e55fa4563ab67d204752099873d8c8ca1f9169b16b87519e",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "ba7b0fa11ad2aa8b7dfc7c3d682f1b0f228f704415394d93c2f361034e99e8dc",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "bafede3a4bd019b8c8f8592c9cc92f67b01d2cc606a4a481dd657fdddb02b2c9",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "387f42dd8ec38b6f7197e7e5033fe4807e83b6267d55e64bfd9db32e4b6aa55f",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "e2551a4534aec083ea360406ff23ebda7c90e3ca63ef6377f098332142a7fb13",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Chinese character-count grammar retained for backward compatibility. The five other supported languages have separate, tested character-count grammar with identical quantifier and numeric bounds contracts.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/author-length-intent.ts",
+      "contentHash": "b85f84d981b40e2350d75c71eb193a7b337b7b3c8586ac848d91d30a1a5f20e2",
+      "literalHash": "9f804cd1d023445b210f2e657703ef383530d3dade3be14c7b2d9bec5469579d",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Original Chinese number notice detects unsupported counts without turning them into a target. International word and malformed character counts use the same existing notice and preserve author input.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-AUTHOR-LENGTH-INTENT.test.ts",
+          "sha256": "91eb0e19c08048cd6fbe4ade094494db30753345c2c36c02002d88e338d7e91c"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-length-ui.test.tsx",
+          "sha256": "58a00dde745b58c3ab47fabe4da7694f8876fb41cb3831ac9a394ca330d9e35f"
+        },
+        {
+          "path": "tests/regression/R-PROSE-LENGTH-V2-request.test.ts",
+          "sha256": "cfdc9aee1c7361c70fb6f681c914f3407c0ed8b42d56636d519e36c222327575"
+        },
+        {
+          "path": "tests/regression/R-WORLDVIEW-FIELD-V2.test.ts",
+          "sha256": "2ab7ad667b8d981f5373dfb46ba47e3bf954d567c15bada66ddd56fd1db42cf9"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "64bf62d638238c3b0676ae869d2fa6094514e03bdc6ceb3e0e661e196e0df704",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "0c0803ab3111164828a8f6a86baafd9bd82d1cd95be5b635ec4f4145b6aa67ef",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "6870d2808c46e6fb6d1059f90979c0c2c577b62553eed01eb53d373b8d633b57",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "31e20836697da88c81705252be6e3b68697b0615c31efd5ec97b77e8055d4f48",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "9d4e2c5766fbfc9d107d420c29aee86c7baed0f95fefe477e6dc8ec119b550ad",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "ba39e1f54186371add926c45abb5cc070c8fd077fc56d0f135a188cd0fe6db03",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "bc98adff909e9148f02fce30469f6ae29b320b1c30cafb93a185a90fd6e75656",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "9149ceeaae0737148788555f31f547acecb67baed2059a890465b6d3699b7d6d",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "eb077f94e684ea4319689d257984be85a9e3d847b463a931a28723c8c3ea21e9",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "80e2ee0ea1228d92d20a74775ad275687ab76ee84c4235a10e9200a29cca5f3a",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "319ec2b443930f87e84bf14d990675762f03e72032374cb62c9ca48b0c7a2116",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "2455cb8591790b2b72d82469861e2b7a50c98d73690ffd5285d4096664d42524",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "b9155076c54aa70b802921241a08e2f6e3086bed71d30326930d00ea57a844f4",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "76368a999467aaab034ece74f863d42a569280ef49d511f6fe4c86bfc30a1604",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "a5bb02d95ade1463aef3a9905933a1aa128c52ec2f71c69f51a072188862bd0b",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "8bb39c11faa4faad180211ed4881a982e5e257f82a3d22c844f0fd22bbc013aa",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "3db91c3a6661922cdbe5cd92ee35469a0a47a49e2a774444531b6f1ba93ff475",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "d88ac339599fe36e93ceb3824ae5a1873e5150fab0cac74a9349f7f20b789477",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/ttrpg-intent-receipt.ts",
+      "contentHash": "368931f4301d9b9bd8acc3fd7786517a9f9295374cf89ed82bb1c173af5cf9a8",
+      "literalHash": "23a6302f8f78f21e68838e8a487d94d2463dd97a3b1eefd892740689119d5435",
+      "count": 1,
+      "category": "locale-rule",
+      "reason": "Exact compatibility matcher for an existing system-produced TTRPG receipt. The matcher reads the historical stored wire text and localizes only its fixed presentation; author-provided names, limits and unknown text are preserved.",
+      "evidence": [
+        {
+          "path": "tests/regression/R-I18N-ttrpg-default-copy.test.tsx",
+          "sha256": "e3726fe9ceea020b5557c7fd57e331bcee25c7ddd2d55185310f46eda37a9872"
+        },
+        {
+          "path": "src/lib/ttrpg/action-feedback.ts",
+          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+        },
+        {
+          "path": "src/lib/ttrpg/action-requirement.ts",
+          "sha256": "d1e2f0174570b09e8324ef6bc892c6e233b6e8ee37f144c212ac1bd7ce6282c6"
+        },
+        {
+          "path": "src/lib/ttrpg/runtime-commands.ts",
+          "sha256": "06844237a315ea0b23307c162b72f42a98937a3027f24b5f1b6d5ccf0e073237"
+        }
+      ]
     }
   ]
 }
