@@ -10,16 +10,16 @@
   ],
   "generator": {
     "path": "scripts/i18n/project-readmes.mjs",
-    "sha256": "a89a77336bcd601a7e93d47e181f809b16c2acb162439e50755ddcbee2c49a30"
+    "sha256": "7a23dfc0f7a33071222e2c75946da3282cc38599603575239f98066562ce43c7"
   },
   "media": [
     {
       "path": "scripts/i18n/public-document-media.mjs",
-      "sha256": "0ddb94662e24a2433bb54856a682516a8eebdf9d580993156714368f2f343924"
+      "sha256": "f163a5077bbda8023cb1898ff25c72b3d184f1bfbfb2c8f8583db56c80b50ca0"
     },
     {
       "path": "docs/roadmap/internationalization-public-media-manifest.json",
-      "sha256": "5c318d04d144de1461d3f7afcd9a405572f4ecb48354f1c9d9a019d6bfec6212"
+      "sha256": "2b14587e3a1783a9ce67ed661dc7788bb0a5feed4ae8d7827dd2f4ef57451612"
     }
   ],
   "source": {

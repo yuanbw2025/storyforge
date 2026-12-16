@@ -54,6 +54,7 @@ describe('MCP project receipt ownership', () => {
     }
   })
 
+  // The test exercises the first real project-create dispatch with cold native routes.
   it('refuses reuse, lookup, cancellation and stale approval of an out-of-scope pending receipt without changing it', async () => {
     const auth = { ...await prepareMcpGrant('project-create'), expiresAt: Date.now() + 30_000, signal: new AbortController().signal }
     const actor = new McpAuthorWindow()
@@ -81,5 +82,5 @@ describe('MCP project receipt ownership', () => {
       app.dispose()
       actor.close()
     }
-  })
+  }, 20_000)
 })

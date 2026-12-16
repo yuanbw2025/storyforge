@@ -57263,31 +57263,31 @@
       "source": "website-docs/getting-started/model-config.md",
       "locale": "en",
       "target": "website-docs/en/getting-started/model-config.md",
-      "targetHash": "7040d528add95b5ba32d7a6eefe969011aba05b4360c9422940d5733201e04f0"
+      "targetHash": "9d2d44a429751a844f0e7da48701433dc78f36313609416c2feb255d1aa82402"
     },
     {
       "source": "website-docs/getting-started/model-config.md",
       "locale": "fr",
       "target": "website-docs/fr/getting-started/model-config.md",
-      "targetHash": "932de09be65d15e87b60d7f52c687e11d166ab8347d94317f14aee37d857333e"
+      "targetHash": "182243e6485255f091cdf82b94eac8814de3cbde5f9b96c5fc681cafbc55f9e5"
     },
     {
       "source": "website-docs/getting-started/model-config.md",
       "locale": "de",
       "target": "website-docs/de/getting-started/model-config.md",
-      "targetHash": "d65b9454780bb93178292824bca82ebc83d09af67dbef8215b9132f006a6190e"
+      "targetHash": "17e89423606e756ad5859d91afe8049240828ec635a2435c00df608c05bfabf7"
     },
     {
       "source": "website-docs/getting-started/model-config.md",
       "locale": "it",
       "target": "website-docs/it/getting-started/model-config.md",
-      "targetHash": "9c27fb4543f2376d329364539ff4ad65550288e6b0bd23dca68ce5631f5693c5"
+      "targetHash": "ca67a21da371e43880a9e3058320f0c8eba4a3282e47228971c7284927428875"
     },
     {
       "source": "website-docs/getting-started/model-config.md",
       "locale": "es",
       "target": "website-docs/es/getting-started/model-config.md",
-      "targetHash": "136d6c5b6d0d64a6dfc495f2ea3852f13d4b53cf360840c80ddc6c34cc18dc0f"
+      "targetHash": "620d622ea56510e8c310e966bb2b08158ad7cb431cb156bfb0f7e4ed9b898e73"
     },
     {
       "source": "website-docs/getting-started/quick-start.md",
