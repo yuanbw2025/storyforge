@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261216-release-lint-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261216-release-semver-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-release-lint-v1.json",
+        "sha256": "11881014d93f7ee0a68f11dc99b7dfe4af900bb46a6376d1c2a585128f9a94b6",
+        "note": "Preserve the release lint fixture before the pinned updater transitive patch. Deterministic observations and gaps are identical."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261215-release-chunks-v1.json",
         "sha256": "4133d5640bea4709ef10022acd7b78a05fb75ed808506f7af179f17086c1eaa2",
