@@ -160,10 +160,25 @@ it.each(SUPPORTED_LOCALES)('%s submits native default/roster/partial requests fr
 })
 it.each(SUPPORTED_LOCALES)('%s renders readonly state and corrupt-data recovery without translating or rewriting author fields', async locale => {
   await changeLanguage(locale); const f = await seedCharacterLanguageFixture(), now = Date.now(), t = characterUiTranslator(locale)
-  const fields = JSON.stringify([{ key: 'Location', value: 'Original harbour e\u0301' }])
+  const keys = {
+    'zh-CN': ['地点', '境界', '装备', '技能'],
+    en: ['Location', 'Level', 'Items', 'Combat'],
+    fr: ['Emplacement', 'Niveau', 'Équipement', 'Compétences'],
+    de: ['Aufenthaltsort', 'Stufe', 'Ausrüstung', 'Kampfstärke'],
+    it: ['Luogo', 'Livello', 'Equipaggiamento', 'Abilità'],
+    es: ['Ubicación', 'Nivel', 'Inventario', 'Habilidades'],
+  }[locale].map(key => key.normalize('NFD'))
+  const fields = JSON.stringify([
+    { key: keys[0], value: 'Original harbour e\u0301' },
+    { key: keys[1], value: '3' }, { key: keys[2], value: 'Old compass' }, { key: keys[3], value: 'Hold fast' },
+    { key: 'Fortschritt', value: 'A retained record' },
+  ])
   const id = await db.stateCards.add(stampNewRecord<StateCard>(f.scope, 'stateCards', { projectId: f.scope.projectId, category: 'character', entityName: 'Keeper', fields, lastChapterId: f.chapterId, createdAt: now, updatedAt: now }, { owner: 'work' }))
   await act(async () => root.render(<CharacterStatusPanel scope={f.scope} characterId={f.characterId} characterName="Keeper"/>))
   await settled(() => expect(host.textContent).toContain('Original harbour e\u0301')); native(locale)
+  expect([...host.querySelectorAll('svg')].map(icon => [...icon.classList].find(name => name.startsWith('lucide-'))))
+    .toEqual(['lucide-map-pin', 'lucide-zap', 'lucide-package', 'lucide-swords', 'lucide-history'])
+  for (const key of keys) expect(host.textContent).toContain(key)
   expect(host.textContent).toContain(t('lastUpdated', { title: 'The gate falls silent' }))
   const original = await db.stateCards.get(id)
   await act(async () => changeLanguage(locale === 'fr' ? 'de' : 'fr'))
