@@ -532,13 +532,13 @@ function markMemoryStale(
 }
 
 export function markTtrpgNarrativeMemoryStaleV1(
-  memory: unknown,
-  options: TtrpgNarrativeMemoryMarkStaleOptionsV1,
-): TtrpgNarrativeMemoryV1
-export function markTtrpgNarrativeMemoryStaleV1(
   memories: readonly unknown[],
   options: TtrpgNarrativeMemoryMarkStaleOptionsV1,
 ): TtrpgNarrativeMemoryV1[]
+export function markTtrpgNarrativeMemoryStaleV1(
+  memory: unknown,
+  options: TtrpgNarrativeMemoryMarkStaleOptionsV1,
+): TtrpgNarrativeMemoryV1
 export function markTtrpgNarrativeMemoryStaleV1(input: unknown): TtrpgNarrativeMemoryV1 | TtrpgNarrativeMemoryV1[]
 export function markTtrpgNarrativeMemoryStaleV1(
   input: unknown,

@@ -37,7 +37,9 @@ describe('R-TTRPGOPEN9 common situation source basis', { timeout: 60000 }, () =>
   })
   it('delivers only actual common sources and visible clock slots; private front/effect/clock metadata never becomes a resource', async () => {
     const f = await readyOpenTtrpgSessionV1('Public situation canaries', p => {
-      const c = p.ttrpg!.campaign; c.runtimePolicy.enabled = true
+      const c = p.ttrpg!.campaign
+      if (c.version !== 2) throw new Error('Expected the open campaign fixture')
+      c.runtimePolicy.enabled = true
       c.fronts[0].goal = 'PRIVATE-FRONT-GOAL'; c.clocks[0].onComplete = 'PRIVATE-CLOCK-OUTCOME'
       c.effectPlanTemplates[0].reason = 'PRIVATE-EFFECT-REASON'
       c.situationTemplates[0].driverGoal = 'PRIVATE-AUTHORED-TEMPLATE'
@@ -102,7 +104,9 @@ describe('R-TTRPGOPEN9 common situation source basis', { timeout: 60000 }, () =>
   })
   it('recomputes the actual common grant after a new branch seat joins and preserves only that view across full backup import', async () => {
     const f = await setupChecksFixtureV1({ ai: true }, p => {
-      const c = p.ttrpg!.campaign, late = structuredClone(c.characterTemplates.find(a => a.characterKey === 'companion.2')!)
+      const c = p.ttrpg!.campaign
+      if (c.version !== 2) throw new Error('Expected the open campaign fixture')
+      const late = structuredClone(c.characterTemplates.find(a => a.characterKey === 'companion.2')!)
       late.characterKey = 'late'; late.seatKey = 'seat.late'; late.name = '后来者'
       late.characterSheet = createCompleteTtrpgCharacterSheetV2({ template: late, rulePack: p.ttrpg!.rulePack.content })
       c.characterTemplates.push(late)
