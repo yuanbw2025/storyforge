@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261215-i18n-merge-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261215-release-chunks-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261215-i18n-merge-v1.json",
+        "sha256": "01d33a213cca6f6b1986c33daedabc4301698140997682e3ac5abd1f98436a21",
+        "note": "Preserve the receipt from the six-language merge. The release bundle only changed the Vite chunk layout. The repeated fixture produced identical observations, including recorded gaps."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261214-project-mcp-v3.json",
         "sha256": "1cf4446ebc2884c96e8a37562a568486e9477698dd99354da8b41d28fc5eeda1",

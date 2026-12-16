@@ -25,6 +25,12 @@ const entrypoints = [
   'src/adventure-web-entry.ts',
   // Product-approved i18n scaffold: retained until the English milestone is decided.
   'src/i18n/index.ts',
+  // The independent player's Vite alias selects its host instead of the application host.
+  'src/i18n/project-copy-player-host.ts',
+  // Locale and language-quality compatibility exports are consumed independently of the application router.
+  'src/i18n/locales/en.ts',
+  'src/i18n/locales/zh-CN.ts',
+  'src/lib/adventure/language-quality.ts',
   // AGENT-1 Phase 27.1-a/b is a headless public boundary for tools and the read-only AgentRunner.
   // Keep it independently testable without eagerly bundling the future copilot into the current UI.
   'src/lib/agent/index.ts',
