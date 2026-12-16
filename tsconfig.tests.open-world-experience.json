@@ -2,7 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2020", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
-    "types": ["node", "vitest/globals", "vite/client"]
+    "types": ["node", "vitest/globals", "vite/client"],
+    "paths": {
+      "@storyforge/plugin-sdk": ["./tools/plugin-sdk/index.d.ts"]
+    }
   },
   "files": [
     "src/vite-env.d.ts",
