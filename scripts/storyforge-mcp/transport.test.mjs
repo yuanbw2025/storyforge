@@ -22,10 +22,10 @@ test('community creator submission is isolated from project, group and device pe
   const own = listMcpTools(capability, product).filter(item => item.name.startsWith('storyforge_community_')).map(item => item.name)
   assert.deepEqual(own, ['status', 'preview', 'submit', 'withdraw'].map(action => 'storyforge_community_creator_' + action))
   for (const scope of MCP_GRANT_SCOPES.filter(item => item !== capability)) {
-    for (const name of own) assert.equal(parseMcpTool(scope, name, {}, product).state, 'not_available')
+    for (const name of own) assert.partialDeepStrictEqual(parseMcpTool(scope, name, {}, product), { ok: false, state: 'not_available' })
   }
-  assert.equal(parseMcpTool(capability, own[0], { accessToken: 'must-not-be-accepted' }, product).state, 'invalid_input')
-  assert.equal(parseMcpTool(capability, own[0], {}).state, 'not_available')
+  assert.partialDeepStrictEqual(parseMcpTool(capability, own[0], { accessToken: 'must-not-be-accepted' }, product), { ok: false, state: 'invalid_input' })
+  assert.partialDeepStrictEqual(parseMcpTool(capability, own[0], {}), { ok: false, state: 'not_available' })
 })
 
 test('community and mounted tabletop grants expose only their exact authorized scopes', t => {
@@ -40,6 +40,7 @@ test('community and mounted tabletop grants expose only their exact authorized s
   const account = broker.open(owner, 'community-lfg-account', 'platform.marketplace')
   const selected = broker.open(owner, 'community-lfg-account', 'upper.ttrpg')
   assert.ok(account.accessToken && selected.accessToken)
+  /** @param {import('./catalog.mjs').McpGrantScope} scope @param {string} product */
   const names = (scope, product) => listMcpTools(scope, product).filter(tool => tool.name.startsWith('storyforge_community_lfg_')).map(tool => tool.name)
   assert.deepEqual(names('community-lfg-discovery', 'platform.marketplace'), ['storyforge_community_lfg_discover'])
   assert.ok(!names('community-lfg-account', 'platform.marketplace').includes('storyforge_community_lfg_prepare_room'))
@@ -65,10 +66,12 @@ test('public community relay uses its native catalog without account credentials
   const address = server.address()
   assert.ok(address && typeof address !== 'string')
   const localOrigin = 'http://127.0.0.1:' + address.port
-  const entered = Promise.withResolvers()
-  const finish = Promise.withResolvers()
+  const entered = /** @type {PromiseWithResolvers<void>} */ (Promise.withResolvers())
+  const finish = /** @type {PromiseWithResolvers<void>} */ (Promise.withResolvers())
   const localFetch = fetch
-  const upstream = t.mock.method(globalThis, 'fetch', async (url, options) => {
+  /** @type {typeof fetch} */
+  const respondToUpstream = async (url, options) => {
+    assert.ok(url instanceof URL && options)
     assert.equal(url.origin, galleryOrigin)
     assert.equal(options.method, 'GET')
     assert.equal(options.credentials, 'omit')
@@ -81,7 +84,8 @@ test('public community relay uses its native catalog without account credentials
     entered.resolve()
     await finish.promise
     return Response.json({ items: [], nextOffset: null })
-  })
+  }
+  const upstream = t.mock.method(globalThis, 'fetch', respondToUpstream)
   /** @param {string} operation @param {object} body @param {string} [credential] @param {string} [sender] */
   const post = (operation, body, credential, sender = localOrigin) => localFetch(localOrigin + SOURCE_MCP_PATH + '/browser/' + operation, {
     method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Origin: sender,
@@ -123,12 +127,12 @@ test('native settings, authoring and project grants stay separate from built-in 
       assert.ok(broker.open(owner, scope, product).accessToken)
     }
   }
-  assert.throws(() => broker.open(owner, 'device-example-play'))
+  assert.throws(() => Reflect.apply(broker.open, broker, [owner, 'device-example-play']))
   assert.throws(() => broker.open(owner, 'device-model-config', 'independent.longform'))
-  assert.deepEqual(listMcpTools('device-example-play'), [])
+  assert.deepEqual(Reflect.apply(listMcpTools, undefined, ['device-example-play']), [])
   for (const scope of MCP_GRANT_SCOPES) {
     assert.ok(!listMcpTools(scope).some(tool => tool.name.startsWith('storyforge_device_example')))
-    assert.equal(parseMcpTool(scope, 'storyforge_device_example_start', {}).state, 'not_available')
+    assert.partialDeepStrictEqual(parseMcpTool(scope, 'storyforge_device_example_start', {}), { ok: false, state: 'not_available' })
   }
   assert.ok(listMcpTools('device-model-config').some(tool => tool.name === 'storyforge_device_model_config_get'))
   assert.ok(listMcpTools('device-workshop').some(tool => tool.name === 'storyforge_workshop_catalog'))
@@ -195,10 +199,10 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   assert.ok(tools.some(tool => tool.name === 'storyforge_world_map_get'))
   assert.ok(!tools.some(tool => tool.name === 'storyforge_avg_player_view'))
   const playerCall = await client.callTool({ name: 'storyforge_avg_player_view', arguments: { sessionId: 1 } })
-  assert.equal(playerCall.structuredContent?.state, 'not_available')
+  assert.partialDeepStrictEqual(playerCall.structuredContent, { state: 'not_available' })
   assert.ok(!tools.some(tool => tool.name === 'storyforge_comic_status'))
   assert.ok(!tools.some(tool => tool.name === 'storyforge_short_novel_get'))
-  assert.equal((await client.callTool({ name: 'storyforge_comic_status', arguments: {} })).structuredContent?.state, 'not_available')
+  assert.partialDeepStrictEqual((await client.callTool({ name: 'storyforge_comic_status', arguments: {} })).structuredContent, { state: 'not_available' })
   const resultPromise = client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
   const receiver = await post('browser', 'receive', {}, authorizeBrowser)
   const delivered = await receiver.json()
@@ -232,10 +236,10 @@ test('SDK stdio discovery and delivery use separate, scope-bound window and agen
   const workflowDelivery = await (await post('browser', 'receive', {}, authorizeBrowser)).json()
   assert.equal(workflowDelivery.name, workflow.name)
   await post('browser', 'reply', { deliveryId: workflowDelivery.deliveryId, result: { state: 'awaiting_author' } }, authorizeBrowser)
-  assert.equal((await workflowCall).structuredContent?.state, 'awaiting_author')
+  assert.partialDeepStrictEqual((await workflowCall).structuredContent, { state: 'awaiting_author' })
   assert.equal(await (await publish(empty)).json(), true)
   assert.equal(await (await publish(partial)).json(), false)
-  assert.equal((await client.callTool({ name: workflow.name, arguments: { requestKey: 'stale-copy' } })).structuredContent?.state, 'not_available')
+  assert.partialDeepStrictEqual((await client.callTool({ name: workflow.name, arguments: { requestKey: 'stale-copy' } })).structuredContent, { state: 'not_available' })
   await post('browser', 'revoke', {}, authorizeBrowser)
   const revoked = await client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
   const structured = revoked.structuredContent
@@ -248,7 +252,7 @@ test('native creation and authoring tools follow the selected project and permis
   for (const product of ['longform', 'short-novel', 'world-engine', 'character-interaction', 'ai-town', 'avg', 'ttrpg']) {
     const args = { requestKey: 'create-fixture-project', title: 'Example project', product }
     assert.equal(parseMcpTool('project-create', create, args).ok, true, product)
-    assert.equal(parseMcpTool('library', create, args).state, 'not_available')
+    assert.partialDeepStrictEqual(parseMcpTool('library', create, args), { ok: false, state: 'not_available' })
     const kind = product === 'world-engine' ? 'world' : product
     assert.equal(parseMcpTool('library', 'storyforge_library_list', { kind }).ok, true, kind)
   }
@@ -262,8 +266,8 @@ test('native creation and authoring tools follow the selected project and permis
   ]
   for (const [product, name] of authoring) {
     assert.ok(listMcpTools('workspace-author', product).some(tool => tool.name === name), name)
-    assert.equal(parseMcpTool('workspace-read', name, {}, product).state, 'not_available', name)
-    assert.equal(parseMcpTool('workspace-author', name, {}, 'independent.longform').state, 'not_available', name)
+    assert.partialDeepStrictEqual(parseMcpTool('workspace-read', name, {}, product), { ok: false, state: 'not_available' }, name)
+    assert.partialDeepStrictEqual(parseMcpTool('workspace-author', name, {}, 'independent.longform'), { ok: false, state: 'not_available' }, name)
   }
   for (const product of ['world-engine', 'independent.longform']) {
     const tools = new Set(listMcpTools('workspace-author', product).map(tool => tool.name))

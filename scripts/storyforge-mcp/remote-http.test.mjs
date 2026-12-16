@@ -18,9 +18,10 @@ test('remote OAuth binds Streamable HTTP calls to one authorized StoryForge wind
   const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, introspectionUrl, subject: 'writer', clientId: 'editor',
     introspectionClient: 'resource', introspectionSecret: 'fixture', fetchImpl: async (requested, init) => {
       assert.equal(String(requested), introspectionUrl.href)
+      assert.ok(init?.body instanceof URLSearchParams)
       assert.equal(init.redirect, 'error')
       const token = init.body.get('token')
-      assert.equal(init.headers.authorization, 'Basic ' + Buffer.from('resource:fixture').toString('base64'))
+      assert.equal(new Headers(init.headers).get('authorization'), 'Basic ' + Buffer.from('resource:fixture').toString('base64'))
       introspections++
       return Response.json({ active, iss: token === 'foreign-issuer' ? 'https://foreign.example.test' : issuer,
         sub: token === 'other-user' ? 'another-writer' : 'writer', client_id: token === 'other-client' ? 'other-editor' : 'editor',
@@ -47,7 +48,9 @@ test('remote OAuth binds Streamable HTTP calls to one authorized StoryForge wind
 
   const noToken = await remote.fetch(new Request(resource, { method: 'POST' }))
   assert.equal(noToken.status, 401)
-  const metadataAddress = /resource_metadata="([^"]+)"/.exec(noToken.headers.get('www-authenticate'))?.[1]
+  const challenge = noToken.headers.get('www-authenticate')
+  assert.ok(challenge)
+  const metadataAddress = /resource_metadata="([^"]+)"/.exec(challenge)?.[1]
   assert.equal(metadataAddress, 'https://mcp.example.test/.well-known/oauth-protected-resource/storyforge/mcp')
   const metadata = await remote.fetch(new Request(metadataAddress))
   assert.deepEqual(await metadata.json(), { resource: resource.href, authorization_servers: [issuer],
@@ -68,17 +71,19 @@ test('remote OAuth binds Streamable HTTP calls to one authorized StoryForge wind
   const first = await client.listTools()
   assert.ok(first.tools.some(tool => tool.name === 'storyforge_workspace_get'))
   const forbidden = await client.callTool({ name: 'storyforge_work_chapter_save', arguments: {} })
-  assert.equal(forbidden.structuredContent?.state, 'not_available')
+  assert.partialDeepStrictEqual(forbidden.structuredContent, { state: 'not_available' })
 
   const call = client.callTool({ name: 'storyforge_workspace_get', arguments: {} })
   const delivery = await broker.receive(grant.browserToken, owner)
+  assert.ok(delivery)
   assert.equal(delivery.name, 'storyforge_workspace_get')
   const native = { state: 'available', result: { projectId: 72 } }
   broker.reply(grant.browserToken, owner, { deliveryId: delivery.deliveryId, result: native })
   assert.deepEqual((await call).structuredContent, native)
   broker.revoke(grant.browserToken, owner)
   assert.deepEqual(broker.discover(unrelated.accessToken), { scope: 'workspace-author', product: 'independent.longform' })
-  assert.equal((await client.callTool({ name: 'storyforge_workspace_get', arguments: {} })).structuredContent?.state, 'application_unavailable')
+  assert.partialDeepStrictEqual((await client.callTool({ name: 'storyforge_workspace_get', arguments: {} })).structuredContent,
+    { state: 'application_unavailable' })
 
   const beforeRevocation = introspections
   active = false
@@ -95,10 +100,11 @@ test('remote project results are not delivered after a short OAuth grant expires
     subject: 'author', clientId: 'editor', introspectionClient: 'resource', introspectionSecret: 'fixture',
     fetchImpl: async () => Response.json({ active: true, iss: issuer, sub: 'author', client_id: 'editor', aud: resource.href,
       scope: 'storyforge:connect', exp: expiresAt }) })
-  const afterDispatch = Promise.withResolvers()
+  const afterDispatch = /** @type {PromiseWithResolvers<void>} */ (Promise.withResolvers())
   const authorResult = Promise.withResolvers()
+  /** @type {(AbortSignal | undefined)[]} */
   const pending = []
-  const modes = ['legacy', { pin: '2026-07-28' }]
+  const modes = /** @type {const} */ (['legacy', { pin: '2026-07-28' }])
   const remote = createStoryForgeRemoteMcp({ resource, issuer, verifier, async gateway(operation, args, signal) {
     if (operation === 'scope') return { scope: 'workspace-read', product: 'independent.longform' }
     assert.equal(operation, 'invoke')
@@ -124,8 +130,10 @@ test('remote project results are not delivered after a short OAuth grant expires
   for (const signal of pending) assert.equal(signal?.aborted, false)
   const keepAlive = delay(Math.max(0, expiresAt * 1000 - Date.now()) + 50)
   for (const result of await results) {
-    assert.equal(result.structuredContent?.state, 'delivery_unverified')
-    assert.equal(result.structuredContent?.result, undefined)
+    const content = result.structuredContent
+    assert.ok(content && typeof content === 'object' && 'state' in content)
+    assert.equal(content.state, 'delivery_unverified')
+    assert.equal('result' in content ? content.result : undefined, undefined)
   }
   await keepAlive
   assert.ok(pending.every(signal => signal?.aborted))
@@ -140,13 +148,14 @@ test('remote tool-change streams close on OAuth and local window revocation', { 
   const resource = new URL('https://mcp.example.test/storyforge/mcp')
   const issuer = 'https://accounts.example.test'
   const revoked = new Set()
-  const verifyingReplacement = Promise.withResolvers()
-  const releaseVerification = Promise.withResolvers()
+  const verifyingReplacement = /** @type {PromiseWithResolvers<void>} */ (Promise.withResolvers())
+  const releaseVerification = /** @type {PromiseWithResolvers<void>} */ (Promise.withResolvers())
   let holdReplacement = false
   t.after(() => releaseVerification.resolve())
   const verifier = createStoryForgeMcpTokenVerifier({ resource, issuer, subject: 'writer', clientId: 'editor',
     introspectionUrl: new URL(issuer + '/introspect'), introspectionClient: 'resource', introspectionSecret: 'fixture',
     async fetchImpl(_, init) {
+      assert.ok(init?.body instanceof URLSearchParams)
       const token = init.body.get('token')
       if (token === 'replacement-token' && holdReplacement) {
         verifyingReplacement.resolve()
@@ -170,6 +179,7 @@ test('remote tool-change streams close on OAuth and local window revocation', { 
   const remote = createStoryForgeRemoteMcp({ resource, issuer, verifier, gateway })
   t.after(() => remote.close())
 
+  /** @param {string} token */
   const connect = async token => {
     const client = new Client({ name: 'storyforge-remote-listener', version: '1.0.0' }, { versionNegotiation: { mode: { pin: '2026-07-28' } } })
     t.after(() => client.close())
