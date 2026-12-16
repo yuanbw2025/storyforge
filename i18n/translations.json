@@ -218804,6 +218804,16 @@
     ],
     [
       "domain:project-source",
+      "/source_a2344135aa5b4002beaa8741",
+      "运行 #{p0}",
+      "Run #{p0}",
+      "Exécution nº {p0}",
+      "Ausführung Nr. {p0}",
+      "Esecuzione n. {p0}",
+      "Ejecución n.º {p0}"
+    ],
+    [
+      "domain:project-source",
       "/source_be8e99c13a72e89ba1bc0aa6",
       "Bug 报告 / Bug Report",
       "Bug Report / Bug Report",
@@ -841981,6 +841991,226 @@
       "[short-novel] Für dieses Werk fehlt der Produktionseintrag für die Kurzgeschichte.",
       "[short-novel] Quest’opera è priva del record di produzione del racconto.",
       "[short-novel] Esta obra no tiene un registro de producción del relato."
+    ],
+    [
+      "domain:project-source",
+      "/source_006fd636e8b98c4e54bec8c1",
+      "{p0} 字节 · SHA-256 {p1}",
+      "{p0} bytes · SHA-256 {p1}",
+      "{p0} octets · SHA-256 {p1}",
+      "{p0} Byte · SHA-256 {p1}",
+      "{p0} byte · SHA-256 {p1}",
+      "{p0} bytes · SHA-256 {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_8f42fe78fb1289c729ea3e1b",
+      "核对世界树或地图修改",
+      "Review changes to the world tree or map",
+      "Examiner les modifications de l’arborescence du monde ou de la carte",
+      "Änderungen am Weltbaum oder an der Karte prüfen",
+      "Esamina le modifiche all’albero del mondo o alla mappa",
+      "Revisar los cambios en el árbol del mundo o en el mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_70d30455078032ff035a2ff1",
+      "核对中断的地图运行",
+      "Review the interrupted map run",
+      "Examiner la génération de carte interrompue",
+      "Unterbrochene Kartenerstellung prüfen",
+      "Esamina la generazione interrotta della mappa",
+      "Revisar la generación de mapa interrumpida"
+    ],
+    [
+      "domain:project-source",
+      "/source_b732f8496a48a3b57a666a87",
+      "生成世界地图候选",
+      "Generate a world map candidate",
+      "Générer une proposition de carte du monde",
+      "Einen Entwurf für die Weltkarte erzeugen",
+      "Genera una proposta di mappa del mondo",
+      "Generar una propuesta de mapa del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b8e8ff677eda29686ab4ad61",
+      "披露原生世界地图候选",
+      "Share the native world map candidate",
+      "Partager la proposition de carte du monde issue de StoryForge",
+      "Den in StoryForge erzeugten Weltkartenentwurf freigeben",
+      "Condividi la proposta di mappa del mondo generata in StoryForge",
+      "Compartir la propuesta de mapa del mundo generada en StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_3ec68bbd710d20471e883bdb",
+      "采纳世界地图候选",
+      "Adopt the world map candidate",
+      "Adopter la proposition de carte du monde",
+      "Den Weltkartenentwurf übernehmen",
+      "Adotta la proposta di mappa del mondo",
+      "Adoptar la propuesta de mapa del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_767132568a7b31f9ca426e37",
+      "拒绝世界地图候选",
+      "Reject the world map candidate",
+      "Rejeter la proposition de carte du monde",
+      "Den Weltkartenentwurf ablehnen",
+      "Rifiuta la proposta di mappa del mondo",
+      "Rechazar la propuesta de mapa del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_c02d21ed8cd9469df8af6335",
+      "导出已保存的世界地图",
+      "Export the saved world map",
+      "Exporter la carte du monde enregistrée",
+      "Die gespeicherte Weltkarte exportieren",
+      "Esporta la mappa del mondo salvata",
+      "Exportar el mapa del mundo guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_422479e852963db979d982cc",
+      "导出所选画风和图层的地图 PNG",
+      "Export a map PNG with the selected style and layers",
+      "Exporter la carte en PNG avec le style et les calques choisis",
+      "Die Karte mit ausgewähltem Stil und Ebenen als PNG exportieren",
+      "Esporta la mappa in PNG con lo stile e i livelli selezionati",
+      "Exportar el mapa en PNG con el estilo y las capas seleccionados"
+    ],
+    [
+      "domain:project-source",
+      "/source_5fd52551b61c7bcdd1f44a7c",
+      "导出地图底图包",
+      "Export the basemap package",
+      "Exporter le paquet de fond de carte",
+      "Das Basiskartenpaket exportieren",
+      "Esporta il pacchetto della mappa di base",
+      "Exportar el paquete de mapa base"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce7e23a8cc584f1e744d53ca",
+      "生成地图美术增强候选",
+      "Generate a proposed artistic enhancement for the map",
+      "Générer une proposition d’amélioration artistique de la carte",
+      "Einen Vorschlag zur grafischen Aufwertung der Karte erzeugen",
+      "Genera una proposta di miglioramento grafico della mappa",
+      "Generar una propuesta de mejora artística del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_be685670e8a6f6bb8977ac41",
+      "选择地图美术底图或底图包",
+      "Choose map artwork or a basemap package",
+      "Choisir une illustration de carte ou un paquet de fond de carte",
+      "Eine Kartenillustration oder ein Basiskartenpaket auswählen",
+      "Scegli un’illustrazione della mappa o un pacchetto di mappa di base",
+      "Elegir una ilustración del mapa o un paquete de mapa base"
+    ],
+    [
+      "domain:project-source",
+      "/source_2207134d58978096191b59fc",
+      "向连接的客户端披露地图美术候选",
+      "Share the map artwork candidate with the connected client",
+      "Partager la proposition d’illustration de carte avec le client connecté",
+      "Den Entwurf der Kartenillustration für den verbundenen Client freigeben",
+      "Condividi la proposta di illustrazione della mappa con il client connesso",
+      "Compartir la propuesta de ilustración del mapa con el cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_9af02cc91f674bf294316e5b",
+      "采纳选定的地图底图",
+      "Adopt the selected basemap",
+      "Adopter le fond de carte sélectionné",
+      "Die ausgewählte Basiskarte übernehmen",
+      "Adotta la mappa di base selezionata",
+      "Adoptar el mapa base seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_0168583cfc0f385d09a78a9f",
+      "切换地图图集的显示方式",
+      "Change the map atlas display mode",
+      "Changer le mode d’affichage de l’atlas",
+      "Den Anzeigemodus des Kartenatlas wechseln",
+      "Cambia la modalità di visualizzazione dell’atlante",
+      "Cambiar el modo de visualización del atlas"
+    ],
+    [
+      "domain:project-source",
+      "/source_0706b921a3eb52d084c2ebc4",
+      "调整当前世界地图视图",
+      "Adjust the current world map view",
+      "Ajuster la vue actuelle de la carte du monde",
+      "Die aktuelle Weltkartenansicht anpassen",
+      "Regola la vista attuale della mappa del mondo",
+      "Ajustar la vista actual del mapa del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_1bb53967013c40e44906e8dd",
+      "分享当前世界地图的原生 PNG",
+      "Share the native PNG of the current world map",
+      "Partager le PNG de la carte du monde actuelle produit par StoryForge",
+      "Das in StoryForge erzeugte PNG der aktuellen Weltkarte freigeben",
+      "Condividi il PNG della mappa del mondo attuale generato in StoryForge",
+      "Compartir el PNG del mapa del mundo actual generado por StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_7f85afb4aecae53dfb734c8d",
+      "分享当前地图图集的离岸地点",
+      "Share the offshore locations in the current map atlas",
+      "Partager les lieux en mer de l’atlas actuel",
+      "Die vor der Küste liegenden Orte im aktuellen Kartenatlas freigeben",
+      "Condividi i luoghi al largo nell’atlante attuale",
+      "Compartir las ubicaciones mar adentro del atlas actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_1a39b489cee195f5df47c59e",
+      "丢弃选定的地图底图候选",
+      "Discard the selected basemap candidate",
+      "Écarter la proposition de fond de carte sélectionnée",
+      "Den ausgewählten Basiskartenentwurf verwerfen",
+      "Scarta la proposta di mappa di base selezionata",
+      "Descartar la propuesta de mapa base seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_5a649aa6f5fd3f88e530daba",
+      "移除已保存的本机地图底图",
+      "Remove the saved local basemap",
+      "Supprimer le fond de carte enregistré localement",
+      "Die lokal gespeicherte Basiskarte entfernen",
+      "Rimuovi la mappa di base salvata in locale",
+      "Eliminar el mapa base guardado localmente"
+    ],
+    [
+      "domain:project-source",
+      "/source_60a223c91f75e9ba6b658d74",
+      "清除已核对的损坏底图缓存",
+      "Clear the corrupt basemap cache after review",
+      "Vider le cache de fond de carte corrompu après vérification",
+      "Den beschädigten Basiskarten-Cache nach Prüfung leeren",
+      "Svuota la cache danneggiata della mappa di base dopo averla verificata",
+      "Vaciar la caché dañada del mapa base tras revisarla"
+    ],
+    [
+      "domain:project-source",
+      "/source_175cb2a1c9c4e7da2c8b0ca1",
+      "导入地图参考布局",
+      "Import a reference map layout",
+      "Importer une disposition de carte de référence",
+      "Ein Referenzlayout für die Karte importieren",
+      "Importa una disposizione di riferimento per la mappa",
+      "Importar un diseño de referencia para el mapa"
     ]
   ]
 }

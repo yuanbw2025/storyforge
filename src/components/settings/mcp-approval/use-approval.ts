@@ -11,7 +11,7 @@ import type { McpGitHubConnectionDraft } from '../../../lib/storyforge-mcp/devic
 import type { McpCreatorQualityChecks } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { createTextAdventurePlaytestAssessmentDraft, prepareTextAdventurePlaytestAssessment } from '../../../lib/product-production/playtest-assessment'
 import type { McpApplication, McpApproval } from '../../../lib/storyforge-mcp/application'
-import { APPROVAL_TITLES } from './titles'
+import { approvalTitle } from './titles'
 import { FILE_CHOOSERS } from './labels'
 
 export type ApprovalProps = { approval: McpApproval; app: McpApplication; onReview: () => void }
@@ -187,7 +187,7 @@ export function useApproval({ approval, app, onReview }: ApprovalProps) {
     : choosingDocument || restoringDocumentOriginal ? FILE_CHOOSERS['document']
     : choosingReferenceSource ? FILE_CHOOSERS['reference-source']
     : choosingAtlasPaint ? FILE_CHOOSERS['atlas-paint'] : undefined
-  const title = zh ? APPROVAL_TITLES[approval.name] : approval.title
+  const title = approvalTitle(approval, lang)
   const productionReview = approval.screenplay ?? approval.comic ?? approval.motion
   const adventureRevision = approval.adventureContentRevision ?? (approval.file?.kind === 'adventure-content-revision' ? approval.file.preview : undefined)
   const withdraw = () => { void app.cancel(approval.operationId).catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.')) }

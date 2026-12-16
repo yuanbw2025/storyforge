@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import { WORLD_PACKAGE_USES } from '../../../lib/types/world-sharing'
 import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../../lib/world-map/atlas/layers'
@@ -27,9 +28,9 @@ export function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['at
 
 export function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<McpApproval['sharing']>; zh: boolean }) {
   return <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-    <p>{zh ? '作者' : 'Author'} · {declaration.authorName}</p>
+    <p>{<SfProjectMessage id="/source_60f7e8b8869c6ddca0cde554" />} · {declaration.authorName}</p>
     <p>{zh ? '署名说明' : 'Attribution'} · {declaration.attribution}</p>
-    <p>{zh ? '许可' : 'License'} · {declaration.license}</p>
+    <p>{<SfProjectMessage id="/source_2e1ad00d88a33ad10fac47d2" />} · {declaration.license}</p>
     <ul>{WORLD_PACKAGE_USES.map(use => <li key={use}>
       {zh ? WORLD_USE_NAMES[use] : use} · {declaration.allowedUses[use] ? (zh ? '允许' : 'Allowed') : (zh ? '不允许' : 'Disallowed')}
     </li>)}</ul>

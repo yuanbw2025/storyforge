@@ -9,6 +9,7 @@ import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { projectResourceRows } from './registered-project-copy.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 
+/** @param {string} root */
 export function storylineCopyResources(root) {
   const table = JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8'))
   const rows = new Map(projectResourceRows(table).map(row => [row.key, row])), entries = new Map()
@@ -20,9 +21,15 @@ export function storylineCopyResources(root) {
   }
   for (const [file, scope] of Object.entries(scopes)) {
     const tree = ts.createSourceFile(file, fs.readFileSync(path.join(root, file), 'utf8'), ts.ScriptTarget.Latest, true)
-    if (tree.parseDiagnostics.length) throw Error('STORYLINE_SOURCE_SYNTAX:' + file)
-    const names = Array.isArray(scope) ? scope : [scope], bodies = []
-    function visit(node) { if (ts.isFunctionDeclaration(node) && names.includes(node.name?.text) && node.body) bodies.push(node.body); ts.forEachChild(node, visit) }
+    if (!('parseDiagnostics' in tree) || !Array.isArray(tree.parseDiagnostics) || tree.parseDiagnostics.length) throw Error('STORYLINE_SOURCE_SYNTAX:' + file)
+    const names = Array.isArray(scope) ? scope : [scope]
+    /** @type {ts.Block[]} */
+    const bodies = []
+    /** @param {ts.Node} node */
+    function visit(node) {
+      if (ts.isFunctionDeclaration(node) && node.name && names.includes(node.name.text) && node.body) bodies.push(node.body)
+      ts.forEachChild(node, visit)
+    }
     visit(tree)
     if (bodies.length !== names.length) throw Error('STORYLINE_SCOPE_MISSING:' + file)
     for (const binding of collectProjectCopyBindings(tree).filter(b => bodies.some(body => b.start >= body.pos && b.end <= body.end)

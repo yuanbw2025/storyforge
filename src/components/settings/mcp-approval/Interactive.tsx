@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import { ChatExperienceSummary } from './Production'
 import { WorldPatchReview } from './World'
@@ -5,7 +6,7 @@ import { WorldPatchReview } from './World'
 export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpApproval; zh: boolean }) {
   return <>
     {approval.chatExperience && <div className="mt-2 max-h-60 space-y-1 overflow-auto break-words text-sm">
-      <p className="font-medium">{approval.chatExperience.label} · {zh ? '版本' : 'Version'} {approval.chatExperience.releaseVersion}</p>
+      <p className="font-medium">{approval.chatExperience.label} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {approval.chatExperience.releaseVersion}</p>
       <code className="text-xs">{approval.chatExperience.releaseHash}</code>
       <ChatExperienceSummary summary={approval.chatExperience.summary} zh={zh} />
     </div>}
@@ -39,7 +40,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
     </div>}
     {approval.townBuild && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townBuild.title}</p>
-      <p>{zh ? '制作版本' : 'Build'} {approval.townBuild.buildNumber}</p>
+      <p>{<SfProjectMessage id="/source_efdb5a3cd4d5216023e8bd86" />} {approval.townBuild.buildNumber}</p>
       <code className="text-xs">{approval.townBuild.previewHash}</code>
       {approval.townBuild.page && <p>{zh ? ({
         characters: '居民与初始关系', schedule: '居民日程与事件', media: '小镇与设施', 'media-all': '素材管理',
@@ -320,7 +321,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       {approval.ttrpgOpen.text && <p className="whitespace-pre-wrap">{approval.ttrpgOpen.text}</p>}
       {approval.ttrpgOpen.continuationOptions && <div className="max-h-48 space-y-1 overflow-auto">
         {approval.ttrpgOpen.continuationOptions.releases.map(release => <p key={release.id}>
-          {release.label} · {zh ? '版本' : 'Version'} {release.version}
+          {release.label} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {release.version}
         </p>)}
         {approval.ttrpgOpen.continuationOptions.choices?.pitch && <p>{approval.ttrpgOpen.continuationOptions.choices.pitch}</p>}
         {approval.ttrpgOpen.continuationOptions.choices?.choices.map(choice => <p key={choice.templateKey}>
@@ -328,7 +329,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         </p>)}
       </div>}
       {approval.ttrpgOpen.continuation && <div className="space-y-1">
-        <p>{approval.ttrpgOpen.continuation.release.label} · {zh ? '版本' : 'Version'} {approval.ttrpgOpen.continuation.release.version}</p>
+        <p>{approval.ttrpgOpen.continuation.release.label} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {approval.ttrpgOpen.continuation.release.version}</p>
         <p>{zh ? '开局局势' : 'Opening situations'} · {approval.ttrpgOpen.continuation.openings.map(choice => choice.title).join('、')}</p>
         <p>{zh ? '保留世界轮次' : 'Retained world turn'} · {approval.ttrpgOpen.continuation.worldTurn}</p>
         <p>{zh ? '中断行动' : 'Interrupted actions'} · {approval.ttrpgOpen.continuation.interruptedCount} · {zh ? '结果未知的请求' : 'Calls with unknown outcomes'} · {approval.ttrpgOpen.continuation.unknownCallCount}</p>
