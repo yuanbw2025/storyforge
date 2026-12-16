@@ -97,6 +97,17 @@ export function assertRootCoverage(expected, actual) {
     || [...all].sort().some((name, index) => name !== desired[index])) throw new Error('Incomplete or duplicate primary root coverage')
 }
 
+/** Split only a worker that V8 terminated at its heap limit. Both halves are
+ * compiled and checked with the same options and shared declarations.
+ * @param {string[]} roots
+ * @param {Pick<import('node:child_process').SpawnSyncReturns<string>, 'status'|'error'|'stderr'>} worker */
+export function splitOverflowingCohort(roots, worker) {
+  if (roots.length < 2 || worker.error || worker.status === 0 || worker.status === 2
+    || !/^FATAL ERROR: [^\n]*JavaScript heap out of memory[\r ]*$/m.test(worker.stderr ?? '')) return undefined
+  const middle = Math.ceil(roots.length / 2)
+  return [roots.slice(0, middle), roots.slice(middle)]
+}
+
 /** TypeScript assigns union-print order from program construction order. Only
  * reorder complete simple union runs inside quoted compiler type descriptions.
  * Keep members, nesting, arrays, diagnostics, source anchors and counts exact.
@@ -335,17 +346,29 @@ async function collect(root, evidenceDirectory) {
       for (let offset = 0; offset < item.roots.length; offset += policy.cohortSize) chunks.push(item.roots.slice(offset, offset + policy.cohortSize))
       assertRootCoverage(item.roots, chunks)
       let compilerErrorPrograms = 0
-      for (let index = 0; index < chunks.length; index++) {
-        const plan = path.join(work, `${item.name}-${index}.plan.json`), output = path.join(work, `${item.name}-${index}.result.json`)
-        const roots = [...new Set([...shared, ...chunks[index]])]
+      let index = 0
+      let attempt = 0
+      const compiledChunks = []
+      while (index < chunks.length) {
+        const cohort = chunks[index]
+        const label = `${item.name}-${attempt++}`
+        const plan = path.join(work, `${label}.plan.json`), output = path.join(work, `${label}.result.json`)
+        const roots = [...new Set([...shared, ...cohort])]
         writeNewJSON(plan, { root, roots, options: item.project.options })
         const child = spawnSync(process.execPath, [self, '--type-worker', plan, output], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
-        writeNewJSON(path.join(work, `${item.name}-${index}.command.json`), {
+        writeNewJSON(path.join(work, `${label}.command.json`), {
           argv: [process.execPath, self, '--type-worker', plan, output],
           exitCode: child.status, signal: child.signal, error: child.error?.message ?? null,
           stdout: child.stdout, stderr: child.stderr,
         })
-        if (child.error || child.signal || (child.status !== 0 && child.status !== 2) || !fs.existsSync(output)) throw new Error(`Compiler process failed (${item.name}/${index}): ${child.error?.message ?? child.signal ?? child.stderr}`)
+        const hasResult = fs.existsSync(output)
+        const halves = hasResult ? undefined : splitOverflowingCohort(cohort, child)
+        if (halves) {
+          chunks.splice(index, 1, ...halves)
+          console.log(`[engineering] ${label} exceeded the V8 heap limit and will be checked in two smaller cohorts`)
+          continue
+        }
+        if (child.error || child.signal || (child.status !== 0 && child.status !== 2) || !hasResult) throw new Error(`Compiler process failed (${label}): ${child.error?.message ?? child.signal ?? child.stderr}`)
         const result = /** @type {WorkerResult} */ (json(output))
         if (result.completed !== true || result.compilerExitCode !== child.status) throw new Error('Incomplete compiler result')
         assertRootCoverage(roots, [result.roots])
@@ -356,8 +379,11 @@ async function collect(root, evidenceDirectory) {
           if (loaded[name] && loaded[name] !== hash) throw new Error(`Source changed between compiler cohorts: ${name}`)
           loaded[name] = hash
         }
-        console.log(`[engineering] ${item.name} ${index + 1}/${chunks.length}: ${chunks[index].length} primary roots, ${result.diagnostics.length} compiler diagnostics`)
+        compiledChunks.push(cohort)
+        index += 1
+        console.log(`[engineering] ${item.name} ${index}/${chunks.length}: ${cohort.length} primary roots, ${result.diagnostics.length} compiler diagnostics`)
       }
+      assertRootCoverage(item.roots, compiledChunks)
       compilerSummary.push({ name: item.name, primaryRoots: item.roots.length, programs: chunks.length, compilerErrorPrograms })
       if (item.name === 'tooling') {
         const lint = await lintNode(root, scope.tooling)
