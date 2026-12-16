@@ -4,7 +4,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { factPredicateCaptionOrigins, factPredicateCopyProof, assertFactPredicateConsumers, FACT_PREDICATE_SOURCE, FACT_PREDICATE_RUNTIME, FACT_PREDICATE_MANIFEST } from './project-fact-predicate-copy.mjs'
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), read = file => fs.readFileSync(path.join(root, file), 'utf8')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+/** @param {string} file */
+const read = file => fs.readFileSync(path.join(root, file), 'utf8')
 const source = read(FACT_PREDICATE_SOURCE), runtime = read(FACT_PREDICATE_RUNTIME), table = JSON.parse(read('i18n/translations.json'))
 
 test('all actual predicate captions use the exact canonical table addresses and current approved consumers', () => {
