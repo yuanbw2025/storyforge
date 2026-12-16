@@ -844331,6 +844331,166 @@
       "Anfang des extrahierten Textes anzeigen",
       "Anteprima dell’inizio del testo estratto",
       "Previsualizar el inicio del texto extraído"
+    ],
+    [
+      "domain:project-source",
+      "/source_00cc03440ac32ed2a3d9e704",
+      "打开选定的作品或世界",
+      "Open a selected library item in StoryForge",
+      "Ouvrir l’œuvre ou le monde sélectionné",
+      "Das ausgewählte Werk oder die ausgewählte Welt öffnen",
+      "Apri l’opera o il mondo selezionato",
+      "Abrir la obra o el mundo seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_8c99268731ab9feb76b42e79",
+      "启停本机记忆工作区（所有项目）",
+      "Enable or disable the local memory workspace",
+      "Activer ou désactiver l’espace de mémoire local pour tous les projets",
+      "Den lokalen Speicherarbeitsbereich für alle Projekte ein- oder ausschalten",
+      "Attiva o disattiva l’area di lavoro della memoria locale per tutti i progetti",
+      "Activar o desactivar el espacio de memoria local para todos los proyectos"
+    ],
+    [
+      "domain:project-source",
+      "/source_1ccc08c81498a92b836fb142",
+      "更改本机 StoryForge 外观",
+      "Update a StoryForge appearance preference",
+      "Modifier l’apparence de StoryForge sur cet appareil",
+      "Das Erscheinungsbild von StoryForge auf diesem Gerät ändern",
+      "Modifica l’aspetto di StoryForge su questo dispositivo",
+      "Cambiar el aspecto de StoryForge en este dispositivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_058b50d161822855504f757c",
+      "确认本机账号操作",
+      "Request an account action in StoryForge",
+      "Confirmer l’action relative au compte sur cet appareil",
+      "Die Kontoaktion auf diesem Gerät bestätigen",
+      "Conferma l’operazione relativa all’account su questo dispositivo",
+      "Confirmar la acción de cuenta en este dispositivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce93b07e22164e734d500e01",
+      "确认客户端更新操作",
+      "Request a StoryForge desktop update action",
+      "Confirmer l’action de mise à jour du client",
+      "Die Aktion zur Aktualisierung des Clients bestätigen",
+      "Conferma l’operazione di aggiornamento del client",
+      "Confirmar la acción de actualización del cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_39d9431104cdc564bac9cd5d",
+      "披露已保存的作品封面",
+      "Export the current Work’s exact saved cover",
+      "Partager la couverture enregistrée de l’œuvre",
+      "Das gespeicherte Cover des Werks freigeben",
+      "Condividi la copertina salvata dell’opera",
+      "Compartir la portada guardada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_f8aebb748aa71865fd5bdcbf",
+      "使用你选取的图片保存作品封面",
+      "Save a locally selected image as the Work cover",
+      "Enregistrer l’image sélectionnée comme couverture de l’œuvre",
+      "Das ausgewählte Bild als Cover des Werks speichern",
+      "Salva l’immagine selezionata come copertina dell’opera",
+      "Guardar la imagen seleccionada como portada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_dd1cac817a3204fabce789b8",
+      "备份并移除已保存的作品封面",
+      "Remove the inspected Work cover after native backup",
+      "Sauvegarder puis supprimer la couverture enregistrée de l’œuvre",
+      "Das gespeicherte Cover des Werks sichern und entfernen",
+      "Esegui il backup e rimuovi la copertina salvata dell’opera",
+      "Hacer una copia de seguridad y quitar la portada guardada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_f4feaaca82fd72719fc5a7ce",
+      "生成这部长篇的封面候选",
+      "Generate a long-novel cover image candidate",
+      "Générer une proposition de couverture pour ce roman",
+      "Einen Coverentwurf für diesen Roman erzeugen",
+      "Genera una proposta di copertina per questo romanzo",
+      "Generar una propuesta de portada para esta novela"
+    ],
+    [
+      "domain:project-source",
+      "/source_005caf5f2b701628939d7695",
+      "披露这份封面原件",
+      "Disclose one original AI cover item",
+      "Partager le fichier original de cette couverture",
+      "Die Originaldatei dieses Covers freigeben",
+      "Condividi il file originale di questa copertina",
+      "Compartir el archivo original de esta portada"
+    ],
+    [
+      "domain:project-source",
+      "/source_61174b247d1f15d507e1f42f",
+      "选中已返回的封面候选",
+      "Select a late saved AI cover image for review",
+      "Sélectionner la proposition de couverture reçue",
+      "Den erhaltenen Coverentwurf auswählen",
+      "Seleziona la proposta di copertina ricevuta",
+      "Seleccionar la propuesta de portada recibida"
+    ],
+    [
+      "domain:project-source",
+      "/source_9104f13912fefa12137ae449",
+      "将这张原图采用为作品封面",
+      "Adopt the reviewed native AI cover",
+      "Adopter cette image originale comme couverture de l’œuvre",
+      "Dieses Originalbild als Cover des Werks übernehmen",
+      "Usa questa immagine originale come copertina dell’opera",
+      "Adoptar esta imagen original como portada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_cae86a0b9ac527ab6a472b76",
+      "恢复这次封面请求保存的图片",
+      "Recover the original AI cover response on this device",
+      "Récupérer l’image enregistrée pour cette demande de couverture",
+      "Das für diese Coveranfrage gespeicherte Bild wiederherstellen",
+      "Recupera l’immagine salvata per questa richiesta di copertina",
+      "Recuperar la imagen guardada para esta solicitud de portada"
+    ],
+    [
+      "domain:project-source",
+      "/source_383fa69ab0da6bd5801ea848",
+      "结束这次封面请求的等待",
+      "Stop waiting for the exact AI cover request",
+      "Cesser d’attendre la réponse à cette demande de couverture",
+      "Nicht länger auf die Antwort zu dieser Coveranfrage warten",
+      "Smetti di attendere la risposta a questa richiesta di copertina",
+      "Dejar de esperar la respuesta a esta solicitud de portada"
+    ],
+    [
+      "domain:project-source",
+      "/source_9bc7531458998b9386301f2e",
+      "扩写为长篇",
+      "Back up and expand the short novel into a longform Work",
+      "Développer l’œuvre en un roman long",
+      "Das Werk zu einem Langroman ausbauen",
+      "Espandi l’opera in un romanzo lungo",
+      "Ampliar la obra hasta convertirla en una novela larga"
+    ],
+    [
+      "domain:project-source",
+      "/source_f272c463da9eeb6c7f16c0c7",
+      "打开此原生任务或它的作品工作台",
+      "Open a native task or its product workbench",
+      "Ouvrir cette tâche native ou l’espace de travail de son œuvre",
+      "Diese native Aufgabe oder den Arbeitsbereich ihres Werks öffnen",
+      "Apri questa attività nativa o l’area di lavoro della sua opera",
+      "Abrir esta tarea nativa o el espacio de trabajo de su obra"
     ]
   ]
 }

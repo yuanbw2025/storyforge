@@ -1,3 +1,4 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { describeTaskLengthPlanV1 } from '../../../lib/ai/author-length-intent'
@@ -8,6 +9,9 @@ import {
 } from './World'
 
 export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval; zh: boolean }) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   return <>
     {approval.foreshadowSuggestion && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadowSuggestion.title}</p>
@@ -22,7 +26,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
       {approval.cultivationProgress.chapterTitle && <p>{approval.cultivationProgress.chapterTitle}</p>}
       {approval.cultivationProgress.context && <p>{zh ?
         `后续写作中的修炼进度：${approval.cultivationProgress.context.enabled ? '开启' : '关闭'} → ${approval.cultivationProgress.context.requested ? '开启' : '关闭'}` :
-        `Cultivation progress in later writing · ${approval.cultivationProgress.context.enabled ? 'On' : 'Off'} → ${approval.cultivationProgress.context.requested ? 'On' : 'Off'}`}</p>}
+        `Cultivation progress in later writing · ${approval.cultivationProgress.context.enabled ? 'On' : sfDisplayCopy.text("/source_476db5f2210925ceb48e650b")} → ${approval.cultivationProgress.context.requested ? 'On' : sfDisplayCopy.text("/source_476db5f2210925ceb48e650b")}`}</p>}
       {approval.cultivationProgress.sources && <p>{zh ? '登记来源' : <SfProjectMessage2 id="/source_da12f317fb9efd20bc281a2f" />} · {approval.cultivationProgress.sources.join('、')}</p>}
       {approval.cultivationProgress.decision === 'adopt' && <p>{zh ? '将选中的候选正式写入作品的修炼进度。' : 'Write the selected events into the work’s cultivation progress.'}</p>}
       {approval.cultivationProgress.decision === 'reject' && <p>{zh ? '拒绝原候选，保留运行凭据。' : 'Reject this candidate and retain the run evidence.'}</p>}
