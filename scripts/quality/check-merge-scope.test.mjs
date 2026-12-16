@@ -67,6 +67,7 @@ test('map prompt and context status readers retain their affected copy checks', 
     expectPlan(file, 'tests/regression/R-I18N-map-paint-copy.test.ts')
   }
   expectPlan('src/components/character-interaction/NarrativeContextInspector.tsx', 'tests/regression/R-CHAT-03-context-inspector.test.ts')
+  /** @param {string} file @param {string} check */
   function expectPlan(file, check) { assert.ok(plan([file], present).units.includes(check), file) }
 })
 
@@ -2140,14 +2141,16 @@ test('public screenshot editions and their resolver select byte integrity and bo
 })
 
 test('text-game page copy, source diagnostics, recovery notices and price reports select their existing shared checks', () => {
-  for (const [file, units] of [
+  /** @type {Array<[string, string[]]>} */
+  const cases = [
     ['src/pages/TextGameDevelopmentPage.tsx', ['R-BUG030-open-world-layout.test.tsx','R-OPEN-WORLD5-creator-entry-ui.test.tsx']],
     ['src/lib/open-world/creator-source.ts', ['R-OPEN-WORLD5-creator-source.test.ts','R-OPEN-WORLD5-creator-source-ui.test.tsx']],
     ['src/components/text-game/TextOpenWorldCreatorStudio.tsx', ['R-OPEN-WORLD5-creator-source.test.ts','R-OPEN-WORLD5-creator-source-ui.test.tsx']],
     ['src/components/text-game/TextOpenWorldCreatorWorkflow.tsx', ['R-OPEN-WORLD5-creator-brief-ui.test.tsx']],
     ['src/lib/open-world/creator-production-preflight.ts', ['R-OPEN-WORLD5-production-preflight.test.ts','R-OPEN-WORLD5-production-readiness-ui.test.tsx']],
     ['src/components/text-game/TextOpenWorldCreatorProductionReadiness.tsx', ['R-OPEN-WORLD5-production-preflight.test.ts','R-OPEN-WORLD5-production-readiness-ui.test.tsx']],
-  ]) {
+  ]
+  for (const [file, units] of cases) {
     const selected = plan([file], present)
     for (const unit of units) assert.ok(selected.units.includes('tests/regression/'+unit),file+':'+unit)
   }
