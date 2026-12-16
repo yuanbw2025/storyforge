@@ -2,6 +2,11 @@ import { createHash } from 'node:crypto'
 
 // Closed caller reviews are recorded in the i18n control fixture. This metadata
 // never loads user data or grants permission to translate arbitrary programs.
+/** @typedef {'archive-program'|'shell-comments'|'flow'|'tree'|'api-description'|'example-root'|'tsx-label'|'markup'|
+ * 'motion-example'|'service-example'|'locale-example'} FrameMode */
+/** @typedef {'text'|'attribute'|'locale'|'single-quoted'|'double-quoted'} FrameRole */
+/** @typedef {{start: number; end: number; role: FrameRole; source: string}} FrameRange */
+/** @type {ReadonlyMap<string, FrameMode>} */
 const modes = new Map([
   ["e1f32dc1b74c5334b492fd41f7b5bac069cb0fc14a6c4a26d2db983cc204fdf7", "archive-program"],
   ["659b878d2eda9ecbc5a8c97919727421726fc43d261fd938167f878f409aacb2", "shell-comments"],
@@ -24,14 +29,20 @@ const modes = new Map([
   ["1c61551e027af0b0ba6a63eaaa0e8557a4cb68500a71dc0fdb1cf57911839d5f", "service-example"],
   ["94e2bc9c2aaca919067181b76857093f6833976420dda3e2bf44ddf63d149b3c", "locale-example"],
 ])
+/** @param {string} value */
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** @param {unknown} source */
 export function reviewedSourceFrameMode(source) {
   return typeof source === 'string' ? modes.get(createHash('sha256').update(source).digest('hex')) : undefined
 }
 
+/** @param {string} source @param {FrameMode} mode */
 function rangesFor(source, mode) {
+  /** @type {FrameRange[]} */
   const ranges = []
+  /** @param {number} start @param {number} end @param {FrameRole} role */
   const add = (start, end, role = 'text') => { if (end > start) ranges.push({ start, end, role, source: source.slice(start, end) }) }
+  /** @param {RegExp} pattern @param {number} group @param {FrameRole} role */
   const capture = (pattern, group = 1, role = 'text') => {
     for (const match of source.matchAll(pattern)) {
       const start = match.index + match[0].indexOf(match[group])
@@ -108,9 +119,10 @@ function rangesFor(source, mode) {
   return ranges
 }
 
+/** @param {unknown} source @param {unknown} translated */
 export function reviewedSourceFrame(source, translated = source) {
   const mode = reviewedSourceFrameMode(source)
-  if (!mode || typeof translated !== 'string') return null
+  if (typeof source !== 'string' || typeof translated !== 'string' || !mode) return null
   const ranges = rangesFor(source, mode)
   if (!ranges) return null
   let pattern = '^', end = 0
