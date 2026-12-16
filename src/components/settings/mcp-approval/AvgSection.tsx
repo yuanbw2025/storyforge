@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { Suspense } from 'react'
 import { AvgReferencePreview, AvgAudioApproval, AvgRecoveryOriginal } from './Media'
 import type { ApprovalView } from './use-approval'
@@ -87,7 +88,7 @@ export function AvgSection({
           <p>{approval.avgAuthoring.voiceDraft.change === 'retain'
             ? (zh ? '结束本批需求并保留以下已采用配音' : 'Close this batch and retain the adopted voices below')
             : (zh ? '以这句配音原件为来源保存本地返修要求' : 'Use this original dialogue file for the local repair draft')}
-          {' · '}{zh ? '制作版本' : 'Build'} #{approval.avgAuthoring.voiceDraft.retained.buildNumber}</p>
+          {' · '}{<SfProjectMessage id="/source_efdb5a3cd4d5216023e8bd86" />} #{approval.avgAuthoring.voiceDraft.retained.buildNumber}</p>
           <ul>{approval.avgAuthoring.voiceDraft.retained.assets.map(asset => <li key={asset.assetKey} className="mt-1">
             <p className="whitespace-pre-wrap">{asset.text}</p>
             <p>{asset.assetKey} · <code className="text-xs">{asset.audioHash}</code></p>
@@ -97,7 +98,7 @@ export function AvgSection({
           <summary>{zh ? '准确台词、音色和使用权' : 'Exact dialogue, voices and usage rights'}</summary>
           <ul>{approval.avgAuthoring.voiceDraft.requirements.batch.requirements.map(line => <li key={line.requirementKey} className="mt-1">
             <p className="whitespace-pre-wrap">{line.text}</p>
-            <p>{line.sceneKey} · {line.speakerKey ?? (zh ? '旁白' : 'Narration')} · {line.presetKey}</p>
+            <p>{line.sceneKey} · {line.speakerKey ?? (<SfProjectMessage id="/source_d7ccc83c58b44901a7d25417" />)} · {line.presetKey}</p>
           </li>)}</ul>
           <ul>{approval.avgAuthoring.voiceDraft.requirements.batch.presets.map(preset => <li key={preset.presetKey} className="mt-1">
             {preset.presetKey} · {preset.voiceId} · {preset.rights.declaration} · {preset.rights.reference}
@@ -122,7 +123,7 @@ export function AvgSection({
           {avgRecovery.items.map(item => <li key={`${item.kind}:${item.requirementKey}`}>
             <p>{item.label} · {item.retained ? (zh ? '保留原件' : 'Retain original') : (zh ? '重做' : 'Regenerate')}
               {item.voiceId && ` · ${item.voiceId}`}</p>
-            {item.kind === 'voice' && <p>{zh ? '原始费用' : 'Original cost'} · {item.costUsd == null ? (zh ? '未知' : 'Unknown') : `USD ${item.costUsd}`}</p>}
+            {item.kind === 'voice' && <p>{zh ? '原始费用' : 'Original cost'} · {item.costUsd == null ? (<SfProjectMessage id="/source_f1632d9b47563ba85c183880" />) : `USD ${item.costUsd}`}</p>}
             {item.retained && <AvgRecoveryOriginal app={app} operationId={approval.operationId} item={item} zh={zh}
               onViewed={key => setAvgRecoveryViewed(loaded => new Set([...loaded, key]))} />}
           </li>)}
@@ -156,9 +157,9 @@ export function AvgSection({
         </p>}
       </div>}
       {approval.avgAuthoring.retainedStageImages && <div className="space-y-2">
-        <p>Build #{approval.avgAuthoring.retainedStageImages.buildNumber} · {approval.avgAuthoring.retainedStageImages.preparesBrief
+        <p><SfProjectMessage id="/source_f0c4507b08b834d956a0fbc4" params={{p0: (approval.avgAuthoring.retainedStageImages.buildNumber), p1: (approval.avgAuthoring.retainedStageImages.preparesBrief
           ? (zh ? '沿用图片并准备零生成调用方案' : 'Keep the images and prepare a zero-generation Brief')
-          : (zh ? '沿用图片并结束已使用的批次' : 'Keep the images and retire the consumed batch')}</p>
+          : (zh ? '沿用图片并结束已使用的批次' : 'Keep the images and retire the consumed batch'))}} /></p>
         <ul className="max-h-48 overflow-auto">{approval.avgAuthoring.retainedStageImages.images.map(item => <li key={item.assetKey} className="break-all">
           <p>{item.label}</p>
           <p>{zh ? '演出文件' : 'Stage file'} · <code>{item.bytesHash}</code></p>
@@ -166,7 +167,7 @@ export function AvgSection({
         </li>)}</ul>
       </div>}
       {approval.avgAuthoring.artifact && <div>
-        <p>Build #{approval.avgAuthoring.artifact.buildId} · {approval.avgAuthoring.artifact.artifactKey}{approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`}</p>
+        <p><SfProjectMessage id="/source_ff748ad2a5766e287a9c4a12" params={{p0: (approval.avgAuthoring.artifact.buildId), p1: (approval.avgAuthoring.artifact.artifactKey), p2: (approval.avgAuthoring.artifact.version != null && ` v${approval.avgAuthoring.artifact.version}`)}} /></p>
         <code className="text-xs">{approval.avgAuthoring.artifact.hash}</code>
         {approval.avgAuthoring.artifact.mediaReview === 'visual' && <p>{zh ? '请核对这份记录是否准确反映你对原图、加工图和参考图的实际观察。'
           : 'Confirm that this record reflects your actual observations of the original, processed and reference images.'}</p>}
@@ -176,7 +177,7 @@ export function AvgSection({
         {approval.avgAuthoring.artifact.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.artifact.json}</pre>}
       </div>}
       {approval.avgAuthoring.assemblyBuild && <div>
-        <p>Build #{approval.avgAuthoring.assemblyBuild.buildNumber}</p>
+        <p><SfProjectMessage id="/source_6af06334a966e1e6e415cf55" params={{p0: (approval.avgAuthoring.assemblyBuild.buildNumber)}} /></p>
         <code className="text-xs">{approval.avgAuthoring.assemblyBuild.hash}</code>
         {approval.avgAuthoring.assemblyBuild.acceptedInputs != null && <p>{zh ? '已采用的输入项' : 'Adopted inputs'} {approval.avgAuthoring.assemblyBuild.acceptedInputs}</p>}
       </div>}
@@ -191,7 +192,7 @@ export function AvgSection({
         {approval.avgAuthoring.media.characterTag && <p>{approval.avgAuthoring.media.characterTag}</p>}
       </div>}
       {approval.avgAuthoring.prototype && <div>
-        <p>Build #{approval.avgAuthoring.prototype.buildNumber}</p>
+        <p><SfProjectMessage id="/source_6af06334a966e1e6e415cf55" params={{p0: (approval.avgAuthoring.prototype.buildNumber)}} /></p>
         <code className="text-xs">{approval.avgAuthoring.prototype.previewHash}</code>
         {approval.avgAuthoring.prototype.route ? <>
           <p>{zh ? '完整试玩存档' : 'Completed playtest save'} #{approval.avgAuthoring.prototype.route.sessionId} · {approval.avgAuthoring.prototype.route.endingKey}</p>

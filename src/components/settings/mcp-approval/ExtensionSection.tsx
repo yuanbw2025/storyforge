@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import {
   ExtensionPublicationApproval, ExtensionPublicationReadApproval, ExtensionToolApproval,
   ExtensionAiApproval, ExtensionRecordApproval, ExtensionChangeApproval,
@@ -20,14 +21,14 @@ export function ExtensionSection({
       <div className="mt-2 space-y-1 break-words text-sm">
         <p>{zh ? '目录地址' : 'Catalog address'} · <code className="break-all">{approval.workshop.address}</code></p>
         {approval.workshop.kind === 'install-catalog' && <>
-          <p>{approval.workshop.pluginId} · v{approval.workshop.version}</p>
+          <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.workshop.pluginId), p1: (approval.workshop.version)}} /></p>
           <p>SHA-256 · <code className="break-all">{approval.workshop.digest}</code></p>
           <p>{zh ? '下载校验后的安装包及依赖。启用时需要作者确认。'
             : 'Download the verified package and dependencies. Activation requires author approval.'}</p>
         </>}
       </div>}
     {approval.workshop?.kind === 'uninstall' && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.workshop.package.name} · v{approval.workshop.package.version}</p>
+      <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.workshop.package.name), p1: (approval.workshop.package.version)}} /></p>
       <p>SHA-256 · <code className="break-all">{approval.workshop.package.digest}</code></p>
       <p>{zh ? '重装相同文件后，可以继续使用项目里的插件数据。'
         : 'Reinstall the same file to use the plugin’s existing project data again.'}</p>

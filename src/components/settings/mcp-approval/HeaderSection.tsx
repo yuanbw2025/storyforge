@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { ensureFolderPermission, isFSASupported, pickFolder } from '../../../lib/storage/folder-backup'
 import { CoverImageApproval } from './Media'
 import type { ApprovalView } from './use-approval'
@@ -109,7 +110,7 @@ export function HeaderSection({
       <p>{approval.workspaceDeletion.deleted === 'workspace'
         ? (zh ? '这将删除整个工作区。' : 'This deletes the entire workspace.')
         : (zh ? '这将删除选定作品及其关联记录。' : 'This deletes the selected work and its dependent records.')}</p>
-      <p>{zh ? '工作区' : 'Workspace'} · <code>{approval.workspaceDeletion.workspaceUid}</code></p>
+      <p>{<SfProjectMessage id="/source_26ffc28d1ab59978f6a947cc" />} · <code>{approval.workspaceDeletion.workspaceUid}</code></p>
       {approval.workspaceDeletion.workCode && <p>{zh ? '作品' : 'Work'} · <code>{approval.workspaceDeletion.workCode}</code></p>}
       <p>{approval.workspaceDeletion.affectedWorks} {zh ? '部作品' : 'works'} · {approval.workspaceDeletion.affectedWorlds} {zh ? '个世界' : 'worlds'}</p>
       {approval.workspaceDeletion.linkedAdaptations.length > 0 && <>
@@ -122,7 +123,7 @@ export function HeaderSection({
     </div>}
     {approval.worldWorkSelection && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.worldWorkSelection.worldName} · <code>{approval.worldWorkSelection.worldCode}</code></p>
-      <p>{zh ? '当前作品' : 'Current work'} · {approval.worldWorkSelection.previousWorkTitle}</p>
+      <p>{<SfProjectMessage id="/source_3affe56c87ba204f25e52534" />} · {approval.worldWorkSelection.previousWorkTitle}</p>
       <p>{approval.worldWorkSelection.selection.kind === 'create'
         ? (zh ? '创建并切换到' : 'Create and switch to') : (zh ? '切换到' : 'Switch to')} · {approval.worldWorkSelection.targetTitle}</p>
     </div>}

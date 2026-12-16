@@ -24,6 +24,34 @@ function retainedTokens(file) {
   return required(file.retainedTokens)
 }
 
+test('inventories internal governance documents without treating public guides or generated labels as internal', () => {
+  const internal = [
+    'docs/PROJECT-MASTER-CHARTER.md', 'docs/DOCUMENT-AUTHORITY.md', 'docs/CONTEXT-ROUTING.md',
+    'docs/ARCHITECTURE.md', 'docs/DATA-GOVERNANCE.md', 'docs/HARNESS-QUALITY-STANDARD.md',
+    'docs/ENGINEERING-QUALITY-STANDARD.md', 'docs/COLLAB-WORKFLOW.md', 'docs/LOCAL-API-CONFIG.md',
+  ]
+  const publicCopy = [
+    'README.md', 'docs/guides/CLIENT-DISTRIBUTION.md', 'docs/AI-FUNCTIONS-MANUAL.generated.md',
+    'website-docs/guides/ARCHITECTURE.md',
+  ]
+  const text = '启用功能后可以查看帮助。'
+  const result = collectRepositorySource({
+    table: { rows: [] },
+    files: [...internal, ...publicCopy].map(path => ({ path, area: 'docs', status: 'text-scanned', han: findHan(text) })),
+    readFile: () => text,
+  })
+  assert.deepEqual(result.indexed.map(file => file.path), [...internal, ...publicCopy])
+  for (const file of result.indexed) {
+    if (internal.includes(file.path)) {
+      assert.equal(file.disposition, 'engineering-instructions-retained')
+      assert.equal(file.occurrences.length, 0)
+    } else {
+      assert.equal(file.disposition, 'project-source')
+      assert.equal(file.occurrences.length, 1)
+    }
+  }
+})
+
 test('mixed reader files keep authored metadata and collect software actions', () => {
   const file = 'src/components/short-novel/ShortNovelShowcase.tsx'
   const code = "export const SHORT_NOVEL_SHOWCASES = [{title:'原作', promise:'内容'}]; const button = <button>复制</button>"

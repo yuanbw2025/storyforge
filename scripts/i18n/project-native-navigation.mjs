@@ -118,7 +118,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/i18n/project-copy-core.mjs",
-    "sha256": "f24b68cfa1b9270bd3b6a5c1fd5ec0abe5d519c4148e5f52b6d6ca208c9b827e"
+    "sha256": "191ecbbea3c9249e64c8f9841ac2b1ea374b857b0239d93e8756f5569679d611"
   },
   {
     "path": "src/i18n/index.ts",
@@ -130,7 +130,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/i18n/message-contract.mjs",
-    "sha256": "7a408b68cca42d91dac8dab01db411bd11ca0e07366601821e9a637ce9e0d58c"
+    "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   }
 ]
 
