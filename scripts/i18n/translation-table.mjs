@@ -1,6 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+/** @typedef {[catalog: string, key: string, ...cells: unknown[]]} TranslationRow */
+/** @typedef {{version: number; columns: string[]; rows: TranslationRow[]}} TranslationTable */
 import { isDeepStrictEqual } from 'node:util'
 import { build } from 'esbuild'
 import { validateMessageCatalogs, messageParameters } from '../../src/i18n/message-contract.mjs'
