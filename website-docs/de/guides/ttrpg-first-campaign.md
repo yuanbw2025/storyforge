@@ -100,12 +100,12 @@ Prüfe unter „Veröffentlichung und Versionen“ die aktuellen Prüfergebnisse
 
 Dass es eine Seite „Online-Räume“ gibt, bedeutet nicht, dass der öffentliche Online-Mehrspielerdienst bereits verfügbar ist. Der öffentliche Mehrspielerbetrieb ist weiterhin eingeschränkt. Nutze daher vorerst die verfügbare Option für lokale Spielrunden.
 
-[![Figurenauswahl vor einer Spielsitzung des integrierten Werks Nebelhafen: Das letzte Licht. Zu sehen ist ein fertiges Werk, nicht das Produktionsergebnis des obigen Beispielentwurfs.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
+[![Figurenauswahl vor einer Spielsitzung des integrierten Werks Nebelhafen: Das letzte Licht. Zu sehen ist ein fertiges Werk, nicht das Produktionsergebnis des obigen Beispielentwurfs.](/images/tutorials/de/interactive/ttrpg-session-zero.png)](/images/tutorials/de/interactive/ttrpg-session-zero.png)
 
 *Abbildung 8: Figurenauswahl vor dem Spielstart im integrierten Werk Nebelhafen: Das letzte Licht. Gezeigt wird ein fertiges Werk, nicht das Ergebnis des obigen Demoentwurfs.*
 
 
-[![Die „Vereinbarung zum Spielstart“ für dasselbe integrierte Abenteuer. Lies zuerst die inhaltlichen Grenzen und die KI-Berechtigungen und entscheide dann, ob du starten möchtest. Im Bild ist die KI nicht zur Spielleitung berechtigt.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
+[![Die „Vereinbarung zum Spielstart“ für dasselbe integrierte Abenteuer. Lies zuerst die inhaltlichen Grenzen und die KI-Berechtigungen und entscheide dann, ob du starten möchtest. Im Bild ist die KI nicht zur Spielleitung berechtigt.](/images/tutorials/de/interactive/ttrpg-consensus.png)](/images/tutorials/de/interactive/ttrpg-consensus.png)
 
 *Abb. 9: Die „Vereinbarung zum Spielstart“ für dasselbe integrierte Abenteuer. Lies zuerst die inhaltlichen Grenzen und die Berechtigungen der KI und entscheide dann, ob du starten möchtest. In der Abbildung ist die KI nicht zur Spielleitung berechtigt.*
 

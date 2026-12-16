@@ -100,12 +100,12 @@ Ensuite, entrez dans « Jouer → Bureau de JDR sur table », sélectionnez cett
 
 L’existence d’une page « Salons en ligne » ne signifie pas que le service multijoueur en ligne est ouvert au public. Le déploiement du multijoueur public reste limité ; utilisez pour l’instant l’option disponible pour jouer en groupe en local.
 
-[![Écran de sélection des personnages avant une partie de Port-Brume : La Dernière Lumière, une œuvre intégrée. L’image montre une œuvre déjà prête, et non le résultat de la production du brouillon de démonstration ci-dessus.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
+[![Écran de sélection des personnages avant une partie de Port-Brume : La Dernière Lumière, une œuvre intégrée. L’image montre une œuvre déjà prête, et non le résultat de la production du brouillon de démonstration ci-dessus.](/images/tutorials/fr/interactive/ttrpg-session-zero.png)](/images/tutorials/fr/interactive/ttrpg-session-zero.png)
 
 *Figure 8 : écran de sélection des personnages avant le début d’une partie de Port-Brume : La Dernière Lanterne, une œuvre intégrée. L’écran montre une œuvre prête à jouer, et non le résultat de la création du brouillon de démonstration ci-dessus.*
 
 
-[![L’« accord de début de partie » de la même aventure intégrée. Lisez les limites de contenu et les autorisations accordées à l’IA avant de décider de commencer ou non. Sur l’image, l’IA n’est pas autorisée à mener la partie.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
+[![L’« accord de début de partie » de la même aventure intégrée. Lisez les limites de contenu et les autorisations accordées à l’IA avant de décider de commencer ou non. Sur l’image, l’IA n’est pas autorisée à mener la partie.](/images/tutorials/fr/interactive/ttrpg-consensus.png)](/images/tutorials/fr/interactive/ttrpg-consensus.png)
 
 *Figure 9 : L’« Accord de début de partie » de la même aventure intégrée. Lisez les limites de contenu et les autorisations accordées à l’IA avant de décider de commencer ou non. Dans l’image, l’IA n’est pas autorisée à mener la partie.*
 

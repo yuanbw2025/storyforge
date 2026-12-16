@@ -1,0 +1,199 @@
+{
+  "schema": "storyforge.i18n.browser-media-capture.v1",
+  "sourceCommit": "48fd1a1d722dbe5a4ec268a70f3dbe51851ff7f1",
+  "sourceDocument": {
+    "path": "website-docs/guides/ttrpg-first-campaign.md",
+    "sha256": "337e333c584c690ef479a9dfe7912492e6545a859238b2132e711d5400f93285"
+  },
+  "originalAssets": [
+    {
+      "path": "website-docs/public/images/tutorials/interactive/ttrpg-session-zero.webp",
+      "sha256": "bdabd1fe58281f45239f9680f8d05ce1d994d6363885de1c74f30945e7444ba6"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/ttrpg-consensus.webp",
+      "sha256": "b9e401dd629aa508021827505b4ac12350df208379e978aeb47a3fdfdd69934c"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/pages/TtrpgCommunityPage.tsx",
+      "sha256": "27efc41b288957579d96c1a3d7aecb2a9938a4e01b3d9c9a94d1303fc86b4c18"
+    },
+    {
+      "path": "src/pages/TtrpgSessionPage.tsx",
+      "sha256": "a1754f7f917d20caf15cf71622ed49e2219cfa91bdd24c9da434732172689a6c"
+    },
+    {
+      "path": "src/components/ttrpg/TtrpgPlayTable.tsx",
+      "sha256": "a32ab547222a7c20bc9e042b0afbb1242a41e6b0107eb88ced5ce0a313ac9650"
+    },
+    {
+      "path": "src/lib/ttrpg/community-games.ts",
+      "sha256": "ea1509a34464e40d041a811719689b760bd1c2be3b3e2adf1c5036a07166db1d"
+    },
+    {
+      "path": "src/lib/ttrpg/participants.ts",
+      "sha256": "3adbb8cd99d8079c770c7f3765fb8c71a0bff4ffe5953f41eb4f3ee5063e1f54"
+    },
+    {
+      "path": "src/i18n/project-copy/catalog.json",
+      "sha256": "e91a971ec2edc880d01a0d3f774e743b6308ac0feb3ca2a418d6aaff95f54215"
+    },
+    {
+      "path": "public/games/catalog.json",
+      "sha256": "4f516e0aa66d4476f1b72b7c155b52b1ad92c9d57f0ee466faaf9885051cec0a"
+    }
+  ],
+  "steps": [
+    "Open the actual Tabletop RPG library in a new isolated browser context per locale and install the frozen built-in Fog Harbor game.",
+    "Select the real second player character and verify the selected state and author-owned title.",
+    "Read the localized table agreement and verify the enabled consent checkbox is unchecked, the start button is disabled, and the frozen session contains no AI permission."
+  ],
+  "capture": [
+    {
+      "id": "ttrpg-session-zero",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "ed2362f898f2771db13ca9eb2bfeeb981be4ce21ce9fb8f2bda2b85289ff95cc",
+      "title": "雾港：最后一盏灯",
+      "characterCount": 3,
+      "selected": "顾遥",
+      "heading": "选择你要扮演的人"
+    },
+    {
+      "id": "ttrpg-consensus",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f3aad72175dc3b06e33595e51774aa703d7cab7b7cbd90aa30a9e01034c276e9",
+      "title": "雾港：最后一盏灯",
+      "items": 4,
+      "heading": "开团约定",
+      "consent": false,
+      "beginDisabled": true,
+      "releaseHash": "5974284bff8142da20e036fbb694b0556a4260803e48d5b43e0b1b52ec49882f"
+    },
+    {
+      "id": "ttrpg-session-zero",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "95523eca002405cc3a28662e6349063ed8fe311af02fb23c92d139b2a209e9e5",
+      "title": "雾港：最后一盏灯",
+      "characterCount": 3,
+      "selected": "顾遥",
+      "heading": "Choose who you want to play"
+    },
+    {
+      "id": "ttrpg-consensus",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "68c8d404db983515c5edbdd06e752dc4471d09dd2b507fc16146aa6065d9a5de",
+      "title": "雾港：最后一盏灯",
+      "items": 4,
+      "heading": "Table agreement",
+      "consent": false,
+      "beginDisabled": true,
+      "releaseHash": "5974284bff8142da20e036fbb694b0556a4260803e48d5b43e0b1b52ec49882f"
+    },
+    {
+      "id": "ttrpg-session-zero",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "ca299ea0afdfa2c2db5d625a2576a3360a152983f7cc182743e69c235d869400",
+      "title": "雾港：最后一盏灯",
+      "characterCount": 3,
+      "selected": "顾遥",
+      "heading": "Choisissez qui vous voulez incarner"
+    },
+    {
+      "id": "ttrpg-consensus",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f1620f6115f953f42f8c4d0a29fb4632f5b800585da5a07c7b4913e984dd5cb7",
+      "title": "雾港：最后一盏灯",
+      "items": 4,
+      "heading": "Accord de table",
+      "consent": false,
+      "beginDisabled": true,
+      "releaseHash": "5974284bff8142da20e036fbb694b0556a4260803e48d5b43e0b1b52ec49882f"
+    },
+    {
+      "id": "ttrpg-session-zero",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "6aff8b792736b3b5ac61c276fe4971522da7a5074fe09ed580ab32249cac3f85",
+      "title": "雾港：最后一盏灯",
+      "characterCount": 3,
+      "selected": "顾遥",
+      "heading": "Wähle, wen du spielen möchtest"
+    },
+    {
+      "id": "ttrpg-consensus",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "ded5380aecdcca370c5e9ee360ec77d7f27255ae872c0e02f8641814cd2216ba",
+      "title": "雾港：最后一盏灯",
+      "items": 4,
+      "heading": "Vereinbarung für die Spielrunde",
+      "consent": false,
+      "beginDisabled": true,
+      "releaseHash": "5974284bff8142da20e036fbb694b0556a4260803e48d5b43e0b1b52ec49882f"
+    },
+    {
+      "id": "ttrpg-session-zero",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "65e4487e1ff8ab110490767cf98015d17249c2d9e57af908b3a8f53e6ac83913",
+      "title": "雾港：最后一盏灯",
+      "characterCount": 3,
+      "selected": "顾遥",
+      "heading": "Scegli chi vuoi interpretare"
+    },
+    {
+      "id": "ttrpg-consensus",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "21597facd569e5eb614e9741e8db2f48d8295f4e5e42d37302ae8fe9167143a9",
+      "title": "雾港：最后一盏灯",
+      "items": 4,
+      "heading": "Accordo di gioco",
+      "consent": false,
+      "beginDisabled": true,
+      "releaseHash": "5974284bff8142da20e036fbb694b0556a4260803e48d5b43e0b1b52ec49882f"
+    },
+    {
+      "id": "ttrpg-session-zero",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "fde6a58c129e7dc555fba44b4de3bab8ef30ef13bbad0c72f88e0cab779ac1dd",
+      "title": "雾港：最后一盏灯",
+      "characterCount": 3,
+      "selected": "顾遥",
+      "heading": "Elige a quién quieres interpretar"
+    },
+    {
+      "id": "ttrpg-consensus",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "441e98ee9314ea3d07a495b4d98c258cf04bf66b7ec7dfd35a82ec52f5b583e9",
+      "title": "雾港：最后一盏灯",
+      "items": 4,
+      "heading": "Acuerdo de mesa",
+      "consent": false,
+      "beginDisabled": true,
+      "releaseHash": "5974284bff8142da20e036fbb694b0556a4260803e48d5b43e0b1b52ec49882f"
+    }
+  ]
+}

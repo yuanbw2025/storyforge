@@ -709,6 +709,76 @@
       }
     },
     {
+      "id": "ttrpg-session-zero",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-session-zero.webp",
+          "sha256": "bdabd1fe58281f45239f9680f8d05ce1d994d6363885de1c74f30945e7444ba6"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-session-zero.png",
+          "sha256": "95523eca002405cc3a28662e6349063ed8fe311af02fb23c92d139b2a209e9e5"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-session-zero.png",
+          "sha256": "ca299ea0afdfa2c2db5d625a2576a3360a152983f7cc182743e69c235d869400"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-session-zero.png",
+          "sha256": "6aff8b792736b3b5ac61c276fe4971522da7a5074fe09ed580ab32249cac3f85"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-session-zero.png",
+          "sha256": "65e4487e1ff8ab110490767cf98015d17249c2d9e57af908b3a8f53e6ac83913"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-session-zero.png",
+          "sha256": "fde6a58c129e7dc555fba44b4de3bab8ef30ef13bbad0c72f88e0cab779ac1dd"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
+        "sha256": "c5d640ac0646278c348ae20e2a72b3e83876e05a726fb5bd141e7f1c63e71fc7"
+      }
+    },
+    {
+      "id": "ttrpg-consensus",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/interactive/ttrpg-consensus.webp",
+          "sha256": "b9e401dd629aa508021827505b4ac12350df208379e978aeb47a3fdfdd69934c"
+        }
+      ],
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/interactive/ttrpg-consensus.png",
+          "sha256": "68c8d404db983515c5edbdd06e752dc4471d09dd2b507fc16146aa6065d9a5de"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/interactive/ttrpg-consensus.png",
+          "sha256": "f1620f6115f953f42f8c4d0a29fb4632f5b800585da5a07c7b4913e984dd5cb7"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/interactive/ttrpg-consensus.png",
+          "sha256": "ded5380aecdcca370c5e9ee360ec77d7f27255ae872c0e02f8641814cd2216ba"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/interactive/ttrpg-consensus.png",
+          "sha256": "21597facd569e5eb614e9741e8db2f48d8295f4e5e42d37302ae8fe9167143a9"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/interactive/ttrpg-consensus.png",
+          "sha256": "441e98ee9314ea3d07a495b4d98c258cf04bf66b7ec7dfd35a82ec52f5b583e9"
+        }
+      },
+      "captureProof": {
+        "path": "tests/fixtures/i18n/ttrpg-start-guide-media-20261216.json",
+        "sha256": "c5d640ac0646278c348ae20e2a72b3e83876e05a726fb5bd141e7f1c63e71fc7"
+      }
+    },
+    {
       "id": "shared-world-release",
       "sources": [
         {
