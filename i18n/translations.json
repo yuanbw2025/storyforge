@@ -845591,6 +845591,346 @@
       "Zu löschende Geografieknoten",
       "Nodi geografici da eliminare",
       "Nodos geográficos que se eliminarán"
+    ],
+    [
+      "domain:project-source",
+      "/source_e614843806245015639a69a1",
+      "披露已保存规则",
+      "Disclose the saved rules",
+      "Communiquer les règles enregistrées",
+      "Die gespeicherten Regeln offenlegen",
+      "Condividi le regole salvate",
+      "Compartir las reglas guardadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_fc4dc18aa31cb09e2e0fb016",
+      "披露给 AI 的规则清单",
+      "Disclose the AI rules manifest",
+      "Communiquer la liste des règles transmises à l’IA",
+      "Die Liste der an die KI übergebenen Regeln offenlegen",
+      "Condividi l’elenco delle regole trasmesse all’IA",
+      "Compartir la lista de reglas enviadas a la IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_3c5d89454337a9f6cfa8bf0e",
+      "导出未保存的原草稿",
+      "Export the unsaved draft",
+      "Exporter le brouillon original non enregistré",
+      "Den nicht gespeicherten Originalentwurf exportieren",
+      "Esporta la bozza originale non salvata",
+      "Exportar el borrador original sin guardar"
+    ],
+    [
+      "domain:project-source",
+      "/source_094b597df0f9354aec86034b",
+      "编辑规则维度",
+      "Edit a rule dimension",
+      "Modifier une dimension de règles",
+      "Einen Regelbereich bearbeiten",
+      "Modifica una dimensione delle regole",
+      "Editar una dimensión de reglas"
+    ],
+    [
+      "domain:project-source",
+      "/source_1b568bc4cf29735a551dc7f6",
+      "保存全局补充说明",
+      "Save the global note",
+      "Enregistrer la note complémentaire globale",
+      "Die globale Ergänzungsnotiz speichern",
+      "Salva la nota integrativa globale",
+      "Guardar la nota complementaria global"
+    ],
+    [
+      "domain:project-source",
+      "/source_6046d8a612ffedfefada83c9",
+      "新建自定义维度",
+      "Create a custom dimension",
+      "Créer une dimension personnalisée",
+      "Einen benutzerdefinierten Regelbereich erstellen",
+      "Crea una dimensione personalizzata",
+      "Crear una dimensión personalizada"
+    ],
+    [
+      "domain:project-source",
+      "/source_d7d7a5a1a4597535aacd86e8",
+      "编辑自定义维度",
+      "Edit a custom dimension",
+      "Modifier une dimension personnalisée",
+      "Einen benutzerdefinierten Regelbereich bearbeiten",
+      "Modifica una dimensione personalizzata",
+      "Editar una dimensión personalizada"
+    ],
+    [
+      "domain:project-source",
+      "/source_47573a1c981204fb54642f67",
+      "清空规则维度",
+      "Clear the rule dimension",
+      "Vider la dimension de règles",
+      "Den Regelbereich leeren",
+      "Svuota la dimensione delle regole",
+      "Vaciar la dimensión de reglas"
+    ],
+    [
+      "domain:project-source",
+      "/source_a2456907f19d077325f26579",
+      "删除自定义维度及子维度",
+      "Remove the custom dimension and its children",
+      "Supprimer la dimension personnalisée et ses sous-dimensions",
+      "Den benutzerdefinierten Regelbereich und seine Unterbereiche löschen",
+      "Elimina la dimensione personalizzata e le sue sottodimensioni",
+      "Eliminar la dimensión personalizada y sus subdimensiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_b42d51e04d309f263cdff610",
+      "重试保存原草稿",
+      "Retry saving the draft",
+      "Réessayer d’enregistrer le brouillon original",
+      "Erneut versuchen, den Originalentwurf zu speichern",
+      "Riprova a salvare la bozza originale",
+      "Reintentar guardar el borrador original"
+    ],
+    [
+      "domain:project-source",
+      "/source_1619b96fa8ce432286c957fb",
+      "放弃原草稿",
+      "Discard the draft",
+      "Abandonner le brouillon original",
+      "Den Originalentwurf verwerfen",
+      "Scarta la bozza originale",
+      "Descartar el borrador original"
+    ],
+    [
+      "domain:project-source",
+      "/source_e76afa00eb813eb4e70403fc",
+      "保存力量概览",
+      "Save the power overview",
+      "Enregistrer la vue d’ensemble des pouvoirs",
+      "Die Übersicht des Machtsystems speichern",
+      "Salva la panoramica dei poteri",
+      "Guardar la vista general de los poderes"
+    ],
+    [
+      "domain:project-source",
+      "/source_9fdd76106f4d654a7670d0a1",
+      "保存力量规则",
+      "Save power rules",
+      "Enregistrer les règles du système de pouvoirs",
+      "Die Regeln des Machtsystems speichern",
+      "Salva le regole del sistema di poteri",
+      "Guardar las reglas del sistema de poderes"
+    ],
+    [
+      "domain:project-source",
+      "/source_c56a480bdab7222602ad98d6",
+      "新建修炼路径",
+      "Create a cultivation path",
+      "Créer une voie de cultivation",
+      "Einen Kultivierungspfad erstellen",
+      "Crea un percorso di coltivazione",
+      "Crear una senda de cultivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_0479b5b9e7514f2088dc07d9",
+      "编辑修炼路径",
+      "Edit the cultivation path",
+      "Modifier la voie de cultivation",
+      "Den Kultivierungspfad bearbeiten",
+      "Modifica il percorso di coltivazione",
+      "Editar la senda de cultivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8a02072059575c79cb9aef31",
+      "新增境界",
+      "Add a stage",
+      "Ajouter un palier",
+      "Eine Kultivierungsstufe hinzufügen",
+      "Aggiungi uno stadio",
+      "Añadir una etapa de cultivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_c341686ef941bc1750723e28",
+      "编辑境界",
+      "Edit the stage",
+      "Modifier le palier",
+      "Die Kultivierungsstufe bearbeiten",
+      "Modifica lo stadio",
+      "Editar la etapa de cultivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_213302f92dbb42bc971eb2ba",
+      "删除境界",
+      "Remove the stage",
+      "Supprimer le palier",
+      "Die Kultivierungsstufe löschen",
+      "Elimina lo stadio",
+      "Eliminar la etapa de cultivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_a53c22e68623c23ba23c3805",
+      "删除修炼路径",
+      "Remove the cultivation path",
+      "Supprimer la voie de cultivation",
+      "Den Kultivierungspfad löschen",
+      "Elimina il percorso di coltivazione",
+      "Eliminar la senda de cultivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_518bfe111218a77a26d4b8e5",
+      "披露原草稿",
+      "Disclose saved drafts",
+      "Communiquer les brouillons originaux",
+      "Die Originalentwürfe offenlegen",
+      "Condividi le bozze originali",
+      "Compartir los borradores originales"
+    ],
+    [
+      "domain:project-source",
+      "/source_157a97c4e134d399ceb69f88",
+      "添加草稿",
+      "Add a draft",
+      "Ajouter un brouillon",
+      "Einen Entwurf hinzufügen",
+      "Aggiungi una bozza",
+      "Añadir un borrador"
+    ],
+    [
+      "domain:project-source",
+      "/source_5329e3f0ee463df52ef9d8aa",
+      "保存草稿",
+      "Save draft",
+      "Enregistrer le brouillon",
+      "Den Entwurf speichern",
+      "Salva la bozza",
+      "Guardar el borrador"
+    ],
+    [
+      "domain:project-source",
+      "/source_0e16180c75eb3d299d7ca6a8",
+      "变更草稿选择",
+      "Change draft selection",
+      "Modifier la sélection de brouillons",
+      "Die Entwurfsauswahl ändern",
+      "Modifica la selezione delle bozze",
+      "Cambiar la selección de borradores"
+    ],
+    [
+      "domain:project-source",
+      "/source_1dfe58237bbf0c469916a53e",
+      "删除草稿",
+      "Remove draft",
+      "Supprimer le brouillon",
+      "Den Entwurf löschen",
+      "Elimina la bozza",
+      "Eliminar el borrador"
+    ],
+    [
+      "domain:project-source",
+      "/source_d20d05c1b09eb32b8de14faa",
+      "恢复草稿",
+      "Restore draft",
+      "Restaurer le brouillon",
+      "Den Entwurf wiederherstellen",
+      "Ripristina la bozza",
+      "Restaurar el borrador"
+    ],
+    [
+      "domain:project-source",
+      "/source_6dd5d86fd3b197d42fa29947",
+      "取消全部选择",
+      "Clear all selections",
+      "Désélectionner tous les brouillons",
+      "Die Auswahl aller Entwürfe aufheben",
+      "Deseleziona tutte le bozze",
+      "Desmarcar todos los borradores"
+    ],
+    [
+      "domain:project-source",
+      "/source_2ca5a9e3a72625b55b32b810",
+      "从所选草稿新建正式关键词",
+      "Create formal keywords from selected drafts",
+      "Créer des mots-clés définitifs à partir des brouillons sélectionnés",
+      "Verbindliche Stichwörter aus den ausgewählten Entwürfen erstellen",
+      "Crea parole chiave definitive dalle bozze selezionate",
+      "Crear palabras clave definitivas a partir de los borradores seleccionados"
+    ],
+    [
+      "domain:project-source",
+      "/source_a7004ff639882b6194058f3c",
+      "受影响的规则维度",
+      "Affected rule dimensions",
+      "Dimensions de règles concernées",
+      "Betroffene Regelbereiche",
+      "Dimensioni delle regole interessate",
+      "Dimensiones de reglas afectadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_5d22d3bcb03c9fe81cd57228",
+      "未保存草稿",
+      "Unsaved draft",
+      "Brouillon non enregistré",
+      "Nicht gespeicherter Entwurf",
+      "Bozza non salvata",
+      "Borrador sin guardar"
+    ],
+    [
+      "domain:project-source",
+      "/source_118026f0d89543424d6072e6",
+      "拟保存内容",
+      "Proposed content",
+      "Contenu proposé",
+      "Vorgeschlagener Inhalt",
+      "Contenuto proposto",
+      "Contenido propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_137bdf264495714c11eb0e6f",
+      "修炼引用影响",
+      "Affected power and cultivation references",
+      "Références de pouvoirs et de cultivation concernées",
+      "Betroffene Verweise auf Macht und Kultivierung",
+      "Riferimenti a poteri e coltivazione interessati",
+      "Referencias afectadas de poderes y cultivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_63af43d57fd1bba997fde2a6",
+      "已有同名关键词",
+      "Existing keywords with the same name",
+      "Mots-clés existants portant le même nom",
+      "Vorhandene Stichwörter mit demselben Namen",
+      "Parole chiave esistenti con lo stesso nome",
+      "Palabras clave existentes con el mismo nombre"
+    ],
+    [
+      "domain:project-source",
+      "/source_07690e0e35f1442abf7738ab",
+      "同名时保留独立的正式条目",
+      "Keep separate entries with the same name",
+      "Conserver des entrées définitives distinctes portant le même nom",
+      "Gleichnamige Einträge als getrennte gültige Einträge speichern",
+      "Mantieni separate le voci definitive con lo stesso nome",
+      "Conservar entradas definitivas separadas con el mismo nombre"
+    ],
+    [
+      "domain:project-source",
+      "/source_865f0a03ab3d5e9ef9b16500",
+      "未命名草稿",
+      "Untitled draft",
+      "Brouillon sans titre",
+      "Unbenannter Entwurf",
+      "Bozza senza titolo",
+      "Borrador sin título"
     ]
   ]
 }
