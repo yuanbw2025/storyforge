@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { changeLanguage, setLang } from '../../src/i18n'
@@ -30,23 +30,32 @@ afterEach(async () => {
   setLang('zh-CN'); history.replaceState(null, '', originalUrl)
 })
 
-it('retains native gap identities in memory while canonical projection JSON and author rows remain unchanged', async () => {
-  const source = await seedConfirmedNarrativeDomainV1(), before = await db.characters.toArray()
-  const projection = await projectNarrativeDomainsV1(source.input), raw = JSON.stringify(projection)
-  const gap = projection.coverage.gaps.find(gap => gap.code === 'review-required')!
-  expect(gap).toBeDefined(); expect(Object.keys(gap)).toEqual(['sourceKey', 'table', 'code', 'detail'])
-  const message = narrativeProjectionGapMessageV1(gap)
-  expect(message).toBeInstanceOf(ProjectCopyFragment); expect(String(message)).toBe(gap.detail)
-  const joined = joinProjectCopyMessages([message, message], new ProjectCopyText('/source_a1ca30adcc8772803d4eeba8', '；'))
-  const error = new ProjectCopyDiagnosticError(joined)
-  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
-    await prepareProjectCopyLocale(locale)
-    const text = error.formatNative(locale)
-    if (locale === 'zh-CN') expect(text).toBe(gap.detail + '；' + gap.detail)
-    else expect(text).not.toMatch(/\p{Script=Han}/u)
-  }
-  expect(JSON.stringify(projection)).toBe(raw)
-  expect(await db.characters.toArray()).toEqual(before)
+describe('native projection diagnostics', () => {
+  const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const
+  let input: Awaited<ReturnType<typeof seedConfirmedNarrativeDomainV1>>['input']
+
+  beforeEach(async () => {
+    input = (await seedConfirmedNarrativeDomainV1()).input
+    await Promise.all(locales.map(prepareProjectCopyLocale))
+  })
+
+  it('retains native gap identities in memory while canonical projection JSON and author rows remain unchanged', async () => {
+    const before = await db.characters.toArray()
+    const projection = await projectNarrativeDomainsV1(input), raw = JSON.stringify(projection)
+    const gap = projection.coverage.gaps.find(gap => gap.code === 'review-required')!
+    expect(gap).toBeDefined(); expect(Object.keys(gap)).toEqual(['sourceKey', 'table', 'code', 'detail'])
+    const message = narrativeProjectionGapMessageV1(gap)
+    expect(message).toBeInstanceOf(ProjectCopyFragment); expect(String(message)).toBe(gap.detail)
+    const joined = joinProjectCopyMessages([message, message], new ProjectCopyText('/source_a1ca30adcc8772803d4eeba8', '；'))
+    const error = new ProjectCopyDiagnosticError(joined)
+    for (const locale of locales) {
+      const text = error.formatNative(locale)
+      if (locale === 'zh-CN') expect(text).toBe(gap.detail + '；' + gap.detail)
+      else expect(text).not.toMatch(/\p{Script=Han}/u)
+    }
+    expect(JSON.stringify(projection)).toBe(raw)
+    expect(await db.characters.toArray()).toEqual(before)
+  })
 })
 
 function transport(frame?: unknown) {
