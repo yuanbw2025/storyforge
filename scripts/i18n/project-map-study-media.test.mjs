@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkMapStudyMedia, reconcileMapStudyMedia } from './project-map-study-media.mjs'
+import { checkMapStudyMedia, reconcileMapStudyMedia, MAP_STUDY_MEDIA_CLASSIFICATION } from './project-map-study-media.mjs'
 
 const root = process.cwd()
 
@@ -22,7 +22,7 @@ test('every original map and heading has five rendered editions with exact sourc
   const result = reconcileMapStudyMedia(root, indexed)
   assert.equal(result.sources, 4)
   assert.equal(result.editions, 5)
-  assert.ok(indexed.every(file => file.mediaReview.classification === 'public-media-complete-locale-editions'))
+  assert.ok(indexed.every(file => file.mediaReview.classification === MAP_STUDY_MEDIA_CLASSIFICATION))
   assert.equal(indexed.flatMap(file => file.occurrences).filter(occurrence => occurrence.binding === 'bound-document-projection').length, 12)
 })
 

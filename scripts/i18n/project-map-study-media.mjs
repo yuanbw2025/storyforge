@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const MAP_STUDY_MANIFEST = 'docs/roadmap/internationalization-map-study-media-manifest.json'
+export const MAP_STUDY_MEDIA_CLASSIFICATION = 'map-study-complete-locale-captions'
 const study = 'examples/world-map-atlas'
 const comparison = study + '/comparison'
 const research = study + '/RESEARCH.md'
@@ -122,7 +123,7 @@ export function reconcileMapStudyMedia(root, indexed) {
       occurrence.binding = 'bound-document-projection'
       occurrence.canonicalProjection = { manifest, manifestHash, source: file.path, role: 'map-study-heading' }
     }
-    file.mediaReview = { ...file.mediaReview, classification: 'public-media-complete-locale-editions',
+    file.mediaReview = { ...file.mediaReview, classification: MAP_STUDY_MEDIA_CLASSIFICATION,
       publicEdition: { manifest, manifestHash, assetHash: source.sha256, role: 'source' } }
   }
   return { manifest, manifestHash, sources: sources.length, editions }
