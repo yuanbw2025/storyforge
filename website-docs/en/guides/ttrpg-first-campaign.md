@@ -100,12 +100,12 @@ Next, enter “Play → Tabletop RPG Desktop”, select that version per the pag
 
 The presence of an “Online Rooms” page does not mean the public online multiplayer service is live. Public multiplayer deployment is still limited, so for now use the available option for local group play.
 
-[![The character selection screen before a session of the built-in Fog Harbor: The Last Light. This shows a ready-made work, not the result of producing the sample draft above.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
+[![The character selection screen before a session of the built-in Fog Harbor: The Last Light. This shows a ready-made work, not the result of producing the sample draft above.](/images/tutorials/en/interactive/ttrpg-session-zero.png)](/images/tutorials/en/interactive/ttrpg-session-zero.png)
 
 *Figure 8: The character selection screen before starting a session of the built-in Fog Harbor: The Last Light. This shows a ready-made work, not the result of creating the demo draft above.*
 
 
-[![The “session agreement” for the same built-in adventure. Read the content boundaries and AI permissions before deciding whether to start. In the image, the AI is not authorized to run the game.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
+[![The “session agreement” for the same built-in adventure. Read the content boundaries and AI permissions before deciding whether to start. In the image, the AI is not authorized to run the game.](/images/tutorials/en/interactive/ttrpg-consensus.png)](/images/tutorials/en/interactive/ttrpg-consensus.png)
 
 *Figure 9: The “Session Agreement” for the same built-in adventure. Read the content boundaries and AI permissions before deciding whether to start. The image shows that the AI has not been authorized to act as game master.*
 
