@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "0d16b77e67d55f4c0d168af43559b6e35a44b8134a039b841ae826f47a5a0d51",
+  "generatorHash": "7f375d4539b8a70a802782fd761da538fb7d09d9183b9e1b7fdf0c46c757c03a",
   "locales": [
     "zh-CN",
     "en",
