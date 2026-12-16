@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { getModelRetirement, getModelRetirementPlan } from '../../src/lib/ai/provider-model-lifecycle'
 import { PROVIDER_PRESETS, type AIConfig } from '../../src/lib/types/ai'
 
+const { model, baseUrl } = PROVIDER_PRESETS.qwen
+if (!model || !baseUrl) throw Error('The Qwen lifecycle fixture needs the configured model and endpoint')
 const config: AIConfig = {
   ...PROVIDER_PRESETS.qwen,
-  provider: 'qwen', apiKey: 'synthetic-only', temperature: .3, maxTokens: 1024,
+  provider: 'qwen', model, baseUrl, apiKey: 'synthetic-only', temperature: .3, maxTokens: 1024,
 }
 
 describe('issue977 · Qwen 官方下线计划', () => {

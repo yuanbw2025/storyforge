@@ -17,7 +17,7 @@ vi.mock('../../src/lib/product-production/preview-source', async importOriginal 
   productRuntimeSourceForSessionV1: mocks.source,
   resolveProductRuntimeSource: mocks.resolve,
 }))
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 function resolver(url: string) {
   return {
@@ -96,7 +96,7 @@ describe('Open-world player media lease ownership', () => {
       useTextOpenWorldPlayerStore.setState({
         scope: { projectId: 2, worldId: 2, workId: 2 }, selectedSessionId: 2,
         selectedSession: { ...session, id: 2, projectId: 2, worldId: 2, workId: 2,
-          productBuildId: 2, runtimeSourceHash: 'b'.repeat(64) },
+          productReleaseId: null, productBuildId: 2, runtimeSourceHash: 'b'.repeat(64) },
       })
     })
     expect(media.dispose).toHaveBeenCalledTimes(1)

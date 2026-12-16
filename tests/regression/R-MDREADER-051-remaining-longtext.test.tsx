@@ -58,7 +58,7 @@ it.each(['minor-character', 'chapter-notes', 'work-note'] as const)('%s renders 
     read = () => db.chapters.get(chapter.id!); value = async () => (await db.chapters.get(chapter.id!))?.notes
     function ChapterHarness() {
       const current = useChapterStore(state => state.chapters.find(row => row.id === chapter.id)!)
-      return <ChapterAuthorNotes chapter={current} />
+      return <ChapterAuthorNotes chapter={current} sourceScope={scope} />
     }
     render = () => <ChapterHarness />
   } else {
