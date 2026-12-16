@@ -12,6 +12,7 @@ import { ISOLATION } from '../local-codex/runtime.mjs'
 /** @typedef {import('./run-source-translation.mjs').RunInput} RunInput */
 /** @typedef {import('./run-source-translation.mjs').Dependencies} Dependencies */
 /** @typedef {import('./run-source-translation.mjs').Plan} Plan */
+/** @typedef {import('./translation-table.mjs').TranslationRow} TranslationRow */
 /** @param {string} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
@@ -29,7 +30,8 @@ test('request assembly adds only safe bounded hints and an unambiguous master-de
   try {
     const existing = 'Existing English wording stays intact.'
     f.input.table.rows[0][3] = existing
-    const row = (/** @type {string} */ catalog, /** @type {string} */ key, /** @type {string[]} */ values) => [catalog, key, ...values]
+    /** @param {string} catalog @param {string} key @param {string[]} values @returns {TranslationRow} */
+    const row = (catalog, key, values) => [catalog, key, ...values]
     const scene = ['场景', 'Scene', 'Scène', 'Szene', 'Scena', 'Escena']
     f.input.table.rows.push(row('core', '/scene', scene), row('domain:example', '/scene', scene),
       row('core', '/world', ['世界', 'World', 'Monde', 'Welt', 'Mondo', 'Mundo']),
@@ -132,6 +134,7 @@ test('bounded source scheduler stops new dispatches on failure and drains the ot
 /** @returns {{directory:string,input:RunInput,dependencies:Dependencies,state:Json,cleanup:()=>void}} */
 function fixture() {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'source-translation-codex-')), source = '保存文件 {p0}。'
+  /** @type {RunInput['table']} */
   const table = { version: 1, columns: ['catalog', 'key', ...locales], rows: [
     ['domain:project-source', '/source_' + sha(source).slice(0, 24), source, null, null, null, null, null],
   ] }
@@ -213,7 +216,8 @@ test('explicit independent mode retains an unknown cell and processes other neve
     const receipt = await runSourceTranslation(f.input, f.dependencies)
     assert.equal(receipt.status, 'partial-review-required'); assert.equal(receipt.receivedCells, 4)
     assert.equal(receipt.missingCells, 1); assert.equal(receipt.automaticRetries, 0); assert.equal(f.state.calls, 5)
-    assert.equal(new Set(f.state.requests.map(r => JSON.parse(r.messages[1].content).sources[0].targets[0])).size, 5)
+    assert.equal(new Set(f.state.requests.map((/** @type {{messages:{content:string}[]}} */ request) =>
+      JSON.parse(request.messages[1].content).sources[0].targets[0])).size, 5)
     assert.ok(fs.existsSync(path.join(f.input.options.outputDirectory, 'partial-results.json')))
     assert.ok(!fs.existsSync(path.join(f.input.options.outputDirectory, 'results.json')))
     await assert.rejects(runSourceTranslation(f.input, f.dependencies), /OUTPUT_ARTIFACT_ALREADY_EXISTS/)
@@ -222,7 +226,9 @@ test('explicit independent mode retains an unknown cell and processes other neve
 })
 
 test('independent mode still stops on quota rejection and three consecutive unknown outcomes', async () => {
-  for (const [mode, calls, code] of [['failed', 1, /NOT_REPLAYED/], ['unknown', 3, /CONSECUTIVE_SOURCE_TRANSLATION_FAILURES/]]) {
+  /** @type {[string, number, RegExp][]} */
+  const cases = [['failed', 1, /NOT_REPLAYED/], ['unknown', 3, /CONSECUTIVE_SOURCE_TRANSLATION_FAILURES/]]
+  for (const [mode, calls, code] of cases) {
     const f = fixture()
     try {
       f.input.plan = prepareSourceTranslationPlan(f.input.table, { doNotReplay: f.input.doNotReplay, maxCellsPerBatch: 1, maxSourceCharactersPerBatch: 4000 }).plan
@@ -278,6 +284,7 @@ test('explicit provided-instruction proof passes only declared hashes and record
       return runtime
     }
     const receipt = await runSourceTranslation(f.input, f.dependencies)
+    assert.equal(receipt.status, 'results-prepared')
     assert.equal(receipt.declaredInstructionSourceCount, 1)
     assert.equal(receipt.instructionContextProofHash, sha(JSON.stringify(proof)))
     const attempt = fs.readdirSync(path.join(f.dependencies.ledgerRoot, 'attempts'))[0]
@@ -363,6 +370,7 @@ test('existing CodexRuntime receives compact aliases once and stores exact termi
   const f = fixture(), before = JSON.stringify(f.input.table)
   try {
     const receipt = await runSourceTranslation(f.input, f.dependencies)
+    assert.equal(receipt.status, 'results-prepared')
     assert.equal(receipt.attemptedCalls, 1); assert.equal(receipt.serverEnforcedOutputTokenLimit, null)
     const request = f.state.requests[0], groups = JSON.parse(request.messages[1].content).sources
     assert.equal(request.model, 'fixture-default'); assert.equal(request.responseFormat, 'json_object')
@@ -380,6 +388,7 @@ test('existing CodexRuntime receives compact aliases once and stores exact termi
     const reviewed = { ...f.input, options: { ...f.input.options, execute: false, reviewOnly: true,
       outputDirectory: path.join(f.directory, 'reviewed') } }
     const review = await runSourceTranslation(reviewed, f.dependencies)
+    assert.equal(review.status, 'results-prepared')
     assert.equal(review.attemptedCalls, 0); assert.equal(review.reusedCells, 5)
     assert.equal(f.state.calls, 1); assert.equal(f.state.created, 1)
   } finally { f.cleanup() }
@@ -454,7 +463,7 @@ test('Codex compact groups keep bilingual meanings separate while text-wide UNKN
     const f = fixture()
     try {
       const source = '关闭'
-      /** @param {string} english */
+      /** @param {string} english @returns {TranslationRow} */
       const row = english => ['domain:project-source', '/source_' + sha(source + '\0' + english).slice(0, 24), source, english, null, null, null, null]
       f.input.table.rows = [row('Close'), row('Off')]
       f.input.plan = /** @type {Plan} */ (prepareSourceTranslationPlan(f.input.table, { doNotReplay: f.input.doNotReplay,
