@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { getLang, type LangCode } from '../../../i18n'
 import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { isLangCode } from '../../../i18n/catalog'
@@ -965,7 +966,7 @@ export async function applyWorldMapConfigRecoveryV1(input: WorldMapRecoveryTarge
           stepId: WORLD_MAP_CONFIG_STEP_ID_V1, attempt: 1, candidateHash: saved.candidate.candidateHash, requiresConfirmation: true,
         })
       } else {
-        if (!['running', 'paused'].includes(snapshot.projection.state)) throw new Error('世界地图运行不在可放弃状态。')
+        if (!['running', 'paused'].includes(snapshot.projection.state)) throw new SfProjectCopyError2("/source_3dfe9044aae4465b86e16b57", '世界地图运行不在可放弃状态。')
         restored = await appendMapRunEventInTransaction(scope, snapshot, 'run.cancelled', { reason: mapAbandonReason(input.operationId) })
       }
       await Dexie.waitFor(input.assertMayCommit(transaction))

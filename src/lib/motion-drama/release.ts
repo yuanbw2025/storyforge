@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { motionOwnedDiagnosticTextV1 } from '../../i18n/motion-diagnostics'
 import { MotionMessageErrorV1, motionDiagnosticTextV1, motionOwnedDiagnosticParamV1 } from '../../i18n/motion-diagnostics'
@@ -116,7 +117,7 @@ export async function publishMotionDramaReleaseV1(input: MotionDramaReleaseReque
     if (!production || currentGuard !== guard || currentRoot?.revision !== roots.adaptation.revision
       || currentRoot.activeSourceManifestHash !== roots.adaptation.activeSourceManifestHash || !currentWork
       || canonicalStringify(manifest.work) !== canonicalStringify({ code: currentWork.code, title: currentWork.title,
-        description: currentWork.description, genres: currentWork.genres })) throw new Error('[motion-drama-release] 发布 CAS 失败：生产内容已变化')
+        description: currentWork.description, genres: currentWork.genres })) throw new SfProjectCopyError("/source_b4f9830f72605398a7792fac", '[motion-drama-release] 发布 CAS 失败：生产内容已变化')
     const row: CreationReleaseV1 = { projectId: roots.scope.projectId, worldId: roots.scope.worldId, workId: roots.scope.workId, productKind: 'motion-drama', version, label, parentReleaseId: latest?.id ?? null, sourceRevision: production.revision, manifestJson, contentHash, createdAt }
     const id = await db.creationReleases.add(row) as number
     const pins: CreationReleaseAssetV1[] = [

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -1540,7 +1541,7 @@ export function inspectMissingChapterFilesV1(report: WorkspaceSelfCheckReportV1)
   const missing = report.plan.items.filter(item => item.changeKind === 'file-missing')
   if (!missing.length) throw new SfProjectCopyError('/source_aaad792215910f952e49a7e1', '[memory-workspace] 没有待确认的缺失文件')
   if (missing.some(item => item.identity.documentKind !== 'chapter')) {
-    throw new Error('[memory-workspace] Workspace/World/Work、语义单例和恢复证据缺失只能恢复，不允许按文件删除根记录或语义正式记录')
+    throw new SfProjectCopyError2("/source_fc871903d3c1beef196bb1de", '[memory-workspace] Workspace/World/Work、语义单例和恢复证据缺失只能恢复，不允许按文件删除根记录或语义正式记录')
   }
   if (report.plan.items.some(item => ['file-changed', 'conflict', 'file-extra', 'invalid'].includes(item.changeKind))) {
     throw new SfProjectCopyError('/source_49a9bcef7ba45b35225c5fd0', '[memory-workspace] 另有本地改动、冲突或损坏项，删除前必须先处理')
@@ -1698,7 +1699,7 @@ export async function verifyMissingChapterDeletionReadbackV1(
   const report = await buildWorkspaceSelfCheckReportV1(deletion.projectId, root)
   if (report.plan.workspaceUid !== deletion.workspaceUid
     || expectedPlanHash !== undefined && report.plan.planHash !== expectedPlanHash) {
-    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+    throw new SfProjectCopyError2("/source_1d70c6de6ee8cd9b4ec1999d", '[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
   }
   await Promise.all(deletion.chapters.map(async chapter => {
     const [original, binding] = await Promise.all([
@@ -2066,7 +2067,7 @@ async function restoreWorkspaceFromSourceV1(
   const buildBinding = (projectId: number, binding: PortableWorkspaceBindingV1, recordId: number): WorkspaceDocumentBindingV1 => {
     const entry = manifestById.get(binding.documentId)
     if (!entry || entry.relativePath !== binding.relativePath || entry.canonicalHash !== binding.canonicalHash) {
-      throw new Error(`[memory-workspace] binding ${binding.documentId} 与 manifest 不一致`)
+      throw ((sfErrorP05) => new SfProjectCopyError2("/source_575541e27c49fe8ba4d1e696", `[memory-workspace] binding ${sfErrorP05} 与 manifest 不一致`, {p0: sfErrorP05}))(`${(binding.documentId)}`)
     }
     return {
       projectId, workspaceUid, documentId: binding.documentId, documentKind: binding.documentKind, tableName: binding.tableName, recordId,
@@ -2247,7 +2248,7 @@ export async function recoverPendingWorkspaceSyncV1(
 ): Promise<WorkspaceSyncReceiptV1> {
   const report = await buildWorkspaceSelfCheckReportV1(projectId, root)
   if (options && options.expectedPlanHash !== report.plan.planHash) {
-    throw new Error('[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
+    throw new SfProjectCopyError2("/source_1d70c6de6ee8cd9b4ec1999d", '[memory-workspace] 自检后项目或硬盘已变化，请重新检查')
   }
   const pendingRaw = await readTextAt(root, '.storyforge/transactions/pending.json')
   const pending = pendingRaw == null ? null : JSON.parse(pendingRaw) as {

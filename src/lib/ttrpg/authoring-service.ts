@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import type { ProductBriefCommitV1 } from '../product-production/commands'
 import type { ProductProductionBriefV3 } from '../types/product-production'
@@ -224,7 +225,7 @@ export async function checkTtrpgSourceSelection(
 ) {
   assertCurrentProductEntryV1('upper.ttrpg')
   const row = await readTtrpgDraft(scope);
-  if (row.revision !== revision) throw new Error("方案已变化，请重新选择");
+  if (row.revision !== revision) throw new SfProjectCopyError2("/source_aadb2a0746f23b1c74942d24", "方案已变化，请重新选择");
   if (!row.worldReleaseId) throw new SfProjectCopyError("/source_77c5de03e4070df8fef0018b", "请选择世界版本");
   const { consultProductProductionStartV1 } = await import(
     "../product-production/service"

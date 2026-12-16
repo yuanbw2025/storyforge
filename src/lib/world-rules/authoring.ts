@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import { isPortableResourceUidV1 } from '../context-gateway/resource-uid'
@@ -77,7 +78,7 @@ export async function readWorldRulesGroupV1(scope: WorkspaceScope, groupId: numb
   if (groupId === null) return undefined
   const group = await (transaction ? transaction.table<WorldGroup, number>(db.worldGroups.name) : db.worldGroups).get(groupId)
   if (!group || !await assertRecordInScope(scope, 'worldGroups', group, { owner: 'world' })) {
-    throw new Error('规则所属的世界组已删除或归属变化，请重新选择世界组。')
+    throw new SfProjectCopyError("/source_e1f4c775380e61c8091a21ed", '规则所属的世界组已删除或归属变化，请重新选择世界组。')
   }
   return group
 }
@@ -105,23 +106,23 @@ export async function saveWorldRulesProfileV1(scope: WorkspaceScope, transaction
   const records = transaction.table<WorldRulesProfile, number>(db.worldRulesProfiles.name)
   const read = db.worldRulesProfiles.get.bind(records)
   const current = await read(source.id)
-  if (!current) throw new Error('规则目标已删除，输入已保留；请导出草稿，不能自动重建已删除目标。')
+  if (!current) throw new SfProjectCopyError("/source_9263178dd5bb0eb6bfd107f7", '规则目标已删除，输入已保留；请导出草稿，不能自动重建已删除目标。')
   if (source.projectId !== scope.projectId || !await assertRecordInScope(scope, 'worldRulesProfiles', current, { owner: 'world' })
-    || (current.worldGroupId ?? null) !== (source.worldGroupId ?? null)) throw new Error('规则目标的归属已变化，输入已保留，未写入其他世界。')
+    || (current.worldGroupId ?? null) !== (source.worldGroupId ?? null)) throw new SfProjectCopyError("/source_b6507935dfc60697ef0f6284", '规则目标的归属已变化，输入已保留，未写入其他世界。')
   const identity = worldRulesProfileIdentityV1(), uid = Reflect.get(source, identity.field)
   if (!isPortableResourceUidV1(uid, identity.resourceKind) || Reflect.get(current, identity.field) !== uid) {
-    throw new Error('规则目标的身份已变化，输入已保留，请检查原规则。')
+    throw new SfProjectCopyError("/source_4e891a5c8df34621e725f14a", '规则目标的身份已变化，输入已保留，请检查原规则。')
   }
   await readWorldRulesGroupV1(scope, source.worldGroupId ?? null, transaction)
   if (serializeWorldRulesContentV1(current) !== expectedContent) {
-    throw new Error('其他页面已修改这份规则，本页输入已保留。请导出草稿，重新打开后核对修改。')
+    throw new SfProjectCopyError("/source_7434035340b0632e4372b847", '其他页面已修改这份规则，本页输入已保留。请导出草稿，重新打开后核对修改。')
   }
   const patch = { ...worldRulesContentV1(content), updatedAt: Date.now() }
   const update = db.worldRulesProfiles.update.bind(records)
-  if (await update(source.id, patch) !== 1) throw new Error('规则目标已删除或未更新，输入已保留。')
+  if (await update(source.id, patch) !== 1) throw new SfProjectCopyError("/source_055db43d6aeac6656d318b28", '规则目标已删除或未更新，输入已保留。')
   const actual = await read(source.id)
   if (!actual || serializeWorldRulesContentV1(actual) !== serializeWorldRulesContentV1(patch)
-    || Reflect.get(actual, identity.field) !== uid) throw new Error('规则保存回读未通过，输入已保留，请重试。')
+    || Reflect.get(actual, identity.field) !== uid) throw new SfProjectCopyError("/source_b3a1e1f6000c8914c2810fbc", '规则保存回读未通过，输入已保留，请重试。')
   return actual
 }
 
