@@ -834656,11 +834656,11 @@
       "domain:project-source",
       "/source_f95a100d10650c5809568d26",
       "{p0}一键写长篇",
-      "Write {p0} in one go",
-      "Écrire {p0} en un clic",
-      "{p0} in einem Schritt schreiben",
-      "Scrivi {p0} in un clic",
-      "Escribir {p0} en un clic"
+      "{p0} Draft a full-length novel in one click",
+      "{p0} Rédiger un roman en un clic",
+      "{p0} Einen Roman mit einem Klick entwerfen",
+      "{p0} Scrivi un romanzo in un clic",
+      "{p0} Redactar una novela con un clic"
     ],
     [
       "domain:project-source",
@@ -834708,7 +834708,7 @@
       "全书目标字数 {p0}",
       "Book target character count {p0}",
       "Nombre de caractères cible du livre {p0}",
-      "Zielwortzahl des Buches {p0}",
+      "Zielzeichenzahl für das Buch {p0}",
       "Obiettivo di caratteri per il libro {p0}",
       "Meta de caracteres del libro {p0}"
     ],
@@ -834718,7 +834718,7 @@
       "每章目标字数 {p0}",
       "Target character count per chapter {p0}",
       "Nombre de caractères cible par chapitre {p0}",
-      "Zielwortanzahl pro Kapitel {p0}",
+      "Zielzeichenzahl pro Kapitel {p0}",
       "Obiettivo di caratteri per capitolo {p0}",
       "Objetivo de caracteres por capítulo {p0}"
     ],
