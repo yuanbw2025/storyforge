@@ -7,6 +7,8 @@ import { projectPreviewCatalog } from './project-preview-catalog.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const source = fs.readFileSync(path.join(root, 'ui-preview/src/catalog.ts'), 'utf8')
+/** @typedef {import('./translation-table.mjs').TranslationRow} TranslationRow */
+/** @type {import('./translation-table.mjs').TranslationTable} */
 const table = JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8'))
 
 test('the native fixture is derived byte-for-byte from the canonical catalog and one master', () => {
@@ -21,6 +23,7 @@ test('the native fixture is derived byte-for-byte from the canonical catalog and
 })
 
 test('unregistered source text and new module behavior cannot enter the derived catalog silently', () => {
+  assert.throws(() => projectPreviewCatalog(root, { table, source: source + '\nconst invalid = (\n' }), /SOURCE_INVALID/)
   assert.throws(() => projectPreviewCatalog(root, { table, source: source.replace('让故事，在此生长。', '一个尚未登记的预览说明。') }), /SOURCE_UNBOUND/)
   assert.throws(() => projectPreviewCatalog(root, { table, source: source + '\nexport const extra = 1\n' }), /EXPORT_CHANGED/)
   assert.throws(() => projectPreviewCatalog(root, { table, source: source + '\nrunUnexpectedCode()\n' }), /UNREVIEWED_STATEMENT/)
@@ -29,15 +32,22 @@ test('unregistered source text and new module behavior cannot enter the derived 
 })
 
 test('translated compact field types and lifecycle markers retain their machine meaning', () => {
-  for (const [matches, change] of [
+  /** @type {[(row: TranslationRow) => boolean, (value: string) => string][]} */
+  const changes = [
     [row => row[0] === 'domain:project-source' && typeof row[2] === 'string' && row[2].endsWith('|area'), value => value.replace(/\|area$/, '|text')],
     [row => row[0] === 'domain:project-source' && row[2] === '制作台 · S2', value => value.replace('S2', 'S3')],
-  ]) {
+  ]
+  for (const [matches, change] of changes) {
     // Choose a source used by this canonical module, not an unrelated table row.
-    const index = table.rows.findIndex(row => matches(row) && source.includes(row[2]))
+    const index = table.rows.findIndex(row => matches(row) && typeof row[2] === 'string' && source.includes(row[2]))
     assert.ok(index >= 0)
-    const rows = [...table.rows], row = [...rows[index]]
-    row[3] = change(row[3]); rows[index] = row
+    const rows = [...table.rows]
+    /** @type {TranslationRow} */
+    const row = [...rows[index]]
+    const english = row[3]
+    assert.ok(typeof english === 'string')
+    row[3] = change(english)
+    rows[index] = row
     assert.throws(() => projectPreviewCatalog(root, { source, table: { ...table, rows } }), /TRANSLATION_INVALID|FIELD_TYPE_CHANGED|STAGE_CHANGED/)
   }
 })
