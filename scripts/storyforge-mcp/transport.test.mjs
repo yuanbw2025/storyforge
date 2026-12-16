@@ -1,3 +1,5 @@
+/// <reference lib="es2024.promise" />
+
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { EventEmitter, once } from 'node:events'

@@ -1,3 +1,5 @@
+/// <reference lib="es2024.promise" />
+
 /* global localStorage, navigator, window */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'

@@ -10,7 +10,7 @@
           "target": 9,
           "useDefineForClassFields": true,
           "lib": [
-            "lib.es2024.d.ts",
+            "lib.es2022.d.ts",
             "lib.dom.d.ts",
             "lib.dom.iterable.d.ts",
             "lib.dom.asynciterable.d.ts"
@@ -43,7 +43,7 @@
           "target": 7,
           "useDefineForClassFields": true,
           "lib": [
-            "lib.es2022.d.ts",
+            "lib.es2020.d.ts",
             "lib.dom.d.ts",
             "lib.dom.iterable.d.ts",
             "lib.dom.asynciterable.d.ts"
@@ -82,8 +82,8 @@
       "scripts/quality/engineering-scope.json": "611493231b398ac8eea1d1d70149799e175a7f620e49562853c9381f1c1e8f60",
       "tsconfig.json": "ce0f1499282ee25e4b50445bb320229b565f1a3194007dac4f7226d96f39ce7d",
       "tsconfig.tests.json": "7e886dede7a8551e1d79962a6204c019a46a4c34f100e0a5c6a747c404857836",
-      "tsconfig.tests.open-world-experience.json": "11386aa8c31fff93e6514366ff870d31abe123131c2378dba8769c02c90d004c",
-      "tsconfig.tooling.json": "e716ecaf773d888c21cd588d0668bb32da1a6a0c9783ae1605b6d7246fdd0fab"
+      "tsconfig.tests.open-world-experience.json": "3a252853ee5abd0ea2e72e64006e3c896341b9eed87f3192abdae523fd26a269",
+      "tsconfig.tooling.json": "2f8f44cd11e5314602f6a753d8898590d0e8b75f227de3cf4b0394f7df54761a"
     },
     "lockfileHash": "72d55e576b0421ce26f5ec3e751d9e0e39c97863f82de50b7e96ebda7799a594"
   },
