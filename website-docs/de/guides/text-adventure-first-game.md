@@ -23,7 +23,7 @@ Prüfe in den [Modelleinstellungen](/de/getting-started/model-config) die Aufruf
 
 Klicken Sie auf der Versionsseite der Welt auf „An Textadventure übergeben“ oder öffnen Sie „Textadventure → Produktausrichtung“. Prüfen Sie zuerst den „Arbeitsbereich für die Erstellung“. Erscheint „Automatische Spielproduktion erfordert eine Projektfreigabe“, klicken Sie auf „Für das aktuelle Projekt ausdrücklich aktivieren“. Dieser Schalter öffnet den Zugang zur Produktion für das aktuelle Projekt; er ersetzt nicht die Freigabe für diese Aufgabe. Wählen Sie bei einer neuen Produktion die richtige „Eingefrorene WorldRelease“ und geben Sie dann Ziel, Umfang und Materialanforderungen des Werks an.
 
-[![Gib unter „Produktausrichtung“ den Titel, die Hauptfigur und das Einstiegsziel ein und überprüfe die Produktionsqualität, den Umfang und die visuellen Ziele.](/images/tutorials/interactive/adventure-direction.webp)](/images/tutorials/interactive/adventure-direction.webp)
+[![Gib unter „Produktausrichtung“ den Titel, die Hauptfigur und das Einstiegsziel ein und überprüfe die Produktionsqualität, den Umfang und die visuellen Ziele.](/images/tutorials/de/interactive/adventure-direction.png)](/images/tutorials/de/interactive/adventure-direction.png)
 
 *Abb. 2: Gib unter „Produktausrichtung“ den Titel, die Hauptfigur und das Einstiegsziel ein und prüfe Produktionsqualität, Umfang und visuelle Ziele.*
 
@@ -51,21 +51,21 @@ Wenn du genaue Mengen brauchst, wechsle zu „Erweiterte Steuerung“ und prüfe
 
 1. Lies und bestätige die „Vier Grenzen“, prüfe die Regeln, den Schreibschutz der Quelle und die Rechte am Material und klicke dann auf „Spielbaren Einstieg analysieren“. Dabei wird die versiegelte Welt gelesen und es werden nachvollziehbare Vorschläge ausgegeben, ohne einen Build zu erstellen oder ein Modell zur Inhaltserstellung aufzurufen.
 
-[![Nachdem du alle vier Grenzen eingetragen und bestätigt hast, klicke zuerst auf „Spielbaren Einstieg analysieren“. Damit beginnt die Produktion noch nicht.](/images/tutorials/interactive/adventure-analysis-entry.webp)](/images/tutorials/interactive/adventure-analysis-entry.webp)
+[![Nachdem du alle vier Grenzen eingetragen und bestätigt hast, klicke zuerst auf „Spielbaren Einstieg analysieren“. Damit beginnt die Produktion noch nicht.](/images/tutorials/de/interactive/adventure-analysis-entry.png)](/images/tutorials/de/interactive/adventure-analysis-entry.png)
 
 *Abbildung 4: Nachdem Sie alle vier Grenzen eingetragen und bestätigt haben, klicken Sie zuerst auf „Spielbare Ausgangspunkte analysieren“. Damit beginnt die Produktion noch nicht.*
 
 
 2. Wähle unter „Nachvollziehbarer Ausgangspunkt“ einen zum Werk passenden Ausgangspunkt: Haupthandlung, Nebenhandlung, Figur oder einen benutzerdefinierten Ausgangspunkt. Prüfe, was diesmal gelesen wird, was erhalten bleiben muss und was nicht geändert werden darf.
 
-[![Sehen Sie sich nach der Analyse die „Nachvollziehbaren Ausgangspunkte“ an und wählen Sie den Vorschlag, der zu diesem Werk passt. Die aktuelle Auswahl ist hervorgehoben.](/images/tutorials/interactive/adventure-starting-points.webp)](/images/tutorials/interactive/adventure-starting-points.webp)
+[![Sehen Sie sich nach der Analyse die „Nachvollziehbaren Ausgangspunkte“ an und wählen Sie den Vorschlag, der zu diesem Werk passt. Die aktuelle Auswahl ist hervorgehoben.](/images/tutorials/de/interactive/adventure-starting-points.png)](/images/tutorials/de/interactive/adventure-starting-points.png)
 
 *Abbildung 5: Sieh dir nach der Analyse die „Nachvollziehbaren Ausgangspunkte“ an und wähle die passende Option für dieses Werk. Die aktuelle Option ist hervorgehoben.*
 
 
 3. Klicke auf „Striktes Briefing erstellen“ und sieh dir die Prüfzusammenfassung, den Umfang, die Medienressourcen und die offenen Punkte an. Behebe die Blockaden und klicke dann auf „Briefing-Revision speichern“. Diese Schritte dienen der deterministischen Vorbereitung des Briefings, nicht der automatischen Inhaltserstellung. Prüfe vor dem Verlassen der Seite, ob der Produktionsdatensatz angezeigt wird. Nicht gespeicherte Formulareingaben gelten nicht als gespeichertes Briefing.
 
-[![Nach der Analyse erscheinen nacheinander „Striktes Briefing erstellen“ und „Briefing-Revision speichern“. Prüfe vor dem Speichern die Prüfzusammenfassung unten.](/images/tutorials/interactive/adventure-brief-save.webp)](/images/tutorials/interactive/adventure-brief-save.webp)
+[![Nach der Analyse erscheinen nacheinander „Striktes Briefing erstellen“ und „Briefing-Revision speichern“. Prüfe vor dem Speichern die Prüfzusammenfassung unten.](/images/tutorials/de/interactive/adventure-brief-save.png)](/images/tutorials/de/interactive/adventure-brief-save.png)
 
 *Abbildung 6: Nach der Analyse erscheinen nacheinander „Striktes Briefing erstellen“ und „Briefing-Revision speichern“. Prüfe vor dem Speichern die unten stehende Prüfzusammenfassung.*
 
@@ -75,7 +75,7 @@ Wenn du genaue Mengen brauchst, wechsle zu „Erweiterte Steuerung“ und prüfe
 
 Prüfe unter „Automatische Produktion“ den ausgewählten Produktionsdatensatz, das aktuelle Briefing, das Modell und das Budget. Klicke nach der Bestätigung auf „Als Autor autorisieren und automatische Produktion starten“.
 
-[![Nach dem Speichern des Briefings erscheint die separate Aktion „Autor gibt die automatische Produktion frei und startet sie“. Die Aufnahme zeigt den Stand vor dem Start und keinen vorgetäuschten Produktionsfortschritt.](/images/tutorials/interactive/adventure-production-start.webp)](/images/tutorials/interactive/adventure-production-start.webp)
+[![Nach dem Speichern des Briefings erscheint die separate Aktion „Autor gibt die automatische Produktion frei und startet sie“. Die Aufnahme zeigt den Stand vor dem Start und keinen vorgetäuschten Produktionsfortschritt.](/images/tutorials/de/interactive/adventure-production-start.png)](/images/tutorials/de/interactive/adventure-production-start.png)
 
 *Abbildung 7: Nach dem Speichern des Briefings erscheint die separate Option „Autor gibt die automatisierte Produktion frei und startet sie“. Die Abbildung zeigt den Zustand vor dem Start und täuscht keinen Produktionsfortschritt vor.*
 
@@ -139,7 +139,7 @@ Der eigenständige Webexport setzt eine tatsächliche Release-Version, gültige 
 
 Prüfe vor der Auslieferung die heruntergeladenen Dateien selbst. Importiere das Spielpaket in einen dafür zugelassenen separaten Arbeitsbereich oder öffne die Webversion unter ihrer Hosting-Adresse. Spiele vom Einstieg bis zum Ende und stelle probeweise einmal einen Spielstand wieder her. Wenn sich Webadresse, Browser oder Version ändern, kann ein anderer Speicherbereich für Spielstände verwendet werden. Bewahre deshalb das alte Paket und die alte Adresse auf.
 
-[![Die Schaltflächen für das Produktpaket und die eigenständige Webseite unter „Veröffentlichen und exportieren“. Im Screenshot gibt es noch kein formelles Release, daher bleiben die Schaltflächen deaktiviert. Erfülle vor dem Export die oben beschriebenen Freigabebedingungen für Veröffentlichung und Auslieferung.](/images/tutorials/interactive/adventure-export-gates.webp)](/images/tutorials/interactive/adventure-export-gates.webp)
+[![Die Schaltflächen für das Produktpaket und die eigenständige Webseite unter „Veröffentlichen und exportieren“. Im Screenshot gibt es noch kein formelles Release, daher bleiben die Schaltflächen deaktiviert. Erfülle vor dem Export die oben beschriebenen Freigabebedingungen für Veröffentlichung und Auslieferung.](/images/tutorials/de/interactive/adventure-export-gates.png)](/images/tutorials/de/interactive/adventure-export-gates.png)
 
 *Abb. 8: Die Schaltflächen für das Produktpaket und die eigenständige Webseite unter „Veröffentlichen und exportieren“. In der Abbildung liegt noch kein offizielles Release vor; die Schaltflächen bleiben deaktiviert. Schließen Sie vor dem Export die oben beschriebene Freigabe für Veröffentlichung und Auslieferung ab.*
 

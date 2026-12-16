@@ -23,7 +23,7 @@ Check text model calls and task routing in [Model settings](/en/getting-started/
 
 On the world version page, click “Hand off to text adventure”, or go to “Text adventure → Product direction”. Check the “Authoring workspace” first. If you see “Automatic game production requires project authorization”, click “Explicitly enable for the current project”. This switch opens the production entry point for the current project; it does not replace authorization for this task. When starting a new production, select the correct “Frozen WorldRelease”, then enter the work’s goal, scope and asset requirements.
 
-[![In “Product Direction,” enter the title, protagonist, and opening goal, then check the production quality, scope, and visual goals.](/images/tutorials/interactive/adventure-direction.webp)](/images/tutorials/interactive/adventure-direction.webp)
+[![In “Product Direction,” enter the title, protagonist, and opening goal, then check the production quality, scope, and visual goals.](/images/tutorials/en/interactive/adventure-direction.png)](/images/tutorials/en/interactive/adventure-direction.png)
 
 *Figure 2: In “Product Direction,” enter the title, protagonist, and opening objective, then check the production quality, scale, and visual goals.*
 
@@ -51,21 +51,21 @@ When you need exact quantities, switch to “Advanced controls” and check each
 
 1. Read and acknowledge the “Four Boundaries,” check the rules, the read-only status of the source, and the rights to the materials, then click “Analyze Playable Starting Point.” This reads the sealed world and offers traceable suggestions without creating a build or making any model calls to produce content.
 
-[![After filling in and confirming all four boundaries, first click “Analyze playable starting point”. This does not start production yet.](/images/tutorials/interactive/adventure-analysis-entry.webp)](/images/tutorials/interactive/adventure-analysis-entry.webp)
+[![After filling in and confirming all four boundaries, first click “Analyze playable starting point”. This does not start production yet.](/images/tutorials/en/interactive/adventure-analysis-entry.png)](/images/tutorials/en/interactive/adventure-analysis-entry.png)
 
 *Figure 4: After filling in and confirming all four boundaries, first click “Analyze playable starting points”. This does not start production yet.*
 
 
 2. In “Traceable Starting Point,” choose a main storyline, subplot, character, or custom starting point that suits this work. Check what will be read this time, what must be kept, and what must not be changed.
 
-[![After analysis, review “Traceable starting points” and select the option that suits this work. The current selection is highlighted.](/images/tutorials/interactive/adventure-starting-points.webp)](/images/tutorials/interactive/adventure-starting-points.webp)
+[![After analysis, review “Traceable starting points” and select the option that suits this work. The current selection is highlighted.](/images/tutorials/en/interactive/adventure-starting-points.png)](/images/tutorials/en/interactive/adventure-starting-points.png)
 
 *Figure 5: After the analysis, review “Traceable starting points” and select the option that suits this work. The current option is highlighted.*
 
 
 3. Click “Generate strict brief” and review the review summary, scale, media assets, and open items. Resolve the blockers, then click “Save brief revision”. These steps prepare the brief deterministically; they don’t produce content automatically. Before leaving, confirm that the production record has appeared. Unsaved form input does not count as a saved brief.
 
-[![After analysis, “Generate strict brief” appears, followed by “Save brief revision”; check the review summary below before saving.](/images/tutorials/interactive/adventure-brief-save.webp)](/images/tutorials/interactive/adventure-brief-save.webp)
+[![After analysis, “Generate strict brief” appears, followed by “Save brief revision”; check the review summary below before saving.](/images/tutorials/en/interactive/adventure-brief-save.png)](/images/tutorials/en/interactive/adventure-brief-save.png)
 
 *Figure 6: After analysis, “Generate strict Brief” appears, followed by “Save Brief revision”; check the review summary below before saving.*
 
@@ -75,7 +75,7 @@ When you need exact quantities, switch to “Advanced controls” and check each
 
 Go to “Automatic production” and check the selected production record, current brief, model and budget. Once confirmed, click “Authorize as author and start automatic production”.
 
-[![After the brief is saved, a separate “Author authorizes and starts automatic production” action appears. The screenshot stops before production starts and shows no fabricated progress.](/images/tutorials/interactive/adventure-production-start.webp)](/images/tutorials/interactive/adventure-production-start.webp)
+[![After the brief is saved, a separate “Author authorizes and starts automatic production” action appears. The screenshot stops before production starts and shows no fabricated progress.](/images/tutorials/en/interactive/adventure-production-start.png)](/images/tutorials/en/interactive/adventure-production-start.png)
 
 *Figure 7: After the brief is saved, a separate “Author authorizes and starts automated production” option appears. The figure stops before production begins and shows no fabricated progress.*
 
@@ -139,7 +139,7 @@ Standalone web export requires a genuine release version, valid media assets, an
 
 Before delivery, check the downloaded files yourself. Import the game package into an authorized separate workspace or open the web version at its hosted URL, play from the opening to the ending, and try restoring a saved game once. Changes to the web address, browser, or version may cause a different save storage area to be used, so keep the old package and the old address.
 
-[![The product package and standalone web page buttons in “Publish and Export.” No formal release exists in the screenshot, so the buttons remain disabled. Complete the publishing and delivery gates described above before exporting.](/images/tutorials/interactive/adventure-export-gates.webp)](/images/tutorials/interactive/adventure-export-gates.webp)
+[![The product package and standalone web page buttons in “Publish and Export.” No formal release exists in the screenshot, so the buttons remain disabled. Complete the publishing and delivery gates described above before exporting.](/images/tutorials/en/interactive/adventure-export-gates.png)](/images/tutorials/en/interactive/adventure-export-gates.png)
 
 *Figure 8: The product package and standalone web page buttons under “Publish and Export”. No official Release is shown yet, so the buttons remain disabled. Complete the publishing and delivery gate described above before exporting.*
 
