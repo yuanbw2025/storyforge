@@ -58,7 +58,7 @@ it.each(SUPPORTED_LOCALES)('%s clones, activates, edits and exports both complet
     expect(await db.promptTemplates.toArray()).toEqual(before)
     const decoded = decodePromptTemplateExchange(encodePromptTemplateExchange([saved]))[0]
     expect(decoded).toMatchObject({ name, moduleKey: original.moduleKey, systemPrompt: native.systemPrompt, userPromptTemplate: native.userPromptTemplate })
-    expect(Object.hasOwn(decoded, 'scope')).toBe(false) // Exchange carries content, not storage authority.
+    expect(Object.prototype.hasOwnProperty.call(decoded, 'scope')).toBe(false) // Exchange carries content, not storage authority.
     await act(async () => ui!.root.unmount()); host.remove(); ui = undefined
     await changeLanguage(locale)
   }

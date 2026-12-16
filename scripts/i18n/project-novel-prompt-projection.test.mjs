@@ -9,8 +9,9 @@ const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es'], id = 'SF.TEST.NOVEL', h
 const sha = value => createHash('sha256').update(value).digest('hex')
 function fixture() {
   /** @satisfies {import('../../src/lib/ai/prompt-seed-type.js').PromptSeed} */
-  const seed = { assetId: id, scope: 'system', moduleKey: 'novel', name: '内置模板', description: '项目说明',
-    systemPrompt: '遵循固定规范', userPromptTemplate: '根据 {{content}} 创作', variableBindings: [{ key: 'content', label: '输入内容', source: 'user-input' }] }
+  const seed = { assetId: id, scope: 'system', moduleKey: 'outline.long-form', name: '内置模板', description: '项目说明',
+    systemPrompt: '遵循固定规范', userPromptTemplate: '根据 {{content}} 创作', promptType: 'plan',
+    variables: ['content'], isActive: true, variableBindings: [{ variable: 'content', label: '输入内容', manual: true, required: true }] }
   const { variableBindings, ...raw } = seed
   const sources = new Map([
     [NOVEL_PROMPT_SOURCE_FILES[0], `const NOVEL_CONTENT_PROMPT_SEEDS_RAW = ${JSON.stringify([raw])};\nconst unrelated = "尚未接入的文字";`],
@@ -18,12 +19,12 @@ function fixture() {
   ])
   /** @satisfies {typeof seed} */
   const translated = { ...seed, name: 'Built-in template', description: 'Project description', systemPrompt: 'Follow the fixed contract',
-    userPromptTemplate: 'Create using {{content}}', variableBindings: [{ key: 'content', label: 'Input content', source: 'user-input' }] }
+    userPromptTemplate: 'Create using {{content}}', variableBindings: [{ ...seed.variableBindings[0], label: 'Input content' }] }
   const cells = locales.map((_, i) => structuredClone(i ? translated : seed))
   /** @type {[string, string, typeof seed, typeof seed, ...typeof seed[]]} */
   const row = ['prompts', '/' + id, cells[0], cells[1], ...cells.slice(2)]
   return { sources, templates: [{ seed, hash }], table: { rows: [row] },
-    catalog: { version: 1, entries: { [id]: { sourceHash: hash, moduleKey: 'novel' } } },
+    catalog: { version: 1, entries: { [id]: { sourceHash: hash, moduleKey: seed.moduleKey } } },
     resources: Object.fromEntries(locales.slice(1).map((locale, i) => [locale, { version: 1, locale,
       entries: { [id]: { sourceHash: hash, template: structuredClone(cells[i + 1]) } } }])) }
 }
@@ -53,7 +54,7 @@ test('rejects stale source, missing targets, table drift and changed prompt prot
     f => { f.catalog.entries[id].sourceHash = 'b'.repeat(64) },
     f => { delete f.resources.fr },
     f => { f.table.rows[0][3].name = 'Unprojected translation' },
-    f => { f.table.rows[0][3].variableBindings[0].key = 'new-machine-key'; f.resources.en.entries[id].template.variableBindings[0].key = 'new-machine-key' },
+    f => { f.table.rows[0][3].variableBindings[0].variable = 'new-machine-key'; f.resources.en.entries[id].template.variableBindings[0].variable = 'new-machine-key' },
     f => { f.table.rows[0][3].userPromptTemplate = 'Create using {{other}}'; f.resources.en.entries[id].template.userPromptTemplate = 'Create using {{other}}' },
   ]
   for (const change of mutations) {

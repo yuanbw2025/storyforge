@@ -88,7 +88,7 @@ it.each(SUPPORTED_LOCALES)('%s builds full/empty/snapshot requests with one expl
     const before = JSON.stringify(item), messages = request(item, locale), body = messages.map(row => row.content).join('\n')
     if (locale !== 'zh-CN') {
       const original = item.mode === 'author-literal' ? '作者原文 {{literal}} {value} <tag> 😀' : ''
-      expect(original ? body.replaceAll(original, '') : body).not.toMatch(/\p{Script=Han}/u)
+      expect(original ? body.split(original).join('') : body).not.toMatch(/\p{Script=Han}/u)
       if (original) expect(body).toContain(original)
     }
     if (item.mode.startsWith('registered-')) expect(body).toContain(t(locale, item.kind === 'suggest' ? 'suggestRegisteredInstruction' : 'expandRegisteredInstruction'))

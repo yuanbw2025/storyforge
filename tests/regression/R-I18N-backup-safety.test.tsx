@@ -88,7 +88,7 @@ it.each(SUPPORTED_LOCALES)('%s: beforeunload re-renders only its owned default, 
   function Harness({ enabled = true, message }: { enabled?: boolean; message?: string }) { useBeforeUnload(enabled, message); return null }
   const ui = await mount(<Harness />)
   const calls = () => add.mock.calls.filter(([name]) => name === 'beforeunload')
-  const handler = () => calls().at(-1)![1] as (event: BeforeUnloadEvent) => unknown
+  const handler = () => calls().slice(-1)[0]![1] as (event: BeforeUnloadEvent) => unknown
   await language(locale)
   const event = { preventDefault: vi.fn(), returnValue: '' } as unknown as BeforeUnloadEvent
   expect(event.preventDefault).not.toHaveBeenCalled(); expect(handler()(event)).toBe(t(locale, 'unloadDefault')); expect(event.returnValue).toBe(t(locale, 'unloadDefault'))
