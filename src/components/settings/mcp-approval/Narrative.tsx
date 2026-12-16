@@ -15,10 +15,10 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
   return <>
     {approval.foreshadowSuggestion && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadowSuggestion.title}</p>
-      {approval.foreshadowSuggestion.sources && <p>{zh ? '本次读取的登记来源' : 'Registered sources for this request'} · {approval.foreshadowSuggestion.sources.join('、')}</p>}
-      {approval.foreshadowSuggestion.decision === 'reject' && <p>{zh ? '拒绝本批伏笔建议。' : 'Reject this batch of suggestions.'}</p>}
-      {approval.foreshadowSuggestion.decision === 'abandon' && <p>{zh ? '放弃已暂停的运行并保留其记录。' : 'Abandon the paused run and retain its evidence.'}</p>}
-      {approval.foreshadowSuggestion.decision === 'adopt' && <p>{zh ? '将以下所选候选正式写入作品伏笔。' : 'Write the selected suggestions to the work’s foreshadowing records.'}</p>}
+      {approval.foreshadowSuggestion.sources && <p><SfProjectMessage2 id="/source_01b7c753d35563b6ed55985d" /> · {approval.foreshadowSuggestion.sources.join('、')}</p>}
+      {approval.foreshadowSuggestion.decision === 'reject' && <p><SfProjectMessage2 id="/source_f63b9d0535b468eb12ad199b" /></p>}
+      {approval.foreshadowSuggestion.decision === 'abandon' && <p><SfProjectMessage2 id="/source_b979593fca24c244df6de668" /></p>}
+      {approval.foreshadowSuggestion.decision === 'adopt' && <p><SfProjectMessage2 id="/source_302ca42cd97217b7d137017e" /></p>}
       {approval.foreshadowSuggestion.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadowSuggestion.rows, null, 2)}</pre>}
     </div>}
     {approval.cultivationProgress && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -28,10 +28,10 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         `后续写作中的修炼进度：${approval.cultivationProgress.context.enabled ? '开启' : '关闭'} → ${approval.cultivationProgress.context.requested ? '开启' : '关闭'}` :
         `Cultivation progress in later writing · ${approval.cultivationProgress.context.enabled ? 'On' : sfDisplayCopy.text("/source_476db5f2210925ceb48e650b")} → ${approval.cultivationProgress.context.requested ? 'On' : sfDisplayCopy.text("/source_476db5f2210925ceb48e650b")}`}</p>}
       {approval.cultivationProgress.sources && <p>{zh ? '登记来源' : <SfProjectMessage2 id="/source_da12f317fb9efd20bc281a2f" />} · {approval.cultivationProgress.sources.join('、')}</p>}
-      {approval.cultivationProgress.decision === 'adopt' && <p>{zh ? '将选中的候选正式写入作品的修炼进度。' : 'Write the selected events into the work’s cultivation progress.'}</p>}
-      {approval.cultivationProgress.decision === 'reject' && <p>{zh ? '拒绝原候选，保留运行凭据。' : 'Reject this candidate and retain the run evidence.'}</p>}
-      {approval.cultivationProgress.decision === 'abandon' && <p>{zh ? '结束原运行，保留已保存的证据。' : 'End the original run and retain its stored evidence.'}</p>}
-      {approval.cultivationProgress.decision === 'remove' && <p>{zh ? '删除以下事件，剩余进度会重新投影。' : 'Remove the event and reproject the remaining progress.'}</p>}
+      {approval.cultivationProgress.decision === 'adopt' && <p><SfProjectMessage2 id="/source_0d7abdee3ff7f0c2649a9dbe" /></p>}
+      {approval.cultivationProgress.decision === 'reject' && <p><SfProjectMessage2 id="/source_ac9cd780f5bad16ab9224290" /></p>}
+      {approval.cultivationProgress.decision === 'abandon' && <p><SfProjectMessage2 id="/source_4e8e0dccdd3bc812f3748a00" /></p>}
+      {approval.cultivationProgress.decision === 'remove' && <p><SfProjectMessage2 id="/source_e692c853dec73bf051842fd8" /></p>}
       {approval.cultivationProgress.event && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.cultivationProgress.event, null, 2)}</pre>}
       {approval.cultivationProgress.rows && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.cultivationProgress.rows, null, 2)}</pre>}
       {approval.cultivationProgress.revision && <p className="font-mono text-xs">{approval.cultivationProgress.revision}</p>}
@@ -39,16 +39,16 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     {approval.foreshadow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadow.name}</p>
       <p>{approval.foreshadow.action === 'create' ? (zh ? <SfProjectMessage2 id="/source_03617db5776e9ddca16eaa3e" /> : 'Create foreshadowing record')
-        : approval.foreshadow.action === 'edit' ? (zh ? '保存伏笔修改' : 'Save foreshadowing edits')
-          : approval.foreshadow.action === 'remove' ? (zh ? '删除伏笔及清理引用' : 'Remove record and clean up references')
-            : (zh ? '披露已保存的伏笔记录' : 'Disclose the saved record')}</p>
+        : approval.foreshadow.action === 'edit' ? (<SfProjectMessage2 id="/source_900fc5353b5a76f235917d8a" />)
+          : approval.foreshadow.action === 'remove' ? (<SfProjectMessage2 id="/source_13bf50c457b3a3e6ae2fa6ba" />)
+            : (<SfProjectMessage2 id="/source_d7f5b2b5d13052ca985760f0" />)}</p>
       {approval.foreshadow.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadow.before, null, 2)}</pre></div>}
-      {approval.foreshadow.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+      {approval.foreshadow.after && <div><p><SfProjectMessage2 id="/source_118026f0d89543424d6072e6" /></p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadow.after, null, 2)}</pre></div>}
       {!!approval.foreshadow.chapters?.length && <ul>{approval.foreshadow.chapters.map(chapter => <li key={chapter.id}>{chapter.title} · #{chapter.id}</li>)}</ul>}
       {!!approval.foreshadow.affected?.length && <ul>{approval.foreshadow.affected.map(item => <li key={`${item.table}:${item.id}`}>
-        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (zh ? '解除引用' : 'Detach')}
+        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (<SfProjectMessage2 id="/source_48f5b60b3e09fccbb3233070" />)}
       </li>)}</ul>}
     </div>}
     {approval.historyText && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -56,8 +56,8 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
       {approval.historyText.fields.map(field => <section key={field.field}>
         <h4 className="font-medium">{field.field === 'overview' ? (zh ? <SfProjectMessage2 id="/source_8f26d01fca2c0ea1358c7706" /> : 'History overview') : (zh ? <SfProjectMessage2 id="/source_2dfe96f926f15a717a69b033" /> : 'Calendar system')}</h4>
         {field.length !== undefined && <p>{field.length} {zh ? <SfProjectMessage2 id="/source_556c52be5c7e6ebbfd76bedd" /> : 'characters'}</p>}
-        {field.original !== undefined && <><p>{zh ? '已保存原文' : 'Saved text'}</p><pre className="whitespace-pre-wrap">{field.original}</pre></>}
-        {field.proposed !== undefined && <><p>{zh ? '拟保存内容' : 'Proposed text'}</p><pre className="whitespace-pre-wrap">{field.proposed}</pre></>}
+        {field.original !== undefined && <><p><SfProjectMessage2 id="/source_f094e7e07ede5fd5a8873320" /></p><pre className="whitespace-pre-wrap">{field.original}</pre></>}
+        {field.proposed !== undefined && <><p><SfProjectMessage2 id="/source_ce4777781fc09fe80536bf62" /></p><pre className="whitespace-pre-wrap">{field.proposed}</pre></>}
       </section>)}
     </div>}
     {approval.worldOriginRun && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -107,7 +107,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         </div>}
         {!!approval.worldOriginRun.power.facts?.length && <ul aria-label={zh ? '受影响的设定事实' : 'Affected setting facts'}>
           {approval.worldOriginRun.power.facts.map(fact => <li key={fact.id}>{fact.label} · #{fact.id} · {fact.status === 'stale'
-            ? (zh ? <SfProjectMessage2 id="/source_6c42f72d9f67b4a75c18d6b2" /> : 'Needs review') : (zh ? '来源缺失' : 'Source missing')}</li>)}
+            ? (zh ? <SfProjectMessage2 id="/source_6c42f72d9f67b4a75c18d6b2" /> : 'Needs review') : (<SfProjectMessage2 id="/source_06d999263f08999f161661aa" />)}</li>)}
         </ul>}
       </section>}
       {approval.worldOriginRun.text && <pre className="whitespace-pre-wrap">{approval.worldOriginRun.text}</pre>}
@@ -257,7 +257,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     {approval.geographyPreview && <div className="mt-3 space-y-1 break-words text-sm">
       <p>{approval.geographyPreview.title}{approval.geographyPreview.groupName && ` · ${approval.geographyPreview.groupName}`}</p>
       {'locationCount' in approval.geographyPreview && <p>{zh ? <SfProjectMessage2 id="/source_c542b634c4a52d239277bc83" /> : 'Locations'} · {approval.geographyPreview.locationCount}</p>}
-      {'size' in approval.geographyPreview && <p>{approval.geographyPreview.size.toLocaleString()} {zh ? '字节' : 'bytes'}</p>}
+      {'size' in approval.geographyPreview && <p>{approval.geographyPreview.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>}
       {'sha256' in approval.geographyPreview ? <p className="break-all">SHA-256 <code>{approval.geographyPreview.sha256}</code></p>
         : <p className="break-all">{zh ? '来源修订' : 'Source revision'} <code>{approval.geographyPreview.revision}</code></p>}
     </div>}
@@ -288,9 +288,9 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
           plan: zh ? '制定研究计划' : 'Research plan',
           sources: zh ? '分析所给资料' : 'Analyze supplied sources',
         }[approval.sceneVerification.input.researchMode]}</dd>
-        <dt>{zh ? '场景' : 'Scene'}</dt><dd className="whitespace-pre-wrap">{approval.sceneVerification.input.scene}</dd>
+        <dt><SfProjectMessage2 id="/source_f7031b9aa0db417bd1e4073d" /></dt><dd className="whitespace-pre-wrap">{approval.sceneVerification.input.scene}</dd>
         {approval.sceneVerification.input.sceneEra && <><dt>{zh ? '时代' : <SfProjectMessage2 id="/source_3ef2a5e8319d37f258587c10" />}</dt><dd>{approval.sceneVerification.input.sceneEra}</dd></>}
-        {approval.sceneVerification.input.sceneLocation && <><dt>{zh ? '地点' : 'Location'}</dt><dd>{approval.sceneVerification.input.sceneLocation}</dd></>}
+        {approval.sceneVerification.input.sceneLocation && <><dt><SfProjectMessage2 id="/source_55b8aaed71d132f626a13a11" /></dt><dd>{approval.sceneVerification.input.sceneLocation}</dd></>}
         {approval.sceneVerification.input.sources && <><dt>{zh ? '本轮提供的资料' : 'Supplied source text'}</dt>
           <dd className="whitespace-pre-wrap">{approval.sceneVerification.input.sources}</dd></>}
       </dl>}
@@ -467,7 +467,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     </div>}
     {approval.knowledge && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.knowledge.character}</p>
-      {approval.knowledge.chapter && <p>{zh ? '章节' : 'Chapter'} · {approval.knowledge.chapter}</p>}
+      {approval.knowledge.chapter && <p><SfProjectMessage2 id="/source_f6f60107de445532431dc877" /> · {approval.knowledge.chapter}</p>}
       {approval.knowledge.factId !== undefined && <p>{zh ? <SfProjectMessage2 id="/source_36a6ee04b6a6df25c7dd6bf9" /> : 'Linked fact'} · #{approval.knowledge.factId}</p>}
       {approval.knowledge.action === 'create' && <p>{zh ? '保存为待确认候选。' : 'Save as a candidate for review.'}</p>}
       {approval.knowledge.action === 'confirm' && <p>{zh ? '确认后纳入符合时点条件的角色认知。' : 'Confirmation makes this event eligible for the character’s subsequent knowledge.'}</p>}
@@ -482,10 +482,10 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
       {approval.fact.decision === 'reject' && <p>{zh ? '否决此项事实。' : 'Reject this fact.'}</p>}
       {approval.fact.decision === 'replace-constitution' && <p>{zh ? '确认替换下列现有设定。' : 'Confirm replacement of these existing settings.'}</p>}
       {!!approval.fact.conflicts?.length && <ul>{approval.fact.conflicts.map(row =>
-        <li key={row.factId}>#{row.factId} · {row.value}{row.locked && <> · {zh ? '已锁定' : 'Locked'}</>}</li>)}</ul>}
+        <li key={row.factId}>#{row.factId} · {row.value}{row.locked && <> · <SfProjectMessage2 id="/source_a5af09e82e1ec0059692f159" /></>}</li>)}</ul>}
     </div>}
     {approval.selectionEdit && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.selectionEdit.title} · {zh ? '章节' : 'Chapter'} #{approval.selectionEdit.chapterId}</p>
+      <p>{approval.selectionEdit.title} · <SfProjectMessage2 id="/source_f6f60107de445532431dc877" /> #{approval.selectionEdit.chapterId}</p>
       <p>{(new Map<string, string>([
         ['polish', zh ? '润色冻结选区' : 'Polish the frozen selection'], ['expand', zh ? '扩写冻结选区' : 'Expand the frozen selection'],
         ['condense', zh ? '缩写冻结选区' : 'Condense the frozen selection'], ['rewrite', zh ? '改写冻结选区' : 'Rewrite the frozen selection'],

@@ -91,7 +91,7 @@ export function HeaderSection({
             </label>
             <details className="ml-5">
               <summary>{zh ? '备份详情' : 'Backup details'}</summary>
-              <p>v{entry.version} · {entry.recordCount.toLocaleString()} {zh ? '条记录' : 'records'} · {entry.byteSize.toLocaleString()} B</p>
+              <p>v{entry.version} · {entry.recordCount.toLocaleString()} <SfProjectMessage2 id="/source_86eb3e0ec9f3456e9572dda3" /> · {entry.byteSize.toLocaleString()} B</p>
               <code className="break-all">{entry.sourceSha256}</code>
               {entry.warnings.map(warning => <p key={warning}>{warning}</p>)}
             </details>

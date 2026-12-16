@@ -73,7 +73,7 @@ export function LocationChangeReview({ location, zh }: { location: NonNullable<M
       <ul>{location.removedLocations.map(row => <li key={row.id}>#{row.id} · {row.name}</li>)}</ul></div>}
     {!!location.links?.length && <div><p>{zh ? '原生生命周期会清理地点引用。' : 'The native lifecycle clears these location links.'}</p>
       <ul>{location.links.map(link => <li key={link.table + ':' + link.recordId}>{link.table === 'characters'
-        ? (zh ? '角色' : 'Character') : (zh ? <SfProjectMessage2 id="/source_5832642630028ee6a28debd9" /> : <SfProjectMessage2 id="/source_6bc9e75f518cdcb25e7a28d5" />)} · #{link.recordId} · {link.name}</li>)}</ul></div>}
+        ? (<SfProjectMessage2 id="/source_1be1b87e201a88ce09544aef" />) : (zh ? <SfProjectMessage2 id="/source_5832642630028ee6a28debd9" /> : <SfProjectMessage2 id="/source_6bc9e75f518cdcb25e7a28d5" />)} · #{link.recordId} · {link.name}</li>)}</ul></div>}
   </div>
 }
 
