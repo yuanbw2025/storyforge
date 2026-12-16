@@ -1,3 +1,5 @@
+/// <reference lib="es2024.promise" />
+
 import {
   bearerAuthChallengeResponse, classifyInboundRequest, createMcpHandler, getOAuthProtectedResourceMetadataUrl, InMemoryServerEventBus,
   isJsonContentType, OAuthError, OAuthErrorCode, ProtocolErrorCode, readRequestBody, requireBearerAuth,
