@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { screenplayContextTranslatorV1 } from '../../i18n/screenplay-generation'
 import type { LangCode } from '../../i18n/catalog'
 import { ScreenplayMessageErrorV1, screenplayDiagnosticTextV1 } from '../../i18n/screenplay-diagnostics'
@@ -847,19 +848,19 @@ function applyAdaptationBriefDraft(root: AdaptationProject, brief: NonNullable<A
 }
 
 function applyAdaptationBriefConfirmation(root: AdaptationProject): AdaptationProject {
-  if (!root.brief) throw new Error('[adaptation] 请先保存 Brief')
+  if (!root.brief) throw new SfProjectCopyError("/source_06363a7f0883b59947f579a7", '[adaptation] 请先保存 Brief')
   assertAdaptationBriefV1(root.brief)
   return { ...root, briefSourceManifestVersion: root.activeSourceManifestVersion, status: 'planning' }
 }
 
 async function assertFreshAdaptationBrief(adaptationProjectId: number) {
   const freshness = await inspectAdaptationFreshness(adaptationProjectId)
-  if (freshness.status !== 'unchanged') throw new Error('[adaptation] 来源已变化或缺失，不能确认 Brief')
+  if (freshness.status !== 'unchanged') throw new SfProjectCopyError("/source_d5657496a091b44a5215039c", '[adaptation] 来源已变化或缺失，不能确认 Brief')
 }
 
 export async function saveAdaptationBriefDraft(input: { adaptationProjectId: number; brief: AdaptationProject['brief']; expectedRevision: number }): Promise<AdaptationProject> {
   const { brief } = input
-  if (!brief) throw new Error('[adaptation] Brief 不能为空')
+  if (!brief) throw new SfProjectCopyError("/source_a01c0e629c7a2ba9afd75630", '[adaptation] Brief 不能为空')
   assertAdaptationBriefV1(brief)
   return updateAdaptationRootContent(input.adaptationProjectId, input.expectedRevision, root => applyAdaptationBriefDraft(root, brief))
 }
@@ -936,7 +937,7 @@ async function putAdaptationRootContent(root: AdaptationProject, next: Adaptatio
   await db.adaptationProjects.put(next)
   if (markWorkOngoing) {
     const work = await db.works.get(root.workId)
-    if (!work || work.projectId !== root.projectId || work.worldId !== root.worldId) throw new Error('[adaptation] 目标作品已缺失')
+    if (!work || work.projectId !== root.projectId || work.worldId !== root.worldId) throw new SfProjectCopyError("/source_864e0d0bee0dcb95c8475667", '[adaptation] 目标作品已缺失')
     const ongoingWork: Work = { ...work, status: 'ongoing', updatedAt }
     await db.works.put(ongoingWork)
   }

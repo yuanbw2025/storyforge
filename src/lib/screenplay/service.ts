@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { screenplayUiTextV1 } from '../../i18n/screenplay-ui-text'
 import { ScreenplayMessageErrorV1 } from '../../i18n/screenplay-diagnostics'
@@ -177,9 +178,9 @@ export async function readNextScreenplaySceneCardV1(scopeInput: WorkspaceScope) 
   ])
   const written = new Set(scenes.map(scene => scene.stableKey))
   const card = cards.find(item => !written.has(item.stableKey))
-  if (!card) throw new Error('没有尚未写作的 Scene Card。')
+  if (!card) throw new SfProjectCopyError("/source_1d7fd6f3d255502bd8331e4a", '没有尚未写作的 Scene Card。')
   const beat = await db.screenplayBeats.where('[adaptationProjectId+manifestVersion]').equals(versionKey).filter(item => item.stableKey === card.beatKey).first()
-  if (!beat) throw new Error('Scene Card 对应的 Beat 已缺失。')
+  if (!beat) throw new SfProjectCopyError("/source_2d276529e9e530c7a8710833", 'Scene Card 对应的 Beat 已缺失。')
   const unitByKey = new Map(units.map(unit => [unit.sourceUnitKey, unit.id]))
   const sourceUnitIds = card.sourceUnitKeys.map(key => unitByKey.get(key)).filter((id): id is number => Number.isInteger(id))
   return { card, beat, sourceUnitIds }

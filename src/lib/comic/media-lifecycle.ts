@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { ComicMessageErrorV1 } from '../../i18n/comic-diagnostics'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
@@ -64,14 +65,14 @@ export async function inspectComicMediaRemovalV1(input: Omit<ComicMediaRemovalIn
 /** Draft references are cleared atomically; registered Blob GC runs after commit. */
 export async function removeComicMediaRowsInTransactionV1(input: ComicMediaRemovalInputV1, transaction = Dexie.currentTransaction): Promise<number[]> {
   if (transaction?.db !== db || transaction.mode !== 'readwrite') {
-    throw new Error('[media] 图片引用清理必须在同一写事务中执行')
+    throw new SfProjectCopyError("/source_3f7fdbe1a995eb96f31032dc", '[media] 图片引用清理必须在同一写事务中执行')
   }
   const keys = new Set(input.assetKeys)
   const { assets, panels, subjects, references, locked } = await inspectComicMediaRemovalV1(input, transaction)
   if ((panels.length || subjects.length || references.length) && input.clearReferences !== true) {
-    throw new Error('[media] asset 仍被选择或作为参考图使用，请显式清理引用')
+    throw new SfProjectCopyError("/source_4a75c630d514e77683f1f811", '[media] asset 仍被选择或作为参考图使用，请显式清理引用')
   }
-  if (locked) throw new Error('[media] asset 被锁定格或视觉条目引用，请先解锁')
+  if (locked) throw new SfProjectCopyError("/source_fa93f2eb5c9a9f6b7ed1955e", '[media] asset 被锁定格或视觉条目引用，请先解锁')
   const now = Date.now()
   const table = <T>(store: Table<T, number>) => transaction.table<T, number>(store.name)
   await table(db.comicPanels).bulkPut(panels.map(panel => {

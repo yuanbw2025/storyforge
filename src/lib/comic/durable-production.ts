@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { isLangCode } from '../../i18n/catalog'
 import type { LangCode } from '../../i18n/catalog'
 import { LocalizedDomainError } from '../../i18n/domain-error'
@@ -493,7 +494,7 @@ async function recordComicGenerationFailure(scope: WorkspaceScope, runId: number
 }
 
 async function prepareComicStage(input: ComicStageSelectionV1) {
-  const selected = await selectTargets(input); if ((await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new Error('[comic-run] 来源已变化或缺失，请先同步')
+  const selected = await selectTargets(input); if ((await inspectAdaptationFreshness(selected.root.id!)).status !== 'unchanged') throw new SfProjectCopyError("/source_a4768b73e7f82d4c5b2a9be3", '[comic-run] 来源已变化或缺失，请先同步')
   const key = [selected.root.id!, selected.root.activeSourceManifestVersion] as [number, number]
   const [factRows, edgeRows, decisionRows, beatRows, planRows, pageCount, subjectRows, assetRows] = await Promise.all([
     db.adaptationSourceFacts.where('[adaptationProjectId+manifestVersion]').equals(key).filter(row => row.authorStatus === 'confirmed').toArray(),
@@ -1025,10 +1026,10 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
       throw new Error('[comic-run] 恢复不能改写已冻结的作者候选')
     }
   } else {
-    if (snapshot.projection.state !== 'awaiting_confirmation') throw new Error('[comic-run] 候选不在可采纳状态')
+    if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_27a6dd2a1a8e786817c4e70f", '[comic-run] 候选不在可采纳状态')
     await assertFresh(scope, candidate)
     if (candidate.stage === 'visual-continuity-review' && !input.authorVisualInspectionConfirmed) {
-      throw new Error('[comic-run] 请先查看目标页实际成图并明确确认视觉检查')
+      throw new SfProjectCopyError("/source_00c0e1c7f82b3f24155017bc", '[comic-run] 请先查看目标页实际成图并明确确认视觉检查')
     }
     const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload ?? candidate.payload)
     const body = { version: 1 as const, kind: 'comic-professional-intent' as const,
@@ -1246,7 +1247,7 @@ export async function recoverComicProfessionalCandidateV1(scope: WorkspaceScope,
     db.comicPages, db.comicPanels,
   ), async transaction => {
     const latestCheckpoint = await readLatestVerifiedAgentRunCheckpointV1(captured.scope, captured.runId)
-    if (!latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new Error('[comic-task] 恢复依据已变化')
+    if (!latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new SfProjectCopyError("/source_e1eadb8847b7795ef992d69e", '[comic-task] 恢复依据已变化')
     let current = latestCheckpoint.snapshot
     if (taskStage(current) !== stage || current.projection.generation !== captured.generation) throw new ComicMessageErrorV1('msg_8dbbfe074f')
     taskWaitControl(current, await taskChannelEvents(captured.scope))

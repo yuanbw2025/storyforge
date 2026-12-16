@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { MotionMessageErrorV1, motionOwnedDiagnosticParamV1, motionDiagnosticTextV1 } from '../../i18n/motion-diagnostics'
 import type { LangCode } from '../../i18n/catalog'
 import { isLangCode } from '../../i18n/catalog'
@@ -376,7 +377,7 @@ async function prerequisites(scope: WorkspaceScope, stage: MotionDramaPromptStag
 
 export async function previewMotionDramaGenerationV1(scope: WorkspaceScope, stage: MotionDramaPromptStageV1, episodeNumber: number) {
   const result = await prerequisites(scope, stage, episodeNumber)
-  if (result.production.currentEpisodeNumber !== episodeNumber) throw new Error('[motion-drama-run] 当前集已变化，请刷新')
+  if (result.production.currentEpisodeNumber !== episodeNumber) throw new SfProjectCopyError("/source_06dbb7cbe8983b9eb3721c98", '[motion-drama-run] 当前集已变化，请刷新')
   const prompt = await resolveMotionDramaPromptV1(scope, stage, episodeNumber)
   return { ...result, promptVersionHash: prompt.contentHash }
 }
@@ -834,7 +835,7 @@ export async function recoverMotionDramaCandidateV1(scope: WorkspaceScope, runId
     db.motionDramaProductions,
   ), async transaction => {
     const latestCheckpoint = await readLatestVerifiedAgentRunCheckpointV1(captured.scope, captured.runId)
-    if (!latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new Error('[motion-drama-task] 恢复依据已变化')
+    if (!latestCheckpoint || latestCheckpoint.checkpoint.checkpointHash !== checkpointHash) throw new SfProjectCopyError("/source_7e52f1e662236e2d043b047a", '[motion-drama-task] 恢复依据已变化')
     let current = latestCheckpoint.snapshot
     if (taskStage(current) !== stage || current.projection.generation !== captured.generation) throw new MotionMessageErrorV1('msg_ffbb176ad5')
     taskWaitControl(current, await taskChannelEvents(captured.scope))

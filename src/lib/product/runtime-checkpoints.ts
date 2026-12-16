@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from "../db/schema";
 import { canonicalStringify } from "../agent/run/hash";
@@ -121,7 +122,7 @@ export async function createProductRuntimeCheckpoint(input: {
     [db.productRuntimeSessions, db.productRuntimeEvents, db.productRuntimeCheckpoints, ...(authorization ? [db.projects] : [])],
     async () => {
       const session = await db.productRuntimeSessions.get(input.sessionId);
-      if (!session) throw new Error("产品运行会话不存在。");
+      if (!session) throw new SfProjectCopyError2("/source_7208fd017e0c2ee04a16ef00", "产品运行会话不存在。");
       if (authorization) await authorization.assertCurrent(session);
       const events = await readSessionEvents(session);
       const latest = events.reduce(

@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { createAvgReadingStateV1 } from '../avg/reading-runtime'
 import { cloneTtrpgRuntimePreservedExtensionsV1 } from '../ttrpg/runtime-branch'
@@ -654,7 +655,7 @@ export async function createProductRuntimeInstance(
     if (continuation && continuationParent && !openContinuation
       && 'reuseMatchingTransition' in continuation && continuation.reuseMatchingTransition) {
       if ((preparedSession.worldGroupId ?? null) !== (continuationParent.worldGroupId ?? null)) {
-        throw new Error('[instance] 续团未授权改变父团局世界组')
+        throw new SfProjectCopyError2("/source_8c5a43641c5e4863b900f8b3", '[instance] 续团未授权改变父团局世界组')
       }
       const existing = await readScriptedTtrpgContinuationInstanceV2(continuationParent, {
         targetProductReleaseId: productRelease!.id!, parentSequence: continuation.expectedParentSequence,
