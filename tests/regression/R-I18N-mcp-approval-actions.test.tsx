@@ -93,6 +93,73 @@ it('keeps the same pending approval and file requirement while displaying six lo
   }
 })
 
+it('keeps a denied backup-folder operation pending while its picker and error change language', async () => {
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const originalUrl = location.href
+  const showModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal')
+  const showDirectoryPicker = Object.getOwnPropertyDescriptor(window, 'showDirectoryPicker')
+  const queryPermission = vi.fn().mockResolvedValue('denied')
+  const requestPermission = vi.fn().mockResolvedValue('denied')
+  const picker = vi.fn().mockResolvedValue({ kind: 'directory', name: '备份原路径', queryPermission, requestPermission })
+  const controller = new AbortController()
+  const actor = new McpAuthorWindow()
+  const onReview = vi.fn()
+  let approvals: readonly McpApproval[] = []
+  const app = new McpApplication({
+    ...await prepareMcpGrant('project-import'), expiresAt: null, signal: controller.signal,
+  }, actor, rows => { approvals = rows }, vi.fn(), vi.fn(), { start: vi.fn() })
+  const select = vi.spyOn(app, 'selectBackupFolder')
+  history.replaceState(null, '', '/')
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: vi.fn() })
+  Object.defineProperty(window, 'showDirectoryPicker', { configurable: true, value: picker })
+  try {
+    const queued = await app.dispatch('storyforge_project_import_backup_folder', { requestKey: crypto.randomUUID() })
+    const approval = approvals[0]
+    expect(queued).toMatchObject({ state: 'awaiting_author', operationId: approval.operationId })
+    await act(async () => {
+      await changeLanguage('zh-CN')
+      root.render(<MemoryRouter><AuthorApproval approval={approval} app={app} onReview={onReview} /></MemoryRouter>)
+    })
+    const choose = [...host.querySelectorAll('button')].find(button => button.textContent === '选择备份文件夹')
+    const advance = host.querySelector<HTMLButtonElement>('.lf-action-primary')
+    expect(choose).toBeDefined()
+    expect(advance?.disabled).toBe(true)
+    await act(async () => { choose?.click() })
+    expect(picker).toHaveBeenCalledExactlyOnceWith({ id: 'storyforge-json-backup-import', mode: 'read' })
+    expect(queryPermission).toHaveBeenCalledExactlyOnceWith({ mode: 'read' })
+    expect(requestPermission).toHaveBeenCalledExactlyOnceWith({ mode: 'read' })
+    for (const [locale, pickerLabel, denied] of [
+      ['zh-CN', '选择备份文件夹', '未获得此文件夹的读取权限。'],
+      ['en', 'Choose backup folder', 'Read access to this folder was not granted.'],
+      ['fr', 'Choisir le dossier des sauvegardes', 'L’accès en lecture à ce dossier n’a pas été accordé.'],
+      ['de', 'Sicherungsordner auswählen', 'Der Lesezugriff auf diesen Ordner wurde nicht gewährt.'],
+      ['it', 'Scegli la cartella dei backup', 'L’accesso in lettura a questa cartella non è stato concesso.'],
+      ['es', 'Elegir la carpeta de las copias de seguridad', 'No se concedió acceso de lectura a esta carpeta.'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(choose?.textContent).toBe(pickerLabel)
+      expect(host.textContent).toContain(denied)
+      expect(advance?.disabled).toBe(true)
+      expect(approvals).toEqual([approval])
+    }
+    expect(select).not.toHaveBeenCalled()
+    expect(onReview).not.toHaveBeenCalled()
+    expect(picker).toHaveBeenCalledOnce()
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
+    controller.abort()
+    app.dispose()
+    actor.close()
+    host.remove()
+    if (showModal) Object.defineProperty(HTMLDialogElement.prototype, 'showModal', showModal)
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+    if (showDirectoryPicker) Object.defineProperty(window, 'showDirectoryPicker', showDirectoryPicker)
+    else Reflect.deleteProperty(window, 'showDirectoryPicker')
+    history.replaceState(null, '', originalUrl)
+  }
+})
+
 it('changes the live source-evidence labels without losing pasted author input or advancing the import', async () => {
   const host = document.createElement('div')
   document.body.append(host)

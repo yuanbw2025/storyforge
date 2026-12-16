@@ -846461,6 +846461,366 @@
       "Vorgeschlagener Text",
       "Testo proposto",
       "Texto propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_e2d2ffb6a2e3764726385a1e",
+      "打开版本页",
+      "Open versions page",
+      "Ouvrir la page des versions",
+      "Versionsseite öffnen",
+      "Apri la pagina delle versioni",
+      "Abrir la página de versiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_b19281b32590175f820b04a9",
+      "当前活动作品",
+      "Active work",
+      "Œuvre active",
+      "Aktives Werk",
+      "Opera attiva",
+      "Obra activa"
+    ],
+    [
+      "domain:project-source",
+      "/source_46303063597bb8431dd11d99",
+      "章节删除已保存。本次核对原回收副本，并完成目录同步。",
+      "The chapter deletion was saved. Review the original archive and finish syncing this directory.",
+      "La suppression des chapitres a été enregistrée. Vérifiez la copie d’archive d’origine et terminez la synchronisation du dossier.",
+      "Die Kapitellöschung wurde gespeichert. Prüfen Sie die ursprüngliche Archivkopie und schließen Sie die Ordnersynchronisierung ab.",
+      "L’eliminazione dei capitoli è stata salvata. Verifica la copia d’archivio originale e completa la sincronizzazione della cartella.",
+      "Se guardó la eliminación de los capítulos. Revisa la copia de archivo original y termina de sincronizar la carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_258adddb2c62873ecec027c5",
+      "确认后先保存下列章节的回收副本，再执行应用的章节删除与目录同步。",
+      "StoryForge saves trash copies of these chapters before applying its native chapter deletion and syncing the directory.",
+      "Après confirmation, StoryForge enregistre une copie de corbeille des chapitres ci-dessous, puis applique la suppression et synchronise le dossier.",
+      "Nach der Bestätigung sichert StoryForge Papierkorbkopien der folgenden Kapitel, löscht die Kapitel in der Anwendung und synchronisiert den Ordner.",
+      "Dopo la conferma, StoryForge salva nel cestino una copia dei capitoli elencati, poi li elimina nell’app e sincronizza la cartella.",
+      "Tras confirmar, StoryForge guarda una copia en la papelera de los capítulos indicados, ejecuta la eliminación en la aplicación y sincroniza la carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_1e4734543193ad6846726d8a",
+      "一并核对和同步的其他文件",
+      "Other files to verify and sync",
+      "Autres fichiers à vérifier et à synchroniser",
+      "Weitere zu prüfende und zu synchronisierende Dateien",
+      "Altri file da verificare e sincronizzare",
+      "Otros archivos que revisar y sincronizar"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e5ed0140675d14fc49bbd59",
+      "本次涉及的文档数",
+      "Documents in this review",
+      "Documents concernés par cet examen",
+      "Dokumente in dieser Prüfung",
+      "Documenti inclusi nella verifica",
+      "Documentos incluidos en esta revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8f79b882d958c56279aae08",
+      "文件拟写入的字段",
+      "Fields proposed by the files",
+      "Champs que les fichiers proposent de modifier",
+      "Von den Dateien vorgeschlagene Felder",
+      "Campi che i file propongono di modificare",
+      "Campos que los archivos proponen modificar"
+    ],
+    [
+      "domain:project-source",
+      "/source_257f4442af73762d1fa15b23",
+      "当前目录",
+      "Current directory",
+      "Dossier actuel",
+      "Aktueller Ordner",
+      "Cartella attuale",
+      "Carpeta actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_986399d95354daa340565345",
+      "本次申请读取权限",
+      "Request read access",
+      "Demander l’accès en lecture",
+      "Lesezugriff anfordern",
+      "Richiedi l’accesso in lettura",
+      "Solicitar acceso de lectura"
+    ],
+    [
+      "domain:project-source",
+      "/source_f366725742454f3feda55801",
+      "本次申请读写权限",
+      "Request read and write access",
+      "Demander l’accès en lecture et en écriture",
+      "Lese- und Schreibzugriff anfordern",
+      "Richiedi l’accesso in lettura e scrittura",
+      "Solicitar acceso de lectura y escritura"
+    ],
+    [
+      "domain:project-source",
+      "/source_fbb6f11f33ddea2bafbd64c0",
+      "未获得此文件夹的访问权限。",
+      "Access to this folder was not granted.",
+      "L’accès à ce dossier n’a pas été accordé.",
+      "Der Zugriff auf diesen Ordner wurde nicht gewährt.",
+      "L’accesso a questa cartella non è stato concesso.",
+      "No se concedió acceso a esta carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_8a3b6ae3b2d0a35df66e1ed0",
+      "选择 MCP 工作区文件夹",
+      "Choose the MCP workspace folder",
+      "Choisir le dossier de l’espace de travail MCP",
+      "MCP-Arbeitsbereichsordner auswählen",
+      "Scegli la cartella dell’area di lavoro MCP",
+      "Elegir la carpeta del espacio de trabajo MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_d316362098154711648ddedb",
+      "当前浏览器可以通过工作区包管理备份。",
+      "This browser can manage backups through workspace packages.",
+      "Ce navigateur peut gérer les sauvegardes au moyen de paquets d’espace de travail.",
+      "Dieser Browser kann Sicherungen über Arbeitsbereichspakete verwalten.",
+      "Questo browser può gestire i backup tramite pacchetti dell’area di lavoro.",
+      "Este navegador puede gestionar copias de seguridad mediante paquetes de espacio de trabajo."
+    ],
+    [
+      "domain:project-source",
+      "/source_488aa01c67425a78258e43b4",
+      "选定目录",
+      "Selected directory",
+      "Dossier sélectionné",
+      "Ausgewählter Ordner",
+      "Cartella selezionata",
+      "Carpeta seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa3b0c2a7407abde2ffdf9f5",
+      "原工作区",
+      "Original workspace",
+      "Espace de travail d’origine",
+      "Ursprünglicher Arbeitsbereich",
+      "Area di lavoro originale",
+      "Espacio de trabajo original"
+    ],
+    [
+      "domain:project-source",
+      "/source_7936a732dd2426a6604fa566",
+      "浏览器项目已恢复。确认后完成原目录绑定。",
+      "The browser workspace was restored. Confirm to finish binding the original directory.",
+      "L’espace de travail du navigateur a été restauré. Confirmez pour terminer l’association au dossier d’origine.",
+      "Der Arbeitsbereich wurde im Browser wiederhergestellt. Bestätigen Sie die Zuordnung zum ursprünglichen Ordner.",
+      "L’area di lavoro è stata ripristinata nel browser. Conferma per completare il collegamento alla cartella originale.",
+      "Se restauró el espacio de trabajo del navegador. Confirma para terminar de vincular la carpeta original."
+    ],
+    [
+      "domain:project-source",
+      "/source_ed358e910d71a95ec21c4523",
+      "从上次核对的原目录继续恢复浏览器项目。",
+      "Continue restoring the browser workspace from the previously reviewed directory.",
+      "Poursuivre la restauration de l’espace de travail du navigateur à partir du dossier déjà vérifié.",
+      "Den Browser-Arbeitsbereich aus dem zuvor geprüften ursprünglichen Ordner weiter wiederherstellen.",
+      "Continua il ripristino dell’area di lavoro del browser dalla cartella originale già verificata.",
+      "Continuar la restauración del espacio de trabajo del navegador desde la carpeta original revisada anteriormente."
+    ],
+    [
+      "domain:project-source",
+      "/source_f84336211282e9b39bb2d808",
+      "此工作区已存在，可从原生作品库打开。",
+      "This workspace is already available in the native library.",
+      "Cet espace de travail existe déjà et peut être ouvert depuis la bibliothèque de StoryForge.",
+      "Dieser Arbeitsbereich ist bereits vorhanden und kann über die StoryForge-Bibliothek geöffnet werden.",
+      "Quest’area di lavoro esiste già e si può aprire dalla libreria di StoryForge.",
+      "Este espacio de trabajo ya existe y se puede abrir desde la biblioteca de StoryForge."
+    ],
+    [
+      "domain:project-source",
+      "/source_63bd1b7db249599c9929b78c",
+      "未获得此文件夹的读取权限。",
+      "Read access to this folder was not granted.",
+      "L’accès en lecture à ce dossier n’a pas été accordé.",
+      "Der Lesezugriff auf diesen Ordner wurde nicht gewährt.",
+      "L’accesso in lettura a questa cartella non è stato concesso.",
+      "No se concedió acceso de lectura a esta carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_1924a04e9a0f027fac52e642",
+      "选择备份文件夹",
+      "Choose backup folder",
+      "Choisir le dossier des sauvegardes",
+      "Sicherungsordner auswählen",
+      "Scegli la cartella dei backup",
+      "Elegir la carpeta de las copias de seguridad"
+    ],
+    [
+      "domain:project-source",
+      "/source_7adfc25b2a4a9aa6c71056a2",
+      "这里只显示原审批中尚未导入且内容仍一致的备份。",
+      "Only the unchanged backups still pending in the original approval are shown.",
+      "Seules les sauvegardes inchangées dont l’importation reste en attente dans l’autorisation d’origine sont affichées.",
+      "Hier erscheinen nur unveränderte Sicherungen, deren Import in der ursprünglichen Freigabe noch aussteht.",
+      "Sono visibili solo i backup invariati ancora da importare secondo l’autorizzazione originale.",
+      "Solo se muestran las copias sin cambios que siguen pendientes de importación en la autorización original."
+    ],
+    [
+      "domain:project-source",
+      "/source_5bdb92a320adc4bc0cbf68d6",
+      "勾选要导入的备份。每份备份会创建一个独立工作区。",
+      "Select the backups to import. Each creates an independent workspace.",
+      "Sélectionnez les sauvegardes à importer. Chacune crée un espace de travail distinct.",
+      "Wählen Sie die zu importierenden Sicherungen. Jede Sicherung erstellt einen eigenen Arbeitsbereich.",
+      "Seleziona i backup da importare. Ognuno crea un’area di lavoro indipendente.",
+      "Selecciona las copias que quieras importar. Cada una crea un espacio de trabajo independiente."
+    ],
+    [
+      "domain:project-source",
+      "/source_e92c63173e698d5e33eebedc",
+      "跳过的文件",
+      "Skipped files",
+      "Fichiers ignorés",
+      "Übersprungene Dateien",
+      "File ignorati",
+      "Archivos omitidos"
+    ],
+    [
+      "domain:project-source",
+      "/source_8999adef747ce54b08fdb36d",
+      "备份详情",
+      "Backup details",
+      "Détails de la sauvegarde",
+      "Sicherungsdetails",
+      "Dettagli del backup",
+      "Detalles de la copia de seguridad"
+    ],
+    [
+      "domain:project-source",
+      "/source_d1d27d9e713bc73bb48d9619",
+      "此目录没有可导入的备份。",
+      "This folder has no eligible backups.",
+      "Ce dossier ne contient aucune sauvegarde admissible.",
+      "Dieser Ordner enthält keine importierbaren Sicherungen.",
+      "Questa cartella non contiene backup importabili.",
+      "Esta carpeta no contiene copias que se puedan importar."
+    ],
+    [
+      "domain:project-source",
+      "/source_2182e9bc93f4c652bd96db53",
+      "当前已保存的封面",
+      "Current saved cover",
+      "Couverture actuellement enregistrée",
+      "Aktuell gespeichertes Cover",
+      "Copertina attualmente salvata",
+      "Portada guardada actualmente"
+    ],
+    [
+      "domain:project-source",
+      "/source_78cf2f0fc4316fd25d083409",
+      "原作品正文及短篇历史会保留。应用将下载转换前备份，再进入长篇工作台。",
+      "The existing manuscript and short-fiction history stay with the Work. StoryForge downloads the pre-expansion backup before opening the longform workbench.",
+      "Le manuscrit et l’historique de la fiction courte restent associés à l’œuvre. StoryForge télécharge une sauvegarde avant de l’ouvrir dans l’atelier de fiction longue.",
+      "Das vorhandene Manuskript und der Verlauf der Kurzfiktion bleiben beim Werk. StoryForge lädt vor dem Wechsel zur Langform-Werkbank eine Sicherung herunter.",
+      "Il manoscritto e la cronologia della narrativa breve restano associati all’opera. StoryForge scarica una copia di sicurezza prima di aprire l’ambiente di scrittura lunga.",
+      "El manuscrito existente y el historial de ficción breve se conservan en la obra. StoryForge descarga una copia de seguridad antes de abrir el espacio de escritura de ficción larga."
+    ],
+    [
+      "domain:project-source",
+      "/source_8049e137c846634912e2a95c",
+      "这将删除整个工作区。",
+      "This deletes the entire workspace.",
+      "Cette opération supprime l’espace de travail entier.",
+      "Dadurch wird der gesamte Arbeitsbereich gelöscht.",
+      "Questa operazione elimina l’intera area di lavoro.",
+      "Esta operación elimina el espacio de trabajo completo."
+    ],
+    [
+      "domain:project-source",
+      "/source_3a3b98132dffb82390db5d2d",
+      "这将删除选定作品及其关联记录。",
+      "This deletes the selected work and its dependent records.",
+      "Cette opération supprime l’œuvre sélectionnée et les données qui en dépendent.",
+      "Dadurch werden das ausgewählte Werk und die zugehörigen Datensätze gelöscht.",
+      "Questa operazione elimina l’opera selezionata e i record che ne dipendono.",
+      "Esta operación elimina la obra seleccionada y sus registros dependientes."
+    ],
+    [
+      "domain:project-source",
+      "/source_d9df2f994eb3291714f088d3",
+      "以下改编及其冻结的来源版本将保留，实时原作链接将解除。",
+      "These adaptations retain their frozen source versions and lose the live links to the original work.",
+      "Les adaptations ci-dessous conservent leurs versions sources figées. Leurs liens directs vers l’œuvre d’origine sont supprimés.",
+      "Die folgenden Adaptionen behalten ihre eingefrorenen Quellversionen. Ihre Live-Verknüpfungen zum Originalwerk werden entfernt.",
+      "Gli adattamenti qui sotto conservano le versioni sorgente congelate. I collegamenti diretti all’opera originale vengono rimossi.",
+      "Las adaptaciones indicadas conservan sus versiones de origen fijadas. Se eliminan los enlaces activos con la obra original."
+    ],
+    [
+      "domain:project-source",
+      "/source_5b30c97a8a85a88b70972d58",
+      "创建并切换到",
+      "Create and switch to",
+      "Créer et ouvrir",
+      "Erstellen und wechseln zu",
+      "Crea e passa a",
+      "Crear y cambiar a"
+    ],
+    [
+      "domain:project-source",
+      "/source_69bbc493494b45bb0264ae20",
+      "切换到",
+      "Switch to",
+      "Basculer vers",
+      "Wechseln zu",
+      "Passa a",
+      "Cambiar a"
+    ],
+    [
+      "domain:project-source",
+      "/source_9c43407ae50183b691bcdc9b",
+      "已核对文件：{p0}",
+      "Verified files: {p0}",
+      "Fichiers vérifiés : {p0}",
+      "Geprüfte Dateien: {p0}",
+      "File verificati: {p0}",
+      "Archivos verificados: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_82506ba8d849e13ab6dce73b",
+      "v{p0} · 记录：{p1} · {p2} B",
+      "v{p0} · Records: {p1} · {p2} B",
+      "v{p0} · Enregistrements : {p1} · {p2} o",
+      "v{p0} · Datensätze: {p1} · {p2} B",
+      "v{p0} · Record: {p1} · {p2} B",
+      "v{p0} · Registros: {p1} · {p2} B"
+    ],
+    [
+      "domain:project-source",
+      "/source_bdd53170cc06298190e5402a",
+      "章节：{p0} · 长篇目标：{p1} 字",
+      "Chapters: {p0} · Longform target: {p1} words",
+      "Chapitres : {p0} · Objectif pour la fiction longue : {p1} mots",
+      "Kapitel: {p0} · Langform-Ziel: {p1} Wörter",
+      "Capitoli: {p0} · Obiettivo per la narrativa lunga: {p1} parole",
+      "Capítulos: {p0} · Objetivo de ficción larga: {p1} palabras"
+    ],
+    [
+      "domain:project-source",
+      "/source_e03304a8e3878c425ab3c412",
+      "作品：{p0} · 世界：{p1}",
+      "Works: {p0} · Worlds: {p1}",
+      "Œuvres : {p0} · Mondes : {p1}",
+      "Werke: {p0} · Welten: {p1}",
+      "Opere: {p0} · Mondi: {p1}",
+      "Obras: {p0} · Mundos: {p1}"
     ]
   ]
 }
