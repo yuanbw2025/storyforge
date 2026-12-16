@@ -7,7 +7,6 @@ import { confirmDocumentImportChunkV1 } from '../../src/lib/import/document-pars
 import { hashImportChunkTextV1, useImportSessionStore } from '../../src/stores/import-session'
 import { useAIConfigStore } from '../../src/stores/ai-config'
 import { usePromptStore } from '../../src/stores/prompt'
-import { getModelCapacityV1 } from '../../src/lib/ai/model-capacity'
 import { createWorkspace } from '../../src/lib/workspace/create-workspace'
 
 const completion = (content: string | null, finish = 'stop') => new Response(JSON.stringify({

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { parseMcpTool } from './catalog.mjs'
+import { MCP_GRANT_SCOPES, parseMcpTool } from './catalog.mjs'
 
 export const WORKSHOP_TOOL_CHUNK_SIZE = 256
 const namePattern = /^storyforge_ext_flow_[a-f0-9]{32}$/
@@ -63,16 +63,21 @@ export function listPublishedMcpWorkshopTools(grant) {
   }))
 }
 
-/** @param {{ scope: string, product?: unknown, narrativePreview?: unknown, workshopTools?: unknown }} grant @param {string} name @param {unknown} input */
+/**
+ * @param {{ scope: string, product?: unknown, narrativePreview?: unknown, workshopTools?: unknown }} grant
+ * @param {string} name
+ * @param {unknown} input
+ * @returns {import('./catalog.mjs').ParsedMcpTool | import('./catalog.mjs').McpToolIssue | {ok: true, name: string, args: {requestKey: string}}}
+ */
 export function parsePublishedMcpTool(grant, name, input) {
   if (!isMcpWorkshopToolName(name)) {
-    return parseMcpTool(grant.scope, name, input, typeof grant.product === 'string' ? grant.product : undefined, grant.narrativePreview === true)
+    const scope = MCP_GRANT_SCOPES.find(registered => registered === grant.scope)
+    if (scope) return parseMcpTool(scope, name, input, typeof grant.product === 'string' ? grant.product : undefined, grant.narrativePreview === true)
+  } else if (allowsMcpWorkshopTools(grant.scope, grant.product) && workshopTools(grant.workshopTools).some(tool => tool.name === name)) {
+    const args = parseMcpWorkshopToolArgs(input)
+    return args
+      ? { ok: true, name, args }
+      : { ok: false, state: 'invalid_input', message: 'Arguments do not match the published tool schema.' }
   }
-  if (!allowsMcpWorkshopTools(grant.scope, grant.product) || !workshopTools(grant.workshopTools).some(tool => tool.name === name)) {
-    return /** @type {const} */ ({ ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' })
-  }
-  const args = parseMcpWorkshopToolArgs(input)
-  return args
-    ? /** @type {const} */ ({ ok: true, name, args })
-    : /** @type {const} */ ({ ok: false, state: 'invalid_input', message: 'Arguments do not match the published tool schema.' })
+  return { ok: false, state: 'not_available', message: 'This action is unavailable to the current StoryForge connection.' }
 }

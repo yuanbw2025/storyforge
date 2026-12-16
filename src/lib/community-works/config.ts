@@ -1,3 +1,5 @@
+/// <reference path="../../vite-env.d.ts" />
+
 import { resolveCommunityClientConfig, type CommunityClientConfig } from './deployment-config.mjs'
 export type { CommunityClientConfig } from './deployment-config.mjs'
 

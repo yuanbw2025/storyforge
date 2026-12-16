@@ -1,4 +1,4 @@
-import type { LangCode } from './catalog'
+import type { LangCode } from './catalog.js'
 
 /** A domain owns its finite message identity and native formatter. Shared UI
  * retains the error instance without importing every product's dictionaries.

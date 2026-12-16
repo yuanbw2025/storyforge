@@ -1,6 +1,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Dexie } from 'dexie'
 import AiTownPanel from '../../src/components/ai-town/AiTownPanel'
 import { db } from '../../src/lib/db/schema'
 import { readProductRuntimeState, readProductRuntimeStateVersion } from '../../src/lib/product/runtime-api'
@@ -8,7 +9,7 @@ import { useAIConfigStore } from '../../src/stores/ai-config'
 import { useAiTownPlayerStore } from '../../src/stores/ai-town-player'
 import { seedAiTownRuntimeFixture } from '../helpers/ai-town-runtime'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 async function waitFor(assertion: () => void | Promise<void>): Promise<void> {
   const started = Date.now(); let last: unknown
@@ -69,7 +70,8 @@ describe('R-AITOWN4 · AI 小镇真实玩家面', () => {
     await act(async () => { button(host, '仅保存').click() })
     await waitFor(() => expect(host.textContent).toContain('今天一起照看茶屋吧。'))
     const state = await readProductRuntimeState(seeded.session.id!)
-    expect(state.town?.memories.at(-1)).toMatchObject({
+    const memories = state.town?.memories ?? []
+    expect(memories[memories.length - 1]).toMatchObject({
       ownerResidentKey: 'town.resident.1', visibility: 'shared', salience: 45,
     })
     expect(state.town?.relationships['town.relationship.player.1'].evidenceSequences).toHaveLength(1)
@@ -95,10 +97,9 @@ describe('R-AITOWN4 · AI 小镇真实玩家面', () => {
           const collection = equals(value)
           if (value === old.scope.projectId) {
             const toArray = collection.toArray.bind(collection)
-            vi.spyOn(collection, 'toArray').mockImplementation(async () => {
+            vi.spyOn(collection, 'toArray').mockImplementation(thenShortcut => {
               entered.resolve()
-              await release.promise
-              return toArray()
+              return Dexie.Promise.resolve(release.promise).then(() => toArray()).then(thenShortcut)
             })
           }
           return collection
