@@ -32,6 +32,8 @@ export function isBundledGameFile(file) {
  * @param {string} file */
 export function isExampleWorkFile(file) {
   return file === 'src/components/examples/originals.json'
+    || file === 'examples/world-map-atlas/world.json'
+    || file === 'examples/world-map-atlas/known-world.anchors.json'
     || file.startsWith('public/demo-assets/last-letter/')
     || (/^showcase\/(?:short-novel|screenplay|comic|motion-drama)\//.test(file)
       && !/\.(?:[cm]?[jt]sx?|html|vue|css)$/i.test(file))
