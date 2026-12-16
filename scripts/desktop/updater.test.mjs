@@ -27,8 +27,8 @@ function fixture(platform = 'win32', { directory, version = '4.0.0', failTermina
   })
   const mainFrame = { url: 'http://localhost:17831/storyforge/' }
   const webContents = Object.assign(new EventEmitter(), { mainFrame,
-    send(/** @type {string} */ channel, /** @type {{id:string, installOperationId?:string}} */ message) {
-      if (channel === 'client-restart:prepare') onPrepare(message)
+    send(/** @type {string} */ channel, /** @type {string | {id:string, installOperationId?:string}} */ message) {
+      if (channel === 'client-restart:prepare' && typeof message === 'object') onPrepare(message)
     },
   })
   const window = Object.assign(new EventEmitter(), { isDestroyed: () => false, webContents })
@@ -231,9 +231,11 @@ test('navigating away invalidates the original author window readiness', async t
   const install = f.invoke('install', f.event, { browserToken: f.grant.browserToken, operationId: installId,
     expected: { currentVersion: '4.0.0', version: '4.0.1', status: 'downloaded' } })
   const attempt = await started
-  f.owner.webContents.emit('did-start-navigation', { isMainFrame: true, isInPlace: true })
+  f.owner.webContents.emit('did-start-navigation', { isMainFrame: false, isSameDocument: false })
   assert.throws(() => f.broker.open(f.owner, 'library'), /preparing to restart/)
-  f.owner.webContents.emit('did-start-navigation', { isMainFrame: true, isInPlace: false })
+  f.owner.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: true })
+  assert.throws(() => f.broker.open(f.owner, 'library'), /preparing to restart/)
+  f.owner.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false })
   f.replyReadiness(attempt.id, true)
   assert.equal((await install).updateOutcome, 'busy')
   assert.equal(createDesktopUpdateReceipts(directory).get(installId), undefined)

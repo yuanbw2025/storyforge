@@ -4,7 +4,7 @@
   "sdk": "0.1.0",
   "status": "development-preview",
   "generator": "tools/plugin-sdk/build-developer-kit.mjs",
-  "generatorSha256": "1b7256a4ade5d4c3ad6594a1a6042f20e8c18b3e55d7a5dbccaab2062fb52878",
+  "generatorSha256": "d68da54cd2dbe50d58cf17b4dcf16a566b2220485465beef3eaa0bac8b8d2984",
   "hostContract": {
     "src/lib/extensions/types.ts": "d6eaaa5a1284fcd3c91c121bf1b0971c0716b3c574e283af8085307f8187247f",
     "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
