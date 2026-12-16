@@ -2,7 +2,10 @@ import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMe
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
-import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { atlasLayerLabels } from '../../i18n/atlas-copy'
+import { useTranslation } from '../../i18n'
+import { projectCopyTranslator } from '../../i18n/project-copy'
 import {
   DEFAULT_ATLAS_LAYERS,
   type AtlasLayers,
@@ -31,28 +34,7 @@ interface Props {
   registerRenderer?: RegisterMapRenderer
 }
 
-export function atlasLayerLabels(copy: ReturnType<typeof useSfProjectCopy>): Record<keyof AtlasLayers, string> {
-  return {
-    'terrain': copy.text('/source_385f69336f1d3365bc0c0a27'),
-    'coastlines': copy.text('/source_037369f94b5643be466b8d3a'),
-    'mountains': copy.text('/source_d19bb456981e03722f5c7c23'),
-    'forests': copy.text('/source_ebeb69e5919758d02205f8eb'),
-    'rivers': copy.text('/source_e28da30a4b861361688fae9c'),
-    'roads': copy.text('/source_a44c7ba211320a43e426a379'),
-    'borders': copy.text('/source_0ed7a68bdf78f3137ebbb840'),
-    'provinces': copy.text('/source_d3f458378bfae5dae87e0fb1'),
-    'burgIcons': copy.text('/source_edb43ddca9ff3decf4454d81'),
-    'fortresses': copy.text('/source_ba990a798fb5d514ea9df742'),
-    'walls': copy.text('/source_4f925571c92e5595a587fa3d'),
-    'passages': copy.text('/source_1f6bfe122f421cc192b291c8'),
-    'rifts': copy.text('/source_5866a31c54ff2d803ad6ef4c'),
-    'waterBodies': copy.text('/source_c2603db9ad14d0463d2956d2'),
-    'stateLabels': copy.text('/source_559301786f083a15a59a67ad'),
-    'burgLabels': copy.text('/source_c06084f228f8d86eebfb5f04'),
-    'scaleBar': copy.text('/source_3b308313144c1bbaf261e2ff'),
-    'vignette': copy.text('/source_da89443e202bc4778ed34de4'),
-  }
-}
+export { atlasLayerLabels }
 
 const FEATURE_LAYER_KINDS: Partial<Record<keyof AtlasLayers, readonly string[]>> = {
   borders: ['border'], provinces: ['province'], fortresses: ['fortress'],
@@ -64,7 +46,8 @@ const FEATURE_LAYER_KINDS: Partial<Record<keyof AtlasLayers, readonly string[]>>
 
 export default function WorldAtlasPreview({ config, onReference, navigation, paintNode, registerRenderer }: Props) {
   const ownerKey = paintNode?.ownerKey
-  const sfProjectCopy = useSfProjectCopy()
+  const { lang } = useTranslation()
+  const sfProjectCopy = projectCopyTranslator(lang)
 
   const viewport = useRef<HTMLCanvasElement>(null)
   const viewIdentity = useRef({})
@@ -276,7 +259,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
   useLayoutEffect(() => {
     if (!registerRenderer) return
     const ready = Boolean(terrain && geometry && !loading)
-    const availableLayers = (Object.keys(atlasLayerLabels(sfProjectCopy)) as (keyof AtlasLayers)[]).filter(key => layerAvailability(key).available)
+    const availableLayers = (Object.keys(atlasLayerLabels(lang)) as (keyof AtlasLayers)[]).filter(key => layerAvailability(key).available)
     return registerRenderer({
       identity: viewIdentity.current,
       source: terrain,
@@ -369,7 +352,7 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
               className="absolute top-full mt-3 right-0 z-20 w-60 max-h-[75vh] overflow-y-auto rounded-lg border border-border bg-bg-base p-4 shadow-xl"
             >
               <legend className="sr-only"><SfProjectMessage id="/source_75d10fad912d8b6905e89ad3" /></legend>
-              {(Object.entries(atlasLayerLabels(sfProjectCopy)) as [keyof AtlasLayers, string][]).map(
+              {(Object.entries(atlasLayerLabels(lang)) as [keyof AtlasLayers, string][]).map(
                 ([key, label]) => {
                   const { available, baked } = layerAvailability(key)
                   return (

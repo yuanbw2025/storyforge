@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { REFERENCE_DUPLICATE_RULE_V1 } from '../../../lib/import/dedup'
 import type { PreparedMcpDocument } from '../../../lib/storyforge-mcp/document-import'
@@ -17,7 +18,7 @@ export function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['
     {edit.markdownMode === 'editing' && <p>{zh ? '打开当前字段的原生源码编辑器。' : 'Open the native source editor for this field.'}</p>}
     {fields.map(field => <div key={field.label}>
       <p className="font-medium">{field.label}</p>
-      <p>{field.currentView ? (zh ? '当前状态' : 'Current state') : (zh ? '已保存内容' : 'Saved text')}</p>
+      <p>{field.currentView ? (zh ? '当前状态' : <SfProjectMessage2 id="/source_04bb0a1ed38b4ff148d37cd8" />) : (zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved text')}</p>
       <pre className="whitespace-pre-wrap">{field.value ?? (zh ? '尚未填写' : 'Empty')}</pre>
       {field.remove && <p>{zh ? '确认后删除这条便签。' : 'Confirm to delete this sticky note.'}</p>}
       {field.proposed !== undefined && <div>
@@ -47,18 +48,18 @@ export function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['
       </>}
     </div>}
     {edit.query !== undefined && <dl className="space-y-1">
-      <div><dt className="inline font-medium">{zh ? '查找' : 'Find'} · </dt><dd className="inline whitespace-pre-wrap">{edit.query}</dd></div>
-      {edit.replacement !== undefined && <div><dt className="inline font-medium">{zh ? '替换为' : 'Replace with'} · </dt>
+      <div><dt className="inline font-medium">{zh ? <SfProjectMessage2 id="/source_30765909b56c8b784a352ffe" /> : 'Find'} · </dt><dd className="inline whitespace-pre-wrap">{edit.query}</dd></div>
+      {edit.replacement !== undefined && <div><dt className="inline font-medium">{zh ? <SfProjectMessage2 id="/source_94cd111fd9c51ce9d379bb69" /> : 'Replace with'} · </dt>
         <dd className="inline whitespace-pre-wrap">{edit.replacement || (zh ? '删除命中文字' : 'Delete matching text')}</dd></div>}
-      <div><dt className="inline font-medium">{zh ? '范围' : 'Scope'} · </dt>
+      <div><dt className="inline font-medium">{zh ? <SfProjectMessage2 id="/source_c1ef0406bbcdc2c335c112d3" /> : 'Scope'} · </dt>
         <dd className="inline">{edit.manuscript
-          ? <>{edit.manuscript.workTitle} · {edit.manuscript.kind === 'book' ? (zh ? '全书' : 'Entire manuscript') : edit.manuscript.chapterTitle}
+          ? <>{edit.manuscript.workTitle} · {edit.manuscript.kind === 'book' ? (zh ? <SfProjectMessage2 id="/source_dfa682163b6370edafb3aa99" /> : 'Entire manuscript') : edit.manuscript.chapterTitle}
             {edit.manuscript.kind === 'occurrence' && (zh ? ` · 第 ${edit.manuscript.occurrenceIndex + 1} 处命中`
               : ` · Match ${edit.manuscript.occurrenceIndex + 1}`)}</>
           : edit.targets?.join(' · ')}{edit.worldGroupName && <> · {edit.worldGroupName}</>}</dd></div>
-      {edit.caseSensitive && <div>{zh ? '区分大小写' : 'Case sensitive'}</div>}
-      {edit.wholeWord && <div>{zh ? '全字匹配' : 'Whole words'}</div>}
-      {edit.useRegex && <div>{zh ? '正则匹配' : 'Regular expression'}</div>}
+      {edit.caseSensitive && <div>{zh ? <SfProjectMessage2 id="/source_0e5868a77dd0344c6a319370" /> : 'Case sensitive'}</div>}
+      {edit.wholeWord && <div>{zh ? <SfProjectMessage2 id="/source_6e455e346c96c31cf3f157ff" /> : 'Whole words'}</div>}
+      {edit.useRegex && <div>{zh ? '正则匹配' : <SfProjectMessage2 id="/source_1f2e45cfcede40ea2650e4f5" />}</div>}
     </dl>}
     {edit.unchanged && <p>{zh ? '拟保存内容与当前正文一致。' : 'The proposed text matches the saved chapter.'}</p>}
     {edit.comparePolish && <div>
@@ -76,7 +77,7 @@ export function AuthorTextReview({ edit, zh }: { edit: NonNullable<McpApproval['
     {edit.changes?.map((change, index) => <details key={change.target + ':' + change.id} open={index === 0}>
       <summary>{change.label} · {change.fields.join(' · ')}</summary>
       <div className="grid gap-2 sm:grid-cols-2">
-        <div><p>{zh ? '当前内容' : 'Current text'}</p>
+        <div><p>{zh ? <SfProjectMessage2 id="/source_df492b6fdd3b8de31d32f97f" /> : 'Current text'}</p>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(change.before, null, 2)}</pre></div>
         <div><p>{zh ? '拟保存内容' : 'Proposed text'}</p>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(change.after, null, 2)}</pre></div>
@@ -98,7 +99,7 @@ export function OutlineChangeReview({ outline, zh }: { outline: NonNullable<McpA
     <p>{zh ? '确认后先保存项目快照，再提交大纲改动。' : 'Approval saves a workspace snapshot before committing the outline change.'}</p>
     {outline.volume && <p>{zh ? '目标卷' : 'Target volume'} · {outline.volume.title} · #{outline.volume.nodeId}</p>}
     {outline.parent && <p>{zh ? '上级节点' : 'Parent'} · {outline.parent}</p>}
-    {outline.worldGroup && <p>{zh ? '世界分组' : 'World group'} · {outline.worldGroup}</p>}
+    {outline.worldGroup && <p>{zh ? <SfProjectMessage2 id="/source_5558b33b1d0f006313f90730" /> : 'World group'} · {outline.worldGroup}</p>}
     {outline.position !== undefined && <p>{zh ? '目标位置' : 'Destination position'} · {outline.position + 1}</p>}
     {outline.chapterCount !== undefined && <p>
       {zh ? '随同删除的正文与场景细纲' : 'Manuscripts and scene outlines to be removed'} · {outline.chapterCount} / {outline.detailedOutlineCount}
@@ -120,7 +121,7 @@ export function DetailedSceneChangeReview({ scene, zh }: { scene: NonNullable<Mc
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p>{scene.chapterTitle} · {actions[scene.action][zh ? 0 : 1]}{scene.sceneId && <> · {scene.sceneId}</>}</p>
     <p>{zh ? '确认后先保存项目快照，再提交场景改动。' : 'Approval saves a workspace snapshot before committing the scene change.'}</p>
-    {scene.before && <div><p>{zh ? '当前场景' : 'Current scene'}</p>
+    {scene.before && <div><p>{zh ? <SfProjectMessage2 id="/source_60912cb15e307c53f6908a44" /> : 'Current scene'}</p>
       <pre className="whitespace-pre-wrap">{JSON.stringify(scene.before, null, 2)}</pre></div>}
     {scene.after && <div><p>{zh ? '拟保存场景' : 'Proposed scene'}</p>
       <pre className="whitespace-pre-wrap">{JSON.stringify(scene.after, null, 2)}</pre></div>}
@@ -170,12 +171,12 @@ export function LongformDraftApproval({ review, zh }: { review: NonNullable<McpA
   const book = 'targetWords' in review ? review : undefined
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{'runId' in review && review.runId != null && <>{zh ? '初稿任务' : 'Draft run'} {review.runId} · </>}
-      {review.chapterCount} {zh ? '章' : 'chapters'}
-      {'readyCount' in review && review.readyCount != null && <> · {zh ? '已完成' : 'Ready'} {review.readyCount}</>}
+      {review.chapterCount} {zh ? <SfProjectMessage2 id="/source_bbcee9b8bc257bb34248d1bb" /> : 'chapters'}
+      {'readyCount' in review && review.readyCount != null && <> · {zh ? '已完成' : <SfProjectMessage2 id="/source_287a0ccae820588a489070eb" />} {review.readyCount}</>}
       {'wordsPerChapter' in review && review.wordsPerChapter != null && <> · {zh ? '每章约' : 'Words per chapter'} {review.wordsPerChapter}</>}
     </p>
-    {book && <p>{book.volumeCount} {zh ? '卷' : 'volumes'} · {zh ? '全书目标字数' : 'Book word target'} {book.targetWords.toLocaleString()}
-      {'savedWords' in book && <> · {zh ? '已校验' : 'Verified'} {book.savedWords.toLocaleString()}</>}</p>}
+    {book && <p>{book.volumeCount} {zh ? <SfProjectMessage2 id="/source_eb14af94a71d5341116e918e" /> : 'volumes'} · {zh ? '全书目标字数' : 'Book word target'} {book.targetWords.toLocaleString()}
+      {'savedWords' in book && <> · {zh ? '已校验' : <SfProjectMessage2 id="/source_f81a24e054a8f6627be46123" />} {book.savedWords.toLocaleString()}</>}</p>}
     {review.conversationId != null && <p>{zh ? '现有创作会谈' : 'Existing author conversation'} {review.conversationId}</p>}
     {'plannedCalls' in review && review.plannedCalls != null && <p>{zh ? '预计模型调用' : 'Expected model calls'} {review.plannedCalls}
       {' · '}{zh ? '含续接的授权上限' : 'Authorized maximum'} {review.maxModelCalls}</p>}
@@ -203,7 +204,7 @@ export function LongformConversationApproval({ review, zh }: { review: NonNullab
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>{review.conversationId == null ? (zh ? '新会谈' : 'New conversation') : `${zh ? '当前会谈' : 'Current conversation'} #${review.conversationId}`}</p>
     {'text' in review && <p className="max-h-32 overflow-auto whitespace-pre-wrap">{review.text}</p>}
-    {'mode' in review && <p>{review.mode === 'plan' ? (zh ? '讨论与规划' : 'Discussion and planning') : (zh ? '自由讨论' : 'Free discussion')}
+    {'mode' in review && <p>{review.mode === 'plan' ? (zh ? <SfProjectMessage2 id="/source_6f1a5e201448782bdf753703" /> : 'Discussion and planning') : (zh ? '自由讨论' : 'Free discussion')}
       {review.source && <> · {LONGFORM_DISCUSSION_SOURCES[review.source][zh ? 'zh' : 'en']}</>}</p>}
     {'artifact' in review && review.artifact && <p>{review.artifact.filename} · {review.artifact.size} B</p>}
     {'runId' in review && review.runId && <p>{zh ? '原执行' : 'Original run'} #{review.runId}</p>}
@@ -272,7 +273,7 @@ export const EDITOR_FORMAT_LABELS = {
 
 export function CharacterReferenceList({ records, zh }: { records: NonNullable<NonNullable<McpApproval['character']>['affected']>; zh: boolean }) {
   return <ul>{records.map(item => <li key={item.table + ':' + item.id}>
-    {item.action && (item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach'))}
+    {item.action && (item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (zh ? '解除引用' : 'Detach'))}
     {item.action && ' · '}{item.table} · #{item.id}{item.title && ' · ' + item.title}
     {!!item.fields?.length && ' · ' + item.fields.join('、')}
   </li>)}</ul>
@@ -284,7 +285,7 @@ export function DocumentImportSourceReview({ review, zh }: { review: PreparedMcp
     {csvGrid && <CsvPreviewCardV1 grid={csvGrid} />}
     {docxStructure && <DocxPreviewCardV1 structure={docxStructure} />}
     {volumes && (volumes.hasVolumes || volumes.totalChapters > 0) && <details>
-      <summary>{zh ? '原文卷章结构' : 'Source volume and chapter structure'} · {volumes.totalVolumes} {zh ? '卷' : 'volumes'} · {volumes.totalChapters} {zh ? '章' : 'chapters'}</summary>
+      <summary>{zh ? '原文卷章结构' : 'Source volume and chapter structure'} · {volumes.totalVolumes} {zh ? <SfProjectMessage2 id="/source_eb14af94a71d5341116e918e" /> : 'volumes'} · {volumes.totalChapters} {zh ? <SfProjectMessage2 id="/source_bbcee9b8bc257bb34248d1bb" /> : 'chapters'}</summary>
       <ul className="my-1 max-h-48 overflow-auto pl-4">
         {volumes.orphanChapters.map(chapter => <li key={chapter.offset}>{chapter.title}</li>)}
         {volumes.volumes.map(volume => <li key={volume.offset}>{volume.title}

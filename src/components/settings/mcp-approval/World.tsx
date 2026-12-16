@@ -1,27 +1,34 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
+import { useTranslation } from '../../../i18n'
+import { projectCopyTranslator } from '../../../i18n/project-copy'
+import { atlasLayerLabels, atlasStyleLabels, atlasSymbolLabels } from '../../../i18n/atlas-copy'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import { WORLD_PACKAGE_USES } from '../../../lib/types/world-sharing'
-import { ATLAS_LAYER_LABELS, type AtlasLayers } from '../../../lib/world-map/atlas/layers'
-import { WORLD_USE_NAMES, ATLAS_STYLES, ATLAS_SYMBOL_STYLES } from './labels'
+import type { AtlasLayers } from '../../../lib/world-map/atlas/layers'
+import { WORLD_USE_NAMES } from './labels'
 
-export function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['atlas']>; zh: boolean }) {
+export function AtlasConsent({ atlas }: { atlas: NonNullable<McpApproval['atlas']> }) {
+  const { lang } = useTranslation()
+  const copy = projectCopyTranslator(lang)
+  const labels = atlasLayerLabels(lang)
   const changes = Object.entries(atlas.layers ?? {}) as [keyof AtlasLayers, boolean][]
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{zh ? ATLAS_STYLES[atlas.style] : atlas.style} · {zh ? ATLAS_SYMBOL_STYLES[atlas.symbols] : atlas.symbols}</p>
+    <p>{atlasStyleLabels(lang)[atlas.style]} · {atlasSymbolLabels(lang)[atlas.symbols]}</p>
     <p>{atlas.artworkState === 'stale'
-      ? (zh ? '保留旧底图原有的地形指纹' : 'Keep the old basemap’s original terrain fingerprint')
+      ? copy.text('/source_bc95b4693b45f7d31234a75a')
       : atlas.geometry === 'saved-reference'
-      ? (zh ? '使用已保存的参考地形' : 'Use the saved reference geometry')
-      : (zh ? '使用地图自动视图的地形' : 'Use the automatic atlas geometry')}</p>
+      ? copy.text('/source_06917f9dcf1e11af7b9bb7ec')
+      : copy.text('/source_2f157ef227d85a336a82e216')}</p>
     {atlas.artHash
       ? <p className="break-all">{atlas.artworkState === 'stale'
-        ? (zh ? '旧底图包' : 'Old basemap package') : atlas.artworkState === 'temporary'
-          ? (zh ? '当前窗口的临时底图' : 'Temporary artwork in this window')
-          : (zh ? '目标底图' : 'Selected artwork')} <code>{atlas.artHash}</code></p>
-      : <p>{zh ? '程序原图' : 'Procedural original'}</p>}
-    {atlas.textScale != null && <p>{zh ? '地图文字大小' : 'Label size'} · {Math.round(atlas.textScale * 100)}%</p>}
+        ? copy.text('/source_f10da13791275ba9bac7c83f') : atlas.artworkState === 'temporary'
+          ? copy.text('/source_97326505402b139c9fce65dc')
+          : copy.text('/source_4c96c98727076c150d8ef956')} <code>{atlas.artHash}</code></p>
+      : <p>{copy.text('/source_cc1791198d96975f65eaf083')}</p>}
+    {atlas.textScale != null && <p>{copy.text('/source_c5e9cfbf0797a42fe891e723')} · {Math.round(atlas.textScale * 100)}%</p>}
     {!!changes.length && <ul>{changes.map(([layer, shown]) => <li key={layer}>
-      {zh ? ATLAS_LAYER_LABELS[layer] : layer} · {shown ? (zh ? '显示' : 'Shown') : (zh ? '隐藏' : 'Hidden')}
+      {labels[layer]} · {shown ? copy.text('/source_af70a5930949b6663f24d41c') : copy.text('/source_a5dc22b98310cb22d9764d24')}
     </li>)}</ul>}
   </div>
 }
@@ -29,10 +36,10 @@ export function AtlasConsent({ atlas, zh }: { atlas: NonNullable<McpApproval['at
 export function WorldPackageConsent({ declaration, zh }: { declaration: NonNullable<McpApproval['sharing']>; zh: boolean }) {
   return <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
     <p>{<SfProjectMessage id="/source_60f7e8b8869c6ddca0cde554" />} · {declaration.authorName}</p>
-    <p>{zh ? '署名说明' : 'Attribution'} · {declaration.attribution}</p>
+    <p>{zh ? <SfProjectMessage2 id="/source_fb0950a39b0dc7e80554b10b" /> : 'Attribution'} · {declaration.attribution}</p>
     <p>{<SfProjectMessage id="/source_2e1ad00d88a33ad10fac47d2" />} · {declaration.license}</p>
     <ul>{WORLD_PACKAGE_USES.map(use => <li key={use}>
-      {zh ? WORLD_USE_NAMES[use] : use} · {declaration.allowedUses[use] ? (zh ? '允许' : 'Allowed') : (zh ? '不允许' : 'Disallowed')}
+      {zh ? WORLD_USE_NAMES[use] : use} · {declaration.allowedUses[use] ? (zh ? '允许' : <SfProjectMessage2 id="/source_83063f6f9e718f4ecfdfd459" />) : (zh ? <SfProjectMessage2 id="/source_564110adaf05f4c5aa1feb0c" /> : 'Disallowed')}
     </li>)}</ul>
     {!!declaration.contentWarnings.length && <ul aria-label={zh ? '内容警告' : 'Content warnings'}>
       {declaration.contentWarnings.map((warning, index) => <li key={index}>{warning}</li>)}
@@ -66,7 +73,7 @@ export function LocationChangeReview({ location, zh }: { location: NonNullable<M
       <ul>{location.removedLocations.map(row => <li key={row.id}>#{row.id} · {row.name}</li>)}</ul></div>}
     {!!location.links?.length && <div><p>{zh ? '原生生命周期会清理地点引用。' : 'The native lifecycle clears these location links.'}</p>
       <ul>{location.links.map(link => <li key={link.table + ':' + link.recordId}>{link.table === 'characters'
-        ? (zh ? '角色' : 'Character') : (zh ? '词条' : 'Codex entry')} · #{link.recordId} · {link.name}</li>)}</ul></div>}
+        ? (zh ? '角色' : 'Character') : (zh ? <SfProjectMessage2 id="/source_5832642630028ee6a28debd9" /> : <SfProjectMessage2 id="/source_6bc9e75f518cdcb25e7a28d5" />)} · #{link.recordId} · {link.name}</li>)}</ul></div>}
   </div>
 }
 
@@ -149,7 +156,7 @@ export function HistoryAnalysisReview({ analysis, zh }: { analysis: NonNullable<
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p className="font-medium">{action} · {task}{analysis.targetId && ` · ${target} ${analysis.item ?? `#${analysis.targetId}`}`}
       {analysis.group && ` · ${analysis.group}`}{analysis.runId && ` · #${analysis.runId}`}</p>
-    {analysis.sources?.length ? <p>{zh ? '已登记来源' : 'Registered sources'} · {analysis.sources.join(', ')}</p> : null}
+    {analysis.sources?.length ? <p>{zh ? '已登记来源' : <SfProjectMessage2 id="/source_da12f317fb9efd20bc281a2f" />} · {analysis.sources.join(', ')}</p> : null}
     {analysis.instructions && <pre className="whitespace-pre-wrap">{analysis.instructions}</pre>}
     {analysis.responseHash && <p className="break-all">{analysis.responseHash}</p>}
     {analysis.candidateText && <pre className="whitespace-pre-wrap">{analysis.candidateText}</pre>}
@@ -191,7 +198,7 @@ export function LocationExtractionReview({ extraction, zh }: { extraction: NonNu
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action][zh ? 0 : 1]}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
     {extraction.source && <div>
-      <p>{zh ? '已保存章节' : 'Saved chapters'} · {extraction.source.chapterCount} · {zh ? '模型请求' : 'Model requests'} · {extraction.source.callCount}</p>
+      <p>{zh ? '已保存章节' : 'Saved chapters'} · {extraction.source.chapterCount} · {zh ? <SfProjectMessage2 id="/source_3186fef1a2be5f84f805f99c" /> : 'Model requests'} · {extraction.source.callCount}</p>
       <p>{zh ? '所列模型会接收已保存的正文和地点上下文，可能产生费用。生成结果待作者采纳。'
         : 'The listed model receives saved manuscript and location context and may incur charges. Candidates await adoption.'}</p>
     </div>}

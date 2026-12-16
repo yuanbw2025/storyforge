@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { ensureFolderPermission, isFSASupported, pickFolder } from '../../../lib/storage/folder-backup'
 import { CoverImageApproval } from './Media'
@@ -104,14 +105,14 @@ export function HeaderSection({
     {approval.shortNovelExpansion && <div className="mt-2 space-y-1 text-sm">
       <p>{zh ? '原作品正文及短篇历史会保留。应用将下载转换前备份，再进入长篇工作台。'
         : 'The existing manuscript and short-fiction history stay with the Work. StoryForge downloads the pre-expansion backup before opening the longform workbench.'}</p>
-      <p>{approval.shortNovelExpansion.chapters} {zh ? '章' : 'chapters'} · {zh ? '长篇目标' : 'Longform target'} {approval.shortNovelExpansion.targetWordCount.toLocaleString()} {zh ? '字' : 'words'}</p>
+      <p>{approval.shortNovelExpansion.chapters} {zh ? <SfProjectMessage2 id="/source_bbcee9b8bc257bb34248d1bb" /> : 'chapters'} · {zh ? '长篇目标' : 'Longform target'} {approval.shortNovelExpansion.targetWordCount.toLocaleString()} {zh ? '字' : 'words'}</p>
     </div>}
     {approval.workspaceDeletion && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.workspaceDeletion.deleted === 'workspace'
         ? (zh ? '这将删除整个工作区。' : 'This deletes the entire workspace.')
         : (zh ? '这将删除选定作品及其关联记录。' : 'This deletes the selected work and its dependent records.')}</p>
       <p>{<SfProjectMessage id="/source_26ffc28d1ab59978f6a947cc" />} · <code>{approval.workspaceDeletion.workspaceUid}</code></p>
-      {approval.workspaceDeletion.workCode && <p>{zh ? '作品' : 'Work'} · <code>{approval.workspaceDeletion.workCode}</code></p>}
+      {approval.workspaceDeletion.workCode && <p>{zh ? '作品' : <SfProjectMessage2 id="/source_dcaac95cc3eda978b812277b" />} · <code>{approval.workspaceDeletion.workCode}</code></p>}
       <p>{approval.workspaceDeletion.affectedWorks} {zh ? '部作品' : 'works'} · {approval.workspaceDeletion.affectedWorlds} {zh ? '个世界' : 'worlds'}</p>
       {approval.workspaceDeletion.linkedAdaptations.length > 0 && <>
         <p>{zh ? '以下改编及其冻结的来源版本将保留，实时原作链接将解除。'

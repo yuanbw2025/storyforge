@@ -1,4 +1,4 @@
-import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy } from "../../../i18n/project-copy-react"
 import { isTextOpenWorldExperienceFeedbackConfirmedV1 } from '../../../lib/open-world/experience-feedback-form'
 import { creatorQualityChecksComplete } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { isMcpProductPlaytestConfirmed } from '../../../lib/storyforge-mcp/production-playtest-attestation'
@@ -23,44 +23,44 @@ export function ActionsSection({
   setExtensionToolToken, setGitHubConnectionDraft, appending, attachingSource, restoringDocumentOriginal,
   archivingDocument, choosingCover, choosingWorkshopPackage, adventureReplacement,
 }: ApprovalView['actions']) {
+  const copy = useProjectCopy()
   return <>
     {productionReview?.visualInspection && <label className="mt-3 flex items-start gap-2 text-sm">
       <input type="checkbox" className="mt-1" checked={visualInspectionConfirmed}
         onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
-      {zh ? '我已在漫画制作台查看目标页的每一张实际成图。' : 'I inspected every selected panel image on the target pages in the comic studio.'}
+      {copy.text('/source_c9a2ad4ee03e5e2fb81ed6ec')}
     </label>}
     {otherCharacterWorkReferences && <label className="mt-3 flex items-start gap-2 text-sm">
       <input type="checkbox" className="mt-1" checked={characterReferencesConfirmed}
         onChange={event => setCharacterReferencesConfirmed(event.currentTarget.checked)} />
-      {zh ? '我同意本次删除涉及以上其他作品中的已列引用。'
-        : 'I approve the listed effects of this deletion on the other works.'}
+      {copy.text('/source_7d908636e4a4155467649b3a')}
     </label>}
     {reading && <p role="status" className="mt-3 text-sm">{approval.pastedImport
-      ? (zh ? '正在校验原文…' : 'Validating source text…')
-      : (zh ? '正在校验文件…' : 'Validating file…')}</p>}
+      ? copy.text('/source_52b31115bf368731a17ecf6f')
+      : copy.text('/source_1e7ec457ee59865927cb2f09')}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
     <div className="mt-5 flex flex-wrap gap-2">
-      <button type="button" className="lf-action" autoFocus onClick={withdraw}>{zh ? '拒绝请求' : 'Decline request'}</button>
+      <button type="button" className="lf-action" autoFocus onClick={withdraw}>{copy.text('/source_2d3f5c13800d816215e379a6')}</button>
       {approval.mapPath && <button type="button" className="lf-action" onClick={() => {
         dialog.current?.close()
         onReview()
         navigate(approval.mapPath!)
-      }}>{zh ? '打开地图查看' : 'Open the map to review'}</button>}
+      }}>{copy.text('/source_043bdc0d9405d9a43c5a393e')}</button>}
       {approval.prose?.path && <button type="button" className="lf-action" onClick={() => {
         dialog.current?.close()
         onReview()
         navigate(approval.prose!.path!)
-      }}>{zh ? '打开正文查看' : 'Open chapter to review'}</button>}
+      }}>{copy.text('/source_c28e523734a980011779bf68')}</button>}
       {productionReview?.visualReviewPath && <button type="button" className="lf-action" onClick={() => {
         dialog.current?.close()
         onReview()
         navigate(productionReview.visualReviewPath!)
-      }}>{zh ? '在漫画预览查看实际成图' : 'Inspect the original art in comic preview'}</button>}
+      }}>{copy.text('/source_a04ae12fc07117e5f3ec7d88')}</button>}
       {(approval.shortNovel || approval.shortNovelAuthoring) && <button type="button" className="lf-action" onClick={() => {
         dialog.current?.close()
         onReview()
         navigate((approval.shortNovelAuthoring ?? approval.shortNovel)!.path)
-      }}>{zh ? '打开短篇工作台查看' : 'Open the short novel to review'}</button>}
+      }}>{copy.text('/source_754ac15ef34b4a7e9f9bd031')}</button>}
       <button type="button" className="lf-action lf-action-primary" disabled={reading || Boolean((filePicker || approval.pastedImport) && !approval.file) ||
         (Boolean(approval.ttrpgOpen?.audio) && !tableAudio.confirmed) ||
         (importingBackupFolder && (!backupFolder || !selectedBackups.length)) ||
@@ -110,66 +110,66 @@ export function ActionsSection({
           backupFolderSelection: backupFolder && { reviewId: backupFolder.id, files: selectedBackups },
           communityRightsConfirmed, feedbackFollowupConfirmed, characterReferencesConfirmed,
         })
-          .catch(() => setError(zh ? '操作已不可用。' : 'The operation is unavailable.'))
+          .catch(() => setError(copy.text('/source_2409268e624f6a57bf779542')))
           if (extensionToolToken) setExtensionToolToken('')
           if (connectingGitHub) setGitHubConnectionDraft({ token: '', rememberOnDevice: false }) }}>
-        {appending ? (zh ? '确认追加' : 'Confirm append') : attachingSource ? (zh ? '确认保存' : 'Confirm storage')
-          : restoringDocumentOriginal ? (zh ? '确认恢复原件' : 'Confirm source restore')
-          : archivingDocument ? (zh ? '只保存原件' : 'Keep original only')
-          : choosingCover ? (zh ? '保存封面' : 'Save cover') : choosingReferenceSource ? (zh ? '保存原文' : 'Save source')
-            : approval.folderBinding?.permissionMode ? (zh ? '重新授权原目录' : 'Renew access to the bound folder')
-            : approval.communityCreator ? (approval.communityCreator.upload ? (zh ? '确认提交审核' : 'Submit for review') : (zh ? '确认撤回发行' : 'Withdraw submission'))
-            : approval.communitySubmission ? (zh ? '确认投稿' : 'Submit for review')
+        {appending ? copy.text('/source_a65bae2a097be81916ad503d') : attachingSource ? copy.text('/source_fe8beec4a54ecd3525e0eee9')
+          : restoringDocumentOriginal ? copy.text('/source_ba0d499725d598169e91f120')
+          : archivingDocument ? copy.text('/source_66ae5dc55edad9d321fc03da')
+          : choosingCover ? copy.text('/source_76be3496460925d9245a0451') : choosingReferenceSource ? copy.text('/source_6ac562eed1a76116c52cf57f')
+            : approval.folderBinding?.permissionMode ? copy.text('/source_cd84182c45fbd04ba08b27eb')
+            : approval.communityCreator ? (approval.communityCreator.upload ? copy.text('/source_0e952f79ce4c00c8c4bc6b81') : copy.text('/source_8471d5958279a0611ea51c1b'))
+            : approval.communitySubmission ? copy.text('/source_89c5966be72572d2e60f1198')
             : approval.communityAction ? (approval.communityAction.action.kind === 'withdraw'
-              ? (zh ? '确认撤回投稿' : 'Withdraw submission') : (zh ? '确认提交申诉' : 'Submit appeal'))
+              ? copy.text('/source_ba6327038470befee2a255ed') : copy.text('/source_066b229bb7b7f4f3faf9b36d'))
             : approval.communityLfgChange ? COMMUNITY_LFG_ACTIONS[approval.communityLfgChange.action.kind][zh ? 'zh' : 'en']
-            : approval.communityLfgRoom ? (zh ? '打开跑团页核对席位' : 'Open tabletop page to review the seat')
+            : approval.communityLfgRoom ? copy.text('/source_0fe392bb7b2b3dc487d1d344')
             : approval.onlineSetup ? ONLINE_SETUP_BUTTONS[approval.onlineSetup.mode][zh ? 'zh' : 'en']
-            : approval.onlineCommand ? (zh ? '发送房间命令' : 'Send tabletop command')
+            : approval.onlineCommand ? copy.text('/source_7a95343639b6aa9beeabf574')
             : approval.onlineConnection ? (approval.onlineConnection.action === 'recover'
-              ? (zh ? '恢复房间连接' : 'Recover room connection') : (zh ? '确认离开房间' : 'Leave the room'))
+              ? copy.text('/source_669e625bb6f2939f0f90bb95') : copy.text('/source_94354751ebf8918a3263120b'))
             : approval.onlineManagement ? ONLINE_MANAGEMENT_BUTTONS[approval.onlineManagement.action.kind][zh ? 'zh' : 'en']
-            : approval.feedbackReport ? (zh ? '发送反馈' : 'Send feedback')
-            : approval.openWorldExperienceFeedback ? (zh ? '确认导出反馈文件' : 'Export the feedback file')
+            : approval.feedbackReport ? copy.text('/source_57fd7e734a9b58a8a2a7dce0')
+            : approval.openWorldExperienceFeedback ? copy.text('/source_9a097a07ee4bd31d7bd67141')
             : (approval.name === 'storyforge_geography_image_prompt_copy' || approval.name === 'storyforge_motion_prompt_pack_shot_copy'
               || approval.name === 'storyforge_work_character_revision_plan_copy' || approval.name === 'storyforge_work_markdown_source_copy' || approval.comparisonClipboard)
-              ? (zh ? '复制到本机剪贴板' : 'Copy to the local clipboard')
-            : approval.feedbackDiagnostics ? (zh ? '共享故障摘要' : 'Share failure summary')
+              ? copy.text('/source_4ef1b0d4611396b0b0739c08')
+            : approval.feedbackDiagnostics ? copy.text('/source_d2e3f82d7d5fa348d910dbbc')
             : approval.feedbackAction ? FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind][zh ? 'zh' : 'en']
             : approval.extensionChange ? EXTENSION_CHANGE_BUTTONS[approval.extensionChange.kind][zh ? 'zh' : 'en']
-            : approval.extensionRecord ? (zh ? '披露记录 JSON' : 'Disclose record JSON')
+            : approval.extensionRecord ? copy.text('/source_ad5cff70fb9a87c0fc2d3483')
             : approval.extensionTool ? EXTENSION_TOOL_BUTTONS[approval.extensionTool.kind][zh ? 'zh' : 'en']
             : approval.extensionAi ? EXTENSION_AI_BUTTONS[approval.extensionAi.kind][zh ? 'zh' : 'en']
             : approval.extensionPublication ? (approval.extensionPublication.kind === 'world-semantics'
-              ? (zh ? '导入世界词条' : 'Import world entries') : (zh ? '导入跑团规则' : 'Import tabletop rules'))
-            : approval.extensionPublicationRead ? (zh ? '披露已保存内容' : 'Disclose saved content')
-            : approval.workshopWorkflow ? (zh ? '创建可编辑节点流程' : 'Create editable node workflow')
-            : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? (zh ? '安装插件包' : 'Install plugin package')
-            : approval.workshop?.kind === 'uninstall' ? (zh ? '卸载插件包' : 'Uninstall plugin package')
-            : approval.workshop?.kind === 'safe-mode' ? (approval.workshop.enabled ? (zh ? '开启工坊安全模式' : 'Enable Workshop safe mode')
-              : (zh ? '退出工坊安全模式' : 'Exit Workshop safe mode'))
+              ? copy.text('/source_b08a0f5d09bd6574570641be') : copy.text('/source_081d09b146da4c40b70370e7'))
+            : approval.extensionPublicationRead ? copy.text('/source_309a9c215343a31fbf5add42')
+            : approval.workshopWorkflow ? copy.text('/source_8865987eda744c2ef91fe496')
+            : choosingWorkshopPackage || approval.workshop?.kind === 'install-catalog' ? copy.text('/source_cb2e27ac1fe8ed39af5f8562')
+            : approval.workshop?.kind === 'uninstall' ? copy.text('/source_6e672023b570513bfe2d8f78')
+            : approval.workshop?.kind === 'safe-mode' ? (approval.workshop.enabled ? copy.text('/source_716e1c0fbfd69ceb19847570')
+              : copy.text('/source_396138e7eda89fcc434e0e4d'))
             : approval.shortNovelExpansion ? (<SfProjectMessage id="/source_050308b369755b6ae970b1ea" />)
-            : approval.name === 'storyforge_longform_completion_commit' ? (zh ? '确认作品完成并备份' : 'Confirm completion and back up')
-            : approval.workspaceDeletion ? (zh ? '查看备份选项' : 'Review backup options')
-            : approval.liveEditor ? ({ selection: zh ? '共享选中文字' : 'Share selected text',
-              context: zh ? '共享预览材料' : 'Share preview materials',
-              replace: zh ? '确认替换选区' : 'Replace selection',
-              insert: zh ? '确认插入' : 'Insert text',
-              format: zh ? '确认排版' : 'Confirm formatting',
-              mode: zh ? '确认切换编辑模式' : 'Switch editor mode',
-              position: zh ? '确认定位' : 'Confirm location',
-              undo: zh ? '撤销一步' : 'Undo one step', redo: zh ? '重做一步' : 'Redo one step' })[approval.liveEditor.action]
-            : approval.usageClear ? (zh ? '确认清空' : 'Confirm clear')
-            : approval.account?.action === 'sign-out' ? (zh ? '确认退出' : 'Confirm sign-out')
+            : approval.name === 'storyforge_longform_completion_commit' ? copy.text('/source_05a4f89ac70119bee9e4b858')
+            : approval.workspaceDeletion ? copy.text('/source_cdccb6244bd57e000a742ef3')
+            : approval.liveEditor ? ({ selection: copy.text('/source_3ba7fbed7f24fc3ece9d7ebf'),
+              context: copy.text('/source_45b86307bce7b614ae753e1a'),
+              replace: copy.text('/source_1908e012039583c2760720b0'),
+              insert: copy.text('/source_aeea9cfca044521a4a5d282c'),
+              format: copy.text('/source_df9ba304f0abc0ff9a875a85'),
+              mode: copy.text('/source_bb07b2358f8906a683f692d1'),
+              position: copy.text('/source_0a3171ec3830cd761a99457e'),
+              undo: copy.text('/source_414e8970e30c9b0d58a4fad0'), redo: copy.text('/source_408d4d2538921500aba07565') })[approval.liveEditor.action]
+            : approval.usageClear ? copy.text('/source_d76b8cbc30d10afde70951e4')
+            : approval.account?.action === 'sign-out' ? copy.text('/source_e9fc0c4f86b53c780d43e09f')
             : approval.longformCandidate ? LONGFORM_CANDIDATE_BUTTONS[approval.longformCandidate.action][zh ? 'zh' : 'en']
-            : approval.authorText?.entityRename?.snapshotId ? (zh ? '撤销改名' : 'Undo rename')
-            : adventureReplacement ? (zh ? '确认替换原图' : 'Replace with this image')
-            : adventureVisual ? (zh ? '保存逐图审查' : 'Save image review')
-            : approval.name === 'storyforge_adventure_author_content_revise' ? (zh ? '确认创建修订版' : 'Create revised Build')
-            : approval.authorText?.replacementUndo ? (zh ? '撤销本次替换' : 'Undo this replacement')
+            : approval.authorText?.entityRename?.snapshotId ? copy.text('/source_3fae11a1da5a6f4e16a8ad21')
+            : adventureReplacement ? copy.text('/source_1cbdf5be59874b2657038cfa')
+            : adventureVisual ? copy.text('/source_cf22b0572adb2d2acf4061b4')
+            : approval.name === 'storyforge_adventure_author_content_revise' ? copy.text('/source_9414da2e7b0c53f78fff35d5')
+            : approval.authorText?.replacementUndo ? copy.text('/source_e93bf5ca80bfb562e6c0c83c')
             : LONGFORM_DRAFT_APPROVAL_BUTTONS[approval.name]?.[zh ? 'zh' : 'en']
               ?? (filePicker || approval.pastedImport || importingBackupFolder
-                ? (zh ? '确认导入' : 'Confirm import') : (zh ? '确认执行' : 'Confirm action'))}
+                ? copy.text('/source_4a8d6841b4023edfd4415685') : copy.text('/source_cd0ecbc89f28ce63194a3a06'))}
       </button>
     </div>
   </>
