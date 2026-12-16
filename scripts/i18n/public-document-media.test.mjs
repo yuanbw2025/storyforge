@@ -30,21 +30,40 @@ test('only the five reviewed screenshots select complete locale editions and ret
   }
 })
 
+test('the Qwen settings guide reads each locale edition and keeps unrelated screenshot links',()=>{
+  const href='/images/tutorials/settings/qwen-retirement-plan.png?v=1#retirement'
+  for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES]){
+    const expected=locale==='zh-CN'?href:'/images/tutorials/'+locale+'/settings/qwen-retirement-plan.png?v=1#retirement'
+    assert.equal(localizePublicDocumentMedia(href,locale),expected)
+    assert.ok(fs.existsSync('website-docs/public'+expected.split('?')[0]))
+  }
+  assert.equal(localizePublicDocumentMedia('/images/tutorials/interactive/qwen-retirement-plan.webp','fr'),'/images/tutorials/interactive/qwen-retirement-plan.webp')
+  assert.equal(localizePublicDocumentMedia('/images/tutorials/settings/other.png','fr'),'/images/tutorials/settings/other.png')
+  assert.throws(()=>localizePublicDocumentMedia(href,'unknown'),/LOCALE_INVALID/)
+})
+
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,21);assert.equal(result.editions,85);assert.equal(result.locales,5)
+  assert.equal(result.sources,22);assert.equal(result.editions,90);assert.equal(result.locales,5)
 })
 
 test('missing editions, altered evidence, traversal, source drift and substituted images fail before document generation',()=>{
-  const original=JSON.parse(fs.readFileSync(PUBLIC_MEDIA_MANIFEST))
-  for(const mutate of [
+  /** @type {import('./public-document-media.mjs').PublicMediaManifest} */
+  const original=JSON.parse(fs.readFileSync(PUBLIC_MEDIA_MANIFEST,'utf8'))
+  /** @type {Array<(manifest: import('./public-document-media.mjs').PublicMediaManifest) => void>} */
+  const mutations=[
     m=>{delete m.assets[0].editions.fr},
     m=>{m.assets[0].editions.fr.path='../outside.png'},
     m=>{m.assets[0].editions.fr.sha256='0'.repeat(64)},
     m=>{m.assets[0].sources[0].sha256='0'.repeat(64)},
     m=>{m.captureProof.sha256='0'.repeat(64)},
     m=>{m.assets[0].id='unreviewed'},
-    m=>{m.assets.at(-1).captureProof.sha256='0'.repeat(64)},
-    m=>{delete m.assets.at(-1).editions.de},
-  ]){const manifest=structuredClone(original);mutate(manifest);assert.throws(()=>checkPublicDocumentMedia(process.cwd(),manifest),/MANIFEST_INVALID/)}
+    m=>{const capture=m.assets.at(-1)?.captureProof;assert.ok(capture);capture.sha256='0'.repeat(64)},
+    m=>{const asset=m.assets.at(-1);assert.ok(asset);delete asset.editions.de},
+  ]
+  for(const mutate of mutations){
+    const manifest=structuredClone(original)
+    mutate(manifest)
+    assert.throws(()=>checkPublicDocumentMedia(process.cwd(),manifest),/MANIFEST_INVALID/)
+  }
 })

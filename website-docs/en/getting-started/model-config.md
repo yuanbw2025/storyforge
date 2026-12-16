@@ -73,7 +73,7 @@ This switch allows only a single matching Codex global instruction source; it do
 
 The current main branch, under “General Settings → AI Model Configuration,” displays a deprecation schedule for the **official Tongyi Qwen connection’s `qwen-max`**. Verification shows [Alibaba Cloud’s official statement](https://help.aliyun.com/zh/model-studio/model-depreciation) specifies: **new purchases stop on December 30, 2026, and service ceases on March 1, 2027**, subject to official actual changes. Stopping new purchases and stopping service are separate milestones; the deprecation notice will not disable the model early or modify your saved configurations.
 
-![Actual model setting: qwen-max retirement plan for the official Qwen connection](/images/tutorials/settings/qwen-retirement-plan.png)
+![Actual model setting: qwen-max retirement plan for the official Qwen connection](/images/tutorials/en/settings/qwen-retirement-plan.png)
 
 Screenshot of the actual settings page from trunk `b21280a5`, using a separate blank browser, with no keys filled in or models invoked.
 
