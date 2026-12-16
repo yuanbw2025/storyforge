@@ -4,7 +4,8 @@ import { collectProjectCopyBindings, createSourceSymbolChecker } from './project
 import { isNativeParserDiagnosticSink } from './bind-project-forwarded-errors.mjs'
 
 /** @typedef {import('./collect-source-text.mjs').IndexedOccurrence} IndexedOccurrence */
-/** @typedef {{resolveSink?: (call: ts.Node, argument: ts.Expression, checker: ts.TypeChecker) => boolean}} DetailOptions */
+/** @typedef {{resolveSink?: (call: ts.Node, argument: ts.Expression, checker: ts.TypeChecker) =>
+ * boolean | import('./typed-diagnostic-sinks.mjs').DiagnosticSink | undefined}} DetailOptions */
 /** @typedef {{expression: ts.Expression; argument: ts.Expression}} InlineTerminal */
 /** @typedef {{node: ts.FunctionDeclaration | ts.ArrowFunction; body: ts.ConciseBody; name: ts.Identifier;
  * parameters: (CandidateParameter | undefined)[]; escapes?: boolean}} DiagnosticHelper */
