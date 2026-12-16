@@ -43,9 +43,22 @@ test('the Qwen settings guide reads each locale edition and keeps unrelated scre
   assert.throws(()=>localizePublicDocumentMedia(href,'unknown'),/LOCALE_INVALID/)
 })
 
+test('the one-click longform guide selects the actual settings screenshot in each language',()=>{
+  const href='/images/tutorials/longform/one-click-book.png?version=1#length'
+  for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES]){
+    const result=localizePublicDocumentMedia(href,locale)
+    const expected=locale==='zh-CN'?href:'/images/tutorials/'+locale+'/longform/one-click-book.png?version=1#length'
+    assert.equal(result,expected)
+    assert.ok(fs.existsSync('website-docs/public'+result.split('?')[0]))
+  }
+  const unrelated='/images/tutorials/longform/other.png'
+  assert.equal(localizePublicDocumentMedia(unrelated,'fr'),unrelated)
+  assert.throws(()=>localizePublicDocumentMedia(href,'unknown'),/LOCALE_INVALID/)
+})
+
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,24);assert.equal(result.editions,95);assert.equal(result.locales,5)
+  assert.equal(result.sources,25);assert.equal(result.editions,100);assert.equal(result.locales,5)
 })
 
 test('missing editions, altered evidence, traversal, source drift and substituted images fail before document generation',()=>{
@@ -59,9 +72,10 @@ test('missing editions, altered evidence, traversal, source drift and substitute
     m=>{m.assets[0].sources[0].sha256='0'.repeat(64)},
     m=>{m.captureProof.sha256='0'.repeat(64)},
     m=>{m.assets[0].id='unreviewed'},
-    m=>{const capture=m.assets.at(-1)?.captureProof;assert.ok(capture);capture.sha256='0'.repeat(64)},
-    m=>{const asset=m.assets.at(-1);assert.ok(asset);delete asset.editions.de},
-    m=>{const asset=m.assets.at(-1);assert.ok(asset);asset.editions.de.height=1000},
+    m=>{const capture=m.assets.find(asset=>asset.id==='mcp-authorization')?.captureProof;assert.ok(capture);capture.sha256='0'.repeat(64)},
+    m=>{const asset=m.assets.find(asset=>asset.id==='mcp-authorization');assert.ok(asset);delete asset.editions.de},
+    m=>{const asset=m.assets.find(asset=>asset.id==='mcp-authorization');assert.ok(asset);asset.editions.de.height=1000},
+    m=>{const asset=m.assets.find(asset=>asset.id==='one-click-book');assert.ok(asset);asset.editions.fr.height=1000},
   ]
   for(const mutate of mutations){
     const manifest=structuredClone(original)

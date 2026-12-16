@@ -57383,31 +57383,31 @@
       "source": "website-docs/guides/assistant.md",
       "locale": "en",
       "target": "website-docs/en/guides/assistant.md",
-      "targetHash": "1fcf2728395b10b38474f67a6ace79205d1ed524e67b9f3bd153aca2e3ab6d1c"
+      "targetHash": "d0b7543cfd8cf90b61f1e825e46b779f5c7bf8c8c42e3c7be8f1d7a39c0d6794"
     },
     {
       "source": "website-docs/guides/assistant.md",
       "locale": "fr",
       "target": "website-docs/fr/guides/assistant.md",
-      "targetHash": "20773dc0278853267fa254b25e7a17d777c62f2a5d3a8d2bf3a8bd185834a6d3"
+      "targetHash": "ec5cd593fa22e93a57f76f6ea9d68d0ea6fff505ba020bbe8df0b39e8e731777"
     },
     {
       "source": "website-docs/guides/assistant.md",
       "locale": "de",
       "target": "website-docs/de/guides/assistant.md",
-      "targetHash": "72629554fa6aaad579e3a52e0e227353743f3a87419dff5754f46f94ff150598"
+      "targetHash": "829c1c732e972986b8d6fe1187c6a9488386a2d873258ecefad3a94db4459a6a"
     },
     {
       "source": "website-docs/guides/assistant.md",
       "locale": "it",
       "target": "website-docs/it/guides/assistant.md",
-      "targetHash": "ac1a69783dfa15f5250eba838b644507ae969b758f3612bbdc6fa887f4cddec3"
+      "targetHash": "776a0b3d7fc835c1eb521de1b13ee172cfedc4bdccd52ef96d5fe93b36e5c6a3"
     },
     {
       "source": "website-docs/guides/assistant.md",
       "locale": "es",
       "target": "website-docs/es/guides/assistant.md",
-      "targetHash": "19aba0964a552dbab29b73b04669c6e111d1f72875315a274160d3ac87611f42"
+      "targetHash": "eb84bf4228824531a33c192f20c46d698fd911252ac40aff6fa797ec158d70a5"
     },
     {
       "source": "website-docs/guides/avg-ai-media.md",

@@ -27,7 +27,7 @@ Questo punto di ingresso si trova in **Bancada di narrativa lunga autonoma → A
 4. Verificare il numero di volumi e capitoli e il numero stimato di chiamate al modello sotto il pulsante e preparare la connessione effettiva secondo [Configurazione modello](/it/getting-started/model-config). L'obiettivo predefinito di un milione di caratteri mostra una stima di 691 chiamate; correzioni di formattazione o completamento del contenuto possono aumentare il numero; la stima non è un limite di costo né una garanzia di tempo.
 5. Cliccare su "Narrativa lunga con un clic" per avviare le chiamate al modello. Tenere la pagina aperta per visualizzare la fase "Generazione in corso", il numero di capitoli generati e il numero di caratteri "Validato". Non modificare le impostazioni, i modelli o le connessioni di cui questa esecuzione dipende durante la scrittura.
 
-![Pulsante per scrittura narrativa lunga con un clic, pianificazione volumi e capitoli predefinita, numero di chiamate stimate e impostazioni lunghezza](/images/tutorials/longform/one-click-book.png)
+![Pulsante per scrittura narrativa lunga con un clic, pianificazione volumi e capitoli predefinita, numero di chiamate stimate e impostazioni lunghezza](/images/tutorials/it/longform/one-click-book.png)
 
 Lo screenshot mostra un’opera di esempio vuota nell’interfaccia locale reale. Presenta solo le impostazioni di lunghezza; non è stata avviata alcuna generazione del modello.
 
