@@ -45,8 +45,8 @@ it.each(SUPPORTED_LOCALES)('%s localizes the complete owned envelope and few-sho
     expect(result.evidence).toEqual({ ...row.output.evidence, renderedPromptHash: await hashCanonicalValue(expected) })
     expect(result.generationOverrides).toEqual(row.output.generationOverrides)
     expect(input).toEqual(before)
-    expect(result.messages.at(-2)!.content).toBe(input.additionalUserMessages[0])
-    expect(result.messages.at(-1)!.content).toBe(input.additionalUserMessages[1])
+    expect(result.messages[result.messages.length - 2]!.content).toBe(input.additionalUserMessages[0])
+    expect(result.messages.slice(-1)[0]!.content).toBe(input.additionalUserMessages[1])
     if (locale !== 'zh-CN') expect(PROMPT_EXECUTION_TEXT_CATALOGS[locale].authorRequest).not.toMatch(/\p{Script=Han}/u)
   }
 })
@@ -85,7 +85,7 @@ it.each(SUPPORTED_LOCALES)('%s retains complete unbounded author requirements an
     const authorInstruction = '  ' + 'Original author requirement 原文 {instruction} $& $$ é 😀\r\n'.repeat(2400) + '  ', normalized = authorInstruction.trim()
     const result = await renderFrozenPromptExecutionV1({ ...inputFor(row), options, locale, authorInstruction })
     expect(normalized.length).toBeGreaterThan(100_000)
-    expect(result.messages.at(-3)!.content).toBe(PROMPT_EXECUTION_TEXT_CATALOGS[locale].authorRequest.replace('{instruction}', () => normalized))
+    expect(result.messages[result.messages.length - 3]!.content).toBe(PROMPT_EXECUTION_TEXT_CATALOGS[locale].authorRequest.replace('{instruction}', () => normalized))
     expect(result.evidence.renderedPromptHash).toBe(await hashCanonicalValue(result.messages))
   }
 })

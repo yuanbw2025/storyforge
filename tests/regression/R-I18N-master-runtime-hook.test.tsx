@@ -72,10 +72,10 @@ it.each(SUPPORTED_LOCALES.flatMap(locale => (['world', 'work'] as const).map(own
     const cause = current!.errorCause as MasterUIErrorV1
     expect(cause.kind).toBe(kind)
     expect(host.querySelector('[role=alert] p')?.textContent).toBe(displayMasterUI(locale, kind))
-    const message = current!.events.filter(row => row.kind === 'message' && row.role === 'assistant').at(-1)!
+    const message = current!.events.filter(row => row.kind === 'message' && row.role === 'assistant').slice(-1)[0]!
     expect(JSON.parse(message.payload)).toMatchObject({ ownedText: { version: 1, locale }, harnessFailure: expect.any(Object) })
     expect(masterMessageViewV1(locale, message).body).not.toContain(cause.message)
-    const diagnostic = [...host.querySelectorAll('[data-i18n-original-diagnostic=master-event]')].at(-1)
+    const diagnostic = [...host.querySelectorAll('[data-i18n-original-diagnostic=master-event]')].slice(-1)[0]
     expect(diagnostic?.textContent).toContain(cause.message)
     expect(diagnostic?.closest('details')?.open).toBe(false)
     expect(await snapshot(false)).toBe(protectedBefore)

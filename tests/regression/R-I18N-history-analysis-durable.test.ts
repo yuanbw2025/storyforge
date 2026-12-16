@@ -38,7 +38,7 @@ it('keeps all four actual independently captured legacy messages, candidates, ha
     expect(out.snapshot.contract).toEqual({ ...row.contract, executionBindings: row.contract.executionBindings.map(binding => ({
       ...binding, toolSchemaVersion: current.version, toolSchemaHash: current.hash,
     })) })
-    expect(Object.hasOwn(out.candidate.request, 'instructionLocale')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(out.candidate.request, 'instructionLocale')).toBe(false)
     expect(out.snapshot.contract.version).toBe(1)
     if (out.snapshot.contract.version === 1) expect(out.snapshot.contract.executionBindings![0].instructionLocale).toBeUndefined()
     generated.push(out)
