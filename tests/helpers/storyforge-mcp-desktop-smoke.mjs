@@ -12,7 +12,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { _electron as electron, expect } from '@playwright/test'
-import { signInTestAccount } from '../desktop/account-smoke.mjs'
+import { signInTestAccount } from '../../scripts/desktop/account-smoke.mjs'
 
 const uncheckedExecutable = process.argv[2]
 if (!uncheckedExecutable) throw Error('Supply the packaged StoryForge executable for smoke testing.')
