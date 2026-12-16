@@ -207,7 +207,7 @@ jobs:
           executable_arch="$(lipo -archs "$executable")"
           test "$executable_arch" = "$(uname -m)"
           printf 'executable_arch=%s\n' "$executable_arch" >> "$STORYFORGE_SOURCE_EVIDENCE/installer.txt"
-          node tests/helpers/storyforge-mcp-desktop-smoke.mjs "$executable" \
+          node scripts/storyforge-mcp/desktop-smoke.mjs "$executable" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - name: Install and verify the Windows desktop package in the background
         if: always() && !inputs.source_with_arch && runner.os == 'Windows' && env.STORYFORGE_CLONE_SOURCE != ''
@@ -230,7 +230,7 @@ jobs:
           console.log(`commit=${process.env.GITHUB_SHA}\nsha256=${hash.digest('hex')}`)
           execFileSync(installer, ['/S', '/D=' + destination], { timeout: 180_000 })
           NODE
-          node tests/helpers/storyforge-mcp-desktop-smoke.mjs "$installed/StoryForge.exe" \
+          node scripts/storyforge-mcp/desktop-smoke.mjs "$installed/StoryForge.exe" \
             | tee "$STORYFORGE_SOURCE_EVIDENCE/installer-smoke.json"
       - name: Install and verify the Arch Linux desktop package in the background
         if: always() && (inputs.additional_desktop_only || inputs.desktop_only || inputs.project_distribution || inputs.source_with_arch || github.event_name == 'push' && startsWith(github.ref_name, 'feat/storyforge-project-mcp-')) && runner.os == 'Linux' && env.STORYFORGE_CLONE_SOURCE != ''

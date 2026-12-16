@@ -27,7 +27,7 @@ test -f /usr/share/icons/hicolor/512x512/apps/storyforge.png
 if [[ "${STORYFORGE_ARCH_MCP_ONLY:-0}" == 1 ]]; then
   sha256sum "$package" > release/arch/package.sha256
   timeout 300 runuser -u storyforge -- dbus-run-session -- xvfb-run -a \
-    node tests/helpers/storyforge-mcp-desktop-smoke.mjs /usr/bin/storyforge | tee release/arch/mcp-smoke.json
+    node scripts/storyforge-mcp/desktop-smoke.mjs /usr/bin/storyforge | tee release/arch/mcp-smoke.json
   exit 0
 fi
 timeout 300 runuser -u storyforge -- dbus-run-session -- xvfb-run -a node scripts/desktop/smoke.mjs /usr/bin/storyforge
