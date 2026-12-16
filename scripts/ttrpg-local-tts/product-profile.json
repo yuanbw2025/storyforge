@@ -63,11 +63,11 @@
       },
       {
         "path": "src/lib/ttrpg/open-local-voice-transport.ts",
-        "sha256": "70ef93032245856fe151618d2e9c9e47da4f1034a1d89b2f719f9ed9a61af423"
+        "sha256": "b448022d599e2e56efd496499129c87fa8ce6436cd6377b6c6337a24fc81faa2"
       },
       {
         "path": "src/lib/ttrpg/open-voice-execution.ts",
-        "sha256": "672ec4fc1f9d36e5ba57a69496eb83ad6bfea01e8bd877b87f4ddbc1bb0a6197"
+        "sha256": "edff76b6769e407717c33410c6037ef140b11c2c02b705b2ddd21ffbffbbd0ec"
       }
     ]
   },
