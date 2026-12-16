@@ -3,10 +3,11 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import JSZip from 'jszip'
 
+/** @param {{root: string; writeAssets?: boolean}} options */
 export async function buildAdventurePlayerTemplate({ root, writeAssets = false }) {
   const result = await build({ root, configFile: path.join(root, 'vite.adventure-player.config.ts'), mode: 'adventure-player',
     envFile: false, build: { write: writeAssets } })
-  const outputs = (Array.isArray(result) ? result : [result]).flatMap(item => item.output ?? [])
+  const outputs = (Array.isArray(result) ? result : [result]).flatMap(item => 'output' in item ? item.output : [])
   const byName = [...outputs].sort((left, right) => left.fileName.localeCompare(right.fileName, 'en'))
   if (!byName.some(output => output.fileName === 'adventure-web.html')) throw new Error('The independent player build is missing its HTML entry.')
   const zip = new JSZip()

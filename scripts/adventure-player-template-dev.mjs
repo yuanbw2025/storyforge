@@ -1,5 +1,6 @@
 import path from 'node:path'
 
+/** @returns {import('vite').Plugin} */
 export function adventurePlayerTemplateDevPlugin() {
   return {
     name: 'storyforge-adventure-player-template',
@@ -8,6 +9,7 @@ export function adventurePlayerTemplateDevPlugin() {
       const base = server.config.base
       const root = server.config.root
       const route = `${base}player/adventure-player-template.zip`
+      /** @type {ReturnType<typeof import('./adventure-player-template.mjs').buildAdventurePlayerTemplate> | undefined} */
       let template
       server.watcher.on('all', (_event, filename) => {
         const relative = path.relative(root, filename).split(path.sep).join('/')
