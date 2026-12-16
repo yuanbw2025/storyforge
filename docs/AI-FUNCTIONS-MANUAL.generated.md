@@ -500,11 +500,11 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/character-interaction/harness.ts:920 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:89 · chat`
 - `src/lib/character-interaction/situation-harness.ts:178 · chat`
-- `src/lib/comic/durable-production.ts:578 · chat`
+- `src/lib/comic/durable-production.ts:579 · chat`
 - `src/lib/evals/agent-harness/story-arc-main-path-browser.ts:102 · chat`
 - `src/lib/evals/creative-reliability/browser.ts:91 · chat`
 - `src/lib/generation/workflow-generation-node.ts:25 · ai.start`
-- `src/lib/motion-drama/durable-production.ts:424 · chat`
+- `src/lib/motion-drama/durable-production.ts:425 · chat`
 - `src/lib/node-authoring/domain-execution.ts:784 · chat`
 - `src/lib/node-authoring/domain-execution.ts:933 · chat`
 - `src/lib/node-authoring/domain-execution.ts:934 · chat`
@@ -516,7 +516,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/open-world/harness.ts:186 · chat`
 - `src/lib/product-production/authoring-consultation.ts:196 · chat`
 - `src/lib/product-production/capabilities.ts:331 · chat`
-- `src/lib/screenplay/durable-production.ts:549 · chat`
+- `src/lib/screenplay/durable-production.ts:550 · chat`
 - `src/lib/ttrpg/decision-harness.ts:162 · chat`
 - `src/lib/ttrpg/gm-actor-harness.ts:499 · chat`
 - `src/lib/ttrpg/gm-harness.ts:565 · chat`
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `61b16d60b`
+生成时间基准:commit `531342a40`

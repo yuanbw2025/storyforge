@@ -4,7 +4,7 @@
     "path": "src/lib/node-authoring/catalog.ts",
     "sha256": "65a18fd316844da3466d901ca6d5f791fe9af1cab4fb09ddfd7d8d1d84fa7d3b"
   },
-  "generatorHash": "aacb8c01a029f2b6f91ac448ebd6faefa6f6256eb3b48bab13b12a19a072fb5d",
+  "generatorHash": "0828094dc93a2d16fb115d42c4ce3818df9b0c730e0676702bfd2d701d765068",
   "runtime": {
     "path": "src/i18n/node-catalog.ts",
     "sha256": "517fa936224d139e90c558ec267ec9c898f95a23df1fc42731ba8632e23d7a24"
