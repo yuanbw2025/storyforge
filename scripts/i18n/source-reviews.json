@@ -13473,7 +13473,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.test.mjs",
-          "sha256": "3d8f8106fe2d096ab67d121f586100e5a5e0cbaa44b3174c306b6e2693b4d09d"
+          "sha256": "bd522d8870e7bbce3bebfabc9907df22340881c251ce83cf088ce1e86329eda7"
         }
       ]
     },
@@ -13487,7 +13487,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.test.mjs",
-          "sha256": "3d8f8106fe2d096ab67d121f586100e5a5e0cbaa44b3174c306b6e2693b4d09d"
+          "sha256": "bd522d8870e7bbce3bebfabc9907df22340881c251ce83cf088ce1e86329eda7"
         }
       ]
     },
@@ -13501,7 +13501,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.test.mjs",
-          "sha256": "3d8f8106fe2d096ab67d121f586100e5a5e0cbaa44b3174c306b6e2693b4d09d"
+          "sha256": "bd522d8870e7bbce3bebfabc9907df22340881c251ce83cf088ce1e86329eda7"
         }
       ]
     },
@@ -13515,7 +13515,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.test.mjs",
-          "sha256": "3d8f8106fe2d096ab67d121f586100e5a5e0cbaa44b3174c306b6e2693b4d09d"
+          "sha256": "bd522d8870e7bbce3bebfabc9907df22340881c251ce83cf088ce1e86329eda7"
         }
       ]
     },
@@ -13529,7 +13529,7 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.test.mjs",
-          "sha256": "3d8f8106fe2d096ab67d121f586100e5a5e0cbaa44b3174c306b6e2693b4d09d"
+          "sha256": "bd522d8870e7bbce3bebfabc9907df22340881c251ce83cf088ce1e86329eda7"
         }
       ]
     },
@@ -23733,7 +23733,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "6fa21203b2eeef3b09ccb4688dd0be12e0ec1435a95f9a171fa6b5dd63c669e0"
+          "sha256": "b983f6b1342dd203d793672f3fe6266c8b7323c2c4e44fc51be7aa3bca2263bb"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
