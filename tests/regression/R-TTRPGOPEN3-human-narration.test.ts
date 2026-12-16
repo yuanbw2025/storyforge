@@ -110,7 +110,9 @@ describe('R-TTRPGOPEN3 real human narration recovery', { timeout: 30000 }, () =>
       })
       expect(done).toMatchObject({ state: 'committed', result: { ...partial.result, reconciled: true } })
       expect(await recoverMcpTtrpgModelCancellation(owner, f.command.sessionId, f.command.viewerKey, preview.binding)).toEqual(done.result)
-      expect((await cancelTtrpgOpenPreparedRequestV1(input)).sequence).toBe(done.result?.eventSequence)
+      const result = done.result
+      if (!result || !('eventSequence' in result)) throw new Error('Expected a committed cancellation event')
+      expect((await cancelTtrpgOpenPreparedRequestV1(input)).sequence).toBe(result.eventSequence)
     } finally { saveTtrpgOpenPreviewEnabledV1(false) }
     const before = await readProductRuntimeState(f.command.sessionId), call = rt(before).openRun!.coordination.calls[0]
     expect(call).toMatchObject({ status: 'failed', dispatchRef: null, usage: { inputTokens: 0, outputTokens: 0, actualCostUsd: 0 } })

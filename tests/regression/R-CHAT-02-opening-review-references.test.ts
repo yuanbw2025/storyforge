@@ -60,7 +60,7 @@ it.each(([11, 12, 13, 14, 15] as const).flatMap(version => ([...(['accepted', 's
     vi.spyOn(skills, 'getAgentSkillV1').mockImplementation(id => id === 'character.chat-opening-review' ? {...original(id), promptVersion: `chat-opening-review-v${version}`} : original(id))
   }
   const prompt = version === 15 ? chatOpeningPerspectiveReviewPromptV1 : version === 14 ? chatOpeningRelationalReviewPromptV1 : version === 13 ? chatOpeningProofReviewPromptV1 : version === 11 ? chatOpeningReviewReferencePromptV1 : chatOpeningKeyedReviewPromptV1
-  const encode = version === 15 ? chatOpeningPerspectiveReviewFixture : version >= 13 ? chatOpeningProofReviewFixture : version === 11 ? chatOpeningReferenceReviewFixture : chatOpeningKeyedReviewFixture
+  const encode = version >= 13 ? chatOpeningProofReviewFixture : version === 11 ? chatOpeningReferenceReviewFixture : chatOpeningKeyedReviewFixture
   const f = await seedChatNarrativeProductionFixture()
   const created = await executeProductProductionCommand({scope: f.scope, command: {type: 'create-intent', commandId: 'ref.create', productionKey: 'ref.chat',
     worldReleaseId: f.confirmed.worldReleaseId!, productType: 'character-interaction', userText: '引用审查工程夹具'}})
@@ -86,9 +86,19 @@ it.each(([11, 12, 13, 14, 15] as const).flatMap(version => ([...(['accepted', 's
       const draft = chatOpeningDevelopmentReviewFixture(candidates)
       if (scenario === 'semantic-rejection') draft.options[0].checks[0].passed = false
       if (scenario === 'repeated-adaptive') draft.options[0].development!.mode = 'adaptive'
-      const wire = encode(source, candidates, draft)
-      if (scenario === 'invalid-reference') Object.values(Object.values(wire.options)[0].checks)[0].evidence = [{refId: 'not-in-catalog'}]
-      if (scenario === 'perspective-mismatch' && 'perspectives' in wire) Object.values(wire.perspectives)[0]['0'].initiatorKey = 'player'
+      const perspectiveWire = version === 15 ? chatOpeningPerspectiveReviewFixture(source, candidates, draft) : undefined
+      const wire = perspectiveWire ?? encode(source, candidates, draft)
+      if (scenario === 'invalid-reference') {
+        const {checks} = Object.values(wire.options)[0]
+        if (!checks || typeof checks !== 'object') throw new Error('Fixture must include review checks')
+        const first: unknown = Object.values(checks)[0]
+        if (!first || typeof first !== 'object') throw new Error('Fixture must include a review check')
+        Object.assign(first, {evidence: [{refId: 'not-in-catalog'}]})
+      }
+      if (scenario === 'perspective-mismatch') {
+        if (!perspectiveWire) throw new Error('Expected the perspective review fixture')
+        Object.values(perspectiveWire.perspectives)[0]['0'].initiatorKey = 'player'
+      }
       if (scenario === 'missing-perspectives') Reflect.deleteProperty(wire, 'perspectives')
       output = rawReview = JSON.stringify(wire)
       if (scenario !== 'invalid-reference') expect(new Ajv().compile(request.jsonSchema!.schema)(wire)).toBe(!(version >= 13 && scenario === 'repeated-adaptive') && scenario !== 'missing-perspectives')
