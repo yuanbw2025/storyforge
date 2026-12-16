@@ -1,4 +1,4 @@
-import directory from './catalog.json'
+import directory from './catalog.json' with { type: 'json' }
 
 /** One locale directory for the application and its independently built surfaces. */
 export type LangCode = keyof typeof directory
