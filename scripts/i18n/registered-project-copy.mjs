@@ -45,6 +45,22 @@ export function projectResourceRows(table) {
   return rows
 }
 
+/** Discovery can propose source keys without a complete translation. A tool
+ * that rewrites callers may use only the keys already translated in the master.
+ * @template {{lookupKey?: string, resourceKind?: string, references?: readonly (readonly string[])[]}} T
+ * @param {readonly T[]} occurrences
+ * @param {ReadonlyMap<string, {row: readonly unknown[]}>} resources */
+export function translatableSourceOccurrences(occurrences, resources) {
+  return occurrences.filter(occurrence => {
+    const [reference] = occurrence.references ?? []
+    const key = occurrence.resourceKind === 'registered-table-alias' && occurrence.lookupKey
+      || occurrence.references?.length === 1 && reference?.[0] === 'domain:project-source' && reference[1]
+    if (!key) return false
+    const cells = resources.get(key)?.row.slice(2)
+    return cells?.length === LOCALES.length && cells.every(cell => typeof cell === 'string' && Boolean(cell.trim()))
+  })
+}
+
 /** UI actions use the declared shared core vocabulary. Other matches must
  * produce exactly the same six messages; product wording stays unambiguous.
  * @param {{params?: readonly unknown[]; sourceLanguage?: string; purpose?: string; text: string}} record

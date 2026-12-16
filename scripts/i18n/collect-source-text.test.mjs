@@ -13,6 +13,38 @@ test('mixed reader files keep authored metadata and collect software actions', (
   assert.deepEqual(collectCodeText(file, code).records.map(r => r.text), ['复制'])
 })
 
+test('only local constants used exclusively as JSX classes are retained as styling', () => {
+  const source = `
+    import { transform } from './example';
+    const classOnly = 'layout flex grow';
+    const conditionalClass = 'active gap-2';
+    const shared = 'Display this label';
+    const labelForExport = 'Publish the label';
+    export { labelForExport as publicLabel };
+    export const outside = 'Provide this description';
+    const shorthand = 'An option description';
+    const record = { shorthand };
+    const nested = 'Return this message';
+    function prepare() { return transform(nested) }
+    const condition = 'Show this condition';
+    const view = <><p className={classOnly + (enabled ? conditionalClass : '')} />
+      <p className={shared} title={shared} />
+      <p className={labelForExport} />
+      <p className={outside} />
+      <p className={shorthand} />
+      <p className={nested} />
+      <p className={condition ? 'hidden' : 'inline'} />
+    </>;
+  `
+  const copy = collectCodeText('src/Card.tsx', source, { includeEnglish: true }).records.map(row => row.text)
+  assert.ok(!copy.includes('layout flex grow'))
+  assert.ok(!copy.includes('active gap-2'))
+  for (const value of ['Display this label','Publish the label','Provide this description',
+    'An option description','Return this message','Show this condition']) assert.ok(copy.includes(value), value)
+  const global = collectCodeText('src/Card.tsx', 'const cls = "Global class value"; const view = <p className={cls} />', { includeEnglish: true })
+  assert.ok(global.records.some(row => row.text === 'Global class value'))
+})
+
 test('sample stories, scripts, comics, video examples and their titles never enter translation', () => {
   const paths = ['showcase/short-novel/book/story.md', 'showcase/screenplay/work/script.fountain',
     'showcase/comic/work/1.png', 'showcase/motion-drama/work/seedance-execution-pack.md',
