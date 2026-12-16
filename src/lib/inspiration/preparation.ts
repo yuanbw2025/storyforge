@@ -6,24 +6,23 @@ import type { LangCode } from '../../i18n/catalog'
 import type { InspirationResultMode } from '../types/inspiration-workspace'
 import { parseStructuredOutputV1 } from '../agent/structured-output-pipeline'
 
-import { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_MODULES, type InspirationPreparationMode } from './preparation-contract'
-export { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_LABELS, INSPIRATION_PREPARATION_MODULES, type InspirationPreparationMode } from './preparation-contract'
+import { INSPIRATION_PREPARATION_MODULES, isInspirationPreparationMode, readInspirationPreparationModeV1,
+  readInspirationReverseModeV1, type InspirationPreparationMode } from './preparation-contract'
+export { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_LABELS, INSPIRATION_PREPARATION_MODULES,
+  isInspirationPreparationMode, type InspirationPreparationMode } from './preparation-contract'
 export interface InspirationPreparationResult {
   summary: string
   authorMaterial: string
   proposals: { title: string; content: string }[]
   openQuestions: string[]
 }
-export function isInspirationPreparationMode(mode: unknown): mode is InspirationPreparationMode {
-  return INSPIRATION_PREPARATION_MODES.includes(mode as InspirationPreparationMode)
-}
 export function inspirationPreparationModeFromRequest(request: string): InspirationPreparationMode {
-  const mode = /(?:灵感准备任务|\binspirationPreparationMode)\s*=\s*(organize|compare|deepen|position-open|position-defined)\b/.exec(request)?.[1]
-  if (!isInspirationPreparationMode(mode)) throw new SfProjectCopyError("/source_c385c458ae3fa6e08a553ba6", '灵感准备缺少明确动作，请选择整理、比较、深化或创作定位。')
+  const mode = readInspirationPreparationModeV1(request)
+  if (!mode) throw new SfProjectCopyError("/source_c385c458ae3fa6e08a553ba6", '灵感准备缺少明确动作，请选择整理、比较、深化或创作定位。')
   return mode
 }
 export function inspirationReverseModeFromRequest(request: string): 'single' | 'multiworld' | undefined {
-  return /(?:灵感反推模式|\binspirationMode)\s*=\s*(single|multiworld)\b/.exec(request)?.[1] as 'single' | 'multiworld' | undefined
+  return readInspirationReverseModeV1(request)
 }
 /** The last explicit selection is the author's current choice. */
 export function inspirationDirectionIndexFromRequest(request: string): number | undefined {
