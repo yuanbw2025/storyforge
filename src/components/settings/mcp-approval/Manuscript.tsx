@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { REFERENCE_DUPLICATE_RULE_V1 } from '../../../lib/import/dedup'
 import type { PreparedMcpDocument } from '../../../lib/storyforge-mcp/document-import'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
@@ -222,7 +223,7 @@ export const LONGFORM_CANDIDATE_BUTTONS = {
 export function LongformCandidateApproval({ review, zh }: { review: NonNullable<McpApproval['longformCandidate']>; zh: boolean }) {
   return <div className="mt-2 space-y-2 break-words text-sm">
     <p>{review.label} · {review.skillId}</p>
-    <p>{zh ? '运行' : 'Run'} #{review.runId} · {zh ? '候选' : 'Candidate'} #{review.candidateEventId}</p>
+    <p><SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: review.runId}} /> · {zh ? '候选' : 'Candidate'} #{review.candidateEventId}</p>
     {review.action === 'adopt' && <p>{zh ? '应用将按原生采纳流程写入作品，并依照已确认的创作计划和章后设置推进。'
       : 'StoryForge will adopt into the Work and follow the approved plan and chapter settings.'}</p>}
     {review.reason && <p>{review.reason}</p>}
