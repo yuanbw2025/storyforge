@@ -1,6 +1,6 @@
-import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import type { DataSchema, Json } from './types'
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value.js'
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value.js"
+import type { DataSchema, Json } from './types.js'
 
 const keywords = new Set(['type', 'description', 'properties', 'required', 'additionalProperties', 'items', 'enum', 'minimum', 'maximum', 'minLength', 'maxLength', 'maxItems'])
 const unsafe = new Set(['__proto__', 'prototype', 'constructor'])
