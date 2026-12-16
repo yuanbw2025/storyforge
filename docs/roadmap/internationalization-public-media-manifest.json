@@ -602,6 +602,41 @@
           "sha256": "940ae5a6b229f8b12607c7575199912bf97621babdefc14abdccf7bf1045241b"
         }
       }
+    },
+    {
+      "id": "qwen-retirement-plan",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/settings/qwen-retirement-plan.png",
+          "sha256": "caa02cbbef9e4d660aa22a8b32afd33de682e5be859a9e528373c7eb070c21f3"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/qwen-settings-guide-media-20261216.json",
+        "sha256": "687d0ec858b31049b626671c5430516d350eb8e87118e13d637adf428fdd2274"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/settings/qwen-retirement-plan.png",
+          "sha256": "70cb8f165adf507921e4c3bfe9854c5a218bb27424c9a1485bc6d5e041805dc6"
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/settings/qwen-retirement-plan.png",
+          "sha256": "9b4fc283e910d4eaf6ff116d184641a2cd53d227061ed10e0f595872556fc9fe"
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/settings/qwen-retirement-plan.png",
+          "sha256": "40ee64f38b46805d0c198ada815646f2426d2c54f98975bfa5dc37d19856c733"
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/settings/qwen-retirement-plan.png",
+          "sha256": "dc1ac412f08df6028f7bfd108c6c7a6b20b21d71c326473ed608d1975dae6b30"
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/settings/qwen-retirement-plan.png",
+          "sha256": "a415f1a1d41c84bfbecf11aff0bb17c2fe97ea152655433aae586eecd58549fb"
+        }
+      }
     }
   ]
 }
