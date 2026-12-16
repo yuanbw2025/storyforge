@@ -1,3 +1,5 @@
+import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import {
   VIEW_NAMES, SEARCH_NAMES, PROMPT_ASSET_ACTIONS, PROMPT_WORKFLOW_ACTIONS, STYLE_LEARNING_ACTIONS,
@@ -8,6 +10,9 @@ import type { ApprovalView } from './use-approval'
 export function DeviceSection({
   approval, zh, experimentEnabled, setExperimentEnabled, referenceRightsConfirmed, setReferenceRightsConfirmed,
 }: ApprovalView['device']) {
+ const sfDisplayCopy=useSfDisplayCopy()
+
+
   return <>
     {approval.candidate && <p className="mt-2 break-all text-sm">
       <SfProjectMessage id="/source_a2344135aa5b4002beaa8741" params={{p0: approval.candidate.runId}} /> · <code>{approval.candidate.hash}</code>
@@ -16,19 +21,19 @@ export function DeviceSection({
       {!!approval.worldRevision.sections?.length && <p>{approval.worldRevision.sections.join(' · ')}</p>}
       <p>{zh ? '修订校验' : 'Revision hash'} <code>{approval.worldRevision.hash}</code></p>
     </div>}
-    {approval.format && <p className="mt-2 text-sm">{zh ? '导出格式' : 'Export format'} <strong>{approval.format}</strong></p>}
+    {approval.format && <p className="mt-2 text-sm">{zh ? <SfProjectMessage2 id="/source_7a1260e05e2987ccd1b425f0" /> : 'Export format'} <strong>{approval.format}</strong></p>}
     {approval.view && <p className="mt-2 text-sm">{zh ? VIEW_NAMES[approval.view] : approval.view}</p>}
     {approval.search && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? '类型' : 'Content type'} · {zh ? SEARCH_NAMES[approval.search.kind ?? 'all'] : approval.search.kind ?? 'all'}</p>
+      <p>{zh ? <SfProjectMessage2 id="/source_7b656ed69c4053d6ec19aeb6" /> : 'Content type'} · {zh ? SEARCH_NAMES[approval.search.kind ?? 'all'] : approval.search.kind ?? 'all'}</p>
       <p>{zh ? '搜索词' : 'Search text'} · {approval.search.query}</p>
     </div>}
     {approval.metadata && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
-      {approval.metadata.title !== undefined && <p>{zh ? '新名称' : 'New title'} · {approval.metadata.title}</p>}
+      {approval.metadata.title !== undefined && <p>{zh ? <SfProjectMessage2 id="/source_a2b4bc2c6b2ad58a9cd50a35" /> : 'New title'} · {approval.metadata.title}</p>}
       {approval.metadata.description !== undefined && <p>{approval.metadata.description || (zh ? '简介将被清空' : 'The description will be cleared')}</p>}
     </div>}
     {approval.appearance && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{APPEARANCE_NAMES[approval.appearance.typographyProperty ?? approval.appearance.setting][zh ? 'zh' : 'en']}</p>
-      <p>{zh ? '当前' : 'Current'} · {approval.appearance.current}</p>
+      <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'} · {approval.appearance.current}</p>
       <p>{zh ? '将改为' : 'Change to'} · {approval.appearance.desired ?? (zh ? '当前主题默认' : 'Theme default')}</p>
     </div>}
     {approval.account && <p className="mt-2 text-sm">{({
@@ -89,7 +94,7 @@ export function DeviceSection({
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.experiment.messages, null, 2)}</pre>
       </> : <p>{approval.experiment.kind === 'skip' ? (<SfProjectMessage id="/source_67c3b774495af4bcf45fd176" />) : (zh ? '编辑实验草稿' : 'Edit the experiment draft')}</p>}
       {approval.experiment.original !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
-        {zh ? '原稿' : 'Original'} · {approval.experiment.original}</pre>}
+        {zh ? <SfProjectMessage2 id="/source_108f10396addd1f9d7572fd4" /> : 'Original'} · {approval.experiment.original}</pre>}
       {approval.experiment.edited !== undefined && <pre className="max-h-36 overflow-auto whitespace-pre-wrap">
         {zh ? '修改稿' : 'Edited'} · {approval.experiment.edited}</pre>}
       {!!approval.experiment.invalidated.length && <p>{zh ? '新草稿将丢弃后续步骤' : 'Later steps removed from the new draft'}
@@ -125,7 +130,7 @@ export function DeviceSection({
       <p>{STYLE_PROFILE_ACTIONS[approval.styleProfile.action][zh ? 'zh' : 'en']}</p>
       <p className="break-all"><code>{approval.styleProfile.digest}</code></p>
       {approval.styleProfile.current !== undefined && <div>
-        <p>{zh ? '当前' : 'Current'}</p>
+        <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'}</p>
         <pre className="max-h-32 overflow-auto whitespace-pre-wrap">{approval.styleProfile.current}</pre>
       </div>}
       {approval.styleProfile.proposed !== undefined && <div>
@@ -141,7 +146,7 @@ export function DeviceSection({
         : 'The project backup preserves exportable records. This action deletes the selected analysis chunks and their local source copies.'}</p>}
     {approval.referenceAnalysis && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.referenceAnalysis.title} · v{approval.referenceAnalysis.version} · {approval.referenceAnalysis.depth === 'deep'
-        ? (zh ? '深层' : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>
+        ? (zh ? <SfProjectMessage2 id="/source_d94c1ab9bb5845d0906fa358" /> : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>
       <p>{approval.referenceAnalysis.action === 'resume'
         ? (zh ? '应用将用所列模型分析原文未完成的范围，可能消耗服务额度。结果在书架等待作者激活。'
           : 'The listed model will analyze unread source ranges and may consume quota. The result awaits activation in the bookshelf.')
@@ -156,11 +161,11 @@ export function DeviceSection({
       </details>}
     </div>}
     {approval.referenceSource && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (zh ? '深层' : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)}</p>
+      <p>{approval.referenceSource.title} · {approval.referenceSource.depth === 'deep' ? (zh ? <SfProjectMessage2 id="/source_d94c1ab9bb5845d0906fa358" /> : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)}</p>
       <p>{zh ? {
-        'own-work': '本人原创', authorized: '已获授权', 'public-domain': '公版 / 明确许可', research: '研究资料', unknown: '来源待确认',
+        'own-work': sfDisplayCopy.text("/source_c5a9f92c470ab2d372156fe0"), authorized: sfDisplayCopy.text("/source_e2a7b494b5790730a4145adb"), 'public-domain': sfDisplayCopy.text("/source_71a5d9b9b1df966088f81647"), research: sfDisplayCopy.text("/source_e7a8dc093f5a7e726c9e04f9"), unknown: sfDisplayCopy.text("/source_980ad8407d16e07b1fa00cb6"),
       }[approval.referenceSource.sourceKind] : approval.referenceSource.sourceKind} · {zh ? {
-        'analysis-only': '仅分析', 'creative-reference': '创作参考', 'continuation-authorized': '已获续写授权',
+        'analysis-only': sfDisplayCopy.text("/source_d9b405017f108017c83edf41"), 'creative-reference': sfDisplayCopy.text("/source_756c9966a8498e36069bf69f"), 'continuation-authorized': sfDisplayCopy.text("/source_e834c765d2ed0b17bb4b3a74"),
       }[approval.referenceSource.usageScope] : approval.referenceSource.usageScope}</p>
       {approval.referenceSource.rightsNote && <p className="whitespace-pre-wrap">{approval.referenceSource.rightsNote}</p>}
       <label className="flex items-start gap-2">
@@ -182,12 +187,12 @@ export function DeviceSection({
       </div>}
       {approval.styleCalibration.verdict && <p>{approval.styleCalibration.verdict === 'closer'
         ? (zh ? '更接近当前文风' : 'Closer to the intended style')
-        : (zh ? '仍需调整' : 'Needs adjustment')}</p>}
+        : (zh ? <SfProjectMessage2 id="/source_e6be460bdae9fecad8ff9980" /> : 'Needs adjustment')}</p>}
       {approval.styleCalibration.note && <p className="whitespace-pre-wrap">{approval.styleCalibration.note}</p>}
     </div>}
     {approval.modelSettings && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{MODEL_SETTING_NAMES[approval.modelSettings.kind][zh ? 'zh' : 'en']} · {approval.modelSettings.target}</p>
-      {approval.modelSettings.current && <p>{zh ? '当前' : 'Current'} · {approval.modelSettings.current}</p>}
+      {approval.modelSettings.current && <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'} · {approval.modelSettings.current}</p>}
       {approval.modelSettings.next && <p>{zh ? '将改为' : 'Change to'} · {approval.modelSettings.next}</p>}
       {approval.modelSettings.destination && <p>{zh ? '连接目标' : 'Connection destination'} · {approval.modelSettings.destination}</p>}
       {approval.modelSettings.kind === 'connection-test' && <>

@@ -1,5 +1,4 @@
 import { ACCEPT_ATTR } from '../../../lib/doc-parser'
-import type { WorldPackageUse } from '../../../lib/types/world-sharing'
 
 export const CREATE_PRODUCT_NAMES: Record<string, string> = { longform: '长篇', 'short-novel': '短篇', 'world-engine': '独立世界',
   'character-interaction': '角色聊天', 'ai-town': 'AI 小镇', avg: 'AVG', ttrpg: '跑团' }
@@ -12,17 +11,6 @@ export const PRODUCTION_ACTIONS: Record<string, string> = { pause: '暂停', sto
   'delete-adventure-draft': '删除尚未开工的文字冒险制作草稿。保留原作品、世界和其他制作记录。',
   'revalidate-import': '在当前作品复验导入的制作记录。保留原有用量、未完成任务和阻塞状态，不调用模型。',
 }
-
-export const WORLD_USE_NAMES: Record<WorldPackageUse, string> = {
-  'world-remix': '复制并改编世界', ttrpg: '跑团', 'character-interaction': '角色互动', 'ai-town': 'AI 小镇',
-  'text-adventure': '文字冒险', avg: 'AVG', 'text-open-world': '文字开放世界',
-}
-
-export const ATLAS_STYLES = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
-
-export const ATLAS_SYMBOL_STYLES = { watercolor: '水彩图标', ink: '墨线图标' }
-
-export const ATLAS_DISPLAY_MODES = { procedural: { zh: '程序绘制', en: 'Procedural rendering' }, artwork: { zh: '已保存的增强底图', en: 'Saved artwork' } }
 
 export const SHORT_NOVEL_STAGES = {
   brief: '创作意图', 'story-design': '故事设计', 'scene-plan': '章节卡', 'chapter-draft': '章节正文',

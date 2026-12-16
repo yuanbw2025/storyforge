@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
@@ -81,7 +82,7 @@ export function ExtensionToolApproval({ review, zh }: { review: NonNullable<McpA
 export function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApproval['extensionAi']>; zh: boolean }) {
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (review.pluginName), p1: (review.pluginVersion), p2: (review.taskTitle)}} /></p>
-    <p>{review.owner === 'world' ? (zh ? '当前世界' : 'Current World') : (zh ? '当前作品' : 'Current Work')}
+    <p>{review.owner === 'world' ? (zh ? <SfProjectMessage2 id="/source_a68bf12b8eb4fb35f7e95b0d" /> : 'Current World') : (zh ? <SfProjectMessage2 id="/source_3affe56c87ba204f25e52534" /> : 'Current Work')}
       {' · '}{review.recordKey} · {review.outputSchema}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
     {review.kind === 'start' ? <>
@@ -104,7 +105,7 @@ export function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApp
 export function ExtensionRecordApproval({ review, zh }: { review: NonNullable<McpApproval['extensionRecord']>; zh: boolean }) {
   const { plugin, record } = review
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{review.owner === 'world' ? (zh ? '当前世界' : 'Current World') : (zh ? '当前作品' : 'Current Work')}
+    <p>{review.owner === 'world' ? (zh ? <SfProjectMessage2 id="/source_a68bf12b8eb4fb35f7e95b0d" /> : 'Current World') : (zh ? <SfProjectMessage2 id="/source_3affe56c87ba204f25e52534" /> : 'Current Work')}
       {' · '}{plugin.pluginId} · v{plugin.version}</p>
     <p>{record.key} · {zh ? '数据代' : 'Data generation'} {record.generation} · {zh ? '记录修订' : 'Record revision'} {record.revision}</p>
     <p>{record.schemaId} v{record.schemaVersion} · {review.size} {zh ? '字节' : 'bytes'}</p>

@@ -842861,6 +842861,2016 @@
       "Die Screenshots zeigen die StoryForge-Berechtigungen in einem isolierten Browser. Es wurden keine Verbindungen hergestellt, keine Modelle aufgerufen und keine Autorendaten verwendet.",
       "Le schermate mostrano i pulsanti di autorizzazione di StoryForge in un browser isolato. Non sono state aperte connessioni, non sono stati chiamati modelli e non sono stati usati dati dell’autore.",
       "Las capturas muestran los botones de autorización de StoryForge en un navegador aislado. No se abrieron conexiones, no se llamó a ningún modelo y no se usaron datos de autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_fb36be9756f7eeaa9775d575",
+      "{p0} 分",
+      "{p0}",
+      "{p0}",
+      "{p0}",
+      "{p0}",
+      "{p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_9ad8b998e04e1d9fa6c64bec",
+      "{p0}（没有时明确写“无”）",
+      "{p0} (enter “None” if applicable)",
+      "{p0} (écrivez « Aucun » s’il n’y a rien à signaler)",
+      "{p0} (bei Bedarf „Keine“ eintragen)",
+      "{p0} (scrivi «Nessuno» se non hai osservazioni)",
+      "{p0} (escribe «Ninguno» si no hay nada que señalar)"
+    ],
+    [
+      "domain:project-source",
+      "/source_aad1874c736172ae150d8792",
+      "尚未关闭的阻断问题（每行一项，没有时留空）",
+      "Open blocking issues (one per line, leave blank if there are none)",
+      "Problèmes bloquants en cours (un par ligne, laissez vide s’il n’y en a pas)",
+      "Offene blockierende Probleme (eines pro Zeile, sonst leer lassen)",
+      "Problemi bloccanti ancora aperti (uno per riga, lascia vuoto se non ce ne sono)",
+      "Problemas bloqueantes pendientes (uno por línea, déjalo en blanco si no hay ninguno)"
+    ],
+    [
+      "domain:project-source",
+      "/source_c9a2ad4ee03e5e2fb81ed6ec",
+      "我已在漫画制作台查看目标页的每一张实际成图。",
+      "I inspected every selected panel image on the target pages in the comic studio.",
+      "Je confirme avoir examiné chaque image de case sélectionnée sur les pages concernées dans l’atelier BD.",
+      "Ich habe im Comic-Studio jedes ausgewählte Panelbild auf den Zielseiten geprüft.",
+      "Ho esaminato tutte le immagini selezionate delle vignette nelle pagine interessate nello studio di fumetto.",
+      "He revisado en el taller de cómic todas las imágenes de viñetas seleccionadas de las páginas indicadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_7d908636e4a4155467649b3a",
+      "我同意本次删除涉及以上其他作品中的已列引用。",
+      "I approve the listed effects of this deletion on the other works.",
+      "J’approuve les effets indiqués de cette suppression sur les autres œuvres.",
+      "Ich stimme den aufgeführten Auswirkungen dieser Löschung auf die anderen Werke zu.",
+      "Approvo gli effetti elencati di questa eliminazione sulle altre opere.",
+      "Apruebo los efectos indicados de esta eliminación en las demás obras."
+    ],
+    [
+      "domain:project-source",
+      "/source_52b31115bf368731a17ecf6f",
+      "正在校验原文…",
+      "Validating source text…",
+      "Validation du texte source…",
+      "Quelltext wird geprüft…",
+      "Verifica del testo sorgente…",
+      "Validando el texto original…"
+    ],
+    [
+      "domain:project-source",
+      "/source_1e7ec457ee59865927cb2f09",
+      "正在校验文件…",
+      "Validating file…",
+      "Validation du fichier…",
+      "Datei wird geprüft…",
+      "Verifica del file…",
+      "Validando el archivo…"
+    ],
+    [
+      "domain:project-source",
+      "/source_2d3f5c13800d816215e379a6",
+      "拒绝请求",
+      "Decline request",
+      "Refuser la demande",
+      "Anfrage ablehnen",
+      "Rifiuta la richiesta",
+      "Rechazar la solicitud"
+    ],
+    [
+      "domain:project-source",
+      "/source_043bdc0d9405d9a43c5a393e",
+      "打开地图查看",
+      "Open the map to review",
+      "Ouvrir la carte pour la vérifier",
+      "Karte zur Prüfung öffnen",
+      "Apri la mappa per esaminarla",
+      "Abrir el mapa para revisarlo"
+    ],
+    [
+      "domain:project-source",
+      "/source_c28e523734a980011779bf68",
+      "打开正文查看",
+      "Open chapter to review",
+      "Ouvrir le chapitre pour le vérifier",
+      "Kapitel zur Prüfung öffnen",
+      "Apri il capitolo per esaminarlo",
+      "Abrir el capítulo para revisarlo"
+    ],
+    [
+      "domain:project-source",
+      "/source_a04ae12fc07117e5f3ec7d88",
+      "在漫画预览查看实际成图",
+      "Inspect the original art in comic preview",
+      "Examiner les images originales dans l’aperçu de la BD",
+      "Originalbilder in der Comic-Vorschau prüfen",
+      "Esamina le immagini originali nell’anteprima del fumetto",
+      "Revisar las imágenes originales en la vista previa del cómic"
+    ],
+    [
+      "domain:project-source",
+      "/source_754ac15ef34b4a7e9f9bd031",
+      "打开短篇工作台查看",
+      "Open the short novel to review",
+      "Ouvrir le récit court pour le vérifier",
+      "Kurzgeschichte zur Prüfung öffnen",
+      "Apri il racconto breve per esaminarlo",
+      "Abrir el relato corto para revisarlo"
+    ],
+    [
+      "domain:project-source",
+      "/source_2409268e624f6a57bf779542",
+      "操作已不可用。",
+      "The operation is unavailable.",
+      "L’opération est indisponible.",
+      "Der Vorgang ist nicht verfügbar.",
+      "L’operazione non è disponibile.",
+      "La operación no está disponible."
+    ],
+    [
+      "domain:project-source",
+      "/source_a65bae2a097be81916ad503d",
+      "确认追加",
+      "Confirm append",
+      "Confirmer l’ajout à la suite",
+      "Anhängen bestätigen",
+      "Conferma l’aggiunta in coda",
+      "Confirmar la adición al final"
+    ],
+    [
+      "domain:project-source",
+      "/source_fe8beec4a54ecd3525e0eee9",
+      "确认保存",
+      "Confirm storage",
+      "Confirmer l’enregistrement",
+      "Speichern bestätigen",
+      "Conferma il salvataggio",
+      "Confirmar el guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_ba0d499725d598169e91f120",
+      "确认恢复原件",
+      "Confirm source restore",
+      "Confirmer la restauration de l’original",
+      "Wiederherstellung des Originals bestätigen",
+      "Conferma il ripristino dell’originale",
+      "Confirmar la restauración del original"
+    ],
+    [
+      "domain:project-source",
+      "/source_66ae5dc55edad9d321fc03da",
+      "只保存原件",
+      "Keep original only",
+      "Conserver uniquement l’original",
+      "Nur das Original behalten",
+      "Conserva solo l’originale",
+      "Conservar solo el original"
+    ],
+    [
+      "domain:project-source",
+      "/source_6ac562eed1a76116c52cf57f",
+      "保存原文",
+      "Save source",
+      "Enregistrer le texte source",
+      "Quelltext speichern",
+      "Salva il testo sorgente",
+      "Guardar el texto original"
+    ],
+    [
+      "domain:project-source",
+      "/source_cd84182c45fbd04ba08b27eb",
+      "重新授权原目录",
+      "Renew access to the bound folder",
+      "Renouveler l’accès au dossier associé",
+      "Zugriff auf den verknüpften Ordner erneuern",
+      "Rinnova l’accesso alla cartella associata",
+      "Renovar el acceso a la carpeta vinculada"
+    ],
+    [
+      "domain:project-source",
+      "/source_0e952f79ce4c00c8c4bc6b81",
+      "确认提交审核",
+      "Submit for review",
+      "Soumettre pour examen",
+      "Zur Prüfung einreichen",
+      "Invia per la revisione",
+      "Enviar para revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_8471d5958279a0611ea51c1b",
+      "确认撤回发行",
+      "Withdraw submission",
+      "Retirer la publication soumise",
+      "Eingereichte Veröffentlichung zurückziehen",
+      "Ritira la pubblicazione inviata",
+      "Retirar la publicación enviada"
+    ],
+    [
+      "domain:project-source",
+      "/source_89c5966be72572d2e60f1198",
+      "确认投稿",
+      "Submit for review",
+      "Soumettre la contribution",
+      "Beitrag einreichen",
+      "Invia il contributo",
+      "Enviar la contribución"
+    ],
+    [
+      "domain:project-source",
+      "/source_ba6327038470befee2a255ed",
+      "确认撤回投稿",
+      "Withdraw submission",
+      "Retirer la contribution",
+      "Beitrag zurückziehen",
+      "Ritira il contributo",
+      "Retirar la contribución"
+    ],
+    [
+      "domain:project-source",
+      "/source_066b229bb7b7f4f3faf9b36d",
+      "确认提交申诉",
+      "Submit appeal",
+      "Envoyer le recours",
+      "Einspruch einreichen",
+      "Invia il ricorso",
+      "Presentar la apelación"
+    ],
+    [
+      "domain:project-source",
+      "/source_0fe392bb7b2b3dc487d1d344",
+      "打开跑团页核对席位",
+      "Open tabletop page to review the seat",
+      "Ouvrir la page de la table de jeu pour vérifier la place",
+      "Spieltischseite öffnen, um den Platz zu prüfen",
+      "Apri la pagina del tavolo per verificare il posto",
+      "Abrir la página de la mesa de juego para comprobar la plaza"
+    ],
+    [
+      "domain:project-source",
+      "/source_7a95343639b6aa9beeabf574",
+      "发送房间命令",
+      "Send tabletop command",
+      "Envoyer la commande à la salle",
+      "Befehl an den Spielraum senden",
+      "Invia il comando alla stanza",
+      "Enviar el comando a la sala"
+    ],
+    [
+      "domain:project-source",
+      "/source_669e625bb6f2939f0f90bb95",
+      "恢复房间连接",
+      "Recover room connection",
+      "Rétablir la connexion à la salle",
+      "Verbindung zum Spielraum wiederherstellen",
+      "Ripristina la connessione alla stanza",
+      "Restablecer la conexión con la sala"
+    ],
+    [
+      "domain:project-source",
+      "/source_94354751ebf8918a3263120b",
+      "确认离开房间",
+      "Leave the room",
+      "Quitter la salle",
+      "Spielraum verlassen",
+      "Lascia la stanza",
+      "Salir de la sala"
+    ],
+    [
+      "domain:project-source",
+      "/source_57fd7e734a9b58a8a2a7dce0",
+      "发送反馈",
+      "Send feedback",
+      "Envoyer des commentaires",
+      "Feedback senden",
+      "Invia il feedback",
+      "Enviar comentarios"
+    ],
+    [
+      "domain:project-source",
+      "/source_9a097a07ee4bd31d7bd67141",
+      "确认导出反馈文件",
+      "Export the feedback file",
+      "Exporter le fichier de commentaires",
+      "Feedback-Datei exportieren",
+      "Esporta il file di feedback",
+      "Exportar el archivo de comentarios"
+    ],
+    [
+      "domain:project-source",
+      "/source_4ef1b0d4611396b0b0739c08",
+      "复制到本机剪贴板",
+      "Copy to the local clipboard",
+      "Copier dans le presse-papiers local",
+      "In die lokale Zwischenablage kopieren",
+      "Copia negli appunti locali",
+      "Copiar al portapapeles local"
+    ],
+    [
+      "domain:project-source",
+      "/source_d2e3f82d7d5fa348d910dbbc",
+      "共享故障摘要",
+      "Share failure summary",
+      "Partager le récapitulatif de l’erreur",
+      "Fehlerzusammenfassung teilen",
+      "Condividi il riepilogo dell’errore",
+      "Compartir el resumen del error"
+    ],
+    [
+      "domain:project-source",
+      "/source_ad5cff70fb9a87c0fc2d3483",
+      "披露记录 JSON",
+      "Disclose record JSON",
+      "Partager l’enregistrement JSON",
+      "Datensatz als JSON freigeben",
+      "Condividi il record in formato JSON",
+      "Compartir el registro en formato JSON"
+    ],
+    [
+      "domain:project-source",
+      "/source_b08a0f5d09bd6574570641be",
+      "导入世界词条",
+      "Import world entries",
+      "Importer les entrées du monde",
+      "Welteinträge importieren",
+      "Importa le voci del mondo",
+      "Importar las entradas del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_081d09b146da4c40b70370e7",
+      "导入跑团规则",
+      "Import tabletop rules",
+      "Importer les règles du jeu de rôle",
+      "Rollenspielregeln importieren",
+      "Importa le regole del gioco di ruolo",
+      "Importar las reglas del juego de rol"
+    ],
+    [
+      "domain:project-source",
+      "/source_309a9c215343a31fbf5add42",
+      "披露已保存内容",
+      "Disclose saved content",
+      "Partager le contenu enregistré",
+      "Gespeicherte Inhalte freigeben",
+      "Condividi i contenuti salvati",
+      "Compartir el contenido guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_8865987eda744c2ef91fe496",
+      "创建可编辑节点流程",
+      "Create editable node workflow",
+      "Créer un flux de nœuds modifiable",
+      "Bearbeitbaren Knoten-Workflow erstellen",
+      "Crea un flusso di nodi modificabile",
+      "Crear un flujo de nodos editable"
+    ],
+    [
+      "domain:project-source",
+      "/source_cb2e27ac1fe8ed39af5f8562",
+      "安装插件包",
+      "Install plugin package",
+      "Installer le paquet d’extension",
+      "Erweiterungspaket installieren",
+      "Installa il pacchetto dell’estensione",
+      "Instalar el paquete de la extensión"
+    ],
+    [
+      "domain:project-source",
+      "/source_6e672023b570513bfe2d8f78",
+      "卸载插件包",
+      "Uninstall plugin package",
+      "Désinstaller le paquet d’extension",
+      "Erweiterungspaket deinstallieren",
+      "Disinstalla il pacchetto dell’estensione",
+      "Desinstalar el paquete de la extensión"
+    ],
+    [
+      "domain:project-source",
+      "/source_716e1c0fbfd69ceb19847570",
+      "开启工坊安全模式",
+      "Enable Workshop safe mode",
+      "Activer le mode sans échec de l’atelier",
+      "Abgesicherten Modus der Werkstatt aktivieren",
+      "Attiva la modalità sicura di Workshop",
+      "Activar el modo seguro del Taller"
+    ],
+    [
+      "domain:project-source",
+      "/source_396138e7eda89fcc434e0e4d",
+      "退出工坊安全模式",
+      "Exit Workshop safe mode",
+      "Quitter le mode sans échec de l’atelier",
+      "Abgesicherten Modus der Werkstatt verlassen",
+      "Esci dalla modalità sicura di Workshop",
+      "Salir del modo seguro del Taller"
+    ],
+    [
+      "domain:project-source",
+      "/source_05a4f89ac70119bee9e4b858",
+      "确认作品完成并备份",
+      "Confirm completion and back up",
+      "Confirmer l’achèvement de l’œuvre et créer une sauvegarde",
+      "Abschluss des Werks bestätigen und Sicherung erstellen",
+      "Conferma il completamento dell’opera e crea un backup",
+      "Confirmar la finalización de la obra y crear una copia de seguridad"
+    ],
+    [
+      "domain:project-source",
+      "/source_cdccb6244bd57e000a742ef3",
+      "查看备份选项",
+      "Review backup options",
+      "Consulter les options de sauvegarde",
+      "Sicherungsoptionen prüfen",
+      "Esamina le opzioni di backup",
+      "Revisar las opciones de copia de seguridad"
+    ],
+    [
+      "domain:project-source",
+      "/source_3ba7fbed7f24fc3ece9d7ebf",
+      "共享选中文字",
+      "Share selected text",
+      "Partager le texte sélectionné",
+      "Ausgewählten Text teilen",
+      "Condividi il testo selezionato",
+      "Compartir el texto seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_45b86307bce7b614ae753e1a",
+      "共享预览材料",
+      "Share preview materials",
+      "Partager les éléments de l’aperçu",
+      "Vorschaumaterial teilen",
+      "Condividi i materiali di anteprima",
+      "Compartir los materiales de vista previa"
+    ],
+    [
+      "domain:project-source",
+      "/source_1908e012039583c2760720b0",
+      "确认替换选区",
+      "Replace selection",
+      "Remplacer la sélection",
+      "Auswahl ersetzen",
+      "Sostituisci la selezione",
+      "Reemplazar la selección"
+    ],
+    [
+      "domain:project-source",
+      "/source_aeea9cfca044521a4a5d282c",
+      "确认插入",
+      "Insert text",
+      "Insérer le texte",
+      "Text einfügen",
+      "Inserisci il testo",
+      "Insertar texto"
+    ],
+    [
+      "domain:project-source",
+      "/source_df9ba304f0abc0ff9a875a85",
+      "确认排版",
+      "Confirm formatting",
+      "Confirmer la mise en forme",
+      "Formatierung bestätigen",
+      "Conferma la formattazione",
+      "Confirmar el formato"
+    ],
+    [
+      "domain:project-source",
+      "/source_bb07b2358f8906a683f692d1",
+      "确认切换编辑模式",
+      "Switch editor mode",
+      "Changer le mode de l’éditeur",
+      "Editormodus wechseln",
+      "Cambia la modalità dell’editor",
+      "Cambiar el modo del editor"
+    ],
+    [
+      "domain:project-source",
+      "/source_0a3171ec3830cd761a99457e",
+      "确认定位",
+      "Confirm location",
+      "Confirmer l’emplacement",
+      "Position bestätigen",
+      "Conferma la posizione",
+      "Confirmar la ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_414e8970e30c9b0d58a4fad0",
+      "撤销一步",
+      "Undo one step",
+      "Annuler une étape",
+      "Einen Schritt rückgängig machen",
+      "Annulla un passaggio",
+      "Deshacer un paso"
+    ],
+    [
+      "domain:project-source",
+      "/source_408d4d2538921500aba07565",
+      "重做一步",
+      "Redo one step",
+      "Rétablir une étape",
+      "Einen Schritt wiederholen",
+      "Ripeti un passaggio",
+      "Rehacer un paso"
+    ],
+    [
+      "domain:project-source",
+      "/source_d76b8cbc30d10afde70951e4",
+      "确认清空",
+      "Confirm clear",
+      "Confirmer l’effacement",
+      "Leeren bestätigen",
+      "Conferma lo svuotamento",
+      "Confirmar el borrado"
+    ],
+    [
+      "domain:project-source",
+      "/source_e9fc0c4f86b53c780d43e09f",
+      "确认退出",
+      "Confirm sign-out",
+      "Confirmer la déconnexion",
+      "Abmelden bestätigen",
+      "Conferma la disconnessione",
+      "Confirmar el cierre de sesión"
+    ],
+    [
+      "domain:project-source",
+      "/source_3fae11a1da5a6f4e16a8ad21",
+      "撤销改名",
+      "Undo rename",
+      "Annuler le renommage",
+      "Umbenennen rückgängig machen",
+      "Annulla la rinomina",
+      "Deshacer el cambio de nombre"
+    ],
+    [
+      "domain:project-source",
+      "/source_1cbdf5be59874b2657038cfa",
+      "确认替换原图",
+      "Replace with this image",
+      "Remplacer par cette image",
+      "Durch dieses Bild ersetzen",
+      "Sostituisci con questa immagine",
+      "Reemplazar por esta imagen"
+    ],
+    [
+      "domain:project-source",
+      "/source_cf22b0572adb2d2acf4061b4",
+      "保存逐图审查",
+      "Save image review",
+      "Enregistrer la vérification des images",
+      "Bildprüfung speichern",
+      "Salva la revisione delle immagini",
+      "Guardar la revisión de las imágenes"
+    ],
+    [
+      "domain:project-source",
+      "/source_9414da2e7b0c53f78fff35d5",
+      "确认创建修订版",
+      "Create revised Build",
+      "Créer une version révisée",
+      "Überarbeitete Version erstellen",
+      "Crea una versione rivista",
+      "Crear una versión revisada"
+    ],
+    [
+      "domain:project-source",
+      "/source_e93bf5ca80bfb562e6c0c83c",
+      "撤销本次替换",
+      "Undo this replacement",
+      "Annuler ce remplacement",
+      "Diesen Austausch rückgängig machen",
+      "Annulla questa sostituzione",
+      "Deshacer este reemplazo"
+    ],
+    [
+      "domain:project-source",
+      "/source_cd0ecbc89f28ce63194a3a06",
+      "确认执行",
+      "Confirm action",
+      "Confirmer l’action",
+      "Vorgang bestätigen",
+      "Conferma l’operazione",
+      "Confirmar la operación"
+    ],
+    [
+      "domain:project-source",
+      "/source_3c78d7c1e3fc0fed5b616550",
+      "StoryForge MCP 操作确认",
+      "StoryForge MCP approval",
+      "Approbation d’une opération MCP de StoryForge",
+      "StoryForge-MCP-Vorgang bestätigen",
+      "Approvazione di un’operazione MCP di StoryForge",
+      "Aprobación de una operación MCP de StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_76346871346635574c3fd908",
+      "将完整工作区快照保存到已绑定文件夹",
+      "Write a native full backup to the bound workspace folder",
+      "Enregistrer un instantané complet dans le dossier associé",
+      "Vollständigen Arbeitsbereich-Schnappschuss im verknüpften Ordner speichern",
+      "Salva un’istantanea completa dell’area di lavoro nella cartella associata",
+      "Guardar una instantánea completa en la carpeta vinculada"
+    ],
+    [
+      "domain:project-source",
+      "/source_2d6d1e46e62133a33edc99ac",
+      "选取此工作区的存储文件夹",
+      "Bind a directory selected in StoryForge to this workspace",
+      "Choisir le dossier de stockage de cet espace de travail",
+      "Speicherordner für diesen Arbeitsbereich auswählen",
+      "Scegli la cartella di archiviazione di questa area di lavoro",
+      "Elegir la carpeta de almacenamiento de este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_274ad2d4636e149cfb2779db",
+      "重新授权当前工作区的存储文件夹",
+      "Restore browser access to the bound workspace folder",
+      "Rétablir l’accès au dossier de cet espace de travail",
+      "Zugriff auf den Ordner des Arbeitsbereichs wiederherstellen",
+      "Ripristina l’accesso alla cartella dell’area di lavoro",
+      "Restablecer el acceso a la carpeta del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_76626c39bc0f15590fad6fee",
+      "解除此工作区的文件夹关联",
+      "Remove this workspace’s native directory binding",
+      "Dissocier le dossier de cet espace de travail",
+      "Ordnerverknüpfung für diesen Arbeitsbereich lösen",
+      "Scollega la cartella da questa area di lavoro",
+      "Desvincular la carpeta de este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_cab689806315f86c5526ecee",
+      "从选定目录恢复原工作区",
+      "Restore a workspace from an author-selected native folder",
+      "Restaurer l’espace de travail depuis le dossier sélectionné",
+      "Arbeitsbereich aus dem ausgewählten Ordner wiederherstellen",
+      "Ripristina l’area di lavoro dalla cartella selezionata",
+      "Restaurar el espacio de trabajo desde la carpeta seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_8fb35906448601e710c44993",
+      "披露此工作区的原生文件夹差异报告",
+      "Disclose the inspected native workspace difference plan",
+      "Partager le rapport des différences relevées dans le dossier",
+      "Geprüften Ordnervergleich für diesen Arbeitsbereich freigeben",
+      "Condividi il rapporto sulle differenze rilevate nella cartella",
+      "Compartir el informe de diferencias detectadas en la carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_194202efec374d1c1a3f8b58",
+      "将已核对的项目改动写入绑定文件夹",
+      "Write checked project changes into the bound directory",
+      "Écrire les modifications vérifiées dans le dossier associé",
+      "Geprüfte Projektänderungen im verknüpften Ordner speichern",
+      "Scrivi le modifiche verificate nella cartella associata",
+      "Escribir los cambios verificados en la carpeta vinculada"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9870b219ef9ecc3a6707098",
+      "保留文件历史并用项目内容解决已核对的冲突",
+      "Resolve inspected folder conflicts using the project version",
+      "Résoudre les conflits vérifiés avec la version du projet et conserver l’historique",
+      "Geprüfte Ordnerkonflikte mit dem Projektstand lösen und den Dateiverlauf erhalten",
+      "Risolvi i conflitti verificati con la versione del progetto e conserva la cronologia dei file",
+      "Resolver los conflictos verificados con la versión del proyecto y conservar el historial"
+    ],
+    [
+      "domain:project-source",
+      "/source_90573988a16d60d9dffaf8f7",
+      "披露工作区文件的原生改动候选",
+      "Disclose the exact native candidates from the bound folder",
+      "Partager les modifications proposées à partir du dossier associé",
+      "Änderungsvorschläge aus dem verknüpften Ordner freigeben",
+      "Condividi le proposte di modifica della cartella associata",
+      "Compartir los cambios propuestos a partir de la carpeta vinculada"
+    ],
+    [
+      "domain:project-source",
+      "/source_1d7933015eee07e7fb28b19d",
+      "采纳已核对的本地文件改动",
+      "Adopt verified edits from the bound folder into the project",
+      "Appliquer les modifications vérifiées du dossier au projet",
+      "Geprüfte Dateiänderungen aus dem Ordner ins Projekt übernehmen",
+      "Applica al progetto le modifiche verificate nella cartella",
+      "Aplicar al proyecto los cambios verificados de la carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8f6a76ab6650ab3c5cb5e81",
+      "确认删除目录中缺失的章节",
+      "Confirm deletion of the chapters missing from the bound folder",
+      "Confirmer la suppression des chapitres absents du dossier",
+      "Löschen der im Ordner fehlenden Kapitel bestätigen",
+      "Conferma l’eliminazione dei capitoli mancanti nella cartella",
+      "Confirmar la eliminación de los capítulos que faltan en la carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_609a605da1c8daf7a40a60cf",
+      "导入完整项目备份",
+      "Import a full StoryForge JSON backup",
+      "Importer une sauvegarde complète du projet",
+      "Vollständige Projektsicherung importieren",
+      "Importa un backup completo del progetto",
+      "Importar una copia de seguridad completa del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_30d9964690b39297efaad7f2",
+      "从文件夹导入项目备份",
+      "Import selected full JSON backups from a folder",
+      "Importer les sauvegardes sélectionnées dans un dossier",
+      "Ausgewählte Projektsicherungen aus einem Ordner importieren",
+      "Importa i backup selezionati da una cartella",
+      "Importar las copias de seguridad seleccionadas de una carpeta"
+    ],
+    [
+      "domain:project-source",
+      "/source_81dd686ef5a4aeff39e710f6",
+      "从工作区包恢复原工作区",
+      "Restore a native StoryForge workspace package",
+      "Restaurer l’espace de travail depuis son paquet",
+      "Arbeitsbereich aus seinem Paket wiederherstellen",
+      "Ripristina l’area di lavoro dal pacchetto",
+      "Restaurar el espacio de trabajo desde su paquete"
+    ],
+    [
+      "domain:project-source",
+      "/source_6bc402223db02ed3003bd495",
+      "将原文导入为独立长篇",
+      "Import a source manuscript as a new long novel",
+      "Importer le manuscrit comme nouveau roman long",
+      "Manuskript als eigenständigen Roman importieren",
+      "Importa il manoscritto come nuovo romanzo",
+      "Importar el manuscrito como una nueva novela larga"
+    ],
+    [
+      "domain:project-source",
+      "/source_b573dae805cb615ec67df195",
+      "导入可编辑的独立世界副本",
+      "Import a licensed world package as a new editable world",
+      "Importer une copie indépendante et modifiable du monde",
+      "Eigenständige, bearbeitbare Kopie der Welt importieren",
+      "Importa una copia indipendente e modificabile del mondo",
+      "Importar una copia independiente y editable del mundo"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa12b3bd7381b77f3fd7c81a",
+      "导出完整项目备份",
+      "Export the authorized workspace backup",
+      "Exporter une sauvegarde complète du projet",
+      "Vollständige Projektsicherung exportieren",
+      "Esporta un backup completo del progetto",
+      "Exportar una copia de seguridad completa del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_13fba5141e0c8fbd89d11306",
+      "导出工作区包",
+      "Export the native StoryForge workspace package",
+      "Exporter le paquet de l’espace de travail",
+      "Arbeitsbereichspaket exportieren",
+      "Esporta il pacchetto dell’area di lavoro",
+      "Exportar el paquete del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8105af84cec6c4ee7b64ff75",
+      "永久删除选定工作区或作品",
+      "Delete a workspace or a work with author confirmation",
+      "Supprimer définitivement l’espace de travail ou l’œuvre sélectionnés",
+      "Ausgewählten Arbeitsbereich oder ausgewähltes Werk endgültig löschen",
+      "Elimina definitivamente l’area di lavoro o l’opera selezionata",
+      "Eliminar de forma permanente el espacio de trabajo o la obra seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_5dce573eb912b7d7f61125ea",
+      "试玩验收",
+      "Playtest review",
+      "Validation du test de jeu",
+      "Spieltest prüfen",
+      "Verifica del playtest",
+      "Validación de la prueba de juego"
+    ],
+    [
+      "domain:project-source",
+      "/source_f439c1700bd848576966a4f2",
+      "会话",
+      "Session",
+      "Session",
+      "Sitzung",
+      "Sessione",
+      "Sesión"
+    ],
+    [
+      "domain:project-source",
+      "/source_949f627f264f46915d775549",
+      "次选择",
+      "choices",
+      "choix",
+      "Entscheidungen",
+      "scelte",
+      "decisiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_9a88e619d0648213af67c6d2",
+      "实测时长",
+      "Recorded playtime",
+      "Durée de jeu enregistrée",
+      "Erfasste Spielzeit",
+      "Tempo di gioco registrato",
+      "Tiempo de juego registrado"
+    ],
+    [
+      "domain:project-source",
+      "/source_c0a6680bddbf3738b68c8711",
+      "分钟",
+      "minutes",
+      "min",
+      "Min.",
+      "min",
+      "min"
+    ],
+    [
+      "domain:project-source",
+      "/source_fe529a3dbfd21ebde708d59e",
+      "个不同有效行动",
+      "distinct effective actions",
+      "actions distinctes et pertinentes",
+      "unterschiedliche wirksame Aktionen",
+      "azioni efficaci distinte",
+      "acciones efectivas distintas"
+    ],
+    [
+      "domain:project-source",
+      "/source_8101ba979a34dea3469a2de4",
+      "试玩者公开代号",
+      "Playtester alias",
+      "Pseudonyme public du testeur",
+      "Öffentlicher Name der Testperson",
+      "Alias pubblico del tester",
+      "Alias público del probador"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e39452cbc96069a0db270bd",
+      "我未参与该版本的制作，并亲自在此会话中完成试玩。",
+      "I completed this session myself as a playtester independent of production.",
+      "J’ai effectué moi-même cette session de test, sans avoir participé à la production de cette version.",
+      "Ich habe diese Sitzung selbst getestet und war nicht an der Produktion dieser Version beteiligt.",
+      "Ho completato personalmente questa sessione di prova e non ho partecipato alla produzione di questa versione.",
+      "He completado personalmente esta sesión de prueba y no he participado en la producción de esta versión."
+    ],
+    [
+      "domain:project-source",
+      "/source_132889b2d521bcb61b957e05",
+      "我是此版本的作者，并亲自在此会话中完成试玩。",
+      "I am the author and completed this playtest session myself.",
+      "Je suis l’auteur de cette version et j’ai effectué moi-même cette session de test.",
+      "Ich bin der Autor dieser Version und habe diese Sitzung selbst getestet.",
+      "Sono l’autore di questa versione e ho completato personalmente questa sessione di prova.",
+      "Soy el autor de esta versión y he completado personalmente esta sesión de prueba."
+    ],
+    [
+      "domain:project-source",
+      "/source_c0befefc093f7301b63374ea",
+      "复制已确认的语义内容、封存初始修订并发布到本机。",
+      "Copy confirmed source content, seal its initial revision and publish it locally.",
+      "Copier le contenu sémantique confirmé, sceller sa révision initiale et la publier sur cet appareil.",
+      "Freigegebene semantische Inhalte kopieren, ihre erste Revision versiegeln und auf diesem Gerät veröffentlichen.",
+      "Copiare il contenuto semantico confermato, sigillarne la revisione iniziale e pubblicarla su questo dispositivo.",
+      "Copia el contenido semántico confirmado, sella su revisión inicial y publícala en este dispositivo."
+    ],
+    [
+      "domain:project-source",
+      "/source_b2243270aee6d9cbeb0ade44",
+      "复制已确认的语义内容并封存初始修订。",
+      "Copy confirmed source content and seal its initial revision.",
+      "Copier le contenu sémantique confirmé et sceller sa révision initiale.",
+      "Freigegebene semantische Inhalte kopieren und ihre erste Revision versiegeln.",
+      "Copiare il contenuto semantico confermato e sigillarne la revisione iniziale.",
+      "Copia el contenido semántico confirmado y sella su revisión inicial."
+    ],
+    [
+      "domain:project-source",
+      "/source_279c29a8337c00e2f90a50d5",
+      "已保存的参考布局",
+      "Saved reference",
+      "Mise en page de référence enregistrée",
+      "Gespeichertes Referenzlayout",
+      "Impostazione di riferimento salvata",
+      "Trazado de referencia guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_2ce09f5c4301c8d429fa95fc",
+      "程序地图布局",
+      "Procedural layout",
+      "Tracé procédural de la carte",
+      "Prozedurales Kartenlayout",
+      "Tracciato procedurale della mappa",
+      "Trazado procedural del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_98b84fcd0b4191e8ebddc02d",
+      "候选校验",
+      "Candidate hash",
+      "Empreinte du candidat",
+      "Prüfsumme des Kandidaten",
+      "Impronta del candidato",
+      "Huella del candidato"
+    ],
+    [
+      "domain:project-source",
+      "/source_1af549dc79a507b54ad35123",
+      "这条本机底图记录格式无效。确认后清除当前地图与画风的损坏缓存。",
+      "This local basemap record has an invalid format. Approval clears the damaged entry for the selected map and style.",
+      "Cette entrée locale de fond de carte a un format incorrect. La confirmation efface l’entrée endommagée pour la carte et le style sélectionnés.",
+      "Dieser lokale Basiskarteneintrag hat ein ungültiges Format. Die Bestätigung löscht den beschädigten Cache-Eintrag für die gewählte Karte und den Stil.",
+      "Questa voce locale della mappa di base ha un formato non valido. La conferma cancella la voce danneggiata per la mappa e lo stile selezionati.",
+      "Esta entrada local del mapa base tiene un formato no válido. Al confirmar se borra la entrada dañada del mapa y el estilo seleccionados."
+    ],
+    [
+      "domain:project-source",
+      "/source_ab7aa2b8ea9b0a7a21de6dab",
+      "这张缓存的底图无法解码。确认后清除当前地图与画风的损坏缓存。",
+      "This cached artwork could not be decoded. Approval clears the damaged entry for the selected map and style.",
+      "Cette image en cache ne peut pas être décodée. La confirmation efface l’entrée endommagée pour la carte et le style sélectionnés.",
+      "Dieses zwischengespeicherte Bild lässt sich nicht dekodieren. Die Bestätigung löscht den beschädigten Cache-Eintrag für die gewählte Karte und den Stil.",
+      "Impossibile decodificare l’immagine in cache. La conferma cancella la voce danneggiata per la mappa e lo stile selezionati.",
+      "No se puede decodificar esta imagen en caché. Al confirmar se borra la entrada dañada del mapa y el estilo seleccionados."
+    ],
+    [
+      "domain:project-source",
+      "/source_3707bcb0f9a398b6d3b70941",
+      "应用会向所列图片连接发送一张由选定布局渲染的地形参考图，可能产生费用。结果等待作者核对。",
+      "The listed image provider receives a rendered terrain reference and may charge for one request. The result awaits author review.",
+      "Le fournisseur d’images indiqué reçoit une référence de terrain rendue à partir du tracé choisi et peut facturer une requête. Le résultat attend la vérification de l’auteur.",
+      "Der angegebene Bildanbieter erhält eine aus dem gewählten Layout gerenderte Geländereferenz und kann eine Anfrage berechnen. Das Ergebnis wartet auf die Prüfung durch den Autor.",
+      "Il fornitore di immagini indicato riceve un riferimento del terreno derivato dal tracciato scelto e può addebitare una richiesta. Il risultato attende la verifica dell’autore.",
+      "El proveedor de imágenes indicado recibe una referencia del terreno generada a partir del trazado elegido y puede cobrar una solicitud. El resultado queda pendiente de revisión por el autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_3cd2de1246ae1bd1dbf98735",
+      "旧版底图只在当前作者窗口查看。",
+      "The legacy artwork is shown in the current author window.",
+      "L’ancien fond de carte est visible dans la fenêtre actuelle de l’auteur.",
+      "Die frühere Kartenbasis ist im aktuellen Autorenfenster sichtbar.",
+      "La mappa di base precedente è visibile nella finestra corrente dell’autore.",
+      "El mapa base anterior se puede ver en la ventana actual del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_8e486ac14dc33d1c42f8a3fc",
+      "当前画风已有底图，确认后会替换它。",
+      "Approval replaces the cached artwork for this style.",
+      "La confirmation remplace le fond de carte en cache pour ce style.",
+      "Die Bestätigung ersetzt die gespeicherte Kartenbasis dieses Stils.",
+      "La conferma sostituisce la mappa di base in cache per questo stile.",
+      "Al confirmar se sustituye el mapa base en caché para este estilo."
+    ],
+    [
+      "domain:project-source",
+      "/source_818a122c3bb21f9dfd44492d",
+      "拟采纳的地图底图",
+      "Proposed atlas artwork",
+      "Fond de carte proposé",
+      "Vorgeschlagene Kartenbasis",
+      "Mappa di base proposta",
+      "Mapa base propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_705621f7c2128959c7277da6",
+      "确认后，已连接的客户端可以读取导出的正文和项目资料。",
+      "After approval, the connected client can read the manuscripts and project data in the export.",
+      "Après confirmation, le client connecté pourra lire les manuscrits et les données de projet compris dans l’exportation.",
+      "Nach der Bestätigung kann der verbundene Client die Manuskripte und Projektdaten im Export lesen.",
+      "Dopo la conferma, il client connesso potrà leggere i manoscritti e i dati di progetto inclusi nell’esportazione.",
+      "Tras confirmar, el cliente conectado podrá leer los manuscritos y los datos del proyecto incluidos en la exportación."
+    ],
+    [
+      "domain:project-source",
+      "/source_83077d306c488f2d823a2db6",
+      "粘贴 MCP 原文",
+      "Paste the MCP source text",
+      "Coller le texte source MCP",
+      "MCP-Quelltext einfügen",
+      "Incolla il testo sorgente MCP",
+      "Pegar el texto original de MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_1a886fa72d44397cb1b82398",
+      "预览粘贴内容",
+      "Preview pasted text",
+      "Prévisualiser le texte collé",
+      "Eingefügten Text anzeigen",
+      "Anteprima del testo incollato",
+      "Previsualizar el texto pegado"
+    ],
+    [
+      "domain:project-source",
+      "/source_86eb3e0ec9f3456e9572dda3",
+      "条记录",
+      "records",
+      "enregistrements",
+      "Datensätze",
+      "record",
+      "registros"
+    ],
+    [
+      "domain:project-source",
+      "/source_b4be79b4757a64968851ef91",
+      "导入会创建独立工作区副本。",
+      "The import creates a separate workspace copy.",
+      "L’importation crée une copie indépendante de l’espace de travail.",
+      "Beim Import wird eine eigenständige Kopie des Arbeitsbereichs erstellt.",
+      "L’importazione crea una copia indipendente dell’area di lavoro.",
+      "La importación crea una copia independiente del espacio de trabajo."
+    ],
+    [
+      "domain:project-source",
+      "/source_b1efdcbcf497edb4cd06823c",
+      "个文件",
+      "files",
+      "fichiers",
+      "Dateien",
+      "file",
+      "archivos"
+    ],
+    [
+      "domain:project-source",
+      "/source_fc3a93535516a97196eab64d",
+      "份绑定文档",
+      "bound documents",
+      "documents associés",
+      "verknüpfte Dokumente",
+      "documenti collegati",
+      "documentos vinculados"
+    ],
+    [
+      "domain:project-source",
+      "/source_123b32602aae713ef0de3432",
+      "工作区身份",
+      "Workspace identity",
+      "Identité de l’espace de travail",
+      "Identität des Arbeitsbereichs",
+      "Identità dell’area di lavoro",
+      "Identidad del espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8038df8da50523542eccf72c",
+      "续验上次导入的这个工作区。应用将核对原始文件及现有数据。",
+      "Verify the interrupted restore against the original file and the existing workspace.",
+      "Reprendre la vérification de la restauration interrompue de cet espace de travail à partir du fichier original et des données existantes.",
+      "Die unterbrochene Wiederherstellung dieses Arbeitsbereichs mit der Originaldatei und den vorhandenen Daten abgleichen.",
+      "Riprendere la verifica del ripristino interrotto di quest’area di lavoro usando il file originale e i dati esistenti.",
+      "Reanuda la verificación de la restauración interrumpida de este espacio de trabajo con el archivo original y los datos existentes."
+    ],
+    [
+      "domain:project-source",
+      "/source_068891773c723a1c2f1cb7db",
+      "此工作区已存在。可在工作区列表打开原作品。",
+      "This workspace already exists. Open it from the workspace list.",
+      "Cet espace de travail existe déjà. Ouvrez-le depuis la liste des espaces de travail.",
+      "Dieser Arbeitsbereich ist bereits vorhanden. Öffnen Sie ihn über die Liste der Arbeitsbereiche.",
+      "Quest’area di lavoro esiste già. Aprila dall’elenco delle aree di lavoro.",
+      "Este espacio de trabajo ya existe. Ábrelo desde la lista de espacios de trabajo."
+    ],
+    [
+      "domain:project-source",
+      "/source_590cbe028cdfce4937c6a8e3",
+      "保存原始分享包和来源回执。",
+      "Store the original package and its source receipt.",
+      "Conserver le paquet partagé original et son justificatif de provenance.",
+      "Das ursprüngliche Freigabepaket und seinen Herkunftsnachweis speichern.",
+      "Conservare il pacchetto condiviso originale e la relativa attestazione di provenienza.",
+      "Conserva el paquete compartido original y su comprobante de procedencia."
+    ],
+    [
+      "domain:project-source",
+      "/source_11735e3b0beefe4a96421403",
+      "导入后将创建独立的可编辑世界。",
+      "Import creates a separate editable world.",
+      "L’importation crée un monde indépendant et modifiable.",
+      "Beim Import wird eine eigenständige, bearbeitbare Welt erstellt.",
+      "L’importazione crea un mondo indipendente e modificabile.",
+      "La importación crea un mundo independiente y editable."
+    ],
+    [
+      "domain:project-source",
+      "/source_9ec1b3e9cb08886c32e00ce3",
+      "个地图要素",
+      "map features",
+      "éléments cartographiques",
+      "Kartenelemente",
+      "elementi cartografici",
+      "elementos del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_696abada7b2b35089c0cdd4c",
+      "布局校验",
+      "Layout hash",
+      "Empreinte du tracé",
+      "Layout-Prüfsumme",
+      "Impronta del tracciato",
+      "Huella del trazado"
+    ],
+    [
+      "domain:project-source",
+      "/source_ab8066cb0493a73b57dbb489",
+      "从选定文件读取的底图",
+      "Atlas artwork from the selected file",
+      "Fond de carte issu du fichier sélectionné",
+      "Kartenbasis aus der gewählten Datei",
+      "Mappa di base dal file selezionato",
+      "Mapa base del archivo seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_849ec7a1fc877eacde7fb71c",
+      "当前地形校验",
+      "Current terrain hash",
+      "Empreinte du terrain actuel",
+      "Prüfsumme des aktuellen Geländes",
+      "Impronta del terreno attuale",
+      "Huella del terreno actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_7aea233eedd34d069f45a675",
+      "旧版底图包可在地图页面临时查看。",
+      "The map page can display this legacy package temporarily.",
+      "Ce paquet d’une ancienne version peut être affiché temporairement sur la page de la carte.",
+      "Dieses Paket aus einer früheren Version kann vorübergehend auf der Kartenseite angezeigt werden.",
+      "Questo pacchetto di una versione precedente si può visualizzare temporaneamente nella pagina della mappa.",
+      "Este paquete de una versión anterior se puede ver temporalmente en la página del mapa."
+    ],
+    [
+      "domain:project-source",
+      "/source_cebbe9e4597cbc2f2ad9224f",
+      "本次确认所用漫画图片",
+      "Comic image selected for this approval",
+      "Image de bande dessinée sélectionnée pour cette confirmation",
+      "Für diese Bestätigung ausgewähltes Comicbild",
+      "Immagine del fumetto selezionata per questa conferma",
+      "Imagen del cómic seleccionada para esta confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_842b2c8ed63043707ab80e44",
+      "本次确认所用漫剧参考素材",
+      "Motion-drama reference selected for this approval",
+      "Référence de la bande dessinée animée sélectionnée pour cette confirmation",
+      "Für diese Bestätigung ausgewählte Motion-Drama-Referenz",
+      "Riferimento del fumetto animato selezionato per questa conferma",
+      "Referencia del cómic animado seleccionada para esta confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_111c49fb013fcff6e5d07109",
+      "个字符",
+      "characters",
+      "caractères",
+      "Zeichen",
+      "caratteri",
+      "caracteres"
+    ],
+    [
+      "domain:project-source",
+      "/source_49af219ec626618b29ce949f",
+      "核对提取的原作正文",
+      "Review the extracted original manuscript",
+      "Vérifier le manuscrit original extrait",
+      "Extrahiertes Originalmanuskript prüfen",
+      "Verifica il manoscritto originale estratto",
+      "Revisar el manuscrito original extraído"
+    ],
+    [
+      "domain:project-source",
+      "/source_a94b0a7aac4419b05d1ac42f",
+      "字词",
+      "words and characters",
+      "mots et caractères",
+      "Wörter und Zeichen",
+      "parole e caratteri",
+      "palabras y caracteres"
+    ],
+    [
+      "domain:project-source",
+      "/source_11669a0b8032f2662e82f1f0",
+      "核对提取的原著正文",
+      "Review the extracted manuscript text",
+      "Vérifier le texte extrait du manuscrit",
+      "Extrahierten Manuskripttext prüfen",
+      "Verifica il testo estratto dal manoscritto",
+      "Revisar el texto extraído del manuscrito"
+    ],
+    [
+      "domain:project-source",
+      "/source_876486fa9b2186708c4a15db",
+      "说话方式参考",
+      "Voice examples",
+      "Exemples de façon de parler",
+      "Beispiele für die Sprechweise",
+      "Esempi di parlato",
+      "Ejemplos de forma de hablar"
+    ],
+    [
+      "domain:project-source",
+      "/source_b4001805e0e9dd37ae4c726d",
+      "原卡作者说明与场景",
+      "Original notes and scenario",
+      "Notes de l’auteur de la fiche d’origine et scénario",
+      "Anmerkungen des Autors der Originalkarte und Szenario",
+      "Note dell’autore della scheda originale e scenario",
+      "Notas del autor de la ficha original y escenario"
+    ],
+    [
+      "domain:project-source",
+      "/source_f7904fafc410f2ad1a2588eb",
+      "未转换字段",
+      "Unmapped fields",
+      "Champs non convertis",
+      "Nicht übernommene Felder",
+      "Campi non convertiti",
+      "Campos sin convertir"
+    ],
+    [
+      "domain:project-source",
+      "/source_b058210d4f49c57ac0cc2461",
+      "本机版本",
+      "Local version",
+      "Version locale",
+      "Lokale Version",
+      "Versione locale",
+      "Versión local"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e5a797937dd34f85c1c693c",
+      "复用相同版本",
+      "Reuse the identical version",
+      "Réutiliser la version identique",
+      "Identische Version wiederverwenden",
+      "Riutilizza la versione identica",
+      "Reutilizar la versión idéntica"
+    ],
+    [
+      "domain:project-source",
+      "/source_573c52293ba7f1ea34d5885e",
+      "保留现有版本",
+      "Keep the existing version",
+      "Conserver la version existante",
+      "Vorhandene Version beibehalten",
+      "Mantieni la versione esistente",
+      "Conservar la versión existente"
+    ],
+    [
+      "domain:project-source",
+      "/source_2a9e73647d42e586f21ec3e8",
+      "该发行版本在当前作品中有冲突或已损坏。请选择另一份有效体验包。",
+      "The existing release with this version is conflicting or damaged. Choose a different valid package.",
+      "Cette version présente un conflit ou est endommagée dans l’œuvre actuelle. Choisissez un autre paquet d’expérience valide.",
+      "Diese Version steht im aktuellen Werk in Konflikt mit einer vorhandenen Version oder ist beschädigt. Wählen Sie ein anderes gültiges Erlebnispaket.",
+      "Questa versione è in conflitto o è danneggiata nell’opera corrente. Scegli un altro pacchetto di esperienza valido.",
+      "Esta versión entra en conflicto en la obra actual o está dañada. Elige otro paquete de experiencia válido."
+    ],
+    [
+      "domain:project-source",
+      "/source_faafd06e4e16464e19ba0b55",
+      "本次选取的媒资原图",
+      "Original image for this media slot",
+      "Image originale choisie pour cet emplacement",
+      "Originalbild für diesen Medienplatz",
+      "Immagine originale scelta per questo spazio multimediale",
+      "Imagen original elegida para este espacio de recursos"
+    ],
+    [
+      "domain:project-source",
+      "/source_4e4c848c2573f76ff71e8b10",
+      "选取的封面",
+      "Selected cover",
+      "Couverture sélectionnée",
+      "Gewähltes Cover",
+      "Copertina selezionata",
+      "Portada seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_99d1d43b58600e8da5bfe689",
+      "声明的能力",
+      "Declared capabilities",
+      "Fonctionnalités déclarées",
+      "Deklarierte Funktionen",
+      "Funzionalità dichiarate",
+      "Capacidades declaradas"
+    ],
+    [
+      "domain:project-source",
+      "/source_a854d44f5c7510b24a06471a",
+      "无",
+      "None",
+      "Aucune",
+      "Keine",
+      "Nessuna",
+      "Ninguna"
+    ],
+    [
+      "domain:project-source",
+      "/source_c85fb15db8548c5d7a05b989",
+      "安装包保存在本机。启用时需要作者确认。",
+      "Store the package locally. Activation requires author approval.",
+      "Le paquet d’installation est conservé sur cet appareil. Son activation requiert l’accord de l’auteur.",
+      "Das Installationspaket wird auf diesem Gerät gespeichert. Zur Aktivierung ist die Freigabe des Autors erforderlich.",
+      "Il pacchetto di installazione viene conservato su questo dispositivo. Per attivarlo serve l’approvazione dell’autore.",
+      "El paquete de instalación se guarda en este dispositivo. Para activarlo se necesita la aprobación del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_19165ca63ad32429f91303a3",
+      "字符",
+      "characters",
+      "caractères",
+      "Zeichen",
+      "caratteri",
+      "caracteres"
+    ],
+    [
+      "domain:project-source",
+      "/source_6e436861f8ebc92a9e69f8e0",
+      "块",
+      "chunks",
+      "segments",
+      "Abschnitte",
+      "segmenti",
+      "segmentos"
+    ],
+    [
+      "domain:project-source",
+      "/source_86495f820fa5da5ece4dcf5e",
+      "保存用于续跑的本机原文。模型分析需要另行确认。",
+      "Save the local source for resume. Model analysis requires a separate confirmation.",
+      "Conserver le texte original sur cet appareil pour reprendre le travail. L’analyse par un modèle requiert une confirmation séparée.",
+      "Den lokalen Originaltext zum Fortsetzen speichern. Die Modellanalyse erfordert eine separate Bestätigung.",
+      "Conservare il testo originale su questo dispositivo per riprendere il lavoro. L’analisi con un modello richiede una conferma separata.",
+      "Guarda el texto original en este dispositivo para reanudar el trabajo. El análisis con un modelo requiere una confirmación aparte."
+    ],
+    [
+      "domain:project-source",
+      "/source_6614da8bc1b44594a15fe52f",
+      "此原件仅作本机存档",
+      "This original is kept in the local archive",
+      "Cet original est conservé uniquement dans les archives locales.",
+      "Dieses Original bleibt nur im lokalen Archiv.",
+      "Questo originale è conservato solo nell’archivio locale.",
+      "El original se conserva solo en el archivo local."
+    ],
+    [
+      "domain:project-source",
+      "/source_0c9a4d8d5a4be29d1ce7338d",
+      "原件字节摘要一致。",
+      "The stored original digest matches.",
+      "L’empreinte du fichier original correspond.",
+      "Die Prüfsumme der Originaldatei stimmt überein.",
+      "L’impronta del file originale corrisponde.",
+      "La huella del archivo original coincide."
+    ],
+    [
+      "domain:project-source",
+      "/source_175174569a15bb2b36043a10",
+      "旧会话按已保存的分块及文本摘要核对。",
+      "This older import was verified against its frozen text and ranges.",
+      "Cette ancienne importation a été vérifiée à partir du texte et des plages enregistrées.",
+      "Dieser ältere Import wurde anhand des gespeicherten Textes und der unveränderlichen Textbereiche geprüft.",
+      "Questa importazione precedente è stata verificata confrontando il testo e gli intervalli salvati.",
+      "Esta importación anterior se verificó con el texto y los intervalos guardados."
+    ],
+    [
+      "domain:project-source",
+      "/source_69127c02e44b078502dcbc52",
+      "份冻结媒资",
+      "frozen media files",
+      "fichiers multimédias figés",
+      "unveränderliche Mediendateien",
+      "file multimediali congelati",
+      "archivos multimedia congelados"
+    ],
+    [
+      "domain:project-source",
+      "/source_58c71da84f410e74e02e630a",
+      "候选包校验",
+      "Community package hash",
+      "Empreinte du paquet communautaire",
+      "Prüfsumme des Community-Pakets",
+      "Impronta del pacchetto della community",
+      "Huella del paquete de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_9fbce7c7138ca73dfdcaf3b6",
+      "本次确认的替换原图",
+      "Original replacement selected for this approval",
+      "Image originale de remplacement choisie pour cette confirmation",
+      "Für diese Bestätigung ausgewähltes Original-Ersatzbild",
+      "Immagine originale sostitutiva scelta per questa conferma",
+      "Imagen original de reemplazo elegida para esta confirmación"
+    ],
+    [
+      "domain:project-source",
+      "/source_2620191c9f95246f8c71ade4",
+      "页",
+      "pages",
+      "pages",
+      "Seiten",
+      "pagine",
+      "páginas"
+    ],
+    [
+      "domain:project-source",
+      "/source_d54c67ebfbbaeef5dea73991",
+      "个工作表",
+      "worksheets",
+      "feuilles de calcul",
+      "Tabellenblätter",
+      "fogli di lavoro",
+      "hojas de cálculo"
+    ],
+    [
+      "domain:project-source",
+      "/source_a42994b9c24750c300d44e12",
+      "部分页面文字极少",
+      "Some pages have very little text.",
+      "Certaines pages contiennent très peu de texte.",
+      "Einige Seiten enthalten nur sehr wenig Text.",
+      "Alcune pagine contengono pochissimo testo.",
+      "Algunas páginas contienen muy poco texto."
+    ],
+    [
+      "domain:project-source",
+      "/source_4307c1c1f20f2e830c505ce7",
+      "查看开头的抽取结果",
+      "Preview the extracted opening",
+      "Prévisualiser le début du texte extrait",
+      "Anfang des extrahierten Textes anzeigen",
+      "Anteprima dell’inizio del testo estratto",
+      "Previsualizar el inicio del texto extraído"
+    ],
+    [
+      "domain:project-source",
+      "/source_00cc03440ac32ed2a3d9e704",
+      "打开选定的作品或世界",
+      "Open a selected library item in StoryForge",
+      "Ouvrir l’œuvre ou le monde sélectionné",
+      "Das ausgewählte Werk oder die ausgewählte Welt öffnen",
+      "Apri l’opera o il mondo selezionato",
+      "Abrir la obra o el mundo seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_8c99268731ab9feb76b42e79",
+      "启停本机记忆工作区（所有项目）",
+      "Enable or disable the local memory workspace",
+      "Activer ou désactiver l’espace de mémoire local pour tous les projets",
+      "Den lokalen Speicherarbeitsbereich für alle Projekte ein- oder ausschalten",
+      "Attiva o disattiva l’area di lavoro della memoria locale per tutti i progetti",
+      "Activar o desactivar el espacio de memoria local para todos los proyectos"
+    ],
+    [
+      "domain:project-source",
+      "/source_1ccc08c81498a92b836fb142",
+      "更改本机 StoryForge 外观",
+      "Update a StoryForge appearance preference",
+      "Modifier l’apparence de StoryForge sur cet appareil",
+      "Das Erscheinungsbild von StoryForge auf diesem Gerät ändern",
+      "Modifica l’aspetto di StoryForge su questo dispositivo",
+      "Cambiar el aspecto de StoryForge en este dispositivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_058b50d161822855504f757c",
+      "确认本机账号操作",
+      "Request an account action in StoryForge",
+      "Confirmer l’action relative au compte sur cet appareil",
+      "Die Kontoaktion auf diesem Gerät bestätigen",
+      "Conferma l’operazione relativa all’account su questo dispositivo",
+      "Confirmar la acción de cuenta en este dispositivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce93b07e22164e734d500e01",
+      "确认客户端更新操作",
+      "Request a StoryForge desktop update action",
+      "Confirmer l’action de mise à jour du client",
+      "Die Aktion zur Aktualisierung des Clients bestätigen",
+      "Conferma l’operazione di aggiornamento del client",
+      "Confirmar la acción de actualización del cliente"
+    ],
+    [
+      "domain:project-source",
+      "/source_39d9431104cdc564bac9cd5d",
+      "披露已保存的作品封面",
+      "Export the current Work’s exact saved cover",
+      "Partager la couverture enregistrée de l’œuvre",
+      "Das gespeicherte Cover des Werks freigeben",
+      "Condividi la copertina salvata dell’opera",
+      "Compartir la portada guardada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_f8aebb748aa71865fd5bdcbf",
+      "使用你选取的图片保存作品封面",
+      "Save a locally selected image as the Work cover",
+      "Enregistrer l’image sélectionnée comme couverture de l’œuvre",
+      "Das ausgewählte Bild als Cover des Werks speichern",
+      "Salva l’immagine selezionata come copertina dell’opera",
+      "Guardar la imagen seleccionada como portada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_dd1cac817a3204fabce789b8",
+      "备份并移除已保存的作品封面",
+      "Remove the inspected Work cover after native backup",
+      "Sauvegarder puis supprimer la couverture enregistrée de l’œuvre",
+      "Das gespeicherte Cover des Werks sichern und entfernen",
+      "Esegui il backup e rimuovi la copertina salvata dell’opera",
+      "Hacer una copia de seguridad y quitar la portada guardada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_f4feaaca82fd72719fc5a7ce",
+      "生成这部长篇的封面候选",
+      "Generate a long-novel cover image candidate",
+      "Générer une proposition de couverture pour ce roman",
+      "Einen Coverentwurf für diesen Roman erzeugen",
+      "Genera una proposta di copertina per questo romanzo",
+      "Generar una propuesta de portada para esta novela"
+    ],
+    [
+      "domain:project-source",
+      "/source_005caf5f2b701628939d7695",
+      "披露这份封面原件",
+      "Disclose one original AI cover item",
+      "Partager le fichier original de cette couverture",
+      "Die Originaldatei dieses Covers freigeben",
+      "Condividi il file originale di questa copertina",
+      "Compartir el archivo original de esta portada"
+    ],
+    [
+      "domain:project-source",
+      "/source_61174b247d1f15d507e1f42f",
+      "选中已返回的封面候选",
+      "Select a late saved AI cover image for review",
+      "Sélectionner la proposition de couverture reçue",
+      "Den erhaltenen Coverentwurf auswählen",
+      "Seleziona la proposta di copertina ricevuta",
+      "Seleccionar la propuesta de portada recibida"
+    ],
+    [
+      "domain:project-source",
+      "/source_9104f13912fefa12137ae449",
+      "将这张原图采用为作品封面",
+      "Adopt the reviewed native AI cover",
+      "Adopter cette image originale comme couverture de l’œuvre",
+      "Dieses Originalbild als Cover des Werks übernehmen",
+      "Usa questa immagine originale come copertina dell’opera",
+      "Adoptar esta imagen original como portada de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_cae86a0b9ac527ab6a472b76",
+      "恢复这次封面请求保存的图片",
+      "Recover the original AI cover response on this device",
+      "Récupérer l’image enregistrée pour cette demande de couverture",
+      "Das für diese Coveranfrage gespeicherte Bild wiederherstellen",
+      "Recupera l’immagine salvata per questa richiesta di copertina",
+      "Recuperar la imagen guardada para esta solicitud de portada"
+    ],
+    [
+      "domain:project-source",
+      "/source_383fa69ab0da6bd5801ea848",
+      "结束这次封面请求的等待",
+      "Stop waiting for the exact AI cover request",
+      "Cesser d’attendre la réponse à cette demande de couverture",
+      "Nicht länger auf die Antwort zu dieser Coveranfrage warten",
+      "Smetti di attendere la risposta a questa richiesta di copertina",
+      "Dejar de esperar la respuesta a esta solicitud de portada"
+    ],
+    [
+      "domain:project-source",
+      "/source_9bc7531458998b9386301f2e",
+      "扩写为长篇",
+      "Back up and expand the short novel into a longform Work",
+      "Développer l’œuvre en un roman long",
+      "Das Werk zu einem Langroman ausbauen",
+      "Espandi l’opera in un romanzo lungo",
+      "Ampliar la obra hasta convertirla en una novela larga"
+    ],
+    [
+      "domain:project-source",
+      "/source_f272c463da9eeb6c7f16c0c7",
+      "打开此原生任务或它的作品工作台",
+      "Open a native task or its product workbench",
+      "Ouvrir cette tâche native ou l’espace de travail de son œuvre",
+      "Diese native Aufgabe oder den Arbeitsbereich ihres Werks öffnen",
+      "Apri questa attività nativa o l’area di lavoro della sua opera",
+      "Abrir esta tarea nativa o el espacio de trabajo de su obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_7fc8650c2eaaee604d8ce495",
+      "水彩图标",
+      "Watercolor symbols",
+      "Symboles à l’aquarelle",
+      "Aquarellsymbole",
+      "Simboli ad acquerello",
+      "Símbolos de acuarela"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa773f31b0ce1848b0489eb6",
+      "墨线图标",
+      "Ink-line symbols",
+      "Symboles à l’encre",
+      "Tuschesymbole",
+      "Simboli a inchiostro",
+      "Símbolos trazados con tinta"
+    ],
+    [
+      "domain:project-source",
+      "/source_b8051b5651415185aef75a74",
+      "程序绘制",
+      "Procedural rendering",
+      "Rendu procédural",
+      "Prozedurales Rendering",
+      "Resa procedurale",
+      "Renderizado procedimental"
+    ],
+    [
+      "domain:project-source",
+      "/source_ceb73a3a0d7cccbbc2848d5f",
+      "已保存的增强底图",
+      "Saved artwork",
+      "Fond de carte enrichi enregistré",
+      "Gespeicherte erweiterte Basiskarte",
+      "Mappa di base migliorata salvata",
+      "Mapa base mejorado guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_bc95b4693b45f7d31234a75a",
+      "保留旧底图原有的地形指纹",
+      "Keep the old basemap’s original terrain fingerprint",
+      "Conserver l’empreinte d’origine du terrain du fond de carte",
+      "Den ursprünglichen Terrain-Fingerabdruck der alten Basiskarte beibehalten",
+      "Mantieni l’impronta originale del terreno della vecchia mappa di base",
+      "Conservar la huella original del terreno del mapa base anterior"
+    ],
+    [
+      "domain:project-source",
+      "/source_06917f9dcf1e11af7b9bb7ec",
+      "使用已保存的参考地形",
+      "Use the saved reference geometry",
+      "Utiliser le relief de référence enregistré",
+      "Das gespeicherte Referenzterrain verwenden",
+      "Usa il terreno di riferimento salvato",
+      "Usar el terreno de referencia guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_2f157ef227d85a336a82e216",
+      "使用地图自动视图的地形",
+      "Use the automatic atlas geometry",
+      "Utiliser le relief de la vue automatique de l’atlas",
+      "Das Terrain der automatischen Atlasansicht verwenden",
+      "Usa il terreno della vista automatica dell’atlante",
+      "Usar el terreno de la vista automática del atlas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f10da13791275ba9bac7c83f",
+      "旧底图包",
+      "Old basemap package",
+      "Ancien paquet de fond de carte",
+      "Altes Basiskartenpaket",
+      "Vecchio pacchetto della mappa di base",
+      "Paquete anterior del mapa base"
+    ],
+    [
+      "domain:project-source",
+      "/source_97326505402b139c9fce65dc",
+      "当前窗口的临时底图",
+      "Temporary artwork in this window",
+      "Fond de carte temporaire dans cette fenêtre",
+      "Temporäre Basiskarte in diesem Fenster",
+      "Mappa di base temporanea in questa finestra",
+      "Mapa base temporal en esta ventana"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c96c98727076c150d8ef956",
+      "目标底图",
+      "Selected artwork",
+      "Fond de carte sélectionné",
+      "Ausgewählte Basiskarte",
+      "Mappa di base selezionata",
+      "Mapa base seleccionado"
+    ],
+    [
+      "domain:project-source",
+      "/source_cc1791198d96975f65eaf083",
+      "程序原图",
+      "Procedural original",
+      "Original généré par procédure",
+      "Prozedural erzeugte Originalkarte",
+      "Mappa originale procedurale",
+      "Mapa original procedimental"
+    ],
+    [
+      "domain:project-source",
+      "/source_c5e9cfbf0797a42fe891e723",
+      "地图文字大小",
+      "Label size",
+      "Taille des libellés",
+      "Beschriftungsgröße",
+      "Dimensione delle etichette",
+      "Tamaño de las etiquetas"
+    ],
+    [
+      "domain:project-source",
+      "/source_af70a5930949b6663f24d41c",
+      "显示",
+      "Shown",
+      "Affiché",
+      "Sichtbar",
+      "Visibile",
+      "Visible"
+    ],
+    [
+      "domain:project-source",
+      "/source_a5dc22b98310cb22d9764d24",
+      "隐藏",
+      "Hidden",
+      "Masqué",
+      "Ausgeblendet",
+      "Nascosto",
+      "Oculto"
+    ],
+    [
+      "domain:project-source",
+      "/source_2d1bad3679731aa7585e165e",
+      "内容警告",
+      "Content warnings",
+      "Avertissements de contenu",
+      "Inhaltswarnungen",
+      "Avvertenze sui contenuti",
+      "Advertencias de contenido"
+    ],
+    [
+      "domain:project-source",
+      "/source_85b5d694f578f4eb5603caae",
+      "发布版本校验",
+      "Release hash",
+      "Empreinte de la version publiée",
+      "Hash der veröffentlichten Version",
+      "Hash della versione pubblicata",
+      "Hash de la versión publicada"
+    ],
+    [
+      "domain:project-source",
+      "/source_e49e1a51f1d3972d06cd5d8c",
+      "披露地点",
+      "Disclose location",
+      "Communiquer le lieu",
+      "Ort offenlegen",
+      "Mostra il luogo",
+      "Compartir la ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_dd7e79fc28319f6ee4bb10dc",
+      "新增地点",
+      "Add location",
+      "Ajouter un lieu",
+      "Ort hinzufügen",
+      "Aggiungi un luogo",
+      "Añadir ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_6bf8a8f71991059686bbbde2",
+      "编辑地点",
+      "Edit location",
+      "Modifier le lieu",
+      "Ort bearbeiten",
+      "Modifica il luogo",
+      "Editar ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_b3e73e3f3a93b0b16ba253ac",
+      "移动地点",
+      "Move location",
+      "Déplacer le lieu",
+      "Ort verschieben",
+      "Sposta il luogo",
+      "Mover ubicación"
+    ],
+    [
+      "domain:project-source",
+      "/source_0c24f3e3caa13662a4609a72",
+      "删除地点子树",
+      "Remove location subtree",
+      "Supprimer le lieu et ses sous-lieux",
+      "Ort und untergeordnete Orte löschen",
+      "Elimina il luogo e i suoi sottoluoghi",
+      "Eliminar la ubicación y sus ubicaciones subordinadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f1ac2686f63b56967c6745ba",
+      "目标上级",
+      "Destination parent",
+      "Parent de destination",
+      "Übergeordnetes Ziel",
+      "Elemento padre di destinazione",
+      "Elemento superior de destino"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c5f99fd6a90ed3cb26356fe",
+      "根层级",
+      "Root",
+      "Racine",
+      "Wurzelebene",
+      "Livello radice",
+      "Nivel raíz"
+    ],
+    [
+      "domain:project-source",
+      "/source_c068e6379e80ac209ff907a0",
+      "拟保存字段",
+      "Proposed fields",
+      "Champs proposés",
+      "Vorgeschlagene Felder",
+      "Campi proposti",
+      "Campos propuestos"
+    ],
+    [
+      "domain:project-source",
+      "/source_3806a1930c73e387b48741bf",
+      "以下地点将被删除。",
+      "These locations will be removed.",
+      "Les lieux suivants seront supprimés.",
+      "Die folgenden Orte werden gelöscht.",
+      "I luoghi seguenti verranno eliminati.",
+      "Se eliminarán las siguientes ubicaciones."
+    ],
+    [
+      "domain:project-source",
+      "/source_1cb86081282d5aee75dc46d2",
+      "原生生命周期会清理地点引用。",
+      "The native lifecycle clears these location links.",
+      "La gestion des données de StoryForge supprimera ces références aux lieux.",
+      "StoryForge entfernt diese Ortsverweise bei der Datenbereinigung.",
+      "La gestione dei dati di StoryForge rimuoverà questi riferimenti ai luoghi.",
+      "La gestión de datos de StoryForge eliminará estas referencias a ubicaciones."
+    ],
+    [
+      "domain:project-source",
+      "/source_84699abc77b018d4b8203e3e",
+      "披露地理原件",
+      "Disclose geography",
+      "Communiquer les données géographiques d’origine",
+      "Ursprüngliche Geografiedaten offenlegen",
+      "Mostra i dati geografici originali",
+      "Compartir los datos geográficos originales"
+    ],
+    [
+      "domain:project-source",
+      "/source_dd66f22a537ae38b608b356d",
+      "保存地理总述",
+      "Save geography overview",
+      "Enregistrer la synthèse géographique",
+      "Geografieübersicht speichern",
+      "Salva il riepilogo geografico",
+      "Guardar el resumen geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_81d5e824a649792b3e628063",
+      "新增地理节点",
+      "Add geography node",
+      "Ajouter un nœud géographique",
+      "Geografieknoten hinzufügen",
+      "Aggiungi un nodo geografico",
+      "Añadir un nodo geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_8668cd10bfac54d2ed68916f",
+      "编辑地理节点",
+      "Edit geography node",
+      "Modifier le nœud géographique",
+      "Geografieknoten bearbeiten",
+      "Modifica il nodo geografico",
+      "Editar el nodo geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_eed10d36b9729d25ca58be6b",
+      "移动地理节点",
+      "Move geography node",
+      "Déplacer le nœud géographique",
+      "Geografieknoten verschieben",
+      "Sposta il nodo geografico",
+      "Mover el nodo geográfico"
+    ],
+    [
+      "domain:project-source",
+      "/source_0dde91502e3428cfbd098cf5",
+      "删除地理子树",
+      "Remove geography subtree",
+      "Supprimer la branche géographique",
+      "Geografischen Teilbaum löschen",
+      "Elimina il ramo geografico",
+      "Eliminar la rama geográfica"
+    ],
+    [
+      "domain:project-source",
+      "/source_cf9f39314dcda7ca77889d07",
+      "地理总述字符数",
+      "Overview characters",
+      "Caractères de la synthèse",
+      "Zeichen in der Übersicht",
+      "Caratteri del riepilogo",
+      "Caracteres del resumen"
+    ],
+    [
+      "domain:project-source",
+      "/source_1c22966a68247e09100290ef",
+      "地点树原件字符数",
+      "Tree JSON characters",
+      "Caractères du JSON d’origine de l’arborescence",
+      "Zeichen im ursprünglichen JSON des Ortsbaums",
+      "Caratteri del JSON originale dell’albero dei luoghi",
+      "Caracteres del JSON original del árbol de ubicaciones"
+    ],
+    [
+      "domain:project-source",
+      "/source_af22ce9db2433d8e6cfd026a",
+      "当前保存内容",
+      "Saved content",
+      "Contenu actuellement enregistré",
+      "Aktuell gespeicherter Inhalt",
+      "Contenuto attualmente salvato",
+      "Contenido guardado actualmente"
+    ],
+    [
+      "domain:project-source",
+      "/source_036f357c0f7cd3c3ea42def4",
+      "确认保存内容",
+      "Content to save",
+      "Contenu à enregistrer",
+      "Zu speichernder Inhalt",
+      "Contenuto da salvare",
+      "Contenido que se guardará"
+    ],
+    [
+      "domain:project-source",
+      "/source_41a42077e3ca4fce2e5e1026",
+      "删除的地理节点",
+      "Geography nodes to remove",
+      "Nœuds géographiques à supprimer",
+      "Zu löschende Geografieknoten",
+      "Nodi geografici da eliminare",
+      "Nodos geográficos que se eliminarán"
     ]
   ]
 }

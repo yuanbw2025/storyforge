@@ -1,6 +1,8 @@
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TextAdventurePlaytestAssessmentFields } from '../../product/TextAdventurePlaytestAssessmentFields'
-import { ATLAS_STYLES, ATLAS_SYMBOL_STYLES, ATLAS_DISPLAY_MODES } from './labels'
+import { atlasDisplayModeLabels, atlasStyleLabels, atlasSymbolLabels } from '../../../i18n/atlas-copy'
+import { useTranslation } from '../../../i18n'
+import { projectCopyTranslator } from '../../../i18n/project-copy'
 import { AtlasConsent, WorldPackageConsent } from './World'
 import { ApprovalMediaPreview } from './Media'
 import {
@@ -17,70 +19,67 @@ export function EvidenceSection({
   pastedSource, reading, app, setError, setPastedSource, setReading, filePicker, choosingReferenceSource,
   setReferenceRightsConfirmed, attachingSource, archivingDocument, appending,
 }: ApprovalView['evidence']) {
+  const { lang } = useTranslation()
+  const t = projectCopyTranslator(lang)
   return <>
     <ProductPerformanceApproval review={approval.productPerformance} zh={zh} />
     <ProductMediaApproval review={approval.productMedia} zh={zh} />
     <OpenWorldExperienceFeedbackApproval review={approval.openWorldExperienceFeedback} draft={openWorldFeedbackDraft}
       onChange={setOpenWorldFeedbackDraft} zh={zh} />
     {productPlaytest && <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
-      <legend>{zh ? '试玩验收' : 'Playtest review'} · Build #{productPlaytest.buildNumber}</legend>
-      <p>{zh ? '会话' : 'Session'} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}
-        {' · '}{productPlaytest.route.choiceCount} {zh ? '次选择' : 'choices'}</p>
+      <legend>{t.text("/source_5dce573eb912b7d7f61125ea")} · Build #{productPlaytest.buildNumber}</legend>
+      <p>{t.text("/source_f439c1700bd848576966a4f2")} #{productPlaytest.route.sessionId} · {productPlaytest.route.endingKey}
+        {' · '}{productPlaytest.route.choiceCount} {t.text("/source_949f627f264f46915d775549")}</p>
       {productPlaytest.review.kind === 'adventure-human' && <>
-        <p>{zh ? '实测时长' : 'Recorded playtime'} · {Math.round(productPlaytest.route.elapsedMs / 60_000)} {zh ? '分钟' : 'minutes'}
-          {' · '}{productPlaytest.route.meaningfulActionCount} {zh ? '个不同有效行动' : 'distinct effective actions'}</p>
+        <p>{t.text("/source_9a88e619d0648213af67c6d2")} · {Math.round(productPlaytest.route.elapsedMs / 60_000)} {t.text("/source_c0a6680bddbf3738b68c8711")}
+          {' · '}{productPlaytest.route.meaningfulActionCount} {t.text("/source_fe529a3dbfd21ebde708d59e")}</p>
         <label className="grid gap-1">
-          <span>{zh ? '试玩者公开代号' : 'Playtester alias'}</span>
+          <span>{t.text("/source_8101ba979a34dea3469a2de4")}</span>
           <input value={playtestParticipant} onChange={event => setPlaytestParticipant(event.currentTarget.value)}
             maxLength={200} className="rounded border border-border bg-bg-base p-2" />
         </label>
-        <TextAdventurePlaytestAssessmentFields draft={playtestDraft} onChange={setPlaytestDraft} zh={zh} />
+        <TextAdventurePlaytestAssessmentFields draft={playtestDraft} onChange={setPlaytestDraft} />
       </>}
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={playtestConfirmed} onChange={event => setPlaytestConfirmed(event.currentTarget.checked)} />
         {productPlaytest.review.kind === 'adventure-human' && productPlaytest.review.participantRole === 'independent-player'
-          ? (zh ? '我未参与该版本的制作，并亲自在此会话中完成试玩。' : 'I completed this session myself as a playtester independent of production.')
-          : (zh ? '我是此版本的作者，并亲自在此会话中完成试玩。' : 'I am the author and completed this playtest session myself.')}
+          ? (t.text("/source_8e39452cbc96069a0db270bd"))
+          : (t.text("/source_132889b2d521bcb61b957e05"))}
       </label>
     </fieldset>}
     <TtrpgProductionOriginalReview review={approval.ttrpgProductionOriginal} zh={zh} />
     <TtrpgProductionRevisionReview review={approval.ttrpgProductionRevision} zh={zh} />
     {approval.derivation && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? '新世界' : 'New world'} · {approval.derivation.worldName}</p>
+      <p>{t.text("/source_f98a0d9ceb51322b025fb376")} · {approval.derivation.worldName}</p>
       <p>{approval.derivation.publish
-        ? (zh ? '复制已确认的语义内容、封存初始修订并发布到本机。' : 'Copy confirmed source content, seal its initial revision and publish it locally.')
-        : (zh ? '复制已确认的语义内容并封存初始修订。' : 'Copy confirmed source content and seal its initial revision.')}</p>
+        ? (t.text("/source_c0befefc093f7301b63374ea"))
+        : (t.text("/source_b2243270aee6d9cbeb0ade44"))}</p>
       <p className="break-all"><code>{approval.derivation.sourcePreviewHash}</code></p>
     </div>}
-    {approval.sharing && <WorldPackageConsent declaration={approval.sharing} zh={zh} />}
-    {approval.atlas && <AtlasConsent atlas={approval.atlas} zh={zh} />}
+    {approval.sharing && <WorldPackageConsent declaration={approval.sharing} />}
+    {approval.atlas && <AtlasConsent atlas={approval.atlas} />}
     {approval.atlasPaint && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? ATLAS_STYLES[approval.atlasPaint.style] : approval.atlasPaint.style} · {zh ? ATLAS_SYMBOL_STYLES[approval.atlasPaint.symbols] : approval.atlasPaint.symbols}
-        {' · '}{approval.atlasPaint.geometry === 'saved-reference' ? (zh ? '已保存的参考布局' : 'Saved reference') : (zh ? '程序地图布局' : 'Procedural layout')}</p>
-      {approval.atlasPaint.modeChange && <p>{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.from][zh ? 'zh' : 'en']}
-        {' → '}{ATLAS_DISPLAY_MODES[approval.atlasPaint.modeChange.to][zh ? 'zh' : 'en']}</p>}
-      {approval.atlasPaint.candidateHash && <p className="break-all">{zh ? '候选校验' : 'Candidate hash'} <code>{approval.atlasPaint.candidateHash}</code></p>}
+      <p>{atlasStyleLabels(lang)[approval.atlasPaint.style]} · {atlasSymbolLabels(lang)[approval.atlasPaint.symbols]}
+        {' · '}{approval.atlasPaint.geometry === 'saved-reference' ? (t.text("/source_279c29a8337c00e2f90a50d5")) : (t.text("/source_2ce09f5c4301c8d429fa95fc"))}</p>
+      {approval.atlasPaint.modeChange && <p>{atlasDisplayModeLabels(lang)[approval.atlasPaint.modeChange.from]}
+        {' → '}{atlasDisplayModeLabels(lang)[approval.atlasPaint.modeChange.to]}</p>}
+      {approval.atlasPaint.candidateHash && <p className="break-all">{t.text("/source_98b84fcd0b4191e8ebddc02d")} <code>{approval.atlasPaint.candidateHash}</code></p>}
       {approval.atlasPaint.cacheDamage && <p>{approval.atlasPaint.cacheDamage === 'invalid-entry'
-        ? (zh ? '这条本机底图记录格式无效。确认后清除当前地图与画风的损坏缓存。'
-          : 'This local basemap record has an invalid format. Approval clears the damaged entry for the selected map and style.')
-        : (zh ? '这张缓存的底图无法解码。确认后清除当前地图与画风的损坏缓存。'
-          : 'This cached artwork could not be decoded. Approval clears the damaged entry for the selected map and style.')}</p>}
-      {approval.name === 'storyforge_world_map_paint_generate' && <p>{zh
-        ? '应用会向所列图片连接发送一张由选定布局渲染的地形参考图，可能产生费用。结果等待作者核对。'
-        : 'The listed image provider receives a rendered terrain reference and may charge for one request. The result awaits author review.'}</p>}
+        ? (t.text("/source_1af549dc79a507b54ad35123"))
+        : (t.text("/source_ab7aa2b8ea9b0a7a21de6dab"))}</p>}
+      {approval.name === 'storyforge_world_map_paint_generate' && <p>{t.text("/source_3707bcb0f9a398b6d3b70941")}</p>}
       {approval.name === 'storyforge_world_map_paint_adopt' && (approval.atlasPaint.temporary
-        ? <p>{zh ? '旧版底图只在当前作者窗口查看。' : 'The legacy artwork is shown in the current author window.'}</p>
-        : approval.atlasPaint.oldArtHash && <p>{zh ? '当前画风已有底图，确认后会替换它。' : 'Approval replaces the cached artwork for this style.'}</p>)}
+        ? <p>{t.text("/source_3cd2de1246ae1bd1dbf98735")}</p>
+        : approval.atlasPaint.oldArtHash && <p>{t.text("/source_8e486ac14dc33d1c42f8a3fc")}</p>)}
       {approval.atlasPaint.image && <img className="max-h-48 w-full object-contain"
-        alt={zh ? '拟采纳的地图底图' : 'Proposed atlas artwork'} src={approval.atlasPaint.image} />}
+        alt={t.text("/source_818a122c3bb21f9dfd44492d")} src={approval.atlasPaint.image} />}
     </div>}
     {(approval.name === 'storyforge_project_export_backup' || approval.name === 'storyforge_project_export_workspace_package') && <p className="mt-2 text-sm text-text-secondary">
-      {zh ? '确认后，已连接的客户端可以读取导出的正文和项目资料。'
-        : 'After approval, the connected client can read the manuscripts and project data in the export.'}
+      {t.text("/source_705621f7c2128959c7277da6")}
     </p>}
     {approval.pastedImport && <div className="mt-3 space-y-2 text-sm">
       <label className="block">
-        {zh ? '粘贴 MCP 原文' : 'Paste the MCP source text'}
+        {t.text("/source_83077d306c488f2d823a2db6")}
         <textarea className="mt-2 block w-full rounded border border-border bg-bg-base p-2" rows={6}
           value={pastedSource} disabled={reading} onChange={event => {
             app.clearPastedImport(approval.operationId)
@@ -94,7 +93,7 @@ export function EvidenceSection({
         void app.selectPastedImport(approval.operationId, pastedSource)
           .catch(reason => setError(reason instanceof Error ? reason.message : String(reason)))
           .finally(() => setReading(false))
-      }}>{zh ? '预览粘贴内容' : 'Preview pasted text'}</button>
+      }}>{t.text("/source_1a886fa72d44397cb1b82398")}</button>
     </div>}
     {filePicker && <label className="mt-3 block text-sm">
       {filePicker[zh ? 'zh' : 'en'][0]}
@@ -118,45 +117,44 @@ export function EvidenceSection({
       <p><strong>{approval.file.fileName}</strong></p>
       {'projectName' in approval.file.preview && approval.file.preview.projectName && <p>{approval.file.preview.projectName}</p>}
       {approval.file.kind === 'backup' ? <>
-        <p>{approval.file.preview.recordCount.toLocaleString()} {zh ? '条记录' : 'records'}</p>
-        <p>{zh ? '导入会创建独立工作区副本。' : 'The import creates a separate workspace copy.'}</p>
+        <p>{approval.file.preview.recordCount.toLocaleString()} {t.text("/source_86eb3e0ec9f3456e9572dda3")}</p>
+        <p>{t.text("/source_b4be79b4757a64968851ef91")}</p>
         {approval.file.preview.warnings.map((warning, index) => <p key={index}>{warning}</p>)}
       </> : approval.file.kind === 'workspace-package' ? <>
-        <p>{approval.file.preview.fileCount.toLocaleString()} {zh ? '个文件' : 'files'} · {approval.file.preview.recordCount.toLocaleString()} {zh ? '份绑定文档' : 'bound documents'}</p>
-        <p className="break-all">{zh ? '工作区身份' : 'Workspace identity'} · <code>{approval.file.preview.workspaceUid}</code></p>
+        <p>{approval.file.preview.fileCount.toLocaleString()} {t.text("/source_b1efdcbcf497edb4cd06823c")} · {approval.file.preview.recordCount.toLocaleString()} {t.text("/source_fc3a93535516a97196eab64d")}</p>
+        <p className="break-all">{t.text("/source_123b32602aae713ef0de3432")} · <code>{approval.file.preview.workspaceUid}</code></p>
         {approval.file.preview.resuming
-          ? <p>{zh ? '续验上次导入的这个工作区。应用将核对原始文件及现有数据。'
-            : 'Verify the interrupted restore against the original file and the existing workspace.'}</p>
-          : approval.file.preview.alreadyExists && <p role="alert">{zh ? '此工作区已存在。可在工作区列表打开原作品。' : 'This workspace already exists. Open it from the workspace list.'}</p>}
+          ? <p>{t.text("/source_8038df8da50523542eccf72c")}</p>
+          : approval.file.preview.alreadyExists && <p role="alert">{t.text("/source_068891773c723a1c2f1cb7db")}</p>}
       </> : approval.file.kind === 'world-package' ? <>
         <p>{attachingSource
-          ? (zh ? '保存原始分享包和来源回执。' : 'Store the original package and its source receipt.')
-          : (zh ? '导入后将创建独立的可编辑世界。' : 'Import creates a separate editable world.')}</p>
-        <WorldPackageConsent declaration={approval.file.preview.declaration} zh={zh} />
+          ? (t.text("/source_590cbe028cdfce4937c6a8e3"))
+          : (t.text("/source_11735e3b0beefe4a96421403"))}</p>
+        <WorldPackageConsent declaration={approval.file.preview.declaration} />
       </> : approval.file.kind === 'atlas-reference' ? <>
-        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.features} {zh ? '个地图要素' : 'map features'}</p>
-        <p className="break-all">{zh ? '布局校验' : 'Layout hash'} <code>{approval.file.preview.referenceHash}</code></p>
+        <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.features} {t.text("/source_9ec1b3e9cb08886c32e00ce3")}</p>
+        <p className="break-all">{t.text("/source_696abada7b2b35089c0cdd4c")} <code>{approval.file.preview.referenceHash}</code></p>
       </> : approval.file.kind === 'atlas-paint' ? <>
         <img className="max-h-48 w-full object-contain"
-          alt={zh ? '从选定文件读取的底图' : 'Atlas artwork from the selected file'} src={approval.file.image} />
-        <p className="break-all">{zh ? '当前地形校验' : 'Current terrain hash'} <code>{approval.file.preview.terrainHash}</code></p>
-        {approval.file.preview.packageVersion === 1 && <p>{zh ? '旧版底图包可在地图页面临时查看。' : 'The map page can display this legacy package temporarily.'}</p>}
+          alt={t.text("/source_ab8066cb0493a73b57dbb489")} src={approval.file.image} />
+        <p className="break-all">{t.text("/source_849ec7a1fc877eacde7fb71c")} <code>{approval.file.preview.terrainHash}</code></p>
+        {approval.file.preview.packageVersion === 1 && <p>{t.text("/source_7aea233eedd34d069f45a675")}</p>}
       </> : approval.file.kind === 'comic-media' ? <>
-        <ApprovalMediaPreview media={approval.file.image} label={zh ? '本次确认所用漫画图片' : 'Comic image selected for this approval'} />
+        <ApprovalMediaPreview media={approval.file.image} label={t.text("/source_cebbe9e4597cbc2f2ad9224f")} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'motion-media' ? <>
-        <ApprovalMediaPreview media={approval.file.media} label={zh ? '本次确认所用漫剧参考素材' : 'Motion-drama reference selected for this approval'} />
+        <ApprovalMediaPreview media={approval.file.media} label={t.text("/source_842b2c8ed63043707ab80e44")} />
         <p>{approval.file.preview.width != null && `${approval.file.preview.width} × ${approval.file.preview.height} · `}{approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adaptation-original' ? <>
-        <p>{approval.file.preview.characters.toLocaleString()} {zh ? '个字符' : 'characters'}</p>
+        <p>{approval.file.preview.characters.toLocaleString()} {t.text("/source_111c49fb013fcff6e5d07109")}</p>
         <details>
-          <summary>{zh ? '核对提取的原作正文' : 'Review the extracted original manuscript'}</summary>
+          <summary>{t.text("/source_49af219ec626618b29ce949f")}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.preview.extractedText}</pre>
         </details>
       </> : approval.file.kind === 'motion-novel' ? <>
-        <p>{approval.file.preview.words.toLocaleString()} {zh ? '字词' : 'words and characters'}</p>
+        <p>{approval.file.preview.words.toLocaleString()} {t.text("/source_a94b0a7aac4419b05d1ac42f")}</p>
         <details>
-          <summary>{zh ? '核对提取的原著正文' : 'Review the extracted manuscript text'}</summary>
+          <summary>{t.text("/source_11669a0b8032f2662e82f1f0")}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.preview.extractedText}</pre>
         </details>
       </> : approval.file.kind === 'avg-author-media' ? <>
@@ -165,64 +163,63 @@ export function EvidenceSection({
         <p className="font-medium">{approval.file.card.name}</p>
         <p>{[approval.file.card.origin.creator, approval.file.card.origin.characterVersion].filter(Boolean).join(' · ')}</p>
         <dl className="max-h-56 space-y-1 overflow-auto whitespace-pre-wrap">
-          <dt className="font-medium">{zh ? '经历与目标' : 'Background and goals'}</dt><dd>{approval.file.card.background}</dd>
-          <dt className="font-medium">{zh ? '性格与顾虑' : 'Personality and concerns'}</dt><dd>{approval.file.card.personality}</dd>
-          <dt className="font-medium">{zh ? '说话方式参考' : 'Voice examples'}</dt><dd>{approval.file.card.voice}</dd>
+          <dt className="font-medium">{t.text("/source_1c109b764517d581ff560052")}</dt><dd>{approval.file.card.background}</dd>
+          <dt className="font-medium">{t.text("/source_164febf0ce847b838174d15b")}</dt><dd>{approval.file.card.personality}</dd>
+          <dt className="font-medium">{t.text("/source_876486fa9b2186708c4a15db")}</dt><dd>{approval.file.card.voice}</dd>
         </dl>
         {(approval.file.card.origin.creatorNotes || approval.file.card.scenario) && <details>
-          <summary>{zh ? '原卡作者说明与场景' : 'Original notes and scenario'}</summary>
+          <summary>{t.text("/source_b4001805e0e9dd37ae4c726d")}</summary>
           <p className="whitespace-pre-wrap">{approval.file.card.origin.creatorNotes}</p><p className="whitespace-pre-wrap">{approval.file.card.scenario}</p>
         </details>}
-        {!!approval.file.card.origin.unsupportedFields.length && <p>{zh ? '未转换字段' : 'Unmapped fields'} · {approval.file.card.origin.unsupportedFields.join(' · ')}</p>}
+        {!!approval.file.card.origin.unsupportedFields.length && <p>{t.text("/source_f7904fafc410f2ad1a2588eb")} · {approval.file.card.origin.unsupportedFields.join(' · ')}</p>}
       </> : approval.file.kind === 'chat-experience' ? <div className="max-h-72 space-y-1 overflow-auto">
         <p className="font-medium">{approval.file.review.title} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {approval.file.preview.releaseVersion}</p>
         <p className="whitespace-pre-wrap">{approval.file.review.description}</p>
         <ChatExperienceSummary summary={approval.file.review.summary} zh={zh} />
         {approval.file.review.existing.map(version => <p key={version.releaseId}>
-          {zh ? '本机版本' : 'Local version'} {version.localVersion} · {version.error || (version.sameContent
-            ? (zh ? '复用相同版本' : 'Reuse the identical version') : (zh ? '保留现有版本' : 'Keep the existing version'))}</p>)}
-        {approval.file.preview.blocked && <p role="alert">{zh ? '该发行版本在当前作品中有冲突或已损坏。请选择另一份有效体验包。'
-          : 'The existing release with this version is conflicting or damaged. Choose a different valid package.'}</p>}
+          {t.text("/source_b058210d4f49c57ac0cc2461")} {version.localVersion} · {version.error || (version.sameContent
+            ? (t.text("/source_8e5a797937dd34f85c1c693c")) : (t.text("/source_573c52293ba7f1ea34d5885e")))}</p>)}
+        {approval.file.preview.blocked && <p role="alert">{t.text("/source_2a9e73647d42e586f21ec3e8")}</p>}
       </div> : approval.file.kind === 'creator-media' ? <>
-        <ApprovalMediaPreview media={approval.file.image} label={zh ? '本次选取的媒资原图' : 'Original image for this media slot'} />
+        <ApprovalMediaPreview media={approval.file.image} label={t.text("/source_faafd06e4e16464e19ba0b55")} />
         <p className="break-all">{approval.file.preview.slotKey} · {approval.file.preview.artifactKey}</p>
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'work-cover' ? <>
-        <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={zh ? '选取的封面' : 'Selected cover'} />
+        <img className="max-h-48 w-full object-contain" src={approval.file.image} alt={t.text("/source_4e4c848c2573f76ff71e8b10")} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'workshop-package' ? <>
         <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (approval.file.preview.name), p1: (approval.file.preview.version), p2: (approval.file.preview.author)}} /></p>
-        <p>{zh ? '声明的能力' : 'Declared capabilities'} · {approval.file.preview.permissions.join('、') || (zh ? '无' : 'None')}</p>
-        <p>{zh ? '安装包保存在本机。启用时需要作者确认。' : 'Store the package locally. Activation requires author approval.'}</p>
+        <p>{t.text("/source_99d1d43b58600e8da5bfe689")} · {approval.file.preview.permissions.join('、') || (t.text("/source_a854d44f5c7510b24a06471a"))}</p>
+        <p>{t.text("/source_c85fb15db8548c5d7a05b989")}</p>
       </> : approval.file.kind === 'reference-source' ? <>
-        <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'} · {approval.file.preview.chunks} {zh ? '块' : 'chunks'}</p>
-        <p>{zh ? '保存用于续跑的本机原文。模型分析需要另行确认。' : 'Save the local source for resume. Model analysis requires a separate confirmation.'}</p>
+        <p>{approval.file.preview.characters.toLocaleString()} {t.text("/source_19165ca63ad32429f91303a3")} · {approval.file.preview.chunks} {t.text("/source_6e436861f8ebc92a9e69f8e0")}</p>
+        <p>{t.text("/source_86495f820fa5da5ece4dcf5e")}</p>
       </> : approval.file.kind === 'document-original-restore' ? <>
         <p>{approval.file.preview.chunks > 0
           ? (zh ? `${approval.file.preview.chunks} 个分块已核对` : `${approval.file.preview.chunks} frozen ranges verified`)
-          : (zh ? '此原件仅作本机存档' : 'This original is kept in the local archive')}</p>
+          : (t.text("/source_6614da8bc1b44594a15fe52f"))}</p>
         <p>{approval.file.preview.verification === 'original-bytes'
-          ? (zh ? '原件字节摘要一致。' : 'The stored original digest matches.')
-          : (zh ? '旧会话按已保存的分块及文本摘要核对。' : 'This older import was verified against its frozen text and ranges.')}</p>
+          ? (t.text("/source_0c9a4d8d5a4be29d1ce7338d"))
+          : (t.text("/source_175174569a15bb2b36043a10"))}</p>
       </> : approval.file.kind === 'adventure-package' ? <>
         <p><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.file.preview.title), p1: (approval.file.preview.releaseVersion)}} /></p>
-        <p>{approval.file.preview.mediaCount} {zh ? '份冻结媒资' : 'frozen media files'}</p>
-        <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.file.preview.candidateHash}</code></p>
+        <p>{approval.file.preview.mediaCount} {t.text("/source_69127c02e44b078502dcbc52")}</p>
+        <p className="break-all">{t.text("/source_58c71da84f410e74e02e630a")} <code>{approval.file.preview.candidateHash}</code></p>
       </> : approval.file.kind === 'adventure-media-replacement' ? <>
-        <ApprovalMediaPreview media={approval.file.image} label={zh ? '本次确认的替换原图' : 'Original replacement selected for this approval'} />
+        <ApprovalMediaPreview media={approval.file.image} label={t.text("/source_9fbce7c7138ca73dfdcaf3b6")} />
         <p>{approval.file.preview.width} × {approval.file.preview.height} · {approval.file.preview.mimeType}</p>
       </> : approval.file.kind === 'adventure-content-revision' ? null : approval.file.kind === 'document' ? <>
-        <p>{approval.file.preview.characters.toLocaleString()} {zh ? '字符' : 'characters'}
-          {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {zh ? '页' : 'pages'}</>}
-          {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {zh ? '个工作表' : 'worksheets'}</>}</p>
+        <p>{approval.file.preview.characters.toLocaleString()} {t.text("/source_19165ca63ad32429f91303a3")}
+          {approval.file.preview.pageCount !== undefined && <> · {approval.file.preview.pageCount} {t.text("/source_2620191c9f95246f8c71ade4")}</>}
+          {approval.file.preview.sheetCount !== undefined && <> · {approval.file.preview.sheetCount} {t.text("/source_d54c67ebfbbaeef5dea73991")}</>}</p>
         {approval.file.preview.notices?.map(notice => <p key={notice}>{notice}</p>)}
-        {approval.file.preview.warnings?.includes('pdf-text-layer-sparse') && <p>{zh ? '部分页面文字极少' : 'Some pages have very little text.'}</p>}
+        {approval.file.preview.warnings?.includes('pdf-text-layer-sparse') && <p>{t.text("/source_a42994b9c24750c300d44e12")}</p>}
         {archivingDocument
           ? <p role="status">{zh ? UNARCHIVED_TEXT_LAYER_NOTICE_V1
             : 'The native parser found no copyable text. You can keep the original or provide readable text for a new import.'}</p>
           : <DocumentImportSourceReview review={approval.file.review} zh={zh} />}
         {!archivingDocument && !approval.pastedImport && <details>
-          <summary>{zh ? '查看开头的抽取结果' : 'Preview the extracted opening'}</summary>
+          <summary>{t.text("/source_4307c1c1f20f2e830c505ce7")}</summary>
           <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.file.sourceSnippet}</pre>
         </details>}
       </> : <p>{zh
