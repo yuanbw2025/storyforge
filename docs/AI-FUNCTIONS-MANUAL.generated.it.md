@@ -495,7 +495,7 @@ Chiamate senza categoria: 1. Chiamate con categoria dinamica: 52.
 - `src/lib/agent/run/world-map-config-durable.ts:533 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1744 · chat`
 - `src/lib/agent/story-core-copilot.ts:627 · chat`
-- `src/lib/agent/worldview-field-copilot.ts:1019 · chat`
+- `src/lib/agent/worldview-field-copilot.ts:1029 · chat`
 - `src/lib/ai-town/director-harness.ts:327 · chat`
 - `src/lib/character-interaction/harness.ts:920 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:89 · chat`
@@ -637,4 +637,4 @@ Lo stato dei tre filoni legge soltanto le evidenze formali dello scheduler e deg
 
 ---
 
-Generato dal commit `74373498d`
+Generato dal commit `ab41623f1`

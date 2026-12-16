@@ -30334,7 +30334,7 @@
     },
     {
       "path": "src/stores/prompt.ts",
-      "sha256": "ead079e40cc3e3718d4e33d4a9999337c149a95d7415228283aa53337e011592"
+      "sha256": "23334f687cd91c350f19324583bba037845591cd15053495e2e16459ec19da2d"
     },
     {
       "path": "src/lib/inspiration/prompt-selection-locale.ts",
@@ -30402,8 +30402,8 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "ba8d5d0af89323dc7f601530de523eee3ddaf416880c4ff9a9599bac18d073f9"
+      "sha256": "16616be78c6169ebc0d4c42b37308673d5c7520ab864bbc17669802714e5e05e"
     }
   ],
-  "generatorHash": "3da980b3c44332c740b8fa1e52dac85320e8aa4a4e57fdf745697b1b32166e9c"
+  "generatorHash": "3aa29864735f0793f3aff9864c3fafc9de4f45af609922cfcc4692c44abf77e4"
 }

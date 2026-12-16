@@ -495,7 +495,7 @@ Uncategorized calls: 1. Calls with a dynamic category: 52.
 - `src/lib/agent/run/world-map-config-durable.ts:533 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1744 · chat`
 - `src/lib/agent/story-core-copilot.ts:627 · chat`
-- `src/lib/agent/worldview-field-copilot.ts:1019 · chat`
+- `src/lib/agent/worldview-field-copilot.ts:1029 · chat`
 - `src/lib/ai-town/director-harness.ts:327 · chat`
 - `src/lib/character-interaction/harness.ts:920 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:89 · chat`
@@ -637,4 +637,4 @@ Status across the three tracks reads only formal evidence from the scheduler and
 
 ---
 
-Generated from commit `74373498d`
+Generated from commit `ab41623f1`

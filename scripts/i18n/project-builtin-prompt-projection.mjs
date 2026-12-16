@@ -74,7 +74,7 @@ export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
   "src/lib/storyforge-mcp/prompt-library.ts": "d9bf97b95ec7736204a12b6642a6bcf4d68cf66ff2c7c1acd8e7f0b3c80d7c37",
   "src/i18n/prompt-library-labels.ts": "596601b9b87e4e4cc80bf2a034146aece0eef993af72c3d6129f91b93e9271f2",
   "src/i18n/builtin-prompts.ts": "47383ff529032f126e040a59ec7da7639d37e4bd7d15a6ff4e46ff1e3054f520",
-  "src/stores/prompt.ts": "ead079e40cc3e3718d4e33d4a9999337c149a95d7415228283aa53337e011592",
+  "src/stores/prompt.ts": "23334f687cd91c350f19324583bba037845591cd15053495e2e16459ec19da2d",
   "src/lib/ai/prompt-seeds.ts": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3",
   "src/lib/ai/prompt-seeds-content-methods.ts": "911a7574e68fcb6e162f88f74b47aa60985fab4ce3f9026d6ae56ad19d66ed5f",
   "src/lib/inspiration/prompt-selection-locale.ts": "e767944f22a4c26bf0003ef4339744006aa1620d5a7ffd9d481e729acc5849a6",
