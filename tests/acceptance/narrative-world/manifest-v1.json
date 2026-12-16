@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261216-release-engineering-contracts-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261216-issue529-node-resume-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-release-engineering-contracts-v1.json",
+        "sha256": "4ae68c14980c66323362962f2acec6e2e9ade15918d9a9909a05fe7f81591df2",
+        "note": "Preserved before reviewing node resume handling and the six localized missing-target notices."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261216-release-skill-recheck-v1.json",
         "sha256": "645edce6586b6a78cb8bbbe59b16971f116f24d0466b44e13f783aedb2a79a1d",
