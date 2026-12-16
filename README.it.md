@@ -800,9 +800,7 @@ Tutte le funzionalità di StoryForge e gli aggiornamenti futuri sono disponibili
 
 Grazie per ogni gesto di sostegno. Speriamo che StoryForge aiuti più persone a trasformare le idee che hanno in mente in opere compiute e a dare vita ai mondi che racchiudono, perché si possano scoprire leggendo, esplorare giocando, creare insieme e far evolvere nel tempo.
 
-<p align="center">
-  <img src="./docs/assets/support/afdian-aloneone.jpeg" alt="Codice QR per sostenere StoryForge su Afdian" width="420" />
-</p>
+[Visualizza il codice QR per sostenere StoryForge su Afdian (scheda originale in cinese)](./docs/assets/support/afdian-aloneone.jpeg)
 
 <a id="section-310c625425f014d8"></a>
 

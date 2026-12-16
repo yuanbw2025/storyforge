@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -11,6 +12,7 @@ export function DeviceSection({
   approval, zh, experimentEnabled, setExperimentEnabled, referenceRightsConfirmed, setReferenceRightsConfirmed,
 }: ApprovalView['device']) {
  const sfDisplayCopy=useSfDisplayCopy()
+ const { lang } = useTranslation()
 
 
   return <>
@@ -52,7 +54,7 @@ export function DeviceSection({
       })[approval.clientUpdate.action]}</p>
     </div>}
     {approval.promptAsset && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{PROMPT_ASSET_ACTIONS[approval.promptAsset.kind][zh ? 'zh' : 'en']} · {approval.promptAsset.target}</p>
+      <p>{PROMPT_ASSET_ACTIONS[approval.promptAsset.kind](lang)} · {approval.promptAsset.target}</p>
       <p>{zh ? '模板模块' : 'Template module'} · {approval.promptAsset.moduleKey}</p>
       {'nextName' in approval.promptAsset && approval.promptAsset.nextName && <p>{zh ? '副本名称' : 'Copy name'} · {approval.promptAsset.nextName}</p>}
       {(approval.promptAsset.kind === 'activate' || approval.promptAsset.kind === 'restore-default') && approval.promptAsset.replacedActive &&
@@ -105,7 +107,7 @@ export function DeviceSection({
           : 'Enable this experiment step once and share its draft with the client. No changes to the Work.'}</label>
     </div>}
     {approval.promptWorkflow && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{PROMPT_WORKFLOW_ACTIONS[approval.promptWorkflow.kind][zh ? 'zh' : 'en']} · {approval.promptWorkflow.target}</p>
+      <p>{PROMPT_WORKFLOW_ACTIONS[approval.promptWorkflow.kind](lang)} · {approval.promptWorkflow.target}</p>
       <p>{zh ? '步骤数' : 'Steps'} · {approval.promptWorkflow.stepCount}</p>
       {'nextName' in approval.promptWorkflow && approval.promptWorkflow.nextName && <p>{zh ? '副本名称' : 'Copy name'} · {approval.promptWorkflow.nextName}</p>}
       {'content' in approval.promptWorkflow && approval.promptWorkflow.content && <details open>
@@ -114,7 +116,7 @@ export function DeviceSection({
       </details>}
     </div>}
     {approval.styleLearning && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{STYLE_LEARNING_ACTIONS[approval.styleLearning.action][zh ? 'zh' : 'en']}</p>
+      <p>{STYLE_LEARNING_ACTIONS[approval.styleLearning.action](lang)}</p>
       {!!approval.styleLearning.chapters?.length && <ul className="max-h-32 overflow-auto">
         {approval.styleLearning.chapters.map((chapter, index) => <li key={index}>{chapter}</li>)}
       </ul>}
@@ -127,7 +129,7 @@ export function DeviceSection({
         : 'A request already sent to the provider may still consume quota.'}</p>}
     </div>}
     {approval.styleProfile && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{STYLE_PROFILE_ACTIONS[approval.styleProfile.action][zh ? 'zh' : 'en']}</p>
+      <p>{STYLE_PROFILE_ACTIONS[approval.styleProfile.action](lang)}</p>
       <p className="break-all"><code>{approval.styleProfile.digest}</code></p>
       {approval.styleProfile.current !== undefined && <div>
         <p>{zh ? <SfProjectMessage2 id="/source_cb62ebd689ee8f2076e71579" /> : 'Current'}</p>
@@ -175,7 +177,7 @@ export function DeviceSection({
       </label>
     </div>}
     {approval.styleCalibration && <div className="mt-2 space-y-2 break-words text-sm">
-      <p>{STYLE_CALIBRATION_ACTIONS[approval.styleCalibration.action][zh ? 'zh' : 'en']}</p>
+      <p>{STYLE_CALIBRATION_ACTIONS[approval.styleCalibration.action](lang)}</p>
       <p className="break-all"><code>{approval.styleCalibration.digest}</code></p>
       {approval.styleCalibration.source && <div>
         <p>{zh ? '原文' : 'Source text'}</p>

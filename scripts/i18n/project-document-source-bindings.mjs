@@ -13,11 +13,12 @@ const locales=['zh-CN','en','fr','de','it','es']
 /** @typedef {{path: string; sha256: string}} FileDigest */
 /** @typedef {DocumentBinding & {translations: Record<string, string>; textHash: string}} ReadmeOrigin */
 /** @typedef {{schema: string; locales: string[]; source: FileDigest; generator?: FileDigest; origins: ReadmeOrigin[];
- * targets: FileDigest[]}} ReadmeManifest */
+ * targets: FileDigest[]; supportProfile?: FileDigest & {labels: Record<string, string>}}} ReadmeManifest */
 /** @typedef {{manifest: string; manifestHash: string; source?: string; role?: string}} DocumentProof */
 /** @typedef {{binding?: string; start?: number; end?: number; textHash?: string; references?: [string, string][];
  * canonicalProjection?: DocumentProof}} DocumentOccurrence */
 /** @typedef {{path: string; sha256?: string; occurrences?: DocumentOccurrence[];
+ * mediaReview?: {classification: string; reason?: string; method?: string};
  * historicalOriginal?: {manifest: string; manifestHash: string; sourceHash?: string; localizedNotices?: DocumentTarget[]; policy?: string}}} IndexedDocument */
 /** @param {string | Buffer} value */
 const sha=value=>createHash('sha256').update(value).digest('hex')
@@ -164,5 +165,18 @@ export function reconcileReadmeSourceBindings(root,indexed){
     ||manifest.generator.sha256!==sha(fs.readFileSync(path.join(root,manifest.generator.path)))
     ||manifest.source?.path!=='README.md'||manifest.source.sha256!==sha(fs.readFileSync(path.join(root,'README.md')))
     ||manifest.targets.some(target=>target.sha256!==sha(fs.readFileSync(path.join(root,target.path)))))fail()
-  return bindCheckedReadmeSources(indexed,manifest,sha(bytes))
+  const result = bindCheckedReadmeSources(indexed,manifest,sha(bytes))
+  const profile = indexed.find(file => file.path === 'docs/assets/support/afdian-aloneone.jpeg')
+  if (profile?.mediaReview?.classification === 'third-party-profile-card-needs-localized-presentation') {
+    const proof = manifest.supportProfile
+    if (!proof || proof.path !== profile.path || proof.sha256 !== profile.sha256
+      || JSON.stringify(Object.keys(proof.labels)) !== JSON.stringify(locales)
+      || Object.values(proof.labels).some(value => !validHash(value))) fail()
+    profile.mediaReview = {...profile.mediaReview,
+      classification: 'third-party-profile-original-with-localized-link',
+      reason: 'Each README links to the original Chinese Afdian card with a verified native label. The original profile and QR remain intact.',
+      method: 'Verified README projection and original file checksum',
+    }
+  }
+  return result
 }
