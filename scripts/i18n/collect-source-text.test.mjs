@@ -154,7 +154,7 @@ jobs:
 
 test('full and incremental scans exclude bundled games and keep shared tools in scope', () => {
   const paths = ['src/pages/MistHarborPage.tsx', 'src/pages/TidemarkEchoPage.tsx',
-    'src/content/salt-ridge/showcase-package.ts', 'src/lib/tidemark/definition.ts',
+    'src/content/salt-ridge/showcase-package.ts', 'src/content/salt-ridge/showcase-intro.ts', 'src/lib/tidemark/definition.ts',
     'src/lib/aphelion/story/epilogue.txt', 'src/lib/world-engine/mist-harbor-preset.ts',
     'src/components/text-game/BuiltinGameShelf.tsx', 'public/games/catalog.json',
     'public/games/fog-harbor/cover.png']
@@ -171,7 +171,7 @@ test('full and incremental scans exclude bundled games and keep shared tools in 
     assert.equal(item.mediaReview, undefined)
   }
   for (const file of ['src/components/text-game/Editor.tsx', 'src/lib/adventure/runtime.ts',
-    'src/lib/ai/workflow-seeds.ts', 'src/adventure-web-player.tsx']) {
+    'src/lib/ai/workflow-seeds.ts', 'src/adventure-web-player.tsx', 'src/pages/SaltRidgePage.tsx']) {
     assert.equal(sourceDisposition(file, 'text-scanned'), 'project-source', file)
     assert.equal(sourceArea(file), 'product-source', file)
   }
