@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v4.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v5.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v4.json",
+        "sha256": "de489dc7ec08f6f79a291d565f699461a20327824af3aca0ec50c94a84581d56",
+        "note": "Preserved before reviewing the changed upstream evidence inputs at 01eb68892b."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v3.json",
         "sha256": "52e454b52bed78ea306c7f5a84f193bfcac52ab56eae6bd954858e5cd75ebf45",
