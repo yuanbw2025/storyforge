@@ -10,18 +10,24 @@ import { referencePluginSourceBindings } from './plugin-source-keys.mjs'
 import { referencePluginCopyKeys } from './project-reference-plugins.mjs'
 
 export const PROJECT_COPY_BUCKETS = Object.freeze([... '0123456789abcdef'])
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {import('./source-coverage.mjs').CoverageFile} CoverageFile */
+/** @typedef {Record<string, Record<string, string>>} CopyBuckets */
 
 /** A generated projection of selected source keys, never a second editable
  * translation table. The caller selects actual bound consumers; this function
- * does not assert that the rest of the project has been integrated. */
+ * does not assert that the rest of the project has been integrated.
+ * @param {TranslationTable} table @param {readonly string[]} selectedKeys */
 export function projectSourceResources(table, selectedKeys) {
   if (table.version !== 1 || JSON.stringify(table.columns) !== JSON.stringify(['catalog', 'key', ...LOCALES])
     || !Array.isArray(table.rows) || !Array.isArray(selectedKeys) || !selectedKeys.length
     || new Set(selectedKeys).size !== selectedKeys.length) throw Error('I18N_PROJECT_PROJECTION_INVALID')
   const selected = new Set(selectedKeys)
   const rows = new Map(projectResourceRows(table).filter(row => selected.has(row.key)).map(row => [row.key, row]))
+  /** @type {Record<string, CopyBuckets>} */
   const resources = Object.fromEntries(LOCALES.map(locale => [locale,
     Object.fromEntries(PROJECT_COPY_BUCKETS.map(bucket => [bucket, {}]))]))
+  /** @type {CopyBuckets} */
   const sources = Object.fromEntries(PROJECT_COPY_BUCKETS.map(bucket => [bucket, {}]))
   for (const key of [...selected].sort()) {
     const entry = rows.get(key)
@@ -47,9 +53,11 @@ export function projectSourceResources(table, selectedKeys) {
 }
 
 /** The Web host excludes documents, native programs and archived packages.
- * Those hosts project their own keys from the same master table. */
+ * Those hosts project their own keys from the same master table.
+ * @param {string} root @param {ReadonlySet<string>} [files] */
 export function appProjectSourceKeys(root, files) {
   const directory = path.join(root, 'docs/roadmap/internationalization-source-index')
+  /** @type {Set<string>} */
   const keys = new Set()
   // Installed reference modules are loaded dynamically, outside the App import
   // graph. They use the same host reader and master table; the player does not.
@@ -58,6 +66,7 @@ export function appProjectSourceKeys(root, files) {
   }
   if (!files) for (const key of referencePluginCopyKeys(root)) keys.add(key)
   for (const name of fs.readdirSync(directory).filter(name => name.endsWith('.json') && name !== 'index.json')) {
+    /** @type {{files: CoverageFile[]}} */
     const area = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'))
     for (const file of area.files) if (file.path.startsWith('src/') && !file.path.includes('!/') && (!files || files.has(file.path))) {
       for (const occurrence of file.occurrences ?? []) if (occurrence.lookupKey) keys.add(occurrence.lookupKey)
@@ -70,6 +79,7 @@ export function appProjectSourceKeys(root, files) {
   // resources can load. Include literal addresses in modules importing the
   // actual readers, including finite key maps. This projects availability;
   // the independent source audit still proves each consumer binding.
+  /** @param {string} folder @returns {string[]} */
   function walk(folder) {
     if (!fs.existsSync(folder)) return []
     return fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
@@ -95,6 +105,7 @@ export function appProjectSourceKeys(root, files) {
       return /^src\/i18n\/project-copy(?:-react|-browser|-value)?(?:\.tsx?)?$/.test(resolved)
     })
     if (!importsReader) continue
+    /** @param {ts.Node} node */
     const visit = node => {
       if (ts.isStringLiteralLike(node) && /^\/source_[a-f0-9]{24}$/.test(node.text)) keys.add(node.text)
       ts.forEachChild(node, visit)
@@ -105,18 +116,22 @@ export function appProjectSourceKeys(root, files) {
 }
 
 /** Parse local imports only. No module, model, store or author data is executed.
- * The player resolves its own host before collecting the resource dependency set. */
+ * The player resolves its own host before collecting the resource dependency set.
+ * @param {string} root */
 export function playerProjectSourceFiles(root) {
-  const realRoot = fs.realpathSync(root), visited = new Set(), queue = ['src/adventure-web-entry.ts']
-  while (queue.length) {
-    const relative = queue.pop()
+  const realRoot = fs.realpathSync(root), queue = ['src/adventure-web-entry.ts']
+  /** @type {Set<string>} */
+  const visited = new Set()
+  for (let relative = queue.pop(); relative !== undefined; relative = queue.pop()) {
     if (visited.has(relative)) continue
     const file = path.join(root, relative)
     if (!fs.realpathSync(file).startsWith(realRoot + path.sep)) throw Error('I18N_PROJECT_DEPENDENCY_OUTSIDE_ROOT')
     visited.add(relative)
     if (!/\.[cm]?[jt]sx?$/.test(file)) continue
     const tree = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
+    /** @type {string[]} */
     const imports = []
+    /** @param {ts.Node} node */
     const visit = node => {
       if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
         const clause = node.importClause, bindings = clause?.namedBindings
@@ -146,14 +161,17 @@ export function playerProjectSourceFiles(root) {
   return visited
 }
 
+/** @param {string} root */
 export function generateAppProjectSourceResources(root, write = false) {
   return generateProjectHostResources(root, 'app', write)
 }
 
+/** @param {string} root */
 export function generatePlayerProjectSourceResources(root, write = false) {
   return generateProjectHostResources(root, 'player', write)
 }
 
+/** @param {string} root @param {'app' | 'player'} host @param {boolean} write */
 function generateProjectHostResources(root, host, write) {
   const table = JSON.parse(fs.readFileSync(path.join(root, 'i18n/translations.json'), 'utf8'))
   const keys = appProjectSourceKeys(root, host === 'player' ? playerProjectSourceFiles(root) : undefined)

@@ -5,7 +5,7 @@ import { LOCALES, SOURCE_COLLECTION_CATALOG } from './translation-table.mjs'
 
 /** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
 /** @typedef {import('./translate-source-table.mjs').CollectedTranslationRow} CollectedTranslationRow */
-/** @typedef {{ key: string; source: string; sourceHash: string; row: CollectedTranslationRow;
+/** @typedef {{ key: import('../../src/i18n/project-copy-core.mjs').ProjectCopyKey; source: string; sourceHash: string; row: CollectedTranslationRow;
  * reference: [string, string]; parameters: string[]; resourceKind: 'registered-table-alias' }} RegisteredProjectResource */
 /** @typedef {{ key: string; source: string; sourceHash: string; row: CollectedTranslationRow;
  * reference?: [string, string]; parameters?: string[]; sourceLocale?: string;
@@ -32,7 +32,7 @@ export function registeredProjectCopies(table) {
       if (translations.some(value => JSON.stringify(messageParameters(value).sort()) !== JSON.stringify(parameters))) continue
     } catch { continue /* Structured/raw templates are not message aliases. */ }
     const identity = row[0] + '\0' + row[1]
-    entries.push({ key: '/source_' + sha('registered\0' + identity).slice(0, 24), reference: [row[0], row[1]],
+    entries.push({ key: `/source_${sha('registered\0' + identity).slice(0, 24)}`, reference: [row[0], row[1]],
       row: /** @type {CollectedTranslationRow} */ (row), source, sourceHash: sha(identity + '\0' + source), parameters, resourceKind: 'registered-table-alias' })
   }
   return entries
