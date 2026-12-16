@@ -7221,11 +7221,11 @@
   },
   "input": {
     "hashes": {
-      "eslint.config.mjs": "9ebe6ce22e3584476c6e57ab5d1630066a43bbc687e52102ecc68ea243dae8ec",
+      "eslint.config.mjs": "5100b754005f77d2ea8fde38c5a9e7599eda630596f47378f8121daa57b81661",
       "package-lock.json": "59adec18f5a1dec0f939f530634bbbd5652c4e862c9bab853a829cc759ae046d",
       "package.json": "9b1848608251be0c5fe6cb1fb4c18e0e6665c7da654d02f4d95d8b28bbb59d39",
       "scripts/ai-call-meta.mjs": "3f0e94ed5123775e4d358b52034a983f9b3fc2069dbf2927b0f81d64a5c8fb7a",
-      "scripts/check-architecture.mjs": "1b1bf3369597174965eeb2cb90d12a48c921b1f92cbfa654ebbfda017293e59a",
+      "scripts/check-architecture.mjs": "f2d7c73a876bd3ff309a60cfb16aa6992af3d704e897551843d057b217095ab9",
       "scripts/check-narrative-world-baseline.mjs": "95030faf6d001fd8fee5e8d611b30855ee03098fb49cce69bee03ef4da7e049d",
       "scripts/evaluate-narrative-author-quality-local-codex.mjs": "d27af09a880c2275b4efd8878d827cc10eb87594948ba7e0d8c72b52886e769e",
       "scripts/evaluate-narrative-candidates-local-codex.mjs": "142959edf7aed654f3a052af2114611467922abfc91aa01812564d3e92b4f28e",
@@ -7584,7 +7584,7 @@
       "src/lib/agent/run/owner-scope.ts": "86e188b6c702393ef272e9bfa1a45d513c95a447748ab893e7799d34b64ccc29",
       "src/lib/agent/run/prose-generation-durable.ts": "edaf6b3f56c78e8a8cfdb62d3ebe972c99ae0f5bdb3da53ac415aed200260a8d",
       "src/lib/agent/run/prose-length-task-v2.ts": "1551decd5c3f34e9f7b3d1ec5a9e88e62e44374771c1fc49e0ff8f65154d3c9f",
-      "src/lib/agent/skill-registry.ts": "841f1199d5dfba6d3c1843cb676ad3b028aa9e33db234c61e3efa066da78e5d6",
+      "src/lib/agent/skill-registry.ts": "2a29984c1889827f47acbd37e2634a75a1cf1e6e1b1cbffafbde276abdbab739",
       "src/lib/agent/story-arc-copilot.ts": "5d46c1d3e7d41776b39a865f92794382ab0b318e55dc83f4936ceefb4a073e8b",
       "src/lib/agent/story-arc-stage-events.ts": "72beb42dd6702083efee83587a4a490c48df7831524aa0a936084edbc0381232",
       "src/lib/agent/structured-output-pipeline.ts": "0e16a928e3ba6ec5351c398c85e66d8645a9bd04def7427962e9311bc9d12ad3",
@@ -7837,7 +7837,7 @@
       "tests/acceptance/narrative-world/impact-model-protocol-20261015-v1.json": "842a089019217e274a8bc3248f0a44049ca3eb7725032fcaa3a10776b2d32d34",
       "tests/acceptance/narrative-world/impact-model-protocol-20261015-v2.json": "8182063a8c9649f94cb580efa5887caec05e8f8e52e456e3f80e082d617606fc",
       "tests/acceptance/narrative-world/impact-semantic-20261015-v2.json": "ef4079a373e51ebeed959f467fb106e04b2345f1cf5ccba107b35b96dab82440",
-      "tests/acceptance/narrative-world/manifest-v1.json": "e40d5fcbb911c2a3fe824519468d0f79a4ee7dc740c2ad822681bfc004ff4932",
+      "tests/acceptance/narrative-world/manifest-v1.json": "6fcab7c5a31800dd8422e9d4540f8be73c0728e00a68dac9751ceb874a9795e2",
       "tests/acceptance/narrative-world/raw/nw2e-reader-quarantine-20261015-v1/interruption-audit.json": "ae112d585a826ef1492ca40aec8544b189c7539bf056f09dc2428607c47b00a7",
       "tests/acceptance/narrative-world/raw/reader-semantic-judge-20261015-v3/calls/2b912ed54820752a26c14b67f937b52ea56f6d0652aed0231695eac9447aebb0.request.json": "d07378fcb0bbe1069ace718c10938b8c6f90f8433f7c18881400d82fb78cf2cb",
       "tests/acceptance/narrative-world/raw/reader-semantic-judge-20261015-v3/calls/2b912ed54820752a26c14b67f937b52ea56f6d0652aed0231695eac9447aebb0.result.json": "8bb56e6add1fae9be63ece3b171a971ac6a4e0709f2315a666e823f942d2bc7e",
@@ -7998,14 +7998,14 @@
       "tests/regression/R-WORLD-D-phase-d-closure.test.ts": "768277e7716e8d6e0255ee5cf8a615bc0acdb6680fd6aa9c4f77847ebf4e7d84",
       "tests/setup.ts": "2ff5662baf8042ce8672cc69ab50b9a58e2aa89b2214a671ca37a360d32659cc",
       "vite.adventure-player.config.ts": "caf2cddd58c688f22f285afbc2a21da2483eec510bfb119338de3862e9cc08b7",
-      "vite.config.ts": "34e799d6be4390d63dfc507cabe280497ec027f731dfcf90078ec6b164a8e2b5",
+      "vite.config.ts": "d820c6fd975c103c9425e80716d806218344e0c40cbdf4574b6fc0e50d00655b",
       "vitest.config.ts": "d95877f7130bf751d07761303dde21b8d82625a6e6bc4d418a85e9f7edf7ecd5"
     },
-    "sha256": "8b2e089b8cca29d2946c6857145e226437cbd53be262abe36f400a7f17ed776e"
+    "sha256": "5df3a3488cdf9731ecf474395d4049b81ebc9d5483c617ace3fb591b6840111a"
   },
   "run": {
-    "evaluatedCommit": "6bb3504ed990e4a733baddc89c36e58404218d1c",
-    "generatedAt": "2026-12-15T12:47:15.971Z",
+    "evaluatedCommit": "abf7a4e0fd14ea8a32a5f70f2d539128f74294e2",
+    "generatedAt": "2026-12-16T02:28:27.860Z",
     "node": "v24.16.0",
     "platform": "darwin",
     "architecture": "arm64",

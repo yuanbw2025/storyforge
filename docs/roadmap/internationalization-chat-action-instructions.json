@@ -136,7 +136,7 @@
   ],
   "currentSkills": {
     "path": "src/lib/agent/skill-registry.ts",
-    "sha256": "2a29984c1889827f47acbd37e2634a75a1cf1e6e1b1cbffafbde276abdbab739",
+    "sha256": "841f1199d5dfba6d3c1843cb676ad3b028aa9e33db234c61e3efa066da78e5d6",
     "versions": {
       "character.interaction-reply": "character-interaction-reply-v1",
       "character.chat-narrative-action": "chat-narrative-action-v72",

@@ -706,7 +706,7 @@ const masterDurableSource = read('src/lib/agent/run/master-durable.ts')
 if (/MASTER_AGENT_(?:DURABLE_HARNESS|REPLAN)_STORAGE_KEY|isMasterAgent(?:DurableHarness|Replan)EnabledV1/.test(masterDurableSource)
   || /\bexecuteMasterAgentPlan\s*\(/.test(masterCopilotSource)
   || !masterCopilotSource.includes('runDurableMasterAgentPlanV1')
-  || !masterCopilotSource.includes('当前作品尚未完成世界与作品身份初始化，主 Agent 已阻止生成')) {
+  || !/if\s*\(!workspaceScope\)\s*\{\s*throw new MasterUIErrorV1\('workspaceIdentityMissing'\)\s*\}\s*const durable\s*=\s*await runDurableMasterAgentPlanV1\(/.test(masterCopilotSource)) {
   violations.push('[⑯主 Agent 单轨] 正式主 Agent 必须强制 durable Harness；身份缺失应阻断，不能退回非持久化执行')
 }
 if (/MASTER_CANDIDATE_SEMANTIC_REVIEW_STORAGE_KEY|isMasterCandidateSemanticReviewEnabledV1|localStorage/.test(masterDurableSource)
@@ -715,10 +715,12 @@ if (/MASTER_CANDIDATE_SEMANTIC_REVIEW_STORAGE_KEY|isMasterCandidateSemanticRevie
   violations.push('[⑯主 Agent 显式策略] 候选语义复核必须由创建时输入冻结进 Run Contract，不得由浏览器隐藏开关改变')
 }
 if (/else if \(decision === 'adopted'\)[\s\S]{0,300}adoptMasterCandidate\s*\(/.test(masterCopilotSource)
-  || !masterCopilotSource.includes('缺少当前 durable Harness 绑定')) {
+  || !/if\s*\(!durableCandidate\)\s*\{\s*throw new MasterUIErrorV1\('candidateHarnessMissing'\)\s*\}\s*if\s*\(decision === 'adopted'\)/.test(masterCopilotSource)) {
   violations.push('[⑯主 Agent 候选单轨] UI 只能修订、采纳或拒绝与当前 durable run 绑定的候选')
 }
 const failurePolicySource = read('src/lib/agent/run/failure-policy.ts')
+const outlineRulesErrorSource = read('src/lib/agent/outline-rules-errors.ts')
+const outlineRulesUsesStrictParser = /function parseOutlineRulesStructuredOutputV1[\s\S]*?\breturn\s+parseStructuredOutputV1\s*\(\{\s*\.\.\.input,/.test(outlineRulesErrorSource)
 for (const file of [
   'src/lib/agent/worldview-field-copilot.ts',
   'src/lib/agent/story-core-copilot.ts',
@@ -734,7 +736,11 @@ for (const file of [
   'src/lib/agent/story-arc-copilot.ts',
 ]) {
   const source = read(file)
-  if (!source.includes('parseStructuredOutputV1')) {
+  const directParser = /\bparseStructuredOutputV1\s*\(/.test(source)
+  const localizedWrapper = outlineRulesUsesStrictParser
+    && /import\s*\{[^}]*\bparseOutlineRulesStructuredOutputV1\b[^}]*\}\s*from '\.\/outline-rules-errors'/.test(source)
+    && /\bparseOutlineRulesStructuredOutputV1\s*\(/.test(source)
+  if (!directParser && !localizedWrapper) {
     violations.push(`[⑰结构化管线] ${file}: 正式候选 parser 必须接入 StructuredOutputPipelineV1`)
   }
   if (/import\s+JSON5\s+from/.test(source)) {
@@ -747,7 +753,8 @@ if (!structuredOutputSource.includes('structured-output-ambiguous-root')
   || !structuredOutputSource.includes('StructuredOutputRepairFailedErrorV1')) {
   violations.push('[⑰确定性修复] StructuredOutputPipeline 必须拒绝竞争根和非当前字段，且不得恢复字段 alias；repair 失败必须留证')
 }
-if ((teamExecutionSource.match(/claimCanonRetry\(retryIssues\)/g) ?? []).length !== 1
+if ((teamExecutionSource.match(/\.claimCanonRetry\s*\(/g) ?? []).length !== 1
+  || !/input\.budget\.claimCanonRetry\(retryIssues, firstEvidence\?\.contractShape\.root\)\s*const retry = await runOnce\(\{[\s\S]*?messages: repairMessages,/.test(teamExecutionSource)
   || !teamExecutionSource.includes("purpose: 'repair'")
   || !teamExecutionSource.includes('buildStructuredOutputRepairMessagesV1')) {
   violations.push('[⑰唯一 repair] 结构/schema/target 必须共用一次 Canon retry，repair 不得重新装配完整上下文')
@@ -1222,7 +1229,7 @@ for (const token of [
   if (!agentRunnerSource.includes(token)) violations.push(`[㉘Runner 能力闭集] 缺少 ${token}`)
 }
 if (!agentProtocolSource.includes('formatAgentToolCatalog(allowedToolNames')
-  || !agentClientAdapterSource.includes('nativeToolOptions(input.allowedToolNames)')) {
+  || !/nativeToolOptions\(input\.allowedToolNames(?:,\s*input\.locale)?\)/.test(agentClientAdapterSource)) {
   violations.push('[㉘双 transport 权限] 文本目录和 native tool schema 必须使用同一逐运行 allowlist')
 }
 for (const token of [
@@ -1372,7 +1379,7 @@ const worldSharingPanelSource = read('src/components/product/WorldSharingPanel.t
 const worldDerivationSource = read('src/lib/world-engine/derivation.ts')
 if (!workspaceIdentitySource.includes("project.workspacePurpose === 'independent-work'")
   || !workspaceIdentitySource.includes("project.workspacePurpose === 'world-engine'")
-  || !workspaceIdentitySource.includes('throw new Error')
+  || !/function effectiveWorkspacePurpose[\s\S]*?if\s*\(project\.workspacePurpose === 'independent-work' \|\| project\.workspacePurpose === 'world-engine'\)\s*\{\s*return project\.workspacePurpose\s*\}\s*throw new (?:Error|SfProjectCopyError)\(/.test(workspaceIdentitySource)
   || !workspaceIdentitySource.includes('generateWorkspaceScopeCode')
   || !worldIdentitySource.includes("world.identityKind === 'world-draft'")
   || !worldIdentitySource.includes('isPublicWorldCode(world.code)')
@@ -2547,10 +2554,22 @@ if (!productCatalogSource.includes("item.family === 'world-engine' && (item.owns
   violations.push('[㉟世界产品所有权] 产品目录必须拒绝世界引擎拥有运行态或产品媒资')
 }
 for (const token of [
-  'evaluateProductEntryV1', 'decision.enterable', 'decision.entry.maturityNote',
+  'evaluateProductEntryV1', 'decision.enterable',
   'currentProductCatalogChannelV1', 'currentExperimentalProductOptInV1',
 ]) {
   if (!productEntrySource.includes(token)) violations.push(`[㉟入口成熟度闸门] 产品入口缺少 ${token}`)
+}
+const localizedMaturity = /<p>\s*\{openWorld\s*\?\s*sfProjectCopy\.text\("(\/source_[0-9a-f]+)"\)\s*:\s*sfProjectCopy\.text\("(\/source_[0-9a-f]+)"\)\}\s*<\/p>/.exec(productEntrySource)
+if (!productEntrySource.includes('decision.entry.maturityNote')) {
+  const checkedMaturityNotes = ['upper.text-open-world', 'upper.text-adventure'].every((productId, index) => {
+    const sourceId = localizedMaturity?.[index + 1]
+    if (!sourceId) return false
+    const catalogLine = productCatalogSource.split('\n').find(line => line.includes(`id: '${productId}'`))
+    const catalogNote = /maturityNote:\s*'([^']+)'/.exec(catalogLine ?? '')?.[1]
+    const translatedSource = JSON.parse(read(`src/i18n/project-copy/zh-CN/${sourceId[8]}.json`))[sourceId]
+    return Boolean(catalogNote) && translatedSource === catalogNote
+  })
+  if (!checkedMaturityNotes) violations.push('[㉟入口成熟度闸门] 界面必须展示与产品目录一致的成熟度说明')
 }
 
 // ── ㊱ Phase D 世界引擎：诚实能力画像、关系出口、规模缓存与显式作品派生 ──
