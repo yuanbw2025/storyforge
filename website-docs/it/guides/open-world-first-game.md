@@ -129,22 +129,22 @@ Le normali modifiche alla bozza non cambiano i contenuti pubblicati e i vecchi s
 
 Se il servizio del modello non funziona, mantieni il turno e l’attività correnti e verifica prima se il risultato è già stato inviato. Una risposta che arriva dopo il passaggio a un altro salvataggio non va considerata un risultato del nuovo salvataggio. Torna al salvataggio originale e usa la sua opzione di ripristino originaria.
 
-[![Seleziona «Prova prima Cresta di sale: la notte in cui il flusso si fermò» per aprire la presentazione dell’opera integrata, poi fai clic su «Installa e inizia». Tutte le immagini della vista giocatore qui sotto provengono da quest’opera dimostrativa pronta da giocare.](/images/tutorials/interactive/openworld-showcase-start.webp)](/images/tutorials/interactive/openworld-showcase-start.webp)
+[![Seleziona «Prova prima Cresta di sale: la notte in cui il flusso si fermò» per aprire la presentazione dell’opera integrata, poi fai clic su «Installa e inizia». Tutte le immagini della vista giocatore qui sotto provengono da quest’opera dimostrativa pronta da giocare.](/images/tutorials/it/interactive/openworld-showcase-start.png)](/images/tutorials/it/interactive/openworld-showcase-start.png)
 
 *Figura 7: seleziona «Prova prima La cresta di sale: La notte in cui l’acqua smise di scorrere» per aprire la presentazione dell’opera inclusa, poi fai clic su «Installa e inizia». Tutte le immagini qui sotto, dalla visuale del giocatore, provengono da quest’opera dimostrativa già pronta.*
 
 
-[![Vista effettiva del giocatore: la versione pubblicata è fissata in alto. Dal pannello a sinistra puoi passare da scene, mappe, missioni e personaggi. Per prima cosa, leggi quali azioni sono disponibili al momento.](/images/tutorials/interactive/openworld-player-scene.webp)](/images/tutorials/interactive/openworld-player-scene.webp)
+[![Vista effettiva del giocatore: la versione pubblicata è fissata in alto. Dal pannello a sinistra puoi passare da scene, mappe, missioni e personaggi. Per prima cosa, leggi quali azioni sono disponibili al momento.](/images/tutorials/it/interactive/openworld-player-scene.png)](/images/tutorials/it/interactive/openworld-player-scene.png)
 
 *Figura 8: La vista effettiva del giocatore. La versione pubblicata è fissata in alto; a sinistra puoi passare da scena a mappa, missioni e personaggi. Leggi prima le azioni attualmente disponibili.*
 
 
-[![Seleziona «Mappa» per vedere la tua posizione, i luoghi collegati e le azioni di viaggio. Controlla prima i requisiti e i costi.](/images/tutorials/interactive/openworld-player-map.webp)](/images/tutorials/interactive/openworld-player-map.webp)
+[![Seleziona «Mappa» per vedere la tua posizione, i luoghi collegati e le azioni di viaggio. Controlla prima i requisiti e i costi.](/images/tutorials/it/interactive/openworld-player-map.png)](/images/tutorials/it/interactive/openworld-player-map.png)
 
 *Figura 9: fai clic su «Mappa» per vedere la posizione attuale, i luoghi collegati e le azioni di viaggio. Controlla prima le condizioni e i costi.*
 
 
-[![In «Altro», scorri verso il basso fino a «Salvataggi, diramazioni e impostazioni», compila «Assegna un nome ai progressi attuali» e salva. L’immagine mostra il salvataggio effettivamente creato «Demo del tutorial: prima della partenza».](/images/tutorials/interactive/openworld-player-saves.webp)](/images/tutorials/interactive/openworld-player-saves.webp)
+[![In «Altro», scorri verso il basso fino a «Salvataggi, diramazioni e impostazioni», compila «Assegna un nome ai progressi attuali» e salva. L’immagine mostra il salvataggio effettivamente creato «Demo del tutorial: prima della partenza».](/images/tutorials/it/interactive/openworld-player-saves.png)](/images/tutorials/it/interactive/openworld-player-saves.png)
 
 *Figura 10: In «Altro», scorri verso il basso fino a «Salvataggi, rami e impostazioni», compila «Dai un nome ai progressi attuali» e salva. In questo esempio è stato effettivamente creato il salvataggio «Demo del tutorial: prima della partenza».*
 

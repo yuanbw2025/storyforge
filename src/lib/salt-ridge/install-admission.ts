@@ -1,8 +1,11 @@
 import type { WorkspaceScope } from '../types'
+import type { ProjectCopyText } from '../../i18n/project-copy-value'
 
 /** Only the built-in installer receives a live permit. Stored objects and
  * concurrent production commands cannot recreate it from their contents. */
 export interface SaltRidgeInstallPermit { readonly installation: 'salt-ridge' }
+
+export type SaltRidgeProgress = (message: string, display?: ProjectCopyText) => void
 
 const active = new WeakMap<SaltRidgeInstallPermit, { scope: WorkspaceScope; worldReleaseId: number; contentHash: string; referenceHash: string }>()
 
@@ -17,7 +20,7 @@ export function admitsSaltRidgeInstall(
     && grant.scope.projectId === scope.projectId && grant.scope.worldId === scope.worldId && grant.scope.workId === scope.workId
 }
 
-export async function installFrozenSaltRidge(onProgress: (message: string) => void) {
+export async function installFrozenSaltRidge(onProgress: SaltRidgeProgress) {
   const { createSaltRidgeWorldV1, verifySaltRidgeShowcaseSourceV1 } = await import('../world-engine/salt-ridge-preset')
   const { materializeSaltRidgeShowcase } = await import('./production')
   const { scope: currentScope, worldReleaseId } = await createSaltRidgeWorldV1()

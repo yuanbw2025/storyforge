@@ -2793,6 +2793,20 @@
       "evidence": []
     },
     {
+      "path": "/play/salt-ridge",
+      "status": "pending",
+      "localeStatus": {
+        "zh-CN": "pending",
+        "en": "pending",
+        "fr": "pending",
+        "de": "pending",
+        "it": "pending",
+        "es": "pending"
+      },
+      "expandedCases": [],
+      "evidence": []
+    },
+    {
       "path": "/settings",
       "status": "pending",
       "localeStatus": {
