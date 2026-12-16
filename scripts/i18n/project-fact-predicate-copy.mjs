@@ -6,6 +6,10 @@ import ts from 'typescript'
 import { projectResourceRows } from './registered-project-copy.mjs'
 import { formatMessage } from '../../src/i18n/message-contract.mjs'
 
+/** @typedef {{path: string; sha256: string}} ConsumerProof */
+/** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
+/** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
+/** @param {string | Buffer} value */
 const hash = value => createHash('sha256').update(value).digest('hex')
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 export const FACT_PREDICATE_SOURCE = 'src/lib/registry/fact-predicate-registry.ts'
@@ -34,10 +38,15 @@ export const FACT_PREDICATE_CONSUMERS = [
     "sha256": "8a782597e3bb9555cde9a2fae5dff31bcea40839e76d6452a7e6f046cc125873"
   }
 ]
+/** @param {string} code @returns {never} */
 const fail = code => { throw Error('I18N_FACT_PREDICATE_' + code) }
+/** @param {string} file @param {string} text */
 const tree = (file, text) => ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
-const literalProperty = (node, name) => node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText().replace(/^['"]|['"]$/g, '') === name)?.initializer
+/** @param {ts.ObjectLiteralExpression} node @param {string} name */
+const literalProperty = (node, name) => node.properties.filter(ts.isPropertyAssignment)
+  .find(p => p.name.getText().replace(/^['"]|['"]$/g, '') === name)?.initializer
 
+/** @param {string} source @param {string} runtime @param {TranslationTable} table */
 export function factPredicateCaptionOrigins(source, runtime, table) {
   const sourceTree = tree(FACT_PREDICATE_SOURCE, source), runtimeTree = tree(FACT_PREDICATE_RUNTIME, runtime)
   let definitions, captions
@@ -50,7 +59,10 @@ export function factPredicateCaptionOrigins(source, runtime, table) {
     if (declaration.name.getText(runtimeTree) === 'captions' && declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)) captions = declaration.initializer
   }
   if (!definitions || !captions) fail('DECLARATIONS')
-  const rows = new Map(projectResourceRows(table).filter(r => r.reference).map(r => [r.reference.join('\0'), r]))
+  /** @type {Map<string, ProjectResourceRow>} */
+  const rows = new Map()
+  for (const row of projectResourceRows(table)) if (row.reference) rows.set(row.reference.join('\0'), row)
+  /** @type {Map<string, string>} */
   const readers = new Map()
   for (const property of captions.properties) {
     if (!ts.isPropertyAssignment(property) || !ts.isStringLiteralLike(property.name) || !ts.isArrowFunction(property.initializer)) fail('READER')
@@ -69,7 +81,10 @@ export function factPredicateCaptionOrigins(source, runtime, table) {
     ids.add(key.text)
     const reference = ['domain:canon-context', '/predicate_' + key.text], row = rows.get(reference.join('\0'))
     if (!row || row.source !== label.text || readers.get(key.text) !== row.key) fail('RESOURCE_IDENTITY')
-    for (let i = 0; i < locales.length; i++) if (formatMessage(locales[i], row.key, row.row[i + 2]) !== row.row[i + 2]) fail('RESOURCE_PARAMETERS')
+    for (const [i, locale] of locales.entries()) {
+      const value = row.row[i + 2]
+      if (typeof value !== 'string' || formatMessage(locale, row.key, value) !== value) fail('RESOURCE_PARAMETERS')
+    }
     entries.push({ coordinate: { predicate: key.text }, origin: { start: label.getStart(sourceTree), end: label.end,
       line: sourceTree.getLineAndCharacterOfPosition(label.getStart(sourceTree)).line + 1, textHash: hash(label.text) }, reference, key: row.key })
   }
@@ -77,10 +92,12 @@ export function factPredicateCaptionOrigins(source, runtime, table) {
   return entries
 }
 
+/** @param {ReadonlyMap<string, string>} files @param {readonly ConsumerProof[]} consumers */
 export function assertFactPredicateConsumers(files, consumers) {
   const approved = new Map(consumers.map(c => [c.path, c.sha256]))
   for (const [file, source] of files) {
     const parsed = tree(file, source)
+    /** @param {ts.Node} node */
     function inspect(node) {
       let specifier
       if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) specifier = node.moduleSpecifier.text
@@ -93,17 +110,25 @@ export function assertFactPredicateConsumers(files, consumers) {
     }
     inspect(parsed)
   }
-  for (const consumer of consumers) if (!files.has(consumer.path) || hash(files.get(consumer.path)) !== consumer.sha256) fail('CONSUMER_CHANGED:' + consumer.path)
+  for (const consumer of consumers) {
+    const source = files.get(consumer.path)
+    if (source === undefined || hash(source) !== consumer.sha256) fail('CONSUMER_CHANGED:' + consumer.path)
+  }
 }
 
+/** @param {string} root */
 export function factPredicateCopyProof(root) {
-  const read = file => fs.readFileSync(path.join(root, file)), source = read(FACT_PREDICATE_SOURCE).toString(), runtime = read(FACT_PREDICATE_RUNTIME).toString()
+  /** @param {string} file */
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8')
+  const source = read(FACT_PREDICATE_SOURCE), runtime = read(FACT_PREDICATE_RUNTIME)
+  /** @type {Map<string, string>} */
   const files = new Map()
+  /** @param {string} folder */
   function scan(folder) { for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
     const file = path.posix.join(folder, entry.name)
     if (entry.isSymbolicLink()) fail('SOURCE_LINK')
     if (entry.isDirectory()) scan(file)
-    else if (/\.[cm]?[jt]sx?$/.test(file)) { const text = read(file).toString(); if (text.includes('fact-predicate-copy')) files.set(file, text) }
+    else if (/\.[cm]?[jt]sx?$/.test(file)) { const text = read(file); if (text.includes('fact-predicate-copy')) files.set(file, text) }
   } }
   scan('src')
   // The helper is pinned as well as its callers, including its source-label guard.
@@ -112,7 +137,8 @@ export function factPredicateCopyProof(root) {
   const table = JSON.parse(read('i18n/translations.json')), entries = factPredicateCaptionOrigins(source, runtime, table), rows = new Map(projectResourceRows(table).map(r => [r.key, r]))
   for (const entry of entries) for (let i = 0; i < locales.length; i++) {
     const file = 'src/i18n/project-copy/' + locales[i] + '/' + entry.key[8] + '.json'
-    if (JSON.parse(read(file))[entry.key] !== rows.get(entry.key).row[i + 2]) fail('DERIVED_RESOURCE')
+    const row = rows.get(entry.key)
+    if (!row || JSON.parse(read(file))[entry.key] !== row.row[i + 2]) fail('DERIVED_RESOURCE')
   }
   return { schema: 'storyforge.i18n.fact-predicate-native-copy.v1', locales, source: { path: FACT_PREDICATE_SOURCE, sha256: hash(source) },
     runtime: { path: FACT_PREDICATE_RUNTIME, sha256: hash(runtime) }, entries, consumers: FACT_PREDICATE_CONSUMERS,

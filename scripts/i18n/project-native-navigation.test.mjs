@@ -4,8 +4,12 @@ import ts from 'typescript'
 import { navigationOriginSlot, nativeNavigationImports, actualNavigationReference, generateNativeNavigation, NATIVE_NAVIGATION_CONSUMERS, NATIVE_NAVIGATION_RUNTIME } from './project-native-navigation.mjs'
 import { bindCheckedCanonicalSources } from './project-canonical-source-bindings.mjs'
 
+/** @param {string} source @param {import('./project-native-navigation.mjs').NavigationFamily} family */
 function selected(source, family) {
-  const tree = ts.createSourceFile('fixture.tsx', source, ts.ScriptTarget.Latest, true), values = []
+  const tree = ts.createSourceFile('fixture.tsx', source, ts.ScriptTarget.Latest, true)
+  /** @type {string[]} */
+  const values = []
+  /** @param {ts.Node} node */
   function visit(node) {
     if (ts.isStringLiteralLike(node) && navigationOriginSlot(tree, node, family)) values.push(node.text)
     ts.forEachChild(node, visit)
@@ -56,6 +60,7 @@ test('source links keep the actual reader address when other rows have identical
 test('native projection requires an approved reader and exact source positions without accepting other uses', () => {
   const hash = 'a'.repeat(64), textHash = 'b'.repeat(64), manifestHash = 'c'.repeat(64)
   const source = 'src/components/world-engine/navigation.ts', reader = NATIVE_NAVIGATION_CONSUMERS.find(item => item.path === 'src/components/world-engine/world-engine-presentation.ts')
+  assert.ok(reader)
   const origin = { start: 4, end: 12, textHash }, key = '/source_' + 'd'.repeat(24)
   const manifest = { schema: 'storyforge.i18n.native-navigation.v1', locales: ['zh-CN', 'en', 'fr', 'de', 'it', 'es'],
     runtime: { path: NATIVE_NAVIGATION_RUNTIME, sha256: hash }, sources: [{ path: source, sha256: hash }], dependencies: [{ path: source, sha256: hash }, reader],

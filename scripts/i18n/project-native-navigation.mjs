@@ -9,6 +9,7 @@ import ts from 'typescript'
 import { projectResourceRows } from './registered-project-copy.mjs'
 import { formatMessage, messageParameters } from '../../src/i18n/message-contract.mjs'
 
+/** @param {string | Buffer} value */
 const sha = value => createHash('sha256').update(value).digest('hex')
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -134,28 +135,63 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   }
 ]
 
+/** @typedef {'world' | 'longform' | 'comic' | 'motion' | 'avg' | 'ttrpg' | 'ai-town' | 'content-types' | 'short-fields'} NavigationFamily */
+/** @typedef {{name: NavigationFamily; reader: string; roots?: Readonly<Record<string, string>>}} NavigationDefinition */
+/** @typedef {{fieldLabel?: string; path?: (string | number)[]; phase?: string; section?: string; id?: string}} NavigationSlot */
+/** @typedef {[string, string, ...unknown[]]} NavigationRow */
+/** @typedef {{label: string; pages: NavigationRow[]}} WorkbenchGroup */
+/** @typedef {{id: string; modules: NavigationRow[]}} WorldPage */
+/** @typedef {{
+ * WORLD_PAGES?: WorldPage[]; LONGFORM_SECTIONS?: NavigationRow[]; LONGFORM_STEPS?: {modules: NavigationRow[]}[];
+ * AVG_WORKBENCH_GROUPS?: WorkbenchGroup[]; AVG_PRIMARY_NAV?: NavigationRow[]; AVG_PAGES?: NavigationRow[];
+ * }} CanonicalReferences */
+/** @typedef {{path: string; source: string; names: string[]; reexport?: boolean; dynamic?: boolean}} NavigationImport */
+/** @typedef {{key: string; reference?: never} | {key?: never; reference: [string, string]}} NavigationAddress */
+/** @typedef {Record<string, unknown> & {fieldLabel?: (source: string) => string; phaseLabel?: (source: string) => string}} NavigationView */
+/** @type {Partial<Record<NavigationFamily, string>>} */
+const upperPrefixes = { avg: 'AVG', ttrpg: 'TTRPG', 'ai-town': 'TOWN' }
+/** @type {Partial<Record<NavigationFamily, string>>} */
+const ownedDomains = { comic: 'comic-ui', motion: 'motion-ui', 'short-fields': 'short-novel' }
+/** @type {readonly NavigationDefinition[]} */
 const definitions = [
   { roots: { WORLD_PAGES: 'pages' }, reader: 'src/components/world-engine/world-engine-presentation.ts', name: 'world' },
   { roots: { LONGFORM_SECTIONS: 'sections', LONGFORM_STEPS: 'steps' }, reader: 'src/i18n/longform-navigation.ts', name: 'longform' },
   { roots: { COMIC_PAGES: 'pages', COMIC_GROUPS: 'groups', COMIC_CONTENT_GROUPS: 'contentGroups', comicPageDescription: 'descriptions' }, reader: 'src/components/comic/navigation.ts', name: 'comic' },
   { roots: { MOTION_PAGES: 'pages', MOTION_GROUPS: 'groups', MOTION_CONTENT_GROUPS: 'contentGroups', motionDescription: 'descriptions' }, reader: 'src/components/motion-drama/navigation.ts', name: 'motion' },
-  ...['avg', 'ttrpg', 'ai-town'].map(name => ({ reader: 'src/i18n/upper-product-navigation.ts', name })),
+  { reader: 'src/i18n/upper-product-navigation.ts', name: 'avg' },
+  { reader: 'src/i18n/upper-product-navigation.ts', name: 'ttrpg' },
+  { reader: 'src/i18n/upper-product-navigation.ts', name: 'ai-town' },
   { roots: { MODULE_CONTENT_TYPE_DEFINITIONS: 'definitions' }, reader: 'src/i18n/module-content-type.ts', name: 'content-types' },
   { reader: 'src/i18n/short-novel.ts', name: 'short-fields' },
 ]
+/** @param {string} source */
 export const nativeNavigationReader = source => definitions[NATIVE_NAVIGATION_SOURCES.indexOf(source)]?.reader
+/** @param {ts.Node | undefined} node */
 const literal = node => node && ts.isStringLiteralLike(node) ? node.text : undefined
-const unwrap = node => ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node
+/** @param {ts.Node | undefined} node @returns {ts.Node} */
+function unwrap(node) {
+  if (!node) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+  return ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node
+}
+/** @param {ts.PropertyName} name */
+const propertyName = name => ts.isIdentifier(name) || ts.isStringLiteralLike(name) || ts.isNumericLiteral(name) ? name.text : undefined
+/** @param {ts.Node | undefined} node @param {string | number | undefined} key */
 const property = (node, key) => {
-  node = unwrap(node)
-  if (!ts.isObjectLiteralExpression(node)) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
-  const found = node.properties.find(item => ts.isPropertyAssignment(item) && item.name.text === key)
+  const object = unwrap(node)
+  if (!ts.isObjectLiteralExpression(object)) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+  if (typeof key !== 'string') throw Error('I18N_NATIVE_NAVIGATION_READER_KEY_MISSING:' + key)
+  const found = object.properties.filter(ts.isPropertyAssignment).find(item => propertyName(item.name) === key)
   if (!found) throw Error('I18N_NATIVE_NAVIGATION_READER_KEY_MISSING:' + key)
   return found.initializer
 }
-const caseBody = node => ts.isArrowFunction(unwrap(node)) ? unwrap(unwrap(node).body) : unwrap(node)
-const keyOf = node => {
-  node = unwrap(node)
+/** @param {ts.Node | undefined} node */
+const caseBody = node => {
+  const callable = unwrap(node)
+  return ts.isArrowFunction(callable) ? unwrap(callable.body) : callable
+}
+/** @param {ts.Node | undefined} value */
+const keyOf = value => {
+  const node = unwrap(value)
   const key = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'text' && literal(node.arguments[0])
   if (!key || !/^\/source_[a-f0-9]{24}$/.test(key)) throw Error('I18N_NATIVE_NAVIGATION_READER_ADDRESS_CHANGED')
   return key
@@ -163,80 +199,114 @@ const keyOf = node => {
 
 /** Resolve the actual native address, rather than choosing another row whose
  * current translations merely happen to be equal. Consumer hashes and the
- * six real factory outputs independently check these static lookups. */
+ * six real factory outputs independently check these static lookups.
+ * @param {NavigationDefinition} definition @param {NavigationSlot} slot @param {{text: string}} record
+ * @param {CanonicalReferences | null} canonical @param {string} readerText
+ * @param {Record<string, string> | null} [domain] @returns {NavigationAddress} */
 export function actualNavigationReference(definition, slot, record, canonical, readerText, domain) {
-  const tree = ts.createSourceFile(definition.reader, readerText, ts.ScriptTarget.Latest, true), variables = new Map(), functions = new Map()
+  const tree = ts.createSourceFile(definition.reader, readerText, ts.ScriptTarget.Latest, true)
+  /** @type {Map<string, ts.Expression | undefined>} */
+  const variables = new Map()
+  /** @type {Map<string, ts.FunctionDeclaration>} */
+  const functions = new Map()
+  /** @param {ts.Node} node */
   function visit(node) {
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) variables.set(node.name.text, node.initializer)
     if (ts.isFunctionDeclaration(node) && node.name) functions.set(node.name.text, node)
     ts.forEachChild(node, visit)
   }
   visit(tree)
+  /** @param {string} key */
   const pointer = key => '/' + key.replace(/~/g, '~0').replace(/\//g, '~1')
   if (definition.name === 'world') {
-    const parts = slot.path.slice(1), page = canonical.WORLD_PAGES[parts[0]]
-    const key = parts[1] === 'modules' ? 'module_' + page.modules[parts[2]][0].replace(/-/g, '_') : (parts[1] === 'label' ? 'page_' : 'description_') + page.id.replace(/-/g, '_')
+    const [, index, field, moduleIndex] = slot.path ?? []
+    const page = typeof index === 'number' ? canonical?.WORLD_PAGES?.[index] : undefined
+    if (!page) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+    const moduleId = field === 'modules' && typeof moduleIndex === 'number' ? page.modules[moduleIndex]?.[0] : undefined
+    if (field === 'modules' && !moduleId) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+    const key = moduleId ? 'module_' + moduleId.replace(/-/g, '_') : (field === 'label' ? 'page_' : 'description_') + page.id.replace(/-/g, '_')
     return { reference: ['domain:world-engine', pointer(key)] }
   }
-  if (['comic', 'motion', 'short-fields'].includes(definition.name)) {
-    const key = Object.entries(domain).filter(([, value]) => value === record.text).at(-1)?.[0]
+  const domainName = ownedDomains[definition.name]
+  if (domainName) {
+    const key = Object.entries(domain ?? {}).filter(([, value]) => value === record.text).at(-1)?.[0]
     if (!key) throw Error('I18N_NATIVE_NAVIGATION_OWNED_KEY_MISSING')
-    return { reference: ['domain:' + { comic: 'comic-ui', motion: 'motion-ui', 'short-fields': 'short-novel' }[definition.name], pointer(key)] }
+    return { reference: ['domain:' + domainName, pointer(key)] }
   }
   if (definition.name === 'longform') {
-    const parts = slot.path, step = canonical.LONGFORM_STEPS[parts[1]]
-    const group = parts[0] === 'sections' ? 'sections' : parts[2] === 'label' ? 'steps' : 'modules'
-    const id = group === 'sections' ? canonical.LONGFORM_SECTIONS[parts[1]][0] : group === 'steps' ? step.modules[0][0] : step.modules[parts[3]][0]
+    const [section, index, field, moduleIndex] = slot.path ?? []
+    if (typeof index !== 'number') throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+    const group = section === 'sections' ? 'sections' : field === 'label' ? 'steps' : 'modules'
+    const modules = canonical?.LONGFORM_STEPS?.[index]?.modules
+    const id = group === 'sections' ? canonical?.LONGFORM_SECTIONS?.[index]?.[0]
+      : modules?.[group === 'steps' ? 0 : typeof moduleIndex === 'number' ? moduleIndex : -1]?.[0]
     return { key: keyOf(property(variables.get(group), id)) }
   }
-  let container
-  if (definition.name === 'content-types') container = functions.get('getModuleContentTypeDefinition').body.statements.find(ts.isReturnStatement).expression
-  else container = variables.get('captions')
-  container = unwrap(unwrap(container).expression.expression)
-  if (definition.name === 'content-types') return { key: keyOf(property(caseBody(property(container, slot.path[1])), slot.path[2])) }
+  const selected = definition.name === 'content-types'
+    ? functions.get('getModuleContentTypeDefinition')?.body?.statements.find(ts.isReturnStatement)?.expression
+    : variables.get('captions')
+  const call = unwrap(selected)
+  if (!ts.isCallExpression(call) || !ts.isElementAccessExpression(call.expression)) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+  const container = unwrap(call.expression.expression)
+  if (definition.name === 'content-types') return { key: keyOf(property(caseBody(property(container, slot.path?.[1])), slot.path?.[2])) }
   const maps = caseBody(property(container, definition.name))
   let group = slot.section, id = slot.id
-  if (slot.path) { group = 'groups'; id = canonical.AVG_WORKBENCH_GROUPS[slot.path[1]].pages[0][0] }
+  if (slot.path && typeof slot.path[1] === 'number') { group = 'groups'; id = canonical?.AVG_WORKBENCH_GROUPS?.[slot.path[1]]?.pages[0]?.[0] }
   if (slot.phase !== undefined) {
-    const phase = canonical.AVG_WORKBENCH_GROUPS.find(item => item.label === slot.phase)
-    const primary = canonical.AVG_PRIMARY_NAV.find(item => item[1] === slot.phase)
+    const phase = canonical?.AVG_WORKBENCH_GROUPS?.find(item => item.label === slot.phase)
+    const primary = canonical?.AVG_PRIMARY_NAV?.find(item => item[1] === slot.phase)
     group = phase ? 'groups' : primary ? 'primary' : 'pages'
-    id = phase?.pages[0][0] ?? primary?.[0] ?? canonical.AVG_PAGES.find(item => item[1] === slot.phase && item[2] === slot.phase)?.[0]
+    id = phase?.pages[0]?.[0] ?? primary?.[0] ?? canonical?.AVG_PAGES?.find(item => item[1] === slot.phase && item[2] === slot.phase)?.[0]
   }
   return { key: keyOf(property(property(maps, group), id)) }
 }
 
+/** @param {string} file @param {string} source */
 export function nativeNavigationImports(file, source) {
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true), result = []
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
+  /** @type {NavigationImport[]} */
+  const result = []
+  /** @param {ts.Node | undefined} value */
   const target = value => {
     if (!value || !ts.isStringLiteralLike(value)) return undefined
     const specifier = value.text
     const resolved = (specifier.startsWith('@/') ? 'src/' + specifier.slice(2) : path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier))).replace(/\.[jt]sx?$/, '')
     return NATIVE_NAVIGATION_SOURCES.find(item => item !== NATIVE_NAVIGATION_SOURCES[8] && item.replace(/\.tsx?$/, '') === resolved)
   }
+  /** @param {string} sourceFile @param {string} name */
   const metadata = (sourceFile, name) => {
     const family = definitions[NATIVE_NAVIGATION_SOURCES.indexOf(sourceFile)]
     return Object.hasOwn(family.roots ?? {}, name) || family.name === 'world' && ['WORLD_CONTENT_PAGES', 'WORLD_PRIMARY_PAGES'].includes(name)
       || ['avg', 'ttrpg', 'ai-town'].includes(family.name) && /^(AVG|TTRPG|TOWN)_[A-Z_]+$/.test(name)
   }
   for (const node of tree.statements) {
-    const sourceFile = (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && target(node.moduleSpecifier)
-    if (!sourceFile || node.isTypeOnly || node.importClause?.isTypeOnly) continue
-    const bindings = ts.isImportDeclaration(node) ? node.importClause?.namedBindings : node.exportClause
+    const reexport = ts.isExportDeclaration(node)
+    if (!reexport && !ts.isImportDeclaration(node)) continue
+    const sourceFile = target(node.moduleSpecifier)
+    if (!sourceFile || (reexport ? node.isTypeOnly : node.importClause?.isTypeOnly)) continue
+    const bindings = reexport ? node.exportClause : node.importClause?.namedBindings
     const names = bindings && (ts.isNamedImports(bindings) || ts.isNamedExports(bindings))
       ? bindings.elements.filter(item => !item.isTypeOnly && metadata(sourceFile, (item.propertyName ?? item.name).text)).map(item => (item.propertyName ?? item.name).text) : ['*']
-    if (names.length) result.push({ path: file, source: sourceFile, names, reexport: ts.isExportDeclaration(node) })
+    if (names.length) result.push({ path: file, source: sourceFile, names, reexport })
   }
+  /** @param {ts.Node} node */
   function visit(node) {
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && target(node.arguments[0])) result.push({ path: file, source: target(node.arguments[0]), names: ['*'], dynamic: true })
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      const source = target(node.arguments[0])
+      if (source) result.push({ path: file, source, names: ['*'], dynamic: true })
+    }
     ts.forEachChild(node, visit)
   }
   visit(tree)
   return result
 }
 
+/** @param {string} projectRoot */
 function checkImporters(projectRoot) {
-  const importers = [], reviewed = new Set(NATIVE_NAVIGATION_CONSUMERS.map(item => item.path))
+  /** @type {NavigationImport[]} */
+  const importers = []
+  const reviewed = new Set(NATIVE_NAVIGATION_CONSUMERS.map(item => item.path))
+  /** @param {string} folder */
   function walk(folder) {
     if (!fs.existsSync(folder)) return
     for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
@@ -256,7 +326,9 @@ function checkImporters(projectRoot) {
 }
 
 /** Only statically declared metadata positions are eligible. IDs, comparison
- * rules, arbitrary same-text literals and author values are not selected. */
+ * rules, arbitrary same-text literals and author values are not selected.
+ * @param {ts.SourceFile} tree @param {ts.StringLiteralLike} node @param {NavigationFamily} family
+ * @returns {NavigationSlot | undefined} */
 export function navigationOriginSlot(tree, node, family) {
   if (family === 'short-fields') {
     const tuple = node.parent
@@ -270,19 +342,23 @@ export function navigationOriginSlot(tree, node, family) {
     }
     return undefined
   }
+  /** @type {ts.Node} */
   let current = node
+  /** @type {(string | number)[]} */
   const parts = []
   while (current.parent) {
     const parent = current.parent
     if (ts.isAsExpression(parent) || ts.isSatisfiesExpression(parent) || ts.isParenthesizedExpression(parent)) current = parent
-    else if (ts.isArrayLiteralExpression(parent)) { parts.unshift(parent.elements.indexOf(current)); current = parent }
+    else if (ts.isArrayLiteralExpression(parent)) { parts.unshift(parent.elements.findIndex(element => element === current)); current = parent }
     else if (ts.isPropertyAssignment(parent) && parent.initializer === current && !ts.isComputedPropertyName(parent.name)) {
-      parts.unshift(parent.name.text); current = parent.parent
+      const key = propertyName(parent.name)
+      if (key === undefined) return undefined
+      parts.unshift(key); current = parent.parent
     } else if (ts.isVariableDeclaration(parent) && parent.initializer === current && ts.isIdentifier(parent.name)) {
       if (!ts.isVariableStatement(parent.parent.parent) || parent.parent.parent.parent !== tree) return undefined
       const name = parent.name.text, definition = definitions.find(item => item.name === family)
-      if (['avg', 'ttrpg', 'ai-town'].includes(family)) {
-        const prefix = { avg: 'AVG', ttrpg: 'TTRPG', 'ai-town': 'TOWN' }[family]
+      const prefix = upperPrefixes[family]
+      if (prefix) {
         if (!new RegExp('^' + prefix + '_(?:PAGES|PRIMARY(?:_NAV)?|(?:SETUP|BUILD|PLAY|PLAYER)_PAGES|WORKBENCH_GROUPS)$').test(name)) return undefined
         const tuple = node.parent
         if (ts.isArrayLiteralExpression(tuple) && literal(tuple.elements[0]) && tuple.elements[1] === node) {
@@ -292,33 +368,46 @@ export function navigationOriginSlot(tree, node, family) {
         if (family === 'avg' && name === 'AVG_WORKBENCH_GROUPS' && parts.at(-1) === 'label') return { path: ['groups', ...parts] }
         return undefined
       }
-      const section = definition.roots?.[name]
+      const section = definition?.roots?.[name]
       if (!section) return undefined
-      const allowed = section === 'descriptions' || ['label', 'description'].includes(parts.at(-1))
-        || parts.at(-1) === 1 && (section === 'sections' || section === 'pages' || parts.includes('modules'))
+      const last = parts.at(-1)
+      const allowed = section === 'descriptions' || last === 'label' || last === 'description'
+        || last === 1 && (section === 'sections' || section === 'pages' || parts.includes('modules'))
       return allowed ? { path: [section, ...parts] } : undefined
     } else return undefined
   }
 }
 
-const at = (value, parts) => parts.reduce((item, key) => item?.[key], value)
+/** @param {unknown} value @param {readonly (string | number)[]} parts */
+const at = (value, parts) => parts.reduce((item, key) => item && typeof item === 'object' ? Reflect.get(item, key) : undefined, value)
+/** @param {NavigationView} view @param {NavigationSlot} slot */
 function slotValue(view, slot) {
-  if (slot.fieldLabel !== undefined) return view.fieldLabel(slot.fieldLabel)
+  if (slot.fieldLabel !== undefined) return view.fieldLabel?.(slot.fieldLabel)
   if (slot.path) return at(view, slot.path)
-  if (slot.phase !== undefined) return view.phaseLabel(slot.phase)
-  return view[slot.section].find(item => item[0] === slot.id)?.[1]
+  if (slot.phase !== undefined) return view.phaseLabel?.(slot.phase)
+  const section = slot.section === undefined ? undefined : view[slot.section]
+  return Array.isArray(section) ? section.find(item => Array.isArray(item) && item[0] === slot.id)?.[1] : undefined
 }
+/** @param {unknown} left @param {unknown} right @param {string} code */
 const equal = (left, right, code) => { if (JSON.stringify(left) !== JSON.stringify(right)) throw Error(code) }
 
+/** @param {NavigationView} view */
 function shape(view) {
+  /** @type {Record<string, unknown>} */
   const result = {}
   for (const [key, value] of Object.entries(view)) {
     if (typeof value === 'function') continue
-    if (key === 'descriptions' || key === 'definitions') result[key] = Object.keys(value)
-    else result[key] = value.map(item => Array.isArray(item) ? [item[0], ...item.slice(2)] : {
-      id: item.id, auxiliary: item.auxiliary,
-      modules: item.modules?.map(row => row[0]), pages: item.pages,
-    })
+    if (key === 'descriptions' || key === 'definitions') {
+      if (!value || typeof value !== 'object') throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+      result[key] = Object.keys(value)
+    } else {
+      if (!Array.isArray(value)) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+      result[key] = value.map(item => {
+        if (Array.isArray(item)) return [item[0], ...item.slice(2)]
+        const { id, auxiliary, modules, pages } = item
+        return { id, auxiliary, modules: Array.isArray(modules) ? modules.map(row => row[0]) : undefined, pages }
+      })
+    }
   }
   return result
 }
@@ -330,18 +419,23 @@ export async function generateNativeNavigation(projectRoot = root, write = false
     if (sha(fs.readFileSync(path.join(projectRoot, entry.path))) !== entry.sha256) throw Error('I18N_NATIVE_NAVIGATION_REVIEW_REQUIRED:' + entry.path)
   }
   const importers = checkImporters(projectRoot)
-  const previous = new Map(), cache = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-native-navigation-'))
+  /** @type {Map<string, PropertyDescriptor | undefined>} */
+  const previous = new Map()
+  const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'storyforge-native-navigation-'))
+  /** @type {import('vite').ViteDevServer | undefined} */
   let server
   const storage = { getItem: () => null, setItem() {}, removeItem() {} }
   for (const [key, value] of Object.entries({ window: { location: new URL('http://localhost/?i18nPreview=1'), addEventListener() {}, removeEventListener() {} }, localStorage: storage, sessionStorage: storage, fetch: () => { throw Error('I18N_NATIVE_NAVIGATION_NETWORK_FORBIDDEN') } })) {
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key)); Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
   try {
-    server = await createServer({ configFile: false, root: projectRoot, appType: 'custom', logLevel: 'error', cacheDir: cache,
+    const vite = await createServer({ configFile: false, root: projectRoot, appType: 'custom', logLevel: 'error', cacheDir: cache,
       resolve: { alias: { '#project-copy-host': path.join(projectRoot, 'src/i18n/project-copy-host.ts') } },
       optimizeDeps: { noDiscovery: true, entries: [] }, ssr: { optimizeDeps: { noDiscovery: true, include: [] } },
       server: { middlewareMode: true, watch: null, hmr: false, open: false } })
-    const load = file => server.ssrLoadModule('/' + file)
+    server = vite
+    /** @param {string} file */
+    const load = file => vite.ssrLoadModule('/' + file)
     const language = await load('src/i18n/index.ts'), table = JSON.parse(fs.readFileSync(path.join(projectRoot, 'i18n/translations.json'), 'utf8'))
     const resourceRows = projectResourceRows(table).filter(row => messageParameters(row.source).length === 0)
     const byKey = new Map(resourceRows.map(row => [row.key, row])), byReference = new Map(resourceRows.map(row => [(row.reference ?? ['domain:project-source', row.key]).join('\0'), row]))
@@ -349,7 +443,10 @@ export async function generateNativeNavigation(projectRoot = root, write = false
     const families = []
     for (let i = 0; i < definitions.length; i++) {
       const definition = definitions[i], file = sources[i].path, text = fs.readFileSync(path.join(projectRoot, file), 'utf8')
-      const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), nodes = new Map()
+      const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+      /** @type {Map<string, ts.StringLiteralLike>} */
+      const nodes = new Map()
+      /** @param {ts.Node} node */
       function visit(node) { if (ts.isStringLiteralLike(node)) nodes.set(node.getStart(tree) + ':' + node.end, node); ts.forEachChild(node, visit) }
       visit(tree)
       const records = [...nodes.values()].flatMap(node => {
@@ -361,15 +458,20 @@ export async function generateNativeNavigation(projectRoot = root, write = false
         return slot ? [{ record, slot }] : []
       })
       if (!records.length || records.some(item => item.record.params.length)) throw Error('I18N_NATIVE_NAVIGATION_ORIGINS_INVALID:' + file)
-      const reader = await load(definition.reader), canonical = definition.name === 'short-fields' ? null : await load(file)
-      const domainName = { comic: 'comic-ui', motion: 'motion-ui', 'short-fields': 'short-novel' }[definition.name]
+      const reader = await load(definition.reader), canonical = definition.name === 'short-fields' ? {} : await load(file)
+      const domainName = ownedDomains[definition.name]
       const domain = domainName ? (await load('src/i18n/domains/' + domainName + '/zh-CN.json')).default : null
       const readerText = fs.readFileSync(path.join(projectRoot, definition.reader), 'utf8')
-      const views = [], originals = canonical && JSON.stringify(canonical)
+      /** @type {string[][]} */
+      const views = []
+      const originals = definition.name === 'short-fields' ? undefined : JSON.stringify(canonical)
       for (const locale of locales) {
         await language.changeLanguage(locale)
         if (language.getLang() !== locale) throw Error('I18N_NATIVE_NAVIGATION_LOCALE_NOT_COMMITTED')
-        let view, expected
+        /** @type {NavigationView} */
+        let view
+        /** @type {NavigationView | undefined} */
+        let expected
         switch (definition.name) {
           case 'world': {
             view = { pages: reader.getWorldNavigation(locale).pages }; expected = { pages: canonical.WORLD_PAGES }; break
@@ -388,20 +490,34 @@ export async function generateNativeNavigation(projectRoot = root, write = false
           }
           case 'short-fields': view = { fieldLabel: source => reader.shortNovelOwnedLabelV1(locale, source) }; break
           default: {
-            const prefix = { avg: 'AVG', ttrpg: 'TTRPG', 'ai-town': 'TOWN' }[definition.name], native = reader.getUpperProductNavigation(definition.name)
+            const prefix = upperPrefixes[definition.name]
+            if (!prefix) throw Error('I18N_NATIVE_NAVIGATION_READER_SHAPE_CHANGED')
+            /** @type {{pageLabel: (id: string) => string; groupLabel: (id: string) => string; primary: NavigationRow[]}} */
+            const native = reader.getUpperProductNavigation(definition.name)
+            /** @type {WorkbenchGroup[]} */
             const groups = canonical.AVG_WORKBENCH_GROUPS ?? []
-            view = { pages: canonical[prefix + '_PAGES'].map(([id]) => [id, native.pageLabel(id)]), primary: native.primary,
+            /** @type {NavigationRow[]} */
+            const pages = canonical[prefix + '_PAGES']
+            view = { pages: pages.map(([id]) => [id, native.pageLabel(id)]), primary: native.primary,
               groups: groups.map(group => ({ label: native.groupLabel(group.pages[0][0]), pages: group.pages.map(page => page[0]) })),
               phaseLabel: source => {
                 const group = groups.find(group => group.label === source)
                 if (group) return native.groupLabel(group.pages[0][0])
-                const primary = canonical.AVG_PRIMARY_NAV.find(item => item[1] === source)
-                if (primary) return native.primary.find(item => item[0] === primary[0])[1]
-                const page = canonical.AVG_PAGES.find(item => item[1] === source && item[2] === source)
+                /** @type {NavigationRow[]} */
+                const primaryRoutes = canonical.AVG_PRIMARY_NAV
+                const primary = primaryRoutes.find(item => item[1] === source)
+                if (primary) {
+                  const translated = native.primary.find(item => item[0] === primary[0])
+                  if (!translated) throw Error('I18N_NATIVE_NAVIGATION_PHASE_UNMAPPED')
+                  return translated[1]
+                }
+                /** @type {NavigationRow[]} */
+                const avgPages = canonical.AVG_PAGES
+                const page = avgPages.find(item => item[1] === source && item[2] === source)
                 if (page) return native.pageLabel(page[0])
                 throw Error('I18N_NATIVE_NAVIGATION_PHASE_UNMAPPED')
               } }
-            expected = { pages: canonical[prefix + '_PAGES'].map(([id, label]) => [id, label]), primary: canonical[prefix === 'AVG' ? 'AVG_PRIMARY_NAV' : prefix + '_PRIMARY'], groups: groups.map(group => ({ label: group.label, pages: group.pages.map(page => page[0]) })) }
+            expected = { pages: pages.map(([id, label]) => [id, label]), primary: canonical[prefix === 'AVG' ? 'AVG_PRIMARY_NAV' : prefix + '_PRIMARY'], groups: groups.map(group => ({ label: group.label, pages: group.pages.map(page => page[0]) })) }
           }
         }
         if (expected) {
@@ -414,11 +530,12 @@ export async function generateNativeNavigation(projectRoot = root, write = false
           return value
         }))
       }
-      if (canonical && JSON.stringify(canonical) !== originals) throw Error('I18N_NATIVE_NAVIGATION_CANONICAL_MUTATED')
+      if (originals !== undefined && JSON.stringify(canonical) !== originals) throw Error('I18N_NATIVE_NAVIGATION_CANONICAL_MUTATED')
       const entries = records.map(({ record, slot }, index) => {
         const values = views.map(view => view[index]), address = actualNavigationReference(definition, slot, record, canonical, readerText, domain)
-        const row = address.key ? byKey.get(address.key) : byReference.get(address.reference.join('\0'))
-        if (!row || values[0] !== record.text || row.row.slice(2).some((value, i) => formatMessage(locales[i], row.key, value, {}) !== values[i])) throw Error('I18N_NATIVE_NAVIGATION_TABLE_MISMATCH:' + file + ':' + record.line)
+        const row = address.reference ? byReference.get(address.reference.join('\0')) : byKey.get(address.key)
+        if (!row || values[0] !== record.text || row.row.slice(2).some((value, i) =>
+          typeof value !== 'string' || formatMessage(locales[i], row.key, value, {}) !== values[i])) throw Error('I18N_NATIVE_NAVIGATION_TABLE_MISMATCH:' + file + ':' + record.line)
         return { path: file, key: row.key, reference: row.reference ?? ['domain:project-source', row.key], origin: { start: record.start, end: record.end, line: record.line, textHash: sha(record.text) },
           reader: definition.reader, readerHash: sha(fs.readFileSync(path.join(projectRoot, definition.reader))), slot, valuesHash: sha(JSON.stringify(values)) }
       })
