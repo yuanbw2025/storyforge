@@ -28,6 +28,7 @@ interface Entry {
 const registry = JSON.parse(readFileSync('src/lib/agent/ai-entry-registry.json', 'utf8')) as {
   version: number
   entries: Entry[]
+  offlineDevelopment: typeof import('../../src/lib/agent/ai-entry-registry.json').offlineDevelopment
 }
 
 describe('R-HARNESS59 / WEH-0H · 正式 AI 入口机器绑定', () => {
