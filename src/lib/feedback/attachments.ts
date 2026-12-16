@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { FeedbackError } from '../../i18n/client-feedback'
 import { imageSize } from 'image-size'
 
@@ -22,9 +23,9 @@ export function imageFormat(bytes: Uint8Array): FeedbackImage['mime'] | undefine
 export function feedbackImageBytes(image: FeedbackImage): number { return Math.floor(image.data.length * 3 / 4) - (image.data.endsWith('==') ? 2 : image.data.endsWith('=') ? 1 : 0) }
 
 export async function readFeedbackImages(files: readonly File[], existing: readonly FeedbackImage[] = []) {
-  if (existing.length + files.length > MAX_FEEDBACK_IMAGES) throw new Error('最多附带 3 张截图。')
+  if (existing.length + files.length > MAX_FEEDBACK_IMAGES) throw new SfProjectCopyError("/source_74d44f674cc842132612085b", '最多附带 3 张截图。')
   const totalBytes = existing.reduce((sum, row) => sum + feedbackImageBytes(row), 0) + files.reduce((sum, file) => sum + file.size, 0)
-  if (totalBytes > MAX_FEEDBACK_TOTAL_BYTES) throw new Error('截图合计不能超过 4 MB。')
+  if (totalBytes > MAX_FEEDBACK_TOTAL_BYTES) throw new SfProjectCopyError("/source_93fe6a0ddc7d5d88c45dc567", '截图合计不能超过 4 MB。')
   return Promise.all(files.map((file, index) => readFeedbackImage(file, existing.length + index)))
 }
 

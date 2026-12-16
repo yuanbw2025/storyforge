@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { prepareProjectCopyLocale } from '../../../i18n/project-copy'
 import { formatProjectCopyText as sfMainText } from '../../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
@@ -600,7 +601,7 @@ export async function endProseLengthTaskV2(input: { scope: WorkspaceScope; runId
         return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
           agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents), async () => {
           const current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-          if (current.projection.lastSequence !== input.expectedLastSequence) throw new Error('正文任务已推进，请先刷新核对。')
+          if (current.projection.lastSequence !== input.expectedLastSequence) throw new SfProjectCopyError2("/source_91043ae93663d33e1ddfb9da", '正文任务已推进，请先刷新核对。')
           await authority.assertCommitAuthority()
           const event = parseAgentRunEventV1({ version: 1, runId: input.runId, sequence: input.expectedLastSequence + 1,
             generation: current.projection.generation, projectId: input.scope.projectId, worldGroupId: current.run.worldGroupId ?? null,

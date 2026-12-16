@@ -3,6 +3,7 @@ import path from 'node:path'
 import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
+import {checkPublicDocumentMedia, PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
 
 const manifestFile='website-docs/.vitepress/i18n-source-manifest.json'
 const locales=['zh-CN','en','fr','de','it','es']
@@ -18,7 +19,8 @@ const locales=['zh-CN','en','fr','de','it','es']
 /** @typedef {{binding?: string; start?: number; end?: number; textHash?: string; references?: [string, string][];
  * canonicalProjection?: DocumentProof}} DocumentOccurrence */
 /** @typedef {{path: string; sha256?: string; occurrences?: DocumentOccurrence[];
- * mediaReview?: {classification: string; reason?: string; method?: string};
+ * mediaReview?: {classification: string; reason?: string; method?: string; publicEdition?: {
+ * manifest: string; manifestHash: string; assetHash: string; role: 'source' | 'edition'}};
  * historicalOriginal?: {manifest: string; manifestHash: string; sourceHash?: string; localizedNotices?: DocumentTarget[]; policy?: string}}} IndexedDocument */
 /** @param {string | Buffer} value */
 const sha=value=>createHash('sha256').update(value).digest('hex')
@@ -109,7 +111,35 @@ export function reconcileDocumentSourceBindings(root,indexed){
   if(manifest.generatorHash!==sha(fs.readFileSync(path.join(root,'scripts/i18n/project-documents.mjs'))))fail()
   for(const source of manifest.sources??[])if(source.sourceHash!==sha(fs.readFileSync(path.join(root,source.source))))fail()
   for(const target of manifest.targets??[])if(target.targetHash!==sha(fs.readFileSync(path.join(root,target.target))))fail()
-  return bindCheckedDocumentSources(indexed,manifest,sha(raw))
+  return {...bindCheckedDocumentSources(indexed,manifest,sha(raw)),publicMedia:reconcilePublicDocumentMedia(root,indexed)}
+}
+
+/** Only mark the exact original and complete native editions after the
+ * existing public-media check has verified every path, digest and dimension.
+ * @param {string} root @param {IndexedDocument[]} indexed */
+export function reconcilePublicDocumentMedia(root,indexed){
+  const raw=fs.readFileSync(path.join(root,PUBLIC_MEDIA_MANIFEST))
+  /** @type {import('./public-document-media.mjs').PublicMediaManifest} */
+  const manifest=JSON.parse(raw.toString('utf8'))
+  const validation=checkPublicDocumentMedia(root,manifest)
+  const manifestHash=sha(raw)
+  const files=new Map(indexed.map(file=>[file.path,file]))
+  const reviewed=new Set()
+  for(const asset of manifest.assets) {
+    for(const [role,images] of /** @type {const} */ ([['source',asset.sources],['edition',Object.values(asset.editions)]])){
+      for(const image of images){
+        const file=files.get(image.path)
+        if(!file||file.sha256!==image.sha256||reviewed.has(image.path)
+          ||file.occurrences?.some(occurrence=>occurrence.binding==='requires-localized-asset'))fail()
+        reviewed.add(image.path)
+        file.mediaReview={...file.mediaReview,classification:'public-media-complete-locale-editions',
+          method:'Checked public document media paths, digests and dimensions',
+          reason:'The documented image and its full set of native-language editions have verified bytes.',
+          publicEdition:{manifest:PUBLIC_MEDIA_MANIFEST,manifestHash,assetHash:image.sha256,role}}
+      }
+    }
+  }
+  return {manifest:PUBLIC_MEDIA_MANIFEST,manifestHash,files:reviewed.size,validation}
 }
 
 const readmeManifestFile='docs/roadmap/internationalization-readme-manifest.json'

@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {inspectSourceCoverage,validateSnapshotScope} from './source-coverage.mjs'
 import {projectResourceRows} from './registered-project-copy.mjs'
 import {LOCALES,catalogsFromTable,tableCheckFailed} from './translation-table.mjs'
+import {PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
 
 /** @typedef {import('./translation-table.mjs').TranslationTable} TranslationTable */
 /** @typedef {import('./source-coverage.mjs').CoverageOccurrence} CoverageOccurrence */
@@ -72,6 +73,20 @@ test('images without text records and language-sensitive rules independently blo
   const result=inspectSourceCoverage(input)
   assert.equal(result.summary.mediaPending,1);assert.equal(result.summary.localeRulesPending,1)
   assert.equal(result.summary.unresolvedSourceRows,0);assert.ok(!result.complete)
+})
+
+test('published media requires an independently checked manifest and the inventoried asset hash',()=>{
+  const input=fixture()
+  /** @type {NonNullable<TestFile['mediaReview']>} */
+  const mediaReview={classification:'public-media-complete-locale-editions',
+    publicEdition:{manifest:PUBLIC_MEDIA_MANIFEST,manifestHash:hash,assetHash:hash,role:'edition'}}
+  const file={path:'public/edition.png',sha256:hash,disposition:'binary-archive-or-media-review',occurrences:[],mediaReview}
+  input.files.push(file)
+  assert.equal(inspectSourceCoverage(input).summary.mediaPending,1)
+  input.evidence=new Map([[PUBLIC_MEDIA_MANIFEST,hash]])
+  assert.ok(inspectSourceCoverage(input).complete)
+  file.sha256='0'.repeat(64)
+  assert.deepEqual(inspectSourceCoverage(input).errors,['public-media-projection-not-witnessed:'+file.path])
 })
 
 test('stale scope, unknown bindings, missing slots and missing table references fail closed',()=>{

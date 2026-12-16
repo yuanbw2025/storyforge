@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import { InspirationUIErrorV1 } from '../i18n/inspiration-errors'
 import type { Table, Transaction } from 'dexie'
@@ -111,8 +112,8 @@ function appendVersion(input: VersionInput, assertOriginal?: (workspace: Inspira
   return ({ fragments, versions }, current) => {
     assertOriginal?.(current)
     const ids = new Set(fragments.map(fragment => fragment.id))
-    if (version.fragmentIds.some(id => !ids.has(id))) throw new Error('确认版本的来源片段不在当前作品中；原数据未修改')
-    if (version.parentVersionId && !versions.some(item => item.id === version.parentVersionId)) throw new Error('确认版本的父版本已不存在或不属于当前作品；原数据未修改')
+    if (version.fragmentIds.some(id => !ids.has(id))) throw new SfProjectCopyError("/source_2db3efd635439a0a535634a2", '确认版本的来源片段不在当前作品中；原数据未修改')
+    if (version.parentVersionId && !versions.some(item => item.id === version.parentVersionId)) throw new SfProjectCopyError("/source_6046272d2fae557d97c41af5", '确认版本的父版本已不存在或不属于当前作品；原数据未修改')
     return { value: version, data: { versions: JSON.stringify(repairInspirationVersionParents([...versions, version])) } }
   }
 }

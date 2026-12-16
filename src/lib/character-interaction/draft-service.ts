@@ -1,3 +1,4 @@
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { CharacterInteractionError } from '../../i18n/character-interaction'
 import { assertCurrentProductEntryV1 } from '../product/product-catalog'
 import Dexie, { type Table, type Transaction } from 'dexie';
@@ -77,10 +78,10 @@ export interface ChatDraftCommitAuthorityV1 {
 export function prepareChatDraftSettingsV1(previous: ChatAuthoringSettings, settings: ChatAuthoringSettings) {
     const parsed = parseChatAuthoringSettings(settings);
     if (parsed.version < previous.version)
-        throw new Error('旧版方案候选不能覆盖已确认的资料范围，请重新讨论当前方案');
+        throw new SfProjectCopyError("/source_e9c2dc3aee2bdcb53cf54be8", '旧版方案候选不能覆盖已确认的资料范围，请重新讨论当前方案');
     if (parsed.version !== 1 && parsed.sourceReview !== null && canonicalStringify(parsed.sourceReview) !==
         canonicalStringify(previous.version !== 1 ? previous.sourceReview : null))
-        throw new Error('请通过资料检查确认新的可见范围');
+        throw new SfProjectCopyError("/source_be544bd7dd8cb3b5e099e80a", '请通过资料检查确认新的可见范围');
     // A different cast or viewpoint requires the author to review the sources again.
     if (parsed.version !== 1 && (previous.mode !== parsed.mode ||
         (previous.version === 3 ? previous.narrative.playerCharacterKey : undefined) !== (parsed.version === 3 ? parsed.narrative.playerCharacterKey : undefined) ||
