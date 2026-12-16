@@ -1,4 +1,4 @@
-/* global Blob, DOMException, Worker, URL, setTimeout, clearTimeout */
+/* global Worker */
 import fs from'node:fs'
 import assert from'node:assert/strict'
 import path from 'node:path'

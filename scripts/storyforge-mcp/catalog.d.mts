@@ -2156,10 +2156,8 @@ export type McpToolIssue = { ok: false; state: 'not_available' | 'invalid_input'
 
 export function mcpProjectLibraryKind(product: unknown): LibraryKind | undefined
 export function isMcpProjectProduct(product: unknown): boolean
-// eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
 export function isProjectMcpTool(name: string): boolean
 export function parseMcpTool(scope: McpGrantScope, name: string, input: unknown, product?: string, narrativePreview?: boolean): ParsedMcpTool | McpToolIssue
-// eslint-disable-next-line no-unused-vars -- This declaration has no runtime implementation.
 export function listMcpTools(scope: McpGrantScope, product?: string, narrativePreview?: boolean): {
   name: keyof McpToolArguments
   title: string

@@ -15,9 +15,9 @@ contextBridge.exposeInMainWorld('storyforgeClient', Object.freeze({
   download: (/** @type {unknown} */ request) => ipcRenderer.invoke('client-update:download', request),
   install: (/** @type {unknown} */ request) => ipcRenderer.invoke('client-update:install', request),
   updateReceipt: (/** @type {string} */ operationId, /** @type {string} */ browserToken) => ipcRenderer.invoke('client-update:receipt', operationId, browserToken),
-  onRestartPreparation: (/** @type {(request:import('../../src/lib/platform/client-updates').DesktopRestartRequest)=>Promise<boolean>} */ prepare,
+  onRestartPreparation: (/** @type {(request:import('../../src/lib/platform/client-restart-request.js').DesktopRestartRequest)=>Promise<boolean>} */ prepare,
     /** @type {(id:string)=>void} */ resume) => {
-    /** @type {(_event:import('electron').IpcRendererEvent,request:import('../../src/lib/platform/client-updates').DesktopRestartRequest)=>void} */
+    /** @type {(_event:import('electron').IpcRendererEvent,request:import('../../src/lib/platform/client-restart-request.js').DesktopRestartRequest)=>void} */
     const onPrepare = (_event, request) => {
       void Promise.resolve().then(() => prepare(request)).then(
         ready => ipcRenderer.send('client-restart:ready', request.id, ready === true),
