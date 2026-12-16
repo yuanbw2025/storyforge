@@ -83,6 +83,11 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-readmes.test.mjs')
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
   }
+  if (paths.some(path => /^docs\/(?:AI-FUNCTIONS-MANUAL\.(?:generated|semantic)|guides\/CLIENT-DISTRIBUTION)(?:\.(?:en|fr|de|it|es))?\.md$/.test(path)
+    || /^docs\/roadmap\/internationalization-(?:ai-manual|ai-semantic-guide|client-distribution-guide)-manifest\.json$/.test(path)
+    || /^scripts\/(?:generate-ai-manual|i18n\/project-ai-manual(?:-source)?)\.mjs$/.test(path))) {
+    nodeTests.add('scripts/i18n/project-ai-manual.test.mjs')
+  }
   const feedbackBinder = paths.some(path => /^scripts\/i18n\/bind-project-error-states(?:\.test)?\.mjs$/.test(path))
   if (feedbackBinder) nodeTests.add('scripts/i18n/bind-project-error-states.test.mjs')
   if (paths.some(path => /^scripts\/i18n\/bind-project-display-maps(?:\.test)?\.mjs$/.test(path))) nodeTests.add('scripts/i18n/bind-project-display-maps.test.mjs')

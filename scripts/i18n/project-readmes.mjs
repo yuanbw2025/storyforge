@@ -106,6 +106,7 @@ export function stabilizeReadme(source, translated, locale, md, aliases, documen
     const media = localizePublicDocumentMedia(href, locale)
     if (media !== href) return media
     if (!href?.startsWith('#')) {
+      if (href === './docs/AI-FUNCTIONS-MANUAL.generated.md') return './docs/AI-FUNCTIONS-MANUAL.generated.' + locale + '.md'
       if (href?.startsWith('https://docs.storyforge-lab.com/')) {
         const url = new URL(href), route = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/')
         if (documentRoutes.has(route)) {url.pathname = '/' + locale + url.pathname; return url.href}

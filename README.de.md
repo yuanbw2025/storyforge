@@ -777,7 +777,7 @@ Verbesserungen an der Benutzererfahrung, der Modellkompatibilität, den Regressi
 | [Standard für das Ausführungsframework](./docs/HARNESS-QUALITY-STANDARD.md) | Agenten, Vorschläge, Wiederaufnahme und längerfristiger Kontext |
 | [Technischer Qualitätsstandard](./docs/ENGINEERING-QUALITY-STANDARD.md) | Qualität von Tests, Daten und Veröffentlichungen |
 | [Produktverträge](./docs/products/README.md) | Abgrenzung der einzelnen eigenständigen Produkte |
-| [Verzeichnis des KI-Verhaltens](./docs/AI-FUNCTIONS-MANUAL.generated.md) | Aus dem Code erzeugte Übersicht über das tatsächliche KI-Verhalten |
+| [Verzeichnis des KI-Verhaltens](./docs/AI-FUNCTIONS-MANUAL.generated.de.md) | Aus dem Code erzeugte Übersicht über das tatsächliche KI-Verhalten |
 | [Verbindlichkeit der Dokumentation](./docs/DOCUMENT-AUTHORITY.md) | Gültige Dokumente und historische Archive |
 | [Pflege der mehrsprachigen Oberfläche](./docs/guides/I18N.md) | Regeln für Übersetzung und Pflege |
 

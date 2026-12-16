@@ -777,7 +777,7 @@ Les améliorations de l’expérience utilisateur, de la compatibilité des mod�
 | [Norme du cadre d’exécution](./docs/HARNESS-QUALITY-STANDARD.md) | Agents, propositions, reprise et contexte à long terme |
 | [Norme de qualité technique](./docs/ENGINEERING-QUALITY-STANDARD.md) | Qualité des tests, des données et des versions publiées |
 | [Contrats des produits](./docs/products/README.md) | Périmètre de chaque produit autonome |
-| [Inventaire des comportements de l’IA](./docs/AI-FUNCTIONS-MANUAL.generated.md) | Relevé factuel des comportements de l’IA généré à partir du code |
+| [Inventaire des comportements de l’IA](./docs/AI-FUNCTIONS-MANUAL.generated.fr.md) | Relevé factuel des comportements de l’IA généré à partir du code |
 | [Autorité documentaire](./docs/DOCUMENT-AUTHORITY.md) | Documents en vigueur et archives historiques |
 | [Maintenance de l’interface multilingue](./docs/guides/I18N.md) | Règles de traduction et de maintenance |
 
