@@ -18,28 +18,50 @@ const profiles=[
   {profile:'issue',path:'src/lib/open-world/player-resilience.ts',fields:['title','message','guidance']},
   {profile:'failure',path:'src/lib/open-world/runtime-ai-resilience.ts',fields:['message','recovery']},
 ]
+/** @typedef {import('./registered-project-copy.mjs').ProjectResourceRow} ProjectResourceRow */
+/** @typedef {{path: string; profile: string; field: string; codes: string[];
+ * origin: {start: number; end: number; line: number | null | undefined; textHash: string};
+ * resourceKey: string; reference: [string, string]; frameHash?: string; valueHash?: string}} PlayerErrorOrigin */
+/** @param {string | Buffer} value */
 const sha=value=>createHash('sha256').update(value).digest('hex')
+/** @returns {never} */
 const fail=()=>{throw Error('I18N_PLAYER_ERROR_SOURCE_INVALID')}
+/** @param {unknown} a @param {unknown} b */
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+/** @param {ts.Node} node @returns {string[]} */
 const codes=node=>ts.isStringLiteralLike(node)?[node.text]:ts.isConditionalExpression(node)?[...codes(node.whenTrue),...codes(node.whenFalse)]:[]
 
 /** Fixed software failure fields only. Raw diagnostic normalization, matching
- * rules, decisions, receipts, author text and model calls are never changed. */
+ * rules, decisions, receipts, author text and model calls are never changed.
+ * @param {string} root */
 export function playerErrorCopyPlan(root){
-  const table=JSON.parse(fs.readFileSync(path.join(root,'i18n/translations.json')))
+  const table=JSON.parse(fs.readFileSync(path.join(root,'i18n/translations.json'),'utf8'))
   const resources=projectResourceRows(table),byKey=new Map(resources.map(r=>[r.key,r]))
-  const byReference=new Map(resources.filter(r=>r.reference).map(r=>[r.reference.join('\0'),r]))
-  const entries=[],sources=[],mappings=new Map();let http
+  /** @type {Map<string, ProjectResourceRow>} */
+  const byReference=new Map()
+  for(const resource of resources)if(resource.reference)byReference.set(resource.reference.join('\0'),resource)
+  /** @type {PlayerErrorOrigin[]} */
+  const entries=[]
+  /** @type {Map<string, PlayerErrorOrigin>} */
+  const mappings=new Map()
+  /** @type {PlayerErrorOrigin | undefined} */
+  let http
+  const sources=[]
   for(const profile of profiles){
-    const source=fs.readFileSync(path.join(root,profile.path),'utf8'),tree=ts.createSourceFile(profile.path,source,ts.ScriptTarget.Latest,true),nodes=[]
+    const source=fs.readFileSync(path.join(root,profile.path),'utf8'),tree=ts.createSourceFile(profile.path,source,ts.ScriptTarget.Latest,true)
+    /** @type {ts.Node[]} */
+    const nodes=[]
+    /** @param {ts.Node} node */
     function visit(node){nodes.push(node);ts.forEachChild(node,visit)}visit(tree)
-    if(tree.parseDiagnostics.length)fail()
+    if(!('parseDiagnostics' in tree)||!Array.isArray(tree.parseDiagnostics)||tree.parseDiagnostics.length)fail()
     const occurrences=collectRepositorySource({table,includeEnglish:true,
       files:[{path:profile.path,area:'application',status:'text-scanned',sha256:sha(source),han:findHan(source)}],readFile:()=>source}).indexed[0].occurrences
     sources.push({path:profile.path,sha256:sha(source)})
     for(const occurrence of occurrences){
+      /** @type {ts.Node | undefined} */
       const node=nodes.find(n=>n.getStart(tree)===occurrence.start&&n.end===occurrence.end)
       if(!node)continue
+      /** @type {ts.Node | undefined} */
       let property=node
       while(property&&!ts.isPropertyAssignment(property))property=property.parent
       if(!property||!profile.fields.includes(property.name.getText(tree))||!ts.isObjectLiteralExpression(property.parent))continue
@@ -49,20 +71,24 @@ export function playerErrorCopyPlan(root){
       if(!identities.length)continue
       const resource=occurrence.lookupKey?byKey.get(occurrence.lookupKey):occurrence.references.length===1
         ?byReference.get(occurrence.references[0].join('\0'))??byKey.get(occurrence.references[0][1]):undefined
-      if(!resource||!resource.row.slice(2).every(v=>typeof v==='string'&&v.trim()))fail()
+      if(!resource||occurrence.start===undefined||occurrence.end===undefined||!occurrence.textHash)fail()
       const field=property.name.getText(tree),parameters=messageParameters(resource.source)
       const slots=Object.fromEntries(parameters.map(name=>[name,'{'+name+'}']))
       if(sha(formatMessage(resource.sourceLocale??'zh-CN',resource.key,resource.source,slots))!==occurrence.textHash)fail()
       for(const [i,locale]of locales.entries()){
-        if(validateSourceTranslation(resource.source,resource.row[i+2],{sourceLocale:resource.sourceLocale??'zh-CN',targetLocale:locale}).length)fail()
-        if(locale!=='zh-CN'&&/\p{Script=Han}/u.test(formatMessage(locale,resource.key,resource.row[i+2],Object.fromEntries(parameters.map(name=>[name,'PARAM'])))))fail()
+        const translated=resource.row[i+2]
+        if(typeof translated!=='string'||!translated.trim()||!validateSourceTranslation(resource.source,translated,{targetLocale:locale}).valid)
+          throw Error('I18N_PLAYER_ERROR_SOURCE_INVALID:'+resource.key+':'+locale)
+        if(locale!=='zh-CN'&&/\p{Script=Han}/u.test(formatMessage(locale,resource.key,translated,Object.fromEntries(parameters.map(name=>[name,'PARAM'])))))fail()
       }
+      /** @type {PlayerErrorOrigin} */
       const entry={path:profile.path,profile:profile.profile,field,codes:identities,
         origin:{start:occurrence.start,end:occurrence.end,line:occurrence.line,textHash:occurrence.textHash},
         resourceKey:resource.key,reference:resource.reference??['domain:project-source',resource.key]}
       if(parameters.length){
         if(profile.profile!=='failure'||field!=='message'||!same(identities,['provider_request_rejected'])
           ||!same(occurrence.params,['cause.status'])||!same(parameters,['p0'])||http)fail()
+        /** @type {ts.PropertyAssignment | undefined} */
         const status=property.parent.properties.filter(ts.isPropertyAssignment).find(p=>p.name.getText(tree)==='responseStatus')
         if(status?.initializer.getText(tree)!=='cause.status')fail()
         entry.frameHash=messageCatalogSourceHash(formatMessage('zh-CN',resource.key,resource.source,slots))
@@ -83,6 +109,7 @@ export function playerErrorCopyPlan(root){
   return{entries,sources,mappings:[...mappings].sort(([a],[b])=>a.localeCompare(b,'en')),http}
 }
 
+/** @param {ReturnType<typeof playerErrorCopyPlan>} plan */
 function moduleText(plan){
   return `// Generated from declared player failure fields and the one master table. Do not edit.
 import type { TextOpenWorldPlayerIssueV1 } from '../lib/open-world/player-resilience'
@@ -129,6 +156,7 @@ export function textOpenWorldRuntimeFailureFieldTextV1(locale: LangCode, failure
 `
 }
 
+/** @param {string} root */
 export function projectPlayerErrorCopy(root,write=false){
   const plan=playerErrorCopyPlan(root),content=moduleText(plan)
   const manifest={schema:'storyforge.i18n.player-error-native-source.v1',locales,
