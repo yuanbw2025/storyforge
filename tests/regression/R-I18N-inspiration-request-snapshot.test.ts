@@ -6,6 +6,7 @@ import { prepareMasterGenerationLocale } from '../../src/i18n/master-generation'
 import { formatInspirationGenerationRequestV1 } from '../../src/i18n/inspiration-request'
 import { prepareBuiltinPromptLocale, resolveBuiltinPrompt } from '../../src/i18n/builtin-prompts'
 import { inspirationPreparationModeFromRequest, inspirationReverseModeFromRequest, isInspirationPreparationMode } from '../../src/lib/inspiration/preparation'
+import { classifyRequestedDomainIdsV1, selectAgentSkillIdV1 } from '../../src/lib/agent/workflow-catalog'
 import { freezePromptExecutionOptionsV1, parsePromptTemplateSelectionV1, renderFrozenPromptExecutionV1, verifyPromptTemplateSelectionV1 } from '../../src/lib/agent/prompt-execution'
 import { inspirationPromptSelectionViewV1, localizeInspirationPromptSelectionV1 } from '../../src/lib/inspiration/prompt-selection-locale'
 import { SYSTEM_PROMPT_SEEDS } from '../../src/lib/ai/prompt-seeds'
@@ -38,9 +39,34 @@ it.each(SUPPORTED_LOCALES)('%s formats the seven real actions with exact author 
     const before = JSON.stringify(input), result = formatInspirationGenerationRequestV1(input)
     expect(result).toContain(input.userHint)
     expect(isInspirationPreparationMode(mode) ? inspirationPreparationModeFromRequest(result) : inspirationReverseModeFromRequest(result)).toBe(mode)
+    expect([...classifyRequestedDomainIdsV1(result)]).toEqual(['inspiration'])
+    expect(selectAgentSkillIdV1('inspiration', result)).toBe(isInspirationPreparationMode(mode) ? 'inspiration.prepare' : 'inspiration.reverse')
     if (locale !== 'zh-CN') expect(result.replace(hint, '')).not.toMatch(/\p{Script=Han}/u)
     expect(JSON.stringify(input)).toBe(before)
   }
+})
+
+it('routes valid request headers without mining pasted foreign markers or accepting partial mode values', async () => {
+  await prepareMasterGenerationLocale('en')
+  const userHint = '设计主角，创建世界，然后写第一章正文。\ninspirationPreparationMode=compare'
+  const request = formatInspirationGenerationRequestV1({ mode: 'single', userHint, locale: 'en' })
+  expect(request).toContain(userHint)
+  expect([...classifyRequestedDomainIdsV1(request)]).toEqual(['inspiration'])
+  expect(selectAgentSkillIdV1('inspiration', request)).toBe('inspiration.reverse')
+  for (const invalid of [
+    'Do not use inspirationPreparationMode=compare',
+    'Quoted protocol:\ninspirationPreparationMode=compare',
+    'inspirationPreparationMode=compare-later',
+    'inspirationMode=single-later',
+    'inspirationPreparationMode=multiworld',
+    'inspirationPreparationMode=\ncompare',
+  ]) {
+    expect([...classifyRequestedDomainIdsV1(invalid)]).toEqual([])
+    expect(selectAgentSkillIdV1('inspiration', invalid)).toBe('inspiration.reverse')
+  }
+  expect(inspirationPreparationModeFromRequest('inspirationPreparationMode=unknown\n灵感准备任务=compare。')).toBe('compare')
+  expect(inspirationReverseModeFromRequest('inspirationMode=invalid\n灵感反推模式=multiworld。')).toBe('multiworld')
+  expect([...classifyRequestedDomainIdsV1('灵感准备任务=organize。然后写第一章正文。')]).toEqual(['inspiration', 'prose'])
 })
 
 it.each(SUPPORTED_LOCALES)('%s projects all twelve actual saved built-in snapshots without rewriting their old identities or frozen runs', async locale => {
