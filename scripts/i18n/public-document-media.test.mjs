@@ -46,7 +46,7 @@ test('the Qwen settings guide reads each locale edition and keeps unrelated scre
 
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,32);assert.equal(result.editions,135);assert.equal(result.locales,5)
+  assert.equal(result.sources,36);assert.equal(result.editions,155);assert.equal(result.locales,5)
 })
 
 test('live collection uses the checked original and localized editions, leaving unrelated media pending',()=>{

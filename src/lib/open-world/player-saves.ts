@@ -62,6 +62,7 @@ export interface TextOpenWorldPlayerSaveSummaryV1 {
   regionLabel: string | null
   mainlineLabel: string
   worldTimeLabel: string
+  presentation?: { mainline: string | SfProjectCopyText; worldTime: SfProjectCopyText }
 }
 
 /** Local operation keys for commands. Player UI must never render these values. */
@@ -84,6 +85,7 @@ export interface TextOpenWorldPlayerCheckpointV1 {
   summary: TextOpenWorldPlayerSaveSummaryV1 | null
   health: 'available' | 'repairable' | 'damaged'
   healthLabel: string
+  presentation?: { purpose: SfProjectCopyText; health: SfProjectCopyText }
   repairable: boolean
   /** True only when the verified checkpoint has already crossed the ending boundary. */
   terminal?: boolean
@@ -104,6 +106,7 @@ export interface TextOpenWorldPlayerSaveBranchV1 {
   summary: TextOpenWorldPlayerSaveSummaryV1 | null
   runtimeHealth: 'available' | 'repairable' | 'damaged'
   runtimeHealthLabel: string
+  presentation?: { status: SfProjectCopyText; relationship: SfProjectCopyText; health: SfProjectCopyText }
   runtimeRepairable: boolean
   /** Completed timelines stay readable but cannot branch from their current terminal head. */
   terminal?: boolean
@@ -116,6 +119,7 @@ export interface TextOpenWorldPlayerSaveGroupV1 {
   title: string
   versionLabel: string
   sourceKind: '正式发布' | '制作预览'
+  presentation?: { version: SfProjectCopyText; source: SfProjectCopyText }
   branchCount: number
   branches: TextOpenWorldPlayerSaveBranchV1[]
 }
@@ -262,7 +266,7 @@ async function canonicalBoundary(
   return { session, events, state, throughSequence: boundary, runtimeFormat }
 }
 
-function worldTimeLabel(state: ProductRuntimeState): string {
+function worldTimeLabel(state: ProductRuntimeState): SfProjectCopyText {
   const projection = state.textOpenWorld!
   const modules = parseTextOpenWorldModulesV1(projection.runtimePackage)
   const worldMinute = projection.state.time.worldMinute
@@ -270,7 +274,9 @@ function worldTimeLabel(state: ProductRuntimeState): string {
   const period = modules['time-weather'].timePeriods.find(candidate => (
     minuteInDay >= candidate.startMinute && minuteInDay < candidate.endMinute
   ))
-  return `第 ${Math.floor(worldMinute / modules['time-weather'].minutesPerDay) + 1} 天${period ? ` · ${period.label}` : ''}`
+  const day = Math.floor(worldMinute / modules['time-weather'].minutesPerDay) + 1
+  const suffix = period ? ` · ${period.label}` : ''
+  return new SfProjectCopyText('/source_967bdb13a22878b682b0e220', `第 ${day} 天${suffix}`, { p0: day, p1: suffix })
 }
 
 function vNextSummary(state: ProductRuntimeState): TextOpenWorldPlayerSaveSummaryV1 {
@@ -292,18 +298,22 @@ function vNextSummary(state: ProductRuntimeState): TextOpenWorldPlayerSaveSummar
       : instance.status === 'suspended' ? 3
         : instance.status === 'accepted' || instance.status === 'revealed' ? 2
           : instance.status === 'completed' ? 1 : 0
+    const title = definition.title
     const label = instance.status === 'completed'
-      ? `${definition.title} · 已完成`
-      : stage ? `${definition.title} · ${stage.title}` : `${definition.title} · 待继续`
+      ? new SfProjectCopyText('/source_06eb379c032827e217771539', `${title} · 已完成`, { p0: title })
+      : stage ? `${title} · ${stage.title}` : new SfProjectCopyText('/source_e1bd58c24d29c57f64566f76', `${title} · 待继续`, { p0: title })
     return [{ rank, label }]
   }).sort((left, right) => right.rank - left.rank)
+  const mainline = mainlineCandidates[0]?.label ?? new SfProjectCopyText('/source_e274693c7bc55450fc64d144', '主线尚未揭示')
+  const worldTime = worldTimeLabel(state)
   return {
     runtimeFormat: 'vnext',
     level: projection.state.player.level,
     locationLabel: location.title,
     regionLabel: region.title,
-    mainlineLabel: mainlineCandidates[0]?.label ?? '主线尚未揭示',
-    worldTimeLabel: worldTimeLabel(state),
+    mainlineLabel: String(mainline),
+    worldTimeLabel: String(worldTime),
+    presentation: { mainline, worldTime },
   }
 }
 
@@ -313,32 +323,38 @@ function playerSafeSummary(state: ProductRuntimeState): TextOpenWorldPlayerSaveS
   const currentNode = narrative?.currentNodeKey == null
     ? null
     : narrative.nodes.find(node => node.key === narrative.currentNodeKey) ?? null
+  const currentTitle = currentNode && (trimLabel(currentNode.title, '') || new SfProjectCopyText('/source_ae0561829c6ad56a115934f1', '未命名剧情'))
+  const mainline = currentTitle != null
+    ? new SfProjectCopyText('/source_3fc03049b6cac9f40490530e', `当前剧情 · ${currentTitle}`, { p0: currentTitle })
+    : narrative?.completed
+      ? new SfProjectCopyText('/source_082cdab7d3ec3c7ec404ee48', '故事已完成')
+      : new SfProjectCopyText('/source_b3726c98f68cf3728c9f73b2', '旧版剧情进度可读取')
+  const worldTime = new SfProjectCopyText('/source_0681ca203fc5c44471144670', `运行时钟 ${state.clock}`, { p0: state.clock })
   return {
     runtimeFormat: 'legacy',
     level: null,
     locationLabel: null,
     regionLabel: null,
-    mainlineLabel: currentNode
-      ? `当前剧情 · ${trimLabel(currentNode.title, '未命名剧情')}`
-      : narrative?.completed ? '故事已完成' : '旧版剧情进度可读取',
-    worldTimeLabel: `运行时钟 ${state.clock}`,
+    mainlineLabel: String(mainline),
+    worldTimeLabel: String(worldTime),
+    presentation: { mainline, worldTime },
   }
 }
 
-function checkpointPurposeLabel(purpose: ProductRuntimeCheckpointPurposeV1 | 'invalid'): string {
-  if (purpose === 'invalid') return '用途无效的存档'
-  if (purpose === 'manual') return '手动存档'
-  if (purpose === 'autosave') return '自动存档'
-  if (purpose === 'combat-retry') return '战前重试点'
-  if (purpose === 'milestone') return '故事里程碑'
-  return '系统恢复点'
+function checkpointPurposeLabel(purpose: ProductRuntimeCheckpointPurposeV1 | 'invalid'): SfProjectCopyText {
+  if (purpose === 'invalid') return new SfProjectCopyText('/source_6d0b41087b1e65cc4fa8fdca', '用途无效的存档')
+  if (purpose === 'manual') return new SfProjectCopyText('/source_936fa802c547e94832c3a9c3', '手动存档')
+  if (purpose === 'autosave') return new SfProjectCopyText('/source_f041c28cd865ca1f3d9c9b39', '自动存档')
+  if (purpose === 'combat-retry') return new SfProjectCopyText('/source_c1c77fe999bee0aa3d8030dc', '战前重试点')
+  if (purpose === 'milestone') return new SfProjectCopyText('/source_c6c89d04646ef14204488317', '故事里程碑')
+  return new SfProjectCopyText('/source_2d5d18ae9678661ef6f23d6d', '系统恢复点')
 }
 
-function sessionStatusLabel(status: ProductRuntimeSession['status']): string {
-  if (status === 'active') return '进行中'
-  if (status === 'paused') return '已暂停'
-  if (status === 'completed') return '已完成'
-  return '已归档'
+function sessionStatusLabel(status: ProductRuntimeSession['status']): SfProjectCopyText {
+  if (status === 'active') return new SfProjectCopyText('/source_dc9591e56d502b436c29bdd2', '进行中')
+  if (status === 'paused') return new SfProjectCopyText('/source_eb0c326b60ae897a19080c0b', '已暂停')
+  if (status === 'completed') return new SfProjectCopyText('/source_f28461bb49c8564716309d57', '已完成')
+  return new SfProjectCopyText('/source_82395d423099a07ae94b5d22', '已归档')
 }
 
 async function canRebuildCheckpoint(
@@ -382,16 +398,21 @@ async function projectCheckpoint(
     }
   }
   const health = valid && summary ? 'available' : repairable && summary ? 'repairable' : 'damaged'
+  const purposeCopy = checkpointPurposeLabel(purpose)
+  const healthCopy = health === 'available' ? new SfProjectCopyText('/source_424b8d2a462ad4441aff8e0c', '可读取')
+    : health === 'repairable' ? new SfProjectCopyText('/source_0cf7d6324ece876623eb0fca', '可从规范事件修复')
+      : new SfProjectCopyText('/source_35ee12d6e65926f284b14966', '需要保留诊断并选择其它存档')
   return {
     uiId,
     actionIdentity: { sessionId: session.id!, checkpointId: checkpoint.id! },
-    name: trimLabel(checkpoint.name, checkpointPurposeLabel(purpose)),
+    name: trimLabel(checkpoint.name, String(purposeCopy)),
     purpose,
-    purposeLabel: checkpointPurposeLabel(purpose),
+    purposeLabel: String(purposeCopy),
     createdAt: checkpoint.createdAt,
     summary,
     health,
-    healthLabel: health === 'available' ? '可读取' : health === 'repairable' ? '可从规范事件修复' : '需要保留诊断并选择其它存档',
+    healthLabel: String(healthCopy),
+    presentation: { purpose: purposeCopy, health: healthCopy },
     repairable,
     terminal: state?.textOpenWorld?.state.endings.reachedKey != null,
   }
@@ -403,16 +424,19 @@ function projectUnverifiedCheckpoint(
   uiId: string,
 ): TextOpenWorldPlayerCheckpointV1 {
   const purpose = normalizedPurpose(checkpoint)
+  const purposeCopy = checkpointPurposeLabel(purpose)
+  const healthCopy = new SfProjectCopyText('/source_5b25cf241ea7c6f0b05b3186', '冻结来源无法核验；已保留用于诊断')
   return {
     uiId,
     actionIdentity: { sessionId: session.id!, checkpointId: checkpoint.id! },
-    name: trimLabel(checkpoint.name, checkpointPurposeLabel(purpose)),
+    name: trimLabel(checkpoint.name, String(purposeCopy)),
     purpose,
-    purposeLabel: checkpointPurposeLabel(purpose),
+    purposeLabel: String(purposeCopy),
     createdAt: checkpoint.createdAt,
     summary: null,
     health: 'damaged',
-    healthLabel: '冻结来源无法核验；已保留用于诊断',
+    healthLabel: String(healthCopy),
+    presentation: { purpose: purposeCopy, health: healthCopy },
     repairable: false,
     terminal: false,
   }
@@ -542,13 +566,23 @@ export async function projectTextOpenWorldPlayerSavesV1(input: {
       const parent = session.parentSessionId == null ? null : sessionsById.get(session.parentSessionId) ?? null
       const relationship = session.id === root.id ? 'root' : parent ? 'child' : 'orphaned-parent'
       const manualUsed = rawCheckpoints.filter(checkpoint => normalizedPurpose(checkpoint) === 'manual').length
+      const statusCopy = sessionStatusLabel(session.status)
+      const relationshipCopy = relationship === 'root' ? new SfProjectCopyText('/source_34f39e94056d7525d7c9ba89', '主时间线')
+        : relationship === 'child' ? new SfProjectCopyText('/source_67f22b304100f0f054fb65b1', '分支时间线')
+          : new SfProjectCopyText('/source_f4df4bc8f792a6d6c7b56dbf', '父时间线已删除')
+      const runtimeHealthCopy = runtimeHealth === 'available'
+        ? new SfProjectCopyText('/source_5d1911787549a0338affbfa6', '运行状态可读取')
+        : runtimeHealth === 'repairable'
+          ? new SfProjectCopyText('/source_1d296892bb18dc777c8204b2', '运行缓存可从规范事件修复')
+          : sourceVerified ? new SfProjectCopyText('/source_13bb2df235f3c69fb4a1ef11', '事件记录需要诊断')
+            : new SfProjectCopyText('/source_b14667bf241ef0495ad7cbde', '冻结来源无法核验；只保留诊断与删除入口')
       branches.push({
         uiId: `branch-${groupIndex + 1}-${branchIndex + 1}`,
         actionIdentity: { sessionId: session.id! },
         title: trimLabel(session.title, '未命名旅程'),
-        statusLabel: sessionStatusLabel(session.status),
+        statusLabel: String(statusCopy),
         relationship,
-        relationshipLabel: relationship === 'root' ? '主时间线' : relationship === 'child' ? '分支时间线' : '父时间线已删除',
+        relationshipLabel: String(relationshipCopy),
         parentTitle: parent ? trimLabel(parent.title, '未命名旅程') : null,
         depth: branchDepth(session, sessionsById),
         isCurrent: session.id === input.currentSessionId,
@@ -556,11 +590,8 @@ export async function projectTextOpenWorldPlayerSavesV1(input: {
         runtimeFormat,
         summary,
         runtimeHealth,
-        runtimeHealthLabel: runtimeHealth === 'available'
-          ? '运行状态可读取'
-          : runtimeHealth === 'repairable'
-            ? '运行缓存可从规范事件修复'
-            : sourceVerified ? '事件记录需要诊断' : '冻结来源无法核验；只保留诊断与删除入口',
+        runtimeHealthLabel: String(runtimeHealthCopy),
+        presentation: { status: statusCopy, relationship: relationshipCopy, health: runtimeHealthCopy },
         runtimeRepairable: runtimeInspection?.repairable ?? false,
         terminal: session.status === 'completed'
           || boundary?.state.textOpenWorld?.state.endings.reachedKey != null,
@@ -572,11 +603,19 @@ export async function projectTextOpenWorldPlayerSavesV1(input: {
         checkpoints,
       })
     }
+    const isRelease = root.productReleaseId != null
+    const sourceCopy = isRelease
+      ? new SfProjectCopyText('/source_9003d46e71abd865dc68de8d', '正式发布')
+      : new SfProjectCopyText('/source_2dee5b98f817e582c1d01d6a', '制作预览')
+    const versionCopy = release
+      ? new SfProjectCopyText('/source_0b7784629f4d4572461be023', `版本 ${release.version}`, { p0: release.version })
+      : isRelease ? new SfProjectCopyText('/source_140d86d8056a41005ebdba6d', '版本待核验') : sourceCopy
     groups.push({
       uiId: `save-group-${groupIndex + 1}`,
       title: release ? trimLabel(release.label, '未命名游戏') : trimLabel(root.title, '未命名游戏'),
-      versionLabel: release ? `版本 ${release.version}` : root.productReleaseId != null ? '版本待核验' : '制作预览',
-      sourceKind: root.productReleaseId != null ? '正式发布' : '制作预览',
+      versionLabel: String(versionCopy),
+      sourceKind: sourceCopy.original as TextOpenWorldPlayerSaveGroupV1['sourceKind'],
+      presentation: { version: versionCopy, source: sourceCopy },
       branchCount: branches.length,
       branches,
     })

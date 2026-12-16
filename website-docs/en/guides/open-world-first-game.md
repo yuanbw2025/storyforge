@@ -129,22 +129,22 @@ Regular draft edits do not change published content, and existing saves are not 
 
 If the model service fails, keep the current turn and task and first check whether the result has already been submitted. A response that arrives after you switch saves should not be treated as a result for the new save. Return to the original save and use its original recovery option.
 
-[![Select “Try Salt Ridge: The Night the Flow Stopped First” to open the built-in work’s overview, then click “Install and Start.” All player-view images below are from this ready-made showcase.](/images/tutorials/interactive/openworld-showcase-start.webp)](/images/tutorials/interactive/openworld-showcase-start.webp)
+[![Select “Try Salt Ridge: The Night the Flow Stopped First” to open the built-in work’s overview, then click “Install and Start.” All player-view images below are from this ready-made showcase.](/images/tutorials/en/interactive/openworld-showcase-start.png)](/images/tutorials/en/interactive/openworld-showcase-start.png)
 
 *Figure 7: Select “Try Salt Ridge: The Night the Water Stopped” to open the introduction to the built-in work, then click “Install and start”. All player-view images below are from this ready-made showcase.*
 
 
-[![Actual player view: The published version is pinned at the top. Use the left side to switch between scenes, maps, quests, and characters. First, read the actions currently available.](/images/tutorials/interactive/openworld-player-scene.webp)](/images/tutorials/interactive/openworld-player-scene.webp)
+[![Actual player view: The published version is pinned at the top. Use the left side to switch between scenes, maps, quests, and characters. First, read the actions currently available.](/images/tutorials/en/interactive/openworld-player-scene.png)](/images/tutorials/en/interactive/openworld-player-scene.png)
 
 *Figure 8: The actual player view. The published version is pinned at the top. Use the left side to switch between the scene, map, quests and characters. First, read the actions currently available.*
 
 
-[![Select “Map” to see your current location, connected locations, and travel actions. Check the requirements and costs first.](/images/tutorials/interactive/openworld-player-map.webp)](/images/tutorials/interactive/openworld-player-map.webp)
+[![Select “Map” to see your current location, connected locations, and travel actions. Check the requirements and costs first.](/images/tutorials/en/interactive/openworld-player-map.png)](/images/tutorials/en/interactive/openworld-player-map.png)
 
 *Figure 9: Click “Map” to see your current location, connected locations, and travel actions. Check the conditions and costs first.*
 
 
-[![In “More”, scroll down to “Saves, Branches, and Settings”, fill in “Name current progress”, and save. This screenshot shows the actual save “Tutorial demo: Before setting out”.](/images/tutorials/interactive/openworld-player-saves.webp)](/images/tutorials/interactive/openworld-player-saves.webp)
+[![In “More”, scroll down to “Saves, Branches, and Settings”, fill in “Name current progress”, and save. This screenshot shows the actual save “Tutorial demo: Before setting out”.](/images/tutorials/en/interactive/openworld-player-saves.png)](/images/tutorials/en/interactive/openworld-player-saves.png)
 
 *Figure 10: Under “More,” scroll down to “Saves, Branches, and Settings,” fill in “Name your current progress,” and save. The save “Tutorial demo: Before departure” was actually created in this example.*
 

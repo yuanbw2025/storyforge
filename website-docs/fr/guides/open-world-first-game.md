@@ -129,22 +129,22 @@ Les modifications ordinaires du brouillon ne changent pas le contenu publié, et
 
 En cas de défaillance du service de modèle, conservez le tour et la tâche en cours et vérifiez d’abord si le résultat a déjà été soumis. Une réponse reçue après un changement de sauvegarde ne doit pas être attribuée à la nouvelle sauvegarde. Revenez à la sauvegarde initiale et utilisez son option de reprise d’origine.
 
-[![Choisissez « Essayer d’abord Crête de sel : la nuit où le courant s’est arrêté » pour ouvrir la présentation de l’œuvre intégrée, puis cliquez sur « Installer et commencer ». Toutes les captures de la vue joueur ci-dessous proviennent de cette démo prête à jouer.](/images/tutorials/interactive/openworld-showcase-start.webp)](/images/tutorials/interactive/openworld-showcase-start.webp)
+[![Choisissez « Essayer d’abord Crête de sel : la nuit où le courant s’est arrêté » pour ouvrir la présentation de l’œuvre intégrée, puis cliquez sur « Installer et commencer ». Toutes les captures de la vue joueur ci-dessous proviennent de cette démo prête à jouer.](/images/tutorials/fr/interactive/openworld-showcase-start.png)](/images/tutorials/fr/interactive/openworld-showcase-start.png)
 
 *Figure 7 : choisissez « Essayer La Crête de sel : La nuit où l’eau a cessé de couler » pour ouvrir la présentation de l’œuvre intégrée, puis cliquez sur « Installer et commencer ». Toutes les captures de l’interface joueur ci-dessous proviennent de cette démo prête à l’emploi.*
 
 
-[![Vue réelle côté joueur : la version publiée est épinglée en haut. À gauche, passez des scènes aux cartes, aux quêtes ou aux personnages. Commencez par lire les actions actuellement possibles.](/images/tutorials/interactive/openworld-player-scene.webp)](/images/tutorials/interactive/openworld-player-scene.webp)
+[![Vue réelle côté joueur : la version publiée est épinglée en haut. À gauche, passez des scènes aux cartes, aux quêtes ou aux personnages. Commencez par lire les actions actuellement possibles.](/images/tutorials/fr/interactive/openworld-player-scene.png)](/images/tutorials/fr/interactive/openworld-player-scene.png)
 
 *Figure 8 : Vue réelle du joueur. La version publiée est épinglée en haut ; à gauche, passez de la scène à la carte, aux quêtes ou aux personnages. Lisez d’abord les actions actuellement possibles.*
 
 
-[![Sélectionnez « Carte » pour voir votre position, les lieux reliés et les actions de déplacement. Vérifiez d’abord les conditions et les coûts.](/images/tutorials/interactive/openworld-player-map.webp)](/images/tutorials/interactive/openworld-player-map.webp)
+[![Sélectionnez « Carte » pour voir votre position, les lieux reliés et les actions de déplacement. Vérifiez d’abord les conditions et les coûts.](/images/tutorials/fr/interactive/openworld-player-map.png)](/images/tutorials/fr/interactive/openworld-player-map.png)
 
 *Figure 9 : cliquez sur « Carte » pour voir votre position actuelle, les lieux reliés et les actions de déplacement. Vérifiez d’abord les conditions et les coûts.*
 
 
-[![Dans « Plus », faites défiler jusqu’à « Sauvegardes, branches et paramètres », renseignez « Nommer la progression actuelle », puis enregistrez. La sauvegarde « Démo du tutoriel : avant le départ » a bien été créée dans cette capture.](/images/tutorials/interactive/openworld-player-saves.webp)](/images/tutorials/interactive/openworld-player-saves.webp)
+[![Dans « Plus », faites défiler jusqu’à « Sauvegardes, branches et paramètres », renseignez « Nommer la progression actuelle », puis enregistrez. La sauvegarde « Démo du tutoriel : avant le départ » a bien été créée dans cette capture.](/images/tutorials/fr/interactive/openworld-player-saves.png)](/images/tutorials/fr/interactive/openworld-player-saves.png)
 
 *Figure 10 : Dans « Plus », faites défiler jusqu’à « Sauvegardes, branches et paramètres », renseignez « Nommez votre progression actuelle », puis enregistrez. La sauvegarde « Démonstration du tutoriel : Avant le départ » a bien été créée dans cet exemple.*
 
