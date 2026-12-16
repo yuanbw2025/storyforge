@@ -84,6 +84,7 @@
   "cancel": "Annulla",
   "recoverResults": "Recupera risultati salvati",
   "resumeRun": "Riprendi esecuzione",
+  "resumeTargetMissing": "Il nodo di destinazione non è più presente. Non puoi riprendere l’esecuzione precedente. I risultati salvati sono conservati. «Esegui tutto» avvia una nuova esecuzione del grafo attuale e potrebbe richiamare il modello.",
   "runAll": "Esegui tutto",
   "selectTemplate": "Scegli un template ufficiale",
   "templates": "Modelli",

@@ -84,6 +84,7 @@
   "cancel": "取消",
   "recoverResults": "恢复已保存结果",
   "resumeRun": "继续运行",
+  "resumeTargetMissing": "上次运行的目标节点已不存在，无法继续。已保存的结果仍然保留。选择“运行全部”会按当前节点图重新开始，可能再次调用模型。",
   "runAll": "运行全部",
   "selectTemplate": "选择官方模板",
   "templates": "模板",

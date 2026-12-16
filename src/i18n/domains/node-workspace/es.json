@@ -84,6 +84,7 @@
   "cancel": "Cancelar",
   "recoverResults": "Recuperar resultados guardados",
   "resumeRun": "Reanudar ejecución",
+  "resumeTargetMissing": "Falta el nodo de destino. No se puede reanudar la ejecución anterior. Se conservan los resultados guardados. «Ejecutar todo» inicia una nueva ejecución del grafo actual y puede volver a llamar al modelo.",
   "runAll": "Ejecutar todo",
   "selectTemplate": "Elegir una plantilla oficial",
   "templates": "Plantillas",

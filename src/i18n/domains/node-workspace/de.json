@@ -84,6 +84,7 @@
   "cancel": "Abbrechen",
   "recoverResults": "Gespeicherte Ergebnisse wiederherstellen",
   "resumeRun": "Ausführung fortsetzen",
+  "resumeTargetMissing": "Der Zielknoten fehlt. Die vorherige Ausführung kann nicht fortgesetzt werden. Gespeicherte Ergebnisse bleiben erhalten. „Alle ausführen“ startet den aktuellen Graphen neu und kann das Modell erneut aufrufen.",
   "runAll": "Alle ausführen",
   "selectTemplate": "Offizielle Vorlage auswählen",
   "templates": "Vorlagen",

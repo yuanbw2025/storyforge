@@ -25,7 +25,7 @@ import master from '../fixtures/i18n/master-detail-authoring-legacy-v1.json'
 import gold from '../fixtures/i18n/node-detail-legacy-v1.json'
 import type { AIConfig, ChatMessage, NodeFlow, OutlineNode, WorkspaceScope } from '../../src/lib/types'
 
-prepareLanguageSwitches(['en', 'fr'])
+prepareLanguageSwitches()
 
 const scope = master.input.scope as WorkspaceScope, config = master.config as AIConfig, oldAI = useAIConfigStore.getState()
 let root: Root | undefined, host: HTMLDivElement, release = () => {}, unregister = () => {}
@@ -121,3 +121,37 @@ it('keeps the clicked English request through a real pending-save barrier, a Fre
   expect(await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })).toBe(true)
   expect(getLang()).toBe('fr')
 }, 30_000)
+
+it.each(['paused', 'failed'] as const)('never resumes a %s run as a full run after removal of its target', async status => {
+  const flow = await flowFixture(), project = (await db.projects.get(scope.projectId))!
+  const graph = JSON.parse(flow.graphJson) as AuthoringNodeGraph
+  const targetNodeId = graph.nodes[2].id
+  const plan = executor.buildAuthoringExecutionPlan({ graph, targetNodeId })
+  const id = await db.nodeRuns.add(stampNewRecord(scope, 'nodeRuns', {
+    projectId: flow.projectId, flowId: flow.id!, status, inputSnapshotsJson: '{}', nodeResultsJson: '{}',
+    executionPlanJson: JSON.stringify(plan), graphSnapshotJson: flow.graphJson,
+    startedAt: master.clock, updatedAt: master.clock,
+  }, { owner: 'work' }))
+  const before = await db.nodeRuns.get(id)
+  const edited = { ...graph, nodes: graph.nodes.slice(0, 2), edges: graph.edges.slice(0, 1) }
+  await useNodeFlowStore.getState().saveFlow({ ...flow, graphJson: JSON.stringify(edited) })
+  await act(async () => { root!.render(createElement(MemoryRouter, null, createElement(DialogProvider, null,
+    createElement(ToastProvider, null, createElement(NodeAuthoringWorkspace, { project, worldGroupId: null }))))) })
+  const button = (text: string) => Array.from(host.querySelectorAll('button')).find(el => el.textContent === text)
+  await settle(() => expect(button('Resume run')).toBeDefined())
+  await act(async () => { button('Resume run')!.click() })
+  expect(button('Resume run')!.disabled).toBe(true)
+  expect(button('Run all')?.disabled).toBe(false)
+  expect(host.textContent).toContain('The target node is missing')
+  for (const [locale, message] of [
+    ['fr', 'Le nœud cible est absent'], ['de', 'Der Zielknoten fehlt'],
+    ['it', 'Il nodo di destinazione non è più presente'], ['es', 'Falta el nodo de destino'],
+    ['zh-CN', '上次运行的目标节点已不存在'],
+  ] as const) {
+    await act(async () => { setLang(locale) })
+    expect(host.textContent).toContain(message)
+  }
+  expect(executor.runAuthoringGraph).not.toHaveBeenCalled()
+  expect(requests).toHaveLength(0)
+  expect(await db.nodeRuns.toArray()).toEqual([before])
+})

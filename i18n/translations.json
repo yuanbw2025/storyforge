@@ -75820,6 +75820,16 @@
     ],
     [
       "domain:node-workspace",
+      "/resumeTargetMissing",
+      "上次运行的目标节点已不存在，无法继续。已保存的结果仍然保留。选择“运行全部”会按当前节点图重新开始，可能再次调用模型。",
+      "The target node is missing, so the previous run cannot resume. Saved results are still available. “Run all” starts a new run on the current graph and may call the model again.",
+      "Le nœud cible est absent. Impossible de reprendre l’exécution précédente. Les résultats enregistrés sont conservés. « Tout exécuter » lance une nouvelle exécution du graphe actuel et peut faire de nouveau appel au modèle.",
+      "Der Zielknoten fehlt. Die vorherige Ausführung kann nicht fortgesetzt werden. Gespeicherte Ergebnisse bleiben erhalten. „Alle ausführen“ startet den aktuellen Graphen neu und kann das Modell erneut aufrufen.",
+      "Il nodo di destinazione non è più presente. Non puoi riprendere l’esecuzione precedente. I risultati salvati sono conservati. «Esegui tutto» avvia una nuova esecuzione del grafo attuale e potrebbe richiamare il modello.",
+      "Falta el nodo de destino. No se puede reanudar la ejecución anterior. Se conservan los resultados guardados. «Ejecutar todo» inicia una nueva ejecución del grafo actual y puede volver a llamar al modelo."
+    ],
+    [
+      "domain:node-workspace",
       "/runAll",
       "运行全部",
       "Run all",

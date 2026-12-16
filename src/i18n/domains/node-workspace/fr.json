@@ -84,6 +84,7 @@
   "cancel": "Annuler",
   "recoverResults": "Récupérer les résultats sauvegardés",
   "resumeRun": "Reprendre l'exécution",
+  "resumeTargetMissing": "Le nœud cible est absent. Impossible de reprendre l’exécution précédente. Les résultats enregistrés sont conservés. « Tout exécuter » lance une nouvelle exécution du graphe actuel et peut faire de nouveau appel au modèle.",
   "runAll": "Tout exécuter",
   "selectTemplate": "Choisir un modèle officiel",
   "templates": "Modèles",

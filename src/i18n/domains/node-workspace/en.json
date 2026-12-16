@@ -84,6 +84,7 @@
   "cancel": "Cancel",
   "recoverResults": "Recover saved results",
   "resumeRun": "Resume run",
+  "resumeTargetMissing": "The target node is missing, so the previous run cannot resume. Saved results are still available. “Run all” starts a new run on the current graph and may call the model again.",
   "runAll": "Run all",
   "selectTemplate": "Choose an official template",
   "templates": "Templates",
