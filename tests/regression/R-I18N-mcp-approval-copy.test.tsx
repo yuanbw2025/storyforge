@@ -69,6 +69,25 @@ it('localizes map approval titles while retaining the active English operation a
   }
 })
 
+it('renders character disclosure and adoption titles in the selected language', async () => {
+  const generation = { name: 'storyforge_character_generation_read', title: 'Read the exact native result' } as const
+  const adoption = { name: 'storyforge_character_generation_change', title: 'Review the exact native change' } as const
+  const before = structuredClone({ generation, adoption })
+  for (const [locale, disclosure, decision] of [
+    ['zh-CN', '披露新角色候选或模型原答', '确认新角色候选的编辑、采纳或拒绝'],
+    ['en', generation.title, adoption.title],
+    ['fr', 'Communiquer la proposition de nouveau personnage ou la réponse originale du modèle', 'Confirmer la modification, l’adoption ou le rejet de la proposition de nouveau personnage'],
+    ['de', 'Den Entwurf für die neue Figur oder die Originalantwort des Modells offenlegen', 'Bearbeitung, Übernahme oder Ablehnung des Entwurfs für die neue Figur bestätigen'],
+    ['it', 'Condividi la proposta di un nuovo personaggio o la risposta originale del modello', 'Conferma la modifica, l’adozione o il rifiuto della proposta di un nuovo personaggio'],
+    ['es', 'Compartir la propuesta de un personaje nuevo o la respuesta original del modelo', 'Confirmar la edición, la adopción o el rechazo de la propuesta de un personaje nuevo'],
+  ] as const) {
+    await prepareLocale(locale)
+    expect(approvalTitle(generation, locale)).toBe(disclosure)
+    expect(approvalTitle(adoption, locale)).toBe(decision)
+  }
+  expect({ generation, adoption }).toEqual(before)
+})
+
 it('uses the selected language for the approved run label and keeps the candidate identity intact', async () => {
   const host = document.createElement('div')
   document.body.append(host)
