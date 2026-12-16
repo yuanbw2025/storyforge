@@ -33,7 +33,7 @@
 .avg-author-app .lf-library-grid article{min-width:0;margin:0;overflow-wrap:anywhere}
 .avg-author-app .avg-library-tools{margin-bottom:12px;min-width:0}
 .avg-author-app .avg-library-tools .avg-actions{margin:0 0 8px}
-.avg-author-app .avg-library-tools input[aria-label="搜索 AVG"]{width:320px;flex:0 1 320px;margin:0;max-width:100%}
+.avg-author-app .avg-library-tools input.author-library-search{width:320px;flex:0 1 320px;margin:0;max-width:100%}
 .avg-author-app .avg-library-hint,.avg-author-app .avg-library-empty{font-size:14px;line-height:1.7;margin:6px 0}
 .avg-author-app .avg-library-empty .lf-action{margin-left:8px}
 .avg-author-app .avg-library-card{display:flex;flex-direction:column;align-items:start}
@@ -55,7 +55,7 @@
   .avg-author-app .lf-mobile-controls{padding:0 0 4px}
   .avg-author-app:not([data-avg-page="play"]):not([data-avg-page="history"]) .lf-paper{padding:14px}
   .avg-author-app .avg-form{grid-template-columns:minmax(0,1fr)}
-  .avg-author-app .avg-library-tools input[aria-label="搜索 AVG"]{width:auto;flex:1 1 180px}
+  .avg-author-app .avg-library-tools input.author-library-search{width:auto;flex:1 1 180px}
   .avg-author-app .avg-examples .example-game{grid-template-columns:minmax(0,1fr);gap:12px}
   .avg-author-app .avg-examples .example-game>img{width:100%;height:100px}
 }

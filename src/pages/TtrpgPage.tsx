@@ -664,6 +664,7 @@ export default function TtrpgPage() {
                           setDirty(false); setEditBasis(null); setSettings(defaultTtrpgSettingsV2('open', getLang())); setTitle(''); navigate('/ttrpg/vision?format=open');
                         }}><SfProjectMessage id="/source_d13b04dea392fd8b9fff6efb" /></button>}
                         <input
+                          className="author-library-search"
                           aria-label={sfProjectCopy.text("/source_218e26b299aa0be619e0a3e4")}
                           placeholder={sfProjectCopy.text("/source_20215c1c6305b902ae21940f")}
                           value={search}
