@@ -105,6 +105,14 @@ export function createSourceCodeRoles(tree) {
   const fieldReaderImports = new Map()
   /** @type {Map<string, ts.ImportSpecifier>} */
   const mcpErrorImports = new Map()
+  const narrativeError = { thrower: 'narrativeFail', error: 'NarrativeContractErrorV1' }
+  const worldErrorExports = new Map([
+    ['src/lib/narrative-domain/json', narrativeError],
+    ['src/lib/world-engine/narrative-json', narrativeError],
+    ['src/lib/context-gateway/world-query-contract', { thrower: 'worldQueryFailV1', error: 'WorldQueryErrorV1' }],
+  ])
+  /** @type {Map<string, { declaration: ts.ImportSpecifier; constructorCall: boolean }>} */
+  const worldErrorImports = new Map()
   for (const statement of tree.statements) {
     if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)
       || !statement.importClause || statement.importClause.isTypeOnly
@@ -122,6 +130,10 @@ export function createSourceCodeRoles(tree) {
       }
       if (exportedName === 'McpActionError' && (module === 'src/lib/storyforge-mcp/action-error' || module === 'src/lib/storyforge-mcp/authorization')) {
         mcpErrorImports.set(element.name.text, element)
+      }
+      const worldExports = worldErrorExports.get(module)
+      if (worldExports && (exportedName === worldExports.thrower || exportedName === worldExports.error)) {
+        worldErrorImports.set(element.name.text, { declaration: element, constructorCall: exportedName === worldExports.error })
       }
     }
   }
@@ -338,6 +350,12 @@ export function createSourceCodeRoles(tree) {
         const state = unwrapped(call.arguments?.[0])
         if (state && ts.isStringLiteralLike(state) && ['not_available', 'conflict', 'invalid_input'].includes(state.text)
           && hasImportRole(expression, mcpError)) return 'mcp-action-state-identity'
+      }
+      const worldError = worldErrorImports.get(name)
+      if (worldError && argumentIndex === 0 && (worldError.constructorCall ? ts.isNewExpression(call) : ts.isCallExpression(call) && !call.questionDotToken)) {
+        const code = unwrapped(call.arguments?.[0])
+        if (code && ts.isStringLiteralLike(code) && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(code.text)
+          && hasImportRole(expression, worldError.declaration)) return 'world-contract-error-code-identity'
       }
       if (argumentIndex === 0 && globalEvents.has(name)) {
         const { checker } = bind()

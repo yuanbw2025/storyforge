@@ -454,7 +454,7 @@ export function collectCodeText(file, source, { includeEnglish = false, bilingua
   const legacyDiagnostics = new Map(bindings.filter(binding => ['project-copy-error', 'project-copy-value', 'project-copy-format'].includes(binding.kind))
     .map(binding => [binding.legacyStart + ':' + binding.legacyEnd, binding]))
   const englishRoles = ['markdown-parser-rule-identity', 'font-family-identity', 'local-matching-rule',
-    'step-identity-value', 'project-field-selector-identity', 'mcp-action-state-identity']
+    'step-identity-value', 'project-field-selector-identity', 'mcp-action-state-identity', 'world-contract-error-code-identity']
   /** @param {ts.JsxText} node */
   const jsxText = node => jsx.get(node) ?? jsxWhitespace(node.text)
   /** @param {ts.Node} node @param {string} kind @param {Partial<RetainedCodeSpan>} [extra] */
