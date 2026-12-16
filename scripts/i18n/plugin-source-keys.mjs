@@ -2,26 +2,34 @@ import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
 
+/** @typedef {{key: string; parameters: string[]; start: number; end: number}} PluginSourceBinding */
+
 // Resource dependencies of the shipped reference modules. This inventories
 // actual SDK calls without executing plugins or asserting whole-source coverage.
+/** @param {string} source @param {string} file @returns {PluginSourceBinding[]} */
 export function pluginSourceBindings(source, file) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  if (tree.parseDiagnostics.length) throw Error('I18N_PLUGIN_SOURCE_SYNTAX')
+  if (!('parseDiagnostics' in tree) || !Array.isArray(tree.parseDiagnostics) || tree.parseDiagnostics.length)
+    throw Error('I18N_PLUGIN_SOURCE_SYNTAX')
   const contextTypes = new Set()
   for (const statement of tree.statements) {
-    if (!ts.isImportDeclaration(statement) || statement.moduleSpecifier.text !== '@storyforge/plugin-sdk') continue
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)
+      || statement.moduleSpecifier.text !== '@storyforge/plugin-sdk') continue
     const bindings = statement.importClause?.namedBindings
     if (bindings && ts.isNamedImports(bindings)) for (const element of bindings.elements) {
       if ((element.propertyName ?? element.name).text === 'ExtensionContext') contextTypes.add(element.name.text)
     }
   }
-  const exported = tree.statements.find(statement => ts.isExportAssignment(statement) && !statement.isExportEquals)
+  const exported = tree.statements.filter(ts.isExportAssignment).find(statement => !statement.isExportEquals)
   if (!exported || !ts.isObjectLiteralExpression(exported.expression)) return []
-  const activate = exported.expression.properties.find(member => ts.isMethodDeclaration(member) && member.name.getText(tree) === 'activate')
+  const activate = exported.expression.properties.filter(ts.isMethodDeclaration).find(member => member.name.getText(tree) === 'activate')
   const parameter = activate?.parameters[0]
   if (!activate?.body || !parameter || !ts.isIdentifier(parameter.name) || !parameter.type
     || !ts.isTypeReferenceNode(parameter.type) || !contextTypes.has(parameter.type.typeName.getText(tree))) return []
-  const context = parameter.name.text, bindings = []
+  const context = parameter.name.text
+  /** @type {PluginSourceBinding[]} */
+  const bindings = []
+  /** @param {ts.Node} node */
   function visit(node) {
     // Reject shadowed SDK names instead of accidentally treating another .text
     // method as the host reader. The standalone compiler checks the public type.
@@ -53,6 +61,7 @@ export function pluginSourceBindings(source, file) {
   return bindings
 }
 
+/** @param {string} root */
 export function referencePluginSourceBindings(root) {
   const directory = path.join(root, 'examples/plugins')
   if (!fs.existsSync(directory)) return []
