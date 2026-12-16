@@ -18,7 +18,7 @@ test('Salt Ridge installs a formal release, starts a journey and resumes after r
       return route.abort('blockedbyclient')
     }
     if (url.origin === publicOrigin && url.pathname.startsWith('/storyforge/') && route.request().method() === 'GET') {
-      return route.fulfill({ response: await route.fetch({ url: localOrigin + url.pathname + url.search }) })
+      return route.fulfill({ response: await route.fetch({ url: localOrigin + url.pathname + url.search, maxRetries: 2 }) })
     }
     externalRequests.push(url.origin + url.pathname)
     return route.abort()
@@ -71,8 +71,10 @@ test('Salt Ridge installs a formal release, starts a journey and resumes after r
     // Stop the document from issuing late imports before draining the single
     // route owner; the context and fetched API responses remain alive until then.
     stopping = true
-    await page.goto('about:blank')
-    await page.context().unrouteAll({ behavior: 'wait' })
+    if (!page.isClosed()) {
+      await page.goto('about:blank')
+      await page.context().unrouteAll({ behavior: 'wait' })
+    }
   }
   expect(externalRequests).toEqual([])
 })
