@@ -68,7 +68,7 @@ export function assertReviewedReferenceConsumers(root,read=file=>fs.readFileSync
 
 /** Only exact shipped JSON leaves covered by the existing native projection.
  * All original package bytes, machine fields and unrelated sources remain.
- * @param {IndexedReferenceFile[]} indexed @param {ReferenceManifest} manifest
+ * @param {readonly IndexedReferenceFile[]} indexed @param {ReferenceManifest} manifest
  * @param {string} manifestHash @param {Map<string, ProjectResourceRow>} resources */
 export function bindCheckedReferenceSources(indexed,manifest,manifestHash,resources) {
   if(manifest.schema!=='storyforge.i18n.reference-plugin-origins.v1'
@@ -142,7 +142,7 @@ export function bindCheckedReferenceSources(indexed,manifest,manifestHash,resour
     scope:{exactOrigins:true,unrelatedSourcesAccepted:false,canonicalIdentitiesRetained:true,wholeProjectAccepted:false}}
 }
 
-/** @param {string} root @param {IndexedReferenceFile[]} indexed */
+/** @param {string} root @param {readonly IndexedReferenceFile[]} indexed */
 export function reconcileReferenceSourceBindings(root,indexed) {
   const reviewedConsumers=assertReviewedReferenceConsumers(root)
   execFileSync(process.execPath,[path.join(root,generator),'--check'],{

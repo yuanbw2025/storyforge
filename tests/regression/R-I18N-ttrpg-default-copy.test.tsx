@@ -92,6 +92,54 @@ it('localizes the same action receipt in local and online tables, keeping names,
   expect(receipt).toEqual(original)
 })
 
+it('reads legacy rule receipts in all six languages while preserving unknown text and structured values', async () => {
+  const custom = 'Volonté {p0} 王'
+  const actionName = 'Signal {p1}'
+  const fixedCases = [
+    [`当前轮到 ${custom}，本行动不会掷骰或消耗资源。`, '/source_b31f8258d9099bebcf0430e3', { p0: custom }],
+    [`能力当前被禁用：${custom}、Offhand。`, '/source_c1fab24e13ea41a95d59ef51', { p0: custom + ', Offhand' }],
+    ['能力冷却到第 14 轮；当前是第 8 轮。', '/source_74ec83970d84f2b70bec144e', { p0: '14', p1: '8' }],
+    [`资源不足：${custom} 需要 2.5，当前 -1。`, '/source_bcceb0dde1c6c2149df97f64', { p0: custom, p1: '2.5', p2: '-1' }],
+    [`共享次数池 ${custom} 不足。`, '/source_04f1cb73ec7b9a845d3300da', { p0: custom }],
+    [`行动前置条件未满足：${custom} 必须不高于 3，当前为 5。`, '/source_fdcd230f5585b6362f38307d', { p0: custom, p1: '3', p2: '5' }],
+    [`行动前置条件未满足：需要 ${custom} 至少 5 层，当前为 2 层。`, '/source_57ec4d75b5be151d8e839f1e', { p0: custom, p1: '5', p2: '2' }],
+    [`行动前置条件未满足：处于 ${custom} 时不能执行这项行动。`, '/source_eb5de526c9bc094714fd1a36', { p0: custom }],
+  ] as const
+  const noRecovery = '次数已耗尽；当前规则没有自动恢复条件。本次没有掷骰、消耗或重复奖励。'
+  const maskedActor = '当前轮到 其他角色，本行动不会掷骰或消耗资源。'
+  const raw = {
+    mechanicalSummary: `${custom}执行「${actionName}」：成功；该行动无需掷骰。`,
+    actorConsequence: `${custom}的行动次数、冷却与行动经济已按规则记录。`,
+    sceneConsequence: '行动作用于当前场景；KP 可依据结果描述局势，但不能改写已提交的规则结果。',
+    worldConsequence: 'Custom world evidence',
+  }
+  const original = structuredClone(raw)
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await changeLanguage(locale)
+    const { text } = getProjectCopy()
+    const showReason = (reason: string) => intentReasonText(locale, { terminalStatus: 'rejected-illegal', reason })
+    for (const [reason, key, parameters] of fixedCases) {
+      expect(showReason(reason)).toBe(locale === 'zh-CN' ? reason : text(key, { ...parameters }))
+      expect(showReason('External context · ' + reason)).toBe('External context · ' + reason)
+    }
+    expect(showReason(noRecovery)).toBe(locale === 'zh-CN' ? noRecovery
+      : text('/source_7ed98fc4828219ead88aa7ce', { p0: text('/source_bef19fd0476c3381559e4968') }))
+    expect(showReason(maskedActor)).toBe(locale === 'zh-CN' ? maskedActor
+      : text('/source_b31f8258d9099bebcf0430e3', { p0: text('/source_0dd929da886eaa8fd06d551a') }))
+    const action = actionReceiptText(locale, { outcome: 'success', actionName, receipt: raw })
+    if (locale === 'zh-CN') expect(action).toEqual(raw)
+    else expect(action).toEqual({
+      mechanicalSummary: text('/source_6a2582ad313c35d19cd81379', {
+        p0: custom, p1: actionName, p2: text('/source_053461ce86d265729d98285c'), p3: text('/source_52d3fda3e2fe29e7cde7fa34'),
+      }),
+      actorConsequence: text('/source_2824c50e3bf47cf4a380838d', { p0: custom }),
+      sceneConsequence: text('/source_62eb5148e5ea8a36958dd504'),
+      worldConsequence: raw.worldConsequence,
+    })
+  }
+  expect(raw).toEqual(original)
+})
+
 it('reads all six default and brief resource columns while retaining compiler identities and legacy defaults', async () => {
   const legacy = defaultTtrpgSettings()
   expect(legacy.wizard.seats.map(s => s.label)).toEqual(['玩家 1', '玩家 2'])

@@ -3,7 +3,9 @@ import test from 'node:test'
 import {skillCopyPlan,skillCopyModule} from './project-skill-copy.mjs'
 
 const source="const skills=[{label:'资料',inputPolicy:{states:{empty:{instruction:'保持原文。'}}}},{label:'资料'}]"
+/** @param {string} key @param {string} text @returns {import('./translation-table.mjs').TranslationRow} */
 const row=(key,text)=>['domain:fixture',key,text,'Fixed text','Texte fixe','Fester Text','Testo fisso','Texto fijo']
+/** @param {import('./translation-table.mjs').TranslationRow[]} rows */
 const table=rows=>({version:1,columns:['catalog','key','zh-CN','en','fr','de','it','es'],rows})
 const rows=[row('/label','资料'),row('/instruction','保持原文。')]
 

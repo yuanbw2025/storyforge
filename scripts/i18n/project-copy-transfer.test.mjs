@@ -24,8 +24,10 @@ test('structured clone retains nested message/path/join identities and exact leg
   const restored = new m.ProjectCopyDiagnosticError(m.readProjectCopyDiagnosticTransferV1(transfer, raw))
   assert.equal(restored.message, raw); assert.equal(JSON.stringify(restored), json)
   assert.throws(() => restored.formatNative('en'), /I18N_LOCALE_NOT_PREPARED/)
-  m.installProjectCopyReader(locale => ({ text: (key, params) => formatMessage(locale, key,
-    key === a ? (locale === 'fr' ? 'Champ' : 'Field') : key === b ? '{p0} invalid: {p1}' : '; ', params) }))
+  m.installProjectCopyReader((/** @type {string} */ locale) => ({
+    text: (/** @type {string} */ key, /** @type {Record<string, string | number>} */ params) => formatMessage(locale, key,
+      key === a ? (locale === 'fr' ? 'Champ' : 'Field') : key === b ? '{p0} invalid: {p1}' : '; ', params),
+  }))
   assert.equal(restored.formatNative('en'), `[machine:code] Field[3].key invalid: ${author}; Field[3].key invalid: ${author}`)
   assert.match(restored.formatNative('fr'), /Champ\[3\]\.key/)
   assert.equal(restored.message, raw); assert.equal(error.message, raw); assert.equal(JSON.stringify(error), json)
@@ -45,7 +47,7 @@ test('unknown external diagnostics stay untagged and empty joins keep original f
     formatNative() { return this.original }
     toTransferV1() { throw Error('unsupported metadata') }
   }
-  const unsupported = new m.ProjectCopyError(a, author, { p0: new Unsupported(author) })
+  const unsupported = new m.ProjectCopyError(a, author, { p0: Reflect.construct(Unsupported, [author]) })
   assert.equal(m.projectCopyDiagnosticTransferV1(unsupported), undefined)
   assert.equal(unsupported.message, author)
   assert.equal(m.joinProjectCopyMessages([], '; '), '')
@@ -57,7 +59,9 @@ test('unknown external diagnostics stay untagged and empty joins keep original f
 
 test('malformed metadata, cycles, mismatched originals and invalid identities cannot replace a worker diagnostic', async () => {
   const m = await engine(), message = { kind: 'text', key: a, original: 'fixed', params: {} }, envelope = { version: 1, message }
-  const cyclic = { kind: 'parts', values: [] }; cyclic.values.push(cyclic)
+  /** @type {{kind: string; values: unknown[]}} */
+  const cyclic = { kind: 'parts', values: [] }
+  cyclic.values.push(cyclic)
   for (const invalid of [null, { message }, { ...envelope, version: 2 }, { ...envelope, extra: true },
     { version: 1, message: { ...message, key: 'source_wrong' } }, { version: 1, message: { ...message, params: [] } },
     { version: 1, message: { ...message, extra: true } }, { version: 1, message: { kind: 'other', values: [] } },
@@ -71,7 +75,9 @@ test('parameter names remain own data without prototype writes', async () => {
   const m = await engine(), params = Object.fromEntries([['__proto__', 'author'], ['constructor', 'author']])
   const message = new m.ProjectCopyError(a, 'fixed', params)
   const restored = m.readProjectCopyDiagnosticTransferV1(structuredClone(m.projectCopyDiagnosticTransferV1(message)), 'fixed')
-  m.installProjectCopyReader(() => ({ text: (_key, values) => values.__proto__ + '/' + values.constructor }))
+  m.installProjectCopyReader(() => ({
+    text: (/** @type {string} */ _key, /** @type {Record<string, string>} */ values) => values['__proto__'] + '/' + values['constructor'],
+  }))
   assert.equal(restored.formatNative('en'), 'author/author')
-  assert.equal(Object.prototype.author, undefined)
+  assert.equal(Object.getOwnPropertyDescriptor(Object.prototype, 'author'), undefined)
 })
