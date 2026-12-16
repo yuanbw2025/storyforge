@@ -101,9 +101,9 @@ describe('CURRENT-SCHEMA · additive migration to v22', () => {
     const old = new Dexie(name)
     old.version(18).stores(STORYFORGE_STORES_V18)
     const deletion = { operationId: 'a-local-deletion', expiresAt: 123 }
-    const deletionId = await old.table('workspaceDeletionReceipts').add(deletion)
+    const deletionId = await old.table<typeof deletion, number>('workspaceDeletionReceipts').add(deletion)
     const selection = { operationId: 'an-earlier-work-selection', expiresAt: 456 }
-    const selectionId = await old.table('worldWorkSelectionReceipts').add(selection)
+    const selectionId = await old.table<typeof selection, number>('worldWorkSelectionReceipts').add(selection)
     old.close()
     const upgraded = new StoryForgeDB(name)
     try {
@@ -118,7 +118,7 @@ describe('CURRENT-SCHEMA · additive migration to v22', () => {
     const old = new Dexie(name)
     old.version(19).stores(STORYFORGE_STORES_V19)
     const previous = { operationId: 'previous-workshop-operation', expiresAt: 1 }
-    const key = await old.table('extensionScopeActionReceipts').add(previous)
+    const key = await old.table<typeof previous, number>('extensionScopeActionReceipts').add(previous)
     old.close()
     const upgraded = new StoryForgeDB(name)
     try {
@@ -133,7 +133,7 @@ describe('CURRENT-SCHEMA · additive migration to v22', () => {
     old.version(20).stores(STORYFORGE_STORES_V20)
     const usage = { projectId: 3, timestamp: 7, model: 'original-model', inputTokens: 100 }
     const prior = { operationId: 'prior-codex-operation', expiresAt: 1 }
-    const usageId = await old.table('aiUsageLog').add(usage)
+    const usageId = await old.table<typeof usage, number>('aiUsageLog').add(usage)
     await old.table('codexRunOperationReceipts').add(prior)
     old.close()
     const upgraded = new StoryForgeDB(name)
@@ -150,9 +150,9 @@ describe('CURRENT-SCHEMA · additive migration to v22', () => {
     old.version(21).stores(STORYFORGE_STORES_V21)
     await old.open()
     const chapter = { projectId: 1, workId: 2, content: '<p>原稿</p>', notes: '作者笔记\r\n尾部  ' }
-    const chapterId = await old.table('chapters').add(chapter)
+    const chapterId = await old.table<typeof chapter, number>('chapters').add(chapter)
     const note = { projectId: 1, workId: 2, chapterId, color: 'blue', pinned: true, content: '便签🌨️', createdAt: 31, updatedAt: 37 }
-    const noteId = await old.table('notes').add(note)
+    const noteId = await old.table<typeof note, number>('notes').add(note)
     const prior = { operationId: 'original-usage-clear', expiresAt: 39 }
     await old.table('usageClearReceipts').add(prior)
     old.close()

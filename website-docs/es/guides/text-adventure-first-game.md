@@ -23,7 +23,7 @@ Comprueba las llamadas a modelos de texto y el enrutamiento de tareas en los [Aj
 
 En la página de versiones del mundo puedes hacer clic en «Enviar a aventura de texto» o ir a «Aventura de texto → Orientación del producto». Comprueba primero el «Espacio de creación». Si aparece «La producción automática de juegos requiere autorización para el proyecto», haz clic en «Activar explícitamente para el proyecto actual». Este interruptor abre el acceso a la producción para el proyecto actual; no sustituye la autorización de esta tarea. Al crear una nueva producción, selecciona la «WorldRelease congelada» correcta y después indica el objetivo de la obra, su alcance y los requisitos de recursos.
 
-[![En «Orientación del producto», introduce el título, el protagonista y el objetivo inicial, y comprueba la calidad de producción, el alcance y los objetivos visuales.](/images/tutorials/interactive/adventure-direction.webp)](/images/tutorials/interactive/adventure-direction.webp)
+[![En «Orientación del producto», introduce el título, el protagonista y el objetivo inicial, y comprueba la calidad de producción, el alcance y los objetivos visuales.](/images/tutorials/es/interactive/adventure-direction.png)](/images/tutorials/es/interactive/adventure-direction.png)
 
 *Figura 2: En «Orientación del producto», introduce el título, el protagonista y el objetivo inicial, y revisa la calidad de producción, el alcance y los objetivos visuales.*
 
@@ -44,28 +44,28 @@ En «Contrato de producto de la aventura de texto», usa el «Asistente rápido�
 
 Cuando necesites cantidades exactas, cambia a «Controles avanzados» y comprueba cada ajuste: macrorregiones, regiones, lugares, escenas, misiones secundarias, eventos regionales, número mínimo de rutas viables y densidad de opciones. Cuanto mayores sean las cantidades, mayor suele ser el coste de producción y revisión; no lleves todos los ajustes al máximo solo por afán de «exhaustividad».
 
-[![Desplázate hacia abajo hasta «Contrato de producto de la aventura de texto» para configurar el tratamiento de las fuentes, el punto de vista, la transparencia de las consecuencias y los objetivos emocionales.](/images/tutorials/interactive/adventure-wizard.webp)](/images/tutorials/interactive/adventure-wizard.webp)
+[![Desplázate hacia abajo hasta «Contrato de producto de la aventura de texto» para configurar el tratamiento de las fuentes, el punto de vista, la transparencia de las consecuencias y los objetivos emocionales.](/images/tutorials/es/interactive/adventure-wizard.png)](/images/tutorials/es/interactive/adventure-wizard.png)
 
 *Figura 3: Desplázate hacia abajo hasta «Contrato de producto de la aventura de texto» para configurar el tratamiento de las fuentes, el punto de vista, la transparencia de las consecuencias y los objetivos emocionales.*
 
 
 1. Lee y confirma los «Cuatro límites», comprueba las reglas, el estado de solo lectura de la fuente y los derechos sobre los materiales, y haz clic en «Analizar el punto de partida jugable». Esta operación lee el mundo sellado y ofrece sugerencias rastreables sin crear una compilación ni llamar a ningún modelo para producir contenido.
 
-[![Una vez que hayas completado y confirmado los cuatro límites, haz clic primero en «Analizar el punto de partida jugable». Esto todavía no inicia la producción.](/images/tutorials/interactive/adventure-analysis-entry.webp)](/images/tutorials/interactive/adventure-analysis-entry.webp)
+[![Una vez que hayas completado y confirmado los cuatro límites, haz clic primero en «Analizar el punto de partida jugable». Esto todavía no inicia la producción.](/images/tutorials/es/interactive/adventure-analysis-entry.png)](/images/tutorials/es/interactive/adventure-analysis-entry.png)
 
 *Figura 4: Tras completar y confirmar los cuatro límites, haz clic primero en «Analizar puntos de partida jugables». Esto aún no inicia la producción.*
 
 
 2. En «Punto de partida rastreable», elige un punto de partida adecuado para la obra: trama principal, subtrama, personaje o punto personalizado. Comprueba qué se leerá esta vez, qué debe conservarse y qué no puede modificarse.
 
-[![Tras el análisis, consulta «Puntos de partida trazables» y elige la propuesta adecuada para esta obra. La opción seleccionada está resaltada.](/images/tutorials/interactive/adventure-starting-points.webp)](/images/tutorials/interactive/adventure-starting-points.webp)
+[![Tras el análisis, consulta «Puntos de partida trazables» y elige la propuesta adecuada para esta obra. La opción seleccionada está resaltada.](/images/tutorials/es/interactive/adventure-starting-points.png)](/images/tutorials/es/interactive/adventure-starting-points.png)
 
 *Figura 5: Tras el análisis, consulta «Puntos de partida rastreables» y selecciona la opción que mejor encaje con esta obra. La opción actual está resaltada.*
 
 
 3. Haz clic en «Generar un informe de encargo estricto» y consulta el resumen de la revisión, la escala, los recursos multimedia y los asuntos pendientes. Resuelve los bloqueos y haz clic en «Guardar revisión del informe de encargo». Estos pasos preparan el informe de forma determinista; no producen contenido automáticamente. Antes de salir, comprueba que haya aparecido el registro de producción. Los datos del formulario que aún no se hayan guardado no cuentan como un informe guardado.
 
-[![Tras el análisis, aparecen primero «Generar un brief estricto» y luego «Guardar la revisión del brief»; comprueba el resumen de la evaluación que aparece abajo antes de guardar.](/images/tutorials/interactive/adventure-brief-save.webp)](/images/tutorials/interactive/adventure-brief-save.webp)
+[![Tras el análisis, aparecen primero «Generar un brief estricto» y luego «Guardar la revisión del brief»; comprueba el resumen de la evaluación que aparece abajo antes de guardar.](/images/tutorials/es/interactive/adventure-brief-save.png)](/images/tutorials/es/interactive/adventure-brief-save.png)
 
 *Figura 6: Tras el análisis, aparecen primero «Generar brief estricto» y luego «Guardar revisión del brief»; comprueba el resumen de la revisión que figura abajo antes de guardar.*
 
@@ -75,7 +75,7 @@ Cuando necesites cantidades exactas, cambia a «Controles avanzados» y comprueb
 
 Ve a «Producción automática» y comprueba el registro de producción seleccionado, el resumen actual, el modelo y el presupuesto. Tras confirmarlos, pulsa «Autorizar como autor e iniciar la producción automática».
 
-[![Tras guardar el documento de requisitos, aparece la acción independiente «El autor autoriza e inicia la producción automática». La captura se detiene antes del inicio y no muestra avances de producción inventados.](/images/tutorials/interactive/adventure-production-start.webp)](/images/tutorials/interactive/adventure-production-start.webp)
+[![Tras guardar el documento de requisitos, aparece la acción independiente «El autor autoriza e inicia la producción automática». La captura se detiene antes del inicio y no muestra avances de producción inventados.](/images/tutorials/es/interactive/adventure-production-start.png)](/images/tutorials/es/interactive/adventure-production-start.png)
 
 *Figura 7: Tras guardar el informe de producción, aparece la opción independiente «El autor autoriza e inicia la producción automatizada». La figura se detiene antes del inicio y no muestra avances de producción ficticios.*
 
@@ -139,7 +139,7 @@ La exportación web independiente requiere una versión de lanzamiento real, rec
 
 Antes de la entrega, comprueba personalmente los archivos descargados. Importa el paquete del juego en un espacio de trabajo separado y autorizado o abre la versión web en la dirección donde está alojada, juega desde el inicio hasta el desenlace y prueba una vez a restaurar una partida guardada. Un cambio de dirección web, navegador o versión puede hacer que se utilice un espacio de almacenamiento distinto para las partidas guardadas. Conserva el paquete y la dirección anteriores.
 
-[![Los botones del paquete del producto y de la página web independiente en «Publicar y exportar». En la captura aún no hay una versión publicada formalmente, por lo que los botones siguen desactivados. Antes de exportar, cumple los requisitos de publicación y entrega descritos arriba.](/images/tutorials/interactive/adventure-export-gates.webp)](/images/tutorials/interactive/adventure-export-gates.webp)
+[![Los botones del paquete del producto y de la página web independiente en «Publicar y exportar». En la captura aún no hay una versión publicada formalmente, por lo que los botones siguen desactivados. Antes de exportar, cumple los requisitos de publicación y entrega descritos arriba.](/images/tutorials/es/interactive/adventure-export-gates.png)](/images/tutorials/es/interactive/adventure-export-gates.png)
 
 *Figura 8: botones del paquete del producto y de la página web independiente en «Publicación y exportación». En la imagen todavía no hay una Release oficial, por lo que los botones siguen deshabilitados. Antes de exportar, completa el control de publicación y entrega descrito arriba.*
 

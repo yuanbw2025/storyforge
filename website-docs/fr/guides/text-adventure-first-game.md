@@ -23,7 +23,7 @@ Vérifiez les appels aux modèles de texte et le routage des tâches dans les [P
 
 Sur la page des versions du monde, cliquez sur « Transmettre à l’aventure textuelle », ou ouvrez « Aventure textuelle → Orientation du produit ». Vérifiez d’abord l’« Espace de création ». Si le message « La production automatique de jeux nécessite une autorisation pour le projet » apparaît, cliquez sur « Activer explicitement pour le projet actuel ». Cette option ouvre l’accès à la production pour le projet actuel ; elle ne remplace pas l’autorisation de cette tâche. Pour lancer une nouvelle production, sélectionnez la bonne « WorldRelease figée », puis renseignez l’objectif de l’œuvre, son envergure et les ressources requises.
 
-[![Dans « Orientation du produit », renseignez le titre, le personnage principal et l’objectif de départ, puis vérifiez la qualité et l’ampleur de la production ainsi que les objectifs visuels.](/images/tutorials/interactive/adventure-direction.webp)](/images/tutorials/interactive/adventure-direction.webp)
+[![Dans « Orientation du produit », renseignez le titre, le personnage principal et l’objectif de départ, puis vérifiez la qualité et l’ampleur de la production ainsi que les objectifs visuels.](/images/tutorials/fr/interactive/adventure-direction.png)](/images/tutorials/fr/interactive/adventure-direction.png)
 
 *Figure 2 : Dans « Orientation du produit », renseignez le titre, le personnage principal et l’objectif de départ, puis vérifiez la qualité de production, l’ampleur et les objectifs visuels.*
 
@@ -44,28 +44,28 @@ Dans « Contrat produit de l’aventure textuelle », utilisez l’« Assistant 
 
 Si vous avez besoin de quantités précises, passez aux « Contrôles avancés » et vérifiez chaque réglage : grandes régions, régions, lieux, scènes, quêtes secondaires, événements régionaux, nombre minimal d’itinéraires viables et densité des choix. Des quantités plus élevées augmentent généralement les coûts de production et de révision ; ne poussez pas chaque réglage au maximum par simple souci d’« exhaustivité ».
 
-[![Faites défiler la page jusqu’à « Contrat produit de l’aventure textuelle » pour configurer le traitement des sources, le point de vue, la transparence des conséquences et les objectifs émotionnels.](/images/tutorials/interactive/adventure-wizard.webp)](/images/tutorials/interactive/adventure-wizard.webp)
+[![Faites défiler la page jusqu’à « Contrat produit de l’aventure textuelle » pour configurer le traitement des sources, le point de vue, la transparence des conséquences et les objectifs émotionnels.](/images/tutorials/fr/interactive/adventure-wizard.png)](/images/tutorials/fr/interactive/adventure-wizard.png)
 
 *Figure 3 : Faites défiler la page jusqu’au « Contrat produit de l’aventure textuelle » pour configurer le traitement des sources, le point de vue, la transparence des conséquences et les objectifs émotionnels.*
 
 
 1. Lisez et confirmez les « Quatre limites », vérifiez les règles, le statut en lecture seule de la source et les droits sur les éléments, puis cliquez sur « Analyser le point de départ jouable ». Cette opération lit le monde scellé et propose des suggestions traçables, sans créer de build ni appeler de modèle pour produire du contenu.
 
-[![Après avoir renseigné et confirmé les quatre limites, cliquez d’abord sur « Analyser le point de départ jouable ». Cela ne lance pas encore la production.](/images/tutorials/interactive/adventure-analysis-entry.webp)](/images/tutorials/interactive/adventure-analysis-entry.webp)
+[![Après avoir renseigné et confirmé les quatre limites, cliquez d’abord sur « Analyser le point de départ jouable ». Cela ne lance pas encore la production.](/images/tutorials/fr/interactive/adventure-analysis-entry.png)](/images/tutorials/fr/interactive/adventure-analysis-entry.png)
 
 *Figure 4 : Après avoir renseigné et confirmé les quatre limites, cliquez d’abord sur « Analyser les points de départ jouables ». Cela ne lance pas encore la production.*
 
 
 2. Dans « Point de départ traçable », choisissez un point de départ adapté à l’œuvre : intrigue principale, intrigue secondaire, personnage ou point de départ personnalisé. Vérifiez ce qui sera lu cette fois-ci, ce qui doit être conservé et ce qui ne doit pas être modifié.
 
-[![Après l’analyse, consultez les « Points de départ traçables » et choisissez la proposition adaptée à cette œuvre. L’option sélectionnée est en surbrillance.](/images/tutorials/interactive/adventure-starting-points.webp)](/images/tutorials/interactive/adventure-starting-points.webp)
+[![Après l’analyse, consultez les « Points de départ traçables » et choisissez la proposition adaptée à cette œuvre. L’option sélectionnée est en surbrillance.](/images/tutorials/fr/interactive/adventure-starting-points.png)](/images/tutorials/fr/interactive/adventure-starting-points.png)
 
 *Figure 5 : Après l’analyse, consultez les « Points de départ traçables » et sélectionnez l’option adaptée à cette œuvre. L’option actuelle est mise en évidence.*
 
 
 3. Cliquez sur « Générer un brief strict », puis consultez le résumé de l’examen, l’ampleur du projet, les ressources médias et les points en suspens. Résolvez les blocages avant de cliquer sur « Enregistrer la révision du brief ». Ces étapes préparent le brief de manière déterministe ; elles ne produisent pas automatiquement de contenu. Avant de quitter la page, vérifiez que l’enregistrement de production s’affiche. Les données non enregistrées du formulaire ne constituent pas un brief enregistré.
 
-[![Après l’analyse, « Générer un brief strict » s’affiche, puis « Enregistrer la révision du brief » ; vérifiez le résumé de l’examen ci-dessous avant d’enregistrer.](/images/tutorials/interactive/adventure-brief-save.webp)](/images/tutorials/interactive/adventure-brief-save.webp)
+[![Après l’analyse, « Générer un brief strict » s’affiche, puis « Enregistrer la révision du brief » ; vérifiez le résumé de l’examen ci-dessous avant d’enregistrer.](/images/tutorials/fr/interactive/adventure-brief-save.png)](/images/tutorials/fr/interactive/adventure-brief-save.png)
 
 *Figure 6 : Après l’analyse, « Générer un brief strict » apparaît, puis « Enregistrer la révision du brief » ; vérifiez le résumé de l’examen ci-dessous avant d’enregistrer.*
 
@@ -75,7 +75,7 @@ Si vous avez besoin de quantités précises, passez aux « Contrôles avancés �
 
 Dans « Production automatique », vérifiez la fiche de production sélectionnée, le brief actuel, le modèle et le budget. Après confirmation, cliquez sur « Autoriser en tant qu’auteur et lancer la production automatique ».
 
-[![Après l’enregistrement du cahier des charges, une action distincte « L’auteur autorise et lance la production automatique » apparaît. La capture s’arrête avant le lancement et ne montre aucune progression fictive.](/images/tutorials/interactive/adventure-production-start.webp)](/images/tutorials/interactive/adventure-production-start.webp)
+[![Après l’enregistrement du cahier des charges, une action distincte « L’auteur autorise et lance la production automatique » apparaît. La capture s’arrête avant le lancement et ne montre aucune progression fictive.](/images/tutorials/fr/interactive/adventure-production-start.png)](/images/tutorials/fr/interactive/adventure-production-start.png)
 
 *Figure 7 : Une fois le brief enregistré, une option distincte « L’auteur autorise et lance la production automatisée » apparaît. La figure s’arrête avant le lancement et ne présente aucune progression fictive de la production.*
 
@@ -139,7 +139,7 @@ L’export web autonome exige une véritable version officielle, des ressources 
 
 Avant la livraison, vérifiez vous-même les fichiers téléchargés. Importez le paquet du jeu dans un espace de travail distinct et autorisé ou ouvrez la version web à son adresse d’hébergement, jouez du début à la fin et essayez une fois de restaurer une sauvegarde. Un changement d’adresse web, de navigateur ou de version peut entraîner l’utilisation d’un autre espace de sauvegarde. Conservez donc l’ancien paquet et l’ancienne adresse.
 
-[![Les boutons du paquet produit et de la page web autonome dans « Publier et exporter ». Aucune version n’a encore été officiellement publiée dans la capture, les boutons restent donc désactivés. Satisfaites aux conditions de publication et de livraison décrites plus haut avant d’exporter.](/images/tutorials/interactive/adventure-export-gates.webp)](/images/tutorials/interactive/adventure-export-gates.webp)
+[![Les boutons du paquet produit et de la page web autonome dans « Publier et exporter ». Aucune version n’a encore été officiellement publiée dans la capture, les boutons restent donc désactivés. Satisfaites aux conditions de publication et de livraison décrites plus haut avant d’exporter.](/images/tutorials/fr/interactive/adventure-export-gates.png)](/images/tutorials/fr/interactive/adventure-export-gates.png)
 
 *Figure 8 : les boutons du paquet produit et de la page web autonome dans « Publication et exportation ». Aucune Release officielle n’apparaît encore dans la figure ; les boutons restent désactivés. Franchissez le jalon de publication et de livraison décrit plus haut avant d’exporter.*
 

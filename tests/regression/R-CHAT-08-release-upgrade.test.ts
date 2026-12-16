@@ -76,8 +76,11 @@ it('copies settled story progress once, preserves old state and unsent text, and
   expect(() => assertChatReleaseUpgradeReceiptV1(JSON.parse(child.initialStateJson), receipt, {...payload, targetPackageHash: '0'.repeat(64)})).toThrow()
   await expect(copyChatSaveToReleaseV1({...input, request: {...input.request, expectedPlanHash: '0'.repeat(64)}})).rejects.toThrow('另一份')
   const backup = await exportProjectJSON(f.scope.projectId)
-  const tampered = structuredClone(backup), tamperedReceipt = tampered.productRuntimeEvents.find(event => event.type === 'interaction.release.upgraded')!
-  const badBody = JSON.parse(tamperedReceipt._portablePayloadJson); badBody.sourceStateHash = '0'.repeat(64)
+  const tampered = structuredClone(backup)
+  const tamperedReceipt = tampered.productRuntimeEvents.find(event => event.type === 'interaction.release.upgraded')
+  if (typeof tamperedReceipt?._portablePayloadJson !== 'string') throw new Error('Expected the portable upgrade receipt in the exported backup')
+  const badBody = JSON.parse(tamperedReceipt._portablePayloadJson)
+  badBody.sourceStateHash = '0'.repeat(64)
   tamperedReceipt._portablePayloadJson = JSON.stringify(badBody)
   const workspacesBefore = await db.projects.count()
   await expect(importProjectJSON(tampered)).rejects.toThrow('升级回执与原故事')
