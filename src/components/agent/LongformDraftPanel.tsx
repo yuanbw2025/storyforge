@@ -291,9 +291,9 @@ const STATUS: Record<LongformDraftView['state'], string> = {
           {showSettings && (
             <div className="flex flex-wrap gap-3">
               <label><SfProjectMessage id="/source_bafd47da94b40a86c0bb1ee6" params={{p0: (<input type="number" min={1} value={targetWords}
-                onChange={e => setTargetWords(e.target.value)} className="w-24 rounded border border-border bg-bg-base p-1" />)}} /></label>
+                onChange={e => setTargetWords(e.target.value)} className="w-28 rounded border border-border bg-bg-base p-1" />)}} /></label>
               <label><SfProjectMessage id="/source_63e98e354e6a3184f78b7dc1" params={{p0: (<input type="number" min={1} value={wordsPerChapter}
-                onChange={e => setWordsPerChapter(e.target.value)} className="w-24 rounded border border-border bg-bg-base p-1" />)}} /></label>
+                onChange={e => setWordsPerChapter(e.target.value)} className="w-28 rounded border border-border bg-bg-base p-1" />)}} /></label>
             </div>
           )}
         </>
