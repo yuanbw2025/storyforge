@@ -1,0 +1,93 @@
+{
+  "schema": "storyforge.i18n.mcp-authorization-guide-media.v1",
+  "date": "2026-12-16",
+  "commit": "e22bc13b2adbd7516374b93557011900c7224366",
+  "route": "/storyforge/home/settings",
+  "method": "Native StoryForge MCP section in six isolated loopback Chromium sessions. Only authorization buttons were shown and no request was sent to an external host.",
+  "inputs": [
+    {
+      "path": "src/components/settings/StoryForgeMcp.tsx",
+      "sha256": "7215edc373ae9ae14abfbd5af9fff2b302fa19d520016464f0fa23e9a1eb6cf2"
+    },
+    {
+      "path": "i18n/translations.json",
+      "sha256": "d0e88e756ae8ba5c1df9b63c4a3859e4b93aae363daa7aac2233f45be669bc70"
+    },
+    {
+      "path": "src/i18n/project-copy/catalog.json",
+      "sha256": "ee49bba30edf1818a6efe9095d884ae0c672c611eb745248b4247dab653f75af"
+    }
+  ],
+  "localeReadback": [
+    {
+      "locale": "zh-CN",
+      "buttons": 13,
+      "selectedLabel": "授权浏览本机作品列表",
+      "formFields": 0,
+      "externalAttemptsBlocked": 0,
+      "width": 1192,
+      "height": 233,
+      "sha256": "c6df21fba922c205066ee05045ff1bd2d8e094beb96278da9b25effe1b01e5bc"
+    },
+    {
+      "locale": "en",
+      "buttons": 13,
+      "selectedLabel": "Authorize local library access",
+      "formFields": 0,
+      "externalAttemptsBlocked": 0,
+      "width": 1192,
+      "height": 283,
+      "sha256": "124929616b589f69104edfd826d9629c1d687a64115f3f1587e87cfb0ecae43b"
+    },
+    {
+      "locale": "fr",
+      "buttons": 13,
+      "selectedLabel": "Autoriser l’accès à la bibliothèque locale",
+      "formFields": 0,
+      "externalAttemptsBlocked": 0,
+      "width": 1192,
+      "height": 383,
+      "sha256": "85c1107086306410e82e1e6ee428997dcb6874a9328d76890120c3e37397f193"
+    },
+    {
+      "locale": "de",
+      "buttons": 13,
+      "selectedLabel": "Zugriff auf die lokale Bibliothek erlauben",
+      "formFields": 0,
+      "externalAttemptsBlocked": 0,
+      "width": 1192,
+      "height": 333,
+      "sha256": "5895cca2e5603cf0c8f3a1c1620e47e859f154edae2d5a8e1f27b594bba304c3"
+    },
+    {
+      "locale": "it",
+      "buttons": 13,
+      "selectedLabel": "Autorizza l’accesso alla biblioteca locale",
+      "formFields": 0,
+      "externalAttemptsBlocked": 0,
+      "width": 1192,
+      "height": 383,
+      "sha256": "01d982d89212479243ba78754db6a27d653cbeb4f0aa080c0a4b7d5837e9b001"
+    },
+    {
+      "locale": "es",
+      "buttons": 13,
+      "selectedLabel": "Autorizar el acceso a la biblioteca local",
+      "formFields": 0,
+      "externalAttemptsBlocked": 0,
+      "width": 1192,
+      "height": 383,
+      "sha256": "6ba474bd421227c8d18e98f5a9df8d2f21ca0afd3b1507e41c39ae0c3fd3bab6"
+    }
+  ],
+  "originalFiles": [
+    {
+      "path": "website-docs/public/images/tutorials/mcp/authorization.png",
+      "sha256": "634d433aa5f9e852b51c1da2700a6d583135e40ac2bdd16cf9900b962b348f25"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/mcp/authorization-en.png",
+      "sha256": "964db8946761b57788831461b6b5baa97d02868c444b4c2beb6fefb805dff1fa"
+    }
+  ]
+}

@@ -10,9 +10,9 @@ Questa guida spiega come usare Codex, un IDE o un altro client MCP per operare n
 3. Configura un client compatibile con MCP sullo stesso computer. Il client interpreta il tuo obiettivo e richiama gli strumenti. Le opere restano nell’area di lavoro originale di StoryForge. Per la creazione di contenuti con l’IA si continua a usare la connessione al modello configurata in StoryForge.
 4. Apri «Impostazioni generali → StoryForge MCP». Dalle impostazioni della pagina iniziale puoi autorizzare la consultazione dell’elenco delle opere, la creazione, l’importazione e la gestione delle impostazioni locali. Per leggere o modificare un’opera esistente, entra prima nella sua area di lavoro e apri le impostazioni generali da lì.
 
-![Schermata delle impostazioni dell’app. Seleziona prima le autorizzazioni necessarie per questa sessione.](/images/tutorials/mcp/authorization-en.png)
+![Schermata delle impostazioni dell’app. Seleziona prima le autorizzazioni necessarie per questa sessione.](/images/tutorials/it/mcp/authorization.png)
 
-La schermata è stata acquisita in un browser isolato con un profilo vuoto, usando il commit `a22a49ef` del ramo principale. Mostra solo i pulsanti delle autorizzazioni. Non sono state create credenziali di connessione, né sono stati chiamati modelli o usati dati degli autori.
+Le schermate mostrano i pulsanti di autorizzazione di StoryForge in un browser isolato. Non sono state aperte connessioni, non sono stati chiamati modelli e non sono stati usati dati dell’autore.
 
 ## <span id="prima-connessione-e-visualizzazione-dell-elenco-delle-opere" class="project-doc-anchor" aria-hidden="true"></span>Prima connessione e visualizzazione dell’elenco delle opere {#第一次连接-先列出作品}
 
