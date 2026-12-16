@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { changeLanguage } from '../../src/i18n'
 import { getProjectCopy } from '../../src/i18n/project-copy-browser'
+import { ProjectCopyText } from '../../src/i18n/project-copy-value'
 import TextOpenWorldSaveSettingsPanel, {
   type TextOpenWorldSaveSettingsPanelProps,
 } from '../../src/components/text-game/TextOpenWorldSaveSettingsPanel'
@@ -538,6 +539,46 @@ describe('Text Open World G4-12E · 存档、分支、版本与设置纯组件',
       history.replaceState(null, '', originalUrl)
     }
   })
+
+  it('updates save metadata across languages on the open panel and keeps the same checkpoint and author text', async () => {
+    const originalUrl = location.href
+    history.replaceState(null, '', '/?i18nPreview=1')
+    const actions = callbacks()
+    const projection = saves()
+    const group = projection.groups[0]
+    const current = group.branches[0]
+    const manual = current.checkpoints[0]
+    group.presentation = {
+      version: new ProjectCopyText('/source_0b7784629f4d4572461be023', '版本 1', { p0: 1 }),
+      source: new ProjectCopyText('/source_9003d46e71abd865dc68de8d', '正式发布'),
+    }
+    manual.presentation = {
+      purpose: new ProjectCopyText('/source_936fa802c547e94832c3a9c3', '手动存档'),
+      health: new ProjectCopyText('/source_424b8d2a462ad4441aff8e0c', '可读取'),
+    }
+    const original = JSON.stringify(projection)
+    try {
+      await render(panelProps(actions, { saves: projection }))
+      const category = host.querySelector('[data-save-purpose="manual"]')!
+      const row = articleByText(category, manual.name)
+      for (const locale of ['en', 'fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+        await act(async () => { await changeLanguage(locale) })
+        const copy = getProjectCopy().text
+        expect(host.querySelector('[data-save-purpose="manual"]')).toBe(category)
+        expect(articleByText(category, manual.name)).toBe(row)
+        expect(category.querySelector('header strong')!.textContent).toBe(copy('/source_936fa802c547e94832c3a9c3'))
+        expect(row.querySelector('small')!.textContent).toContain(copy('/source_424b8d2a462ad4441aff8e0c'))
+        expect(host.querySelector('.open-world-save-create header small')!.textContent).toContain(copy('/source_9003d46e71abd865dc68de8d'))
+      }
+      expect(actions.onCreateManualSave).not.toHaveBeenCalled()
+      expect(actions.onRefresh).not.toHaveBeenCalled()
+      expect(actions.onSelectBranch).not.toHaveBeenCalled()
+      expect(JSON.stringify(projection)).toBe(original)
+    } finally {
+      await act(async () => { await changeLanguage('zh-CN') })
+      history.replaceState(null, '', originalUrl)
+    }
+  }, 30_000)
 
   it('switches an open confirmation across all languages and keeps author names and operation identities', async () => {
     const originalUrl = location.href

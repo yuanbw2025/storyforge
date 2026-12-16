@@ -845811,6 +845811,36 @@
       "Die unveränderliche Spielversion wird veröffentlicht…",
       "Pubblicazione della versione immutabile del gioco…",
       "Publicando la versión inmutable del juego…"
+    ],
+    [
+      "domain:project-source",
+      "/source_eb0c326b60ae897a19080c0b",
+      "已暂停",
+      "Paused",
+      "En pause",
+      "Pausiert",
+      "In pausa",
+      "En pausa"
+    ],
+    [
+      "domain:project-source",
+      "/source_f28461bb49c8564716309d57",
+      "已完成",
+      "Completed",
+      "Terminé",
+      "Abgeschlossen",
+      "Completato",
+      "Completado"
+    ],
+    [
+      "domain:project-source",
+      "/source_82395d423099a07ae94b5d22",
+      "已归档",
+      "Archived",
+      "Archivé",
+      "Archiviert",
+      "Archiviato",
+      "Archivado"
     ]
   ]
 }
