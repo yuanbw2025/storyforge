@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../../i18n/project-copy-react"
 import { PROVIDER_PRESETS } from '../../../lib/types'
 import { ADAPTATION_PRODUCTS } from './labels'
 import {
@@ -11,6 +12,8 @@ export function EditorSection({
   modelConnectionDraft, setModelConnectionDraft, archivingDocument, choosingDocument,
   restoringDocumentOriginal,
 }: ApprovalView['editor']) {
+  const sfProjectCopy = useSfProjectCopy()
+
   return <>
     {approval.comparisonClipboard && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.comparisonClipboard.label}</p>
@@ -51,7 +54,7 @@ export function EditorSection({
         <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind][zh ? 'zh' : 'en']}
           {editorFormat.command.kind === 'heading' && <> · H{editorFormat.command.level}</>}
           {'color' in editorFormat.command && <> · {editorFormat.command.color === null
-            ? (zh ? '清除' : 'Clear')
+            ? (zh ? <SfProjectMessage id="/source_f3de6398b1c81c67417e9b78" /> : 'Clear')
             : <><span aria-hidden="true" className="inline-block size-3 rounded border border-border"
               style={{ backgroundColor: editorFormat.command.color }} /> <code>{editorFormat.command.color}</code></>}</>}
         </p>
@@ -70,7 +73,7 @@ export function EditorSection({
             : approval.liveEditor.mode === 'richtext' ? (zh ? '以纯文本替换' : 'Replace with plain text')
             : (zh ? '以 Markdown 替换' : 'Replace with Markdown')}</p>
           {approval.liveEditor.replacement !== '' && <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-            aria-label={zh ? '替换为' : 'Replacement text'}>{approval.liveEditor.replacement}</pre>}
+            aria-label={zh ? sfProjectCopy.text("/source_94cd111fd9c51ce9d379bb69") : 'Replacement text'}>{approval.liveEditor.replacement}</pre>}
         </>}
       </> : <p>{approval.liveEditor.action === 'undo'
         ? (zh ? '在当前编辑器撤销一步，结果进入正文的自动保存流程。' : 'Undo one step in this editor. The chapter’s normal autosave handles the result.')
@@ -160,9 +163,9 @@ export function EditorSection({
       {approval.document.worldGroupName && <> · {approval.document.worldGroupName}</>}
       {approval.document.depth && <> · {zh ? (approval.document.depth === 'deep' ? '深度分析' : '浅层分析') : approval.document.depth}</>}</p>}
       {approval.document.chunkIndex !== undefined && <p>{zh ? '分块' : 'Chunk'} {approval.document.chunkIndex + 1}
-        {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {zh ? '字符' : 'characters'}</>}</p>}
+        {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {zh ? <SfProjectMessage id="/source_556c52be5c7e6ebbfd76bedd" /> : 'characters'}</>}</p>}
       {choosingDocument && !archivingDocument && <p>{approval.document.manualChunkChars === undefined
-        ? (zh ? '自动分块' : 'Automatic chunking')
+        ? (zh ? <SfProjectMessage id="/source_862c53e4aa7d0063b95ba57a" /> : 'Automatic chunking')
         : (zh ? `手动分块，每块目标 ${approval.document.manualChunkChars.toLocaleString()} 字符`
           : `Manual chunking, aiming for ${approval.document.manualChunkChars.toLocaleString()} characters per chunk`)}</p>}
       {restoringDocumentOriginal && <p>{zh
@@ -209,7 +212,7 @@ export function EditorSection({
       </details>}
     </div>}
     {approval.chapterOpening && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.chapterOpening.title} · {zh ? '章纲' : 'Outline'} #{approval.chapterOpening.outlineNodeId}</p>
+      <p>{approval.chapterOpening.title} · {zh ? <SfProjectMessage id="/source_28f55b4b28b4776cd4e9aae1" /> : 'Outline'} #{approval.chapterOpening.outlineNodeId}</p>
       {approval.chapterOpening.chapterId == null
         ? <p>{zh ? '将为此章纲建立所属作品的空白正文。' : 'An empty manuscript will be created for this outline in the authorized work.'}</p>
         : <p>{zh ? '使用已保存正文' : 'Use the saved manuscript'} #{approval.chapterOpening.chapterId}</p>}
@@ -257,7 +260,7 @@ export function EditorSection({
       <p>{zh ? '将使用以下 GitHub 备份创建独立工作区。' : 'StoryForge will restore this GitHub backup into a separate workspace.'}</p>
       <p>{approval.cloudBackupRestore.projectName ?? approval.cloudBackupRestore.filename} · GitHub @{approval.cloudBackupRestore.account}</p>
       <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
-      <p className="break-all">{zh ? '修订' : 'Revision'} <code>{approval.cloudBackupRestore.revision}</code></p>
+      <p className="break-all">{zh ? <SfProjectMessage id="/source_71fa2ce89be16bee46b03e88" /> : 'Revision'} <code>{approval.cloudBackupRestore.revision}</code></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupRestore.sourceSha256}</code></p>
       {approval.cloudBackupRestore.warnings.map(warning => <p key={warning} className="text-warning">{warning}</p>)}
     </div>}

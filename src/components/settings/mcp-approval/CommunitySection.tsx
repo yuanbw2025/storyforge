@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import CommunitySnapshotPreview from '../../community-works/CommunitySnapshotPreview'
 import { feedbackStageLabels } from '../../../lib/feedback/followup-contract'
@@ -76,7 +77,7 @@ export function CommunitySection({
         <p className="whitespace-pre-wrap">{approval.communityCreator.terms.summary}</p>
         <p>CNY {(approval.communityCreator.terms.amountMinor / 100).toFixed(2)} · {zh ? '作者分成' : 'Creator share'} {approval.communityCreator.terms.creatorShareBps / 100}%</p>
         <p>{approval.communityCreator.terms.license.allowRemix ? (zh ? '允许派生' : 'Remix allowed') : (zh ? '禁止派生' : 'No remix')}
-          {' · '}{approval.communityCreator.terms.license.requiresAttribution ? (zh ? '要求署名' : 'Attribution required') : (zh ? '无需署名' : 'Attribution optional')}
+          {' · '}{approval.communityCreator.terms.license.requiresAttribution ? (zh ? '要求署名' : 'Attribution required') : (zh ? <SfProjectMessage2 id="/source_83deb82fa843953f0aaffbaa" /> : 'Attribution optional')}
           {' · '}{zh ? '允许离线导出，禁止商业复用' : 'Offline export allowed, no commercial reuse'}
           {' · '}{approval.communityCreator.terms.license.licenseId} {approval.communityCreator.terms.license.licenseVersion}</p>
         <p className="break-all">{zh ? '完整分发包' : 'Full package'} · {approval.communityCreator.upload.bundleHash}
@@ -170,7 +171,7 @@ export function CommunitySection({
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
       {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
-        {approval.snapshot.type && <> · {zh ? (approval.snapshot.type === 'auto' ? '自动' : '手动') : approval.snapshot.type}</>}
+        {approval.snapshot.type && <> · {zh ? (approval.snapshot.type === 'auto' ? <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" /> : <SfProjectMessage2 id="/source_65b96c4fe53d25e2ba6ac9b2" />) : approval.snapshot.type}</>}
         {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} {zh ? '字节' : 'bytes'}</>}</p>}
       {approval.snapshot.sourceSha256 && <p className="break-all">SHA-256 <code>{approval.snapshot.sourceSha256}</code></p>}
       {approval.name === 'storyforge_project_auto_snapshot_retry' && <>

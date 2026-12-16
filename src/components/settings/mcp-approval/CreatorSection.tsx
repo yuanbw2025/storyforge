@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATOR_QUALITY_CHECKS } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { VisualApprovalImage } from './Media'
@@ -103,7 +104,7 @@ export function CreatorSection({
       <legend>{creatorRebuild.kind === 'budget-recovery' ? (zh ? '预算续建' : 'Budget recovery') : (zh ? '工件修复' : 'Artifact repair')}</legend>
       <p>{zh ? '待执行任务' : 'Remaining tasks'} {creatorRebuild.remainingTasks.length} · {zh ? '复用任务' : 'Reused tasks'} {creatorRebuild.reusedTasks.length}</p>
       <p>{zh ? '预留模型调用' : 'Reserved model calls'} {creatorRebuild.estimatedRerunBudget.modelCalls} · {zh ? '费用上界' : 'Cost cap'} {creatorRebuild.estimatedRerunBudget.maximumCostUsd === null
-        ? (zh ? '未标价' : 'Unpriced') : `US$${creatorRebuild.estimatedRerunBudget.maximumCostUsd}`}</p>
+        ? (zh ? <SfProjectMessage2 id="/source_86d04e56cb0fdba5b3281993" /> : 'Unpriced') : `US$${creatorRebuild.estimatedRerunBudget.maximumCostUsd}`}</p>
       <p className="break-all"><code>{creatorRebuild.evidenceHash}</code></p>
       <details><summary>{zh ? '待执行任务' : 'Remaining tasks'}</summary><p className="break-all">{creatorRebuild.remainingTasks.join(' · ')}</p></details>
       {creatorRebuild.kind === 'artifact-repair' && <label className="flex items-start gap-2">
@@ -116,7 +117,7 @@ export function CreatorSection({
       <legend>{creatorEditLabels[creatorEdit.decision.kind]}</legend>
       {creatorEdit.unavailableBase && <p>{zh ? '原草稿已无法核对，仅可拒绝候选。' : 'The original draft is no longer available. You can only reject this candidate.'}</p>}
       {creatorEdit.proposedFields && <>
-        <p>{zh ? '当前候选' : 'Current candidate'}</p>
+        <p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
         <CreatorEditFields fields={creatorEdit.proposedFields} zh={zh} />
       </>}
       {creatorEdit.revisedFields && <>
@@ -138,7 +139,7 @@ export function CreatorSection({
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       {approval.openWorldPlayer.archiveCounts && <p>{zh ? '已核验的事件' : 'Verified events'} · {approval.openWorldPlayer.archiveCounts.events}
-        {' · '}{zh ? '检查点' : 'Checkpoints'} · {approval.openWorldPlayer.archiveCounts.checkpoints}</p>}
+        {' · '}{zh ? <SfProjectMessage2 id="/source_199a0dbda6dd07453efc5591" /> : 'Checkpoints'} · {approval.openWorldPlayer.archiveCounts.checkpoints}</p>}
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
       {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
       {approval.openWorldPlayer.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.openWorldPlayer.branchCount}</p>}

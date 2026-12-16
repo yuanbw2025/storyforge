@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../../../lib/open-world/experience-feedback-form'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
@@ -9,7 +10,7 @@ export function ChatExperienceSummary({ summary, zh }: { summary: NonNullable<Mc
     </div>}
     <p>{summary.actors.map(actor => actor.name).join(' · ')}</p>
     <p>{summary.opening.scenes.map(scene => scene.title).join(' · ')}</p>
-    {!!summary.credits.length && <details><summary>{zh ? '外部角色卡署名' : 'Character card attribution'}</summary>
+    {!!summary.credits.length && <details><summary>{zh ? <SfProjectMessage2 id="/source_2fee39cf17deeda804630135" /> : 'Character card attribution'}</summary>
       {summary.credits.map((credit, index) => <p key={index}>{[credit.name, credit.creator, credit.version].filter(Boolean).join(' · ')}</p>)}
     </details>}
     {!!summary.media.length && <details><summary>{zh ? '素材与许可' : 'Media and licenses'} · {summary.media.length}</summary>
@@ -38,7 +39,7 @@ export function ProductTaskEvidenceReview({ evidence, zh }: { evidence: McpAppro
   if (!evidence) return null
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>Build #{evidence.buildNumber} · {evidence.taskKey} · Run #{evidence.runId}</p>
-    <p>{zh ? '证据类型' : 'Evidence type'} · {evidence.kind} · {zh ? '尝试' : 'Attempt'} {evidence.attempt}</p>
+    <p>{zh ? '证据类型' : 'Evidence type'} · {evidence.kind} · {zh ? <SfProjectMessage2 id="/source_58a823852f8a9b10d8f8f2d5" /> : 'Attempt'} {evidence.attempt}</p>
     <p><code>{evidence.contentHash}</code></p>
   </div>
 }
@@ -46,7 +47,7 @@ export function ProductTaskEvidenceReview({ evidence, zh }: { evidence: McpAppro
 export function ProductPerformanceApproval({ review, zh }: { review: McpApproval['productPerformance']; zh: boolean }) {
   if (!review) return null
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{zh ? '分钟' : 'minutes'}</p>
+    <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{zh ? <SfProjectMessage2 id="/source_c9a28b004a76f8de8f4ca23f" /> : 'minutes'}</p>
     <p>{zh ? '验收使用该版本的冻结媒资和当前窗口的实际浏览器采样。'
       : 'The lab samples the actual browser in this window using this Build’s frozen media.'}</p>
   </div>
@@ -68,7 +69,7 @@ export function OpenWorldExperienceFeedbackApproval({ review, draft, onChange, z
   if (!review) return null
   return <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
     <legend>{zh ? '当前分支体验反馈' : 'Feedback for this save branch'}</legend>
-    <p>{zh ? '存档' : 'Save'} #{review.sessionId} · {zh ? '统计至事件' : 'Through event'} #{review.throughSequence}</p>
+    <p>{zh ? <SfProjectMessage2 id="/source_c73a6774d91ca0f610a2d634" /> : 'Save'} #{review.sessionId} · {zh ? '统计至事件' : 'Through event'} #{review.throughSequence}</p>
     <p>{zh ? '确认后，本次连接的 MCP 客户端可下载含聚合统计与您填写的描述的 JSON。'
       : 'After confirmation, the connected MCP client can download the JSON with aggregate statistics and your description.'}</p>
     <label className="grid gap-1">{zh ? '问题分类' : 'Category'}
@@ -96,7 +97,7 @@ export function ProductRuntimeApproval({ review, zh }: { review: McpApproval['pr
     <p>{review.productType} · {review.label}</p>
     <p className="break-all">{source} · <code>{review.sourceHash}</code></p>
     <p className="break-all">{zh ? '存档来源' : 'Save source'} · <code>{review.runtimeSourceHash}</code></p>
-    {review.worldGroupId && <p>{zh ? '世界分组' : 'World group'} · #{review.worldGroupId}</p>}
+    {review.worldGroupId && <p>{zh ? <SfProjectMessage2 id="/source_5558b33b1d0f006313f90730" /> : 'World group'} · #{review.worldGroupId}</p>}
   </div>
 }
 
@@ -120,7 +121,7 @@ export function ProductBlockerReview({ review, zh }: { review: McpApproval['prod
       <p>{disposition === 'confirmed-not-charged'
         ? (zh ? '已核对原请求未计费' : 'Confirm that the original request was not charged')
         : (zh ? '按原请求的冻结预留上限记账' : 'Book the original request at its frozen reservation limit')}</p>
-      <p>Run #{accounting.runId} · {zh ? '尝试' : 'Attempt'} {accounting.attempt}
+      <p>Run #{accounting.runId} · {zh ? <SfProjectMessage2 id="/source_58a823852f8a9b10d8f8f2d5" /> : 'Attempt'} {accounting.attempt}
         {' · '}{zh ? '控制轮次' : 'Control epoch'} {accounting.controlEpoch}</p>
       {accounting.upperBoundUsage && <p>{zh ? '冻结预留' : 'Frozen reservation'} ·
         {' '}<code>{JSON.stringify(accounting.upperBoundUsage)}</code></p>}
@@ -160,7 +161,7 @@ export function TtrpgProductionOriginalReview({ review, zh }: { review: McpAppro
   }
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p><SfProjectMessage id="/source_ff748ad2a5766e287a9c4a12" params={{p0: (review.buildNumber), p1: (review.taskKey), p2: (review.model && <> · {review.model}</>)}} /></p>
-    <p>Run #{review.runId} · {zh ? '尝试' : 'Attempt'} {review.attempt}</p>
+    <p>Run #{review.runId} · {zh ? <SfProjectMessage2 id="/source_58a823852f8a9b10d8f8f2d5" /> : 'Attempt'} {review.attempt}</p>
     <p>{confirmation[review.kind]}</p>
     {review.requestHash && <p>{zh ? '原请求摘要' : 'Original request hash'} · <code>{review.requestHash}</code></p>}
     {review.proof && <p>{zh ? '原回答回执' : 'Capture receipt'} #{review.proof.runId} · <code>{review.proof.hash}</code></p>}
