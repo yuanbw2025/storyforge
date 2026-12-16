@@ -842001,6 +842001,646 @@
       "{p0} Byte · SHA-256 {p1}",
       "{p0} byte · SHA-256 {p1}",
       "{p0} bytes · SHA-256 {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_8d0600ed2ff900eef8cd0c44",
+      "远程 MCP 地址",
+      "Remote MCP URL",
+      "Adresse MCP distante",
+      "Remote-MCP-Adresse",
+      "Indirizzo MCP remoto",
+      "Dirección MCP remota"
+    ],
+    [
+      "domain:project-source",
+      "/source_d9a8f207ead2b92da22db83f",
+      "一次性配对码",
+      "One-time pairing code",
+      "Code d’association à usage unique",
+      "Einmaliger Kopplungscode",
+      "Codice di abbinamento monouso",
+      "Código de vinculación de un solo uso"
+    ],
+    [
+      "domain:project-source",
+      "/source_4e1b4d7503d56cfa2ddc0740",
+      "当前数据设备来源",
+      "Current data device origin",
+      "Origine actuelle de l’appareil qui héberge les données",
+      "Aktueller Ursprung des Datengeräts",
+      "Origine attuale del dispositivo che ospita i dati",
+      "Origen actual del dispositivo que aloja los datos"
+    ],
+    [
+      "domain:project-source",
+      "/source_162ef36cd1c0bdc90928dc03",
+      "创作者发行 MCP",
+      "Creator submission MCP",
+      "MCP des publications de l’auteur",
+      "MCP für Veröffentlichungsanträge",
+      "MCP per le richieste di pubblicazione",
+      "MCP de solicitudes de publicación del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_e595e6fdd55016b66adb5f16",
+      "授权管理当前作品的发行申请",
+      "Authorize submissions for this Work",
+      "Autoriser la gestion des demandes pour cette œuvre",
+      "Veröffentlichungsanträge für dieses Werk verwalten lassen",
+      "Autorizza la gestione delle richieste per quest’opera",
+      "Autorizar la gestión de solicitudes de esta obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_f6e9c623e18b4bdf58fd1a19",
+      "授权复验当前作品的本地发行包",
+      "Authorize local package verification",
+      "Autoriser la vérification du paquet local de cette œuvre",
+      "Prüfung des lokalen Pakets dieses Werks erlauben",
+      "Autorizza la verifica del pacchetto locale di quest’opera",
+      "Autorizar la verificación del paquete local de esta obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_87f11d902c0655e8215bf689",
+      "仅限所选作品。切换作品、服务、凭据或离开此页会断开授权。",
+      "Limited to this Work. Switching Work, service, credentials or leaving this panel disconnects access.",
+      "L’autorisation ne couvre que cette œuvre. Elle prend fin si vous changez d’œuvre, de service ou d’identifiants, ou si vous quittez ce panneau.",
+      "Der Zugriff gilt nur für dieses Werk. Er endet beim Wechsel von Werk, Dienst oder Zugangsdaten sowie beim Verlassen dieses Bereichs.",
+      "L’accesso vale solo per quest’opera. Termina se cambi opera, servizio o credenziali oppure se lasci questo pannello.",
+      "El acceso se limita a esta obra. Se revoca si cambias de obra, servicio o credenciales, o si sales de este panel."
+    ],
+    [
+      "domain:project-source",
+      "/source_fef287b1a5afca620899fb22",
+      "社区招募 MCP",
+      "Community recruitment MCP",
+      "MCP du recrutement communautaire",
+      "MCP für die Spielersuche der Community",
+      "MCP per il reclutamento nella community",
+      "MCP de reclutamiento de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_15bf4baaea5ece1a9f271648",
+      "授权浏览社区招募",
+      "Authorize public recruitment",
+      "Autoriser la consultation des annonces publiques",
+      "Öffentliche Spielersuche einsehen lassen",
+      "Autorizza la consultazione degli annunci pubblici",
+      "Autorizar la consulta de anuncios públicos"
+    ],
+    [
+      "domain:project-source",
+      "/source_27cd973f6874ab93f18135b9",
+      "授权管理本账号招募和在线席位",
+      "Authorize this account’s recruitment and seats",
+      "Autoriser la gestion des annonces et des places en ligne de ce compte",
+      "Spielersuche und Online-Plätze dieses Kontos verwalten lassen",
+      "Autorizza la gestione degli annunci e dei posti online di questo account",
+      "Autorizar la gestión de anuncios y plazas en línea de esta cuenta"
+    ],
+    [
+      "domain:project-source",
+      "/source_ef089af51378f658e6911e2c",
+      "在线跑团 MCP",
+      "Online tabletop MCP",
+      "MCP du jeu de rôle en ligne",
+      "MCP für Online-Pen-and-Paper",
+      "MCP per il gioco di ruolo online",
+      "MCP de rol de mesa en línea"
+    ],
+    [
+      "domain:project-source",
+      "/source_a64b240cd8b2501a3d40247d",
+      "授权操作当前在线房间",
+      "Authorize this online room",
+      "Autoriser les opérations dans cette salle en ligne",
+      "Aktionen in diesem Online-Raum erlauben",
+      "Autorizza le operazioni in questa stanza online",
+      "Autorizar operaciones en esta sala en línea"
+    ],
+    [
+      "domain:project-source",
+      "/source_2e3b77879b78aea297c00ec8",
+      "已复制。请在客户端填入此地址，再通过 OAuth 登录。",
+      "Copied. Enter this URL in your client and sign in with OAuth.",
+      "Lien copié. Saisissez-le dans votre client et connectez-vous avec OAuth.",
+      "Adresse kopiert. Geben Sie sie im Client ein und melden Sie sich über OAuth an.",
+      "Indirizzo copiato. Inseriscilo nel client e accedi tramite OAuth.",
+      "Dirección copiada. Introdúcela en el cliente e inicia sesión con OAuth."
+    ],
+    [
+      "domain:project-source",
+      "/source_d7809ca1e730681a6ded8ee5",
+      "无法写入剪贴板。可直接复制上方地址。",
+      "Clipboard access is unavailable. Copy the address shown above.",
+      "Le presse-papiers est inaccessible. Copiez l’adresse affichée ci-dessus.",
+      "Kein Zugriff auf die Zwischenablage. Kopieren Sie die oben angezeigte Adresse.",
+      "Appunti non accessibili. Copia l’indirizzo mostrato sopra.",
+      "No se puede acceder al portapapeles. Copia la dirección que aparece arriba."
+    ],
+    [
+      "domain:project-source",
+      "/source_fa51e0be4e60f3cb2a52c481",
+      "已复制。请粘贴到客户端的用户配置。",
+      "Copied. Paste into your client’s user configuration.",
+      "Configuration copiée. Collez-la dans la configuration utilisateur du client.",
+      "Konfiguration kopiert. Fügen Sie sie in die Benutzereinstellungen des Clients ein.",
+      "Configurazione copiata. Incollala nella configurazione utente del client.",
+      "Configuración copiada. Pégala en la configuración de usuario del cliente."
+    ],
+    [
+      "domain:project-source",
+      "/source_821adc218b7d74a1a8af3dfa",
+      "无法写入剪贴板。请允许浏览器访问剪贴板。",
+      "Clipboard access is unavailable. Allow clipboard access in the browser.",
+      "Le presse-papiers est inaccessible. Autorisez le navigateur à y accéder.",
+      "Kein Zugriff auf die Zwischenablage. Erlauben Sie dem Browser den Zugriff.",
+      "Appunti non accessibili. Consenti al browser di accedervi.",
+      "No se puede acceder al portapapeles. Permite que el navegador acceda a él."
+    ],
+    [
+      "domain:project-source",
+      "/source_2891af4124dfdd0aa9d95228",
+      " · 项目与作品删除",
+      " · Project and work deletion",
+      " · Suppression de projets et d’œuvres",
+      " · Löschen von Projekten und Werken",
+      " · Eliminazione di progetti e opere",
+      " · Eliminación de proyectos y obras"
+    ],
+    [
+      "domain:project-source",
+      "/source_eb49eb5b1cf4d8ddfda8d447",
+      "当前窗口已授权，可随时撤销",
+      "This window is authorized. Revoke at any time.",
+      "Cette fenêtre est autorisée. Vous pouvez révoquer l’accès à tout moment.",
+      "Dieses Fenster ist autorisiert. Sie können den Zugriff jederzeit widerrufen.",
+      "Questa finestra è autorizzata. Puoi revocare l’accesso in qualsiasi momento.",
+      "Esta ventana está autorizada. Puedes revocar el acceso en cualquier momento."
+    ],
+    [
+      "domain:project-source",
+      "/source_06092b37e2622094c78bc1cb",
+      "授权至 {p0}",
+      "Authorized until {p0}",
+      "Autorisé jusqu’à {p0}",
+      "Autorisiert bis {p0}",
+      "Autorizzato fino alle {p0}",
+      "Autorizado hasta las {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c5ec94e01d5fa7a5b3cc73b",
+      "复制远程 MCP 地址",
+      "Copy remote MCP URL",
+      "Copier l’adresse MCP distante",
+      "Remote-MCP-Adresse kopieren",
+      "Copia l’indirizzo MCP remoto",
+      "Copiar la dirección MCP remota"
+    ],
+    [
+      "domain:project-source",
+      "/source_8ae60b86979890e205d8a681",
+      "复制 Codex 配置",
+      "Copy Codex config",
+      "Copier la configuration Codex",
+      "Codex-Konfiguration kopieren",
+      "Copia la configurazione di Codex",
+      "Copiar la configuración de Codex"
+    ],
+    [
+      "domain:project-source",
+      "/source_ad2a978460ec8dac901f7624",
+      "复制 VS Code 配置",
+      "Copy VS Code config",
+      "Copier la configuration VS Code",
+      "VS-Code-Konfiguration kopieren",
+      "Copia la configurazione di VS Code",
+      "Copiar la configuración de VS Code"
+    ],
+    [
+      "domain:project-source",
+      "/source_2a7b7a35c04a09a428cec6d6",
+      "复制 Copilot Global 配置",
+      "Copy Copilot Global config",
+      "Copier la configuration Copilot Global",
+      "Copilot-Global-Konfiguration kopieren",
+      "Copia la configurazione globale di Copilot",
+      "Copiar la configuración global de Copilot"
+    ],
+    [
+      "domain:project-source",
+      "/source_4741b7b83ec2f52307760dd1",
+      "复制 MCP JSON",
+      "Copy MCP JSON",
+      "Copier le JSON MCP",
+      "MCP-JSON kopieren",
+      "Copia il JSON MCP",
+      "Copiar el JSON de MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_720e20a183294c935e3e00b8",
+      "撤销连接",
+      "Revoke connection",
+      "Révoquer la connexion",
+      "Verbindung widerrufen",
+      "Revoca la connessione",
+      "Revocar la conexión"
+    ],
+    [
+      "domain:project-source",
+      "/source_5348475c99878db4d910e6da",
+      "填写配对信息并选择授权范围。请保持此窗口打开。",
+      "Enter the pairing details and choose a scope. Keep this window open.",
+      "Saisissez les informations d’association et choisissez les autorisations. Gardez cette fenêtre ouverte.",
+      "Geben Sie die Kopplungsdaten ein und wählen Sie den Berechtigungsumfang. Lassen Sie dieses Fenster geöffnet.",
+      "Inserisci i dati di abbinamento e scegli le autorizzazioni. Lascia aperta questa finestra.",
+      "Introduce los datos de vinculación y elige el alcance de la autorización. Mantén abierta esta ventana."
+    ],
+    [
+      "domain:project-source",
+      "/source_b2237a419d97459e2d8f994c",
+      "选择本机客户端的授权范围。请保持此窗口打开。",
+      "Choose the local client’s scope. Keep this window open.",
+      "Choisissez les autorisations du client local. Gardez cette fenêtre ouverte.",
+      "Wählen Sie die Berechtigungen für den lokalen Client. Lassen Sie dieses Fenster geöffnet.",
+      "Scegli le autorizzazioni del client locale. Lascia aperta questa finestra.",
+      "Elige los permisos del cliente local. Mantén abierta esta ventana."
+    ],
+    [
+      "domain:project-source",
+      "/source_94f4b34a0f4cdfc52092ae88",
+      "授权管理本机登录",
+      "Authorize local account actions",
+      "Autoriser la gestion de la connexion locale",
+      "Lokale Kontoaktionen erlauben",
+      "Autorizza la gestione dell’accesso locale",
+      "Autorizar la gestión del inicio de sesión local"
+    ],
+    [
+      "domain:project-source",
+      "/source_9212f118b301bba3f6cac800",
+      "授权浏览本机作品列表",
+      "Authorize local library access",
+      "Autoriser l’accès à la bibliothèque locale",
+      "Zugriff auf die lokale Bibliothek erlauben",
+      "Autorizza l’accesso alla biblioteca locale",
+      "Autorizar el acceso a la biblioteca local"
+    ],
+    [
+      "domain:project-source",
+      "/source_d5b1ad5e399ebd5ef11cfe88",
+      "授权读取当前工作区",
+      "Authorize workspace reads",
+      "Autoriser la lecture de cet espace de travail",
+      "Diesen Arbeitsbereich lesen lassen",
+      "Autorizza la lettura di questo spazio di lavoro",
+      "Autorizar la lectura de este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_092d55400b5379645f64bbf3",
+      "授权操作当前工作区",
+      "Authorize workspace actions",
+      "Autoriser les opérations dans cet espace de travail",
+      "Aktionen in diesem Arbeitsbereich erlauben",
+      "Autorizza le operazioni in questo spazio di lavoro",
+      "Autorizar operaciones en este espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_bbb52312e51a37d0f8ef4dfd",
+      "授权删除当前工作区或其中作品",
+      "Authorize deletion in this workspace",
+      "Autoriser la suppression de cet espace de travail ou de ses œuvres",
+      "Diesen Arbeitsbereich oder enthaltene Werke löschen lassen",
+      "Autorizza l’eliminazione di questo spazio o delle sue opere",
+      "Autorizar la eliminación de este espacio de trabajo o de sus obras"
+    ],
+    [
+      "domain:project-source",
+      "/source_922cb9cada783167a299d322",
+      "授权导入新工作区",
+      "Authorize a new workspace import",
+      "Autoriser l’importation dans un nouvel espace de travail",
+      "Import in einen neuen Arbeitsbereich erlauben",
+      "Autorizza l’importazione in un nuovo spazio di lavoro",
+      "Autorizar la importación a un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_438e5f903a1dd819564e08c3",
+      "授权创建新工作区",
+      "Authorize workspace creation",
+      "Autoriser la création d’un espace de travail",
+      "Erstellen eines Arbeitsbereichs erlauben",
+      "Autorizza la creazione di uno spazio di lavoro",
+      "Autorizar la creación de un espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_83e09d47ca9ba0f4c9b9e4e0",
+      "授权启停本机记忆工作区",
+      "Authorize the local memory workspace switch",
+      "Autoriser l’activation ou la désactivation de l’espace mémoire local",
+      "Umschalten des lokalen Speicherarbeitsbereichs erlauben",
+      "Autorizza l’attivazione o la disattivazione dell’area di memoria locale",
+      "Autorizar la activación o desactivación del espacio de memoria local"
+    ],
+    [
+      "domain:project-source",
+      "/source_35c0e742ec39ed0b762044d9",
+      "授权调整本机外观、阅读与跑团试用设置",
+      "Authorize appearance, reader and tabletop preview settings",
+      "Autoriser les réglages d’apparence, de lecture et d’essai du jeu de rôle",
+      "Einstellungen für Darstellung, Lesen und Pen-and-Paper-Vorschau erlauben",
+      "Autorizza le impostazioni di aspetto, lettura e anteprima del gioco di ruolo",
+      "Autorizar ajustes de apariencia, lectura y prueba de rol de mesa"
+    ],
+    [
+      "domain:project-source",
+      "/source_9d12de430713564c17ad1d86",
+      "授权桌面客户端更新",
+      "Authorize desktop client updates",
+      "Autoriser les mises à jour de l’application de bureau",
+      "Aktualisieren der Desktop-App erlauben",
+      "Autorizza gli aggiornamenti dell’app desktop",
+      "Autorizar las actualizaciones de la aplicación de escritorio"
+    ],
+    [
+      "domain:project-source",
+      "/source_c6ac2c931f8a0bb78ab20c8d",
+      "授权管理本机模型配置",
+      "Authorize local model configuration",
+      "Autoriser la gestion des modèles locaux",
+      "Lokale Modellkonfiguration verwalten lassen",
+      "Autorizza la gestione della configurazione locale dei modelli",
+      "Autorizar la gestión de la configuración local de modelos"
+    ],
+    [
+      "domain:project-source",
+      "/source_fe8b69d7e557aa5dfb0fc0e3",
+      "授权清空本机 AI 消耗记录",
+      "Authorize clearing local AI usage records",
+      "Autoriser l’effacement de l’historique local d’utilisation de l’IA",
+      "Löschen der lokalen KI-Nutzungsdaten erlauben",
+      "Autorizza la cancellazione dei dati di utilizzo locale dell’IA",
+      "Autorizar el borrado del historial local de uso de la IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_f7323466ce5d3f5dacfdba1a",
+      "授权管理 GitHub 云备份",
+      "Authorize GitHub cloud backups",
+      "Autoriser la gestion des sauvegardes GitHub",
+      "GitHub-Backups verwalten lassen",
+      "Autorizza la gestione dei backup su GitHub",
+      "Autorizar la gestión de copias de seguridad en GitHub"
+    ],
+    [
+      "domain:project-source",
+      "/source_12381f34f7f6f46c5aadd2c3",
+      "授权浏览社区公开作品",
+      "Authorize public community reading",
+      "Autoriser la lecture des œuvres publiques de la communauté",
+      "Öffentliche Community-Werke lesen lassen",
+      "Autorizza la lettura delle opere pubbliche della community",
+      "Autorizar la lectura de obras públicas de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_c2f59dcb9a38f147e92acfab",
+      "授权管理社区作品集投稿",
+      "Authorize community submissions",
+      "Autoriser la gestion des propositions à la collection communautaire",
+      "Einreichungen für die Community-Sammlung verwalten lassen",
+      "Autorizza la gestione delle proposte alla raccolta della community",
+      "Autorizar la gestión de envíos a la colección de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_0d921315f1cda9854a46557f",
+      "授权管理本机反馈",
+      "Authorize feedback in this browser",
+      "Autoriser la gestion des avis dans ce navigateur",
+      "Feedback in diesem Browser verwalten lassen",
+      "Autorizza la gestione dei feedback in questo browser",
+      "Autorizar la gestión de comentarios en este navegador"
+    ],
+    [
+      "domain:project-source",
+      "/source_9afa326df7358494c2f99c74",
+      "授权管理本机提示词模板与工作流",
+      "Authorize local prompt assets",
+      "Autoriser la gestion des modèles d’invite et des flux de travail locaux",
+      "Lokale Prompt-Vorlagen und Arbeitsabläufe verwalten lassen",
+      "Autorizza la gestione dei modelli di prompt e dei flussi di lavoro locali",
+      "Autorizar la gestión de plantillas de instrucciones y flujos de trabajo locales"
+    ],
+    [
+      "domain:project-source",
+      "/source_210fe074cbe84b672c4da290",
+      "授权管理本机工坊插件包",
+      "Authorize local Workshop packages",
+      "Autoriser la gestion des extensions locales de l’Atelier",
+      "Lokale Workshop-Erweiterungen verwalten lassen",
+      "Autorizza la gestione delle estensioni locali del Workshop",
+      "Autorizar la gestión de las extensiones locales del Taller"
+    ],
+    [
+      "domain:project-source",
+      "/source_e54ddc64f5af5c8f3dae5159",
+      "本机作品与世界列表",
+      "Local library",
+      "Bibliothèque locale d’œuvres et d’univers",
+      "Lokale Werk- und Weltbibliothek",
+      "Biblioteca locale di opere e mondi",
+      "Biblioteca local de obras y mundos"
+    ],
+    [
+      "domain:project-source",
+      "/source_62d14776ec9a27f67c4e44be",
+      "创建新工作区",
+      "Create a workspace",
+      "Créer un espace de travail",
+      "Arbeitsbereich erstellen",
+      "Crea uno spazio di lavoro",
+      "Crear un espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b37ab7b133a7e298feb5e2f2",
+      "导入新工作区",
+      "Import a new workspace",
+      "Importer un nouvel espace de travail",
+      "Neuen Arbeitsbereich importieren",
+      "Importa un nuovo spazio di lavoro",
+      "Importar un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b832a74c9d66078e598008fb",
+      "本机记忆工作区启停",
+      "Local memory workspace switch",
+      "Activer ou désactiver l’espace mémoire local",
+      "Lokalen Speicherarbeitsbereich umschalten",
+      "Attiva o disattiva l’area di memoria locale",
+      "Activar o desactivar el espacio de memoria local"
+    ],
+    [
+      "domain:project-source",
+      "/source_91d6e66d4860fdf5401397c4",
+      "本机外观、阅读与跑团试用设置",
+      "Device appearance, reading and tabletop preview",
+      "Apparence, lecture et essai du jeu de rôle",
+      "Darstellung, Lesen und Pen-and-Paper-Vorschau",
+      "Aspetto, lettura e anteprima del gioco di ruolo",
+      "Apariencia, lectura y prueba de rol de mesa"
+    ],
+    [
+      "domain:project-source",
+      "/source_b639487a6a1b2520ae79525e",
+      "本机模型连接与预设",
+      "Local model connections and presets",
+      "Connexions et profils de modèles locaux",
+      "Lokale Modellverbindungen und Voreinstellungen",
+      "Connessioni e configurazioni predefinite dei modelli locali",
+      "Conexiones y preajustes de modelos locales"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce15f4d044392d7a41428bdd",
+      "本机登录和账号",
+      "Local sign-in and account",
+      "Connexion et compte local",
+      "Lokale Anmeldung und Konto",
+      "Accesso e account locale",
+      "Inicio de sesión y cuenta local"
+    ],
+    [
+      "domain:project-source",
+      "/source_4d456bc6601c8470f04f13a4",
+      "桌面客户端更新",
+      "Desktop client updates",
+      "Mises à jour de l’application de bureau",
+      "Aktualisierungen der Desktop-App",
+      "Aggiornamenti dell’app desktop",
+      "Actualizaciones de la aplicación de escritorio"
+    ],
+    [
+      "domain:project-source",
+      "/source_e530e1feed35261b6595953b",
+      "本机 AI 消耗统计清空",
+      "Clearing local AI usage records",
+      "Effacer l’historique local d’utilisation de l’IA",
+      "Lokale KI-Nutzungsdaten löschen",
+      "Cancella i dati di utilizzo locale dell’IA",
+      "Borrar el historial local de uso de la IA"
+    ],
+    [
+      "domain:project-source",
+      "/source_fde1168c20d74dfe1f8d8200",
+      "GitHub 云备份账户与本机设置",
+      "GitHub backup account and local settings",
+      "Compte de sauvegarde GitHub et réglages locaux",
+      "GitHub-Backup-Konto und lokale Einstellungen",
+      "Account di backup su GitHub e impostazioni locali",
+      "Cuenta de copias de seguridad de GitHub y ajustes locales"
+    ],
+    [
+      "domain:project-source",
+      "/source_148e3a43b2e92d7d0a733359",
+      "当前社区作品集账号的投稿",
+      "Submissions for the current community account",
+      "Propositions du compte communautaire actuel",
+      "Einreichungen des aktuellen Community-Kontos",
+      "Proposte dell’account attuale della community",
+      "Envíos de la cuenta actual de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_8496e5408c69e2bc7fd339c3",
+      "社区公开作品",
+      "Public community works",
+      "Œuvres publiques de la communauté",
+      "Öffentliche Community-Werke",
+      "Opere pubbliche della community",
+      "Obras públicas de la comunidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_ebcf44fe496242e3793aaa4b",
+      "当前作品的社区发行申请",
+      "Community submissions for this Work",
+      "Demandes de publication de cette œuvre",
+      "Veröffentlichungsanträge für dieses Werk",
+      "Richieste di pubblicazione per quest’opera",
+      "Solicitudes de publicación de esta obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_bad69a1002d9742a67abbecd",
+      "社区公开招募",
+      "Public community recruitment",
+      "Annonces publiques de recrutement",
+      "Öffentliche Spielersuche der Community",
+      "Annunci pubblici di reclutamento",
+      "Anuncios públicos de reclutamiento"
+    ],
+    [
+      "domain:project-source",
+      "/source_1c524894150017926f44e707",
+      "当前账号的社区招募与在线席位",
+      "Recruitment and online seats for the current community account",
+      "Annonces et places en ligne du compte actuel",
+      "Spielersuche und Online-Plätze des aktuellen Kontos",
+      "Annunci e posti online dell’account attuale",
+      "Anuncios y plazas en línea de la cuenta actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_515e82765c04643ac88ff659",
+      "当前在线跑团房间和席位",
+      "The current online tabletop room and seat",
+      "Salle et place de jeu de rôle en ligne actuelles",
+      "Aktueller Online-Pen-and-Paper-Raum und Platz",
+      "Stanza e posto di gioco di ruolo online attuali",
+      "Sala y plaza actuales de rol de mesa en línea"
+    ],
+    [
+      "domain:project-source",
+      "/source_c65059386cc4c99231644e2e",
+      "本机反馈与处理进展",
+      "Feedback and follow-up in this browser",
+      "Avis et suivi dans ce navigateur",
+      "Feedback und Rückmeldungen in diesem Browser",
+      "Feedback e aggiornamenti in questo browser",
+      "Comentarios y seguimiento en este navegador"
+    ],
+    [
+      "domain:project-source",
+      "/source_7a5e9228ad989f33b5e6f1b2",
+      "本机提示词模板与实验工作流",
+      "Local prompt templates and experiments",
+      "Modèles d’invite et flux de travail expérimentaux locaux",
+      "Lokale Prompt-Vorlagen und experimentelle Arbeitsabläufe",
+      "Modelli di prompt e flussi di lavoro sperimentali locali",
+      "Plantillas de instrucciones y flujos de trabajo experimentales locales"
+    ],
+    [
+      "domain:project-source",
+      "/source_d00c960cc0d43c207852f37a",
+      "本机工坊与已安装的插件包",
+      "Local Workshop and installed plugin packages",
+      "Atelier local et extensions installées",
+      "Lokaler Workshop und installierte Erweiterungspakete",
+      "Workshop locale e pacchetti di estensioni installati",
+      "Taller local y paquetes de extensiones instalados"
     ]
   ]
 }
