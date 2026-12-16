@@ -29,7 +29,7 @@ const fail=()=>{throw Error('I18N_NODE_CATALOG_PROJECTION_INVALID')}
  * select values. No executable catalogue or stored graph is rewritten.
  * @param {string} source @param {readonly NodeCaption[]} templates
  * @param {CatalogBindings} bindings @param {Readonly<Record<string, Readonly<Record<string, unknown>>>>} catalogs
- * @param {TranslationTable} table @param {readonly Pick<import('../../src/lib/character/character-dimensions.js').CharacterDimensionSpec, 'key' | 'group'>[]} dimensions
+ * @param {TranslationTable} table @param {readonly {key: string; group: string}[]} dimensions
  */
 export function nodeCatalogCopyPlan(source,templates,bindings,catalogs,table,dimensions=[]){
  if(bindings.version!==1||messageCatalogSourceHash(JSON.parse(JSON.stringify(templates)))!==bindings.sourceHash)fail()
