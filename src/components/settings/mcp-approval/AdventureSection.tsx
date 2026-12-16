@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { TableAudioApproval, VisualApprovalImage, ChatBuildOriginalImage } from './Media'
 import { InteractiveWorkReviewDetails } from './Interactive'
@@ -26,8 +27,8 @@ export function AdventureSection({
         <p>{<SfProjectMessage id="/source_dec1838814be097734dca142" />} · {adventureReplacement.declaration}</p>
         {adventureReplacement.attribution && <p>{zh ? '署名' : 'Attribution'} · {adventureReplacement.attribution}</p>}
         {adventureReplacement.altText && <p>{zh ? '替代文本' : 'Alternative text'} · {adventureReplacement.altText}</p>}
-        <p>{zh ? '允许商用' : 'Commercial use'} · {adventureReplacement.commercialUse ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
-        <p>{zh ? '允许再分发' : 'Redistribution'} · {adventureReplacement.redistribution ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
+        <p>{zh ? <SfProjectMessage2 id="/source_ce6d7926b0bfaa2e2af24d29" /> : 'Commercial use'} · {adventureReplacement.commercialUse ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
+        <p>{zh ? <SfProjectMessage2 id="/source_96c1dc8c7973ae38b6a3fde5" /> : <SfProjectMessage2 id="/source_089b54d9433b3869c39f609a" />} · {adventureReplacement.redistribution ? (<SfProjectMessage id="/source_d808f124af1f005a2bb4b9a8" />) : (<SfProjectMessage id="/source_9186c19174b82230df4ed7c8" />)}</p>
       </div>}
     </div>}
     {adventureRevision && <div className="mt-2 max-h-64 space-y-2 overflow-auto break-words text-sm">
@@ -84,7 +85,7 @@ export function AdventureSection({
     </div>}
     {approval.chatAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.chatAuthoring.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatAuthoring.revision}</p>
+      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.chatAuthoring.revision}</p>
       {approval.chatAuthoring.cardIdentity && <><p>{zh ? '本体验中的人物身份' : 'Character identity in this experience'}</p>
         <p>{approval.chatAuthoring.cardIdentity}</p></>}
       {approval.chatAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.chatAuthoring.settings, null, 2)}</pre>}
@@ -103,7 +104,7 @@ export function AdventureSection({
     </div>}
     {approval.chatConsultation && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.chatConsultation.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.chatConsultation.revision}
+      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.chatConsultation.revision}
         {approval.chatConsultation.runId && ` · #${approval.chatConsultation.runId}`}</p>
       {approval.chatConsultation.question && <p>{approval.chatConsultation.question}</p>}
       {approval.chatConsultation.priorRunId && <p>{zh ? '承接会谈' : 'Continue consultation'} #{approval.chatConsultation.priorRunId}</p>}
@@ -113,7 +114,7 @@ export function AdventureSection({
       {approval.chatConsultation.changes && <pre>{JSON.stringify(approval.chatConsultation.changes, null, 2)}</pre>}
       {approval.chatConsultation.responseHash && <code className="text-xs">{approval.chatConsultation.responseHash}</code>}
       {approval.chatConsultation.frozen && <>
-        <p>{zh ? '制作记录' : 'Production'} #{approval.chatConsultation.frozen.productionId}</p>
+        <p>{zh ? '制作记录' : <SfProjectMessage2 id="/source_13a7c655a7d4213c0c7e77e8" />} #{approval.chatConsultation.frozen.productionId}</p>
         <p>{zh ? '可核对的会谈记录 / 已冻结的记录' : 'Available / frozen consultations'} {approval.chatConsultation.frozen.rows.length} / {approval.chatConsultation.frozen.total}</p>
         {approval.chatConsultation.frozen.rows.length < approval.chatConsultation.frozen.total &&
           <p>{zh ? '部分历史正文缺失，保留原有读取记录。' : 'Some historical text is missing. Frozen references are preserved.'}</p>}

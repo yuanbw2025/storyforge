@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import { ChatExperienceSummary } from './Production'
@@ -22,7 +23,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>
-      <p>{zh ? '方案版本' : 'Draft revision'} {approval.townAuthoring.revision}</p>
+      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.townAuthoring.revision}</p>
       {approval.townAuthoring.note && <p>{approval.townAuthoring.note}</p>}
       {approval.townAuthoring.turnCount != null && <p>{zh ? '会谈轮数' : 'Conversation turns'} {approval.townAuthoring.turnCount}</p>}
       {approval.townAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.townAuthoring.settings, null, 2)}</pre>}
@@ -85,7 +86,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
       </>}
       {approval.chatPlayer.action === 'history' && <p>{zh ? '玩家可见消息' : 'Player-visible messages'} · {approval.chatPlayer.messageCount}</p>}
-      {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? '检查点名称' : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
+      {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? <SfProjectMessage2 id="/source_a9ba27e74ab5a0b7374806b4" /> : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
       {approval.chatPlayer.action === 'fork' && <p>{zh ? '新存档名称' : 'New save title'} · {approval.chatPlayer.saveName}</p>}
       {approval.chatPlayer.action === 'remove-save' && <p>{approval.chatPlayer.saveName} · {zh
         ? `保留 ${approval.chatPlayer.branchCount ?? 0} 个独立分支` : `Keep ${approval.chatPlayer.branchCount ?? 0} independent branches`}</p>}
@@ -111,7 +112,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         (zh ? '恢复本存档的自动配图' : 'Resume automatic images for this save')}</p>}
       {approval.chatPlayer.voice && <p>{approval.chatPlayer.voice.kind === 'volume'
         ? (zh ? '此设备所有角色聊天的音量' : 'Voice volume for all chats on this device')
-        : (zh ? `仅此版本的 ${approval.chatPlayer.voice.role}` : `${approval.chatPlayer.voice.role} in this version`)} · {approval.chatPlayer.voice.label || (zh ? '设备默认音色' : 'Default device voice')}
+        : (zh ? `仅此版本的 ${approval.chatPlayer.voice.role}` : `${approval.chatPlayer.voice.role} in this version`)} · {approval.chatPlayer.voice.label || (zh ? <SfProjectMessage2 id="/source_a270cc1e7c17356afb7e0738" /> : 'Default device voice')}
         {approval.chatPlayer.voice.local === false && ` · ${zh ? '网络音色' : 'Network voice'}`}</p>}
       {approval.chatPlayer.action === 'generate-reply' && <>
         <p>{zh ? '回复角色' : 'Speaking character'} · {approval.chatPlayer.audience?.join('、')}</p>
@@ -162,18 +163,18 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           pin: '固定', unpin: '取消固定', correct: '依据原话修正' })[approval.chatPlayer.record.change] : approval.chatPlayer.record.change}</p>}
         {approval.chatPlayer.record.text && <p>{approval.chatPlayer.record.text}</p>}
         {approval.chatPlayer.record.evidence && <p>{zh ? '摘录' : 'Excerpt'} · {approval.chatPlayer.record.evidence}</p>}
-        {approval.chatPlayer.record.reason && <p>{zh ? '修正原因' : 'Correction reason'} · {approval.chatPlayer.record.reason}</p>}
+        {approval.chatPlayer.record.reason && <p>{zh ? <SfProjectMessage2 id="/source_2d7ddcf8d90eec83105323fa" /> : 'Correction reason'} · {approval.chatPlayer.record.reason}</p>}
         {approval.chatPlayer.record.sources?.map(source => <blockquote key={source.messageId}>{source.speaker} · {source.text}</blockquote>)}
       </>}
       {approval.chatPlayer.draftRevision !== undefined && <p>{zh ? '原草稿修订' : 'Original draft revision'} #{approval.chatPlayer.draftRevision}</p>}
       {(approval.chatPlayer.action === 'send' || approval.chatPlayer.draftRevision !== undefined) && <>
         <p>{approval.chatPlayer.privateConversation ? (zh ? '指定在场角色' : 'Selected participants')
-          : (zh ? '所有在场角色' : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
+          : (zh ? <SfProjectMessage2 id="/source_9f1b210fba9fb9d7af0a8773" /> : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{approval.chatPlayer.text}</p>
       </>}
     </div>}
     {approval.ttrpgCampaignProposal && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.ttrpgCampaignProposal.title} · {zh ? '方案版本' : 'Brief revision'} #{approval.ttrpgCampaignProposal.revision}</p>
+      <p>{approval.ttrpgCampaignProposal.title} · {zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : <SfProjectMessage2 id="/source_a792eec7e6871bb37925beb8" />} #{approval.ttrpgCampaignProposal.revision}</p>
       <p>{({ generate: ['生成所选未锁定分区的提案', 'Generate proposals for the selected unlocked sections'],
         brief: ['披露已保存提案', 'Disclose the saved design'], candidate: ['披露模型提案候选', 'Disclose the model candidate'],
         original: ['披露模型原答', 'Disclose the original response'], stage: ['把下列模型候选保存为待确认方案', 'Save this candidate for selection'],
@@ -260,7 +261,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         {approval.ttrpgScripted.agreement.lines.length > 0 && <p>{zh ? '不出现' : 'Lines'} · {approval.ttrpgScripted.agreement.lines.join('、')}</p>}
         {approval.ttrpgScripted.agreement.veils.length > 0 && <p>{zh ? '淡出处理' : 'Veils'} · {approval.ttrpgScripted.agreement.veils.join('、')}</p>}
         <p>{zh ? '随时离场' : 'Open door'} · {approval.ttrpgScripted.agreement.openDoor
-          ? (zh ? '允许' : 'Allowed') : (zh ? '需主持确认' : 'Host confirmation required')}</p>
+          ? (zh ? '允许' : <SfProjectMessage2 id="/source_83063f6f9e718f4ecfdfd459" />) : (zh ? '需主持确认' : 'Host confirmation required')}</p>
       </div>}
       {approval.ttrpgScripted.text && <p className="max-h-40 overflow-auto whitespace-pre-wrap">{approval.ttrpgScripted.text}</p>}
       {approval.ttrpgScripted.campaignMemory && <div className="max-h-40 overflow-auto rounded bg-bg-base p-2">
@@ -289,10 +290,10 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           : approval.ttrpgOpen.part === 'stage-change' ? (approval.ttrpgOpen.stage?.kind === 'open'
             ? (zh ? '沿当前团局进入下一阶段' : 'Open the next stage in this save')
             : (zh ? '保存只对主持可见的阶段收束摘要' : 'Record the host-only stage closure summary'))
-          : approval.ttrpgOpen.part === 'hosting' ? (zh ? '本轮自动主持' : 'Hosting for this turn')
+          : approval.ttrpgOpen.part === 'hosting' ? (zh ? <SfProjectMessage2 id="/source_16d425257834daafca8bd33c" /> : 'Hosting for this turn')
             : approval.ttrpgOpen.part === 'finish-turn' ? (zh ? '结束本人开启的轮次' : 'Close the window opened by this seat')
               : approval.ttrpgOpen.part === 'safety' ? (approval.ttrpgOpen.safetyStatus === 'paused'
-                ? (zh ? '安全暂停冒险' : 'Pause play for safety') : (zh ? '恢复冒险' : 'Resume play'))
+                ? (zh ? '安全暂停冒险' : 'Pause play for safety') : (zh ? <SfProjectMessage2 id="/source_f3f22642098838161f38a077" /> : 'Resume play'))
             : approval.ttrpgOpen.part === 'settle' ? (zh ? '继续已获确认的行动' : 'Continue the approved action')
             : approval.ttrpgOpen.part === 'risk-decision' ? (zh ? '此席位有权决定的风险' : 'Risk decision for this seat')
             : approval.ttrpgOpen.part === 'private-choice-preview' ? (zh ? '核对可告知的代价' : 'Review the necessary costs')
@@ -330,7 +331,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       </div>}
       {approval.ttrpgOpen.continuation && <div className="space-y-1">
         <p>{approval.ttrpgOpen.continuation.release.label} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {approval.ttrpgOpen.continuation.release.version}</p>
-        <p>{zh ? '开局局势' : 'Opening situations'} · {approval.ttrpgOpen.continuation.openings.map(choice => choice.title).join('、')}</p>
+        <p>{zh ? <SfProjectMessage2 id="/source_cb2b5363775fc373a0706551" /> : 'Opening situations'} · {approval.ttrpgOpen.continuation.openings.map(choice => choice.title).join('、')}</p>
         <p>{zh ? '保留世界轮次' : 'Retained world turn'} · {approval.ttrpgOpen.continuation.worldTurn}</p>
         <p>{zh ? '中断行动' : 'Interrupted actions'} · {approval.ttrpgOpen.continuation.interruptedCount} · {zh ? '结果未知的请求' : 'Calls with unknown outcomes'} · {approval.ttrpgOpen.continuation.unknownCallCount}</p>
         <p>{zh ? '每位真人须在续团存档中重新确认席位和开团约定。' : 'Each human must confirm their seat and opening agreement in the continuation.'}</p>
@@ -358,14 +359,14 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           {zh ? '原始答复' : 'Original response'} · <code>{approval.ttrpgOpen.intent.rawResponseHash}</code></p>}
         {approval.ttrpgOpen.intent.rejectionSequence != null && <p>
           {zh ? '原放弃事件' : 'Original rejection event'} · #{approval.ttrpgOpen.intent.rejectionSequence}</p>}
-        {approval.ttrpgOpen.intent.method && <p>{zh ? '行动方式' : 'Method'} · {approval.ttrpgOpen.intent.method}</p>}
-        {!!approval.ttrpgOpen.intent.targets?.length && <p>{zh ? '行动对象' : 'Targets'} · {approval.ttrpgOpen.intent.targets.join('、')}</p>}
-        {approval.ttrpgOpen.intent.attempt !== undefined && <p>{zh ? '本次补充' : 'Clarification attempt'} · {approval.ttrpgOpen.intent.attempt} / 3</p>}
-        {approval.ttrpgOpen.intent.requestedOutcome && <p>{zh ? '期望结果' : 'Requested outcome'} · {approval.ttrpgOpen.intent.requestedOutcome}</p>}
+        {approval.ttrpgOpen.intent.method && <p>{zh ? <SfProjectMessage2 id="/source_f2c5644f6ad84983237614c6" /> : 'Method'} · {approval.ttrpgOpen.intent.method}</p>}
+        {!!approval.ttrpgOpen.intent.targets?.length && <p>{zh ? <SfProjectMessage2 id="/source_1b2c71b26e67049f8b7e27ca" /> : 'Targets'} · {approval.ttrpgOpen.intent.targets.join('、')}</p>}
+        {approval.ttrpgOpen.intent.attempt !== undefined && <p>{zh ? <SfProjectMessage2 id="/source_c8744fd0b5b243bfeffe26f8" /> : 'Clarification attempt'} · {approval.ttrpgOpen.intent.attempt} / 3</p>}
+        {approval.ttrpgOpen.intent.requestedOutcome && <p>{zh ? <SfProjectMessage2 id="/source_834bf2ae9b7b04e1cd1557a0" /> : 'Requested outcome'} · {approval.ttrpgOpen.intent.requestedOutcome}</p>}
         {approval.ttrpgOpen.intent.clarificationHash && <p>{zh ? '补充说明版本' : 'Clarification revision'} · <code className="text-xs">{approval.ttrpgOpen.intent.clarificationHash}</code></p>}
       </div>}
       {approval.ttrpgOpen.kp && <div>
-        <p>{zh ? '行动' : 'Action'} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>
+        <p>{zh ? <SfProjectMessage2 id="/source_253fb75906c692ba3b0a4ab7" /> : <SfProjectMessage2 id="/source_a49a9c5f38692f1d881fa86b" />} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>
         {approval.ttrpgOpen.kp.maximumCostUsd !== undefined && <p>{zh ? '本次保留费用上限' : 'Reserved cost limit'} · USD {approval.ttrpgOpen.kp.maximumCostUsd}</p>}
         {approval.ttrpgOpen.kp.candidateHash && <code className="text-xs">{approval.ttrpgOpen.kp.candidateHash}</code>}
         {approval.ttrpgOpen.kp.rawResponseHash && <code className="text-xs">{approval.ttrpgOpen.kp.rawResponseHash}</code>}
@@ -373,7 +374,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       {approval.ttrpgOpen.hosting && <div>
         <p>{approval.ttrpgOpen.hosting.kind === 'delegate' ? (zh ? '只授予当前轮次' : 'Grant hosting for this turn')
           : approval.ttrpgOpen.hosting.kind === 'resume' ? (zh ? '沿用本轮委托继续主持' : 'Continue under the current delegation')
-            : (zh ? '停止本轮自动主持' : 'Stop hosting for this turn')} · <code>{approval.ttrpgOpen.hosting.epochKey}</code></p>
+            : (zh ? <SfProjectMessage2 id="/source_3948c34b530b32a8238d6b91" /> : 'Stop hosting for this turn')} · <code>{approval.ttrpgOpen.hosting.epochKey}</code></p>
         <p>{zh ? '剩余调用' : 'Remaining calls'} · {approval.ttrpgOpen.hosting.remainingCalls} ·
           {' '}{zh ? '单次保留上限' : 'Reserved per call'} USD {approval.ttrpgOpen.hosting.maximumCostUsdPerCall} ·
           {' '}{zh ? '本轮费用上限' : 'Turn limit'} USD {approval.ttrpgOpen.hosting.maximumCostUsd}</p>
@@ -385,7 +386,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       {approval.ttrpgOpen.agreement && <div className="max-h-60 space-y-1 overflow-auto">
         <p>{approval.ttrpgOpen.agreement.premise}</p>
         <ul className="list-disc pl-5">{approval.ttrpgOpen.agreement.consentChecklist.map((item, index) => <li key={index}>{item}</li>)}</ul>
-        {!!approval.ttrpgOpen.agreement.lines.length && <p>{zh ? '排除内容' : 'Excluded topics'} · {approval.ttrpgOpen.agreement.lines.join('、')}</p>}
+        {!!approval.ttrpgOpen.agreement.lines.length && <p>{zh ? <SfProjectMessage2 id="/source_ee8b8161b7d38e7d5b00349b" /> : 'Excluded topics'} · {approval.ttrpgOpen.agreement.lines.join('、')}</p>}
         {!!approval.ttrpgOpen.agreement.veils.length && <p>{zh ? '淡出处理' : 'Fade to black'} · {approval.ttrpgOpen.agreement.veils.join('、')}</p>}
         <p>{zh ? '暂停信号' : 'Pause signal'} · {approval.ttrpgOpen.agreement.pauseSignal}</p>
         {approval.ttrpgOpen.part === 'claim-seat' && approval.ttrpgOpen.role === 'player' && <p>{approval.ttrpgOpen.aiAdviceAllowed
@@ -427,7 +428,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         </p>)}
         {approval.ttrpgOpen.effect.options?.alternatives.map(option => <p key={option.key}>{option.title}</p>)}
         {approval.ttrpgOpen.effect.draft && <>
-          <p>{zh ? '受影响角色' : 'Affected actors'} · {approval.ttrpgOpen.effect.draft.affectedNames.join('、')}</p>
+          <p>{zh ? <SfProjectMessage2 id="/source_c5dd20c010cec5a04c719425" /> : 'Affected actors'} · {approval.ttrpgOpen.effect.draft.affectedNames.join('、')}</p>
           <ul>{approval.ttrpgOpen.effect.draft.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </>}
         {approval.ttrpgOpen.effect.decision && <>

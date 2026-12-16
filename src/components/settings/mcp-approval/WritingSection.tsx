@@ -1,3 +1,4 @@
+import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATE_PRODUCT_NAMES } from './labels'
 import { LongformDraftApproval, LongformConversationApproval, LongformCandidateApproval, CharacterReferenceList } from './Manuscript'
@@ -67,13 +68,13 @@ export function WritingSection({
       {approval.sceneOutlineBatch.candidate && <pre className="whitespace-pre-wrap">{approval.sceneOutlineBatch.candidate}</pre>}
     </div>}
     {approval.sceneGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.sceneGeneration.mode === 'scenes' ? (zh ? '拆分场景' : 'Split into scenes') : (zh ? '完善场景细纲' : 'Enhance scene outline')}</p>
+      <p>{approval.sceneGeneration.mode === 'scenes' ? (zh ? '拆分场景' : 'Split into scenes') : (zh ? <SfProjectMessage2 id="/source_0614fe5c7cfb82cac959a50d" /> : 'Enhance scene outline')}</p>
       {approval.model && <p>{zh ? '所列模型会接收该章已保存的创作资料，可能产生费用。结果等待作者采纳。'
         : 'The listed model receives saved material for this chapter and may incur charges. The result awaits adoption.'}</p>}
       {approval.sceneGeneration.summary && <pre className="whitespace-pre-wrap">{approval.sceneGeneration.summary}</pre>}
       {approval.sceneGeneration.decision && <p>{approval.sceneGeneration.decision === 'adopt' ? (zh ? '采纳此候选' : 'Adopt this candidate') : (zh ? '拒绝此候选' : 'Reject this candidate')}</p>}
       {approval.sceneGeneration.draft && <div>
-        {approval.sceneGeneration.revisedDraft && <p>{zh ? '当前候选' : 'Current candidate'}</p>}
+        {approval.sceneGeneration.revisedDraft && <p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>}
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.draft}</pre>
       </div>}
       {approval.sceneGeneration.revisedDraft && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
@@ -107,7 +108,7 @@ export function WritingSection({
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.before, null, 2)}</pre></div>}
       {approval.characterDriven.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.after, null, 2)}</pre></div>}
-      {approval.characterDriven.originalText !== undefined && <div><p>{zh ? '原文' : 'Original text'}</p>
+      {approval.characterDriven.originalText !== undefined && <div><p>{zh ? '原文' : <SfProjectMessage2 id="/source_878da2a0e389865476f28268" />}</p>
         <pre className="whitespace-pre-wrap">{approval.characterDriven.originalText}</pre></div>}
       {approval.characterDriven.proposedText !== undefined && <div><p>{zh ? '作者要求或修订' : 'Author instruction or revision'}</p>
         <pre className="whitespace-pre-wrap">{approval.characterDriven.proposedText}</pre></div>}
@@ -118,7 +119,7 @@ export function WritingSection({
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.before, null, 2)}</pre></div>}
       {approval.character.after && <div><p>{zh ? '拟保存字段' : 'Proposed fields'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.after, null, 2)}</pre></div>}
-      {approval.character.originalText !== undefined && <div><p>{zh ? '原文' : 'Original text'}</p>
+      {approval.character.originalText !== undefined && <div><p>{zh ? '原文' : <SfProjectMessage2 id="/source_878da2a0e389865476f28268" />}</p>
         <pre className="whitespace-pre-wrap">{approval.character.originalText}</pre></div>}
       {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
@@ -142,11 +143,11 @@ export function WritingSection({
         <pre className="whitespace-pre-wrap">{approval.storyArc.generation.instruction}</pre>
       </div>}
       {approval.storyArc.decision && <p>{approval.storyArc.decision === 'adopt' ? (zh ? '采纳当前候选' : 'Adopt the current candidate') : (zh ? '拒绝当前候选' : 'Reject the current candidate')}</p>}
-      {approval.storyArc.draft !== undefined && <div><p>{zh ? '当前候选' : 'Current candidate'}</p>
+      {approval.storyArc.draft !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.draft}</pre></div>}
       {approval.storyArc.revisedDraft !== undefined && <div><p>{zh ? '拟保存候选' : 'Proposed current candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.revisedDraft}</pre></div>}
-      {approval.storyArc.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+      {approval.storyArc.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.before, null, 2)}</pre></div>}
       {approval.storyArc.malformedStageJson !== undefined && <div><p>{zh ? '待修复的原始阶段数据' : 'Original stage data to repair'}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.malformedStageJson}</pre></div>}
@@ -166,11 +167,11 @@ export function WritingSection({
       {approval.nodeFlow.group && <p>{zh ? '所属世界分组' : 'World group'} · {approval.nodeFlow.group}</p>}
       {!!approval.nodeFlow.models?.length && <ul>{approval.nodeFlow.models.map((entry, index) =>
         <li key={`${entry.node}:${index}`}>{entry.node} · {entry.provider} · {entry.model} · {entry.destination}</li>)}</ul>}
-      {approval.nodeFlow.draft !== undefined && <div><p>{zh ? '当前候选' : 'Current candidate'}</p>
+      {approval.nodeFlow.draft !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.nodeFlow.draft}</pre></div>}
       {approval.nodeFlow.proposedDraft !== undefined && <div><p>{zh ? '拟保存候选' : 'Proposed candidate'}</p>
         <pre className="whitespace-pre-wrap">{approval.nodeFlow.proposedDraft}</pre></div>}
-      {approval.nodeFlow.before !== undefined && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+      {approval.nodeFlow.before !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.before, null, 2)}</pre></div>}
       {approval.nodeFlow.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.after, null, 2)}</pre></div>}
@@ -188,12 +189,12 @@ export function WritingSection({
           : approval.storyTimeline.action === 'remove' ? (zh ? '删除故事年表事件' : 'Remove story timeline event')
             : (zh ? '披露已保存的故事年表事件' : 'Disclose the saved story timeline event')}</p>
       {approval.storyTimeline.chapter && <p>{<SfProjectMessage id="/source_ab49a7d391a5b87136607dbe" />} · {approval.storyTimeline.chapter.title} · #{approval.storyTimeline.chapter.id}</p>}
-      {approval.storyTimeline.before && <div><p>{zh ? '已保存内容' : 'Saved content'}</p>
+      {approval.storyTimeline.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.before, null, 2)}</pre></div>}
       {approval.storyTimeline.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.after, null, 2)}</pre></div>}
       {!!approval.storyTimeline.affected?.length && <ul>{approval.storyTimeline.affected.map(item => <li key={`${item.table}:${item.id}`}>
-        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? '删除' : 'Remove') : (zh ? '解除引用' : 'Detach')}
+        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (zh ? '解除引用' : 'Detach')}
       </li>)}</ul>}
     </div>}
     {chapterExtraction && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
