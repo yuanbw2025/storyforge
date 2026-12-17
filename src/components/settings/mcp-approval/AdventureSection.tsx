@@ -69,7 +69,7 @@ export function AdventureSection({
       {approval.adventurePlayer.modelTask === 'intent' && <p>{zh ? '根据玩家的输入解释行动' : 'Interpret the player’s input as an action'}</p>}
       {approval.adventurePlayer.modelTask === 'narration' && <p>{zh ? '叙述最近一次已完成的原生行动' : 'Narrate the last settled native action'}</p>}
       {approval.adventurePlayer.modelDecision === 'adopt' && <p>{zh ? '采纳候选' : 'Adopt candidate'}</p>}
-      {approval.adventurePlayer.modelDecision === 'discard' && <p>{zh ? '放弃候选' : 'Discard candidate'}</p>}
+      {approval.adventurePlayer.modelDecision === 'discard' && <p><SfProjectMessage2 id="/source_c05f133fd5b0d1ea8278e86d" /></p>}
     </div>}
     {approval.adventurePackage && <div className="mt-2 space-y-1 text-sm">
       <p className="font-medium"><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (approval.adventurePackage.title), p1: (approval.adventurePackage.releaseVersion)}} /></p>
@@ -77,7 +77,7 @@ export function AdventureSection({
         <p>{approval.adventurePackage.format === 'web-zip'
           ? (zh ? '独立网页游戏 ZIP' : 'Standalone web game ZIP')
           : (zh ? '文字冒险社区包 JSON' : 'Text adventure community JSON')}</p>
-        <p className="break-all">{zh ? '候选包校验' : 'Community package hash'} <code>{approval.adventurePackage.candidateHash}</code></p>
+        <p className="break-all"><SfProjectMessage2 id="/source_58c71da84f410e74e02e630a" /> <code>{approval.adventurePackage.candidateHash}</code></p>
       </> : <>
         <p>{zh ? '将删除的本地存档' : 'Local saves to remove'} {approval.adventurePackage.saveCount}</p>
         <p>{zh ? '受影响的媒资引用' : 'Affected media assets'} {approval.adventurePackage.mediaCount}</p>

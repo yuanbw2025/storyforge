@@ -129,22 +129,22 @@ Los cambios normales en el borrador no modifican el contenido publicado, y las p
 
 Si falla el servicio del modelo, conserva el turno y la tarea actuales y comprueba primero si el resultado ya se ha enviado. Una respuesta que llegue después de cambiar de partida guardada no debe tratarse como un resultado de la nueva partida. Vuelve a la partida guardada original y utiliza su opción de recuperación original.
 
-[![Selecciona «Probar primero Cresta de Sal: la noche en que cesó el caudal» para abrir la presentación de la obra integrada y pulsa «Instalar y empezar». Todas las imágenes de la vista del jugador que aparecen a continuación proceden de esta obra de muestra lista para jugar.](/images/tutorials/interactive/openworld-showcase-start.webp)](/images/tutorials/interactive/openworld-showcase-start.webp)
+[![Selecciona «Probar primero Cresta de Sal: la noche en que cesó el caudal» para abrir la presentación de la obra integrada y pulsa «Instalar y empezar». Todas las imágenes de la vista del jugador que aparecen a continuación proceden de esta obra de muestra lista para jugar.](/images/tutorials/es/interactive/openworld-showcase-start.png)](/images/tutorials/es/interactive/openworld-showcase-start.png)
 
 *Figura 7: selecciona «Prueba primero Cresta de Sal: La noche en que el agua dejó de correr» para abrir la presentación de la obra integrada y, después, pulsa «Instalar y empezar». Todas las imágenes de la vista del jugador que aparecen a continuación proceden de esta obra de demostración lista para jugar.*
 
 
-[![Vista real del jugador: la versión publicada está fijada arriba. Usa el panel izquierdo para alternar entre escenas, mapas, misiones y personajes. Lee primero qué acciones puedes realizar en ese momento.](/images/tutorials/interactive/openworld-player-scene.webp)](/images/tutorials/interactive/openworld-player-scene.webp)
+[![Vista real del jugador: la versión publicada está fijada arriba. Usa el panel izquierdo para alternar entre escenas, mapas, misiones y personajes. Lee primero qué acciones puedes realizar en ese momento.](/images/tutorials/es/interactive/openworld-player-scene.png)](/images/tutorials/es/interactive/openworld-player-scene.png)
 
 *Figura 8: Vista real del jugador. La versión publicada está fijada en la parte superior; a la izquierda puedes cambiar entre escena, mapa, misiones y personajes. Lee primero las acciones disponibles en ese momento.*
 
 
-[![Selecciona «Mapa» para ver tu ubicación, los lugares conectados y las opciones de viaje. Comprueba primero los requisitos y los costes.](/images/tutorials/interactive/openworld-player-map.webp)](/images/tutorials/interactive/openworld-player-map.webp)
+[![Selecciona «Mapa» para ver tu ubicación, los lugares conectados y las opciones de viaje. Comprueba primero los requisitos y los costes.](/images/tutorials/es/interactive/openworld-player-map.png)](/images/tutorials/es/interactive/openworld-player-map.png)
 
 *Figura 9: haz clic en «Mapa» para ver tu ubicación actual, los lugares conectados y las acciones de viaje. Comprueba primero las condiciones y los costes.*
 
 
-[![En «Más», baja hasta «Partidas guardadas, ramas y ajustes», rellena «Pon un nombre al progreso actual» y guarda. La captura muestra la partida que se guardó realmente: «Demostración del tutorial: antes de partir».](/images/tutorials/interactive/openworld-player-saves.webp)](/images/tutorials/interactive/openworld-player-saves.webp)
+[![En «Más», baja hasta «Partidas guardadas, ramas y ajustes», rellena «Pon un nombre al progreso actual» y guarda. La captura muestra la partida que se guardó realmente: «Demostración del tutorial: antes de partir».](/images/tutorials/es/interactive/openworld-player-saves.png)](/images/tutorials/es/interactive/openworld-player-saves.png)
 
 *Figura 10: En «Más», desplázate hacia abajo hasta «Partidas guardadas, ramas y ajustes», rellena «Pon nombre al progreso actual» y guarda. En este ejemplo se ha guardado realmente la partida «Demostración del tutorial: antes de partir».*
 

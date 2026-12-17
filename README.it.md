@@ -777,7 +777,7 @@ Sono benvenuti i miglioramenti all’esperienza d’uso, alla compatibilità dei
 | [Standard del framework di esecuzione](./docs/HARNESS-QUALITY-STANDARD.md) | Agenti, proposte, ripresa e contesto a lungo termine |
 | [Standard di qualità ingegneristica](./docs/ENGINEERING-QUALITY-STANDARD.md) | Qualità di test, dati e rilasci |
 | [Contratti dei prodotti](./docs/products/README.md) | Confini di ciascun prodotto autonomo |
-| [Inventario dei comportamenti dell’IA](./docs/AI-FUNCTIONS-MANUAL.generated.md) | Resoconto fattuale dei comportamenti dell’IA generato a partire dal codice |
+| [Inventario dei comportamenti dell’IA](./docs/AI-FUNCTIONS-MANUAL.generated.it.md) | Resoconto fattuale dei comportamenti dell’IA generato a partire dal codice |
 | [Autorità della documentazione](./docs/DOCUMENT-AUTHORITY.md) | Documenti in vigore e archivi storici |
 | [Manutenzione dell’interfaccia multilingue](./docs/guides/I18N.md) | Regole di traduzione e manutenzione |
 

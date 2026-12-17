@@ -166,7 +166,7 @@ export async function continueLongformBookV1(target: LongformDraftTarget, runId:
     if (controls.expectedRevision !== undefined) {
       const current = await inspectLongformBookV1(target, runId, saved)
       if (current.revision !== controls.expectedRevision || !['in-progress', 'paused'].includes(current.view.state)) {
-        throw new Error('全书初稿状态已改变，请刷新。')
+        throw new SfProjectCopyError("/source_99ef30f88719e91b651a6cca", '全书初稿状态已改变，请刷新。')
       }
     }
     await controls.assertAuthority?.()

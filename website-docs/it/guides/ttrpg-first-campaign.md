@@ -100,12 +100,12 @@ Successivamente, accedi a “Gioca → Desktop RPG da tavolo”, seleziona quell
 
 La presenza di una pagina «Stanze online» non significa che il servizio multigiocatore online sia già aperto al pubblico. Il multigiocatore pubblico è ancora soggetto a limitazioni, quindi per ora usa l’opzione disponibile per le sessioni di gruppo in locale.
 
-[![Schermata di selezione dei personaggi prima di una sessione di Porto Nebbioso: L’ultima luce, opera inclusa nell’app. Qui è mostrata un’opera già pronta, non il risultato della produzione della bozza dimostrativa qui sopra.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
+[![Schermata di selezione dei personaggi prima di una sessione di Porto Nebbioso: L’ultima luce, opera inclusa nell’app. Qui è mostrata un’opera già pronta, non il risultato della produzione della bozza dimostrativa qui sopra.](/images/tutorials/it/interactive/ttrpg-session-zero.png)](/images/tutorials/it/interactive/ttrpg-session-zero.png)
 
 *Figura 8: schermata di selezione dei personaggi prima di avviare una sessione dell’opera integrata Porto della Nebbia: L’ultima lanterna. Qui è mostrata un’opera già pronta, non il risultato della creazione della bozza dimostrativa qui sopra.*
 
 
-[![L’«accordo di inizio partita» della stessa avventura integrata. Prima di decidere se iniziare, leggi i limiti sui contenuti e le autorizzazioni dell’IA. Nell’immagine, l’IA non è autorizzata a condurre la partita.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
+[![L’«accordo di inizio partita» della stessa avventura integrata. Prima di decidere se iniziare, leggi i limiti sui contenuti e le autorizzazioni dell’IA. Nell’immagine, l’IA non è autorizzata a condurre la partita.](/images/tutorials/it/interactive/ttrpg-consensus.png)](/images/tutorials/it/interactive/ttrpg-consensus.png)
 
 *Figura 9: L’«Accordo di inizio partita» della stessa avventura integrata. Prima di decidere se iniziare, leggi i limiti sui contenuti e le autorizzazioni dell’IA. Nell’immagine, l’IA non è autorizzata a condurre la partita.*
 

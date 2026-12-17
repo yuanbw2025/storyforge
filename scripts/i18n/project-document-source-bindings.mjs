@@ -4,6 +4,7 @@ import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {checkPublicDocumentMedia, PUBLIC_MEDIA_MANIFEST} from './public-document-media.mjs'
+import {reconcileMapStudyMedia} from './project-map-study-media.mjs'
 
 const manifestFile='website-docs/.vitepress/i18n-source-manifest.json'
 const locales=['zh-CN','en','fr','de','it','es']
@@ -111,7 +112,11 @@ export function reconcileDocumentSourceBindings(root,indexed){
   if(manifest.generatorHash!==sha(fs.readFileSync(path.join(root,'scripts/i18n/project-documents.mjs'))))fail()
   for(const source of manifest.sources??[])if(source.sourceHash!==sha(fs.readFileSync(path.join(root,source.source))))fail()
   for(const target of manifest.targets??[])if(target.targetHash!==sha(fs.readFileSync(path.join(root,target.target))))fail()
-  return {...bindCheckedDocumentSources(indexed,manifest,sha(raw)),publicMedia:reconcilePublicDocumentMedia(root,indexed)}
+  return {
+    ...bindCheckedDocumentSources(indexed,manifest,sha(raw)),
+    publicMedia:reconcilePublicDocumentMedia(root,indexed),
+    mapStudyMedia:reconcileMapStudyMedia(root,indexed),
+  }
 }
 
 /** Only mark the exact original and complete native editions after the

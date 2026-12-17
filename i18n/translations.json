@@ -845591,6 +845591,1556 @@
       "Zu löschende Geografieknoten",
       "Nodi geografici da eliminare",
       "Nodos geográficos que se eliminarán"
+    ],
+    [
+      "domain:project-source",
+      "/source_87f44a1d8ba89f31b19b2721",
+      "正在准备盐脊…",
+      "Preparing Salt Ridge…",
+      "Préparation de Salt Ridge…",
+      "Salt Ridge wird vorbereitet…",
+      "Preparazione di Salt Ridge…",
+      "Preparando Salt Ridge…"
+    ],
+    [
+      "domain:project-source",
+      "/source_041e6ec761b59529d6de0ba4",
+      "原盐脊存档已不可用，请重试。",
+      "The original Salt Ridge save is unavailable. Try again.",
+      "La sauvegarde originale de Salt Ridge est indisponible. Réessayez.",
+      "Der ursprüngliche Spielstand von Salt Ridge ist nicht verfügbar. Versuche es erneut.",
+      "Il salvataggio originale di Salt Ridge non è disponibile. Riprova.",
+      "La partida guardada original de Salt Ridge no está disponible. Vuelve a intentarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_fd3ac427f435c7d6f7583dac",
+      "存档与其冻结的盐脊版本不匹配。",
+      "The save does not match its frozen version of Salt Ridge.",
+      "La sauvegarde ne correspond pas à la version figée de Salt Ridge qui lui est associée.",
+      "Der Spielstand stimmt nicht mit seiner eingefrorenen Version von Salt Ridge überein.",
+      "Il salvataggio non corrisponde alla versione congelata di Salt Ridge a cui è associato.",
+      "La partida guardada no coincide con su versión congelada de Salt Ridge."
+    ],
+    [
+      "domain:project-source",
+      "/source_8e5639bf9eaa938b2e1aa6dd",
+      "盐脊工作区不存在，请重试。",
+      "The Salt Ridge workspace does not exist. Try again.",
+      "L’espace de travail de Salt Ridge n’existe pas. Réessayez.",
+      "Der Arbeitsbereich von Salt Ridge ist nicht vorhanden. Versuche es erneut.",
+      "Lo spazio di lavoro di Salt Ridge non esiste. Riprova.",
+      "El espacio de trabajo de Salt Ridge no existe. Vuelve a intentarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_473d9bc6feac1391f453b92f",
+      "返回故事熔炉",
+      "Back to StoryForge",
+      "Retour à StoryForge",
+      "Zurück zu StoryForge",
+      "Torna a StoryForge",
+      "Volver a StoryForge"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce1578133e145700b0c51897",
+      "故事熔炉原创 · 文字开放世界",
+      "STORYFORGE ORIGINALS · TEXT OPEN WORLD",
+      "ŒUVRES ORIGINALES DE STORYFORGE · MONDE OUVERT TEXTUEL",
+      "STORYFORGE-ORIGINALE · TEXTBASIERTE OFFENE WELT",
+      "ORIGINALI STORYFORGE · MONDO APERTO TESTUALE",
+      "OBRAS ORIGINALES DE STORYFORGE · MUNDO ABIERTO DE TEXTO"
+    ],
+    [
+      "domain:project-source",
+      "/source_066d7225b895c9b0c360915f",
+      "查看盐脊来源",
+      "View the source of Salt Ridge",
+      "Voir les sources de Salt Ridge",
+      "Quellen von Salt Ridge ansehen",
+      "Mostra le fonti di Salt Ridge",
+      "Ver las fuentes de Salt Ridge"
+    ],
+    [
+      "domain:project-source",
+      "/source_5ff6edf826b401bb3df2694e",
+      "返回作品介绍",
+      "Back to the game overview",
+      "Retour à la présentation du jeu",
+      "Zurück zur Spielübersicht",
+      "Torna alla presentazione del gioco",
+      "Volver a la presentación del juego"
+    ],
+    [
+      "domain:project-source",
+      "/source_64156df8b63a0228e141ebe3",
+      "正在打开盐脊世界…",
+      "Opening the world of Salt Ridge…",
+      "Ouverture du monde de Salt Ridge…",
+      "Die Welt von Salt Ridge wird geöffnet…",
+      "Apertura del mondo di Salt Ridge…",
+      "Abriendo el mundo de Salt Ridge…"
+    ],
+    [
+      "domain:project-source",
+      "/source_542935afe26483082d2d441f",
+      "2 个开放地区",
+      "2 open regions",
+      "2 régions ouvertes",
+      "2 offene Regionen",
+      "2 regioni aperte",
+      "2 regiones abiertas"
+    ],
+    [
+      "domain:project-source",
+      "/source_132f75a813e2ee30d37bcff4",
+      "任务与随机事件",
+      "Quests and random events",
+      "Quêtes et événements aléatoires",
+      "Aufträge und Zufallsereignisse",
+      "Missioni ed eventi casuali",
+      "Misiones y sucesos aleatorios"
+    ],
+    [
+      "domain:project-source",
+      "/source_020e7a3f5d7261bfb42221a0",
+      "2 个结局",
+      "2 endings",
+      "2 fins",
+      "2 Enden",
+      "2 finali",
+      "2 finales"
+    ],
+    [
+      "domain:project-source",
+      "/source_e153f2a4826d0ea5a905a203",
+      "无需 API",
+      "No API required",
+      "Aucune API requise",
+      "Keine API erforderlich",
+      "Nessuna API richiesta",
+      "Sin necesidad de API"
+    ],
+    [
+      "domain:project-source",
+      "/source_6e53910fe2ac67600785c0ee",
+      "盐脊玩法介绍",
+      "Salt Ridge gameplay overview",
+      "Présentation du jeu Salt Ridge",
+      "Spielübersicht zu Salt Ridge",
+      "Panoramica del gioco Salt Ridge",
+      "Descripción del juego Salt Ridge"
+    ],
+    [
+      "domain:project-source",
+      "/source_121292ad2cd4fefc26942093",
+      "完整系统纵向样板",
+      "Playable showcase of the full system",
+      "Démo jouable du système complet",
+      "Spielbare Demo des vollständigen Systems",
+      "Demo giocabile del sistema completo",
+      "Demostración jugable del sistema completo"
+    ],
+    [
+      "domain:project-source",
+      "/source_b6bc0e9edf0984e857ca7eda",
+      "从踏上码头，到作出最后的治理选择",
+      "From your first steps on the docks to the final decision about governance",
+      "Du premier pas sur le quai à la décision finale sur la gouvernance",
+      "Von den ersten Schritten am Kai bis zur letzten Entscheidung über die Verwaltung",
+      "Dai primi passi sul molo alla decisione finale sul governo del territorio",
+      "Desde los primeros pasos en el muelle hasta la decisión final de gobierno"
+    ],
+    [
+      "domain:project-source",
+      "/source_ee65ead1ecbce08640202979",
+      "这是一部可完整通关的展示作品，用来证明文字开放世界的核心游玩闭环。当前内容约 20—30 分钟，不代表未来正式世界的体量上限。",
+      "Play this showcase from start to finish to experience the core loop of a text-based open world. The current story takes about 20–30 minutes. Future worlds can be larger.",
+      "Cette démo se joue du début à la fin et présente la boucle de jeu d’un monde ouvert textuel. Le parcours actuel dure environ 20 à 30 minutes. Les prochains mondes pourront être plus vastes.",
+      "Diese Demo ist vollständig spielbar und zeigt den Kernablauf einer textbasierten offenen Welt. Der aktuelle Inhalt dauert etwa 20 bis 30 Minuten. Künftige Welten können größer sein.",
+      "Questa demo si gioca dall’inizio alla fine e mostra il ciclo di gioco di base di un mondo aperto testuale. L’esperienza attuale dura circa 20–30 minuti. I mondi futuri potranno essere più estesi.",
+      "Esta demostración se puede jugar de principio a fin y muestra el ciclo de juego básico de un mundo abierto de texto. La experiencia actual dura entre 20 y 30 minutos. Los mundos futuros podrán ser mayores."
+    ],
+    [
+      "domain:project-source",
+      "/source_a8d3596f0a8d9a23e1d99d09",
+      "自由探索",
+      "Free exploration",
+      "Exploration libre",
+      "Freie Erkundung",
+      "Esplorazione libera",
+      "Exploración libre"
+    ],
+    [
+      "domain:project-source",
+      "/source_9165447615f47b493b0e071e",
+      "在{p0}与{p1}之间旅行，使用地图、道路与快速旅行点。",
+      "Travel between {p0} and {p1} using the map, roads and fast-travel points.",
+      "Voyagez entre {p0} et {p1} grâce à la carte, aux routes et aux points de déplacement rapide.",
+      "Reise zwischen {p0} und {p1} mit Karte, Straßen und Schnellreisepunkten.",
+      "Viaggia tra {p0} e {p1} con la mappa, le strade e i punti di viaggio rapido.",
+      "Viaja entre {p0} y {p1} con el mapa, los caminos y los puntos de viaje rápido."
+    ],
+    [
+      "domain:project-source",
+      "/source_bc48d0d69db7ae55693f26d0",
+      "多层任务",
+      "Multiple quest layers",
+      "Plusieurs niveaux de quêtes",
+      "Aufträge auf mehreren Ebenen",
+      "Missioni su più livelli",
+      "Misiones en varios niveles"
+    ],
+    [
+      "domain:project-source",
+      "/source_421328a7e7ab91e4684c9932",
+      "主线会等待玩家，普通委托、地区发牌和随机事件继续运转。",
+      "The main story waits for you while side jobs, regional events and random encounters continue.",
+      "La trame principale vous attend pendant que les contrats annexes, les événements régionaux et les rencontres aléatoires se poursuivent.",
+      "Die Haupthandlung wartet auf dich. Nebenaufträge, regionale Ereignisse und Zufallsbegegnungen laufen weiter.",
+      "La storia principale aspetta mentre incarichi secondari, eventi regionali e incontri casuali continuano.",
+      "La historia principal espera mientras continúan los encargos secundarios, los eventos regionales y los encuentros aleatorios."
+    ],
+    [
+      "domain:project-source",
+      "/source_8316267720e84d8a85f07df1",
+      "普通攻击、技能、道具与逃跑都由确定性规则结算。",
+      "Deterministic rules resolve basic attacks, skills, item use and attempts to flee.",
+      "Des règles déterministes résolvent les attaques de base, les compétences, l’utilisation d’objets et les tentatives de fuite.",
+      "Deterministische Regeln werten Standardangriffe, Fertigkeiten, Gegenstände und Fluchtversuche aus.",
+      "Regole deterministiche risolvono attacchi normali, abilità, uso di oggetti e tentativi di fuga.",
+      "Las reglas deterministas resuelven los ataques básicos, las habilidades, el uso de objetos y los intentos de huida."
+    ],
+    [
+      "domain:project-source",
+      "/source_bedffa6023562ca93a72a55b",
+      "成长经营",
+      "Progression and economy",
+      "Progression et économie",
+      "Fortschritt und Wirtschaft",
+      "Progressione ed economia",
+      "Progresión y economía"
+    ],
+    [
+      "domain:project-source",
+      "/source_4020624c5dd3a8531fbc932f",
+      "升级、装备、材料、配方、制作、买卖形成同一套资源循环。",
+      "Leveling, gear, materials, recipes, crafting and trading form one resource loop.",
+      "Les niveaux, l’équipement, les matériaux, les recettes, la fabrication et le commerce forment un même cycle de ressources.",
+      "Stufenaufstiege, Ausrüstung, Materialien, Rezepte, Herstellung und Handel bilden einen gemeinsamen Ressourcenkreislauf.",
+      "Livelli, equipaggiamento, materiali, ricette, creazione e commercio formano un unico ciclo di risorse.",
+      "Los niveles, el equipo, los materiales, las recetas, la fabricación y el comercio forman un mismo ciclo de recursos."
+    ],
+    [
+      "domain:project-source",
+      "/source_c07c7ca7d8f18502dce099b5",
+      "关系反馈",
+      "Relationship consequences",
+      "Effets des relations",
+      "Auswirkungen von Beziehungen",
+      "Effetti delle relazioni",
+      "Efectos de las relaciones"
+    ],
+    [
+      "domain:project-source",
+      "/source_3bba9c9cd85be9511ee4fcf1",
+      "道德和阵营态度影响问候、价格与局部事件，但不破坏主线可达性。",
+      "Morality and faction attitudes affect greetings, prices and local events. The main story remains accessible.",
+      "La morale et l’attitude des factions influencent les salutations, les prix et les événements locaux. La trame principale reste accessible.",
+      "Moral und Haltung der Fraktionen beeinflussen Begrüßungen, Preise und lokale Ereignisse. Die Haupthandlung bleibt erreichbar.",
+      "La moralità e l’atteggiamento delle fazioni influenzano saluti, prezzi ed eventi locali. La storia principale resta accessibile.",
+      "La moral y la actitud de las facciones influyen en los saludos, los precios y los sucesos locales. La historia principal sigue disponible."
+    ],
+    [
+      "domain:project-source",
+      "/source_31c90edfae333b90aef207b8",
+      "自由表达",
+      "Free-form input",
+      "Expression libre",
+      "Freie Eingabe",
+      "Espressione libera",
+      "Expresión libre"
+    ],
+    [
+      "domain:project-source",
+      "/source_c85a8a77c9b701611e86afda",
+      "系统行动、固定选项和自然语言共享同一行动结果；越界意图会被清楚引导。",
+      "System actions, preset choices and natural-language input use the same rules for resolving actions. The game explains when an action is outside its limits.",
+      "Les actions du système, les choix prédéfinis et les saisies en langage naturel suivent les mêmes règles de résolution. Le jeu explique quand une action dépasse ses limites.",
+      "Systemaktionen, vorgegebene Optionen und natürliche Sprache werden nach denselben Regeln ausgewertet. Das Spiel erklärt, wenn eine Aktion außerhalb seiner Grenzen liegt.",
+      "Le azioni di sistema, le opzioni predefinite e il linguaggio naturale seguono le stesse regole di risoluzione. Il gioco spiega quando un’azione supera i suoi limiti.",
+      "Las acciones del sistema, las opciones predefinidas y el lenguaje natural siguen las mismas reglas de resolución. El juego explica si una acción queda fuera de sus límites."
+    ],
+    [
+      "domain:project-source",
+      "/source_174acffdd4aaf6cb728c8558",
+      "开始盐脊",
+      "Start Salt Ridge",
+      "Commencer Salt Ridge",
+      "Salt Ridge starten",
+      "Inizia Salt Ridge",
+      "Empezar Salt Ridge"
+    ],
+    [
+      "domain:project-source",
+      "/source_1958e882628df94613a2e2d7",
+      "首次开始会在本机建立独立作品、冻结来源并发布正式版本",
+      "The first launch creates a standalone work on this device, freezes its sources and publishes its official version.",
+      "Le premier lancement crée une œuvre indépendante sur cet appareil, fige ses sources et publie sa version officielle.",
+      "Beim ersten Start wird auf diesem Gerät ein eigenständiges Werk erstellt, seine Quellen werden eingefroren und seine offizielle Version wird veröffentlicht.",
+      "Al primo avvio viene creata un’opera indipendente su questo dispositivo, vengono congelate le fonti e viene pubblicata la sua versione ufficiale.",
+      "El primer inicio crea una obra independiente en este dispositivo, congela sus fuentes y publica su versión oficial."
+    ],
+    [
+      "domain:project-source",
+      "/source_e64a9137a21b752a48039b65",
+      "准备好踏上白盐码头了吗？",
+      "Ready to set foot on the White Salt Docks?",
+      "Prêt à mettre le pied sur le quai du Sel blanc ?",
+      "Bereit für den ersten Schritt am Weißsalzkai?",
+      "Pronto a mettere piede sul molo del Sale Bianco?",
+      "¿Todo listo para pisar el muelle de la Sal Blanca?"
+    ],
+    [
+      "domain:project-source",
+      "/source_96b0b6aa308eff05640a1435",
+      "自动保存旅程。重新开始会建立一条新的时间线，不覆盖旧存档。",
+      "Your journey saves automatically. Starting over creates a new timeline and keeps earlier saves.",
+      "Votre aventure est sauvegardée automatiquement. Recommencer crée une nouvelle chronologie et conserve les sauvegardes précédentes.",
+      "Deine Reise wird automatisch gespeichert. Ein Neustart legt eine neue Zeitlinie an und behält frühere Spielstände.",
+      "Il viaggio viene salvato automaticamente. Ricominciare crea una nuova linea temporale e conserva i salvataggi precedenti.",
+      "Tu viaje se guarda automáticamente. Empezar de nuevo crea una línea temporal y conserva las partidas anteriores."
+    ],
+    [
+      "domain:project-source",
+      "/source_1b2f70465447b21a7fd5a3da",
+      "继续最近旅程",
+      "Continue the latest journey",
+      "Reprendre le dernier voyage",
+      "Letzte Reise fortsetzen",
+      "Continua il viaggio più recente",
+      "Continuar el último viaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa41cdae9debfd81f491ecf5",
+      "开启新旅程",
+      "Start a new journey",
+      "Commencer un nouveau voyage",
+      "Eine neue Reise beginnen",
+      "Inizia un nuovo viaggio",
+      "Empezar un viaje nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_1895f4470c0442cb74041202",
+      "安装并开始",
+      "Install and start",
+      "Installer et commencer",
+      "Installieren und starten",
+      "Installa e inizia",
+      "Instalar y empezar"
+    ],
+    [
+      "domain:project-source",
+      "/source_58eceb4e19a48f54b8568495",
+      "{p0} 已有内容和存档会保留，可以重试。",
+      "{p0} Existing content and saves will be kept. You can try again.",
+      "{p0} Les contenus et les sauvegardes existants seront conservés. Vous pouvez réessayer.",
+      "{p0} Vorhandene Inhalte und Spielstände bleiben erhalten. Du kannst es erneut versuchen.",
+      "{p0} I contenuti e i salvataggi esistenti verranno conservati. Puoi riprovare.",
+      "{p0} Se conservarán el contenido y las partidas guardadas. Puedes volver a intentarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_da13c17c0bb8bbcb8fa7eaac",
+      "正在准备盐脊的冻结世界…",
+      "Preparing the frozen world of Salt Ridge…",
+      "Préparation du monde figé de Salt Ridge…",
+      "Die eingefrorene Welt von Salt Ridge wird vorbereitet…",
+      "Preparazione del mondo congelato di Salt Ridge…",
+      "Preparando el mundo congelado de Salt Ridge…"
+    ],
+    [
+      "domain:project-source",
+      "/source_f9d64bcf3fedc0d8d9b94098",
+      "正在锁定任务、规则与来源…",
+      "Locking quests, rules and sources…",
+      "Verrouillage des quêtes, des règles et des sources…",
+      "Aufträge, Regeln und Quellen werden festgeschrieben…",
+      "Blocco di missioni, regole e fonti…",
+      "Fijando las misiones, las reglas y las fuentes…"
+    ],
+    [
+      "domain:project-source",
+      "/source_5256b18200c05bf0a475e8d0",
+      "正在保留旧记录并核验新版来源…",
+      "Keeping earlier records and verifying the new version’s sources…",
+      "Conservation des anciens enregistrements et vérification des sources de la nouvelle version…",
+      "Frühere Einträge bleiben erhalten. Die Quellen der neuen Version werden geprüft…",
+      "Conservazione delle registrazioni precedenti e verifica delle fonti della nuova versione…",
+      "Conservando los registros anteriores y verificando las fuentes de la versión nueva…"
+    ],
+    [
+      "domain:project-source",
+      "/source_62cf58b2535d35e4ac2e7908",
+      "正在保留旧记录并重新核验内容…",
+      "Keeping earlier records and verifying the content again…",
+      "Conservation des anciens enregistrements et nouvelle vérification du contenu…",
+      "Frühere Einträge bleiben erhalten. Der Inhalt wird erneut geprüft…",
+      "Conservazione delle registrazioni precedenti e nuova verifica dei contenuti…",
+      "Conservando los registros anteriores y verificando otra vez el contenido…"
+    ],
+    [
+      "domain:project-source",
+      "/source_957a1cbb017c1a2661f606c1",
+      "正在编译任务、战斗、制作与双结局…",
+      "Compiling quests, combat, crafting and both endings…",
+      "Compilation des quêtes, des combats, de la fabrication et des deux fins…",
+      "Aufträge, Kämpfe, Herstellung und beide Enden werden zusammengestellt…",
+      "Compilazione di missioni, combattimenti, creazione e dei due finali…",
+      "Compilando las misiones, el combate, la fabricación y ambos finales…"
+    ],
+    [
+      "domain:project-source",
+      "/source_cd543c90ba6393d080b4e983",
+      "内容核验完成，正在保存版本…",
+      "Content verified. Saving the version…",
+      "Contenu vérifié. Enregistrement de la version…",
+      "Inhalt geprüft. Die Version wird gespeichert…",
+      "Contenuti verificati. Salvataggio della versione…",
+      "Contenido verificado. Guardando la versión…"
+    ],
+    [
+      "domain:project-source",
+      "/source_38ffcfcc1c17db7cc0f3f85a",
+      "正在保存开放世界运行包…",
+      "Saving the open-world runtime package…",
+      "Enregistrement du paquet d’exécution du monde ouvert…",
+      "Das Laufzeitpaket für die offene Welt wird gespeichert…",
+      "Salvataggio del pacchetto di esecuzione del mondo aperto…",
+      "Guardando el paquete de ejecución del mundo abierto…"
+    ],
+    [
+      "domain:project-source",
+      "/source_7d35c24ff77184bf77f4afc7",
+      "正在核对冻结来源…",
+      "Checking the frozen sources…",
+      "Vérification des sources figées…",
+      "Die eingefrorenen Quellen werden geprüft…",
+      "Verifica delle fonti congelate…",
+      "Verificando las fuentes congeladas…"
+    ],
+    [
+      "domain:project-source",
+      "/source_ac22b73f945c8415ba1c8462",
+      "正在发布不可变游戏版本…",
+      "Publishing the immutable game version…",
+      "Publication de la version immuable du jeu…",
+      "Die unveränderliche Spielversion wird veröffentlicht…",
+      "Pubblicazione della versione immutabile del gioco…",
+      "Publicando la versión inmutable del juego…"
+    ],
+    [
+      "domain:project-source",
+      "/source_eb0c326b60ae897a19080c0b",
+      "已暂停",
+      "Paused",
+      "En pause",
+      "Pausiert",
+      "In pausa",
+      "En pausa"
+    ],
+    [
+      "domain:project-source",
+      "/source_f28461bb49c8564716309d57",
+      "已完成",
+      "Completed",
+      "Terminé",
+      "Abgeschlossen",
+      "Completato",
+      "Completado"
+    ],
+    [
+      "domain:project-source",
+      "/source_82395d423099a07ae94b5d22",
+      "已归档",
+      "Archived",
+      "Archivé",
+      "Archiviert",
+      "Archiviato",
+      "Archivado"
+    ],
+    [
+      "domain:project-source",
+      "/source_2c629068a90d0343d3ccdcad",
+      "披露新角色候选或模型原答",
+      "Disclose the original new-character candidate or model reply",
+      "Communiquer la proposition de nouveau personnage ou la réponse originale du modèle",
+      "Den Entwurf für die neue Figur oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta di un nuovo personaggio o la risposta originale del modello",
+      "Compartir la propuesta de un personaje nuevo o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_7e663d13c316d22af716e726",
+      "披露角色维度候选或模型原答",
+      "Disclose the original character supplement candidate or reply",
+      "Communiquer la proposition sur les aspects du personnage ou la réponse originale du modèle",
+      "Den Entwurf zu Figurenmerkmalen oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta per gli aspetti del personaggio o la risposta originale del modello",
+      "Compartir la propuesta para los aspectos del personaje o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_23e3dfbd06b9cae899ead90c",
+      "披露故事线映射候选或模型原答",
+      "Disclose the storyline mapping candidate or model reply",
+      "Communiquer la proposition de correspondance avec les fils narratifs ou la réponse originale du modèle",
+      "Den Entwurf zur Zuordnung von Handlungssträngen oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta di associazione ai filoni narrativi o la risposta originale del modello",
+      "Compartir la propuesta de correspondencia con las tramas o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_570311eef02b2d8b0ed44c7e",
+      "披露角色驱动任务中的原件",
+      "Disclose a native character-driven run attachment",
+      "Communiquer une pièce originale de la tâche de planification à partir des personnages",
+      "Eine Originaldatei des figurenbasierten Planungslaufs offenlegen",
+      "Condividi un allegato originale dell’attività di pianificazione basata sui personaggi",
+      "Compartir un archivo original de la tarea de planificación basada en personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_5523f080d16cae03b94877b5",
+      "披露角色改动任务的原始证据",
+      "Disclose original native character-revision evidence",
+      "Communiquer les éléments d’origine qui documentent la révision du personnage",
+      "Die Originalbelege zur Überarbeitung der Figur offenlegen",
+      "Condividi le prove originali della revisione del personaggio",
+      "Compartir las pruebas originales de la revisión del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_dafceabee1337fa05ad88e91",
+      "复制角色重规划方案",
+      "Copy the original character-revision plan to the author’s clipboard",
+      "Copier le plan de révision du personnage",
+      "Den Plan zur Überarbeitung der Figur kopieren",
+      "Copia il piano di revisione del personaggio",
+      "Copiar el plan de revisión del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_a605ebbd9983aecd550b1589",
+      "披露原生角色关系图",
+      "Disclose the native relationship graph",
+      "Communiquer le graphe natif des relations entre personnages",
+      "Das native Beziehungsdiagramm der Figuren offenlegen",
+      "Condividi il grafo nativo delle relazioni fra personaggi",
+      "Compartir el grafo nativo de relaciones entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_d5c6742f676d5c632718c5da",
+      "披露角色关系候选或模型原答",
+      "Disclose an original relationship candidate or model reply",
+      "Communiquer la proposition de relations entre personnages ou la réponse originale du modèle",
+      "Den Entwurf zu Figurenbeziehungen oder die Originalantwort des Modells offenlegen",
+      "Condividi la proposta di relazioni fra personaggi o la risposta originale del modello",
+      "Compartir la propuesta de relaciones entre personajes o la respuesta original del modelo"
+    ],
+    [
+      "domain:project-source",
+      "/source_94967fda99e8ba16e2b756bf",
+      "通过原生角色 Agent 生成新角色",
+      "Generate a new character through the native Character Agent",
+      "Générer un nouveau personnage avec l’agent de personnages intégré",
+      "Mit dem integrierten Figurenagenten eine neue Figur erzeugen",
+      "Genera un nuovo personaggio con l’agente personaggi integrato",
+      "Generar un personaje nuevo con el agente de personajes integrado"
+    ],
+    [
+      "domain:project-source",
+      "/source_62d99571b6a540b46471590d",
+      "确认新角色候选的编辑、采纳或拒绝",
+      "Revise, adopt or reject the original new-character candidate",
+      "Confirmer la modification, l’adoption ou le rejet de la proposition de nouveau personnage",
+      "Bearbeitung, Übernahme oder Ablehnung des Entwurfs für die neue Figur bestätigen",
+      "Conferma la modifica, l’adozione o il rifiuto della proposta di un nuovo personaggio",
+      "Confirmar la edición, la adopción o el rechazo de la propuesta de un personaje nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_81f7d5b6542d4424b05d8914",
+      "生成所选角色维度的候选",
+      "Generate a native candidate for selected character dimensions",
+      "Générer une proposition pour les aspects sélectionnés du personnage",
+      "Einen Entwurf für die ausgewählten Figurenmerkmale erzeugen",
+      "Genera una proposta per gli aspetti selezionati del personaggio",
+      "Generar una propuesta para los aspectos seleccionados del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_3df3182f3c6aae29b40ccdc2",
+      "确认角色维度候选的编辑、采纳或拒绝",
+      "Revise, adopt or reject the native character supplement candidate",
+      "Confirmer la modification, l’adoption ou le rejet de la proposition sur les aspects du personnage",
+      "Bearbeitung, Übernahme oder Ablehnung des Entwurfs zu Figurenmerkmalen bestätigen",
+      "Conferma la modifica, l’adozione o il rifiuto della proposta per gli aspetti del personaggio",
+      "Confirmar la edición, la adopción o el rechazo de la propuesta para los aspectos del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_6efffb4c9caaab6b03fedee6",
+      "映射当前章节的故事线进度与交汇",
+      "Map a saved chapter to native storylines",
+      "Repérer l’avancement et le croisement des fils narratifs dans le chapitre actuel",
+      "Fortschritt und Überschneidungen der Handlungsstränge im aktuellen Kapitel erfassen",
+      "Individua l’avanzamento e gli incroci dei filoni narrativi nel capitolo attuale",
+      "Identificar el avance y los cruces de las tramas en el capítulo actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6e46ca9f4a23c5da85effc07",
+      "确认故事线映射候选的编辑、采纳或拒绝",
+      "Revise, adopt or reject the native storyline mapping candidate",
+      "Confirmer la modification, l’adoption ou le rejet de la proposition de correspondance avec les fils narratifs",
+      "Bearbeitung, Übernahme oder Ablehnung des Entwurfs zur Zuordnung von Handlungssträngen bestätigen",
+      "Conferma la modifica, l’adozione o il rifiuto della proposta di associazione ai filoni narrativi",
+      "Confirmar la edición, la adopción o el rechazo de la propuesta de correspondencia con las tramas"
+    ],
+    [
+      "domain:project-source",
+      "/source_be1dfb59c92fde61528f9ae7",
+      "从角色生成卷纲和章纲候选",
+      "Generate native character-driven volume and chapter candidates",
+      "Générer des propositions de plans de tomes et de chapitres à partir des personnages",
+      "Aus den Figuren Entwürfe für Band- und Kapitelpläne ableiten",
+      "Genera proposte di scalette per volumi e capitoli a partire dai personaggi",
+      "Generar propuestas de esquemas de volúmenes y capítulos a partir de los personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_cb3a83200c4b744490dda921",
+      "确认角色驱动任务的候选决定",
+      "Review a decision on a native character-driven candidate",
+      "Confirmer la décision sur une proposition issue de la planification à partir des personnages",
+      "Die Entscheidung über einen Entwurf aus der figurenbasierten Planung bestätigen",
+      "Conferma la decisione sulla proposta della pianificazione basata sui personaggi",
+      "Confirmar la decisión sobre la propuesta de la planificación basada en personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_77908a79a1da8c08270d1ae8",
+      "分析角色改动的三种方案",
+      "Analyze a character change using the native three-option planner",
+      "Analyser trois options pour modifier le personnage",
+      "Drei Möglichkeiten zur Änderung der Figur analysieren",
+      "Analizza tre opzioni per modificare il personaggio",
+      "Analizar tres opciones para modificar el personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_f80bcef772cb1998dd6477bb",
+      "应用所选修订或拒绝角色改动候选",
+      "Apply selected safe patches or reject the native character-revision candidate",
+      "Appliquer les révisions sélectionnées ou rejeter la proposition de modification du personnage",
+      "Ausgewählte Überarbeitungen anwenden oder die vorgeschlagene Figurenänderung ablehnen",
+      "Applica le revisioni selezionate o rifiuta la proposta di modifica del personaggio",
+      "Aplicar las revisiones seleccionadas o rechazar la propuesta de modificación del personaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_3c5caf01ddfef5dc79cdf49d",
+      "运行原生角色关系抽取",
+      "Run native character-relationship extraction",
+      "Lancer l’extraction native des relations entre personnages",
+      "Die native Ermittlung von Figurenbeziehungen starten",
+      "Avvia l’estrazione nativa delle relazioni fra personaggi",
+      "Ejecutar la extracción nativa de relaciones entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_74cef41bd03959ac217e4704",
+      "确认、拒绝或续接角色关系候选的采纳",
+      "Adopt selected native relationships, resume an approved adoption or reject the candidate",
+      "Confirmer, refuser ou reprendre l’adoption de la proposition de relations entre personnages",
+      "Die Übernahme des Entwurfs zu Figurenbeziehungen bestätigen, ablehnen oder fortsetzen",
+      "Conferma, rifiuta o riprendi l’adozione della proposta di relazioni fra personaggi",
+      "Confirmar, rechazar o reanudar la adopción de la propuesta de relaciones entre personajes"
+    ],
+    [
+      "domain:project-source",
+      "/source_1a6647e2bfafe1553aadfa77",
+      "找回原节点运行结果",
+      "Recover the original native node run",
+      "Récupérer le résultat original de l’exécution du nœud",
+      "Das ursprüngliche Ergebnis der Knotenausführung wiederherstellen",
+      "Recupera il risultato originale dell’esecuzione del nodo",
+      "Recuperar el resultado original de la ejecución del nodo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ff09d81d851f45304570a1b4",
+      "从已确认的节点断点继续",
+      "Continue an approved native node checkpoint",
+      "Reprendre l’exécution du nœud au point de reprise confirmé",
+      "Die Knotenausführung am bestätigten Wiederaufnahmepunkt fortsetzen",
+      "Riprendi l’esecuzione del nodo dal punto di ripresa confermato",
+      "Reanudar la ejecución del nodo desde el punto de reanudación confirmado"
+    ],
+    [
+      "domain:project-source",
+      "/source_d655cdc7246d421f84ae5252",
+      "暂停或取消原生活动节点运行",
+      "Pause or cancel an active native node execution",
+      "Mettre en pause ou annuler l’exécution native du nœud en cours",
+      "Die laufende native Knotenausführung pausieren oder abbrechen",
+      "Metti in pausa o annulla l’esecuzione nativa del nodo in corso",
+      "Pausar o cancelar la ejecución nativa del nodo que está en curso"
+    ],
+    [
+      "domain:project-source",
+      "/source_79c9b6e866e892cbf1975bbd",
+      "确认在线跑团邀请或主持权交接",
+      "Request a native room invitation or two-party GM handover",
+      "Confirmer l’invitation à la partie de jeu de rôle en ligne ou le transfert du rôle de meneur",
+      "Die Einladung zur Online-Rollenspielrunde oder die Übergabe der Spielleitung bestätigen",
+      "Conferma l’invito alla sessione di gioco di ruolo online o il passaggio del ruolo di narratore",
+      "Confirmar la invitación a la partida de rol en línea o el traspaso de la dirección de juego"
+    ],
+    [
+      "domain:project-source",
+      "/source_01b7c753d35563b6ed55985d",
+      "本次读取的登记来源",
+      "Registered sources for this request",
+      "Sources enregistrées lues pour cette demande",
+      "Für diese Anfrage gelesene registrierte Quellen",
+      "Fonti registrate lette per questa richiesta",
+      "Fuentes registradas consultadas para esta solicitud"
+    ],
+    [
+      "domain:project-source",
+      "/source_f63b9d0535b468eb12ad199b",
+      "拒绝本批伏笔建议。",
+      "Reject this batch of suggestions.",
+      "Rejeter ce lot de suggestions de préparation narrative.",
+      "Diese Gruppe von Vorschlägen zur Vorausdeutung ablehnen.",
+      "Rifiuta questo gruppo di suggerimenti di anticipazione narrativa.",
+      "Rechazar este lote de sugerencias de anticipación narrativa."
+    ],
+    [
+      "domain:project-source",
+      "/source_b979593fca24c244df6de668",
+      "放弃已暂停的运行并保留其记录。",
+      "Abandon the paused run and retain its evidence.",
+      "Abandonner l’exécution suspendue et conserver ses éléments de preuve.",
+      "Den pausierten Lauf aufgeben und seine Nachweise aufbewahren.",
+      "Abbandona l’esecuzione in pausa e conserva le relative prove.",
+      "Abandonar la ejecución pausada y conservar sus evidencias."
+    ],
+    [
+      "domain:project-source",
+      "/source_302ca42cd97217b7d137017e",
+      "将以下所选候选正式写入作品伏笔。",
+      "Write the selected suggestions to the work’s foreshadowing records.",
+      "Inscrire les suggestions sélectionnées dans les notes de préparation narrative de l’œuvre.",
+      "Die ausgewählten Vorschläge in die Vorausdeutungen des Werks übernehmen.",
+      "Registra i suggerimenti selezionati tra le anticipazioni narrative dell’opera.",
+      "Registrar las sugerencias seleccionadas en las anticipaciones narrativas de la obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_0d7abdee3ff7f0c2649a9dbe",
+      "将选中的候选正式写入作品的修炼进度。",
+      "Write the selected events into the work’s cultivation progress.",
+      "Inscrire les événements sélectionnés dans la progression de cultivation de l’œuvre.",
+      "Die ausgewählten Ereignisse in den Kultivierungsfortschritt des Werks übernehmen.",
+      "Registra gli eventi selezionati nei progressi di coltivazione dell’opera.",
+      "Registrar los eventos seleccionados en el progreso de cultivo de la obra."
+    ],
+    [
+      "domain:project-source",
+      "/source_ac9cd780f5bad16ab9224290",
+      "拒绝原候选，保留运行凭据。",
+      "Reject this candidate and retain the run evidence.",
+      "Rejeter cette proposition et conserver les éléments de preuve de l’exécution.",
+      "Diesen Entwurf ablehnen und die Nachweise des Laufs aufbewahren.",
+      "Rifiuta questa proposta e conserva le prove dell’esecuzione.",
+      "Rechazar esta propuesta y conservar las evidencias de la ejecución."
+    ],
+    [
+      "domain:project-source",
+      "/source_4e8e0dccdd3bc812f3748a00",
+      "结束原运行，保留已保存的证据。",
+      "End the original run and retain its stored evidence.",
+      "Mettre fin à l’exécution d’origine et conserver les éléments de preuve enregistrés.",
+      "Den ursprünglichen Lauf beenden und die gespeicherten Nachweise aufbewahren.",
+      "Termina l’esecuzione originale e conserva le prove salvate.",
+      "Finalizar la ejecución original y conservar las evidencias guardadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_e692c853dec73bf051842fd8",
+      "删除以下事件，剩余进度会重新投影。",
+      "Remove the event and reproject the remaining progress.",
+      "Supprimer l’événement ci-dessous et recalculer la progression restante.",
+      "Das folgende Ereignis entfernen und den verbleibenden Fortschritt neu berechnen.",
+      "Rimuovi l’evento seguente e ricalcola i progressi rimanenti.",
+      "Eliminar el evento siguiente y recalcular el progreso restante."
+    ],
+    [
+      "domain:project-source",
+      "/source_900fc5353b5a76f235917d8a",
+      "保存伏笔修改",
+      "Save foreshadowing edits",
+      "Enregistrer les modifications de la préparation narrative",
+      "Änderungen der Vorausdeutung speichern",
+      "Salva le modifiche all’anticipazione narrativa",
+      "Guardar los cambios de la anticipación narrativa"
+    ],
+    [
+      "domain:project-source",
+      "/source_13bf50c457b3a3e6ae2fa6ba",
+      "删除伏笔及清理引用",
+      "Remove record and clean up references",
+      "Supprimer la préparation narrative et nettoyer les références",
+      "Vorausdeutung entfernen und Verweise bereinigen",
+      "Rimuovi l’anticipazione narrativa e ripulisci i riferimenti",
+      "Eliminar la anticipación narrativa y limpiar las referencias"
+    ],
+    [
+      "domain:project-source",
+      "/source_d7f5b2b5d13052ca985760f0",
+      "披露已保存的伏笔记录",
+      "Disclose the saved record",
+      "Communiquer la note enregistrée de préparation narrative",
+      "Die gespeicherte Vorausdeutung offenlegen",
+      "Condividi l’anticipazione narrativa salvata",
+      "Compartir la anticipación narrativa guardada"
+    ],
+    [
+      "domain:project-source",
+      "/source_118026f0d89543424d6072e6",
+      "拟保存内容",
+      "Proposed content",
+      "Contenu proposé",
+      "Vorgeschlagener Inhalt",
+      "Contenuto proposto",
+      "Contenido propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_48f5b60b3e09fccbb3233070",
+      "解除引用",
+      "Detach",
+      "Dissocier",
+      "Verknüpfung lösen",
+      "Scollega",
+      "Desvincular"
+    ],
+    [
+      "domain:project-source",
+      "/source_f094e7e07ede5fd5a8873320",
+      "已保存原文",
+      "Saved text",
+      "Texte enregistré",
+      "Gespeicherter Text",
+      "Testo salvato",
+      "Texto guardado"
+    ],
+    [
+      "domain:project-source",
+      "/source_ce4777781fc09fe80536bf62",
+      "拟保存内容",
+      "Proposed text",
+      "Texte proposé",
+      "Vorgeschlagener Text",
+      "Testo proposto",
+      "Texto propuesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_e2d2ffb6a2e3764726385a1e",
+      "打开版本页",
+      "Open versions page",
+      "Ouvrir la page des versions",
+      "Versionsseite öffnen",
+      "Apri la pagina delle versioni",
+      "Abrir la página de versiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_b19281b32590175f820b04a9",
+      "当前活动作品",
+      "Active work",
+      "Œuvre active",
+      "Aktives Werk",
+      "Opera attiva",
+      "Obra activa"
+    ],
+    [
+      "domain:project-source",
+      "/source_46303063597bb8431dd11d99",
+      "章节删除已保存。本次核对原回收副本，并完成目录同步。",
+      "The chapter deletion was saved. Review the original archive and finish syncing this directory.",
+      "La suppression des chapitres a été enregistrée. Vérifiez la copie d’archive d’origine et terminez la synchronisation du dossier.",
+      "Die Kapitellöschung wurde gespeichert. Prüfen Sie die ursprüngliche Archivkopie und schließen Sie die Ordnersynchronisierung ab.",
+      "L’eliminazione dei capitoli è stata salvata. Verifica la copia d’archivio originale e completa la sincronizzazione della cartella.",
+      "Se guardó la eliminación de los capítulos. Revisa la copia de archivo original y termina de sincronizar la carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_258adddb2c62873ecec027c5",
+      "确认后先保存下列章节的回收副本，再执行应用的章节删除与目录同步。",
+      "StoryForge saves trash copies of these chapters before applying its native chapter deletion and syncing the directory.",
+      "Après confirmation, StoryForge enregistre une copie de corbeille des chapitres ci-dessous, puis applique la suppression et synchronise le dossier.",
+      "Nach der Bestätigung sichert StoryForge Papierkorbkopien der folgenden Kapitel, löscht die Kapitel in der Anwendung und synchronisiert den Ordner.",
+      "Dopo la conferma, StoryForge salva nel cestino una copia dei capitoli elencati, poi li elimina nell’app e sincronizza la cartella.",
+      "Tras confirmar, StoryForge guarda una copia en la papelera de los capítulos indicados, ejecuta la eliminación en la aplicación y sincroniza la carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_1e4734543193ad6846726d8a",
+      "一并核对和同步的其他文件",
+      "Other files to verify and sync",
+      "Autres fichiers à vérifier et à synchroniser",
+      "Weitere zu prüfende und zu synchronisierende Dateien",
+      "Altri file da verificare e sincronizzare",
+      "Otros archivos que revisar y sincronizar"
+    ],
+    [
+      "domain:project-source",
+      "/source_8e5ed0140675d14fc49bbd59",
+      "本次涉及的文档数",
+      "Documents in this review",
+      "Documents concernés par cet examen",
+      "Dokumente in dieser Prüfung",
+      "Documenti inclusi nella verifica",
+      "Documentos incluidos en esta revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_a8f79b882d958c56279aae08",
+      "文件拟写入的字段",
+      "Fields proposed by the files",
+      "Champs que les fichiers proposent de modifier",
+      "Von den Dateien vorgeschlagene Felder",
+      "Campi che i file propongono di modificare",
+      "Campos que los archivos proponen modificar"
+    ],
+    [
+      "domain:project-source",
+      "/source_257f4442af73762d1fa15b23",
+      "当前目录",
+      "Current directory",
+      "Dossier actuel",
+      "Aktueller Ordner",
+      "Cartella attuale",
+      "Carpeta actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_986399d95354daa340565345",
+      "本次申请读取权限",
+      "Request read access",
+      "Demander l’accès en lecture",
+      "Lesezugriff anfordern",
+      "Richiedi l’accesso in lettura",
+      "Solicitar acceso de lectura"
+    ],
+    [
+      "domain:project-source",
+      "/source_f366725742454f3feda55801",
+      "本次申请读写权限",
+      "Request read and write access",
+      "Demander l’accès en lecture et en écriture",
+      "Lese- und Schreibzugriff anfordern",
+      "Richiedi l’accesso in lettura e scrittura",
+      "Solicitar acceso de lectura y escritura"
+    ],
+    [
+      "domain:project-source",
+      "/source_fbb6f11f33ddea2bafbd64c0",
+      "未获得此文件夹的访问权限。",
+      "Access to this folder was not granted.",
+      "L’accès à ce dossier n’a pas été accordé.",
+      "Der Zugriff auf diesen Ordner wurde nicht gewährt.",
+      "L’accesso a questa cartella non è stato concesso.",
+      "No se concedió acceso a esta carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_8a3b6ae3b2d0a35df66e1ed0",
+      "选择 MCP 工作区文件夹",
+      "Choose the MCP workspace folder",
+      "Choisir le dossier de l’espace de travail MCP",
+      "MCP-Arbeitsbereichsordner auswählen",
+      "Scegli la cartella dell’area di lavoro MCP",
+      "Elegir la carpeta del espacio de trabajo MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_d316362098154711648ddedb",
+      "当前浏览器可以通过工作区包管理备份。",
+      "This browser can manage backups through workspace packages.",
+      "Ce navigateur peut gérer les sauvegardes au moyen de paquets d’espace de travail.",
+      "Dieser Browser kann Sicherungen über Arbeitsbereichspakete verwalten.",
+      "Questo browser può gestire i backup tramite pacchetti dell’area di lavoro.",
+      "Este navegador puede gestionar copias de seguridad mediante paquetes de espacio de trabajo."
+    ],
+    [
+      "domain:project-source",
+      "/source_488aa01c67425a78258e43b4",
+      "选定目录",
+      "Selected directory",
+      "Dossier sélectionné",
+      "Ausgewählter Ordner",
+      "Cartella selezionata",
+      "Carpeta seleccionada"
+    ],
+    [
+      "domain:project-source",
+      "/source_aa3b0c2a7407abde2ffdf9f5",
+      "原工作区",
+      "Original workspace",
+      "Espace de travail d’origine",
+      "Ursprünglicher Arbeitsbereich",
+      "Area di lavoro originale",
+      "Espacio de trabajo original"
+    ],
+    [
+      "domain:project-source",
+      "/source_7936a732dd2426a6604fa566",
+      "浏览器项目已恢复。确认后完成原目录绑定。",
+      "The browser workspace was restored. Confirm to finish binding the original directory.",
+      "L’espace de travail du navigateur a été restauré. Confirmez pour terminer l’association au dossier d’origine.",
+      "Der Arbeitsbereich wurde im Browser wiederhergestellt. Bestätigen Sie die Zuordnung zum ursprünglichen Ordner.",
+      "L’area di lavoro è stata ripristinata nel browser. Conferma per completare il collegamento alla cartella originale.",
+      "Se restauró el espacio de trabajo del navegador. Confirma para terminar de vincular la carpeta original."
+    ],
+    [
+      "domain:project-source",
+      "/source_ed358e910d71a95ec21c4523",
+      "从上次核对的原目录继续恢复浏览器项目。",
+      "Continue restoring the browser workspace from the previously reviewed directory.",
+      "Poursuivre la restauration de l’espace de travail du navigateur à partir du dossier déjà vérifié.",
+      "Den Browser-Arbeitsbereich aus dem zuvor geprüften ursprünglichen Ordner weiter wiederherstellen.",
+      "Continua il ripristino dell’area di lavoro del browser dalla cartella originale già verificata.",
+      "Continuar la restauración del espacio de trabajo del navegador desde la carpeta original revisada anteriormente."
+    ],
+    [
+      "domain:project-source",
+      "/source_f84336211282e9b39bb2d808",
+      "此工作区已存在，可从原生作品库打开。",
+      "This workspace is already available in the native library.",
+      "Cet espace de travail existe déjà et peut être ouvert depuis la bibliothèque de StoryForge.",
+      "Dieser Arbeitsbereich ist bereits vorhanden und kann über die StoryForge-Bibliothek geöffnet werden.",
+      "Quest’area di lavoro esiste già e si può aprire dalla libreria di StoryForge.",
+      "Este espacio de trabajo ya existe y se puede abrir desde la biblioteca de StoryForge."
+    ],
+    [
+      "domain:project-source",
+      "/source_63bd1b7db249599c9929b78c",
+      "未获得此文件夹的读取权限。",
+      "Read access to this folder was not granted.",
+      "L’accès en lecture à ce dossier n’a pas été accordé.",
+      "Der Lesezugriff auf diesen Ordner wurde nicht gewährt.",
+      "L’accesso in lettura a questa cartella non è stato concesso.",
+      "No se concedió acceso de lectura a esta carpeta."
+    ],
+    [
+      "domain:project-source",
+      "/source_1924a04e9a0f027fac52e642",
+      "选择备份文件夹",
+      "Choose backup folder",
+      "Choisir le dossier des sauvegardes",
+      "Sicherungsordner auswählen",
+      "Scegli la cartella dei backup",
+      "Elegir la carpeta de las copias de seguridad"
+    ],
+    [
+      "domain:project-source",
+      "/source_7adfc25b2a4a9aa6c71056a2",
+      "这里只显示原审批中尚未导入且内容仍一致的备份。",
+      "Only the unchanged backups still pending in the original approval are shown.",
+      "Seules les sauvegardes inchangées dont l’importation reste en attente dans l’autorisation d’origine sont affichées.",
+      "Hier erscheinen nur unveränderte Sicherungen, deren Import in der ursprünglichen Freigabe noch aussteht.",
+      "Sono visibili solo i backup invariati ancora da importare secondo l’autorizzazione originale.",
+      "Solo se muestran las copias sin cambios que siguen pendientes de importación en la autorización original."
+    ],
+    [
+      "domain:project-source",
+      "/source_5bdb92a320adc4bc0cbf68d6",
+      "勾选要导入的备份。每份备份会创建一个独立工作区。",
+      "Select the backups to import. Each creates an independent workspace.",
+      "Sélectionnez les sauvegardes à importer. Chacune crée un espace de travail distinct.",
+      "Wählen Sie die zu importierenden Sicherungen. Jede Sicherung erstellt einen eigenen Arbeitsbereich.",
+      "Seleziona i backup da importare. Ognuno crea un’area di lavoro indipendente.",
+      "Selecciona las copias que quieras importar. Cada una crea un espacio de trabajo independiente."
+    ],
+    [
+      "domain:project-source",
+      "/source_e92c63173e698d5e33eebedc",
+      "跳过的文件",
+      "Skipped files",
+      "Fichiers ignorés",
+      "Übersprungene Dateien",
+      "File ignorati",
+      "Archivos omitidos"
+    ],
+    [
+      "domain:project-source",
+      "/source_8999adef747ce54b08fdb36d",
+      "备份详情",
+      "Backup details",
+      "Détails de la sauvegarde",
+      "Sicherungsdetails",
+      "Dettagli del backup",
+      "Detalles de la copia de seguridad"
+    ],
+    [
+      "domain:project-source",
+      "/source_d1d27d9e713bc73bb48d9619",
+      "此目录没有可导入的备份。",
+      "This folder has no eligible backups.",
+      "Ce dossier ne contient aucune sauvegarde admissible.",
+      "Dieser Ordner enthält keine importierbaren Sicherungen.",
+      "Questa cartella non contiene backup importabili.",
+      "Esta carpeta no contiene copias que se puedan importar."
+    ],
+    [
+      "domain:project-source",
+      "/source_2182e9bc93f4c652bd96db53",
+      "当前已保存的封面",
+      "Current saved cover",
+      "Couverture actuellement enregistrée",
+      "Aktuell gespeichertes Cover",
+      "Copertina attualmente salvata",
+      "Portada guardada actualmente"
+    ],
+    [
+      "domain:project-source",
+      "/source_78cf2f0fc4316fd25d083409",
+      "原作品正文及短篇历史会保留。应用将下载转换前备份，再进入长篇工作台。",
+      "The existing manuscript and short-fiction history stay with the Work. StoryForge downloads the pre-expansion backup before opening the longform workbench.",
+      "Le manuscrit et l’historique de la fiction courte restent associés à l’œuvre. StoryForge télécharge une sauvegarde avant de l’ouvrir dans l’atelier de fiction longue.",
+      "Das vorhandene Manuskript und der Verlauf der Kurzfiktion bleiben beim Werk. StoryForge lädt vor dem Wechsel zur Langform-Werkbank eine Sicherung herunter.",
+      "Il manoscritto e la cronologia della narrativa breve restano associati all’opera. StoryForge scarica una copia di sicurezza prima di aprire l’ambiente di scrittura lunga.",
+      "El manuscrito existente y el historial de ficción breve se conservan en la obra. StoryForge descarga una copia de seguridad antes de abrir el espacio de escritura de ficción larga."
+    ],
+    [
+      "domain:project-source",
+      "/source_8049e137c846634912e2a95c",
+      "这将删除整个工作区。",
+      "This deletes the entire workspace.",
+      "Cette opération supprime l’espace de travail entier.",
+      "Dadurch wird der gesamte Arbeitsbereich gelöscht.",
+      "Questa operazione elimina l’intera area di lavoro.",
+      "Esta operación elimina el espacio de trabajo completo."
+    ],
+    [
+      "domain:project-source",
+      "/source_3a3b98132dffb82390db5d2d",
+      "这将删除选定作品及其关联记录。",
+      "This deletes the selected work and its dependent records.",
+      "Cette opération supprime l’œuvre sélectionnée et les données qui en dépendent.",
+      "Dadurch werden das ausgewählte Werk und die zugehörigen Datensätze gelöscht.",
+      "Questa operazione elimina l’opera selezionata e i record che ne dipendono.",
+      "Esta operación elimina la obra seleccionada y sus registros dependientes."
+    ],
+    [
+      "domain:project-source",
+      "/source_d9df2f994eb3291714f088d3",
+      "以下改编及其冻结的来源版本将保留，实时原作链接将解除。",
+      "These adaptations retain their frozen source versions and lose the live links to the original work.",
+      "Les adaptations ci-dessous conservent leurs versions sources figées. Leurs liens directs vers l’œuvre d’origine sont supprimés.",
+      "Die folgenden Adaptionen behalten ihre eingefrorenen Quellversionen. Ihre Live-Verknüpfungen zum Originalwerk werden entfernt.",
+      "Gli adattamenti qui sotto conservano le versioni sorgente congelate. I collegamenti diretti all’opera originale vengono rimossi.",
+      "Las adaptaciones indicadas conservan sus versiones de origen fijadas. Se eliminan los enlaces activos con la obra original."
+    ],
+    [
+      "domain:project-source",
+      "/source_5b30c97a8a85a88b70972d58",
+      "创建并切换到",
+      "Create and switch to",
+      "Créer et ouvrir",
+      "Erstellen und wechseln zu",
+      "Crea e passa a",
+      "Crear y cambiar a"
+    ],
+    [
+      "domain:project-source",
+      "/source_69bbc493494b45bb0264ae20",
+      "切换到",
+      "Switch to",
+      "Basculer vers",
+      "Wechseln zu",
+      "Passa a",
+      "Cambiar a"
+    ],
+    [
+      "domain:project-source",
+      "/source_9c43407ae50183b691bcdc9b",
+      "已核对文件：{p0}",
+      "Verified files: {p0}",
+      "Fichiers vérifiés : {p0}",
+      "Geprüfte Dateien: {p0}",
+      "File verificati: {p0}",
+      "Archivos verificados: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_82506ba8d849e13ab6dce73b",
+      "v{p0} · 记录：{p1} · {p2} B",
+      "v{p0} · Records: {p1} · {p2} B",
+      "v{p0} · Enregistrements : {p1} · {p2} o",
+      "v{p0} · Datensätze: {p1} · {p2} B",
+      "v{p0} · Record: {p1} · {p2} B",
+      "v{p0} · Registros: {p1} · {p2} B"
+    ],
+    [
+      "domain:project-source",
+      "/source_bdd53170cc06298190e5402a",
+      "章节：{p0} · 长篇目标：{p1} 字",
+      "Chapters: {p0} · Longform target: {p1} words",
+      "Chapitres : {p0} · Objectif pour la fiction longue : {p1} mots",
+      "Kapitel: {p0} · Langform-Ziel: {p1} Wörter",
+      "Capitoli: {p0} · Obiettivo per la narrativa lunga: {p1} parole",
+      "Capítulos: {p0} · Objetivo de ficción larga: {p1} palabras"
+    ],
+    [
+      "domain:project-source",
+      "/source_e03304a8e3878c425ab3c412",
+      "作品：{p0} · 世界：{p1}",
+      "Works: {p0} · Worlds: {p1}",
+      "Œuvres : {p0} · Mondes : {p1}",
+      "Werke: {p0} · Welten: {p1}",
+      "Opere: {p0} · Mondi: {p1}",
+      "Obras: {p0} · Mundos: {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_2ac2731a5fb24ef76944f8c1",
+      "共 {modules} 个唯一 moduleKey，{templates} 条内置模板定义。",
+      "Unique moduleKey values: {modules}. Built-in template definitions: {templates}.",
+      "Valeurs moduleKey distinctes : {modules}. Définitions de modèles intégrés : {templates}.",
+      "Eindeutige moduleKey-Werte: {modules}. Integrierte Vorlagendefinitionen: {templates}.",
+      "Valori moduleKey univoci: {modules}. Definizioni dei modelli integrati: {templates}.",
+      "Valores únicos de moduleKey: {modules}. Definiciones de plantillas integradas: {templates}."
+    ],
+    [
+      "domain:project-source",
+      "/source_459f3a4c6258a0ceb22251a9",
+      "共 {count} 个上下文源。assembleContext({{ sourceKeys }}) 按 key 装配。",
+      "Context sources: {count}. assembleContext({{ sourceKeys }}) assembles them by key.",
+      "Sources de contexte : {count}. assembleContext({{ sourceKeys }}) les assemble par clé.",
+      "Kontextquellen: {count}. assembleContext({{ sourceKeys }}) stellt sie anhand ihrer Schlüssel zusammen.",
+      "Fonti di contesto: {count}. assembleContext({{ sourceKeys }}) le assembla in base alla chiave.",
+      "Fuentes de contexto: {count}. assembleContext({{ sourceKeys }}) las ensambla por clave."
+    ],
+    [
+      "domain:project-source",
+      "/source_81749c5e82769ff0f9f1f9e4",
+      "共 {categories} 个 category。\n未分类调用: {uncategorized} 个。动态 category 调用: {dynamic} 个。",
+      "Category values: {categories}.\nUncategorized calls: {uncategorized}. Calls with a dynamic category: {dynamic}.",
+      "Valeurs de category : {categories}.\nAppels non classés : {uncategorized}. Appels avec une catégorie dynamique : {dynamic}.",
+      "category-Werte: {categories}.\nNicht kategorisierte Aufrufe: {uncategorized}. Aufrufe mit dynamischer Kategorie: {dynamic}.",
+      "Valori di category: {categories}.\nChiamate senza categoria: {uncategorized}. Chiamate con categoria dinamica: {dynamic}.",
+      "Valores de category: {categories}.\nLlamadas sin categoría: {uncategorized}. Llamadas con categoría dinámica: {dynamic}."
+    ],
+    [
+      "domain:project-source",
+      "/source_523ae2d6bdec5df72f84f5bf",
+      "共 {count} 个操作级绑定。运行时按 entryId 校验 category 和 Skill；采纳权限不由文字说明决定。显式 outputModality=audio/image 分别使用冻结音频执行器或临时图片预览执行器，文本入口不补默认字段。",
+      "Operation-level bindings: {count}. At runtime, each entryId is checked against its category and Skill. Adoption permissions are enforced by the contract. Explicit outputModality=audio/image selects the frozen audio executor or the temporary image-preview executor, respectively. Text entry points leave the default field unset.",
+      "Liaisons au niveau des opérations : {count}. À l’exécution, chaque entryId est vérifié par rapport à sa category et à son Skill. Le contrat détermine les droits d’adoption. La valeur explicite outputModality=audio/image sélectionne respectivement l’exécuteur audio figé ou l’exécuteur d’aperçu temporaire d’image. Les points d’entrée texte laissent le champ sans valeur par défaut.",
+      "Bindungen auf Vorgangsebene: {count}. Zur Laufzeit werden category und Skill anhand der entryId geprüft. Der Vertrag bestimmt die Berechtigungen für die Übernahme. Das explizite outputModality=audio/image wählt den eingefrorenen Audio-Executor beziehungsweise den temporären Executor für die Bildvorschau. Texteinstiege lassen das Feld ohne Standardwert.",
+      "Associazioni a livello di operazione: {count}. In esecuzione, category e Skill vengono verificati in base a entryId. Il contratto stabilisce le autorizzazioni di adozione. Il valore esplicito outputModality=audio/image seleziona, rispettivamente, l’esecutore audio congelato o l’esecutore temporaneo di anteprima delle immagini. I punti di ingresso testuali lasciano il campo privo di un valore predefinito.",
+      "Vinculaciones a nivel de operación: {count}. En tiempo de ejecución, se comprueban category y Skill a partir de entryId. El contrato determina los permisos de adopción. El valor explícito outputModality=audio/image selecciona, respectivamente, el ejecutor de audio congelado o el ejecutor temporal de vista previa de imágenes. Los puntos de entrada de texto dejan el campo sin valor predeterminado."
+    ],
+    [
+      "domain:project-source",
+      "/source_af404e9fdf9d11e8de99a047",
+      "生成时间基准:commit `{revision}`",
+      "Generated from commit `{revision}`",
+      "Généré à partir du commit `{revision}`",
+      "Erstellt aus Commit `{revision}`",
+      "Generato dal commit `{revision}`",
+      "Generado a partir del commit `{revision}`"
+    ],
+    [
+      "domain:project-source",
+      "/source_ae51b03e0c6e1443fd5aaf51",
+      "> L4 工程操作说明。正式客户端的版本、附件和更新说明以 [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases) 为准。",
+      "> L4 engineering guide. [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases) lists the official client versions, downloads, and release notes.",
+      "> Guide technique L4. Consultez les versions officielles du client, les téléchargements et les notes de version dans [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases).",
+      "> Technischer Leitfaden der Stufe L4. Offizielle Clientversionen, Downloads und Versionshinweise finden Sie unter [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases).",
+      "> Guida tecnica L4. Le versioni ufficiali del client, i download e le note di rilascio sono disponibili in [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases).",
+      "> Guía técnica L4. Consulta las versiones oficiales del cliente, las descargas y sus notas de publicación en [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases)."
+    ],
+    [
+      "domain:project-source",
+      "/source_ee9f4c470b71e4f5a7ad35fb",
+      "将原文追加到当前长篇",
+      "Append a source manuscript to the authorized long novel",
+      "Ajouter le texte original à la suite du roman en cours",
+      "Den Originaltext an den aktuellen Langroman anhängen",
+      "Aggiungi il testo originale in coda al romanzo in corso",
+      "Añadir el texto original al final de la novela actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_c2a06b465f40e0dd618da5d5",
+      "准备文档导入并保存原件",
+      "Prepare a native document import with its original file",
+      "Préparer l’importation du document et enregistrer le fichier original",
+      "Den Dokumentimport vorbereiten und die Originaldatei speichern",
+      "Prepara l’importazione del documento e salva il file originale",
+      "Preparar la importación del documento y guardar el archivo original"
+    ],
+    [
+      "domain:project-source",
+      "/source_07b73e902b0a43d71dc0eeb8",
+      "用模型解析下一原文分块",
+      "Parse the next frozen document chunk",
+      "Analyser le segment suivant du texte original avec le modèle",
+      "Den nächsten Abschnitt des Originaltexts mit dem Modell analysieren",
+      "Analizza con il modello il prossimo segmento del testo originale",
+      "Analizar con el modelo el siguiente fragmento del texto original"
+    ],
+    [
+      "domain:project-source",
+      "/source_fcdfb998dffcff00f10fc62e",
+      "向连接的客户端披露文档候选",
+      "Read a specific document import candidate",
+      "Communiquer la proposition issue du document au client connecté",
+      "Den Dokumententwurf dem verbundenen Client offenlegen",
+      "Condividi la proposta tratta dal documento con il client connesso",
+      "Compartir la propuesta extraída del documento con el cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_cfb25bf0e5f3937901661e9a",
+      "向连接的客户端披露原始文档解析答复",
+      "Export the original model response for a native document chunk",
+      "Communiquer la réponse originale de l’analyse du document au client connecté",
+      "Die ursprüngliche Antwort der Dokumentanalyse dem verbundenen Client offenlegen",
+      "Condividi la risposta originale dell’analisi del documento con il client connesso",
+      "Compartir la respuesta original del análisis del documento con el cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_48e8e2a9830cadc4415c604f",
+      "采纳选定的文档解析候选",
+      "Adopt a specific document import candidate",
+      "Adopter la proposition d’analyse du document sélectionnée",
+      "Den ausgewählten Entwurf aus der Dokumentanalyse übernehmen",
+      "Adotta la proposta selezionata dall’analisi del documento",
+      "Adoptar la propuesta seleccionada del análisis del documento"
+    ],
+    [
+      "domain:project-source",
+      "/source_9e84c034f120369159559bb2",
+      "开始已确认导入参考的原生拆书",
+      "Start native bookshelf analysis from the confirmed document import",
+      "Lancer l’analyse intégrée du livre pour la référence importée confirmée",
+      "Die integrierte Buchanalyse für die bestätigte importierte Referenz starten",
+      "Avvia l’analisi integrata del libro per il riferimento importato e confermato",
+      "Iniciar el análisis integrado del libro para la referencia importada y confirmada"
+    ],
+    [
+      "domain:project-source",
+      "/source_7c89743eea148f9de20cf8af",
+      "将已确认的导入参考复用到项目设定库",
+      "Reuse a confirmed reference import in the project setting library",
+      "Réutiliser la référence importée et confirmée dans la bibliothèque d’univers du projet",
+      "Die bestätigte importierte Referenz in der Weltbibliothek des Projekts wiederverwenden",
+      "Riutilizza il riferimento importato e confermato nella raccolta di ambientazioni del progetto",
+      "Reutilizar la referencia importada y confirmada en la biblioteca de ambientación del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_187e74078c7f371c1243312f",
+      "将已确认的设定导入复用为项目参考",
+      "Reuse a confirmed project import as a bookshelf reference",
+      "Réutiliser l’importation d’univers confirmée comme référence du projet",
+      "Den bestätigten Weltimport als Projektreferenz wiederverwenden",
+      "Riutilizza l’ambientazione importata e confermata come riferimento del progetto",
+      "Reutilizar la ambientación importada y confirmada como referencia del proyecto"
+    ],
+    [
+      "domain:project-source",
+      "/source_810c32e565641d76c2b16c97",
+      "取消所选文档导入并保留原件",
+      "Cancel a document import and retain its evidence",
+      "Annuler l’importation du document sélectionné et conserver le fichier original",
+      "Den ausgewählten Dokumentimport abbrechen und die Originaldatei behalten",
+      "Annulla l’importazione selezionata e conserva il file originale",
+      "Cancelar la importación seleccionada y conservar el archivo original"
+    ],
+    [
+      "domain:project-source",
+      "/source_bbe8bbe5ad9da5d6b9443268",
+      "清理所选文档导入会话及本机原件",
+      "Clear a native document import session and original file",
+      "Supprimer la session d’importation sélectionnée et son fichier original local",
+      "Die ausgewählte Dokumentimportsitzung und ihre lokale Originaldatei löschen",
+      "Elimina la sessione di importazione selezionata e il file originale locale",
+      "Eliminar la sesión de importación seleccionada y su archivo original local"
+    ],
+    [
+      "domain:project-source",
+      "/source_896a804f618d3b1df097af56",
+      "读取导入报告中等待审查的词条",
+      "Read the native document report’s setting entries awaiting review",
+      "Lire les entrées en attente de vérification dans le rapport d’importation",
+      "Die noch zu prüfenden Einträge im Importbericht lesen",
+      "Leggi le voci in attesa di revisione nel rapporto di importazione",
+      "Leer las entradas pendientes de revisión en el informe de importación"
+    ],
+    [
+      "domain:project-source",
+      "/source_d181dfe892cd532754088372",
+      "将选定的文档词条候选采纳到项目",
+      "Adopt selected setting entries from the native document report",
+      "Adopter dans le projet les entrées proposées du document qui ont été sélectionnées",
+      "Die ausgewählten Eintragsentwürfe aus dem Dokument ins Projekt übernehmen",
+      "Adotta nel progetto le voci candidate selezionate dal documento",
+      "Adoptar en el proyecto las entradas candidatas seleccionadas del documento"
+    ],
+    [
+      "domain:project-source",
+      "/source_4c6f0be95b7b3c3cb391e2da",
+      "向连接的客户端导出原生导入报告",
+      "Export the completed native document import report",
+      "Exporter le rapport d’importation intégré vers le client connecté",
+      "Den integrierten Importbericht an den verbundenen Client exportieren",
+      "Esporta il rapporto di importazione integrato al client connesso",
+      "Exportar el informe de importación integrado al cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_90e35586ea94f3311e285458",
+      "向连接的客户端导出原件",
+      "Export the archived original document",
+      "Exporter le fichier original vers le client connecté",
+      "Die Originaldatei an den verbundenen Client exportieren",
+      "Esporta il file originale al client connesso",
+      "Exportar el archivo original al cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_1e7bd8529cdb3bf90ac0e73e",
+      "恢复导入会话的原件",
+      "Restore the source of an existing document import",
+      "Restaurer le fichier original de la session d’importation",
+      "Die Originaldatei der Importsitzung wiederherstellen",
+      "Ripristina il file originale della sessione di importazione",
+      "Restaurar el archivo original de la sesión de importación"
+    ],
+    [
+      "domain:project-source",
+      "/source_d8d0c6129c5d4f2a054c4dc2",
+      "从 GitHub 云备份恢复为新工作区",
+      "Restore an exact GitHub cloud backup as a new workspace",
+      "Restaurer une sauvegarde GitHub dans un nouvel espace de travail",
+      "Eine GitHub-Cloudsicherung in einem neuen Arbeitsbereich wiederherstellen",
+      "Ripristina un backup cloud di GitHub in una nuova area di lavoro",
+      "Restaurar una copia de seguridad en la nube de GitHub en un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_8c66cdee3cb11c7945370b83",
+      "上传完整工作区备份到 GitHub Gist",
+      "Upload the approved full workspace backup to a private GitHub Gist",
+      "Envoyer la sauvegarde complète de l’espace de travail vers GitHub Gist",
+      "Die vollständige Arbeitsbereichssicherung auf GitHub Gist hochladen",
+      "Carica il backup completo dell’area di lavoro su GitHub Gist",
+      "Subir la copia de seguridad completa del espacio de trabajo a GitHub Gist"
+    ],
+    [
+      "domain:project-source",
+      "/source_89c2e75245c1d73ab334dfff",
+      "结束等待本次云备份结果",
+      "End local waiting for an unverified GitHub backup upload",
+      "Cesser d’attendre le résultat de cette sauvegarde en ligne",
+      "Nicht länger auf das Ergebnis dieser Cloudsicherung warten",
+      "Interrompi l’attesa del risultato di questo backup cloud",
+      "Dejar de esperar el resultado de esta copia de seguridad en la nube"
+    ],
+    [
+      "domain:project-source",
+      "/source_20f16b24a0342d4e24f10bb9",
+      "从 GitHub 账户恢复备份为新工作区",
+      "Recover a GitHub account backup as a new workspace",
+      "Restaurer une sauvegarde du compte GitHub dans un nouvel espace de travail",
+      "Eine Sicherung aus dem GitHub-Konto in einem neuen Arbeitsbereich wiederherstellen",
+      "Ripristina un backup dall’account GitHub in una nuova area di lavoro",
+      "Restaurar una copia de seguridad de la cuenta de GitHub en un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_70cbd4abb6b9ca5f07a99ac8",
+      "更改本机 GitHub 云备份设置",
+      "Change the native GitHub cloud backup connection or auto backup preference",
+      "Modifier les réglages de sauvegarde GitHub de cet appareil",
+      "Die Einstellungen für GitHub-Cloudsicherungen dieses Geräts ändern",
+      "Modifica le impostazioni del backup cloud di GitHub su questo dispositivo",
+      "Cambiar la configuración de copias de seguridad en la nube de GitHub de este dispositivo"
+    ],
+    [
+      "domain:project-source",
+      "/source_68488359c2440bc221a90379",
+      "在版本历史创建手动快照",
+      "Create a native manual backup snapshot",
+      "Créer un instantané manuel dans l’historique des versions",
+      "Einen manuellen Schnappschuss im Versionsverlauf erstellen",
+      "Crea un’istantanea manuale nella cronologia delle versioni",
+      "Crear una instantánea manual en el historial de versiones"
+    ],
+    [
+      "domain:project-source",
+      "/source_b151c546f0cf37d60c4bc791",
+      "重试当前工作区的自动快照",
+      "Retry the original automatic snapshot",
+      "Réessayer l’instantané automatique de l’espace de travail actuel",
+      "Den automatischen Schnappschuss des aktuellen Arbeitsbereichs erneut versuchen",
+      "Riprova a creare l’istantanea automatica dell’area di lavoro corrente",
+      "Reintentar la instantánea automática del espacio de trabajo actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_6002ddd034c1e2275fc73339",
+      "将指定快照恢复为新工作区",
+      "Restore a verified snapshot as a separate workspace",
+      "Restaurer l’instantané indiqué dans un nouvel espace de travail",
+      "Den angegebenen Schnappschuss in einem neuen Arbeitsbereich wiederherstellen",
+      "Ripristina l’istantanea indicata in una nuova area di lavoro",
+      "Restaurar la instantánea indicada en un espacio de trabajo nuevo"
+    ],
+    [
+      "domain:project-source",
+      "/source_ae5f74234ffcd6139519d586",
+      "向连接的客户端披露快照原件",
+      "Export the exact saved snapshot as native JSON",
+      "Communiquer l’instantané original au client connecté",
+      "Den ursprünglichen Schnappschuss dem verbundenen Client offenlegen",
+      "Condividi l’istantanea originale con il client connesso",
+      "Compartir la instantánea original con el cliente conectado"
+    ],
+    [
+      "domain:project-source",
+      "/source_5a90e38512ae8e6fb3fa3a6e",
+      "永久删除指定备份快照",
+      "Delete the specifically approved backup snapshot",
+      "Supprimer définitivement l’instantané de sauvegarde indiqué",
+      "Den angegebenen Sicherungsschnappschuss endgültig löschen",
+      "Elimina definitivamente l’istantanea di backup indicata",
+      "Eliminar definitivamente la instantánea de copia de seguridad indicada"
     ]
   ]
 }

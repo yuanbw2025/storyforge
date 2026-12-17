@@ -19,7 +19,7 @@ export function EditorSection({
       <p>{approval.comparisonClipboard.label}</p>
       <p>{approval.comparisonClipboard.side === 'original'
         ? (zh ? '复制完整原文' : 'Copy the entire original')
-        : (zh ? '复制完整候选正文' : 'Copy the entire candidate')} · {approval.comparisonClipboard.bytes.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+        : (zh ? '复制完整候选正文' : 'Copy the entire candidate')} · {approval.comparisonClipboard.bytes.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
     </div>}
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode][zh ? 'zh' : 'en']}</p>
@@ -259,7 +259,7 @@ export function EditorSection({
     {approval.cloudBackupRestore && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{zh ? '将使用以下 GitHub 备份创建独立工作区。' : 'StoryForge will restore this GitHub backup into a separate workspace.'}</p>
       <p>{approval.cloudBackupRestore.projectName ?? approval.cloudBackupRestore.filename} · GitHub @{approval.cloudBackupRestore.account}</p>
-      <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString()} {zh ? '字节' : 'bytes'}</p>
+      <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <p className="break-all">{zh ? <SfProjectMessage id="/source_71fa2ce89be16bee46b03e88" /> : 'Revision'} <code>{approval.cloudBackupRestore.revision}</code></p>
       <p className="break-all">SHA-256 <code>{approval.cloudBackupRestore.sourceSha256}</code></p>
       {approval.cloudBackupRestore.warnings.map(warning => <p key={warning} className="text-warning">{warning}</p>)}

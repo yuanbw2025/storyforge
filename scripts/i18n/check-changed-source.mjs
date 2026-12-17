@@ -23,7 +23,7 @@ const sha = value => createHash('sha256').update(value).digest('hex')
  * @param {string} file */
 export function isBundledGameFile(file) {
   return /^(?:src\/(?:content|lib)\/(?:aphelion|mist-harbor|salt-ridge|tidemark|tidemark-echo|builtin-adventure)|public\/(?:games|demo-assets\/mist-harbor))\//.test(file)
-    || /^src\/pages\/(?:Aphelion|MistHarbor|SaltRidge|Tidemark|TidemarkEcho)Page\.tsx$/.test(file)
+    || /^src\/pages\/(?:Aphelion|MistHarbor|Tidemark|TidemarkEcho)Page\.tsx$/.test(file)
     || /^src\/lib\/world-engine\/(?:aphelion|mist-harbor|salt-ridge|tidemark|tidemark-echo)-preset\.ts$/.test(file)
     || /^src\/(?:components\/text-game|pages)\/(?:BuiltinGameShelf\.tsx|builtin-game-[\w-]+\.svg|(?:builtin-games|aphelion|mist-harbor|salt-ridge|tidemark|tidemark-echo)\.css)$/.test(file)
 }

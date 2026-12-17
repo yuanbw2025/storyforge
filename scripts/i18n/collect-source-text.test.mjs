@@ -154,7 +154,7 @@ jobs:
 
 test('full and incremental scans exclude bundled games and keep shared tools in scope', () => {
   const paths = ['src/pages/MistHarborPage.tsx', 'src/pages/TidemarkEchoPage.tsx',
-    'src/content/salt-ridge/showcase-package.ts', 'src/lib/tidemark/definition.ts',
+    'src/content/salt-ridge/showcase-package.ts', 'src/content/salt-ridge/showcase-intro.ts', 'src/lib/tidemark/definition.ts',
     'src/lib/aphelion/story/epilogue.txt', 'src/lib/world-engine/mist-harbor-preset.ts',
     'src/components/text-game/BuiltinGameShelf.tsx', 'public/games/catalog.json',
     'public/games/fog-harbor/cover.png']
@@ -171,7 +171,7 @@ test('full and incremental scans exclude bundled games and keep shared tools in 
     assert.equal(item.mediaReview, undefined)
   }
   for (const file of ['src/components/text-game/Editor.tsx', 'src/lib/adventure/runtime.ts',
-    'src/lib/ai/workflow-seeds.ts', 'src/adventure-web-player.tsx']) {
+    'src/lib/ai/workflow-seeds.ts', 'src/adventure-web-player.tsx', 'src/pages/SaltRidgePage.tsx']) {
     assert.equal(sourceDisposition(file, 'text-scanned'), 'project-source', file)
     assert.equal(sourceArea(file), 'product-source', file)
   }
@@ -791,7 +791,7 @@ test('generated registry tables retain wire identities and collect complete capt
   assert.ok(scan(source,'other.md').rows.some(row=>row[2]?.includes('source.alpha')))
   assert.ok(scan(source.replace('project |','未知作用域 |')).rows.some(row=>row[2]?.includes('source.alpha')))
   const revision = '生成时间基准:commit `2e28446b4`'
-  assert.equal(scan(revision).rows.length, 0)
+  assert.ok(scan(revision).rows.some(row => row[2] === revision))
   assert.ok(scan(revision, 'other.md').rows.length)
   assert.ok(scan(revision + ' 正文').rows.length)
 })

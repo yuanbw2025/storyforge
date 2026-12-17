@@ -148,7 +148,7 @@ export function DeviceSection({
         : 'The project backup preserves exportable records. This action deletes the selected analysis chunks and their local source copies.'}</p>}
     {approval.referenceAnalysis && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.referenceAnalysis.title} · v{approval.referenceAnalysis.version} · {approval.referenceAnalysis.depth === 'deep'
-        ? (zh ? <SfProjectMessage2 id="/source_d94c1ab9bb5845d0906fa358" /> : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} {zh ? '块' : 'chunks'}</p>
+        ? (zh ? <SfProjectMessage2 id="/source_d94c1ab9bb5845d0906fa358" /> : 'Deep') : (<SfProjectMessage id="/source_ee59c2bb4b341e728added36" />)} · {approval.referenceAnalysis.completedChunks}/{approval.referenceAnalysis.expectedChunks} <SfProjectMessage2 id="/source_6e436861f8ebc92a9e69f8e0" /></p>
       <p>{approval.referenceAnalysis.action === 'resume'
         ? (zh ? '应用将用所列模型分析原文未完成的范围，可能消耗服务额度。结果在书架等待作者激活。'
           : 'The listed model will analyze unread source ranges and may consume quota. The result awaits activation in the bookshelf.')

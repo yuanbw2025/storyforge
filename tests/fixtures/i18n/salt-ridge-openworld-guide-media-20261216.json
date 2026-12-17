@@ -1,0 +1,324 @@
+{
+  "schema": "storyforge.i18n.browser-media-capture.v1",
+  "sourceCommit": "d7127cc0b8e327633f2aa39b0024f9d123fbba42",
+  "sourceDocument": {
+    "path": "website-docs/guides/open-world-first-game.md",
+    "sha256": "55608c6d444a1a31dd0b9671e06fbab8eca26d1298df0b25cab12bd8dd3c4e2e"
+  },
+  "originalAssets": [
+    {
+      "path": "website-docs/public/images/tutorials/interactive/openworld-showcase-start.webp",
+      "sha256": "58ceb2a94c57063b3d02ca8f70a98b3e2f562c830fee6c085e9b6ef49618f3fb"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/openworld-player-scene.webp",
+      "sha256": "e209d8f2d2cba7f5b945ce8086807c92c05912ab12a21004318924883c89e5bb"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/openworld-player-map.webp",
+      "sha256": "b94b4ef767bbe8aa2151da53aae155eae5a5f546e5dd5558f9a1c9f0d8b995b4"
+    },
+    {
+      "path": "website-docs/public/images/tutorials/interactive/openworld-player-saves.webp",
+      "sha256": "6a95266b9a9d17103b9a94fe0e518314b813f0668fa1c5299711796f0c8c8d63"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/pages/SaltRidgePage.tsx",
+      "sha256": "f142458998babf2b6256b133840babb809ca632ec3e9826d146923ed21f4f1b3"
+    },
+    {
+      "path": "src/content/salt-ridge/showcase-intro.ts",
+      "sha256": "c0f7884c1ea2471125835785a07a5fdba46c136b2d46310fffb478fca49e4b91"
+    },
+    {
+      "path": "src/lib/salt-ridge/production.ts",
+      "sha256": "e507ff1b1437ec8c1232aeb73cf0d21cafaed497be406bf3ed9519849d72e7b0"
+    },
+    {
+      "path": "src/lib/salt-ridge/install-admission.ts",
+      "sha256": "7626b017065398bf51438d026a777377de788189731d2ec42b790f3f84711138"
+    },
+    {
+      "path": "src/lib/open-world/player-saves.ts",
+      "sha256": "b695fee3316696a7350a7f0a327bac9594468a5e57685fa1a6a36909e7d1670b"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldSaveSettingsPanel.tsx",
+      "sha256": "7a08da5bc71d88eb63cc6fbb6ffea689ea227be7d1d750105ab23fbfb319cdd7"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldVNextPlayer.tsx",
+      "sha256": "bfb7f294fb517d21fbad788726a01f5a7666a8d441063f81da824352859b191a"
+    },
+    {
+      "path": "src/i18n/project-copy/catalog.json",
+      "sha256": "a0676d5fcf381618bb848bd4226f7671a3cbc31b9d5756269d8af585246e7534"
+    },
+    {
+      "path": "src/i18n/project-copy-player/catalog.json",
+      "sha256": "79679db001e4a1f3202373cb0156e09f4fb27f605a88d691c41c65c82abb54fc"
+    }
+  ],
+  "steps": [
+    "Open the real public Salt Ridge presentation in a new isolated browser context per locale.",
+    "Install the frozen showpiece and verify the native player and pinned Product Release v1.",
+    "Open the native map and verify its SVG and usable viewport.",
+    "Make one actual manual save and verify its name, selected-language status, and release identity in browser storage."
+  ],
+  "capture": [
+    {
+      "id": "openworld-showcase-start",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "6ddf588d2fe971f29982e6f3505bc7a945b9b108c2361f1eb16b174c8bf8a906",
+      "modelRequests": 0,
+      "installLabel": "安装并开始",
+      "title": "盐脊：断流之夜"
+    },
+    {
+      "id": "openworld-player-scene",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "b8648697cb2a79bf7b765fa4e892892b134d911f8e638f8f75a311b1ffa8eff8",
+      "modelRequests": 0,
+      "sourceLabel": "TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v1 · 已固定 · 包 e8e9ec77faef",
+      "view": "scene"
+    },
+    {
+      "id": "openworld-player-map",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "d2c790e9e54796394b7956ed5cfd699554ac0334ec2e69f9cae93cc74f178a6b",
+      "modelRequests": 0,
+      "mapLabel": "地图",
+      "mapWidth": 640,
+      "mapHeight": 475
+    },
+    {
+      "id": "openworld-player-saves",
+      "locale": "zh-CN",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "9f501e106b1efebcc6536acbeed8cce54d3358588bf8125f660b68c15049530c",
+      "modelRequests": 0,
+      "manualTitle": "教程演示：出发前",
+      "releaseHash": "187f51871038b4f54022e9e29513cc257cd5dd7928e9307c8637c2210ecf6412",
+      "manualSaves": 1
+    },
+    {
+      "id": "openworld-showcase-start",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "ec8b1c6b13cfceca7928f3a780b478095b824084ea5ed8a1b88cc81ae058ea48",
+      "modelRequests": 0,
+      "installLabel": "Install and start",
+      "title": "盐脊：断流之夜"
+    },
+    {
+      "id": "openworld-player-scene",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "ca2574d05e15380627d6f8a17c9881364fb4f52beeed7880fab48ffd53dbe015",
+      "modelRequests": 0,
+      "sourceLabel": "TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v1 · Pinned · Package d3004c32a2a2",
+      "view": "scene"
+    },
+    {
+      "id": "openworld-player-map",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "00a8203c93576e417360b1c98afdc9cbd5dbacf5c0107c5f7dd040f833c1a1dd",
+      "modelRequests": 0,
+      "mapLabel": "Map",
+      "mapWidth": 640,
+      "mapHeight": 475
+    },
+    {
+      "id": "openworld-player-saves",
+      "locale": "en",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "21f86fab08b10749e23db044b5e5b142dd3f4cadac8699ccc7f158c759ba415e",
+      "modelRequests": 0,
+      "manualTitle": "Guide demo — before departure",
+      "releaseHash": "24baeba601d173e3d20b9943bd10a4ab2f9a8a9ceae49988bcd2d6ad25129c36",
+      "manualSaves": 1
+    },
+    {
+      "id": "openworld-showcase-start",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "a803eec047feb9ad0d8ec131975435ed3f8640f40385225006c2de7b4955ae92",
+      "modelRequests": 0,
+      "installLabel": "Installer et commencer",
+      "title": "盐脊：断流之夜"
+    },
+    {
+      "id": "openworld-player-scene",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f99e39525a7cd4ac78396b62b1d0879e71bd890c07d8208a09c74c921fbaa2ba",
+      "modelRequests": 0,
+      "sourceLabel": "TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v1 · Épinglé · Paquet 1004f5912b55",
+      "view": "scene"
+    },
+    {
+      "id": "openworld-player-map",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "7e03cc1403cd2f49c79e143e0764606f3715faafe0743bc66c9d888b7ffa4b3d",
+      "modelRequests": 0,
+      "mapLabel": "Carte",
+      "mapWidth": 640,
+      "mapHeight": 475
+    },
+    {
+      "id": "openworld-player-saves",
+      "locale": "fr",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "b21e85da154a0692262cce193535970228db891a05ee1e87c22fd56d84fbc118",
+      "modelRequests": 0,
+      "manualTitle": "Démo du guide — avant le départ",
+      "releaseHash": "f41cf66922b68c8425758b94ce54db8d2520b3655eac982cfbdc11e2784585af",
+      "manualSaves": 1
+    },
+    {
+      "id": "openworld-showcase-start",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "6e63287726dcf41411c817c79b326f2e79e4281c653fe613a21e65f06375308e",
+      "modelRequests": 0,
+      "installLabel": "Installieren und starten",
+      "title": "盐脊：断流之夜"
+    },
+    {
+      "id": "openworld-player-scene",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f6f98cdb1ab964806e264fa7d42ea9cd46488c5871db05d75348f9f03565a0b6",
+      "modelRequests": 0,
+      "sourceLabel": "TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v1 · Fixiert · Paket 83882c97f7c9",
+      "view": "scene"
+    },
+    {
+      "id": "openworld-player-map",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "5935e4539aea5022d85a22ac9925591075399085c90ce915e75081bd816a234c",
+      "modelRequests": 0,
+      "mapLabel": "Karte",
+      "mapWidth": 640,
+      "mapHeight": 475
+    },
+    {
+      "id": "openworld-player-saves",
+      "locale": "de",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "8fd4a7dc3f9380a3e14a4c8da7840a1d8ded8fca1dc9703afa3df655f7415d5b",
+      "modelRequests": 0,
+      "manualTitle": "Anleitungsdemo – vor dem Aufbruch",
+      "releaseHash": "2b29b7963b8070d7fea203adcac5745c0d0f1850af0da04f72cf2003573b3c32",
+      "manualSaves": 1
+    },
+    {
+      "id": "openworld-showcase-start",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "29e607094370d1c5a71429530bfbb46021dddf8e0f904c4614fd7ce51da57018",
+      "modelRequests": 0,
+      "installLabel": "Installa e inizia",
+      "title": "盐脊：断流之夜"
+    },
+    {
+      "id": "openworld-player-scene",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "546f6765865b5b3f2013f08b848bcf88e993cbd45de75856fe04c87fba9d446b",
+      "modelRequests": 0,
+      "sourceLabel": "TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v1 · Fissato · Pacchetto 2d6081c727fc",
+      "view": "scene"
+    },
+    {
+      "id": "openworld-player-map",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "e3b94c9972eb6cd2e8a16a3fe6d82598765eb34c305a9fe92166e0ec66c29465",
+      "modelRequests": 0,
+      "mapLabel": "Mappa",
+      "mapWidth": 640,
+      "mapHeight": 475
+    },
+    {
+      "id": "openworld-player-saves",
+      "locale": "it",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "348835791131a8a4e9f65d667f386fc8ba9eef867c355d67f31ae9ba0f463952",
+      "modelRequests": 0,
+      "manualTitle": "Demo della guida — prima della partenza",
+      "releaseHash": "3d747a093c56ea0968c87aa1d2cc062190609d34a78b13199eec1929d2434140",
+      "manualSaves": 1
+    },
+    {
+      "id": "openworld-showcase-start",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f9966d614d967aa2f56a4e37d4b0e205985abf42180f61da97dc89e1a9ee1be0",
+      "modelRequests": 0,
+      "installLabel": "Instalar y empezar",
+      "title": "盐脊：断流之夜"
+    },
+    {
+      "id": "openworld-player-scene",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "19d8e509e9f9361456724620e1600e2508218e91a03f0a2f2e479a143dba7667",
+      "modelRequests": 0,
+      "sourceLabel": "TEXT-OPEN-WORLD vNEXT · PRODUCT RELEASE v1 · Fijado · Paquete 9750615e1430",
+      "view": "scene"
+    },
+    {
+      "id": "openworld-player-map",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "e2c9c8e9f6b02da7fab412cdae6cb0b0c28f1919f3701beac010b020e60b24cd",
+      "modelRequests": 0,
+      "mapLabel": "Mapa",
+      "mapWidth": 640,
+      "mapHeight": 475
+    },
+    {
+      "id": "openworld-player-saves",
+      "locale": "es",
+      "width": 1440,
+      "height": 1000,
+      "sha256": "30d788fe1d3af3058924a3f88dc41504e56db2a587840f453967949e208e65ac",
+      "modelRequests": 0,
+      "manualTitle": "Demostración de la guía — antes de salir",
+      "releaseHash": "39af1ea0cf984d370edbc06018dc5fd0abeae9a3219c5a0ea908f41919b66c35",
+      "manualSaves": 1
+    }
+  ]
+}

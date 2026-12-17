@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { DeviceSection } from '../../src/components/settings/mcp-approval/DeviceSection'
 import { ExtensionToolApproval } from '../../src/components/settings/mcp-approval/Extensions'
+import { NarrativeReviewDetails } from '../../src/components/settings/mcp-approval/Narrative'
 import { AtlasConsent, GeographyReview, LocationChangeReview, WorldPackageConsent } from '../../src/components/settings/mcp-approval/World'
 import { approvalTitle } from '../../src/components/settings/mcp-approval/titles'
 import { changeLanguage, prepareLocale, useTranslation } from '../../src/i18n'
@@ -10,6 +11,25 @@ import { atlasDisplayModeLabels } from '../../src/i18n/atlas-copy'
 import type { McpApproval } from '../../src/lib/storyforge-mcp/application'
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+it('keeps disclosure, retention and permanent deletion distinct in document and backup approvals', async () => {
+  const candidate = { name: 'storyforge_document_import_candidate_read', title: 'Read a specific document import candidate' } as const
+  const cancel = { name: 'storyforge_document_import_cancel', title: 'Cancel a document import and retain its evidence' } as const
+  const remove = { name: 'storyforge_project_snapshot_delete', title: 'Delete the specifically approved backup snapshot' } as const
+  for (const [locale, shared, retained, deleted] of [
+    ['zh-CN', '向连接的客户端披露文档候选', '取消所选文档导入并保留原件', '永久删除指定备份快照'],
+    ['en', candidate.title, cancel.title, remove.title],
+    ['fr', 'Communiquer la proposition issue du document au client connecté', 'Annuler l’importation du document sélectionné et conserver le fichier original', 'Supprimer définitivement l’instantané de sauvegarde indiqué'],
+    ['de', 'Den Dokumententwurf dem verbundenen Client offenlegen', 'Den ausgewählten Dokumentimport abbrechen und die Originaldatei behalten', 'Den angegebenen Sicherungsschnappschuss endgültig löschen'],
+    ['it', 'Condividi la proposta tratta dal documento con il client connesso', 'Annulla l’importazione selezionata e conserva il file originale', 'Elimina definitivamente l’istantanea di backup indicata'],
+    ['es', 'Compartir la propuesta extraída del documento con el cliente conectado', 'Cancelar la importación seleccionada y conservar el archivo original', 'Eliminar definitivamente la instantánea de copia de seguridad indicada'],
+  ] as const) {
+    await prepareLocale(locale)
+    expect(approvalTitle(candidate, locale)).toBe(shared)
+    expect(approvalTitle(cancel, locale)).toBe(retained)
+    expect(approvalTitle(remove, locale)).toBe(deleted)
+  }
+}, 20_000)
 
 it('localizes the native atlas approval while preserving the exact artwork and layer settings', async () => {
   const host = document.createElement('div')
@@ -121,6 +141,74 @@ it('localizes map approval titles while retaining the active English operation a
     expect(approvalTitle(removal, locale)).toBe(remove)
     expect(approvalTitle(unrelated, locale)).toBe(locale === 'zh-CN' ? '打开工作区页面' : unrelated.title)
   }
+})
+
+it('localizes a pending foreshadowing decision and keeps its original evidence', async () => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const root = createRoot(host)
+  const originalUrl = location.href
+  const approval: McpApproval = {
+    name: 'storyforge_work_foreshadow_candidate_decide',
+    operationId: 'localized-foreshadow-decision',
+    title: 'Review foreshadowing suggestions',
+    foreshadowSuggestion: {
+      title: '作者原始标题',
+      sources: ['confirmed:chapter-2'],
+      decision: 'reject',
+      rows: [{ sourceId: 13, authorText: '待核伏笔' }],
+    },
+  }
+  const original = structuredClone(approval)
+  function View() {
+    const { lang } = useTranslation()
+    return <NarrativeReviewDetails approval={approval} zh={lang === 'zh-CN'} />
+  }
+
+  history.replaceState(null, '', '/')
+  try {
+    await act(async () => { await changeLanguage('zh-CN'); root.render(<View />) })
+    const evidence = host.querySelector('pre')
+    for (const [locale, source, decision] of [
+      ['zh-CN', '本次读取的登记来源', '拒绝本批伏笔建议。'],
+      ['en', 'Registered sources for this request', 'Reject this batch of suggestions.'],
+      ['fr', 'Sources enregistrées lues pour cette demande', 'Rejeter ce lot de suggestions de préparation narrative.'],
+      ['de', 'Für diese Anfrage gelesene registrierte Quellen', 'Diese Gruppe von Vorschlägen zur Vorausdeutung ablehnen.'],
+      ['it', 'Fonti registrate lette per questa richiesta', 'Rifiuta questo gruppo di suggerimenti di anticipazione narrativa.'],
+      ['es', 'Fuentes registradas consultadas para esta solicitud', 'Rechazar este lote de sugerencias de anticipación narrativa.'],
+    ] as const) {
+      await act(async () => { await changeLanguage(locale) })
+      expect(host.textContent).toContain(source + ' · confirmed:chapter-2')
+      expect(host.textContent).toContain(decision)
+      expect(host.textContent).toContain('作者原始标题')
+      expect(host.querySelector('pre')).toBe(evidence)
+      expect(evidence?.textContent).toBe(JSON.stringify(approval.foreshadowSuggestion?.rows, null, 2))
+    }
+    expect(approval).toEqual(original)
+  } finally {
+    await act(async () => { root.unmount(); await changeLanguage('zh-CN') })
+    host.remove()
+    history.replaceState(null, '', originalUrl)
+  }
+}, 20_000)
+
+it('renders character disclosure and adoption titles in the selected language', async () => {
+  const generation = { name: 'storyforge_character_generation_read', title: 'Read the exact native result' } as const
+  const adoption = { name: 'storyforge_character_generation_change', title: 'Review the exact native change' } as const
+  const before = structuredClone({ generation, adoption })
+  for (const [locale, disclosure, decision] of [
+    ['zh-CN', '披露新角色候选或模型原答', '确认新角色候选的编辑、采纳或拒绝'],
+    ['en', generation.title, adoption.title],
+    ['fr', 'Communiquer la proposition de nouveau personnage ou la réponse originale du modèle', 'Confirmer la modification, l’adoption ou le rejet de la proposition de nouveau personnage'],
+    ['de', 'Den Entwurf für die neue Figur oder die Originalantwort des Modells offenlegen', 'Bearbeitung, Übernahme oder Ablehnung des Entwurfs für die neue Figur bestätigen'],
+    ['it', 'Condividi la proposta di un nuovo personaggio o la risposta originale del modello', 'Conferma la modifica, l’adozione o il rifiuto della proposta di un nuovo personaggio'],
+    ['es', 'Compartir la propuesta de un personaje nuevo o la respuesta original del modelo', 'Confirmar la edición, la adopción o el rechazo de la propuesta de un personaje nuevo'],
+  ] as const) {
+    await prepareLocale(locale)
+    expect(approvalTitle(generation, locale)).toBe(disclosure)
+    expect(approvalTitle(adoption, locale)).toBe(decision)
+  }
+  expect({ generation, adoption }).toEqual(before)
 })
 
 it('uses the selected language for the approved run label and keeps the candidate identity intact', async () => {
