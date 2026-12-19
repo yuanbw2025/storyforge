@@ -132,6 +132,29 @@ import type { TemporalFact } from '../types/temporal-fact'
 
 export const STORYFORGE_DATABASE_NAME = 'storyforge-core'
 export const STORYFORGE_SCHEMA_VERSION = 22
+export const STORYFORGE_NATIVE_VERSION = STORYFORGE_SCHEMA_VERSION * 10
+
+export class UnsupportedNativeVersionError extends Error {}
+
+// Dexie can retry a VersionError without a version, then add missing stores
+// at nativeVersion + 1. A check after open() cannot undo that upgrade.
+// Restrict the actual open requests for this database, including auto-open.
+// Keep metadata databases and the browser's global factory untouched.
+function versionedFactory(databaseName: string): IDBFactory | undefined {
+  const factory = Dexie.dependencies.indexedDB
+  if (!factory) return undefined
+  return {
+    open(name, version) {
+      if (name === databaseName && version !== STORYFORGE_NATIVE_VERSION) {
+        throw new UnsupportedNativeVersionError('UNSUPPORTED_NATIVE_VERSION')
+      }
+      return factory.open(name, version)
+    },
+    cmp: factory.cmp.bind(factory),
+    deleteDatabase: factory.deleteDatabase.bind(factory),
+    databases: factory.databases?.bind(factory),
+  }
+}
 
 /** The hard-cutover baseline released before independent creation releases. */
 export const STORYFORGE_STORES_V1 = {
@@ -518,7 +541,7 @@ export class StoryForgeDB extends Dexie {
   motionDramaReviewIssues!: Table<MotionDramaReviewIssueV1, number>
 
   constructor(databaseName = STORYFORGE_DATABASE_NAME) {
-    super(databaseName)
+    super(databaseName, { indexedDB: versionedFactory(databaseName) })
     this.version(1).stores(STORYFORGE_STORES_V1)
     this.version(2).stores(STORYFORGE_STORES_V2)
     this.version(3).stores(STORYFORGE_STORES_V3)
