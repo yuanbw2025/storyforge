@@ -15,6 +15,8 @@
   "title": "邮箱登录，开始创作",
   "intro": "可使用已有社区账号。首次验证邮箱会自动创建账号，软件继续免费使用。",
   "email": "邮箱",
+  "invalidEmail": "邮箱格式有误，请检查后再发送验证码。",
+  "domainTypo": "邮箱后缀可能拼错了，请检查是否应为 @{domain}，修改后再发送。",
   "sendCode": "发送验证码",
   "resendWait": "{seconds} 秒后可重发",
   "codeLabel": "邮件中的验证码",

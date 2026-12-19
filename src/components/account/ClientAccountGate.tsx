@@ -1,3 +1,4 @@
+import { loginEmailIssue } from '../../lib/account/login-email'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Mail, LoaderCircle } from 'lucide-react'
@@ -69,8 +70,26 @@ function LoginForm({ onDone, onClose, recover, connection }: {
       : kind === 'storage' ? 'storage'
       : 'unavailable')
   }
+  const [emailIssue, setEmailIssue] = useState<ReturnType<typeof loginEmailIssue>>()
+  const emailField = useRef<HTMLInputElement>(null)
+  function editEmail(value: string) {
+    setEmail(value)
+    setEmailIssue(undefined)
+    setNonce(clientLoginNonce())
+    setCode('')
+    setNotice(undefined)
+    setExpiresAt(0)
+    saveClientLoginAttempt(null)
+  }
   const send = async () => {
     if (busy || seconds) return
+    const issue = loginEmailIssue(email)
+    setEmailIssue(issue)
+    if (issue) {
+      setNotice(undefined)
+      emailField.current?.focus()
+      return
+    }
     setBusy(true); setSending(true); setNotice(undefined)
     const requestedAt = Date.now()
     // Save before transport: even a lost send response must not lose its binding on reload.
@@ -82,7 +101,12 @@ function LoginForm({ onDone, onClose, recover, connection }: {
       saveClientLoginAttempt({ email: email.trim(), nonce, expiresAt: expiry, cooldownUntil })
       setNotice('codeRequested')
     }
-    catch (error) { failure(error) } finally { setBusy(false); setSending(false) }
+    catch (error) {
+      if (error instanceof ClientAccountError && error.kind === 'email') {
+        saveClientLoginAttempt(null)
+        setEmailIssue({ key: 'invalidEmail' })
+      } else failure(error)
+    } finally { setBusy(false); setSending(false) }
   }
   return <div className="my-auto w-full max-w-md rounded-2xl border border-border bg-bg-surface p-6 shadow-lg">
     <div className="mb-4 flex items-center justify-between gap-3">
@@ -91,8 +115,11 @@ function LoginForm({ onDone, onClose, recover, connection }: {
     </div>
     <h1 className="text-xl font-semibold">{text("title")}</h1>
     <p className="my-3 text-sm leading-6 text-text-secondary">{text("intro")}</p>
-    <form onSubmit={event => { event.preventDefault(); void send() }}>
-      <label className="block text-sm">{text("email")}<input aria-label={text("email")} type="email" autoComplete="email" required maxLength={254} value={email} disabled={busy} onChange={event => { setEmail(event.target.value); setNonce(clientLoginNonce()); setCode(''); setNotice(undefined); setExpiresAt(0); saveClientLoginAttempt(null) }} className="mt-1 w-full rounded-lg border border-border bg-bg-base p-2.5" /></label>
+    <form noValidate onSubmit={event => { event.preventDefault(); void send() }}>
+      <label className="block text-sm">{text("email")}<input aria-label={text("email")} type="email" autoComplete="email" required maxLength={254} ref={emailField} aria-invalid={!!emailIssue} aria-describedby={emailIssue ? 'login-email-error' : undefined} value={email} disabled={busy} onChange={event => editEmail(event.target.value)} className="mt-1 w-full rounded-lg border border-border bg-bg-base p-2.5" /></label>
+      {emailIssue && <div id="login-email-error" role="alert" className="mt-2 rounded-lg border border-accent p-3 text-sm font-medium">
+        {text(emailIssue.key, emailIssue.domain ? { domain: emailIssue.domain } : undefined)}
+      </div>}
       <button type="submit" className="my-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-accent bg-accent px-4 py-2.5 font-semibold shadow-sm transition-colors hover:bg-accent-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60" disabled={busy || seconds > 0}>
         {sending ? <LoaderCircle size={18} aria-hidden="true" className="animate-spin" /> : <Mail size={18} aria-hidden="true" />}
         {sending ? text('sending') : seconds ? text('resendWait', { seconds }) : text('sendCode')}
