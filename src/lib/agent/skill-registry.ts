@@ -2402,7 +2402,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['referenceAnalysisPrivateChunk']),
     maxOutputTokens: null,
     writeTargets: [],
-    lastVerifiedAt: '2026-11-04',
+    lastVerifiedAt: '2026-12-20',
     regressionTests: ['R-SFQA044-reference-attempt-recovery'],
   },
   {
@@ -2429,7 +2429,7 @@ export const AGENT_SKILLS = [
     contextCompression: compressionPolicy(['manualText', 'documentImportCodexCategories']),
     maxOutputTokens: 16_384,
     writeTargets: [],
-    lastVerifiedAt: '2026-11-04',
+    lastVerifiedAt: '2026-12-20',
     regressionTests: ['R-SFQA022-durable-document-parse'],
   },
   {

@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v5.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261220-issue1139-reference-import-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v5.json",
+        "sha256": "e94c2d03604a101e81a16c111ca729d7f8a366419f664082d139ee6dcc96afc4",
+        "note": "Preserve the last database recovery receipt before integrating outline and Skill verification."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v4.json",
         "sha256": "de489dc7ec08f6f79a291d565f699461a20327824af3aca0ec50c94a84581d56",
@@ -45,9 +50,14 @@
         "note": "Preserved before incorporating the evidence refresh from PRs 1093 and 1096. Application sources and all observations match."
       },
       {
+        "path": "tests/acceptance/narrative-world/baseline-20261220-issue181-outline-recovery-v1.json",
+        "sha256": "2d9437746da7f64400f01cb793fc44392ae5b52f5911a266ac792672e43aa946",
+        "note": "Preserved before verifying issue 1139 against main aa02b68a7b."
+      },
+      {
         "path": "tests/acceptance/narrative-world/baseline-20261216-release-i18n-runtime-types-v1.json",
         "sha256": "2663c08bd7422864c0dab425e704ead56658f057370a5c97739ab9a7379469be",
-        "note": "Preserved before validating guarded database opens, their regression coverage and localized startup recovery."
+        "note": "Preserved before verifying issue 181 against main 56490af64e."
       },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261216-issue529-node-resume-v1.json",
