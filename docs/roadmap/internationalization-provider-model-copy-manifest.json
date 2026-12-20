@@ -4,7 +4,7 @@
     "path": "src/lib/types/ai.ts",
     "sha256": "7135672ce5a2c785aee02c9945e3b1844c1e8882b7ad995de1e601a22171eaa1"
   },
-  "generatorHash": "49364c374a6f85728e592820484ab2ff047529f40b9ea8a7bcc799a7c1bef85d",
+  "generatorHash": "0e98207b5d9ae73ce813f3e5a794b27f2631a8107375df46c1b4eb8ad63f21a5",
   "runtime": {
     "path": "src/i18n/provider-model-copy.ts",
     "sha256": "a11b2e97886c5c3ceaebf7fc3076b54b7fc313a8d170562450598d1939029426"
@@ -1648,7 +1648,7 @@
   "reviewedConsumers": [
     {
       "path": "src/components/settings/AIConfigPanel.tsx",
-      "sha256": "65e2a1e7675133bdfc22a5a6773408fadbd1c876e0a8c05cccd5eca7a64cdc8f"
+      "sha256": "eb4b58ad6366db946adba724dcee7aa9288b5e581e83e190c98a8d7ef0b9c9a0"
     },
     {
       "path": "src/components/settings/RacesGatewayEvalPanel.tsx",

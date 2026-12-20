@@ -68,6 +68,15 @@ describe('R-AI-CONFIG · API Key 存储策略', () => {
     expect((await describeMcpModelSettings(auth)).modelLifecycle).toEqual({ retirement: null, retirementPlan: plan })
     expect(store.getState().config).toEqual(official)
 
+    store.getState().setConfig({ ...PROVIDER_PRESETS.openai, provider: 'openai', model: 'gpt-4o', apiKey })
+    const openai = store.getState().config
+    const openaiView = await describeMcpModelSettings(auth)
+    expect(openaiView.modelLifecycle).toEqual({ retirement: null, retirementPlan: getModelRetirementPlan(openai) })
+    expect(openaiView.modelLifecycle.retirementPlan?.retiresOn).toBe('2027-01-14')
+    expect(JSON.stringify(openaiView)).not.toContain(apiKey)
+    expect(store.getState().config).toEqual(openai)
+    store.getState().setConfig(official)
+
     const privateEndpoint = 'https://private-fixture.invalid/compatible-mode/v1'
     store.getState().setConfig({ baseUrl: privateEndpoint })
     const privateConfig = store.getState().config
