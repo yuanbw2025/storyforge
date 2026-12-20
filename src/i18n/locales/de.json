@@ -86,6 +86,7 @@
   "startup": {
     "title": "StoryForge konnte nicht starten",
     "blocked": "Die Anwendung konnte nicht vollständig gestartet werden. Prüfen Sie die Diagnoseinformationen und versuchen Sie es erneut.",
+    "versionMismatch": "Diese Version kann deine lokale Bibliothek nicht öffnen. Lösche weder die App-Daten noch die Websitedaten im Browser. Verwende auf demselben Gerät mit demselben Profil die Version, mit der du diese Bibliothek zuletzt öffnen konntest, oder eine kompatible neuere Version.",
     "diagnostics": "Ursprüngliche Diagnoseinformationen",
     "reload": "Neu laden"
   },

@@ -21,9 +21,39 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261220-issue1139-reference-import-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261220-issue1087-integrated-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261220-issue1139-reference-import-v1.json",
+        "sha256": "f5e7213e4fb1248fb51a895cbc1de94fc49d051230254f31b188b9d092ca77f8",
+        "note": "Preserved before verifying issue 1087 against main cbe718eb3b."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v5.json",
+        "sha256": "e94c2d03604a101e81a16c111ca729d7f8a366419f664082d139ee6dcc96afc4",
+        "note": "Preserve the last database recovery receipt before integrating outline and Skill verification."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v4.json",
+        "sha256": "de489dc7ec08f6f79a291d565f699461a20327824af3aca0ec50c94a84581d56",
+        "note": "Preserved before reviewing the changed upstream evidence inputs at 01eb68892b."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v3.json",
+        "sha256": "52e454b52bed78ea306c7f5a84f193bfcac52ab56eae6bd954858e5cd75ebf45",
+        "note": "Preserved before reviewing the changed upstream evidence inputs at a9e7d36ba6."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v2.json",
+        "sha256": "d90e48c377c4ee1cdb5fef58ad0324750aaba04249ad5ea723a6d1c7fea77c58",
+        "note": "Preserved before reviewing the changed upstream evidence inputs at 6ea251648b."
+      },
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-issue1087-database-open-v1.json",
+        "sha256": "59163af1b3117fa26ad5b9a668fcf0a0947590ca4ac442a2bab2e9690b17d302",
+        "note": "Preserved before incorporating the evidence refresh from PRs 1093 and 1096. Application sources and all observations match."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261220-issue181-outline-recovery-v1.json",
         "sha256": "2d9437746da7f64400f01cb793fc44392ae5b52f5911a266ac792672e43aa946",
