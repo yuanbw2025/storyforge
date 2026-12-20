@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261216-release-i18n-runtime-types-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261220-issue181-outline-recovery-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261216-release-i18n-runtime-types-v1.json",
+        "sha256": "2663c08bd7422864c0dab425e704ead56658f057370a5c97739ab9a7379469be",
+        "note": "Preserved before verifying issue 181 against main 56490af64e."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261216-issue529-node-resume-v1.json",
         "sha256": "2c4a3f7a721e1c95bc4630dbf88a47c94430036ec1ed60b89bfd160fc901726c",

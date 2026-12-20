@@ -8,10 +8,11 @@ import type { ChunkedGenerationConfig } from '../../lib/outline/generation-modes
 import type { AssembleContextResult } from '../../lib/registry/types'
 import type { Project } from '../../lib/types'
 import { createChunkedOutlineSession, restoreChunkedOutlineSession, saveChunkedOutlineSession, adoptChunkedOutlineSession, dismissChunkedOutlineSession, setChunkedOutlineFavorite, type ChunkedOutlineSession } from '../../lib/outline/chunked-session'
-import { assertWorkspaceContentRevisionFreshV1 } from '../../lib/authoring/content-revision'
+import { assertWorkspaceContentRevisionFreshV1, type WorkspaceContentRevisionVectorV1 } from '../../lib/authoring/content-revision'
 
 interface Options {
   project: Project; volumeId: number; volumeTitle: string; volumeSummary: string; totalChapters: number; authorHint?: string
+  expectedContentRevision: WorkspaceContentRevisionVectorV1
   config: ChunkedGenerationConfig; assembled: AssembleContextResult; storyArcContext?: string
   onProgress?: (progress: ChunkedGenerationProgress) => void; onInfo?: (message: ProjectUiMessage) => void; onError?: (message: ProjectUiMessage) => void
 }
@@ -86,7 +87,7 @@ export function useChunkedGeneration(project: Project) {
     if (busyRef.current || restoring) return
     busyRef.current = true; setIsRunning(true)
     try {
-      const value = await createChunkedOutlineSession({ projectId: options.project.id!, volumeId: options.volumeId, config: options.config, totalChapters: options.totalChapters, authorHint: options.authorHint })
+      const value = await createChunkedOutlineSession({ projectId: options.project.id!, volumeId: options.volumeId, config: options.config, totalChapters: options.totalChapters, authorHint: options.authorHint, expectedContentRevision: options.expectedContentRevision })
       publish(value); busyRef.current = false; await run(value, options)
     } catch (cause) {
       const message = preserveProjectUiMessage(cause, String(cause), 'string')
