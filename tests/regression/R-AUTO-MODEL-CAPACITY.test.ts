@@ -16,11 +16,18 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 describe('010 automatic capacity decisions', () => {
   it('uses traceable exact official identities, never provider defaults on aliases or gateways', () => {
-    const official = getModelCapacityV1(config({provider:'openai',baseUrl:'https://api.openai.com/v1',model:'gpt-4o'}))
+    const input = config({provider:'openai',baseUrl:'https://api.openai.com/v1',model:'gpt-4o'})
+    const checkedAt = Date.parse('2026-11-19T00:00:00Z')
+    const official = getModelCapacityV1(input, checkedAt)
     expect(official).toMatchObject({confidence:'official',totalWindow:128000,outputLimit:16384})
-    expect(official.expiresAt).toBeGreaterThan(official.verifiedAt)
-    expect(getModelCapacityV1(config({provider:'openai',model:'gpt-4o'})).confidence).toBe('fallback')
-    expect(getModelCapacityV1(config({provider:'openai',baseUrl:'https://api.openai.com/v1',model:'private-gpt-4o-alias'})).confidence).toBe('fallback')
+    expect(official.verifiedAt).toBeLessThanOrEqual(checkedAt)
+    expect(official.expiresAt).toBeGreaterThan(checkedAt)
+    expect(getModelCapacityV1(config({provider:'openai',model:'gpt-4o'}), checkedAt).confidence).toBe('fallback')
+    expect(getModelCapacityV1({...input, model:'private-gpt-4o-alias'}, checkedAt).confidence).toBe('fallback')
+    expect(getModelCapacityV1(input, official.expiresAt - 1)).toEqual(official)
+    expect(getModelCapacityV1(input, official.expiresAt)).toMatchObject({
+      confidence:'fallback', totalWindow:8000, outputLimit:4000, outputLimitSource:'policy',
+    })
   })
   it('does not subtract independent Gemini output limits from independent input limits', async () => {
     const cfg=config({provider:'gemini',baseUrl:'https://generativelanguage.googleapis.com/v1beta/openai',model:'exact-model'})
