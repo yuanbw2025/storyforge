@@ -834744,6 +834744,16 @@
     ],
     [
       "domain:project-source",
+      "/source_4d2708d66b609e19282965cd",
+      "OpenAI 计划于 {p0} 停止提供此型号。当前配置已保留，请先验证替代型号，再手动切换。{p1}",
+      "OpenAI has scheduled this model for retirement on {p0}. Your settings are unchanged. Test a replacement model before switching manually. {p1}",
+      "OpenAI prévoit de retirer ce modèle le {p0}. Vos réglages sont conservés. Testez un autre modèle avant de le sélectionner manuellement. {p1}",
+      "OpenAI plant, dieses Modell am {p0} einzustellen. Ihre Einstellungen bleiben erhalten. Testen Sie ein anderes Modell, bevor Sie manuell wechseln. {p1}",
+      "OpenAI prevede di ritirare questo modello il {p0}. Le impostazioni restano invariate. Prova un modello alternativo prima di selezionarlo manualmente. {p1}",
+      "OpenAI prevé retirar este modelo el {p0}. Tu configuración se mantiene. Prueba otro modelo antes de seleccionarlo manualmente. {p1}"
+    ],
+    [
+      "domain:project-source",
       "/source_d7291c7ceafa89fb9802483b",
       "官方下线计划：停止新购 {p0}；停止服务 {p1}，以官方实际变更为准。当前配置已保留，请先验证替代型号，再自行切换。{p2}{p3}",
       "Official model retirement plan. New purchases end on {p0} and service ends on {p1}. Follow the provider’s official notices for any changes. Your current configuration has been preserved. Verify a replacement model before switching. {p2}{p3}",

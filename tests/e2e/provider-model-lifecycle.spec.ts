@@ -101,7 +101,7 @@ test('新建 Claude 使用可用预设，新采样限制保留作者参数值', 
   await page.locator('label:has-text("提供商") + select').selectOption('claude')
   const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
   await expect(manual).toHaveValue('claude-sonnet-4-6')
-  const temperature = page.getByRole('slider', { name: 'Temperature', exact: true })
+  const temperature = page.getByRole('slider', { name: '温度', exact: true })
   const before = await temperature.inputValue()
   await manual.fill('claude-sonnet-5-5')
   await expect(temperature).toBeDisabled()
@@ -120,7 +120,7 @@ test('新建Kimi使用当前同源默认，官方K3仅按固定采样请求', as
   await page.locator('label:has-text("提供商") + select').selectOption('kimi')
   const manual = page.getByPlaceholder('手动输入模型名', { exact: true })
   await expect(manual).toHaveValue('kimi-k3')
-  await expect(page.getByRole('slider', { name: 'Temperature', exact: true })).toBeDisabled()
+  await expect(page.getByRole('slider', { name: '温度', exact: true })).toBeDisabled()
   await reloadWithBrowserFixtureAIConfigV1(page)
   await expect(manual).toHaveValue('kimi-k3')
   expect(calls.generation).toBe(0)
@@ -163,3 +163,33 @@ for (const [baseUrl, official] of [['https://api.anthropic.com/v1', true], ['htt
     expect(calls.generation).toBe(0)
   })
 }
+
+test('OpenAI model notice follows the language and saved target without network calls', async ({ page }) => {
+  registerBrowserFixtureAIConfigV1(page, { provider: 'openai', model: 'gpt-4o', baseUrl: 'https://api.openai.com/v1',
+    apiKey: 'synthetic-session-only', temperature: .3, maxTokens: 1024 }, { once: true })
+  await page.addInitScript(() => localStorage.setItem('storyforge_guide_completed', 'issue216'))
+  const calls = await mockTransport(page)
+  await gotoWithBrowserFixtureAIConfigV1(page, './home/settings')
+  const notice = page.getByRole('alert').filter({ hasText: '2027-01-14' })
+  const input = page.locator('input[title="gpt-4o"]')
+  await expect(input).toHaveValue('gpt-4o')
+  await expect(notice).toBeVisible()
+  await reloadWithBrowserFixtureAIConfigV1(page)
+  const languages = [
+    ['en', 'scheduled'], ['fr', 'prévoit'], ['de', 'plant'], ['it', 'prevede'], ['es', 'prevé'], ['zh-CN', '计划'],
+  ] as const
+  for (const [locale, phrase] of languages) {
+    await page.locator('select:visible').filter({ has: page.locator('option[data-i18n-locale-name="en"]') }).first().selectOption(locale)
+    await expect(notice).toContainText(phrase)
+    await expect(notice.getByRole('link')).toHaveAttribute('href', 'https://developers.openai.com/api/docs/deprecations')
+    await expect(notice).not.toContainText('2026-12-30')
+    await expect(input).toHaveValue('gpt-4o')
+    await expect(input).toBeEnabled()
+  }
+  await input.fill('gpt-4o-author')
+  await expect(notice).toHaveCount(0)
+  await reloadWithBrowserFixtureAIConfigV1(page)
+  await expect(page.locator('input[title="gpt-4o-author"]')).toHaveValue('gpt-4o-author')
+  await expect(notice).toHaveCount(0)
+  expect(calls).toEqual({ models: 0, generation: 0 })
+})
