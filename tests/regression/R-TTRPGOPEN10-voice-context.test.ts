@@ -29,8 +29,11 @@ describe('R-TTRPGOPEN10 verified voice intent and exact registered context', { t
     const state = await readProductRuntimeState(s.owner.sessionId), events = await db.productRuntimeEvents.count(), count = await db.agentRunEvents.count()
     const run = (await db.agentRuns.toArray())[0], snapshot = await ledger.readInstanceAgentRunV1(s.owner.scope, run.id!)
     expect(snapshot.projection.state).toBe('completed'); expect(snapshot.events.some(e => e.type === 'context.assembled' || e.type === 'model.requested' || e.type === 'candidate.persisted')).toBe(false)
-    const refs = snapshot.events.filter(e => e.type === 'evidence.artifact.recorded' && e.payload.artifactKind === 'source-snapshot')
-    const bodies = await Promise.all(refs.map(e => readAgentRunArtifactExactV1({ projectId: s.owner.scope.projectId, artifactKind: 'source-snapshot', contentHash: e.payload.contentHash })))
+    const bodies = await Promise.all(snapshot.events.flatMap(event =>
+      event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'source-snapshot'
+        ? [readAgentRunArtifactExactV1({ projectId: s.owner.scope.projectId, artifactKind: 'source-snapshot', contentHash: event.payload.contentHash })]
+        : [],
+    ))
     const proof = bodies.map(s => JSON.parse(s)).find(s => s.schema === 'storyforge.ttrpg-open-voice-intent-verification')
     expect(proof.receipt.contextManifestHashes).toEqual([]); expect(proof.receipt.zeroModelCommit.contractJson).toBe(run.contractJson)
     expect(await verifyVerificationReceiptIntegrityV1(proof.receipt)).toBe(true); expect(proof.receipt.receiptHash).toBe(requested.intentReceiptHash)

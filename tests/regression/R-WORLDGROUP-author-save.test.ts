@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import Dexie from 'dexie'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace, addCurrentWorldFixtureV1, addCurrentWorkFixtureV1 } from '../helpers/current-workspace'
 import { useWorldGroupStore } from '../../src/stores/world-group'
@@ -89,7 +90,7 @@ it('rolls back quota, zero rows and a wrong native poststate before an explicit 
   const prototype = Object.getPrototypeOf(db.worldGroups) as typeof db.worldGroups
   const update = prototype.update
   vi.spyOn(prototype, 'update').mockImplementation(function (this: typeof db.worldGroups, ...args: Parameters<typeof update>) {
-    return this.name === 'worldGroups' ? Promise.resolve(0) : update.apply(this, args)
+    return this.name === 'worldGroups' ? Dexie.Promise.resolve(0) : update.apply(this, args)
   })
   await expect(save()).rejects.toThrow('已删除'); vi.restoreAllMocks()
   const corrupt = () => ({ description: '错误结果' }); db.worldGroups.hook('updating', corrupt)

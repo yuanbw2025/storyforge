@@ -58,13 +58,14 @@ it('only exposes active corrected memory to its own role, preserving disabled an
 
 it.each([
   [], [{...check(), memoryId: 'other'}], [{...check(), sourceSequence: 1}], [check(), check()], [{...check(), passed: false}],
-])('rejects missing, stale, foreign, duplicate or failed reconciliation coverage without writes (%j)', checks => {
+].map(checks => ({checks})))('rejects missing, stale, foreign, duplicate or failed reconciliation coverage without writes ($checks)', ({checks}) => {
   const s = prepared(), before = structuredClone(s)
   expect(() => apply(s, {...review(), memoryChecks: checks})).toThrow()
   expect(s).toEqual(before)
 })
 
-it.each([null, {}, [{...check(), sourceSequence: 0}], [{...check(), reason: ''}], [{...check(), passed: 'yes'}], [{...check(), extra: true}]])('rejects malformed new review data (%j)', checks => {
+it.each([null, {}, [{...check(), sourceSequence: 0}], [{...check(), reason: ''}], [{...check(), passed: 'yes'}], [{...check(), extra: true}]]
+  .map(checks => ({checks})))('rejects malformed new review data ($checks)', ({checks}) => {
   expect(() => parseChatMemoryReconciliationChecksV1(checks)).toThrow('修正')
   expect(() => parseChatNarrativeActionReviewV1({...review(), memoryChecks: checks}, action())).toThrow()
 })

@@ -44,7 +44,9 @@ describe('R-TTRPGOPEN3 actual player rejection and original cost evidence', () =
       expect(await recoverMcpTtrpgIntentRejection(owner, f.sessionId, input.viewerKey, preview.binding)).toEqual(partial.result)
       const pending = await readTtrpgOpenTableV1(input)
       expect(pending.player!.candidates).toEqual([])
-      expect(pending.player!.pendingRejections).toMatchObject([{ rejectionSequence: partial.result?.eventSequence }])
+      const result = partial.result
+      if (!result || !('eventSequence' in result)) throw new Error('Expected a pending rejection event')
+      expect(pending.player!.pendingRejections).toMatchObject([{ rejectionSequence: result.eventSequence }])
       const before = await readProductRuntimeState(f.sessionId)
       const head = await listMcpTtrpgOpenSeats(owner, f.sessionId)
       const finish = { ...request, baseSequence: head.baseSequence, baseStateHash: head.baseStateHash, requestKey: 'finish-original-rejection',
