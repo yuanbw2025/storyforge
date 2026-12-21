@@ -16848,7 +16848,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "6d12f4bc4b519c85f41561f5b92d313761c3ba761b873657742b18e2e5ec23e6",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
@@ -16862,7 +16862,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "27724e515861ebb41933d69817743813c524239669c644c65da9ed50acb1b5c0",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
@@ -16876,7 +16876,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "210256b8ea5012ae932647c224ac64e0472b9b3bb19fb10f61cebfd82413811e",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",
@@ -16890,7 +16890,7 @@
     {
       "file": "src/lib/open-world/player-quest-log.ts",
       "literalHash": "03f481e8d32d517372e6a26617e7e3154534be5f97c10e1c866526d9a5ab9765",
-      "contentHash": "9f68f46b8d688987c1625261d8f14dd3657b63f4b0b3ea7ca27ff764bbeab044",
+      "contentHash": "fa13ab0900690d699e96f08a7f18a9baa57580d99f0d76e1198db5de8c05a332",
       "count": 1,
       "category": "canonical-source",
       "reason": "Exact original fragment of a complete, verified table-bound quest reward frame. The attached current-source proof records six-column resources, unchanged author parameters and actual shared player views; unrelated literals receive no exemption.",

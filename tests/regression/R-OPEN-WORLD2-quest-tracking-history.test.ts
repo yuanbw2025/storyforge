@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { executeTextOpenWorldActionV1 } from '../../src/lib/open-world/action-executor'
@@ -103,6 +104,24 @@ describe('Text Open World vNext · quest tracking, deadlines and history', () =>
     const events = await db.productRuntimeEvents.where('sessionId').equals(session.id!).sortBy('sequence')
     expect(projectTextOpenWorldQuestHistoryV1({ runtimePackage, events, instanceKey: MAIN_INSTANCE_KEY }).map(entry => entry.kind))
       .toEqual(['untracked', 'tracked'])
+    const snapshot = structuredClone(events)
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const history = projectTextOpenWorldQuestHistoryV1({ runtimePackage, events, instanceKey: MAIN_INSTANCE_KEY }, locale)
+      expect(history.map(entry => entry.kind)).toEqual(['untracked', 'tracked'])
+      const copy = projectCopyTranslator(locale)
+      expect(history[0].summary).toContain(copy.text('/source_a772c930dffa91933060c8a6'))
+      expect(history[1].summary).toContain(copy.text('/source_4cabac04105746eb7cebc27f'))
+      expect(history[1].summary).toContain(copy.text('/source_95cb8b370ebc3b734e274e1f'))
+      for (const minutes of [0, 4, 64, 1500]) {
+        const deadline = projectTextOpenWorldQuestDeadlineV1({ deadlineWorldMinute: minutes }, 0, locale)
+        expect(deadline.remainingMinutes).toBe(minutes)
+        expect(deadline.expired).toBe(minutes === 0)
+        if (locale !== 'zh-CN') expect(deadline.label).not.toMatch(/\p{Script=Han}/u)
+        if (locale === 'en' && minutes === 64) expect(deadline.label).toContain('1 h 4 min')
+      }
+    }
+    expect(events).toEqual(snapshot)
 
     const state = runtime.textOpenWorld!.state
     const authorization = createTextOpenWorldQuestTrackingCatalogV1(runtimePackage).prepare({
