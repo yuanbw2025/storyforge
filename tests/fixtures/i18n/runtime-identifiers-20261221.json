@@ -33,20 +33,20 @@
     },
     {
       "file": "src/entry.ts",
-      "sha256": "c3d7a8e7d916c625f34e35cfdd677d643e4bcbd0443cf63899988aec2678e1b3",
+      "sha256": "5b978a24090c855a5176be4ffd22be0f29fe164e8b9ea38f5428e9ee695716e6",
       "matches": [
         [
-          32,
-          1663,
-          1674,
+          36,
+          1803,
+          1814,
           "error-kind",
           "recordRuntimeDiagnosticError",
           "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954"
         ],
         [
-          57,
-          2662,
-          2683,
+          61,
+          2802,
+          2823,
           "platform-syntax",
           "BinaryExpression",
           "ec0f84cc9ffe5f58447c767cb2058a27f0154af7825f7e03bbd0807912d286f4"
@@ -869,20 +869,20 @@
     },
     {
       "file": "src/lib/character-interaction/narrative-contract.ts",
-      "sha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf",
+      "sha256": "be295b8fadd68cec003ed85111052e364f4bb9885fe16a5a242c2b12793e3a96",
       "matches": [
         [
           289,
-          32577,
-          32613,
+          32861,
+          32897,
           "schema-literal",
           "ConditionalExpression",
           "ac24e21da23aa5d9b1edd24a62ad80a60b34d5ed7fa5983459bed5445421daed"
         ],
         [
           289,
-          32633,
-          32686,
+          32917,
+          32970,
           "schema-literal",
           "ConditionalExpression",
           "6fb44c5043fbc2fd4180bf74d600b09eaa88dead297e46cf3365eba6937696b4"
@@ -1277,20 +1277,20 @@
     },
     {
       "file": "src/lib/online/fetch-service.ts",
-      "sha256": "b93e43471937085668e051300fcfa2b0d7dc089666e50ec4ed25b4dc222e6287",
+      "sha256": "fa8eaa4d15909a096fad0602ec3ea5e4d1f0007094cae34078d915ad6d3180f8",
       "matches": [
         [
-          80,
-          3406,
-          3421,
+          82,
+          3620,
+          3635,
           "platform-syntax",
           "'access-control-allow-methods'",
           "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12"
         ],
         [
-          81,
-          3465,
-          3487,
+          83,
+          3679,
+          3701,
           "platform-syntax",
           "'access-control-allow-headers'",
           "51e89a510d94359fe87fe2c18f1f38d4dcba4e80d9ac8a23721321a7bb521770"
@@ -1299,12 +1299,12 @@
     },
     {
       "file": "src/lib/online/room-gateway.ts",
-      "sha256": "f82e47793b8e10107585ab6f31d64237cdbf8cd4dd67091d9af5413814862ce2",
+      "sha256": "f5d5df843a3badea0fc32dcaae8aa4b6ee08315caf87427a1541c107b4385667",
       "matches": [
         [
-          97,
-          2809,
-          2819,
+          99,
+          2954,
+          2964,
           "error-kind",
           "OnlineRoomAuthorityError",
           "2ea88c7a30351b12a4dcfc06cdce2af6eab18416176466c2500cb6ef74f745bf"

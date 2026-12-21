@@ -605,7 +605,7 @@ export const useCharacterInteractionPlayerStore = create<CharacterInteractionPla
     forkHistoricalOption: async (plan, optionKey) => withBusy(async () => {
       const scope = get().scope
       if (!scope || get().selectedSessionId !== plan.edit.sessionId) throw new SfProjectCopyError("/source_8acbb491a2269f4d32791c8f", '历史候选的目标会话已经切换。')
-      const child = await forkChatHistoricalOptionV1({scope, plan, optionKey})
+      const child = await forkChatHistoricalOptionV1({scope, plan, optionKey, locale: getLang()})
       await reload(child.id!)
     }),
 

@@ -1090,7 +1090,7 @@
     },
     {
       "file": "src/lib/character-interaction/narrative-contract.ts",
-      "sha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf",
+      "sha256": "be295b8fadd68cec003ed85111052e364f4bb9885fe16a5a242c2b12793e3a96",
       "matches": [
         [
           34,
@@ -1134,64 +1134,64 @@
         ],
         [
           164,
-          18043,
-          18389,
+          18091,
+          18437,
           "actor-schema",
           "row",
           "3320adb24d3dcadc2f89cf75127e1f94a7b541dfdf1acf7f615df22e90db9201"
         ],
         [
           177,
-          19785,
-          19843,
+          19892,
+          19950,
           "actor-schema",
           "row",
           "0b60624e7396e23892f58991d599f0cb4eec9173ab9b9d35e420ee9f73094460"
         ],
         [
           180,
-          20435,
-          20545,
+          20601,
+          20711,
           "actor-schema",
           "row",
           "892ab1813f477bbbe5ea12744a4caf3fef1cfefea494773903bf26e7346211b6"
         ],
         [
           197,
-          22490,
-          22522,
+          22715,
+          22747,
           "actor-schema",
           "row",
           "1fa44dc184807279352ae22f50a8fb33f504cba71c0646c6999b66f884c1c1d7"
         ],
         [
           203,
-          22889,
-          22959,
+          23173,
+          23243,
           "actor-schema",
           "row",
           "d2f4cbc38e60abf951c4b36cb2fbdbcf05c491cac0f1d36567bad960d6fd56de"
         ],
         [
           241,
-          26857,
-          26964,
+          27141,
+          27248,
           "actor-schema",
           "row",
           "465f5a1587ba1676ad3bf0a98e4a5232d1e613d010fc353a5ee3d8de3f1d5701"
         ],
         [
           253,
-          28462,
-          28702,
+          28746,
+          28986,
           "actor-schema",
           "row",
           "7d80479ab4be0d317ef8a55183b2556cd04c1621c97bad90a0cb1e4c77ae75f0"
         ],
         [
           289,
-          32438,
-          32692,
+          32722,
+          32976,
           "actor-schema",
           "row",
           "a7cd8cbf3dd9166636d6b8d810caeac79a8c285cc96c291678974ae24fd55447"

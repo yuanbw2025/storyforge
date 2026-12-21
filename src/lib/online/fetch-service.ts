@@ -1,3 +1,5 @@
+import { serviceMessageFields } from '../../i18n/service-message'
+import { ProjectCopyText as ServiceText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
   OnlineRoomGatewayRequestV1,
@@ -70,7 +72,7 @@ export function createOnlineRoomFetchHandlerV1(input: {
       commonHeaders['access-control-allow-origin'] = normalizedRequestOrigin
     }
     if (!originAllowed) {
-      return jsonResponse(403, { code: 'origin_forbidden', message: '请求 Origin 未获在线服务授权' }, commonHeaders)
+      return jsonResponse(403, { code: 'origin_forbidden', ...serviceMessageFields(new ServiceText('/source_b1a81396c185a504470d7d52', '请求 Origin 未获在线服务授权')) }, commonHeaders)
     }
     if (request.method.toUpperCase() === 'OPTIONS') {
       return new Response(null, {
@@ -84,32 +86,32 @@ export function createOnlineRoomFetchHandlerV1(input: {
       })
     }
     if (url.search || url.hash) {
-      return jsonResponse(400, { code: 'query_forbidden', message: '在线房间 API 不接受 query 或 fragment' }, commonHeaders)
+      return jsonResponse(400, { code: 'query_forbidden', ...serviceMessageFields(new ServiceText('/source_14387d3a4b18b7f53aec9241', '在线房间 API 不接受 query 或 fragment')) }, commonHeaders)
     }
     if (url.pathname === '/healthz') {
       if (request.method.toUpperCase() !== 'GET') {
-        return jsonResponse(405, { code: 'method_not_allowed', message: '健康检查只支持 GET' }, commonHeaders)
+        return jsonResponse(405, { code: 'method_not_allowed', ...serviceMessageFields(new ServiceText('/source_9383a3ae2272840a6a436dab', '健康检查只支持 GET')) }, commonHeaders)
       }
       return jsonResponse(200, { status: 'ok', protocolVersion: 1, serviceVersion }, commonHeaders)
     }
     const contentLength = request.headers.get('content-length')
     if (contentLength && (!/^\d+$/.test(contentLength) || Number(contentLength) > maximumBodyBytes)) {
-      return jsonResponse(413, { code: 'payload_too_large', message: `请求体超过 ${maximumBodyBytes} bytes` }, commonHeaders)
+      return jsonResponse(413, { code: 'payload_too_large', ...serviceMessageFields(new ServiceText('/source_fcbd5afbf0ed65b57ce793d2', `请求体超过 ${maximumBodyBytes} bytes`, { p0: maximumBodyBytes })) }, commonHeaders)
     }
     let raw: string
     try {
       raw = await request.text()
     } catch {
-      return jsonResponse(400, { code: 'body_unreadable', message: '无法读取请求体' }, commonHeaders)
+      return jsonResponse(400, { code: 'body_unreadable', ...serviceMessageFields(new ServiceText('/source_c10fd00c80f96b3c4d753414', '无法读取请求体')) }, commonHeaders)
     }
     if (new TextEncoder().encode(raw).byteLength > maximumBodyBytes) {
-      return jsonResponse(413, { code: 'payload_too_large', message: `请求体超过 ${maximumBodyBytes} bytes` }, commonHeaders)
+      return jsonResponse(413, { code: 'payload_too_large', ...serviceMessageFields(new ServiceText('/source_fcbd5afbf0ed65b57ce793d2', `请求体超过 ${maximumBodyBytes} bytes`, { p0: maximumBodyBytes })) }, commonHeaders)
     }
     let body: unknown
     try {
       body = JSON.parse(raw)
     } catch {
-      return jsonResponse(400, { code: 'invalid_json', message: '请求体不是合法 JSON' }, commonHeaders)
+      return jsonResponse(400, { code: 'invalid_json', ...serviceMessageFields(new ServiceText('/source_f92e4d96a46a0e7f1a4d44ae', '请求体不是合法 JSON')) }, commonHeaders)
     }
     let gatewayResponse: OnlineRoomGatewayResponseV1
     try {
@@ -123,7 +125,7 @@ export function createOnlineRoomFetchHandlerV1(input: {
     } catch {
       return jsonResponse(500, {
         code: 'service_unavailable',
-        message: '在线房间服务暂时不可用',
+        ...serviceMessageFields(new ServiceText('/source_2681e68c02eeffa702372362', '在线房间服务暂时不可用')),
       }, commonHeaders)
     }
     return jsonResponse(gatewayResponse.status, gatewayResponse.body, {
