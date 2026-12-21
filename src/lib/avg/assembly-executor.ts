@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -43,7 +44,7 @@ export function createAvgAssemblyExecutorV1(options: { production: ProductProduc
   const assembly=brief.avgAssembly??brief.avgVisualPlanning?.assembly??brief.avgSoundPlanning?.assembly
   return async request => {
     const startedAt = Date.now()
-    if (request.signal.aborted) throw new DOMException('Aborted','AbortError')
+    if (request.signal.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (request.task.kind === 'avg-audio-process') return (await import('./audio-processing-executor')).executeAvgAudioProcessingTaskV1(request, brief)
     const image=brief.avgVisualPlanning?await readAvgCurrentImageConsumptionDefinition({scope:request.scope,buildId:request.buildId,brief}):legacyImage
     if (brief.avgAssembly?.version === 3 && request.task.kind === 'avg-media-voice-reuse') {
@@ -173,7 +174,7 @@ export function createAvgAssemblyExecutorV1(options: { production: ProductProduc
           ...(compiled.source.soundChoices??[]).flatMap(choice=>choice.review.payload.issues.map(issue=>`作者声音问题 ${issue.severity} · ${choice.payload.requirementKey}：${issue.evidence}`)),...unused.map(asset=>`素材尚未绑定演出、配音或物件消费者：${asset.name}`)] }
       artifacts = [{ artifactKey:'quality.report',kind:'quality-report',payload:report,quality:{ scope:'author-assembly-technical' },rights:{ origin:'deterministic-verification' } }]
     }
-    if (request.signal.aborted) throw new DOMException('Aborted','AbortError')
+    if (request.signal.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     return { artifacts,passedGateIds:[...request.task.acceptanceGateIds],usage:{ modelCalls:0,inputTokens:0,outputTokens:0,mediaCalls:0,costUsd:0,
       durationMs:Date.now()-startedAt,storageBytes:artifacts.reduce((sum,row) => sum+new TextEncoder().encode(canonicalProductProductionJsonV2(row.payload)).byteLength,0) } }
   }

@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -11,7 +12,7 @@ import { AVG_AUDIO_PCM_GAIN_PROCESSOR_V1, AVG_AUDIO_PCM_KINDS_V1, assertAvgAudio
   type AvgAudioPcmKindV1, type AvgAudioProcessingReceiptV1, type AvgAudioProcessingRecipeV1 } from './audio-processing-contract'
 
 function aborted(signal?: AbortSignal) {
-  if (signal?.aborted) throw new DOMException('Audio processing aborted', 'AbortError')
+  if (signal?.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_aff4db860f143be717ca3768', 'Audio processing aborted'))
 }
 
 /** Pure byte inspection, without decoding/playback/producer or Work authority. */
@@ -56,7 +57,7 @@ export async function processAvgAudioPcmWaveWithWorkerV1(input: AvgAudioPcmWaveP
       settled = true; clearTimeout(timer); signal?.removeEventListener('abort', onAbort)
       if (error) { controller.abort(); reject(error) } else resolve(result!)
     }
-    const onAbort = () => finish(new DOMException('Audio processing aborted', 'AbortError'))
+    const onAbort = () => finish(new ProjectCopyAbortError(new SfForwardedCopy('/source_aff4db860f143be717ca3768', 'Audio processing aborted')))
     const timer = setTimeout(() => finish(new SfProjectCopyError("/source_c0118a762a6f6c011d13df4c", '[avg-audio-process] 音频加工总时限已到，原件保留')), AVG_AUDIO_WORKER_TIMEOUT_MS_V1)
     signal?.addEventListener('abort', onAbort, { once: true })
     if (signal?.aborted) { onAbort(); return }

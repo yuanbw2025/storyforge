@@ -1,0 +1,1125 @@
+{
+  "schema": "storyforge.i18n.matcher-contracts.v1",
+  "scope": "Exact search operands and source grammar. No translated fields, insertions, display strings or authored text are covered by this review. A changed input, token or multiplicity needs a new review.",
+  "groups": {
+    "recovery": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
+    "quality": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
+    "visuals": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
+    "intent": "Interprets an existing author request, workflow intent, source boundary or context constraint. Changing the interface language must not rewrite the input or vary the decision.",
+    "errors": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
+    "input": "Parses original manuscript structure, selections, length instructions or model output independently of the selected interface language.",
+    "schema": "Addresses an exact source part, schema delimiter, stored field, wire token, locale code or operation identifier.",
+    "legacy": "Recognizes earlier system-produced labels, statuses and delimiters in existing records. Display and generation remain independently checked.",
+    "chat": "Selects or matches the source clause of a versioned character action or inquiry rule. Only the search operand is reviewed. Its replacement and complete prompt are separate sources.",
+    "engineering": "Matches the checked startup page, script path or generated manual stamp in engineering validation. These checks do not produce the text.",
+    "script": "Unicode character class used for source segmentation, token estimation and field handling. Never chooses an application language.",
+    "native": "Native helper grammar for file suffixes, pinned model parts, transport identifiers, digests, device/backend switches and command syntax.",
+    "speech": "Mandarin speech engine text normalization, model language IDs, tokenizer or code patch anchors. They are input grammar independent of app locale.",
+    "terrain": "Classifies original map terrain or palette attributes for rendering. Terrain recognition must remain independent of the UI language."
+  },
+  "files": [
+    {
+      "file": "src/lib/agent/orchestrator.ts",
+      "sha256": "389b9dbc57d8574f195f47658eb6aa6c11891db524e4bb4916ca90e58cf0df05",
+      "matches": [
+        {
+          "line": 1015,
+          "owner": "createMasterAgentPlan",
+          "role": "regexp",
+          "group": "errors",
+          "digest": "b552ade42ac7e1357635f7663935a77441a6e069f4e2c76c8a399f8129ce1700"
+        },
+        {
+          "line": 1034,
+          "owner": "createMasterAgentPlan",
+          "role": "regexp",
+          "group": "errors",
+          "digest": "2ecfabd673a31d88a2c294cb2636580566c56dd819fb8023e8930313bf439731"
+        },
+        {
+          "line": 1045,
+          "owner": "createMasterAgentPlan",
+          "role": "startsWith search",
+          "group": "errors",
+          "digest": "b4e989b7c93f3938b2713e5d2f376836dec947dd64455449d379ef8a075a4e3b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/production-executor.ts",
+      "sha256": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
+      "matches": [
+        {
+          "line": 2848,
+          "owner": "isolateCharacterProviderPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "3b0fcc184b18661e48f6f50235dbca617e92dae2f4d1696b66be8dfc1d7aa913"
+        },
+        {
+          "line": 2863,
+          "owner": "glyphSafeTextAdventureItemPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "aff02e8033d8cbb39a2ba02d331f631fea27681015f2a391b9bf0e5773f9ea96"
+        },
+        {
+          "line": 2864,
+          "owner": "glyphSafeTextAdventureItemPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "5dc0729421550e35b6662e54cd27d6b1547532d4d035a264241431118e1d6ea2"
+        },
+        {
+          "line": 2865,
+          "owner": "glyphSafeTextAdventureItemPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "c0ed400797a975baa8ad043b79ef7fe64fea0421f769736d71c6d91e43b56ea5"
+        },
+        {
+          "line": 2877,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "c658ce760b326c15591a0a66f7c64791a0c909055fdffe9a7d01c02e0053ada0"
+        },
+        {
+          "line": 2879,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "303b697474c9c873d533e84a18fe63895c7b764cf5e43b25d4af1adf03de8bfe"
+        },
+        {
+          "line": 2883,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "8d3875ca580958c3c8afb853c5198242e633b07e19d16b402d6c6633e7a7cd6b"
+        },
+        {
+          "line": 2887,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "8619c28c6d0bad357d4b19568b0885787d72daab62e28073990f637f2029a101"
+        },
+        {
+          "line": 2891,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "1712ce11e0ea778fc4f7279d612aae997f85ea961d4150dbb453c8785f4e6ab3"
+        },
+        {
+          "line": 2895,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "31138408a8d63c5e4e975c49fce83c0782b19f5334224dbf3653151c07edb9e6"
+        },
+        {
+          "line": 2899,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "ad59614e7911154c587f277bc46e0417204ed398ab081e4334843b2b7ced9443"
+        },
+        {
+          "line": 2903,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "70de4fbfe7a11ff77ad8e39a53154ae9ac0f7da1b8c74e77560799d63c2c5723"
+        },
+        {
+          "line": 2907,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "08f3f6cf2a8fbd6c65f9220c469065d1d60f9119a7a36eba45111d61c572b82a"
+        },
+        {
+          "line": 2911,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "d64ecbad5d9523c4b1c983ef10d188377513b7d825325af34f5e4e98e7185dd1"
+        },
+        {
+          "line": 2915,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "f37e04c99fb016e3a230602264521463f892a6d37a981366a55c9702377e06ef"
+        },
+        {
+          "line": 2917,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "135c066e01b3b5ac10cb25913d762006843aca7ee9e69bd396dbf4476db5d3cf"
+        },
+        {
+          "line": 2921,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "2ee151182dfa8ee147674538db9d8e0b8f247bb9f8c2d14eefbc7868e5e843c7"
+        },
+        {
+          "line": 2924,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "7cb183badee9796dfe7a288907866ccdfccfca6f3e216c948581d6606d3aeb13"
+        },
+        {
+          "line": 2927,
+          "owner": "glyphSafeTextAdventureScenePromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "7be14e563859b6b5059484e0be064f022079325d6b45a470f49f6226027d11f2"
+        },
+        {
+          "line": 2941,
+          "owner": "textAdventurePromptVisuallyDepictsCharacterV1",
+          "role": "regexp argument",
+          "group": "visuals",
+          "digest": "585ac5f36c14d603596e8c44eae74cf1f7f9496f43e07a7458e51e357848c3ec"
+        },
+        {
+          "line": 2942,
+          "owner": "textAdventurePromptVisuallyDepictsCharacterV1",
+          "role": "regexp argument",
+          "group": "visuals",
+          "digest": "afc06bfa908252647f7eef28fbac3f8f39d446d4dc20f4cc199bd1ae01f63307"
+        },
+        {
+          "line": 2945,
+          "owner": "textAdventurePromptVisuallyDepictsCharacterV1",
+          "role": "regexp argument",
+          "group": "visuals",
+          "digest": "2e4f37b1cb0e236b4ffa1ebee9d4e6876f3a661060a3a57d9907d62a69b09efe"
+        },
+        {
+          "line": 2946,
+          "owner": "textAdventurePromptVisuallyDepictsCharacterV1",
+          "role": "regexp argument",
+          "group": "visuals",
+          "digest": "f663b65af53684bb6413b1c9a7d5da2e2653a9ad580e9e4200dfc2d08afa2d6c"
+        },
+        {
+          "line": 2947,
+          "owner": "textAdventurePromptVisuallyDepictsCharacterV1",
+          "role": "regexp argument",
+          "group": "visuals",
+          "digest": "fa517ae01b679c3cbc0c35bb993591ad4e6834019bbb00592b0899da3169c6c9"
+        },
+        {
+          "line": 2948,
+          "owner": "textAdventurePromptVisuallyDepictsCharacterV1",
+          "role": "regexp argument",
+          "group": "visuals",
+          "digest": "d169c30a98835dd6a9a161a374acd5defd5d771d8f214a63bf0b6e5437e6f9b1"
+        },
+        {
+          "line": 3006,
+          "owner": "textAdventureNarrativeBeatForVisualV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "07a3c90d71ff6638123728fd6360c6848874367e4bd87d805b99a5c99482c01b"
+        },
+        {
+          "line": 3035,
+          "owner": "textAdventureNarrativeBeatForVisualV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "94cdff3c5f747f12d797fd030014989ec7c7f1b5b55a0a0603f66c698ca7df51"
+        },
+        {
+          "line": 3050,
+          "owner": "textAdventureNarrativeBeatForVisualV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "85047681db1eeb412a199364950fb5abe27db5a07912bcf851c43ec090dc6d37"
+        },
+        {
+          "line": 3081,
+          "owner": "textAdventureCharacterFramingPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "ac885c658f7897c22324381007ff380e81345e5c20c991903c3f5e0fad8de0b4"
+        },
+        {
+          "line": 3089,
+          "owner": "textAdventureCharacterFramingPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "ac29438a76a278fcef77d54c44b8656d810e764734de88f7941ef53151a85bb2"
+        },
+        {
+          "line": 3090,
+          "owner": "textAdventureCharacterFramingPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "c3e7372d50fb8470f2e09e77f958a41d461cd05a17895a47c797cedf8fb3723e"
+        },
+        {
+          "line": 3166,
+          "owner": "normalizeTextAdventureVisualRequirementPromptV1",
+          "role": "regexp argument",
+          "group": "visuals",
+          "digest": "eedc21ddb72a0c0dbccc25286583642183588ae6f2293de52102ed4a1cc3d73a"
+        },
+        {
+          "line": 3293,
+          "owner": "parseProductMediaRequirementsArtifactV2",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "816cf7f4744a390db92a99246830cb455db7e105caf12b9bd9f6ca37a1d03f77"
+        },
+        {
+          "line": 3828,
+          "owner": "textAdventureSceneVolumeRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "7a74b7f0a74b1363302569e717bcf25538e02e12123887200ed850ccf9994610"
+        },
+        {
+          "line": 3842,
+          "owner": "textAdventureSceneVolumeRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "d21bd58a20b05214d768b557244652a56291cb097f2094d862119f950073888c"
+        },
+        {
+          "line": 3859,
+          "owner": "textAdventureSceneVolumeRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "a7fcbe0500f7c8449ec285a3ae330b9951aa2d3b777d5785ef7a79278c192e4c"
+        },
+        {
+          "line": 3902,
+          "owner": "textAdventureSceneIdentityRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "4b5c5e75ff83969e7bed3854e5eb889b47ac6b3b2d3be753d9456d56704a9e4f"
+        },
+        {
+          "line": 3913,
+          "owner": "textAdventureSceneIdentityRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "f508c42647aa7fc37f0132892b033c1cf2d984e6a43e9bc1f103e7ad3d104bb4"
+        },
+        {
+          "line": 4108,
+          "owner": "textAdventureSceneRepairPatchPlanV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "8db73d60f4ade37c0caf47b4b745ba47302c8e28e3f6a9cfb889b8dd231085d8"
+        },
+        {
+          "line": 4109,
+          "owner": "textAdventureSceneRepairPatchPlanV1",
+          "role": "includes search",
+          "group": "visuals",
+          "digest": "34bfa2578beac1407f753b78fc08dff4b00c31340435f367417e4e98b0a184e3"
+        },
+        {
+          "line": 4116,
+          "owner": "textAdventureSceneRepairPatchPlanV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "a749b46b3ff6be9d2509d52699cb458cb5d28fa71c5744cca756601339f3b5c1"
+        },
+        {
+          "line": 4117,
+          "owner": "textAdventureSceneRepairPatchPlanV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "41bb53f283a26d3d0cb201b5d28666cf82d99fc4162e1ade8d0728a397dd676b"
+        },
+        {
+          "line": 4118,
+          "owner": "textAdventureSceneRepairPatchPlanV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "13c907711264afc6b58e64bc42ca9f3e10272bdd5ba45cee314356c32f850f9d"
+        },
+        {
+          "line": 4119,
+          "owner": "textAdventureSceneRepairPatchPlanV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "f760a42c9bdee8d464f7b3d2592eaec5c7993407e9863e04bc6357776efd9ec8"
+        },
+        {
+          "line": 4120,
+          "owner": "textAdventureSceneRepairPatchPlanV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "bc78c4e10c279948ec3da69a03d955663793984ff4bc39232e2620cc88196830"
+        },
+        {
+          "line": 4396,
+          "owner": "textAdventureSceneEndingConsequenceRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "4c4775f0c92efca93b1196bc2cb4b4ab0a125c8b2d69aec5f251be3854020b88"
+        },
+        {
+          "line": 4462,
+          "owner": "textAdventureSceneBeatKindRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "908213e876b2dd61a8e0ee4abb88de6c363f8f742026684e72332b917979cb83"
+        },
+        {
+          "line": 4514,
+          "owner": "textAdventureQualityReviewOwnershipRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "b3089992a20d96917bb7618e59bf1bedc2f10a8ceee1a77fbbb0232f61804d33"
+        },
+        {
+          "line": 4516,
+          "owner": "textAdventureQualityReviewOwnershipRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "cac241b401e3be6b5db130058da18b5951dcb7152b514fbf129719c2f8b6e9f7"
+        },
+        {
+          "line": 4519,
+          "owner": "textAdventureQualityReviewOwnershipRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "7d3e47dd2283f685443c95c6af5ec65a55d0370fa2da1e3329a6fc6206ebea2d"
+        },
+        {
+          "line": 4635,
+          "owner": "textAdventureSceneChoiceGraphRetryDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "b9bbd783c849577f1269fd9f6e1b368767bf8c312fd36ec0973c2beb922a231b"
+        },
+        {
+          "line": 4670,
+          "owner": "textAdventureDialogueOrdinalRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "c34bdf3d6ed93950ffe4a9dce8a01a15d2e43be1bc55cb019b4c534a8ba0c9f1"
+        },
+        {
+          "line": 4671,
+          "owner": "textAdventureDialogueOrdinalRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "5a5937b3c8fb9a3d5c52e2bb55f2f44e1591afbe1c27ec59e48d3e459dd8d1a7"
+        },
+        {
+          "line": 4672,
+          "owner": "textAdventureDialogueOrdinalRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "88b482d555089a91ac37ab23730c1ae854f270c35bb000d017d47376f39bd033"
+        },
+        {
+          "line": 4720,
+          "owner": "textAdventureQualityReviewBoundsRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "6863f98fcb43bfdc7717a73078a0fda76a3aecc7ac3d78adbd69045925484441"
+        },
+        {
+          "line": 4721,
+          "owner": "textAdventureQualityReviewBoundsRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "a35c4301d212efe75be307dddf6f9d72c2dec37a26cace757e4f0713814036be"
+        },
+        {
+          "line": 4760,
+          "owner": "textAdventureQuestBundleContractRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "a8d4c6d55bf44d722cca075886f477872bb74dac0e61e122a2ba2923105c8f6a"
+        },
+        {
+          "line": 4769,
+          "owner": "textAdventureQuestBundleContractRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "b708ea9c2ee1c0ead13bc52511544aee0f620dca7a9b7f21ede5642c7ae810f9"
+        },
+        {
+          "line": 4770,
+          "owner": "textAdventureQuestBundleContractRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "f78bd9e71eb9d5b5e9bc22464b23bc46e12c4ff61571fafd1429e78d2f917963"
+        },
+        {
+          "line": 4829,
+          "owner": "textAdventureQualityReviewReferenceRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "946fe0342e6116f9de15a1b6532de0ac1eeab9c8efccd2706f7a7aa0f501e587"
+        },
+        {
+          "line": 4962,
+          "owner": "textAdventureQualityReviewShapeRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "583d6da1787461c3f2729012c910e1138dd5279dbf38602079fbe6e19cb15863"
+        },
+        {
+          "line": 5007,
+          "owner": "textAdventureQualityReviewAuthorityRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "7b1614343e6d8d1c6cd2d2da396a50329a87c053fd69677d0b2eebbd9651cfa9"
+        },
+        {
+          "line": 5110,
+          "owner": "textAdventureQuestScriptCountRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "8cb03612657da3505df471f446fbd1fd2b188cf20feb87e449493e18c09496b0"
+        },
+        {
+          "line": 5119,
+          "owner": "textAdventureQuestScriptCountRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "157b8b39e24899d15afaedbdefdb6e19255addb50d6dea412b7b66df5f7b3a3a"
+        },
+        {
+          "line": 5120,
+          "owner": "textAdventureQuestScriptCountRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "131d1c06a0685e462a9e1cfe095ef8fb3f1f43301402e05606de0f43ab2bfeb7"
+        },
+        {
+          "line": 5183,
+          "owner": "textAdventureQuestScriptResolutionRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "ad928811f403cc45d20b7500b0d087c96c9dcf0d54209679aa1a1d5a76a3dd04"
+        },
+        {
+          "line": 5184,
+          "owner": "textAdventureQuestScriptResolutionRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "55fec3f2189aac9d4d0e383d7b091bd06a91ba97a01b94563057fea7b577c6fa"
+        },
+        {
+          "line": 5185,
+          "owner": "textAdventureQuestScriptResolutionRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "14df655cb7cfa02d04571c0c6a9ef4913e783b6a47a7b5444934d4257cd549ad"
+        },
+        {
+          "line": 5219,
+          "owner": "textAdventureQuestScriptRootRetryDirectiveV1",
+          "role": "includes search",
+          "group": "quality",
+          "digest": "afae5f3310d6fbde703076cb45e0828742d3fdc7623ec4b8c1e58d6bd048f496"
+        },
+        {
+          "line": 5246,
+          "owner": "textAdventureQuestScriptOutcomeRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "24de2888cf60ca2772964081ef712856efcb91a15e733d1fd568688499885671"
+        },
+        {
+          "line": 5279,
+          "owner": "textAdventureQuestScriptLocationRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "d542ce30b969c964dcb695e3d6213f46f4c0ca9a61f1ad84062b261e96a5543a"
+        },
+        {
+          "line": 5319,
+          "owner": "textAdventureArchitectureLocationRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "49155396228a44e8acc91cb86b33641cd1938940106a690a94bfb82e96a1c036"
+        },
+        {
+          "line": 5352,
+          "owner": "textAdventureEndingRoutePartitionRetryDirectiveV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "7103680e744e22998179144043a31f3af6fbf554094867564dfb5b79651a0bcd"
+        },
+        {
+          "line": 6274,
+          "owner": "normalizeTextAdventureQualityIssuesV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "24e46414c76dd9c0840b97239820067d5f31f3ed3c1ca6072c67e8db46a27ba7"
+        },
+        {
+          "line": 6380,
+          "owner": "textAdventureDuplicateBeatIssuesV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "58058480f77a9d64d7c6a1ee998200a9d70b1cce6b31afebc28a6f20663ecfa9"
+        },
+        {
+          "line": 6381,
+          "owner": "textAdventureDuplicateBeatIssuesV1",
+          "role": "regexp",
+          "group": "quality",
+          "digest": "b1dbface3dad94ba62cc5abab0fd5832f810ab7caa62ccdb4d570ab96506711d"
+        },
+        {
+          "line": 8219,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "9b1f4fac4a650e90bb5c1930769298359a8474c83fd29bf8515e093f8aae5a60"
+        },
+        {
+          "line": 8220,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "97cde966ab86e8f21cdd59a5e802440603f408075a68ad8da8ce7a5a921d1eb6"
+        },
+        {
+          "line": 8225,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "0acccd47faa00f94c020d386f42eba248f51f05fff952d89869d564a9c0e075e"
+        },
+        {
+          "line": 8231,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "339443d81e2a2c3355bc6205daf5e723b4f42bebbd67f18e4c265d648aa25c91"
+        },
+        {
+          "line": 8232,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "502d3b27bbb0f1e9b0e32327332d5a8c0364ed1e9b0ee824b5a38c62007ca505"
+        },
+        {
+          "line": 8239,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "aad96cd88b3c638b83c3be3439897ee63944eae3d46db89a0bdf34db79fd0fa6"
+        },
+        {
+          "line": 8245,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "fa448c44c27da918ef8c12efad26f39f7a3ddfccb2c6f387b96e73898db112d4"
+        },
+        {
+          "line": 8246,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "0d1826cdde5bde0d650926ad1a2f8fea7f750c624a1d408dc05553f6c502b6c9"
+        },
+        {
+          "line": 8247,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "7b0f0133e55f0563ee3bce5915d8a591efb3ffe7dfc1667167fdf5a4b9d46537"
+        },
+        {
+          "line": 8248,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "6671add08a8d6b7272ba2983cc6c8066eb714e8f0a0f8248dcc397328bd07e63"
+        },
+        {
+          "line": 8249,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "62b6ecece1a8f18e2df6a690d74b27d0c07a70431736ec5a682f64b00ac86679"
+        },
+        {
+          "line": 8251,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "ea989ccd4c6f752f5c7e527c2aae6c31f2f71da0d5795448b6b30122b4feb4a4"
+        },
+        {
+          "line": 8253,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "ee166a5ede264b58fb79c059159c5943eacb46504dbc06d2af4f86c6ba7c45f6"
+        },
+        {
+          "line": 8254,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "f80f911df499cf5d0205e0ddfb193950a8ee91a779fd0adb1149cf36d954d089"
+        },
+        {
+          "line": 8256,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "2903e8b5e9b440ef0e4cd596a0c95acb9738951fa7ce4fd4f800b46c0d02df4b"
+        },
+        {
+          "line": 8329,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "2903e8b5e9b440ef0e4cd596a0c95acb9738951fa7ce4fd4f800b46c0d02df4b"
+        },
+        {
+          "line": 8258,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "1e778e021371ff15a9fe74612257d72a2873bce27106fd91a3951f8a2b982463"
+        },
+        {
+          "line": 8260,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "1247300be3fbf7d31bc7c043715c0ba5cc69d3fbac7e3284e82a59e780b73a05"
+        },
+        {
+          "line": 8270,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "257500ce99845587c54d48b0f917fd808871dcef25b85efc8b864fb527aa057f"
+        },
+        {
+          "line": 8273,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "3e670aedff766f527a6a92329debb6ef2d001ba8cbaeb804f9a951b6ba1160e3"
+        },
+        {
+          "line": 8274,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "e54a6521bb22347a9d75697b0c89e97f9568097adb80fd122545fbb81d1e6e27"
+        },
+        {
+          "line": 8276,
+          "owner": "textAdventureVisualRepairCastConstraintV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "0f5e202dc5ddebeb2616e8b477fad05c4f903b5965e7f329f6f9ee16bda9914f"
+        },
+        {
+          "line": 8391,
+          "owner": "textAdventureGlyphSafeMapRepairPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "1f93b3d8523632f7c536425a7c9389312ac7116943ff584dd12b38bf370eea5b"
+        },
+        {
+          "line": 8393,
+          "owner": "textAdventureGlyphSafeMapRepairPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "ca6082c08d05524f60bd18d196ca88f62b5447caeb8e37b6ea072dfe5ff26a12"
+        },
+        {
+          "line": 8394,
+          "owner": "textAdventureGlyphSafeMapRepairPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "40374a2c63a94751380043763dbdb978233ae8dce2e06ce099c4a2b7e489f17b"
+        },
+        {
+          "line": 8395,
+          "owner": "textAdventureGlyphSafeMapRepairPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "dcaaf95e52d081ff268fb7cccd7c957f5101c85e0ab661604cfcead7237e0fb1"
+        },
+        {
+          "line": 8396,
+          "owner": "textAdventureGlyphSafeMapRepairPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "459ad11cdc8d1777772fb15293dbd84269f093d9118d580b2bf0b7ee86a247f3"
+        },
+        {
+          "line": 8398,
+          "owner": "textAdventureGlyphSafeMapRepairPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "277b817724166601bac1bbabb7d343d2b186f75525b1d5413ad8545431777697"
+        },
+        {
+          "line": 8399,
+          "owner": "textAdventureGlyphSafeMapRepairPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "a9858fcb7f663e320e4a63f166cc67a35b62bc09ed82cf3ff7852083e7a85215"
+        },
+        {
+          "line": 8416,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "d3a314ea34167be04c422f431bc05bba8666ec191035cd84e423d5c8480089a5"
+        },
+        {
+          "line": 8419,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "7588b0e98409e73e58f06728f44becea396d27ff9b72fb41e9cece8c4214fe86"
+        },
+        {
+          "line": 8422,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "8c85afae56b06e066cdcfc32cd069c5cca83d09aca348f85be8649f963c9fee8"
+        },
+        {
+          "line": 8425,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "5db1d2ba89ad2d4a5cb8185c5aa00ae8f122f8df98664377c86eb38d14ec23bd"
+        },
+        {
+          "line": 8428,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "18564429eeaae3a1c4de8a9187b364cdd2ffbb3d3c043459b699b33579a220bf"
+        },
+        {
+          "line": 8431,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "271ac4985f7c8fbb960afd8b12fc742cb31a02443569d7b5027a8901c8127158"
+        },
+        {
+          "line": 8439,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "5f689545d66e16847de27b808a39db8025b15f6e76b189928f0bb76a5530f2d5"
+        },
+        {
+          "line": 8439,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "0135d3666aed85e410d69457669527d6d9cb2d3a00477e7bc3afacda4fd26ea9"
+        },
+        {
+          "line": 8442,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "f1bd52001731c9951764063780a15d1d30a1efefba588109bd2c0288997ea7b8"
+        },
+        {
+          "line": 8445,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "2e0d648dbb44abe2b218fcef5f1289b8eccb640c58b27ada94cbee5a9ab711bd"
+        },
+        {
+          "line": 8448,
+          "owner": "positiveImageRepairDirectiveV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "f88efb17d11cba06c59692bb722dc2b569ceba00c9793fdbf26e63f813067f4f"
+        },
+        {
+          "line": 8456,
+          "owner": "glyphSafeTextAdventureProviderPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "debe88177df0d1c54b8988d76f13bb1741a4b96a26f4276f6cf6277be69a4085"
+        },
+        {
+          "line": 8457,
+          "owner": "glyphSafeTextAdventureProviderPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "93816a386ace239f4b32aa2d5a6ff0494c7750234f8421ede73dc4a3c73fc35f"
+        },
+        {
+          "line": 8458,
+          "owner": "glyphSafeTextAdventureProviderPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "638b4b67b833cb53ff873d77b9270cfafc74be666367c403514c9c1235eb96ea"
+        },
+        {
+          "line": 8459,
+          "owner": "glyphSafeTextAdventureProviderPromptV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "ca5b3b8c073b4b2bb281f4b14a6284c6f4c16aba34ea9948708517ecc3671df6"
+        },
+        {
+          "line": 8607,
+          "owner": "executeVisualTask",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "fa0a828a95ada38da0f6825e1c2e7a60eb647610c3c1f14a5c0113377b9dbb61"
+        },
+        {
+          "line": 9554,
+          "owner": "normalizeTextAdventureVisualReviewPolicyV1",
+          "role": "regexp",
+          "group": "visuals",
+          "digest": "c8521f940e3b79f201db6714b83907a75356d93f2da07ae9895784aca633c987"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "sha256": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
+      "matches": [
+        {
+          "line": 2475,
+          "owner": "ensurePlan",
+          "role": "startsWith search",
+          "group": "recovery",
+          "digest": "7812c2474f5c2adc36b71d42dcb36e3212d65cab8902be23a15e4f889b51f014"
+        },
+        {
+          "line": 2477,
+          "owner": "ensurePlan",
+          "role": "startsWith search",
+          "group": "recovery",
+          "digest": "837f2996f39e846c7195b3a3eec3ab29fd82718d280efda6042e9736607aae55"
+        },
+        {
+          "line": 5214,
+          "owner": "runClaimedTaskCore",
+          "role": "startsWith search",
+          "group": "recovery",
+          "digest": "837f2996f39e846c7195b3a3eec3ab29fd82718d280efda6042e9736607aae55"
+        },
+        {
+          "line": 2897,
+          "owner": "textAdventureQualityRepairCause",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
+        },
+        {
+          "line": 2913,
+          "owner": "directTextAdventureQualityRepairCauseV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
+        },
+        {
+          "line": 2921,
+          "owner": "directTextAdventureQualityRepairCauseV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
+        },
+        {
+          "line": 3066,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "9e478940808601e1ae7cf412b6f36d686431034bcc6bea97dbe8db319e65b597"
+        },
+        {
+          "line": 3070,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "38ec00dbdd595070d97d03dd144cb6dbfc85006c9b5f2b6c254972dc2fe5600a"
+        },
+        {
+          "line": 3078,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "b2acb9284434f31bc9b5e99118612b5dadff59ee19b2314758a53d041719201a"
+        },
+        {
+          "line": 3080,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "b241613e133c842568699c953e265ecf460030eb507a216524f74aee38c0792b"
+        },
+        {
+          "line": 3083,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "e1382759fce35dcd2668facd26ecbfa6fd4c28299b5b6546754bf32682a3027b"
+        },
+        {
+          "line": 3086,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "8aef42701a163e9f1afef9179a3bf7bec04c14c3859e92e39f947e5e605f5219"
+        },
+        {
+          "line": 3089,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "f283e6d015b55e7d701d9fee3c46d04b62a59fcb12f6693524fe823195c783cc"
+        },
+        {
+          "line": 3093,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "afc8f769e8955d526408c17933871eda639cae9b8bf4db1daa2fb180cc26b3e2"
+        },
+        {
+          "line": 3096,
+          "owner": "textAdventureNarrativeRepairPreservesFrozenMediaV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "77c53b0b081804045cd0f967a70e89c37debea30bff81dd18d2103b0d8a1a8d8"
+        },
+        {
+          "line": 3930,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "7ab972e748cd2dd9733645ed614c55ef4d3142a5e350caf9b84e08aab9b50a81"
+        },
+        {
+          "line": 3957,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "9492fc7965d70bebf2f2ba0ca37ac37a9474ff353998b2810ce7b9841f203eab"
+        },
+        {
+          "line": 4024,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "47c3584a04d0868f9010fb1c5066ee8965b328695938518bf56d982f1d143361"
+        },
+        {
+          "line": 4026,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "indexOf search",
+          "group": "recovery",
+          "digest": "47c3584a04d0868f9010fb1c5066ee8965b328695938518bf56d982f1d143361"
+        },
+        {
+          "line": 4034,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "1f0d66dce8bbad7f6a6b82d73f0d408faedfe81d81f2f493c82d716d46bad87d"
+        },
+        {
+          "line": 4037,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "ff9df646a2b5f0824993c4f23e20939b736bbb90ec22c46bb0a0392d62eda4dd"
+        },
+        {
+          "line": 4048,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "7a41935a0b713762d5aaeff6a4a54ec0aa44b0e791f9ebc1fa17e3049c7849b1"
+        },
+        {
+          "line": 4053,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "f6cc2b4c259e6f66cd96e3b91e5b6d240622ec680b5aa207319518b9022d24b2"
+        },
+        {
+          "line": 4064,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "3efcd7d6aa39fbf13ba2e76d451f2848a1f9dd0e398143f40bd14da76fbd04e8"
+        },
+        {
+          "line": 4075,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "25f5f2bdabb57d2a3d97a2d8c7985c70a93151efc35d696c81dc7dbb57315b07"
+        },
+        {
+          "line": 4186,
+          "owner": "recoveryInvalidatedTaskKeys",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "497bd1231c84a99ed9d2db43742a212a5dfb00c08bad8e097b9aeeaf751ff7c5"
+        },
+        {
+          "line": 4757,
+          "owner": "ensureCarriedForwardTaskRuns",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "4b8d182ca9c7575fbf269265351fdb42844e66234e078f7e0eef7ef736e710da"
+        },
+        {
+          "line": 7910,
+          "owner": "runProductProductionSchedulerCycleV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "4b8d182ca9c7575fbf269265351fdb42844e66234e078f7e0eef7ef736e710da"
+        },
+        {
+          "line": 5883,
+          "owner": "runClaimedTaskCore",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "500fa3fab76b80bb20286843394e694e1326b740126e2fc079e7263de78c4f3c"
+        },
+        {
+          "line": 5910,
+          "owner": "runClaimedTaskCore",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "500fa3fab76b80bb20286843394e694e1326b740126e2fc079e7263de78c4f3c"
+        }
+      ]
+    }
+  ]
+}

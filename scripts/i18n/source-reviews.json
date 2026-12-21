@@ -12495,7 +12495,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "018fa96a44715c90bf93be148069cb28dd45d398f2cc75aa1565311f6e55d174",
       "count": 1,
       "category": "machine-contract",
@@ -19737,7 +19737,7 @@
     },
     {
       "file": "src/lib/ttrpg/kp-coordinator.ts",
-      "contentHash": "5cbb68a881b23b038701a5d569966d2f484d87d39da6580ecc960aa9fafa98b5",
+      "contentHash": "4a044d04f70cf7ea12579a0589bb61bcaff6d684c580472138b693a74ad6b913",
       "literalHash": "4f2b91d6574703acd4a5490bf48486e12b353d5ab66939d14fd2405bfda49227",
       "count": 1,
       "category": "canonical-source",
@@ -26357,7 +26357,7 @@
         },
         {
           "path": "src/lib/ttrpg/open-intent-harness.ts",
-          "sha256": "8609456b604d32b27ba8ce334d57ced494f11545da4a6c0b8fc51cfc339bfe75"
+          "sha256": "3a55c791e1a4dff06688d90b56a11a09f32894fa6f8f0fdcff06a89db6de962a"
         }
       ]
     },
@@ -29945,43 +29945,43 @@
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "contentHash": "fd02d72b59a3ff45f6445c33759768f34e19276e2c740370ab9aab6eaf0215f4",
+      "contentHash": "389b9dbc57d8574f195f47658eb6aa6c11891db524e4bb4916ca90e58cf0df05",
       "literalHash": "b552ade42ac7e1357635f7663935a77441a6e069f4e2c76c8a399f8129ce1700",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "contentHash": "fd02d72b59a3ff45f6445c33759768f34e19276e2c740370ab9aab6eaf0215f4",
+      "contentHash": "389b9dbc57d8574f195f47658eb6aa6c11891db524e4bb4916ca90e58cf0df05",
       "literalHash": "2ecfabd673a31d88a2c294cb2636580566c56dd819fb8023e8930313bf439731",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "contentHash": "fd02d72b59a3ff45f6445c33759768f34e19276e2c740370ab9aab6eaf0215f4",
+      "contentHash": "389b9dbc57d8574f195f47658eb6aa6c11891db524e4bb4916ca90e58cf0df05",
       "literalHash": "b4e989b7c93f3938b2713e5d2f376836dec947dd64455449d379ef8a075a4e3b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
@@ -32913,1695 +32913,1695 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "3b0fcc184b18661e48f6f50235dbca617e92dae2f4d1696b66be8dfc1d7aa913",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "aff02e8033d8cbb39a2ba02d331f631fea27681015f2a391b9bf0e5773f9ea96",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "5dc0729421550e35b6662e54cd27d6b1547532d4d035a264241431118e1d6ea2",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c0ed400797a975baa8ad043b79ef7fe64fea0421f769736d71c6d91e43b56ea5",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c658ce760b326c15591a0a66f7c64791a0c909055fdffe9a7d01c02e0053ada0",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "303b697474c9c873d533e84a18fe63895c7b764cf5e43b25d4af1adf03de8bfe",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "8d3875ca580958c3c8afb853c5198242e633b07e19d16b402d6c6633e7a7cd6b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "8619c28c6d0bad357d4b19568b0885787d72daab62e28073990f637f2029a101",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "1712ce11e0ea778fc4f7279d612aae997f85ea961d4150dbb453c8785f4e6ab3",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "31138408a8d63c5e4e975c49fce83c0782b19f5334224dbf3653151c07edb9e6",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ad59614e7911154c587f277bc46e0417204ed398ab081e4334843b2b7ced9443",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "70de4fbfe7a11ff77ad8e39a53154ae9ac0f7da1b8c74e77560799d63c2c5723",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "08f3f6cf2a8fbd6c65f9220c469065d1d60f9119a7a36eba45111d61c572b82a",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d64ecbad5d9523c4b1c983ef10d188377513b7d825325af34f5e4e98e7185dd1",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f37e04c99fb016e3a230602264521463f892a6d37a981366a55c9702377e06ef",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "135c066e01b3b5ac10cb25913d762006843aca7ee9e69bd396dbf4476db5d3cf",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "2ee151182dfa8ee147674538db9d8e0b8f247bb9f8c2d14eefbc7868e5e843c7",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7cb183badee9796dfe7a288907866ccdfccfca6f3e216c948581d6606d3aeb13",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7be14e563859b6b5059484e0be064f022079325d6b45a470f49f6226027d11f2",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "585ac5f36c14d603596e8c44eae74cf1f7f9496f43e07a7458e51e357848c3ec",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "afc06bfa908252647f7eef28fbac3f8f39d446d4dc20f4cc199bd1ae01f63307",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "2e4f37b1cb0e236b4ffa1ebee9d4e6876f3a661060a3a57d9907d62a69b09efe",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f663b65af53684bb6413b1c9a7d5da2e2653a9ad580e9e4200dfc2d08afa2d6c",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "fa517ae01b679c3cbc0c35bb993591ad4e6834019bbb00592b0899da3169c6c9",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d169c30a98835dd6a9a161a374acd5defd5d771d8f214a63bf0b6e5437e6f9b1",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "07a3c90d71ff6638123728fd6360c6848874367e4bd87d805b99a5c99482c01b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "94cdff3c5f747f12d797fd030014989ec7c7f1b5b55a0a0603f66c698ca7df51",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "85047681db1eeb412a199364950fb5abe27db5a07912bcf851c43ec090dc6d37",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ac885c658f7897c22324381007ff380e81345e5c20c991903c3f5e0fad8de0b4",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ac29438a76a278fcef77d54c44b8656d810e764734de88f7941ef53151a85bb2",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c3e7372d50fb8470f2e09e77f958a41d461cd05a17895a47c797cedf8fb3723e",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "eedc21ddb72a0c0dbccc25286583642183588ae6f2293de52102ed4a1cc3d73a",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "816cf7f4744a390db92a99246830cb455db7e105caf12b9bd9f6ca37a1d03f77",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7a74b7f0a74b1363302569e717bcf25538e02e12123887200ed850ccf9994610",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d21bd58a20b05214d768b557244652a56291cb097f2094d862119f950073888c",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a7fcbe0500f7c8449ec285a3ae330b9951aa2d3b777d5785ef7a79278c192e4c",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "4b5c5e75ff83969e7bed3854e5eb889b47ac6b3b2d3be753d9456d56704a9e4f",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f508c42647aa7fc37f0132892b033c1cf2d984e6a43e9bc1f103e7ad3d104bb4",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "8db73d60f4ade37c0caf47b4b745ba47302c8e28e3f6a9cfb889b8dd231085d8",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "34bfa2578beac1407f753b78fc08dff4b00c31340435f367417e4e98b0a184e3",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a749b46b3ff6be9d2509d52699cb458cb5d28fa71c5744cca756601339f3b5c1",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "41bb53f283a26d3d0cb201b5d28666cf82d99fc4162e1ade8d0728a397dd676b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "13c907711264afc6b58e64bc42ca9f3e10272bdd5ba45cee314356c32f850f9d",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f760a42c9bdee8d464f7b3d2592eaec5c7993407e9863e04bc6357776efd9ec8",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "bc78c4e10c279948ec3da69a03d955663793984ff4bc39232e2620cc88196830",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "4c4775f0c92efca93b1196bc2cb4b4ab0a125c8b2d69aec5f251be3854020b88",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "908213e876b2dd61a8e0ee4abb88de6c363f8f742026684e72332b917979cb83",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "b3089992a20d96917bb7618e59bf1bedc2f10a8ceee1a77fbbb0232f61804d33",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "cac241b401e3be6b5db130058da18b5951dcb7152b514fbf129719c2f8b6e9f7",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7d3e47dd2283f685443c95c6af5ec65a55d0370fa2da1e3329a6fc6206ebea2d",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "b9bbd783c849577f1269fd9f6e1b368767bf8c312fd36ec0973c2beb922a231b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c34bdf3d6ed93950ffe4a9dce8a01a15d2e43be1bc55cb019b4c534a8ba0c9f1",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "5a5937b3c8fb9a3d5c52e2bb55f2f44e1591afbe1c27ec59e48d3e459dd8d1a7",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "88b482d555089a91ac37ab23730c1ae854f270c35bb000d017d47376f39bd033",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "6863f98fcb43bfdc7717a73078a0fda76a3aecc7ac3d78adbd69045925484441",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a35c4301d212efe75be307dddf6f9d72c2dec37a26cace757e4f0713814036be",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a8d4c6d55bf44d722cca075886f477872bb74dac0e61e122a2ba2923105c8f6a",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "b708ea9c2ee1c0ead13bc52511544aee0f620dca7a9b7f21ede5642c7ae810f9",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f78bd9e71eb9d5b5e9bc22464b23bc46e12c4ff61571fafd1429e78d2f917963",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "946fe0342e6116f9de15a1b6532de0ac1eeab9c8efccd2706f7a7aa0f501e587",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "583d6da1787461c3f2729012c910e1138dd5279dbf38602079fbe6e19cb15863",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7b1614343e6d8d1c6cd2d2da396a50329a87c053fd69677d0b2eebbd9651cfa9",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "8cb03612657da3505df471f446fbd1fd2b188cf20feb87e449493e18c09496b0",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "157b8b39e24899d15afaedbdefdb6e19255addb50d6dea412b7b66df5f7b3a3a",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "131d1c06a0685e462a9e1cfe095ef8fb3f1f43301402e05606de0f43ab2bfeb7",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ad928811f403cc45d20b7500b0d087c96c9dcf0d54209679aa1a1d5a76a3dd04",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "55fec3f2189aac9d4d0e383d7b091bd06a91ba97a01b94563057fea7b577c6fa",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "14df655cb7cfa02d04571c0c6a9ef4913e783b6a47a7b5444934d4257cd549ad",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "afae5f3310d6fbde703076cb45e0828742d3fdc7623ec4b8c1e58d6bd048f496",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "24de2888cf60ca2772964081ef712856efcb91a15e733d1fd568688499885671",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d542ce30b969c964dcb695e3d6213f46f4c0ca9a61f1ad84062b261e96a5543a",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "49155396228a44e8acc91cb86b33641cd1938940106a690a94bfb82e96a1c036",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7103680e744e22998179144043a31f3af6fbf554094867564dfb5b79651a0bcd",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "24e46414c76dd9c0840b97239820067d5f31f3ed3c1ca6072c67e8db46a27ba7",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "58058480f77a9d64d7c6a1ee998200a9d70b1cce6b31afebc28a6f20663ecfa9",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "b1dbface3dad94ba62cc5abab0fd5832f810ab7caa62ccdb4d570ab96506711d",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "9b1f4fac4a650e90bb5c1930769298359a8474c83fd29bf8515e093f8aae5a60",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "97cde966ab86e8f21cdd59a5e802440603f408075a68ad8da8ce7a5a921d1eb6",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "0acccd47faa00f94c020d386f42eba248f51f05fff952d89869d564a9c0e075e",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "339443d81e2a2c3355bc6205daf5e723b4f42bebbd67f18e4c265d648aa25c91",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "502d3b27bbb0f1e9b0e32327332d5a8c0364ed1e9b0ee824b5a38c62007ca505",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "aad96cd88b3c638b83c3be3439897ee63944eae3d46db89a0bdf34db79fd0fa6",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "fa448c44c27da918ef8c12efad26f39f7a3ddfccb2c6f387b96e73898db112d4",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "0d1826cdde5bde0d650926ad1a2f8fea7f750c624a1d408dc05553f6c502b6c9",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7b0f0133e55f0563ee3bce5915d8a591efb3ffe7dfc1667167fdf5a4b9d46537",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "6671add08a8d6b7272ba2983cc6c8066eb714e8f0a0f8248dcc397328bd07e63",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "62b6ecece1a8f18e2df6a690d74b27d0c07a70431736ec5a682f64b00ac86679",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ea989ccd4c6f752f5c7e527c2aae6c31f2f71da0d5795448b6b30122b4feb4a4",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ee166a5ede264b58fb79c059159c5943eacb46504dbc06d2af4f86c6ba7c45f6",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f80f911df499cf5d0205e0ddfb193950a8ee91a779fd0adb1149cf36d954d089",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "2903e8b5e9b440ef0e4cd596a0c95acb9738951fa7ce4fd4f800b46c0d02df4b",
       "count": 2,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "1e778e021371ff15a9fe74612257d72a2873bce27106fd91a3951f8a2b982463",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "1247300be3fbf7d31bc7c043715c0ba5cc69d3fbac7e3284e82a59e780b73a05",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "257500ce99845587c54d48b0f917fd808871dcef25b85efc8b864fb527aa057f",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "3e670aedff766f527a6a92329debb6ef2d001ba8cbaeb804f9a951b6ba1160e3",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "e54a6521bb22347a9d75697b0c89e97f9568097adb80fd122545fbb81d1e6e27",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "0f5e202dc5ddebeb2616e8b477fad05c4f903b5965e7f329f6f9ee16bda9914f",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "1f93b3d8523632f7c536425a7c9389312ac7116943ff584dd12b38bf370eea5b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ca6082c08d05524f60bd18d196ca88f62b5447caeb8e37b6ea072dfe5ff26a12",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "40374a2c63a94751380043763dbdb978233ae8dce2e06ce099c4a2b7e489f17b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "dcaaf95e52d081ff268fb7cccd7c957f5101c85e0ab661604cfcead7237e0fb1",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "459ad11cdc8d1777772fb15293dbd84269f093d9118d580b2bf0b7ee86a247f3",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "277b817724166601bac1bbabb7d343d2b186f75525b1d5413ad8545431777697",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a9858fcb7f663e320e4a63f166cc67a35b62bc09ed82cf3ff7852083e7a85215",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d3a314ea34167be04c422f431bc05bba8666ec191035cd84e423d5c8480089a5",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7588b0e98409e73e58f06728f44becea396d27ff9b72fb41e9cece8c4214fe86",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "8c85afae56b06e066cdcfc32cd069c5cca83d09aca348f85be8649f963c9fee8",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "5db1d2ba89ad2d4a5cb8185c5aa00ae8f122f8df98664377c86eb38d14ec23bd",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "18564429eeaae3a1c4de8a9187b364cdd2ffbb3d3c043459b699b33579a220bf",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "271ac4985f7c8fbb960afd8b12fc742cb31a02443569d7b5027a8901c8127158",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "5f689545d66e16847de27b808a39db8025b15f6e76b189928f0bb76a5530f2d5",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "0135d3666aed85e410d69457669527d6d9cb2d3a00477e7bc3afacda4fd26ea9",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f1bd52001731c9951764063780a15d1d30a1efefba588109bd2c0288997ea7b8",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "2e0d648dbb44abe2b218fcef5f1289b8eccb640c58b27ada94cbee5a9ab711bd",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f88efb17d11cba06c59692bb722dc2b569ceba00c9793fdbf26e63f813067f4f",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "debe88177df0d1c54b8988d76f13bb1741a4b96a26f4276f6cf6277be69a4085",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "93816a386ace239f4b32aa2d5a6ff0494c7750234f8421ede73dc4a3c73fc35f",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "638b4b67b833cb53ff873d77b9270cfafc74be666367c403514c9c1235eb96ea",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ca5b3b8c073b4b2bb281f4b14a6284c6f4c16aba34ea9948708517ecc3671df6",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "fa0a828a95ada38da0f6825e1c2e7a60eb647610c3c1f14a5c0113377b9dbb61",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c8521f940e3b79f201db6714b83907a75356d93f2da07ae9895784aca633c987",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
@@ -34635,337 +34635,337 @@
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "7812c2474f5c2adc36b71d42dcb36e3212d65cab8902be23a15e4f889b51f014",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "837f2996f39e846c7195b3a3eec3ab29fd82718d280efda6042e9736607aae55",
       "count": 2,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f",
       "count": 3,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "9e478940808601e1ae7cf412b6f36d686431034bcc6bea97dbe8db319e65b597",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "38ec00dbdd595070d97d03dd144cb6dbfc85006c9b5f2b6c254972dc2fe5600a",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "b2acb9284434f31bc9b5e99118612b5dadff59ee19b2314758a53d041719201a",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "b241613e133c842568699c953e265ecf460030eb507a216524f74aee38c0792b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "e1382759fce35dcd2668facd26ecbfa6fd4c28299b5b6546754bf32682a3027b",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "8aef42701a163e9f1afef9179a3bf7bec04c14c3859e92e39f947e5e605f5219",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "f283e6d015b55e7d701d9fee3c46d04b62a59fcb12f6693524fe823195c783cc",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "afc8f769e8955d526408c17933871eda639cae9b8bf4db1daa2fb180cc26b3e2",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "77c53b0b081804045cd0f967a70e89c37debea30bff81dd18d2103b0d8a1a8d8",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "7ab972e748cd2dd9733645ed614c55ef4d3142a5e350caf9b84e08aab9b50a81",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "9492fc7965d70bebf2f2ba0ca37ac37a9474ff353998b2810ce7b9841f203eab",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "47c3584a04d0868f9010fb1c5066ee8965b328695938518bf56d982f1d143361",
       "count": 2,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "1f0d66dce8bbad7f6a6b82d73f0d408faedfe81d81f2f493c82d716d46bad87d",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "ff9df646a2b5f0824993c4f23e20939b736bbb90ec22c46bb0a0392d62eda4dd",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "7a41935a0b713762d5aaeff6a4a54ec0aa44b0e791f9ebc1fa17e3049c7849b1",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "f6cc2b4c259e6f66cd96e3b91e5b6d240622ec680b5aa207319518b9022d24b2",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "3efcd7d6aa39fbf13ba2e76d451f2848a1f9dd0e398143f40bd14da76fbd04e8",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "25f5f2bdabb57d2a3d97a2d8c7985c70a93151efc35d696c81dc7dbb57315b07",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "497bd1231c84a99ed9d2db43742a212a5dfb00c08bad8e097b9aeeaf751ff7c5",
       "count": 1,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "4b8d182ca9c7575fbf269265351fdb42844e66234e078f7e0eef7ef736e710da",
       "count": 2,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "contentHash": "a8d36920dc022285abf05e839687d3a71c7c09fa9ec0da7ce8fefab35ce20ebe",
+      "contentHash": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc",
       "literalHash": "500fa3fab76b80bb20286843394e694e1326b740126e2fc079e7263de78c4f3c",
       "count": 2,
       "category": "locale-rule",
       "reason": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
       "evidence": [
         {
-          "path": "tests/fixtures/i18n/source-matcher-contracts-20261221.json",
-          "sha256": "fad0db3130066578593ed52e64c54712e28aef5a698a983336c4c4e937328738"
+          "path": "tests/fixtures/i18n/dom-issue-matchers-20261221.json",
+          "sha256": "feaa727808c0623a9808231db87b7f84189057a7ee02e6259e3f99f9c0e56692"
         }
       ]
     },
@@ -63851,7 +63851,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "0ac6d5192ec21d34f7d6e0b0246b06d5cbaa2600cfcbd48f2363d1e3d22e76a2",
       "count": 1,
       "category": "machine-contract",
@@ -63865,7 +63865,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "853385be3d5a76e00c9b14bb01ff5e152ae7a213774c8290a2138d9969978737",
       "count": 1,
       "category": "machine-contract",
@@ -63879,7 +63879,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ce1b85070022a3fd8dba2e0fa5ac94e640464b2fed9ccf16bb468f1948d6d318",
       "count": 1,
       "category": "machine-contract",
@@ -63893,7 +63893,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d4cfe8c82c9c3045cd06a6c6985b7c95d209797331a366547028aa8281a27e35",
       "count": 1,
       "category": "machine-contract",
@@ -63907,7 +63907,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "bf728630db0bf67cd361183d90aa3aba0cbb793961244f2127fe3054a5e2cede",
       "count": 1,
       "category": "machine-contract",
@@ -63921,7 +63921,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "1cc19d290f3c72bcee13abfc435ed87d3db60a891cac1c189fd34d82b3193389",
       "count": 1,
       "category": "machine-contract",
@@ -63935,7 +63935,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "13d02782bb6a4598133aa257da01f0c441cad7778b440f963d09ff00bb7065ad",
       "count": 1,
       "category": "machine-contract",
@@ -63949,7 +63949,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "b3b1dcfda3a44b01739d1173bb959c9a76567db1ec70b2d515716c3130a7c92f",
       "count": 1,
       "category": "machine-contract",
@@ -63963,7 +63963,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a407325e0081cb7db7869427e4faf30e0fc8dcf53c03c7c9f9b92e118ec05a6d",
       "count": 1,
       "category": "machine-contract",
@@ -63977,7 +63977,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a10722c9c1f05e9eab303f9d060673918b4271ae2a543087992d82919398b370",
       "count": 1,
       "category": "machine-contract",
@@ -63991,7 +63991,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ef5661b69307b5ec60b06802a056719ebc652dec52f86a04b87d412ca1599a42",
       "count": 1,
       "category": "machine-contract",
@@ -64005,7 +64005,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "fa0f0461a14bf7fd81c94c5de69afd8883a86beddd1ed9564bb8ea58a517b112",
       "count": 1,
       "category": "machine-contract",
@@ -64019,7 +64019,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a1e218ec8e11995a65f11a42558a9c7001f25e1a93d0cf9ba2f9ed58eaf272b2",
       "count": 1,
       "category": "machine-contract",
@@ -64033,7 +64033,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "15b7f7a95c1ccdcb5ba8bbff0800d2f57c7325758e591d02fd433dffccdd208c",
       "count": 1,
       "category": "machine-contract",
@@ -64047,7 +64047,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "5eb6f9b6aaed8019961121516bd195b09d643803a82b45f011a2902d34470808",
       "count": 1,
       "category": "machine-contract",
@@ -64061,7 +64061,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "15ffc4b2c85406b9e02b1201911c3fdd6b8b79947fc9a97db227c247bd565235",
       "count": 1,
       "category": "machine-contract",
@@ -64075,7 +64075,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c08773a966573ba656ac88332e0f4eda80635fc3196afa49a0ab8b2be11f3b9a",
       "count": 1,
       "category": "machine-contract",
@@ -64089,7 +64089,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f264354ea12d8ecdaf3a9c7c8533ba5739f69a15b6609a28e78970f2f6a3b20f",
       "count": 2,
       "category": "machine-contract",
@@ -64103,7 +64103,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a8a88ddbea1594b7a9d2b0199b127c1ff78189f8ffa7347c031023734f75b772",
       "count": 2,
       "category": "machine-contract",
@@ -64117,7 +64117,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "16084bda152dea0f375c10b67bf3b9f8333d90558d195a4a87a9de9874230f79",
       "count": 1,
       "category": "machine-contract",
@@ -64131,7 +64131,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7f004b0366ab59bc80e03e173937ca778303f3846e525922c7b7c53076d542d0",
       "count": 1,
       "category": "machine-contract",
@@ -64145,7 +64145,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c499ec83c91d203a288b63f3d95c5f830d244a1fe358e0ea1641ea5bc47ef300",
       "count": 1,
       "category": "machine-contract",
@@ -64159,7 +64159,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c647c592b70e557d3d96d737af26747aa3bbfa5c6b539557b68988bdbfbfe551",
       "count": 1,
       "category": "machine-contract",
@@ -64173,7 +64173,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "cd201cb444f5f0f9dfd270e8b2485621be9a20b42a846ee689c7bb7c1ae992ba",
       "count": 1,
       "category": "machine-contract",
@@ -64187,7 +64187,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "4f93a3154656e5dafea6792ce4f46a5905565ac803badab588f6ba5c3d6da11f",
       "count": 1,
       "category": "machine-contract",
@@ -64201,7 +64201,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "2978ed85cb04ac1b0bf16e373084a7042dfa1fe60d195b55992769a0fb1055fa",
       "count": 1,
       "category": "machine-contract",
@@ -64215,7 +64215,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f66de6c4cd41cdff6c5d8ba092129d5c3f6d3c0418b1b084518163f6ea1738d1",
       "count": 1,
       "category": "machine-contract",
@@ -64229,7 +64229,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d674691cdfbcd9baa0b54888158aa716f3287768437eafe39f7245ec74fd1516",
       "count": 1,
       "category": "machine-contract",
@@ -64243,7 +64243,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "70fc1eb27bc497add54b98032ad9a821ee371d696670d94c2d7545e6bbb42331",
       "count": 1,
       "category": "machine-contract",
@@ -64257,7 +64257,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "00e7584045e961938e0940148d5cc0491cd70004c573262e0ab51399f270d761",
       "count": 1,
       "category": "machine-contract",
@@ -64271,7 +64271,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "a7522d4b32f39ea3c4a268de57ba7ffe8e6ba5652757b26c8b2c87e8688e170b",
       "count": 1,
       "category": "machine-contract",
@@ -64285,7 +64285,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "c91ded4602b7e35e81f33fda934a980ea2c741f55025c4f2293afa89a7ee064d",
       "count": 1,
       "category": "machine-contract",
@@ -64299,7 +64299,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "901d1623fc1eded93c9fd003b94e0e4b7bb6bb4a3900bd4d965892d8ce648971",
       "count": 2,
       "category": "machine-contract",
@@ -64313,7 +64313,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "be965bd5812076c0b0aa7da8e05ccb791b5ad97b5102389bdb680e83c21db385",
       "count": 2,
       "category": "machine-contract",
@@ -64327,7 +64327,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "4268493cd34f6f480df93fbb89a81c92c32d71c7747ab3e6a6696fbc560cc5c9",
       "count": 2,
       "category": "machine-contract",
@@ -64341,7 +64341,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "0cf81e4c2481d01b51ec0218e83e0053c4955273bfa804f6bad60831d0d6d436",
       "count": 2,
       "category": "machine-contract",
@@ -64355,7 +64355,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "624fadf855c8dbe8d9c10f851305996873ef2a708d0bbc561fc453902ffa9f0b",
       "count": 2,
       "category": "machine-contract",
@@ -64369,7 +64369,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "cc3d94550a8cafd5c47ba644fa57224501f8158bab901436080a64c184ab8f30",
       "count": 2,
       "category": "machine-contract",
@@ -64383,7 +64383,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d3dc559c485e9268bf69f555ac48f786300f3ef91842c48f0f267c650ff56a96",
       "count": 2,
       "category": "machine-contract",
@@ -64397,7 +64397,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "10493d06b90f6b186f60556f8a597819b8e4ba9dcaf18b97f7d467a2e948fc50",
       "count": 2,
       "category": "machine-contract",
@@ -64411,7 +64411,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "588da2e5bb71fe3778787075fa50cba7887e86f76b6608b878ae747ed9b9f79c",
       "count": 2,
       "category": "machine-contract",
@@ -64425,7 +64425,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "20cfb027827a43998f97d4a062b618dbfb21663a7e924fe5bbfb62421a863e89",
       "count": 3,
       "category": "machine-contract",
@@ -64439,7 +64439,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7dbac1c20f237bd4490846c4bf2f7643d77e24b53ec5f058c811933e19d8970e",
       "count": 1,
       "category": "machine-contract",
@@ -64453,7 +64453,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "67a532217bd0252c5a846b4537c58746fc0ac18aa93d1c2c4d899c06a23f3f82",
       "count": 2,
       "category": "machine-contract",
@@ -64467,7 +64467,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d84f1a010f1e19f4909dee0677a8dc1a09b466cd2e893d9504766d675d84c7dd",
       "count": 1,
       "category": "machine-contract",
@@ -64481,7 +64481,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "dd50ae7dd91703e3e6191cff3870a900c357047c98d3b1809a78e93263930256",
       "count": 2,
       "category": "machine-contract",
@@ -64495,7 +64495,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "6a972acd63634f383b5cd510ffd7faef26ffcfdf68e154575453b3dafbb2cb47",
       "count": 1,
       "category": "machine-contract",
@@ -64509,7 +64509,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "e4e9b2affe0a83b980a43ab9c9ea2c2dc9e94610f4c5c8f8da8a1319958d5145",
       "count": 1,
       "category": "machine-contract",
@@ -64523,7 +64523,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7a6335b379b9a161a819877479740b9bee8b8d870f674a80523e319315c51df7",
       "count": 2,
       "category": "machine-contract",
@@ -64537,7 +64537,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "193c786cfce5cb6fdc77e485e7567954edcfb755199e6c17d7b59cc931702d72",
       "count": 1,
       "category": "machine-contract",
@@ -64551,7 +64551,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "5a42cc75b2da1ca4b9b9b6c9bb42a848853daa580af699f33056edb2a49db253",
       "count": 1,
       "category": "machine-contract",
@@ -64565,7 +64565,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "56410fc65314dfb59c33f8736cd275adf93ddcb134268f7e6de3ddd075aea033",
       "count": 1,
       "category": "machine-contract",
@@ -64579,7 +64579,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "16f0e116497cef1c703573782feb90f2bd53b173387281a8cd12f8f077135944",
       "count": 1,
       "category": "machine-contract",
@@ -64593,7 +64593,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "f3b39245976133a703797d8610431a26d146777ab2f16bdff27736ce1183b664",
       "count": 1,
       "category": "machine-contract",
@@ -64607,7 +64607,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7a73baf0ce9abe54e3b5011d479da6736e7668cd61cd07c086b9ec34a97dd604",
       "count": 2,
       "category": "machine-contract",
@@ -64621,7 +64621,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "0cde1d0445b15beeb659172f3b27d6c0da7706aaa2cd30a63bf5360b9f7588a3",
       "count": 1,
       "category": "machine-contract",
@@ -64635,7 +64635,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "5a8cfd08020d7c01fc9bc3938bc68f0c935bf897b1809e828b0e45f3b9ea5b43",
       "count": 1,
       "category": "machine-contract",
@@ -64649,7 +64649,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "9b0ff9cfec47666e49bacbf4eaf5a13a7f16f9834376266a0a8f8fb20946b146",
       "count": 1,
       "category": "machine-contract",
@@ -64663,7 +64663,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "004a9ac13946ce294b7122de64dca1d6e52d78a2f31f46a089d521a0cd29a014",
       "count": 1,
       "category": "machine-contract",
@@ -64677,7 +64677,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "7fc75ed74b81af81a983b948b2f5b5ca1d77929a54cef56d413f6f7af95cbc38",
       "count": 1,
       "category": "machine-contract",
@@ -64691,7 +64691,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "00d94e443a5fb4372ea7ff2d19c15c88b6edae6c5bef87d76ad612ac2fad2216",
       "count": 1,
       "category": "machine-contract",
@@ -64705,7 +64705,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "6e57b8b83c8841e7dab50c1a55aa2e7d69e09f11d9cffe3f9f8e07e437bb74ec",
       "count": 1,
       "category": "machine-contract",
@@ -64719,7 +64719,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "2957915693a4ff27c2ad9b8d73abee769cab41abf0b19dc9dc18e17e87a9657a",
       "count": 1,
       "category": "machine-contract",
@@ -64733,7 +64733,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "e4120dc29c0f255ed71411af8ac18de08db3d80ed82cdb9022e87b7895e9c568",
       "count": 1,
       "category": "machine-contract",
@@ -64747,7 +64747,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "6ebdfb798f35e2a555bdec8ee459017350eb0e508f7a9c6fa9f9ba1bfa40fce2",
       "count": 1,
       "category": "machine-contract",
@@ -64761,7 +64761,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "4611bdb6bd65d530bc6ceacbda184d95fc96d1eb323266985ce3ae5227fa5399",
       "count": 1,
       "category": "machine-contract",
@@ -64775,7 +64775,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "6773310492a96fcf96035a33dc957b7f552d26dd6630bc2c14189d2e6aa723ee",
       "count": 1,
       "category": "machine-contract",
@@ -64789,7 +64789,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "d94f1d858c940e66b740f9259b68cddf8068b7254377692ba00a5ed4044332ed",
       "count": 1,
       "category": "machine-contract",
@@ -64803,7 +64803,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "af24ce03a0b7f04179b6c2e4fa78197030c25e4d7d10ca6f283db0fcb75a8506",
       "count": 1,
       "category": "machine-contract",
@@ -64817,7 +64817,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "4b8d9d4f385005f58a684397a4609067528ec9cc04e6568ea8f6115e8c1f3529",
       "count": 1,
       "category": "machine-contract",
@@ -64831,7 +64831,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "1da16551ff9f1dda9e8c5500841c4b4a8f83c44b604e715b61cc62bb694c2f90",
       "count": 1,
       "category": "machine-contract",
@@ -64845,7 +64845,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "ff2951800630dd8e6758401871444d0141276a8cee2ab6c892f59ebf2478fbdd",
       "count": 1,
       "category": "machine-contract",
@@ -64859,7 +64859,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "contentHash": "c3f5b1ac78cc8279964f7c34b37ad9effe2d8ac7dc3ebed7c10e9aa4ad531830",
+      "contentHash": "c299b5c786b196519facf45742948b05bf0fb7b0f8f89f12db95ec58351d4365",
       "literalHash": "e7a9170807e926349d44f1a783562bee6a8a09fe9307c0249d7c8164a0b4b5f2",
       "count": 1,
       "category": "machine-contract",

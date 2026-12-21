@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../i18n/project-copy-abort'
 export async function writeNativeClipboardText(text: string | Promise<Blob>): Promise<void> {
   if (typeof text === 'string') return navigator.clipboard.writeText(text)
   return navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })])
@@ -13,5 +15,5 @@ export function beginNativeClipboardTextWrite() {
   const written = writeNativeClipboardText(text)
   void text.catch(() => undefined)
   void written.catch(() => undefined)
-  return { supply, written, cancel: () => reject(new DOMException('Clipboard write aborted.', 'AbortError')) }
+  return { supply, written, cancel: () => reject(new ProjectCopyAbortError(new ProjectCopyText('/source_39aedb22c9f6557ae2e5b4e6', 'Clipboard write aborted.'))) }
 }

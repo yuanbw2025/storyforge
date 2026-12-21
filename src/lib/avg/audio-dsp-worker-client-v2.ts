@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -7,7 +9,7 @@ import { planAvgAudioDspLayoutV2, type AvgAudioDspInputV2 } from './audio-dsp-ke
 import { parseAvgAudioDspWorkerReplyV2, type AvgAudioDspWorkerRequestV2, type AvgAudioDspOutputV2 } from './audio-dsp-worker-protocol-v2'
 
 export const AVG_AUDIO_DSP_DEADLINE_MS_V2 = 20000
-const abortError = () => new DOMException('AVG audio DSP aborted', 'AbortError')
+const abortError = () => new ProjectCopyAbortError(new ProjectCopyText('/source_9a3d2d10a72737bc6a43c9d8', 'AVG audio DSP aborted'))
 export function assertAvgAudioDspActiveV2(signal?: AbortSignal) { if (signal?.aborted) throw abortError() }
 
 /** One preparation/compute/verify deadline. Cancellation always propagates to

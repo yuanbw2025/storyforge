@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { formatProjectCopyText as sfProductionInstructionText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
@@ -53,13 +54,13 @@ function elapsed(startedAt: number): number {
 
 /** Pace bulk Agnes production; an HTTP rejection still stops the task. */
 function waitForBulkDispatch(delayMs: number, signal: AbortSignal): Promise<void> {
-  if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'))
+  if (signal.aborted) return Promise.reject(new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted')))
   if (delayMs <= 0) return Promise.resolve()
   return new Promise((resolve, reject) => {
     const onAbort = () => {
       clearTimeout(timer)
       signal.removeEventListener('abort', onAbort)
-      reject(new DOMException('Aborted', 'AbortError'))
+      reject(new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted')))
     }
     const timer = setTimeout(() => {
       signal.removeEventListener('abort', onAbort)
@@ -292,7 +293,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
     operation: '新的制作模型或作者修订执行',
   })
   const skillId = input.skillId ?? execution.task.skillId
-  if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+  if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
   assertAtomicContextJson(execution.contextText)
   const recoveryPolicy = resolveProductProductionTaskRecoveryPolicyV1({
     productType: 'text-open-world',
@@ -430,7 +431,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
         ? { repairFeedbackText: execution.repairFeedbackText }
         : {}),
     }
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     let response: TextOpenWorldProductionModelResponseV1
     try {
       response = await transport(deliveredRequest)
@@ -486,7 +487,7 @@ export async function executeTextOpenWorldProductionModelProtocolV1(input: {
     })
     if (output == null) fail(new SfProjectCopyText("/source_7413df31bbc500ae760e429a",'文本 provider 没有返回字符串原文'))
     await persistModelOutput(output)
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     await assertBindingReceipt({
       receipt: response.bindingReceipt,
       requirementKey,

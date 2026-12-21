@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -800,7 +801,7 @@ export function createTextOpenWorldItemRewardCatalogExecutorV1(options: {
     execution = captureTextOpenWorldTaskExecutionInputV1(execution)
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (execution.task.taskKey !== 'p8.catalog.items-rewards' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_5ea9ddf055ce0ea1ea37cf02",'executor只接受P8 ItemReward Catalog任务'))
     if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.item-reward-catalog'])) fail(new SfProjectCopyText("/source_50a935453d1cbef18bc1454f",'ItemReward Catalog输出Artifact集合不精确'))
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_9ec45c542c53f3d1559c2ccc",'ItemReward Catalog需要唯一文本capability binding'))

@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -65,7 +67,7 @@ export async function runTtrpgKpCycleV1(input: {
   return withTtrpgKpTableLockV1<TtrpgKpCycleResultV1>(sessionId, async () => {
     let aiActions = 0
     const { campaign, rulePack } = await loadTtrpgRuntimeContentV1(input)
-    const checkSignal = () => { if (input.signal?.aborted) throw new DOMException('主持已停止', 'AbortError') }
+    const checkSignal = () => { if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_70857271225617fe07456d54', '主持已停止')) }
     for (let guard = 0; guard < 3 * maximum + 6; guard++) {
       checkSignal()
       const state = await readProductRuntimeState(sessionId), product = state.ttrpg!.product!

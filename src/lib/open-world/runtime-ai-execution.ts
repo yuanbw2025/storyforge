@@ -1,3 +1,4 @@
+import { ProjectCopyDomError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import {
@@ -61,7 +62,7 @@ function createTimedSignal(input: {
   else input.signal?.addEventListener('abort', abortFromCaller, { once: true })
   const timer = globalThis.setTimeout(() => {
     timeoutReached = true
-    controller.abort(new DOMException('文字开放世界运行时 AI 调用超时', 'TimeoutError'))
+    controller.abort(new ProjectCopyDomError(new SfProjectCopyText('/source_2c14f7a6ded5d6a8d227025d', '文字开放世界运行时 AI 调用超时'), 'TimeoutError'))
   }, input.timeoutMs)
   return {
     signal: controller.signal,

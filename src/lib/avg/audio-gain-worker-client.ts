@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -7,7 +8,7 @@ import { assertAvgAudioGainPcmLayoutV1, quantizeAvgAudioGainSampleV1 } from './a
 import { parseAvgAudioGainWorkerReplyV1, type AvgAudioGainWorkerRequestV1 } from './audio-gain-worker-protocol'
 
 export const AVG_AUDIO_WORKER_TIMEOUT_MS_V1 = 20_000
-const aborted = () => new DOMException('AVG audio processing aborted', 'AbortError')
+const aborted = () => new ProjectCopyAbortError(new SfForwardedCopy('/source_46c616bb8cde32508acb4c8e', 'AVG audio processing aborted'))
 
 /** Dedicated fixed-URL port. Transfer only a copy; verify every returned
  * sample against the frozen gain, in yielding chunks, before returning it.

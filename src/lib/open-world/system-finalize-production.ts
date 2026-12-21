@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -896,7 +897,7 @@ export function createTextOpenWorldSystemFinalizeExecutorV1(options: {
     execution = captureTextOpenWorldTaskExecutionInputV1(execution)
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (execution.task.taskKey !== 'p10.system-finalize' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_afe0d2c72bc5929cb5356241",'执行器收到错误任务'))
     const expectedOutputs = ['text-open-world.system-configs', 'text-open-world.media-requirements', 'text-open-world.content-budget']
     if (!same(execution.task.outputArtifactKeys, expectedOutputs)) fail(new SfProjectCopyText("/source_52e2e2e968b713d05c7adc6a",'P10输出Artifact集合不精确'))
@@ -1267,7 +1268,7 @@ export function createTextOpenWorldDeterministicPreflightExecutorV1(options: { n
     execution = captureTextOpenWorldTaskExecutionInputV1(execution)
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (execution.task.taskKey !== 'v1.deterministic-preflight' || execution.task.executionMode !== 'deterministic' || execution.task.skillId !== null) fail(new SfProjectCopyText("/source_30d45b0018cd3ee05f7de62e",'预检执行器收到错误任务'))
     if (!same(execution.task.outputArtifactKeys, ['text-open-world.deterministic-preflight'])) fail(new SfProjectCopyText("/source_06b38b0e1afd093ac59a39e7",'预检输出不精确'))
     const artifact = await createTextOpenWorldDeterministicPreflightV1({ rows: execution.inputArtifacts, createdAt: integer(now(), 'createdAt', 0, Number.MAX_SAFE_INTEGER) })

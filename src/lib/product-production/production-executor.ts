@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { formatProjectCopyText as sfDefaultSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfImageSourceText } from "../../i18n/project-copy-value"
@@ -11012,7 +11013,7 @@ export function createConfiguredProductProductionExecutorV1(input: {
       // This entry guard precedes executor-owned task work and model/media
       // dispatch. Its own new failure has definite zero provider usage even
       // when the scheduler has recorded the logical requested boundary.
-      const failure = new DOMException('Aborted', 'AbortError')
+      const failure = new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
       Object.defineProperty(failure, 'productProductionUsage', {
         value: zeroUsage(0), enumerable: false, configurable: false, writable: false,
       })

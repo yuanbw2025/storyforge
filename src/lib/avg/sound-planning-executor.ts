@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
@@ -35,7 +37,7 @@ export function createAvgSoundPlanningExecutorV1(options: { brief: ProductProduc
     let source: Awaited<ReturnType<typeof readAvgSoundPlanningExecutionSourcesV1>>
     try {
       if (!avgSoundProductionExecutionReadyV1()) throw new Error(pt('avgPlanning70'))
-      if (input.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+      if (input.signal.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
       if (['avg-assembly-integrate', 'avg-assembly-verify'].includes(input.task.kind)) {
         const { db } = await import('../db/schema'), { createAvgAssemblyExecutorV1 } = await import('./assembly-executor')
         const build = await db.productBuilds.get(input.buildId), production = build ? await db.productProductions.get(build.productionId) : null

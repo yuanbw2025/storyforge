@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import type { LangCode } from "../../i18n/catalog"
@@ -3102,7 +3103,7 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
     execution = captureTextOpenWorldTaskExecutionInputV1(execution)
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (execution.task.taskKey !== 'p9.scene-scripts' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_afe0d2c72bc5929cb5356241",'执行器收到错误任务'))
     const expectedOutputs = ['text-open-world.scene-scripts', 'text-open-world.choice-contracts', 'text-open-world.action-bindings']
     if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(expectedOutputs)) fail(new SfProjectCopyText("/source_0c7bc9aa82254f2d87582d0b",'P9输出Artifact集合不精确'))
@@ -3211,7 +3212,7 @@ export function createTextOpenWorldSceneScriptsExecutorV1(options: {
       }
       try {
         for (const fragment of fragments) {
-          if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+          if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
           if (paidUsage.modelCalls >= activeReservation.modelCalls) fail(new SfProjectCopyText("/source_cf98ad0fd183fa40c3737f78",'P9没有剩余模型调用授权，未继续请求'))
           parsed.push(await runGovernedFragment({
             execution,

@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { WorkshopUiErrorV1, workshopUiTranslatorV1 } from '../../i18n/outline-workshop-ui-source'
 import { workshopUiPartsV1, workshopFailureTextV1, workshopStagePresentationV1, type WorkshopFailureV1 } from '../../i18n/outline-workshop-ui'
 import { withWorkshopIssuePresentationV1 } from '../../lib/outline/workshop-presentation'
@@ -310,10 +312,10 @@ export default function ChapterOutlineWorkshop({
       })
       transport.beforeModelDispatch = async () => {
         control.signal.throwIfAborted()
-        if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+        if (runRef.current !== runId) throw new ProjectCopyAbortError(new ProjectCopyText('/source_b5f32f4a9a642d22e2e96f79', 'Workshop step stopped'))
         await control.beforeDispatch(resolution.config)
         control.signal.throwIfAborted()
-        if (runRef.current !== runId) throw new DOMException('Workshop step stopped', 'AbortError')
+        if (runRef.current !== runId) throw new ProjectCopyAbortError(new ProjectCopyText('/source_b5f32f4a9a642d22e2e96f79', 'Workshop step stopped'))
         dispatchAllowed = true
       }
       return [resolution, transport] as const

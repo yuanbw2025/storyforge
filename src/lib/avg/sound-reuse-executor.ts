@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -37,7 +38,7 @@ export async function executeAvgSoundReuseTaskV1(input: ProductProductionTaskExe
       repairHash: await hashProductProductionValueV2(repair), sourceContextHash: await hashAvgSoundExactTextV1(input.contextText),
       inputs: source.refs, contentHashVerified: true, ...(raw ? { decoderVerified: true, hearing: 'unobserved', authorAdopted: false } : {}) })
     await readAvgSoundPlanningExecutionSourcesV1(input, brief)
-    if (input.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (input.signal.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     const artifact = { artifactKey: input.task.outputArtifactKeys[0], kind: original.kind, mediaKind: original.mediaKind,
       payload: JSON.parse(original.payloadJson), metadata: JSON.parse(original.metadataJson), quality, rights: JSON.parse(original.rightsJson),
       ...(raw ? { blobObjectId: original.blobObjectId!, mimeType: original.mimeType!, byteSize: original.byteSize,

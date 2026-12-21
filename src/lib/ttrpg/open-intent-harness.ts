@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError, ProjectCopyDomError } from '../../i18n/project-copy-abort'
 import { readOpenSourceSnapshotV1 } from './open-context-instructions'
 import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -440,11 +441,11 @@ async function executeTtrpgOpenRuntimeRequestV1(input: RuntimeRequest, purpose: 
   const abort = () => controller.abort(input.signal?.reason)
   if (input.signal?.aborted) abort()
   else input.signal?.addEventListener('abort', abort, { once: true })
-  const timeout = globalThis.setTimeout(() => controller.abort(new DOMException('跑团意图请求超时', 'TimeoutError')), 60_000)
+  const timeout = globalThis.setTimeout(() => controller.abort(new ProjectCopyDomError(new FailureMessage('/source_edcd4349ff9aff7c9ac01c58', '跑团意图请求超时'), 'TimeoutError')), 60_000)
   const startedAt = Date.now()
   let rejectAbort: (() => void) | undefined
   const cancelled = new Promise<never>((_resolve, reject) => {
-    rejectAbort = () => reject(controller.signal.reason ?? new DOMException('跑团意图请求已取消', 'AbortError'))
+    rejectAbort = () => reject(controller.signal.reason ?? new ProjectCopyAbortError(new FailureMessage('/source_68b4e780b3ba399da97a84ba', '跑团意图请求已取消')))
     if (controller.signal.aborted) rejectAbort()
     else controller.signal.addEventListener('abort', rejectAbort, { once: true })
   })

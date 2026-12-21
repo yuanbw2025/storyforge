@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -46,7 +47,7 @@ export async function executeAvgBoundedAudioProcessingV1(input: {
   const usage = (): ProductProductionTaskUsageV1 => ({ modelCalls: 0, mediaCalls: 0, inputTokens: 0, outputTokens: 0,
     costUsd: 0, durationMs: Date.now() - started, storageBytes: storedBytes + candidateBytes })
   const stopped = () => {
-    if (request.signal.aborted) throw new DOMException('Audio processing aborted', 'AbortError')
+    if (request.signal.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_aff4db860f143be717ca3768', 'Audio processing aborted'))
   }
   try {
     const task = request.task, rawKey = 'avg.' + entry.domain + '.raw.' + entry.requirementKey

@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgRegionCompositeRasterV1, deriveAvgRegionCompositeGeometryV1, parseAvgImageRegionCompositeRecipeV3,
   type AvgImageRegionCompositeRecipeV3, type AvgRegionCompositeGeometryV1, type AvgRegionRectV1 } from './image-region-composite-contract'
@@ -11,7 +13,7 @@ function assertRaster(raster: AvgCompositeRasterV1) {
   assertAvgRegionCompositeRasterV1(raster.width, raster.height, raster.rgba.byteLength)
 }
 const abortIfNeeded = (signal?: AbortSignal) => {
-  if (signal?.aborted) throw new DOMException('AVG region composite aborted', 'AbortError')
+  if (signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_a0811b1db4c626a2b65bda5c', 'AVG region composite aborted'))
 }
 
 function sample(source: AvgCompositeRasterV1, r: AvgRegionRectV1, x: number, y: number, channel: number): number {

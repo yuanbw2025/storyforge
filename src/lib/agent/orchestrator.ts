@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError, formatProjectCopyText } from "../../i18n/project-copy-value"
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
@@ -1089,7 +1090,7 @@ export async function createMasterAgentPlan(input: {
       input.budget!.settleCall(reservation, output)
       settled = true
     }
-    if (input.signal?.aborted) throw new DOMException('已停止本轮会谈', 'AbortError')
+    if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_968c484484a241c3c427c0ac', '已停止本轮会谈'))
     if (input.freeDiscussion) {
       if (!output.trim()) throw new SfProjectCopyError("/source_4198a81d424ef7315d8f0aea", '模型未返回内容，请检查配置后重试。')
       return { phase: 'proposal', summary: output.trim(), tasks: [], workflow }
@@ -1350,7 +1351,7 @@ async function executeSequentialMasterAgentPlan(
       stagedAuthorConfirmed
       && task.dependsOn.some(taskId => !authorConfirmedTaskIds.has(taskId))
     ) continue
-    if (input.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     await input.executionTrace?.taskStarted?.(task)
     await input.onTask?.(task, 'running')
     try {
@@ -2401,7 +2402,7 @@ async function executeFanOutMasterAgentPlan(
   const candidates: ExecutedMasterCandidate[] = []
 
   while (completed.size < input.plan.tasks.length) {
-    if (input.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     const batch = selectMasterFanOutBatchV1(input.plan.tasks, completed, 2)
     if (!batch.length) throw new SfProjectCopyError("/source_47593891e6d35f3313116f97", '主 Agent fan-out 计划没有可执行任务，依赖可能已损坏。')
     for (const task of batch) {

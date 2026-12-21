@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgRegionCompositeByteInputV1, parseAvgRegionCompositeWorkerReplyV1, AVG_REGION_COMPOSITE_WORKER_TIMEOUT_MS_V1,
@@ -5,7 +7,7 @@ import { assertAvgRegionCompositeByteInputV1, parseAvgRegionCompositeWorkerReply
 import { assertAvgImageRegionCompositeReceiptV3, sameAvgRegionValueV1, type AvgImageRegionCompositeReceiptV3 } from './image-region-composite-receipt'
 import type { AvgRegionCompositeByteInputV1 } from './image-region-composite-pixels'
 
-const aborted = () => new DOMException('AVG region worker aborted', 'AbortError')
+const aborted = () => new ProjectCopyAbortError(new ProjectCopyText('/source_d98935c2e2f646cba227da1d', 'AVG region worker aborted'))
 type ProcessRequest = Extract<AvgRegionCompositeWorkerRequestV1, { operation: 'process' }>
 type VerifyRequest = Extract<AvgRegionCompositeWorkerRequestV1, { operation: 'verify' }>
 function workerRequest(input: AvgRegionCompositeByteInputV1, result?: { data: ArrayBuffer; receipt: AvgImageRegionCompositeReceiptV3 }): { request: AvgRegionCompositeWorkerRequestV1; transfer: ArrayBuffer[] } {

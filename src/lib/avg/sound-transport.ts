@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
@@ -33,7 +34,7 @@ export function avgSoundFromBase64V1(value: unknown): ArrayBuffer {
 }
 function interrupted<T>(pending: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
-    const abort = () => { signal.removeEventListener('abort', abort); reject(new DOMException('Aborted', 'AbortError')) }
+    const abort = () => { signal.removeEventListener('abort', abort); reject(new ProjectCopyAbortError(new SfForwardedCopy('/source_f88bf92acd09db4947fe5041', 'Aborted'))) }
     signal.addEventListener('abort', abort, { once: true })
     pending.then(v => { signal.removeEventListener('abort', abort); resolve(v) }, e => { signal.removeEventListener('abort', abort); reject(e) })
     if (signal.aborted) abort()

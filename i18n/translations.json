@@ -898131,6 +898131,26 @@
       "Prompt für das geografische Bild",
       "Prompt per l’immagine geografica",
       "Instrucciones para la imagen geográfica"
+    ],
+    [
+      "domain:project-source",
+      "/source_b5f32f4a9a642d22e2e96f79",
+      "工作坊步骤已停止",
+      "Workshop step stopped",
+      "Étape de l’atelier arrêtée",
+      "Werkstattschritt gestoppt",
+      "Passaggio del laboratorio interrotto",
+      "Paso del taller detenido"
+    ],
+    [
+      "domain:project-source",
+      "/source_39aedb22c9f6557ae2e5b4e6",
+      "已取消写入剪贴板。",
+      "Clipboard write aborted.",
+      "Écriture dans le presse-papiers annulée.",
+      "Schreiben in die Zwischenablage abgebrochen.",
+      "Scrittura negli appunti annullata.",
+      "Se canceló la escritura en el portapapeles."
     ]
   ]
 }

@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { projectCopyTranslator, prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -150,7 +152,7 @@ export async function runChapterPostAdoptionV1(input: {
     const ensureFresh = async () => {
       await input.assertMayDispatch?.()
       const latest = await db.chapters.get(task.chapterId)
-      if (signal?.aborted) throw new DOMException('已取消章后处理', 'AbortError')
+      if (signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_ea4a0ead5d3fccff3ab394bb', '已取消章后处理'))
       if (!latest || await hashChapterText(latest.content ?? '') !== expectedSourceTextHash) {
         throw new SfProjectCopyError("/source_a3c4b425b4a5431fdc1cf81e", '正文已变化，章节后处理候选已过期。')
       }

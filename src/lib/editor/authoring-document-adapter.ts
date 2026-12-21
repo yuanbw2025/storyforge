@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { Annotation, ChangeSet, Compartment, StateEffect, type ChangeSpec, type EditorState, type Extension, type Transaction } from '@codemirror/state'
 import { history, invertedEffects, isolateHistory, undo, redo } from '@codemirror/commands'
@@ -330,7 +332,7 @@ export class AuthoringDocumentAdapterV1 {
     // Yield before and after bounded synchronous parsing so cancellation and
     // navigation get a chance to invalidate the pending draft before commit.
     const yieldToInput = () => new Promise<void>((resolve, reject) => {
-      const aborted = () => { clearTimeout(timer); reject(new DOMException('粘贴已取消。', 'AbortError')) }
+      const aborted = () => { clearTimeout(timer); reject(new ProjectCopyAbortError(new ProjectCopyText('/source_fc5ff9d4a49a99951e4e0af6', '粘贴已取消。'))) }
       const timer = setTimeout(() => { input.signal.removeEventListener('abort', aborted); resolve() }, 0)
       input.signal.addEventListener('abort', aborted, { once: true })
     })

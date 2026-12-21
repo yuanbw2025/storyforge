@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
@@ -5811,7 +5812,7 @@ async function runClaimedTaskCore(input: {
     if (!authorizedDirectResult && (!await refreshExecutionAttemptAuthority('executor') || executionController.signal.aborted)) {
       // A stop can win after the durable request boundary but before the
       // executor is entered. No provider was invoked by this callback.
-      throw Object.assign(new DOMException('原执行授权已停止', 'AbortError'), { productProductionUsage: zeroUsage() })
+      throw Object.assign(new ProjectCopyAbortError(new SfProjectCopyText('/source_c336c98fb1166be3e98ce295', '原执行授权已停止')), { productProductionUsage: zeroUsage() })
     }
     // Verified recovery of an already received answer remains zero-call. Every
     // fresh execution, including deterministic authoring, needs catalog admission.

@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type JSZip from 'jszip'
@@ -73,7 +74,7 @@ async function readPart(zip: JSZip, entries: Map<string, Entry>, path: string, s
     const chunks: Uint8Array[] = []
     let size = 0, crc = 0xffffffff, settled = false
     const fail = (error: unknown) => { if (settled) return; settled = true; stream.pause(); signal?.removeEventListener('abort', abort); reject(error) }
-    const abort = () => fail(signal?.reason ?? new DOMException('已取消文件读取', 'AbortError'))
+    const abort = () => fail(signal?.reason ?? new ProjectCopyAbortError(new SfProjectCopyText('/source_b76e775cc0b5c4bf50caf567', '已取消文件读取')))
     signal?.addEventListener('abort', abort, { once: true })
     stream.on('data', chunk => {
       if (settled) return

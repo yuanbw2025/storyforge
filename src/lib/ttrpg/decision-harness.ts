@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -92,7 +93,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
   const locale = input.locale
   if (!input.objective.trim() || input.objective.length > 8000) fail(new SfProjectCopyText("/source_201b257099f47a36da20a4f0",'请求文本无效'))
   if (!input.aiConfig && !input.runAI) fail(new SfProjectCopyText("/source_bdc543652f42959458dfbe92",'请先配置 API'))
-  if (input.signal?.aborted) throw new DOMException('已取消', 'AbortError')
+  if (input.signal?.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_a100520ad68ddbb639fb7493', '已取消'))
   const boundary = await protocol.capture(input)
   const requiresHumanConfirmation = input.requireHumanConfirmation === true || boundary.requiresHumanConfirmation
   const version = await readProductRuntimeStateVersion(input.productRuntimeSessionId)

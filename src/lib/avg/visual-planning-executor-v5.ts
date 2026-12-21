@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { productProductionText, type ProductProductionKey } from '../../i18n/product-production'
 import type { MessageParams } from '../../i18n/types'
@@ -34,7 +36,7 @@ export function createAvgVisualPlanningExecutorV5(options:{brief:ProductProducti
     let source:Awaited<ReturnType<typeof readAvgVisualPlanningExecutionSourcesV5>>
     try{
       if(!avgVisualPlanningExecutionReadyV5())throw new Error(pt('avgPlanning55'))
-      if(input.signal.aborted)throw new DOMException('Aborted','AbortError')
+      if(input.signal.aborted)throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
       if(input.task.kind==='avg-media-image-reuse'){
         const {executeAvgVisualRawReuseTaskV5}=await import('./visual-image-revalidation-v5')
         return executeAvgVisualRawReuseTaskV5(input,brief)

@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -35,7 +36,7 @@ function atRank(histogram: Uint32Array, index: number): number {
 export async function deriveAvgNeutralBackgroundV1(input: { width: number; height: number; rgba: Uint8ClampedArray; signal?: AbortSignal }) {
   const { width, height, signal } = input, started = performance.now()
   const active = () => {
-    if (signal?.aborted) throw new DOMException('Neutral background analysis aborted', 'AbortError')
+    if (signal?.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_52de67296020dd16da2d8a85', 'Neutral background analysis aborted'))
     if (performance.now() - started > 20_000) throw new SfProjectCopyError("/source_16b70631c6bea872a8faf058", '[avg-neutral-background] 背景分析超时；原件保留且不自动重试')
   }
   active()

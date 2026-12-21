@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgEnum, avgHash, avgRecord } from './protocol-validation'
 import {
@@ -72,7 +74,7 @@ Promise<{ rgba: Uint8ClampedArray; observation: AvgForegroundSam2ProcessingObser
   for (let index = 0; index < analysis.flood.length; index++) {
     if (analysis.flood[index] && result.rgba[index * 4 + 3] !== 0) throw new SfProjectCopyError("/source_13bb0acc249a01e6680789b7", '[avg-foreground-sam2] 已确认的连通背景仍保留不透明像素')
   }
-  if (signal?.aborted) throw new DOMException('SAM 2 V6 verification aborted', 'AbortError')
+  if (signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_a8484d0410bdb5264c9c8423', 'SAM 2 V6 verification aborted'))
   if (Math.abs(result.thresholdCoverage - result.observation.alphaThresholdCoverage) > 0.0000000051) throw new SfProjectCopyError("/source_955001e68abd3aca8b11cdb9", '[avg-foreground-sam2] V6 alpha 覆盖率与实际字节不符')
   return { rgba: result.rgba, observation: parseAvgForegroundSam2ObservationV6({ ...result.observation, alphaThresholdCoverage: result.thresholdCoverage }) }
 }

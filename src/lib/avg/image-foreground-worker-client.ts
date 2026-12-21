@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -13,7 +15,7 @@ export interface AvgForegroundWorkerResultV1 {
     width: number; height: number; sourcePixelHash: string; cutoutPixelHash: string; alphaPlaneHash: string
   }
 }
-const aborted = () => new DOMException('AVG foreground processing aborted', 'AbortError')
+const aborted = () => new ProjectCopyAbortError(new ProjectCopyText('/source_40e7660a2d7fb0330d92088e', 'AVG foreground processing aborted'))
 
 /** Headless bounded pixel tool. The caller must prove frozen source/requirement,
  * then recheck scope/epoch/CAS and seal a producer before storing any result.

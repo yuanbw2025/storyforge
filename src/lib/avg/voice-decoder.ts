@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
@@ -6,7 +7,7 @@ import { avgHash, avgKey, avgNumber } from './protocol-validation'
 import { AVG_VOICE_DECODER_V1, inspectAvgVoiceWaveV1, type AvgVoiceByteMeasurementV1 } from './voice-wave'
 export { AVG_VOICE_DECODER_V1, type AvgVoiceByteMeasurementV1 } from './voice-wave'
 
-const cancelled = () => new DOMException('AVG voice inspection aborted', 'AbortError')
+const cancelled = () => new ProjectCopyAbortError(new SfForwardedCopy('/source_4dbfee00fcda6a50644ec664', 'AVG voice inspection aborted'))
 
 /** No provider, persistence, playback, semantic transcription or author pass.
  * Hash the copied bytes, preflight bounded PCM, then reuse the actual browser
