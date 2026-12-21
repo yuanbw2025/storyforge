@@ -23395,7 +23395,7 @@
         },
         {
           "path": ".github/workflows/release.yml",
-          "sha256": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503"
+          "sha256": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb"
         },
         {
           "path": "scripts/distribution/android-release-source.test.mjs",
@@ -23421,7 +23421,7 @@
         },
         {
           "path": ".github/workflows/release.yml",
-          "sha256": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503"
+          "sha256": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb"
         },
         {
           "path": "scripts/distribution/android-release-source.test.mjs",
@@ -23447,7 +23447,7 @@
         },
         {
           "path": ".github/workflows/release.yml",
-          "sha256": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503"
+          "sha256": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb"
         },
         {
           "path": "scripts/distribution/android-release-source.test.mjs",
@@ -79501,7 +79501,7 @@
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "contentHash": "c93f3735404d743ffcd333c9423eb1633cf143fd0d47aadd97cd87fbffa20698",
       "literalHash": "1a37142c8ce4d0628102f3164d137f015a9f61742e966ff9d0c2db2f64b533cd",
       "count": 1,
       "category": "machine-contract",
@@ -79509,13 +79509,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "contentHash": "c93f3735404d743ffcd333c9423eb1633cf143fd0d47aadd97cd87fbffa20698",
       "literalHash": "1126f1335a69197b66f15dccc8f3d8f3d71be3eb6b8ac9b493c0a00fb16894df",
       "count": 1,
       "category": "machine-contract",
@@ -79523,13 +79523,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "contentHash": "c93f3735404d743ffcd333c9423eb1633cf143fd0d47aadd97cd87fbffa20698",
       "literalHash": "585e9b3c10376a2e3d3462fe3389bf7673da712fa36d3fb34f14bde8d3046c72",
       "count": 1,
       "category": "machine-contract",
@@ -79537,13 +79537,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/arch-client.yml",
-      "contentHash": "6e1a9d0563318b023bb1cebc53837fde6c8882fa4dfa910434057af7aa37d9c2",
+      "contentHash": "c93f3735404d743ffcd333c9423eb1633cf143fd0d47aadd97cd87fbffa20698",
       "literalHash": "eea0933c6e8a2433cc063f2b1c75952e3b3368a21d5447d49e07a49ec0f2ec27",
       "count": 1,
       "category": "machine-contract",
@@ -79551,7 +79551,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79565,7 +79565,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79579,7 +79579,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79593,7 +79593,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79607,7 +79607,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79621,7 +79621,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79635,7 +79635,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79649,7 +79649,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79663,7 +79663,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79677,7 +79677,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79691,7 +79691,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79705,7 +79705,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79719,7 +79719,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79733,7 +79733,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79747,7 +79747,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79761,7 +79761,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79775,7 +79775,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79789,7 +79789,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79803,7 +79803,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79817,7 +79817,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79831,7 +79831,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79845,7 +79845,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79859,7 +79859,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79873,7 +79873,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79887,7 +79887,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79901,7 +79901,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79915,7 +79915,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79929,7 +79929,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79943,7 +79943,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79957,7 +79957,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79971,7 +79971,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79985,7 +79985,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -79999,7 +79999,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80013,7 +80013,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80027,7 +80027,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80041,13 +80041,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "817da9a7ffaf85c7040e7f02644df727e195904505b5a63f1978974957efc917",
       "count": 1,
       "category": "machine-contract",
@@ -80055,13 +80055,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "b6ebdc1b2a9bbba78f944117944161ed2e392d71830b4f5b218a91bf851aacc1",
       "count": 1,
       "category": "machine-contract",
@@ -80069,13 +80069,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "0326bca2c77a71fc9f9a65e2dc328376b5dc8c6ac3a2b663d7b6c25fca231c0e",
       "count": 1,
       "category": "machine-contract",
@@ -80083,13 +80083,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "167c8c97a642ef3c537d81ce1cbf96df68d296905a6ca6bced01342c6149a34f",
       "count": 1,
       "category": "machine-contract",
@@ -80097,13 +80097,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "ed664897985555eda3d8ac5d973712162dc037ffa438ea3320443e8fc63296be",
       "count": 1,
       "category": "machine-contract",
@@ -80111,13 +80111,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "3d73e82bc1bf4019a21863ee26d2e2ca73930bca4b22a1028c06a3850f6e4513",
       "count": 1,
       "category": "machine-contract",
@@ -80125,13 +80125,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "139d9de7c98ef4f5826e9f48face3097db2bc531807a79f41839145b4ddb0060",
       "count": 1,
       "category": "machine-contract",
@@ -80139,13 +80139,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "a1d03dbb0d8b685433b070b655fe477f616b6d6a9a5e819d0ec88e20a57f6fc4",
       "count": 1,
       "category": "machine-contract",
@@ -80153,13 +80153,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "9cc5b269ff852722736f0c04940fd1c23c6ecd55d77e48e04f471189df69c419",
       "count": 1,
       "category": "machine-contract",
@@ -80167,13 +80167,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "f0b07e48d4d4f65bba83cfcb5633ff43b4c0d593a12df9573098974ae7729498",
       "count": 1,
       "category": "machine-contract",
@@ -80181,13 +80181,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "37c8ac55c97459638f093577216fd297f9d29d4b7f894a61f2eea55b188ddcef",
       "count": 1,
       "category": "machine-contract",
@@ -80195,13 +80195,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "5c3b38d2b19fbd80a1e59aa0d238775d1acac8df419f73159da65e6cb22f0170",
       "count": 1,
       "category": "machine-contract",
@@ -80209,13 +80209,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "e5198ba3aab44e5ee4864ca180c8bcc9a36996cf3e48d561b8ac0eaa5cfe1848",
       "count": 1,
       "category": "machine-contract",
@@ -80223,13 +80223,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "5bcb7afff07ffabee01d44d6b4dcb082663019f13d054d174081e104fa2f2564",
       "count": 1,
       "category": "machine-contract",
@@ -80237,13 +80237,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "7c8f6ffaadfe4a9be5d9bf716a4a4bf3fec042d7b57e15e33e90762301d8df72",
       "count": 1,
       "category": "machine-contract",
@@ -80251,13 +80251,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "12075365a637a7e8cd33857622f4f878ef38580a59de9c221ecbf37f3d7e142c",
       "count": 1,
       "category": "machine-contract",
@@ -80265,13 +80265,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "62a5ceee900896c7ba1a4c37e6bda6f0452242bf50dd8506d5460a8cc233b7c9",
       "count": 1,
       "category": "machine-contract",
@@ -80279,13 +80279,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/clients.yml",
-      "contentHash": "496dd232ec868835b4c707265c269e63999423ad837e66c39a5f6c2a5750ca9b",
+      "contentHash": "cb00be52252d55cdeddd1614fb29a20fdcdb0852197b8e4903023d1d95808775",
       "literalHash": "ff5dd7a2b720d1145e7ba0274a01c44dab578e7cd09c4bc3a8ab356d21a4a61a",
       "count": 1,
       "category": "machine-contract",
@@ -80293,7 +80293,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80307,7 +80307,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80321,7 +80321,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80335,7 +80335,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80349,7 +80349,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80363,7 +80363,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80377,7 +80377,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80391,7 +80391,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80405,7 +80405,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80419,7 +80419,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80433,7 +80433,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80447,7 +80447,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80461,7 +80461,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80475,7 +80475,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80489,7 +80489,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80503,7 +80503,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80517,7 +80517,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80531,7 +80531,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80545,7 +80545,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80559,7 +80559,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80573,7 +80573,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80587,7 +80587,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80601,7 +80601,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80615,7 +80615,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80629,7 +80629,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80643,7 +80643,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80657,7 +80657,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80671,7 +80671,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80685,7 +80685,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80699,7 +80699,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80713,7 +80713,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80727,7 +80727,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80741,7 +80741,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80755,7 +80755,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80769,7 +80769,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80783,7 +80783,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80797,7 +80797,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80811,7 +80811,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -80825,13 +80825,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "2fdd18c3914f0897802c0682ff21ec61c10fa6ac6c68abcaea23182da2288520",
       "count": 1,
       "category": "machine-contract",
@@ -80839,13 +80839,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "efbe6bee219eae11bc3d041812714b1217b6144eac1745fe4db3e30240fee802",
       "count": 1,
       "category": "machine-contract",
@@ -80853,13 +80853,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "a05540d22ad4ef44b36d10156ade9bae3010aa28cffe3e205e60a0c65e239dc9",
       "count": 1,
       "category": "machine-contract",
@@ -80867,13 +80867,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "4411d2460a4e7ecb17fa366d09f65e2b7957df1c9c875e5cefab8866a6651d08",
       "count": 1,
       "category": "machine-contract",
@@ -80881,13 +80881,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "d8e3d1a89b4212e7296181785c04e7941f58d07cad6149703828a2a6293cd980",
       "count": 1,
       "category": "machine-contract",
@@ -80895,13 +80895,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "328dc51b6c39dc4e59907e1e82f93f7f06f0d6ca44473e20e703b5d9d6583a2f",
       "count": 1,
       "category": "machine-contract",
@@ -80909,13 +80909,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "1b9702deee733b6ce2ec7e77b610b8d3bb7e093709639e7980c7d6177fce72f7",
       "count": 2,
       "category": "machine-contract",
@@ -80923,13 +80923,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "778d6d7e5bba41adce9229c02967f3e251aaff3a6f27ecbef063849c396ce314",
       "count": 1,
       "category": "machine-contract",
@@ -80937,13 +80937,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "1d1e93a1de90f7a232ecc0e5aeac351867765579ea3df7449d6f7d9d25b98408",
       "count": 1,
       "category": "machine-contract",
@@ -80951,13 +80951,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "10d62a45be3a21cb362ed810f55b06b9f16d73039c14da25afa0cbfe58ed8ca4",
       "count": 1,
       "category": "machine-contract",
@@ -80965,13 +80965,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "89ebf8091fb68e90a63e9e939c8c07a8dd0e8c337bd55e217353d645ad50b260",
       "count": 1,
       "category": "machine-contract",
@@ -80979,13 +80979,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "1a31397b7d1ca88e5341cb9df8e51a042c84c0ca4eaecf220f8994044394c7f9",
       "count": 1,
       "category": "machine-contract",
@@ -80993,13 +80993,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "1fd739651f3902332fd4a1b4e100b1b217612fdc96eb0f4d9105da7ba7dbd2c1",
       "count": 1,
       "category": "machine-contract",
@@ -81007,13 +81007,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "d17e5d0dcbf89e39f1de8408d5de328078119d1992f82e896f210975a8a553d1",
       "count": 1,
       "category": "machine-contract",
@@ -81021,13 +81021,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "c82cc75b6ca8e7c57c072acee1b284184974dbc62efc7d60d8ab6da5b55d5997",
       "count": 1,
       "category": "machine-contract",
@@ -81035,13 +81035,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "f7f371455735cda0b566adea355fd56e1378031a7d979de0c7e6cbe83a1de344",
       "count": 1,
       "category": "machine-contract",
@@ -81049,13 +81049,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "7d8331f0c42e899de3645dbe2b8ec9ccf5a4af2819b96ba04a31c51447659d60",
       "count": 1,
       "category": "machine-contract",
@@ -81063,13 +81063,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "ffcc192818d61a31a357ed0e2f609f01d5ea999ed21a2538f2a79f9401e19fba",
       "count": 1,
       "category": "machine-contract",
@@ -81077,13 +81077,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "d0ff2bf9381325788cb50c1ee8ddca57313e8176c7c4b5b1bfe5f4807c6ab834",
       "count": 1,
       "category": "machine-contract",
@@ -81091,13 +81091,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "b07b89b219535b2d43dece7985376b3f79e63bef257c75722be7d6fe7c78f24e",
       "count": 1,
       "category": "machine-contract",
@@ -81105,13 +81105,13 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
     {
       "file": ".github/workflows/release.yml",
-      "contentHash": "67253608b0f900b4c9f8f3e9d7a0e7a1994ff106e686f186ba570c1ef961f503",
+      "contentHash": "4955a6ae9976bdc26ab4a19a3ac73088f77d49e7a94adfa0088f40d75a6154eb",
       "literalHash": "9ce4b8a2d9c108257da05064afaf66ec576f237febe6839f27aefdf7a013a15d",
       "count": 1,
       "category": "machine-contract",
@@ -81119,7 +81119,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81133,7 +81133,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81147,7 +81147,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81161,7 +81161,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81175,7 +81175,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81189,7 +81189,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81203,7 +81203,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81217,7 +81217,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81231,7 +81231,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81245,7 +81245,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81259,7 +81259,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81273,7 +81273,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81287,7 +81287,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81301,7 +81301,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81315,7 +81315,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81329,7 +81329,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
@@ -81343,7 +81343,7 @@
       "evidence": [
         {
           "path": "tests/fixtures/i18n/actions-20261221.json",
-          "sha256": "624ba364c2ed52a8dc650c697c451d0cf43b51d479ff533ee39694dc61b7497c"
+          "sha256": "737ccdc7ad6be5f70fff939a0a711424a382146c6e1adbc580878f2c429e229b"
         }
       ]
     },
