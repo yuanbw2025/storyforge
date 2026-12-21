@@ -1607,10 +1607,13 @@ export function readUnitShard(file, index, head) {
 // cases. Give each its own process, then continue every other selected file.
 const editAdmissionSuite = 'tests/regression/R-SFQA004-product-entry-admission.test.tsx'
 const soundLocalRepairSuite = 'tests/regression/R-AVG-04B-sound-local-repair-flow.test.ts'
+// The six-locale panel verifies a real durable write and a subsequent UI refresh.
+// Keep its original assertion deadline without competing with other files.
+const codexPanelSuite = 'tests/regression/R-I18N-codex-panel-ui.test.tsx'
 
 /** @param {string[]} files */
 export function runnerBatches(files) {
-  const isolated = [editAdmissionSuite, soundLocalRepairSuite]
+  const isolated = [editAdmissionSuite, soundLocalRepairSuite, codexPanelSuite]
   const batches = isolated.filter(file => files.includes(file)).map(file => [file])
   const others = files.filter(file => !isolated.includes(file))
   return others.length ? [...batches, others] : batches

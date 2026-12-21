@@ -737,6 +737,30 @@ test('isolates sound repair and admission in every selection order without losin
   assert.equal(new Set(executed).size, selected.length)
 })
 
+test('runs the multilingual Codex adoption suite alone without dropping failures or changing the selected tests', () => {
+  const panel = 'tests/regression/R-I18N-codex-panel-ui.test.tsx'
+  const admission = 'tests/regression/R-SFQA004-product-entry-admission.test.tsx'
+  const sound = 'tests/regression/R-AVG-04B-sound-local-repair-flow.test.ts'
+  const first = 'tests/regression/R-HARNESS32-worldview-field-agent.test.ts'
+  const second = 'tests/regression/R-I18N-canon-presentation.test.ts'
+  const selected = [first, panel, second, admission, sound]
+  assert.deepEqual(runnerBatches(selected), [[admission], [sound], [panel], [first, second]])
+  const groups = partitionUnits([...selected, ...Array.from({ length: 300 }, (_, i) => `tests/example-${i}.test.ts`)])
+  const batches = groups.flatMap(group => runnerBatches(group))
+  assert.deepEqual(batches.filter(batch => batch.includes(panel)), [[panel]])
+  assert.deepEqual(batches.flat().sort(), groups.flat().sort())
+
+  const failure = new Error('candidate save failed')
+  /** @type {string[][]} */
+  const calls = []
+  assert.throws(() => runUnits([first, panel, second], [], (command, args) => {
+    assert.equal(command, 'node_modules/.bin/vitest')
+    calls.push(args)
+    if (args.includes(panel)) throw failure
+  }), error => error instanceof AggregateError && error.errors.length === 1 && error.errors[0] === failure)
+  assert.deepEqual(calls, [[panel], [first, second]].map(files => ['run', '--tagsFilter', '!manual-media', ...files]))
+})
+
 test('aggregates both isolated failures, continues ordinary work and preserves every CLI option', () => {
   const admission = 'tests/regression/R-SFQA004-product-entry-admission.test.tsx'
   const sound = 'tests/regression/R-AVG-04B-sound-local-repair-flow.test.ts'
