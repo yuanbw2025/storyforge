@@ -1,4 +1,6 @@
 /** Read-only labels derived from the verified original receipt. Never expose unselected metadata. */
+import type { LangCode } from '../../i18n/catalog'
+import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import type { TtrpgOpenContextSelectionReceiptV1 } from './open-context-selection'
 
 export const TTRPG_CONTEXT_TIER_LABELS_V1 = {
@@ -48,8 +50,9 @@ export function projectTtrpgOpenContextInspectionV1(receipt: TtrpgOpenContextSel
 // entity name, trigger key or text from the author is retained for a switch.
 export function displayTtrpgOpenContextInspectionV1(
   inspection: ReturnType<typeof projectTtrpgOpenContextInspectionV1>,
-  copy: ReturnType<typeof import('../../i18n/project-copy-value').readPreparedProjectCopy>,
+  locale: LangCode,
 ) {
+  const copy = readPreparedProjectCopy(locale)
   const tiers: Record<keyof typeof TTRPG_CONTEXT_TIER_LABELS_V1, string> = {
     'rules': copy.text('/source_9d37250106d50dbceb6051c5'),
     'authority-state': copy.text('/source_dde3bf1877f7c7fa195499ce'),

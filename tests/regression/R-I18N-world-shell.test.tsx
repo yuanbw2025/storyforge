@@ -1,3 +1,4 @@
+import { projectCopyBucket } from '../../src/i18n/project-copy-core.mjs'
 import { translate as translateCore } from '../../src/i18n/core'
 import ts from 'typescript'
 import { readFileSync } from 'node:fs'
@@ -204,7 +205,7 @@ it('prevents new inline owned text in the World/Work services while retaining ex
       let i = 0
       const source = original.getText(ast).slice(1, -1).replace(/\$\{[^}]+\}/g, () => '{p' + i++ + '}')
       expect(text).toMatch(/^\/source_[\da-f]{24}$/)
-      const catalog = JSON.parse(readFileSync(resolve('src/i18n/project-copy/zh-CN/' + text[8] + '.json'), 'utf8'))
+      const catalog = JSON.parse(readFileSync(resolve('src/i18n/project-copy/zh-CN/' + projectCopyBucket(text) + '.json'), 'utf8'))
       expect(catalog[text]).toBe(source)
      } else {
       const wire = inWorks && (n.parent.getText(ast) === "world.identityKind !== 'world-draft'"

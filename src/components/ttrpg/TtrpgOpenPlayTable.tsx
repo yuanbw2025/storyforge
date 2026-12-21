@@ -76,7 +76,7 @@ const labels: Record<string, string> = { rule: sfDisplayCopy2.text("/source_3fa0
   const [draft, setDraft] = useState(''), [costLimit, setCostLimit] = useState('0.10'), [busy, setBusy] = useState(false), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState('')
   const [hostingAccepted, setHostingAccepted] = useState(false), [hostingStopping, setHostingStopping] = useState(false)
   const [contextTrace, setContextTrace] = useState<TtrpgOpenTableContextTraceV1>(null)
-  const inspection = contextTrace?.generation === 'p7' ? displayTtrpgOpenContextInspectionV1(contextTrace.inspection, sfProjectCopy) : null
+  const inspection = contextTrace?.generation === 'p7' ? displayTtrpgOpenContextInspectionV1(contextTrace.inspection, lang) : null
   useMountedTtrpgTable(props.scope, props.session, hostViewer ? null : view?.sequence ?? null)
   useBeforeUnload(Boolean(draft.trim() || manualDraft.trim()))
   useEffect(() => { setContextTrace(null) }, [viewerKey, props.session.id, props.state.lastSequence])
