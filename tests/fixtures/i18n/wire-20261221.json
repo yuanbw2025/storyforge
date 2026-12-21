@@ -1173,20 +1173,20 @@
     },
     {
       "file": "src/lib/storyforge-mcp/world-origin-runs.ts",
-      "sha256": "f1f0c22429c1f7ef79717de76f60ced185ac31e99882c7f04e4afa89e6832acd",
+      "sha256": "b0d3329974cbf86bb041fffff3bf172756f5c722ee4c6746467a606c921515ca",
       "matches": [
         [
-          433,
-          30017,
-          30099,
+          434,
+          30067,
+          30149,
           "operation-reply",
           "message",
           "2190f98385127b7cf08fcec310c57199c8db13bcd226b17c0bb12c1e1f5fbf75"
         ],
         [
-          490,
-          34034,
-          34117,
+          491,
+          34084,
+          34167,
           "operation-reply",
           "message",
           "7fabc45f7e4562ce40925a6068284b528af4fe8fd7d949aa3a3026679e7cac9f"

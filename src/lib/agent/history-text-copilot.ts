@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { HistoryGuardErrorV1, historyTaggedGuardErrorV1 } from '../history/guard-errors'
 import { copyHistoryAuthorScopeV1, historyAuthorOriginForScopeV1 } from '../types/history'
 import type { HistoryAuthorScopeV1 } from '../types/history'
@@ -29,7 +30,14 @@ export interface HistoryTextSnapshotV1 {
   version: 1; scope: HistoryAuthorScopeV1; worldGroupId: number | null; request: HistoryTextRequestV1
   baseline: { recordId: number | null; overview: string; eraSystem: string }; baselineHash: string
 }
-export const HISTORY_TEXT_LABELS_V1 = { overview: '历史总述', eraSystem: '纪年体系', joint: '历史总述与纪年联合起草' } as const
+export function historyTextLabelsV1(locale?: LangCode) {
+  return {
+    overview: formatProjectCopyText(locale, '/source_d3e10e5889a7dcdbd7a0be21', '历史总述'),
+    eraSystem: formatProjectCopyText(locale, '/source_d6a8d5bda13db31f91064838', '纪年体系'),
+    joint: formatProjectCopyText(locale, '/source_a1d87162034f815d9867c160', '历史总述与纪年联合起草'),
+  } as const
+}
+export const HISTORY_TEXT_LABELS_V1 = historyTextLabelsV1()
 export const HISTORY_TEXT_MODEL_CATEGORY_V1 = 'agent.world-foundation.history-text'
 export function historyTextPromptModuleV1(field: HistoryTextRequestV1['field']) {
   return field === 'joint' ? 'history.overview-calendar' : field === 'eraSystem' ? 'history.calendar' : 'history.overview'

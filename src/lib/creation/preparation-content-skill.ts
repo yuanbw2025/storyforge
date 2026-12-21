@@ -1,5 +1,3 @@
-import type { ChatMessage } from '../types'
-
 export const STYLE_LEARNING_CONTENT_GUIDANCE = `【样本证据与文风边界】
 从实际提供的文本、改稿对照和明确反馈归纳。每个主要判断给一处短引文或具体措辞作依据；引文逐字保留原文，不能换人称或拼接成原文没有的话，区分跨样本倾向、当前场景所需和个别角色声音；每项用“作者明确要求”“本次样本观察”或“暂定倾向”标清范围；样本只有安静场景时，不外推行动场景。单段现象只算暂定观察。角色口头禅不能升级为全书旁白的固定腔调。
 平均句长、词频、对话占比等只有输入提供实际计算结果时才能报数值；没有计算时描述可见倾向，不编百分比或“每句约多少字”。数量以登记基线为准。
@@ -23,14 +21,6 @@ export const RESEARCH_CONTENT_GUIDANCE = `【资料状态与本轮边界】
 把可用信息转为行动、职业流程、物件、空间、称呼与人物能知道的细节；常识建议与创作提议明确标出，不堆百科。真实/架空边界尊重作者意图；作者想改已有选择时说明变更影响，而不是永久否决。
 只在证据支持的范围确认，未发现问题不等于核实无误。研究计划、来源分析、写作建议分别表达；生活、幽默与审美同样可用，不强制每条事实变成冲突。`
 
-export function appendPreparationSystemGuidance(messages: ChatMessage[], guidance: string): ChatMessage[] {
-  const next = messages.map(message => ({ ...message }))
-  const system = next.find(message => message.role === 'system')
-  if (system) system.content += `\n\n${guidance}`
-  else next.unshift({ role: 'system', content: guidance })
-  return next
-}
-
 export function researchContentGuidance(mode: 'scene' | 'plan' | 'sources' = 'scene', hasSuppliedSources = false): string {
   const task = mode === 'plan'
     ? '只制订研究计划：先确定会改变本场景的关键疑问，再列需要什么原始材料、核对什么及优先顺序。没有材料就不要先回答具体制度、年代、工资、服饰或行话；不为填原模板四小节而编细节。年代与地区是作者暂定选择，不因出现在输入里就成为已考证锚点。可以先写不依赖待核实制度的生活动作或明确架空的试稿；研究不是准许作者落笔的门槛。'
@@ -40,19 +30,4 @@ export function researchContentGuidance(mode: 'scene' | 'plan' | 'sources' = 'sc
   return `${RESEARCH_CONTENT_GUIDANCE}
 本轮动作：${task}
 本轮${hasSuppliedSources ? '读取了登记参考或作者提供资料（仍未由本系统核验）' : '未读取到可用外部资料'}；未执行联网检索。按本轮动作组织标题，不强填原模板中不适用的小节。`
-}
-
-export function appendResearchTaskGuidance(
-  messages: ChatMessage[],
-  mode: 'scene' | 'plan' | 'sources' = 'scene',
-  hasSuppliedSources = false,
-): ChatMessage[] {
-  const next = appendPreparationSystemGuidance(messages, researchContentGuidance(mode, hasSuppliedSources))
-  const action = mode === 'plan'
-    ? '研究计划：只交关键问题、材料需求、优先顺序和可暂写的范围。'
-    : mode === 'sources'
-      ? '已有资料审读：只交资料各自支持的内容、冲突/范围判断、缺口及一个简短生活用法。'
-      : '场景与设定分析：按当前场景需要组织建议，分别标明依据、待核实项与创作提议。'
-  next.push({ role: 'user', content: `【本轮已选择任务】${action}此前模板的通用四段结构仅在适用时参考，不另行扩写百科、情节冲突或冒称完成检索。` })
-  return next
 }

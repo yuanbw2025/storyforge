@@ -433,7 +433,7 @@ async function execute(input: RunProseLengthTaskV2, cursor: ProseCursor, root: R
       state = await savePrepared(cursor, root, state.rootRef, prepared, state)
     } catch (error) {
       if (cursor.stopped) throw cursor.failure ?? error
-      const reason = input.signal?.aborted ? proseAuthoringTranslatorV1(root.instructionLanguage?.locale ?? 'zh-CN')('taskStopped') : error instanceof Error ? error.message : '正文修订停止，原件保留。'
+      const reason = input.signal?.aborted ? proseAuthoringTranslatorV1(root.instructionLanguage?.locale ?? 'zh-CN')('taskStopped') : error instanceof Error ? error.message : sfMainText(root.instructionLanguage?.locale, '/source_76c7e8866b6ccaf7b746d201', '正文修订停止，原件保留。')
       return retainBest(cursor, root, state, reason)
     }
   }
@@ -500,10 +500,10 @@ async function runProseLengthTaskCoreV2(input: RunProseLengthTaskV2): Promise<Pr
               return execute(input, cursor, root, context, baseMessages, state, undefined, { raw, attempt: call.attempt })
             }
           }
-          return retainBest(cursor, root, state, '原请求已登记，但结果未知；不自动重新 POST。')
+          return retainBest(cursor, root, state, sfMainText(root.instructionLanguage?.locale, '/source_0834f941aa3f5de5c59d4e52', '原请求已登记，但结果未知；不自动重新 POST。'))
         }
         if (cursor.snapshot.events.some(event => event.generation === cursor.snapshot.projection.generation && event.type === 'model.requested')) {
-          return retainBest(cursor, root, state, '原请求边界未完整保存，保持只读，不重发。')
+          return retainBest(cursor, root, state, sfMainText(root.instructionLanguage?.locale, '/source_6801eee7d668db85fc26aefe', '原请求边界未完整保存，保持只读，不重发。'))
         }
         await assertFresh(root, context)
         const prior = plan.priorDraftRef ? await readExact(cursor.snapshot, plan.priorDraftRef) : null

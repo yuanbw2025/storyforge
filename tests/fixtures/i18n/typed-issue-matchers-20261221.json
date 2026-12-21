@@ -208,7 +208,7 @@
     },
     {
       "file": "src/lib/agent/story-arc-copilot.ts",
-      "sha256": "9ac3073a87917f74e534306ac26fda5ee5c2d0a87977be58ea0857a1a27e6688",
+      "sha256": "85fed92eaee86b016df0c19cb50183ccb05ff9b43d74e04309fee17542dde456",
       "matches": [
         {
           "line": 312,
@@ -241,7 +241,7 @@
     },
     {
       "file": "src/lib/node-authoring/domain-execution.ts",
-      "sha256": "6fbca7d092d747ac5a4230766410828c2dd3bc91f99aab8139203a054e12a70b",
+      "sha256": "e2001ecb03f56d732fc4e3bd9debd010db0ef1951fac636b377e4064210d2c87",
       "matches": [
         {
           "line": 602,

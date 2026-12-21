@@ -1044,7 +1044,7 @@ export async function createMasterAgentPlan(input: {
       const reason = error instanceof Error ? error.message : String(error)
       // Empty works still use the author-confirmed minimal start plan below.
       if (!reason.startsWith('还没有正文的保存位置')) {
-        return { phase: 'proposal', tasks: [], workflow, summary: `${reason} 你可以从任意已有的空白章节开始，不必先写完前面的章节或补齐世界、角色、细纲。` }
+        return { phase: 'proposal', tasks: [], workflow, summary: ((p0) => formatProjectCopyText(instructionLocale, '/source_41dda729ff944b31bd2c2927', `${p0} 你可以从任意已有的空白章节开始，不必先写完前面的章节或补齐世界、角色、细纲。`, { p0 }))(`${(reason)}`) }
       }
     }
   }

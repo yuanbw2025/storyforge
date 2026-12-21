@@ -380,7 +380,7 @@ export function createNodeFieldProducerV1(input: FieldProducerInput) {
       status: assumptions.length ? 'usable-with-warnings' : 'ready', qualityMode: candidate.qualityMode,
       originalText: completed.raw, editableText: output, validFragments: [], rejectedFragments: [],
       issues: assumptions.length ? [createCreativeIssueV1({ code: 'node-field-provisional-assumptions', path: '$.temporaryAssumptions',
-        message: '候选含模型提出的临时假设；须由作者核对，尚未成为正式设定。', severity: 'warning',
+        message: formatProjectCopyText(fixed.instructionLocale, '/source_97c21b73e0b1804508f81d8f', '候选含模型提出的临时假设；须由作者核对，尚未成为正式设定。'), severity: 'warning',
         disposition: 'advisory', action: 'none' })] : [],
       assumptions: assumptions.map((text, index) => ({ version: 1, id: `node-field-assumption-${index + 1}`, text,
         derivedFrom: [`raw-response:${responseHash}`], confidence: 'low', conflictsWith: [], status: 'provisional' })),

@@ -229,7 +229,7 @@ async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, sc
     await options.assertMayDispatch?.()
     const volume = volumes[index]
     if (volume.id == null) {
-      failures.push({ volumeId: -1, volumeTitle: volume.title, reason: '目标卷缺少持久化 ID' })
+      failures.push({ volumeId: -1, volumeTitle: volume.title, reason: formatProjectCopyText(instructions?.locale, '/source_d6371b3f2aa4218487355acc', '目标卷缺少持久化 ID') })
       continue
     }
     const volumeId = volume.id
@@ -306,7 +306,7 @@ async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, sc
         authority: options.authority,
       })
       if (!trace.durable) {
-        throw ((sfErrorP0) => new SfProjectCopyError("/source_a4df3f9152dfc2e9924e93eb", `durable 运行初始化失败：${sfErrorP0}`, {p0: sfErrorP0}))(`${(trace.initializationError ?? '未知原因')}`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_a4df3f9152dfc2e9924e93eb", `durable 运行初始化失败：${sfErrorP0}`, {p0: sfErrorP0}))(`${(trace.initializationError ?? formatProjectCopyText(instructions?.locale, '/source_a1a9da9ee6ed040160b2b2f4', '未知原因'))}`)
       }
       const generation = await runGenerationNode(node, prepared, {
         shadowTrace: trace,

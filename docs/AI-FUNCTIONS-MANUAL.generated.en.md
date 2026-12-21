@@ -445,8 +445,8 @@ Uncategorized calls: 1. Calls with a dynamic category: 52.
 | `authoring.ttrpg-campaign` | `src/lib/ttrpg/campaign-proposal-harness.ts:450` |
 | `canon.narrative.extract` | `src/lib/agent/run/narrative-annotation-durable.ts:238` |
 | `canon.setting.extract` | `src/lib/agent/run/constitution-extraction-durable.ts:558` |
-| `chapter.content` | `src/lib/generation/chapter-generation-node.ts:44`<br/>`src/lib/generation/chapter-generation-node.ts:47` |
-| `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
+| `chapter.content` | `src/lib/generation/chapter-generation-node.ts:45`<br/>`src/lib/generation/chapter-generation-node.ts:48` |
+| `chapter.continue` | `src/lib/generation/chapter-generation-node.ts:46`<br/>`src/lib/generation/chapter-generation-node.ts:49` |
 | `chapter.deai` | `src/components/editor/ChapterEditor.tsx:2008` |
 | `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1984` |
 | `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1973` |
@@ -637,4 +637,4 @@ Status across the three tracks reads only formal evidence from the scheduler and
 
 ---
 
-Generated from commit `786a70673`
+Generated from commit `cfe971afc`

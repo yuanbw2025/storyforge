@@ -3,7 +3,7 @@
   "consumers": [
     {
       "path": "src/lib/import/codex-classification.ts",
-      "sha256": "3e5ed9259cb156f51c8c6ca2b12ed77bdd0c487b1f6913985d6071e06b20849c",
+      "sha256": "6c5ed464fcc26d7ec50f6f5ef765b4deb93a8e79f7c77d7737708466b24ccb35",
       "role": "Import prompts localize built-in choices and preserve stored values and references. Only the review UI requests the original category path to update labels on a language change."
     },
     {
