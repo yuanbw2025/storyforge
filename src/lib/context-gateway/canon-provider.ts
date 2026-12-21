@@ -332,8 +332,11 @@ function exactValue(value: unknown): string {
   }
 }
 
-function isMeaningful(value: unknown, exact: string): boolean {
+function isMeaningful(value: unknown, exact: string, field?: FieldSpec): boolean {
   if (value == null || !exact.trim()) return false
+  // A nonblank worldview text field is mandatory when editing it, even if its
+  // author's literal text looks like an empty JSON value.
+  if (typeof value === 'string' && field?.target === 'worldviews' && field.aiGeneration?.kind === 'text') return true
   if (['[]', '{}', 'null'].includes(exact.trim())) return false
   if (Array.isArray(value)) return value.length > 0
   if (typeof value === 'object') return Object.keys(value as object).length > 0
@@ -377,7 +380,7 @@ async function fieldsForRow(spec: ResourceSpec, row: ResourceRow, native?: Nativ
     const value = row[definition.key]
     if (!semanticFieldAllowed(definition.key, value)) continue
     const exact = exactValue(value)
-    if (!isMeaningful(value, exact)) continue
+    if (!isMeaningful(value, exact, definition.field)) continue
     const contextRule = definition.field ?? FIELD_BY_TARGET.get(spec.name)?.find(field => field.field === definition.key)
     if (contextRule?.contextEnabled && !contextRule.contextEnabled(value)) continue
     // A compiled short-story card has owned field labels but author-owned values.

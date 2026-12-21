@@ -24,13 +24,16 @@ import {
   runDurableMasterAgentPlanV1,
 } from '../../src/lib/agent/run/master-durable'
 import { verifyMasterAgentRunV1 } from '../../src/lib/agent/run/master-verification'
+import { sha256Text } from '../../src/lib/ai/chapter-memory/text-normalization'
 import { db } from '../../src/lib/db/schema'
 import {
   adoptGenerationNodeOutput,
   runGenerationNode,
 } from '../../src/lib/generation/generation-node'
 import type { Project, WorkspaceScope } from '../../src/lib/types'
-import { stampNewRecord } from '../../src/lib/workspace/scope'
+import { exportProjectJSON, importProjectJSON } from '../../src/lib/export/json-export'
+import { resolveScopeLike, stampNewRecord } from '../../src/lib/workspace/scope'
+import { stampCurrentFixtureResourceUidsV1 } from '../helpers/current-resource-identity'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
 
 const directWorkflow = {
@@ -124,6 +127,45 @@ describe.sequential('R-HARNESS32 · 世界基座字段 Agent Skill 与受治理�
         fields: expect.arrayContaining(['worldOrigin', 'divineDesign', 'politicsOverview', 'itemDesign']),
       }],
     })
+  })
+
+  it.each(['null', '{}', '[]', '海岛'])('完整导入后保留世界观必读字段中的文本 %s', async text => {
+    const { scope, worldviewId } = await createWorkspace()
+    await db.worldviews.update(worldviewId, { continentLayout: text })
+    await stampCurrentFixtureResourceUidsV1(scope.projectId)
+    const backup = await exportProjectJSON(scope.projectId)
+    const projectId = await importProjectJSON(JSON.parse(JSON.stringify(backup)))
+    const imported = await db.worldviews.where('projectId').equals(projectId).first()
+    expect(projectId).not.toBe(scope.projectId)
+    expect(imported?.continentLayout).toBe(text)
+    expect(imported?.ragDocumentId).toBeTruthy()
+
+    const runAI = vi.fn(async () => JSON.stringify(textCandidate()))
+    const prepared = await prepareWorldviewFieldCopilot({
+      projectId, scope: await resolveScopeLike(projectId), worldGroupId: null, authorRequest: request(),
+    }, { runAI })
+    const key = `worldview-field:${imported!.ragDocumentId}:field:continentLayout`
+    const read = prepared.contextGatewayExecution?.retrievalTrace.mandatory.find(item => item.resourceKey === key)
+    expect(read).toMatchObject({
+      contentHash: await sha256Text(text),
+      sourceRefs: [expect.objectContaining({ recordId: imported!.id, field: 'continentLayout' })],
+    })
+    expect(prepared.snapshot.values.continentLayout).toBe(text)
+    expect(runAI).not.toHaveBeenCalled()
+    expect(await db.worldviews.get(imported!.id!)).toEqual(imported)
+    expect((await db.worldviews.get(worldviewId))?.continentLayout).toBe(text)
+  })
+
+  it('禁用的世界观文本仍阻断必读，不触发模型', async () => {
+    const { scope, worldviewId } = await createWorkspace()
+    await db.worldviews.update(worldviewId, {
+      continentLayout: '[]', ragPolicy: { fields: { continentLayout: { enabled: false } } },
+    })
+    const runAI = vi.fn(async () => JSON.stringify(textCandidate()))
+    await expect(prepareWorldviewFieldCopilot({
+      projectId: scope.projectId, scope, worldGroupId: null, authorRequest: request(),
+    }, { runAI })).rejects.toMatchObject({ code: 'hard-sufficiency' })
+    expect(runAI).not.toHaveBeenCalled()
   })
 
   it('只经登记来源读取上下游，生成严格单字段候选且确认前零写入', async () => {
