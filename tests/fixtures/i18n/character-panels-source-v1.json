@@ -109,6 +109,6 @@
   "authorFieldIconClassifier": {
     "path": "src/components/character/CharacterStatusPanel.tsx",
     "function": "getFieldIcon",
-    "sha256": "d8f4cb543fa42f4c5e2a67682b6d708c630b4667118d28dc96b31f9ccdb1dce8"
+    "sha256": "7129fa64d3f5366cf02884597b325eb8d6c50ae0ab7b0e49625d5f971bcd1b28"
   }
 }
