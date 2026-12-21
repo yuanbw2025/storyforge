@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 export const PUBLIC_MEDIA_MANIFEST = 'docs/roadmap/internationalization-public-media-manifest.json'
 export const PUBLIC_MEDIA_LOCALES = ['en','fr','de','it','es']
 export const PUBLIC_MEDIA_NAMES = ['home-current','longform-create-current','longform-outline-current','data-current','ttrpg-current']
-export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget', "ttrpg-library", "ttrpg-world-selection", "ttrpg-vision", "ttrpg-rules", "ttrpg-seats", "ttrpg-plan-confirmation", "shared-world-release", "adventure-wizard", "adventure-direction", "adventure-analysis-entry", "adventure-starting-points", "adventure-brief-save", "adventure-production-start", "adventure-export-gates"]
+export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget','openworld-showcase-start','openworld-player-scene','openworld-player-map','openworld-player-saves', "ttrpg-library", "ttrpg-world-selection", "ttrpg-vision", "ttrpg-rules", "ttrpg-seats", "ttrpg-plan-confirmation",'ttrpg-session-zero','ttrpg-consensus', "shared-world-release", "adventure-wizard", "adventure-direction", "adventure-analysis-entry", "adventure-starting-points", "adventure-brief-save", "adventure-production-start", "adventure-export-gates"]
 export const PUBLIC_SETTINGS_MEDIA_NAMES = ['qwen-retirement-plan']
 const MCP_AUTHORIZATION_MEDIA = 'mcp-authorization'
 const MCP_AUTHORIZATION_SOURCES = ['/images/tutorials/mcp/authorization.png', '/images/tutorials/mcp/authorization-en.png']

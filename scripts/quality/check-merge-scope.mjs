@@ -77,11 +77,23 @@ export function plan(paths, exists = existsSync) {
     nodeTests.add('scripts/i18n/project-documents.test.mjs')
     nodeTests.add('scripts/i18n/project-readmes.test.mjs')
   }
+  if (paths.some(path => path === 'i18n/translations.json'
+    || path === 'examples/world-map-atlas/RESEARCH.md' || path.startsWith('examples/world-map-atlas/comparison/')
+    || path === 'docs/roadmap/internationalization-map-study-media-manifest.json'
+    || /^scripts\/i18n\/project-map-study-media(?:\.test)?\.mjs$/.test(path))) {
+    scripts.add('check:i18n:map-study-media')
+    nodeTests.add('scripts/i18n/project-map-study-media.test.mjs')
+  }
   if (paths.some(path => /^README(?:\.(?:en|fr|de|it|es))?\.md$/.test(path)
     || ['i18n/translations.json', 'i18n/readme-anchor-identities.json', 'scripts/i18n/project-readmes.mjs', 'scripts/i18n/project-documents.mjs', 'scripts/i18n/project-document-source-bindings.mjs'].includes(path))) {
     scripts.add('check:i18n:readmes')
     nodeTests.add('scripts/i18n/project-readmes.test.mjs')
     nodeTests.add('scripts/i18n/project-document-source-bindings.test.mjs')
+  }
+  if (paths.some(path => /^docs\/(?:AI-FUNCTIONS-MANUAL\.(?:generated|semantic)|guides\/CLIENT-DISTRIBUTION)(?:\.(?:en|fr|de|it|es))?\.md$/.test(path)
+    || /^docs\/roadmap\/internationalization-(?:ai-manual|ai-semantic-guide|client-distribution-guide)-manifest\.json$/.test(path)
+    || /^scripts\/(?:generate-ai-manual|i18n\/project-ai-manual(?:-source)?)\.mjs$/.test(path))) {
+    nodeTests.add('scripts/i18n/project-ai-manual.test.mjs')
   }
   const feedbackBinder = paths.some(path => /^scripts\/i18n\/bind-project-error-states(?:\.test)?\.mjs$/.test(path))
   if (feedbackBinder) nodeTests.add('scripts/i18n/bind-project-error-states.test.mjs')

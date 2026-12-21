@@ -1,5 +1,7 @@
 # AI 行为说明书 · 语义注解（手工维护）
 
+[ZH](AI-FUNCTIONS-MANUAL.semantic.md) · [EN](AI-FUNCTIONS-MANUAL.semantic.en.md) · [FR](AI-FUNCTIONS-MANUAL.semantic.fr.md) · [DE](AI-FUNCTIONS-MANUAL.semantic.de.md) · [IT](AI-FUNCTIONS-MANUAL.semantic.it.md) · [ES](AI-FUNCTIONS-MANUAL.semantic.es.md)
+
 > 配套 `AI-FUNCTIONS-MANUAL.generated.md`(自动生成的事实清单)。
 > 这里写**自动生成抓不到的东西**:每个 AI 动作的业务意图、已知坑、用户视角说明。
 > 规则:本文件用 `` 反引号标注 moduleKey 引用时,该 key 必须真实存在于 `PromptModuleKey`(CI 校验,见 ai-manual.test.ts)。

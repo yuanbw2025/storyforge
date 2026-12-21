@@ -37,7 +37,7 @@
     },
     {
       "path": "src/stores/codex.ts",
-      "sha256": "a2d516eb8ced900425bd9c943a4585666ca23b489664e0c1dac41c55f035370c",
+      "sha256": "e5d9785d2a8877f49bff3997348449d826fe66e9cae09729b3dad4ac15afde77",
       "role": "canonical seed identity and source schema; no translated writes"
     },
     {

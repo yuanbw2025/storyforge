@@ -25,11 +25,12 @@ interface Props {
 
 /** 状态字段图标映射 */
 function getFieldIcon(key: string) {
-  const k = key.toLowerCase()
-  if (k.includes('位置') || k.includes('地点') || k.includes('location')) return MapPin
-  if (k.includes('实力') || k.includes('境界') || k.includes('等级') || k.includes('level')) return Zap
-  if (k.includes('物品') || k.includes('装备') || k.includes('持有') || k.includes('item')) return Package
-  if (k.includes('战斗') || k.includes('战力') || k.includes('技能')) return Swords
+  const label = key.normalize('NFC').toLowerCase()
+  const words = ` ${label.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')} `
+  if (/位置|地点|location/.test(label) || / (?:emplacement|lieu|position|standort|aufenthaltsort|luogo|posizione|ubicación|lugar) /.test(words)) return MapPin
+  if (/实力|境界|等级|level/.test(label) || / (?:niveau|stufe|rang|livello|nivel|grado) /.test(words)) return Zap
+  if (/物品|装备|持有|item/.test(label) || / (?:objets|inventaire|équipement|gegenstände|ausrüstung|inventar|oggetti|attrezzatura|equipaggiamento|inventario|objetos|equipamiento) /.test(words)) return Package
+  if (/战斗|战力|技能/.test(label) || / (?:combat|combate|kampf|kampfstärke|fertigkeiten|compétences|combattimento|abilità|habilidades|destrezas) /.test(words)) return Swords
   return History
 }
 

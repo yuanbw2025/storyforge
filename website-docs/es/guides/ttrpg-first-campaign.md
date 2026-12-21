@@ -100,12 +100,12 @@ A continuación, entra en “Jugar → Escritorio de Rol de Mesa”, selecciona 
 
 Que exista una página de «Salas en línea» no significa que el servicio multijugador en línea esté abierto al público. El despliegue del multijugador público sigue teniendo limitaciones, así que por ahora usa la opción disponible para jugar en grupo de forma local.
 
-[![Pantalla de selección de personajes antes de una partida de Puerto Brumoso: La última luz, obra incluida en la aplicación. Se muestra una obra ya preparada, no el resultado de producir el borrador de demostración anterior.](/images/tutorials/interactive/ttrpg-session-zero.webp)](/images/tutorials/interactive/ttrpg-session-zero.webp)
+[![Pantalla de selección de personajes antes de una partida de Puerto Brumoso: La última luz, obra incluida en la aplicación. Se muestra una obra ya preparada, no el resultado de producir el borrador de demostración anterior.](/images/tutorials/es/interactive/ttrpg-session-zero.png)](/images/tutorials/es/interactive/ttrpg-session-zero.png)
 
 *Figura 8: pantalla de selección de personajes antes de iniciar una partida de Puerto de Niebla: La última linterna, una obra incluida. Aquí se muestra una obra ya preparada, no el resultado de crear el borrador de demostración anterior.*
 
 
-[![El «acuerdo de inicio de partida» de la misma aventura integrada. Lee los límites de contenido y los permisos de la IA antes de decidir si quieres empezar. En la imagen, la IA no tiene autorización para dirigir la partida.](/images/tutorials/interactive/ttrpg-consensus.webp)](/images/tutorials/interactive/ttrpg-consensus.webp)
+[![El «acuerdo de inicio de partida» de la misma aventura integrada. Lee los límites de contenido y los permisos de la IA antes de decidir si quieres empezar. En la imagen, la IA no tiene autorización para dirigir la partida.](/images/tutorials/es/interactive/ttrpg-consensus.png)](/images/tutorials/es/interactive/ttrpg-consensus.png)
 
 *Figura 9: El «Acuerdo de inicio de sesión» de la misma aventura integrada. Lee los límites de contenido y los permisos de la IA antes de decidir si quieres empezar. En la imagen, la IA no está autorizada a dirigir la partida.*
 

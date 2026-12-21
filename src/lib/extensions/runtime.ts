@@ -26,7 +26,8 @@ export async function loadDefinition(
   const url = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }))
   try {
     const module = await (import(/* @vite-ignore */ url) as Promise<{ default?: ExtensionFactory }>).catch(error => {
-      throw new Error(`加载失败；请检查插件或浏览器 Blob/CSP 支持：${String(error)}`)
+      const detail = String(error)
+      throw new SfProjectCopyError("/source_b0efd422c54bf53a605efaf3", `加载失败；请检查插件或浏览器 Blob/CSP 支持：${detail}`, {p0: detail})
     })
     if (assertEvaluationAuthority) await assertEvaluationAuthority()
     if (typeof module.default !== 'function') throw new SfProjectCopyError("/source_c364e65b86de2ba0646642f1", '插件入口必须导出 SDK 工厂函数')

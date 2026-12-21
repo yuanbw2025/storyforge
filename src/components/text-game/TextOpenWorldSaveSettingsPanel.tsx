@@ -2,7 +2,7 @@ import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser
 import {getLang as getSfDisplayLocale,useTranslation as useSfFormatLocale} from "../../i18n"
 import { useProjectCopy as useSfProjectCopy2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage4 } from "../../i18n/project-copy-react"
-import { useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
+import { projectUiMessageText, useProjectMessageState as useSfProjectMessageState } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
@@ -25,6 +25,7 @@ import {
 import type {
   TextOpenWorldPlayerCheckpointV1,
   TextOpenWorldPlayerSaveBranchV1,
+  TextOpenWorldPlayerSaveGroupV1,
   TextOpenWorldPlayerSaveSummaryV1,
   TextOpenWorldPlayerSavesProjectionV1,
 } from '../../lib/open-world/player-saves'
@@ -96,14 +97,22 @@ function formatTimestamp(timestamp: number): string {
 }
 
 function Summary({ value }: { value: TextOpenWorldPlayerSaveSummaryV1 | null }) {
+  const { lang } = useSfFormatLocale()
   if (!value) return <p className="open-world-save-summary is-unavailable"><SfProjectMessage id="/source_6653fded2ed78d4e71482bd3" /></p>
   return <dl className="open-world-save-summary">
     {value.level != null && <div><dt><SfProjectMessage id="/source_337717173807004592120874" /></dt><dd>{value.level}</dd></div>}
     {value.regionLabel && <div><dt><SfProjectMessage3 id="/source_0fa6dd0ad1b959316d864893" /></dt><dd>{value.regionLabel}</dd></div>}
     {value.locationLabel && <div><dt><SfProjectMessage4 id="/source_55b8aaed71d132f626a13a11" /></dt><dd>{value.locationLabel}</dd></div>}
-    <div><dt><SfProjectMessage4 id="/source_55e535ba46c8d7ec9d3edd56" /></dt><dd>{value.mainlineLabel}</dd></div>
-    <div><dt><SfProjectMessage3 id="/source_7f5c7c7d5b069c562e15a488" /></dt><dd>{value.worldTimeLabel}</dd></div>
+    <div><dt><SfProjectMessage4 id="/source_55e535ba46c8d7ec9d3edd56" /></dt><dd>{projectUiMessageText(value.presentation?.mainline ?? value.mainlineLabel, lang)}</dd></div>
+    <div><dt><SfProjectMessage3 id="/source_7f5c7c7d5b069c562e15a488" /></dt><dd>{projectUiMessageText(value.presentation?.worldTime ?? value.worldTimeLabel, lang)}</dd></div>
   </dl>
+}
+
+function SaveGroupVersion({ group }: { group: TextOpenWorldPlayerSaveGroupV1 }) {
+  const { lang } = useSfFormatLocale()
+  return <small>
+    {projectUiMessageText(group.presentation?.version ?? group.versionLabel, lang)} · {projectUiMessageText(group.presentation?.source ?? group.sourceKind, lang)}
+  </small>
 }
 
 function versionStatus(version: TextOpenWorldPlayerReleaseVersionV1): string {
@@ -119,6 +128,7 @@ function versionStatus(version: TextOpenWorldPlayerReleaseVersionV1): string {
 export default function TextOpenWorldSaveSettingsPanel(
   props: TextOpenWorldSaveSettingsPanelProps,
 ) {
+  const { lang } = useSfFormatLocale()
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
@@ -325,7 +335,7 @@ export default function TextOpenWorldSaveSettingsPanel(
         <section className="open-world-save-create">
           <header>
             <div>
-              <small>{currentEntry?.group.versionLabel} · {currentEntry?.group.sourceKind}</small>
+              {currentEntry && <SaveGroupVersion group={currentEntry.group} />}
               <strong>{currentBranch.title}</strong>
             </div>
             <span><SfProjectMessage id="/source_b55293cd0e8d259ae7d4bab0" params={{p0: (currentBranch.manualSlots.used), p1: (currentBranch.manualSlots.limit)}} /></span>
@@ -359,53 +369,56 @@ export default function TextOpenWorldSaveSettingsPanel(
           const entries = currentBranch.checkpoints.filter(checkpoint => checkpoint.purpose === purpose)
           if (!entries.length) return null
           return <section className="open-world-save-category" key={purpose} data-save-purpose={purpose}>
-            <header><strong>{entries[0]?.purposeLabel}</strong><span>{entries.length}</span></header>
+            <header><strong>{projectUiMessageText(entries[0].presentation?.purpose ?? entries[0].purposeLabel, lang)}</strong><span>{entries.length}</span></header>
             <div>
-              {entries.map(checkpoint => <article key={checkpoint.uiId} data-save-health={checkpoint.health}>
-                <header>
-                  <div>
-                    <strong>{checkpoint.name}</strong>
-                    <small>{formatTimestamp(checkpoint.createdAt)} · {checkpoint.healthLabel}</small>
-                  </div>
-                  {checkpoint.health === 'available'
-                    ? <CheckCircle2 aria-label={sfProjectCopy.text("/source_424b8d2a462ad4441aff8e0c")} />
-                    : <AlertTriangle aria-label={checkpoint.healthLabel} />}
-                </header>
-                <Summary value={checkpoint.summary} />
-                <footer>
-                  <button
-                    type="button"
-                    disabled={disabled || checkpoint.health !== 'available' || checkpoint.terminal === true}
-                    title={checkpoint.terminal ? sfProjectCopy2.text("/source_1539c944848465ae1aefadce") : undefined}
-                    onClick={() => requestConfirmation({
-                      title: <SfProjectMessage id="/source_33541524f01da171cf62ba47" params={{ p0: checkpoint.name }} />,
-                      detail: <SfProjectMessage id="/source_72871bac65d20bbe85af74af" />,
-                      confirmLabel: <SfProjectMessage id="/source_11dbd67d39e2dca9cb890c68" />,
-                      danger: false,
-                      run: () => props.onForkCheckpoint(
-                        checkpoint.actionIdentity.checkpointId!,
-                        `${currentBranch.title} · ${checkpoint.name}`,
-                      ),
-                    })}
-                  ><SfProjectMessage id="/source_f14bda695ab426aa286db748" params={{p0: (<GitBranch aria-hidden="true" />)}} /></button>
-                  {checkpoint.repairable && <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => void execute(() => props.onRepairCheckpoint(checkpoint.actionIdentity.checkpointId!))}
-                  ><SfProjectMessage id="/source_95872884cdd0da7e9d8324a4" params={{p0: (<ShieldCheck aria-hidden="true" />)}} /></button>}
-                  {checkpoint.purpose === 'manual' && <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => requestConfirmation({
-                      title: <SfProjectMessage id="/source_16f62060635a3885ab8de334" params={{ p0: checkpoint.name }} />,
-                      detail: <SfProjectMessage id="/source_f90232ef2c8d5cad3314bb60" />,
-                      confirmLabel: <SfProjectMessage id="/source_a1292824e0ed3caa930794b1" />,
-                      danger: true,
-                      run: () => props.onDeleteCheckpoint(checkpoint.actionIdentity.checkpointId!),
-                    })}
-                  ><SfProjectMessage id="/source_e4d9a178fa963eefbc2368f5" params={{p0: (<Trash2 aria-hidden="true" />)}} /></button>}
-                </footer>
-              </article>)}
+              {entries.map(checkpoint => {
+                const health = projectUiMessageText(checkpoint.presentation?.health ?? checkpoint.healthLabel, lang)
+                return <article key={checkpoint.uiId} data-save-health={checkpoint.health}>
+                  <header>
+                    <div>
+                      <strong>{checkpoint.name}</strong>
+                      <small>{formatTimestamp(checkpoint.createdAt)} · {health}</small>
+                    </div>
+                    {checkpoint.health === 'available'
+                      ? <CheckCircle2 aria-label={sfProjectCopy.text("/source_424b8d2a462ad4441aff8e0c")} />
+                      : <AlertTriangle aria-label={health} />}
+                  </header>
+                  <Summary value={checkpoint.summary} />
+                  <footer>
+                    <button
+                      type="button"
+                      disabled={disabled || checkpoint.health !== 'available' || checkpoint.terminal === true}
+                      title={checkpoint.terminal ? sfProjectCopy2.text("/source_1539c944848465ae1aefadce") : undefined}
+                      onClick={() => requestConfirmation({
+                        title: <SfProjectMessage id="/source_33541524f01da171cf62ba47" params={{ p0: checkpoint.name }} />,
+                        detail: <SfProjectMessage id="/source_72871bac65d20bbe85af74af" />,
+                        confirmLabel: <SfProjectMessage id="/source_11dbd67d39e2dca9cb890c68" />,
+                        danger: false,
+                        run: () => props.onForkCheckpoint(
+                          checkpoint.actionIdentity.checkpointId!,
+                          `${currentBranch.title} · ${checkpoint.name}`,
+                        ),
+                      })}
+                    ><SfProjectMessage id="/source_f14bda695ab426aa286db748" params={{p0: (<GitBranch aria-hidden="true" />)}} /></button>
+                    {checkpoint.repairable && <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => void execute(() => props.onRepairCheckpoint(checkpoint.actionIdentity.checkpointId!))}
+                    ><SfProjectMessage id="/source_95872884cdd0da7e9d8324a4" params={{p0: (<ShieldCheck aria-hidden="true" />)}} /></button>}
+                    {checkpoint.purpose === 'manual' && <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => requestConfirmation({
+                        title: <SfProjectMessage id="/source_16f62060635a3885ab8de334" params={{ p0: checkpoint.name }} />,
+                        detail: <SfProjectMessage id="/source_f90232ef2c8d5cad3314bb60" />,
+                        confirmLabel: <SfProjectMessage id="/source_a1292824e0ed3caa930794b1" />,
+                        danger: true,
+                        run: () => props.onDeleteCheckpoint(checkpoint.actionIdentity.checkpointId!),
+                      })}
+                    ><SfProjectMessage id="/source_e4d9a178fa963eefbc2368f5" params={{p0: (<Trash2 aria-hidden="true" />)}} /></button>}
+                  </footer>
+                </article>
+              })}
             </div>
           </section>
         })}
@@ -444,7 +457,7 @@ export default function TextOpenWorldSaveSettingsPanel(
         </form>
       </section>}
       {props.saves.groups.map(group => <section className="open-world-branch-group" key={group.uiId}>
-        <header><div><strong>{group.title}</strong><small>{group.versionLabel} · {group.sourceKind}</small></div><span><SfProjectMessage id="/source_c08711743b93c2b7c61dcd9c" params={{p0: (group.branchCount)}} /></span></header>
+        <header><div><strong>{group.title}</strong><SaveGroupVersion group={group} /></div><span><SfProjectMessage id="/source_c08711743b93c2b7c61dcd9c" params={{p0: (group.branchCount)}} /></span></header>
         <div>
           {group.branches.map(branch => <BranchCard
             key={branch.uiId}
@@ -491,17 +504,18 @@ function BranchCard(props: {
   onRepair(): void
   onDelete(): void
 }) {
+  const { lang } = useSfFormatLocale()
   const branch = props.branch
   return <article className={branch.isCurrent ? 'is-current' : ''} data-runtime-health={branch.runtimeHealth}>
     <header>
       <div>
         <strong>{branch.title}</strong>
-        <small>{branch.relationshipLabel}{branch.parentTitle ? <SfProjectMessage2 id="/source_e0e5738b08e31631be9e4c3b" params={{p0: (`${(branch.parentTitle)}`)}} /> : ''}</small>
+        <small>{projectUiMessageText(branch.presentation?.relationship ?? branch.relationshipLabel, lang)}{branch.parentTitle ? <SfProjectMessage2 id="/source_e0e5738b08e31631be9e4c3b" params={{p0: (`${(branch.parentTitle)}`)}} /> : ''}</small>
       </div>
-      <span>{branch.isCurrent ? <SfProjectMessage2 id="/source_2e5430f38c9a932de8f4d343" /> : branch.statusLabel}</span>
+      <span>{branch.isCurrent ? <SfProjectMessage2 id="/source_2e5430f38c9a932de8f4d343" /> : projectUiMessageText(branch.presentation?.status ?? branch.statusLabel, lang)}</span>
     </header>
     <Summary value={branch.summary} />
-    <p className="open-world-branch-health"><SfProjectMessage id="/source_e0e39edecb9f9aedbfbc9a5a" params={{p0: (branch.runtimeHealthLabel), p1: (branch.manualSlots.used), p2: (branch.manualSlots.limit)}} /></p>
+    <p className="open-world-branch-health"><SfProjectMessage id="/source_e0e39edecb9f9aedbfbc9a5a" params={{p0: projectUiMessageText(branch.presentation?.health ?? branch.runtimeHealthLabel, lang), p1: (branch.manualSlots.used), p2: (branch.manualSlots.limit)}} /></p>
     <footer>
       <button type="button" disabled={props.disabled || branch.isCurrent || branch.runtimeHealth === 'damaged'} onClick={props.onSelect}>
         <History aria-hidden="true" />{branch.isCurrent ? <SfProjectMessage2 id="/source_8a42dc3971ea07e460a37502" /> : <SfProjectMessage2 id="/source_e751ff8ae665647085f45251" />}

@@ -1,8 +1,9 @@
 import { createSaltRidgeShowcaseJourneyV1 } from '../../content/salt-ridge/showcase-journey'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import { parseTextOpenWorldModulesV1 } from '../open-world/modules'
 import { SALT_RIDGE_WORKSPACE_UID } from '../world-engine/salt-ridge-preset'
-import { admitsSaltRidgeInstall, installFrozenSaltRidge, type SaltRidgeInstallPermit } from './install-admission'
+import { admitsSaltRidgeInstall, installFrozenSaltRidge, type SaltRidgeInstallPermit, type SaltRidgeProgress } from './install-admission'
 import { openWorldSemanticResourceCatalogV1 } from '../context-gateway/world-release-client'
 import {
   createProductProductionWithBriefV1,
@@ -380,6 +381,10 @@ async function hasCurrentReleaseSource(releaseId: number): Promise<boolean> {
   return current
 }
 
+function reportProgress(onProgress: SaltRidgeProgress, display: ProjectCopyText): void {
+  onProgress(display.original, display)
+}
+
 export const saltRidgeShowcase = {
   async listInstalledReleaseIds() {
     return (await installedReleaseRows()).map(row => row.id!)
@@ -393,10 +398,10 @@ export const saltRidgeShowcase = {
     return { scope: installed.scope, releaseId: row.id! }
   },
 
-  install(onProgress: (message: string) => void = () => {}) {
+  install(onProgress: SaltRidgeProgress = () => {}) {
     if (installation) return installation
     const performInstall = async () => {
-      onProgress('正在准备盐脊的冻结世界…')
+      reportProgress(onProgress, new ProjectCopyText('/source_da13c17c0bb8bbcb8fa7eaac', '正在准备盐脊的冻结世界…'))
       return installFrozenSaltRidge(onProgress)
     }
     const queued = localInstallationQueue.catch(() => undefined).then(async () => (
@@ -412,7 +417,7 @@ export const saltRidgeShowcase = {
 
 /** Internal materialization for the verified, fixed, offline showcase. */
 export async function materializeSaltRidgeShowcase(
-  scope: WorkspaceScope, worldReleaseId: number, saltRidgeInstall: SaltRidgeInstallPermit, onProgress: (message: string) => void,
+  scope: WorkspaceScope, worldReleaseId: number, saltRidgeInstall: SaltRidgeInstallPermit, onProgress: SaltRidgeProgress,
 ) {
   if (!admitsSaltRidgeInstall(saltRidgeInstall, 'text-open-world', scope, worldReleaseId)) throw new Error('缺少本次内置展示安装凭据')
   const previous = (await installedReleaseRows()).find(row => row.projectId === scope.projectId
@@ -422,7 +427,7 @@ export async function materializeSaltRidgeShowcase(
   if (!admitsSaltRidgeInstall(saltRidgeInstall, 'text-open-world', scope, worldReleaseId, {
     contentHash: expectedBrief.source.worldContentHash, referenceHash: expectedBrief.source.selection.worldReferenceHash,
   })) throw new Error('盐脊展示冻结来源已变化')
-  onProgress('正在锁定任务、规则与来源…')
+  reportProgress(onProgress, new ProjectCopyText('/source_f9d64bcf3fedc0d8d9b94098', '正在锁定任务、规则与来源…'))
   const workspace = await listProductProductionWorkspaceV1(scope, ['text-open-world'])
   let productionId = workspace.productions.find(item => (
     item.title === SALT_RIDGE_SHOWCASE_TITLE && item.status !== 'archived'
@@ -463,7 +468,7 @@ export async function materializeSaltRidgeShowcase(
   const failedBuild = details.production.status !== 'brief-ready'
     && details.build && ['failed', 'cancelled'].includes(details.build.status)
   if (!priorBrief.completionContract.requiredGateIds.includes(FROZEN_RESOURCE_GATE) || (previous && failedBuild)) {
-    onProgress('正在保留旧记录并核验新版来源…')
+    reportProgress(onProgress, new ProjectCopyText('/source_5256b18200c05bf0a475e8d0', '正在保留旧记录并核验新版来源…'))
     const revised = await executeProductProductionCommand({
       scope, productionId, saltRidgeInstall,
       command: {
@@ -477,7 +482,7 @@ export async function materializeSaltRidgeShowcase(
     if (!revised.ok) throw new Error(String(revised.result.message ?? revised.errorCode))
     details = await readProductProductionDetailsV1(scope, productionId)
   } else if (failedBuild) {
-    onProgress('正在保留旧记录并重新核验内容…')
+    reportProgress(onProgress, new ProjectCopyText('/source_62cf58b2535d35e4ac2e7908', '正在保留旧记录并重新核验内容…'))
     await archiveProductProductionV1({ scope, production: details.production })
     productionId = await createProductProductionWithBriefV1({
       scope, saltRidgeInstall, worldReleaseId, title: SALT_RIDGE_SHOWCASE_TITLE,
@@ -517,24 +522,25 @@ export async function materializeSaltRidgeShowcase(
   if (!details?.build || !details.brief) throw new Error('盐脊展示构建未就绪')
   const brief = parseProductProductionBriefV3(details.brief.briefJson)
   if (!['release-ready', 'released'].includes(details.build.status)) {
-    onProgress('正在编译任务、战斗、制作与双结局…')
+    reportProgress(onProgress, new ProjectCopyText('/source_957a1cbb017c1a2661f606c1', '正在编译任务、战斗、制作与双结局…'))
     const result = await runProductProductionUntilBlockedV1({
       scope, productionId, saltRidgeInstall,
       suppliedPlan: createSaltRidgeShowcasePlanV1(
         brief, details.brief.briefHash, details.build.buildNumber, details.build.controlEpoch,
       ),
       executor: saltRidgeShowcaseExecutorV1(brief), maximumCycles: 12,
-      onDurableBoundary: boundary => onProgress(
-        boundary === 'root.completed' ? '内容核验完成，正在保存版本…'
+      onDurableBoundary: boundary => reportProgress(onProgress,
+        boundary === 'root.completed' ? new ProjectCopyText('/source_cd543c90ba6393d080b4e983', '内容核验完成，正在保存版本…')
           : boundary === 'candidate.checkpoint' || boundary === 'artifact.accepted'
-            ? '正在保存开放世界运行包…' : '正在核对冻结来源…',
+            ? new ProjectCopyText('/source_38ffcfcc1c17db7cc0f3f85a', '正在保存开放世界运行包…')
+            : new ProjectCopyText('/source_7d35c24ff77184bf77f4afc7', '正在核对冻结来源…'),
       ),
     })
     if (result.buildStatus !== 'release-ready') {
       throw new Error(`盐脊展示准备中断：${result.buildStatus}。已有进度已保留。`)
     }
   }
-  onProgress('正在发布不可变游戏版本…')
+  reportProgress(onProgress, new ProjectCopyText('/source_ac22b73f945c8415ba1c8462', '正在发布不可变游戏版本…'))
   const expectedPackageHash = await hashProductProductionValueV2(await compileSaltRidgeRuntimePackage(scope, brief))
   await publishProductProductionV1({ scope, productionId, expectedPackageHash })
   const completed = await readProductProductionDetailsV1(scope, productionId)

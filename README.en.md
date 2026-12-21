@@ -927,7 +927,7 @@ We welcome improvements to the product experience, model compatibility, regressi
 | [Harness standard](./docs/HARNESS-QUALITY-STANDARD.md) | Agents, candidates, recovery, and long-horizon context |
 | [Engineering quality standard](./docs/ENGINEERING-QUALITY-STANDARD.md) | Testing, data, and release quality |
 | [Product contracts](./docs/products/README.md) | Boundaries of each standalone product |
-| [AI behavior inventory](./docs/AI-FUNCTIONS-MANUAL.generated.md) | Factual inventory of AI behavior generated from the code |
+| [AI behavior inventory](./docs/AI-FUNCTIONS-MANUAL.generated.en.md) | Factual inventory of AI behavior generated from the code |
 | [Documentation authority](./docs/DOCUMENT-AUTHORITY.md) | Current documents and historical archives |
 | [Multilingual UI maintenance](./docs/guides/I18N.md) | Translation and maintenance rules |
 

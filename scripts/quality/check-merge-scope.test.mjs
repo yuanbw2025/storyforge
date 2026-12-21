@@ -2140,6 +2140,15 @@ test('public screenshot editions and their resolver select byte integrity and bo
   }
 })
 
+test('map comparison sources, editions and translations select the caption integrity check', () => {
+  for (const file of ['examples/world-map-atlas/comparison/对照-full.jpg', 'examples/world-map-atlas/comparison/locales/fr.html',
+    'examples/world-map-atlas/RESEARCH.md', 'i18n/translations.json', 'scripts/i18n/project-map-study-media.mjs']) {
+    const selected = plan([file], present)
+    assert.ok(selected.scripts.includes('check:i18n:map-study-media'), file)
+    assert.ok(selected.nodeTests.includes('scripts/i18n/project-map-study-media.test.mjs'), file)
+  }
+})
+
 test('text-game page copy, source diagnostics, recovery notices and price reports select their existing shared checks', () => {
   /** @type {Array<[string, string[]]>} */
   const cases = [

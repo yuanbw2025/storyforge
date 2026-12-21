@@ -1629,7 +1629,7 @@ export async function prepareAuthoringRerunV1(input: {
 }) {
   const { scope, flow, base, graph, targetNodeId } = input
   if (base.id == null || base.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', base, { owner: 'work' })) {
-    throw new Error('过期重跑基线不存在或不属于当前节点图。')
+    throw new SfProjectCopyError("/source_829c595b94b1902a9d13e1e9", '过期重跑基线不存在或不属于当前节点图。')
   }
   if (input.selection && base.status === 'running') throw new Error('请先停止或恢复原运行，再核对重跑。')
   const basePlan = parseAuthoringExecutionPlan(base.executionPlanJson)
@@ -1843,7 +1843,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
         startAuthority?.rerun?.assertReviewed(base, prepared)
         ;({ snapshots, candidates, ordered } = prepared)
         plan = { ...prepared.plan, ...capturedLanguage }
-        if (!ordered.length) throw new Error('本次执行计划没有需要运行的节点。')
+        if (!ordered.length) throw new SfProjectCopyError("/source_fbc3ecc2afbd1d25b60baa99", '本次执行计划没有需要运行的节点。')
       }
       return stampNewRecord(scope, 'nodeRuns', {
         projectId: input.flow.projectId, flowId: input.flow.id, status: 'running',

@@ -451,7 +451,7 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 | `chapter.expand` | `src/components/editor/ChapterEditor.tsx:1983` |
 | `chapter.polish` | `src/components/editor/ChapterEditor.tsx:1972` |
 | `detail.scene` | `src/components/outline/useDetailedOutlineGenerationController.ts:181` |
-| `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:665` |
+| `location.extract` | `src/lib/agent/run/location-extraction-durable.ts:666` |
 | `outline.chapter` | `src/lib/ai/batch-outline-runner.ts:270`<br/>`src/lib/outline/generation-node.ts:64` |
 | `outline.impact-regenerate` | `src/lib/agent/run/impact-outline-regeneration-durable.ts:701` |
 | `outline.volume` | `src/lib/outline/generation-node.ts:63` |
@@ -488,14 +488,14 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 - `src/lib/agent/run/foreshadow-suggestions-durable.ts:623 · chat`
 - `src/lib/agent/run/history-agent-durable.ts:690 · chat`
 - `src/lib/agent/run/inventory-extraction-durable.ts:1023 · chat`
-- `src/lib/agent/run/reference-derived-durable.ts:723 · chat`
+- `src/lib/agent/run/reference-derived-durable.ts:724 · chat`
 - `src/lib/agent/run/short-novel-durable.ts:312 · chat`
 - `src/lib/agent/run/story-timeline-extraction-durable.ts:831 · chat`
 - `src/lib/agent/run/world-group-authority.ts:42 · chat`
-- `src/lib/agent/run/world-map-config-durable.ts:532 · chat`
+- `src/lib/agent/run/world-map-config-durable.ts:533 · chat`
 - `src/lib/agent/story-arc-copilot.ts:1744 · chat`
 - `src/lib/agent/story-core-copilot.ts:627 · chat`
-- `src/lib/agent/worldview-field-copilot.ts:1019 · chat`
+- `src/lib/agent/worldview-field-copilot.ts:1029 · chat`
 - `src/lib/ai-town/director-harness.ts:327 · chat`
 - `src/lib/character-interaction/harness.ts:920 · chat`
 - `src/lib/character-interaction/memory-review-harness.ts:89 · chat`
@@ -637,4 +637,4 @@ AI 输出只可提议这里登记的规范字段。普通写回经 `adopt({ targ
 
 ---
 
-生成时间基准:commit `531342a40`
+生成时间基准:commit `ab41623f1`

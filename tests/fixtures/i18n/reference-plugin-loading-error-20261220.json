@@ -1,0 +1,22 @@
+{
+  "scope": "Review localized plugin load failures on the 37125dbbb integration.",
+  "baseCommit": "9f29cf2256809c31bcc2c4f18c1712f83bf4666b",
+  "change": "Only the Blob import diagnostic changes. The original exception is converted to text once. Keep the initial package integrity check, authorization before and after import, safe mode and object URL cleanup.",
+  "checks": [
+    "tests/extensions/reference-defaults-language.test.tsx",
+    "tests/extensions/reference-manifests-language.test.tsx",
+    "tests/extensions/reference-rules-language.test.tsx",
+    "tests/extensions/reference-views-language.test.tsx",
+    "tests/extensions/language.test.tsx",
+    "tests/extensions/plugin-lifecycle.test.ts",
+    "tests/extensions/publication.test.ts",
+    "tests/regression/R-EXTENSION1-durable-ai.test.ts",
+    "tests/regression/R-I18N-workshop-page.test.tsx"
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/runtime.ts",
+      "sha256": "78ef70c6f955aef3cfd93cff2524c19769337116bda6a8123da8c656b341d23d"
+    }
+  ]
+}

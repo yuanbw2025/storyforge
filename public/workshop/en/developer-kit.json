@@ -8,7 +8,7 @@
   "hostContract": {
     "src/lib/extensions/types.ts": "d6eaaa5a1284fcd3c91c121bf1b0971c0716b3c574e283af8085307f8187247f",
     "src/lib/extensions/package.ts": "dd6e6d3f33898aa0bf03a4e688e2bac3c70d2f54037ce4f168f9af71022b1736",
-    "src/lib/extensions/runtime.ts": "bfe5d817e722507d2e1e5c47472bf7177495f26ab387c4f65da0ee10b213d3c5",
+    "src/lib/extensions/runtime.ts": "78ef70c6f955aef3cfd93cff2524c19769337116bda6a8123da8c656b341d23d",
     "src/lib/extensions/language.ts": "cc8bddce877d527ea83ebf77c5eac077d23c93a7cc82c8a1be234b47f0269a56",
     "src/lib/extensions/reference-copy.ts": "13459d48fd4d665e15fc54389f50648b2e9c3c744247b6c48e54ee9878d32b34",
     "src/i18n/reference-plugin-copy.json": "f992197989e171c656ff0311296154cbb31d9074d2e03352bac8e4abb6c01522",

@@ -1,6 +1,8 @@
 # Windows、macOS、Android 与 Arch Linux 客户端分发
 
-> L4 工程操作说明 · 2026-10-15 · 当前为客户端候选实现，尚未发布新的正式 Release。
+[ZH](CLIENT-DISTRIBUTION.md) · [EN](CLIENT-DISTRIBUTION.en.md) · [FR](CLIENT-DISTRIBUTION.fr.md) · [DE](CLIENT-DISTRIBUTION.de.md) · [IT](CLIENT-DISTRIBUTION.it.md) · [ES](CLIENT-DISTRIBUTION.es.md)
+
+> L4 工程操作说明。正式客户端的版本、附件和更新说明以 [GitHub Releases](https://github.com/yuanbw2025/storyforge/releases) 为准。
 
 ## 边界与关联闭包
 

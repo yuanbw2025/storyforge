@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import ts from 'typescript'
 import { createSourceCodeRoles, isMachineApiArgument } from './source-code-roles.mjs'
+import { collectCodeText } from './collect-source-text.mjs'
 
 /** @param {string} source */
 function argumentsIn(source) {
@@ -67,6 +68,62 @@ test('local function and arrow code parameters preserve identities at their exac
   ])
   assert.ok(found.filter(item => /complete page|belongs|invalid$|unavailable$|available$/.test(item.text))
     .filter(item => item.text !== 'invalid').every(item => item.role === undefined))
+})
+
+test('retains only the protocol state argument of the actual imported MCP error constructor', () => {
+  const found = argumentsIn(`
+    import { McpActionError } from './lib/storyforge-mcp/action-error';
+    import { McpActionError as AuthorizedError } from '@/lib/storyforge-mcp/authorization';
+    import type { McpActionError as TypeOnly } from '@/lib/storyforge-mcp/action-error';
+    import { McpActionError as ForeignError } from './another-module';
+    new McpActionError('conflict', 'The manuscript has changed');
+    new AuthorizedError('not_available', 'The original is unavailable');
+    new AuthorizedError('invalid_input', 'conflict');
+    new TypeOnly('conflict', 'This is no runtime import');
+    new ForeignError('conflict', 'This name is unrelated');
+    new AuthorizedError('Invalid display message', 'Unknown protocol value');
+    AuthorizedError('conflict', 'This is no construction');
+    function shadow(AuthorizedError: new (...args: string[]) => Error) {
+      return new AuthorizedError('conflict', 'This binding is shadowed');
+    }
+  `)
+  assert.deepEqual(found.filter(item => item.role).map(item => [item.text, item.role]), [
+    ['conflict', 'mcp-action-state-identity'],
+    ['not_available', 'mcp-action-state-identity'],
+    ['invalid_input', 'mcp-action-state-identity'],
+  ])
+  assert.equal(found.filter(item => item.text === 'conflict' && item.role === undefined).length, 5)
+})
+
+test('the source inventory retains MCP protocol evidence and still collects the visible error message', () => {
+  const file = 'src/lib/storyforge-mcp/example.ts'
+  const source = `import { McpActionError } from './action-error'
+    throw new McpActionError('conflict', 'The selected manuscript changed. Review its recorded revision.')`
+  const result = collectCodeText(file, source, { includeEnglish: true })
+  const retained = result.retained.filter(entry => entry.kind === 'mcp-action-state-identity')
+  assert.deepEqual(retained.map(entry => source.slice(entry.start, entry.end)), ["'conflict'"])
+  assert.deepEqual(result.records.map(entry => entry.text), ['The selected manuscript changed. Review its recorded revision.'])
+})
+
+test('world contract errors preserve the first argument of proven constructors and functions', () => {
+  const file = 'src/lib/world-engine/example.ts'
+  const source = `import { narrativeFail as report, NarrativeContractErrorV1 } from './narrative-json'
+    import { worldQueryFailV1 as unsupported, WorldQueryErrorV1 } from '@/lib/context-gateway/world-query-contract'
+    import { worldQueryFailV1 } from './unrelated'
+    report('owner', 'The saved source belongs to another owner.')
+    unsupported('access-unavailable', 'Your access to the world has expired.')
+    new NarrativeContractErrorV1('release-reference', 'A released record is missing.')
+    new WorldQueryErrorV1('scope', 'This query belongs to another scope.')
+    worldQueryFailV1('The title remains human copy.', 'An unrelated API.')
+    function page(report) { report('The record needs author review.', 'A shadowed API.') }`
+  const result = collectCodeText(file, source, { includeEnglish: true })
+  const retained = result.retained.filter(entry => entry.kind === 'world-contract-error-code-identity')
+  assert.deepEqual(retained.map(entry => source.slice(entry.start, entry.end)), ["'owner'", "'access-unavailable'", "'release-reference'", "'scope'"])
+  assert.deepEqual(result.records.map(entry => entry.text), [
+    'The saved source belongs to another owner.', 'Your access to the world has expired.',
+    'A released record is missing.', 'This query belongs to another scope.', 'The title remains human copy.',
+    'An unrelated API.', 'The record needs author review.', 'A shadowed API.',
+  ])
 })
 
 test('lexical shadows, imports and mutations cannot borrow another declaration code role', () => {
