@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { worldQueryTitleV1, worldQuerySummaryV1, copyWorldQueryPresentationV1 } from '../../src/lib/context-gateway/world-query-presentation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedConfirmedNarrativeDomainV1 } from '../helpers/narrative-domain-fixture'
@@ -41,6 +43,27 @@ describe('NW-2B · deterministic query kernel (not product or human acceptance)'
     }
     return { fixture, build, ...await build() }
   }
+
+  it('localizes the authorized page and directory without changing a receipt or recognizing copied text', async () => {
+    const { query, evaluate, grant } = await setup()
+    const result = await evaluate(query, grant)
+    const event = result.items.find(item => item.kind === 'event')!
+    const original = canonicalNarrativeJsonV1(result)
+    const directory = { title: event.title }
+    copyWorldQueryPresentationV1(event, directory)
+    for (const lang of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(lang)
+      const title = worldQueryTitleV1(event, lang)
+      if (lang === 'zh-CN') expect(title).toEqual(event.title)
+      else expect(title).not.toEqual(event.title)
+      expect(worldQueryTitleV1(directory, lang)).toEqual(title)
+      expect(worldQueryTitleV1({ title: event.title }, lang)).toEqual(event.title)
+      expect(worldQuerySummaryV1(structuredClone(event), lang)).toEqual(event.summary)
+      expect([...worldQuerySummaryV1(event, lang)].length).toBeLessThanOrEqual(400)
+      expect(canonicalNarrativeJsonV1(result)).toEqual(original)
+    }
+    expect(await evaluate(query, grant)).toEqual(result)
+  })
 
   it('enforces exact entity + thread + occurred-time intersection, with stable same-name identities', async () => {
     const initial = await setup(), { fixture } = initial

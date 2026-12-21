@@ -12433,7 +12433,7 @@
     },
     {
       "file": "src/lib/context-gateway/world-query-evaluator.ts",
-      "contentHash": "806cd1a4bc35e53118d7f461e4bfd7badd70e1e8774b7937a8f77c0494ac4463",
+      "contentHash": "856e731b9e3de24defa03ccf19dff27bf7097f2caba229ce112d0a4fd0bbf032",
       "literalHash": "0af96a8ed622a394e8b2a239284ee46e9a7a7b0ec38191bbd08571b171118dd6",
       "count": 1,
       "category": "machine-contract",
@@ -22749,7 +22749,7 @@
     },
     {
       "file": "src/components/world-engine/NarrativeResourceBrowser.tsx",
-      "contentHash": "77184cbe5e4443e36f914ffb4713d43713bf828d43b68295f90dee4cabdb368c",
+      "contentHash": "b92f30cbed4f8a81bf77ba2cbc7a19cecb70cc55d2aae93eb9e65255b1e7c875",
       "literalHash": "91e0083e21a3db474b4e4710c349c26de0236611a4f599d15c3b0257999b4e95",
       "count": 1,
       "category": "canonical-source",
@@ -22757,11 +22757,11 @@
       "evidence": [
         {
           "path": "scripts/i18n/project-copy-bindings.mjs",
-          "sha256": "ec6252f20a5290f1a7c33ad8c6a70439ee5a619d38bc47f88db1e91c8de69e05"
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
         },
         {
           "path": "scripts/i18n/project-copy-error.test.mjs",
-          "sha256": "2a1bf11a18cb67e61f4411b449f1323258b49da05052064bd7887b8f11f2e0f4"
+          "sha256": "0f9530a293813fdd9c0f48eb4617db96bc0cd624a46c03f0f13c0d44ac642989"
         }
       ]
     },

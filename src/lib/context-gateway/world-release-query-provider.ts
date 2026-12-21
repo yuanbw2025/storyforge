@@ -1,3 +1,4 @@
+import { copyWorldQueryPresentationV1 } from './world-query-presentation'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -130,7 +131,7 @@ async function descriptor(state: AuthorizationV1, item: WorldQueryItemV1): Promi
     view: state.access.view, perspective: state.access.perspective, title: item.title, summary: item.summary,
     evidence: item.evidence.map(({ text: _text, ...span }) => span), originalAvailable: item.originalAvailable,
     neutralClosure: { requiredResourceKeys, relationEndpoints } })
-  return { version: 1, resourceKey, sourceKey: 'worldRelease', kind: contextKind(record), title: item.title, shortSummary: Array.from(item.summary).slice(0, 400).join(''),
+  const metadata: ContextResourceDescriptorV1 = { version: 1, resourceKey, sourceKey: 'worldRelease', kind: contextKind(record), title: item.title, shortSummary: Array.from(item.summary).slice(0, 400).join(''),
     authority: item.authority === 'author-declared' ? 'author-canon' : 'adopted-canon', contentRevision: item.revisionHash, contentHash, policyRevision: 1, policyHash: state.access.policyHash,
     scope: { projectId: state.source.release.projectId, worldId: state.source.release.worldId,
       worldReleaseId: state.source.release.id!, worldReleaseHash: state.source.release.contentHash },
@@ -146,6 +147,8 @@ async function descriptor(state: AuthorizationV1, item: WorldQueryItemV1): Promi
         + 2 * (`narrative-evidence:${span.evidenceId}`.length + span.spanHash.length) + 64, 128)
         + (item.authorSource ? estimateTokens(canonicalNarrativeJsonV1({ authorSource: item.authorSource })) : 0) : undefined },
     availableDepths: item.originalAvailable ? ['index', 'summary', 'focused', 'full', 'original'] : ['index', 'summary', 'focused', 'full'], priority: 'normal' }
+  copyWorldQueryPresentationV1(item, metadata)
+  return metadata
 }
 function getId(state: AuthorizationV1, resourceKey: string): string {
   return state.byResourceKey.get(resourceKey) ?? worldQueryFailV1('access-unavailable', new SfForwardedCopy("/source_6520089d545c6394904aa0e3",'请求的资源身份不可用'))
