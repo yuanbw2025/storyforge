@@ -414,7 +414,7 @@
     },
     {
       "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
-      "sha256": "6850be156cf87306eb0532352a2ee4cdc0ade165d0bb5f0c8674e4a45e2b81a0",
+      "sha256": "1b3693162dc7b5d643dd4e8cf4102e26feb2e5107362ea144de53f17d0779f90",
       "matches": [
         [
           246,
@@ -450,40 +450,40 @@
         ],
         [
           548,
-          40881,
-          40900,
+          40999,
+          41018,
           "compiled-story-content",
           "name",
           "2e94ebd1342b859f518207e66ad2d860386f3ece9ddab96760c02381feeb506a"
         ],
         [
           548,
-          40913,
-          40954,
+          41031,
+          41072,
           "compiled-story-content",
           "biography",
           "2f00436bb33a4e72052c98ab9374c945512a8d11534fcfecfc7aed6e9e1e6006"
         ],
         [
           549,
-          40973,
-          41005,
+          41091,
+          41123,
           "compiled-story-content",
           "portrayal",
           "ba6febc563a09302f380411eb10f449a6a0d07fa92ad103d953ee2e4f6ac1dfe"
         ],
         [
           562,
-          42030,
-          42042,
+          42148,
+          42160,
           "compiled-story-content",
           "ConditionalExpression",
           "ec88a111eb4db6bf419b52390666494730a550167425d96e7300294209364fde"
         ],
         [
           562,
-          42045,
-          42060,
+          42163,
+          42178,
           "compiled-story-content",
           "ConditionalExpression",
           "e96f32a560d7f54da8c00d2a2dcc1c6b50ecd5c43ec3fd8ea1c72c2efaf47267"
@@ -506,12 +506,12 @@
     },
     {
       "file": "src/lib/open-world/production-executor.ts",
-      "sha256": "0b3ff87a08ad92c3ab4e303c6ccbaa8f0805b62138de9f01853832afa4b9c0cd",
+      "sha256": "9b656efb957fbc5813f0c9c4c940ee499e4f2cc9e3264a6f630ba1e473acbcaf",
       "matches": [
         [
-          155,
-          9208,
-          9246,
+          156,
+          9278,
+          9316,
           "authorization-source",
           "bundle.authorization.rightsNote",
           "d67c772a57b080a4aadaa73b3959c6e0d41b8d9606d2e8d61737948e46ee932d"

@@ -1048,7 +1048,7 @@ async function validateArtifactPayloadContract(
   }
   const ownHashField = ARTIFACT_OWN_HASH_FIELDS[kind]
   if (!ownHashField || !isSha256Hash(payload[ownHashField])) {
-    throw ((sfErrorP08) => new SfProjectCopyError("/source_44660cc601e4a8e45970e526", `Artifact 缺少合法 ${sfErrorP08}`, {p0: sfErrorP08}))(`${(ownHashField ?? 'domain hash')}`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_44660cc601e4a8e45970e526", `Artifact 缺少合法 ${sfErrorP08}`, {p0: sfErrorP08}))(ownHashField ?? new SfProjectCopyText('/source_84c3ac6cdc7a1d1c428cd38e', 'domain hash'))
   }
   const body = { ...payload }
   delete body[ownHashField]

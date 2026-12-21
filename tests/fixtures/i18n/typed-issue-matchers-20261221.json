@@ -155,17 +155,17 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "sha256": "99fbdcd6d017ab1f25f74fc716b2861e513405d1538313833b7d7c3a3652928b",
+      "sha256": "cf17704de2f792db9d0c2b3206d3ff97d07196ae1e694a3dbafe25ffc8572881",
       "matches": [
         {
-          "line": 519,
+          "line": 520,
           "owner": "commitMasterCandidate",
           "role": "includes search",
           "group": "errors",
           "digest": "63980cd94fa29b99ba14e7cfb5540d60c31929ee5b599bdbc9686f707a72af6f"
         },
         {
-          "line": 519,
+          "line": 520,
           "owner": "commitMasterCandidate",
           "role": "includes search",
           "group": "errors",
@@ -458,7 +458,7 @@
     },
     {
       "file": "src/lib/ttrpg/gm-actor-harness.ts",
-      "sha256": "67848af905d143eae3a5c309996e475013d58cfd63915068102d4ce55776e3c7",
+      "sha256": "7f15d55eca255b5d70764945bf60e9dc4adf7c4039f5c4434771d262398066a0",
       "matches": [
         {
           "line": 206,
@@ -491,7 +491,7 @@
     },
     {
       "file": "src/lib/ttrpg/player-harness.ts",
-      "sha256": "d33d933b32d997723a3b51b7908253386b72cd3be1172090580523bb3e6ce66a",
+      "sha256": "ff9e95924885e84818e3c472c96c9f1ab35f782f3bf129e8827c7f17427ec34e",
       "matches": [
         {
           "line": 153,

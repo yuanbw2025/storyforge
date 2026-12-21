@@ -376,7 +376,7 @@ function identityReuses(
   vendorActors?: ActorDemandV1[],
 ): Map<number, number> {
   const reuses = new Map<number, number>()
-  const label = field === 'reuseActorDemandNumber' ? '角色' : '势力'
+  const label = field === 'reuseActorDemandNumber' ? new SfProjectCopyText('/source_acae74bd42b4e88a0af84292', '角色') : new SfProjectCopyText('/source_3816683fc0d09f354ff93372', '势力')
   rows.forEach((value, index) => {
     const row = record(value, sfCopyPath(["","[","]"],[sfCopyParameter(label),sfCopyParameter(index)]))
     if (row.demandNumber !== index + 1) fail(((sfDetailP018)=>new SfProjectCopyText("/source_0640718c713385ebbc73426c",`${sfDetailP018}必须按需求顺序精确覆盖`,{p0:sfDetailP018}))(sfCopyParameter(label)))

@@ -412,6 +412,7 @@ function descriptorPriority(descriptor: ContextResourceDescriptorV1): number {
 }
 
 async function worldBatches(input: {
+  locale?: LangCode
   scope: WorkspaceScope
   productionId: number
   buildId: number
@@ -520,7 +521,7 @@ async function worldBatches(input: {
       mandatoryResourceKeys: resourceKeys,
       mandatoryFullResourceKeys: resourceKeys,
       targetResourceKeys: resourceKeys,
-      query: `文字开放世界来源拆解批次 ${index + 1}：提取故事、角色、冲突、地点、势力和时间证据`,
+      query: ((p0) => sfProductionInstructionText(input.locale, '/source_b9e4dc277306d1cc334c70fc', `文字开放世界来源拆解批次 ${p0}：提取故事、角色、冲突、地点、势力和时间证据`, { p0 }))(`${(index + 1)}`),
       additionalReadsEnabled: false,
       signal: input.signal,
     })
@@ -599,7 +600,7 @@ async function worldBatches(input: {
         segments: [
           ...sourcePinAssembly.segments,
           {
-            label: `文字开放世界来源拆解 ${batchKey(index)} · 冻结世界正文`,
+            label: ((p0) => sfProductionInstructionText(input.locale, '/source_f9b4b17bef320bb39a4e58b3', `文字开放世界来源拆解 ${p0} · 冻结世界正文`, { p0 }))(`${(batchKey(index))}`),
             layer: 'L0',
             content: gateway.contextPacket.content,
             tokens: gateway.contextPacket.tokenCount,
@@ -1318,6 +1319,7 @@ function gapDefaults(kind: TextOpenWorldSourceGapKindV1): Pick<
 }
 
 async function createGapReport(input: {
+  locale?: LangCode
   manifest: TextOpenWorldSourceManifestV1
   ledger: TextOpenWorldSourceLedgerV1
   drafts: CurationDraftV1[]
@@ -1327,7 +1329,7 @@ async function createGapReport(input: {
   const unread = input.manifest.units.filter(unit => unit.curationStatus === 'unread')
   if (unread.length) pending.push({
     kind: 'unread-source', severity: 'warning', status: 'open',
-    summary: `${unread.length}个冻结来源单元尚未完整送入P1模型，后续不得声称已读取。`,
+    summary: ((p0) => sfProductionInstructionText(input.locale, '/source_a2944b857a771270a416ed2f', `${p0}个冻结来源单元尚未完整送入P1模型，后续不得声称已读取。`, { p0 }))(`${(unread.length)}`),
     // SourceManifest carries the exhaustive per-unit unread state. Keeping the
     // summary gap keyless avoids duplicating tens of thousands of keys into a
     // second Artifact and breaching the shared 2MB payload boundary.
@@ -1341,13 +1343,13 @@ async function createGapReport(input: {
     severity: TextOpenWorldSourceGapItemV1['severity']
     summary: string
   }> = [
-    { tag: 'story-core', kind: 'missing-story-core', severity: 'blocking', summary: '已读来源中没有可证实的故事核心。' },
-    { tag: 'protagonist', kind: 'missing-protagonist', severity: 'warning', summary: '已读来源中没有可证实的主角身份。' },
-    { tag: 'core-conflict', kind: 'missing-core-conflict', severity: 'blocking', summary: '已读来源中没有可证实的核心冲突。' },
-    { tag: 'character', kind: 'missing-character', severity: 'warning', summary: '已读来源中没有足够角色证据。' },
-    { tag: 'faction', kind: 'missing-faction', severity: 'info', summary: '已读来源中没有可证实的势力信息。' },
-    { tag: 'place', kind: 'missing-region-or-location', severity: 'warning', summary: '已读来源中没有可证实的地区或地点。' },
-    { tag: 'timeline', kind: 'missing-timeline', severity: 'info', summary: '已读来源中没有可证实的时间线信息。' },
+    { tag: 'story-core', kind: 'missing-story-core', severity: 'blocking', summary: sfProductionInstructionText(input.locale, '/source_f2e9de77c124b0880454d0fc', '已读来源中没有可证实的故事核心。') },
+    { tag: 'protagonist', kind: 'missing-protagonist', severity: 'warning', summary: sfProductionInstructionText(input.locale, '/source_ecf721fa62e905167014183b', '已读来源中没有可证实的主角身份。') },
+    { tag: 'core-conflict', kind: 'missing-core-conflict', severity: 'blocking', summary: sfProductionInstructionText(input.locale, '/source_747c7ac26ed2f20a7300837d', '已读来源中没有可证实的核心冲突。') },
+    { tag: 'character', kind: 'missing-character', severity: 'warning', summary: sfProductionInstructionText(input.locale, '/source_f89b0b674df140179cbfc0d3', '已读来源中没有足够角色证据。') },
+    { tag: 'faction', kind: 'missing-faction', severity: 'info', summary: sfProductionInstructionText(input.locale, '/source_86160702467191845878fd83', '已读来源中没有可证实的势力信息。') },
+    { tag: 'place', kind: 'missing-region-or-location', severity: 'warning', summary: sfProductionInstructionText(input.locale, '/source_13613dacfdeeb1aac1302a1b', '已读来源中没有可证实的地区或地点。') },
+    { tag: 'timeline', kind: 'missing-timeline', severity: 'info', summary: sfProductionInstructionText(input.locale, '/source_79a68c5b07a0134ca8d93fbc', '已读来源中没有可证实的时间线信息。') },
   ]
   for (const item of required) if (!tags.has(item.tag)) pending.push({
     kind: item.kind,
@@ -1557,6 +1559,7 @@ async function executeCuration(input: {
       totalInputTokens,
     })
     : await worldBatches({
+        locale: input.execution.instructionLocale,
       scope: input.execution.scope,
       productionId: input.execution.productionId,
       buildId: input.execution.buildId,
@@ -1636,7 +1639,7 @@ async function executeCuration(input: {
     }
     const manifest = await createManifest({ bundle: input.bundle, batches, createdAt: input.createdAt })
     const ledger = await createLedger({ manifest, batches, drafts, createdAt: input.createdAt })
-    const gapReport = await createGapReport({ manifest, ledger, drafts, createdAt: input.createdAt })
+    const gapReport = await createGapReport({ manifest, ledger, drafts, createdAt: input.createdAt, locale: input.execution.instructionLocale })
     const readContents = new Map(batches.flatMap(batch => batch.reads.map(read => [read.unitKey, read.content] as const)))
     const artifacts = await validateTextOpenWorldSourceCurationArtifactsV1({
       bundle: input.bundle,

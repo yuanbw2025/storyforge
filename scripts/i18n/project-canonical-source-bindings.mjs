@@ -215,7 +215,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/open-world/creator-artifact-governance.ts",
-      "sha256": "4104da307083fcc80f9b7be1a5123df4037cb5b7b03f5995f579d421b33d8ae2"
+      "sha256": "df28fc247e70af2a4b69a2c95dc2d78ac6790bf59fd627a49189e49c09f22670"
     }
   ],
   "worldRules": [
@@ -237,7 +237,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/registry/context-sources.ts",
-      "sha256": "5d92ad4a2c245e27a977040b1421f3fd7b68df28e81e5792f11e2a3ca2f61c7a"
+      "sha256": "90937fb55bdfdd20787f86a1373c461dcf83bbcb60f66df564cf1aeffbfbd806"
     }
   ]
 }
