@@ -21,9 +21,14 @@
     "edits": 48
   },
   "baseline": {
-    "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-v1.json",
+    "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-browser-v1.json",
     "policy": "Preserve this dated receipt. Changed corpus requires a new dataset version; changed implementation requires a reviewed new receipt.",
     "history": [
+      {
+        "path": "tests/acceptance/narrative-world/baseline-20261222-release4013-v1.json",
+        "sha256": "f0613f36a8fd0e47a7b068ddb2dd4534c586dff535059782e5865f51ff2c877d",
+        "note": "Preserved before rechecking the v4.0.13 editor and short-story download spacing corrections."
+      },
       {
         "path": "tests/acceptance/narrative-world/baseline-20261220-issue1087-integrated-v1.json",
         "sha256": "45f743c022d5c8db438ce6ef0d02b3bd49dcea285271b93e10a16a4d1c794adc",
