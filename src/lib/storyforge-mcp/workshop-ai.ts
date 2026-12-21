@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -31,7 +32,7 @@ type TaskProof = NonNullable<ExtensionScopeActionReceiptV1['aiTask']>
 const receiptTable = db.extensionScopeActionReceipts
 
 function changedTask() {
-  return new McpActionError('conflict', 'This Workshop task, plugin, or native revision changed. Review the current state again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_445c1f2797721519402e4159', 'This Workshop task, plugin, or native revision changed. Review the current state again.'))
 }
 
 function view(run: TaskRun) {
@@ -131,7 +132,7 @@ function taskAction(input: Read | Change, run: TaskRun): { action: 'read' | Chan
     const registry = run.registry
     const task = registry.manifest.aiTasks!.find(task => task.id === registry.taskId)!
     try { validateData(registry.manifest.schemas[task.outputSchema].schema, JSON.parse(text)) }
-    catch { throw new McpActionError('invalid_input', 'The proposed output does not match the native Workshop task schema.') }
+    catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_c83e722bf6ae6988f3b06a03', 'The proposed output does not match the native Workshop task schema.')) }
     return { action, text }
   }
   return { action, text: undefined }
@@ -204,7 +205,7 @@ export async function startMcpExtensionAi(auth: McpAuthorization, input: Start, 
   }
   await assertMcpModelUnchanged(approved.model)
   const config = useAIConfigStore.getState().config
-  if (!isAIConfigReady(config)) throw new McpActionError('conflict', 'Configure the native model in StoryForge before running this Workshop task.')
+  if (!isAIConfigReady(config)) throw new McpActionError('conflict', new ProjectCopyText('/source_09edbf2203e754309ec51d04', 'Configure the native model in StoryForge before running this Workshop task.'))
   const boundary = await nativeBoundary(auth, grant, operation, 'start', async (_, transaction) => {
     if ((await currentTask(auth, input, transaction)).registry.hash !== approved.registryHash) throw changedTask()
   }, [db.extensionContracts, db.extensionProfiles, db.extensionPackages, db.extensionRecords])
@@ -217,7 +218,7 @@ export async function startMcpExtensionAi(auth: McpAuthorization, input: Start, 
     throw error
   }
   const result = await recoverMcpExtensionAiOperation(auth, input.owner, operation.id)
-  if (!result) throw new Error('The native Workshop AI run could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_46541d2dee728c6f0197ad6f', 'The native Workshop AI run could not be verified.')
   return result
 }
 
@@ -254,6 +255,6 @@ export async function changeMcpExtensionAi(auth: McpAuthorization, input: Change
     await stopping
   }
   const result = await recoverMcpExtensionAiOperation(auth, input.owner, operation.id)
-  if (!result) throw new Error('The native Workshop task change could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_47f9dc2fba2fdd4f5f2da3f1', 'The native Workshop task change could not be verified.')
   return result
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { indicateMapChanged } from '../../../world-map/update-events'
 import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable,
@@ -234,9 +235,9 @@ export const mapsActions: readonly ActionRoute[] = [
     const target = { scope: owner.scope, worldGroupId: node.worldGroupId ?? null, worldNodeId: node.id }
     const current = await readNativeMapCandidate(owner, node)
     if (command.name === 'storyforge_world_map_generate') {
-      if (current) throw new McpActionError('conflict', 'Resolve the existing map candidate in StoryForge first.')
+      if (current) throw new McpActionError('conflict', new ProjectCopyText('/source_3d87c00ea2bfba78c81a4676', 'Resolve the existing map candidate in StoryForge first.'))
       const recoverable = await run.readRecoverableWorldMapConfigRunV1(target)
-      if (recoverable) throw new McpActionError('conflict', 'Review the existing map run in StoryForge before starting another.')
+      if (recoverable) throw new McpActionError('conflict', new ProjectCopyText('/source_11e3810a01714b0344bd1b79', 'Review the existing map run in StoryForge before starting another.'))
       const { expectedRevision, mode } = command.args
       const aiConfig = await readMcpConfirmedModelConfig([pending.model], 'Configure the confirmed StoryForge model for map generation.')
       await assertWorkspaceCommitAuthority(app.auth)
@@ -268,7 +269,7 @@ export const mapsActions: readonly ActionRoute[] = [
     }
     const { runId, candidateHash } = command.args
     if (!current || current.snapshot.run.id !== runId || current.candidate.candidateHash !== candidateHash) {
-      throw new McpActionError('conflict', 'The specified candidate is no longer pending for this world node.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_27b84b4c696d9cb0b2be7110', 'The specified candidate is no longer pending for this world node.'))
     }
     assertMcpAuthorization(app.auth)
     if (command.name === 'storyforge_world_map_reject') {
@@ -280,7 +281,7 @@ export const mapsActions: readonly ActionRoute[] = [
       return { state: 'cancelled', result: { ...nativeMapRun(snapshot), path, candidateHash } }
     }
     if (!pending.mapAdoptionOrigin || current.adoptionOperationId && current.adoptionOperationId !== pending.mapAdoptionOrigin) {
-      throw new McpActionError('conflict', 'The native map adoption intent changed after review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_a369346bf171145db5c952d9', 'The native map adoption intent changed after review.'))
     }
     const adopted = await run.adoptWorldMapConfigCandidateV1({ ...target, runId, authorOperationId: pending.mapAdoptionOrigin,
       assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(app.auth, transaction) })

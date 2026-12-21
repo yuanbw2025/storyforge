@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { creativeArtifactCanAdoptV1 } from '../agent/creative-reliability'
@@ -25,7 +26,7 @@ export type FactRunWitness = { family: Family; runId: number; action: 'generate'
   candidateHash?: string; revisionHash?: string }
 
 function changed(): never {
-  throw new McpActionError('conflict', 'The saved scan, candidate, or registered source changed. Review it again.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_42e4fcf573cecf483874d00e', 'The saved scan, candidate, or registered source changed. Review it again.'))
 }
 function assertEntry(family: Family, auth: McpAuthorization) {
   if (family === 'annotation' && (!auth.narrativePreview || !worldNarrativePreviewEnabled())) throw mcpUnavailable()
@@ -68,7 +69,7 @@ async function prepare(owner: Owner, auth: McpAuthorization, command: Command) {
   const title = owner.work.title
   if (command.name === 'storyforge_work_constitution_generate') {
     const pending = await constitution.readRecoverableConstitutionExtractionRunV1({ scope })
-    if (pending) throw new McpActionError('conflict', 'Review the unfinished constitution scan before requesting another one.')
+    if (pending) throw new McpActionError('conflict', new ProjectCopyText('/source_d87eaaac57510278125fc787', 'Review the unfinished constitution scan before requesting another one.'))
     const source = await constitution.previewConstitutionExtractionV1(scope)
     if (!source.sources.length) throw mcpUnavailable()
     return { family, review: { title, ...source }, sourceHash: source.sourceHash }
@@ -98,7 +99,7 @@ async function prepare(owner: Owner, auth: McpAuthorization, command: Command) {
   const candidate = loaded.candidate
   if (family === 'annotation' && decision?.kind === 'adopt'
     && (!candidate || !('proposal' in candidate) || !candidate.proposal || !creativeArtifactCanAdoptV1(candidate.artifact))) {
-    throw new McpActionError('conflict', 'Read and repair the annotation draft before requesting author adoption.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_23dc83cd6076b6796cc5c076', 'Read and repair the annotation draft before requesting author adoption.'))
   }
   const content = !candidate ? undefined : 'assertions' in candidate ? candidate.assertions : candidate.proposal
   return { family, review: { title, ...loaded.summary, decision, ...(decision && { content }) }, loaded }

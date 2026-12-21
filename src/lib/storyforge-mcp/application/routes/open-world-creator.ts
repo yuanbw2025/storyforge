@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { canonicalStringify } from '../../../agent/run/hash'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
@@ -187,7 +188,7 @@ export const openWorldCreatorActions: readonly ActionRoute[] = [
     const { readMcpOpenWorldCreatorTaskEvidence } = await import('../../open-world-creator-artifacts')
     const { blob, filename, ...review } = await readMcpOpenWorldCreatorTaskEvidence(owner, command.args, app.auth.signal)
     if (!pending.productTaskEvidence || canonicalStringify(review) !== canonicalStringify(pending.productTaskEvidence))
-      throw new McpActionError('conflict', 'The native task evidence changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b898e9e6e4cc64ea53324e7c', 'The native task evidence changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result: { ...review,
       attachment: await app.attachments.add(blob, filename, app.auth.signal, review.contentHash) } }

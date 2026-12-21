@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -21,7 +22,7 @@ type Read = McpToolArguments['storyforge_geography_read']
 type Change = McpToolArguments['storyforge_geography_change']
 type GeographyScope = { worldId: number; worldGroupId: number | null; groupName: string | null }
 
-const stale = () => new McpActionError('conflict', 'The saved geography changed. Review its current revision again.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_a4ce298bb0dda6fa75bde5dd', 'The saved geography changed. Review its current revision again.'))
 const geographyPath = (owner: Owner) => workPath(owner, 'geography')
 
 function revisionOf(scope: GeographyScope, row: GeographyFormRecordV1 | null) {
@@ -48,7 +49,7 @@ function readTree(row: GeographyFormRecordV1 | null) {
 export async function getMcpGeography(owner: Owner, input: Get) {
   const source = await readGeographySource(owner, input.worldGroupId ?? null)
   if (input.expectedRevision != null && source.revision !== input.expectedRevision) throw stale()
-  if (input.afterNodeId && !input.expectedRevision) throw new McpActionError('invalid_input', 'Supply the geography revision when opening a later page.')
+  if (input.afterNodeId && !input.expectedRevision) throw new McpActionError('invalid_input', new ProjectCopyText('/source_0e2d220436c016d4e94d6bef', 'Supply the geography revision when opening a later page.'))
   const state = { ...source.target, recordId: source.row?.id ?? null, expectedRevision: source.revision, path: geographyPath(owner),
     overviewLength: source.row?.overview?.length ?? 0 }
   let nodes: Location[]
@@ -81,7 +82,7 @@ export async function prepareMcpGeographyChange(owner: Owner, input: Change) {
   if (source.revision !== input.expectedRevision) throw stale()
   let locations: Location[]
   try { locations = readTree(source.row) }
-  catch { throw new McpActionError('conflict', 'The saved location tree cannot be edited until its original data is repaired.') }
+  catch { throw new McpActionError('conflict', new ProjectCopyText('/source_0a18b59605462f531a73093c', 'The saved location tree cannot be edited until its original data is repaired.')) }
   const { change } = input
   const review: McpGeographyReview = { title: source.title, groupName: source.target.groupName, action: change.action }
   const patch: Partial<Pick<Geography, 'overview' | 'locations'>> = {}
@@ -89,7 +90,7 @@ export async function prepareMcpGeographyChange(owner: Owner, input: Change) {
   let removedNodeIds: string[] = []
   if (change.action === 'overview') {
     review.original = source.row?.overview ?? ''
-    if (change.overview === review.original) throw new McpActionError('invalid_input', 'The overview text is unchanged.')
+    if (change.overview === review.original) throw new McpActionError('invalid_input', new ProjectCopyText('/source_8e9a587594bccd5844193b9f', 'The overview text is unchanged.'))
     review.revised = patch.overview = change.overview
   } else {
     const parentId = 'parentId' in change ? change.parentId : undefined
@@ -114,9 +115,9 @@ export async function prepareMcpGeographyChange(owner: Owner, input: Change) {
       } else {
         try {
           locations = updateGeographyLocationV1(locations, node.id, change.action === 'move' ? { parentId: change.parentId } : change.fields)
-        } catch { throw new McpActionError('conflict', 'Select a new parent outside the location subtree.') }
+        } catch { throw new McpActionError('conflict', new ProjectCopyText('/source_bcbc76ded104992ee1d61670', 'Select a new parent outside the location subtree.')) }
         review.revised = JSON.stringify(locations.find(item => item.id === node.id), null, 2)
-        if (review.original === review.revised) throw new McpActionError('invalid_input', 'The location tree node is unchanged.')
+        if (review.original === review.revised) throw new McpActionError('invalid_input', new ProjectCopyText('/source_a5de679fa99b4a84de1c20b6', 'The location tree node is unchanged.'))
       }
     }
     patch.locations = JSON.stringify(locations)
@@ -158,6 +159,6 @@ export async function writeMcpGeography(owner: Owner, auth: McpAuthorization, pr
   await useGeographyStore.getState().save({ projectId: owner.scope.projectId, worldGroupId: target.worldGroupId, ...prepared.patch }, owner.scope,
     { kind: 'geography-form-save-v1', expected: prepared.source.row, authority })
   const receipt = await recoverMcpGeographyChange(owner, operationId)
-  if (receipt?.snapshotId !== snapshotId) throw new Error('The native geography operation receipt is unavailable.')
+  if (receipt?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_24f829eecfe619e877c2c466', 'The native geography operation receipt is unavailable.')
   return receipt
 }

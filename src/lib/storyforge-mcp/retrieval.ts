@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -22,7 +23,7 @@ type Command = Extract<ParsedMcpTool, { name: 'storyforge_work_retrieval_read' |
   | 'storyforge_work_retrieval_index' | 'storyforge_fact_memory_export' | 'storyforge_fact_candidate_import' }>
 
 function stale(): never {
-  throw new McpActionError('conflict', 'The source fields, retrieval policy, or index changed. Inspect the current work again.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_e2ffc50cd74b561b84e8714a', 'The source fields, retrieval policy, or index changed. Inspect the current work again.'))
 }
 
 async function indexState({ scope }: Owner) {
@@ -66,7 +67,7 @@ export async function readMcpRetrievalLibrary(owner: Owner, worldGroupId?: numbe
 
 async function disclosure(owner: Owner, input: McpToolArguments['storyforge_work_retrieval_read']) {
   if ((input.view === 'field') !== Boolean(input.fieldKey) || (input.view === 'recalls' && input.worldGroupId != null)) {
-    throw new McpActionError('invalid_input', 'Use the catalog key only for an exact field. Recent recalls belong to the current work.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_1a2d16d347479b991ab2cfe8', 'Use the catalog key only for an exact field. Recent recalls belong to the current work.'))
   }
   if (input.view === 'recalls') return readRecentRagRecalls(owner.scope)
   const entries = await readMcpRetrievalLibrary(owner, input.worldGroupId)

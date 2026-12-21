@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { buildWorkspaceSelfCheckReportV1, inspectWorkspaceFolderRestoreV1, restoreWorkspaceFromFolderV1 } from '../memory/workspace-projection'
 import { folderPermissionGranted } from '../storage/folder-backup'
@@ -32,7 +33,7 @@ export function mcpFolderRestoreOrigin(row: McpReceipt): McpFolderRestoreOrigin 
   }
 }
 
-const differentSource = () => new McpActionError('conflict', 'The selected directory does not match the original workspace restore.')
+const differentSource = () => new McpActionError('conflict', new ProjectCopyText('/source_173bebdb26a443eee3f6cbfe', 'The selected directory does not match the original workspace restore.'))
 
 async function inspectFolder(handle: FileSystemDirectoryHandle) {
   const { pkg, preview } = await inspectWorkspaceFolderRestoreV1(handle, assertMcpBackupProject)
@@ -80,7 +81,7 @@ export async function prepareMcpFolderRestore(auth: McpAuthorization, handle: Fi
     if (origin.workspaceUid !== selected.workspaceUid) throw differentSource()
     const checkpoint = await readMcpFolderRestoreCheckpoint(auth, origin)
     if (checkpoint?.state !== 'needs_verification') {
-      throw new McpActionError('conflict', 'There is no unfinished native restore for this operation.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_f5fa9ac520a737dab30adace', 'There is no unfinished native restore for this operation.'))
     }
     resumePhase = checkpoint.result.phase
     if (origin.packageHash !== selected.packageHash || origin.sourceSha256 !== sourceSha256) {
@@ -107,9 +108,9 @@ export async function importMcpFolder(auth: McpAuthorization, prepared: Prepared
   assertMcpAuthorization(auth)
   assertMcpMemoryWorkspaceEnabled()
   if (!await folderPermissionGranted(handle, false)) throw mcpUnavailable()
-  if (preview.alreadyExists && !preview.resumePhase) throw new McpActionError('conflict', 'The original workspace already exists.')
+  if (preview.alreadyExists && !preview.resumePhase) throw new McpActionError('conflict', new ProjectCopyText('/source_ffe12f966530da5ca66eeb7e', 'The original workspace already exists.'))
   if (await readProjectFolderBindingRevision(origin.workspaceUid) !== expectedBindingRevision) {
-    throw new McpActionError('conflict', 'The native directory binding changed after review.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_853f3a8c8389ce6696b7623e', 'The native directory binding changed after review.'))
   }
   assertMcpMemoryWorkspaceEnabled()
   if (preview.resumePhase === 'directory-binding') {
@@ -134,7 +135,7 @@ export async function importMcpFolder(auth: McpAuthorization, prepared: Prepared
     })
   }
   const database = await readRestoredDatabase(origin)
-  if (!database) throw Error('The native restored workspace could not be verified.')
+  if (!database) throw new ProjectCopyError('/source_45687eeaa044ae763d736b94', 'The native restored workspace could not be verified.')
   if (!await folderPermissionGranted(handle, false)) throw mcpUnavailable()
   assertMcpAuthorization(auth)
   assertMcpMemoryWorkspaceEnabled()
@@ -147,6 +148,6 @@ export async function importMcpFolder(auth: McpAuthorization, prepared: Prepared
     throw error
   }
   const actual = await readMcpFolderRestoreCheckpoint(auth, origin, operationId)
-  if (actual?.state !== 'committed') throw Error('The native restored folder binding could not be verified.')
+  if (actual?.state !== 'committed') throw new ProjectCopyError('/source_50b475579fcd296c809d83f3', 'The native restored folder binding could not be verified.')
   return actual.result
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { readTextOpenWorldVisualReviewWorkspaceV1, recordTextOpenWorldVisualReviewV1 } from '../open-world/creator-quality'
@@ -15,7 +16,7 @@ type Inspect = McpToolArguments['storyforge_open_world_creator_visual_review']
 type Read = McpToolArguments['storyforge_open_world_creator_visual_read']
 type Confirm = McpToolArguments['storyforge_open_world_creator_visual_confirm']
 
-const changed = () => new McpActionError('conflict', 'Review the exact current Creator images and all recorded decisions.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b2ca6f996572a4c4ccff57a0', 'Review the exact current Creator images and all recorded decisions.'))
 
 async function visualWorkspace(owner: Owner, input: Inspect & { assetsHash?: string }) {
   await requireReadableCreatorBuild(owner, input)

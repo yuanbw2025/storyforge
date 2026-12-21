@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { db } from '../db/schema'
@@ -17,7 +18,7 @@ type Owner = WorkspaceOwnershipResolution
 type Evidence = McpToolArguments['storyforge_open_world_creator_build_evidence']
 type Run = McpToolArguments['storyforge_open_world_creator_run']
 
-const changed = () => new McpActionError('conflict', 'Select the current authorized native Creator Build and its exact version.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_976dc5dd7e6a1c7967885b18', 'Select the current authorized native Creator Build and its exact version.'))
 
 export async function requireOwnedCreatorBuild(owner: Owner, ids: Pick<Run, 'productionId' | 'buildId'>) {
   if (owner.project.workspacePurpose !== 'world-engine' || !evaluateCurrentProductEntryV1('upper.text-open-world').enterable) throw mcpUnavailable()

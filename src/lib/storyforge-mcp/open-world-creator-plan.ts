@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { db } from '../db/schema'
@@ -27,7 +28,7 @@ export interface McpOpenWorldCreatorPreflight {
 async function requireCurrentBrief(owner: Owner, input: Pick<Preflight, 'conversationId' | 'briefHash'>) {
   const { session } = await readMcpOpenWorldCreator(owner, input.conversationId)
   if (!session.confirmedBrief || session.production.status !== 'brief-ready' || session.confirmedBrief.briefHash !== input.briefHash) {
-    throw new McpActionError('conflict', 'Select the exact current confirmed Creator Brief.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_753286d3ee7e3ae04d132040', 'Select the exact current confirmed Creator Brief.'))
   }
   if (!session.selection || session.selection.sourceKind !== 'world-release' || session.sourceIssue) throw mcpUnavailable()
   return { session, brief: session.confirmedBrief, selection: session.selection }
@@ -54,8 +55,8 @@ export async function readMcpOpenWorldCreatorPreflight(owner: Owner, input: Pref
 
 export async function previewMcpOpenWorldCreatorPreflightConfirmation(owner: Owner, input: Confirm) {
   const current = await readMcpOpenWorldCreatorPreflight(owner, input)
-  if (current.preflight.preflightHash !== input.preflightHash) throw new McpActionError('conflict', 'The native model connection, price or budget changed.')
-  if (!current.preflight.ready) throw new McpActionError('conflict', 'Resolve the blocked items in the native model and budget check.')
+  if (current.preflight.preflightHash !== input.preflightHash) throw new McpActionError('conflict', new ProjectCopyText('/source_e9b5c0e1adabdf884d6d49d3', 'The native model connection, price or budget changed.'))
+  if (!current.preflight.ready) throw new McpActionError('conflict', new ProjectCopyText('/source_cf6767497f68dac15c49d6e6', 'Resolve the blocked items in the native model and budget check.'))
   return current
 }
 
@@ -78,7 +79,7 @@ export async function previewMcpOpenWorldCreatorPlan(owner: Owner, input: Plan |
     authorizationNonce: input.preflightOperationId, authorizedAt: 'authorizedAt' in input ? input.authorizedAt : Date.now() }
   const { start, sourcePlan, plan, buildNumber } = await previewTextOpenWorldCreatorProductionStartV1(nativeInput)
   if ('planHash' in input && (start.productionPlanHash !== input.planHash || start.startHash !== input.startHash)) {
-    throw new McpActionError('conflict', 'The native SourcePlan, rights or production plan changed. Preview the exact Build again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_64537f67598ca15ed58e5ad3', 'The native SourcePlan, rights or production plan changed. Preview the exact Build again.'))
   }
   const commandId = 'text-open-world.start.' + approval.confirmation.confirmationHash.slice(0, 16) + '.' + start.productionPlanHash.slice(0, 12)
   const result = { conversationId: input.conversationId, productionId: session.production.id, title: brief.draft.gameTitle,
@@ -107,7 +108,7 @@ export async function startMcpOpenWorldCreatorBuild(owner: Owner, auth: McpAutho
     () => assertWorkspaceCommitAuthority(auth))
   const actual = await recoverMcpOpenWorldCreatorStart(await readAuthorizedWorkspace(auth), written.productionId, prepared.commandId)
   if (!actual || actual.buildId !== written.result.buildId || actual.startHash !== prepared.result.startHash) {
-    throw new Error('The original native Creator Build could not be verified.')
+    throw new ProjectCopyError('/source_38a2f4276327ecc09f201936', 'The original native Creator Build could not be verified.')
   }
   return actual
 }

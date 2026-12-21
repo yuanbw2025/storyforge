@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import {
@@ -42,7 +43,7 @@ export type McpCreatorQualityReview = Input['change'] & { reviewedIssue?: string
   update?: { sourceReleaseVersion: number | null; targetReleaseVersion: number | null; sourceSessionTitle: string; migratedSessionTitle?: string };
   reviewedRoutes?: Array<{ sessionId: number; title: string; endingKey: string | null; eventCount: number }> }
 
-const changed = () => new McpActionError('conflict', 'Review the current Creator quality evidence before recording this decision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b6f4ff840a7e0c8064d36b7e', 'Review the current Creator quality evidence before recording this decision.'))
 
 export async function readMcpCreatorIssueExport(owner: Owner, input: McpToolArguments['storyforge_open_world_creator_issue_export'], signal: AbortSignal) {
   const { workspace, summary } = await readMcpOpenWorldCreatorQuality(owner, input, signal)

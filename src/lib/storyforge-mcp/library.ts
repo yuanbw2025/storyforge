@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { mcpProjectLibraryKind, type McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath, worldPagePath } from '../../components/world-engine/navigation'
@@ -101,7 +102,7 @@ export async function checkMcpLibraryItem(args: LibraryOpenArgs) {
 export type McpLibraryOpenReview = Awaited<ReturnType<typeof checkMcpLibraryItem>>
 
 function staleLibrarySelection() {
-  return new McpActionError('conflict', 'The library item changed. Read it again before opening it.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_b73479c3a66604e1f64888cb', 'The library item changed. Read it again before opening it.'))
 }
 
 function libraryActorKey(auth: McpAuthorization) {
@@ -181,7 +182,7 @@ export async function selectMcpLibraryItem(
     })
   }
   const actual = await recoverMcpLibraryOpen(auth, operation.id)
-  if (!actual) throw new Error('The native library selection receipt could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_31465ef010982c757b2d0b94', 'The native library selection receipt could not be verified.')
   return actual
 }
 

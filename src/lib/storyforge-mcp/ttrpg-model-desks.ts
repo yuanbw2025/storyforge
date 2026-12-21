@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -23,7 +24,7 @@ const categories = {
 } as const
 
 function stale(): never {
-  throw new McpActionError('conflict', 'The original seat, panel, candidate, model or session changed. Read the panel again.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_5293be0ac046a2582096aaf1', 'The original seat, panel, candidate, model or session changed. Read the panel again.'))
 }
 
 async function projection(address: Address, args: Args, nativeRequestKey?: string) {

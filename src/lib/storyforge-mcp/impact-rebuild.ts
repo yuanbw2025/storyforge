@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -15,7 +16,7 @@ type Status = McpToolArguments['storyforge_work_impact_rebuild_status']
 type Run = NonNullable<Awaited<ReturnType<typeof readImpactRemediationRunV1>>>
 export type ImpactRebuildConsent = { title: string; chapterRetrieval: boolean; bookSummaries: boolean; resume: boolean }
 
-const changed = () => new McpActionError('conflict', 'The chapter impact plan or original rebuild inputs changed. Read their current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_7b507d278f93e5c7066a58e5', 'The chapter impact plan or original rebuild inputs changed. Read their current revision.'))
 
 async function nativeInputHash(owner: Owner) {
   const rows = await readNarrativeIndexInputsV1(owner.scope)
@@ -70,7 +71,7 @@ export async function recoverMcpImpactRebuild(owner: Owner, args: Status) {
 
 export async function executeMcpImpactRebuild(owner: Owner, auth: McpAuthorization, args: Start | Resume, onRunPrepared: (runId: number) => Promise<void>) {
   return navigator.locks.request(`storyforge:mcp:impact-rebuild:${owner.scope.projectId}:${owner.scope.workId}`, { ifAvailable: true }, async lock => {
-    if (!lock) throw new McpActionError('conflict', 'The active Work already has a pending impact rebuild.')
+    if (!lock) throw new McpActionError('conflict', new ProjectCopyText('/source_8820b6d8a1e7936a8f92c7a3', 'The active Work already has a pending impact rebuild.'))
     const resumed = 'runId' in args ? await previewMcpImpactRebuildResume(owner, args) : undefined
     const started = 'expectedRevision' in args ? await previewMcpImpactRebuild(owner, args) : undefined
     const plan = resumed?.baseline.plan ?? started?.plan

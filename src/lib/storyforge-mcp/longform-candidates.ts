@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { flushCandidateDraftsV1 } from '../agent/candidate-draft-coordinator'
 import { appendAgentEvent, updateAgentEventCandidate } from '../agent/conversations'
@@ -23,7 +24,7 @@ type Candidate = McpToolArguments['storyforge_longform_candidate_get']
 type Change = McpToolArguments['storyforge_longform_candidate_change']
 export type LongformCandidateChangeKind = Change['change']['kind']
 
-const changed = () => new McpActionError('conflict', 'The saved candidate or run revision changed. Review the native candidate again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_bbf8cf9d20b89db7cdc11f79', 'The saved candidate or run revision changed. Review the native candidate again.'))
 const operationFingerprint = (operationId: string) => hashCanonicalValue({ purpose: 'longform-conversation-candidate', operationId })
 
 async function readCandidate(owner: Owner, input: Candidate) {
@@ -71,14 +72,14 @@ export async function prepareMcpLongformCandidate(owner: Owner, input: Change) {
   assertCandidateReview(input, current)
   if (isMasterCopilotScopeBusy(current.source.scopeKey)) throw changed()
   if (input.change.kind === 'edit' && input.change.draft === current.candidate.draft) {
-    throw new McpActionError('invalid_input', 'The submitted draft already matches the saved candidate.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_1d7fb55db73abab38c26488c', 'The submitted draft already matches the saved candidate.'))
   }
   if (input.change.kind === 'edit' && current.worldviewRoot) {
     try {
       const draft = readWorldviewCandidateV2(current.worldviewRoot, input.change.draft)
-      if (draft.field !== current.worldviewRoot.task.targetField) throw new Error('The target field changed.')
+      if (draft.field !== current.worldviewRoot.task.targetField) throw new ProjectCopyError('/source_ec88bc82554c7490401107bc', 'The target field changed.')
     }
-    catch { throw new McpActionError('invalid_input', 'Supply the native JSON draft for this exact worldview field.') }
+    catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_091cdca23e2e1b7c6ea1be43', 'Supply the native JSON draft for this exact worldview field.')) }
   }
   const title = owner.work.title
   const review = { ...candidateView(current), title, action: input.change.kind,
@@ -184,6 +185,6 @@ export async function executeMcpLongformCandidate(auth: McpAuthorization, owner:
   }
   await assertWorkspaceCommitAuthority(auth)
   const committed = await recoverMcpLongformCandidateOperation(owner, input, operationId, input.change.kind)
-  if (!committed) throw new Error('The native candidate operation receipt is unavailable.')
+  if (!committed) throw new ProjectCopyError('/source_8310c8abcba8302ad3ebc77b', 'The native candidate operation receipt is unavailable.')
   return followupPending ? { ...committed, message: 'Check the original StoryForge run for remaining authoring or chapter tasks.' } : committed
 }

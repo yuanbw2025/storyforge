@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -22,7 +23,7 @@ type Saved = Foreshadow & { id: number }
 export type ForeshadowReview = { name: string; action: Write['change']['action'] | 'read'; before?: object; after?: object;
   chapters?: Array<{ id: number; title: string }>; affected?: McpCascadeReview }
 
-const changed = () => new McpActionError('conflict', 'The native foreshadowing record or its chapter references changed. Read the latest revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_f95315511ca4c72e08b88596', 'The native foreshadowing record or its chapter references changed. Read the latest revision.'))
 const newForeshadow = { name: '新伏笔', type: 'chekhov', status: 'planned', description: '', notes: '',
   plantChapterId: null, resolveChapterId: null, echoChapterIds: '[]' } satisfies Omit<Foreshadow, 'projectId' | 'id' | 'createdAt' | 'updatedAt'>
 
@@ -120,7 +121,7 @@ export async function writeMcpForeshadow(owner: Owner, auth: McpAuthorization, i
       const actual = await db.foreshadows.get(row.id)
       if (change.action === 'remove' ? actual !== undefined : !actual || canonicalStringify({ ...actual, id: row.id }) !== canonicalStringify(row) ||
         Object.entries(plan.patch ?? {}).some(([key, value]) => Reflect.get(actual, key) !== value))
-        throw Error('The original foreshadowing result could not be verified.')
+        throw new ProjectCopyError('/source_d192600eb88964a071d585b9', 'The original foreshadowing result could not be verified.')
       const affected = await verifyMcpRegisteredCascade(plan.cascade)
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(actual ?? { removedForeshadowId: row.id, affected }))
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1 + affected.length, changeCount: 1, postStateHash,
@@ -134,6 +135,6 @@ export async function writeMcpForeshadow(owner: Owner, auth: McpAuthorization, i
   } else if (change.action === 'edit') await store.updateForeshadow(change.foreshadowId, plan.patch!, { scope, expected: plan.old, authority })
   else await store.deleteForeshadow(change.foreshadowId, authority)
   const result = await recoverMcpForeshadowWrite(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original foreshadowing receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_79be490f496bc48c5fefacc8', 'The original foreshadowing receipt could not be verified.')
   return result
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -86,7 +87,7 @@ export type McpTtrpgChoiceProof = (ChoiceBinding & { action: 'disclose'; reviewH
   | (ChoiceBinding & { action: 'choose'; alternativeKey: string; riskHash: string; disclosureHash?: string })
 type EffectBinding = Pick<EffectPropose, 'owner' | 'operationKey' | 'cycleKey' | 'workKey' | 'reviewKey' | 'riskHash' | 'baseSequence' | 'baseStateHash'>
 export type McpTtrpgEffectProof = EffectBinding & (Pick<EffectPropose, 'request'> | Pick<EffectDecide, 'actorKey' | 'decision'>)
-const changed = () => new McpActionError('conflict', 'The open table changed. Read its current seat catalog before requesting a view.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d5ec674fcf2b20cc2fc8a311', 'The open table changed. Read its current seat catalog before requesting a view.'))
 
 export type TtrpgOpenReview = {
   title: string
@@ -269,7 +270,7 @@ export async function previewMcpTtrpgModelCancellation(owner: Owner, input: Mode
   const native = { ...nativeInput, requestKey: input.nativeRequestKey }
   const cancellation = await nativeRead(() => readTtrpgOpenTablePreparedCancellationV1(native))
   if (input.change === 'cancel' ? !cancellation.canCancel : !cancellation.receipt || cancellation.receipt.reconciled) {
-    throw new McpActionError('conflict', 'Select an original unsent request or its incomplete native cancellation receipt.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_9cac1607da3d95a65a26d0a9', 'Select an original unsent request or its incomplete native cancellation receipt.'))
   }
   await assertOpenViewCurrent(input, input.baseSequence)
   const { runId, requestHash, receipt } = cancellation
@@ -315,7 +316,7 @@ export async function cancelMcpTtrpgModelRequest(owner: Owner, auth: McpAuthoriz
 }
 
 export async function previewMcpTtrpgSeatClaim(owner: Owner, input: SeatClaim) {
-  if (input.role === 'host' && input.aiAdviceAllowed) throw new McpActionError('invalid_input', 'AI advice can only be enabled for a player seat.')
+  if (input.role === 'host' && input.aiAdviceAllowed) throw new McpActionError('invalid_input', new ProjectCopyText('/source_52792fdf65992e80169b4703', 'AI advice can only be enabled for a player seat.'))
   const lobby = await listMcpTtrpgOpenSeats(owner, input.sessionId)
   const seat = lobby.seats.find(item => item.viewerKey === input.viewerKey && item.role === input.role && item.human)
   if (!seat) throw mcpUnavailable()
@@ -348,7 +349,7 @@ export async function claimMcpTtrpgSeat(owner: Owner, auth: McpAuthorization, in
   })
   const result = await recoverMcpTtrpgSeatClaim(await readAuthorizedWorkspace(auth), input.sessionId, input, submissionKey)
   if (!result || result.revision !== saved.revision || result.seatKey !== saved.seatKey || result.aiAdviceAllowed !== input.aiAdviceAllowed) {
-    throw Error('The original tabletop seat consent could not be verified.')
+    throw new ProjectCopyError('/source_7d333c26b19725e76bc18a64', 'The original tabletop seat consent could not be verified.')
   }
   return result
 }
@@ -359,7 +360,7 @@ export async function previewMcpTtrpgTableStart(owner: Owner, input: TableStart)
   if (!native.canContinue) throw mcpUnavailable()
   if (native.head.sequence !== input.baseSequence || native.head.stateHash !== input.baseStateHash || native.complete || !native.allHumansReady) throw changed()
   if (canonicalStringify([...native.requiredItemKeys].sort()) !== canonicalStringify([...input.acceptedItemKeys].sort()))
-    throw new McpActionError('invalid_input', 'Confirm every item from the frozen tabletop agreement.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_e28c9ddf1627578d6ec7489f', 'Confirm every item from the frozen tabletop agreement.'))
   const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
     baseSequence: input.baseSequence, part: 'start', agreement: native.agreement, pendingOpenings: native.result.pendingOpenings,
     openingResume: native.result.sessionZeroSequence !== null, humanSeatRevisions: native.humanSeatRevisions }
@@ -383,7 +384,7 @@ export async function startMcpTtrpgTable(owner: Owner, auth: McpAuthorization, i
     throw error
   })
   const result = await recoverMcpTtrpgTableStart(await readAuthorizedWorkspace(auth), input.sessionId, input, { submissionKey, baseSequence: input.baseSequence })
-  if (!result) throw Error('The original tabletop opening could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_10e7b7dc8535e88843dc5113', 'The original tabletop opening could not be verified.')
   return result
 }
 
@@ -450,7 +451,7 @@ export async function startMcpTtrpgContinuation(owner: Owner, auth: McpAuthoriza
     await assertWorkspaceCommitAuthority(auth)
   })
   const result = await recoverMcpTtrpgContinuation(await readAuthorizedWorkspace(auth), input.sessionId, input, binding)
-  if (!result || result.sessionId !== saved.id) throw Error('The original tabletop continuation could not be verified.')
+  if (!result || result.sessionId !== saved.id) throw new ProjectCopyError('/source_79842407d39db744593cd734', 'The original tabletop continuation could not be verified.')
   return result
 }
 
@@ -516,7 +517,7 @@ export async function changeMcpTtrpgStage(owner: Owner, auth: McpAuthorization, 
     throw error
   })
   const result = await recoverMcpTtrpgStageChange(await readAuthorizedWorkspace(auth), input.sessionId, input, binding)
-  if (!result || result.eventSequence !== saved.sequence) throw Error('The original tabletop stage event could not be verified.')
+  if (!result || result.eventSequence !== saved.sequence) throw new ProjectCopyError('/source_b42f199bfbe1cc191b02ab80', 'The original tabletop stage event could not be verified.')
   return result
 }
 
@@ -589,7 +590,7 @@ export async function generateMcpTtrpgIntent(owner: Owner, auth: McpAuthorizatio
     throw error
   }
   const result = await recoverMcpTtrpgIntentGeneration(await readAuthorizedWorkspace(auth), sessionId, viewerKey, origin)
-  if (!result) throw Error('The original native tabletop action suggestion could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_3ff76d40a188f779f8bdd3bc', 'The original native tabletop action suggestion could not be verified.')
   return result
 }
 
@@ -643,7 +644,7 @@ export async function clarifyMcpTtrpgIntent(owner: Owner, auth: McpAuthorization
     throw error
   })
   const result = await recoverMcpTtrpgIntentClarification(await readAuthorizedWorkspace(auth), sessionId, viewerKey, proof)
-  if (!result || result.eventSequence !== saved.sequence) throw Error('The original tabletop clarification could not be verified.')
+  if (!result || result.eventSequence !== saved.sequence) throw new ProjectCopyError('/source_37b7d6efc2e2151374ff3fda', 'The original tabletop clarification could not be verified.')
   return result
 }
 
@@ -683,7 +684,7 @@ export async function adoptMcpTtrpgIntent(owner: Owner, auth: McpAuthorization, 
     throw error
   }
   const result = await recoverMcpTtrpgIntentAdoption(await readAuthorizedWorkspace(auth), sessionId, viewerKey, proof)
-  if (!result) throw Error('The original native tabletop action proposal could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_7d8b4eadbec9cefad170b4a3', 'The original native tabletop action proposal could not be verified.')
   return result
 }
 
@@ -794,7 +795,7 @@ export async function changeMcpTtrpgHosting(owner: Owner, auth: McpAuthorization
           await readMcpConfirmedModelConfig([approvedModels?.[purpose]], 'Configure the reviewed native tabletop model in StoryForge.')
         } } })
       const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId, binding)
-      if (!native?.result) throw new Error('The original hosting window could not be verified.')
+      if (!native?.result) throw new ProjectCopyError('/source_acfdd2d4dcb7d5a90735b542', 'The original hosting window could not be verified.')
       return { state: 'completed', result: { ...native.result, handoff: outcome } }
     }
   } catch (error) {
@@ -805,7 +806,7 @@ export async function changeMcpTtrpgHosting(owner: Owner, auth: McpAuthorization
     throw error
   }
   const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId, binding)
-  if (!native) throw new Error('The original tabletop hosting decision could not be verified.')
+  if (!native) throw new ProjectCopyError('/source_9e599084992237250abdab07', 'The original tabletop hosting decision could not be verified.')
   return native
 }
 
@@ -853,7 +854,7 @@ export async function generateMcpTtrpgKp(owner: Owner, auth: McpAuthorization, i
     throw error
   }
   const recovered = binding && await recoverMcpTtrpgKp(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, binding)
-  if (!recovered) throw new Error('The original KP narration request could not be verified.')
+  if (!recovered) throw new ProjectCopyError('/source_d10cd2ee781d750d1f48ccbe', 'The original KP narration request could not be verified.')
   return recovered
 }
 
@@ -875,7 +876,7 @@ export async function adoptMcpTtrpgKp(owner: Owner, auth: McpAuthorization, inpu
     throw error
   }
   const recovered = await recoverMcpTtrpgKp(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, binding)
-  if (!recovered) throw new Error('The adopted KP narration could not be verified.')
+  if (!recovered) throw new ProjectCopyError('/source_7f4dccc2c1c3dc73498ecc0e', 'The adopted KP narration could not be verified.')
   return recovered
 }
 
@@ -918,7 +919,7 @@ export async function sendMcpTtrpgOpenMessage(owner: Owner, auth: McpAuthorizati
   })
   const record = await recoverMcpTtrpgOpenMessage(await readAuthorizedWorkspace(auth), input.sessionId, input, operationId)
   if (!record || record.messageKey !== sent.messageKey || record.text !== message.text || record.audience !== message.audience) {
-    throw Error('The original tabletop discussion message could not be verified.')
+    throw new ProjectCopyError('/source_21b5403a8ada3f3b37a1149f', 'The original tabletop discussion message could not be verified.')
   }
   return record
 }
@@ -959,7 +960,7 @@ export async function proposeMcpTtrpgManualAction(owner: Owner, auth: McpAuthori
   const result = await proposeTtrpgOpenManualActionV1({ ...args, submissionKey: operationId }, tabletopCommitAuthority(owner, auth, input.sessionId))
   const actual = await recoverMcpTtrpgManualAction(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId)
   if (!actual || actual.operationKey !== result.operationKey || actual.operationStatus !== result.status) {
-    throw Error('The original tabletop action proposal could not be verified.')
+    throw new ProjectCopyError('/source_2a5ab7c6f74455f4253d3dfc', 'The original tabletop action proposal could not be verified.')
   }
   return actual
 }
@@ -994,7 +995,7 @@ export async function resumeMcpTtrpgManualAction(owner: Owner, auth: McpAuthoriz
   })
   const result = await recoverMcpTtrpgManualResume(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, input.epochKey)
   if (!result || result.operationKey !== resumed.operationKey || result.proposalSequence <= input.baseSequence) {
-    throw Error('The saved tabletop action could not be verified in its original window.')
+    throw new ProjectCopyError('/source_655af25ccdf8e9133c9cd4f8', 'The saved tabletop action could not be verified in its original window.')
   }
   return result
 }
@@ -1005,7 +1006,7 @@ export async function previewMcpTtrpgRiskDecision(owner: Owner, input: RiskDecis
   if (!operation || operation.operationKey !== input.operationKey || !approver) throw mcpUnavailable()
   if (operation.riskHash !== input.riskHash || operation.status !== 'awaiting-approval') throw changed()
   if (input.decision === 'approve' && !operation.risk.reviewable)
-    throw new McpActionError('conflict', 'The native table still requires review of the undisclosed consequences.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a3858bb9d5fee831aec95028', 'The native table still requires review of the undisclosed consequences.'))
   const review: TtrpgOpenReview = { ...base, part: 'risk-decision', risk: { name: approver.name, rule: operation.ruleLabel ?? '',
     decision: input.decision, lines: [...operation.risk.lines, ...operation.risk.templates.flatMap(template =>
       [template.degree, ...template.lines, ...template.alternatives.flatMap(item => [item.title, ...item.lines])])] } }
@@ -1032,7 +1033,7 @@ export async function decideMcpTtrpgRisk(owner: Owner, auth: McpAuthorization, i
     throw error
   })
   const result = await recoverMcpTtrpgRiskDecision(await readAuthorizedWorkspace(auth), sessionId, input, identity)
-  if (!result || result.eventSequence !== event.sequence) throw Error('The original tabletop risk decision could not be verified.')
+  if (!result || result.eventSequence !== event.sequence) throw new ProjectCopyError('/source_f22f2206554133e73a08ee7f', 'The original tabletop risk decision could not be verified.')
   return result
 }
 
@@ -1091,7 +1092,7 @@ export async function saveMcpTtrpgChoice(owner: Owner, auth: McpAuthorization, i
   })
   const result = await recoverMcpTtrpgChoice(await readAuthorizedWorkspace(auth), sessionId,
     { viewerKey, role: input.role }, mcpTtrpgChoiceProof(input))
-  if (!result || result.eventSequence !== eventSequence) throw new Error('The original tabletop choice event could not be verified.')
+  if (!result || result.eventSequence !== eventSequence) throw new ProjectCopyError('/source_b66bec9d1b44383959ff63ca', 'The original tabletop choice event could not be verified.')
   return result
 }
 
@@ -1148,7 +1149,7 @@ export async function saveMcpTtrpgEffect(owner: Owner, auth: McpAuthorization, i
     : confirmTtrpgOpenTableConsequenceV1({ ...input, scope: owner.scope }, authority))
   const result = await recoverMcpTtrpgEffect(await readAuthorizedWorkspace(auth), sessionId,
     { role: proposal ? input.role : 'player', viewerKey }, mcpTtrpgEffectProof(input))
-  if (!result || result.eventSequence !== event.sequence) throw new Error('The original tabletop effect event could not be verified.')
+  if (!result || result.eventSequence !== event.sequence) throw new ProjectCopyError('/source_59af207b564f9893aec79f85', 'The original tabletop effect event could not be verified.')
   return result
 }
 
@@ -1158,7 +1159,7 @@ export async function previewMcpTtrpgOpenSettlement(owner: Owner, input: Settle)
     frozenPlanHash: input.frozenPlanHash }))
   if (operation.baseSequence !== input.baseSequence || operation.baseStateHash !== input.baseStateHash) throw changed()
   if (operation.status !== 'executing' || operation.safetyStatus !== 'active')
-    throw new McpActionError('conflict', 'The native tabletop action still needs approvals or the table is paused.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a3d82d4586e35d2a5e67fd41', 'The native tabletop action still needs approvals or the table is paused.'))
   const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
     baseSequence: input.baseSequence, part: 'settle', nextStep: operation.nextStepKey }
   return { review, nativeInput }
@@ -1196,7 +1197,7 @@ export async function previewMcpTtrpgHostNarration(owner: Owner, input: Narrate)
   const prepared = await nativeRead(() => previewTtrpgOpenTableHumanNarrationV1(nativeInput))
   if (prepared.head.sequence !== input.baseSequence || prepared.head.stateHash !== input.baseStateHash ||
     prepared.frozenPlanHash !== input.frozenPlanHash) throw changed()
-  if (prepared.hasPreviousRequests) throw new McpActionError('conflict', 'Resolve the original model narration in the native host table.')
+  if (prepared.hasPreviousRequests) throw new McpActionError('conflict', new ProjectCopyText('/source_4bedd36739779cd7aa272fac', 'Resolve the original model narration in the native host table.'))
   const review: TtrpgOpenReview = { ...base, part: 'host-narration', text: prepared.paragraphs.join('\n\n'), listeners: prepared.audience }
   return { review, nativeInput, paragraphs: prepared.paragraphs }
 }
@@ -1220,7 +1221,7 @@ export async function narrateMcpTtrpgOpenAction(owner: Owner, auth: McpAuthoriza
   })
   const result = await recoverMcpTtrpgHostNarration(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, input.operationKey, input.frozenPlanHash)
   if (!result || result.eventSequence !== committed.sequence || canonicalStringify(result.paragraphs) !== canonicalStringify(paragraphs)) {
-    throw Error('The original native host narration could not be verified.')
+    throw new ProjectCopyError('/source_ea814c22f625fbfccf16301a', 'The original native host narration could not be verified.')
   }
   return result
 }
@@ -1253,7 +1254,7 @@ export async function finishMcpTtrpgTurn(owner: Owner, auth: McpAuthorization, i
     throw error
   })
   const result = await recoverMcpTtrpgFinishTurn(await readAuthorizedWorkspace(auth), input.sessionId, input, input.epochKey, submissionKey)
-  if (!result || result.eventSequence <= input.baseSequence) throw Error('The original tabletop authorization could not be verified as closed.')
+  if (!result || result.eventSequence <= input.baseSequence) throw new ProjectCopyError('/source_57a4769e96cf18279d41fad9', 'The original tabletop authorization could not be verified as closed.')
   return result
 }
 
@@ -1284,7 +1285,7 @@ export async function changeMcpTtrpgSafety(owner: Owner, auth: McpAuthorization,
   })
   const result = await recoverMcpTtrpgSafety(await readAuthorizedWorkspace(auth), input.sessionId, input, submissionKey)
   if (!result || result.status !== input.status || result.reason !== input.reason || result.eventSequence !== event.sequence) {
-    throw Error('The original tabletop safety event could not be verified.')
+    throw new ProjectCopyError('/source_705778d6f5dd2de521902785', 'The original tabletop safety event could not be verified.')
   }
   return result
 }

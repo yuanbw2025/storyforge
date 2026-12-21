@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -72,7 +73,7 @@ export async function previewMcpChapterAfterSkip(owner: Owner, args: Skip) {
   if (chain.state !== 'downstream-suggested' || !authorization || authorization.mode !== 'author-confirmed'
     || step?.candidateHash !== authorization.taskKey || child.projection.lastSequence !== args.expectedLastSequence
     || parent.projection.terminalReceiptHash !== args.parentReceiptHash) {
-    throw new McpActionError('conflict', 'Read the current pending after-chapter suggestion before requesting a skip.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_19891653338c309988e74b90', 'Read the current pending after-chapter suggestion before requesting a skip.'))
   }
   return { chapter, child }
 }
@@ -112,7 +113,7 @@ export async function skipMcpChapterAfter(owner: Owner, auth: McpAuthorization, 
     throw error
   }
   const actual = await recoverMcpChapterAfterSkip(await readAuthorizedWorkspace(auth), args, operationId)
-  if (!actual) throw new Error('The native after-chapter skip could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_0882e2aeb9c550f332e46dce', 'The native after-chapter skip could not be verified.')
   return actual
 }
 
@@ -129,7 +130,7 @@ export async function readMcpChapterAfterCandidate(owner: Owner, args: Candidate
 export async function previewMcpChapterAfterAdoption(owner: Owner, args: Adopt) {
   const current = await readMcpChapterAfterCandidate(owner, args)
   if (current.snapshot.projection.steps[CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization]?.status !== 'awaiting_confirmation') {
-    throw new McpActionError('conflict', 'Review the original organization candidate before starting a new author decision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_16465357b2b833efcc0d0dcd', 'Review the original organization candidate before starting a new author decision.'))
   }
   const { candidate } = current
   const available = { stateDiffs: candidate.stateDiffs, facts: candidate.facts, inventoryEvents: candidate.inventoryEvents,
@@ -141,11 +142,11 @@ export async function previewMcpChapterAfterAdoption(owner: Owner, args: Adopt) 
   const reviewed = Object.entries(available).flatMap(([name, rows]) => {
     const indices = selection[name as keyof ChapterOrganizationSelection] ?? []
     if (new Set(indices).size !== indices.length || indices.some(index => index >= rows.length)) {
-      throw new McpActionError('invalid_input', 'Select distinct row indices from the exact original organization candidate.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_1f2a70e7045cc400e74080e0', 'Select distinct row indices from the exact original organization candidate.'))
     }
     return indices.length ? [{ domain: name, rows: indices.map(index => rows[index]) }] : []
   })
-  if (!reviewed.length) throw new McpActionError('invalid_input', 'Select at least one actual organization candidate row.')
+  if (!reviewed.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_6e5ecc1274183cf2cc73e56a', 'Select at least one actual organization candidate row.'))
   return { current, selection, reviewed }
 }
 
@@ -180,7 +181,7 @@ export async function adoptMcpChapterAfter(owner: Owner, auth: McpAuthorization,
     await assertWorkspaceCommitAuthority(auth)
     const latest = await chapterFor(owner, args.chapterId)
     if (await hashChapterText(latest.content) !== current.candidate.sourceTextHash) {
-      throw new McpActionError('conflict', 'The chapter changed after organization was approved.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_60f61a9521b70b77556e2132', 'The chapter changed after organization was approved.'))
     }
   }
   await assertMayWrite()
@@ -197,14 +198,14 @@ export async function adoptMcpChapterAfter(owner: Owner, auth: McpAuthorization,
     if (chapterAfterStepsSucceeded(accepted.projection)) await verifyChapterPostAdoptionRunV1({ scope: owner.scope, runId: args.childRunId })
   }
   const outcome = await recoverMcpChapterAfterAdoption(owner, args, operationId)
-  if (!outcome) throw Error('The native organization decision needs verification.')
+  if (!outcome) throw new ProjectCopyError('/source_bebe1b46abd24991f2d5f423', 'The native organization decision needs verification.')
   return outcome
 }
 
 export async function readMcpChapterAfterResponse(owner: Owner, args: Response) {
   const { chain, chapter } = await readChain(owner, args)
   if (chain.child?.run.id !== args.childRunId) throw mcpUnavailable()
-  if (chain.child.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current native child sequence.')
+  if (chain.child.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_a4e1c6ef7f183092bb000e9e', 'Read the current native child sequence.'))
   const reference = chain.child.events.find(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === 'raw-response' && event.payload.contentHash === args.responseHash)
   if (reference?.type !== 'evidence.artifact.recorded') throw mcpUnavailable()
@@ -219,28 +220,28 @@ export async function previewMcpChapterAfter(owner: Owner, args: Run) {
   if (chain.state === 'upstream-invalid' || !candidate || parent.projection.state !== 'completed'
     || parent.projection.terminalReceiptHash !== args.parentReceiptHash
     || await hashChapterText(chapter.content ?? '') !== candidate.expectedContentHash) {
-    throw new McpActionError('conflict', 'The current manuscript must match the confirmed parent chapter receipt.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_2880e5aa48e43b7ee404731d', 'The current manuscript must match the confirmed parent chapter receipt.'))
   }
   const plan = chain.child ? buildChapterPostAdoptionResumePlanV1(chain.child) : undefined
   if (chain.child?.projection.state === 'completed' || chain.state === 'downstream-skipped'
     || chain.state === 'downstream-awaiting-confirmation' && !plan?.nextStepId
     || plan && chain.state !== 'downstream-suggested' && !plan.canResume) {
-    throw new McpActionError('conflict', 'The native downstream chain is already settled or requires a separate candidate decision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f384321217183df91a336905', 'The native downstream chain is already settled or requires a separate candidate decision.'))
   }
   const settings = await readWorkPostAdoptionSettingsV1(owner.scope)
-  if (settings.policy === 'off') throw new McpActionError('conflict', 'The author has disabled native after-chapter tasks for this Work.')
+  if (settings.policy === 'off') throw new McpActionError('conflict', new ProjectCopyText('/source_ca9012b3b8d20ecfb2e33e52', 'The author has disabled native after-chapter tasks for this Work.'))
   const models = await Promise.all([
     ...(settings.taskTypes.includes('organization') ? [captureMcpModel('chapter.organize', owner.scope.projectId)] : []),
     ...(settings.taskTypes.includes('memory') ? [captureMcpModel('chapter.memory', owner.scope.projectId)] : []),
   ])
   const original = chain.child?.contract.automationAuthorization
   if (original && original.settingsHash !== await hashCanonicalValue(settings)) {
-    throw new McpActionError('conflict', 'The native Work policy changed after preparing the downstream chain.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a38aa3dc70db0f42f8156e60', 'The native Work policy changed after preparing the downstream chain.'))
   }
   if (original?.modelRoutes?.some(route => !models.some(model =>
     model.category === (route.taskType === 'memory' ? 'chapter.memory' : 'chapter.organize')
       && model.model === route.model && model.provider === route.provider))) {
-    throw new McpActionError('conflict', 'The current model route differs from the native downstream authorization.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a78636bf292e11a6a7b3cdec', 'The current model route differs from the native downstream authorization.'))
   }
   const approvalHash = await hashCanonicalValue({ revision: detail.expectedRevision, receiptHash: args.parentReceiptHash, settings,
     childRunId: chain.child?.run.id ?? null, childSequence: chain.child?.projection.lastSequence ?? null, models: models.map(model => model.hash) })
@@ -249,7 +250,7 @@ export async function previewMcpChapterAfter(owner: Owner, args: Run) {
 
 export async function recoverMcpChapterAfter(owner: Owner, args: Status, childRunId: number) {
   const result = await getMcpChapterAfterStatus(owner, args)
-  if (result.childRunId !== childRunId) throw new McpActionError('conflict', 'The native chapter child run is no longer the linked version.')
+  if (result.childRunId !== childRunId) throw new McpActionError('conflict', new ProjectCopyText('/source_aecf5b506814087a7f7ca287', 'The native chapter child run is no longer the linked version.'))
   if (result.state === 'downstream-completed') return { state: 'completed' as const, result }
   if (result.steps.some(step => step.stepId === CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization && step.status === 'awaiting_confirmation')) {
     return { state: 'candidate_ready' as const, result }
@@ -260,12 +261,12 @@ export async function recoverMcpChapterAfter(owner: Owner, args: Status, childRu
 export async function runMcpChapterAfter(owner: Owner, auth: McpAuthorization, args: Run, approvedHash: string,
   onRunPrepared: (runId: number) => Promise<void>) {
   const reviewed = await previewMcpChapterAfter(owner, args)
-  if (reviewed.approvalHash !== approvedHash) throw new McpActionError('conflict', 'The downstream scope, Work policy or model route changed after approval.')
+  if (reviewed.approvalHash !== approvedHash) throw new McpActionError('conflict', new ProjectCopyText('/source_9b88aed7833dad0c6b0a57bb', 'The downstream scope, Work policy or model route changed after approval.'))
   const settingsHash = await hashCanonicalValue(reviewed.settings)
   const guard = async () => {
     const current = await readAuthorizedWorkspace(auth)
     if (await hashCanonicalValue(await readWorkPostAdoptionSettingsV1(current.scope)) !== settingsHash) {
-      throw new McpActionError('conflict', 'The author changed the downstream Work policy.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_17eba53d5ef8fe7f961411e0', 'The author changed the downstream Work policy.'))
     }
     await Promise.all(reviewed.models.map(assertMcpModelUnchanged))
   }

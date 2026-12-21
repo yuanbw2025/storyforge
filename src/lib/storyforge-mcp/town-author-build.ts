@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { aiTownAuthorBuildCollectionsV1, aiTownAuthorBuildShowsMediaV1, aiTownAuthorEvolutionLanesV1,
   readAiTownAuthorBuildV1 } from '../ai-town/author-build'
@@ -26,7 +27,7 @@ export interface TownBuildConsent {
   lanes?: string[]
 }
 
-const changed = () => new McpActionError('conflict', 'Read the native town production and exact preview revision before proceeding.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_ee0872cd0afd242db9ebfd57', 'Read the native town production and exact preview revision before proceeding.'))
 
 async function readMcpTownAuthorBuild(owner: Owner, productionId: number) {
   if (owner.work.kind !== 'ai-town' || !evaluateCurrentProductEntryV1('upper.ai-town').enterable) throw mcpUnavailable()
@@ -110,6 +111,6 @@ export async function reviseMcpTownBuild(owner: Owner, auth: McpAuthorization, i
       if (actual?.manifestHash !== build.manifestHash || actual?.previewHash !== input.previewHash || actual.productionId !== input.productionId) throw changed()
     } })
   const actual = await recoverMcpTownBuildRevision(await readAuthorizedWorkspace(auth), input.productionId, operationId)
-  if (!actual || actual.briefRevision !== receipt.briefRevision) throw Error('The native town production revision could not be verified.')
+  if (!actual || actual.briefRevision !== receipt.briefRevision) throw new ProjectCopyError('/source_9e90ceef06bb303d591e25d0', 'The native town production revision could not be verified.')
   return actual
 }

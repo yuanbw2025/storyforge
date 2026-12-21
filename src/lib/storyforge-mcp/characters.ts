@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -66,19 +67,19 @@ export async function readMcpCharacter(owner: Owner, args: Read) {
   assertCharacterOwner(owner)
   const row = await records.table.get(args.characterId) as Saved | undefined
   if (!row || !await assertRecordInScope(owner.scope, 'characters', row, { owner: 'world' })) throw mcpUnavailable()
-  if (await Dexie.waitFor(hashCanonicalValue(row)) !== args.expectedRevision) throw new McpActionError('conflict', 'Read the current native character revision.')
+  if (await Dexie.waitFor(hashCanonicalValue(row)) !== args.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_c53dd3351e9819661fb24674', 'Read the current native character revision.'))
   return row
 }
 
 async function readCharacterLinks(owner: Owner, proposed: Partial<Character>) {
   if (!owner.project.enableMultiWorld && (proposed.homeWorldGroupId != null || proposed.isCrossWorld)) {
-    throw new McpActionError('invalid_input', 'This workspace uses a single World group.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_37bfd5afc795b971b4d612d8', 'This workspace uses a single World group.'))
   }
   const links: NonNullable<CharacterReview['links']> = []
   for (const [field, value] of Object.entries(proposed)) {
     const target = references.get(field)
     if (!target || value == null) continue
-    if (!Number.isSafeInteger(value) || Number(value) < 1) throw new McpActionError('invalid_input', 'Select a valid native reference.')
+    if (!Number.isSafeInteger(value) || Number(value) < 1) throw new McpActionError('invalid_input', new ProjectCopyText('/source_29c6d96cd955ef699351a286', 'Select a valid native reference.'))
     const targetRow = await target.table.get(value as number) as Record<string, unknown> | undefined
     if (!targetRow || !await assertRecordInScope(owner.scope, target.name, targetRow)) throw mcpUnavailable()
     links.push({ field, id: value as number, title: String(targetRow.name ?? targetRow.title ?? '') })
@@ -89,11 +90,11 @@ async function readCharacterLinks(owner: Owner, proposed: Partial<Character>) {
 export async function previewMcpCharacterChange(owner: Owner, args: Create | Update) {
   const existing = 'characterId' in args ? await readMcpCharacter(owner, args) : undefined
   if (!existing && await hashCanonicalValue(await readCharacters(owner)) !== args.expectedRevision) {
-    throw new McpActionError('conflict', 'Read the current native character roster revision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e72ead6741dd341411e151cc', 'Read the current native character roster revision.'))
   }
   const input = args.fields ?? {}
   if (Object.keys(input).some(field => !allowedNames.has(field)) || ('name' in args && ['name', 'roleWeight', 'moralAxis', 'orderAxis'].some(key => key in input))) {
-    throw new McpActionError('invalid_input', 'Choose a registered author field. Create requests set the name and axes explicitly.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_7431790c2190d60a4b6fb4fe', 'Choose a registered author field. Create requests set the name and axes explicitly.'))
   }
   const proposed: Partial<Character> = 'name' in args ? { ...input, ...args.axes, name: args.name } : input
   try { assertCharacterAuthorFieldsV1(proposed) }
@@ -117,7 +118,7 @@ export async function recoverMcpCharacterChange(owner: Owner, operationId: strin
 
 export async function writeMcpCharacter(owner: Owner, auth: McpAuthorization, args: Create | Update, operationId: string, approvalHash: string) {
   const preview = await previewMcpCharacterChange(owner, args)
-  if (preview.approvalHash !== approvalHash) throw new McpActionError('conflict', 'The native character or references changed after review.')
+  if (preview.approvalHash !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_a08eb989ac9b3f6493147153', 'The native character or references changed after review.'))
   if (!preview.changed) return { changed: false, characterId: preview.existing?.id, expectedRevision: args.expectedRevision }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改角色主档前', 'manual', owner.project.workspaceUid,
@@ -131,11 +132,11 @@ export async function writeMcpCharacter(owner: Owner, auth: McpAuthorization, ar
       const actual = existing ? await records.table.get(existing.id) : await readCharacters(owner)
       const revision = await Dexie.waitFor(hashCanonicalValue(actual))
       const links = await readCharacterLinks(owner, proposed)
-      if (await Dexie.waitFor(hashCanonicalValue({ revision, links })) !== approvalHash) throw new McpActionError('conflict', 'The native character or references changed after review.')
+      if (await Dexie.waitFor(hashCanonicalValue({ revision, links })) !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_a08eb989ac9b3f6493147153', 'The native character or references changed after review.'))
     },
     record: async (saved) => {
       if (!await assertRecordInScope(owner.scope, 'characters', saved, { owner: 'world' })
-        || Object.entries(proposed).some(([field, value]) => Reflect.get(saved, field) !== value)) throw Error('The native character write could not be verified.')
+        || Object.entries(proposed).some(([field, value]) => Reflect.get(saved, field) !== value)) throw new ProjectCopyError('/source_44daaaa819e9de1ce429e1af', 'The native character write could not be verified.')
       const revision = await Dexie.waitFor(hashCanonicalValue(saved))
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash: revision,
         characterChange: { characterId: saved.id, action: existing ? 'update' : 'create', roleWeight: saved.roleWeight } })
@@ -150,6 +151,6 @@ export async function writeMcpCharacter(owner: Owner, auth: McpAuthorization, ar
     await store.updateCharacter(args.characterId, proposed, { scope: owner.scope, expected: existing, authority })
   }
   const saved = await recoverMcpCharacterChange(owner, operationId)
-  if (!saved || saved.snapshotId !== snapshotId) throw Error('The original character result could not be verified.')
+  if (!saved || saved.snapshotId !== snapshotId) throw new ProjectCopyError('/source_589c3b7b9d1bf8c5945f03ac', 'The original character result could not be verified.')
   return saved
 }

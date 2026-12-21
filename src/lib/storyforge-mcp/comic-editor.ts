@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
 import { adaptationBriefTransactionTablesV1, inspectAdaptationFreshness } from '../adaptation/source-manifest'
@@ -134,7 +135,7 @@ async function collectSelection(owner: Owner, root: Root, groups: Group[], chang
   const stage = change.kind
   if (stage === 'create-page') {
     if (!['producing', 'review'].includes(root.status)) throw conflict('Start the current comic production before creating a page.')
-    if (change.chapterNumber > root.targetSpec.chapterCount) throw new McpActionError('invalid_input', 'The chapter exceeds the comic target settings.')
+    if (change.chapterNumber > root.targetSpec.chapterCount) throw new McpActionError('invalid_input', new ProjectCopyText('/source_8ed9c04b6d9b5a200907558c', 'The chapter exceeds the comic target settings.'))
     const unit = await transaction.table<AdaptationSourceUnit, number>(db.adaptationSourceUnits.name)
       .where('[adaptationProjectId+manifestVersion]').equals([root.id, root.activeSourceManifestVersion])
       .filter(row => row.sourceUnitKey === change.sourceUnitKey).first()
@@ -295,9 +296,9 @@ export async function applyMcpComicEditorChange(owner: Owner, auth: McpAuthoriza
     const panels = changedIds(commitBasis.groups.flatMap(group => group.panels), after.flatMap(group => group.panels))
     const assetKeys = kind === 'delete-page' ? commitBasis.assets.map(asset => asset.stableKey) : []
     if (assetKeys.length && (await transaction.table<ComicMediaAsset, number>(db.comicMediaAssets.name)
-      .where('[workId+stableKey]').anyOf(assetKeys.map(key => [owner.scope.workId, key])).count()) !== 0) throw Error('The native media removal could not be verified.')
+      .where('[workId+stableKey]').anyOf(assetKeys.map(key => [owner.scope.workId, key])).count()) !== 0) throw new ProjectCopyError('/source_a79c2bbcf5c502d516f42ff9', 'The native media removal could not be verified.')
     const changedRecords = pages.written.length + pages.removed.length + panels.written.length + panels.removed.length + assetKeys.length
-    if (!changedRecords) throw Error('The native comic editor did not save a verifiable change.')
+    if (!changedRecords) throw new ProjectCopyError('/source_a938f297ff38e0ee3028a1b9', 'The native comic editor did not save a verifiable change.')
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords, changeCount: 1,
       postStateHash: hashCanonicalValueInTransactionV1({ root, pages, panels, assetKeys }),
       comicEditorChange: { adaptationId: root.id, adaptationRevision: root.revision, kind,
@@ -308,6 +309,6 @@ export async function applyMcpComicEditorChange(owner: Owner, auth: McpAuthoriza
   await applyEditorChange(owner, input, before, { commitTables: editorTables(),
     assertBeforeChange: transaction => Dexie.waitFor(check(transaction)), assertCommitAuthority: transaction => Dexie.waitFor(prove(transaction)) })
   const saved = await recoverMcpComicEditorChange(owner, operationId)
-  if (!saved || saved.snapshotId !== snapshotId) throw Error('The native comic editor receipt could not be verified.')
+  if (!saved || saved.snapshotId !== snapshotId) throw new ProjectCopyError('/source_4c9a68772d53991817eefe7c', 'The native comic editor receipt could not be verified.')
   return saved
 }

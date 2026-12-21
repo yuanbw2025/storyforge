@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -39,21 +40,21 @@ export async function readMcpFact(owner: Owner, args: Read) {
   const fact = await db.temporalFacts.get(args.factId)
   if (!fact || !await assertRecordInScope(owner.scope, 'temporalFacts', fact, { owner: 'work' })) throw mcpUnavailable()
   const metadata = await factMetadata(fact)
-  if (metadata.expectedRevision !== args.expectedRevision) throw new McpActionError('conflict', 'Read the saved revision of this native fact.')
+  if (metadata.expectedRevision !== args.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_ddc9c8205b514e6ea78b8856', 'Read the saved revision of this native fact.'))
   return { fact, metadata }
 }
 
 export async function previewMcpFactDecision(owner: Owner, args: Decide) {
   const { fact, metadata } = await readMcpFact(owner, args)
   if (!['candidate', 'stale', 'source-missing', 'invalid-range'].includes(fact.status) || (args.decision === 'reject' && fact.locked)) {
-    throw new McpActionError('conflict', 'This native fact is settled or locked.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_47c54a6a152bd41471fc654e', 'This native fact is settled or locked.'))
   }
   const constitution = getFactPredicate(fact.predicate)?.constitution
-  if (args.decision === 'replace-constitution' && !constitution) throw new McpActionError('invalid_input', 'Select a native constitution candidate for this action.')
+  if (args.decision === 'replace-constitution' && !constitution) throw new McpActionError('invalid_input', new ProjectCopyText('/source_c6af67bf5ce3902390bbcbd9', 'Select a native constitution candidate for this action.'))
   const conflicts = constitution && args.decision !== 'reject'
     ? checkSettingAssertionClashes(fact, (await listFacts(owner.scope, 'confirmed')).filter(isCanonFactV1)).map(row => row.confirmed) : []
   if (args.decision === 'replace-constitution' && (!conflicts.length || conflicts.some(row => row.locked))) {
-    throw new McpActionError('conflict', 'The native constitution has no replaceable conflict or includes a locked fact.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_700dd728cd4bde98d91b9e03', 'The native constitution has no replaceable conflict or includes a locked fact.'))
   }
   return { fact, metadata, conflicts, approvalHash: await hashCanonicalValue({ fact, conflicts }) }
 }
@@ -69,7 +70,7 @@ export async function recoverMcpFactDecision(owner: Owner, operationId: string) 
 
 export async function decideMcpFact(owner: Owner, auth: McpAuthorization, args: Decide, operationId: string, approvalHash: string) {
   const reviewed = await previewMcpFactDecision(owner, args)
-  if (reviewed.approvalHash !== approvalHash) throw new McpActionError('conflict', 'The approved fact or constitution conflicts changed.')
+  if (reviewed.approvalHash !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_0da7c9711577cb5fccc510df', 'The approved fact or constitution conflicts changed.'))
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '复核事实候选前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority })
@@ -89,6 +90,6 @@ export async function decideMcpFact(owner: Owner, auth: McpAuthorization, args: 
       conflicts: await Promise.all(answer.clashes.map(clash => factMetadata(clash.confirmed))) } }
   }
   const proof = await recoverMcpFactDecision(owner, operationId)
-  if (!proof || proof.result.snapshotId !== snapshotId) throw new McpActionError('conflict', 'The native fact was not changed at the approved revision.')
+  if (!proof || proof.result.snapshotId !== snapshotId) throw new McpActionError('conflict', new ProjectCopyText('/source_aa88b272d16b6c3e7e5f64e1', 'The native fact was not changed at the approved revision.'))
   return proof
 }

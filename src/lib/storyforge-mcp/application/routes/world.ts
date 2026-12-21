@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace,
@@ -256,7 +257,7 @@ export const worldActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_world_rules_read', async ({ app, owner, pending }, command) => {
     const { prepareMcpWorldRulesRead } = await import('../../world-rules')
     const plan = await prepareMcpWorldRulesRead(owner, command.args)
-    if (plan.approvalHash !== pending.worldRulesApproval?.hash) throw new McpActionError('conflict', 'The original rules or manifest changed after review.')
+    if (plan.approvalHash !== pending.worldRulesApproval?.hash) throw new McpActionError('conflict', new ProjectCopyText('/source_d0ede73c3e40852ae51ce81e', 'The original rules or manifest changed after review.'))
     await readAuthorizedWorkspace(app.auth)
     const type = command.args.part === 'manifest' ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8'
     return { state: 'completed', result: { part: command.args.part, expectedRevision: plan.expectedRevision, estimatedTokens: plan.estimatedTokens,

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -53,12 +54,12 @@ export interface PreparedMcpChatCard {
 }
 
 const product = 'character-interaction' as const
-const changed = () => new McpActionError('conflict', 'Read the current character chat draft and source before approving this operation.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_aea4f5e754c8690d6691b4e0', 'Read the current character chat draft and source before approving this operation.'))
 
 export function checkMcpChatCreation(input: McpToolArguments['storyforge_workspace_create']) {
   if (!evaluateCurrentProductEntryV1('upper.character-interaction').enterable) throw mcpUnavailable()
   if (input.description !== undefined || input.targetWordCount !== undefined || input.title.length > 200) {
-    throw new McpActionError('invalid_input', 'Create a native character chat draft with its title and authoring mode.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_89da778fadebcc95432f4a78', 'Create a native character chat draft with its title and authoring mode.'))
   }
 }
 
@@ -77,7 +78,7 @@ export async function createMcpChatWorkspace(input: McpToolArguments['storyforge
   const created = await createChatDraftV1(input.title, settings, { workspaceUid, assertCurrent: () => assertMcpAuthorization(auth) })
   assertMcpAuthorization(auth)
   const actual = await recoverMcpChatCreation(workspaceUid)
-  if (!actual || actual.workspace.projectId !== created.scope.projectId) throw Error('The native character chat draft could not be verified.')
+  if (!actual || actual.workspace.projectId !== created.scope.projectId) throw new ProjectCopyError('/source_ebabd1f060995dd1f480ed7a', 'The native character chat draft could not be verified.')
   return actual
 }
 
@@ -119,7 +120,7 @@ export async function recoverMcpChatAuthoring(owner: Owner, operationId: string)
 }
 
 function sourceScope(owner: Owner, draft: ChatAuthoringDraftV1) {
-  if (!draft.worldReleaseId) throw new McpActionError('conflict', 'Select a frozen world for this character chat Work first.')
+  if (!draft.worldReleaseId) throw new McpActionError('conflict', new ProjectCopyText('/source_02e746b456aec194fd653991', 'Select a frozen world for this character chat Work first.'))
   return { worldReleaseId: draft.worldReleaseId, expectedProjectId: owner.scope.projectId, expectedWorldId: owner.scope.worldId,
     purpose: product, proof: draft.sourcePurpose }
 }
@@ -145,7 +146,7 @@ export async function prepareMcpChatDraftCommit(owner: Owner, auth: McpAuthoriza
         const settings = parseChatAuthoringSettings(JSON.parse(draft.settingsJson))
         const character = settings.version === 3 && settings.privateCharacters?.find(row => row.characterKey === importedCharacter.characterKey)
         if (!character || !character.cardOrigin || canonicalStringify(character) !== canonicalStringify(importedCharacter)) {
-          throw Error('The imported native character and original card attribution could not be verified.')
+          throw new ProjectCopyError('/source_43eae3630c7629300018547b', 'The imported native character and original card attribution could not be verified.')
         }
         actual.importedCard = { characterKey: character.characterKey, name: character.name, origin: character.cardOrigin }
       }
@@ -158,7 +159,7 @@ export async function prepareMcpChatDraftCommit(owner: Owner, auth: McpAuthoriza
 
 async function readCommitted(auth: McpAuthorization, operationId: string, snapshotId: number) {
   const actual = await recoverMcpChatAuthoring(await readAuthorizedWorkspace(auth), operationId)
-  if (!actual || actual.snapshotId !== snapshotId) throw Error('The native character chat draft receipt could not be verified.')
+  if (!actual || actual.snapshotId !== snapshotId) throw new ProjectCopyError('/source_723ef1f54976539004434783', 'The native character chat draft receipt could not be verified.')
   return actual
 }
 
@@ -167,7 +168,7 @@ function preserveSourceDecisions(previous: ChatAuthoringSettings, requested: Sav
   if (settings.version === 2 || settings.version === 3) {
     const review = previous.version === 1 ? null : previous.sourceReview
     if (Object.prototype.hasOwnProperty.call(settings, 'sourceReview') && canonicalStringify(settings.sourceReview) !== canonicalStringify(review)) {
-      throw new Error('Source classifications must be confirmed through the source review.')
+      throw new ProjectCopyError('/source_5814f6036a2d7013e7db7659', 'Source classifications must be confirmed through the source review.')
     }
     settings.sourceReview = review
   }
@@ -179,7 +180,7 @@ function preserveSourceDecisions(previous: ChatAuthoringSettings, requested: Sav
       if (typeof row.characterKey !== 'string') continue
       const origin = originals.get(row.characterKey)
       if (Object.prototype.hasOwnProperty.call(row, 'cardOrigin') && canonicalStringify(row.cardOrigin) !== canonicalStringify(origin)) {
-        throw new Error('Character card provenance must come from the native import.')
+        throw new ProjectCopyError('/source_7899a28abe5bfbc691d8c0c0', 'Character card provenance must come from the native import.')
       }
       if (origin) row.cardOrigin = origin
     }
@@ -201,7 +202,7 @@ export async function previewMcpChatAuthoringSave(owner: Owner, input: Save) {
   const current = await readMcpChatAuthoring(owner, input)
   let settings: ChatAuthoringSettings
   try { settings = preserveSourceDecisions(parseChatAuthoringSettings(JSON.parse(current.draft.settingsJson)), input.settings) }
-  catch { throw new McpActionError('invalid_input', 'These settings or supplied source decisions fail native character chat validation.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_90f52fc924ada0c2ccfa261f', 'These settings or supplied source decisions fail native character chat validation.')) }
   const playerKey = settings.version === 3 ? settings.narrative.playerCharacterKey : undefined
   const cast = [...settings.characters.map(character => character.sourceKey), ...(playerKey ? [playerKey] : [])]
   const backgrounds = settings.version === 1 ? [] : settings.backgroundResourceKeys ?? []
@@ -210,7 +211,7 @@ export async function previewMcpChatAuthoringSave(owner: Owner, input: Save) {
     if (options.worldReleaseHash !== current.summary.worldReleaseHash) throw changed()
     if (cast.some(key => !options.characters.some(item => item.resourceKey === key)) ||
       backgrounds.some(key => !options.background.some(item => item.resourceKey === key))) {
-      throw new McpActionError('invalid_input', 'The characters or background keys are unavailable in the selected frozen world.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_21fc57ac0829e9d7cf56091f', 'The characters or background keys are unavailable in the selected frozen world.'))
     }
   }
   return { ...current, settings, consent: { ...current.consent, title: input.title ?? current.summary.title, settings } }
@@ -294,7 +295,7 @@ export async function previewMcpChatSourceReview(owner: Owner, input: Confirm) {
     review = parseChatSourceReviewV1(input.review)
     await readChatSourceProjectionViewV1({ draft: projection, classifications: review.classifications, viewerKey: 'player' })
     parseChatAuthoringSettings({ ...previous, version: previous.version === 3 ? 3 : 2, sourceReview: review })
-  } catch { throw new McpActionError('invalid_input', 'The classifications fail native fragment, purpose or audience validation.') }
+  } catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_47c3799bba59f3df7097b033', 'The classifications fail native fragment, purpose or audience validation.')) }
   if (review.projectionHash !== projection.projectionHash || projection.worldReleaseHash !== current.summary.worldReleaseHash) throw changed()
   const fragments = new Map(chatProjectionResourcesV1(projection).flatMap(source => source.fragments.map(fragment =>
     [fragment.fragmentKey, { sourceLabel: source.label, sourceValueJson: fragment.valueJson }] as const)))
@@ -313,16 +314,16 @@ export async function confirmMcpChatSourceReview(owner: Owner, auth: McpAuthoriz
 export async function previewMcpChatCardImport(owner: Owner, input: ImportCard) {
   const current = await readMcpChatAuthoring(owner, input)
   const settings = parseChatAuthoringSettings(JSON.parse(current.draft.settingsJson))
-  if (settings.version !== 3) throw new McpActionError('conflict', 'This authoring draft does not have private experience characters.')
+  if (settings.version !== 3) throw new McpActionError('conflict', new ProjectCopyText('/source_115b1606136cac4c9f2d8d80', 'This authoring draft does not have private experience characters.'))
   if (settings.characters.length + (settings.privateCharacters?.length ?? 0) >= 8) {
-    throw new McpActionError('conflict', 'This draft already has the maximum number of participants.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_cff79be703619a105434f6b1', 'This draft already has the maximum number of participants.'))
   }
   return { ...current, settings, consent: { ...current.consent, cardIdentity: input.identity } }
 }
 
 export async function prepareMcpChatCardImport(owner: Owner, input: ImportCard, file: File): Promise<PreparedMcpChatCard> {
   await previewMcpChatCardImport(owner, input)
-  if (!file.size || file.size > CHAT_CARD_FILE_LIMIT) throw new McpActionError('invalid_input', 'Choose a local Character Card V2 JSON or PNG within 16 MiB.')
+  if (!file.size || file.size > CHAT_CARD_FILE_LIMIT) throw new McpActionError('invalid_input', new ProjectCopyText('/source_889df764f51243d0ff873026', 'Choose a local Character Card V2 JSON or PNG within 16 MiB.'))
   const card = await previewChatCharacterCardV2({ bytes: await file.arrayBuffer(), fileName: file.name }).catch((cause: unknown) => {
     throw new McpActionError('invalid_input', cause instanceof Error ? cause.message : 'Choose a valid Character Card V2 JSON or PNG.')
   })

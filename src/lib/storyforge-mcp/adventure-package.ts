@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -44,7 +45,7 @@ export async function prepareMcpAdventurePackageExport(owner: Owner, input: Expo
   const release = await checkMcpProductRelease(owner, input)
   if (release.productType !== 'text-adventure') throw mcpUnavailable()
   const candidate = await exportTextAdventureCommunityPackageV1({ scope: owner.scope, productReleaseId: release.id }).catch(() => {
-    throw new McpActionError('conflict', 'The native adventure release is missing the required community package evidence or could not verify it.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_6da8663fc595db05836e35a5', 'The native adventure release is missing the required community package evidence or could not verify it.'))
   })
   if (release.contentHash !== candidate.distributionBundle.productRelease.contentHash) throw mcpUnavailable()
   return { release, candidate, review: { ...releaseSummary(release), candidateHash: candidate.candidatePackageHash, format: input.format } }
@@ -52,7 +53,7 @@ export async function prepareMcpAdventurePackageExport(owner: Owner, input: Expo
 
 export async function exportMcpAdventurePackage(owner: Owner, auth: McpAuthorization, input: Export, approvedCandidateHash?: string) {
   const { release, candidate, review } = await prepareMcpAdventurePackageExport(owner, input)
-  if (approvedCandidateHash !== candidate.candidatePackageHash) throw new McpActionError('conflict', 'The package evidence changed. Request a new author confirmation.')
+  if (approvedCandidateHash !== candidate.candidatePackageHash) throw new McpActionError('conflict', new ProjectCopyText('/source_3408c49851d0c0d23e17858b', 'The package evidence changed. Request a new author confirmation.'))
   await readAuthorizedWorkspace(auth)
   if (input.format === 'web-zip') {
     const { exportAdventureWebPackageFromBrowserV1 } = await import('../adventure/web-package')
@@ -68,14 +69,14 @@ export async function prepareMcpAdventurePackageFile(owner: Owner, auth: McpAuth
   assertAdventureOwner(owner)
   if (!file.name.toLowerCase().endsWith(TEXT_ADVENTURE_COMMUNITY_PACKAGE_FILE_EXTENSION_V1) || file.size < 1 ||
     file.size > MAXIMUM_TEXT_ADVENTURE_COMMUNITY_PACKAGE_FILE_BYTES_V1) {
-    throw new McpActionError('invalid_input', 'Select a native .storyforge-adventure.json community package within the supported size limit.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_b52a8f5f97d5ae1f335860b2', 'Select a native .storyforge-adventure.json community package within the supported size limit.'))
   }
   const digest = await hashMcpFile(file, auth.signal)
-  if (input.expectedSha256 && input.expectedSha256 !== digest) throw new McpActionError('conflict', 'The author-selected package has different original bytes.')
+  if (input.expectedSha256 && input.expectedSha256 !== digest) throw new McpActionError('conflict', new ProjectCopyText('/source_08b326eb9202e05ce16eddcd', 'The author-selected package has different original bytes.'))
   let candidate: Awaited<ReturnType<typeof verifyTextAdventureCommunityPackageV1>>
   try { candidate = await verifyTextAdventureCommunityPackageV1(JSON.parse(await file.text())) }
   catch {
-    throw new McpActionError('invalid_input', 'The selected file did not pass the native adventure community package verifier.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_9c2d898d315484dfedb2a8c8', 'The selected file did not pass the native adventure community package verifier.'))
   }
   await readAuthorizedWorkspace(auth)
   const release = candidate.distributionBundle.productRelease
@@ -124,7 +125,7 @@ export async function importMcpAdventurePackage(owner: Owner, auth: McpAuthoriza
   const { release } = await importTextAdventureCommunityPackageV1({ scope: owner.scope, package: prepared.candidate,
     installationOperationId: operationId, assertCommitAuthority: tx => assertWorkspaceCommitAuthority(auth, tx) })
   const result = await readInstalledPackage(await readAuthorizedWorkspace(auth), prepared.preview, operationId, false)
-  if (!result || result.releaseId !== release.id) throw Error('The original local adventure package installation could not be verified.')
+  if (!result || result.releaseId !== release.id) throw new ProjectCopyError('/source_14f19418f1d16d9b88b3638f', 'The original local adventure package installation could not be verified.')
   return result
 }
 
@@ -150,7 +151,7 @@ export async function getMcpAdventurePackageRemoval(owner: Owner, releaseId: num
   return describeRemoval(owner, current)
 }
 
-const removalChanged = () => new McpActionError('conflict', 'The selected local adventure release, saves or frozen media bindings changed.')
+const removalChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_5d41d32315510602a787f834', 'The selected local adventure release, saves or frozen media bindings changed.'))
 
 export async function previewMcpAdventurePackageRemoval(owner: Owner, input: Delete) {
   const current = await getMcpAdventurePackageRemoval(owner, input.releaseId)
@@ -179,7 +180,7 @@ export async function removeMcpAdventurePackage(owner: Owner, auth: McpAuthoriza
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   } catch {
     await readAuthorizedWorkspace(auth)
-    throw new McpActionError('conflict', 'StoryForge could not create a verified workspace backup. The local adventure package is intact.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_6a8f8f580356fb6ae0c11f03', 'StoryForge could not create a verified workspace backup. The local adventure package is intact.'))
   }
   await deleteImportedProductReleaseV1({ scope: owner.scope, productReleaseId: input.releaseId,
     confirmation: DELETE_IMPORTED_PRODUCT_RELEASE_CONFIRMATION_V1, authority: {
@@ -198,6 +199,6 @@ export async function removeMcpAdventurePackage(owner: Owner, auth: McpAuthoriza
     },
   })
   const result = await recoverMcpAdventurePackageRemoval(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original adventure package removal could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_dddf82b7c5fd1ac03e056ca9', 'The original adventure package removal could not be verified.')
   return result
 }

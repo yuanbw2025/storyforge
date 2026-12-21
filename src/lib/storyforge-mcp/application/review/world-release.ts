@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, readAuthorizedWorkspace } from '../../authorization'
 import type { RequestedCommand } from '../commands'
 import type { PendingRequest } from '../requests'
@@ -42,7 +43,7 @@ export async function prepareWorldReleaseReview(app: McpSession, command: Reques
     const owner = await readAuthorizedWorkspace(app.auth)
     if (command.name === 'storyforge_world_narrative_compile_start') {
       const input = await api.previewMcpNarrativeCompilation(owner, app.auth, command.args)
-      if (input.inputHash !== command.args.expectedInputHash) throw new McpActionError('conflict', 'Preview the current native compilation input again.')
+      if (input.inputHash !== command.args.expectedInputHash) throw new McpActionError('conflict', new ProjectCopyText('/source_e8280e349ace4ccea69da459', 'Preview the current native compilation input again.'))
       pending.authorText = { fields: [
         { label: '捕获语义范围', value: input.sections.map(section => section.label).join('、') },
         { label: '作品来源', value: input.includeWorkSources ? owner.work.title : '仅世界草稿' },
@@ -75,7 +76,7 @@ export async function prepareWorldReleaseReview(app: McpSession, command: Reques
     const { previewMcpWorldRevision } = await import('../../world-release')
     const preview = await previewMcpWorldRevision(await readAuthorizedWorkspace(app.auth), command.args)
     if (preview.revisionHash !== command.args.revisionHash) {
-      throw new McpActionError('conflict', 'The world draft changed. Preview it again before requesting a seal.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_0ce398af80e8c27ce751973e', 'The world draft changed. Preview it again before requesting a seal.'))
     }
     pending.target = [pending.target, command.args.label].filter(Boolean).join(' / ')
   }

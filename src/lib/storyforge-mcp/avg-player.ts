@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { ensureAvgAutomaticCheckpointV1 } from '../avg/automatic-checkpoint'
@@ -53,7 +54,7 @@ export async function readMcpAvgHistory(owner: Owner, input: AvgHistory) {
   const current = await readBoundAvgPlayer(owner, input.sessionId)
   const throughSequence = input.throughSequence ?? input.baseSequence
   if (current.view.baseSequence !== input.baseSequence || current.view.baseStateHash !== input.baseStateHash || throughSequence > input.baseSequence) {
-    throw new McpActionError('conflict', 'Read the current AVG save before approving a history disclosure.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_ea07cff9c4cedeb1ef50d1fb', 'Read the current AVG save before approving a history disclosure.'))
   }
   const { state, source } = throughSequence === input.baseSequence ? current : await readBoundAvgPlayer(owner, input.sessionId, throughSequence)
   const history = state.avgReading?.history ?? projectAvgLegacyHistoryV1(state, runtimePackageSpeakerNames(source.runtimePackage))
@@ -67,23 +68,23 @@ export async function readMcpAvgHistory(owner: Owner, input: AvgHistory) {
 export async function checkMcpAvgAction(owner: Owner, input: AvgAction) {
   const { view, session, inventory } = await readBoundAvgPlayer(owner, input.sessionId)
   if (view.baseSequence !== input.baseSequence || view.baseStateHash !== input.baseStateHash) {
-    throw new McpActionError('conflict', 'The AVG save advanced. Read the current player screen.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_1b2f16171d8c86559394a6ef', 'The AVG save advanced. Read the current player screen.'))
   }
   const { action } = input
   if (action.type === 'reach-beat') {
     if (!view.scene || view.beat?.key !== action.beatKey || !view.beat.canAdvance) {
-      throw new McpActionError('conflict', 'Advance only the current playable AVG beat.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_d6312910f6b525ac66135a41', 'Advance only the current playable AVG beat.'))
     }
     return { view, session, text: view.beat.text, snapshotKey: `node:${view.scene.key}:visit:${view.sceneVisit}` }
   }
   if (action.type === 'item') {
     const entry = inventory.entries.find(item => item.actions.some(candidate => candidate.key === action.actionKey && candidate.enabled))
     const selected = entry?.actions.find(candidate => candidate.key === action.actionKey)
-    if (!entry || !selected || session.status !== 'active') throw new McpActionError('conflict', 'Choose an available player-visible action on this AVG item.')
+    if (!entry || !selected || session.status !== 'active') throw new McpActionError('conflict', new ProjectCopyText('/source_b2c36694cd6ba8e9324eb51b', 'Choose an available player-visible action on this AVG item.'))
     return { view, session, text: `${entry.name} · ${selected.label}`, item: selected }
   }
   const choice = view.choices.find(item => item.key === action.choiceKey && item.available)
-  if (!choice) throw new McpActionError('conflict', 'Choose an available branch on the current AVG screen.')
+  if (!choice) throw new McpActionError('conflict', new ProjectCopyText('/source_8a6b9ea784d8cfc67619bbf2', 'Choose an available branch on the current AVG screen.'))
   return { view, session, text: choice.text }
 }
 
@@ -128,6 +129,6 @@ export async function applyMcpAvgAction(owner: Owner, auth: McpAuthorization, in
   }
   await readAuthorizedWorkspace(auth)
   const result = await recoverMcpAvgAction(owner, input.sessionId, operationId)
-  if (!result) throw new Error('The original AVG player command could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_1ee7ce16e423c1bc804ce0c0', 'The original AVG player command could not be verified.')
   return result
 }

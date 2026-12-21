@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { AuthoringNodeGraph, AuthoringNodeInstance } from '../node-authoring/contracts'
 import { bindQualityAuthoringRevisionV1, freezeQualityAuthoringRevisionV1, qualityAuthoringRequestV1,
@@ -7,7 +8,7 @@ import { McpActionError, mcpUnavailable } from './authorization'
 
 type Change = Extract<McpToolArguments['storyforge_node_flow_edit']['edit'], { kind: 'configure-quality-revision' }>
 type Target = { scope: WorkspaceScope; worldGroupId: number | null; node: AuthoringNodeInstance }
-const changed = () => new McpActionError('conflict', 'The selected native chapter or quality report changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_ba54937bf50d48b48613887e', 'The selected native chapter or quality report changed.'))
 
 export function requireMcpNodeQualityRevision(graph: AuthoringNodeGraph, nodeId: string) {
   const node = graph.nodes.find(item => item.id === nodeId)

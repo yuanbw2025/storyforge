@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -93,7 +94,7 @@ export async function describeMcpPaintState(owner: Owner, target: AtlasTarget) {
 }
 
 function paintModeConflict() {
-  return new McpActionError('conflict', 'The atlas artwork or display mode changed. Read the current view and request confirmation again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_7203c5a9cca4373bd0bf7473', 'The atlas artwork or display mode changed. Read the current view and request confirmation again.'))
 }
 
 export async function prepareMcpPaintMode(owner: Owner, input: PaintModeChange) {
@@ -101,7 +102,7 @@ export async function prepareMcpPaintMode(owner: Owner, input: PaintModeChange) 
   const status = await describePaintMode(input, current)
   if (status.modeRevision !== input.expectedModeRevision) throw paintModeConflict()
   if (input.mode === 'artwork' && status.artwork !== 'adopted' && !current.temporary) {
-    throw new McpActionError('conflict', 'The selected terrain has no current artwork.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e4360b2a23f22b278d1f4cc2', 'The selected terrain has no current artwork.'))
   }
   return { current, status }
 }
@@ -119,7 +120,7 @@ export async function applyMcpPaintMode(owner: Owner, auth: McpAuthorization, in
   if (readAtlasViewMode(key, style, symbols) !== current.modePreference) throw paintModeConflict()
   assertMcpAuthorization(auth)
   if (!rememberAtlasViewMode(key, style, symbols, mode === 'artwork')) {
-    throw new McpActionError('not_available', 'StoryForge could not save the native atlas display preference in this browser.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_8aa9485d743728703fb80e12', 'StoryForge could not save the native atlas display preference in this browser.'))
   }
   const modePreference = readAtlasViewMode(key, style, symbols)
   if (modePreference !== mode) throw paintModeConflict()
@@ -128,7 +129,7 @@ export async function applyMcpPaintMode(owner: Owner, auth: McpAuthorization, in
 
 export async function checkMcpPaintBasis(owner: Owner, target: AtlasTarget, expectedArtHash: string | null) {
   const current = await readAtlasPaintState(owner, target)
-  if (current.oldArtHash !== expectedArtHash) throw new McpActionError('conflict', 'The cached artwork changed. Review the atlas again.')
+  if (current.oldArtHash !== expectedArtHash) throw new McpActionError('conflict', new ProjectCopyText('/source_1cc6ed3fc4acd4e07952cabd', 'The cached artwork changed. Review the atlas again.'))
   return current
 }
 
@@ -159,7 +160,7 @@ export class McpAtlasPaintCandidates {
   clear() { clearAtlasPaintDrafts(this.session) }
 
   private assertRoom() {
-    if (countAtlasPaintDrafts(this.session) >= MAX_CANDIDATES) throw new McpActionError('conflict', 'Review the outstanding atlas candidates before adding another.')
+    if (countAtlasPaintDrafts(this.session) >= MAX_CANDIDATES) throw new McpActionError('conflict', new ProjectCopyText('/source_ec27902d8a88e3d9bf7625fd', 'Review the outstanding atlas candidates before adding another.'))
   }
 
   private canRead(candidate: AtlasPaintDraft) {
@@ -206,13 +207,13 @@ export class McpAtlasPaintCandidates {
       const assertBeforeDispatch = async () => {
         assertMcpAuthorization(auth)
         if (!model || model.hash !== (await captureMcpAtlasImageModel()).hash) {
-          throw new McpActionError('conflict', 'The selected atlas image connection changed. Request approval again.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_7fc0efa62d8e70de61428363', 'The selected atlas image connection changed. Request approval again.'))
         }
         await checkMcpPaintBasis(await readAuthorizedWorkspace(auth), target, oldArtHash)
       }
       await assertBeforeDispatch()
       const captured = await readAtlasImageModel()
-      if (!model || captured.model.hash !== model.hash) throw new McpActionError('conflict', 'The selected atlas image connection changed.')
+      if (!model || captured.model.hash !== model.hash) throw new McpActionError('conflict', new ProjectCopyText('/source_352ddd2b7aeea436e3575a17', 'The selected atlas image connection changed.'))
       const { connection, native } = captured
       const sheet = target.style === 'sketch' ? undefined : await loadAtlasSymbols(target.symbols).catch(() => undefined)
       signal.throwIfAborted()
@@ -262,18 +263,18 @@ export class McpAtlasPaintCandidates {
   async adopt(auth: McpAuthorization, owner: Owner, input: CandidateIdentity, operationId: string) {
     const candidate = this.get(owner, input)
     const { art, target, oldArtHash } = candidate
-    if (candidate.staleAtReceipt) throw new McpActionError('conflict', 'The original map changed while the image provider was generating.')
+    if (candidate.staleAtReceipt) throw new McpActionError('conflict', new ProjectCopyText('/source_d3d2da9271bbd84b1bb508a1', 'The original map changed while the image provider was generating.'))
     return this.consume(candidate, async () => {
       const current = await checkMcpPaintBasis(owner, target, oldArtHash)
       if (art.version === 1) {
         const fingerprint = await atlasPaintGeometryHash(current.view.geometry, current.view.seed)
-        if (art.geometryHash !== fingerprint) throw new McpActionError('conflict', 'The original atlas terrain changed.')
+        if (art.geometryHash !== fingerprint) throw new McpActionError('conflict', new ProjectCopyText('/source_15f7ed6cc5d085ef37b0c846', 'The original atlas terrain changed.'))
         await showTemporaryAtlasPaint(candidate, art, async () => {
           await checkMcpPaintBasis(await readAuthorizedWorkspace(auth), target, oldArtHash)
           assertMcpAuthorization(auth)
         }, operationId)
       } else {
-        if (art.geometryHash !== current.view.terrainHash) throw new McpActionError('conflict', 'The atlas terrain changed.')
+        if (art.geometryHash !== current.view.terrainHash) throw new McpActionError('conflict', new ProjectCopyText('/source_21969405904e71c5db9703f5', 'The atlas terrain changed.'))
         await readAuthorizedWorkspace(auth)
         await saveAtlasView(current.view.ownerKey, art, {
           operationId, assertCurrent: live => assertCurrentPaint(auth, current.oldArt, live),
@@ -283,7 +284,7 @@ export class McpAtlasPaintCandidates {
         indicateMapChanged(owner.scope.projectId)
       }
       const actual = await readMcpAdoptedPaint(owner, target, operationId)
-      if (!actual) throw Error('The native atlas view could not be verified.')
+      if (!actual) throw new ProjectCopyError('/source_ddec24eb8a5fc7ee86c86e38', 'The native atlas view could not be verified.')
       return actual
     })
   }
@@ -291,7 +292,7 @@ export class McpAtlasPaintCandidates {
 
 function assertCurrentPaint(auth: McpAuthorization, expected: AtlasPaintPackageV2 | undefined, live: AtlasPaintPackageV2 | undefined) {
   assertMcpAuthorization(auth)
-  if (canonicalStringify(live) !== canonicalStringify(expected)) throw new McpActionError('conflict', 'The cached artwork changed during confirmation.')
+  if (canonicalStringify(live) !== canonicalStringify(expected)) throw new McpActionError('conflict', new ProjectCopyText('/source_d6ab6af75c28c8d1740564a9', 'The cached artwork changed during confirmation.'))
 }
 
 export async function readMcpAdoptedPaint(owner: Owner, target: AtlasTarget, operationId: string) {
@@ -316,7 +317,7 @@ export async function removeMcpAtlasPaint(owner: Owner, auth: McpAuthorization, 
   rememberAtlasViewMode(current.view.ownerKey, target.style, target.symbols, false)
   indicateMapChanged(owner.scope.projectId)
   const actual = await readAtlasPaintState(owner, target)
-  if (actual.oldArt) throw Error('The removal of the native atlas view could not be verified.')
+  if (actual.oldArt) throw new ProjectCopyError('/source_5586725df73e421f70594b57', 'The removal of the native atlas view could not be verified.')
   return describePaintState(target, actual)
 }
 

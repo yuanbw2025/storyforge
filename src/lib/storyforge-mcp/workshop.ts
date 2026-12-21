@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -25,7 +26,7 @@ function assertWorkshopGrant(auth: McpAuthorization) {
 
 function assertWorkshopOpen(auth: McpAuthorization) {
   assertWorkshopGrant(auth)
-  if (!workshopPreviewEnabled()) throw new McpActionError('not_available', 'The author can enable Workshop preview in StoryForge.')
+  if (!workshopPreviewEnabled()) throw new McpActionError('not_available', new ProjectCopyText('/source_3bdefa7c61404a34978befa2', 'The author can enable Workshop preview in StoryForge.'))
 }
 
 function packageAuthority(auth: McpAuthorization): ExtensionPackageAuthority {
@@ -50,7 +51,7 @@ export function reviewMcpWorkshopCatalogAddress(source: CatalogSource) {
   try {
     return resolveCatalogAddress(source.kind === 'official' ? defaultCatalogUrl() : source.address).href
   } catch {
-    throw new McpActionError('invalid_input', 'Use an eligible Workshop catalog address without embedded credentials.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_ff6ac8cdacfc2377ad7d79c2', 'Use an eligible Workshop catalog address without embedded credentials.'))
   }
 }
 
@@ -80,7 +81,7 @@ export async function reviewMcpWorkshopRequest(auth: McpAuthorization, command: 
 export type McpWorkshopReview = Awaited<ReturnType<typeof reviewMcpWorkshopRequest>>
 
 function changedSafeMode() {
-  return new McpActionError('conflict', 'The Workshop safe mode changed in this window. Read its current status and request a new review.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_5bd736969ee2de0944a2ed59', 'The Workshop safe mode changed in this window. Read its current status and request a new review.'))
 }
 
 export function changeMcpWorkshopSafeMode(auth: McpAuthorization, review: Extract<McpWorkshopReview, { kind: 'safe-mode' }>,
@@ -129,10 +130,10 @@ export async function listMcpWorkshopPackages(auth: McpAuthorization, input: Mcp
 
 export async function prepareMcpWorkshopPackage(auth: McpAuthorization, file: File) {
   assertWorkshopOpen(auth)
-  if (file.size > MAX_PACKAGE_BYTES) throw new McpActionError('invalid_input', 'Workshop packages are limited to 16 MB.')
+  if (file.size > MAX_PACKAGE_BYTES) throw new McpActionError('invalid_input', new ProjectCopyText('/source_c8ada66afd946aa85b2bc61b', 'Workshop packages are limited to 16 MB.'))
   const bytes = await file.arrayBuffer()
   const { manifest, digest } = await readPackage(bytes).catch(() => {
-    throw new McpActionError('invalid_input', 'The selected file is not a valid StoryForge plugin package.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_a2dead764fe382b986af3b26', 'The selected file is not a valid StoryForge plugin package.'))
   })
   assertWorkshopOpen(auth)
   return { kind: 'workshop-package' as const, fileName: file.name, byteSize: bytes.byteLength, bytes, digest,
@@ -149,7 +150,7 @@ export type McpWorkshopCatalogInstall = {
 
 export async function prepareMcpWorkshopCatalogInstall(auth: McpAuthorization, input: McpToolArguments['storyforge_workshop_install_catalog']) {
   const { catalog, revision } = await readAuthorizedCatalog(auth, reviewMcpWorkshopCatalogAddress(input.source))
-  if (input.expectedRevision !== revision) throw new McpActionError('conflict', 'The Workshop catalog changed. Read its current revision.')
+  if (input.expectedRevision !== revision) throw new McpActionError('conflict', new ProjectCopyText('/source_d6a12f94df7f450e3066635a', 'The Workshop catalog changed. Read its current revision.'))
   const entry = catalog.entries.find(row => row.id === input.pluginId && row.version === input.version && row.digest === input.digest)
   if (!entry) throw mcpUnavailable()
   const expected = catalogInstallPlan(entry, catalog).map(({ id, version, digest }) => ({ pluginId: id, version, digest }))
@@ -200,7 +201,7 @@ export async function uninstallMcpWorkshopPackage(auth: McpAuthorization, remove
   const pkg = await readInstalledExtensionPackage(removed.id, removed.digest).catch(() => { throw mcpUnavailable() })
   await uninstallPackage(pkg, packageAuthority(auth)).catch(reportPackageConflict)
   const result = await readMcpWorkshopRemoval(auth, removed)
-  if (!result) throw new Error('The Workshop did not remove the selected package.')
+  if (!result) throw new ProjectCopyError('/source_e7e84407b7339fe518a640b5', 'The Workshop did not remove the selected package.')
   return result
 }
 

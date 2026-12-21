@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -25,7 +26,7 @@ type ReadInput = McpToolArguments['storyforge_world_rules_read']
 type ChangeInput = McpToolArguments['storyforge_world_rules_change'] | McpToolArguments['storyforge_world_rules_remove']
 type DraftInput = McpToolArguments['storyforge_world_rules_draft_retry']
 type ReviewAction = WorldRulesChangeV1['action'] | ReadInput['part'] | 'retry-draft' | 'discard-draft'
-const rulesChanged = () => new McpActionError('conflict', 'The original rules, their World partition, or the local draft changed. Read the current revision.')
+const rulesChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_0d54318d90e84a19984bf1ec', 'The original rules, their World partition, or the local draft changed. Read the current revision.'))
 const rulesPath = (owner: Owner) => workPath(owner, 'world-rules')
 
 export interface McpWorldRulesReview {
@@ -46,7 +47,7 @@ async function readPartition(owner: Owner, worldGroupId?: number, transaction?: 
   if (!project || Boolean(project.enableMultiWorld) !== (groupId !== null)) throw mcpUnavailable()
   const group = await readWorldRulesGroupV1(scope, groupId, transaction).catch(() => { throw mcpUnavailable() })
   const profiles = await readWorldRulesProfilesV1(scope, groupId, transaction)
-  if (profiles.length > 1) throw new McpActionError('conflict', 'This World partition has more than one original rules profile.')
+  if (profiles.length > 1) throw new McpActionError('conflict', new ProjectCopyText('/source_215fde4cf81b355aaf34790f', 'This World partition has more than one original rules profile.'))
   const [profile] = profiles
   const groupHash = fingerprint(group ?? null)
   return { groupId, groupHash, groupName: group?.name, profile, expectedRevision: profileRevision(groupId, groupHash, profile),
@@ -75,7 +76,7 @@ function getLocalDraft(scope: WorkspaceScope, groupId: number | null, allowRetry
 function assertEditorIsReady(owner: Owner, groupId: number | null) {
   const active = currentRulesEditor(owner.scope, groupId)
   if (active && (active.state.dirty || active.state.pendingSaves || isWorldRulesCompositionActiveV1())) {
-    throw new McpActionError('conflict', 'The original rules editor has author input waiting to be saved or reviewed.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_3ccc20debe3095c72e402aaa', 'The original rules editor has author input waiting to be saved or reviewed.'))
   }
 }
 
@@ -163,7 +164,7 @@ function createRecoverySnapshot(owner: Owner, auth: McpAuthorization) {
 async function recordWorldRulesChange(owner: Owner, auth: McpAuthorization, snapshotId: number, operationId: string,
   action: ChangeInput['change']['action'] | 'retry-draft', actual: WorldRulesProfile, part: { groupId: number | null; groupHash: string },
   transaction: Transaction, nodeId?: string, removedNodeIds?: string[]) {
-  if (!actual.id || (actual.worldGroupId ?? null) !== part.groupId) throw Error('The original World rules record could not be verified.')
+  if (!actual.id || (actual.worldGroupId ?? null) !== part.groupId) throw new ProjectCopyError('/source_bda97fdd717390fa5169fdb4', 'The original World rules record could not be verified.')
   await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changeCount: 1, changedRecords: 1,
     postStateHash: fingerprint(actual), worldRulesChange: { action, recordId: actual.id, worldGroupId: part.groupId,
       expectedRevision: profileRevision(part.groupId, part.groupHash, actual), nodeId, removedNodeIds } }, transaction)
@@ -190,7 +191,7 @@ export async function applyMcpWorldRulesChange(owner: Owner, auth: McpAuthorizat
   })
   await useWorldRulesStore.getState().acceptCommittedProfile(scope, actual).catch(() => undefined)
   const result = await recoverMcpWorldRulesChange(owner, operationId)
-  if (result?.snapshotId !== snapshotId) throw Error('The original rules receipt could not be verified.')
+  if (result?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_904f01b20892c3ce8914c778', 'The original rules receipt could not be verified.')
   return result
 }
 
@@ -218,7 +219,7 @@ export async function retryMcpWorldRulesDraft(owner: Owner, auth: McpAuthorizati
   }
   await draft.draft.state._persist(draft.draft.profile, owner.scope, authority)
   const result = await recoverMcpWorldRulesChange(owner, operationId)
-  if (result?.snapshotId !== snapshotId) throw Error('The original rules draft receipt could not be verified.')
+  if (result?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_73c5f1c6dda15881b71e970e', 'The original rules draft receipt could not be verified.')
   return result
 }
 
@@ -228,6 +229,6 @@ export async function discardMcpWorldRulesDraft(owner: Owner, auth: McpAuthoriza
   if (plan.approvalHash !== approvalHash || getLocalDraft(owner.scope, plan.groupId)?.expectedRevision !== input.expectedRevision) throw rulesChanged()
   auth.signal.throwIfAborted()
   plan.draft.state.discardDraft()
-  if (currentRulesEditor(owner.scope, plan.groupId)) throw Error('The original local rules draft was not discarded.')
+  if (currentRulesEditor(owner.scope, plan.groupId)) throw new ProjectCopyError('/source_6230ed33834967415a226615', 'The original local rules draft was not discarded.')
   return { recordId: plan.draft.profile.id, worldGroupId: plan.groupId, draft: null, path: rulesPath(owner) }
 }

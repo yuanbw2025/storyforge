@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import { finishPendingGistUpload, readGistConnection, readPendingGistUpload, recordPendingGistUpload,
   useGistStore, withWorkspaceGistBackupLock, type PendingGistUpload } from '../../stores/gist'
@@ -12,7 +13,7 @@ import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
-const changed = () => new McpActionError('conflict', 'The GitHub connection or bound backup changed. Review the new destination in StoryForge.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0dcfabadf7588a23ef8bedfd', 'The GitHub connection or bound backup changed. Review the new destination in StoryForge.'))
 
 function readUploadDestination(owner: Owner) {
   const connection = readGistConnection()
@@ -30,7 +31,7 @@ async function assertDestination(owner: Owner, auth: McpAuthorization, destinati
 
 function requireNoPendingUpload(owner: Owner) {
   if (readPendingGistUpload(owner.scope.projectId)?.workspaceUid === owner.project.workspaceUid) {
-    throw new McpActionError('conflict', 'The previous GitHub upload needs verification. Check its operation before approving another upload.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_8ced16939e5b8d688800bc44', 'The previous GitHub upload needs verification. Check its operation before approving another upload.'))
   }
 }
 
@@ -105,7 +106,7 @@ export async function uploadMcpCloudBackup(owner: Owner, auth: McpAuthorization,
     } catch {
       // Dispatch may already have committed. Keep its original reference for readback.
     }
-    throw new Error('The GitHub backup was sent and its exact revision or bytes still need verification.')
+    throw new ProjectCopyError('/source_584ed389b85686c50d6b3b45', 'The GitHub backup was sent and its exact revision or bytes still need verification.')
   })
 }
 

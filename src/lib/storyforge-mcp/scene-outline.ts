@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { nanoid } from 'nanoid'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -38,7 +39,7 @@ export async function loadSceneOutline(owner: Owner, nodeId: number) {
   const node = await db.outlineNodes.get(nodeId)
   if (node?.type !== 'chapter' || !await assertRecordInScope(owner.scope, 'outlineNodes', node, { owner: 'work' })) throw mcpUnavailable()
   const rows = await db.detailedOutlines.where('outlineNodeId').equals(nodeId).toArray()
-  if (rows.length > 1) throw new McpActionError('conflict', 'Verify duplicate native scene outlines in StoryForge before editing.')
+  if (rows.length > 1) throw new McpActionError('conflict', new ProjectCopyText('/source_302b2a3f94f62da41ab9bb76', 'Verify duplicate native scene outlines in StoryForge before editing.'))
   const detail = rows[0]
   if (detail && !await assertRecordInScope(owner.scope, 'detailedOutlines', detail, { owner: 'work' })) throw mcpUnavailable()
   const scenes = detail ? normalizeDetailedScenes(detail.scenes) : []
@@ -51,7 +52,7 @@ function sceneTransaction<T>(read: () => Promise<T>) {
 }
 
 function checkRevision(expected: string, actual: string) {
-  if (expected !== actual) throw new McpActionError('conflict', 'The saved chapter or scene outline changed. Read its current revision.')
+  if (expected !== actual) throw new McpActionError('conflict', new ProjectCopyText('/source_385ada114dcf7d821ca13a32', 'The saved chapter or scene outline changed. Read its current revision.'))
 }
 
 export function getMcpSceneOutline(owner: Owner, nodeId: number) {
@@ -83,7 +84,7 @@ async function buildSceneReview(owner: Owner, args: WriteScene) {
     review.before = before
     if (change.type === 'edit') {
       review.after = { ...before, ...change.fields }
-      if (canonicalStringify(review.after) === canonicalStringify(before)) throw new McpActionError('invalid_input', 'The scene already matches.')
+      if (canonicalStringify(review.after) === canonicalStringify(before)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_49105115c24fdc2d0bff374a', 'The scene already matches.'))
     }
   }
   for (const id of review.after?.characterIds ?? []) {
@@ -108,7 +109,7 @@ export async function readMcpSceneOutlineRevision(owner: Owner, nodeId: number, 
 export async function prepareMcpSceneSummaryReview(owner: Owner, args: AcknowledgeSummary) {
   const { node, detail, meta } = await readMcpSceneOutlineRevision(owner, args.nodeId, args.expectedRevision)
   if (detail?.id == null || detail.lastUsedSummary === undefined || meta.summaryStatus !== 'outdated') {
-    throw new McpActionError('invalid_input', 'There is no outdated chapter summary to review for this scene outline.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_c08dc73be8039354da16cb14', 'There is no outdated chapter summary to review for this scene outline.'))
   }
   const review: ChapterSummaryReview = {
     detailId: detail.id, outlineNodeId: args.nodeId, previousSummary: detail.lastUsedSummary, summary: node.summary || '',
@@ -142,7 +143,7 @@ export function commitMcpSceneSummaryReview(owner: Owner, auth: McpAuthorization
       },
       async record(saved, transaction) {
         const { meta } = await loadSceneOutline(owner, args.nodeId)
-        if (meta.detailId !== saved.id || meta.summaryStatus !== 'current') throw Error('The native scene outline review could not be verified.')
+        if (meta.detailId !== saved.id || meta.summaryStatus !== 'current') throw new ProjectCopyError('/source_560d252d7ec47d3db53d3fcd', 'The native scene outline review could not be verified.')
         await recordMcpWorkEdit(auth, transaction, operation, {
           change: 'acknowledge-scene-summary', nodeId: args.nodeId, detailId: review.detailId,
           expectedRevision: meta.expectedRevision, summaryStatus: 'current',
@@ -175,12 +176,12 @@ export async function writeMcpSceneOutline(owner: Owner, auth: McpAuthorization,
       guardMcpTransaction(auth, transaction)
       await assertMcpEditableNovel(auth, owner, transaction)
       const actual = await buildSceneReview(owner, args)
-      if (canonicalStringify(actual.review) !== canonicalStringify(review)) throw new McpActionError('conflict', 'Scene changes require new author review.')
+      if (canonicalStringify(actual.review) !== canonicalStringify(review)) throw new McpActionError('conflict', new ProjectCopyText('/source_2041edb5daaca89f0bf18315', 'Scene changes require new author review.'))
     },
     verifyAfter: async saved => {
       const actual = saved.scenes.find(scene => scene.sceneId === sceneId)
       const expected = review.after ? { ...review.after, sceneId } : undefined
-      if (canonicalStringify(actual) !== canonicalStringify(expected)) throw Error('The exact reviewed scene was not saved.')
+      if (canonicalStringify(actual) !== canonicalStringify(expected)) throw new ProjectCopyError('/source_8491ae875d2141f5ddab1a9f', 'The exact reviewed scene was not saved.')
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
         operationId, changedRecords: 1, changeCount: 1, postStateHash: sceneHash(node, saved),
         detailedSceneChange: { action: change.type, outlineNodeId: args.nodeId, detailId: saved.id!, sceneId },
@@ -188,6 +189,6 @@ export async function writeMcpSceneOutline(owner: Owner, auth: McpAuthorization,
     },
   })
   const proof = await recoverMcpSceneWrite(owner, operationId)
-  if (!proof || proof.snapshotId !== snapshotId) throw Error('The native scene result could not be verified.')
+  if (!proof || proof.snapshotId !== snapshotId) throw new ProjectCopyError('/source_124cfca44244472778495cf6', 'The native scene result could not be verified.')
   return proof
 }

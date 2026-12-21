@@ -1,3 +1,4 @@
+import { reconcileApprovalTitleBindings } from './project-approval-title-bindings.mjs'
 import { FACT_PREDICATE_CONSUMERS, FACT_PREDICATE_SOURCE, FACT_PREDICATE_RUNTIME, FACT_PREDICATE_MANIFEST } from './project-fact-predicate-copy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -349,6 +350,7 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
   result[name]={...bindCheckedCanonicalSources(indexed,name,manifest,hash(bytes)),reviewedConsumers:reviewedConsumers[name]}
  }
  result.referencePlugins=reconcileReferenceSourceBindings(root,indexed)
+ result.mcpApprovalTitles=reconcileApprovalTitleBindings(root,indexed)
  result.developerKit=reconcileKitSourceBindings(root,indexed)
  return result
 }

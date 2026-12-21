@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
@@ -36,7 +37,7 @@ export type InventoryExtractionReview = {
   revision?: string
 }
 
-const changed = () => new McpActionError('conflict', 'The saved manuscript, item movements, or native inventory extraction changed. Read the current state.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_f65b9e3ed88e06d4bcd518aa', 'The saved manuscript, item movements, or native inventory extraction changed. Read the current state.'))
 
 function extractionError(error: unknown): never {
   const cause = error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
@@ -77,7 +78,7 @@ export async function previewMcpInventoryExtraction(owner: Owner, input: Generat
   if (source.sourceHash !== input.sourceHash) throw changed()
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: INVENTORY_MODEL_CATEGORY, projectId: owner.scope.projectId }).config)) {
-    throw new McpActionError('conflict', 'Set an available connection for inventory extraction in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a1844599d7ed3055ebb0d0e7', 'Set an available connection for inventory extraction in StoryForge.'))
   }
   if (resumed) {
     const { summary, sourceHash } = resumed
@@ -128,7 +129,7 @@ export async function previewMcpInventoryAdoption(owner: Owner, input: Adopt): P
   const indexes = [...input.selectedIndexes].sort((left, right) => left - right)
   if (new Set(indexes).size !== indexes.length || indexes.some(index => index >= candidate.events.length) ||
     (summary.selectedIndexes && canonicalStringify(indexes) !== canonicalStringify(summary.selectedIndexes))) {
-    throw new McpActionError('invalid_input', 'Select valid inventory rows or reuse the exact frozen selection during recovery.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_e54d72a50ad7780b2b5b139d', 'Select valid inventory rows or reuse the exact frozen selection during recovery.'))
   }
   const chapterTitles = new Map(candidate.plan.chunks.map(chunk => [chunk.chapterId, chunk.chapterTitle]))
   const chapters = candidate.plan.targetChapterIds.map(id => {

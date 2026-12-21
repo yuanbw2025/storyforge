@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { selectAIGenerationSession, useAIGenerationSessionStore } from '../../stores/ai-generation-session'
 import { generateGeographyConceptPreview, geographyConceptPreviewSvg, geographyConceptSessionKey, prepareGeographyConceptPrompt } from '../agent/geography-concept-preview'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -12,11 +13,11 @@ import { worldMapMcpPath } from './world-map'
 
 type Owner = WorkspaceOwnershipResolution
 type GeographySource = Awaited<ReturnType<typeof readGeographySource>>
-const changed = () => new McpActionError('conflict', 'The native geography, prompt, or map preview changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_5136b120a640af289de5113c', 'The native geography, prompt, or map preview changed. Read its current revision.'))
 
 function locationsOf(source: GeographySource) {
   try { return parseGeographyLocationsV1(source.row?.locations ?? '[]') }
-  catch { throw new McpActionError('conflict', 'The existing geography has invalid locations. Repair the native record before generating a map.') }
+  catch { throw new McpActionError('conflict', new ProjectCopyText('/source_8b301bd4fcb5b66e7c5c7f1f', 'The existing geography has invalid locations. Repair the native record before generating a map.')) }
 }
 
 function sessionKey(owner: Owner, worldGroupId: number | null) {
@@ -66,7 +67,7 @@ export async function prepareMcpGeographyConcept(owner: Owner, worldGroupId: num
   if (!locations.length) throw mcpUnavailable()
   const concept = await conceptInput(owner, source, locations)
   if (concept.revision !== expectedRevision) throw changed()
-  if (readConceptSession(owner, worldGroupId).isStreaming) throw new McpActionError('conflict', 'A native concept map is already running for this target.')
+  if (readConceptSession(owner, worldGroupId).isStreaming) throw new McpActionError('conflict', new ProjectCopyText('/source_db5e3ad43b161e29d66b6b27', 'A native concept map is already running for this target.'))
   return { concept, review: { kind: 'generate' as const, title: source.title, groupName: source.target.groupName,
     locationCount: locations.length, revision: concept.revision } }
 }
@@ -78,7 +79,7 @@ export async function generateMcpGeographyConcept(owner: Owner, auth: McpAuthori
   const svg = await generateGeographyConceptPreview(owner.scope, sessionKey(owner, worldGroupId), concept.messages, {
     operationId, signal: auth.signal,
     beforeDispatch: async config => {
-      if (await hashMcpModelConfig(config) !== approvedModelHash) throw new McpActionError('conflict', 'The concept map model changed before dispatch.')
+      if (await hashMcpModelConfig(config) !== approvedModelHash) throw new McpActionError('conflict', new ProjectCopyText('/source_f226e0285a877b374a3b6bc7', 'The concept map model changed before dispatch.'))
       const currentOwner = await readAuthorizedWorkspace(auth)
       const current = await readGeographySource(currentOwner, worldGroupId)
       if ((await conceptInput(currentOwner, current, locationsOf(current))).revision !== expectedRevision) throw changed()

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -31,7 +32,7 @@ const isGroup = (row: RecordRow): row is Group => 'type' in row
 const summarizeGroup = ({ id, name, type, order }: Group) => ({ id, name, type, order })
 const path = (owner: Owner) => workPath(owner, 'world-overview')
 const invalid = (message: string) => new McpActionError('invalid_input', message)
-const conflict = () => new McpActionError('conflict', 'The original World structure or its references changed. Read and review the current state.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_c87d06e580a7d3cc13ccbf3b', 'The original World structure or its references changed. Read and review the current state.'))
 const hashRevision = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 
 export type WorldStructureReview = {
@@ -160,7 +161,7 @@ async function workspaceModeBasis(owner: Owner, transaction?: Transaction) {
 async function previewEnablePlan(owner: Owner, transaction: Transaction, captured?: MultiWorldEnablePlanV1) {
   const works = captured?.works ?? (await workspaceModeBasis(owner, transaction)).works
   if (works.some(work => !isMcpProjectWork(work))) {
-    throw new McpActionError('not_available', 'This workspace-wide operation requires a workspace containing only StoryForge creation projects.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_4ea48ad3724bd19a2d2b13f7', 'This workspace-wide operation requires a workspace containing only StoryForge creation projects.'))
   }
   return captured ?? readMultiWorldEnablePlanV1(owner.scope, transaction)
 }
@@ -198,7 +199,7 @@ async function reviewPlan(owner: Owner, input: Change, transaction?: Transaction
     deletion = await previewWorldGroupDeletionV1(owner.scope.projectId, change.itemId, transaction)
     for (const { table, row } of deletion) {
       const owned = transaction ? assertLifecycleRecordInTransactionV1(transaction, owner.scope, table, row) : assertRecordInScope(owner.scope, table, row)
-      if (!await owned) throw new McpActionError('conflict', 'This World group change would affect a record outside the authorized Work and World.')
+      if (!await owned) throw new McpActionError('conflict', new ProjectCopyText('/source_31c95cd9faba7dbc14cd2ab0', 'This World group change would affect a record outside the authorized Work and World.'))
     }
   }
   if (action === 'reorder-groups' && (change.groupIds.length !== structure.groups.length ||
@@ -264,7 +265,7 @@ async function verifyWorldMigration(plan: MultiWorldEnablePlanV1, owner: Owner, 
     const primary = matched[0]
     if (matched.length !== 1 || primary.id == null
       || (world.primary && canonicalStringify(primary) !== canonicalStringify(world.primary))) {
-      throw Error('The original World primary group could not be verified.')
+      throw new ProjectCopyError('/source_2221952355413b900a4cef70', 'The original World primary group could not be verified.')
     }
     ids.set(world.id, primary.id)
   }
@@ -276,7 +277,7 @@ async function verifyWorldMigration(plan: MultiWorldEnablePlanV1, owner: Owner, 
     if (persisted.some((actual, index) => {
       const { worldId, row } = rows[index]
       return !actual || canonicalStringify(actual) !== canonicalStringify({ ...row, [field]: ids.get(worldId) })
-    })) throw Error('The reviewed native migration could not be verified.')
+    })) throw new ProjectCopyError('/source_b50e821bbe0ae342d69c628d', 'The reviewed native migration could not be verified.')
     records += rows.length
   }
   return { records, worlds: ids.size, createdPrimaries: plan.worlds.filter(world => !world.primary).length }
@@ -316,7 +317,7 @@ export async function applyMcpWorldStructure(owner: Owner, auth: McpAuthorizatio
       },
     } })
     const outcome = await recoverMcpWorldStructure(owner, operationId)
-    if (!outcome || outcome.snapshotId !== snapshotId) throw Error('The original World group deletion receipt could not be verified.')
+    if (!outcome || outcome.snapshotId !== snapshotId) throw new ProjectCopyError('/source_5ed4d85d1a3c214d2b5ebe0c', 'The original World group deletion receipt could not be verified.')
     return outcome
   }
   const authority: WorldStructureWriteAuthority = {
@@ -328,25 +329,25 @@ export async function applyMcpWorldStructure(owner: Owner, auth: McpAuthorizatio
     },
     record: async (ids, transaction) => {
       const structure = await readStructure(owner, transaction)
-      if (structure.enabled !== (action !== 'disable')) throw Error('The native multi-world switch could not be verified.')
+      if (structure.enabled !== (action !== 'disable')) throw new ProjectCopyError('/source_e90e073449c9393c859389b6', 'The native multi-world switch could not be verified.')
       let postState: object = structure
       let migration: Awaited<ReturnType<typeof verifyWorldMigration>> | undefined
       if (action === 'disable') {
         if (canonicalStringify(structure) !== canonicalStringify({ ...plan.structure, enabled: false })) {
-          throw Error('Disabling multi-world mode changed the saved World structure.')
+          throw new ProjectCopyError('/source_94ef86584a5b850c2ab90dad', 'Disabling multi-world mode changed the saved World structure.')
         }
       } else if (action === 'enable') {
         if (!plan.migration || !transaction || ids.length !== 1) throw conflict()
         migration = await verifyWorldMigration(plan.migration, owner, ids[0], transaction)
       } else if (action === 'reorder-groups') {
-        if (ids.some((id, order) => getGroup(structure.groups, id).order !== order)) throw Error('The new native World group order could not be verified.')
+        if (ids.some((id, order) => getGroup(structure.groups, id).order !== order)) throw new ProjectCopyError('/source_10b3d4a7a494c36086bf71e0', 'The new native World group order could not be verified.')
       } else if (action === 'remove-link') {
-        if (structure.links.some(link => link.id === change.itemId)) throw Error('The native connection was not removed.')
+        if (structure.links.some(link => link.id === change.itemId)) throw new ProjectCopyError('/source_269ca8878c1bd056bde787b3', 'The native connection was not removed.')
       } else {
         const row = ids.length === 1 && getRecord(structure, plan.kind, ids[0])
         if (!row || !row.ragDocumentId || (plan.previous && row.ragDocumentId !== plan.previous.ragDocumentId) ||
           (isGroup(row) && plan.newOrder !== undefined && row.order !== plan.newOrder) ||
-          Object.entries(change.fields).some(([field, value]) => Reflect.get(row, field) !== value)) throw Error('The original World structure record could not be verified.')
+          Object.entries(change.fields).some(([field, value]) => Reflect.get(row, field) !== value)) throw new ProjectCopyError('/source_e31c7c1cd626bbed6d45d536', 'The original World structure record could not be verified.')
         postState = row
       }
       const changedRecords = migration ? 1 + migration.createdPrimaries + migration.records : action === 'disable' ? 1 : ids.length
@@ -367,7 +368,7 @@ export async function applyMcpWorldStructure(owner: Owner, auth: McpAuthorizatio
   if (action === 'edit-link') await store.updateLink(change.itemId, change.fields, { scope, expected: plan.previous as Link, authority })
   if (action === 'remove-link') await store.deleteLink(change.itemId, scope, authority)
   const result = await recoverMcpWorldStructure(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original World structure receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_27a6f9d26a44d5b2bf527c70', 'The original World structure receipt could not be verified.')
   if (action === 'enable' || action === 'disable') await useProjectStore.getState().loadProjects()
   return result
 }

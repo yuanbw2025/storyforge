@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import { readProjectJSONFile } from '../export/json-file'
 import { importWorkspacePackageV1, inspectWorkspacePackageImportV1, readPendingWorkspacePackageRestoreV1 } from '../memory/workspace-projection'
@@ -16,7 +17,7 @@ export async function prepareMcpWorkspacePackage(file: File, signal: AbortSignal
     const digest = hash.digestHex()
     if (recoverOperationId && !await readPendingWorkspacePackageRestoreV1(pkg.workspaceUid, {
       operationId: recoverOperationId, packageHash: pkg.packageHash, sourceSha256: digest,
-    })) throw new McpActionError('conflict', 'The selected file does not match the exact interrupted restore.')
+    })) throw new McpActionError('conflict', new ProjectCopyText('/source_69fe7629e6741450c49d6458', 'The selected file does not match the exact interrupted restore.'))
     signal.throwIfAborted()
     return {
       kind: 'workspace-package' as const, pkg, preview: { ...preview, resuming: Boolean(recoverOperationId) },
@@ -49,12 +50,12 @@ export async function readMcpPendingWorkspacePackage(workspaceUid: string, packa
 
 export async function importMcpWorkspacePackage(auth: McpAuthorization, file: PreparedMcpWorkspacePackage, operationId: string) {
   assertMcpAuthorization(auth)
-  if (file.preview.alreadyExists && !file.recoverOperationId) throw new McpActionError('conflict', 'This workspace already exists in StoryForge.')
+  if (file.preview.alreadyExists && !file.recoverOperationId) throw new McpActionError('conflict', new ProjectCopyText('/source_5930e5ae30166e0bc6cfc64e', 'This workspace already exists in StoryForge.'))
   const restored = await importWorkspacePackageV1(file.pkg, {
     operationId, sourceSha256: file.digest, recoverOperationId: file.recoverOperationId,
     validateRestoreSource: assertMcpBackupProject, assertCommitAuthority: () => assertMcpAuthorization(auth),
   })
   const actual = await readMcpWorkspacePackageImport(file.pkg.workspaceUid, file.pkg.packageHash, file.digest, operationId)
-  if (actual?.workspace.projectId !== restored.projectId) throw Error('The native workspace package restoration could not be verified.')
+  if (actual?.workspace.projectId !== restored.projectId) throw new ProjectCopyError('/source_2b2a8caa7c470419dad014fe', 'The native workspace package restoration could not be verified.')
   return actual
 }

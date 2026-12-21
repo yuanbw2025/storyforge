@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { prepareAvgAssemblyBriefV1, previewAvgVisualRestartV1, previewAvgVisualStageContinuationV1,
   restartAvgVisualPlanningFromDraftV4, restartAvgVisualPlanningFromDraftV5 } from '../avg/assembly-service'
@@ -26,14 +27,14 @@ export type AvgVisualPreparationReview = {
   budget?: ReturnType<typeof parseProductProductionBriefV3>['productionBudget']
 }
 
-const changed = () => new McpActionError('conflict', 'Review the current native AVG visual source, draft and outstanding requests.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8cce320c13952f359163c0e8', 'Review the current native AVG visual source, draft and outstanding requests.'))
 
 export async function previewMcpAvgVisualProcessing(owner: Owner, input: Processing) {
   const current = await readMcpAvgDraft(owner, input)
   if (current.draft.productionId !== input.productionId) throw mcpUnavailable()
   let plan: AvgVisualPreparationReview['plan']
   try { plan = input.plan === null ? null : parseAvgImageProcessingPlan(input.plan) }
-  catch { throw new McpActionError('invalid_input', 'Provide the native AVG image processing plan or null to clear it.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_87704990e02ecd1ee04f44da', 'Provide the native AVG image processing plan or null to clear it.')) }
   const nativeInput = { scope: owner.scope, productionId: input.productionId,
     expectedBriefHash: input.briefHash, expectedDraftRevision: current.draft.revision, expectedBuild: input.parentBuild, plan }
   const { details, parsed } = await previewAvgVisualImageProcessingV1(nativeInput).catch(() => { throw changed() })
@@ -86,7 +87,7 @@ export async function saveMcpAvgVisualPreparation(owner: Owner, auth: McpAuthori
     await restart(review.nativeInput, { ...authority, expectedRestartHash: expectedHash })
   }
   const receipt = await recoverMcpAvgVisualPreparation(await readAuthorizedWorkspace(auth), operationId)
-  if (!receipt || receipt.productionId !== input.productionId) throw new Error('The original AVG visual Brief could not be verified.')
+  if (!receipt || receipt.productionId !== input.productionId) throw new ProjectCopyError('/source_2a266e960a5c46c97cacdedf', 'The original AVG visual Brief could not be verified.')
   return { state: 'committed' as const, result: receipt }
 }
 
@@ -121,6 +122,6 @@ export async function retainMcpAvgVisualStage(owner: Owner, auth: McpAuthorizati
   { operationId, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
   const receipt = await recoverMcpAvgVisualRetention(await readAuthorizedWorkspace(auth), operationId)
   if (!receipt || receipt.productionId !== input.productionId || receipt.briefHash !== result.brief?.briefHash)
-    throw new Error('The original AVG visual inheritance Brief could not be verified.')
+    throw new ProjectCopyError('/source_0199b72deb0f44319ed87e84', 'The original AVG visual inheritance Brief could not be verified.')
   return receipt
 }

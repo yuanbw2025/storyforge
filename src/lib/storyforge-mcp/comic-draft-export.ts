@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import {
@@ -14,7 +15,7 @@ import { McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthor
 
 type DraftExportArgs = McpToolArguments['storyforge_comic_draft_export']
 
-const changed = () => new McpActionError('conflict', 'The comic draft changed. Request export of the current revision again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_a3eb1942a22a16559d38d850', 'The comic draft changed. Request export of the current revision again.'))
 
 export async function prepareMcpComicDraftExport(owner: WorkspaceOwnershipResolution, args: DraftExportArgs) {
   const root = await readMcpAdaptationRoot(owner)
@@ -63,7 +64,7 @@ export async function exportMcpComicDraft(auth: McpAuthorization, args: DraftExp
         const current = await read()
         if (!current.prepared.textFile) {
           const report = await inspectComicQualityV1(current.owner.scope)
-          if (!report.canFormalExport) throw new McpActionError('conflict', 'The native comic visual QA changed during export.')
+          if (!report.canFormalExport) throw new McpActionError('conflict', new ProjectCopyText('/source_acdead7345eebf43ffd54fe9', 'The native comic visual QA changed during export.'))
           await read()
         }
       },

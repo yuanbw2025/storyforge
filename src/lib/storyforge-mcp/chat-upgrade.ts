@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -17,7 +18,7 @@ type Copy = McpToolArguments['storyforge_chat_player_upgrade_copy']
 export type McpChatUpgradeWitness = Preview & { planHash: string }
 export type ChatUpgradeConsent = ChatReleaseUpgradePlanV1 & { title: string }
 
-const changed = () => new McpActionError('conflict', 'Inspect the current chat save and exact compatibility plan before confirming a copy.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_eb943dfb5910ef5e0d66d32f', 'Inspect the current chat save and exact compatibility plan before confirming a copy.'))
 
 export async function getMcpChatUpgrade(owner: Owner, input: Preview) {
   if (owner.work.kind !== 'character-interaction') throw mcpUnavailable()
@@ -68,6 +69,6 @@ export async function copyMcpChatUpgrade(owner: Owner, auth: McpAuthorization, i
   const saved = await copyChatSaveToReleaseV1({ scope: owner.scope, request: nativeRequest(input, operationId), title: input.title },
     () => assertWorkspaceCommitAuthority(auth, Dexie.currentTransaction ?? undefined))
   const actual = await recoverMcpChatUpgrade(await readAuthorizedWorkspace(auth), input, operationId)
-  if (!actual || actual.sessionId !== saved.id) throw Error('The original native chat save upgrade receipt could not be verified.')
+  if (!actual || actual.sessionId !== saved.id) throw new ProjectCopyError('/source_92b0b188f2f6167353e9aeb4', 'The original native chat save upgrade receipt could not be verified.')
   return actual
 }

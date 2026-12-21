@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import { acknowledgePendingEditFailureV1, capturePendingEditFailureV1 } from '../authoring/pending-edit-coordinator'
 import { db } from '../db/schema'
@@ -78,5 +79,5 @@ export async function applyMcpWorkEditWithReceipt<Result>(recover: () => Promise
   const committed = await recover()
   if (committed !== undefined) return committed
   if (failure !== undefined) throw failure
-  throw Error('The native author edit could not be verified.')
+  throw new ProjectCopyError('/source_60f0daea8c61143bd58d4b33', 'The native author edit could not be verified.')
 }

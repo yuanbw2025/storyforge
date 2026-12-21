@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { usePromptStore } from '../../stores/prompt'
@@ -32,7 +33,7 @@ type Read = McpToolArguments['storyforge_work_outline_batch_read']
 type Change = McpToolArguments['storyforge_work_outline_batch_change']
 type Model = Awaited<ReturnType<typeof captureMcpModel>>
 const modelCategory = 'outline.chapter'
-const outdated = () => new McpActionError('conflict', 'The native outline or batch changed. Review its current state again.')
+const outdated = () => new McpActionError('conflict', new ProjectCopyText('/source_f482a18da68f79c322bba9a5', 'The native outline or batch changed. Review its current state again.'))
 export const mcpOutlineBatchId = (operationId: string) => 'outline-batch-' + operationId
 const fingerprint = (operationId: string) => hashCanonicalValue({ outlineBatchOperation: operationId })
 
@@ -97,7 +98,7 @@ async function readStartOutline(owner: Owner, input: Start) {
   if (input.expectedRevision !== tree.expectedRevision) throw outdated()
   const volumes = getTopLevelVolumes(tree.rows).filter(volume => !input.volumeIds || input.volumeIds.includes(volume.id!))
   if (input.volumeIds && volumes.length !== input.volumeIds.length) throw mcpUnavailable()
-  if (!volumes.length) throw new McpActionError('conflict', 'Create a volume before starting a chapter outline.')
+  if (!volumes.length) throw new McpActionError('conflict', new ProjectCopyText('/source_4f874363305bfce321503a67', 'Create a volume before starting a chapter outline.'))
   return { ...tree, volumes }
 }
 
@@ -105,10 +106,10 @@ export async function prepareMcpOutlineBatchStart(owner: Owner, input: Start) {
   const { volumes } = await readStartOutline(owner, input)
   const previous = await readBatch(owner)
   if (previous?.active || previous?.runs.some(run => mayReview(run, 'adopt'))) {
-    throw new McpActionError('conflict', 'Finish or reject the original outline batch before starting another.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_285a1bd4e0c3afbfc940712f', 'Finish or reject the original outline batch before starting another.'))
   }
   const { config } = resolveRequestConfig(useAIConfigStore.getState().config, { category: modelCategory, projectId: owner.scope.projectId })
-  if (!isAIConfigReady(config)) throw new McpActionError('conflict', 'Set a model for chapter outlines in StoryForge.')
+  if (!isAIConfigReady(config)) throw new McpActionError('conflict', new ProjectCopyText('/source_6918b9e6fca5c202a9a97b2f', 'Set a model for chapter outlines in StoryForge.'))
   if (!usePromptStore.getState().loaded) await usePromptStore.getState().init()
   const template = usePromptStore.getState().getActive(modelCategory)
   const review: McpOutlineBatchReview = { action: 'start', volumes: volumes.map(volume => ({ volumeId: volume.id!, title: volume.title })),

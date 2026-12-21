@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -37,8 +38,8 @@ type Control = McpToolArguments['storyforge_chat_authoring_source_run_control']
 type ReadState = McpToolArguments['storyforge_chat_authoring_source_state_read']
 type Edit = McpToolArguments['storyforge_chat_authoring_source_edit']
 
-const changed = () => new McpActionError('conflict', 'Read the current character chat draft and original source analysis again.')
-const invalidSource = () => new McpActionError('invalid_input', 'The exact text, perspective, citations or author permissions do not match this saved draft.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_e26027b5d00f22e79101f018', 'Read the current character chat draft and original source analysis again.'))
+const invalidSource = () => new McpActionError('invalid_input', new ProjectCopyText('/source_a747138f0e3f3592373acc92', 'The exact text, perspective, citations or author permissions do not match this saved draft.'))
 const terminal = new Set(['completed', 'failed', 'cancelled'])
 
 const tasks = {
@@ -319,7 +320,7 @@ export async function editMcpChatSource(owner: Owner, auth: McpAuthorization, in
     else await adoptChatSourceUnitConfirmationV1({ scope, runId, expectedCandidateHash: candidateHash,
       candidate: prepared.candidate, permissions: prepared.permissions, authority })
     const actual = await recoverMcpChatSourceAdoption(await readAuthorizedWorkspace(auth), mcpChatSourceEditTask(prepared.action)!, runId, operationId)
-    if (!actual) throw new Error('The original source or role adoption receipt could not be verified.')
+    if (!actual) throw new ProjectCopyError('/source_32ef7cb3eaafb32dc6e45726', 'The original source or role adoption receipt could not be verified.')
     return actual
   }
   const { authority, snapshotId } = await prepareMcpChatDraftCommit(owner, auth, summary, operationId, 1, world)
@@ -329,6 +330,6 @@ export async function editMcpChatSource(owner: Owner, auth: McpAuthorization, in
     case 'remove-source-units': await removeChatSourceUnitBundleV1(scope, draft.revision, prepared.fragmentKeys, authority); break
   }
   const actual = await recoverMcpChatAuthoring(await readAuthorizedWorkspace(auth), operationId)
-  if (!actual || actual.snapshotId !== snapshotId) throw new Error('The original source or role edit receipt could not be verified.')
+  if (!actual || actual.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c903817c1d1af73ac7129e81', 'The original source or role edit receipt could not be verified.')
   return actual
 }

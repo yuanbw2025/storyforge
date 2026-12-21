@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
@@ -42,13 +43,13 @@ function workspaceMetadata(owner: WorkspaceOwnershipResolution) {
 
 function assertMetadataRevision(current: number, expectedUpdatedAt: number) {
   if (current !== expectedUpdatedAt) {
-    throw new McpActionError('conflict', 'The work or world metadata changed. Read the current workspace before requesting the edit.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_038c02092381282f13b242d6', 'The work or world metadata changed. Read the current workspace before requesting the edit.'))
   }
 }
 
 export function checkMcpWorkspaceMetadataChange(owner: WorkspaceOwnershipResolution, { expectedUpdatedAt, title, description }: MetadataRequest) {
   if (title === undefined && description === undefined) {
-    throw new McpActionError('invalid_input', 'Choose at least one metadata field to change.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_f24f632c7149460708d0e0f4', 'Choose at least one metadata field to change.'))
   }
   assertMetadataRevision(workspaceMetadata(owner).updatedAt, expectedUpdatedAt)
   return {
@@ -80,7 +81,7 @@ export async function updateMcpWorkspaceMetadata(
       if (!isMcpProjectWork(refreshed.work) || workspaceProduct(refreshed) !== auth.product) throw mcpUnavailable()
       const actual = workspaceMetadata(refreshed)
       if (actual.title !== (patch.title ?? previous.title) || actual.description !== (patch.description ?? previous.description)
-        || actual.updatedAt <= previous.updatedAt) throw Error('The committed metadata could not be verified.')
+        || actual.updatedAt <= previous.updatedAt) throw new ProjectCopyError('/source_067dccf73a014d15f22b53bd', 'The committed metadata could not be verified.')
       await recordMcpWorkEdit(auth, transaction, operation, {
         change: 'set-workspace-metadata', workspace: describeMcpWorkspace(refreshed), path: workPath(refreshed),
         written: {
@@ -131,6 +132,6 @@ export async function createMcpWorkspace(
   }, () => assertMcpAuthorization(auth))
   const result = await recoverMcpWorkspaceCreation(workspaceUid)
   assertMcpAuthorization(auth)
-  if (result?.workspace.projectId !== created.scope.projectId) throw Error('Created workspace readback could not be verified.')
+  if (result?.workspace.projectId !== created.scope.projectId) throw new ProjectCopyError('/source_04bf75c98dfdf29903da17e2', 'Created workspace readback could not be verified.')
   return result
 }

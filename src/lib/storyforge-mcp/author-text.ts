@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -64,7 +65,7 @@ export async function previewMcpChapterSave(owner: Owner, auth: McpAuthorization
   let comparison: Awaited<ReturnType<typeof chapterComparison>> | undefined
   if (input.workflow === 'compare-polish') {
     if (!htmlToPlainText(chapter.content).trim() || !htmlToPlainText(html).trim()) {
-      throw new McpActionError('invalid_input', 'Comparison requires saved prose and a non-empty revised draft.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_459ff7cb75d40c5f8114feae', 'Comparison requires saved prose and a non-empty revised draft.'))
     }
     comparison = await chapterComparison(owner, chapter, html)
   }
@@ -105,17 +106,17 @@ export async function writeMcpSnapshotEditReceipt(
   const snapshots = transaction ? transaction.table<Snapshot, number>(db.snapshots.name) : db.snapshots
   const snapshot = await snapshots.get(snapshotId)
   if (snapshot?.projectId !== projectId || snapshot.type !== 'manual' || snapshot.authorEditReceipt) {
-    throw Error('The original native snapshot could not be verified.')
+    throw new ProjectCopyError('/source_07ffe7337a366c4e2b934cd1', 'The original native snapshot could not be verified.')
   }
   if (await snapshots.update(snapshotId, { authorEditReceipt: { ...proof, worldId, workId } }) !== 1) {
-    throw Error('The native edit receipt could not be saved.')
+    throw new ProjectCopyError('/source_00c2175be81d72195f2c8661', 'The native edit receipt could not be saved.')
   }
   await assertWorkspaceCommitAuthority(auth, transaction)
 }
 
 export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, operationId: string, input: SaveChapter, approvedComparison?: string) {
   const { chapter, detail, change, unchanged, path, comparison, comparisonHash } = await previewMcpChapterSave(owner, auth, input)
-  const conflict = () => new McpActionError('conflict', 'The chapter comparison or its continuity warnings changed. Review the current comparison.')
+  const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_b029d372e9a5a40dfb68444f', 'The chapter comparison or its continuity warnings changed. Review the current comparison.'))
   if (comparisonHash !== approvedComparison) throw conflict()
   if (unchanged) return { chapter: detail, changed: false, path }
   assertMcpAuthorization(auth)
@@ -162,20 +163,20 @@ export async function saveMcpChapter(owner: Owner, auth: McpAuthorization, opera
         if (snapshot?.projectId !== owner.scope.projectId || proof?.operationId !== operationId || proof.workId !== owner.scope.workId
           || proof.worldId !== owner.scope.worldId || proof.comparePolish?.chapterId !== input.chapterId) throw mcpUnavailable()
         if (await table.update(snapshotId, { authorEditReceipt: { ...proof, comparePolish: { chapterId: input.chapterId, styleSampleId } } }) !== 1) {
-          throw Error('The original comparison receipt could not be updated.')
+          throw new ProjectCopyError('/source_600d995162a0c7a37976c575', 'The original comparison receipt could not be updated.')
         }
       },
     }).catch(() => undefined)
   }
   const proof = await readMcpCommittedTextEdit(owner, operationId)
-  if (!proof?.chapter || proof.snapshotId !== snapshotId) throw Error('The saved chapter could not be verified.')
+  if (!proof?.chapter || proof.snapshotId !== snapshotId) throw new ProjectCopyError('/source_f5df8a8c4819cc6fed1c0854', 'The saved chapter could not be verified.')
   await useChapterStore.getState().refreshChapter(input.chapterId).catch(() => undefined)
   return proof
 }
 
 const assertTargets = (targets: string[]) => {
   if (targets.some(target => !TEXT_REPLACEMENT_TARGETS.includes(target)) || new Set(targets).size !== targets.length) {
-    throw new McpActionError('invalid_input', 'Choose distinct targets from StoryForge’s registered replacement fields.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_b69ee1c09d9bbd92622f5fa9', 'Choose distinct targets from StoryForge’s registered replacement fields.'))
   }
 }
 
@@ -189,7 +190,7 @@ export function listMcpTextReplacementTargets(owner: Owner) {
 
 export async function checkMcpReplacementTarget(owner: Owner, input: TextReplacement) {
   assertMcpTextReplacementOwner(owner)
-  if (!input.query.trim()) throw new McpActionError('invalid_input', 'Enter the literal text to find.')
+  if (!input.query.trim()) throw new McpActionError('invalid_input', new ProjectCopyText('/source_0d8a710515ed8852fade4f1b', 'Enter the literal text to find.'))
   assertTargets(input.targets)
   if (input.worldGroupId === undefined) return undefined
   const group = await db.worldGroups.get(input.worldGroupId)
@@ -215,8 +216,8 @@ export async function previewMcpTextReplacement(owner: Owner, input: TextReplace
 
 export async function checkMcpTextReplacement(owner: Owner, input: ApplyReplacement) {
   const actual = await previewMcpTextReplacement(owner, input)
-  if (input.previewHash !== actual.previewHash) throw new McpActionError('conflict', 'The replacement target changed. Request a new preview.')
-  if (!actual.changedRecords) throw new McpActionError('invalid_input', 'The registered fields contain no replacement to apply.')
+  if (input.previewHash !== actual.previewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_04a85d78e3cc539ef6ef293c', 'The replacement target changed. Request a new preview.'))
+  if (!actual.changedRecords) throw new McpActionError('invalid_input', new ProjectCopyText('/source_0f7b3b2a6d444af80b8a0fcb', 'The registered fields contain no replacement to apply.'))
   return actual
 }
 
@@ -227,7 +228,7 @@ export async function applyMcpTextReplacement(owner: Owner, auth: McpAuthorizati
     projectId, label, type, owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }),
     { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await readMcpCommittedTextEdit(owner, operationId)
-  if (!actual || actual.snapshotId !== receipt.snapshotId) throw Error('The committed replacement could not be verified.')
+  if (!actual || actual.snapshotId !== receipt.snapshotId) throw new ProjectCopyError('/source_38e4f6cdebf6828d3ceee2c7', 'The committed replacement could not be verified.')
   await refreshRegisteredTextReplacementStoresV1(preview.scope, preview.request.worldGroupId).catch(() => undefined)
   return actual
 }
@@ -276,7 +277,7 @@ export async function readMcpTextReplacementUndo(owner: Owner, snapshotId: numbe
 
 export async function undoMcpTextReplacement(owner: Owner, auth: McpAuthorization, operationId: string, input: UndoReplacement, approvedHash: string) {
   const { receipt, reviewHash } = await prepareMcpTextReplacementUndo(owner, input)
-  if (reviewHash !== approvedHash) throw new McpActionError('conflict', 'The original restoration changed. Review the undo again in StoryForge.')
+  if (reviewHash !== approvedHash) throw new McpActionError('conflict', new ProjectCopyText('/source_9c7a0fbc599a80ff8c94ef0b', 'The original restoration changed. Review the undo again in StoryForge.'))
   try {
     await undoTextReplacementV1(receipt, { operationId, guardTransaction: tx => guardMcpTransaction(auth, tx),
       assertCommitAuthority: tx => assertWorkspaceCommitAuthority(auth, tx) })
@@ -285,7 +286,7 @@ export async function undoMcpTextReplacement(owner: Owner, auth: McpAuthorizatio
     throw error
   }
   const actual = await readMcpTextReplacementUndo(owner, input.snapshotId, operationId)
-  if (!actual) throw new Error('The committed text restoration could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_9b3867858c9627320db3ed0e', 'The committed text restoration could not be verified.')
   await refreshRegisteredTextReplacementStoresV1(receipt.scope, receipt.worldGroupId).catch(() => undefined)
   return actual
 }

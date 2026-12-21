@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { atlasViewOwnerKey, readAtlasView } from '../authoring/atlas-view-cache'
@@ -56,7 +57,7 @@ async function assertAtlasArtwork(view: Awaited<ReturnType<typeof readMcpAtlas>>
     const artwork = await readAtlasArtwork(view, input)
     if (artwork.state === expectedState && artwork.artHash === input.artHash) return artwork
   }
-  throw new McpActionError('conflict', 'The requested artwork is unavailable or changed. Read the atlas again before exporting.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_241bd945c91e0b1f9883e772', 'The requested artwork is unavailable or changed. Read the atlas again before exporting.'))
 }
 
 export async function describeMcpAtlas(owner: WorkspaceOwnershipResolution, input: AtlasView) {

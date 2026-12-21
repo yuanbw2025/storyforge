@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { verifyProductRuntimeSource } from '../product-production/preview-source'
@@ -44,7 +45,7 @@ export async function checkMcpRuntimeCreation(owner: Owner, args: RuntimeCreate)
   const release = await db.productReleases.get(args.releaseId)
   if (!release || !await assertRecordInScope(owner.scope, 'productReleases', release, { owner: 'work' })
     || !evaluateCurrentProductEntryV1(productCatalogIdForProductionV1(release.productType)).enterable) throw mcpUnavailable()
-  if (release.contentHash !== args.releaseHash) throw new McpActionError('conflict', 'Select the exact immutable ProductRelease hash.')
+  if (release.contentHash !== args.releaseHash) throw new McpActionError('conflict', new ProjectCopyText('/source_fb227f0a8e8c74635ef1b252', 'Select the exact immutable ProductRelease hash.'))
   if (args.worldGroupId != null && !await assertRecordInScope(owner.scope, 'worldGroups', await db.worldGroups.get(args.worldGroupId), { owner: 'world' })) {
     throw mcpUnavailable()
   }
@@ -71,12 +72,12 @@ export async function createMcpRuntime(owner: Owner, auth: McpAuthorization, arg
   await readAuthorizedWorkspace(auth)
   const saved = await recoverMcpRuntimeCreation(owner, operationId)
   if (saved?.sessionId !== session.id || saved?.runtimeSourceHash !== before.runtimeSourceHash) {
-    throw new Error('The exact native player instance could not be verified.')
+    throw new ProjectCopyError('/source_4cd8303387280b1dabab801a', 'The exact native player instance could not be verified.')
   }
   return saved
 }
 
-const previewChanged = () => new McpActionError('conflict', 'Select the current Build and its verified preview and package hashes.')
+const previewChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_1308ab4edfee2f479d0b8916', 'Select the current Build and its verified preview and package hashes.'))
 const previewSeed = (operationId: string) => `mcp.product.preview.${operationId}`
 
 async function requireOwnedSharedPreview(owner: Owner, input: PreviewTarget) {
@@ -136,6 +137,6 @@ export async function openMcpProductPreview(owner: Owner, auth: McpAuthorization
   })
   const actual = await recoverMcpProductPreview(await readAuthorizedWorkspace(auth), input, operationId)
   if (!actual || actual.sessionId !== opened.sessionId || actual.worldGroupId !== reviewed.worldGroupId
-    || actual.runtimeSourceHash !== reviewed.packageHash) throw new Error('The original native preview save could not be verified.')
+    || actual.runtimeSourceHash !== reviewed.packageHash) throw new ProjectCopyError('/source_a68f28ca8d8f2d8883348976', 'The original native preview save could not be verified.')
   return actual
 }

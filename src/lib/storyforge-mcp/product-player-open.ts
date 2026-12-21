@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { ProjectUiMessage } from '../../i18n/project-message-state'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorldGroupStore } from '../../stores/world-group'
@@ -62,7 +63,7 @@ export async function prepareMcpProductPlayerOpen(owner: Owner, tool: PlayerTool
   if ((native.session.worldGroupId ?? null) !== groupId || native.source.runtimePackage.productType !== kind) throw mcpUnavailable()
   const runtime = playerHead(native)
   if (runtime.runtimeSourceHash !== input.runtimeSourceHash || runtime.baseStateHash !== input.baseStateHash || runtime.baseSequence !== input.baseSequence) {
-    throw new McpActionError('conflict', 'Read the current player screen and select its exact native save head.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_1c794cddf0115d000c11c5c9', 'Read the current player screen and select its exact native save head.'))
   }
   const search = new URLSearchParams({ project: String(owner.scope.projectId), work: String(owner.scope.workId), session: String(input.sessionId) })
   return { kind, groupId, path: `${routes[kind]}?${search}`, runtime }
@@ -91,5 +92,5 @@ export async function readMcpOpenedProductPlayer(owner: Owner, approved: Awaited
     if (performance.now() >= deadline) break
     await new Promise(resolve => setTimeout(resolve, 50))
   }
-  throw new McpActionError('conflict', 'The connected StoryForge player did not load the approved save.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_d1abeefec710f146fc750723', 'The connected StoryForge player did not load the approved save.'))
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -24,7 +25,7 @@ type Owner = WorkspaceOwnershipResolution
 type NativeRun = Awaited<ReturnType<typeof readReferenceDerivedRunV1>>
 export type McpReferenceDerivedOperation = Lane & { decision?: Decide['decision'] }
 
-const conflict = () => new McpActionError('conflict', 'The selected bookshelf analysis, derived run or candidate changed. Inspect its current revision.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_de3c39bac7e4dd41a78e3dd3', 'The selected bookshelf analysis, derived run or candidate changed. Inspect its current revision.'))
 const runRequest = (input: Lane) => ({ runId: input.analysisRunId, mode: input.mode })
 const settled = (run: NativeRun) => ['completed', 'failed', 'cancelled'].includes(run.snapshot.projection.state)
 
@@ -98,7 +99,7 @@ export async function startMcpReferenceDerived(owner: Owner, auth: McpAuthorizat
     },
   })
   const run = await readRun(await readAuthorizedWorkspace(auth), input, native.snapshot.run.id)
-  if (run.candidate?.candidateHash !== native.candidate.candidateHash) throw new Error('The saved reference candidate could not be verified.')
+  if (run.candidate?.candidateHash !== native.candidate.candidateHash) throw new ProjectCopyError('/source_3658a438749477b6380df614', 'The saved reference candidate could not be verified.')
   return describe(input, run)
 }
 

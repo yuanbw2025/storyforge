@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { assertHistoryKeywordContentReadyV1, HISTORY_KEYWORD_CONTENT_MODEL_CATEGORY_V1 } from '../agent/history-keyword-content-copilot'
 import { assertHistoryKeywordRefineReadyV1, HISTORY_KEYWORD_REFINE_MODEL_CATEGORY_V1 } from '../agent/history-keyword-refine-copilot'
@@ -34,7 +35,7 @@ const keywords = {
     modelCategory: HISTORY_KEYWORD_REFINE_MODEL_CATEGORY_V1, label: '完善正式历史关键词' },
 } as const
 const fields = Object.keys(HISTORY_KEYWORD_CONTENT_FIELDS_V1) as HistoryKeywordContentFieldV1[]
-export const staleHistoryKeywordSource = () => new McpActionError('conflict', 'The saved keyword source changed. Read its current revision again.')
+export const staleHistoryKeywordSource = () => new McpActionError('conflict', new ProjectCopyText('/source_3b30f1ad752c5024b3ad03d1', 'The saved keyword source changed. Read its current revision again.'))
 
 export function isHistoryKeywordSkill(skillId: string | undefined) {
   return Object.values(keywords).some(entry => entry.skillId === skillId)

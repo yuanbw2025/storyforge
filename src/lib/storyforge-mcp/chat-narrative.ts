@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -253,9 +254,9 @@ export async function chooseMcpChatNarrativeOption(owner: Owner, auth: McpAuthor
   const committed = await adoptInteractionRuntimeCandidateV1({ scope: owner.scope, runId: input.runId,
     optionKey: input.optionKey, expectedLastSequence: input.expectedLastSequence, assertOptionCommitAuthority: assertSaveAuthority(auth, session) })
   if (committed.event?.type !== 'interaction.narrative.action-reviewed.committed' ||
-    committed.event.commandId !== `${candidate.commandId}:${input.optionKey}`) throw Error('The original narrative action could not be verified.')
+    committed.event.commandId !== `${candidate.commandId}:${input.optionKey}`) throw new ProjectCopyError('/source_99e0d9d49eb58309c9324ac6', 'The original narrative action could not be verified.')
   const result = await getMcpChatNarrative(await readAuthorizedWorkspace(auth), input.sessionId, input.runId)
-  if (result.state !== 'committed') throw Error('The native narrative action receipt could not be verified.')
+  if (result.state !== 'committed') throw new ProjectCopyError('/source_f62d86a6f22a7525f58c37a6', 'The native narrative action receipt could not be verified.')
   return result
 }
 

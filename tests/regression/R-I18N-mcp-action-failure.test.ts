@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import { McpAttachments } from '../../src/lib/storyforge-mcp/attachments'
 import { prepareLocale } from '../../src/i18n'
 import { projectCopyErrorMessage } from '../../src/i18n/project-copy-value'
 import { projectUiMessageText, projectUiFailure } from '../../src/i18n/project-message-state'
@@ -40,3 +41,31 @@ it('never infers a localizable identity from an arbitrary identical message', as
   expect(issue(failure)).toEqual({ state: 'conflict', message: original })
   expect(issue(new Error('author-private-message')).message).not.toContain('author-private-message')
 })
+
+it('redisplays a real attachment conflict without reopening the original or changing the wire response', async () => {
+  const files = new McpAttachments()
+  const signal = new AbortController().signal
+  const open = vi.fn(async () => new Blob(['changed manuscript']))
+  const confirmed = vi.fn(async () => {})
+  const failure: unknown = await files.add(open, 'author-original.txt', signal, '0'.repeat(64), confirmed)
+    .catch((error: unknown) => error)
+  const response = { state: 'conflict', message: 'The original file changed. Request a new author confirmation.' }
+  expect(failure).toBeInstanceOf(McpActionError)
+  const message = projectUiFailure(failure)
+  const translations = new Set<string>()
+  for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareLocale(locale)
+    const text = projectUiMessageText(message, locale)
+    expect(text).toBeTruthy()
+    expect(text).not.toContain('author-original.txt')
+    if (locale === 'en') expect(text).toBe(response.message)
+    if (locale === 'zh-CN') expect(text).toBe('原文件已修改。请重新获取作者确认。')
+    translations.add(text)
+    expect(issue(failure)).toEqual(response)
+  }
+  expect(translations.size).toBe(6)
+  expect(confirmed).not.toHaveBeenCalled()
+  expect(open).toHaveBeenCalledTimes(1)
+  const retry = await files.add(new Blob(['reconfirmed']), 'accepted.txt', signal)
+  expect(retry.filename).toBe('accepted.txt')
+}, 20_000)

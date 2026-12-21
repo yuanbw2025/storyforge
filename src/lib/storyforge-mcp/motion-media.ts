@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -144,7 +145,7 @@ export async function prepareMcpMotionMediaChange(owner: Owner, change: MediaCha
 export async function prepareMcpMotionMediaFile(owner: Owner, args: Upload, file: File) {
   const { view } = await prepareMcpMotionMediaChange(owner, { action: 'upload', args })
   const limit = view.audio ? MAX_MEDIA_AUDIO_BYTES_V1 : MAX_RASTER_IMAGE_BYTES_V1
-  if (file.size < 1 || file.size > limit) throw new McpActionError('invalid_input', 'Choose a reference within StoryForge’s native file size limit.')
+  if (file.size < 1 || file.size > limit) throw new McpActionError('invalid_input', new ProjectCopyText('/source_fa6514fe4bbd8645bab089b9', 'Choose a reference within StoryForge’s native file size limit.'))
   const data = await file.arrayBuffer()
   try {
     const prepared = view.audio ? await prepareAudioBlobV1(data) : await prepareMediaBlobV1(data)
@@ -215,6 +216,6 @@ export async function changeMcpMotionMedia(owner: Owner, auth: McpAuthorization,
     else await commitMotionDramaShotReferenceV1({ ...upload, shotKey: target.shotKey, role: target.role })
   }
   const outcome = await recoverMcpMotionMedia(owner, operationId)
-  if (!outcome || outcome.snapshotId !== snapshotId) throw Error('The native reference receipt could not be verified.')
+  if (!outcome || outcome.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c86743abfa547b3b9d4d679e', 'The native reference receipt could not be verified.')
   return outcome
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { backupOwnerKey, readBackupOwner, retryAutoBackupV1, useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -44,7 +45,7 @@ export async function readMcpSnapshot(owner: Owner, snapshotId: number, signal: 
 export async function requireMcpSnapshot(owner: Owner, input: SnapshotIdentity, signal: AbortSignal) {
   const snapshot = await readMcpSnapshot(owner, input.snapshotId, signal)
   if (snapshot.detail.sourceSha256 !== input.sourceSha256) {
-    throw new McpActionError('conflict', 'The saved snapshot does not match the requested digest.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_78733b023c4e9cd97c876ca0', 'The saved snapshot does not match the requested digest.'))
   }
   return snapshot
 }
@@ -80,7 +81,7 @@ export async function readMcpAutomaticSnapshotStatus(owner: Owner) {
 export async function requireMcpAutomaticRetry(owner: Owner, expectedRevision: string) {
   const state = await readMcpAutomaticSnapshotStatus(owner)
   if (state.expectedRevision !== expectedRevision || !state.retryAvailable) {
-    throw new McpActionError('conflict', 'Review the current automatic snapshot status in StoryForge before retrying.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_96d0ac7be9f2ee6de4010d5a', 'Review the current automatic snapshot status in StoryForge before retrying.'))
   }
   return state
 }
@@ -91,7 +92,7 @@ export async function retryMcpAutomaticSnapshot(owner: Owner, auth: McpAuthoriza
   const id = await retryAutoBackupV1({ projectId: owner.scope.projectId, workspaceUid: owner.project.workspaceUid },
     { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const snapshot = await readMcpCreatedSnapshot(owner, operationId, auth.signal, 'auto')
-  if (snapshot?.snapshotId !== id) throw new McpActionError('conflict', 'Another automatic snapshot was already running. Read its native result.')
+  if (snapshot?.snapshotId !== id) throw new McpActionError('conflict', new ProjectCopyText('/source_7bdac72c7d01f9a03c059cd6', 'Another automatic snapshot was already running. Read its native result.'))
   await assertWorkspaceCommitAuthority(auth)
   return snapshot
 }
@@ -101,7 +102,7 @@ export async function createMcpSnapshot(owner: Owner, auth: McpAuthorization, op
   const id = await useBackupStore.getState().createSnapshot(owner.scope.projectId, label, 'manual', owner.project.workspaceUid,
     { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await readMcpCreatedSnapshot(owner, operationId, auth.signal)
-  if (actual?.snapshotId !== id) throw Error('The native snapshot could not be verified.')
+  if (actual?.snapshotId !== id) throw new ProjectCopyError('/source_bbd08c6656cbce438e7fe8ba', 'The native snapshot could not be verified.')
   return actual
 }
 
@@ -113,7 +114,7 @@ export async function restoreMcpSnapshot(owner: Owner, auth: McpAuthorization, i
     assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
   })
   const actual = await readMcpWorkspaceByUid(destinationWorkspaceUid)
-  if (actual?.projectId !== projectId) throw Error('The restored workspace could not be verified.')
+  if (actual?.projectId !== projectId) throw new ProjectCopyError('/source_e8b38f5654fc1ba7afb55312', 'The restored workspace could not be verified.')
   return { snapshotId: input.snapshotId, sourceSha256: input.sourceSha256, workspace: actual, path: '/home/data?project=' + projectId }
 }
 
@@ -121,6 +122,6 @@ export async function deleteMcpSnapshot(owner: Owner, auth: McpAuthorization, in
   const { source } = await requireMcpSnapshot(owner, input, auth.signal)
   assertMcpAuthorization(auth)
   await useBackupStore.getState().deleteSnapshot(input.snapshotId, { source, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
-  if (await db.snapshots.get(input.snapshotId)) throw Error('The snapshot deletion could not be verified.')
+  if (await db.snapshots.get(input.snapshotId)) throw new ProjectCopyError('/source_0ea507e3ced6c069d6dbddab', 'The snapshot deletion could not be verified.')
   return { snapshotId: input.snapshotId, sourceSha256: input.sourceSha256, removed: true }
 }

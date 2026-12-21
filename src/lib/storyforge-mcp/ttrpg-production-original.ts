@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { executeProductProductionCommand } from '../product-production/commands'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -30,7 +31,7 @@ export type McpTtrpgOriginalReview = McpTtrpgOriginalCapture & {
   authorizationBlocked?: boolean
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current failed tabletop request and its exact retained evidence again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_2ac861148d2d276717a150a1', 'Read the current failed tabletop request and its exact retained evidence again.'))
 
 export async function prepareMcpTtrpgOriginalQuery(owner: Owner, input: Query) {
   const production = await requireMcpProduction(owner, input.productionId)

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorldGroupStore } from '../../stores/world-group'
 import { db } from '../db/schema'
@@ -60,7 +61,7 @@ export async function readMcpOpenWorldPreferenceProduct(owner: Owner, sessionId:
 }
 
 function playerOpenConflict() {
-  return new McpActionError('conflict', 'Read the player’s current save head and open that exact save again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_b5472c964888a84861d0e16e', 'Read the player’s current save head and open that exact save again.'))
 }
 
 export async function prepareMcpOpenWorldPlayerOpen(owner: Owner, input: OpenPlayer) {
@@ -95,7 +96,7 @@ export async function readMcpOpenedOpenWorldPlayer(owner: Owner, approved: Await
     if (performance.now() >= deadline) break
     await new Promise(resolve => setTimeout(resolve, 50))
   }
-  throw new McpActionError('conflict', 'The connected StoryForge player did not load the selected save.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_b06743e660c543e2cea572d1', 'The connected StoryForge player did not load the selected save.'))
 }
 
 export function projectActionAvailability(projection: TextOpenWorldSessionProjectionV1) {
@@ -223,9 +224,9 @@ export async function checkMcpOpenWorldAction(owner: Owner, input: Action) {
   const { session, projection, runtime } = await readOpenWorldSession(owner, input.sessionId)
   if (!projection || projection.runtimePackage.sourceManifest.kind !== 'world-release' || session.status !== 'active') throw mcpUnavailable()
   if (runtime.baseSequence !== input.baseSequence || runtime.baseStateHash !== input.baseStateHash || runtime.runtimeSourceHash !== input.runtimeSourceHash) {
-    throw new McpActionError('conflict', 'Refresh the player screen and choose an action on the exact frozen save head.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_8e2c0ea176ac648c4ad1a994', 'Refresh the player screen and choose an action on the exact frozen save head.'))
   }
-  if (projection.protocol.pendingCommandId) throw new McpActionError('conflict', 'The save has a native command awaiting settlement.')
+  if (projection.protocol.pendingCommandId) throw new McpActionError('conflict', new ProjectCopyText('/source_2fca1628e21e4b03ff944b64', 'The save has a native command awaiting settlement.'))
   const offer = await readVisibleOffer(projection, input)
   if (!offer) throw mcpUnavailable()
   return { runtime, review: { label: offer.label, description: offer.description, location: projectTextOpenWorldPlayerHudV1(projection).location.title,
@@ -256,7 +257,7 @@ async function readNativeOpenWorldFeedback(
   const receipt = await readTextOpenWorldFeedbackV1({ sessionId, commandId })
   const sequence = receipt.resultingSequence ?? status.envelope.baseSequence
   const historical = await readProductRuntimeState(sessionId, sequence)
-  if (!historical.textOpenWorld) throw new Error('Missing native player action projection.')
+  if (!historical.textOpenWorld) throw new ProjectCopyError('/source_bb88288c3a0aad840e531d39', 'Missing native player action projection.')
   const notifications = projectTextOpenWorldPlayerNotificationsV1({ sessionId, projection: historical.textOpenWorld, events: await eventsThrough(sessionId, sequence) })
   return { sessionId, commandId, runtimeSourceHash: runtime.runtimeSourceHash, phase: receipt.phase, status: receipt.status,
     baseSequence: receipt.baseSequence, resultingSequence: receipt.resultingSequence, resultingStateHash: receipt.resultingStateHash,
@@ -276,7 +277,7 @@ export async function readMcpOpenWorldPending(owner: Owner, sessionId: number) {
     || projection.runtimePackage.sourceManifest.kind !== 'world-release') return { ...runtime, pending: null }
   const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
   if (status.status !== 'committed' || status.receipt.eventSequence !== projection.protocol.pendingCommandSequence) {
-    throw new McpActionError('conflict', 'The native pending command changed. Inspect the save again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_7c6fa3eb4a49e95dc6cf6b29', 'The native pending command changed. Inspect the save again.'))
   }
   const action = createTextOpenWorldActionRegistryV1(projection.runtimePackage).get(status.envelope.actionKey)?.action
   if (!action) throw mcpUnavailable()
@@ -291,7 +292,7 @@ export async function checkMcpOpenWorldResume(owner: Owner, input: Resume) {
   if (!pending || current.runtimeSourceHash !== input.runtimeSourceHash ||
     current.baseSequence !== input.baseSequence || current.baseStateHash !== input.baseStateHash ||
     pending.commandId !== input.commandId || pending.requestFingerprint !== input.requestFingerprint) {
-    throw new McpActionError('conflict', 'Inspect the original pending command and use its exact frozen save head.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_9ace4c2625303d836223f1dd', 'Inspect the original pending command and use its exact frozen save head.'))
   }
   return { current, review: { label: pending.label, description: pending.description, location: pending.location,
     baseSequence: current.baseSequence, subject: pending.commandId } }
@@ -322,7 +323,7 @@ export async function resumeMcpOpenWorldCommand(owner: Owner, auth: McpAuthoriza
   })
   const actual = await recoverMcpOpenWorldResume(await readAuthorizedWorkspace(auth), input.sessionId, input)
   if (!receipt || actual?.phase !== 'terminal' || actual.receiptHash !== receipt.receiptHash) {
-    throw new Error('The original native command settlement could not be verified.')
+    throw new ProjectCopyError('/source_1fa4d0c7fb9be83207857253', 'The original native command settlement could not be verified.')
   }
   return actual
 }
@@ -353,8 +354,8 @@ export async function commitMcpOpenWorldPlayerCommand(owner: Owner, auth: McpAut
       if (session.id !== sessionId || session.projectId !== owner.scope.projectId || session.worldId !== owner.scope.worldId ||
         session.workId !== owner.scope.workId || session.runtimeSourceHash !== input.runtimeSourceHash) throw mcpUnavailable()
     } })
-  if (receipt.phase === 'preflight') throw new McpActionError('conflict', 'The action is no longer available on the approved save head.')
+  if (receipt.phase === 'preflight') throw new McpActionError('conflict', new ProjectCopyText('/source_b51132f90a498bd46312992a', 'The action is no longer available on the approved save head.'))
   const recovered = await recoverMcpOpenWorldAction(await readAuthorizedWorkspace(auth), sessionId, operationId, director && { runId: directorRunId })
-  if (!recovered || recovered.receiptHash !== receipt.receiptHash) throw new Error('The exact native player feedback could not be verified.')
+  if (!recovered || recovered.receiptHash !== receipt.receiptHash) throw new ProjectCopyError('/source_e816ac211c6869b01a2c990a', 'The exact native player feedback could not be verified.')
   return { state: recovered.phase === 'terminal' ? 'committed' as const : 'needs_verification' as const, result: recovered }
 }

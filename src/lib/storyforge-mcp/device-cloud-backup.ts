@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readGistConnection, readGistConnectionPreferences, useGistStore } from '../../stores/gist'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -9,7 +10,7 @@ type Connection = NonNullable<ReturnType<typeof readGistConnection>>
 type Control = McpToolArguments['storyforge_device_cloud_backup_control']
 export type McpGitHubConnectionDraft = { token: string; rememberOnDevice: boolean }
 
-const changed = () => new McpActionError('conflict', 'The StoryForge GitHub connection or backup settings changed. Review the current settings.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d266be3935d397891b9322a1', 'The StoryForge GitHub connection or backup settings changed. Review the current settings.'))
 
 function assertDeviceCloudBackup(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
@@ -59,7 +60,7 @@ export async function readMcpDeviceCloudBackupSettings(auth: McpAuthorization) {
 
 async function readAccountBackupPage(auth: McpAuthorization, connection: Connection, page: number) {
   const result = await listStoryforgeGistPage(connection.pat, page, { owner: connection.username, signal: auth.signal })
-    .catch(() => { throw new McpActionError('not_available', 'StoryForge could not read the connected GitHub account’s backup list.') })
+    .catch(() => { throw new McpActionError('not_available', new ProjectCopyText('/source_261082a56212799567d17e84', 'StoryForge could not read the connected GitHub account’s backup list.')) })
   assertGistConnection(auth, connection)
   return result
 }
@@ -94,7 +95,7 @@ async function resolveAccountBackup(auth: McpAuthorization, backupRef: string) {
 export async function listMcpAccountCloudBackupRevisions(auth: McpAuthorization, backupRef: string) {
   const source = await resolveAccountBackup(auth, backupRef)
   const revisions = await listGistRevisions(source.gistId, source.pat, { owner: source.username, signal: auth.signal })
-    .catch(() => { throw new McpActionError('not_available', 'StoryForge could not verify the selected GitHub backup history.') })
+    .catch(() => { throw new McpActionError('not_available', new ProjectCopyText('/source_5012042c77786b677aa5ce01', 'StoryForge could not verify the selected GitHub backup history.')) })
   assertGistConnection(auth, source)
   return { backupRef, revisions: revisions.filter(entry => gistRevisionPattern.test(entry.version)) }
 }
@@ -135,10 +136,10 @@ export async function controlMcpDeviceCloudBackup(auth: McpAuthorization, prepar
   assertCurrent()
   const store = useGistStore.getState()
   if (change.kind === 'connect') {
-    if (!draft?.token.trim()) throw new McpActionError('invalid_input', 'Enter the GitHub token in StoryForge.')
+    if (!draft?.token.trim()) throw new McpActionError('invalid_input', new ProjectCopyText('/source_d3659c69cce276d7cd6a5548', 'Enter the GitHub token in StoryForge.'))
     if (!await store.connect(draft.token, draft.rememberOnDevice, { signal: auth.signal, assertCurrent })) {
       assertCurrent()
-      throw new McpActionError('not_available', 'GitHub did not verify the connection entered in StoryForge.')
+      throw new McpActionError('not_available', new ProjectCopyText('/source_d836ceefd8d12bc082af1c7e', 'GitHub did not verify the connection entered in StoryForge.'))
     }
   } else if (change.kind === 'disconnect') store.disconnect()
   else store.setAutoBackup(change.enabled)

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { projectAdventureTranscript, resolveAdventurePlayerIdentity } from '../adventure/player-experience'
 import { adventurePlayableManifestV1, assertAdventurePlayerSessionV1, saveAutomaticAdventureCheckpointV1,
@@ -32,7 +33,7 @@ export interface AdventurePlayerConsent {
   modelDecision?: 'adopt' | 'discard'
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current native adventure save and choose an available action at that revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_54242e623021c22704e1d01e', 'Read the current native adventure save and choose an available action at that revision.'))
 
 async function projectAdventurePlayer(session: ProductRuntimeSession, manifest: AdventureProductRuntimePackageV1, state: ProductRuntimeState) {
   const { adventure, narrative } = state
@@ -174,7 +175,7 @@ export async function applyMcpAdventureAction(owner: Owner, auth: McpAuthorizati
     await allocateAdventureSkillPoint({ ...common, abilityKey: action.abilityKey }, authority)
   }
   const actual = await recoverMcpAdventureAction(await readAuthorizedWorkspace(auth), sessionId, operationId)
-  if (!actual) throw Error('The native text adventure action receipt could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_5fbd8bbac06b2ba521cb0429', 'The native text adventure action receipt could not be verified.')
   return actual
 }
 

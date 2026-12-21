@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -36,7 +37,7 @@ export type McpOnlineRoomOperation =
   | { kind: 'command'; requestId: string; command: Command['kind']; memberId: string; target: Target }
   | { kind: 'management'; requestId: string; action: Manage['action']; cursor: number; memberId: string; target: Target }
 
-const changed = () => new McpActionError('conflict', 'The native room, seat or cursor changed. Review its current state in StoryForge.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_fdb05c91a09a6e381d878793', 'The native room, seat or cursor changed. Review its current state in StoryForge.'))
 const unsafeRoomName = (roomId: string) => !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(roomId)
 const roomSeats = new WeakMap<MountedOnlineRoom, { signature: string; key: string }>()
 
@@ -89,7 +90,7 @@ function assertRoom(auth: McpAuthorization, target: Target, allowChangedRole = f
   if (current.roomId !== grant.roomId || (current.member?.memberId ?? null) !== grant.memberId || !seat || seat.key !== grant.seatKey
     || seat.signature !== seatSignature(port, current)) throw mcpUnavailable()
   if (!allowChangedRole && ((current.member?.role ?? null) !== grant.memberRole || (current.member?.actorKey ?? null) !== grant.actorKey)) {
-    throw new McpActionError('not_available', 'This seat changed roles. Authorize the current role in StoryForge.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_c4553a55e39dbaf5e663d0e7', 'This seat changed roles. Authorize the current role in StoryForge.'))
   }
   return { grant, port, current }
 }
@@ -183,16 +184,16 @@ export async function connectMcpOnlineRoom(auth: McpAuthorization, args: Connect
       if (!(error instanceof OnlineRoomTransportErrorV1)) throw error
       const status = error.status
       if (status === 401 || status === 403 || status === 404) throw mcpUnavailable()
-      if (status === 409) throw new McpActionError('conflict', 'The native service refused this room or seat request.')
+      if (status === 409) throw new McpActionError('conflict', new ProjectCopyText('/source_cf8a00f63ac51c417a943c7b', 'The native service refused this room or seat request.'))
       if (status != null && status >= 400 && status < 500 && status !== 408) {
-        throw new McpActionError('invalid_input', 'The native room gateway refused the reviewed connection.')
+        throw new McpActionError('invalid_input', new ProjectCopyText('/source_bea6d1aa018ebd24b4705814', 'The native room gateway refused the reviewed connection.'))
       }
       return { state: 'needs_verification', result: { ...target, mode: args.mode },
         message: 'Restore your account seat in StoryForge, authorize it again, and check this original operation.' }
     }
   }
   const opened = port.read()
-  if (!opened.member || opened.roomId !== grant.roomId) throw new Error('Verify the original room connection before retrying.')
+  if (!opened.member || opened.roomId !== grant.roomId) throw new ProjectCopyError('/source_8aec0d2424b41fd2a567583a', 'Verify the original room connection before retrying.')
   grant.memberId = opened.member.memberId
   grant.memberRole = opened.member.role
   grant.actorKey = opened.member.actorKey
@@ -210,7 +211,7 @@ export async function prepareMcpOnlineCommand(auth: McpAuthorization, args: Comm
   if (member.role !== 'gm' && actorKey !== member.actorKey) throw mcpUnavailable()
   try { assertOnlineRoomCommandRoleV1(member, { kind: args.kind, actorKey }) }
   catch { throw mcpUnavailable() }
-  if (JSON.stringify(args.payload).length > 64_000) throw new McpActionError('invalid_input', 'The native tabletop command exceeds 64 KB.')
+  if (JSON.stringify(args.payload).length > 64_000) throw new McpActionError('invalid_input', new ProjectCopyText('/source_6c31cf1644864c1a1cf0dff9', 'The native tabletop command exceeds 64 KB.'))
   return { room: describeRoom(port, current), kind: args.kind, actorKey, payload: args.payload, cursor: snapshot.cursor }
 }
 
@@ -234,7 +235,7 @@ export async function sendMcpOnlineCommand(auth: McpAuthorization, args: Command
     expectedSequence: args.expectedCursor, assertMaySend: () => { assertRoom(auth, args) } }).catch(error => {
     if (!(error instanceof OnlineRoomCommandRejectedErrorV1)) throw error
     if (error.code === 'stale_cursor') throw changed()
-    throw new McpActionError(error.code === 'forbidden' ? 'not_available' : 'invalid_input', 'The native online room refused this command.')
+    throw new McpActionError(error.code === 'forbidden' ? 'not_available' : 'invalid_input', new ProjectCopyText('/source_ad12730cb42ba6ea96f3ff8a', 'The native online room refused this command.'))
   })
   assertRoom(auth, args)
   const receipt = port.readReceipt(requestId)
@@ -299,13 +300,13 @@ export async function prepareMcpOnlineManagement(auth: McpAuthorization, input: 
   let targetMember: Pick<OnlineRoomMemberV1, 'memberId' | 'displayName' | 'actorKey'> | null = null
   if (action.kind === 'invite') {
     if (action.role === 'player' ? !action.actorKey || !(await readRoster()).playerCharacterKeys?.includes(action.actorKey) : action.actorKey !== undefined) {
-      throw new McpActionError('invalid_input', 'Choose a player character from the mounted release or issue a spectator invitation.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_df027da046b62fa6aebca994', 'Choose a player character from the mounted release or issue a spectator invitation.'))
     }
   } else if (action.kind === 'propose-transfer') {
     const { members } = await readRoster()
     const target = members.find(row => row.memberId === action.targetMemberId)
     if (target?.role !== 'player' || !target.connected || !target.actorKey) {
-      throw new McpActionError('invalid_input', 'The new GM must be a connected player with an assigned character.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_1999fb984647958940f5bbab', 'The new GM must be a connected player with an assigned character.'))
     }
     targetMember = { memberId: target.memberId, displayName: target.displayName, actorKey: target.actorKey }
   } else {
@@ -338,7 +339,7 @@ export async function manageMcpOnlineRoom(auth: McpAuthorization, input: Manage,
     if (status === 401 || status === 403) throw mcpUnavailable()
     if (status === 409) throw changed()
     if (status != null && status >= 400 && status < 500 && status !== 408) {
-      throw new McpActionError('invalid_input', 'The native room gateway refused the reviewed operation.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_7d052fc88dccb048e2d70d7c', 'The native room gateway refused the reviewed operation.'))
     }
     return { state: 'needs_verification', result: { roomId, requestId, action: action.kind }, message: action.kind === 'invite'
       ? 'Check this original operation to recover the native invitation receipt.'

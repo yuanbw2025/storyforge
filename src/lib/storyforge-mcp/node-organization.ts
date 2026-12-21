@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import {
   adoptChapterOrganizationSelection,
   parseChapterOrganizationOutput,
@@ -24,7 +25,7 @@ type Owner = WorkspaceOwnershipResolution
 type Domain = Extract<AuthoringCandidateDomain, { kind: 'chapter-organization' }>
 type NodeRef = { flowId: number; runId: number; nodeId: string; candidateHash: string }
 
-const changed = () => new McpActionError('conflict', 'The original native chapter organization or its source changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_7217313e753e6f4acc8c159e', 'The original native chapter organization or its source changed.'))
 
 const editableDomains = ['stateDiffs', 'facts', 'inventoryEvents', 'storyEvents', 'relations', 'foreshadowUpdates'] as const
 
@@ -77,7 +78,7 @@ export async function prepareMcpNodeOrganizationDecision(owner: Owner, ref: Node
           storyline: edit.storyline }) })
       if (!validated || editableDomains.some(key => !Array.isArray(edit[key]) || edit[key].length !== validated[key].length)
         || (['progress', 'crossings', 'newArcs'] as const).some(key => (edit.storyline?.[key]?.length ?? 0) !== (validated.storyline?.[key]?.length ?? 0))) {
-        throw new Error('The saved draft contains an invalid target or manuscript quotation.')
+        throw new ProjectCopyError('/source_544743229885467807610d69', 'The saved draft contains an invalid target or manuscript quotation.')
       }
       candidate = validated
     }
@@ -86,7 +87,7 @@ export async function prepareMcpNodeOrganizationDecision(owner: Owner, ref: Node
     throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the saved organization draft.')
   }
   if (!Object.values(selectAllChapterOrganizationCandidates(candidate)).some(indexes => indexes.length)) {
-    throw new McpActionError('invalid_input', 'Select a native organization candidate with changes to review.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_413ac0e33a10939e3a658e29', 'Select a native organization candidate with changes to review.'))
   }
   return { candidate, existingId: undefined, previous: undefined,
     contentRevision: (await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })).vectorHash }
@@ -136,7 +137,7 @@ export async function executeMcpNodeOrganizationDecision(owner: Owner, ref: Node
   }
   const { nodeDecision, chapterId, domainStatus } = run.candidate
   if (!confirmation?.id || !nodeDecision || nodeDecision.inFlight || Object.values(domainStatus).some(status => status === 'failed' || status === 'pending')) {
-    throw new Error('The original organization decision needs verification.')
+    throw new ProjectCopyError('/source_fae4cdfb450988975eda190f', 'The original organization decision needs verification.')
   }
   const postStateHash = await hashChapterOrganizationPostStateForContractV2({ scope, chapterId, contract: buildChapterOrganizationRunContractV1({
     projectId: scope.projectId, worldGroupId, chapterId, runtimeBindingHash: ref.candidateHash,

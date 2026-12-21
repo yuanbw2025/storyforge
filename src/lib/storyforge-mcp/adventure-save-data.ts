@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { projectAdventurePlayerMapV1 } from '../adventure/player-runtime'
@@ -25,7 +26,7 @@ type Branch = McpToolArguments['storyforge_adventure_player_fork']
 type Delete = McpToolArguments['storyforge_adventure_player_save_delete']
 type Media = McpToolArguments['storyforge_adventure_player_media_read']
 
-const changed = () => new McpActionError('conflict', 'The native adventure save, checkpoint, or visible media revision changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_ffdeaf84c273488619bbc777', 'The native adventure save, checkpoint, or visible media revision changed.'))
 
 function review({ summary }: Native, extra: Partial<AdventurePlayerConsent>): AdventurePlayerConsent {
   return { title: summary.title, location: summary.location.title, baseSequence: summary.baseSequence, ...extra }
@@ -118,7 +119,7 @@ export async function saveMcpAdventureCheckpoint(owner: Owner, auth: McpAuthoriz
     },
   })
   const result = await recoverMcpAdventureCheckpoint(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.checkpointId !== checkpoint.id) throw Error('The native adventure checkpoint could not be verified.')
+  if (!result || result.checkpointId !== checkpoint.id) throw new ProjectCopyError('/source_36ab8696cf4b5f6fa3f277cd', 'The native adventure checkpoint could not be verified.')
   return result
 }
 
@@ -127,7 +128,7 @@ export async function repairMcpAdventureCheckpoint(owner: Owner, auth: McpAuthor
   const repaired = await recoverProductRuntimeCheckpointFromEventsV1(input.checkpointId, { damagedSource: checkpoint, commandId: operationId,
     assertCurrent: async current => { assertSameAdventureSave(current, native.session); await assertWorkspaceCommitAuthority(auth) } })
   const result = await recoverMcpAdventureCheckpoint(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.checkpointId !== repaired.checkpoint.id) throw Error('The recovered adventure checkpoint could not be verified.')
+  if (!result || result.checkpointId !== repaired.checkpoint.id) throw new ProjectCopyError('/source_1ae9f65b592175c3f2540132', 'The recovered adventure checkpoint could not be verified.')
   return result
 }
 
@@ -169,7 +170,7 @@ export async function forkMcpAdventureSave(owner: Owner, auth: McpAuthorization,
     } else if (await readLatestSessionEventSequenceV1(input.sessionId) !== through) throw changed()
   })
   const result = await recoverMcpAdventureFork(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.sessionId !== child.id || result.parentThroughSequence !== through) throw Error('The native adventure branch could not be verified.')
+  if (!result || result.sessionId !== child.id || result.parentThroughSequence !== through) throw new ProjectCopyError('/source_1f7991e98f4306c79f85e863', 'The native adventure branch could not be verified.')
   return result
 }
 
@@ -208,7 +209,7 @@ export async function removeMcpAdventureSave(owner: Owner, auth: McpAuthorizatio
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   } catch {
     await readAuthorizedWorkspace(auth)
-    throw new McpActionError('conflict', 'StoryForge could not create a verified workspace backup. The original adventure save is intact.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_8766536eda84cadc5d036d00', 'StoryForge could not create a verified workspace backup. The original adventure save is intact.'))
   }
   await deleteProductRuntimeSession(input.sessionId, {
     verify: async (current, children, tx) => {
@@ -224,6 +225,6 @@ export async function removeMcpAdventureSave(owner: Owner, auth: McpAuthorizatio
     },
   })
   const result = await recoverMcpAdventureSaveRemoval(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native adventure save removal receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_2629e49ff85dd4c3ebf07318', 'The native adventure save removal receipt could not be verified.')
   return result
 }

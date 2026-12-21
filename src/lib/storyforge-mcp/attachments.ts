@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { hashNarrativeBlobV1 } from '../narrative-domain/sha256'
 import { McpActionError, mcpUnavailable } from './authorization'
 
@@ -36,7 +37,7 @@ export class McpAttachments {
       if (entry.info.expiresAt <= Date.now()) this.files.delete(id)
     }
     if (this.files.size + this.preparing.size >= 8) {
-      throw new McpActionError('conflict', 'Eight attachment slots are in use. Wait for pending attachments or release an open attachment before trying again.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_6dd1e725a36c040741f46e15', 'Eight attachment slots are in use. Wait for pending attachments or release an open attachment before trying again.'))
     }
     const reservation = Symbol()
     this.preparing.add(reservation)
@@ -45,7 +46,7 @@ export class McpAttachments {
       const blob = typeof source === 'function' ? await source() : source
       const sha256 = await hashMcpFile(blob, signal)
       if (expectedSha256 !== undefined && sha256 !== expectedSha256) {
-        throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_640b344ebe8d1c6029c2a50c', 'The original file changed. Request a new author confirmation.'))
       }
       if (assertCurrent) await assertCurrent()
       if (signal.aborted || !this.preparing.has(reservation)) throw mcpUnavailable()

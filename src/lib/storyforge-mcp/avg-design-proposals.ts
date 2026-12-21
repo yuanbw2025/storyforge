@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { parseAvgProfessionalArtifactV1 } from '../avg/artifact-contract'
 import { parseAvgSoundPlanV1 } from '../avg/sound-plan-contract'
@@ -19,7 +20,7 @@ type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_avg_authoring_design_proposal_read']
 type Stage = McpToolArguments['storyforge_avg_authoring_design_proposal_stage']
 type Refuse = McpToolArguments['storyforge_avg_authoring_design_proposal_refuse']
-const changed = () => new McpActionError('conflict', 'Read the current AVG design proposal and Build revision before review.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_5b3655f6f27703007c871748', 'Read the current AVG design proposal and Build revision before review.'))
 const same = (left: unknown, right: unknown) => canonicalProductProductionJsonV2(left) === canonicalProductProductionJsonV2(right)
 
 export async function previewMcpAvgDesignProposal(owner: Owner, input: Read | Stage | Refuse) {
@@ -60,7 +61,7 @@ export async function previewMcpAvgDesignStage(owner: Owner, input: Stage) {
     payload = target === AVG_SOUND_PLAN_KEY_V1 ? parseAvgSoundPlanV1(input.payload ?? original.payload) : parseAvgProfessionalArtifactV1(input.payload ?? original.payload)
     if (target !== AVG_SOUND_PLAN_KEY_V1 && payload.schema !== (target === 'avg.media.visual-bible' ? 'storyforge.avg.visual-bible' : 'storyforge.avg.media-brief')) throw changed()
   } catch {
-    throw new McpActionError('invalid_input', 'The submitted design did not match the original AVG proposal’s native authoring contract.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_f17b50ed90e3aa7bf6141d32', 'The submitted design did not match the original AVG proposal’s native authoring contract.'))
   }
   const json = JSON.stringify({ originalProposal: { artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash }, payload }, null, 2)
   const artifact = { artifactKey: target, buildId: input.buildId, hash: await hashProductProductionValueV2(payload), declaration: input.declaration, json }
@@ -139,6 +140,6 @@ export async function refuseMcpAvgDesignProposal(owner: Owner, auth: McpAuthoriz
     proposal: { artifactKey: row.artifactKey, version: row.version, contentHash: row.contentHash } },
   { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await recoverMcpAvgDesignRefusal(await readAuthorizedWorkspace(auth), input.productionId, input.buildId, operationId)
-  if (actual?.state !== 'committed') throw new Error('The original AVG refusal and retention receipt could not be verified.')
+  if (actual?.state !== 'committed') throw new ProjectCopyError('/source_1d1fe89af3f595fc5bb9a684', 'The original AVG refusal and retention receipt could not be verified.')
   return actual
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { useBackupStore } from '../../stores/backup'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { db } from '../db/schema'
@@ -12,7 +13,7 @@ import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError,
 type Owner = WorkspaceOwnershipResolution
 export type PreparedMcpWorkCover = Awaited<ReturnType<typeof prepareMcpWorkCover>>
 
-const changed = () => new McpActionError('conflict', 'The native Work or its saved cover changed. Review the current cover.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_505175e8bdae8d1fe1743662', 'The native Work or its saved cover changed. Review the current cover.'))
 
 export function checkMcpWorkCover(owner: Owner, expectedUpdatedAt?: number) {
   if (owner.project.workspacePurpose !== 'independent-work') throw mcpUnavailable()
@@ -21,7 +22,7 @@ export function checkMcpWorkCover(owner: Owner, expectedUpdatedAt?: number) {
   let blob
   if (coverImage) {
     try { blob = readManualWorkCoverBytes(coverImage) }
-    catch { throw new McpActionError('conflict', 'The saved cover could not be read as a native image.') }
+    catch { throw new McpActionError('conflict', new ProjectCopyText('/source_fe45778d235967d0dfa1f9fd', 'The saved cover could not be read as a native image.')) }
   }
   return { title, updatedAt, blob }
 }
@@ -43,7 +44,7 @@ export async function readMcpWorkCover(owner: Owner, auth: McpAuthorization, inp
 export async function prepareMcpWorkCover(owner: Owner, auth: McpAuthorization, expectedUpdatedAt: number, file: File) {
   checkMcpWorkCover(owner, expectedUpdatedAt)
   const { image, width, height } = await prepareManualWorkCover(file).catch(() => {
-    throw new McpActionError('invalid_input', 'Choose a decodable PNG, JPEG or WebP within the native Work cover limits.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_be7845e587093335a851d100', 'Choose a decodable PNG, JPEG or WebP within the native Work cover limits.'))
   })
   return { kind: 'work-cover' as const, fileName: file.name, byteSize: file.size, digest: await hashMcpFile(file, auth.signal), image,
     preview: { width, height, mimeType: file.type } }
@@ -74,7 +75,7 @@ export async function saveMcpWorkCover(owner: Owner, auth: McpAuthorization, exp
   const actual = await describeMcpWorkCover(actualOwner, auth)
   const receipt = await recoverMcpWorkCoverChange(actualOwner, operationId)
   if (!receipt || actual.updatedAt !== updatedAt || (actual.cover?.hash ?? null) !== receipt.coverHash) {
-    throw new Error('The native cover change could not be read back.')
+    throw new ProjectCopyError('/source_c994b732995239a4790a162f', 'The native cover change could not be read back.')
   }
   return { ...actual, ...receipt }
 }

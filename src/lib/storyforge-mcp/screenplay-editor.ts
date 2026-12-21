@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { inspectAdaptationFreshness } from '../adaptation/source-manifest'
@@ -30,7 +31,7 @@ function describeScene(scene: ScreenplayScene) {
 function requireScene(scenes: ScreenplayScene[], ref: SceneRef) {
   const scene = scenes.find(row => row.id === ref.sceneId)
   if (!scene) throw mcpUnavailable()
-  if (scene.revision !== ref.revision) throw new McpActionError('conflict', 'Read the current scene revision before asking the author again.')
+  if (scene.revision !== ref.revision) throw new McpActionError('conflict', new ProjectCopyText('/source_7eba0cb275b91cffbe7a64ec', 'Read the current scene revision before asking the author again.'))
   return scene
 }
 
@@ -39,7 +40,7 @@ async function assertNoPendingDraft(scope: WorkspaceScope, scene: ScreenplayScen
   if (draft == null) return
   let saved = false
   try { saved = canonicalStringify(JSON.parse(draft)) === canonicalStringify(portableScreenplaySceneDraftV1(scene)) } catch { /* Preserve malformed drafts. */ }
-  if (!saved) throw new McpActionError('conflict', 'Save the author’s open screenplay draft in StoryForge before changing this scene.')
+  if (!saved) throw new McpActionError('conflict', new ProjectCopyText('/source_cf90742064f152177583ca4a', 'Save the author’s open screenplay draft in StoryForge before changing this scene.'))
 }
 
 function validateBlocks(blocks: ScreenplayScene['blocks']) {
@@ -60,7 +61,7 @@ async function inspectSceneEdit(owner: Owner, args: SceneEdit) {
   const root = await readMcpAdaptationRoot(owner)
   if (root.medium !== 'screenplay') throw mcpUnavailable()
   if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash || root.status === 'complete') {
-    throw new McpActionError('conflict', 'Read the latest screenplay planning state and reopen any completed draft before editing scenes.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_494346ab6890a35c390979b0', 'Read the latest screenplay planning state and reopen any completed draft before editing scenes.'))
   }
   const { change } = args
   const scope = owner.scope
@@ -70,10 +71,10 @@ async function inspectSceneEdit(owner: Owner, args: SceneEdit) {
   const [first, next] = selected
   if ((change.kind === 'create-from-card' || change.kind === 'duplicate' || change.kind === 'split')
     && ((await inspectAdaptationFreshness(root.id)).status !== 'unchanged' || (root.status !== 'producing' && root.status !== 'review'))) {
-    throw new McpActionError('conflict', 'Confirm the current source and start screenplay production before creating a scene.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_26e49d881cfa725f3acbaa97', 'Confirm the current source and start screenplay production before creating a scene.'))
   }
   if (change.kind !== 'duplicate' && change.kind !== 'reorder' && selected.some(scene => scene.status === 'locked')) {
-    throw new McpActionError('conflict', 'Unlock the selected scene in StoryForge before changing its content.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_7169418c979d204935a01a55', 'Unlock the selected scene in StoryForge before changing its content.'))
   }
   await Promise.all(selected.map(scene => assertNoPendingDraft(scope, scene)))
   const dependencies = await readSceneDependencies(owner, root.id, root.activeSourceManifestVersion)
@@ -83,23 +84,23 @@ async function inspectSceneEdit(owner: Owner, args: SceneEdit) {
   let proposed: unknown = change
   if (change.kind === 'create-from-card') {
     if (dependencies.cards.find(card => !scenes.some(scene => scene.stableKey === card.stableKey))?.stableKey !== change.cardKey) {
-      throw new McpActionError('conflict', 'Select the next unwritten scene card shown in the native screenplay status.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b61dacd36008038a598f8d69', 'Select the next unwritten scene card shown in the native screenplay status.'))
     }
     proposed = await readNextScreenplaySceneCardV1(scope)
   } else if (change.kind === 'save' && change.patch.blocks) {
     validateBlocks(change.patch.blocks)
   } else if (change.kind === 'split') {
-    if (change.blockIndex >= first.blocks.length) throw new McpActionError('invalid_input', 'Split between two existing screenplay blocks.')
+    if (change.blockIndex >= first.blocks.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_7ee8ec3e8c321392997d65a5', 'Split between two existing screenplay blocks.'))
     validateBlocks(first.blocks.slice(0, change.blockIndex))
     validateBlocks(first.blocks.slice(change.blockIndex))
   } else if (change.kind === 'merge') {
     if (scenes[scenes.indexOf(first) + 1]?.id !== next.id || first.episodeNumber !== next.episodeNumber
       || first.planSectionKey !== next.planSectionKey || (affectedCards.length === 2 && affectedCards[0].beatKey !== affectedCards[1].beatKey)) {
-      throw new McpActionError('conflict', 'Only adjacent scenes in the same episode, plan section and beat can be merged.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_d8928e56680ab6307c941dd3', 'Only adjacent scenes in the same episode, plan section and beat can be merged.'))
     }
   } else if (change.kind === 'reorder') {
     if (selected.length !== scenes.length || new Set(selected).size !== scenes.length || scenes.every((scene, index) => scene === selected[index])) {
-      throw new McpActionError('conflict', 'Supply the complete native scene order with each scene once and a different order.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_0d4b2e5166cecb7a1bb1ff98', 'Supply the complete native scene order with each scene once and a different order.'))
     }
   }
   const order = scenes.map(describeScene)
@@ -153,7 +154,7 @@ export async function recoverMcpScreenplaySceneEdit(owner: Owner, operationId: s
 
 export async function editMcpScreenplayScene(owner: Owner, auth: McpAuthorization, args: SceneEdit, reviewHash: string, operationId: string) {
   await flushPendingEditsV1()
-  const stale = () => new McpActionError('conflict', 'The native screenplay changed after review. Seek approval for the current draft.')
+  const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_c07085a7f6b75cc604694fd4', 'The native screenplay changed after review. Seek approval for the current draft.'))
   if ((await inspectSceneEdit(owner, args)).reviewHash !== reviewHash) throw stale()
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '剧本场次修改前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
@@ -172,7 +173,7 @@ export async function editMcpScreenplayScene(owner: Owner, auth: McpAuthorizatio
     const removed = args.change.kind === 'delete' ? args.change.sceneId : args.change.kind === 'merge' ? args.change.next.sceneId : undefined
     if (!native.every(row => newScenes.some(saved => saved.id === row.id && canonicalStringify(row) === canonicalStringify(saved)))
       || sceneChanges.removed.length !== (removed == null ? 0 : 1) || (removed != null && sceneChanges.removed[0] !== removed)) {
-      throw Error('The native screenplay edit could not be read back.')
+      throw new ProjectCopyError('/source_1354f5698142608d5edd78e8', 'The native screenplay edit could not be read back.')
     }
     const changedRecords = sceneChanges.written.length + sceneChanges.removed.length + cardChanges.written.length + cardChanges.removed.length
       + issueChanges.written.length + issueChanges.removed.length
@@ -183,6 +184,6 @@ export async function editMcpScreenplayScene(owner: Owner, auth: McpAuthorizatio
     }, transaction)
   })
   const result = await recoverMcpScreenplaySceneEdit(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The screenplay edit receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_28f47f3c6f2d8908517670a1', 'The screenplay edit receipt could not be verified.')
   return result
 }

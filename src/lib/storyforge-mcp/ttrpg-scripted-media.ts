@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -18,7 +19,7 @@ type Read = McpToolArguments['storyforge_ttrpg_scripted_media_read']
 type Change = McpToolArguments['storyforge_ttrpg_scripted_media_change']
 type TableSeat = Awaited<ReturnType<typeof readMcpScriptedTableSeat>>
 type Slot = NonNullable<TtrpgViewerProjectionV1['media']>['slots'][number]
-const changed = () => new McpActionError('conflict', 'The exact scripted tabletop media slot or request changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_955bf790dfc65d90fd3077c6', 'The exact scripted tabletop media slot or request changed.'))
 export type ScriptedMediaWitness = Pick<Change, 'sessionId' | 'seat' | 'runtimeSourceHash' | 'baseSequence'> & {
   kind: Change['change']['kind']; slotKey: string; requestKey: string; requestId?: number
 }
@@ -121,7 +122,7 @@ export async function prepareMcpScriptedMediaChange(owner: Owner, input: Change)
   const maximumCostUsd = change.kind === 'generate' ? change.maximumCostUsd
     : Math.min(request?.costReservationUsd ?? 0, manifest.runtimePolicy.maximumSessionCostUsd)
   const provider = change.kind === 'cancel' ? undefined : await inspectConfiguredTtrpgRuntimeImageV1({ sessionId, maximumRequestCostUsd: maximumCostUsd })
-    .catch(() => { throw new McpActionError('not_available', 'The native tabletop has no configured image service for this request.') })
+    .catch(() => { throw new McpActionError('not_available', new ProjectCopyText('/source_3d5ba6f4392fc6ed4eeb20bb', 'The native tabletop has no configured image service for this request.')) })
   if (provider && request && provider.adapterId !== request.adapterId) throw changed()
   const exact = { slotKey: slot.slotKey, request: request && summarizeRequest(request), provider, change }
   const text = [slot.slotKey, provider?.adapterId, provider && `${maximumCostUsd} USD`, change.kind === 'generate' && change.promptAddition]

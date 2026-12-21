@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -22,7 +23,7 @@ type SavedCategory = CodexCategory & { id: number }
 type CategoryPatch = Partial<Pick<CodexCategory, 'name' | 'icon' | 'parentId' | 'fieldSchema' | 'hidden' | 'order'>>
 type ImpactItem = { id: number; name?: string; worldGroupId?: number | null }
 
-const stale = () => new McpActionError('conflict', 'The native category, hierarchy or references changed. Review the current data first.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_b72c9b49c31120241b2dd35a', 'The native category, hierarchy or references changed. Review the current data first.'))
 const invalid = (message: string) => new McpActionError('invalid_input', message)
 const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 
@@ -175,6 +176,6 @@ export async function writeMcpCodexCategory(owner: Owner, auth: McpAuthorization
     await store.updateCategory(target, approved.patch, options)
   } else await store.deleteCategory(change.categoryId, options)
   const result = await recoverMcpCodexCategoryChange(owner, operationId)
-  if (result?.snapshotId !== snapshotId) throw new Error('The native category change has no verified receipt.')
+  if (result?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_4fc305b0d3d2dac3f041af38', 'The native category change has no verified receipt.')
   return result
 }

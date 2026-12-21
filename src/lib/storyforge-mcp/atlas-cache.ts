@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import {
   AtlasViewCacheChanged, atlasViewOwnerKey, clearDamagedAtlasView, inspectAtlasViewCache, readAtlasCacheRepairReceipt,
@@ -11,7 +12,7 @@ import { ensureMapRevision, readMcpMapNode } from './world-map'
 type Owner = WorkspaceOwnershipResolution
 type AtlasView = McpToolArguments['storyforge_world_map_paint_cache_status']
 type CacheClear = McpToolArguments['storyforge_world_map_paint_cache_clear']
-const cacheChanged = () => new McpActionError('conflict', 'The damaged cache changed or could not be verified. Read the current atlas cache status.')
+const cacheChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_a84fb7e789d18930ad8e0b44', 'The damaged cache changed or could not be verified. Read the current atlas cache status.'))
 
 async function readAtlasCache(owner: Owner, target: AtlasView) {
   const view = await readMcpAtlas(owner, target)
@@ -51,6 +52,6 @@ export async function applyMcpAtlasCacheClear(owner: Owner, auth: McpAuthorizati
     throw error
   }
   const result = await recoverMcpAtlasCacheClear(await readAuthorizedWorkspace(auth), target, operationId)
-  if (!result || result.clearedCacheRevision !== cache.revision) throw Error('The native atlas cache clearing receipt could not be verified.')
+  if (!result || result.clearedCacheRevision !== cache.revision) throw new ProjectCopyError('/source_a9ae65aebdfdcba706a7cce2', 'The native atlas cache clearing receipt could not be verified.')
   return result
 }

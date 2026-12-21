@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { usePromptStore } from '../../stores/prompt'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
@@ -11,7 +12,7 @@ import { McpActionError, mcpUnavailable } from './authorization'
 type Catalog = McpToolArguments['storyforge_node_prompt_catalog']
 type Change = Extract<McpToolArguments['storyforge_node_flow_edit']['edit'], { kind: 'configure-prompt' }>['change']
 type Binding = Extract<Change, { kind: 'bind' }>
-const changed = () => new McpActionError('conflict', 'The selectable source template changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0b98fc0304e10f7c42cb9a21', 'The selectable source template changed. Read its current revision.'))
 
 export function requireMcpNodePromptControl(graph: AuthoringNodeGraph, nodeId: string) {
   const node = graph.nodes.find(item => item.id === nodeId)
@@ -66,11 +67,11 @@ function validateEdit(snapshot: PromptTemplate, edit: AuthoringPromptControlEdit
       : parameter?.type === 'boolean' ? typeof value === 'boolean'
         : parameter?.type === 'text' ? typeof value === 'string'
           : parameter != null && typeof value === 'number' && (parameter.min == null || value >= parameter.min) && (parameter.max == null || value <= parameter.max)
-    if (!valid) throw new McpActionError('invalid_input', 'Provide a valid value for a declared prompt parameter.')
+    if (!valid) throw new McpActionError('invalid_input', new ProjectCopyText('/source_8701bbe44f0d241c1521f488', 'Provide a valid value for a declared prompt parameter.'))
   }
   const variables = snapshot.variableBindings?.filter(item => item.manual || item.required)
   if (Object.keys(edit.variables ?? {}).some(key => !variables?.some(item => item.variable === key))) {
-    throw new McpActionError('invalid_input', 'Select a prompt variable that accepts author input.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_f3d028d23760728c2c3ae315', 'Select a prompt variable that accepts author input.'))
   }
 }
 

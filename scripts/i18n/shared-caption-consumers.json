@@ -58,17 +58,17 @@
     },
     {
       "path": "src/lib/storyforge-mcp/codex-categories.ts",
-      "sha256": "1b99baefa6102f4448fe7a2b8aa6d954aa140910997346896bec6c7fccfe314e",
+      "sha256": "47e3826222289270b349e20cd8814853b7ea5c9c745788f289674f72a7b7779e",
       "role": "MCP verifies the original built-in category identity and schema before allowing a change."
     },
     {
       "path": "src/lib/storyforge-mcp/codex.ts",
-      "sha256": "00d23b2686c2fe6b75e27a7239cb1e96be75ab1ce797a50109b1843676065cec",
+      "sha256": "e6a20a09dbc0a8106c6d6fd95bb1d6d2b522a3ad73dfdd266e2f69c5e304a9e0",
       "role": "MCP compares canonical categories when resolving a permitted record in its original workspace."
     },
     {
       "path": "src/lib/storyforge-mcp/work-info.ts",
-      "sha256": "d003f830edea7ef1e9ed5eb002751a0038d6ea7e402b94c12139d8da6a66b09c",
+      "sha256": "963c313ebdde1ef8350ec3cadfda0668d4799800c5445f5f493e1b9a6c0ce2bf",
       "role": "MCP reads canonical genre options to verify the existing work record and action fields."
     }
   ]

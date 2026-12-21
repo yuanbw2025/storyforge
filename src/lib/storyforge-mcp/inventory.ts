@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useItemLedgerStore, type ItemLedgerWriteAuthority } from '../../stores/item-ledger'
@@ -21,7 +22,7 @@ type InventoryReadout = { characterId: number | null; heldByName: string; itemNa
 export type InventoryReview = { action: 'read' | Write['change']['action']; before?: object; after?: object;
   totalsBefore?: InventoryReadout[]; totalsAfter?: InventoryReadout[] }
 
-const changed = () => new McpActionError('conflict', 'The native item movement, holder, or resulting inventory changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_10274f8a2223a9137f3e8d22', 'The native item movement, holder, or resulting inventory changed. Read its current revision.'))
 
 async function getHolder(owner: Owner, characterId: number) {
   const character = await db.characters.get(characterId)
@@ -35,7 +36,7 @@ async function holderPatch(owner: Owner, holder: { characterId: number } | { nam
     return { characterId: character.id, heldByName: character.name }
   }
   const matches = (await readOwnedRows<Character>(owner.scope, 'characters', { owner: 'world' })).filter(row => row.name.trim() === holder.name)
-  if (matches.length > 1) throw new McpActionError('invalid_input', 'Select the intended character by its native ID.')
+  if (matches.length > 1) throw new McpActionError('invalid_input', new ProjectCopyText('/source_4acd2ab892765bcbe242e59f', 'Select the intended character by its native ID.'))
   return { heldByName: matches[0]?.name ?? holder.name, characterId: matches[0]?.id ?? null }
 }
 
@@ -147,7 +148,7 @@ export async function writeMcpInventory(owner: Owner, auth: McpAuthorization, in
       const actualTotals = affectedTotals(await readAll(owner), plan.targets)
       if (change.action === 'remove' ? saved !== undefined : !saved || !await assertRecordInScope(owner.scope, 'itemLedger', saved, { owner: 'work' }) ||
         Object.entries(plan.originalAddition ?? plan.patch ?? {}).some(([key, value]) => Reflect.get(saved, key) !== value)) {
-        throw Error('The original item movement could not be verified.')
+        throw new ProjectCopyError('/source_77ac9b7815751957976b66ba', 'The original item movement could not be verified.')
       }
       if (await hashRevision(actualTotals) !== await hashRevision(plan.totalsAfter)) throw changed()
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1,
@@ -160,6 +161,6 @@ export async function writeMcpInventory(owner: Owner, auth: McpAuthorization, in
   else if (change.action === 'edit') await store.updateEntry(change.entryId, plan.patch!, authority)
   else await store.deleteEntry(change.entryId, authority)
   const result = await recoverMcpInventoryChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original item movement receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_66b52391e3dfd1b9adb3707b', 'The original item movement receipt could not be verified.')
   return result
 }

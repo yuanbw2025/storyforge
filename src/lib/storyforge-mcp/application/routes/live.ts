@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../../../i18n/project-copy-value'
 import type { McpVoiceTranscript } from '../../longform-voice'
 import { hashCanonicalValue } from '../../../agent/run/hash'
 import type { McpOnlineRoomOperation } from '../../online-room'
@@ -47,7 +48,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     const result = await requestMcpFolderPermission(await readAuthorizedWorkspace(app.auth), app.auth, { ...permission, handle })
     if (!await update({ state: result.granted ? 'completed' : 'not_available', result,
       message: result.granted ? undefined : 'The browser did not grant the requested directory access.' })) {
-      throw Error('The directory permission result could not be recorded.')
+      throw new ProjectCopyError('/source_5ff96c37fe0d65370501f21e', 'The directory permission result could not be recorded.')
     }
   }),
   liveAction(clipboardNames, async ({ app, pending, update, nativeClipboard, effects }, clipboardCommand) => {
@@ -79,7 +80,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
       const readReviewedPlan = async () => {
         const current = await prepareMcpCharacterRevisionPlanCopy(owner, args)
         if (current.review.originalText !== pending.characterDriven?.originalText) {
-          throw new McpActionError('conflict', 'The character-revision plan changed during author review.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_1406c2d7fcc631dd5cf2d7ac', 'The character-revision plan changed during author review.'))
         }
         return current
       }
@@ -94,7 +95,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
       const { prepareMcpMotionPackShotCopy } = await import('../../motion')
       const approved = await prepareMcpMotionPackShotCopy(owner, clipboardCommand.args)
       if (await hashCanonicalValue(approved.review) !== pending.motionNativeReviewHash) {
-        throw new McpActionError('conflict', 'The Seedance pack or shot changed during author review.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_6615f5b10ca1280def69fc42', 'The Seedance pack or shot changed during author review.'))
       }
       const { providerProfile, ...identity } = approved.review
       file = approved.file
@@ -106,11 +107,11 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     await checkSource?.()
     nativeClipboard.supply(new Blob([file], { type: 'text/plain' }))
     await nativeClipboard.written.catch(() => {
-      throw new Error('StoryForge could not write to the clipboard in this window.')
+      throw new ProjectCopyError('/source_f093270b622264c5e4de4714', 'StoryForge could not write to the clipboard in this window.')
     })
     effects.clipboardWritten = true
     const result = { ...source, sha256, bytes: file.size, copied: true }
-    if (!await update({ state: 'completed', result })) throw new Error('Clipboard result could not be recorded.')
+    if (!await update({ state: 'completed', result })) throw new ProjectCopyError('/source_9e18870fb31b56fea910a524', 'Clipboard result could not be recorded.')
   }),
   liveAction('storyforge_work_markdown_source_view', async ({ app, update, effects }, command) => {
     const { applyMcpMarkdownSourceView, readMcpMarkdownSource } = await import('../../markdown-source')
@@ -122,7 +123,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
       readMcpMarkdownSource(owner, { ...command.args, expectedRevision: status.revision })
     })
     if (!await update({ state: 'completed', result: { ...status, ...(attachment && { attachment }) } })) {
-      throw new Error('The native Markdown view result could not be recorded.')
+      throw new ProjectCopyError('/source_ab558c47d2caab5d23514966', 'The native Markdown view result could not be recorded.')
     }
   }),
   liveAction('storyforge_work_markdown_source_edit_open', async ({ app, update, effects }, command) => {
@@ -130,7 +131,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     const outcome = await app.window.withLiveAuthorState(async () =>
       openMcpMarkdownEditor(await readAuthorizedWorkspace(app.auth), app.auth, command.args))
     effects.localViewChanged = true
-    if (!await update(outcome)) throw new Error('The native Markdown editor result could not be recorded.')
+    if (!await update(outcome)) throw new ProjectCopyError('/source_5e7f593e04c603146274456c', 'The native Markdown editor result could not be recorded.')
   }),
   liveAction(liveEditorCommandNames, async ({ app, id, pending, update }, command) => {
     if (!pending.liveEditor) throw mcpUnavailable()
@@ -143,7 +144,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     } else if (command.name === 'storyforge_work_editor_position_change') {
       const outcome = await app.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterPosition(app.auth,
         await readAuthorizedWorkspace(app.auth), command.args, approved))
-      if (!await update(outcome)) throw new Error('Native chapter position receipt could not be recorded.')
+      if (!await update(outcome)) throw new ProjectCopyError('/source_3a37b9d1c98e8ca7e3df5543', 'Native chapter position receipt could not be recorded.')
     } else if (command.name === 'storyforge_work_editor_context_read') {
       const { packet, chapterId, operation } = await operations.readMcpLiveChapterContext(app.auth,
         await readAuthorizedWorkspace(app.auth), command.args, approved)
@@ -152,7 +153,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
       try {
         if (!await update({ state: 'completed', result: { chapterId, operation, packetHash: packet.packetHash,
           contentHash: packet.contentHash, sourceCount: packet.sourceRefs.length, attachment } })) {
-          throw new Error('Native chapter context receipt could not be recorded.')
+          throw new ProjectCopyError('/source_934046f88d5c6110ae9ead22', 'Native chapter context receipt could not be recorded.')
         }
       } catch (error) {
         app.attachments.release(attachment.id)
@@ -161,7 +162,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     } else if (command.name !== 'storyforge_work_editor_read_selection') {
       const outcome = await app.window.withLiveAuthorState(async () => operations.applyMcpLiveChapterEdit(app.auth,
         await readAuthorizedWorkspace(app.auth), command.args, approved, async nativeEditorHistory => {
-          if (!await update({ nativeEditorHistory })) throw new Error('Native editor save receipt write failed.')
+          if (!await update({ nativeEditorHistory })) throw new ProjectCopyError('/source_7329e0886c7cd6562249979a', 'Native editor save receipt write failed.')
         }))
       await update({ state: outcome.state, result: outcome.result, message: outcome.message })
     } else {
@@ -177,7 +178,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     const { applyMcpChapterOrganizationFocus } = await import('../../chapter-organization')
     const result = await applyMcpChapterOrganizationFocus(app.auth, await readAuthorizedWorkspace(app.auth), command.args)
     effects.localViewChanged = true
-    if (!await update(result)) throw new Error('Native chapter focus receipt could not be recorded.')
+    if (!await update(result)) throw new ProjectCopyError('/source_4ebde4c8a68c763f25e3667f', 'Native chapter focus receipt could not be recorded.')
   }),
   liveAction('storyforge_work_layout_change', async ({ app, update }, command) => {
     const { applyMcpWorkPanelLayout } = await import('../../work-panel-layout')
@@ -188,7 +189,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
     const { applyMcpMapViewChange } = await import('../../world-map-view')
     const outcome = await app.window.withLiveAuthorState(async () =>
       applyMcpMapViewChange(app.auth, await readAuthorizedWorkspace(app.auth), command.args))
-    if (!await update(outcome)) throw new Error('Native map view receipt could not be recorded.')
+    if (!await update(outcome)) throw new ProjectCopyError('/source_57f55fcdc07266f5d771a657', 'Native map view receipt could not be recorded.')
   }),
   liveAction('storyforge_longform_voice_change', async ({ app, id, update, effects }, command) => {
     const operations = await import('../../longform-voice')
@@ -337,7 +338,7 @@ export const liveActions: readonly Route<LiveContext, RequestedCommand, void>[] 
       await session.reject(owner, command.args, async result => {
         await readMcpMapNode(owner, result.worldNodeId)
         await assertWorkspaceCommitAuthority(app.auth)
-        if (!await update({ state: 'cancelled', result })) throw Error('The atlas rejection receipt could not be saved.')
+        if (!await update({ state: 'cancelled', result })) throw new ProjectCopyError('/source_a4b0d2081c15ea113d269dfe', 'The atlas rejection receipt could not be saved.')
       })
     })
   }),

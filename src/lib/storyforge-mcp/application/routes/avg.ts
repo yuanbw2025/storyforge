@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { type QueryRoute, type ActionRoute, query, workspaceAction } from '../routing'
@@ -136,7 +137,7 @@ export const avgActions: readonly ActionRoute[] = [
       }
       case 'storyforge_avg_authoring_world_choices': {
         const { page, review } = await native.readMcpAvgWorldChoices(owner, command.args)
-        if (review.choices.hash !== pending.avgAuthoring?.choices?.hash) throw new McpActionError('conflict', 'The native world choices changed after review.')
+        if (review.choices.hash !== pending.avgAuthoring?.choices?.hash) throw new McpActionError('conflict', new ProjectCopyText('/source_86b581c1fb26dd818bf005ce', 'The native world choices changed after review.'))
         await readAuthorizedWorkspace(app.auth)
         const attachment = await app.attachments.add(new Blob([JSON.stringify(page.choices)], { type: 'application/json' }),
           'storyforge-avg-worlds.json', app.auth.signal)
@@ -199,7 +200,7 @@ export const avgActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_avg_authoring_visual_history_read', async ({ app, owner, pending }, command) => {
     const { inspectMcpAvgVisualHistory } = await import('../../avg-visual-sources')
     const { json, hash } = await inspectMcpAvgVisualHistory(owner, command.args)
-    if (hash !== pending.avgVisualPreparationHash) throw new McpActionError('conflict', 'The original AVG visual source changed.')
+    if (hash !== pending.avgVisualPreparationHash) throw new McpActionError('conflict', new ProjectCopyText('/source_dd6141cb97a9d3b75002a901', 'The original AVG visual source changed.'))
     const { productionId, buildId, kind } = command.args
     const attachment = await app.attachments.add(new Blob([json], { type: 'application/json' }), 'avg-' + kind + '-' + buildId + '.json',
       app.auth.signal, undefined, async () => { await readAuthorizedWorkspace(app.auth) })

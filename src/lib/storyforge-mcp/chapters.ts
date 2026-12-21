@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { resolveCanonicalChapterSequence } from '../ai/chapter-memory/canonical-chapter-sequence'
@@ -39,11 +40,11 @@ export async function assertMcpEditableNovel(auth: McpAuthorization, owner: Work
   const profile = effectiveNovelProfile(owner.work)
   if (!work || work.code !== owner.work.code || work.projectId !== owner.scope.projectId || work.worldId !== owner.scope.worldId
     || effectiveWorkKind(work) !== 'novel' || effectiveNovelProfile(work) !== profile) {
-    throw new McpActionError('conflict', 'The original novel no longer has the reviewed authoring mode.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a8a5fa4fdb49d2262a4aedf2', 'The original novel no longer has the reviewed authoring mode.'))
   }
   if (isMcpIndependentShortNovel(owner)) {
     const production = await readShortNovelProductionV1(owner.scope)
-    if (!production || production.phase === 'complete') throw new McpActionError('conflict', 'Reopen the short novel draft in StoryForge before editing it.')
+    if (!production || production.phase === 'complete') throw new McpActionError('conflict', new ProjectCopyText('/source_eac58800ebec1c39613616a7', 'Reopen the short novel draft in StoryForge before editing it.'))
   }
 }
 
@@ -92,7 +93,7 @@ export async function readMcpChapter(owner: WorkspaceOwnershipResolution,
   const chapter = await readOwnedMcpNovelChapter(owner, args.chapterId)
   const detail = describeMcpChapter(chapter)
   if (detail.expectedRevision !== args.expectedRevision) {
-    throw new McpActionError('conflict', 'The chapter changed. Read its current revision before requesting the manuscript.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_c85bf242e4712cc84b80a3d1', 'The chapter changed. Read its current revision before requesting the manuscript.'))
   }
   return { chapter, detail }
 }

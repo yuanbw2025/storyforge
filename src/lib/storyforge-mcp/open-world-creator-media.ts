@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { parseTextOpenWorldCreatorMediaAuthorizationV1 } from '../open-world/creator-media-contract'
@@ -26,7 +27,7 @@ export type PreparedMcpCreatorMedia = {
   preview: ReturnType<typeof inspectTextOpenWorldCreatorAuthorMediaV1> & Pick<StageIdentity, 'artifactKey' | 'mediaRequirementsHash' | 'slotKey'>
 }
 
-const changed = () => new McpActionError('conflict', 'Review the current Creator media slots, original images and frozen replacement plan.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b5dbe6b62fe0451176c1f40c', 'Review the current Creator media slots, original images and frozen replacement plan.'))
 
 export async function readMcpCreatorMediaWorkspace(owner: Owner, input: Inspect) {
   await requireOwnedCreatorBuild(owner, input)
@@ -45,12 +46,12 @@ export async function prepareMcpCreatorMedia(owner: Owner, input: Stage, file: F
   const { slot } = await checkMcpCreatorMediaStage(owner, input)
   const fileName = file.name.trim().normalize('NFC')
   if (!fileName || fileName.length > 500 || !file.size || file.size > PRODUCT_MEDIA_OBJECT_MAXIMUM_BYTES) {
-    throw new McpActionError('invalid_input', 'Select a named image file within the StoryForge media size limit.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_2497c0dd68e89335e538751c', 'Select a named image file within the StoryForge media size limit.'))
   }
   const data = await file.arrayBuffer()
   let image: ReturnType<typeof inspectTextOpenWorldCreatorAuthorMediaV1>
   try { image = inspectTextOpenWorldCreatorAuthorMediaV1(data) }
-  catch { throw new McpActionError('invalid_input', 'Select a verifiable PNG, JPEG or WebP original.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_28dbce0fbd6ef8e50e34d73f', 'Select a verifiable PNG, JPEG or WebP original.')) }
   const digest = await hashMcpFile(new Blob([data]), signal)
   if (input.expectedSha256 && input.expectedSha256 !== digest) throw changed()
   return { kind: 'creator-media', fileName, digest, byteSize: data.byteLength, data,

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -74,12 +75,12 @@ export interface AvgAuthoringConsent {
   source?: { label: string; hash: string; purposeHash: string; authorName?: string; license?: string; attribution?: string; warnings?: string[] }
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current native AVG draft or frozen world selection before confirming.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_3512d28184f167d35a5c0f31', 'Read the current native AVG draft or frozen world selection before confirming.'))
 
 export function checkMcpAvgCreation(input: McpToolArguments['storyforge_workspace_create']) {
   if (!evaluateCurrentProductEntryV1('upper.avg').enterable) throw mcpUnavailable()
   if (input.description !== undefined || input.targetWordCount !== undefined || input.title.length > 200) {
-    throw new McpActionError('invalid_input', 'Create the native AVG Work with its title, then save its own planning form.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_4d923542b7a6eb6b1dc77152', 'Create the native AVG Work with its title, then save its own planning form.'))
   }
 }
 
@@ -97,7 +98,7 @@ export async function createMcpAvgWorkspace(input: McpToolArguments['storyforge_
   const result = await createAvgDraftV1(input.title, undefined, { workspaceUid, assertCurrent: () => assertMcpAuthorization(auth) })
   assertMcpAuthorization(auth)
   const actual = await recoverMcpAvgCreation(workspaceUid)
-  if (!actual || actual.workspace.projectId !== result.scope.projectId) throw new Error('The original AVG Work and draft could not be verified.')
+  if (!actual || actual.workspace.projectId !== result.scope.projectId) throw new ProjectCopyError('/source_e4ef1c7475e2efea8b02da44', 'The original AVG Work and draft could not be verified.')
   return actual
 }
 
@@ -184,7 +185,7 @@ export async function readMcpAvgSoundDraft(owner: Owner) {
 export async function previewMcpAvgSoundDraft(owner: Owner, input: SoundChange) {
   const current = await readMcpAvgDraft(owner, input)
   const workspace = current.draft.editorJson ? parseAvgAuthorWorkspaceV1(current.draft.editorJson) : null
-  if (!workspace) throw new McpActionError('conflict', 'Save a native AVG script before editing sound cues.')
+  if (!workspace) throw new McpActionError('conflict', new ProjectCopyText('/source_88c1e220d076a3650d17bc21', 'Save a native AVG script before editing sound cues.'))
   const { change } = input
   const saved = workspace.soundProduction?.scope
   const native = await import('../avg/sound-draft-service')
@@ -203,7 +204,7 @@ export async function previewMcpAvgSoundDraft(owner: Owner, input: SoundChange) 
         const keys = new Set(templates.flatMap(template => template.source.kind === 'licensed-library' ? template.source.allowedSourceKeys : []))
         const librarySources = [...keys].map(key => {
           const source = sourceByKey.get(key)
-          if (!source) throw new McpActionError('invalid_input', 'Select a source from the native AVG sound library.')
+          if (!source) throw new McpActionError('invalid_input', new ProjectCopyText('/source_2c92efa753f9daef712b2732', 'Select a source from the native AVG sound library.'))
           return source
         })
         const planning = { schema: 'storyforge.avg.sound-planning-scope' as const, version: 1 as const, templates, librarySources }
@@ -268,7 +269,7 @@ export async function previewMcpAvgSoundDraft(owner: Owner, input: SoundChange) 
     }
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', 'The proposed cues, sources or processing did not match the native AVG sound draft.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_67915e0079b1712b2408d509', 'The proposed cues, sources or processing did not match the native AVG sound draft.'))
   }
   const previewHash = await hashCanonicalValue(soundDraft)
   return { ...current, work, previewHash, review: { ...current.review, soundDraft: { ...soundDraft, confirmationHash: previewHash } } }
@@ -322,7 +323,7 @@ export async function previewMcpAvgVoiceDraft(owner: Owner, input: VoiceChange) 
   const { workspace, saved } = current
   const { change } = input
   if (!current.workbenchAvailable || !current.available && ['requirements', 'processing', 'clear'].includes(change.kind)) throw mcpUnavailable()
-  if (!workspace) throw new McpActionError('conflict', 'Save a native AVG script before editing voice requirements.')
+  if (!workspace) throw new McpActionError('conflict', new ProjectCopyText('/source_8ecc5644ddf788567515fcdd', 'Save a native AVG script before editing voice requirements.'))
   const native = await import('../avg/voice-draft-service')
   const { readAvgVoiceDraftV1, prepareAvgVoiceDraftV1 } = await import('../avg/voice-draft-contract')
   if (change.kind === 'requirements' && change.profile.kind === 'compatible' && saved?.protocol.provider !== 'agnes') throw mcpUnavailable()
@@ -389,7 +390,7 @@ export async function previewMcpAvgVoiceDraft(owner: Owner, input: VoiceChange) 
     }
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', 'The proposed dialogue, voice presets, rights or processing did not match the native AVG draft.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_cfd696e27131c1bdc8309874', 'The proposed dialogue, voice presets, rights or processing did not match the native AVG draft.'))
   }
   const previewHash = await hashCanonicalValue(review)
   return { ...current, action, previewHash, review: { ...current.review, voiceDraft: { ...review, confirmationHash: previewHash } } }
@@ -407,7 +408,7 @@ async function readAvgEditableWorkbenchBase(draft: AvgAuthoringDraftV1, transact
   const build = await builds.where('[productionId+buildNumber]').equals([draft.productionId, production.currentBuildNumber]).first()
   if (!build || !inDraft(build)) throw mcpUnavailable()
   if (!build.previewHash && production.status !== 'brief-ready') {
-    throw new McpActionError('conflict', 'Finish or stop the active AVG Build before changing its preset or selected media.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e32c98d070294801a52d61df', 'Finish or stop the active AVG Build before changing its preset or selected media.'))
   }
   return build.previewHash || null
 }
@@ -438,7 +439,7 @@ async function applyAvgMediaChange(owner: Owner, workspace: AvgAuthorWorkspaceV1
     case 'item': {
       const key = input.placement.itemKey
       if (!['ui', 'cg'].includes(asset.kind) || workspace.systemPlan.version !== 2 || !workspace.systemPlan.inventory.items.some(item => item.key === key)) {
-        throw new McpActionError('invalid_input', 'Select a native inventory item and an imported icon or detail image.')
+        throw new McpActionError('invalid_input', new ProjectCopyText('/source_d0aade518df8e6cb179cebb5', 'Select a native inventory item and an imported icon or detail image.'))
       }
       break
     }
@@ -448,7 +449,7 @@ async function applyAvgMediaChange(owner: Owner, workspace: AvgAuthorWorkspaceV1
       const characterKey = asset.characterTag ?? ''
       if (!beatKey || !workspace.systemPlan.scenes.some(scene => scene.key === key) || ['ui', 'voice'].includes(asset.kind) ||
           (asset.kind.startsWith('character-') && !workspace.systemPlan.characters.some(character => character.key === characterKey))) {
-        throw new McpActionError('invalid_input', 'Select an authored scene and an imported asset supported by its native stage placement.')
+        throw new McpActionError('invalid_input', new ProjectCopyText('/source_8ccadc15764fba6bab4a611c', 'Select an authored scene and an imported asset supported by its native stage placement.'))
       }
       placement = { kind: 'stage', cueKey: `cue.${await sha256Text(`${revision}:${asset.assetKey}`)}`, beatKey, characterKey }
       break
@@ -471,7 +472,7 @@ async function prepareAvgAdoptedMedia(owner: Owner, draft: AvgAuthoringDraftV1, 
       prepared = source.domain === 'voice' ? await native.prepareAvgChosenVoiceDraftV3(expected) : await native.prepareAvgChosenMediaDraftV2(expected)
     }
   } catch {
-    throw new McpActionError('conflict', 'Read the current AVG Build and confirm the required native media selections before configuring the stage.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_b01c6496dad15a3319538f02', 'Read the current AVG Build and confirm the required native media selections before configuring the stage.'))
   }
   if (prepared.build.id !== source.buildId || prepared.build.stateRevision !== source.expectedBuildRevision || prepared.build.planHash !== source.planHash) throw changed()
   return prepared
@@ -481,7 +482,7 @@ export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
   const current = await readMcpAvgDraft(owner, input)
   const stored = current.draft.editorJson ? JSON.parse(current.draft.editorJson) as { schema?: unknown; basePreviewHash?: string | null } : null
   if (stored && stored.schema !== 'storyforge.avg.author-workspace') {
-    throw new McpActionError('conflict', 'The saved AVG draft uses the legacy editor. Disclose and retain its original configuration before conversion.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a0a4672857486998486ad4b8', 'The saved AVG draft uses the legacy editor. Disclose and retain its original configuration before conversion.'))
   }
   const editBase = input.source.kind === 'preset' || input.source.kind === 'media' ? await readAvgEditableWorkbenchBase(current.draft) : null
   const preparedMedia = input.source.kind === 'adopted-media' ? await prepareAvgAdoptedMedia(owner, current.draft, input.source) : undefined
@@ -498,11 +499,11 @@ export async function previewMcpAvgEditorSave(owner: Owner, input: EditorSave) {
     }
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', 'The editor input did not pass the native AVG workbench configuration contract.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_a828a47c99c2c5bd5306d51c', 'The editor input did not pass the native AVG workbench configuration contract.'))
   }
   if (next.mediaBatch?.characterFamily && canonicalProductProductionJsonV2(next.mediaBatch.characterFamily)
     !== canonicalProductProductionJsonV2((stored && parseAvgAuthorWorkspaceV1(stored).mediaBatch?.characterFamily) ?? null)) {
-    throw new McpActionError('invalid_input', 'A new character family requires the author’s local rights confirmation in avg_authoring_image_draft.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_d2528b78348668eed7591e12', 'A new character family requires the author’s local rights confirmation in avg_authoring_image_draft.'))
   }
   const json = canonicalProductProductionJsonV2(next)
   const editor = { json: JSON.stringify(next, null, 2), hash: await sha256Text(json), persisted: Boolean(stored) }
@@ -570,7 +571,7 @@ export async function prepareDraftCommit(owner: Owner, auth: McpAuthorization, b
 
 export async function readCommittedDraft(auth: McpAuthorization, operationId: string, snapshotId: number) {
   const actual = await recoverMcpAvgDraftChange(await readAuthorizedWorkspace(auth), operationId)
-  if (!actual || actual.snapshotId !== snapshotId) throw new Error('The original AVG authoring receipt could not be verified.')
+  if (!actual || actual.snapshotId !== snapshotId) throw new ProjectCopyError('/source_d49e0595b115df0f6359642a', 'The original AVG authoring receipt could not be verified.')
   return actual
 }
 
@@ -610,7 +611,7 @@ export async function previewMcpAvgImageDraft(owner: Owner, input: ImageDraft) {
     }) }
   })().catch(error => {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', 'Check the native image requirements, reference bytes and processing plan.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_c500e679cfd54cb3f90359b2', 'Check the native image requirements, reference bytes and processing plan.'))
   })
   const imageDraft = { kind: prepared.kind, json: JSON.stringify(prepared, null, 2),
     proposalHash: prepared.kind === 'family' ? prepared.proposal.proposalHash : undefined }
@@ -763,7 +764,7 @@ export async function saveMcpAvgEditor(owner: Owner, auth: McpAuthorization, inp
   }
   await saveAvgAuthorWorkspaceV1(owner.scope, current.draft.revision, current.next, authority)
   const saved = await readCommittedDraft(auth, operationId, original.snapshotId)
-  if (saved.editorHash !== editorHash) throw new Error('The saved AVG configuration did not match the approved bytes.')
+  if (saved.editorHash !== editorHash) throw new ProjectCopyError('/source_6760ccd63af48db3935a977d', 'The saved AVG configuration did not match the approved bytes.')
   return saved
 }
 

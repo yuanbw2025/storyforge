@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -8,7 +9,7 @@ import { assertMcpNovelOwner } from './chapters'
 
 type Change = McpToolArguments['storyforge_work_layout_change']
 const instances = new WeakMap<object, string>()
-const changedLayout = () => new McpActionError('conflict', 'Read the current visible panel layout before requesting its change.')
+const changedLayout = () => new McpActionError('conflict', new ProjectCopyText('/source_61d77fc36fadbf17d3c219b5', 'Read the current visible panel layout before requesting its change.'))
 
 function captureLayout(auth: McpAuthorization, owner: WorkspaceOwnershipResolution, panel: WorkPanelLayoutKind) {
   assertMcpNovelOwner(owner)
@@ -37,7 +38,7 @@ function checkedLayout(auth: McpAuthorization, owner: WorkspaceOwnershipResoluti
   if (status.revision !== input.expectedRevision || status.busy) throw changedLayout()
   if (input.change.kind === 'resize' &&
     (!status.canResize || input.change.width < status.minWidth || input.change.width > status.maxWidth)) {
-    throw new McpActionError('invalid_input', 'Use an allowed divider width while the sidebar is expanded in the side-by-side layout.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_6a96938147e85d6c7eb4164e', 'Use an allowed divider width while the sidebar is expanded in the side-by-side layout.'))
   }
   return current
 }
@@ -53,7 +54,7 @@ export function applyMcpWorkPanelLayout(auth: McpAuthorization, owner: Workspace
   const after = captureLayout(auth, owner, input.panel)
   if (before.layout !== after.layout) throw changedLayout()
   if (change.kind === 'resize' ? after.status.width !== change.width : after.status.collapsed !== (change.kind === 'collapse')) {
-    throw new Error('The connected panel did not apply the sidebar change.')
+    throw new ProjectCopyError('/source_9b608addca5bbaba3d5e1e21', 'The connected panel did not apply the sidebar change.')
   }
   return { ...after.status, changed: before.status.revision !== after.status.revision }
 }

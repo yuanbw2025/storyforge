@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { z } from 'zod'
@@ -162,7 +163,7 @@ async function loadPlanning(owner: Owner, input: ReadInput) {
   const nativeTab = draftKeys[root.medium][input.stage]
   if (!nativeTab) throw mcpUnavailable()
   if (root.revision !== input.adaptationRevision || root.activeSourceManifestHash !== input.manifestHash) {
-    throw new McpActionError('conflict', 'Read the current adaptation revision and frozen source before reviewing planning.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f0966ea5f4769ba5f51cdff6', 'Read the current adaptation revision and frozen source before reviewing planning.'))
   }
   const readDraft = root.medium === 'comic' ? readComicAuthorDraft : readScreenplayAuthorDraft
   const selectedDraftKey = draftKey(root.medium, nativeTab, root.revision)
@@ -185,7 +186,7 @@ async function assertDraftsAvailable(owner: Owner, planning: Awaited<ReturnType<
     try { parsed = JSON.parse(saved) } catch { /* Keep the existing draft for the native editor. */ }
     if (parsed === undefined || (canonicalStringify(parsed) !== canonicalStringify(proposal)
       && canonicalStringify(parsed) !== canonicalStringify(result.value))) {
-      throw new McpActionError('conflict', 'Confirm the existing local planning draft in StoryForge or submit its exact content.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_20d8eb8559ad3a01412d12ed', 'Confirm the existing local planning draft in StoryForge or submit its exact content.'))
     }
   }
   const { scope } = owner
@@ -196,7 +197,7 @@ async function assertDraftsAvailable(owner: Owner, planning: Awaited<ReturnType<
     .filter(row => row.id != null && row.status === 'active' && row.worldGroupId == null && protectedKeys.has(row.purpose))
   for (const channel of channels) {
     if ((await readAgentEvents(channel.id!, scope)).length) {
-      throw new McpActionError('conflict', 'Save or confirm the other active author drafts in StoryForge before changing this planning revision.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_ba9d59face5d915b5bafb8b9', 'Save or confirm the other active author drafts in StoryForge before changing this planning revision.'))
     }
   }
 }
@@ -227,10 +228,10 @@ async function readPlanningReview(owner: Owner, input: ReadInput | SaveInput) {
   const planning = await loadPlanning(owner, input)
   let proposal: ReturnType<typeof parseAuthorProposal> | undefined
   if ('authorPayload' in input) {
-    if (planning.root.status === 'complete') throw new McpActionError('conflict', 'Reopen this completed adaptation before editing planning.')
+    if (planning.root.status === 'complete') throw new McpActionError('conflict', new ProjectCopyText('/source_fba98a6305938dbd7e5e03e7', 'Reopen this completed adaptation before editing planning.'))
     proposal = parseAuthorProposal(planning.root.medium, input)
     if (planning.effects.requiresReplacement && !input.allowReplaceDownstream) {
-      throw new McpActionError('conflict', 'Read the affected planning stage and explicitly authorize replacement before asking the author to confirm.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c82aaf8f605007824863146c', 'Read the affected planning stage and explicitly authorize replacement before asking the author to confirm.'))
     }
     await assertDraftsAvailable(owner, planning, proposal)
   }
@@ -259,7 +260,7 @@ function reviewed<T>(items: readonly T[]) {
 }
 
 export async function saveMcpAdaptationPlanning(owner: Owner, auth: McpAuthorization, input: SaveInput, reviewHash: string, operationId: string) {
-  const stale = () => new McpActionError('conflict', 'The native planning or current author draft changed during review.')
+  const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_04f1b7d7670f713b115d8560', 'The native planning or current author draft changed during review.'))
   const prepared = await prepareMcpAdaptationPlanning(owner, input)
   if (prepared.reviewHash !== reviewHash) throw stale()
   const root = prepared.root
@@ -281,7 +282,7 @@ export async function saveMcpAdaptationPlanning(owner: Owner, auth: McpAuthoriza
     if (actual?.id !== root.id || actual.medium !== root.medium || actual.projectId !== scope.projectId
       || actual.worldId !== scope.worldId || actual.workId !== scope.workId || actual.activeSourceManifestHash !== input.manifestHash
       || actual.revision !== root.revision + (input.stage === 'adaptation-brief' ? 2 : 1)) {
-      throw Error('The native planning revision could not be verified.')
+      throw new ProjectCopyError('/source_21dd76e71fba25e648400b61', 'The native planning revision could not be verified.')
     }
     const resolved = { ...actual, id: actual.id }
     const selected = await readSelectedState(owner, resolved, input.stage, transaction)
@@ -319,6 +320,6 @@ export async function saveMcpAdaptationPlanning(owner: Owner, auth: McpAuthoriza
       break
   }
   const result = await recoverMcpAdaptationPlanning(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native planning receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_a14848c8465f427e9f56581d', 'The native planning receipt could not be verified.')
   return result
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -54,7 +55,7 @@ export async function readMcpLocation(owner: Owner, args: Read) {
   const rows = await readLocations(owner)
   const row = rows.find(row => row.id === args.locationId)
   if (!row) throw mcpUnavailable()
-  if (args.expectedRevision !== await hashCanonicalValue(rows)) throw new McpActionError('conflict', 'Read the current native location revision.')
+  if (args.expectedRevision !== await hashCanonicalValue(rows)) throw new McpActionError('conflict', new ProjectCopyText('/source_fa7865582a4738b1c3f588b0', 'Read the current native location revision.'))
   return { row, review: { action: 'read' as const, name: row.name, before: reviewedFields(row) } }
 }
 
@@ -84,10 +85,10 @@ async function readDirectLinks(owner: Owner, ids: ReadonlySet<number>) {
     if (ref.kind !== 'simple' || ref.onDelete !== 'setNull') continue
     const [, table, field] = /^([^[]+)\[([^\]]+)\]$/.exec(ref.target) ?? []
     const spec = REGISTRY_BY_NAME.get(table)
-    if (!spec || !field) throw Error('A native location reference declaration is invalid.')
+    if (!spec || !field) throw new ProjectCopyError('/source_2b0e5e67b75d800aa19a111a', 'A native location reference declaration is invalid.')
     const records = await spec.table.filter(row => ids.has(row[field])).toArray() as Record<string, unknown>[]
     for (const row of records) {
-      if (!await assertRecordInScope(owner.scope, table, row)) throw new McpActionError('conflict', 'A native location reference has an inconsistent owner.')
+      if (!await assertRecordInScope(owner.scope, table, row)) throw new McpActionError('conflict', new ProjectCopyText('/source_106a456690254e2aa0f45399', 'A native location reference has an inconsistent owner.'))
       links.push({ table, recordId: Number(row.id), locationId: Number(row[field]), name: String(row.name ?? row.title ?? '') })
     }
   }
@@ -99,10 +100,10 @@ export async function previewMcpLocationChange(owner: Owner, input: Write) {
   const rows = await readLocations(owner)
   const current = change.type === 'add' ? undefined : rows.find(row => row.id === change.locationId)
   if (change.type !== 'add' && !current) throw mcpUnavailable()
-  if (input.expectedRevision !== await hashCanonicalValue(rows)) throw new McpActionError('conflict', 'Read the current native location revision.')
+  if (input.expectedRevision !== await hashCanonicalValue(rows)) throw new McpActionError('conflict', new ProjectCopyText('/source_fa7865582a4738b1c3f588b0', 'Read the current native location revision.'))
   const parent = 'parentId' in change && change.parentId !== null ? rows.find(row => row.id === change.parentId) : undefined
   if ('parentId' in change && change.parentId !== null && !parent) throw mcpUnavailable()
-  if (parent && current && locationDescendantsV1(rows, current.id).has(parent.id)) throw new McpActionError('conflict', 'Choose a parent outside the location subtree.')
+  if (parent && current && locationDescendantsV1(rows, current.id).has(parent.id)) throw new McpActionError('conflict', new ProjectCopyText('/source_81fa1a78c30429309c70bce5', 'Choose a parent outside the location subtree.'))
   const fields = 'fields' in change ? storageFields(change.fields) : undefined
   const removed = change.type === 'remove' ? collectLocationSubtreeV1(rows, change.locationId) : new Set<number>()
   const links = removed.size ? await readDirectLinks(owner, removed) : []
@@ -123,7 +124,7 @@ export async function recoverMcpLocationChange(owner: Owner, operationId: string
 
 export async function writeMcpLocation(owner: Owner, auth: McpAuthorization, input: Write, operationId: string, approvalHash: string) {
   const preview = await previewMcpLocationChange(owner, input)
-  if (preview.approvalHash !== approvalHash) throw new McpActionError('conflict', 'The native location or references changed after review.')
+  if (preview.approvalHash !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_df07a5f794c7dfaa49200991', 'The native location or references changed after review.'))
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改地点主档前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: LocationWriteAuthority = {
@@ -134,7 +135,7 @@ export async function writeMcpLocation(owner: Owner, auth: McpAuthorization, inp
       const links = preview.removed.size ? await readDirectLinks(owner, preview.removed) : []
       const revision = await Dexie.waitFor(hashCanonicalValue(rows))
       const hash = await Dexie.waitFor(hashCanonicalValue({ revision, links }))
-      if (hash !== approvalHash) throw new McpActionError('conflict', 'The native location or references changed after review.')
+      if (hash !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_df07a5f794c7dfaa49200991', 'The native location or references changed after review.'))
     },
     record: async (locationChange) => {
       const rows = await readLocations(owner)
@@ -143,7 +144,7 @@ export async function writeMcpLocation(owner: Owner, auth: McpAuthorization, inp
       const drift = deletion ? rows.some(row => preview.removed.has(row.id)) || (await readDirectLinks(owner, preview.removed)).length > 0
         : !written || Object.entries(preview.fields ?? {}).some(([key, value]) => Reflect.get(written, key) !== value)
           || ('parentId' in preview.change && written.parentId !== preview.change.parentId)
-      if (drift) throw Error('The native location post-state could not be verified.')
+      if (drift) throw new ProjectCopyError('/source_7d154feb5a1b988fa7da12e8', 'The native location post-state could not be verified.')
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, locationChange,
         changedRecords: locationChange.removedLocationIds.length || 1, changeCount: 1,
         postStateHash: await Dexie.waitFor(hashCanonicalValue(rows)),
@@ -167,6 +168,6 @@ export async function writeMcpLocation(owner: Owner, auth: McpAuthorization, inp
     throw error
   }
   const receipt = await recoverMcpLocationChange(owner, operationId)
-  if (!receipt || receipt.snapshotId !== snapshotId) throw new McpActionError('conflict', 'The native location write could not be verified.')
+  if (!receipt || receipt.snapshotId !== snapshotId) throw new McpActionError('conflict', new ProjectCopyText('/source_de30e8ea8c611e24887c60cd', 'The native location write could not be verified.'))
   return receipt
 }

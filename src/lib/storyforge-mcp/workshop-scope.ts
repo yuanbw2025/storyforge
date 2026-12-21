@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -131,11 +132,11 @@ export async function openMcpExtensionScope(auth: McpAuthorization, input: McpTo
 }
 
 function staleReview() {
-  return new McpActionError('conflict', 'The Workshop scope or its plugin data changed. Review its current revision again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_d6aecdc1b7d31e70071adfca', 'The Workshop scope or its plugin data changed. Review its current revision again.'))
 }
 
 function requireExecutionAvailable() {
-  if (safeStartup()) throw new McpActionError('conflict', 'Workshop safe mode is enabled in the authorized window.')
+  if (safeStartup()) throw new McpActionError('conflict', new ProjectCopyText('/source_819ca7bde6809ee243ab264f', 'Workshop safe mode is enabled in the authorized window.'))
 }
 
 function manifestReview(manifest: ExtensionManifest, digest: string) {
@@ -175,12 +176,12 @@ export async function prepareMcpExtensionChange(auth: McpAuthorization, input: C
     if (change.kind === 'enable') {
       profile = state.profiles.find(row => row.pluginId === pkg.pluginId)
       if (profile?.enabled || (profile && profile.digest !== pkg.digest)) {
-        throw new McpActionError('conflict', 'This plugin is enabled or has a different locked version in the selected scope.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_a9df6cf2d672f440826158a7', 'This plugin is enabled or has a different locked version in the selected scope.'))
       }
       packages = (await resolveExtensionEnablement(pkg, state.scope)).map(packageReview)
     } else {
       if (!profile || profile.enabled || profile.digest === pkg.digest) {
-        throw new McpActionError('conflict', 'Stop the plugin before choosing a different installed version.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_2f2b8870ab93682ade8dca7a', 'Stop the plugin before choosing a different installed version.'))
       }
       const verified = await verifyInstalledPackage(pkg)
       packages = [manifestReview(verified.manifest, pkg.digest)]
@@ -189,14 +190,14 @@ export async function prepareMcpExtensionChange(auth: McpAuthorization, input: C
     target = packageReview(pkg)
   } else if (change.kind === 'restore' && profile) {
     if (profile.enabled || change.generation >= profile.generation) {
-      throw new McpActionError('conflict', 'Stop the plugin and choose an older generation.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_7277ffad0bb6dbc85fb9cf9f', 'Stop the plugin and choose an older generation.'))
     }
     const contract = await readExtensionGenerationContract(profile.id!, change.generation)
     if (!contract || !matchesScope(state.scope, contract)) throw mcpUnavailable()
     target = manifestReview(contract.manifest, contract.digest)
     records = await captureRecords(profile, change.generation)
   } else if (change.kind === 'disable' && profile && !profile.enabled) {
-    throw new McpActionError('conflict', 'The plugin is already disabled in this scope.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e20d6f320319a1b96a5a8991', 'The plugin is already disabled in this scope.'))
   }
   const current = profile && await currentContract(profile)
   const review = { kind: change.kind, scopeTitle: state.title, owner: input.owner, target, current,
@@ -269,7 +270,7 @@ export async function changeMcpExtensionScope(auth: McpAuthorization, input: Cha
         const updated = native && await db.extensionProfiles.get(native.profileId)
         if (!native || !updated || !matchesScope(scope, native) || !matchesScope(scope, updated)
           || native.toDigest !== updated.digest || native.toGeneration !== updated.generation) {
-          throw new Error('The native Workshop effect could not be verified.')
+          throw new ProjectCopyError('/source_1aad213644f2e3734a46298f', 'The native Workshop effect could not be verified.')
         }
         return { operationId: id, kind: native.kind, profileId: native.profileId, pluginId: updated.pluginId,
           version: updated.version, digest: updated.digest, enabled: updated.enabled, generation: updated.generation,
@@ -297,6 +298,6 @@ export async function changeMcpExtensionScope(auth: McpAuthorization, input: Cha
     throw mcpUnavailable()
   }
   const receipt = await readMcpExtensionChangeReceipt(auth, owner, operation.id)
-  if (!receipt) throw new Error('The native Workshop receipt could not be verified.')
+  if (!receipt) throw new ProjectCopyError('/source_6b06d8f16ce2196c39175379', 'The native Workshop receipt could not be verified.')
   return receipt
 }

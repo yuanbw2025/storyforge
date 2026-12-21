@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -121,6 +122,6 @@ export async function editMcpMotionPrompt(owner: Owner, auth: McpAuthorization, 
   } else if (action === 'reset') await deleteMotionDramaPromptOverrideV1(native)
   else await saveMotionDramaPromptOverrideV1({ ...native, instruction: before.proposed!, trackHistory: true })
   const proof = await recoverMcpMotionPrompt(owner, operationId)
-  if (!proof || proof.snapshotId !== snapshotId) throw Error('The native motion-drama prompt receipt could not be verified.')
+  if (!proof || proof.snapshotId !== snapshotId) throw new ProjectCopyError('/source_61c6c791ff40b2c7dda39c7e', 'The native motion-drama prompt receipt could not be verified.')
   return proof
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -31,7 +32,7 @@ type Decide = McpToolArguments['storyforge_town_player_reply_decide']
 type End = McpToolArguments['storyforge_town_player_reply_end']
 type Native = Awaited<ReturnType<typeof readTown>>
 
-const changed = () => new McpActionError('conflict', 'The nearby resident, conversation, or native AI town reply changed. Read its current state.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8ce8b6b0d72e06f7e9f888d1', 'The nearby resident, conversation, or native AI town reply changed. Read its current state.'))
 
 function consent(native: Native, action: string, extra?: Partial<TownPlayerConsent>): TownPlayerConsent {
   const { title, day, slot, baseSequence } = native.summary
@@ -78,7 +79,7 @@ export async function sendMcpTownMessage(owner: Owner, auth: McpAuthorization, i
     await assertWorkspaceCommitAuthority(auth)
   })
   const result = await recoverMcpTownSend(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.message.text !== input.text || result.message.audienceKeys?.join() !== participant.participantKey) throw Error('The original AI town player message could not be verified.')
+  if (!result || result.message.text !== input.text || result.message.audienceKeys?.join() !== participant.participantKey) throw new ProjectCopyError('/source_f9db14ba226c488733f757a9', 'The original AI town player message could not be verified.')
   return result
 }
 
@@ -118,7 +119,7 @@ export async function integrateMcpTownMessage(owner: Owner, auth: McpAuthorizati
     await assertWorkspaceCommitAuthority(auth, transaction)
   })
   const result = await recoverMcpTownIntegration(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.eventSequence !== event.sequence) throw Error('The native AI town conversation record could not be verified.')
+  if (!result || result.eventSequence !== event.sequence) throw new ProjectCopyError('/source_261f6d845ac95211aa0d7310', 'The native AI town conversation record could not be verified.')
   return result
 }
 
@@ -131,7 +132,7 @@ export async function previewMcpTownReply(owner: Owner, input: Generate, selfRun
   const pending = await readResumableInteractionRunsV1(owner.scope, input.sessionId)
   if (pending.some(row => row.id !== selfRunId && row.contractJson.includes(SKILL))) throw changed()
   const aiConfig = resolveRequestConfig(useAIConfigStore.getState().config, { category: TOWN_REPLY_MODEL_CATEGORY, projectId: owner.scope.projectId }).config
-  if (!isAIConfigReady(aiConfig)) throw new McpActionError('conflict', 'Set a usable AI town resident reply connection in StoryForge.')
+  if (!isAIConfigReady(aiConfig)) throw new McpActionError('conflict', new ProjectCopyText('/source_9fbc4fa63ddd270a578a73dc', 'Set a usable AI town resident reply connection in StoryForge.'))
   const review = consent(native, 'reply-generate', { target: definition.name, note: message.text,
     detail: `${requireFixedBudgetValueV1(getAgentSkillV1(SKILL).maxOutputTokens)} tokens` })
   return { native, review, participant, message, aiConfig }
@@ -217,7 +218,7 @@ export async function decideMcpTownReply(owner: Owner, auth: McpAuthorization, i
       await assertWorkspaceCommitAuthority(auth)
     } })
     if (adopted.event?.type !== 'interaction.character.reply.committed' || adopted.event.commandId !== candidate.commandId) {
-      throw Error('The exact native AI town reply could not be verified.')
+      throw new ProjectCopyError('/source_1b254d1a029dfe18bcc132a9', 'The exact native AI town reply could not be verified.')
     }
   }
   const result = await getMcpTownReply(await readAuthorizedWorkspace(auth), input.sessionId, input.runId)

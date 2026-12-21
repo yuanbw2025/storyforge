@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
@@ -26,7 +27,7 @@ type Decide = McpToolArguments['storyforge_town_player_director_decide']
 type End = McpToolArguments['storyforge_town_player_director_end']
 type Native = Awaited<ReturnType<typeof readTown>>
 
-const changed = () => new McpActionError('conflict', 'The original AI town director run or save revision changed. Read the current state.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_700ca021ebf453219572e892', 'The original AI town director run or save revision changed. Read the current state.'))
 
 function consent(native: Native, action: string, extra?: Partial<TownPlayerConsent>): TownPlayerConsent {
   const { title, day, slot, baseSequence } = native.summary
@@ -41,7 +42,7 @@ export async function previewMcpTownDirector(owner: Owner, input: Generate, self
   if (pending.some(row => row.id !== selfRunId && row.contractJson.includes(SKILL))) throw changed()
   const aiConfig = resolveRequestConfig(useAIConfigStore.getState().config,
     { category: TOWN_DIRECTOR_MODEL_CATEGORY, projectId: owner.scope.projectId }).config
-  if (!isAIConfigReady(aiConfig)) throw new McpActionError('conflict', 'Set a usable native AI town director model in StoryForge.')
+  if (!isAIConfigReady(aiConfig)) throw new McpActionError('conflict', new ProjectCopyText('/source_19a8357f51a1291804320b40', 'Set a usable native AI town director model in StoryForge.'))
   return { native, aiConfig, review: consent(native, 'director-generate', { note: events.map(event => event.title).join('、') }) }
 }
 

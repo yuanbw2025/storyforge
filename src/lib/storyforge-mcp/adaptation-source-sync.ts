@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -142,6 +143,6 @@ export async function syncMcpAdaptationSource(owner: Owner, auth: McpAuthorizati
     throw error
   }
   const outcome = await recoverMcpAdaptationSync(owner, operationId)
-  if (!outcome || outcome.snapshotId !== snapshotId) throw Error('The native source synchronization receipt could not be verified.')
+  if (!outcome || outcome.snapshotId !== snapshotId) throw new ProjectCopyError('/source_a9a3a7284692f4cc75f0a833', 'The native source synchronization receipt could not be verified.')
   return outcome
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { parseTextOpenWorldModulesV1 } from '../open-world/modules'
@@ -14,7 +15,7 @@ import { projectActionAvailability, readOpenWorldSession } from './open-world-pl
 type Target = McpToolArguments['storyforge_open_world_player_tutorial_get']
 type Change = McpToolArguments['storyforge_open_world_player_tutorial_change']
 
-const changed = () => new McpActionError('conflict', 'Read the current local tutorial progress for this save again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_f74568e963cbbae374475433', 'Read the current local tutorial progress for this save again.'))
 const pageSize = 16
 
 async function readTutorial(owner: WorkspaceOwnershipResolution, { sessionId }: Target) {

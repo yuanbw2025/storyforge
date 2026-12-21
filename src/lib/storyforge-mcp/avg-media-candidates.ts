@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAvgProcessedImageCandidateBytesV1, readAvgRawImageCandidateBytesV2, readAvgRawVoiceCandidateV3,
   readAvgRetainedImageCandidateBytesV1, readAvgVoiceCandidateV3 } from '../avg/assembly-service'
@@ -25,7 +26,7 @@ type Reference = Pick<ProductBuildArtifactRecordV1, 'artifactKey' | 'version' | 
 const mediaKey = /^avg\.(media|voice|sound)\.(raw|processed)\.(.+)$/
 const retainedImageStates = ['cancelled', 'failed', 'recovery-required']
 const historicalStates = [...retainedImageStates, 'paused', 'preview-ready', 'release-ready', 'released']
-const changed = () => new McpActionError('conflict', 'Read the exact current AVG media candidate and its Build revision before disclosure.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_6c3fbd4ebe88b38aab601b9a', 'Read the exact current AVG media candidate and its Build revision before disclosure.'))
 
 export async function readMcpAvgMediaBuild(owner: Owner, input: Pick<List, 'productionId' | 'buildId'>) {
   const { review } = await readMcpAvgDraft(owner)

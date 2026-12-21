@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { type QueryRoute, type ActionRoute, query, workspaceAction } from '../routing'
@@ -64,7 +65,7 @@ export const documentActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_document_reference_read', async ({ app, owner, pending }, command) => {
     const { readMcpReferenceRecord } = await import('../../reference-records')
     const { value, valueHash } = await readMcpReferenceRecord(owner, command.args)
-    if (valueHash !== pending.referenceRecordReviewHash) throw new McpActionError('conflict', 'The bookshelf record changed during review.')
+    if (valueHash !== pending.referenceRecordReviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_6e53358bd19a122367024910', 'The bookshelf record changed during review.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })
     return { state: 'completed', result: { referenceId: value.referenceId, updatedAt: value.updatedAt, valueHash,
@@ -75,7 +76,7 @@ export const documentActions: readonly ActionRoute[] = [
     const readReviewed = async () => {
       const record = await readMcpImportedReferenceRecord(await readAuthorizedWorkspace(app.auth), command.args)
       if (record.valueHash !== pending.referenceRecordReviewHash) {
-        throw new McpActionError('conflict', 'The imported reference content changed during author review.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_865037bb9d43bc1bc7efcff6', 'The imported reference content changed during author review.'))
       }
       return record
     }
@@ -104,11 +105,11 @@ export const documentActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_document_reference_analysis_resume', async ({ app, owner, pending, row }, command) => {
     const { resumeMcpReferenceAnalysis } = await import('../../reference-analysis')
     const signal = app.cancellableRequests.get(row.id)?.controller.signal
-    if (!signal) throw new Error('The bookshelf request lost its cancellation control.')
+    if (!signal) throw new ProjectCopyError('/source_75186ef8993b8a8103245c1b', 'The bookshelf request lost its cancellation control.')
     const result = await resumeMcpReferenceAnalysis(owner, app.auth, command.args, pending.model, signal)
     const saved = await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running',
       patch: { nativeReferenceAnalysisResult: result } })
-    if (!saved) throw new Error('The native bookshelf result could not be recorded.')
+    if (!saved) throw new ProjectCopyError('/source_06ffe760f30768fae3987e67', 'The native bookshelf result could not be recorded.')
     return result
   }),
   workspaceAction('storyforge_document_import_prepare', async ({ app, owner, row, file }, command) => {
@@ -124,7 +125,7 @@ export const documentActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_document_import_parse_next', async ({ app, owner, pending, row }, command) => {
     const { parseMcpDocumentNext } = await import('../../document-import')
     const signal = app.cancellableRequests.get(row.id)?.controller.signal
-    if (!signal) throw new Error('The document parse lost its cancellation control.')
+    if (!signal) throw new ProjectCopyError('/source_0194bfcc43704dbb7b928a2c', 'The document parse lost its cancellation control.')
     return parseMcpDocumentNext(owner, app.auth, command.args, pending.model, row.id, signal)
   }),
   workspaceAction('storyforge_document_import_candidate_read', async ({ app, owner }, command) => {
@@ -158,7 +159,7 @@ export const documentActions: readonly ActionRoute[] = [
     const { prepareMcpDocumentCodexReview } = await import('../../document-codex-review')
     const { document, reviewHash } = await prepareMcpDocumentCodexReview(owner, command.args)
     if (pending.documentApprovalHash !== reviewHash) {
-      throw new McpActionError('conflict', 'The native document review changed. Review it again before disclosing it.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c72041075cd14de32660e2b4', 'The native document review changed. Review it again before disclosing it.'))
     }
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(document, null, 2)], { type: 'application/json' })
@@ -175,13 +176,13 @@ export const documentActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_document_import_reference_analysis_start', async ({ app, owner, pending, row }, command) => {
     const { startMcpImportedReferenceAnalysis } = await import('../../document-import')
     const signal = app.cancellableRequests.get(row.id)?.controller.signal
-    if (!signal) throw new Error('The imported bookshelf analysis lost its cancellation control.')
+    if (!signal) throw new ProjectCopyError('/source_3e1fcc2375f90e8f3acd60f1', 'The imported bookshelf analysis lost its cancellation control.')
     return startMcpImportedReferenceAnalysis(owner, app.auth, command.args, row.id, pending.model, signal)
   }),
   workspaceAction('storyforge_document_import_response_export', async ({ app, owner, pending }, command) => {
     const { readMcpDocumentResponse } = await import('../../document-import')
     const response = await readMcpDocumentResponse(owner, command.args, app.auth.signal)
-    if (pending.document?.hash !== response.sha256) throw new McpActionError('conflict', 'The original document response changed. Review it again.')
+    if (pending.document?.hash !== response.sha256) throw new McpActionError('conflict', new ProjectCopyText('/source_b1ca858a6b2028fdbc5082b7', 'The original document response changed. Review it again.'))
     await readAuthorizedWorkspace(app.auth)
     const { sessionId, chunkIndex, runId } = command.args
     const attachment = await app.attachments.add(response.file, 'document-response-' + runId + '.txt', app.auth.signal, response.sha256)
@@ -208,7 +209,7 @@ export const documentActions: readonly ActionRoute[] = [
     const { readMcpOriginalDocument } = await import('../../document-import')
     const { session, file: original } = await readMcpOriginalDocument(owner, command.args.sessionId, app.auth.signal)
     if (!pending.document?.hash || original.filename !== pending.document.filename) {
-      throw new McpActionError('conflict', 'The original file changed. Request a new author confirmation.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_640b344ebe8d1c6029c2a50c', 'The original file changed. Request a new author confirmation.'))
     }
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result: { session,

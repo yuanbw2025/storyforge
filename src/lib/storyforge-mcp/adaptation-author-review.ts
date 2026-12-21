@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -124,12 +125,12 @@ export async function confirmMcpAdaptationAuthorReview(owner: Owner, auth: McpAu
     if (root.id !== before.root.id || root.revision !== before.root.revision + 1 || root.status !== 'review'
       || root.activeSourceManifestHash !== input.manifestHash) throw stale()
     const actual = await readTarget(owner, root, input.target, transaction)
-    if (actual.replaceableIssueIds.length) throw Error('The native issue review could not be verified.')
+    if (actual.replaceableIssueIds.length) throw new ProjectCopyError('/source_cfbf505e0ebf400749ab80d4', 'The native issue review could not be verified.')
     const reviewedPanels = actual.medium === 'comic' ? actual.panels.map(panel => ({ panelId: panel.id!, revision: panel.revision })) : []
     const confirmed = actual.medium === 'comic' ? actual.target.revision === before.review.target.revision + 1 && actual.target.status === 'reviewed'
       && actual.panels.every(panel => panel.narrativeReviewRevision === panel.revision) : actual.target.revision === before.review.target.revision
       && (actual.category === 'grounding' ? actual.target.groundingReviewRevision : actual.target.dramaturgyReviewRevision) === actual.target.revision
-    if (!confirmed) throw Error('The native author review revision could not be verified.')
+    if (!confirmed) throw new ProjectCopyError('/source_b4575306a4a53fd7fd0a4fbb', 'The native author review revision could not be verified.')
     const removedIssueIds = before.review.replaceableIssueIds
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 2 + reviewedPanels.length + removedIssueIds.length,
       changeCount: 1, postStateHash: hashCanonicalValueInTransactionV1({ root, actual }),
@@ -149,6 +150,6 @@ export async function confirmMcpAdaptationAuthorReview(owner: Owner, auth: McpAu
       expectedPanelRevisions: Object.fromEntries(review.panels.map(panel => [panel.stableKey, panel.revision])), candidates: [] })
   }
   const result = await recoverMcpAdaptationAuthorReview(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native author review receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_cc2ba44fd958403d8fa21561', 'The native author review receipt could not be verified.')
   return result
 }

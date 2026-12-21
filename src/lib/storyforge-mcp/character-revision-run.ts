@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -31,7 +32,7 @@ type Start = McpToolArguments['storyforge_work_character_revision_start']
 type Read = McpToolArguments['storyforge_work_character_revision_read']
 type Copy = McpToolArguments['storyforge_work_character_revision_plan_copy']
 type Change = McpToolArguments['storyforge_work_character_revision_change']
-const changed = () => new McpActionError('conflict', 'The original character-revision sources, candidate or outline changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_5b04f7aabbb58c96e5fe55a5', 'The original character-revision sources, candidate or outline changed.'))
 const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : 'Check the native character-revision selection.')
 
 async function sourceFor(owner: Owner, input: Source) {
@@ -52,14 +53,14 @@ export async function describeMcpCharacterRevisionSource(owner: Owner, input: So
 
 export async function previewMcpCharacterRevisionStart(owner: Owner, input: Start) {
   const { context, plan, expectedRevision } = await sourceFor(owner, input)
-  if (context.requiresGroup) throw invalid(new Error('Select the World group for this native analysis.'))
+  if (context.requiresGroup) throw invalid(new ProjectCopyError('/source_e08f06180ea0ad6a51967b63', 'Select the World group for this native analysis.'))
   if (expectedRevision !== input.expectedRevision || context.pendingRunId || context.pendingOtherCandidate) throw changed()
   const { characterId } = input.request
   if (characterId != null && !await assertRecordInScope(owner.scope, 'characters', await db.characters.get(characterId), { owner: 'world' })) throw mcpUnavailable()
   const original = parseCharacterRevisionTaskInputV1({ ...input.request, planId: plan?.id ?? null, characterName: '' })
   const snapshot = await captureCharacterRevisionSourceV1(owner.scope, original).catch(error => { throw invalid(error) })
   if (!snapshot.revision.chapters.some(chapter => !chapter.written && chapter.ordinal > snapshot.request.protectedThroughOrdinal)) {
-    throw invalid(new Error('The selected protection boundary leaves no unwritten chapters to revise.'))
+    throw invalid(new ProjectCopyError('/source_95136e923f8de58f1b267b10', 'The selected protection boundary leaves no unwritten chapters to revise.'))
   }
   const review: McpCharacterDrivenReview = { action: 'analyze-revision', title: snapshot.request.characterName || plan?.name,
     before: { worldGroup: context.group?.name, plan: plan?.name, lastWrittenOrdinal: snapshot.revision.lastWrittenOrdinal }, after: snapshot.request }
@@ -132,7 +133,7 @@ export async function previewMcpCharacterRevisionDecision(owner: Owner, input: C
   const original = parseCharacterRevisionCandidateDraftV1(candidate.draft, base)
   const decided = (() => {
     try {
-      if (new Set(decision.outlineNodeIds).size !== decision.outlineNodeIds.length) throw new Error('Choose distinct original patches.')
+      if (new Set(decision.outlineNodeIds).size !== decision.outlineNodeIds.length) throw new ProjectCopyError('/source_dd9b3d68ce669cd2301610e4', 'Choose distinct original patches.')
       return decideCharacterRevisionCandidateV1(original, decision.optionId, decision.outlineNodeIds)
     } catch (error) { throw invalid(error) }
   })()
@@ -203,7 +204,7 @@ export async function decideMcpCharacterRevision(owner: Owner, auth: McpAuthoriz
         ...(!mustSaveSelection && { assertReviewedAdoption: transaction => recordSelection(candidateHash, transaction) }) } })
     }
     const proof = await recoverMcpCharacterRevisionDecision(owner, input.runId, operationId)
-    if (!proof) throw new Error('无法核对角色变更章纲的原生决定。')
+    if (!proof) throw new ProjectCopyError('/source_c455011c89ea19497f1d5e83', '无法核对角色变更章纲的原生决定。')
     return proof
   })
 }

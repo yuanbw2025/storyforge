@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
 import { draftTtrpgOpenAuthorRevisionV1, exportTtrpgOpenAuthorDiagnosticsV1, listTtrpgOpenAuthorPlaytestsV1,
@@ -9,7 +10,7 @@ import { requireMcpProduction } from './production'
 type Inspect = McpToolArguments['storyforge_ttrpg_production_diagnostics']
 type Read = McpToolArguments['storyforge_ttrpg_production_diagnostics_read']
 type Owner = WorkspaceOwnershipResolution
-const changed = () => new McpActionError('conflict', 'The playtest changed. Inspect the diagnostic report again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_37d293686c00196ec828be37', 'The playtest changed. Inspect the diagnostic report again.'))
 
 async function authorProduction(owner: Owner, productionId: number) {
   if ((await requireMcpProduction(owner, productionId)).productType !== 'ttrpg') throw mcpUnavailable()

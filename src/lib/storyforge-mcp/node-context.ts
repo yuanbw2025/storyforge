@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import type { AuthoringNodeGraph, AuthoringNodeInstance } from '../node-authoring/contracts'
@@ -10,7 +11,7 @@ import { McpActionError, mcpUnavailable } from './authorization'
 
 type Catalog = McpToolArguments['storyforge_node_context_catalog']
 type ContextScope = { scope: WorkspaceScope; worldGroupId: number | null }
-const conflict = () => new McpActionError('conflict', 'The node’s available fields or their source revisions changed.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_e86f479043e8fba5e1ff8d0a', 'The node’s available fields or their source revisions changed.'))
 
 export function requireMcpNodeProjectContext(graph: AuthoringNodeGraph, nodeId: string) {
   const node = graph.nodes.find(item => item.id === nodeId)
@@ -31,7 +32,7 @@ export async function describeMcpNodeProjectContext(target: ContextScope, node: 
   const identity = { flowId: input.flowId, nodeId: node.id, expectedRevision: input.expectedRevision,
     worldGroupId: target.worldGroupId, current }
   if (input.catalog === 'registered') {
-    if (input.afterFieldKey !== undefined || input.catalogRevision !== undefined) throw new McpActionError('invalid_input', 'Field continuations use the exact-field catalog.')
+    if (input.afterFieldKey !== undefined || input.catalogRevision !== undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_4913840b7e6b1ff00361d8c3', 'Field continuations use the exact-field catalog.'))
     return { ...identity, registeredSources: CONTEXT_SOURCES.filter(source => source.key !== 'ragSelection')
       .map(({ key, label, scope, layer }) => ({ key, label, scope, layer })) }
   }
@@ -48,7 +49,7 @@ export async function prepareMcpNodeContextSelection(target: ContextScope, selec
   if (selection.kind === 'registered') {
     const sources = selection.keys.map(key => {
       const source = CONTEXT_SOURCE_BY_KEY.get(key)
-      if (!source || key === 'ragSelection') throw new McpActionError('invalid_input', 'Select registered source keys from the node catalog.')
+      if (!source || key === 'ragSelection') throw new McpActionError('invalid_input', new ProjectCopyText('/source_9bed29b06e7cb4e428294bbe', 'Select registered source keys from the node catalog.'))
       return { key, label: source.label }
     })
     return { sources, revision: null }

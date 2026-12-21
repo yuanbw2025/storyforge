@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import {
@@ -44,7 +45,7 @@ export async function listMcpAdaptationSourceOptions(
 export async function previewMcpAdaptationSource(owner: WorkspaceOwnershipResolution, input: SourcePreview) {
   assertSourceNovel(owner)
   const { units, selectionHash, ...coverage } = await previewAdaptationSourceSelection({ sourceScope: owner.scope, selection: input.selection })
-    .catch(() => { throw new McpActionError('not_available', 'The selected source range is unavailable in this novel.') })
+    .catch(() => { throw new McpActionError('not_available', new ProjectCopyText('/source_e711a8ec60e3d82bf58438f9', 'The selected source range is unavailable in this novel.')) })
   return {
     ...coverage, sourceHash: selectionHash, sourceTitle: owner.work.title, unitCount: units.length,
     units: units.slice(0, 20).map(({ label, sourceKind, order, wordCount }) => ({ label, sourceKind, order, wordCount })),
@@ -57,7 +58,7 @@ export function checkMcpAdaptationTarget(target: AdaptationCreate['target']) {
     case 'screenplay': {
       const { medium, episodeCount, ...options } = target
       const targetSpec = { ...defaultScreenplayTargetSpec(), ...options }
-      if (targetSpec.format === 'film' && episodeCount !== undefined) throw new McpActionError('invalid_input', 'Episode count belongs to a series or a short drama.')
+      if (targetSpec.format === 'film' && episodeCount !== undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_ae470cefa2b4a72d332c85a7', 'Episode count belongs to a series or a short drama.'))
       targetSpec.episodeCount = targetSpec.format === 'film' ? null : episodeCount ?? 1
       assertScreenplayTargetSpecV1(targetSpec)
       return { medium, targetSpec }
@@ -84,7 +85,7 @@ export function assertMcpAdaptationProductAvailable(medium: Medium) {
 export async function checkMcpAdaptationCreation(owner: WorkspaceOwnershipResolution, input: AdaptationCreate) {
   const target = checkMcpAdaptationTarget(input.target)
   const source = await previewMcpAdaptationSource(owner, input)
-  if (source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', 'Read and review the changed source range before requesting an adaptation.')
+  if (source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', new ProjectCopyText('/source_9b80e558ab7c61bc7d961e11', 'Read and review the changed source range before requesting an adaptation.'))
   return { source, target }
 }
 
@@ -180,7 +181,7 @@ async function readMcpAdaptationUnits(root: AdaptationProject & { id: number }) 
 export async function readMcpAdaptation(owner: WorkspaceOwnershipResolution, offset = 0) {
   const root = await readMcpAdaptationRoot(owner)
   const rows = await readMcpAdaptationUnits(root)
-  if ((await readMcpAdaptationRoot(owner)).revision !== root.revision) throw new McpActionError('conflict', 'The adaptation changed while reading its source.')
+  if ((await readMcpAdaptationRoot(owner)).revision !== root.revision) throw new McpActionError('conflict', new ProjectCopyText('/source_79a049bf901f79c3c49b5081', 'The adaptation changed while reading its source.'))
   return {
     ...describeRoot(root), title: owner.work.title, unitCount: rows.length,
     sourceUnits: rows.slice(offset, offset + pageSize).map(({ sourceUnitKey, sourceKind, label, contentHash, wordCount, order }) =>
@@ -192,9 +193,9 @@ export async function readMcpAdaptation(owner: WorkspaceOwnershipResolution, off
 export async function checkMcpAdaptationRead(owner: WorkspaceOwnershipResolution, input: AdaptationRead) {
   const root = await readMcpAdaptationRoot(owner)
   if (root.activeSourceManifestVersion !== input.manifestVersion || root.activeSourceManifestHash !== input.manifestHash) {
-    throw new McpActionError('conflict', 'Read the current frozen adaptation source before requesting disclosure.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_2bef86a57421fd80f0a29621', 'Read the current frozen adaptation source before requesting disclosure.'))
   }
-  if (new Set(input.sourceUnitKeys).size !== input.sourceUnitKeys.length) throw new McpActionError('invalid_input', 'Select each frozen source unit once.')
+  if (new Set(input.sourceUnitKeys).size !== input.sourceUnitKeys.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_042e95246b14c2307d92e873', 'Select each frozen source unit once.'))
   const catalog = new Map((await readMcpAdaptationUnits(root)).map(row => [row.sourceUnitKey, row]))
   const labels = input.sourceUnitKeys.map(key => {
     const unit = catalog.get(key)
@@ -208,11 +209,11 @@ export async function readMcpAdaptationSource(owner: WorkspaceOwnershipResolutio
   const { root } = await checkMcpAdaptationRead(owner, input)
   const source = await readAdaptationSourceContent({
     targetScope: owner.scope, adaptationProjectId: root.id, manifestVersion: input.manifestVersion, sourceUnitKeys: input.sourceUnitKeys,
-  }).catch(() => { throw new McpActionError('conflict', 'The original source is no longer verifiable for this manifest.') })
+  }).catch(() => { throw new McpActionError('conflict', new ProjectCopyText('/source_2b7f263b53d91a82aa4e892f', 'The original source is no longer verifiable for this manifest.')) })
   const current = await readMcpAdaptationRoot(owner)
   if (source.sourceManifestHash !== input.manifestHash || current.activeSourceManifestHash !== input.manifestHash
     || current.activeSourceManifestVersion !== input.manifestVersion) {
-    throw new McpActionError('conflict', 'The frozen adaptation source changed before disclosure.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e936d3aebf17bc31f2a7da7b', 'The frozen adaptation source changed before disclosure.'))
   }
   return source
 }

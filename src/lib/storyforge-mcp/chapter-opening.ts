@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useChapterStore } from '../../stores/chapter'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -27,7 +28,7 @@ export type McpChapterOpeningIntent = {
   manuscript: { kind: 'existing'; chapterId: number } | { kind: 'new'; resourceUid: string }
 }
 
-const openingConflict = () => new McpActionError('conflict', 'The saved chapter outline or manuscript changed. Read the current revision before continuing.')
+const openingConflict = () => new McpActionError('conflict', new ProjectCopyText('/source_0beff0d0397d970b12e954a3', 'The saved chapter outline or manuscript changed. Read the current revision before continuing.'))
 
 export async function prepareMcpChapterOpen(owner: Owner, input: OpenChapter) {
   assertMcpNovelOwner(owner)
@@ -40,7 +41,7 @@ export async function prepareMcpChapterOpen(owner: Owner, input: OpenChapter) {
     if (!opening.chapter) throw mcpUnavailable()
     const production = await readShortNovelProductionV1(owner.scope)
     if (!production || production.phase === 'complete') {
-      throw new McpActionError('conflict', 'The short novel must have an editable draft. Open the draft from its native Versions page.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_79a0a02a91bb3feebedf148e', 'The short novel must have an editable draft. Open the draft from its native Versions page.'))
     }
     expectedRevision = (await describeMcpChapter(opening.chapter)).expectedRevision
   } else {
@@ -112,7 +113,7 @@ export async function openMcpChapter(owner: Owner, auth: McpAuthorization, input
   }
   const actual = await readMcpChapterOpening(owner, intent)
   await assertWorkspaceCommitAuthority(auth)
-  if (!actual) throw Error('The original chapter opening could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_756059bee32360866f9429eb', 'The original chapter opening could not be verified.')
   if (shortNovel && input.expectedRevision !== actual.chapter.expectedRevision) throw openingConflict()
   return actual
 }

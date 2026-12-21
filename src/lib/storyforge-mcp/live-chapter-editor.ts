@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -57,7 +58,7 @@ function objectId(value: object) {
 }
 
 function changedEditor() {
-  return new McpActionError('conflict', 'The native chapter editor changed or is busy. Read its current state and request a new review.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_69c4e7e647f33bedaf6f5c37', 'The native chapter editor changed or is busy. Read its current state and request a new review.'))
 }
 
 async function readOwnedChapter(auth: McpAuthorization, owner: Owner, chapterId: number) {
@@ -113,10 +114,10 @@ async function captureReviewedEditor(auth: McpAuthorization, owner: Owner, input
   if (captured.status.revision !== input.expectedEditorRevision) throw changedEditor()
   if ('mode' in input) {
     if (!captured.surface.switchMode) throw mcpUnavailable()
-    if (input.mode === captured.state.mode) throw new McpActionError('invalid_input', 'The native chapter editor already uses this mode.')
+    if (input.mode === captured.state.mode) throw new McpActionError('invalid_input', new ProjectCopyText('/source_5902a954efd660a693419a82', 'The native chapter editor already uses this mode.'))
   } else if ('target' in input) {
     if (input.target.kind === 'quote' && !completeUtf16(input.target.text)) {
-      throw new McpActionError('invalid_input', 'The quote contains an incomplete Unicode character.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_1afbc9a2441114cc71d84d0b', 'The quote contains an incomplete Unicode character.'))
     }
   } else if ('action' in input) {
     if (input.action === 'undo' ? !captured.status.canUndo : !captured.status.canRedo) throw changedEditor()
@@ -154,30 +155,30 @@ export async function prepareMcpLiveChapterEditor(auth: McpAuthorization, owner:
     try { position = surface.preparePosition(input.target, auth.signal) }
     catch { position = null }
     if (!position) throw new McpActionError('invalid_input',
-      'This position could not be located in the native editor. Use an exact visible quote, specify its occurrence if repeated, or use rich text for protected content.')
+      new ProjectCopyText('/source_2db078a676e6a07928bc5afa', 'This position could not be located in the native editor. Use an exact visible quote, specify its occurrence if repeated, or use rich text for protected content.'))
     const { kind, placement } = input.target
     return { savedContentHash, position, review: { action: 'position' as const, title: status.title, mode: status.mode,
       saved: status.saved, selection: null, position: { kind, placement, quote: position.quote } } }
   }
   if ('format' in input) {
     const planned = surface.prepareFormat(input.format, auth.signal)
-    if (!planned) throw new McpActionError('invalid_input', 'This format does not change the current rich text. Select text for inline formatting or choose an applicable paragraph command.')
+    if (!planned) throw new McpActionError('invalid_input', new ProjectCopyText('/source_78b664619037d89cedafaf33', 'This format does not change the current rich text. Select text for inline formatting or choose an applicable paragraph command.'))
     return { savedContentHash, plannedFormatHash: hash(planned.html), review: { action: 'format' as const,
       title: status.title, mode: status.mode, saved: status.saved, selection: null,
       format: { command: input.format, ...planned.preview } } }
   }
   if ('text' in input) {
     if (!state.caret) throw mcpUnavailable()
-    if (!completeUtf16(input.text)) throw new McpActionError('invalid_input', 'The insertion contains an incomplete Unicode character.')
+    if (!completeUtf16(input.text)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_395834d1cfc3fa2481a114b2', 'The insertion contains an incomplete Unicode character.'))
     let plannedInsertion: MountedChapterInsertion | null
     try { plannedInsertion = await surface.prepareInsertion(input.text, auth.signal) }
     catch {
       await captureReviewedEditor(auth, owner, input)
-      throw new McpActionError('invalid_input', 'The native editor could not insert this text at the caret. Use an editable position in the chapter.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_512b6af9cfc072337fdc93bc', 'The native editor could not insert this text at the caret. Use an editable position in the chapter.'))
     }
     if ((await captureReviewedEditor(auth, owner, input)).surface !== surface) throw changedEditor()
     if (!plannedInsertion || plannedInsertion.previewHtml === state.html) {
-      throw new McpActionError('invalid_input', 'The insertion makes no change at this location in the native editor.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_dec638fff9e1b120e3f9831e', 'The insertion makes no change at this location in the native editor.'))
     }
     return { savedContentHash, plannedInsertion, review: { action: 'insert' as const, title: status.title,
       mode: status.mode, saved: status.saved, selection: null, insertion: { ...state.caret, text: input.text } } }
@@ -194,7 +195,7 @@ export async function readMcpLiveChapterContext(auth: McpAuthorization, owner: O
   approved: PreparedMcpLiveChapterEditor) {
   const context = await captureContextPreview(auth, owner, input, await captureReviewedEditor(auth, owner, input))
   if (context.packet.packetHash !== approved.review.context?.packet.packetHash) {
-    throw new McpActionError('conflict', 'The native context preview changed after author review. Request a new preview.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_b6197e5991522d69c847a9a3', 'The native context preview changed after author review. Request a new preview.'))
   }
   return context
 }
@@ -274,7 +275,7 @@ export async function readMcpApprovedEditorSelection(auth: McpAuthorization, ope
   if (operation?.name !== 'storyforge_work_editor_read_selection' || operation.state !== 'completed') throw mcpUnavailable()
   const proof = operation.nativeEditorSelection
   if (!proof || proof.chapterId !== chapter.id || proof.savedChapterRevision !== chapterRevision || proof.sourceContentHash !== hash(chapter.content)) {
-    throw new McpActionError('conflict', 'Share the editor selection from this saved chapter revision before requesting a model edit.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e8a4d9f9f4d8a01d8d9ed098', 'Share the editor selection from this saved chapter revision before requesting a model edit.'))
   }
   const selection = readSavedSelectionRangeV1(chapter.content, proof)
   if (hash(selection.text) !== proof.textHash) throw mcpUnavailable()
@@ -313,10 +314,10 @@ export async function applyMcpLiveChapterEdit(auth: McpAuthorization, owner: Own
     try { replacement = await surface.prepareReplacement(input.replacement, auth.signal) }
     catch {
       await capture()
-      throw new McpActionError('invalid_input', 'The native editor could not replace this range with the requested text.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_7c46babb3dd0b1646e490435', 'The native editor could not replace this range with the requested text.'))
     }
     if ((await capture()).surface !== surface || !replacement) throw changedEditor()
-    if (replacement.html === state.html) throw new McpActionError('invalid_input', 'The replacement makes no change to the saved chapter format.')
+    if (replacement.html === state.html) throw new McpActionError('invalid_input', new ProjectCopyText('/source_1dc2f43d04d81b3f3150a2b6', 'The replacement makes no change to the saved chapter format.'))
     if (!replacement.apply()) throw changedEditor()
   } else if ('format' in input) {
     const planned = surface.prepareFormat(input.format, auth.signal)
@@ -325,7 +326,7 @@ export async function applyMcpLiveChapterEdit(auth: McpAuthorization, owner: Own
     if (!approved.plannedInsertion?.apply()) throw changedEditor()
   } else if (!surface.applyHistory(input.action)) throw changedEditor()
   const after = surface.read()
-  if (!after || after.instance !== state.instance) throw new Error('Native editor outcome is unavailable.')
+  if (!after || after.instance !== state.instance) throw new ProjectCopyError('/source_2ecee9fcdb7381e53dd671a1', 'Native editor outcome is unavailable.')
   const nextStatus = editorStatus(after)
   if (nextStatus.revision === status.revision) throw changedEditor()
   const contentHash = hash(after.html)

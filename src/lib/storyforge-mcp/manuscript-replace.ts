@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useChapterStore } from '../../stores/chapter'
@@ -18,7 +19,7 @@ type Owner = WorkspaceOwnershipResolution
 type Input = Omit<McpToolArguments['storyforge_work_manuscript_replace_preview'], 'requestKey'>
 type Target = Input['target']
 type SourceInput = Pick<Input, 'target' | 'wholeWord'>
-const changed = () => new McpActionError('conflict', 'The saved manuscript or its search scope changed. Request a new preview.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_ea9cdb0fbe68f377259f186b', 'The saved manuscript or its search scope changed. Request a new preview.'))
 
 export async function describeMcpManuscriptReplaceTarget(owner: Owner, target: Target) {
   assertMcpTextReplacementOwner(owner)
@@ -99,7 +100,7 @@ export async function prepareMcpManuscriptReplacement(
   if (source.revision !== expectedRevision) throw changed()
   const plan = await calculateReplacement(source, input)
   if (plan.previewHash !== expectedPreview) throw changed()
-  if (!plan.changes.length) throw new McpActionError('invalid_input', 'The approved manuscript preview has no replacement to apply.')
+  if (!plan.changes.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_aacbbe9d585a81c84e4f6c28', 'The approved manuscript preview has no replacement to apply.'))
   assertMcpAuthorization(auth)
   return plan
 }
@@ -129,7 +130,7 @@ export async function applyMcpManuscriptReplacement(
     throw error
   })
   const actual = await readMcpCommittedTextEdit(owner, operationId)
-  if (!actual || actual.snapshotId !== result.snapshotId) throw Error('The saved manuscript replacement could not be verified.')
+  if (!actual || actual.snapshotId !== result.snapshotId) throw new ProjectCopyError('/source_aa6fdb4fe897da8c84064460', 'The saved manuscript replacement could not be verified.')
   await useChapterStore.getState().loadAll(owner.scope).catch(() => undefined)
   return actual
 }

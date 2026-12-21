@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -41,7 +42,7 @@ export interface McpCoverImageReview {
   image?: Blob
 }
 
-const changed = () => new McpActionError('conflict', 'The Work, image candidate, or original cover request changed. Review the current record.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0434d5404476f1303c554493', 'The Work, image candidate, or original cover request changed. Review the current record.'))
 const authority = (auth: McpAuthorization): WorkCoverCommitAuthorityV1 => transaction => assertWorkspaceCommitAuthority(auth, transaction)
 
 function assertMcpCoverImageOwner(owner: Owner) {
@@ -123,14 +124,14 @@ export async function previewMcpCoverImageGeneration(owner: Owner, input: Genera
   assertMcpCoverImageOwner(owner)
   const { work, draft, run } = await readWorkCoverCardStateV1(owner.scope, true)
   if (work.updatedAt !== input.expectedWorkUpdatedAt || (draft?.revision ?? null) !== input.expectedDraftRevision) throw changed()
-  if (run?.state === 'dispatch-intent') throw new McpActionError('conflict', 'An original image request is still awaiting a response.')
+  if (run?.state === 'dispatch-intent') throw new McpActionError('conflict', new ProjectCopyText('/source_2c4a99fca87ecd05f590ca48', 'An original image request is still awaiting a response.'))
   let route
   let connection
   try {
     route = await resolveWorkCoverImageRouteV1(readWorkCoverConnectionV1())
     connection = workCoverConnectionLabelV1()
   } catch {
-    throw new McpActionError('not_available', 'Select a supported image connection in StoryForge settings.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_d789b7eaa2c33e6e77484c18', 'Select a supported image connection in StoryForge settings.'))
   }
   const review: McpCoverImageReview = { action: 'generate', title: work.title, connection,
     sources: { description: work.description, genres: work.genres, prompt: input.prompt }, unresolvedPrevious: run?.state === 'outcome-unknown' }
@@ -140,7 +141,7 @@ export async function previewMcpCoverImageGeneration(owner: Owner, input: Genera
 export async function runMcpCoverImageGeneration(owner: Owner, auth: McpAuthorization, input: Generate, reviewedRoute: string,
   registerRun: (runId: number, controller: AbortController) => Promise<() => void>): Promise<McpResult> {
   if ((await previewMcpCoverImageGeneration(owner, input)).routeHash !== reviewedRoute) {
-    throw new McpActionError('conflict', 'The image connection changed. Request a new author confirmation.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_93b93367bad8bab51f898222', 'The image connection changed. Request a new author confirmation.'))
   }
   const { scope } = owner
   const assertCommitAuthority = authority(auth)
@@ -236,7 +237,7 @@ export async function adoptMcpCoverImage(owner: Owner, auth: McpAuthorization, i
   const current = await readAuthorizedWorkspace(auth)
   const receipt = await recoverMcpCoverImageAdoption(current, input.draftId, operationKey)
   if (!receipt || receipt.assetId !== input.assetId || (await describeMcpWorkCover(current, auth)).cover?.hash !== receipt.coverHash) {
-    throw new Error('The native AI cover adoption could not be read back.')
+    throw new ProjectCopyError('/source_7439c023690231273353e326', 'The native AI cover adoption could not be read back.')
   }
   return receipt
 }
@@ -270,7 +271,7 @@ export async function previewMcpCoverImageStop(owner: Owner, input: Stop, inWind
   const { detail } = await readNativeCoverRun(owner, input.runId)
   if (detail.revision !== input.expectedRevision || detail.state !== 'dispatch-intent') throw changed()
   if (!inWindow && Date.now() - detail.updatedAt < WORK_COVER_RESPONSE_WAIT_MS_V1) {
-    throw new McpActionError('conflict', 'The original request is still awaiting a reply in another session.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_fa1f65e7c3252ea05ad337a7', 'The original request is still awaiting a reply in another session.'))
   }
   return { action: 'stop', title: owner.work.title, runId: input.runId }
 }

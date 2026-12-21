@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { type QueryRoute, type ActionRoute, query, action, workspaceAction } from '../routing'
@@ -79,7 +80,7 @@ export const openWorldActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_open_world_player_archive_read', async ({ app, owner, pending }, command) => {
     const { readMcpOpenWorldNovelArchive } = await import('../../open-world-saves')
     const { blob, summary } = await readMcpOpenWorldNovelArchive(owner, command.args.sessionId, app.auth.signal)
-    if (summary.hash !== pending.openWorldArchiveHash) throw new McpActionError('conflict', 'The historical save changed after review.')
+    if (summary.hash !== pending.openWorldArchiveHash) throw new McpActionError('conflict', new ProjectCopyText('/source_5882c175837260bcfd96bfde', 'The historical save changed after review.'))
     const attachment = await app.attachments.add(blob, 'open-world-archive-' + summary.sessionId + '.json', app.auth.signal,
       summary.hash, async () => { await readAuthorizedWorkspace(app.auth) })
     return { state: 'completed', result: { ...summary, attachment } }

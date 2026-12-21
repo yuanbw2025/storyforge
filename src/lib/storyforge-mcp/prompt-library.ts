@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { genreActivationTargets, promptGenreSnapshot, selectedPromptGenre, usePromptStore } from '../../stores/prompt'
 import { useWorkflowStore } from '../../stores/workflow'
@@ -11,8 +12,8 @@ import { McpActionError, type McpAuthorization } from './authorization'
 import { assertPromptAuthority } from './prompt-assets'
 
 type Input = McpToolArguments['storyforge_device_prompt_library_change']
-const stale = () => new McpActionError('conflict', 'Inspect the current prompt library and active genre again.')
-const invalid = () => new McpActionError('invalid_input', 'Choose a listed genre or provide a valid native prompt library JSON file.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_bcb88ca6a4db31b6b7b939f6', 'Inspect the current prompt library and active genre again.'))
+const invalid = () => new McpActionError('invalid_input', new ProjectCopyText('/source_7427ce4c87f234a1f1b7bbae', 'Choose a listed genre or provide a valid native prompt library JSON file.'))
 
 export async function inspectMcpPromptGenres(auth: McpAuthorization) {
   assertPromptAuthority(auth)
@@ -74,7 +75,7 @@ export async function changeMcpPromptLibrary(auth: McpAuthorization, input: Inpu
     const ids = await db.promptTemplates.filter(row => row.lastAuthorOperationId === operationId && row.isActive).primaryKeys()
     assertPromptAuthority(auth)
     if (active.current !== input.change.genreId || ids.length !== latest.size || ![...latest.values()].every(id => ids.includes(id))) {
-      throw new Error('题材包切换后有模板状态变化，请核对当前激活项。')
+      throw new ProjectCopyError('/source_1432c466a5559bc09cb351e5', '题材包切换后有模板状态变化，请核对当前激活项。')
     }
     return { genreId: active.current, expectedRevision: active.expectedRevision, activatedTemplateIds: ids }
   }
@@ -84,6 +85,6 @@ export async function changeMcpPromptLibrary(auth: McpAuthorization, input: Inpu
     ? await usePromptStore.getState().importTemplates(plan.json, writer)
     : await useWorkflowStore.getState().importWorkflows(plan.json, writer)
   const readback = await readMcpLibraryImport(auth, operationId, { library: input.change.kind, count })
-  if (count !== review.count || !readback) throw new Error('导入后的条目已变化，请核对个人提示词库。')
+  if (count !== review.count || !readback) throw new ProjectCopyError('/source_32e99a09878190fa18dc9a2d', '导入后的条目已变化，请核对个人提示词库。')
   return readback
 }

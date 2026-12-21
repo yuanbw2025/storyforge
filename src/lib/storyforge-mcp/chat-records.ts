@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import {
   applyChatMemoryManagementPlanV1, chatMemoryPlayerViewV1, readChatMemoryManagementPlanV1,
@@ -72,7 +73,7 @@ async function readMemoryPlan(owner: Owner, input: Pick<Change, 'sessionId' | 'b
   if (!target || !chatMemoryPlayerViewV1(interaction, target)) throw mcpUnavailable()
   const plan = await readChatMemoryManagementPlanV1(owner.scope, input.sessionId, memoryId)
   if (plan.baseSequence !== input.baseSequence || plan.stateHash !== input.baseStateHash) {
-    throw new McpActionError('conflict', 'The chat save advanced while reading the memory.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_dc2c3f4a54134bf88238acdc', 'The chat save advanced while reading the memory.'))
   }
   return { view, session, plan }
 }
@@ -124,7 +125,7 @@ export async function readMcpChatRecord(owner: Owner, input: Read) {
 export async function prepareMcpChatMemoryChange(owner: Owner, input: Change) {
   const { view, session, plan } = await readMemoryPlan(owner, input, input.memoryId)
   const { action } = input, { memory } = plan
-  if (view.status !== 'active') throw new McpActionError('conflict', 'This chat save is no longer active.')
+  if (view.status !== 'active') throw new McpActionError('conflict', new ProjectCopyText('/source_e2bdc7e5ea8ab70f5d7d8be8', 'This chat save is no longer active.'))
   const active = memory.status === 'accepted' || memory.status === 'disabled'
   const validSource = memory.sources.every(source => !source.replaced)
   const allowed = {
@@ -134,11 +135,11 @@ export async function prepareMcpChatMemoryChange(owner: Owner, input: Change) {
     pin: !!view.narrative && active && !memory.playerPinned && memory.content !== null && validSource,
     unpin: !!view.narrative && active && memory.playerPinned,
   }
-  if (!allowed[action.kind]) throw new McpActionError('conflict', 'The current memory state does not support this action.')
+  if (!allowed[action.kind]) throw new McpActionError('conflict', new ProjectCopyText('/source_d4fe2e1321bddd46847db4cf', 'The current memory state does not support this action.'))
   const sources = action.kind === 'correct' ? action.sourceEventSequences.map(sequence => plan.availableSources.find(item => item.sequence === sequence)) : []
   if (action.kind === 'correct' && (sources.some(item => !item) ||
     !sources.some(item => item?.text.includes(action.evidenceExcerpt)))) {
-    throw new McpActionError('invalid_input', 'Quote an exact excerpt from a selected, jointly visible message in the original chat.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_73109df7b13da611cb96a9f3', 'Quote an exact excerpt from a selected, jointly visible message in the original chat.'))
   }
   const review: ChatPlayerReview = { action: 'memory-change', baseSequence: view.baseSequence, scene: view.scene?.title,
     record: { kind: 'memory', identity: memory.memoryId, label: memory.kind, participant: memory.participantName, change: action.kind, text: memory.content,
@@ -173,6 +174,6 @@ export async function changeMcpChatMemory(owner: Owner, auth: McpAuthorization, 
       assertSameChatSave(current, session)
     } })
   const result = await recoverMcpChatMemoryChange(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (result?.eventSequence !== event.sequence) throw Error('The original chat memory change could not be verified.')
+  if (result?.eventSequence !== event.sequence) throw new ProjectCopyError('/source_b36ea66922a5cfb50e0c59b3', 'The original chat memory change could not be verified.')
   return result
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Table, Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -40,7 +41,7 @@ const responseVersions: Readonly<Record<string, string>> = {
   [PROSE_GENERATION_STEP_ID_V1]: 'quality-revision-received-v1',
   [QUALITY_RECHECK_STEP_V1]: 'quality-recheck-received-v1',
 }
-const changed = () => new McpActionError('conflict', 'Read the current chapter, native report or revision again before confirming.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_396717322931b828f7ad0131', 'Read the current chapter, native report or revision again before confirming.'))
 
 export interface McpQualityReviewApproval {
   title: string
@@ -83,7 +84,7 @@ export async function describeMcpQualitySource(owner: Owner, input: Source) {
 
 export async function previewMcpQualityStart(owner: Owner, input: Start) {
   const source = await qualitySource(owner, input)
-  if (!source.hasManuscript) throw new McpActionError('invalid_input', 'Save chapter text before requesting a whole-chapter review.')
+  if (!source.hasManuscript) throw new McpActionError('invalid_input', new ProjectCopyText('/source_be97dd10ac0844f68a1cf2a9', 'Save chapter text before requesting a whole-chapter review.'))
   if (source.expectedRevision !== input.expectedRevision) throw changed()
   const review: McpQualityReviewApproval = { action: 'review', chapterId: input.chapterId, title: source.chapter.title, mode: input.mode,
     worldGroup: source.worldGroup, contentHash: source.sourceTextHash, authorRequest: input.authorRequest }
@@ -95,7 +96,7 @@ export async function previewMcpQualityRevision(owner: Owner, input: Revise) {
   if (source.expectedRevision !== input.expectedRevision) throw changed()
   const selection = { ...input, scope: owner.scope, outlineNodeId: source.chapter.outlineNodeId, worldGroupId: source.worldGroupId }
   const prepared = await prepareQualityRevisionPlanV1(selection).catch(() => {
-    throw new McpActionError('conflict', 'Use the current native report, a new revision round and valid selections from the saved manuscript.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a91d9724e2b9e53a03cf3954', 'Use the current native report, a new revision round and valid selections from the saved manuscript.'))
   })
   const { plan } = prepared
   const review: McpQualityReviewApproval = { action: 'revise', chapterId: input.chapterId, title: source.chapter.title, mode: input.mode,
@@ -269,7 +270,7 @@ export async function decideMcpQualityRevision(owner: Owner, auth: McpAuthorizat
   else await rejectQualityRevisionV1({ scope: owner.scope, candidate, authority: { assertCommitAuthority, tables: projection?.tables,
     recordDecision: (_, transaction) => recordDecision(null, transaction) } })
   const outcome = await recoverMcpQualityDecision(owner, operationId)
-  if (!outcome) throw new Error('The original revision decision could not be verified.')
+  if (!outcome) throw new ProjectCopyError('/source_1a1ca963e3a1d3d7f8f3939a', 'The original revision decision could not be verified.')
   return outcome
 }
 
@@ -292,6 +293,6 @@ export async function abandonMcpQualityRevision(owner: Owner, auth: McpAuthoriza
   await abandonQualityRevisionV1({ ...input, scope: owner.scope, operationId,
     assertCommitAuthority: transaction => assertWorkspaceCommitAuthority(auth, transaction) })
   const result = await recoverMcpQualityAbandon(owner, input, operationId)
-  if (!result) throw new Error('The original interrupted revision did not terminate.')
+  if (!result) throw new ProjectCopyError('/source_0d76250c0a14be2700e39dde', 'The original interrupted revision did not terminate.')
   return result
 }

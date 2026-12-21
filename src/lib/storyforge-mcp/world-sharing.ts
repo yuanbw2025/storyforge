@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { createNarrativeSha256V1 } from '../narrative-domain/sha256'
 import { WORLD_SOURCE_WIRE_MAX_BYTES } from '../world-engine/source-receipt-contract'
@@ -14,7 +15,7 @@ import { readMcpWorkspaceByUid } from './backup'
 import { assertWorldDraft, describeMcpWorldRelease } from './world-release'
 
 export async function prepareMcpWorldPackage(file: File, requireRemix: boolean) {
-  if (!file.size || file.size > WORLD_SOURCE_WIRE_MAX_BYTES) throw Error('请选择 32 MiB 以内的完整世界分享包。')
+  if (!file.size || file.size > WORLD_SOURCE_WIRE_MAX_BYTES) throw new ProjectCopyError('/source_b0220590ad9648690e0abd60', '请选择 32 MiB 以内的完整世界分享包。')
   const bytes = new Uint8Array(await file.arrayBuffer())
   const wire = new TextDecoder().decode(bytes)
   const captured = await captureWorldSourceWireV1(wire)
@@ -48,8 +49,8 @@ export async function importMcpWorldPackage(auth: McpAuthorization, file: Prepar
     assertCommitAuthority: () => assertMcpAuthorization(auth),
   })
   const result = await readMcpWorldPackageImport(destinationWorkspaceUid, file.preview.declaration.declarationHash, file.digest)
-    .catch(() => { throw Error('The imported world’s source receipt could not be read after commit.') })
-  if (result.workspace.projectId !== projectId) throw Error('The imported world’s native ID could not be verified.')
+    .catch(() => { throw new ProjectCopyError('/source_c756fda23a7f7a8752494085', 'The imported world’s source receipt could not be read after commit.') })
+  if (result.workspace.projectId !== projectId) throw new ProjectCopyError('/source_709927558e20f14f3761c2d4', 'The imported world’s native ID could not be verified.')
   return result
 }
 
@@ -58,7 +59,7 @@ type PackageExport = McpToolArguments['storyforge_world_release_export_package']
 export async function checkMcpWorldPackageRelease(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: PackageExport) {
   const release = await describeMcpWorldRelease(owner, auth, input)
   const attribution = input.attribution ?? input.authorName + ' · ' + release.identity.worldName
-  if (attribution.length > 500) throw new McpActionError('invalid_input', 'World package attribution can contain at most 500 characters.')
+  if (attribution.length > 500) throw new McpActionError('invalid_input', new ProjectCopyText('/source_5e133a8025db9aa4db278ff4', 'World package attribution can contain at most 500 characters.'))
   return { release, attribution }
 }
 
@@ -88,7 +89,7 @@ export async function attachMcpWorldSource(owner: WorkspaceOwnershipResolution, 
   assertWorldDraft(owner)
   const installed = await installWorldSourcePackageV1(owner.scope, file.wire, () => assertWorkspaceCommitAuthority(auth))
   const source = await readWorldSourceReceiptV1(owner.scope, installed.declarationHash)
-  if (source.row.id !== installed.receiptId) throw Error('The stored world source’s receipt ID could not be verified.')
+  if (source.row.id !== installed.receiptId) throw new ProjectCopyError('/source_c60a8626ebbcf41243451515', 'The stored world source’s receipt ID could not be verified.')
   return { ...sourceDetails(source), sourceSha256: file.digest }
 }
 

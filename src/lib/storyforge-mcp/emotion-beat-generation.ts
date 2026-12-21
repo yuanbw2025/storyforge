@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -27,7 +28,7 @@ type Decide = McpToolArguments['storyforge_work_emotion_decide']
 type Abandon = McpToolArguments['storyforge_work_emotion_abandon']
 type Decision = Pick<Decide, 'candidateHash' | 'decision'>
 
-const changed = () => new McpActionError('conflict', 'The chapter source or native emotion beat run changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b39bba792531f05fbd21ed1c', 'The chapter source or native emotion beat run changed. Read its current revision.'))
 
 function asMcpError(error: unknown): never {
   const cause = error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
@@ -46,7 +47,7 @@ export async function previewMcpEmotionGeneration(owner: Owner, input: Generate)
   if (source.sourceHash !== input.sourceHash || source.unfinishedRunIds.length) throw changed()
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: EMOTION_BEAT_MODEL_CATEGORY, projectId: owner.scope.projectId }).config))
-    throw new McpActionError('conflict', 'Set an available connection for native emotion beats in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_ff9358a4a028dcd83c246796', 'Set an available connection for native emotion beats in StoryForge.'))
   return source
 }
 

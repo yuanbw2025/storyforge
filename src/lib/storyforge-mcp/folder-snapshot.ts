@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { ensureFolderPermission, folderPermissionGranted, isFSASupported, readProjectFolderSnapshot, writeProjectSnapshotToFolder } from '../storage/folder-backup'
 import { clearProjectFolderHandle, loadProjectFolderHandle, readProjectFolderBinding } from '../storage/folder-handle-store'
@@ -7,7 +8,7 @@ import { hashMcpFile } from './attachments'
 import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
-const stale = () => new McpActionError('conflict', 'The bound folder or its native snapshot changed. Inspect it again.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_4d153fb23909645272c6dccc', 'The bound folder or its native snapshot changed. Inspect it again.'))
 
 async function describeSnapshot(file: File | null, auth: McpAuthorization) {
   if (!file) return null
@@ -16,7 +17,7 @@ async function describeSnapshot(file: File | null, auth: McpAuthorization) {
 
 async function readBoundSnapshot(owner: Owner, handle: FileSystemDirectoryHandle) {
   try { return await readProjectFolderSnapshot(handle, owner.project.workspaceUid) }
-  catch { throw new McpActionError('conflict', 'The saved snapshot could not be verified as belonging to this workspace.') }
+  catch { throw new McpActionError('conflict', new ProjectCopyText('/source_eae1bf3181c5adeddc1f06e8', 'The saved snapshot could not be verified as belonging to this workspace.')) }
 }
 
 export async function readMcpFolderSnapshot(owner: Owner, auth: McpAuthorization) {
@@ -48,7 +49,7 @@ export async function saveMcpFolderSnapshot(owner: Owner, auth: McpAuthorization
     readBack: async file => { written.snapshot = await describeSnapshot(file, auth) },
   })) throw mcpUnavailable()
   await assertCurrent()
-  if (!written.snapshot) throw new Error('The native snapshot could not be verified after saving.')
+  if (!written.snapshot) throw new ProjectCopyError('/source_75202ec26ebd8f093faf4bfa', 'The native snapshot could not be verified after saving.')
   return { workspaceUid: owner.project.workspaceUid, snapshot: written.snapshot }
 }
 
@@ -117,7 +118,7 @@ export async function changeMcpFolderBinding(owner: Owner, auth: McpAuthorizatio
   if (selected) await bindProjectStorageWorkspace(owner.project, selected, auth.signal)
   else await clearProjectFolderHandle(owner.project, auth.signal)
   const actual = await loadProjectFolderHandle(owner.project)
-  if (!await sameBinding(actual, selected)) throw new Error('The native directory binding could not be read back.')
+  if (!await sameBinding(actual, selected)) throw new ProjectCopyError('/source_90cc554d84d661b8194cf4ab', 'The native directory binding could not be read back.')
   assertMcpAuthorization(auth)
   return { workspaceUid: owner.project.workspaceUid, bound: !!actual, writable: !!actual && await folderPermissionGranted(actual) }
 }

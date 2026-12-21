@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useCompanionStore } from '../../stores/companion'
@@ -17,7 +18,7 @@ import { nativeVoiceInstanceId, observeMcpVoice } from './native-voice'
 type VoiceRead = McpToolArguments['storyforge_longform_voice_status']
 type VoiceChange = McpToolArguments['storyforge_longform_voice_change']
 type VoiceTranscriptRead = McpToolArguments['storyforge_longform_voice_transcript_read']
-const changed = () => new McpActionError('conflict', 'Review the current voice session, source and settings in the authorized authoring panel again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_59e492015ed1cf9416834b2f', 'Review the current voice session, source and settings in the authorized authoring panel again.'))
 
 async function readTarget(owner: WorkspaceOwnershipResolution, worldGroupId: number | null): Promise<LongformVoiceTarget> {
   await checkMcpMasterAuthoringGroup(owner, worldGroupId)

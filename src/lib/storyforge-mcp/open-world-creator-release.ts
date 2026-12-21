@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readTextOpenWorldCreatorQualityWorkspaceV1 } from '../open-world/creator-quality'
 import {
@@ -20,11 +21,11 @@ export async function readMcpOpenWorldCreatorQuality(owner: Owner, input: Build 
   const workspace = await readTextOpenWorldCreatorQualityWorkspaceV1({ scope: owner.scope,
     productionId: input.productionId, expectedBuildId: input.buildId })
     .catch(() => creatorReviewConflict(owner, input,
-      new McpActionError('conflict', 'The current Creator Build has no verified assembly for quality review.')))
+      new McpActionError('conflict', new ProjectCopyText('/source_0d3bcba9dd3eb44d6a582627', 'The current Creator Build has no verified assembly for quality review.'))))
   const blob = new Blob([JSON.stringify(workspace)], { type: 'application/json' })
   const snapshotHash = await hashMcpFile(blob, signal)
   if (input.snapshotHash !== undefined && input.snapshotHash !== snapshotHash) {
-    throw new McpActionError('conflict', 'Read the current Creator quality snapshot before disclosing it.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_780cff95241308a587b179d4', 'Read the current Creator quality snapshot before disclosing it.'))
   }
   const summary = {
     productionId: input.productionId, buildId: input.buildId, snapshotHash,
@@ -66,7 +67,7 @@ export async function checkMcpCreatorPublication(owner: Owner, input: Publish) {
   const { preview } = current
   if (preview.sourceKind !== 'world-release' || preview.adoptionIntentHash !== input.adoptionIntentHash || preview.packageHash !== input.expectedPackageHash
     || preview.releaseQualityReceiptHash !== input.qualityReceiptHash) {
-    throw new McpActionError('conflict', 'Review the current native release intent, package and quality receipt before publishing.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_75e4b36cb96585fe0105c951', 'Review the current native release intent, package and quality receipt before publishing.'))
   }
   return current
 }
@@ -80,7 +81,7 @@ export async function publishMcpCreatorRelease(owner: Owner, auth: McpAuthorizat
   const result = await recoverMcpProductPublication(owner, input.productionId, operationId, input.buildId)
   if (!result?.result.releaseAuthorizationHash || result.result.qualityReceiptHash !== input.qualityReceiptHash
     || result.result.adoptionIntentHash !== input.adoptionIntentHash) {
-    throw new Error('The immutable native Creator release could not be verified.')
+    throw new ProjectCopyError('/source_147ad3d9ab07cddbfe0a1a7e', 'The immutable native Creator release could not be verified.')
   }
   return result
 }

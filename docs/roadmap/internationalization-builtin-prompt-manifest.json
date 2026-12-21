@@ -30326,7 +30326,7 @@
     },
     {
       "path": "src/lib/storyforge-mcp/prompt-library.ts",
-      "sha256": "d9bf97b95ec7736204a12b6642a6bcf4d68cf66ff2c7c1acd8e7f0b3c80d7c37"
+      "sha256": "7cc43abc418a69fa0832387dde87faadec6f40fedfd96b7aa273af4b9995ff85"
     },
     {
       "path": "src/i18n/builtin-prompts.ts",
@@ -30402,8 +30402,8 @@
     },
     {
       "path": "i18n/translations.json",
-      "sha256": "5a92fbb82ff25f17b576df83d87f03a7283de32516ef19aa3f44fd6a98c8a3b9"
+      "sha256": "a090854a6d172afe1234a198411c1420e6699557e3bbf6aac6549266d6ade060"
     }
   ],
-  "generatorHash": "3aa29864735f0793f3aff9864c3fafc9de4f45af609922cfcc4692c44abf77e4"
+  "generatorHash": "bdc5d7512f6a58c17532d8786c2a5e5fb302e0aae271ccb16d52fb05fa124843"
 }

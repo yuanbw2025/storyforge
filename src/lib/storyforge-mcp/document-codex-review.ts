@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { ImportSessionAuthorityError, ImportSessionUnavailableError } from '../../stores/import-session'
@@ -39,7 +40,7 @@ function selectCandidates(candidates: readonly CodexImportCandidate[], selection
   const used = new Set<number>()
   return [...selection].sort((left, right) => left.index - right.index).map(({ index, ...edit }) => {
     const original = candidates[index]
-    if (!original || used.has(index)) throw new McpActionError('conflict', 'Choose each index at most once from the current native review.')
+    if (!original || used.has(index)) throw new McpActionError('conflict', new ProjectCopyText('/source_dcb9d5aa4f3a0ab8034d2788', 'Choose each index at most once from the current native review.'))
     used.add(index)
     return { index, candidate: { ...original, ...edit } }
   })
@@ -82,7 +83,7 @@ export async function adoptMcpDocumentCodex(owner: WorkspaceOwnershipResolution,
     const saved = await recoverMcpWorkEdit(auth, operation.id)
     return saved?.change === 'adopt-document-codex' ? saved : undefined
   }
-  const changed = () => new McpActionError('conflict', 'The native candidates, categories, or matched entries changed. Review them again.')
+  const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_cb9e25ab3e4cfda1cd21adb3', 'The native candidates, categories, or matched entries changed. Review them again.'))
   return applyMcpWorkEditWithReceipt(recover, async () => {
     const reviewed = await prepareMcpDocumentCodexReview(owner, input)
     if (reviewed.reviewHash !== expectedHash) throw changed()

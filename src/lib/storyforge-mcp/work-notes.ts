@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useChapterStore } from '../../stores/chapter'
 import { sortWorkNotesV1, useNoteStore } from '../../stores/note'
@@ -50,7 +51,7 @@ async function captureWorkNote(owner: Owner, target: NoteTarget) {
 }
 
 function changedNote() {
-  return new McpActionError('conflict', 'The author note or its chapter changed. Inspect the current record and request a new review.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_5df40f3f307f85a59bac5594', 'The author note or its chapter changed. Inspect the current record and request a new review.'))
 }
 
 export async function listMcpWorkNotes(auth: McpAuthorization, owner: Owner, { filter = { kind: 'all' }, cursor }: NoteList) {
@@ -110,7 +111,7 @@ async function captureNoteChange(owner: Owner, change: NoteChange) {
   const label = [note.label]
   if (change.kind === 'update-sticky') {
     if (change.text === undefined && change.color === undefined && change.pinned === undefined) {
-      throw new McpActionError('invalid_input', 'Choose text, color or pin status to change.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_31abb4d3ad193e1b5511b873', 'Choose text, color or pin status to change.'))
     }
     if (change.color !== undefined) label.push(NOTE_COLORS[change.color].label)
     if (change.pinned !== undefined) label.push(change.pinned ? '置顶' : '取消置顶')

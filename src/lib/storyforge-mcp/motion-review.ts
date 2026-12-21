@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -44,7 +45,7 @@ async function readMcpMotionIssue(owner: Owner, args: Decide, transaction: Trans
 
 async function inspectDecision(owner: Owner, args: Decide, transaction: Transaction) {
   const { issue } = await readMcpMotionIssue(owner, args, transaction)
-  if (issue.status !== 'open') throw new McpActionError('conflict', 'This native motion-drama issue is already closed.')
+  if (issue.status !== 'open') throw new McpActionError('conflict', new ProjectCopyText('/source_b435651928246f12b1ce8c79', 'This native motion-drama issue is already closed.'))
   return { issue, hash: hashCanonicalValueInTransactionV1({ issue, args }) }
 }
 
@@ -61,7 +62,7 @@ export async function recoverMcpMotionReviewDecision(owner: Owner, operationId: 
 }
 
 export async function decideMcpMotionReview(owner: Owner, auth: McpAuthorization, args: Decide, operationId: string, approvedHash: string) {
-  const stale = () => new McpActionError('conflict', 'The native motion-drama issue or production changed during approval.')
+  const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_68c431347e1a2b456d610e22', 'The native motion-drama issue or production changed during approval.'))
   if ((await prepareMcpMotionReviewDecision(owner, args)).hash !== approvedHash) throw stale()
   const { scope } = owner
   const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '漫剧审查处理前', 'manual', owner.project.workspaceUid,
@@ -85,6 +86,6 @@ export async function decideMcpMotionReview(owner: Owner, auth: McpAuthorization
     commitTables: reviewTables(), assertBeforeChange: transaction => Dexie.waitFor(inspect(transaction)),
     assertCommitAuthority: transaction => Dexie.waitFor(confirm(transaction)) })
   const saved = await recoverMcpMotionReviewDecision(owner, operationId)
-  if (!saved || saved.snapshotId !== snapshotId) throw Error('The native motion-drama review decision could not be verified.')
+  if (!saved || saved.snapshotId !== snapshotId) throw new ProjectCopyError('/source_906df497a16e5fda8e2fe0cb', 'The native motion-drama review decision could not be verified.')
   return saved
 }

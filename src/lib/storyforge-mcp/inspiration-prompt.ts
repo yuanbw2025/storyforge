@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { readInspirationWorkspaceV1, useInspirationWorkspaceStore } from '../../stores/inspiration-workspace'
@@ -21,7 +22,7 @@ type Status = McpToolArguments['storyforge_work_inspiration_prompt_status']
 type Read = McpToolArguments['storyforge_work_inspiration_prompt_read']
 type Change = McpToolArguments['storyforge_work_inspiration_prompt_change']
 type DraftChange = McpToolArguments['storyforge_work_inspiration_prompt_draft_change']
-const changed = () => new McpActionError('conflict', 'The original Work prompt binding, template or local draft changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_324a1853fb2593bb9861ff8a', 'The original Work prompt binding, template or local draft changed.'))
 
 function templateVersions(templates: PromptTemplate[]) {
   return templates.map(row => ({ templateId: row.id!, templateRevision: hash(row), name: row.name, scope: row.scope, active: row.isActive }))
@@ -102,7 +103,7 @@ export async function changeMcpInspirationPromptDraft(owner: Owner, auth: McpAut
     writeInspirationPromptTextDraftV1(key, input.module, draft, receipt)
     const result = recoverMcpInspirationPromptDraftChange(owner, operationId)
     if (!result || hash(readInspirationPromptTextDraftV1(key, input.module)) !== receipt.draftHash) {
-      throw new Error('The native browser prompt draft could not be verified.')
+      throw new ProjectCopyError('/source_2eab53dda59e974092f9e8bc', 'The native browser prompt draft could not be verified.')
     }
     return result
   })
@@ -155,7 +156,7 @@ export async function changeMcpInspirationPrompt(owner: Owner, auth: McpAuthoriz
     },
     async recordWrite(config, workspace, transaction) {
       if (current && (workspace.fragments !== current.fragments || workspace.versions !== current.versions || workspace.updatedAt !== current.updatedAt)) {
-        throw new Error('The original inspiration fragments or confirmed versions changed during the template save.')
+        throw new ProjectCopyError('/source_2ee7c754366e024040b159a1', 'The original inspiration fragments or confirmed versions changed during the template save.')
       }
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1,
         postStateHash: hash(config), inspirationPromptChange: { module: input.module, kind: choice.kind, configurationRevision: config.revision, selectionHash },
@@ -163,6 +164,6 @@ export async function changeMcpInspirationPrompt(owner: Owner, auth: McpAuthoriz
     },
   })
   const result = await recoverMcpInspirationPromptChange(owner, operationId)
-  if (!result) throw new Error('The native inspiration prompt configuration receipt could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_453152e4622dbe21a37160a0', 'The native inspiration prompt configuration receipt could not be verified.')
   return result
 }

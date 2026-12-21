@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -30,7 +31,7 @@ export type TtrpgCampaignProposalReview = { title: string; action: 'generate' | 
   revision: number; hash: string; text?: string }
 const category = 'authoring.ttrpg-campaign'
 const stepId = TTRPG_CAMPAIGN_PROPOSAL_STEP_ID_V2
-const changed = () => new McpActionError('conflict', 'Read the current scripted campaign Brief and exact proposal evidence again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_68a68a20481084c6b04980e0', 'Read the current scripted campaign Brief and exact proposal evidence again.'))
 
 async function campaignTarget(owner: Owner, productionId: number, expected?: Head) {
   if ((await requireMcpProduction(owner, productionId)).productType !== 'ttrpg') throw mcpUnavailable()
@@ -62,7 +63,7 @@ async function generationTarget(owner: Owner, input: Start) {
   if (target.details.build) throw changed()
   const sections = input.sections ?? TTRPG_CAMPAIGN_PROPOSAL_SECTIONS_V2.filter(section => !target.design.selection.lockedSections.includes(section))
   if (!sections.length || new Set(sections).size !== sections.length || sections.some(section => target.design.selection.lockedSections.includes(section)))
-    throw new McpActionError('invalid_input', 'Choose one or more distinct unlocked campaign sections.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_8ec65dfef26e492cea4b0ed6', 'Choose one or more distinct unlocked campaign sections.'))
   return { ...target, sections, witness: { ...target.head, worldReleaseId: target.brief.source.worldReleaseId,
     worldContentHash: target.design.sourceWorldContentHash }, approved: target.review('generate', await hashCanonicalValue({ head: target.head, sections }),
       [target.scripted.naturalLanguageInstruction, sections.join(' · ')].join('\n\n')) }
@@ -177,7 +178,7 @@ export async function prepareMcpTtrpgCampaignProposalChange(owner: Owner, auth: 
     design = ttrpgCampaignDesignFromProposalCandidateV2(candidate)
   } else {
     try { design = changeTtrpgCampaignSelectionV2(target.design, change) }
-    catch { throw new McpActionError('invalid_input', 'This source or selection is unavailable in the current campaign design.') }
+    catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_9fc957894421b31f50ac0494', 'This source or selection is unavailable in the current campaign design.')) }
   }
   const brief = applyTtrpgCampaignDesignToBriefV2(target.brief, design)
   const designHash = await hashCanonicalValue(design)

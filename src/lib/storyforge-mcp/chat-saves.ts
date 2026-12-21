@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -12,7 +13,7 @@ import { assertSameChatSave, readChat, type ChatPlayerReview } from './chat-play
 type Owner = WorkspaceOwnershipResolution
 type Removal = McpToolArguments['storyforge_chat_player_save_delete']
 type Native = Awaited<ReturnType<typeof readChat>>
-const changed = () => new McpActionError('conflict', 'The native chat save or its branch history changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_1fc0bbb2448ca65befa7ff69', 'The native chat save or its branch history changed.'))
 
 function removalRevision(native: Native, session: ProductRuntimeSession, children: ProductRuntimeSession[]) {
   const branches = children.map(child => {
@@ -65,6 +66,6 @@ export async function removeMcpChatSave(owner: Owner, auth: McpAuthorization, in
     },
   })
   const result = await recoverMcpChatSaveRemoval(await readAuthorizedWorkspace(auth), operationId)
-  if (result?.snapshotId !== snapshotId) throw Error('The original chat save removal could not be verified.')
+  if (result?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_24bb34c4c0fb8666f757f13d', 'The original chat save removal could not be verified.')
   return result
 }

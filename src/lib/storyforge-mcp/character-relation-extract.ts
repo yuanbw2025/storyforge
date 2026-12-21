@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useCharacterStore } from '../../stores/character'
 import { useCharacterRelationStore } from '../../stores/character-relation'
@@ -23,7 +24,7 @@ type Owner = WorkspaceOwnershipResolution
 type Start = McpToolArguments['storyforge_character_relation_extract_start']
 type Read = McpToolArguments['storyforge_character_relation_extract_read']
 type Change = McpToolArguments['storyforge_character_relation_extract_change']
-const changed = () => new McpActionError('conflict', 'The native character-relationship source or candidate revision changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d91dfbdb24d86ecade8f5c11', 'The native character-relationship source or candidate revision changed.'))
 const invalid = (message: string) => new McpActionError('invalid_input', message)
 const fingerprint = (operationId: string) => hash({ operationId })
 

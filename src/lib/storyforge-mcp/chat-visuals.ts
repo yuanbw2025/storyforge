@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -21,7 +22,7 @@ type Generate = McpToolArguments['storyforge_chat_player_media_generate']
 type Auto = McpToolArguments['storyforge_chat_player_media_auto']
 type NativeApproval = Awaited<ReturnType<typeof prepareMcpChatVisualGeneration>>
 export type McpChatVisualOperation = { runIds: number[]; expectedCount: number }
-const moved = () => new McpActionError('conflict', 'The native chat frame, media jobs or image configuration changed.')
+const moved = () => new McpActionError('conflict', new ProjectCopyText('/source_9df4a2dcd72fd99764db996f', 'The native chat frame, media jobs or image configuration changed.'))
 
 async function captureMcpChatImageConnection(projectId: number) {
   const config = structuredClone(useAIConfigStore.getState().config)
@@ -54,8 +55,8 @@ export async function previewMcpChatVisuals(owner: Owner, input: Preview) {
 export async function prepareMcpChatVisualGeneration(owner: Owner, input: Generate) {
   const { view, session, plan, expected, revision, slots } = await planMcpChatVisuals(owner, input)
   if (input.expectedRevision !== revision) throw moved()
-  if (!slots.length && !plan.recoverableRunIds.length) throw new McpActionError('conflict', 'There are no new or retained images to process at this save head.')
-  if (plan.count + slots.length > plan.context.maximumImages) throw new McpActionError('conflict', 'The remaining image limit cannot cover this frame.')
+  if (!slots.length && !plan.recoverableRunIds.length) throw new McpActionError('conflict', new ProjectCopyText('/source_14cf4546ac5054b0a494750a', 'There are no new or retained images to process at this save head.'))
+  if (plan.count + slots.length > plan.context.maximumImages) throw new McpActionError('conflict', new ProjectCopyText('/source_496d4924e6e808dd1e819304', 'The remaining image limit cannot cover this frame.'))
   const connection = slots.length ? await captureMcpChatImageConnection(owner.scope.projectId) : undefined
   if (connection && !connection.readiness.ready) throw new McpActionError('not_available', connection.readiness.issue ?? 'Configure the native image service in StoryForge.')
   const review: ChatPlayerReview = { action: 'media-generate', baseSequence: view.baseSequence, scene: view.scene?.title,

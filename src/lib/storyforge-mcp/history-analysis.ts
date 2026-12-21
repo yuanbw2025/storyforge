@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -201,7 +202,7 @@ export async function executeMcpHistoryAnalysisControl(owner: Owner, auth: McpAu
     activeExecutions.get(input.runId)?.abort()
   }
   const actual = await recoverMcpHistoryAnalysis(owner, input.runId, operationId)
-  if (actual.state === 'needs_verification') throw Error('The native author decision has no matching terminal receipt.')
+  if (actual.state === 'needs_verification') throw new ProjectCopyError('/source_deb185bfd5475969c28aaf64', 'The native author decision has no matching terminal receipt.')
   return actual
 }
 

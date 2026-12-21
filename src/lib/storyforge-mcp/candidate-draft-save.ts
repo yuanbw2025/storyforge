@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
 import { agentRunScopeTransactionTablesV1, readVerifiedAgentRunInTransactionV1, withAgentRunMutationLockV1,
@@ -42,9 +43,9 @@ function selectedKeys(text: string, explicit: string[] | undefined, fallback: re
   if (!explicit.length) return explicit
   let available: Set<string>
   try { available = new Set(candidateDraftItemKeysV1(JSON.parse(text))) }
-  catch { throw new McpActionError('invalid_input', 'Complete the item JSON before supplying explicit selections.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_c47ce34278792757466aed9e', 'Complete the item JSON before supplying explicit selections.')) }
   if (new Set(explicit).size !== explicit.length || explicit.some(key => !available.has(key))) {
-    throw new McpActionError('invalid_input', 'Select distinct items from the proposed draft.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_a4f8ef395e2e4a1bb6bc4d96', 'Select distinct items from the proposed draft.'))
   }
   return explicit
 }
@@ -154,7 +155,7 @@ export async function saveMcpCandidateDraft(owner: Owner, auth: McpAuthorization
       const event = await writeWorkAuthorDraftEventV1(owner.scope, reviewed.channel, reviewed.content, transaction, draftOrigin(owner, id, native))
       const stored = event.id == null ? undefined : await db.agentEvents.get(event.id)
       if (!stored || hashCanonicalValueInTransactionV1(stored.content) !== native.draftHash) {
-        throw new Error('The native author draft could not be read back.')
+        throw new ProjectCopyError('/source_9c1a01391e1e9c164ccdc603', 'The native author draft could not be read back.')
       }
       await assertWorkspaceCommitAuthority(auth, transaction)
       return draftSaveReadback(stored, native)
