@@ -6290,7 +6290,7 @@ export function normalizeTextAdventureQualityIssuesV1(
 function validateTextAdventureQualityBatchScopeV1(
   scope: TextAdventureQualityReviewScopeV1,
   issues: readonly TextAdventureQualityReviewIssueV1[],
-  coverage: ReturnType<typeof textAdventureQualityBatchCoverageV1>,
+  coverage: ReturnType<typeof textAdventureQualityBatchCoverageV1>, locale?: LangCode,
 ): void {
   const structureOwners = new Set<TextAdventureQualityReviewIssueV1['artifactKey']>([
     'content.story-bible', 'content.cast-bible', 'content.adventure-architecture',
@@ -6313,7 +6313,7 @@ function validateTextAdventureQualityBatchScopeV1(
   if (invalidOwners.length > 0) {
     fail(((sfDetailP045,sfDetailP17)=>new SfProjectCopyText("/source_bafb2376f178b10111d66d65",`叙事质量审查 ${sfDetailP045} 引用了批次外 owner:${sfDetailP17}`,{p0:sfDetailP045,p1:sfDetailP17}))(sfCopyParameter(scope),sfCopyParameter([...new Set(invalidOwners)].join('、'))))
   }
-  const coverageViolations = textAdventureQualityReviewBatchCoverageViolationsV1(issues, coverage)
+  const coverageViolations = textAdventureQualityReviewBatchCoverageViolationsV1(issues, coverage, locale)
   if (coverageViolations.length > 0) {
     fail(((sfDetailP046)=>new SfProjectCopyText("/source_10359ec4f5888ee9233e4a66",`叙事质量审查越过批次 owning coverage:${sfDetailP046}`,{p0:sfDetailP046}))(sfCopyParameter(coverageViolations.join('；'))))
   }
@@ -6321,20 +6321,20 @@ function validateTextAdventureQualityBatchScopeV1(
 
 function validateTextAdventureQualityEvidenceV1(
   input: ProductProductionTaskExecutionInputV1,
-  issues: readonly TextAdventureQualityReviewIssueV1[],
+  issues: readonly TextAdventureQualityReviewIssueV1[], locale?: LangCode,
 ): void {
   const evidence = textAdventureQualityReferenceEvidenceV1(input)
-  const referenceViolations = textAdventureQualityReviewReferenceViolationsV1(issues, evidence.index)
+  const referenceViolations = textAdventureQualityReviewReferenceViolationsV1(issues, evidence.index, locale)
   if (referenceViolations.length > 0) {
     fail(((sfDetailP047)=>new SfProjectCopyText("/source_e3974e1ccefaf0702e2d44bb",`叙事质量审查错误引用冻结身份:${sfDetailP047}`,{p0:sfDetailP047}))(sfCopyParameter(referenceViolations.join('；'))))
   }
-  const scopeViolations = textAdventureQualityReviewScopeViolationsV1(issues)
+  const scopeViolations = textAdventureQualityReviewScopeViolationsV1(issues, locale)
   if (scopeViolations.length > 0) {
     fail(((sfDetailP048)=>new SfProjectCopyText("/source_7a90331d77c794097d8a6216",`叙事质量审查越出内容质量边界:${sfDetailP048}`,{p0:sfDetailP048}))(sfCopyParameter([...new Set(scopeViolations)].join('；'))))
   }
   const authorityViolations = textAdventureQualityReviewAuthorityViolationsV1(
     issues,
-    evidence.maximumLocationOrdinal,
+    evidence.maximumLocationOrdinal, locale,
   )
   if (authorityViolations.length > 0) {
     fail(((sfDetailP049)=>new SfProjectCopyText("/source_4cb760e073a6e0ceb7e3c5b7",`叙事质量审查越过地点字段权威:${sfDetailP049}`,{p0:sfDetailP049}))(sfCopyParameter([...new Set(authorityViolations)].join('；'))))
@@ -6478,9 +6478,9 @@ function executeTextAdventureQualityReviewAssemblyTask(
     validateTextAdventureQualityBatchScopeV1(
       scope,
       normalized.issues,
-      textAdventureQualityBatchCoverageV1(input, scope),
+      textAdventureQualityBatchCoverageV1(input, scope), _locale,
     )
-    validateTextAdventureQualityEvidenceV1(input, normalized.issues)
+    validateTextAdventureQualityEvidenceV1(input, normalized.issues, _locale)
     return [scope, normalized] as const
   })
   const batchByScope = new Map(batchEntries)
@@ -6506,7 +6506,7 @@ function executeTextAdventureQualityReviewAssemblyTask(
   })
   textAdventureUnauthorizedKinshipIssuesV1(
     artifactPayload(input, 'content.narrative'),
-    artifactPayload(input, 'content.cast-bible'),
+    artifactPayload(input, 'content.cast-bible'), _locale,
   ).forEach(issue => {
     issueByEvidence.set(
       `${issue.artifactKey}\n${issue.detail}\n${issue.recommendation}`,
@@ -6515,7 +6515,7 @@ function executeTextAdventureQualityReviewAssemblyTask(
   })
   textAdventureDialogueAttributionIssuesV1(
     artifactPayload(input, 'content.narrative'),
-    artifactPayload(input, 'content.cast-bible'),
+    artifactPayload(input, 'content.cast-bible'), _locale,
   ).forEach(issue => {
     issueByEvidence.set(
       `${issue.artifactKey}\n${issue.detail}\n${issue.recommendation}`,
@@ -6525,7 +6525,7 @@ function executeTextAdventureQualityReviewAssemblyTask(
   textAdventureSceneSpeakerAuthorityIssuesV1(
     artifactPayload(input, 'content.narrative'),
     artifactPayload(input, 'content.narrative-arc-plan'),
-    artifactPayload(input, 'content.cast-bible'),
+    artifactPayload(input, 'content.cast-bible'), _locale,
   ).forEach(issue => {
     issueByEvidence.set(
       `${issue.artifactKey}\n${issue.detail}\n${issue.recommendation}`,
@@ -6549,7 +6549,7 @@ function executeTextAdventureQualityReviewAssemblyTask(
   })
   textAdventureQuestLocationAuthorityIssuesV1(
     artifactPayload(input, 'content.main-quest-plan'),
-    qualityLocationTitles,
+    qualityLocationTitles, _locale,
   ).forEach(issue => {
     issueByEvidence.set(
       `${issue.artifactKey}\n${issue.detail}\n${issue.recommendation}`,
@@ -6559,7 +6559,7 @@ function executeTextAdventureQualityReviewAssemblyTask(
   textAdventurePlayerPerspectiveIssuesV1(
     artifactPayload(input, 'content.narrative'),
     artifactPayload(input, 'content.cast-bible'),
-    artifactPayload(input, 'content.adventure-architecture'),
+    artifactPayload(input, 'content.adventure-architecture'), _locale,
   ).forEach(issue => {
     issueByEvidence.set(
       `${issue.artifactKey}\n${issue.detail}\n${issue.recommendation}`,
@@ -6581,7 +6581,7 @@ function executeTextAdventureQualityReviewAssemblyTask(
     issues: [...issueByEvidence.values()],
     passed: false,
   })
-  validateTextAdventureQualityEvidenceV1(input, review.issues)
+  validateTextAdventureQualityEvidenceV1(input, review.issues, _locale)
   return {
     artifacts: [{
       artifactKey: 'quality.adventure-review',
@@ -7653,7 +7653,7 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
     const factualIssueJudgments = referenceSafeIssues.map(issue => ({
       issue,
       contradiction: textAdventureQualityReviewFactualContradictionV1(
-        issue as unknown as Record<string, unknown>, qualityReferenceIndex,
+        issue as unknown as Record<string, unknown>, qualityReferenceIndex, instructionLocale,
       ),
     }))
     const factualSafeIssues = factualIssueJudgments
@@ -7680,15 +7680,15 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
         )))
       : factualSafeScores
     const scopeSafeIssues = coverageSafeIssues.map(issue => (
-      textAdventureQualityScopeSafeIssueV1(issue, coverage)
+      textAdventureQualityScopeSafeIssueV1(issue, coverage, instructionLocale)
     ))
     const batch = parseTextAdventureQualityReviewBatchArtifactV1({
       ...parsedBatch,
       scores: coverageSafeScores,
       issues: normalizeTextAdventureQualityIssuesV1(scopeSafeIssues),
     }, qualityReviewScope)
-    validateTextAdventureQualityBatchScopeV1(qualityReviewScope, batch.issues, coverage)
-    validateTextAdventureQualityEvidenceV1(input, batch.issues)
+    validateTextAdventureQualityBatchScopeV1(qualityReviewScope, batch.issues, coverage, instructionLocale)
+    validateTextAdventureQualityEvidenceV1(input, batch.issues, instructionLocale)
     payload = batch
     kind = 'playtest-report'
     quality = {
@@ -7795,16 +7795,16 @@ async function executeModelTask(input: ProductProductionTaskExecutionInputV1, op
           && typeof (alternative as JsonRecord).key === 'string'
           ? [(alternative as JsonRecord).key as string] : []
       )),
-    })
+    }, instructionLocale)
     if (referenceViolations.length > 0) {
       fail(((sfDetailP053)=>new SfProjectCopyText("/source_e3974e1ccefaf0702e2d44bb",`叙事质量审查错误引用冻结身份:${sfDetailP053}`,{p0:sfDetailP053}))(sfCopyParameter(referenceViolations.join(sfDefaultSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))))
     }
-    const scopeViolations = textAdventureQualityReviewScopeViolationsV1(review.issues)
+    const scopeViolations = textAdventureQualityReviewScopeViolationsV1(review.issues, instructionLocale)
     if (scopeViolations.length > 0) {
       fail(((sfDetailP054)=>new SfProjectCopyText("/source_7a90331d77c794097d8a6216",`叙事质量审查越出内容质量边界:${sfDetailP054}`,{p0:sfDetailP054}))(sfCopyParameter([...new Set(scopeViolations)].join(sfDefaultSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))))
     }
     const authorityViolations = textAdventureQualityReviewAuthorityViolationsV1(
-      review.issues, textAdventureLocationTitles.length,
+      review.issues, textAdventureLocationTitles.length, instructionLocale,
     )
     if (authorityViolations.length > 0) {
       fail(((sfDetailP055)=>new SfProjectCopyText("/source_4cb760e073a6e0ceb7e3c5b7",`叙事质量审查越过地点字段权威:${sfDetailP055}`,{p0:sfDetailP055}))(sfCopyParameter([...new Set(authorityViolations)].join(sfDefaultSourceText(instructionLocale,"/source_01d93ab8adeeb0d35f076697",'；')))))

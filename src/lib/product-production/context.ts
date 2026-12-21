@@ -2017,14 +2017,14 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
         severity: contextText(issue.severity, 16),
         repairTaskKeys: repairTaskKeysForIssue(issue),
         detail: contextText(issue.detail, 240),
-        recommendation: contextText(textAdventureQualityExecutableRecommendationV1(issue), 360),
+        recommendation: contextText(textAdventureQualityExecutableRecommendationV1(issue, input.locale), 360),
       }
     })
     .filter(issue => targetTaskKey == null || issue.repairTaskKeys.includes(targetTaskKey))
   const perspectiveBlockingIssues = textAdventurePlayerPerspectiveIssuesV1(
     reviewedNarrative,
     latestArtifacts.get('content.cast-bible')?.payload,
-    latestArtifacts.get('content.adventure-architecture')?.payload,
+    latestArtifacts.get('content.adventure-architecture')?.payload, input.locale,
   ).map(issue => {
     const ownerArtifactKey = contextText(textAdventureQualityIssueOwnerArtifactKeyV1(issue), 120)
     return {
@@ -2038,7 +2038,7 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
   }).filter(issue => targetTaskKey == null || issue.repairTaskKeys.includes(targetTaskKey))
   const kinshipBlockingIssues = textAdventureUnauthorizedKinshipIssuesV1(
     reviewedNarrative,
-    latestArtifacts.get('content.cast-bible')?.payload,
+    latestArtifacts.get('content.cast-bible')?.payload, input.locale,
   ).map(issue => {
     const ownerArtifactKey = contextText(textAdventureQualityIssueOwnerArtifactKeyV1(issue), 120)
     return {
@@ -2052,7 +2052,7 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
   }).filter(issue => targetTaskKey == null || issue.repairTaskKeys.includes(targetTaskKey))
   const dialogueAttributionBlockingIssues = textAdventureDialogueAttributionIssuesV1(
     reviewedNarrative,
-    latestArtifacts.get('content.cast-bible')?.payload,
+    latestArtifacts.get('content.cast-bible')?.payload, input.locale,
   ).map(issue => {
     const ownerArtifactKey = contextText(textAdventureQualityIssueOwnerArtifactKeyV1(issue), 120)
     return {
@@ -2067,7 +2067,7 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
   const sceneSpeakerAuthorityBlockingIssues = textAdventureSceneSpeakerAuthorityIssuesV1(
     reviewedNarrative,
     reviewedArcPlan,
-    latestArtifacts.get('content.cast-bible')?.payload,
+    latestArtifacts.get('content.cast-bible')?.payload, input.locale,
   ).map(issue => {
     const ownerArtifactKey = contextText(textAdventureQualityIssueOwnerArtifactKeyV1(issue), 120)
     return {
@@ -2089,7 +2089,7 @@ export async function readTextAdventureRepairFeedbackV1(input: AssembleContextIn
   ))
   const questLocationAuthorityBlockingIssues = textAdventureQuestLocationAuthorityIssuesV1(
     latestArtifacts.get('content.main-quest-plan')?.payload,
-    reviewedLocationTitles,
+    reviewedLocationTitles, input.locale,
   ).map(issue => {
     const ownerArtifactKey = contextText(textAdventureQualityIssueOwnerArtifactKeyV1(issue), 120)
     return {
