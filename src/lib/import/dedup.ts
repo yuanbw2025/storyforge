@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 /**
  * Phase 30.5 — 导入去重工具
  *
@@ -347,7 +348,8 @@ export function detectCodexSameNameConflictsV1(input: CodexSameNameConflictInput
 }
 
 /** A read-only warning; the existing explicit confirmation still owns import. */
-export const REFERENCE_DUPLICATE_RULE_V1 = '重复或同名参考不会自动去重：仍需作者确认是否再次导入；建议先核对已有参考，避免产生多份副本。'
+export const referenceDuplicateRuleMessage = new ProjectCopyText('/source_8f590234780eb52c382a67b5', '重复或同名参考不会自动去重：仍需作者确认是否再次导入；建议先核对已有参考，避免产生多份副本。')
+export const REFERENCE_DUPLICATE_RULE_V1 = referenceDuplicateRuleMessage.original
 
 export interface ReferenceDuplicateItemV1 {
   kind: 'reference'

@@ -1,5 +1,4 @@
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { Suspense } from 'react'
 import { AvgReferencePreview, AvgAudioApproval, AvgRecoveryOriginal } from './Media'
@@ -13,7 +12,7 @@ export function AvgSection({
   return <>
     {approval.avgAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.avgAuthoring.title}</p>
-      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.avgAuthoring.revision}</p>
+      <p>{consentCopy.text('/source_38c87384e1640b5c67ab2707')} {approval.avgAuthoring.revision}</p>
       {approval.avgAuthoring.imageDraft && <>
         <p>{consentCopy.text('/source_a7a3b39b839af7ecb744e40e')}</p>
         <pre className="whitespace-pre-wrap">{approval.avgAuthoring.imageDraft.json}</pre>
@@ -33,7 +32,7 @@ export function AvgSection({
       </>}
       {approval.avgAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.avgAuthoring.settings, null, 2)}</pre>}
       {approval.avgAuthoring.revisionSource && <div>
-        <p>{zh ? <SfProjectMessage2 id="/source_da2dadcd3ff9c5bc455a1fb2" /> : <SfProjectMessage2 id="/source_13a7c655a7d4213c0c7e77e8" />} #{approval.avgAuthoring.revisionSource.productionId} · Build #{approval.avgAuthoring.revisionSource.buildId}</p>
+        <p>{consentCopy.text('/source_106979d5beb17e2372173044')} #{approval.avgAuthoring.revisionSource.productionId} · Build #{approval.avgAuthoring.revisionSource.buildId}</p>
         <p>{consentCopy.text('/source_0754893162e73f22e6b3bf8d')} · <code>{approval.avgAuthoring.revisionSource.previewHash}</code></p>
         {approval.avgAuthoring.revisionSource.replacesPrior && <p>{consentCopy.text('/source_08646e6a445ca1de20cbc430')}</p>}
         {!approval.avgAuthoring.revisionSource.valid && <p>{consentCopy.text('/source_472561796b3b53d5068d4bde')}</p>}
@@ -45,7 +44,7 @@ export function AvgSection({
         {approval.avgAuthoring.editor.json && <pre className="whitespace-pre-wrap">{approval.avgAuthoring.editor.json}</pre>}
       </div>}
       {approval.avgAuthoring.assembly && <div>
-        {approval.avgAuthoring.assembly.productionId != null && <p>{zh ? '既有制作' : <SfProjectMessage2 id="/source_b4dea4ae8bcff4cfa3c0fc54" />} #{approval.avgAuthoring.assembly.productionId}</p>}
+        {approval.avgAuthoring.assembly.productionId != null && <p>{consentCopy.text('/source_761fd6ca19de38ea53e61b53')} #{approval.avgAuthoring.assembly.productionId}</p>}
         <p>{consentCopy.text('/source_4b45223f8f6ec14eca4bc941')} <code className="text-xs">{approval.avgAuthoring.assembly.sourceHash}</code></p>
         {approval.avgAuthoring.assembly.editorHash && <p>{consentCopy.text('/source_9bfca665658290b2bd8dd59f')} <code className="text-xs">{approval.avgAuthoring.assembly.editorHash}</code></p>}
         {approval.avgAuthoring.assembly.briefHash && <p>Brief <code className="text-xs">{approval.avgAuthoring.assembly.briefHash}</code></p>}
@@ -116,7 +115,7 @@ export function AvgSection({
         </details> : approval.avgAuthoring.voiceDraft.change === 'processing' && <p>{consentCopy.text('/source_23f63f4f4791f4a48fcd8564')}</p>}
       </div>}
       {avgRecovery && <div className="space-y-2">
-        <p>{consentCopy.text('/source_0e404ef7b8bbc14159c1fc72')} #{avgRecovery.buildId} · {zh ? <SfProjectMessage2 id="/source_71fa2ce89be16bee46b03e88" /> : 'Revision'} {avgRecovery.buildRevision}</p>
+        <p>{consentCopy.text('/source_0e404ef7b8bbc14159c1fc72')} #{avgRecovery.buildId} · {consentCopy.text('/source_30a531f5b8a637a4ea738294')} {avgRecovery.buildRevision}</p>
         <p>{avgRecovery.declaration}</p>
         {avgRecovery.maximumVoiceRequests == null
           ? <p>{consentCopy.text('/source_bb176e40a9fd56e01b50d531')} · {avgRecovery.maximumImageRequests}</p>
@@ -124,7 +123,7 @@ export function AvgSection({
             {' · '}{avgRecovery.maximumVoiceRequests} / {avgRecovery.maximumImageRequests}</p>}
         <ul className="max-h-64 space-y-2 overflow-auto">
           {avgRecovery.items.map(item => <li key={`${item.kind}:${item.requirementKey}`}>
-            <p>{item.label} · {item.retained ? (consentCopy.text('/source_794571ce00bff8c28ad7e1da')) : (zh ? <SfProjectMessage2 id="/source_1b195efb42674709d728442f" /> : 'Regenerate')}
+            <p>{item.label} · {item.retained ? (consentCopy.text('/source_794571ce00bff8c28ad7e1da')) : (consentCopy.text('/source_1b195efb42674709d728442f'))}
               {item.voiceId && ` · ${item.voiceId}`}</p>
             {item.kind === 'voice' && <p>{consentCopy.text('/source_954c971c8c3c687ab27742fe')} · {item.costUsd == null ? (<SfProjectMessage id="/source_f1632d9b47563ba85c183880" />) : `USD ${item.costUsd}`}</p>}
             {item.retained && <AvgRecoveryOriginal app={app} operationId={approval.operationId} item={item} zh={zh}
@@ -142,7 +141,7 @@ export function AvgSection({
       {avgReference && <>
         <p>{avgReference.asset.name} · {avgReference.asset.license}</p>
         <p>{consentCopy.text('/source_40629384e5bef3658ed2aa88')}</p>
-        <Suspense fallback={<p>{zh ? '核对原图…' : <SfProjectMessage2 id="/source_79d8f147a7f30794ea76fda7" />}</p>}>
+        <Suspense fallback={<p>{consentCopy.text('/source_62ce4345465e2da51b08a569')}</p>}>
           <AvgReferencePreview key={avgReference.hash} scope={avgReference.scope} asset={avgReference.asset} generatedSource={avgReference.source}
             onObserved={() => { if (app.observeAvgReference(approval.operationId, avgReference.hash)) setAvgReferenceHash(avgReference.hash) }} />
         </Suspense>

@@ -84,11 +84,11 @@ export function ExtensionToolApproval({ review }: { review: NonNullable<McpAppro
   </div>
 }
 
-export function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApproval['extensionAi']>; zh: boolean }) {
+export function ExtensionAiApproval({ review }: { review: NonNullable<McpApproval['extensionAi']>; zh: boolean }) {
   const consentCopy = useConsentCopy()
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p><SfProjectMessage id="/source_4b52757a242e057ede2abb64" params={{p0: (review.pluginName), p1: (review.pluginVersion), p2: (review.taskTitle)}} /></p>
-    <p>{review.owner === 'world' ? (zh ? <SfProjectMessage2 id="/source_a68bf12b8eb4fb35f7e95b0d" /> : 'Current World') : (zh ? <SfProjectMessage2 id="/source_3affe56c87ba204f25e52534" /> : 'Current Work')}
+    <p>{review.owner === 'world' ? (consentCopy.text('/source_dfc25b6aa4e94136bf47f635')) : (consentCopy.text('/source_9e672d69b5312acbb02f5636'))}
       {' · '}{review.recordKey} · {review.outputSchema}</p>
     <p>SHA-256 · <code className="break-all">{review.packageDigest}</code></p>
     {review.kind === 'start' ? <>
@@ -108,11 +108,11 @@ export function ExtensionAiApproval({ review, zh }: { review: NonNullable<McpApp
   </div>
 }
 
-export function ExtensionRecordApproval({ review, zh }: { review: NonNullable<McpApproval['extensionRecord']>; zh: boolean }) {
+export function ExtensionRecordApproval({ review }: { review: NonNullable<McpApproval['extensionRecord']>; zh: boolean }) {
   const consentCopy = useConsentCopy()
   const { plugin, record } = review
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>{review.owner === 'world' ? (zh ? <SfProjectMessage2 id="/source_a68bf12b8eb4fb35f7e95b0d" /> : 'Current World') : (zh ? <SfProjectMessage2 id="/source_3affe56c87ba204f25e52534" /> : 'Current Work')}
+    <p>{review.owner === 'world' ? (consentCopy.text('/source_dfc25b6aa4e94136bf47f635')) : (consentCopy.text('/source_9e672d69b5312acbb02f5636'))}
       {' · '}{plugin.pluginId} · v{plugin.version}</p>
     <p>{record.key} · {consentCopy.text('/source_38a726f6c52e2f4940ee4869')} {record.generation} · {consentCopy.text('/source_ff8f65cf0c8f97d395b9bcb6')} {record.revision}</p>
     <p>{record.schemaId} v{record.schemaVersion} · {review.size} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>

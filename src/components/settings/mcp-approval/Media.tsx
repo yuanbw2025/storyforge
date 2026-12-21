@@ -129,7 +129,7 @@ export function AvgRecoveryOriginal({ app, operationId, item, onViewed }: {
   </div>
 }
 
-export function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
+export function CoverImageApproval({ review }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
   const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   const artifact = review.artifact && ({
@@ -142,9 +142,12 @@ export function CoverImageApproval({ review, zh }: { review: NonNullable<McpAppr
     {review.connection && <p>{review.connection}</p>}
     {review.sources && <>
       <p>{consentCopy.text('/source_4712986c13e43eabe24a8bf6')}</p>
-      <pre className="max-h-44 overflow-auto whitespace-pre-wrap">{JSON.stringify(zh ? {
-        作品名: review.title, 简介: review.sources.description, 题材: review.sources.genres, 提示词: review.sources.prompt,
-      } : { title: review.title, ...review.sources }, null, 2)}</pre>
+      <pre className="max-h-44 overflow-auto whitespace-pre-wrap">{JSON.stringify({
+        [consentCopy.text('/source_97ab76b41a43da33b763d808')]: review.title,
+        [consentCopy.text('/source_ef64ed2da64989391ab8412e')]: review.sources.description,
+        [consentCopy.text('/source_1347a72dafe9f2efeb373aa5')]: review.sources.genres,
+        [consentCopy.text('/source_31c85f97be14a69d47099753')]: review.sources.prompt,
+      }, null, 2)}</pre>
     </>}
     {review.unresolvedPrevious && <p role="status">{consentCopy.text('/source_20bfdb25988066135258035c')}</p>}
     {(review.action === 'recover' || review.action === 'repair') && <p>{consentCopy.text('/source_feee635c0067878c86cddc49')}</p>}

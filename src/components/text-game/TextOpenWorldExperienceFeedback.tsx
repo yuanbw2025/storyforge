@@ -1,3 +1,5 @@
+import { useTranslation } from '../../i18n'
+import { TEXT_OPEN_WORLD_FEEDBACK_MESSAGES_V1 } from '../../lib/open-world/experience-feedback-form'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { ProjectCopyMessage as SfProjectMessage3 } from "../../i18n/project-copy-react"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
@@ -9,12 +11,13 @@ import type { WorkspaceScope } from '../../lib/types'
 import { downloadTextFile } from '../../lib/export/text-export'
 import {
   createTextOpenWorldExperienceFeedbackV1, readTextOpenWorldExperienceV1, textOpenWorldExperienceFeedbackFileV1,
-  TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1, type TextOpenWorldFeedbackCategoryV1,
+  type TextOpenWorldFeedbackCategoryV1,
 } from '../../lib/open-world/experience-feedback'
 
 type Summary = Awaited<ReturnType<typeof readTextOpenWorldExperienceV1>>
 
 export default function TextOpenWorldExperienceFeedback(props: { scope: WorkspaceScope; sessionId: number }) {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const [summary, setSummary] = useState<Summary | null>(null)
@@ -77,7 +80,7 @@ export default function TextOpenWorldExperienceFeedback(props: { scope: Workspac
       <p className="mt-3 text-text-muted"><SfProjectMessage id="/source_ba50e7dcb4dc15fff20f4f95" params={{p0: (summary.throughSequence), p1: (summary.freeInput.unavailableRuns), p2: (summary.inheritedFromBranch ? getSfHelperCopy().text("/source_385b0def4ce32dc0baf67558") : '')}} /></p>
       <label className="mt-3 block"><SfProjectMessage id="/source_a463d41d76a59a591609eb22" params={{p0: (<select value={category} onChange={event => setCategory(event.target.value as TextOpenWorldFeedbackCategoryV1)}
           className="ml-2 max-w-full rounded border border-border bg-bg-base p-2">
-          {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_MESSAGES_V1).map(([key, label]) => <option key={key} value={key}>{label.formatNative(lang)}</option>)}
         </select>)}} /></label>
       <label className="mt-3 block"><SfProjectMessage id="/source_09091276d420f13447af1c4f" params={{p0: (<textarea value={note} maxLength={2000}
         onChange={event => setNote(event.target.value)} placeholder={sfProjectCopy.text("/source_d0271c50756c303844ea0483")}

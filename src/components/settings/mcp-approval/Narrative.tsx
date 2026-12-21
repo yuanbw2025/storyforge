@@ -1,7 +1,8 @@
 import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
-import { describeTaskLengthPlanV1 } from '../../../lib/ai/author-length-intent'
+import { describeProseLengthPlan } from '../../../i18n/prose-generation'
+import { useTranslation } from '../../../i18n'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import {
   LocationChangeReview, GeographyReview, CodexReview, CodexCategoryReview, HistoryAnalysisReview,
@@ -9,8 +10,8 @@ import {
 } from './World'
 
 export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval; zh: boolean }) {
- const sfDisplayCopy=useSfDisplayCopy()
-
+  const { lang } = useTranslation()
+  const sfDisplayCopy = useSfDisplayCopy()
 
   return <>
     {approval.foreshadowSuggestion && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -24,10 +25,8 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     {approval.cultivationProgress && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.cultivationProgress.title}</p>
       {approval.cultivationProgress.chapterTitle && <p>{approval.cultivationProgress.chapterTitle}</p>}
-      {approval.cultivationProgress.context && <p>{zh ?
-        `后续写作中的修炼进度：${approval.cultivationProgress.context.enabled ? '开启' : '关闭'} → ${approval.cultivationProgress.context.requested ? '开启' : '关闭'}` :
-        `Cultivation progress in later writing · ${approval.cultivationProgress.context.enabled ? 'On' : sfDisplayCopy.text("/source_476db5f2210925ceb48e650b")} → ${approval.cultivationProgress.context.requested ? 'On' : sfDisplayCopy.text("/source_476db5f2210925ceb48e650b")}`}</p>}
-      {approval.cultivationProgress.sources && <p>{zh ? '登记来源' : <SfProjectMessage2 id="/source_da12f317fb9efd20bc281a2f" />} · {approval.cultivationProgress.sources.join('、')}</p>}
+      {approval.cultivationProgress.context && <p>{sfDisplayCopy.text('/source_f46c36613a61544bf68ab3eb', { p0: approval.cultivationProgress.context.enabled ? sfDisplayCopy.text('/source_c6399adced76a5d99ddbba90') : sfDisplayCopy.text('/source_476db5f2210925ceb48e650b'), p1: approval.cultivationProgress.context.requested ? sfDisplayCopy.text('/source_c6399adced76a5d99ddbba90') : sfDisplayCopy.text('/source_476db5f2210925ceb48e650b') })}</p>}
+      {approval.cultivationProgress.sources && <p>{sfDisplayCopy.text('/source_899c79847cb66405791fb7d1')} · {approval.cultivationProgress.sources.join('、')}</p>}
       {approval.cultivationProgress.decision === 'adopt' && <p><SfProjectMessage2 id="/source_0d7abdee3ff7f0c2649a9dbe" /></p>}
       {approval.cultivationProgress.decision === 'reject' && <p><SfProjectMessage2 id="/source_ac9cd780f5bad16ab9224290" /></p>}
       {approval.cultivationProgress.decision === 'abandon' && <p><SfProjectMessage2 id="/source_4e8e0dccdd3bc812f3748a00" /></p>}
@@ -38,55 +37,70 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     </div>}
     {approval.foreshadow && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.foreshadow.name}</p>
-      <p>{approval.foreshadow.action === 'create' ? (zh ? <SfProjectMessage2 id="/source_03617db5776e9ddca16eaa3e" /> : 'Create foreshadowing record')
+      <p>{approval.foreshadow.action === 'create' ? (sfDisplayCopy.text('/source_03617db5776e9ddca16eaa3e'))
         : approval.foreshadow.action === 'edit' ? (<SfProjectMessage2 id="/source_900fc5353b5a76f235917d8a" />)
           : approval.foreshadow.action === 'remove' ? (<SfProjectMessage2 id="/source_13bf50c457b3a3e6ae2fa6ba" />)
             : (<SfProjectMessage2 id="/source_d7f5b2b5d13052ca985760f0" />)}</p>
-      {approval.foreshadow.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
+      {approval.foreshadow.before && <div><p>{sfDisplayCopy.text('/source_d5c91ead0b22cd5aad6314a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadow.before, null, 2)}</pre></div>}
       {approval.foreshadow.after && <div><p><SfProjectMessage2 id="/source_118026f0d89543424d6072e6" /></p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.foreshadow.after, null, 2)}</pre></div>}
       {!!approval.foreshadow.chapters?.length && <ul>{approval.foreshadow.chapters.map(chapter => <li key={chapter.id}>{chapter.title} · #{chapter.id}</li>)}</ul>}
       {!!approval.foreshadow.affected?.length && <ul>{approval.foreshadow.affected.map(item => <li key={`${item.table}:${item.id}`}>
-        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (<SfProjectMessage2 id="/source_48f5b60b3e09fccbb3233070" />)}
+        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (sfDisplayCopy.text('/source_13aa0e381156415f9285ce5f')) : (<SfProjectMessage2 id="/source_48f5b60b3e09fccbb3233070" />)}
       </li>)}</ul>}
     </div>}
     {approval.historyText && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       {approval.historyText.group && <p>{approval.historyText.group}</p>}
       {approval.historyText.fields.map(field => <section key={field.field}>
-        <h4 className="font-medium">{field.field === 'overview' ? (zh ? <SfProjectMessage2 id="/source_8f26d01fca2c0ea1358c7706" /> : 'History overview') : (zh ? <SfProjectMessage2 id="/source_2dfe96f926f15a717a69b033" /> : 'Calendar system')}</h4>
-        {field.length !== undefined && <p>{field.length} {zh ? <SfProjectMessage2 id="/source_556c52be5c7e6ebbfd76bedd" /> : 'characters'}</p>}
+        <h4 className="font-medium">{field.field === 'overview' ? (sfDisplayCopy.text('/source_8f26d01fca2c0ea1358c7706')) : (sfDisplayCopy.text('/source_d6a8d5bda13db31f91064838'))}</h4>
+        {field.length !== undefined && <p>{field.length} {sfDisplayCopy.text('/source_19165ca63ad32429f91303a3')}</p>}
         {field.original !== undefined && <><p><SfProjectMessage2 id="/source_f094e7e07ede5fd5a8873320" /></p><pre className="whitespace-pre-wrap">{field.original}</pre></>}
         {field.proposed !== undefined && <><p><SfProjectMessage2 id="/source_ce4777781fc09fe80536bf62" /></p><pre className="whitespace-pre-wrap">{field.proposed}</pre></>}
       </section>)}
     </div>}
     {approval.worldOriginRun && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.worldOriginRun.label}{approval.worldOriginRun.group && ' · ' + approval.worldOriginRun.group}</p>
-      <p>{(zh ? { source: '披露原记录', start: '起草候选', candidate: '披露候选', response: '披露模型原答', edit: '保存候选修改',
-        adopt: approval.worldOriginRun.mode === 'suggestions' ? '将已选建议加入关键词草稿' : '采纳已选内容',
-        reject: '拒绝候选', resume: '恢复原生成', stop: '停止生成', end: '结束原任务' } : {
-        source: 'Disclose the saved record', start: 'Draft a candidate', candidate: 'Disclose the candidate', response: 'Disclose the original response', edit: 'Save the candidate edit',
-        adopt: approval.worldOriginRun.mode === 'suggestions' ? 'Add selected suggestions to keyword drafts' : 'Adopt the selected content',
-        reject: 'Reject the candidate', resume: 'Resume the original run', stop: 'Stop the run', end: 'End the run',
+      <p>{({
+        source: sfDisplayCopy.text('/source_99f70b4865ecea362b72417b'),
+        start: sfDisplayCopy.text('/source_bca44a6ba8adb11961aad99b'),
+        candidate: sfDisplayCopy.text('/source_56eccf43069911ceea5a4141'),
+        response: sfDisplayCopy.text('/source_873f6fa2df09f6f0370952da'),
+        edit: sfDisplayCopy.text('/source_6163a51606f0a2607dcf3c25'),
+        adopt: (approval.worldOriginRun.mode === 'suggestions' ? sfDisplayCopy.text('/source_087bef08fd081991899b3de8') : sfDisplayCopy.text('/source_d1e19464028d1d110dbd3e5f')),
+        reject: sfDisplayCopy.text('/source_e96c3d616350c183069e0b42'),
+        resume: sfDisplayCopy.text('/source_254ccedd7a1af101366ea848'),
+        stop: sfDisplayCopy.text('/source_d34bd5dfe739c6c698471b14'),
+        end: sfDisplayCopy.text('/source_a55f8851d1a695d094574d83'),
       })[approval.worldOriginRun.action]}
       {approval.worldOriginRun.runId && ' · #' + approval.worldOriginRun.runId}</p>
-      {approval.worldOriginRun.action === 'start' && <p>{(zh ? { expand: '扩写', rewrite: '重写', polish: '润色',
-        'from-empty': '从零起草', supplement: '补充时间轴', bridge: '衔接两个事件', refine: '完善已有事件',
-        suggestions: '推荐待选关键词', 'fill-empty': '仅补写空白字段', power: '起草指定字段或路径' } : {
-        expand: 'Expand', rewrite: 'Rewrite', polish: 'Polish', 'from-empty': 'Start a timeline', supplement: 'Supplement the timeline',
-        bridge: 'Bridge two events', refine: 'Refine an original event', suggestions: 'Suggest keywords', 'fill-empty': 'Fill empty fields', power: 'Draft the selected field or path',
+      {approval.worldOriginRun.action === 'start' && <p>{({
+        expand: sfDisplayCopy.text('/source_5c94dd1d60d2ab7586566d1d'),
+        rewrite: sfDisplayCopy.text('/source_79f96fc8c1d719768808982d'),
+        polish: sfDisplayCopy.text('/source_f7784012e897b531d004a7c4'),
+        'from-empty': sfDisplayCopy.text('/source_980634434d63f9827b5642c5'),
+        supplement: sfDisplayCopy.text('/source_530e3a779fefde17a6681d95'),
+        bridge: sfDisplayCopy.text('/source_c345569707a9bca9792f17d2'),
+        refine: sfDisplayCopy.text('/source_b1a52c17112a81f0b56cad60'),
+        suggestions: sfDisplayCopy.text('/source_c7aa0c9fbf619cdc13111f1e'),
+        'fill-empty': sfDisplayCopy.text('/source_556a347d3266d4cb3584e45b'),
+        power: sfDisplayCopy.text('/source_f1713bd181b3bd5f880f3b61'),
       })[approval.worldOriginRun.mode]}{approval.worldOriginRun.template && ' · ' + approval.worldOriginRun.template}
-      {approval.worldOriginRun.count !== undefined && (zh ? ` · 最多 ${approval.worldOriginRun.count} 项` : ` · up to ${approval.worldOriginRun.count} items`)}</p>}
+      {approval.worldOriginRun.count !== undefined && (sfDisplayCopy.text('/source_65e6ef700cd69e5aa7bbe8c4', { p0: String(approval.worldOriginRun.count) }))}</p>}
       {approval.worldOriginRun.references?.map(item => <section key={item.itemId}>
         <p className="font-medium">#{item.itemId} · {item.name}{item.date && ' · ' + item.date}</p>
         {item.fields?.map(field => <div key={field.field}>
-          <p>{(zh ? { title: '名称', era: '时期', date: '时间文字', impact: '影响与后果',
-            description: approval.worldOriginRun?.kind === 'keyword' ? '条目内容' : '过程与前因',
-            conceptNote: '创作方向建议', customTimeRange: '时间范围', location: '地点', aiBrainstorm: '风暴灵感' } : {
-            title: 'Name', era: 'Era', date: 'Date text', impact: 'Impact and consequences',
-            description: approval.worldOriginRun?.kind === 'keyword' ? 'Entry content' : 'Events and causes',
-            conceptNote: 'Creative direction', customTimeRange: 'Time range', location: 'Location', aiBrainstorm: 'Brainstorm',
-          })[field.field]}</p>
+          <p>{({
+        title: sfDisplayCopy.text('/source_f28f5f1437ab025bf0720afa'),
+        era: sfDisplayCopy.text('/source_e3b869e1c0a4733aa046f918'),
+        date: sfDisplayCopy.text('/source_9f2213d6d5555754766745b0'),
+        impact: sfDisplayCopy.text('/source_1c75df653db7e0731dec13ac'),
+        description: (approval.worldOriginRun?.kind === 'keyword' ? sfDisplayCopy.text('/source_4da8d6feac0823e71a91230c') : sfDisplayCopy.text('/source_a045f041224cfea70837753f')),
+        conceptNote: sfDisplayCopy.text('/source_f7b3208cc67b5532228876c8'),
+        customTimeRange: sfDisplayCopy.text('/source_3d69c5941fc65659352173c4'),
+        location: sfDisplayCopy.text('/source_f26d7488b31d60e97c6f3e50'),
+        aiBrainstorm: sfDisplayCopy.text('/source_44de5aa4efdf2bd9bf19c202'),
+      })[field.field]}</p>
           <pre className="whitespace-pre-wrap">{field.value}</pre>
         </div>)}
       </section>)}
@@ -102,12 +116,12 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
           {approval.worldOriginRun.power.removal.references.length === 0
             ? <p>{sfDisplayCopy.text('/source_4598ee804f66ffa6152b2b19')}</p>
             : <ul>{approval.worldOriginRun.power.removal.references.map(ref => <li key={`${ref.table}:${ref.id}`}>
-              {ref.label} · #{ref.id} · {ref.stageId}{ref.workId !== null && (zh ? ` · 作品 #${ref.workId}` : ` · Work #${ref.workId}`)}
+              {ref.label} · #{ref.id} · {ref.stageId}{ref.workId !== null && (sfDisplayCopy.text('/source_5a55d24b2dd20d7f3810d3b1', { p0: String(ref.workId) }))}
             </li>)}</ul>}
         </div>}
         {!!approval.worldOriginRun.power.facts?.length && <ul aria-label={sfDisplayCopy.text('/source_7de3aba8c3e744ae6a32d671')}>
           {approval.worldOriginRun.power.facts.map(fact => <li key={fact.id}>{fact.label} · #{fact.id} · {fact.status === 'stale'
-            ? (zh ? <SfProjectMessage2 id="/source_6c42f72d9f67b4a75c18d6b2" /> : 'Needs review') : (<SfProjectMessage2 id="/source_06d999263f08999f161661aa" />)}</li>)}
+            ? (sfDisplayCopy.text('/source_6c42f72d9f67b4a75c18d6b2')) : (<SfProjectMessage2 id="/source_06d999263f08999f161661aa" />)}</li>)}
         </ul>}
       </section>}
       {approval.worldOriginRun.text && <pre className="whitespace-pre-wrap">{approval.worldOriginRun.text}</pre>}
@@ -155,7 +169,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         {approval.powerManual.group && ' · ' + approval.powerManual.group}
         {approval.powerManual.recordId !== undefined && ' · #' + approval.powerManual.recordId}
         {approval.powerManual.stageId && ' · ' + approval.powerManual.stageId}</p>
-      {approval.powerManual.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
+      {approval.powerManual.before && <div><p>{sfDisplayCopy.text('/source_d5c91ead0b22cd5aad6314a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.powerManual.before, null, 2)}</pre></div>}
       {approval.powerManual.after && <div><p>{sfDisplayCopy.text("/source_118026f0d89543424d6072e6")}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.powerManual.after, null, 2)}</pre></div>}
@@ -185,9 +199,9 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     </div>}
     {approval.history && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.history.label}</p>
-      <p>{approval.history.kind === 'event' ? (sfDisplayCopy.text('/source_a3ebea4a716f7261955040ec')) : (zh ? <SfProjectMessage2 id="/source_bc65dfbbf6caa3af22735141" /> : 'History keyword')}
+      <p>{approval.history.kind === 'event' ? (sfDisplayCopy.text('/source_a3ebea4a716f7261955040ec')) : (sfDisplayCopy.text('/source_967429de52f409a44a3a6e81'))}
         {approval.history.group && ' · ' + approval.history.group}</p>
-      {approval.history.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
+      {approval.history.before && <div><p>{sfDisplayCopy.text('/source_d5c91ead0b22cd5aad6314a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.history.before, null, 2)}</pre></div>}
       {approval.history.after && <div><p>{sfDisplayCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.history.after, null, 2)}</pre></div>}
@@ -225,8 +239,8 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
       {approval.worldStructure.migration && <ul>{approval.worldStructure.migration.map(row =>
         <li key={row.table}>{row.table} · {row.count}</li>)}</ul>}
       {!!approval.worldStructure.affected?.length && <ul>{approval.worldStructure.affected.map(row =>
-        <li key={`${row.table}:${row.id}`}>{row.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (sfDisplayCopy.text('/source_cccbf144480e6884a993185f'))} · {row.table} #{row.id} {row.title}</li>)}</ul>}
-      {approval.worldStructure.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
+        <li key={`${row.table}:${row.id}`}>{row.action === 'delete' ? (sfDisplayCopy.text('/source_13aa0e381156415f9285ce5f')) : (sfDisplayCopy.text('/source_cccbf144480e6884a993185f'))} · {row.table} #{row.id} {row.title}</li>)}</ul>}
+      {approval.worldStructure.before && <div><p>{sfDisplayCopy.text('/source_d5c91ead0b22cd5aad6314a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.before, null, 2)}</pre></div>}
       {approval.worldStructure.after && <div><p>{sfDisplayCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldStructure.after, null, 2)}</pre></div>}
@@ -247,11 +261,11 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         regenerate: sfDisplayCopy.text('/source_76918609b7f9d853a77185d7'),
         scale: sfDisplayCopy.text('/source_f0ff73487f89fada82daeab1'),
       })[approval.worldMapManual.action]} · {approval.worldMapManual.name}</p>
-      {approval.worldMapManual.groupName && <p>{zh ? <SfProjectMessage2 id="/source_5558b33b1d0f006313f90730" /> : 'World group'} · {approval.worldMapManual.groupName}</p>}
+      {approval.worldMapManual.groupName && <p>{sfDisplayCopy.text('/source_5558b33b1d0f006313f90730')} · {approval.worldMapManual.groupName}</p>}
       {approval.worldMapManual.parentName && <p>{sfDisplayCopy.text('/source_e038c3af390d36088acbe734')} · {approval.worldMapManual.parentName}</p>}
       {approval.worldMapManual.priorName && <p>{sfDisplayCopy.text('/source_0c953900fcada4223dc331ed')} · {approval.worldMapManual.priorName}</p>}
       {approval.worldMapManual.kmPerPixel !== undefined && <p>
-        {approval.worldMapManual.previousScale ?? (zh ? <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" /> : 'Automatic')} → {approval.worldMapManual.kmPerPixel} km/px
+        {approval.worldMapManual.previousScale ?? (sfDisplayCopy.text('/source_7eb336e42cb5076b0eac0305'))} → {approval.worldMapManual.kmPerPixel} km/px
       </p>}
       {!!approval.worldMapManual.subtree?.length && <div>
         <p>{sfDisplayCopy.text('/source_da5e325a1a99393f130ee84a')}</p>
@@ -266,7 +280,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     {approval.geography && <GeographyReview geography={approval.geography} />}
     {approval.geographyPreview && <div className="mt-3 space-y-1 break-words text-sm">
       <p>{approval.geographyPreview.title}{approval.geographyPreview.groupName && ` · ${approval.geographyPreview.groupName}`}</p>
-      {'locationCount' in approval.geographyPreview && <p>{zh ? <SfProjectMessage2 id="/source_c542b634c4a52d239277bc83" /> : 'Locations'} · {approval.geographyPreview.locationCount}</p>}
+      {'locationCount' in approval.geographyPreview && <p>{sfDisplayCopy.text('/source_c542b634c4a52d239277bc83')} · {approval.geographyPreview.locationCount}</p>}
       {'size' in approval.geographyPreview && <p>{approval.geographyPreview.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></p>}
       {'sha256' in approval.geographyPreview ? <p className="break-all">SHA-256 <code>{approval.geographyPreview.sha256}</code></p>
         : <p className="break-all">{sfDisplayCopy.text('/source_6674c954313c918bd2cf6d7d')} <code>{approval.geographyPreview.revision}</code></p>}
@@ -298,7 +312,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
           sources: sfDisplayCopy.text('/source_190bff5fbd81d40911f7b124'),
         }[approval.sceneVerification.input.researchMode]}</dd>
         <dt><SfProjectMessage2 id="/source_f7031b9aa0db417bd1e4073d" /></dt><dd className="whitespace-pre-wrap">{approval.sceneVerification.input.scene}</dd>
-        {approval.sceneVerification.input.sceneEra && <><dt>{zh ? '时代' : <SfProjectMessage2 id="/source_3ef2a5e8319d37f258587c10" />}</dt><dd>{approval.sceneVerification.input.sceneEra}</dd></>}
+        {approval.sceneVerification.input.sceneEra && <><dt>{sfDisplayCopy.text('/source_40ad4b576188cf6dfc737f7a')}</dt><dd>{approval.sceneVerification.input.sceneEra}</dd></>}
         {approval.sceneVerification.input.sceneLocation && <><dt><SfProjectMessage2 id="/source_55b8aaed71d132f626a13a11" /></dt><dd>{approval.sceneVerification.input.sceneLocation}</dd></>}
         {approval.sceneVerification.input.sources && <><dt>{sfDisplayCopy.text('/source_9cc7e810fcb9a05623d87a6b')}</dt>
           <dd className="whitespace-pre-wrap">{approval.sceneVerification.input.sources}</dd></>}
@@ -439,7 +453,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
       </> : <ul>
         {approval.chapterMemory.hasSummary && <li>{<SfProjectMessage id="/source_066f1913c79332aca64a4f0d" />}</li>}
         {approval.chapterMemory.hasHandoff && <li>{sfDisplayCopy.text('/source_8aa4f2ddb7a4edbf74c2a815')}</li>}
-        {approval.chapterMemory.hasReconciliation && <li>{zh ? <SfProjectMessage2 id="/source_ea5b4605b3d63a01116ae9d5" /> : 'Plan-to-manuscript reconciliation'}</li>}
+        {approval.chapterMemory.hasReconciliation && <li>{sfDisplayCopy.text('/source_ea5b4605b3d63a01116ae9d5')}</li>}
       </ul>}
     </div>}
     {approval.chapterMemoryGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -477,7 +491,7 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     {approval.knowledge && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{approval.knowledge.character}</p>
       {approval.knowledge.chapter && <p><SfProjectMessage2 id="/source_f6f60107de445532431dc877" /> · {approval.knowledge.chapter}</p>}
-      {approval.knowledge.factId !== undefined && <p>{zh ? <SfProjectMessage2 id="/source_36a6ee04b6a6df25c7dd6bf9" /> : 'Linked fact'} · #{approval.knowledge.factId}</p>}
+      {approval.knowledge.factId !== undefined && <p>{sfDisplayCopy.text('/source_36a6ee04b6a6df25c7dd6bf9')} · #{approval.knowledge.factId}</p>}
       {approval.knowledge.action === 'create' && <p>{sfDisplayCopy.text('/source_d06b439284c71f19ffd539c4')}</p>}
       {approval.knowledge.action === 'confirm' && <p>{sfDisplayCopy.text('/source_007424fab2f66fcc37e3ea11')}</p>}
       {approval.knowledge.action === 'reject' && <p>{sfDisplayCopy.text('/source_7247086e7e91316f4389fe1c')}</p>}
@@ -510,19 +524,16 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
       {approval.selectionEdit.range && <p>{approval.selectionEdit.range.whole ? (sfDisplayCopy.text('/source_b8fa99d85491cee188e8ab79'))
         : `${sfDisplayCopy.text('/source_0900e8e3cfa6697e3ee62070')} ${approval.selectionEdit.range.from}–${approval.selectionEdit.range.to}`}</p>}
       {approval.selectionEdit.instruction && <p>{approval.selectionEdit.instruction}</p>}
-      {approval.selectionEdit.source !== undefined && <div><p>{zh ? '原正文' : <SfProjectMessage2 id="/source_878da2a0e389865476f28268" />}</p><pre className="whitespace-pre-wrap">{approval.selectionEdit.source}</pre></div>}
+      {approval.selectionEdit.source !== undefined && <div><p>{sfDisplayCopy.text('/source_968f41a6f67d301b6971f97b')}</p><pre className="whitespace-pre-wrap">{approval.selectionEdit.source}</pre></div>}
       {approval.selectionEdit.proposed !== undefined && <div><p>{sfDisplayCopy.text('/source_c1801ccfd50da78d6ea58a59')}</p><pre className="whitespace-pre-wrap">{approval.selectionEdit.proposed}</pre></div>}
     </div>}
     {approval.prose && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.prose.title}</p>
-      {approval.prose.operation && <p>{approval.prose.operation === 'continue' ? (zh ? <SfProjectMessage2 id="/source_1ce7ce9e4fc7f4cb0aaf896a" /> : 'Continue') : (sfDisplayCopy.text('/source_6af617f45baac7656bceee6d'))}</p>}
+      {approval.prose.operation && <p>{approval.prose.operation === 'continue' ? (sfDisplayCopy.text('/source_1ce7ce9e4fc7f4cb0aaf896a')) : (sfDisplayCopy.text('/source_6af617f45baac7656bceee6d'))}</p>}
       {approval.prose.control === 'stop' && <p>{sfDisplayCopy.text('/source_bede550c115a8fe9aadb68ed')}</p>}
       {approval.prose.control === 'resume' && <p>{sfDisplayCopy.text('/source_a9f8eaa84490053aea095d11')}</p>}
       {approval.prose.replacing && <p>{sfDisplayCopy.text('/source_8ad377ef3c8f9ff570456281')}</p>}
-      {approval.prose.lengthPlan?.mode === 'explicit' && <p>{zh
-        ? describeTaskLengthPlanV1(approval.prose.lengthPlan)
-        : [approval.prose.lengthPlan.basis === 'additional-text' ? 'New text' : 'Final text',
-          approval.prose.lengthPlan.intent.acceptance.minWords ?? '–', approval.prose.lengthPlan.intent.acceptance.maxWords ?? '–'].join(' · ')}</p>}
+      {approval.prose.lengthPlan?.mode === 'explicit' && <p>{describeProseLengthPlan(lang, approval.prose.lengthPlan)}</p>}
       {approval.prose.downstream && <div>
         <p>{sfDisplayCopy.text('/source_4775d1f09d0dc5172a896c55')} · {approval.prose.downstream.tasks.join('，')}</p>
         <p>{sfDisplayCopy.text('/source_5e9fa87b2de301b8e698dd75')} · {approval.prose.downstream.policy}</p>

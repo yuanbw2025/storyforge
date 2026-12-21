@@ -1,6 +1,5 @@
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATE_PRODUCT_NAMES } from './labels'
 import { LongformDraftApproval, LongformConversationApproval, LongformCandidateApproval, CharacterReferenceList } from './Manuscript'
@@ -37,8 +36,7 @@ export function WritingSection({
       {consentCopy.text('/source_1e5b77133a1ffc3c69e4e535')}
     </p>}
     {approval.chunkedOutline && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p>{approval.chunkedOutline.volume} · {zh ? `${approval.chunkedOutline.chapters} 章 · 已完成 ${approval.chunkedOutline.completedBlocks}/${approval.chunkedOutline.blockCount} 块`
-        : `${approval.chunkedOutline.chapters} chapters · ${approval.chunkedOutline.completedBlocks}/${approval.chunkedOutline.blockCount} blocks complete`}</p>
+      <p>{approval.chunkedOutline.volume} · {consentCopy.text('/source_a45c1a25336d98d19720f6b9', { p0: String(approval.chunkedOutline.chapters), p1: String(approval.chunkedOutline.completedBlocks), p2: String(approval.chunkedOutline.blockCount) })}</p>
       <p>{({
         start: consentCopy.text('/source_a603e1d176e19b31eeb63885'),
         direction: consentCopy.text('/source_5f744b0a768ec3c1bb4843f6'),
@@ -52,16 +50,19 @@ export function WritingSection({
         adopt: consentCopy.text('/source_83d446e9129af03f904fc7cb'),
         dismiss: consentCopy.text('/source_97ec86d42aae38e117957c60'),
       })[approval.chunkedOutline.action]}</p>
-      {approval.chunkedOutline.wordsPerChapter && <p>{zh ? `每章约 ${approval.chunkedOutline.wordsPerChapter} 字` : `Target ${approval.chunkedOutline.wordsPerChapter} words per chapter`}
+      {approval.chunkedOutline.wordsPerChapter && <p>{consentCopy.text('/source_2d5bd7d5e5e83bfb4516d875', { p0: String(approval.chunkedOutline.wordsPerChapter) })}
         {approval.chunkedOutline.narrativeEngine && (consentCopy.text('/source_281cce991eadfe5442bd5968'))}</p>}
       {approval.chunkedOutline.instruction && <p className="whitespace-pre-wrap">{approval.chunkedOutline.instruction}</p>}
       {approval.chunkedOutline.content && <pre className="whitespace-pre-wrap">{approval.chunkedOutline.content}</pre>}
     </div>}
     {approval.sceneOutlineBatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p>{(zh ? { start: '逐章生成并等待确认', candidate: '披露当前候选', response: '披露模型原答',
-        adopt: '采纳此章的细纲', reject: '拒绝此章候选并暂停批次', stop: '停止当前批次' } : {
-        start: 'Generate and review one chapter at a time', candidate: 'Disclose the candidate', response: 'Disclose the original model response',
-        adopt: 'Adopt this chapter’s outline', reject: 'Reject this candidate and pause the batch', stop: 'Stop the current batch',
+      <p>{({
+        start: consentCopy.text('/source_481c411323cf86e71ddc5e55'),
+        candidate: consentCopy.text('/source_b4e4994f2f1e2cdf1955f1c4'),
+        response: consentCopy.text('/source_028229da3caff02d7da2198b'),
+        adopt: consentCopy.text('/source_ee0a0d2928bfe5bfd8e73deb'),
+        reject: consentCopy.text('/source_8af07f168fb5febb9e059dec'),
+        stop: consentCopy.text('/source_9bcb3c0f3af2a705974af31d'),
       })[approval.sceneOutlineBatch.action]}</p>
       <ul className="space-y-1">{approval.sceneOutlineBatch.chapters.map(chapter => <li key={chapter.nodeId}>
         {chapter.title || `#${chapter.nodeId}`}{chapter.hasOutline && (consentCopy.text('/source_466a9eca2dafd0f99bb0cb5f'))}
@@ -69,12 +70,12 @@ export function WritingSection({
       {approval.sceneOutlineBatch.candidate && <pre className="whitespace-pre-wrap">{approval.sceneOutlineBatch.candidate}</pre>}
     </div>}
     {approval.sceneGeneration && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.sceneGeneration.mode === 'scenes' ? (consentCopy.text('/source_7ed59cf057c2e08904373c40')) : (zh ? <SfProjectMessage2 id="/source_0614fe5c7cfb82cac959a50d" /> : 'Enhance scene outline')}</p>
+      <p>{approval.sceneGeneration.mode === 'scenes' ? (consentCopy.text('/source_7ed59cf057c2e08904373c40')) : (consentCopy.text('/source_0614fe5c7cfb82cac959a50d'))}</p>
       {approval.model && <p>{consentCopy.text('/source_83c7ebc9cfd389675a24032d')}</p>}
       {approval.sceneGeneration.summary && <pre className="whitespace-pre-wrap">{approval.sceneGeneration.summary}</pre>}
       {approval.sceneGeneration.decision && <p>{approval.sceneGeneration.decision === 'adopt' ? (consentCopy.text('/source_a810a3d3fc2f00345e6a74bf')) : (consentCopy.text('/source_13098aaf27217723f33d05fc'))}</p>}
       {approval.sceneGeneration.draft && <div>
-        {approval.sceneGeneration.revisedDraft && <p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>}
+        {approval.sceneGeneration.revisedDraft && <p>{consentCopy.text('/source_711193dea267612f9b62c0de')}</p>}
         <pre className="whitespace-pre-wrap">{approval.sceneGeneration.draft}</pre>
       </div>}
       {approval.sceneGeneration.revisedDraft && <div><p>{consentCopy.text('/source_e214612a9b21f876f8448042')}</p>
@@ -82,24 +83,30 @@ export function WritingSection({
       </div>}
     </div>}
     {approval.characterDriven && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p className="font-medium">{(zh ? {
-        read: '披露方案', create: '创建方案', copy: '复制为新版本', rename: '重命名方案', 'set-active': '设置当前作品的活动方案',
-        'set-note': '保存作者要求', 'add-character': '加入角色', 'fill-arc': '从原档案预填弧光', 'remove-arc': '移除弧光',
-        'set-arc': '编辑角色弧光', 'remove-plan': '删除原方案', 'adopt-volumes': '将选中卷章写入原大纲',
-        generate: '为原方案生成卷章候选', 'candidate-read': '披露角色驱动候选', 'response-read': '披露角色驱动模型原答',
-        'revise-candidate': '修订角色驱动候选', 'adopt-candidate': '采纳候选到原方案', 'reject-candidate': '拒绝角色驱动候选',
-        'analyze-revision': '分析角色变更对故事的影响', 'read-revision': '披露原生角色变更分析', 'copy-revision': '复制原生角色重规划方案',
-        'apply-revision': '应用选中的未写章纲修改', 'reject-revision': '拒绝角色变更候选',
-      } : {
-        read: 'Disclose the plan', create: 'Create a plan', copy: 'Copy as a new version', rename: 'Rename the plan', 'set-active': 'Set the active plan in this Work',
-        'set-note': 'Save the author’s notes', 'add-character': 'Add the character', 'fill-arc': 'Fill the arc from the original character', 'remove-arc': 'Remove the arc',
-        'set-arc': 'Edit the character arc', 'remove-plan': 'Delete the original plan', 'adopt-volumes': 'Write the selected volumes to the original outline',
-        generate: 'Generate volumes and chapters for the saved plan', 'candidate-read': 'Disclose the character-driven candidate',
-        'response-read': 'Disclose the original model response', 'revise-candidate': 'Revise the character-driven candidate',
-        'adopt-candidate': 'Adopt the candidate into the original plan', 'reject-candidate': 'Reject the character-driven candidate',
-        'analyze-revision': 'Analyze how a character change affects the story', 'read-revision': 'Disclose the native character-revision analysis',
-        'copy-revision': 'Copy the native character-revision plan',
-        'apply-revision': 'Apply the selected unwritten outline changes', 'reject-revision': 'Reject the character-revision candidate',
+      <p className="font-medium">{({
+        read: consentCopy.text('/source_7f61608cac9decf72d062416'),
+        create: consentCopy.text('/source_e08803d2b2686a3acc929e60'),
+        copy: consentCopy.text('/source_f86370c528be244f437b07ed'),
+        rename: consentCopy.text('/source_c5c01feaa99068279a47556b'),
+        'set-active': consentCopy.text('/source_2390de46aa06e71d46ad1b51'),
+        'set-note': consentCopy.text('/source_ae7ca96b3ce356189d7ed6c5'),
+        'add-character': consentCopy.text('/source_f9f247b3c1ee73669969cee7'),
+        'fill-arc': consentCopy.text('/source_13f1a31098c123c110e519fc'),
+        'remove-arc': consentCopy.text('/source_4dd8e78e096dbdf5136f2450'),
+        'set-arc': consentCopy.text('/source_f3218acbfcfb42b8dbc49bfb'),
+        'remove-plan': consentCopy.text('/source_c8cfadebd28a98f4366cab71'),
+        'adopt-volumes': consentCopy.text('/source_b37ce5074d4a028d146c5eb2'),
+        generate: consentCopy.text('/source_a02da3183299516fd1481cf7'),
+        'candidate-read': consentCopy.text('/source_d2b5a060352ac66964bc2484'),
+        'response-read': consentCopy.text('/source_bbbab2eec1d267acda0258c9'),
+        'revise-candidate': consentCopy.text('/source_19fc7e7615c98c599ec7bb79'),
+        'adopt-candidate': consentCopy.text('/source_c44a42bdf73c9e1050bf5ba6'),
+        'reject-candidate': consentCopy.text('/source_ea714234bdd9da31796f9918'),
+        'analyze-revision': consentCopy.text('/source_e48bad62fbc162ff33a0a95f'),
+        'read-revision': consentCopy.text('/source_88dd31f540895156f3a3a3af'),
+        'copy-revision': consentCopy.text('/source_11779d05ea3b8cd4168a70f4'),
+        'apply-revision': consentCopy.text('/source_2bfb61b38946036846e5025e'),
+        'reject-revision': consentCopy.text('/source_1830c9490e9fc156708c50df'),
       })[approval.characterDriven.action]}{approval.characterDriven.title && ' · ' + approval.characterDriven.title}</p>
       {approval.characterDriven.affected && <ul aria-label={consentCopy.text('/source_450f62e911fe154bcb510c2f')}>
         {approval.characterDriven.affected.map(ref => <li key={`${ref.id}:${ref.title}`}>{ref.title} · #{ref.id}</li>)}
@@ -108,7 +115,7 @@ export function WritingSection({
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.before, null, 2)}</pre></div>}
       {approval.characterDriven.after && <div><p>{consentCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.characterDriven.after, null, 2)}</pre></div>}
-      {approval.characterDriven.originalText !== undefined && <div><p>{zh ? '原文' : <SfProjectMessage2 id="/source_878da2a0e389865476f28268" />}</p>
+      {approval.characterDriven.originalText !== undefined && <div><p>{consentCopy.text('/source_878da2a0e389865476f28268')}</p>
         <pre className="whitespace-pre-wrap">{approval.characterDriven.originalText}</pre></div>}
       {approval.characterDriven.proposedText !== undefined && <div><p>{consentCopy.text('/source_067f053e6855295bf8ef8a4d')}</p>
         <pre className="whitespace-pre-wrap">{approval.characterDriven.proposedText}</pre></div>}
@@ -119,7 +126,7 @@ export function WritingSection({
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.before, null, 2)}</pre></div>}
       {approval.character.after && <div><p>{consentCopy.text('/source_c068e6379e80ac209ff907a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.character.after, null, 2)}</pre></div>}
-      {approval.character.originalText !== undefined && <div><p>{zh ? '原文' : <SfProjectMessage2 id="/source_878da2a0e389865476f28268" />}</p>
+      {approval.character.originalText !== undefined && <div><p>{consentCopy.text('/source_878da2a0e389865476f28268')}</p>
         <pre className="whitespace-pre-wrap">{approval.character.originalText}</pre></div>}
       {!!approval.character.links?.length && <ul>{approval.character.links.map(link =>
         <li key={link.field}>{link.field} · #{link.id} · {link.title}</li>)}</ul>}
@@ -143,11 +150,11 @@ export function WritingSection({
         <pre className="whitespace-pre-wrap">{approval.storyArc.generation.instruction}</pre>
       </div>}
       {approval.storyArc.decision && <p>{approval.storyArc.decision === 'adopt' ? (consentCopy.text('/source_e76794cf8e34745041c8ce23')) : (consentCopy.text('/source_5cdf62f15a20dd7de82c9644'))}</p>}
-      {approval.storyArc.draft !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
+      {approval.storyArc.draft !== undefined && <div><p>{consentCopy.text('/source_711193dea267612f9b62c0de')}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.draft}</pre></div>}
       {approval.storyArc.revisedDraft !== undefined && <div><p>{consentCopy.text('/source_bbf115182ceb9a2cb4dcb454')}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.revisedDraft}</pre></div>}
-      {approval.storyArc.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
+      {approval.storyArc.before && <div><p>{consentCopy.text('/source_d5c91ead0b22cd5aad6314a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyArc.before, null, 2)}</pre></div>}
       {approval.storyArc.malformedStageJson !== undefined && <div><p>{consentCopy.text('/source_b75e0ed1f835ef48ae33151a')}</p>
         <pre className="whitespace-pre-wrap">{approval.storyArc.malformedStageJson}</pre></div>}
@@ -167,11 +174,11 @@ export function WritingSection({
       {approval.nodeFlow.group && <p>{consentCopy.text('/source_7e829d7f2c73d70efacf6b48')} · {approval.nodeFlow.group}</p>}
       {!!approval.nodeFlow.models?.length && <ul>{approval.nodeFlow.models.map((entry, index) =>
         <li key={`${entry.node}:${index}`}>{entry.node} · {entry.provider} · {entry.model} · {entry.destination}</li>)}</ul>}
-      {approval.nodeFlow.draft !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
+      {approval.nodeFlow.draft !== undefined && <div><p>{consentCopy.text('/source_711193dea267612f9b62c0de')}</p>
         <pre className="whitespace-pre-wrap">{approval.nodeFlow.draft}</pre></div>}
       {approval.nodeFlow.proposedDraft !== undefined && <div><p>{consentCopy.text('/source_e214612a9b21f876f8448042')}</p>
         <pre className="whitespace-pre-wrap">{approval.nodeFlow.proposedDraft}</pre></div>}
-      {approval.nodeFlow.before !== undefined && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
+      {approval.nodeFlow.before !== undefined && <div><p>{consentCopy.text('/source_d5c91ead0b22cd5aad6314a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.before, null, 2)}</pre></div>}
       {approval.nodeFlow.after !== undefined && <div><p>{consentCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.nodeFlow.after, null, 2)}</pre></div>}
@@ -189,12 +196,12 @@ export function WritingSection({
           : approval.storyTimeline.action === 'remove' ? (consentCopy.text('/source_1df67e05de39d281caabca61'))
             : (consentCopy.text('/source_2553409e24e7489385d8f63b'))}</p>
       {approval.storyTimeline.chapter && <p>{<SfProjectMessage id="/source_ab49a7d391a5b87136607dbe" />} · {approval.storyTimeline.chapter.title} · #{approval.storyTimeline.chapter.id}</p>}
-      {approval.storyTimeline.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
+      {approval.storyTimeline.before && <div><p>{consentCopy.text('/source_d5c91ead0b22cd5aad6314a0')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.before, null, 2)}</pre></div>}
       {approval.storyTimeline.after && <div><p>{consentCopy.text('/source_118026f0d89543424d6072e6')}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.storyTimeline.after, null, 2)}</pre></div>}
       {!!approval.storyTimeline.affected?.length && <ul>{approval.storyTimeline.affected.map(item => <li key={`${item.table}:${item.id}`}>
-        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (zh ? <SfProjectMessage2 id="/source_8b419ccfd7946b7829bd38fb" /> : 'Remove') : (consentCopy.text('/source_48f5b60b3e09fccbb3233070'))}
+        {item.title || item.table} · #{item.id} · {item.action === 'delete' ? (consentCopy.text('/source_13aa0e381156415f9285ce5f')) : (consentCopy.text('/source_48f5b60b3e09fccbb3233070'))}
       </li>)}</ul>}
     </div>}
     {chapterExtraction && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">

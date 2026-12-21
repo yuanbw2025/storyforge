@@ -75,7 +75,7 @@ export const TEXT_LAYER_SPARSE_PAGE_UNITS_V1 = 8
 /** 032-L1-a 固定文案：作者侧必须看到的同一句话，不在组件里各写一份。 */
 const noTextLayerMessage = new ProjectCopyText('/source_9f118200bb677c4f24c5224f', '未识别到可复制文本，已保留原件；请另附可复制文本或人工录入')
 export const NO_TEXT_LAYER_NOTICE_V1 = noTextLayerMessage.original
-const unarchivedTextLayerMessage = new ProjectCopyText('/source_e4cf06d226f96a1f4dadece9', '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入')
+export const unarchivedTextLayerMessage = new ProjectCopyText('/source_e4cf06d226f96a1f4dadece9', '未识别到可复制文本，可先保留原件；请另附可复制文本或人工录入')
 export const UNARCHIVED_TEXT_LAYER_NOTICE_V1 = unarchivedTextLayerMessage.original
 const pdfFormatMessage = new ProjectCopyText('/source_7422021fb5814c221937bc30', 'PDF 仅提取可复制文字；多栏阅读顺序、表格结构、图片和排版请对照原件。扫描页不自动 OCR，不保证逐字保真。')
 const PDF_FORMAT_NOTICE = pdfFormatMessage.original

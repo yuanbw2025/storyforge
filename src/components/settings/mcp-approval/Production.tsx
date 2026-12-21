@@ -1,10 +1,10 @@
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
-import { TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../../../lib/open-world/experience-feedback-form'
+import { TEXT_OPEN_WORLD_FEEDBACK_MESSAGES_V1, type TextOpenWorldExperienceFeedbackDraftV1 } from '../../../lib/open-world/experience-feedback-form'
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 
-export function ChatExperienceSummary({ summary, zh }: { summary: NonNullable<McpApproval['chatExperience']>['summary']; zh: boolean }) {
+export function ChatExperienceSummary({ summary }: { summary: NonNullable<McpApproval['chatExperience']>['summary']; zh: boolean }) {
   const consentCopy = useConsentCopy()
   return <div className="space-y-1">
     {summary.experienceInfo && <div className="whitespace-pre-wrap">
@@ -12,7 +12,7 @@ export function ChatExperienceSummary({ summary, zh }: { summary: NonNullable<Mc
     </div>}
     <p>{summary.actors.map(actor => actor.name).join(' · ')}</p>
     <p>{summary.opening.scenes.map(scene => scene.title).join(' · ')}</p>
-    {!!summary.credits.length && <details><summary>{zh ? <SfProjectMessage2 id="/source_2fee39cf17deeda804630135" /> : 'Character card attribution'}</summary>
+    {!!summary.credits.length && <details><summary>{consentCopy.text('/source_2fee39cf17deeda804630135')}</summary>
       {summary.credits.map((credit, index) => <p key={index}>{[credit.name, credit.creator, credit.version].filter(Boolean).join(' · ')}</p>)}
     </details>}
     {!!summary.media.length && <details><summary>{consentCopy.text('/source_83528486db50f9bcc7ae719a')} · {summary.media.length}</summary>
@@ -38,21 +38,21 @@ export function ProductResumeReview({ review, restored }: { review: McpApproval[
   </div>
 }
 
-export function ProductTaskEvidenceReview({ evidence, zh }: { evidence: McpApproval['productTaskEvidence']; zh: boolean }) {
+export function ProductTaskEvidenceReview({ evidence }: { evidence: McpApproval['productTaskEvidence']; zh: boolean }) {
   const consentCopy = useConsentCopy()
   if (!evidence) return null
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p>Build #{evidence.buildNumber} · {evidence.taskKey} · Run #{evidence.runId}</p>
-    <p>{consentCopy.text('/source_d0078307486cad12963ee84e')} · {evidence.kind} · {zh ? <SfProjectMessage2 id="/source_58a823852f8a9b10d8f8f2d5" /> : 'Attempt'} {evidence.attempt}</p>
+    <p>{consentCopy.text('/source_d0078307486cad12963ee84e')} · {evidence.kind} · {consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')} {evidence.attempt}</p>
     <p><code>{evidence.contentHash}</code></p>
   </div>
 }
 
-export function ProductPerformanceApproval({ review, zh }: { review: McpApproval['productPerformance']; zh: boolean }) {
+export function ProductPerformanceApproval({ review }: { review: McpApproval['productPerformance']; zh: boolean }) {
   const consentCopy = useConsentCopy()
   if (!review) return null
   return <div className="mt-2 space-y-1 break-words text-sm">
-    <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{zh ? <SfProjectMessage2 id="/source_c9a28b004a76f8de8f4ca23f" /> : 'minutes'}</p>
+    <p>Build #{review.buildNumber} · {Math.round(review.durationMs / 60_000)} {' '}{consentCopy.text('/source_c0a6680bddbf3738b68c8711')}</p>
     <p>{consentCopy.text('/source_0a7e63b823d8ca8a8e334698')}</p>
   </div>
 }
@@ -67,21 +67,22 @@ export function ProductMediaApproval({ review }: { review: McpApproval['productM
   </div>
 }
 
-export function OpenWorldExperienceFeedbackApproval({ review, draft, onChange, zh }: {
+export function OpenWorldExperienceFeedbackApproval({ review, draft, onChange }: {
   review: McpApproval['openWorldExperienceFeedback']; draft: TextOpenWorldExperienceFeedbackDraftV1;
   onChange: (draft: TextOpenWorldExperienceFeedbackDraftV1) => void; zh: boolean;
 }) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   if (!review) return null
   return <fieldset className="mt-3 space-y-3 rounded border border-border p-3 text-sm">
     <legend>{consentCopy.text('/source_64b8013b7bf152000510334b')}</legend>
-    <p>{zh ? <SfProjectMessage2 id="/source_c73a6774d91ca0f610a2d634" /> : 'Save'} #{review.sessionId} · {consentCopy.text('/source_b5ca172146a16d9f1e4de8f1')} #{review.throughSequence}</p>
+    <p>{consentCopy.text('/source_c73a6774d91ca0f610a2d634')} #{review.sessionId} · {consentCopy.text('/source_b5ca172146a16d9f1e4de8f1')} #{review.throughSequence}</p>
     <p>{consentCopy.text('/source_3f62c8813119b961d3af61af')}</p>
     <label className="grid gap-1">{consentCopy.text('/source_2ad72bdd12381a5fbf88555c')}
       <select value={draft.category} className="rounded border border-border bg-bg-base p-2"
         onChange={event => onChange({ ...draft, category: event.target.value as TextOpenWorldExperienceFeedbackDraftV1['category'] })}>
-        {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_CATEGORIES_V1).map(([key, label]) =>
-          <option key={key} value={key}>{zh ? label : key}</option>)}
+        {Object.entries(TEXT_OPEN_WORLD_FEEDBACK_MESSAGES_V1).map(([key, label]) =>
+          <option key={key} value={key}>{label.formatNative(lang)}</option>)}
       </select>
     </label>
     <label className="grid gap-1">{consentCopy.text('/source_7ab09364bbb821490ad728f8')}
@@ -95,7 +96,7 @@ export function OpenWorldExperienceFeedbackApproval({ review, draft, onChange, z
   </fieldset>
 }
 
-export function ProductRuntimeApproval({ review, zh }: { review: McpApproval['productRuntime']; zh: boolean }) {
+export function ProductRuntimeApproval({ review }: { review: McpApproval['productRuntime']; zh: boolean }) {
   const consentCopy = useConsentCopy()
   if (!review) return null
   const source = review.kind === 'preview' ? (consentCopy.text('/source_d32b2f5159ef5926158e9e5d')) : (consentCopy.text('/source_6f2a12d64896cdcdd236a52e'))
@@ -103,11 +104,11 @@ export function ProductRuntimeApproval({ review, zh }: { review: McpApproval['pr
     <p>{review.productType} · {review.label}</p>
     <p className="break-all">{source} · <code>{review.sourceHash}</code></p>
     <p className="break-all">{consentCopy.text('/source_a65ca5748276b10192800164')} · <code>{review.runtimeSourceHash}</code></p>
-    {review.worldGroupId && <p>{zh ? <SfProjectMessage2 id="/source_5558b33b1d0f006313f90730" /> : 'World group'} · #{review.worldGroupId}</p>}
+    {review.worldGroupId && <p>{consentCopy.text('/source_5558b33b1d0f006313f90730')} · #{review.worldGroupId}</p>}
   </div>
 }
 
-export function ProductBlockerReview({ review, zh }: { review: McpApproval['productBlocker']; zh: boolean }) {
+export function ProductBlockerReview({ review }: { review: McpApproval['productBlocker']; zh: boolean }) {
   const consentCopy = useConsentCopy()
   if (!review) return null
   const { accounting, action, buildNumber, disposition, draft, failureCode, note, originalResponse, taskKey } = review
@@ -128,7 +129,7 @@ export function ProductBlockerReview({ review, zh }: { review: McpApproval['prod
       <p>{disposition === 'confirmed-not-charged'
         ? (consentCopy.text('/source_3d7e73aa3d7799aff1b9abe6'))
         : (consentCopy.text('/source_f802470e7229f8ca0cac7573'))}</p>
-      <p>Run #{accounting.runId} · {zh ? <SfProjectMessage2 id="/source_58a823852f8a9b10d8f8f2d5" /> : 'Attempt'} {accounting.attempt}
+      <p>Run #{accounting.runId} · {consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')} {accounting.attempt}
         {' · '}{consentCopy.text('/source_4a362f46769c02ad4323626c')} {accounting.controlEpoch}</p>
       {accounting.upperBoundUsage && <p>{consentCopy.text('/source_64c0d8bd244e9bfeb4c099ce')} ·
         {' '}<code>{JSON.stringify(accounting.upperBoundUsage)}</code></p>}
@@ -157,7 +158,7 @@ export function CreatorEditFields({ fields }: {
   </dl>
 }
 
-export function TtrpgProductionOriginalReview({ review, zh }: { review: McpApproval['ttrpgProductionOriginal']; zh: boolean }) {
+export function TtrpgProductionOriginalReview({ review }: { review: McpApproval['ttrpgProductionOriginal']; zh: boolean }) {
   const consentCopy = useConsentCopy()
   if (!review) return null
   const confirmation = {
@@ -170,7 +171,7 @@ export function TtrpgProductionOriginalReview({ review, zh }: { review: McpAppro
   }
   return <div className="mt-2 space-y-1 break-words text-sm">
     <p><SfProjectMessage id="/source_ff748ad2a5766e287a9c4a12" params={{p0: (review.buildNumber), p1: (review.taskKey), p2: (review.model && <> · {review.model}</>)}} /></p>
-    <p>Run #{review.runId} · {zh ? <SfProjectMessage2 id="/source_58a823852f8a9b10d8f8f2d5" /> : 'Attempt'} {review.attempt}</p>
+    <p>Run #{review.runId} · {consentCopy.text('/source_58a823852f8a9b10d8f8f2d5')} {review.attempt}</p>
     <p>{confirmation[review.kind]}</p>
     {review.requestHash && <p>{consentCopy.text('/source_edf1fabfd8b0215e60b452d1')} · <code>{review.requestHash}</code></p>}
     {review.proof && <p>{consentCopy.text('/source_47deaaee3bc0c77666a7527f')} #{review.proof.runId} · <code>{review.proof.hash}</code></p>}

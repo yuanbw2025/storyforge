@@ -3,7 +3,7 @@ import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-r
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import CommunitySnapshotPreview from '../../community-works/CommunitySnapshotPreview'
-import { feedbackStageLabels } from '../../../lib/feedback/followup-contract'
+import { feedbackStageLabel } from '../../../lib/feedback/followup-contract'
 import { PRODUCTION_ACTIONS } from './labels'
 import { FEEDBACK_ACTION_BUTTONS, CommunityLfgApproval, FeedbackReportPreview } from './Community'
 import { ProductResumeReview, ProductTaskEvidenceReview, ProductBlockerReview } from './Production'
@@ -83,7 +83,7 @@ export function CommunitySection({
         <p className="whitespace-pre-wrap">{approval.communityCreator.terms.summary}</p>
         <p>CNY {(approval.communityCreator.terms.amountMinor / 100).toFixed(2)} · {sfDisplayCopy.text('/source_7be26440258aaf08299c9411')} {approval.communityCreator.terms.creatorShareBps / 100}%</p>
         <p>{approval.communityCreator.terms.license.allowRemix ? (sfDisplayCopy.text('/source_512fd1d6b52ad5197fb9b5e1')) : (sfDisplayCopy.text('/source_5c3649d622c99372fd76e425'))}
-          {' · '}{approval.communityCreator.terms.license.requiresAttribution ? (sfDisplayCopy.text('/source_1a8f33a26fee60257d4ece8f')) : (zh ? <SfProjectMessage2 id="/source_83deb82fa843953f0aaffbaa" /> : 'Attribution optional')}
+          {' · '}{approval.communityCreator.terms.license.requiresAttribution ? (sfDisplayCopy.text('/source_1a8f33a26fee60257d4ece8f')) : (sfDisplayCopy.text('/source_83deb82fa843953f0aaffbaa'))}
           {' · '}{sfDisplayCopy.text('/source_e448ec448fc281f3d0c48362')}
           {' · '}{approval.communityCreator.terms.license.licenseId} {approval.communityCreator.terms.license.licenseVersion}</p>
         <p className="break-all">{sfDisplayCopy.text('/source_6f2b8eb80fec1efcadf16a72')} · {approval.communityCreator.upload.bundleHash}
@@ -122,7 +122,7 @@ export function CommunitySection({
       <p>{approval.onlineManagement.member?.displayName} · {approval.onlineManagement.member?.role}</p>
       {approval.onlineManagement.action.kind === 'invite' && <>
         <p>{approval.onlineManagement.action.role === 'spectator' ? (sfDisplayCopy.text('/source_d1f15b34dc2b1430526ec953'))
-          : `${zh ? sfDisplayCopy.text("/source_4d9fb9f3e16c900b96f9aa86") : 'Player character'} · ${approval.onlineManagement.action.actorKey}`}</p>
+          : `${sfDisplayCopy.text('/source_4d9fb9f3e16c900b96f9aa86')} · ${approval.onlineManagement.action.actorKey}`}</p>
         <p>{sfDisplayCopy.text('/source_51f54f5c5cb1c46b1d3111b7')}</p>
       </>}
       {approval.onlineManagement.targetMember && <p>{sfDisplayCopy.text('/source_82ff56f4c09d526835870488')} · {approval.onlineManagement.targetMember.displayName} · {approval.onlineManagement.targetMember.actorKey}</p>}
@@ -153,10 +153,10 @@ export function CommunitySection({
             }} />
         </label>
         <ul className="flex flex-wrap gap-2">{feedbackImages.map((image, index) => <li key={`${image.name}-${index}`} className="max-w-44 rounded border border-border p-2">
-          <img src={`data:${image.mime};base64,${image.data}`} alt={zh ? `待发送截图 ${index + 1}` : `Screenshot ${index + 1} to send`} className="max-h-28 max-w-full object-contain" />
+          <img src={`data:${image.mime};base64,${image.data}`} alt={sfDisplayCopy.text('/source_63ce79502131693d8b4186ba', { p0: String(index + 1) })} className="max-h-28 max-w-full object-contain" />
           <button type="button" className="lf-action" disabled={reading} onClick={() => {
             try { app.removeFeedbackImage(approval.operationId, index) } catch { setError(sfDisplayCopy.text('/source_2409268e624f6a57bf779542')) }
-          }}>{zh ? `移除截图 ${index + 1}` : `Remove screenshot ${index + 1}`}</button>
+          }}>{sfDisplayCopy.text('/source_6441aed279fcdbe4dcedb854', { p0: String(index + 1) })}</button>
         </li>)}</ul>
       </>}
       {approval.feedbackReport.followup && <label className="flex items-start gap-2">
@@ -167,14 +167,14 @@ export function CommunitySection({
     {approval.feedbackAction && <div className="mt-2 space-y-2 break-words text-sm">
       <p>{FEEDBACK_ACTION_BUTTONS[approval.feedbackAction.action.kind](lang)}</p>
       <ul>{approval.feedbackAction.records.map(row => <li key={row.feedbackId}>
-        {row.title} · {row.stage && zh ? feedbackStageLabels[row.stage] : row.stage ?? row.state} · {row.feedbackId}
+        {row.title} · {row.stage ? feedbackStageLabel(row.stage, lang) : row.state} · {row.feedbackId}
       </li>)}</ul>
       {approval.feedbackAction.progress && <p className="whitespace-pre-wrap">{approval.feedbackAction.progress.message}</p>}
     </div>}
     {approval.snapshot && <div className="mt-2 space-y-1 break-words text-sm">
       <p><strong>{approval.snapshot.label}</strong></p>
-      {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(zh ? 'zh-CN' : 'en')}
-        {approval.snapshot.type && <> · {zh ? (approval.snapshot.type === 'auto' ? <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" /> : <SfProjectMessage2 id="/source_65b96c4fe53d25e2ba6ac9b2" />) : approval.snapshot.type}</>}
+      {approval.snapshot.createdAt != null && <p>{new Date(approval.snapshot.createdAt).toLocaleString(lang)}
+        {approval.snapshot.type && <> · {(approval.snapshot.type === 'auto' ? <SfProjectMessage2 id="/source_7eb336e42cb5076b0eac0305" /> : <SfProjectMessage2 id="/source_65b96c4fe53d25e2ba6ac9b2" />)}</>}
         {approval.snapshot.size != null && <> · {approval.snapshot.size.toLocaleString()} <SfProjectMessage2 id="/source_277089d91c0bdf4f2e6862ba" /></>}</p>}
       {approval.snapshot.sourceSha256 && <p className="break-all">SHA-256 <code>{approval.snapshot.sourceSha256}</code></p>}
       {approval.name === 'storyforge_project_auto_snapshot_retry' && <>

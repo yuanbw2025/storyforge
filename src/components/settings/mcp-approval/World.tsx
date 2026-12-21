@@ -1,7 +1,6 @@
 import type { LangCode } from '../../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useTranslation } from '../../../i18n'
 import { projectCopyTranslator } from '../../../i18n/project-copy'
@@ -171,7 +170,7 @@ export function CodexCategoryReview({ category }: { category: NonNullable<McpApp
   </div>
 }
 
-export function HistoryAnalysisReview({ analysis, zh }: { analysis: NonNullable<McpApproval['historyAnalysis']>; zh: boolean }) {
+export function HistoryAnalysisReview({ analysis }: { analysis: NonNullable<McpApproval['historyAnalysis']>; zh: boolean }) {
   const consentCopy = useConsentCopy()
   const task = analysis.mode === 'consult' ? (consentCopy.text('/source_395355ee4c49c0d6614747e1')) : (consentCopy.text('/source_80f8f26612ccce778c556560'))
   const action = {
@@ -184,7 +183,7 @@ export function HistoryAnalysisReview({ analysis, zh }: { analysis: NonNullable<
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p className="font-medium">{action} · {task}{analysis.targetId && ` · ${target} ${analysis.item ?? `#${analysis.targetId}`}`}
       {analysis.group && ` · ${analysis.group}`}{analysis.runId && ` · #${analysis.runId}`}</p>
-    {analysis.sources?.length ? <p>{zh ? '已登记来源' : <SfProjectMessage2 id="/source_da12f317fb9efd20bc281a2f" />} · {analysis.sources.join(', ')}</p> : null}
+    {analysis.sources?.length ? <p>{consentCopy.text('/source_a6257c9f38a7f4c977e7e167')} · {analysis.sources.join(', ')}</p> : null}
     {analysis.instructions && <pre className="whitespace-pre-wrap">{analysis.instructions}</pre>}
     {analysis.responseHash && <p className="break-all">{analysis.responseHash}</p>}
     {analysis.candidateText && <pre className="whitespace-pre-wrap">{analysis.candidateText}</pre>}
@@ -224,13 +223,13 @@ export function CodexProductionReview({ production }: { production: NonNullable<
   </div>
 }
 
-export function LocationExtractionReview({ extraction, zh }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
+export function LocationExtractionReview({ extraction }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
   const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action](lang)}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
     {extraction.source && <div>
-      <p>{consentCopy.text('/source_46f57c49522f76f04978e90b')} · {extraction.source.chapterCount} · {zh ? <SfProjectMessage2 id="/source_3186fef1a2be5f84f805f99c" /> : 'Model requests'} · {extraction.source.callCount}</p>
+      <p>{consentCopy.text('/source_46f57c49522f76f04978e90b')} · {extraction.source.chapterCount} · {consentCopy.text('/source_3186fef1a2be5f84f805f99c')} · {extraction.source.callCount}</p>
       <p>{consentCopy.text('/source_7a4c2a407d941bd0aea8c78a')}</p>
     </div>}
     {extraction.callIndex !== undefined && <p>{consentCopy.text('/source_8533c0e879a4507a1b6f06ce')} · {extraction.callIndex + 1}</p>}
@@ -243,13 +242,16 @@ export function LocationExtractionReview({ extraction, zh }: { extraction: NonNu
   </div>
 }
 
-export function WorldPatchReview({ selection, zh }: {
+export function WorldPatchReview({ selection }: {
   selection: NonNullable<NonNullable<McpApproval['ttrpgOpen']>['worldPatch']>; zh: boolean
 }) {
   const consentCopy = useConsentCopy()
-  const audience = zh
-    ? { 'gm-only': '仅主持', private: '私密', party: '队伍', public: '公开' }
-    : { 'gm-only': 'Host only', private: 'Private', party: 'Party', public: 'Public' }
+  const audience = {
+        'gm-only': consentCopy.text('/source_9ab8b5dd3c9df866756d2b86'),
+        private: consentCopy.text('/source_412677b5b74ffd7678de66ab'),
+        party: consentCopy.text('/source_1053fbb75f9a3c5242d04315'),
+        public: consentCopy.text('/source_7a73baf0ce9abe54e3b5011d'),
+      }
   return <section className="space-y-2 rounded border border-border p-3">
     <p>{consentCopy.text('/source_414681096b726a53b4e7541c')}</p>
     <p>{consentCopy.text('/source_d43636bda8e7de8f5a078a2b')} · {audience.public} · {audience.party}

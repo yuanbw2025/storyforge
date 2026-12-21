@@ -2,7 +2,6 @@ import type { LangCode } from '../../../i18n/catalog'
 import { readPreparedProjectCopy } from '../../../i18n/project-copy-value'
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useSfDisplayCopy } from "../../../i18n/project-copy-react"
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import type { McpApproval } from '../../../lib/storyforge-mcp/application'
 import { ChatExperienceSummary } from './Production'
@@ -31,7 +30,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
     </div>}
     {approval.townAuthoring && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townAuthoring.title}</p>
-      <p>{zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : 'Draft revision'} {approval.townAuthoring.revision}</p>
+      <p>{sfDisplayCopy.text('/source_38c87384e1640b5c67ab2707')} {approval.townAuthoring.revision}</p>
       {approval.townAuthoring.note && <p>{approval.townAuthoring.note}</p>}
       {approval.townAuthoring.turnCount != null && <p>{sfDisplayCopy.text('/source_756ef01dc1c29d8127249ba5')} {approval.townAuthoring.turnCount}</p>}
       {approval.townAuthoring.settings && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.townAuthoring.settings, null, 2)}</pre>}
@@ -51,34 +50,34 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       <p className="font-medium">{approval.townBuild.title}</p>
       <p>{<SfProjectMessage id="/source_efdb5a3cd4d5216023e8bd86" />} {approval.townBuild.buildNumber}</p>
       <code className="text-xs">{approval.townBuild.previewHash}</code>
-      {approval.townBuild.page && <p>{zh ? ({
-        characters: '居民与初始关系', schedule: '居民日程与事件', media: sfDisplayCopy.text("/source_1086271cdb8de7c231330022"), 'media-all': sfDisplayCopy.text("/source_9eedd5faf6ec5ab0a79b6966"),
-      })[approval.townBuild.page] : approval.townBuild.page}</p>}
+      {approval.townBuild.page && <p>{(({
+        characters: sfDisplayCopy.text('/source_e9e36c02d707814b2c68a4f0'), schedule: sfDisplayCopy.text('/source_89738aa1775453dcca43a44c'), media: sfDisplayCopy.text("/source_1086271cdb8de7c231330022"), 'media-all': sfDisplayCopy.text("/source_9eedd5faf6ec5ab0a79b6966"),
+      })[approval.townBuild.page] ?? approval.townBuild.page)}</p>}
       {approval.townBuild.asset && <p>{approval.townBuild.asset.name} · {approval.townBuild.asset.mimeType} · {approval.townBuild.asset.license}</p>}
       {approval.townBuild.lanes && <p>{approval.townBuild.lanes.join(' · ')}</p>}
       {approval.townBuild.instruction && <p>{approval.townBuild.instruction}</p>}
     </div>}
     {approval.townPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p className="font-medium">{approval.townPlayer.title}</p>
-      <p>{zh ? `第 ${approval.townPlayer.day} 天` : `Day ${approval.townPlayer.day}`} · {approval.townPlayer.slot} · #{approval.townPlayer.baseSequence}</p>
-      <p>{(zh && ({ enter: sfDisplayCopy.text("/source_3742e29ca7cea7035b4cb132"), move: '前往地点', act: sfDisplayCopy.text("/source_94b70b7dc118b2482883c8dd"), wait: '等待或休息', event: '触发生活事件',
-        offline: '推进离线演化', 'major-change': '决定重大变化', history: '披露公开档案', checkpoint: sfDisplayCopy.text("/source_f045a6471e5971a886eca60d"),
-        fork: '创建存档分支', send: '发送消息', integrate: '记录实际对话', 'reply-generate': '生成居民回复',
-        'reply-candidate': '核对居民回复', 'reply-end': '结束回复运行', 'director-generate': '委托小镇导演',
-        'director-candidate': '核对导演提议', 'director-response': '披露导演原答', 'director-end': '结束导演运行',
-        'remove-save': sfDisplayCopy.text("/source_ffc60a648e8901ea21fb2c35"), media: '披露冻结媒资' } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
+      <p>{sfDisplayCopy.text('/source_8b6d3b36503567cb0602ff59', { p0: String(approval.townPlayer.day) })} · {approval.townPlayer.slot} · #{approval.townPlayer.baseSequence}</p>
+      <p>{(({ enter: sfDisplayCopy.text("/source_3742e29ca7cea7035b4cb132"), move: sfDisplayCopy.text('/source_345b0e425e25c814512cd176'), act: sfDisplayCopy.text("/source_94b70b7dc118b2482883c8dd"), wait: sfDisplayCopy.text('/source_8f013236fa38b26b89bb8e7b'), event: sfDisplayCopy.text('/source_e497651c8b373169ca863915'),
+        offline: sfDisplayCopy.text('/source_09312c71fd0aec4838f37915'), 'major-change': sfDisplayCopy.text('/source_62dd6fcdef223164a3bb2bc3'), history: sfDisplayCopy.text('/source_4b0960db3ca20c2c1e2dcda9'), checkpoint: sfDisplayCopy.text("/source_f045a6471e5971a886eca60d"),
+        fork: sfDisplayCopy.text('/source_48cf879a5832fc9ccd37de49'), send: sfDisplayCopy.text('/source_464b1be4f02bd4da3510727d'), integrate: sfDisplayCopy.text('/source_b4623ffe9e931025a15342a9'), 'reply-generate': sfDisplayCopy.text('/source_98feb36ccf56006b3054de0e'),
+        'reply-candidate': sfDisplayCopy.text('/source_ace86b47b47e935b424af960'), 'reply-end': sfDisplayCopy.text('/source_fd2a0b4ed8389d673c89b253'), 'director-generate': sfDisplayCopy.text('/source_184540458331e2f65c9fb40c'),
+        'director-candidate': sfDisplayCopy.text('/source_9b1184f42ae88fadebb62a25'), 'director-response': sfDisplayCopy.text('/source_53412a1127c58ae19a62712e'), 'director-end': sfDisplayCopy.text('/source_f7d1feb3d60fc39ca702315a'),
+        'remove-save': sfDisplayCopy.text("/source_ffc60a648e8901ea21fb2c35"), media: sfDisplayCopy.text('/source_4d474183a2b45623269980e1') } as Record<string, string>)[approval.townPlayer.action]) || approval.townPlayer.action}
         {approval.townPlayer.target && ` · ${approval.townPlayer.target}`}{approval.townPlayer.detail && ` · ${approval.townPlayer.detail}`}</p>
-      {approval.townPlayer.days != null && <p>{zh ? `推进 ${approval.townPlayer.days} 个游戏日` : `Advance ${approval.townPlayer.days} in-game days`}</p>}
-      {approval.townPlayer.branchCount != null && <p>{zh ? `删除存档后保留 ${approval.townPlayer.branchCount} 个独立分支` : `Keep ${approval.townPlayer.branchCount} independent branches after deleting the save`}</p>}
+      {approval.townPlayer.days != null && <p>{sfDisplayCopy.text('/source_b15a3c0c6fc1c108568204f0', { p0: String(approval.townPlayer.days) })}</p>}
+      {approval.townPlayer.branchCount != null && <p>{sfDisplayCopy.text('/source_5da2f47001de2b206a310659', { p0: String(approval.townPlayer.branchCount) })}</p>}
       {approval.townPlayer.note && <p>{approval.townPlayer.note}</p>}
-      {approval.townPlayer.digestCount != null && <p>{zh ? `${approval.townPlayer.digestCount} 份日记 · ${approval.townPlayer.messageCount} 条可见消息` : `${approval.townPlayer.digestCount} daily records · ${approval.townPlayer.messageCount} visible messages`}</p>}
+      {approval.townPlayer.digestCount != null && <p>{sfDisplayCopy.text('/source_414b7960f1f7c8a8c7f63d94', { p0: String(approval.townPlayer.digestCount), p1: String(approval.townPlayer.messageCount) })}</p>}
     </div>}
     {approval.chatPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.chatPlayer.scene} · #{approval.chatPlayer.baseSequence}</p>
       {approval.chatPlayer.historyEdit && <>
-        <p>{zh ? ({ retrieval: '对话检索', edit: '历史改写', continue: '保留原文续写', option: '历史候选改选', pending: '读取改写草稿',
-          cancel: sfDisplayCopy.text("/source_215e853d69bb5f2b982b1335"), player: '写入分支中的玩家消息', generate: '生成角色改写候选并独立审查，采纳前不写入对话', adopt: '采纳这条候选及其后果',
-          read: '读取候选', 'resume-review': '恢复原审查' })[approval.chatPlayer.historyEdit.kind] : approval.chatPlayer.historyEdit.kind}
+        <p>{(({ retrieval: sfDisplayCopy.text('/source_b2a2512190921119c645b185'), edit: sfDisplayCopy.text('/source_1a856d8761f606d76e640166'), continue: sfDisplayCopy.text('/source_59e4e505398826f3db6ade9c'), option: sfDisplayCopy.text('/source_7eeb3050ca033daa88c84161'), pending: sfDisplayCopy.text('/source_4d192e30db917d66894cbbfc'),
+          cancel: sfDisplayCopy.text("/source_215e853d69bb5f2b982b1335"), player: sfDisplayCopy.text('/source_d4c8221b237b2e4fefe8fd7c'), generate: sfDisplayCopy.text('/source_89c182a37aeda8af8df18984'), adopt: sfDisplayCopy.text('/source_7909d4c6293cb156932da5f2'),
+          read: sfDisplayCopy.text('/source_72ad4e3ec56f286458e80b17'), 'resume-review': sfDisplayCopy.text('/source_fe5b517166e46f2c840eba9a') })[approval.chatPlayer.historyEdit.kind] ?? approval.chatPlayer.historyEdit.kind)}
           {' · '}{approval.chatPlayer.historyEdit.messageId} {approval.chatPlayer.historyEdit.optionKey}</p>
         {approval.chatPlayer.historyEdit.excluded !== undefined && <p>{approval.chatPlayer.historyEdit.excluded
           ? (sfDisplayCopy.text('/source_e60e43738fda8f441385496d')) : (sfDisplayCopy.text('/source_873246a6b461b8533073718d'))}</p>}
@@ -93,15 +92,17 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           {' · '}{approval.chatPlayer.narrativeReviewer.destination} · {approval.chatPlayer.narrativeReviewer.maxOutputTokens} tokens</p>}
       </>}
       {approval.chatPlayer.action === 'history' && <p>{sfDisplayCopy.text('/source_4ef571ef26a4a1b67c357c5d')} · {approval.chatPlayer.messageCount}</p>}
-      {approval.chatPlayer.action === 'checkpoint' && <p>{zh ? <SfProjectMessage2 id="/source_a9ba27e74ab5a0b7374806b4" /> : 'Checkpoint name'} · {approval.chatPlayer.saveName}</p>}
+      {approval.chatPlayer.action === 'checkpoint' && <p>{sfDisplayCopy.text('/source_a9ba27e74ab5a0b7374806b4')} · {approval.chatPlayer.saveName}</p>}
       {approval.chatPlayer.action === 'fork' && <p>{sfDisplayCopy.text('/source_f08bae0792997561a5d6a5ee')} · {approval.chatPlayer.saveName}</p>}
-      {approval.chatPlayer.action === 'remove-save' && <p>{approval.chatPlayer.saveName} · {zh
-        ? `保留 ${approval.chatPlayer.branchCount ?? 0} 个独立分支` : `Keep ${approval.chatPlayer.branchCount ?? 0} independent branches`}</p>}
+      {approval.chatPlayer.action === 'remove-save' && <p>{approval.chatPlayer.saveName} · {sfDisplayCopy.text('/source_50510f5b94b6c414dc4ca163', { p0: String(approval.chatPlayer.branchCount ?? 0) })}</p>}
       {approval.chatPlayer.sceneChange && <>
-        <p>{zh ? ({ start: '打开场景', end: '结束场景并跳过记忆整理', presence: approval.chatPlayer.sceneChange.present ? '让角色回归' : '让角色离场',
-          choice: '选择剧情链接', fixed: '使用经典互动选项' })[approval.chatPlayer.sceneChange.kind] : ({ start: 'Open scene', end: 'End scene and skip memory curation',
-          presence: approval.chatPlayer.sceneChange.present ? 'Bring character back' : 'Let character leave', choice: 'Choose narrative link',
-          fixed: 'Use the classic interaction option' })[approval.chatPlayer.sceneChange.kind]}
+        <p>{({
+        start: sfDisplayCopy.text('/source_e131e08f4358baf0dba359c2'),
+        end: sfDisplayCopy.text('/source_d6880fc5751fe0c171749f0b'),
+        presence: (approval.chatPlayer.sceneChange.present ? sfDisplayCopy.text('/source_d844b8205d451b83bae4003b') : sfDisplayCopy.text('/source_49a26302780f2cd5fe505500')),
+        choice: sfDisplayCopy.text('/source_bead9c7878b99ea481f5b471'),
+        fixed: sfDisplayCopy.text('/source_48af7b7550c59d4fd6bfecd7'),
+      })[approval.chatPlayer.sceneChange.kind]}
           {' · '}{approval.chatPlayer.sceneChange.label}</p>
         {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
       </>}
@@ -110,16 +111,16 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         <p>{approval.chatPlayer.media.assetHash}</p>
       </>}
       {approval.chatPlayer.visuals?.slots && <>
-        <p>{zh ? `本次新增 ${approval.chatPlayer.visuals.slots.length} 个图片请求` : `${approval.chatPlayer.visuals.slots.length} new image requests`}</p>
-        {approval.chatPlayer.visuals.slots.map((slot, index) => <p key={`${slot.kind}-${index}`}>{zh ? ({ background: '背景', cg: '剧情画面', 'character-expression': sfDisplayCopy.text("/source_82d38587d720c0a1bb0e8823") })[slot.kind] : slot.kind} · {slot.label}</p>)}
+        <p>{sfDisplayCopy.text('/source_474cf3573b51e2218bceb159', { p0: String(approval.chatPlayer.visuals.slots.length) })}</p>
+        {approval.chatPlayer.visuals.slots.map((slot, index) => <p key={`${slot.kind}-${index}`}>{(({ background: sfDisplayCopy.text('/source_86e680b4050db8a4c104b5cd'), cg: sfDisplayCopy.text('/source_38ba5f554576cdfcf41a3bc9'), 'character-expression': sfDisplayCopy.text("/source_82d38587d720c0a1bb0e8823") })[slot.kind] ?? slot.kind)} · {slot.label}</p>)}
         {approval.chatPlayer.visuals.retryFailed && <p>{sfDisplayCopy.text('/source_879157a48b9793932f4d7a3e')}</p>}
-        {!!approval.chatPlayer.visuals.recoverable && <p>{zh ? `补齐 ${approval.chatPlayer.visuals.recoverable} 个原请求的回执` : `Finish ${approval.chatPlayer.visuals.recoverable} retained receipts`}</p>}
+        {!!approval.chatPlayer.visuals.recoverable && <p>{sfDisplayCopy.text('/source_5439aed2e3cea4466fa2dc87', { p0: String(approval.chatPlayer.visuals.recoverable) })}</p>}
       </>}
       {approval.chatPlayer.visuals?.paused !== undefined && <p>{approval.chatPlayer.visuals.paused ? (sfDisplayCopy.text('/source_573327bbfe4e06b4bfcbb8e8')) :
         (sfDisplayCopy.text('/source_51995b85651355a9bb99cbac'))}</p>}
       {approval.chatPlayer.voice && <p>{approval.chatPlayer.voice.kind === 'volume'
         ? (sfDisplayCopy.text('/source_27f1bf6b03f37a7c88143113'))
-        : (zh ? `仅此版本的 ${approval.chatPlayer.voice.role}` : `${approval.chatPlayer.voice.role} in this version`)} · {approval.chatPlayer.voice.label || (zh ? <SfProjectMessage2 id="/source_a270cc1e7c17356afb7e0738" /> : 'Default device voice')}
+        : (sfDisplayCopy.text('/source_db3b43595f7b90701cb86873', { p0: String(approval.chatPlayer.voice.role) }))} · {approval.chatPlayer.voice.label || (sfDisplayCopy.text('/source_a270cc1e7c17356afb7e0738'))}
         {approval.chatPlayer.voice.local === false && ` · ${sfDisplayCopy.text('/source_7bea126f11b5917f0ac59a78')}`}</p>}
       {approval.chatPlayer.action === 'generate-reply' && <>
         <p>{sfDisplayCopy.text('/source_5bc816f25c4bc0b547cefe53')} · {approval.chatPlayer.audience?.join('、')}</p>
@@ -134,8 +135,8 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       </>}
       {approval.chatPlayer.action === 'narrative-compare' && <>
         <p>{sfDisplayCopy.text('/source_f5241d45d36716bc6d9d97d9')} · {approval.chatPlayer.narrativeActor}</p>
-        {approval.chatPlayer.narrativeSource && <p>{zh ? ({ 'scene-start': '开场', 'player-response': '回复玩家消息', continue: '继续演绎',
-          return: '返回会话', resume: '补齐原轮次' })[approval.chatPlayer.narrativeSource] : approval.chatPlayer.narrativeSource}</p>}
+        {approval.chatPlayer.narrativeSource && <p>{(({ 'scene-start': sfDisplayCopy.text('/source_fd0d4b7258c28a997a702878'), 'player-response': sfDisplayCopy.text('/source_5ddd436460dd6aca32253985'), continue: sfDisplayCopy.text('/source_61d5b7f025793b281a747d74'),
+          return: sfDisplayCopy.text('/source_ab8e5f3cf7934c5ae02296d2'), resume: sfDisplayCopy.text('/source_e2b7d6516e0baea7d9ba4c6c') })[approval.chatPlayer.narrativeSource] ?? approval.chatPlayer.narrativeSource)}</p>}
         <p>{sfDisplayCopy.text('/source_8d2b0aa43465cd316ecbefab')} · {approval.chatPlayer.audience?.join('、')}</p>
         {approval.chatPlayer.text && <p>{approval.chatPlayer.text}</p>}
         <p>{sfDisplayCopy.text('/source_6efd3507332e6b9c6a1530e3')} · {approval.chatPlayer.maxOutputTokens} tokens</p>
@@ -162,26 +163,26 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         ? `${sfDisplayCopy.text('/source_09ba81b87c48488c2faa195c')} · ${approval.chatPlayer.maxOutputTokens} tokens`
         : sfDisplayCopy.text('/source_fc88d7e985ec22d671376cdd')}</p>}
       {approval.chatPlayer.record && <>
-        <p>{zh ? ({ memory: sfDisplayCopy.text("/source_6eb2ec895fcee2a02c45206a"), relationship: '关系', commitment: '约定' })[approval.chatPlayer.record.kind] : approval.chatPlayer.record.kind}
+        <p>{(({ memory: sfDisplayCopy.text("/source_6eb2ec895fcee2a02c45206a"), relationship: sfDisplayCopy.text('/source_e8cc6eb3765cc76f01d35eb9'), commitment: sfDisplayCopy.text('/source_3c853073ee0976a89261cda6') })[approval.chatPlayer.record.kind] ?? approval.chatPlayer.record.kind)}
           {' · '}{approval.chatPlayer.record.label}{approval.chatPlayer.record.participant && ` · ${approval.chatPlayer.record.participant}`}
           {approval.chatPlayer.record.count !== undefined && ` · ${approval.chatPlayer.record.count}`}</p>
         <p>{approval.chatPlayer.record.identity}</p>
-        {approval.chatPlayer.record.change && <p>{zh ? ({ accept: sfDisplayCopy.text("/source_6f6004072ae719c784673f59"), reject: '拒绝', disable: sfDisplayCopy.text("/source_4e6fd0e28c55860b8905d8ed"), enable: sfDisplayCopy.text("/source_03544575037057b0f94150ca"), revoke: '撤回',
-          pin: '固定', unpin: sfDisplayCopy.text("/source_20590a6a7b9a6ab98794d0a3"), correct: '依据原话修正' })[approval.chatPlayer.record.change] : approval.chatPlayer.record.change}</p>}
+        {approval.chatPlayer.record.change && <p>{(({ accept: sfDisplayCopy.text("/source_6f6004072ae719c784673f59"), reject: sfDisplayCopy.text('/source_94019b7718aff05139b06dcb'), disable: sfDisplayCopy.text("/source_4e6fd0e28c55860b8905d8ed"), enable: sfDisplayCopy.text("/source_03544575037057b0f94150ca"), revoke: sfDisplayCopy.text('/source_c2665fe045e83bc23f5e11a4'),
+          pin: sfDisplayCopy.text('/source_0c8c856ba45ac1ebcf55861a'), unpin: sfDisplayCopy.text("/source_20590a6a7b9a6ab98794d0a3"), correct: sfDisplayCopy.text('/source_31f12bdbd2e8f6d22c612332') })[approval.chatPlayer.record.change] ?? approval.chatPlayer.record.change)}</p>}
         {approval.chatPlayer.record.text && <p>{approval.chatPlayer.record.text}</p>}
         {approval.chatPlayer.record.evidence && <p>{sfDisplayCopy.text('/source_a8852ade218d8940071d00f8')} · {approval.chatPlayer.record.evidence}</p>}
-        {approval.chatPlayer.record.reason && <p>{zh ? <SfProjectMessage2 id="/source_2d7ddcf8d90eec83105323fa" /> : 'Correction reason'} · {approval.chatPlayer.record.reason}</p>}
+        {approval.chatPlayer.record.reason && <p>{sfDisplayCopy.text('/source_2d7ddcf8d90eec83105323fa')} · {approval.chatPlayer.record.reason}</p>}
         {approval.chatPlayer.record.sources?.map(source => <blockquote key={source.messageId}>{source.speaker} · {source.text}</blockquote>)}
       </>}
       {approval.chatPlayer.draftRevision !== undefined && <p>{sfDisplayCopy.text('/source_b5ad012d7893dd8b7f37e293')} #{approval.chatPlayer.draftRevision}</p>}
       {(approval.chatPlayer.action === 'send' || approval.chatPlayer.draftRevision !== undefined) && <>
         <p>{approval.chatPlayer.privateConversation ? (sfDisplayCopy.text('/source_f1358c818b55eba95288a516'))
-          : (zh ? <SfProjectMessage2 id="/source_9f1b210fba9fb9d7af0a8773" /> : 'All participants present')} · {approval.chatPlayer.audience?.join('、')}</p>
+          : (sfDisplayCopy.text('/source_9f1b210fba9fb9d7af0a8773'))} · {approval.chatPlayer.audience?.join('、')}</p>
         <p>{approval.chatPlayer.text}</p>
       </>}
     </div>}
     {approval.ttrpgCampaignProposal && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.ttrpgCampaignProposal.title} · {zh ? <SfProjectMessage2 id="/source_38c87384e1640b5c67ab2707" /> : <SfProjectMessage2 id="/source_a792eec7e6871bb37925beb8" />} #{approval.ttrpgCampaignProposal.revision}</p>
+      <p>{approval.ttrpgCampaignProposal.title} · {sfDisplayCopy.text('/source_38c87384e1640b5c67ab2707')} #{approval.ttrpgCampaignProposal.revision}</p>
       <p>{({ generate: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_8b8c9a567d9b894a56537a03'),
         brief: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_d525c41a902a01bcb46e8c5c'), candidate: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_3196e2d28c5d44345ea481bc'),
         original: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_873f6fa2df09f6f0370952da'), stage: (locale: LangCode) => readPreparedProjectCopy(locale).text('/source_35837c14aa765bf295ad5024'),
@@ -250,7 +251,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       {approval.ttrpgScripted.tabletopOperation && <p>{(() => {
         const operation = approval.ttrpgScripted.tabletopOperation
         switch (operation.kind) {
-          case 'move-token': return zh ? `移动棋子至 ${operation.x}, ${operation.y}` : `Move token to ${operation.x}, ${operation.y}`
+          case 'move-token': return sfDisplayCopy.text('/source_8b04e1bf212ade5c9d1ab861', { p0: String(operation.x), p1: String(operation.y) })
           case 'set-token-hidden': return operation.hidden ? (sfDisplayCopy.text('/source_8c85690e6457274b84cdb083')) : (sfDisplayCopy.text('/source_e387e3e8a9cedbc96ef72e65'))
           case 'set-fog': return operation.revealed ? (sfDisplayCopy.text('/source_4455c75a2363b240a460a184')) : (sfDisplayCopy.text('/source_c2a3c0dba288519eec4738c4'))
           case 'set-layer': return operation.visible ? (sfDisplayCopy.text('/source_2f01aa1ddbaf3a879dcdccd7')) : (sfDisplayCopy.text('/source_ab57d66a1b98327ec6983b51'))
@@ -268,11 +269,11 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         {approval.ttrpgScripted.agreement.lines.length > 0 && <p>{sfDisplayCopy.text('/source_802884350ff5ed2c8f4db9c5')} · {approval.ttrpgScripted.agreement.lines.join('、')}</p>}
         {approval.ttrpgScripted.agreement.veils.length > 0 && <p>{sfDisplayCopy.text('/source_0dade1ce5fe2857673a52ce4')} · {approval.ttrpgScripted.agreement.veils.join('、')}</p>}
         <p>{sfDisplayCopy.text('/source_8d4a713d585865026ee22281')} · {approval.ttrpgScripted.agreement.openDoor
-          ? (zh ? '允许' : <SfProjectMessage2 id="/source_83063f6f9e718f4ecfdfd459" />) : (sfDisplayCopy.text('/source_bc372933ea39aaf793859dd6'))}</p>
+          ? (sfDisplayCopy.text('/source_83063f6f9e718f4ecfdfd459')) : (sfDisplayCopy.text('/source_bc372933ea39aaf793859dd6'))}</p>
       </div>}
       {approval.ttrpgScripted.text && <p className="max-h-40 overflow-auto whitespace-pre-wrap">{approval.ttrpgScripted.text}</p>}
       {approval.ttrpgScripted.campaignMemory && <div className="max-h-40 overflow-auto rounded bg-bg-base p-2">
-        <p>{({ actor: zh ? `仅角色 ${approval.ttrpgScripted.campaignMemory.name}` : `Only ${approval.ttrpgScripted.campaignMemory.name}`,
+        <p>{({ actor: sfDisplayCopy.text('/source_eef0e86fde4414fb761ca0ee', { p0: String(approval.ttrpgScripted.campaignMemory.name) }),
           'gm-only': sfDisplayCopy.text('/source_0e3796e6ba2a106603e3c851'), party: sfDisplayCopy.text('/source_db7524a6b74cb60b042354e8') })[approval.ttrpgScripted.campaignMemory.audience]}</p>
         <p className="whitespace-pre-wrap">{approval.ttrpgScripted.campaignMemory.summary}</p>
       </div>}
@@ -297,10 +298,10 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           : approval.ttrpgOpen.part === 'stage-change' ? (approval.ttrpgOpen.stage?.kind === 'open'
             ? (sfDisplayCopy.text('/source_a5c7478f00ec1d878f2b26b1'))
             : (sfDisplayCopy.text('/source_f5ede55bd87eadc7e737c285')))
-          : approval.ttrpgOpen.part === 'hosting' ? (zh ? <SfProjectMessage2 id="/source_16d425257834daafca8bd33c" /> : 'Hosting for this turn')
+          : approval.ttrpgOpen.part === 'hosting' ? (sfDisplayCopy.text('/source_16d425257834daafca8bd33c'))
             : approval.ttrpgOpen.part === 'finish-turn' ? (sfDisplayCopy.text('/source_0e1058ef4b44cb68d1dff0bc'))
               : approval.ttrpgOpen.part === 'safety' ? (approval.ttrpgOpen.safetyStatus === 'paused'
-                ? (sfDisplayCopy.text('/source_922c64033ae54b789ec30898')) : (zh ? <SfProjectMessage2 id="/source_f3f22642098838161f38a077" /> : 'Resume play'))
+                ? (sfDisplayCopy.text('/source_922c64033ae54b789ec30898')) : (sfDisplayCopy.text('/source_f3f22642098838161f38a077')))
             : approval.ttrpgOpen.part === 'settle' ? (sfDisplayCopy.text('/source_90624b9b497225978edf2a01'))
             : approval.ttrpgOpen.part === 'risk-decision' ? (sfDisplayCopy.text('/source_156e14ee72e810d8683f6abf'))
             : approval.ttrpgOpen.part === 'private-choice-preview' ? (sfDisplayCopy.text('/source_310ddbc740ba831c5cf70a30'))
@@ -338,7 +339,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       </div>}
       {approval.ttrpgOpen.continuation && <div className="space-y-1">
         <p>{approval.ttrpgOpen.continuation.release.label} · {<SfProjectMessage id="/source_d929451f21796c6e070c05db" />} {approval.ttrpgOpen.continuation.release.version}</p>
-        <p>{zh ? <SfProjectMessage2 id="/source_cb2b5363775fc373a0706551" /> : 'Opening situations'} · {approval.ttrpgOpen.continuation.openings.map(choice => choice.title).join('、')}</p>
+        <p>{sfDisplayCopy.text('/source_cb2b5363775fc373a0706551')} · {approval.ttrpgOpen.continuation.openings.map(choice => choice.title).join('、')}</p>
         <p>{sfDisplayCopy.text('/source_8dcc2ece9bedc9d1fb70f60f')} · {approval.ttrpgOpen.continuation.worldTurn}</p>
         <p>{sfDisplayCopy.text('/source_32188c4b606508e6fef380bd')} · {approval.ttrpgOpen.continuation.interruptedCount} · {sfDisplayCopy.text('/source_4d71f3bc392159c4f79efed7')} · {approval.ttrpgOpen.continuation.unknownCallCount}</p>
         <p>{sfDisplayCopy.text('/source_d5f8b4609920729772a0244b')}</p>
@@ -366,14 +367,14 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
           {sfDisplayCopy.text('/source_f4d6b5ac0b93c721bf38f1e6')} · <code>{approval.ttrpgOpen.intent.rawResponseHash}</code></p>}
         {approval.ttrpgOpen.intent.rejectionSequence != null && <p>
           {sfDisplayCopy.text('/source_0b388a422744c0a9178683fa')} · #{approval.ttrpgOpen.intent.rejectionSequence}</p>}
-        {approval.ttrpgOpen.intent.method && <p>{zh ? <SfProjectMessage2 id="/source_f2c5644f6ad84983237614c6" /> : 'Method'} · {approval.ttrpgOpen.intent.method}</p>}
-        {!!approval.ttrpgOpen.intent.targets?.length && <p>{zh ? <SfProjectMessage2 id="/source_1b2c71b26e67049f8b7e27ca" /> : 'Targets'} · {approval.ttrpgOpen.intent.targets.join('、')}</p>}
-        {approval.ttrpgOpen.intent.attempt !== undefined && <p>{zh ? <SfProjectMessage2 id="/source_c8744fd0b5b243bfeffe26f8" /> : 'Clarification attempt'} · {approval.ttrpgOpen.intent.attempt} / 3</p>}
-        {approval.ttrpgOpen.intent.requestedOutcome && <p>{zh ? <SfProjectMessage2 id="/source_834bf2ae9b7b04e1cd1557a0" /> : 'Requested outcome'} · {approval.ttrpgOpen.intent.requestedOutcome}</p>}
+        {approval.ttrpgOpen.intent.method && <p>{sfDisplayCopy.text('/source_f2c5644f6ad84983237614c6')} · {approval.ttrpgOpen.intent.method}</p>}
+        {!!approval.ttrpgOpen.intent.targets?.length && <p>{sfDisplayCopy.text('/source_1b2c71b26e67049f8b7e27ca')} · {approval.ttrpgOpen.intent.targets.join('、')}</p>}
+        {approval.ttrpgOpen.intent.attempt !== undefined && <p>{sfDisplayCopy.text('/source_c8744fd0b5b243bfeffe26f8')} · {approval.ttrpgOpen.intent.attempt} / 3</p>}
+        {approval.ttrpgOpen.intent.requestedOutcome && <p>{sfDisplayCopy.text('/source_834bf2ae9b7b04e1cd1557a0')} · {approval.ttrpgOpen.intent.requestedOutcome}</p>}
         {approval.ttrpgOpen.intent.clarificationHash && <p>{sfDisplayCopy.text('/source_e309f6f56937b5ecd92e72fe')} · <code className="text-xs">{approval.ttrpgOpen.intent.clarificationHash}</code></p>}
       </div>}
       {approval.ttrpgOpen.kp && <div>
-        <p>{zh ? <SfProjectMessage2 id="/source_253fb75906c692ba3b0a4ab7" /> : <SfProjectMessage2 id="/source_a49a9c5f38692f1d881fa86b" />} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>
+        <p>{sfDisplayCopy.text('/source_253fb75906c692ba3b0a4ab7')} · <code>{approval.ttrpgOpen.kp.operationKey}</code></p>
         {approval.ttrpgOpen.kp.maximumCostUsd !== undefined && <p>{sfDisplayCopy.text('/source_69aae8dbefd9218133ea7e1b')} · USD {approval.ttrpgOpen.kp.maximumCostUsd}</p>}
         {approval.ttrpgOpen.kp.candidateHash && <code className="text-xs">{approval.ttrpgOpen.kp.candidateHash}</code>}
         {approval.ttrpgOpen.kp.rawResponseHash && <code className="text-xs">{approval.ttrpgOpen.kp.rawResponseHash}</code>}
@@ -381,7 +382,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       {approval.ttrpgOpen.hosting && <div>
         <p>{approval.ttrpgOpen.hosting.kind === 'delegate' ? (sfDisplayCopy.text('/source_630a12b46c44b4bf05348778'))
           : approval.ttrpgOpen.hosting.kind === 'resume' ? (sfDisplayCopy.text('/source_38bb822921f0d8eb65a68574'))
-            : (zh ? <SfProjectMessage2 id="/source_3948c34b530b32a8238d6b91" /> : 'Stop hosting for this turn')} · <code>{approval.ttrpgOpen.hosting.epochKey}</code></p>
+            : (sfDisplayCopy.text('/source_3948c34b530b32a8238d6b91'))} · <code>{approval.ttrpgOpen.hosting.epochKey}</code></p>
         <p>{sfDisplayCopy.text('/source_efaa204b3260edb9bc8b6496')} · {approval.ttrpgOpen.hosting.remainingCalls} ·
           {' '}{sfDisplayCopy.text('/source_bd827aba116ac57c05ab416e')} USD {approval.ttrpgOpen.hosting.maximumCostUsdPerCall} ·
           {' '}{sfDisplayCopy.text('/source_8ccb7538664dc364404fcf81')} USD {approval.ttrpgOpen.hosting.maximumCostUsd}</p>
@@ -393,7 +394,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
       {approval.ttrpgOpen.agreement && <div className="max-h-60 space-y-1 overflow-auto">
         <p>{approval.ttrpgOpen.agreement.premise}</p>
         <ul className="list-disc pl-5">{approval.ttrpgOpen.agreement.consentChecklist.map((item, index) => <li key={index}>{item}</li>)}</ul>
-        {!!approval.ttrpgOpen.agreement.lines.length && <p>{zh ? <SfProjectMessage2 id="/source_ee8b8161b7d38e7d5b00349b" /> : 'Excluded topics'} · {approval.ttrpgOpen.agreement.lines.join('、')}</p>}
+        {!!approval.ttrpgOpen.agreement.lines.length && <p>{sfDisplayCopy.text('/source_ee8b8161b7d38e7d5b00349b')} · {approval.ttrpgOpen.agreement.lines.join('、')}</p>}
         {!!approval.ttrpgOpen.agreement.veils.length && <p>{sfDisplayCopy.text('/source_99f766cde5d9c3462d3c8b34')} · {approval.ttrpgOpen.agreement.veils.join('、')}</p>}
         <p>{sfDisplayCopy.text('/source_4cbc749c1520a784297847c7')} · {approval.ttrpgOpen.agreement.pauseSignal}</p>
         {approval.ttrpgOpen.part === 'claim-seat' && approval.ttrpgOpen.role === 'player' && <p>{approval.ttrpgOpen.aiAdviceAllowed
@@ -435,7 +436,7 @@ export function InteractiveWorkReviewDetails({ approval, zh }: { approval: McpAp
         </p>)}
         {approval.ttrpgOpen.effect.options?.alternatives.map(option => <p key={option.key}>{option.title}</p>)}
         {approval.ttrpgOpen.effect.draft && <>
-          <p>{zh ? <SfProjectMessage2 id="/source_c5dd20c010cec5a04c719425" /> : 'Affected actors'} · {approval.ttrpgOpen.effect.draft.affectedNames.join('、')}</p>
+          <p>{sfDisplayCopy.text('/source_c5dd20c010cec5a04c719425')} · {approval.ttrpgOpen.effect.draft.affectedNames.join('、')}</p>
           <ul>{approval.ttrpgOpen.effect.draft.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
         </>}
         {approval.ttrpgOpen.effect.decision && <>

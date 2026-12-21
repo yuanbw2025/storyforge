@@ -1,5 +1,4 @@
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
-import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATOR_QUALITY_CHECKS } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
 import { VisualApprovalImage } from './Media'
@@ -106,7 +105,7 @@ export function CreatorSection({
       <legend>{creatorRebuild.kind === 'budget-recovery' ? (consentCopy.text('/source_d124d7993c6ad5cffe5250b9')) : (consentCopy.text('/source_052d687c8305859ab400cc50'))}</legend>
       <p>{consentCopy.text('/source_e0abad6ded445b366ec128f9')} {creatorRebuild.remainingTasks.length} · {consentCopy.text('/source_3d87ff762b63202b0e5267bf')} {creatorRebuild.reusedTasks.length}</p>
       <p>{consentCopy.text('/source_5fd101692433f71593986524')} {creatorRebuild.estimatedRerunBudget.modelCalls} · {consentCopy.text('/source_5267555f4b6122a3fee206b0')} {creatorRebuild.estimatedRerunBudget.maximumCostUsd === null
-        ? (zh ? <SfProjectMessage2 id="/source_86d04e56cb0fdba5b3281993" /> : 'Unpriced') : `US$${creatorRebuild.estimatedRerunBudget.maximumCostUsd}`}</p>
+        ? (consentCopy.text('/source_86d04e56cb0fdba5b3281993')) : `US$${creatorRebuild.estimatedRerunBudget.maximumCostUsd}`}</p>
       <p className="break-all"><code>{creatorRebuild.evidenceHash}</code></p>
       <details><summary>{consentCopy.text('/source_e0abad6ded445b366ec128f9')}</summary><p className="break-all">{creatorRebuild.remainingTasks.join(' · ')}</p></details>
       {creatorRebuild.kind === 'artifact-repair' && <label className="flex items-start gap-2">
@@ -118,7 +117,7 @@ export function CreatorSection({
       <legend>{creatorEditLabels[creatorEdit.decision.kind]}</legend>
       {creatorEdit.unavailableBase && <p>{consentCopy.text('/source_ae6aa45b1e012179b39fcfc9')}</p>}
       {creatorEdit.proposedFields && <>
-        <p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
+        <p>{consentCopy.text('/source_711193dea267612f9b62c0de')}</p>
         <CreatorEditFields fields={creatorEdit.proposedFields} zh={zh} />
       </>}
       {creatorEdit.revisedFields && <>
@@ -140,7 +139,7 @@ export function CreatorSection({
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
       {approval.openWorldPlayer.archiveCounts && <p>{consentCopy.text('/source_3ed44e2d052e80056c5491cc')} · {approval.openWorldPlayer.archiveCounts.events}
-        {' · '}{zh ? <SfProjectMessage2 id="/source_199a0dbda6dd07453efc5591" /> : 'Checkpoints'} · {approval.openWorldPlayer.archiveCounts.checkpoints}</p>}
+        {' · '}{consentCopy.text('/source_199a0dbda6dd07453efc5591')} · {approval.openWorldPlayer.archiveCounts.checkpoints}</p>}
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
       {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
       {approval.openWorldPlayer.branchCount != null && <p>{consentCopy.text('/source_f597f0b7c771abe7ce395adf')} {approval.openWorldPlayer.branchCount}</p>}
