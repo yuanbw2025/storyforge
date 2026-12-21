@@ -346,17 +346,20 @@ describe('SFQA-035 · every registered adoption update checks references', () =>
     const affected: number[] = []
     const prototype = Object.getPrototypeOf(db.chapters) as typeof db.chapters
     const update = prototype.update
-    vi.spyOn(prototype, 'update').mockImplementation(async function (this: typeof db.chapters, key, changes) {
+    vi.spyOn(prototype, 'update').mockImplementation(function (this: typeof db.chapters, key, changes) {
       if (this.name !== 'chapters') return update.call(this, key, changes)
+      let wait: Promise<void> | undefined
       if (key === f.chapter.id && !started) {
         started = true
         const holdsWriteLock = Dexie.currentTransaction?.mode === 'readwrite'
         removal = Dexie.ignoreTransaction(() => cascadeDeleteChapterRecords([f.chapter.id!]))
-        if (!holdsWriteLock) await removal
+        if (!holdsWriteLock) wait = removal
       }
-      const count = await update.call(this, key, changes)
-      affected.push(count)
-      return count
+      const write = wait ? Dexie.Promise.resolve(wait).then(() => update.call(this, key, changes)) : update.call(this, key, changes)
+      return write.then(count => {
+        affected.push(count)
+        return count
+      })
     })
     const result = await adopt({ projectId: f.a.scope.projectId, scope: f.a.scope, target: 'chapters', recordId: f.chapter.id!,
       mode: 'replace', data: { title: 'linearized author edit' } })

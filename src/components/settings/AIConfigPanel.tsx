@@ -118,6 +118,11 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
   const currentProviderInfo = sfDisplayProviderOptions.find((p) => p.value === config.provider)
   const modelRetirement = getModelRetirement(config)
   const modelRetirementPlan = getModelRetirementPlan(config)
+  const retirementPlanLink = modelRetirementPlan && (
+    <a href={modelRetirementPlan.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline">
+      <SfProjectMessage3 id="/source_00908f074bddf66ad83829a1" />
+    </a>
+  )
   const supportsTemperature = allowsSamplingTemperature(config)
   const editingPreset = editingPresetId ? presets.find(p => p.id === editingPresetId) : null
 
@@ -447,7 +452,19 @@ const sfDisplayProviderOptions = PROVIDER_OPTIONS
                 <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary"><SfProjectMessage id="/source_40967f51714d6eaeb34b3263" params={{p0: (modelRetirement.retiredOn), p1: (' '), p2: (<a href={modelRetirement.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline"><SfProjectMessage id="/source_00908f074bddf66ad83829a1" /></a>)}} /></p>
               )}
               {modelRetirementPlan && (
-                <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary"><SfProjectMessage3 id="/source_d7291c7ceafa89fb9802483b" params={{p0: (modelRetirementPlan.stopsNewPurchasesOn), p1: (modelRetirementPlan.retiresOn), p2: (' '), p3: (<a href={modelRetirementPlan.sourceUrl} target="_blank" rel="noreferrer" className="text-text-primary underline"><SfProjectMessage3 id="/source_00908f074bddf66ad83829a1" /></a>)}} /></p>
+                <p role="alert" className="mt-2 rounded border border-border bg-bg-elevated p-2 text-xs text-text-secondary">
+                  {modelRetirementPlan.provider === 'openai'
+                    ? <SfProjectMessage3 id="/source_4d2708d66b609e19282965cd" params={{
+                      p0: modelRetirementPlan.retiresOn,
+                      p1: retirementPlanLink,
+                    }} />
+                    : <SfProjectMessage3 id="/source_d7291c7ceafa89fb9802483b" params={{
+                      p0: modelRetirementPlan.stopsNewPurchasesOn,
+                      p1: modelRetirementPlan.retiresOn,
+                      p2: ' ',
+                      p3: retirementPlanLink,
+                    }} />}
+                </p>
               )}
               {config.provider === 'ollama' && (
                 <p className="mt-1 text-xs text-text-muted"><SfProjectMessage id="/source_9069f3c884f2173448a0881c" /></p>

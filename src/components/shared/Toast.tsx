@@ -35,9 +35,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const toast = useCallback((type: ToastType, message: ToastContent) => {
     const id = ++nextId
     setToasts(prev => [...prev, { id, type, message }])
-    // Keep raw failure evidence readable until the author explicitly dismisses it.
-    if (typeof message === 'string' || !message.diagnostic) setTimeout(() => removeToast(id), 3500)
-  }, [removeToast])
+  }, [])
 
   const value: ToastContextValue = {
     toast,
@@ -52,7 +50,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {/* Toast 容器 */}
       <div className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
         {toasts.map(t => (
-          <ToastMessage key={t.id} item={t} onClose={() => removeToast(t.id)} />
+          <ToastMessage key={t.id} item={t} onClose={removeToast} />
         ))}
       </div>
     </ToastContext.Provider>
@@ -79,14 +77,22 @@ const COLORS: Record<ToastType, string> = {
   info: 'bg-accent/15 text-accent border-accent/30',
 }
 
-function ToastMessage({ item, onClose }: { item: ToastItem; onClose: () => void }) {
+function ToastMessage({ item, onClose }: { item: ToastItem; onClose: (id: number) => void }) {
   const { t } = useTranslation()
   const [show, setShow] = useState(false)
   const Icon = ICONS[item.type]
 
   useEffect(() => {
-    requestAnimationFrame(() => setShow(true))
+    const frame = requestAnimationFrame(() => setShow(true))
+    return () => cancelAnimationFrame(frame)
   }, [])
+
+  useEffect(() => {
+    // Keep original diagnostics visible until the author dismisses them.
+    if (typeof item.message !== 'string' && item.message.diagnostic) return
+    const timer = setTimeout(() => onClose(item.id), 3500)
+    return () => clearTimeout(timer)
+  }, [item, onClose])
 
   return (
     <div
@@ -106,7 +112,7 @@ function ToastMessage({ item, onClose }: { item: ToastItem; onClose: () => void 
           <pre data-i18n-original-diagnostic="toast" className="whitespace-pre-wrap break-words">{item.message.diagnostic}</pre>
         </details>}
       </div>
-      <button onClick={onClose} aria-label={t('common.close')} className="shrink-0 opacity-60 hover:opacity-100 transition-opacity">
+      <button onClick={() => onClose(item.id)} aria-label={t('common.close')} className="shrink-0 opacity-60 hover:opacity-100 transition-opacity">
         <X className="w-3.5 h-3.5" />
       </button>
     </div>

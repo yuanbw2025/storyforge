@@ -143,7 +143,7 @@ describe('R-TTRPGOPEN3 frozen no-roll interaction kernel', { timeout: 60000 },()
     expect(JSON.stringify(view.view.rules.interactions)).not.toMatch(/location.set|effectPlanRef|preconditions/)
     const resources = await TTRPG_OPEN_AUTHORITY_PROVIDER_V1.listMetadata({ scope: { ...x.f.scope,productRuntimeSessionId: x.f.sessionId,runtimeActorKey: 'hero' },limit: 100 })
     expect(resources.items.find(r => r.title === '当前角色的冻结无检定互动')?.priority).toBe('must-read')
-    const rawInput = `我选择${x.rule.title}`
+    const rawInput = `我选择${x.rule.label}`
     await startTtrpgOpenEpochV1({ ...await openEnvelopeV1(x.f.sessionId,'interaction.semantic.epoch'),viewerKey: x.input.viewerKey,triggerKind: 'submit-action',rawInput })
     const generated = await generateTtrpgOpenIntentCandidateV1({ ...await openEnvelopeV1(x.f.sessionId,'interaction.semantic.prepare'),...x.input,
       actorKey: 'hero',rawInput,maximumOutputTokens: 800,maximumCostUsd: 0.1,runAI: async messages => {

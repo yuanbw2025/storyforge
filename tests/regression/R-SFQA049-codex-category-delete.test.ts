@@ -25,12 +25,12 @@ function category(scope: WorkspaceScope, name: string, parentId: number | null =
   })
 }
 
-function entry(scope: WorkspaceScope, categoryId: number, name: string): NewEntry {
+function entry(scope: WorkspaceScope, categoryId: number, name: string) {
   return {
     projectId: scope.projectId, categoryId, name, summary: `完整简介：${name}`,
     description: `完整作者词条：${name}。\r\n保留全部标点与组合字符。🌙e\u0301`,
     fields: '{}', refs: '{}', tags: '["049"]', order: 0, worldGroupId: null,
-  }
+  } satisfies NewEntry
 }
 
 async function fixture(worldEngine = false) {

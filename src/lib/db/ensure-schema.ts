@@ -2,6 +2,8 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import {
   db,
   STORYFORGE_SCHEMA_VERSION,
+  STORYFORGE_NATIVE_VERSION,
+  UnsupportedNativeVersionError,
   STORYFORGE_STORES,
 } from './schema'
 
@@ -163,16 +165,28 @@ export function assertCurrentSchemaDefinition(): void {
   }
 }
 
+export class SchemaVersionMismatchError extends SfProjectCopyError {}
+
+function schemaVersionMismatch() {
+  return new SchemaVersionMismatchError('/source_7fdd7d9333c7be805de5b6ab', `[schema] 只支持当前 schema v${STORYFORGE_SCHEMA_VERSION}`, {p0: STORYFORGE_SCHEMA_VERSION})
+}
+
 /** Opens the current schema. Dexie preserves v1-v5 release steps, then adds
  * the v6 motion-drama preproduction stores. */
 export async function openCurrentSchema(): Promise<CurrentSchemaState> {
   assertCurrentSchemaDefinition()
-  await db.open()
+  try {
+    await db.open()
+  } catch (error) {
+    if (!(error instanceof UnsupportedNativeVersionError)) throw error
+    db.close()
+    throw schemaVersionMismatch()
+  }
   // The declared Dexie verno alone can hide a newer native database version.
   if (db.verno !== STORYFORGE_SCHEMA_VERSION
-    || db.backendDB().version !== STORYFORGE_SCHEMA_VERSION * 10) {
+    || db.backendDB().version !== STORYFORGE_NATIVE_VERSION) {
     db.close()
-    throw new SfProjectCopyError('/source_7fdd7d9333c7be805de5b6ab', `[schema] 只支持当前 schema v${STORYFORGE_SCHEMA_VERSION}`, {p0: STORYFORGE_SCHEMA_VERSION})
+    throw schemaVersionMismatch()
   }
   const tables = db.tables.map(table => table.name).sort()
   const expected = [...REQUIRED_TABLES].sort()

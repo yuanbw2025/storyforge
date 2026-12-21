@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import type { AIConfig, CodexCategory } from '../../src/lib/types'
 import { useAIConfigStore } from '../../src/stores/ai-config'
-import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
+import { getModelCapacityV1, resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
 import { estimateTokens } from '../../src/lib/ai/context-budget'
 import { estimateChatRequestOptionsTokens } from '../../src/lib/ai/client'
 import * as codexAdapter from '../../src/lib/ai/adapters/structured-extract-adapter'
@@ -49,8 +49,13 @@ function transport(status = 200, failure?: Error, answer = raw, inputLimit = 32_
 beforeEach(async () => { await db.delete(); await db.open(); resetModelCapacityForTestsV1() })
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
+// Exercise both sides of the same catalog record without changing timer behavior.
+const verifiedAt = Date.parse('2026-11-19T00:00:00Z')
+const expiresAt = getModelCapacityV1(agnes, verifiedAt).expiresAt
+
 describe('045 actual routed extraction request', () => {
   it('admits the existing 5200-CJK chunk plus actual baseline/schema within the approved bound, without adding or trimming chunks', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(verifiedAt)
     const fixture = await seed(gemini, agnes), wire = transport(200, undefined, '[]')
     const generated = await generateCodexExtractionCandidateV1({ ...fixture, request: { ...fixture.request,
       sourceText: sourceText + '潮'.repeat(5200 - sourceText.length) } })
@@ -74,7 +79,24 @@ describe('045 actual routed extraction request', () => {
     expect(state.events.some(event => event.type === 'model.requested')).toBe(true)
   })
 
+  it('keeps the full 5200-CJK chunk at expiry when the fallback estimate is smaller than the input', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(expiresAt)
+    const fixture = await seed(gemini, agnes), wire = transport(200, undefined, '[]')
+    const text = sourceText + '潮'.repeat(5200 - sourceText.length)
+    const generated = await generateCodexExtractionCandidateV1({
+      ...fixture, request: { ...fixture.request, sourceText: text },
+    })
+    const binding = generated.candidate.plan.requestBinding!
+    expect(binding.settings.modelCapacity).toMatchObject({ confidence: 'fallback', outputLimitSource: 'policy' })
+    expect(binding.inputBudgetTokens).toBe(3800)
+    expect(wire.posts).toHaveLength(1)
+    expect(wire.posts[0].body.messages.some((message: { content: string }) => message.content.includes(text))).toBe(true)
+    expect(generated.snapshot.contract.budget.maxModelCalls).toBe(1)
+    expect(await db.codexEntries.count()).toBe(0)
+  })
+
   it('delivers a complete envelope above the historical 32k forecast', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(verifiedAt)
     const fixture = await seed(gemini, agnes), wire = transport()
     vi.spyOn(codexAdapter, 'buildCodexExtractPromptFromRegisteredContextV1').mockReturnValue([{ role: 'user', content: sourceText + '合成超限外壳'.repeat(5000) }])
     await generateCodexExtractionCandidateV1(fixture)

@@ -338,6 +338,12 @@ export function useOutlineGenerationController({
     return () => { cancelled = true }
   }, [ai.isStreaming, executionBoundary, ownerKey, project.id, work?.id, work?.worldId])
 
+  useEffect(() => () => { contextRequestRef.current += 1 }, [ownerKey])
+
+  const reportContextError = useCallback((error: unknown) => {
+    setContextError(isKnownAuthorSaveFailure(error) ? authorSaveFailureText(getLang(), error) : error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误'))
+  }, [setContextError])
+
   const prepare = useCallback(async (request: OutlineGenerationRequest) => {
     const instructionPreparation = captureOutlineRequestInstructionsV1(outlineGenerationModuleKey(request), getLang())
     const requestId = contextRequestRef.current + 1
@@ -378,11 +384,11 @@ export function useOutlineGenerationController({
       setPreparedContext({ operation, assembled, contentRevision, instructions })
     } catch (error) {
       if (contextRequestRef.current !== requestId) return
-      setContextError(isKnownAuthorSaveFailure(error) ? authorSaveFailureText(getLang(), error) : error instanceof Error ? projectUiMessageParameter(error, error.message) : new ProjectCopyText("/source_13a46616e16fe5e684349b20", '未知错误'))
+      reportContextError(error)
     } finally {
       if (contextRequestRef.current === requestId) setContextLoading(false)
     }
-  }, [assembleContext, clearPreview, nodes, openPromptPanel, project.id, volumes, setContextError])
+  }, [assembleContext, clearPreview, nodes, openPromptPanel, project.id, volumes, reportContextError, setContextError])
 
   const cancel = useCallback(() => {
     contextRequestRef.current += 1
@@ -393,6 +399,38 @@ export function useOutlineGenerationController({
     setTransparentModeState(false)
     setPromptReviewOpen(false)
   }, [setContextError])
+
+  // The extra read for fine-grained generation can race a real Canon edit.
+  // Keep the request mounted until it passes so a retry needs fresh consent.
+  const prepareChunkedStart = async (volumeId: number) => {
+    if (pendingRequest?.kind !== 'chapters' || pendingRequest.volumeId !== volumeId
+      || contextLoading || contextError || !preparedNodeResult.prepared
+      || preparedContext?.operation !== encodeGenerationOperation(pendingRequest)) return null
+    const volume = findGenerationTargetVolume(pendingRequest, nodes, volumes)
+    if (!volume) return null
+    const requestId = ++contextRequestRef.current
+    const current = () => contextRequestRef.current === requestId && currentOwnerRef.current === ownerKey
+    setContextLoading(true)
+    try {
+      await flushPendingEditsV1()
+      if (!current()) return null
+      const worldGroupId = volume.worldGroupId ?? null
+      const scope = await resolveScopeLike(project.id!)
+      const assembled = await assembleContext(pendingRequest, worldGroupId, volumeId, undefined, preparedContext.instructions?.locale)
+      await assertWorkspaceContentRevisionFreshV1(preparedContext.contentRevision, { scope, worldGroupId })
+      if (!current()) return null
+      cancel()
+      return { assembled, expectedContentRevision: preparedContext.contentRevision }
+    } catch (error) {
+      if (current()) {
+        setPreparedContext(null)
+        reportContextError(error)
+      }
+      return null
+    } finally {
+      if (current()) setContextLoading(false)
+    }
+  }
 
   const confirm = useCallback(async (mode?: GenerationMode, chunkedConfig?: ChunkedGenerationConfig) => {
     if (!pendingRequest || contextLoading || contextError || preparedNodeResult.error) return
@@ -529,6 +567,7 @@ export function useOutlineGenerationController({
     transparentMode,
     promptReviewOpen,
     prepare,
+    prepareChunkedStart,
     cancel,
     confirm,
     confirmMessages,
