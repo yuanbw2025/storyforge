@@ -1,3 +1,4 @@
+import {METHOD_SITES,methodProperty,methodStarts} from './project-builtin-method-sites.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -76,7 +77,12 @@ export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
   "src/i18n/builtin-prompts.ts": "47383ff529032f126e040a59ec7da7639d37e4bd7d15a6ff4e46ff1e3054f520",
   "src/stores/prompt.ts": "253f872d5d79725fbcd26c030dd4219c98f83326ebe7e9049bd52986d8e73428",
   "src/lib/ai/prompt-seeds.ts": "4ed897b40258f7c9297678c245e54f5cb7d7785be2ad14d72247ba00b92723c3",
-  "src/lib/ai/prompt-seeds-content-methods.ts": "911a7574e68fcb6e162f88f74b47aa60985fab4ce3f9026d6ae56ad19d66ed5f",
+  "src/components/settings/prompt/PromptTemplateEditor.tsx": "80cc67037e143c93046174416a5810e6138b1d2f586b7401fc309490a2f314ec",
+ "src/lib/agent/run/worldview-field-v2-durable.ts": "6cb7bde03eb93d99d043ee2b60d1d0075cb72336eb10fd2fa0c73216f5494862",
+ "src/lib/agent/story-core-copilot.ts": "0f30d504a2f4bd55f174916175e013d40142c7885bc61e7702f657cc5f5102d0",
+ "src/lib/agent/worldview-field-copilot.ts": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+ "src/lib/ai/adapters/structured-extract-adapter.ts": "aed51acd0943424d33280ddb02f5df859827bacf00351187a02a03fad76c5a54",
+ "src/lib/ai/prompt-seeds-content-methods.ts": "911a7574e68fcb6e162f88f74b47aa60985fab4ce3f9026d6ae56ad19d66ed5f",
   "src/lib/inspiration/prompt-selection-locale.ts": "e767944f22a4c26bf0003ef4339744006aa1620d5a7ffd9d481e729acc5849a6",
   "src/lib/agent/world-field-template.ts": "472985ab90a1c3c3d47766384d635da07491c1273c54ed7ebb4e7b17194a2b0a",
   "src/lib/ai/prompt-engine.ts": "02d3502716857b56bc6ac0c799205e4c2be29c3e3a59516ff1840124bfe80c95",
@@ -175,14 +181,21 @@ export function builtinPromptProjection({sources,templates,table,catalog,resourc
   }
   output.push({source:file,sourceHash:sha(source),bindings,remaining})
  }
- return{schema:'storyforge.i18n.builtin-prompt-origins.v1',locales,assets:[...selectedAssets].sort(),verifiedTemplates:originals.size,sources:output,maintenance:'i18n/translations.json',consumer:'src/i18n/builtin-prompts.ts:resolveBuiltinPrompt',boundary:'Exact static seed origins only;composed/overwritten/unrelated/author text stays outside this proof.'}
+ return{schema:'storyforge.i18n.builtin-prompt-origins.v1',locales,assets:[...selectedAssets].sort(),verifiedTemplates:originals.size,sources:output,maintenance:'i18n/translations.json',consumer:'src/i18n/builtin-prompts.ts:resolveBuiltinPrompt',boundary:'Static seed origins and reviewed compiled native fields only. Author edits remain outside this proof. '}
 }
 
 const importerTargets={
+ ...METHOD_SITES,
  ...Object.fromEntries(Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS).map(file=>[file,[]])),
  'src/lib/ai/prompt-seeds-craft.ts':[], 'src/lib/ai/prompt-seeds.ts':[],
 }
 const expectedImporters={
+ 'src/lib/ai/prompt-seeds-content-methods.ts':['src/lib/ai/prompt-seeds-core.ts', 'src/lib/ai/prompt-seeds-tools.ts', 'src/lib/ai/prompt-seeds.ts'],
+ 'src/lib/creation/preparation-content-skill.ts':['src/lib/ai/prompt-seeds-content-methods.ts'],
+ 'src/lib/creation/story-core-content-skill.ts':['src/components/settings/prompt/PromptTemplateEditor.tsx', 'src/lib/agent/story-core-copilot.ts', 'src/lib/ai/prompt-seeds-content-methods.ts'],
+ 'src/lib/creation/world-entry-content-skill.ts':['src/lib/ai/adapters/structured-extract-adapter.ts', 'src/lib/ai/prompt-seeds-content-methods.ts'],
+ 'src/lib/creation/worldview-content-skill.ts':['src/lib/agent/run/worldview-field-v2-durable.ts', 'src/lib/agent/worldview-field-copilot.ts', 'src/lib/ai/prompt-seeds-content-methods.ts'],
+
  'src/lib/ai/prompt-seeds-core.ts':['src/lib/ai/prompt-seeds.ts'],
  'src/lib/ai/prompt-seeds-tools.ts':['src/lib/ai/prompt-seeds.ts'],
  'src/lib/ai/prompt-seeds-genre-packs.ts':['src/components/settings/prompt/PromptManagerPanel.tsx','src/lib/ai/prompt-seeds.ts','src/lib/storyforge-mcp/prompt-library.ts','src/stores/prompt.ts'],
@@ -196,7 +209,7 @@ export function builtinPromptLiteralImporters(sources){
  /** @type {Record<string, Set<string>>} */
  const found=Object.fromEntries(Object.keys(importerTargets).map(file=>[file,new Set()]))
  for(const[file,source]of sources){
-  if(!source.includes('prompt-seeds'))continue
+  if(!source.includes('prompt-seeds')&&!source.includes('-content-skill'))continue
   const tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true)
   /** @param {ts.Node} n */
   function visit(n){
@@ -224,9 +237,18 @@ async function main(){
  const projection=builtinPromptProjection({sources,templates,table,catalog,resources})
  const files=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','-z','--','src/*.ts','src/*.tsx'],{cwd:root,encoding:'utf8',maxBuffer:16*1024*1024}).split('\0').filter(Boolean)
  const literalImporters=builtinPromptLiteralImporters(new Map(files.map(file=>[file,read(file)])))
+ for(const [file,site] of Object.entries(METHOD_SITES)){
+  const source=read(file)
+  if(sha(source)!==site.hash)fail()
+  const inventory=collectCodeText(file,source,{includeEnglish:true})
+  const remaining=inventory.records.filter(r=>methodProperty(file,r.start)).map(({start,end,kind})=>({start,end,kind}))
+  if(inventory.parseErrors||!same(remaining.map(r=>r.start),methodStarts(file)))fail()
+  sources.set(file,source)
+  projection.sources.push({source:file,sourceHash:site.hash,bindings:[],remaining})
+ }
  const assembly=await completeBuiltinAssemblyOrigins({root,result:projection,sources,templates,table,roots:BUILTIN_PROMPT_SOURCE_ROOTS})
  const craft=await craftedPromptOrigins({root,source:read(CRAFT_PROMPT_SOURCE),templates,rows:new Map(table.rows.filter(r=>r[0]==='prompts').map(r=>[r[1].slice(1),r]))})
- const evidence=[...new Set([...assembly.inputs,...assembly.captionInputs,'scripts/i18n/project-builtin-assembled-origins.mjs','scripts/i18n/project-builtin-prompt-source-bindings.mjs',...Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS),...Object.keys(REVIEWED_BUILTIN_PROMPT_CONSUMERS),'src/lib/ai/prompt-seeds-craft.ts','scripts/i18n/project-crafted-prompt-origins.mjs','src/lib/ai/builtin-prompt-content.ts','src/lib/ai/builtin-prompt-signature.ts','src/i18n/content-signature.mjs','src/i18n/prompt-contract.mjs','src/i18n/prompts/catalog.json',...locales.slice(1).map(locale=>`src/i18n/prompts/${locale}.json`),'i18n/translations.json'])]
+ const evidence=[...new Set([...assembly.inputs,'scripts/i18n/project-builtin-method-sites.mjs',...assembly.captionInputs,'scripts/i18n/project-builtin-assembled-origins.mjs','scripts/i18n/project-builtin-prompt-source-bindings.mjs',...Object.keys(BUILTIN_PROMPT_SOURCE_ROOTS),...Object.keys(REVIEWED_BUILTIN_PROMPT_CONSUMERS),'src/lib/ai/prompt-seeds-craft.ts','scripts/i18n/project-crafted-prompt-origins.mjs','src/lib/ai/builtin-prompt-content.ts','src/lib/ai/builtin-prompt-signature.ts','src/i18n/content-signature.mjs','src/i18n/prompt-contract.mjs','src/i18n/prompts/catalog.json',...locales.slice(1).map(locale=>`src/i18n/prompts/${locale}.json`),'i18n/translations.json'])]
  const result={
   ...projection,
   assets:[...new Set([...projection.assets,...templates.filter(t=>t.seed.assetId.startsWith('CRAFT-')).map(t=>t.seed.assetId)])].sort(),

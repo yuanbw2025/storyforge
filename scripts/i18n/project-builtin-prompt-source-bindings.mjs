@@ -1,3 +1,4 @@
+import {METHOD_SITES,methodProperty,methodStarts} from './project-builtin-method-sites.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -5,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 
 const manifestFile = 'docs/roadmap/internationalization-builtin-prompt-manifest.json'
-const sourceFiles = ['core', 'tools', 'genre-packs', 'genre-packs-extended', 'preparation'].map(name => `src/lib/ai/prompt-seeds-${name}.ts`).concat('src/lib/ai/prompt-seeds-craft.ts')
+const staticFiles = ['core', 'tools', 'genre-packs', 'genre-packs-extended', 'preparation'].map(name => `src/lib/ai/prompt-seeds-${name}.ts`).concat('src/lib/ai/prompt-seeds-craft.ts')
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 /** @typedef {{assetId: string; property: string; localeValueHashes: Record<string, string>}} PromptField */
 /** @typedef {PromptField & {valueRole: string; displayProperty?: string; displayValueHashes?: Record<string, string>}} FieldProjection */
@@ -44,6 +45,7 @@ function hashes(value) {
 /** Reclassify exact reviewed definitions, never an entire file or equal text.
  * @param {IndexedPromptFile[]} indexed @param {PromptManifest} manifest @param {string} manifestHash */
 export function bindCheckedBuiltinPromptSources(indexed, manifest, manifestHash) {
+  const sourceFiles = manifest.assemblyTrace ? staticFiles.concat(Object.keys(METHOD_SITES)) : staticFiles
   if (manifest.schema !== 'storyforge.i18n.builtin-prompt-origins.v1' || JSON.stringify(manifest.locales) !== JSON.stringify(locales)
     || !Array.isArray(manifest.sources) || manifest.sources.length !== sourceFiles.length || !isHash(manifestHash) || !isHash(manifest.generatorHash)
     || !Array.isArray(manifest.assets) || !manifest.assets.length || new Set(manifest.assets).size !== manifest.assets.length) fail()
@@ -60,6 +62,9 @@ export function bindCheckedBuiltinPromptSources(indexed, manifest, manifestHash)
     const craft = source.source === 'src/lib/ai/prompt-seeds-craft.ts'
     const assembled = !!source.assemblyTrace && JSON.stringify(source.assemblyTrace) === JSON.stringify(assembly)
     if (source.assemblyTrace && !assembled) fail()
+    const method = METHOD_SITES[source.source]
+    if (method && (!assembled || method.hash !== source.sourceHash || source.superseded || source.captions
+      || JSON.stringify(source.bindings.map(b => b.start)) !== JSON.stringify(methodStarts(source.source)))) fail()
     if (craft && (!source.compilerTrace?.fullCompiledContentRestoredExactly || !source.compilerTrace.staticFactoryOnly
       || !Number.isInteger(source.compilerTrace.templates) || source.compilerTrace.templates < 1
       || !Number.isInteger(source.compilerTrace.origins) || source.compilerTrace.origins < source.bindings.length
@@ -72,6 +77,7 @@ export function bindCheckedBuiltinPromptSources(indexed, manifest, manifestHash)
       for (const projection of binding.projections) {
         if (!manifest.assets.includes(projection.assetId) || !validPointer(projection.property) || !hashes(projection.localeValueHashes)
           || !['stable-select-identity', 'native-field', 'compiled-native-field'].includes(projection.valueRole)) fail()
+        if (method && (projection.valueRole !== 'compiled-native-field' || projection.property !== methodProperty(source.source, binding.start))) fail()
         if (craft && projection.valueRole !== 'compiled-native-field' || projection.valueRole === 'compiled-native-field' && !craft && !assembled) fail()
         if (projection.valueRole === 'stable-select-identity' && (!validPointer(projection.displayProperty) || !hashes(projection.displayValueHashes))) fail()
       }

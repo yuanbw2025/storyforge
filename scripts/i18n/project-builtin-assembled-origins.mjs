@@ -1,3 +1,4 @@
+import {METHOD_SITES,methodProperty,methodStarts} from './project-builtin-method-sites.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -16,7 +17,7 @@ import {createSourceSymbolChecker} from './project-copy-bindings.mjs'
 /** @typedef {{assetId: string; property: string; valueRole: string; localeValueHashes: Record<string, string>}} FieldProjection */
 /** @typedef {Position & {textHash: string; references: ResourceReference[]}} SourceBinding */
 /** @typedef {{kind: 'seed-field'; assetId: string; moduleKey: string; property: string; direct: boolean}
- * | {kind: 'closed-constant' | 'closed-preparation-factory'} | {kind: 'genre-caption'; id: string; property: string}} SourceRole */
+ * | {kind: 'reviewed-method' | 'closed-constant' | 'closed-preparation-factory'} | {kind: 'genre-caption'; id: string; property: string}} SourceRole */
 /** @typedef {{source: string; sourceHash: string; remaining: Position[]; bindings: (SourceBinding & {projections?: FieldProjection[]})[];
  * superseded?: (SourceBinding & {replacement: {assetId: string; property: string; localeValueHashes: Record<string, string>}})[];
  * captions?: (SourceBinding & {caption: {id: string; catalog: string; key: string; localeValueHashes: Record<string, string>}})[];
@@ -150,7 +151,7 @@ export function createBuiltinAssemblyScope(file,source,names){
 
 /** @param {string} root @param {ReadonlyMap<string, string>} [markedSources] */
 async function compile(root,markedSources){
- const result=await build({absWorkingDir:root,stdin:{resolveDir:root,contents:`import {SYSTEM_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds';import {NOVEL_CONTENT_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds-novel';import {CRAFT_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds-craft';export const seeds=[...SYSTEM_PROMPT_SEEDS,...NOVEL_CONTENT_PROMPT_SEEDS,...CRAFT_PROMPT_SEEDS];`},bundle:true,platform:'node',format:'esm',write:false,metafile:true,logLevel:'silent',plugins:[{name:'builtin-origin',setup(builder){builder.onLoad({filter:/prompt-seeds-.*\.ts$/},args=>markedSources?.has(args.path)?{contents:markedSources.get(args.path),loader:'ts'}:undefined)}}]})
+ const result=await build({absWorkingDir:root,stdin:{resolveDir:root,contents:`import {SYSTEM_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds';import {NOVEL_CONTENT_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds-novel';import {CRAFT_PROMPT_SEEDS} from './src/lib/ai/prompt-seeds-craft';export const seeds=[...SYSTEM_PROMPT_SEEDS,...NOVEL_CONTENT_PROMPT_SEEDS,...CRAFT_PROMPT_SEEDS];`},bundle:true,platform:'node',format:'esm',write:false,metafile:true,logLevel:'silent',plugins:[{name:'builtin-origin',setup(builder){builder.onLoad({filter:/(?:prompt-seeds-.*|[a-z-]+-content-skill)\.ts$/},args=>markedSources?.has(args.path)?{contents:markedSources.get(args.path),loader:'ts'}:undefined)}}]})
  const seeds=/** @type {{assetId: string}[]} */ ((await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'))).seeds)
  return {seeds,inputs:Object.keys(result.metafile.inputs).filter(file=>file!=='<stdin>').sort()}
 }
@@ -192,7 +193,11 @@ export async function completeBuiltinAssemblyOrigins({root,result,sources,templa
   if(!file.remaining.length)continue
   const source=sources.get(file.source)
   if(source===undefined||sha(source)!==file.sourceHash||source.includes('__SF_BUILTIN_ASSEMBLY_'))fail()
-  const scope=createBuiltinAssemblyScope(file.source,source,roots[file.source])
+  const method=METHOD_SITES[file.source]
+  if(method&&(file.sourceHash!==method.hash||!same(file.remaining.map(r=>r.start),methodStarts(file.source))))fail()
+  /** @type {(record:CodeOccurrence)=>SourceRole|undefined} */
+  const scope=method?record=>methodProperty(file.source,record.start)?{kind:'reviewed-method'}:undefined
+   :createBuiltinAssemblyScope(file.source,source,roots[file.source])
   const found=collectCodeText(file.source,source,{includeEnglish:true}),positions=new Map(found.records.map(r=>[r.start+':'+r.end,r])),edits=[]
   for(const loc of file.remaining){const record=positions.get(loc.start+':'+loc.end);if(!record||!['string','template'].includes(record.kind))fail();const site=scope(record);if(!site)continue;const id=records.length;records.push({...record,file,site,uses:[]});edits.push({at:record.start,text:'("__SF_BUILTIN_ASSEMBLY_'+id+'_BEGIN__"+('},{at:record.end,text:')+"__SF_BUILTIN_ASSEMBLY_'+id+'_END__")'})}
   let marked=source;for(const e of edits.sort((a,b)=>b.at-a.at))marked=marked.slice(0,e.at)+e.text+marked.slice(e.at);markedSources.set(path.join(root,file.source),marked)
@@ -226,10 +231,13 @@ export async function completeBuiltinAssemblyOrigins({root,result,sources,templa
  for(const record of records){
   const {file,site,uses}=record,base={start:record.start,end:record.end,textHash:sha(record.text)},remove=()=>{file.remaining=file.remaining.filter(r=>r.start!==record.start||r.end!==record.end)}
   if(uses.length){
-   if(uses.some(use=>pointer(use.parts)!=='/systemPrompt'))continue
+   if(site.kind==='reviewed-method'){
+    if(uses.some(use=>pointer(use.parts)!==methodProperty(file.source,record.start)))fail()
+   }else if(uses.some(use=>pointer(use.parts)!=='/systemPrompt'))continue
    const projections=[...new Map(uses.map(({assetId,parts})=>{const row=rows.get(assetId),values=locales.map((_,i)=>nonemptyTranslation(at(row?.[i+2],parts)));return[assetId+pointer(parts),{assetId,property:pointer(parts),valueRole:'compiled-native-field',localeValueHashes:Object.fromEntries(locales.map((l,i)=>[l,sha(values[i])]))}]})).values()]
    const references=[...new Set(projections.map(p=>p.assetId))].sort().map(/** @returns {ResourceReference} */ id=>['prompts','/'+id])
    file.bindings.push({...base,references,projections});compiled++;remove()
+  }else if(site.kind==='reviewed-method'){fail()
   }else if(site.kind==='seed-field'&&site.direct&&fields.has(site.property)&&['story.generate','scene.verify'].includes(site.moduleKey)){
    const row=rows.get(site.assetId),values=locales.map((_,i)=>nonemptyTranslation(at(row?.[i+2],[site.property])))
    ;(file.superseded??=[]).push({...base,references:[['prompts','/'+site.assetId]],replacement:{assetId:site.assetId,property:'/'+site.property,localeValueHashes:Object.fromEntries(locales.map((l,i)=>[l,sha(values[i])]))}});superseded++;remove()
