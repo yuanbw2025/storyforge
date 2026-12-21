@@ -10683,7 +10683,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "0df9e0d031398725c1811de3ee032603cb6687d6b206c51f0dd1828aa4240713",
       "count": 1,
       "category": "machine-contract",
@@ -23727,7 +23727,7 @@
       "evidence": [
         {
           "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "e2759c16f44eec90ee83e35e104ea1a9f004a523af0773aaad67bc08a078b428"
+          "sha256": "0f2366bb08f15182a54f78c82a01b974a2992f80605c2c5266181e0f74ba26b2"
         },
         {
           "path": "tests/fixtures/i18n/mcp-authorization-guide-media-20261216.json",
@@ -80527,7 +80527,7 @@
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "e66b6c5676697e5509405980f0c4a3b1b6879f26868794429c3b0536710234c8",
       "count": 1,
       "category": "canonical-source",
@@ -80539,29 +80539,29 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "2ab2818d4a8a5c6f6d3585cca6449e2a317e8073498d25e95aa072daacdc8823"
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "0896fa66d188c4cc6995e44884c47dbcb9acd6393c399ed400002169289a0516"
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d8b099cfa35d370b00d9dab2909161087c5d248e1c666e3aa68146ff4b922412"
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "2a5c9770dbe643047d49809ccb432d80a9f22a59b47116d365ce597534c59d19"
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "21a10080ecd5c0f8eb0b805c311975be290f078e8234b4c0b03eee47d70e9f2b"
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "a6cca1e4609bd2cb88f1cef606364bff75427713a476e05b8f222272254e96b3",
       "count": 1,
       "category": "canonical-source",
@@ -80573,33 +80573,33 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "2ab2818d4a8a5c6f6d3585cca6449e2a317e8073498d25e95aa072daacdc8823"
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "0896fa66d188c4cc6995e44884c47dbcb9acd6393c399ed400002169289a0516"
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d8b099cfa35d370b00d9dab2909161087c5d248e1c666e3aa68146ff4b922412"
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "2a5c9770dbe643047d49809ccb432d80a9f22a59b47116d365ce597534c59d19"
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "21a10080ecd5c0f8eb0b805c311975be290f078e8234b4c0b03eee47d70e9f2b"
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "148c2a885ed7bf14882f55243a45f5eee4623b206eecbaa8ee89b42c4b73b99b",
       "count": 1,
       "category": "canonical-source",
-      "reason": "Exact canonical document line is covered by /source_fd3dd982a3cb989c0b0ca734 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -80607,33 +80607,33 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "2ab2818d4a8a5c6f6d3585cca6449e2a317e8073498d25e95aa072daacdc8823"
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "0896fa66d188c4cc6995e44884c47dbcb9acd6393c399ed400002169289a0516"
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d8b099cfa35d370b00d9dab2909161087c5d248e1c666e3aa68146ff4b922412"
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "2a5c9770dbe643047d49809ccb432d80a9f22a59b47116d365ce597534c59d19"
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "21a10080ecd5c0f8eb0b805c311975be290f078e8234b4c0b03eee47d70e9f2b"
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "c6a26004131aeae29b923889613032e051fdcdaaf00b4404845dfc998f6bc481",
       "count": 1,
       "category": "canonical-source",
-      "reason": "Exact canonical document line is covered by /source_fd3dd982a3cb989c0b0ca734 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -80641,33 +80641,33 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "2ab2818d4a8a5c6f6d3585cca6449e2a317e8073498d25e95aa072daacdc8823"
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "0896fa66d188c4cc6995e44884c47dbcb9acd6393c399ed400002169289a0516"
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d8b099cfa35d370b00d9dab2909161087c5d248e1c666e3aa68146ff4b922412"
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "2a5c9770dbe643047d49809ccb432d80a9f22a59b47116d365ce597534c59d19"
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "21a10080ecd5c0f8eb0b805c311975be290f078e8234b4c0b03eee47d70e9f2b"
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "632ff4252819c5ce469db22a12eb9d28eb0b45dc45a5283e4eeb0a3229d88047",
       "count": 1,
       "category": "canonical-source",
-      "reason": "Exact canonical document line is covered by /source_fd3dd982a3cb989c0b0ca734 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -80675,33 +80675,33 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "2ab2818d4a8a5c6f6d3585cca6449e2a317e8073498d25e95aa072daacdc8823"
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "0896fa66d188c4cc6995e44884c47dbcb9acd6393c399ed400002169289a0516"
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d8b099cfa35d370b00d9dab2909161087c5d248e1c666e3aa68146ff4b922412"
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "2a5c9770dbe643047d49809ccb432d80a9f22a59b47116d365ce597534c59d19"
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "21a10080ecd5c0f8eb0b805c311975be290f078e8234b4c0b03eee47d70e9f2b"
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "6931ab353c4f3eac5d588f31459ad97eb0cc80f61bec78e171952fca3e2513c3",
       "count": 1,
       "category": "canonical-source",
-      "reason": "Exact canonical document line is covered by /source_fd3dd982a3cb989c0b0ca734 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -80709,33 +80709,33 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "2ab2818d4a8a5c6f6d3585cca6449e2a317e8073498d25e95aa072daacdc8823"
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "0896fa66d188c4cc6995e44884c47dbcb9acd6393c399ed400002169289a0516"
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d8b099cfa35d370b00d9dab2909161087c5d248e1c666e3aa68146ff4b922412"
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "2a5c9770dbe643047d49809ccb432d80a9f22a59b47116d365ce597534c59d19"
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "21a10080ecd5c0f8eb0b805c311975be290f078e8234b4c0b03eee47d70e9f2b"
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     },
     {
       "file": "website-docs/updates/development-status.md",
-      "contentHash": "4da2b71bc6013b1b2fc7e8a8478a0a36ff27107e3d66daa24c50682d5a69390c",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
       "literalHash": "ea7360a8cfa88a28b07cf498237351737eb96cf54fa5540a79f34be7e4cd18bd",
       "count": 1,
       "category": "canonical-source",
-      "reason": "Exact canonical document line is covered by /source_fd3dd982a3cb989c0b0ca734 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
           "path": "scripts/i18n/project-documents.mjs",
@@ -80743,23 +80743,57 @@
         },
         {
           "path": "website-docs/en/updates/development-status.md",
-          "sha256": "2ab2818d4a8a5c6f6d3585cca6449e2a317e8073498d25e95aa072daacdc8823"
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
         },
         {
           "path": "website-docs/fr/updates/development-status.md",
-          "sha256": "0896fa66d188c4cc6995e44884c47dbcb9acd6393c399ed400002169289a0516"
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
         },
         {
           "path": "website-docs/de/updates/development-status.md",
-          "sha256": "d8b099cfa35d370b00d9dab2909161087c5d248e1c666e3aa68146ff4b922412"
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
         },
         {
           "path": "website-docs/it/updates/development-status.md",
-          "sha256": "2a5c9770dbe643047d49809ccb432d80a9f22a59b47116d365ce597534c59d19"
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
         },
         {
           "path": "website-docs/es/updates/development-status.md",
-          "sha256": "21a10080ecd5c0f8eb0b805c311975be290f078e8234b4c0b03eee47d70e9f2b"
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
+        }
+      ]
+    },
+    {
+      "file": "website-docs/updates/development-status.md",
+      "contentHash": "aab57df1bed103edf6c2d13ed1f57fe8b750a2fc22c1a4c520ee856c65315353",
+      "literalHash": "05e2c879b5ff8d28cb370e9f1e81d4faea4e23dc27aec814cdbf39f17a8ff4ff",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Exact canonical document line is covered by /source_94b1ff47a67aba3f37432f20 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
+        },
+        {
+          "path": "website-docs/en/updates/development-status.md",
+          "sha256": "40ec2eb09872a66d924c1743ae873b820b04ac5915101905a61f07a12365ab7e"
+        },
+        {
+          "path": "website-docs/fr/updates/development-status.md",
+          "sha256": "a528c16d88bf2a58f00e2a7b03aa496eee0d93c9a508d5eafbaca49c5f649b6e"
+        },
+        {
+          "path": "website-docs/de/updates/development-status.md",
+          "sha256": "71723287b98f727c003cb3345d1c55a43333b8bf0462a6072258d0e3d671c8e9"
+        },
+        {
+          "path": "website-docs/it/updates/development-status.md",
+          "sha256": "c93468997483e21b0ab97d0e2ced49e798d7eb0d253246354ee642cc4a4dc782"
+        },
+        {
+          "path": "website-docs/es/updates/development-status.md",
+          "sha256": "8037ef3fd4e96041ed4fb1726a1321ba73454bacf80c5c9defcca2a03a07faf8"
         }
       ]
     }
