@@ -1,8 +1,9 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { setupOpenEntityPlanningV1 } from '../helpers/open-entity-runtime'
 import { readyOpenTtrpgSessionV1, OPEN_HUMAN_VIEWER, openEnvelopeV1 } from '../helpers/open-ttrpg-session'
-import { readTtrpgOpenFactDeskV1, prepareTtrpgOpenFactDeskAssertionV1, prepareTtrpgOpenFactDeskRetirementV1, confirmTtrpgOpenFactDeskV1,
+import { factReviewRows, readTtrpgOpenFactDeskV1, prepareTtrpgOpenFactDeskAssertionV1, prepareTtrpgOpenFactDeskRetirementV1, confirmTtrpgOpenFactDeskV1,
   startTtrpgOpenFactDeskConsultationV1, consultTtrpgOpenFactDeskV1, closeTtrpgOpenFactDeskV1 } from '../../src/lib/ttrpg/open-fact-desk'
 import { readTtrpgOpenEntityDeskV1, proposeTtrpgOpenEntityDeskV1, confirmTtrpgOpenEntityDeskV1, materializeTtrpgOpenEntityDeskV1 } from '../../src/lib/ttrpg/open-entity-desk'
 import { readProductRuntimeState, branchProductRuntimeSession, deleteProductRuntimeSession } from '../../src/lib/product/runtime-core'
@@ -45,6 +46,16 @@ describe('R-TTRPGOPEN13 real human-GM fact review, original commands and immutab
     expect(await readTtrpgOpenFactDeskV1(s.deskInput)).toMatchObject({ canPrepare: true, facts: [], oracles: [expect.objectContaining({ sourceRef: s.input.oracleSourceRef })] })
     expect(await readTtrpgOpenFactDeskV1({ ...s.deskInput, viewerKey: OPEN_HUMAN_VIEWER })).toBeNull()
     const review = await s.draft()
+    const exact = JSON.stringify(review)
+    for (const locale of ['en', 'de', 'fr', 'es', 'it'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const shown = factReviewRows(review, locale)
+      expect(shown[0].label).not.toBe(review.rows[0].label)
+      expect(shown.some(row => row.value === proposal.detail)).toBe(true)
+      expect(factReviewRows(structuredClone(review), locale)).toEqual(review.rows)
+      expect(JSON.stringify(review)).toBe(exact)
+    }
+    expect(factReviewRows(review, 'en')).toContainEqual({ label: 'Full text of the fact', value: proposal.detail })
     expect(review.rows).toContainEqual({ label: '事实全文', value: proposal.detail })
     expect(review.rows).toContainEqual({ label: '准确取值', value: '成立' })
     expect(review.change).toMatchObject({ kind: 'assert', referencePolicy: 'release-only-v1' })

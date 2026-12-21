@@ -1895,20 +1895,20 @@
     },
     {
       "file": "src/lib/ttrpg/open-entity-desk.ts",
-      "sha256": "7d3927471d038f615782c6de2ea9f412221cf3d0f932251ca2d9e682056d2bb9",
+      "sha256": "9d55c50c2676eef5f43c4f5bc73847961c2e16b8d7fdc18b696edd3d64326686",
       "matches": [
         [
-          41,
-          3752,
-          3761,
+          43,
+          3905,
+          3914,
           "validation-probe",
           "templates.instanceCost.name",
           "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
         ],
         [
-          41,
-          3776,
-          3785,
+          43,
+          3929,
+          3938,
           "validation-probe",
           "templates.instanceCost.description",
           "5975cf1bba432391c94667f5886225f69377c0aa8b9fa21fddfb21c89bcf9092"
