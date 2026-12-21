@@ -113,3 +113,30 @@ it('shows corrupt local follow-up recovery in the selected language without over
   expect(localStorage.getItem(FEEDBACK_FOLLOWUP_KEY)).toBe(bytes)
   expect(clientLegalSections('zh-CN')[8].text).toBe(messages['zh-CN'].legal8Text)
 })
+
+it.each([
+  [400, 'REMOVE_CREDENTIALS', 'removeCredentials'],
+  [429, 'TOO_MANY_REQUESTS', 'rateLimited'],
+  [409, 'CONFLICT', 'receiptConflict'],
+] as const)('renders the %s rejection again on language changes without resending the draft', async (status, error, key) => {
+  const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async url => {
+    if (String(url).endsWith('/capabilities')) return new Response(JSON.stringify({ feedbackForm: 2, feedbackImages: 1 }))
+    return new Response(JSON.stringify({ error }), { status })
+  })
+  await act(async () => root.render(<FailureFeedbackPanel />))
+  await click(messages.en.reportBug)
+  await fill(messages.en.title, 'Export button failed')
+  await fill(messages.en.module, 'World Engine')
+  await fill(messages.en.description, 'Clicking export produces no result')
+  await fill(messages.en.steps, 'Open the world and click export')
+  await fill(messages.en.actual, 'Nothing happens')
+  await fill(messages.en.expected, 'Download a backup')
+  await submit()
+  expect(host.querySelector('p[role=status]')?.textContent).toBe(messages.en[key])
+  for (const locale of ['fr', 'de', 'it', 'es', 'zh-CN'] as const) {
+    await act(async () => { await changeLanguage(locale) })
+    expect(host.querySelector('p[role=status]')?.textContent).toBe(messages[locale][key])
+    expect(host.querySelector<HTMLInputElement>('input[required]')?.value).toBe('Export button failed')
+  }
+  expect(fetcher.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
+})

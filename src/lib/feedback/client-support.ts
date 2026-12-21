@@ -1,4 +1,4 @@
-import { FeedbackError } from '../../i18n/client-feedback'
+import { FeedbackError, clientFeedbackText } from '../../i18n/client-feedback'
 import { rememberFeedback, acknowledgeFeedback } from './followup-storage'
 import { APP_BUILD_ID } from '../version'
 import { safeFailureBuild, parseFailureEvent, type FailureEvent } from '../diagnostics/failure-summary'
@@ -59,7 +59,7 @@ export function buildFeedbackContents(kind: ClientFeedback['kind'], fields: Feed
     steps: kind === 'bug' ? fields.steps?.trim() ?? '' : '', expected: fields.expected.trim(),
     details: {
       module: fields.module, browser: fields.browser ?? '', actual: fields.actual ?? '', model: fields.model ?? '',
-      requestType: kind === 'feature' ? fields.requestType ?? '功能改进' : '', workflow: fields.workflow ?? '',
+      requestType: kind === 'feature' ? fields.requestType ?? clientFeedbackText('zh-CN', 'improvement') : '', workflow: fields.workflow ?? '',
       workaround: fields.workaround ?? '', references: fields.references ?? '', extra: fields.extra ?? '',
     },
     client: clientMetadata(), ...(attachments.length ? { attachments } : {}),
@@ -73,8 +73,16 @@ interface FeedbackSubmissionOptions {
   beforePost?: (wire: string) => Promise<void>
 }
 
-export class FeedbackSubmissionRejection extends Error {
-  constructor(readonly reason: 'credentials' | 'conflict' | 'rate-limit', message: string) { super(message) }
+const rejectionKeys = {
+  credentials: 'removeCredentials',
+  conflict: 'receiptConflict',
+  'rate-limit': 'rateLimited',
+} as const
+
+export class FeedbackSubmissionRejection extends FeedbackError {
+  constructor(readonly reason: keyof typeof rejectionKeys) {
+    super(rejectionKeys[reason])
+  }
 }
 export function clientMetadata(): ClientMetadata {
   const ua = navigator.userAgent
@@ -128,9 +136,9 @@ export async function submitClientFeedback(body: ClientFeedback, options?: Feedb
     return body.id
   }
   const code = result && typeof result === 'object' && 'error' in result ? result.error : ''
-  if (code === 'REMOVE_CREDENTIALS') throw new FeedbackSubmissionRejection('credentials', '内容中可能包含密钥，请删除凭证后重新提交。')
-  if (response.status === 429) throw new FeedbackSubmissionRejection('rate-limit', '提交次数较多，请稍后重试；填写内容已保留。')
-  if (response.status === 409) throw new FeedbackSubmissionRejection('conflict', '回执与本次内容不一致，请修改内容后重新提交。')
+  if (code === 'REMOVE_CREDENTIALS') throw new FeedbackSubmissionRejection('credentials')
+  if (response.status === 429) throw new FeedbackSubmissionRejection('rate-limit')
+  if (response.status === 409) throw new FeedbackSubmissionRejection('conflict')
   throw new FeedbackError('receiptMissing')
 }
 const feedbackWires = new WeakMap<ClientFeedback, Promise<ClientFeedback>>()
