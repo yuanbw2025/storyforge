@@ -1825,7 +1825,7 @@
     },
     {
       "file": "src/lib/agent/story-core-copilot.ts",
-      "sha256": "0f30d504a2f4bd55f174916175e013d40142c7885bc61e7702f657cc5f5102d0",
+      "sha256": "5839ede080e1b471b9c73747d7c2e3bd3275e5b69389168b8dfda67222bb59b0",
       "matches": [
         {
           "line": 209,

@@ -1,9 +1,10 @@
+import { ProjectCopyError } from '../../../i18n/project-copy-value'
 import { db } from '../../db/schema'
 import { PROJECT_TABLES, REGISTRY_BY_NAME } from '../../registry/project-tables'
 import { parseAgentRunContract } from './contract'
 
-const retained = '无法删除：选中内容仍被运行历史引用。已保留全部内容和运行记录，请先导出完整备份；当前不支持解除该历史引用。'
-const unverifiable = '无法核验运行历史引用，删除未执行。原内容和运行记录已保留，请先核对备份与运行记录。'
+const retained = () => new ProjectCopyError('/source_7cf7f32ae6eab7d979590c3d', '无法删除：选中内容仍被运行历史引用。已保留全部内容和运行记录，请先导出完整备份；当前不支持解除该历史引用。')
+const unverifiable = () => new ProjectCopyError('/source_c4aac85862b9127058fecf28', '无法核验运行历史引用，删除未执行。原内容和运行记录已保留，请先核对备份与运行记录。')
 
 /** Caller-owned deletion transaction also locks the registered run/event tables.
  * Inspect the whole batch once; never rewrite contracts, erase events, or weaken
@@ -20,11 +21,11 @@ export async function assertRetainedRunScopeTargetsV1(
     const owners = new Map<number, number>()
     for (const ref of refs) {
       const source = REGISTRY_BY_NAME.get(ref.table)
-      if (!source || !portable.dependencies.includes(ref.table)) throw new Error(unverifiable)
+      if (!source || !portable.dependencies.includes(ref.table)) throw unverifiable()
       for (const row of await source.table.bulkGet([...targets.get(ref.table)!])) {
         if (!row) continue
         if (!Number.isSafeInteger(row.projectId) || !Number.isSafeInteger(row.workId)) {
-          throw new Error(unverifiable)
+          throw unverifiable()
         }
         owners.set(row.workId, row.projectId)
       }
@@ -38,13 +39,13 @@ export async function assertRetainedRunScopeTargetsV1(
     const idSets = refs.map(ref => ({ ...ref, ids: new Set(targets.get(ref.table)) }))
     const inspected = new Set<string>()
     const inspect = (value: unknown) => {
-      if (typeof value !== 'string') throw new Error(unverifiable)
+      if (typeof value !== 'string') throw unverifiable()
       if (inspected.has(value)) return
       let contract
       try { contract = parseAgentRunContract(JSON.parse(value)) }
-      catch { throw new Error(unverifiable) }
+      catch { throw unverifiable() }
       if (idSets.some(ref => contract.scope[ref.scopeField]?.some(id => ref.ids.has(id)))) {
-        throw new Error(retained)
+        throw retained()
       }
       inspected.add(value)
     }
@@ -56,7 +57,7 @@ export async function assertRetainedRunScopeTargetsV1(
       if (event.type !== 'contract.accepted' && event.type !== 'contract.revised') continue
       let payload
       try { payload = JSON.parse(event.payloadJson) }
-      catch { throw new Error(unverifiable) }
+      catch { throw unverifiable() }
       const run = byId.get(event.runId)!
       inspect(payload?.contractJson
         ?? (event.type === 'contract.accepted' && run.generation === 1 ? run[portable.contractField] : null))

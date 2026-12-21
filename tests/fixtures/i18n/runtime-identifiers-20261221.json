@@ -561,12 +561,12 @@
     },
     {
       "file": "src/lib/agent/story-core-copilot.ts",
-      "sha256": "0f30d504a2f4bd55f174916175e013d40142c7885bc61e7702f657cc5f5102d0",
+      "sha256": "5839ede080e1b471b9c73747d7c2e3bd3275e5b69389168b8dfda67222bb59b0",
       "matches": [
         [
-          458,
-          18865,
-          18928,
+          461,
+          19383,
+          19446,
           "trace-identity",
           "ConditionalExpression",
           "9702a0c23263c5cd22325b75ee99bf469752fed6f0f11ff4d549ba8311cb62dc"
@@ -589,12 +589,12 @@
     },
     {
       "file": "src/lib/agent/worldview-field-copilot.ts",
-      "sha256": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "sha256": "75d5138d716fb47b89c2369e784864d777ef83cc27755b0a944d76632889a20c",
       "matches": [
         [
-          830,
-          39153,
-          39215,
+          833,
+          39671,
+          39733,
           "trace-identity",
           "ConditionalExpression",
           "831c16ad1414f92811f9e61dd5390874eb5093de92893a78f9f1426fde4b03a3"

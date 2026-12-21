@@ -36413,11 +36413,11 @@
     },
     {
       "path": "src/lib/agent/story-core-copilot.ts",
-      "sha256": "0f30d504a2f4bd55f174916175e013d40142c7885bc61e7702f657cc5f5102d0"
+      "sha256": "5839ede080e1b471b9c73747d7c2e3bd3275e5b69389168b8dfda67222bb59b0"
     },
     {
       "path": "src/lib/agent/worldview-field-copilot.ts",
-      "sha256": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7"
+      "sha256": "75d5138d716fb47b89c2369e784864d777ef83cc27755b0a944d76632889a20c"
     },
     {
       "path": "src/lib/ai/adapters/structured-extract-adapter.ts",
@@ -36492,5 +36492,5 @@
       "sha256": "0d4e787d24b4180f6ac8cd1bf1cfa955fd6effde6594d3425c8bc54f9638ad88"
     }
   ],
-  "generatorHash": "870b01bca882448348b6c85894bb381184761c84a6e68ae6d030f2f96e9b19fb"
+  "generatorHash": "c33e7b61286b2f5815959697c26ad69fd03942c66b072e2b59451bfe3b74fd92"
 }
