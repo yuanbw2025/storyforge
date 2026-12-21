@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -31,7 +31,7 @@ const byId = (left: RecordRow, right: RecordRow) => left.id - right.id
 const isGroup = (row: RecordRow): row is Group => 'type' in row
 const summarizeGroup = ({ id, name, type, order }: Group) => ({ id, name, type, order })
 const path = (owner: Owner) => workPath(owner, 'world-overview')
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_c87d06e580a7d3cc13ccbf3b', 'The original World structure or its references changed. Read and review the current state.'))
 const hashRevision = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 
@@ -189,13 +189,13 @@ async function reviewPlan(owner: Owner, input: Change, transaction?: Transaction
   const previous = 'itemId' in change ? getRecord(structure, kind, change.itemId) : undefined
   const hash = transaction ? hashTransaction : hashRevision
   if (await hash(previous ?? structure) !== input.expectedRevision) throw conflict()
-  if (action !== 'enable' && action !== 'disable' && !structure.enabled) throw invalid('Enable multi-world mode before editing groups or connections.')
+  if (action !== 'enable' && action !== 'disable' && !structure.enabled) throw invalid(new ProjectCopyText('/source_72abf6cf3b5aa42469175707', 'Enable multi-world mode before editing groups or connections.'))
   if (action === 'edit-group' && previous && isGroup(previous) && previous.type === 'primary' && change.fields.type !== undefined) {
-    throw invalid('The primary group identity is fixed.')
+    throw invalid(new ProjectCopyText('/source_fa12fa2fab9a79b2dd00393e', 'The primary group identity is fixed.'))
   }
   let deletion: WorldGroupDeletionRecordV1[] | undefined
   if (action === 'remove-group') {
-    if (!previous || !isGroup(previous) || previous.type === 'primary') throw invalid('The native primary World group cannot be removed.')
+    if (!previous || !isGroup(previous) || previous.type === 'primary') throw invalid(new ProjectCopyText('/source_db2d57d22d98fd9dacc02cf3', 'The native primary World group cannot be removed.'))
     deletion = await previewWorldGroupDeletionV1(owner.scope.projectId, change.itemId, transaction)
     for (const { table, row } of deletion) {
       const owned = transaction ? assertLifecycleRecordInTransactionV1(transaction, owner.scope, table, row) : assertRecordInScope(owner.scope, table, row)
@@ -203,12 +203,12 @@ async function reviewPlan(owner: Owner, input: Change, transaction?: Transaction
     }
   }
   if (action === 'reorder-groups' && (change.groupIds.length !== structure.groups.length ||
-    structure.groups.some(group => !change.groupIds.includes(group.id)))) throw invalid('Submit every group in this World once in the desired order.')
+    structure.groups.some(group => !change.groupIds.includes(group.id)))) throw invalid(new ProjectCopyText('/source_e17e140473f41ca39576231d', 'Submit every group in this World once in the desired order.'))
   const oldLink = previous && !isGroup(previous) ? previous : undefined
   const newLink = action === 'create-link' || action === 'edit-link' ? change.fields : undefined
   const from = newLink?.fromGroupId ?? oldLink?.fromGroupId
   const to = newLink?.toGroupId ?? oldLink?.toGroupId
-  if (newLink && from === to) throw invalid('A connection requires two different World groups.')
+  if (newLink && from === to) throw invalid(new ProjectCopyText('/source_0126e432eb7f738f8f2ca002', 'A connection requires two different World groups.'))
   const endpointRows = [...new Set([oldLink?.fromGroupId, oldLink?.toGroupId, from, to])].flatMap(id =>
     id === undefined ? [] : [getGroup(structure.groups, id)])
   const willEnable = action === 'enable' && !structure.enabled
@@ -217,7 +217,7 @@ async function reviewPlan(owner: Owner, input: Change, transaction?: Transaction
   const modeBasis = action === 'disable' ? await workspaceModeBasis(owner, transaction) : undefined
   const fields = 'fields' in change ? change.fields : undefined
   const newOrder = action === 'create-group' ? structure.groups.reduce((order, group) => Math.max(order, group.order + 1), 0) : undefined
-  if (newOrder !== undefined && !Number.isSafeInteger(newOrder)) throw invalid('Reorder the existing World groups before adding a new group.')
+  if (newOrder !== undefined && !Number.isSafeInteger(newOrder)) throw invalid(new ProjectCopyText('/source_ffa4c65e95b4135a107d4da7', 'Reorder the existing World groups before adding a new group.'))
   const alreadyOrdered = action === 'reorder-groups' && change.groupIds.every((id, order) => getGroup(structure.groups, id).order === order)
   const changed = action === 'enable' ? !structure.enabled : action === 'disable' ? structure.enabled : !alreadyOrdered &&
     (!previous || !fields || Object.entries(fields).some(([field, value]) => Reflect.get(previous, field) !== value))

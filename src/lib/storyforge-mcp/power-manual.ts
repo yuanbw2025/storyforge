@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -25,7 +25,7 @@ type Row = Record<string, unknown>
 type Patch = Record<string, string>
 type Cascade = Awaited<ReturnType<typeof previewRegisteredReferenceCascade>>[number]
 type Impact = { table: string; id: number; before: Row; patch: Row }
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const outsideAuthority = () => new McpActionError('conflict', new ProjectCopyText('/source_14f105091f322675e0bf29b1', 'This change affects another Work or World. Review its references in the native StoryForge editor.'))
 
 export interface McpPowerManualReview {
@@ -43,17 +43,17 @@ function makePatch(scope: WorkspaceScope, change: Change, old: McpPowerRecordRow
   try {
     switch (change.action) {
       case 'save-overview':
-        if (!old && !change.value.length) throw invalid('Enter the power overview before creating a record.')
+        if (!old && !change.value.length) throw invalid(new ProjectCopyText('/source_1d4c8196445a7c4a8d811bdd', 'Enter the power overview before creating a record.'))
         return { patch: { powerHierarchy: change.value } }
       case 'save-rules':
         return { patch: change.fields }
       case 'create-path': {
         const name = change.name.trim()
-        if (!name) throw invalid('Enter a cultivation path name.')
+        if (!name) throw invalid(new ProjectCopyText('/source_e07afecda317b76a579276f2', 'Enter a cultivation path name.'))
         return { patch: { name, description: '', stages: '[]' } }
       }
       case 'edit-path':
-        if (change.fields.name !== undefined && !change.fields.name.trim()) throw invalid('Enter a cultivation path name.')
+        if (change.fields.name !== undefined && !change.fields.name.trim()) throw invalid(new ProjectCopyText('/source_e07afecda317b76a579276f2', 'Enter a cultivation path name.'))
         return { patch: change.fields }
       case 'add-stage': {
         const next = addCultivationStageV1(old!.stages as string, stageId)
@@ -67,7 +67,7 @@ function makePatch(scope: WorkspaceScope, change: Change, old: McpPowerRecordRow
     }
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw invalid(error instanceof Error ? error.message : 'Review the original cultivation graph.')
+    throw invalid(error instanceof Error ? error.message : new ProjectCopyText('/source_4a94ffe620f218c7e4d1962d', 'Review the original cultivation graph.'))
   }
 }
 
@@ -124,7 +124,7 @@ export async function previewMcpPowerManual(owner: Owner, input: Input, allocate
   const partition = current?.partition ?? roster!.partition
   const old = current?.row
   if ((old ? hash(old) : roster!.collectionRevision) !== input.expectedRevision) throw stalePowerSource()
-  if (!old && table !== 'cultivationSystems' && roster!.rows.length) throw invalid('Select the exact existing record before saving.')
+  if (!old && table !== 'cultivationSystems' && roster!.rows.length) throw invalid(new ProjectCopyText('/source_5cd20a0a585f02eb014d0e4f', 'Select the exact existing record before saving.'))
   const { patch, stageId } = makePatch(partition.scope, change, old, allocatedStageId)
   const changed = action === 'remove-path' || !old || Object.entries(patch).some(([key, value]) => old[key] !== value)
   const cascade = action === 'remove-path' ? await readMcpRegisteredCascade(owner.scope, table, change.recordId, transaction) : []

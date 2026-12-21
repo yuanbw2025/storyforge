@@ -134,7 +134,7 @@ export function changeTtrpgCampaignSelectionV2(design: TtrpgCampaignDesignV2, ch
       }
       break
     case 'section':
-      if (selection.lockedSections.includes(change.section)) fail('锁定分区必须先解锁才能更改来源')
+      if (selection.lockedSections.includes(change.section)) fail(new SfProjectCopyText('/source_2d3a75523c844315bc2a8f55', '锁定分区必须先解锁才能更改来源'))
       selection.sectionSources[change.section] = change.proposalKey
       break
     case 'lock':
@@ -151,7 +151,7 @@ export function changeTtrpgCampaignSelectionV2(design: TtrpgCampaignDesignV2, ch
 }
 
 export function applyTtrpgCampaignDesignToBriefV2(brief: ProductProductionBriefV3, design: TtrpgCampaignDesignV2): ProductProductionBriefV3 {
-  if (!brief.ttrpg || brief.ttrpgOpen) fail('缺少剧本跑团方案')
+  if (!brief.ttrpg || brief.ttrpgOpen) fail(new SfProjectCopyText('/source_6750c9ff434aafd5c18aeee8', '缺少剧本跑团方案'))
   const next = parseTtrpgCampaignDesignV2(design)
   const selectionKey = 'ttrpg-campaign-proposal-selection'
   return { ...brief, ttrpg: { ...brief.ttrpg, campaignDesign: next }, unresolvedDecisionKeys: next.selection.confirmed

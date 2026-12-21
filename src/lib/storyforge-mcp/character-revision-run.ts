@@ -33,7 +33,7 @@ type Read = McpToolArguments['storyforge_work_character_revision_read']
 type Copy = McpToolArguments['storyforge_work_character_revision_plan_copy']
 type Change = McpToolArguments['storyforge_work_character_revision_change']
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_5b04f7aabbb58c96e5fe55a5', 'The original character-revision sources, candidate or outline changed.'))
-const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : 'Check the native character-revision selection.')
+const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_0c6b268d83474226db66ed2f', 'Check the native character-revision selection.'))
 
 async function sourceFor(owner: Owner, input: Source) {
   assertMcpCharacterDrivenOwner(owner)

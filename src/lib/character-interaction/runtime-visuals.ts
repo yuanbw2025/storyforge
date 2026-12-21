@@ -351,14 +351,14 @@ export async function generateChatRuntimeVisualsV1(input: {
     if (host && (host.expected.stateHash !== context.stateHash || host.expected.releaseHash !== context.releaseHash ||
       host.expected.requestedKeys.join(',') !== pending.map(request => request.key).join(',') ||
       host.expected.recoverableRunIds.join(',') !== before.filter(item => item.proof && item.job.asset).map(item => item.job.runId).join(','))) {
-      throw Error('已审核画面发生变化，请再次核对。')
+      throw new SfProjectCopyError('/source_ca5120b27d5e8978c8166a9a', '已审核画面发生变化，请再次核对。')
     }
     for (const saved of before) {
       if (input.signal?.aborted) return before.map(item => item.job)
       if (!saved.proof || !saved.job.asset) continue
       if (host) {
         const session = await db.productRuntimeSessions.get(input.sessionId)
-        if (!session) throw Error('原生角色聊天存档不存在。')
+        if (!session) throw new SfProjectCopyError('/source_46a2a5a8894128329bc2dd96', '原生角色聊天存档不存在。')
         await host.assertCommitAuthority(session)
         await host.onRunCreated(saved.snapshot.run.id)
       }

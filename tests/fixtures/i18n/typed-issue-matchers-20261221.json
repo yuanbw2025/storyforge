@@ -1,0 +1,513 @@
+{
+  "schema": "storyforge.i18n.matcher-contracts.v1",
+  "scope": "Exact search operands and source grammar. No translated fields, insertions, display strings or authored text are covered by this review. A changed input, token or multiplicity needs a new review.",
+  "groups": {
+    "recovery": "Matches persisted production outcomes, budget exhaustion and quality diagnostics to choose recovery, never a translated display value.",
+    "quality": "Matches evidence, scene dialogue, locations, repair targets and authority violations in unmodified author or reviewer text.",
+    "visuals": "Matches original production text and diagnostics to identify visual constraints, reject unsafe output or select a specific correction path.",
+    "intent": "Interprets an existing author request, workflow intent, source boundary or context constraint. Changing the interface language must not rewrite the input or vary the decision.",
+    "errors": "Classifies original failure, rejection, stale or interruption signals for recovery. Matching uses the original cause before localized display.",
+    "input": "Parses original manuscript structure, selections, length instructions or model output independently of the selected interface language.",
+    "schema": "Addresses an exact source part, schema delimiter, stored field, wire token, locale code or operation identifier.",
+    "legacy": "Recognizes earlier system-produced labels, statuses and delimiters in existing records. Display and generation remain independently checked.",
+    "chat": "Selects or matches the source clause of a versioned character action or inquiry rule. Only the search operand is reviewed. Its replacement and complete prompt are separate sources.",
+    "engineering": "Matches the checked startup page, script path or generated manual stamp in engineering validation. These checks do not produce the text.",
+    "script": "Unicode character class used for source segmentation, token estimation and field handling. Never chooses an application language.",
+    "native": "Native helper grammar for file suffixes, pinned model parts, transport identifiers, digests, device/backend switches and command syntax.",
+    "speech": "Mandarin speech engine text normalization, model language IDs, tokenizer or code patch anchors. They are input grammar independent of app locale.",
+    "terrain": "Classifies original map terrain or palette attributes for rendering. Terrain recognition must remain independent of the UI language."
+  },
+  "files": [
+    {
+      "file": "src/lib/agent/creative-rules-copilot.ts",
+      "sha256": "6984d7565a4c2640e22dd51b755702e2a05d00f356feb6e481c4266a7e3d46b3",
+      "matches": [
+        {
+          "line": 179,
+          "owner": "resolveCreativeRulesFieldV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "fb2fe9e20b7795d68f47f670ad2362deb0cef0ff810159eae11963a42e9804e3"
+        },
+        {
+          "line": 180,
+          "owner": "resolveCreativeRulesFieldV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "8b8792a9d6407d3eeb36b04e17223c565341c8d546d1a02638265cb795700dda"
+        },
+        {
+          "line": 181,
+          "owner": "resolveCreativeRulesFieldV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "9d5de214bc476a28f7c0630aa2656a13448f0e4705067c0a96ec0a04989026da"
+        },
+        {
+          "line": 182,
+          "owner": "resolveCreativeRulesFieldV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "749228cd9f14c8469f9ca078e47f70926c6a5a3f5462f8e4c48da1fd3b62fb92"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/outline-copilot.ts",
+      "sha256": "c5bf60315e30552f679093e9d78095115abfbae83f8eb1a9df0dbd7c62f55503",
+      "matches": [
+        {
+          "line": 247,
+          "owner": "resolveOutlineCopilotModeV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "b9b69af65796c6adbfc4339294d149405edc9f6af75a5d8f5e602933e30e76aa"
+        },
+        {
+          "line": 260,
+          "owner": "chooseTargetVolume",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "dc12b65e18631e4c3fc5db3c4909ecbe7741a96143209de88d6d088fd67d47de"
+        },
+        {
+          "line": 261,
+          "owner": "chooseTargetVolume",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "0ec25c4c6b853044853afc57708e46a09bba1046fb404446b8b7cb5517da4e5b"
+        },
+        {
+          "line": 270,
+          "owner": "chooseTargetVolume",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "cde8621c3b0dba34492739f7577e906869c04f0c11cb4608dcd977a064c592a3"
+        },
+        {
+          "line": 578,
+          "owner": "prepareOutlineCopilot",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "866aad3d15177c43b569c3c098ddceacaf4e7c345a0d2786781f91d572879da7"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/character-relationship-durable.ts",
+      "sha256": "f7cd0b74b389a35bfdd517d3116f91cc6bd6bfb8b8202ce1ddecdc0fe48798c5",
+      "matches": [
+        {
+          "line": 339,
+          "owner": "generateCharacterRelationshipCandidateV1",
+          "role": "read selector 0",
+          "group": "schema",
+          "digest": "2319f4e82b6af94e1cf407ceffc1ddc39f50e2bb1423f4e23624d318192df7cf"
+        },
+        {
+          "line": 340,
+          "owner": "generateCharacterRelationshipCandidateV1",
+          "role": "read selector 0",
+          "group": "schema",
+          "digest": "c1726bd60dfe1b68c701be527e82ab2c26cf410313b4524942a94338fc4e1b40"
+        },
+        {
+          "line": 341,
+          "owner": "generateCharacterRelationshipCandidateV1",
+          "role": "read selector 0",
+          "group": "schema",
+          "digest": "51fd7bd50edab06ffd92724af3372a7c8cd06bdae8954d04d08cd658e45b2c6d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/consistency-audit-durable.ts",
+      "sha256": "3e68b1828e68ff6c7aba0b9668c4e3766bd8cd51d29c92d144bcb214e90d26c7",
+      "matches": [
+        {
+          "line": 356,
+          "owner": "readDurableConsistencyAuditV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "5f987f2d6a3a50e4ce382ffdb4ab3ec847d8b6503c2e3289943cca8a27f0a4c6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/cultivation-progress-extraction-durable.ts",
+      "sha256": "96be4c5b366e545ecc418819d21535ffb2c6c38f5f8e9c0e63af06bf35b7d774",
+      "matches": [
+        {
+          "line": 268,
+          "owner": "isCultivationRun",
+          "role": "includes search",
+          "group": "legacy",
+          "digest": "159a2baabcef73458ddd6d3b572a033f68cc5495be04e381fb3e71d31e29f07f"
+        },
+        {
+          "line": 444,
+          "owner": "readCultivationProgressExtractionRunV1",
+          "role": "regexp",
+          "group": "legacy",
+          "digest": "91ae9d442a2af96a8dbf3939ed41e8b87002711272c6b85cc89cfb0fd10f134b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/master-adoption.ts",
+      "sha256": "080ae7797c7a13b651449ecf11cdd68049c3e9fc977a2122b5e1f4cbf731f793",
+      "matches": [
+        {
+          "line": 517,
+          "owner": "commitMasterCandidate",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "63980cd94fa29b99ba14e7cfb5540d60c31929ee5b599bdbc9686f707a72af6f"
+        },
+        {
+          "line": 517,
+          "owner": "commitMasterCandidate",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "a2a66108078eadb7633d7a5ef39ded42debd66b63af62137ee9e7dec4ddcdd41"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-generation-durable.ts",
+      "sha256": "9c4746c1b3f2ab5e0f0e996fc266b70beb18cec4c87ef6e62a28a1da8579b42f",
+      "matches": [
+        {
+          "line": 431,
+          "owner": "assertProseGenerationExecutionBindingsV1",
+          "role": "startsWith search",
+          "group": "legacy",
+          "digest": "dd3f651056583f28c5554144c3afea3564d6712e9c1ba8c8a34029948a9c2b12"
+        },
+        {
+          "line": 1351,
+          "owner": "readLatestInterruptedProseGenerationV1",
+          "role": "startsWith search",
+          "group": "legacy",
+          "digest": "dd3f651056583f28c5554144c3afea3564d6712e9c1ba8c8a34029948a9c2b12"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/quality-revision-durable.ts",
+      "sha256": "407741a6f4daaba2da45bbff740a2d5ac7d6a20eecf4d7c6be8d8720d73864df",
+      "matches": [
+        {
+          "line": 117,
+          "owner": "prepareQualityRevisionPlanV1",
+          "role": "includes search",
+          "group": "legacy",
+          "digest": "a5447a04fd8fd35b5b83e2ababc46b5e833da694db77d5d58510448fab30dc17"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/agent/story-arc-copilot.ts",
+      "sha256": "9ac3073a87917f74e534306ac26fda5ee5c2d0a87977be58ea0857a1a27e6688",
+      "matches": [
+        {
+          "line": 312,
+          "owner": "resolveStoryArcRequestKindV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "544d7dcb685d825a90f723dc4b277a6786bbec55fc45dc1b67f87a28ccd35801"
+        },
+        {
+          "line": 313,
+          "owner": "resolveStoryArcRequestKindV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "3ee4cb908134f9f3f6c77d3d557fea2c8dfdd79a7271de9eea62af217d615855"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "sha256": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "matches": [
+        {
+          "line": 559,
+          "owner": "executeCasFixture",
+          "role": "regexp",
+          "group": "input",
+          "digest": "4dca2da932af8e29cc9a57e47fbda537523e095424db7c7307480feb0c674e83"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/node-authoring/domain-execution.ts",
+      "sha256": "c381182689f55c3cc8b8c99c89d29455d477fea9dd0311d39fa2af86b4844020",
+      "matches": [
+        {
+          "line": 601,
+          "owner": "outlineAuthoringRequestV1",
+          "role": "regexp",
+          "group": "intent",
+          "digest": "6c23ee67cc7eb5a51dc34808f87c5b9fa8f650e5d45f6788d2332311ebe0c11d"
+        },
+        {
+          "line": 755,
+          "owner": "executeDetail",
+          "role": "segmentText selector 1",
+          "group": "intent",
+          "digest": "f04a56c7524b38b21701c056d5f66cd002fe7a71d6223db01a2e38765a70609f"
+        },
+        {
+          "line": 756,
+          "owner": "executeDetail",
+          "role": "segmentText selector 1",
+          "group": "intent",
+          "digest": "2319f4e82b6af94e1cf407ceffc1ddc39f50e2bb1423f4e23624d318192df7cf"
+        },
+        {
+          "line": 757,
+          "owner": "executeDetail",
+          "role": "segmentText selector 1",
+          "group": "intent",
+          "digest": "d7e676bf12898d153733d28a056d6062eaf3c91bd0f9cff888c2ea7f9bee15b9"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/checkpoints.ts",
+      "sha256": "bd5a587d70409bffae5621428b73f735b7cc6103e82ed4576ce5e016428aae15",
+      "matches": [
+        {
+          "line": 74,
+          "owner": "inspectTextOpenWorldRuntimeHeadV1",
+          "role": "includes search",
+          "group": "errors",
+          "digest": "0d3f3119509be65cff3fcba3e65b4d31eb31568a20bea5b12d4b7c23dae292df"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product-production/commands.ts",
+      "sha256": "72811f9bc41bbcdc24d9ca6dfe1fff640ab4873c8085fe088aaf72bcd44fa091",
+      "matches": [
+        {
+          "line": 449,
+          "owner": "compactRecoveryFailure",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
+        },
+        {
+          "line": 487,
+          "owner": "isTextAdventureBuildLifetimeBudgetExhaustedV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "90011a419d3cf603778406943e395e2f0dee70ccf7bd501b2b5021cfd0c19e9d"
+        },
+        {
+          "line": 525,
+          "owner": "isLegacyOversizedTextAdventureQualityReviewPlanV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "d3fa5f648029acea89f768f76e189d3e6e3bdab62d8c0508985ff0d963b39adc"
+        },
+        {
+          "line": 528,
+          "owner": "isLegacyOversizedTextAdventureQualityReviewPlanV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "e3e0aacecd6b66d64508c0934ecf3bf450dc156618349adac61cbff888753cc3"
+        },
+        {
+          "line": 568,
+          "owner": "canUpgradeTextAdventureExecutionPlanV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "500fa3fab76b80bb20286843394e694e1326b740126e2fc079e7263de78c4f3c"
+        },
+        {
+          "line": 576,
+          "owner": "canUpgradeTextAdventureExecutionPlanV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "753418b7bccc4f8e2290b79c21e9894c5b63eac94cd6d3c52983a3cfb54f31b5"
+        },
+        {
+          "line": 581,
+          "owner": "canUpgradeTextAdventureExecutionPlanV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "6dbc44124290ce1f55866fae00e31dce12c97a57f1c2376f1c41da3da199748e"
+        },
+        {
+          "line": 582,
+          "owner": "canUpgradeTextAdventureExecutionPlanV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "e6869e9276db8427506974f2067352a4e295caac9f08e7d394c9987b02a3fc21"
+        },
+        {
+          "line": 583,
+          "owner": "canUpgradeTextAdventureExecutionPlanV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "b883f8021a69456224d31391c86921dc9809d03a5aa9b287b43efacf5b8e6b0f"
+        },
+        {
+          "line": 588,
+          "owner": "canUpgradeTextAdventureExecutionPlanV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "4130f85fc1f2ecbfdf55abd32da29a7f0fbbda01530279c6084978619ec18fac"
+        },
+        {
+          "line": 601,
+          "owner": "canUpgradeTextAdventureExecutionPlanV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "c079b6a6df21ffd5dcf2589ff6f18cbcdd077b35a2d34c05515ebff14f90ce08"
+        },
+        {
+          "line": 686,
+          "owner": "canReviseTextAdventureVisualContractFromRecoveryV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "d344268d8caee2880d9ea8a472dd384ea498d99da6504bb3650ae71c6c9121ef"
+        },
+        {
+          "line": 701,
+          "owner": "canReviseTextAdventureVisualContractFromRecoveryV1",
+          "role": "regexp",
+          "group": "recovery",
+          "digest": "7213f01450508836a974685d54f45327062dccbed2630047e27dbdbedf14b429"
+        },
+        {
+          "line": 724,
+          "owner": "canReviseTextAdventureContentBeforeMediaV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "9b98a66b62f0129fa331aee91cdf4705fabfe8653fc4840cbc662c8ff8015aae"
+        },
+        {
+          "line": 822,
+          "owner": "isTextAdventureVisualQaMediaRecoveryV1",
+          "role": "includes search",
+          "group": "recovery",
+          "digest": "3efcd7d6aa39fbf13ba2e76d451f2848a1f9dd0e398143f40bd14da76fbd04e8"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-core.ts",
+      "sha256": "e55c7f0ee851a6c43851a895df66ba617d82acc7ec624ec0987bd15a62740ffc",
+      "matches": [
+        {
+          "line": 89,
+          "owner": "parseJsonObject",
+          "role": "endsWith search",
+          "group": "input",
+          "digest": "ef4f4e001f2630884a982ea6019e6d136f4d90ee15608df915963d32e21ec74d"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/reference-analysis/pipeline.ts",
+      "sha256": "021fa5e09a5885e56fa0e016c6a4c36a03a9003ba457930b322ce9618ec05509",
+      "matches": [
+        {
+          "line": 781,
+          "owner": "verifiedRawExcerpt",
+          "role": "startsWith search",
+          "group": "legacy",
+          "digest": "f2041270119435674709b9a593429e6eff61cd9d5b45444b69db6712d679efe7"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/inspiration.ts",
+      "sha256": "9ba04734e792bc08a1d830acfc718947824e220913578ebc20f75283bf4f438f",
+      "matches": [
+        {
+          "line": 221,
+          "owner": "getMcpInspirationRun",
+          "role": "includes search",
+          "group": "intent",
+          "digest": "948fd69c0f458b0f62a962acfbe2824056a067e3c93f8f9a6a41bf0d9ce76e65"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign-proposal-harness.ts",
+      "sha256": "255288a5fcf56a9ec74be7aef2924b5958c8b83e50c3e4b0ab3787e05e635707",
+      "matches": [
+        {
+          "line": 319,
+          "owner": "generateTtrpgCampaignProposalCandidateV2",
+          "role": "regexp",
+          "group": "input",
+          "digest": "42ce70897b37b1a461b6634a2194009b7bc27bc676bf27d6e8ffb06674361fb3"
+        },
+        {
+          "line": 320,
+          "owner": "generateTtrpgCampaignProposalCandidateV2",
+          "role": "regexp",
+          "group": "input",
+          "digest": "dcebc671816cd13dfecfe1aad0d7ed6de3ca17ae618f470320eada1f533afa27"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-actor-harness.ts",
+      "sha256": "67848af905d143eae3a5c309996e475013d58cfd63915068102d4ce55776e3c7",
+      "matches": [
+        {
+          "line": 206,
+          "owner": "parseDraft",
+          "role": "regexp",
+          "group": "input",
+          "digest": "0e1daf30d89c0300ed08e90c47049a6b541bff1fd5ebfb3f4ae4d61e12bec7d0"
+        },
+        {
+          "line": 342,
+          "owner": "repairable",
+          "role": "regexp",
+          "group": "input",
+          "digest": "fd47e1f9a18b4edcb99f5639e1b2e849bccf8e439078cfcb1ed28b76aa0afd63"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-harness.ts",
+      "sha256": "afdfeeca88d99bfcf0a8c13463b60e2276a5cf1d59fce442595b4555788f2c09",
+      "matches": [
+        {
+          "line": 393,
+          "owner": "repairableProtocolIssue",
+          "role": "regexp",
+          "group": "input",
+          "digest": "e638c40900260ddb27696dd2bae5f1d35b7baccce12c188dafc46bf3f290ccf0"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/player-harness.ts",
+      "sha256": "d33d933b32d997723a3b51b7908253386b72cd3be1172090580523bb3e6ce66a",
+      "matches": [
+        {
+          "line": 153,
+          "owner": "parseDraft",
+          "role": "regexp",
+          "group": "input",
+          "digest": "0e1daf30d89c0300ed08e90c47049a6b541bff1fd5ebfb3f4ae4d61e12bec7d0"
+        },
+        {
+          "line": 228,
+          "owner": "repairable",
+          "role": "regexp",
+          "group": "input",
+          "digest": "fd47e1f9a18b4edcb99f5639e1b2e849bccf8e439078cfcb1ed28b76aa0afd63"
+        }
+      ]
+    }
+  ]
+}

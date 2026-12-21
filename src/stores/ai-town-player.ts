@@ -201,7 +201,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       set({ selectedSessionId: null, loading: true, busy: false, generatingRunId: null, directorRunId: null, error: '', ...emptySelection() })
       try {
         if (selectedSessionId == null) return
-        if (!scope || !sessions.some(session => session.id === selectedSessionId)) throw new Error('当前小镇没有这份存档。')
+        if (!scope || !sessions.some(session => session.id === selectedSessionId)) throw new SfProjectCopyError('/source_6ca5de4cd784ad52b57a0ed5', '当前小镇没有这份存档。')
         const result = await details(scope, selectedSessionId)
         if (isCurrent()) set({ selectedSessionId, ...result })
       } catch (reason) { if (isCurrent()) set({ error: preserveProjectUiMessage(reason, reason instanceof Error ? reason.message : String(reason)) }) }
@@ -259,7 +259,7 @@ export const useAiTownPlayerStore = create<AiTownPlayerStoreV1>((set, get) => {
       const base = await version()
       if (!scope || !town || !interaction?.activeScene) throw new SfProjectCopyError("/source_df709a7179c1f961fb44d296", '[ai-town] 当前没有可用的交谈场景')
       const target = resolveAiTownConversationTargetV1(town, interaction, targetResidentKey)
-      if (!target) throw new Error('[ai-town] 只能和当前地点、当前场景中的居民交谈')
+      if (!target) throw new SfProjectCopyError('/source_1b1d7fea6c221e0cfe1cd22d', '[ai-town] 只能和当前地点、当前场景中的居民交谈')
       const { participantKey } = target.participant
       const playerEvent = await commitInteractionPlayerMessage({
         sessionId: base.sessionId, commandId: commandId('town.message', base.sessionId),

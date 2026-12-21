@@ -279,7 +279,7 @@ export async function runMcpChapterAfter(owner: Owner, auth: McpAuthorization, a
   if (!child) {
     const prepared = await prepareChapterPostAdoptionV1({ project: owner.project, scope: owner.scope, aiConfig, task })
     child = prepared.snapshot
-    if (!child) throw new McpActionError('conflict', prepared.reason ?? 'The native after-chapter policy stopped preparation.')
+    if (!child) throw new McpActionError('conflict', prepared.reason ?? new ProjectCopyText('/source_7da1b54838d168b41f8eadc3', 'The native after-chapter policy stopped preparation.'))
   }
   await onRunPrepared(child.run.id)
   await guard()

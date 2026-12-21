@@ -177,7 +177,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
         if (current?.id != null) {
           // Author config has its own revision. Never invalidate a candidate's content snapshot.
           const update = db.inspirationWorkspaces.update.bind(workspaces)
-          if (await update(current.id, { promptConfig: raw }) !== 1) throw new Error('原灵感模板配置已不存在。')
+          if (await update(current.id, { promptConfig: raw }) !== 1) throw new SfProjectCopyError('/source_8399bed77bacdf9181204205', '原灵感模板配置已不存在。')
         } else {
           const now = Date.now()
           await workspaces.add(stampNewRecord(scope, 'inspirationWorkspaces', {
@@ -186,7 +186,7 @@ export const useInspirationWorkspaceStore = create<InspirationWorkspaceState>((s
           }, { owner: 'work' }))
         }
         const workspace = await readInspirationWorkspaceV1(scope, transaction)
-        if (!workspace || workspace.promptConfig !== raw) throw new Error('原灵感模板配置未通过精确回读。')
+        if (!workspace || workspace.promptConfig !== raw) throw new SfProjectCopyError('/source_9a06478c370379600f7b4a48', '原灵感模板配置未通过精确回读。')
         await authority?.recordWrite(config, workspace, transaction)
         return { workspace, sequence: ++observationSequence }
       })

@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -10,7 +10,7 @@ import { hashMcpFile } from './attachments'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 
 type Owner = WorkspaceOwnershipResolution
-const changed = (message = 'The short novel changed. Inspect its current expansion plan again.') => new McpActionError('conflict', message)
+const changed = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_e550acfeb3f09b3f2669bfbb', 'The short novel changed. Inspect its current expansion plan again.')) => new McpActionError('conflict', message)
 const pathFor = (owner: Owner) => `/workspace/${owner.scope.projectId}?module=info`
 
 export type McpShortNovelExpansionReview = Awaited<ReturnType<typeof inspectMcpShortNovelExpansion>>
@@ -48,7 +48,7 @@ export async function expandMcpShortNovel(owner: Owner, auth: McpAuthorization, 
             sourceReleaseId: production?.currentReleaseId ?? null, backupSha256 }
           if (proof.productionId !== plan.productionId || proof.productionRevision !== plan.productionRevision || proof.sourceReleaseId !== plan.releaseId ||
             (production && production.expandedFromShort?.convertedAt !== work.updatedAt)) {
-            throw changed('The converted work does not match the reviewed short-novel production lineage.')
+            throw changed(new ProjectCopyText('/source_fa0a5ad496c2cd0f88ab5acb', 'The converted work does not match the reviewed short-novel production lineage.'))
           }
           const snapshotId = await transaction.table<Snapshot, number>(db.snapshots.name).add({
             projectId: owner.scope.projectId, label: '短篇转换前备份', type: 'manual', data, size: backup.size, createdAt: work.updatedAt,

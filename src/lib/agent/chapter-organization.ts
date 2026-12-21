@@ -667,12 +667,12 @@ export async function updateChapterOrganizationRun(input: {
       || !event || event.conversationId !== conversation?.id) {
       throw new SfProjectCopyError("/source_454aba2054b886e557e5071d", '整理本章运行记录不存在或不属于当前作品。')
     }
-    if (event.payload !== input.run.event.payload) throw new Error('整理本章的候选或作者决定已变化。')
+    if (event.payload !== input.run.event.payload) throw new SfProjectCopyError('/source_93fd830a006eec07c55ec067', '整理本章的候选或作者决定已变化。')
     const updated = await events.update(input.run.event.id!, {
       content: summarizeChapterOrganizationCandidate(input.candidate),
       payload: JSON.stringify(input.candidate),
     })
-    if (updated !== 1) throw new Error('整理本章候选未能保存。')
+    if (updated !== 1) throw new SfProjectCopyError('/source_25b44cb527e8d6c45fa61537', '整理本章候选未能保存。')
     if (input.confirmation != null) {
       const rows = await events
         .where('conversationId')
@@ -689,7 +689,7 @@ export async function updateChapterOrganizationRun(input: {
       }, { owner: 'work' }) as AgentEvent
       await events.add(confirmationEvent)
     }
-    if (await conversations.update(input.run.conversation.id!, { updatedAt: now }) !== 1) throw new Error('整理本章归档未能保存。')
+    if (await conversations.update(input.run.conversation.id!, { updatedAt: now }) !== 1) throw new SfProjectCopyError('/source_38abe7515ee710314b3bd753', '整理本章归档未能保存。')
     return {
       conversation: { ...input.run.conversation, updatedAt: now },
       event: {
@@ -788,7 +788,7 @@ export async function adoptChapterOrganizationSelection(input: ChapterOrganizati
   const execute = () => applyChapterOrganizationSelection(input)
   if (!locks?.request || event.id == null) return execute()
   return await locks.request(`storyforge:chapter-organization:${db.name}:${candidate.projectId}:${event.id}`, { ifAvailable: true }, lock => {
-    if (!lock) throw new Error('这个整理候选正在另一个窗口采纳。')
+    if (!lock) throw new SfProjectCopyError('/source_d741e53baa56ba64d0abc384', '这个整理候选正在另一个窗口采纳。')
     return execute()
   })
 }
@@ -797,11 +797,11 @@ async function applyChapterOrganizationSelection(input: ChapterOrganizationAdopt
   const { authority } = input
   const { nodeDecision, authorDecision } = input.run.candidate
   const direct = authority?.transactionalDecision
-  if (nodeDecision && (!authority?.checkpointNodeDecision || nodeDecision.inFlight)) throw new Error('原节点整理必须从已核验的领域断点继续。')
+  if (nodeDecision && (!authority?.checkpointNodeDecision || nodeDecision.inFlight)) throw new SfProjectCopyError('/source_95d0b191cc129761c57d9702', '原节点整理必须从已核验的领域断点继续。')
   if (authorDecision && (!direct || authorDecision.operationId !== authority?.operationId
-    || JSON.stringify(authorDecision.selection) !== JSON.stringify(input.selection))) throw new Error('请从原作者采纳决定续接这批整理候选。')
+    || JSON.stringify(authorDecision.selection) !== JSON.stringify(input.selection))) throw new SfProjectCopyError('/source_95b655ed8a48d2db643809c2', '请从原作者采纳决定续接这批整理候选。')
   const observed = input.run.event.id == null ? undefined : await db.agentEvents.get(input.run.event.id)
-  if (!observed || observed.payload !== input.run.event.payload) throw new Error('整理本章的候选或作者决定已变化。')
+  if (!observed || observed.payload !== input.run.event.payload) throw new SfProjectCopyError('/source_93fd830a006eec07c55ec067', '整理本章的候选或作者决定已变化。')
   if (!await isChapterOrganizationCurrent(input.run.candidate, authority?.scope)) {
     throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')
   }
@@ -847,7 +847,7 @@ async function applyChapterOrganizationSelection(input: ChapterOrganizationAdopt
       await direct!.assertMayCommit(transaction, domain)
       if (!saved || saved.payload !== currentRun.event.payload || saved.conversationId !== currentRun.conversation.id
         || !await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, 'chapters', chapter, { owner: 'work' })
-        || hashTextInTransactionV1(normalizeChapterText(chapter?.content ?? '')) !== candidate.sourceTextHash) throw new Error('整理本章候选或来源正文已变化。')
+        || hashTextInTransactionV1(normalizeChapterText(chapter?.content ?? '')) !== candidate.sourceTextHash) throw new SfProjectCopyError('/source_5d4ec850357a6d7820059495', '整理本章候选或来源正文已变化。')
       const result = await Dexie.Promise.resolve().then(() => action(transaction))
       await direct!.assertMayCommit(transaction)
       return result

@@ -46,7 +46,7 @@ async function adoptionPlan(owner: Owner, input: Apply, transaction?: Transactio
     : selection.kind === 'single' && single ? { ...selection, result: single } : undefined
   if (!adoption) throw mcpUnavailable()
   try { validateInspirationAdoptionV1(adoption) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The selected reverse-generation material is invalid.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_1baaf494525f9f039c23db0e', 'The selected reverse-generation material is invalid.')) }
   return { adoption, version, targets, approvalHash: hash({ scope: owner.scope, version, selection, targets }) }
 }
 

@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
@@ -42,7 +42,7 @@ type RunRead = McpToolArguments['storyforge_work_inspiration_run_read']
 type RunChange = McpToolArguments['storyforge_work_inspiration_run_change']
 
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_81c9479f708f589a467ec773', 'The original Work inspiration material, prompt or candidate changed. Read its latest revision.'))
-const badInput = (message: string) => new McpActionError('invalid_input', message)
+const badInput = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const masterSkill = (mode: InspirationResultMode) => isInspirationPreparationMode(mode) ? 'inspiration.prepare' as const : 'inspiration.reverse' as const
 const fullMode = (owner: Owner) => owner.project.enableMultiWorld ? 'multiworld' as const : 'single' as const
 export const inspirationMcpModelCategory = AGENT_ROLE_CATEGORIES.inspiration
@@ -130,7 +130,7 @@ export async function previewMcpInspirationFragment(owner: Owner, input: Fragmen
     if (source.versions.some(version => version.fragmentIds.includes(found.id))) throw new McpActionError('conflict', new ProjectCopyText('/source_b3b0a3cbb100096766e1cf27', 'A confirmed version still references this author fragment.'))
     review.originals = [{ label: found.label || found.sourceKind, text: found.text }]
   } else {
-    if (!change.text.trim()) throw badInput('Enter a nonempty author fragment.')
+    if (!change.text.trim()) throw badInput(new ProjectCopyText('/source_8f52078545482bbb71ba33ba', 'Enter a nonempty author fragment.'))
     review.originals = [{ label: change.label || change.sourceKind || 'author', text: change.text }]
   }
   return { review, source }
@@ -191,14 +191,14 @@ async function preparePrompt(owner: Owner, input: Start, row: InspirationWorkspa
 export async function previewMcpInspirationStart(owner: Owner, input: Start) {
   const { row, versions, fragments, expectedRevision } = await readWorkspace(owner)
   if (input.expectedRevision !== expectedRevision) throw changed()
-  if (!isInspirationPreparationMode(input.mode) && input.mode !== fullMode(owner)) throw badInput('Use the reverse-generation mode of the active Work.')
+  if (!isInspirationPreparationMode(input.mode) && input.mode !== fullMode(owner)) throw badInput(new ProjectCopyText('/source_38653fa40ba4f7dae31c10ae', 'Use the reverse-generation mode of the active Work.'))
   const selectedIds = new Set(input.fragmentIds)
   const selected = fragments.filter(fragment => selectedIds.has(fragment.id))
   if (selected.length !== input.fragmentIds.length) throw mcpUnavailable()
   const instruction = buildInspirationUserRequestV1(input.mode, input.authorHint ?? '', input.directionIndex)
   const directionIndex = inspirationDirectionIndexFromRequest(instruction)
   if (directionIndex != null) {
-    if (input.mode !== 'deepen' && input.mode !== 'position-defined') throw badInput('Choose a comparison direction for deepening or defined positioning.')
+    if (input.mode !== 'deepen' && input.mode !== 'position-defined') throw badInput(new ProjectCopyText('/source_0aeac5961a285b2e0022d42a', 'Choose a comparison direction for deepening or defined positioning.'))
     const comparisonMode = input.mode === 'deepen' ? 'compare' : 'position-open'
     const comparison = latestInspirationVersion(versions, comparisonMode)
     if (!comparison || !parseInspirationPreparationDraft(comparison.resultJson, comparisonMode).proposals[directionIndex - 1]) throw changed()
@@ -268,7 +268,7 @@ export async function previewMcpInspirationCandidate(owner: Owner, input: RunCha
       if (change.kind === 'revise' && draft === candidate.draft) throw new ProjectCopyError('/source_b68fb91412da31a01b28aa22', 'The revised draft matches the original candidate.')
       const parsed = parseInspirationCandidateDraft(draft, summary.mode)
       if (!hasInspirationCandidateMaterialV1(parsed, summary.mode)) throw new ProjectCopyError('/source_75ca46cacbc00451a9a0a575', 'The inspiration draft has no usable material.')
-    } catch (error) { throw badInput(error instanceof Error ? error.message : 'Verify the selected inspiration draft.') }
+    } catch (error) { throw badInput(error instanceof Error ? error.message : new ProjectCopyText('/source_64752289eab624ca11fd9078', 'Verify the selected inspiration draft.')) }
   }
   const review: McpInspirationApproval = { title: owner.work.title, action: change.kind, runId: input.runId, mode: summary.mode,
     originalText: candidate.draft, proposedText: change.kind === 'revise' ? change.draft : undefined }

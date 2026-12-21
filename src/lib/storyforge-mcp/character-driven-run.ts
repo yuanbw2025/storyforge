@@ -109,7 +109,7 @@ export async function previewMcpCharacterDrivenDecision(owner: Owner, input: Cha
       if (change.kind === 'revise' && candidate.draft === change.draft) throw new ProjectCopyError('/source_eebaa994544c1a230addaa96', 'The revised candidate matches the original.')
       validateCharacterDrivenDraftV1(change.kind === 'revise' ? change.draft : candidate.draft, base)
     } catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the original candidate draft.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_422b92ef8aaad3df6130fccb', 'Review the original candidate draft.'))
     }
   }
   const review: McpCharacterDrivenReview = { action: `${change.kind}-candidate`, title: candidate.payload.label,

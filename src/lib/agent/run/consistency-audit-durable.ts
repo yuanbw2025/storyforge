@@ -356,7 +356,7 @@ export async function readDurableConsistencyAuditV1(input: { scope: WorkspaceSco
   const match = /^章节 #(\d+) (fast|deep) 一致性审计（正文 ([0-9a-f]{64})）$/u.exec(contract.objective)
   if (contract.workflowKind !== 'read-only-audit' || contract.scope.chapterIds?.length !== 1 || contract.scope.chapterIds[0] !== input.chapterId
     || Number(match?.[1]) !== input.chapterId || !contract.verificationPlan.some(step => step.verifier === CONSISTENCY_AUDIT_VERIFIER_SET_V1)) {
-    throw new Error('运行不属于当前章节的原生一致性审计。')
+    throw new SfProjectCopyError('/source_0398c9cfbc72632b14c259fe', '运行不属于当前章节的原生一致性审计。')
   }
   const mode = match![2] as ExplicitConsistencyModeV1
   const sourceTextHash = match![3]
@@ -364,7 +364,7 @@ export async function readDurableConsistencyAuditV1(input: { scope: WorkspaceSco
   const step = snapshot.projection.steps[CONSISTENCY_AUDIT_DURABLE_STEP_ID_V1]
   if (candidate && (candidate.chapterId !== input.chapterId || candidate.mode !== mode || candidate.sourceTextHash !== sourceTextHash
     || candidate.durable?.candidateHash !== await hashConsistencyAgentCandidateV1(candidate)
-    || (step?.candidateHash != null && step.candidateHash !== candidate.durable?.candidateHash))) throw new Error('审计报告和运行检查点不一致。')
+    || (step?.candidateHash != null && step.candidateHash !== candidate.durable?.candidateHash))) throw new SfProjectCopyError('/source_40bf3e17da67785f54f70081', '审计报告和运行检查点不一致。')
   return { snapshot, mode, sourceTextHash, candidate, step }
 }
 
@@ -379,10 +379,10 @@ export async function resumeDurableConsistencyAuditV1(input: { scope: WorkspaceS
   const { snapshot, candidate } = current
   if (!candidate || snapshot.projection.lastSequence !== input.expectedLastSequence || candidate.durable?.candidateHash !== input.candidateHash
     || !/^[a-f0-9]{64}$/u.test(candidate.context.citationIndexHash ?? '') || !ACTIVE_STATES.has(snapshot.projection.state)) {
-    throw new Error('该运行没有当前可恢复的原生一致性报告。')
+    throw new SfProjectCopyError('/source_243f6cb4d814c63201fe5ee5', '该运行没有当前可恢复的原生一致性报告。')
   }
   const key = auditFlightKey(input.scope, input.chapterId, current.mode, current.sourceTextHash)
-  if (AUDIT_IN_FLIGHT.has(key)) throw new Error('一致性审计仍在本机执行。')
+  if (AUDIT_IN_FLIGHT.has(key)) throw new SfProjectCopyError('/source_e001393c6982416106510f2c', '一致性审计仍在本机执行。')
   const pending = finalizeCandidate({ scope: input.scope, candidate, snapshot, assertMayPersist: input.assertMayPersist })
   AUDIT_IN_FLIGHT.set(key, pending)
   return pending.finally(() => { if (AUDIT_IN_FLIGHT.get(key) === pending) AUDIT_IN_FLIGHT.delete(key) })

@@ -30,7 +30,7 @@ export async function commitChatPlanWriteV2(input: Awaited<ReturnType<typeof pre
       mode: 'replace', data: {settingsJson: canonicalStringify(input.settings)}}, {transaction: original, bindChatPlanTransaction: true}))
     if (result.written.length !== 1 || result.skipped.length || result.unknown.length || result.typeErrors.length) throw new SfProjectCopyError("/source_fed6250c0faff19da1a843ef", '方案采纳未完整完成')
     const drafts = original.table<ChatAuthoringDraftV1, number>(db.chatAuthoringDrafts.name)
-    if (await drafts.update(draft.id!, {revision: draft.revision + 1}) !== 1) throw new Error('方案修订未完整保存')
+    if (await drafts.update(draft.id!, {revision: draft.revision + 1}) !== 1) throw new SfProjectCopyError('/source_e1931ed24fc5fd35dafd8d9e', '方案修订未完整保存')
     return readChatDraftV1(input.scope, original)
   }
   return transaction ? commit(transaction) : db.transaction('rw', scopeTransactionTables(db.chatAuthoringDrafts), commit)

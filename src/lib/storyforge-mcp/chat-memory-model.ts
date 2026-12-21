@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -27,7 +27,7 @@ type Native = Awaited<ReturnType<typeof readChat>>
 const curator = 'character.interaction-memory-curator'
 const curatorCategory = `runtime.${curator}`
 const reviewerCategory = `runtime.${CHAT_MEMORY_REVIEW_SKILL}`
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function bindsMemorySkill(contract: AgentRunSnapshotV1['contract']) {
   return contract.executionBindings?.some(binding => binding.skillId === curator) &&
@@ -112,12 +112,12 @@ async function checkMemoryGeneration(owner: Owner, input: Generate) {
   if (view.status !== 'active' || !participant || !interaction.activeScene) throw mcpUnavailable()
   const shared = interaction.messages.some(message => message.supersededBySequence == null &&
     interactionMessageVisibleTo(message, interaction.playerKey) && interactionMessageVisibleTo(message, participant.key))
-  if (!shared) throw conflict('This role has no shared original message available for a memory proposal.')
+  if (!shared) throw conflict(new ProjectCopyText('/source_466f7679aa272f4e2099f21a', 'This role has no shared original message available for a memory proposal.'))
   const runs = await db.agentRuns.where('productRuntimeSessionId').equals(input.sessionId).toArray()
   if (runs.some(row => {
     const contract = JSON.parse(row.contractJson) as AgentRunSnapshotV1['contract']
     return contract.scope.runtime?.baseSequence === input.baseSequence && bindsMemorySkill(contract)
-  })) throw conflict('This save head already has an original memory run. Check its state before requesting another call.')
+  })) throw conflict(new ProjectCopyText('/source_0b26c656ebb2fb1fb7515889', 'This save head already has an original memory run. Check its state before requesting another call.'))
   return { native, participant }
 }
 
@@ -145,7 +145,7 @@ function assertMemoryDispatch(auth: McpAuthorization, models: ReadonlyArray<McpC
     const { snapshot, native } = await readRun(owner, sessionId, id)
     const boundary = snapshot.contract.scope.runtime!
     if (snapshot.projection.state !== 'running' || native.view.baseSequence !== boundary.baseSequence || native.view.baseStateHash !== boundary.stateHash) {
-      throw conflict('The original memory run or chat save head changed.')
+      throw conflict(new ProjectCopyText('/source_0c9709a53a1d1870bfed4cb4', 'The original memory run or chat save head changed.'))
     }
   }
 }
@@ -154,7 +154,7 @@ export async function generateMcpChatMemory(owner: Owner, auth: McpAuthorization
   model: McpCapturedModel | undefined, reviewer: McpCapturedModel | undefined, bind: (id: number) => Promise<void>) {
   const { native, participant } = await checkMemoryGeneration(owner, input)
   const models = [model, reviewer]
-  const aiConfig = await readMcpConfirmedModelConfig(models, 'Configure the memory draft and review connections in StoryForge.')
+  const aiConfig = await readMcpConfirmedModelConfig(models, new ProjectCopyText('/source_9e9380b1eb22839ae25d961a', 'Configure the memory draft and review connections in StoryForge.'))
   await assertWorkspaceCommitAuthority(auth)
   let runId: number | undefined
   const generated = await generateInteractionRuntimeCandidateV1({ scope: owner.scope, productRuntimeSessionId: input.sessionId,
@@ -171,7 +171,7 @@ export async function prepareMcpChatMemoryCandidate(owner: Owner, input: Candida
   const { native } = await readRun(owner, input.sessionId, input.runId)
   const { snapshot, candidate } = await readCandidate(owner, input.sessionId, input.runId)
   if (snapshot.projection.lastSequence !== input.expectedLastSequence || candidate.candidateHash !== input.candidateHash ||
-    !['running', 'verifying'].includes(snapshot.projection.state)) throw conflict('Read the current revision of the original memory proposal.')
+    !['running', 'verifying'].includes(snapshot.projection.state)) throw conflict(new ProjectCopyText('/source_e3e09783a54af6768c758fb8', 'Read the current revision of the original memory proposal.'))
   const isCurrent = candidate.baseSequence === native.view.baseSequence && candidate.stateHash === native.view.baseStateHash
   const proposal = isCurrent ? undefined : await readNativeProposal(owner, candidate, native.view.baseSequence)
   const projection = isCurrent ? displayDraft(native, candidate) : proposal?.view
@@ -202,10 +202,10 @@ export async function prepareMcpChatMemoryReviewResume(owner: Owner, input: Revi
   const { snapshot, candidate } = await readCandidate(owner, input.sessionId, input.runId)
   if (snapshot.projection.lastSequence !== input.expectedLastSequence || snapshot.projection.state !== 'running' || candidate.contentReview ||
     candidate.baseSequence !== native.view.baseSequence || candidate.stateHash !== native.view.baseStateHash) {
-    throw conflict('There is no pending memory review at this save and run revision.')
+    throw conflict(new ProjectCopyText('/source_70bd421f24823aab9cbca33d', 'There is no pending memory review at this save and run revision.'))
   }
   const progress = reviewProgress(snapshot)
-  if (progress === 'unknown') throw conflict('The outcome of the original memory review is unknown. It will not be sent again.')
+  if (progress === 'unknown') throw conflict(new ProjectCopyText('/source_a1230a4e29095c6d8cc2a18b', 'The outcome of the original memory review is unknown. It will not be sent again.'))
   const view = native.view
   const review: ChatPlayerReview = { action: 'memory-resume-review', scene: view.scene?.title, baseSequence: view.baseSequence, memoryRunId: input.runId,
     ...(progress === 'not_sent' && { maxOutputTokens: requireFixedBudgetValueV1(getAgentSkillV1(CHAT_MEMORY_REVIEW_SKILL).maxOutputTokens) }) }
@@ -214,7 +214,7 @@ export async function prepareMcpChatMemoryReviewResume(owner: Owner, input: Revi
 
 export async function resumeMcpChatMemoryReview(owner: Owner, auth: McpAuthorization, input: Revision, model?: McpCapturedModel) {
   const { dispatch } = await prepareMcpChatMemoryReviewResume(owner, input)
-  const aiConfig = dispatch ? await readMcpConfirmedModelConfig([model], 'Configure the original memory review connection in StoryForge.') : undefined
+  const aiConfig = dispatch ? await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_672784bf67109e973423efa8', 'Configure the original memory review connection in StoryForge.')) : undefined
   await assertWorkspaceCommitAuthority(auth)
   await resumeChatMemoryReviewV1({ scope: owner.scope, aiConfig, signal: auth.signal, runId: input.runId,
     assertModelDispatchAuthority: assertMemoryDispatch(auth, [model], input.sessionId, () => input.runId) })
@@ -224,10 +224,10 @@ export async function resumeMcpChatMemoryReview(owner: Owner, auth: McpAuthoriza
 export async function prepareMcpChatMemoryRunCancel(owner: Owner, input: Revision) {
   const { native: { view, session }, snapshot } = await readRun(owner, input.sessionId, input.runId)
   if (snapshot.projection.lastSequence !== input.expectedLastSequence || !['running', 'paused'].includes(snapshot.projection.state) ||
-    snapshot.events.some(event => event.type === 'runtime.candidate.adopted')) throw conflict('The memory run cannot be ended at this revision.')
+    snapshot.events.some(event => event.type === 'runtime.candidate.adopted')) throw conflict(new ProjectCopyText('/source_dca388bf3fb16d82d846e8d1', 'The memory run cannot be ended at this revision.'))
   const commandId = `harness:${input.runId}:memory-curator-candidate`
   if (await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()) {
-    throw conflict('The original native memory proposal is already recorded.')
+    throw conflict(new ProjectCopyText('/source_2a79ac0cc0a9111276c83516', 'The original native memory proposal is already recorded.'))
   }
   const review: ChatPlayerReview = { action: 'memory-run-cancel', scene: view.scene?.title, baseSequence: view.baseSequence, memoryRunId: input.runId }
   return { view, review, session }
@@ -242,7 +242,7 @@ export async function cancelMcpChatMemoryRun(owner: Owner, auth: McpAuthorizatio
       if (!current) throw mcpUnavailable()
       assertSameChatSave(current, session)
       if (current.runtimeHeadSequence !== session.runtimeHeadSequence || current.runtimeHeadStateHash !== session.runtimeHeadStateHash) {
-        throw conflict('The chat save changed while cancelling this memory run.')
+        throw conflict(new ProjectCopyText('/source_c70cdd3c3708d34957a90b3f', 'The chat save changed while cancelling this memory run.'))
       }
     } })
   return getMcpChatMemoryRun(await readAuthorizedWorkspace(auth), input.sessionId, input.runId)

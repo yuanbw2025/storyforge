@@ -213,7 +213,7 @@ export async function selectTtrpgWorld(
       saved = next;
     },
   });
-  if (!saved) throw new Error("跑团方案未保存所选世界");
+  if (!saved) throw new SfProjectCopyError('/source_1be30ccce5f4d2f52ebc29c4', "跑团方案未保存所选世界");
   return saved;
 }
 
@@ -365,7 +365,7 @@ function linkPreparedBrief(scope: WorkspaceScope, revision: number, authority: T
     async finalize(productionId, transaction) {
       await authority.draft.assertCurrent(transaction)
       const latest = await readTtrpgDraft(scope, transaction)
-      if (latest.revision !== revision) throw new Error('跑团定向方案已变化，请重新核对')
+      if (latest.revision !== revision) throw new SfProjectCopyError('/source_a99f67ad0825223b611c8f29', '跑团定向方案已变化，请重新核对')
       const next = { ...latest, productionId, preparedRevision: revision + 1, revision: revision + 1, updatedAt: Date.now() }
       await transaction.table(db.ttrpgAuthoringDrafts.name).put(next)
       await authority.draft.record(next, transaction)

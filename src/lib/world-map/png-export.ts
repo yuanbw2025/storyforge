@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { generateMap, renderMap, type LayerVisibility, type MapGenConfig, type MapStylePreset, type VoronoiMapData } from './engine'
 import { parseAtlasReference, type AtlasGeometry } from './atlas/geometry'
 import { DEFAULT_ATLAS_LAYERS, type AtlasLayers } from './atlas/layers'
@@ -11,7 +12,7 @@ export const DEFAULT_VORONOI_MAP_LAYERS: LayerVisibility = {
 
 function pngFromCanvas(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('无法生成地图 PNG。')), 'image/png')
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new ProjectCopyError('/source_5254841ddcdfcfd2f251e8bf', '无法生成地图 PNG。')), 'image/png')
   })
 }
 
@@ -42,7 +43,7 @@ export async function createAtlasPng(input: {
   canvas.width = terrain.width
   canvas.height = terrain.height
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw Error('无法初始化地图 PNG。')
+  if (!ctx) throw new ProjectCopyError('/source_2c5d26698f1cae5c8a976ba7', '无法初始化地图 PNG。')
   ctx.drawImage(terrain, 0, 0)
   ctx.scale(canvas.width / geometry.width, canvas.height / geometry.height)
   drawLabels(ctx, geometry, 1, Boolean(sheet), {

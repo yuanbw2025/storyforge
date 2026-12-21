@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment, ProjectCopyDiagnosticError } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgPrototypeBuildWriteEnabledV1 } from '../avg/prototype-write-guard'
 import { avgRuntimeStage } from '../avg/executable-module'
@@ -1289,7 +1289,7 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
     if (input.expectedPriorReceiptHash !== undefined) {
       const prior = await readLatestProductBrowserPerformanceGateV1({ scope, productBuildId: build.id! })
       if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash
-        || prior && createdAt < prior.gateReceipt.createdAt) fail('浏览器性能回执在审核后已变化')
+        || prior && createdAt < prior.gateReceipt.createdAt) fail(new SfProjectCopyText('/source_7fe0e374b52d9c2712a0dddf', '浏览器性能回执在审核后已变化'))
     }
     await authority?.assertMayCommit()
     let stored = await db.productQualityGateReceipts
@@ -1297,7 +1297,7 @@ export async function recordProductBrowserPerformanceMeasurementV1(input: {
         current.id!, gateReceipt.gateId, gateReceipt.receiptHash,
       ]).first()
     if (stored) {
-      if (authority && stored.authorOperationId !== authority.operationId) fail('浏览器性能回执已由另一操作保存')
+      if (authority && stored.authorOperationId !== authority.operationId) fail(new SfProjectCopyText('/source_9eea7d231841a7c0c8c18629', '浏览器性能回执已由另一操作保存'))
     } else {
       const id = await db.productQualityGateReceipts.add(pendingRow) as number
       stored = { ...pendingRow, id }
@@ -1323,7 +1323,7 @@ export async function readLatestProductBrowserPerformanceGateV1(input: {
   const rows = await db.productQualityGateReceipts
     .where('[buildId+gateId]').equals([build.id!, PRODUCT_BROWSER_PERFORMANCE_GATE_ID_V1])
     .filter(row => input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId).toArray()
-  if (input.authorOperationId !== undefined && rows.length > 1) fail('浏览器性能操作对应多个回执')
+  if (input.authorOperationId !== undefined && rows.length > 1) fail(new SfProjectCopyText('/source_57684cd8e9af628df294b625', '浏览器性能操作对应多个回执'))
   rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = rows[0]
   if (!latest) return null
@@ -1351,7 +1351,7 @@ export interface ProductQualityGateCommitAuthorityV1 {
   assertMayCommit: () => Promise<void>
 }
 
-export class ProductMediaRuntimeReceiptChangedV1 extends Error {}
+export class ProductMediaRuntimeReceiptChangedV1 extends ProjectCopyDiagnosticError {}
 
 export async function recordProductMediaRuntimeMeasurementV1(input: {
   scope: WorkspaceScope
@@ -1453,7 +1453,7 @@ export async function recordProductMediaRuntimeMeasurementV1(input: {
     if (input.expectedPriorReceiptHash !== undefined) {
       const prior = await readLatestProductMediaRuntimeGateV1({ scope, productBuildId: build.id! })
       if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash
-        || prior && createdAt < prior.gateReceipt.createdAt) throw new ProductMediaRuntimeReceiptChangedV1('媒资运行回执在审核后已变化')
+        || prior && createdAt < prior.gateReceipt.createdAt) throw new ProductMediaRuntimeReceiptChangedV1(new SfProjectCopyText('/source_718f802a6632900952afe71e', '媒资运行回执在审核后已变化'))
     }
     input.signal?.throwIfAborted()
     await authority?.assertMayCommit()
@@ -1462,7 +1462,7 @@ export async function recordProductMediaRuntimeMeasurementV1(input: {
         current.id!, gateReceipt.gateId, gateReceipt.receiptHash,
       ]).first()
     if (stored) {
-      if (authority && stored.authorOperationId !== authority.operationId) throw new ProductMediaRuntimeReceiptChangedV1('媒资运行回执已由另一操作保存')
+      if (authority && stored.authorOperationId !== authority.operationId) throw new ProductMediaRuntimeReceiptChangedV1(new SfProjectCopyText('/source_2d53218c252bb24cbcf8dca9', '媒资运行回执已由另一操作保存'))
     } else {
       const id = await db.productQualityGateReceipts.add(pendingRow) as number
       stored = { ...pendingRow, id }
@@ -1492,7 +1492,7 @@ export async function readLatestProductMediaRuntimeGateV1(input: {
   const currentRows = rows.filter(row => row.gateVersion === '2' &&
     (input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId) &&
     (input.receiptHash === undefined || row.receiptHash === input.receiptHash))
-  if (input.authorOperationId !== undefined && currentRows.length > 1) fail('媒资验收操作对应多个回执')
+  if (input.authorOperationId !== undefined && currentRows.length > 1) fail(new SfProjectCopyText('/source_a6b0735828103794cdfa0037', '媒资验收操作对应多个回执'))
   currentRows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = currentRows[0]
   if (!latest) return null
@@ -1920,7 +1920,7 @@ async function latestTextAdventureVisualReviewRow(buildId: number, authorOperati
   const rows = (await db.productQualityGateReceipts
     .where('[buildId+gateId]').equals([buildId, TEXT_ADVENTURE_HUMAN_VISUAL_REVIEW_GATE_ID_V1]).toArray())
     .filter(row => row.gateVersion === '1' && (authorOperationId === undefined || row.authorOperationId === authorOperationId))
-  if (authorOperationId !== undefined && rows.length > 1) fail('逐图审查操作对应多个回执')
+  if (authorOperationId !== undefined && rows.length > 1) fail(new SfProjectCopyText('/source_472d4daf541d948920e708ce', '逐图审查操作对应多个回执'))
   return rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))[0]
 }
 
@@ -2045,7 +2045,7 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
     }
     await authority?.assertMayCommit()
     const latest = await latestTextAdventureVisualReviewRow(build.id!)
-    if (authority && (latest?.receiptHash ?? null) !== authority.priorReceiptHash) fail('前一份人工审图回执已变化')
+    if (authority && (latest?.receiptHash ?? null) !== authority.priorReceiptHash) fail(new SfProjectCopyText('/source_bf28be7bed4416da19a6d54d', '前一份人工审图回执已变化'))
     if (latest) {
       if (!await assertRecordInScope(scope, 'productQualityGateReceipts', latest, { owner: 'work' })) {
         fail(new SfProjectCopyText("/source_4c9bfe56a7c75838a4b0ef08",'人工审图回执跨 Work'))
@@ -2055,7 +2055,7 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
         assetKey: asset.assetKey, decision: asset.decision, note: asset.note,
       }))
       if (canonicalProductProductionJsonV2(latestDecisions) === canonicalProductProductionJsonV2(decisions)) {
-        if (authority && latest.authorOperationId !== authority.operationId) fail('人工审图决定已经保存')
+        if (authority && latest.authorOperationId !== authority.operationId) fail(new SfProjectCopyText('/source_ac08b0daa3b66ff0a3daf1de', '人工审图决定已经保存'))
         await authority?.assertMayCommit()
         return latest
       }
@@ -2063,7 +2063,7 @@ export async function recordTextAdventureHumanVisualReviewV1(input: {
     const existing = await db.productQualityGateReceipts
       .where('[buildId+gateId+receiptHash]').equals([build.id!, gateReceipt.gateId, gateReceipt.receiptHash]).first()
     if (existing) {
-      if (authority && existing.authorOperationId !== authority.operationId) fail('人工审图回执与另一操作重复')
+      if (authority && existing.authorOperationId !== authority.operationId) fail(new SfProjectCopyText('/source_f3c81ec4ce6bce820b8113f1', '人工审图回执与另一操作重复'))
       await authority?.assertMayCommit()
       return existing
     }
@@ -2238,7 +2238,7 @@ export async function recordProductBuildMainRoutePlaythroughV1(input: {
   if (input.expectedReviewedStreamHash !== undefined) {
     const actionEvents = session.kind === 'text-adventure' ? await createHumanPlaytestActionEvidence(events) : []
     const reviewedHash = await hashProductProductionValueV2(humanPlaytestEventStreamProjection(routeEvents, actionEvents))
-    if (reviewedHash !== input.expectedReviewedStreamHash) fail('试玩路线与作者审核版本不一致')
+    if (reviewedHash !== input.expectedReviewedStreamHash) fail(new SfProjectCopyText('/source_c2d016da02e7cb821d4f1359', '试玩路线与作者审核版本不一致'))
   }
   const pendingRow = await prepareMainRouteReceipt({ scope, build, session, routeEvents, environment, confirmedAt }, authority)
   const row = await db.transaction('rw', scopeTransactionTables(
@@ -2270,7 +2270,7 @@ export async function recordProductBuildMainRoutePlaythroughV1(input: {
     await assertAvgPrototypeBuildWriteEnabledV1(scope, build.id!, brief)
     if (input.expectedPriorReceiptHash !== undefined) {
       const prior = await readLatestProductBuildMainRouteGateV1({ scope, productBuildId: build.id! })
-      if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash) fail('主路线回执在审核后已变化')
+      if ((prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash) fail(new SfProjectCopyText('/source_2d888bc976c0c84a66e07cd0', '主路线回执在审核后已变化'))
     }
     await authority?.assertMayCommit()
     const existing = await db.productQualityGateReceipts
@@ -2278,7 +2278,7 @@ export async function recordProductBuildMainRoutePlaythroughV1(input: {
         build.id!, pendingRow.gateId, pendingRow.receiptHash,
       ]).first()
     if (existing) {
-      if (authority && existing.authorOperationId !== authority.operationId) fail('试玩路线回执已由另一操作保存')
+      if (authority && existing.authorOperationId !== authority.operationId) fail(new SfProjectCopyText('/source_67d6be497c32750dbd1d4a04', '试玩路线回执已由另一操作保存'))
       return existing
     }
     const id = await db.productQualityGateReceipts.add(pendingRow) as number
@@ -2303,7 +2303,7 @@ export async function readLatestProductBuildMainRouteGateV1(input: {
   const rows = await db.productQualityGateReceipts
     .where('[buildId+gateId]').equals([build.id!, PRODUCT_MAIN_ROUTE_PLAYTHROUGH_GATE_ID_V1])
     .filter(row => input.authorOperationId === undefined || row.authorOperationId === input.authorOperationId).toArray()
-  if (input.authorOperationId !== undefined && rows.length > 1) fail('试玩验收操作对应多个回执')
+  if (input.authorOperationId !== undefined && rows.length > 1) fail(new SfProjectCopyText('/source_c727ac85963bacd7c51b06f7', '试玩验收操作对应多个回执'))
   rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))
   const latest = rows[0]
   if (!latest) return null
@@ -2337,7 +2337,7 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
   environment: ProductPlaythroughBrowserEnvironmentV1
 }, authority?: ProductQualityGateCommitAuthorityV1): Promise<VerifiedTextAdventureHumanPlaytestGateV1> {
   if (!['author', 'independent-player'].includes(input.participantRole)) fail(new SfProjectCopyText("/source_ff8fd8430263e65cb8c9337f",'真人试玩参与者角色无效'))
-  if (input.confirmMainRoute && input.participantRole !== 'author') fail('只有作者可以确认主路线试玩')
+  if (input.confirmMainRoute && input.participantRole !== 'author') fail(new SfProjectCopyText('/source_667580be3245bd5bc9417712', '只有作者可以确认主路线试玩'))
   const participant = {
     label: boundedText(input.participantLabel, new SfProjectCopyText("/source_5c9f95323e296e564648992d",'真人试玩参与者标识'), 200),
     declaration: input.participantDeclaration,
@@ -2416,12 +2416,12 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
     humanPlaytestEventStreamProjection(routeEvents, actionEvents),
   )
   if (input.expectedReviewedStreamHash !== undefined && eventStreamHash !== input.expectedReviewedStreamHash) {
-    fail('真人试玩路线与审核版本不一致')
+    fail(new SfProjectCopyText('/source_c2efa7d4c897a21286f0e387', '真人试玩路线与审核版本不一致'))
   }
   const address = { scope, productBuildId: build.id! }
   const prior = await readLatestTextAdventureHumanPlaytestGateV1(address)
   if (input.expectedPriorReceiptHash !== undefined && (prior?.gateReceipt.receiptHash ?? null) !== input.expectedPriorReceiptHash) {
-    fail('真人试玩回执在审核后已变化')
+    fail(new SfProjectCopyText('/source_218283329596b4503b7ef43f', '真人试玩回执在审核后已变化'))
   }
   const needsMainRoute = input.confirmMainRoute && !await readLatestProductBuildMainRouteGateV1(address)
   const confirmedAt = Math.max(Date.now(), completedAt, prior?.gateReceipt.createdAt ?? 0)
@@ -2449,7 +2449,7 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
   }) === canonicalProductProductionJsonV2({
     ...candidateSession, confirmedAt: 0, sessionEvidenceHash: '',
   })) {
-    if (authority && prior?.row.authorOperationId !== authority.operationId) fail('该真人试玩评价已保存')
+    if (authority && prior?.row.authorOperationId !== authority.operationId) fail(new SfProjectCopyText('/source_d4612cb0e17964e48eb1e17e', '该真人试玩评价已保存'))
     return prior!
   }
   const sessions = [
@@ -2525,7 +2525,7 @@ export async function recordTextAdventureHumanPlaytestV1(input: {
       fail(new SfProjectCopyText("/source_eb21c31e5ea06d96e3a99e87",'真人试玩事件流在写入回执前已变化'))
     }
     const latest = await latestTextAdventureHumanPlaytestRow(build.id!)
-    if (latest?.receiptJson !== prior?.row.receiptJson) fail('真人试玩回执在写入前已变化')
+    if (latest?.receiptJson !== prior?.row.receiptJson) fail(new SfProjectCopyText('/source_0d47f0f86a8e95e9ab343a08', '真人试玩回执在写入前已变化'))
     await authority?.assertMayCommit()
     if (mainRouteRow && !await readLatestProductBuildMainRouteGateV1(address)) {
       await db.productQualityGateReceipts.add(mainRouteRow)
@@ -2546,7 +2546,7 @@ async function latestTextAdventureHumanPlaytestRow(buildId: number, authorOperat
   const rows = await db.productQualityGateReceipts
     .where('[buildId+gateId]').equals([buildId, TEXT_ADVENTURE_HUMAN_PLAYTEST_GATE_ID_V1])
     .filter(row => authorOperationId === undefined || row.authorOperationId === authorOperationId).toArray()
-  if (authorOperationId !== undefined && rows.length > 1) fail('真人试玩操作对应多个回执')
+  if (authorOperationId !== undefined && rows.length > 1) fail(new SfProjectCopyText('/source_ddd5a81e34705f6684326d7e', '真人试玩操作对应多个回执'))
   return rows.sort((left, right) => right.createdAt - left.createdAt || (right.id ?? 0) - (left.id ?? 0))[0]
 }
 

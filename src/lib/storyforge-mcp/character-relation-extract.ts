@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useCharacterStore } from '../../stores/character'
 import { useCharacterRelationStore } from '../../stores/character-relation'
@@ -25,7 +25,7 @@ type Start = McpToolArguments['storyforge_character_relation_extract_start']
 type Read = McpToolArguments['storyforge_character_relation_extract_read']
 type Change = McpToolArguments['storyforge_character_relation_extract_change']
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d91dfbdb24d86ecade8f5c11', 'The native character-relationship source or candidate revision changed.'))
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const fingerprint = (operationId: string) => hash({ operationId })
 
 async function sourceFor(owner: Owner, requested?: number) {
@@ -48,7 +48,7 @@ export function describeMcpRelationExtractionSource(owner: Owner, worldGroupId?:
 export async function previewMcpRelationExtractionStart(owner: Owner, input: Start) {
   await flushPendingEditsV1()
   const source = await sourceFor(owner, input.worldGroupId)
-  if (source.requiresGroup || (source.characterCount ?? 0) < 2) throw invalid('Select the native World group when required and provide at least two owned characters.')
+  if (source.requiresGroup || (source.characterCount ?? 0) < 2) throw invalid(new ProjectCopyText('/source_bd6fd80e8a30af1f359535e9', 'Select the native World group when required and provide at least two owned characters.'))
   if (source.expectedRevision !== input.expectedRevision || source.pendingRunId) throw changed()
   const review: CharacterReview = { label: owner.work.title, before: { worldGroup: source.group?.name, characters: source.characters,
     existingRelationships: source.relationCount }, after: { authorInstruction: input.authorInstruction } }
@@ -85,7 +85,7 @@ export async function recoverMcpRelationExtraction(owner: Owner, runId: number, 
 export async function startMcpRelationExtraction(owner: Owner, auth: McpAuthorization, input: Start,
   model: McpCapturedModel | undefined, onRunPrepared: (runId: number) => Promise<void>) {
   const { worldGroupId } = await previewMcpRelationExtractionStart(owner, input)
-  const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure the confirmed StoryForge model for relationship extraction.')
+  const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_d457d170ef10854d5fc204e8', 'Configure the confirmed StoryForge model for relationship extraction.'))
   await readAuthorizedWorkspace(auth)
   const assertBeforeDispatch = async () => {
     const current = await previewMcpRelationExtractionStart(await readAuthorizedWorkspace(auth), input)
@@ -126,7 +126,7 @@ export async function previewMcpRelationExtractionDecision(owner: Owner, input: 
   } else if (run.summary.runState !== 'awaiting_confirmation' || (decision.kind === 'adopt' && intent?.authorOperation)) throw changed()
   const indexes = decision.kind === 'adopt' ? decision.indexes : resuming ? intent!.selectedIndexes : []
   if (new Set(indexes).size !== indexes.length || indexes.some(index => !candidate.relations[index] || candidate.relations[index].isDuplicate)) {
-    throw invalid('Select distinct original relationship candidates without repeats of existing records.')
+    throw invalid(new ProjectCopyText('/source_c08771adac6ae4f7764e84fa', 'Select distinct original relationship candidates without repeats of existing records.'))
   }
   if (decision.kind !== 'reject' && !run.step?.adoptionHash) {
     const base = await readCharacterRelationshipBaselineV1(owner.scope, run.summary.worldGroupId)

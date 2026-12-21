@@ -629,7 +629,7 @@ export async function generateReferenceDerivedCandidateV1(input: {
   const prepared = await prepareInput(input.scope, request, effective)
   const copy = projectCopyTranslator(locale)
   if (input.expectedInputHash !== undefined && input.expectedInputHash !== await reviewedInputHash(prepared)) {
-    throw new Error('参考派生输入已在确认期间变化。')
+    throw new SfProjectCopyError('/source_0a313ff209f2c593e6794afc', '参考派生输入已在确认期间变化。')
   }
   input.signal?.throwIfAborted()
   await input.assertBeforeModel?.(effective)
@@ -658,7 +658,7 @@ export async function generateReferenceDerivedCandidateV1(input: {
         await Dexie.waitFor(assertCreation(transaction))
         const existing = await transaction.table<AgentRunRecord, number>(db.agentRuns.name).where('projectId').equals(input.scope.projectId)
           .filter(row => row.id !== created.run.id && row.workId === input.scope.workId && unresolvedRun(row) && runMatchesRequest(row, lane)).first()
-        if (existing) throw new Error('此参考版本的同类原生运行仍待处理。')
+        if (existing) throw new SfProjectCopyError('/source_8b460275f3390050b23fd28c', '此参考版本的同类原生运行仍待处理。')
         return created
       },
     } })
@@ -712,10 +712,10 @@ export async function generateReferenceDerivedCandidateV1(input: {
         if (input.assertBeforeModel) {
           const current = await readAgentRunV1(input.scope, snapshot.run.id)
           if (current.projection.state !== 'running' || current.projection.lastSequence !== snapshot.projection.lastSequence) {
-            throw new Error('参考派生运行已在请求发出前变化。')
+            throw new SfProjectCopyError('/source_4fd601534377fec7a6e5212c', '参考派生运行已在请求发出前变化。')
           }
           if (await hashCanonicalValue(readReferenceDerivedPromptTemplateSnapshotV1(input.mode, readReferenceDerivedPromptTemplateV1(input.mode, locale), locale))
-            !== prepared.promptTemplateHash) throw new Error('参考派生 Prompt 已在确认后变化。')
+            !== prepared.promptTemplateHash) throw new SfProjectCopyError('/source_e52a3b2ecd89fc3a6058a13a', '参考派生 Prompt 已在确认后变化。')
           await input.assertBeforeModel(effective)
         }
       } }
@@ -960,7 +960,7 @@ export async function readReferenceDerivedRunV1(scope: WorkspaceScope, runId: nu
   const original = boundRequest(snapshot.contract, request)
   if (original) await prepareProjectCopyLocale(original.instructionLocale ?? 'zh-CN')
   if (!original || snapshot.contract.objective !== objective(original) || snapshot.contract.executionBindings?.[0]?.stepId !== stepId(original.mode)) {
-    throw new Error('参考派生运行不属于该分析版本或模式。')
+    throw new SfProjectCopyError('/source_6522de56b5a44397ab99b677', '参考派生运行不属于该分析版本或模式。')
   }
   request = original
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
@@ -982,7 +982,7 @@ export async function readReferenceDerivedRunV1(scope: WorkspaceScope, runId: nu
   const { candidate, intent } = await parseState(checkpoint.resumePayload)
   assertCandidateScope(scope, snapshot, candidate)
   if (!sameValue(candidate.request, request) || (step?.candidateHash && step.candidateHash !== candidate.candidateHash)) {
-    throw new Error('参考派生候选与指定运行不对应。')
+    throw new SfProjectCopyError('/source_f5867a19ba3f878f74f8cbf2', '参考派生候选与指定运行不对应。')
   }
   return { snapshot, step, originals, resumable: false, candidate, intent: intent ?? undefined }
 }
@@ -1031,7 +1031,7 @@ async function writeFieldWithCas(input: {
 function assertReviewedDecision(input: ReferenceDerivedDecisionInputV1, snapshot: AgentRunSnapshotV1, candidate?: ReferenceDerivedCandidateV1) {
   if ((input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence)
     || (input.expectedCandidateHash !== undefined && input.expectedCandidateHash !== candidate?.candidateHash)
-    || (input.operationFingerprint !== undefined && !isHash(input.operationFingerprint))) throw new Error('原生参考派生版本已变化。')
+    || (input.operationFingerprint !== undefined && !isHash(input.operationFingerprint))) throw new SfProjectCopyError('/source_0d2baf825ddf77ef37a53654', '原生参考派生版本已变化。')
 }
 
 export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDecisionInputV1 & {
@@ -1049,7 +1049,7 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
   const assertCommit = input.assertCommitAuthority
   await assertCommit?.()
   if (input.operationFingerprint && intent?.operationFingerprint && intent.operationFingerprint !== input.operationFingerprint) {
-    throw new Error('此候选已有冻结的原采纳操作。')
+    throw new SfProjectCopyError('/source_02a911176469bf1e8139459a', '此候选已有冻结的原采纳操作。')
   }
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate, assertCommit)
   let evidence = await currentEvidence(input.scope, candidate)
@@ -1092,13 +1092,13 @@ export async function adoptReferenceDerivedCandidateV1(input: ReferenceDerivedDe
   }
   if (!intent) throw new SfProjectCopyError("/source_fd8c7d51de46cb4e28cf1e47", '参考派生 Agent 采纳缺少冻结意图。')
   const assertFieldCommit: AssertAuthority | undefined = assertCommit && (async transaction => {
-    if (!transaction) throw new Error('参考派生安全写入需要原生事务。')
+    if (!transaction) throw new SfProjectCopyError('/source_fb66ea4f10d93f478cf0adca', '参考派生安全写入需要原生事务。')
     await assertCommit(transaction)
     const { mode, runId, instructionLocale: locale = 'zh-CN' } = candidate.request
     const baseline = await readReferenceDerivedBaselineV1({ scope: input.scope, mode, runId, transaction })
     const prompt = readReferenceDerivedPromptTemplateSnapshotV1(mode, readReferenceDerivedPromptTemplateV1(mode, locale), locale)
     if (hashCanonicalValueInTransactionV1(sourceBaseline(baseline)) !== candidate.sourceBaselineHash
-      || hashCanonicalValueInTransactionV1(prompt) !== candidate.promptTemplateHash) throw new Error('参考派生的登记来源或 Prompt 已变化。')
+      || hashCanonicalValueInTransactionV1(prompt) !== candidate.promptTemplateHash) throw new SfProjectCopyError('/source_ca375bedc5bfc4da38bc44e3', '参考派生的登记来源或 Prompt 已变化。')
   })
   if (snapshot.projection.steps[stepId(candidate.request.mode)]?.confirmation !== 'adopt') {
     snapshot = await append(input.scope, snapshot, 'confirmation.recorded', {

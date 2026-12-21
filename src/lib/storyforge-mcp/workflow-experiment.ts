@@ -81,7 +81,7 @@ export async function runMcpExperiment(auth: McpAuthorization, input: Input, fil
       if (change.kind === 'run') {
         if (!model || !review.messages || !stream.stop || !plan.model || model.hash !== plan.model.hash) throw mcpUnavailable()
         const category = step.promptModuleKey
-        const config = await readMcpConfirmedModelConfig([model], 'Configure the workflow model in StoryForge first.')
+        const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_0bef20ed3068dc5cd6075e5f', 'Configure the workflow model in StoryForge first.'))
         const resolution = resolveRequestConfig(config, { projectId, category })
         await assertMcpActualModel([model], resolution.config, category)
         status.beforeModelDispatch = async () => {

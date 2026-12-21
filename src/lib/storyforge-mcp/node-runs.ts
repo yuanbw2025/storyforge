@@ -78,7 +78,7 @@ const usesCapacityService = (node: AuthoringNodeInstance) => usesQualityService(
 async function describeNodeOutlineSource(owner: Owner, worldGroupId: number | null, node: AuthoringNodeInstance) {
   const target = await readOutlineCopilotTargetV1({ scope: owner.scope, project: owner.project, worldGroupId,
     ...outlineAuthoringRequestV1(node) }).catch(error => {
-    throw new McpActionError('conflict', error instanceof Error ? error.message : 'Select the original scoped outline target.')
+    throw new McpActionError('conflict', error instanceof Error ? error.message : new ProjectCopyText('/source_ab811b8f559dc4ffd4fe25f4', 'Select the original scoped outline target.'))
   })
   const revision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: target.worldGroupId })
   return { worldGroupId: target.worldGroupId, mode: target.mode, parentVolumeId: target.parentVolumeId,
@@ -89,7 +89,7 @@ async function describeNodeOutlineSource(owner: Owner, worldGroupId: number | nu
 async function describeNodeProseSource(owner: Owner, worldGroupId: number | null, node: AuthoringNodeInstance) {
   const input = proseAuthoringRequestV1(node)
   const prepared = await readProseCopilotTargetV1({ ...input, scope: owner.scope, project: owner.project, worldGroupId }).catch(error => {
-    throw new McpActionError('conflict', error instanceof Error ? error.message : 'Select the original chapter outline.')
+    throw new McpActionError('conflict', error instanceof Error ? error.message : new ProjectCopyText('/source_d828f206d4cfe0fd3253c273', 'Select the original chapter outline.'))
   })
   const { target, operation } = prepared
   const revision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: prepared.worldGroupId })
@@ -142,7 +142,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
     const { row } = await readMcpNodeRun(owner, { ...choice, flowId: input.flowId })
     const prepared = await prepareAuthoringRerunV1({ scope: owner.scope, flow, base: row, graph, targetNodeId: input.targetNodeId,
       selection: choice.mode }).catch(error => {
-      throw new McpActionError('conflict', error instanceof Error ? error.message : 'The saved native run cannot be reused.')
+      throw new McpActionError('conflict', error instanceof Error ? error.message : new ProjectCopyText('/source_d5eb4500e670479e5d28408d', 'The saved native run cannot be reused.'))
     })
     rerun = describeRerun(choice, prepared)
     plan = prepared.ordered.length ? prepared.plan : undefined
@@ -217,7 +217,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
         const { report } = await readMcpNodeQualityTarget(target)
         if (!report?.current || report.report.artifactHash !== node.config.reportHash) throw new McpActionError('conflict', new ProjectCopyText('/source_319ff5d2913b339a745c5cd3', 'Select the current native whole-chapter report before revision.'))
         const { plan } = await freezeQualityAuthoringRevisionV1({ ...target, chapter, report, authorRequest: qualityAuthoringRequestV1(node, []) }).catch(error => {
-          throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose valid native revision issues.')
+          throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_2828e35478d75e1b387cba60', 'Choose valid native revision issues.'))
         })
         qualitySource.report = { runId: report.runId, hash: report.report.artifactHash, issueIds: plan.issueIds,
           protectedQuotes: plan.protectedQuotes, allowedText: plan.allowedSpans.map(({ text }) => text) }
@@ -339,10 +339,10 @@ function authorizeNodeDispatch(owner: Owner, auth: McpAuthorization, models: Nod
 export async function previewMcpNodeRun(owner: Owner, input: Start, modelExecution: boolean) {
   const prepared = await getMcpNodeRunPlan(owner, input)
   if (prepared.detail.planHash !== input.planHash) throw new McpActionError('conflict', new ProjectCopyText('/source_1824645ebacc10295c3e2caa', 'Read the exact native node execution plan again.'))
-  if (!prepared.plan) throw new McpActionError('invalid_input', prepared.detail.issues[0]?.message ?? 'The selected native graph cannot run.')
+  if (!prepared.plan) throw new McpActionError('invalid_input', prepared.detail.issues[0]?.message ?? new ProjectCopyText('/source_a0c9201fb1c605cfbfc0f2dd', 'The selected native graph cannot run.'))
   if (modelExecution ? !prepared.detail.authorizedModelExecution : !prepared.detail.localExecution) {
-    throw new McpActionError('conflict', modelExecution ? 'Select a branch with supported native model nodes.'
-      : 'The selected branch requires separate model authorization.')
+    throw new McpActionError('conflict', modelExecution ? new ProjectCopyText('/source_2849161861c4aa0d2afeb479', 'Select a branch with supported native model nodes.')
+      : new ProjectCopyText('/source_436fcee298f79719d9a76451', 'The selected branch requires separate model authorization.'))
   }
   const models = modelExecution ? await planNodeModelApprovals(owner, prepared.flow.worldGroupId ?? null, prepared.graph, prepared.nodes) : []
   const review: NodeFlowReview = { label: prepared.flow.name, action: input.rerun ? 'rerun' : 'run', after: { ...prepared.detail,
@@ -474,7 +474,7 @@ export async function getMcpNodeResumePlan(owner: Owner, input: ResumePlan) {
   try {
     graph = parseAuthoringGraph(flow.graphJson)
     pending = prepareAuthoringResumeV1({ graph, storedFlow: flow, worldGroupId: flow.worldGroupId ?? null, run: row })
-  } catch (error) { throw new McpActionError('conflict', error instanceof Error ? error.message : 'The saved node checkpoint is unavailable.') }
+  } catch (error) { throw new McpActionError('conflict', error instanceof Error ? error.message : new ProjectCopyText('/source_8b0b23b76d67f09f9bc3130c', 'The saved node checkpoint is unavailable.')) }
   const branch = authoringExecutionSubgraph(graph, pending.plan.targetNodeId)
   const issues = validateAuthoringGraph(branch)
   const modelNodes = pending.ordered.filter(authoringNodeRequiresModel)

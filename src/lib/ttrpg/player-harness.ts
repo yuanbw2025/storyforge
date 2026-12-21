@@ -324,7 +324,7 @@ export async function generateTtrpgPlayerActionCandidateV1(input: TtrpgCandidate
       const startedAt = Date.now()
       let output: string
       try {
-        if (input.assertModelAuthority) await input.assertModelAuthority(resolvedConfig?.config ?? fail('缺少真实模型连接'), snapshot.run.id)
+        if (input.assertModelAuthority) await input.assertModelAuthority(resolvedConfig?.config ?? fail(new SfProjectCopyText('/source_a44e86be681e634cb97b00c5', '缺少真实模型连接')), snapshot.run.id)
         output = input.runAI ? await input.runAI(attemptPrompt, input.signal) : await chat(attemptPrompt, input.aiConfig!, {
             category: 'runtime.ttrpg-player', projectId: input.scope.projectId, contextOverflowPolicy: 'reject',
           }, input.signal, chatResult, undefined, resolvedConfig!)

@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { parseProductProductionBriefV3 } from '../product-production/contracts'
 import { readProductProductionDetailsV1 } from '../product-production/service'
 import { parseProductProductionSourcePlanV1 } from '../product-production/source-contracts'
@@ -12,7 +13,7 @@ export async function readSavedChatConsultationEvidenceV1(scope: WorkspaceScope,
   const plan = await parseProductProductionSourcePlanV1(brief)
   const saved = parseProductProductionBriefV3(brief.briefJson)
   if (plan.productType !== 'character-interaction' || saved.intent.productType !== plan.productType ||
-    plan.worldReference.releaseHash !== saved.source.worldContentHash) throw new Error('会谈依据与已保存的制作方案来源不一致')
+    plan.worldReference.releaseHash !== saved.source.worldContentHash) throw new ProjectCopyError('/source_724262a5ea8828f058bd4a09', '会谈依据与已保存的制作方案来源不一致')
   const pointers = plan.consultationContextManifests
   const rows = await readChatConsultationProductionEvidenceV1(scope, saved, pointers)
   return {

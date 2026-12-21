@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { shortNovelTranslatorV1 } from '../../i18n/short-novel'
 import type { LangCode } from '../../i18n/catalog'
 import { getOrCreateAgentConversation, readAgentEvents } from '../agent/conversations'
@@ -38,10 +39,10 @@ export function shortNovelInitialWorkbenchTextV1(stage: ShortNovelWorkbenchStage
 export function parseShortNovelWorkbenchDraftV1(content: string) {
   const draft: unknown = JSON.parse(content)
   if (!draft || typeof draft !== 'object' || !('text' in draft) || typeof draft.text !== 'string') {
-    throw new Error('短篇工作台草稿无法读取。')
+    throw new ProjectCopyError('/source_db6b68e4358dd7e3845f9558', '短篇工作台草稿无法读取。')
   }
   const instruction = 'instruction' in draft ? draft.instruction : undefined
-  if (instruction != null && typeof instruction !== 'string') throw new Error('短篇工作台的附加要求无法读取。')
+  if (instruction != null && typeof instruction !== 'string') throw new ProjectCopyError('/source_919350218b13760dcd583aa9', '短篇工作台的附加要求无法读取。')
   return { text: draft.text, instruction: instruction ?? '' }
 }
 

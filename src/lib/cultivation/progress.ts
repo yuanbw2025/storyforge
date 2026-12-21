@@ -508,7 +508,7 @@ export async function adoptCultivationProgressExtractionAtomicV1(input: {
         if (await table.update(expected.id, {
           transition: expected.transition,
           updatedAt: input.transitionTimestamp,
-        }) !== 1) throw new Error('原修炼进度路径未能更新。')
+        }) !== 1) throw new SfProjectCopyError('/source_ca8f96631bb716589cf763c7', '原修炼进度路径未能更新。')
       }
     }
     if (input.assertCommitAuthority) await Dexie.Promise.resolve(input.assertCommitAuthority())
@@ -733,17 +733,17 @@ export async function deleteCultivationProgressEvent(scopeInput: WorkspaceScopeL
     const table = transaction.table<CultivationProgress, number>(db.cultivationProgress.name)
     const row = await table.get(id)
     if (!row || !await assertRecordInScope(scope, 'cultivationProgress', row, { owner: 'work' })) {
-      if (authority) throw new Error('原修炼进度已删除或不属于当前作品。')
+      if (authority) throw new SfProjectCopyError('/source_18c33fd1efa99d937f03c3be', '原修炼进度已删除或不属于当前作品。')
       return
     }
     const path = await Dexie.Promise.resolve(readCultivationProgressPathV1(scope, row))
     if (authority) await Dexie.Promise.resolve(authority.verify(row, path))
     await table.delete(id)
-    if (await table.get(id)) throw new Error('原修炼进度未删除。')
+    if (await table.get(id)) throw new SfProjectCopyError('/source_263178fd5b28f7b5897eebce', '原修炼进度未删除。')
     if (path.system) await Dexie.Promise.resolve(writeProgressTransitions(path.rows.filter(event => event.id !== id), parseCultivationStages(path.system.stages), table))
     if (authority) {
       const actual = await table.bulkGet(path.rows.flatMap(event => event.id == null || event.id === id ? [] : [event.id]))
-      if (actual.some(event => !event)) throw new Error('剩余修炼进度不完整。')
+      if (actual.some(event => !event)) throw new SfProjectCopyError('/source_0be6dc349b824385c4ea72cb', '剩余修炼进度不完整。')
       await Dexie.Promise.resolve(authority.record(actual as CultivationProgress[], transaction))
     }
   })
@@ -870,7 +870,7 @@ async function writeProgressTransitions(sorted: CultivationProgress[], stages: C
     if (row.id == null) continue
     const transition = transitionBetween(sorted[index - 1]?.stageId ?? null, row.stageId ?? null, stages)
     if (row.transition !== transition) {
-      if (await table.update(row.id, { transition, updatedAt: Date.now() }) !== 1) throw new Error('原修炼进度路径未能更新。')
+      if (await table.update(row.id, { transition, updatedAt: Date.now() }) !== 1) throw new SfProjectCopyError('/source_ca8f96631bb716589cf763c7', '原修炼进度路径未能更新。')
     }
   }
 }

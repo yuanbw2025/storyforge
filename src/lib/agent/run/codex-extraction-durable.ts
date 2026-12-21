@@ -989,10 +989,10 @@ export async function generateCodexExtractionCandidateV1(input: CodexDispatchAut
     if (request.operation === 'enrich' && (await readRecoverableCodexExtractionV1({ scope: input.scope,
       categoryId: request.categoryId, worldGroupId: request.worldGroupId, operation: request.operation })
       || await readPendingCodexExtractionCandidateV1({ scope: input.scope, categoryId: request.categoryId,
-        worldGroupId: request.worldGroupId, operation: request.operation }))) throw new Error('原词条补全仍未结束。')
+        worldGroupId: request.worldGroupId, operation: request.operation }))) throw new SfProjectCopyError('/source_5daad2079f6036f076eb554c', '原词条补全仍未结束。')
     const prepared = await prepareSources(input.scope, request, instructionLanguage)
     if (input.expectedContextHash !== undefined && input.expectedContextHash !== prepared.sourceContextHash) {
-      throw new Error('已登记的补全上下文变化，请重新确认。')
+      throw new SfProjectCopyError('/source_29c70547ad1bbbccd99487fc', '已登记的补全上下文变化，请重新确认。')
     }
     if (!input.aiConfig && !input.runAI) throw new SfProjectCopyError("/source_3f9d2cd5bd7a4f332599d092", '词条拆分缺少 AI 配置。')
     const frozenRequest = input.aiConfig ? await prepareCodexExtractionRequestV1({ config: input.aiConfig,
@@ -1021,7 +1021,7 @@ export async function generateCodexExtractionCandidateV1(input: CodexDispatchAut
   }
   const scope = input.scope
   const lock = request.operation === 'enrich' && typeof navigator !== 'undefined' ? navigator.locks : undefined
-  if (request.operation === 'enrich' && input.assertDispatchAuthority && !lock?.request) throw new Error('当前浏览器无法安全取得词条补全执行权。')
+  if (request.operation === 'enrich' && input.assertDispatchAuthority && !lock?.request) throw new SfProjectCopyError('/source_96b0c4ef49fdcd0c6a5cba6c', '当前浏览器无法安全取得词条补全执行权。')
   const admitted = lock?.request ? await lock.request(
     `storyforge:codex-enrich:${scope.projectId}:${scope.worldId}:${scope.workId}:${request.categoryId}:${request.worldGroupId}`, admit,
   ) : await admit()
@@ -1143,7 +1143,7 @@ export async function resumeCodexExtractionCandidateV1(input: CodexDispatchAutho
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV1 }> {
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
   if (!checkpoint) throw new SfProjectCopyError("/source_e76fb2415d3501b2f0d50a68", 'Codex 提取运行缺少可恢复检查点。')
-  if (input.expectedLastSequence != null && input.expectedLastSequence !== checkpoint.snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== checkpoint.snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_b48df7fecac541688528021f', '运行前缀已变化。')
   const progress = await parseProgress(checkpoint.resumePayload)
   assertCodexPlanRunBinding(checkpoint.snapshot, progress.plan)
   if (
@@ -1214,10 +1214,10 @@ export async function readPendingCodexExtractionCandidateV1(input: {
 export async function readCodexExtractionRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
   if (snapshot.run.workId !== scope.workId || snapshot.run.productRuntimeSessionId != null
-    || !isLegacyCodexRunV1(snapshot.run.contractJson)) throw new Error('该运行不是原真实作品的词条任务。')
+    || !isLegacyCodexRunV1(snapshot.run.contractJson)) throw new SfProjectCopyError('/source_a72909eaaad9832d930fdab3', '该运行不是原真实作品的词条任务。')
   const state = await latestState(scope, runId)
   const plan = state.progress?.plan ?? state.candidate?.plan
-  if (!plan) throw new Error('原词条执行计划缺失。')
+  if (!plan) throw new SfProjectCopyError('/source_3f8e381c2d8d1c470994c55a', '原词条执行计划缺失。')
   const checkpoint = state.progress ? await readLatestVerifiedAgentRunCheckpointV1(scope, runId) : null
   const safeToResume = Boolean(state.progress && checkpoint && snapshot.projection.state === 'running'
     && checkpoint.snapshot.projection.lastSequence === snapshot.projection.lastSequence
@@ -1227,21 +1227,21 @@ export async function readCodexExtractionRunV1(scope: WorkspaceScope, runId: num
     && event.payload.artifactKind === 'raw-response' && event.payload.stepId === CODEX_EXTRACTION_STEP_ID_V1
     ? [{ responseHash: event.payload.contentHash, byteLength: event.payload.byteLength }] : [])
   if ((await readAgentRunV1(scope, runId)).projection.lastSequence !== snapshot.projection.lastSequence) {
-    throw new Error('原词条运行在读取期间已推进。')
+    throw new SfProjectCopyError('/source_e920b5d29d1b69d506ae5a88', '原词条运行在读取期间已推进。')
   }
   return { ...state, snapshot, plan, responses, safeToResume }
 }
 
 export async function readCodexExtractionResponseV1(scope: WorkspaceScope, runId: number, responseHash: string) {
   const run = await readCodexExtractionRunV1(scope, runId)
-  if (!run.responses.some(response => response.responseHash === responseHash)) throw new Error('模型原答不属于此运行。')
+  if (!run.responses.some(response => response.responseHash === responseHash)) throw new SfProjectCopyError('/source_39123ac3d18863c4b74f9c4f', '模型原答不属于此运行。')
   const body = JSON.parse(await readAgentRunArtifactExactV1({ projectId: scope.projectId,
     artifactKind: 'raw-response', contentHash: responseHash })) as Record<string, unknown>
   if (body.version !== 'creation-model-response-v1' || typeof body.raw !== 'string'
     || body.contextManifestHash !== run.plan.sourceContextManifestHash || !run.snapshot.events.some(event =>
       event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'rendered-request'
       && event.payload.contentHash === body.requestArtifactHash && event.payload.stepId === CODEX_EXTRACTION_STEP_ID_V1)) {
-    throw new Error('模型原答无法绑定原词条请求。')
+    throw new SfProjectCopyError('/source_44b0c8b30117b217122eee82', '模型原答无法绑定原词条请求。')
   }
   return { raw: body.raw, snapshot: run.snapshot }
 }
@@ -1408,7 +1408,7 @@ export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAu
   onDurableBoundary?: (boundary: CodexExtractionAdoptionBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_b48df7fecac541688528021f', '运行前缀已变化。')
   await input.assertCommitAuthority?.()
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate ?? state.intent?.candidate
@@ -1539,7 +1539,7 @@ export async function adoptCodexExtractionCandidateV1(input: CodexRunOperationAu
       { id: 'codex.post-state', status: 'passed', evidenceRefs: [`post-state:${postStateHash}`] },
     ], acceptedAt: Date.now(),
   })
-  if (!adoptionHash) throw new Error('缺少原词条采用证明。')
+  if (!adoptionHash) throw new SfProjectCopyError('/source_bc77da34c257d9524eb949ed', '缺少原词条采用证明。')
   snapshot = await append(input.scope, snapshot, 'verification.accepted', { receiptHash: receipt.receiptHash },
     input.assertCommitAuthority, codexRunCommitRecordV1(input.operationReceipt, { kind: 'adopted', draftHash: null,
       candidateHash: candidate.candidateHash, adoptionHash, receiptHash: receipt.receiptHash, written: intent.formalItems.length }))
@@ -1553,7 +1553,7 @@ export async function abandonCodexExtractionV1(input: CodexRunOperationAuthority
   expectedLastSequence?: number
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_b48df7fecac541688528021f', '运行前缀已变化。')
   if (!isLegacyCodexRunV1(snapshot.run.contractJson)) throw new SfProjectCopyError("/source_a7f804a97045937d04fc1140", '该运行需要其准确版本的弃用入口。')
   if (snapshot.projection.state === 'completed' || snapshot.projection.state === 'cancelled' || snapshot.projection.state === 'failed') {
     return snapshot
@@ -1567,7 +1567,7 @@ export async function abandonCodexExtractionV1(input: CodexRunOperationAuthority
     agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, ...(input.operationReceipt?.tables ?? [])),
     async transaction => {
       const current = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
-      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new Error('原词条运行已推进。')
+      if (current.projection.lastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_cb032c136a3a0a9ef63c4691', '原词条运行已推进。')
       return cancelCodexRunInTransactionV1({ ...input, snapshot: current, transaction,
         stepId: CODEX_EXTRACTION_STEP_ID_V1, reason: 'author-abandoned-codex-extraction' })
     }))

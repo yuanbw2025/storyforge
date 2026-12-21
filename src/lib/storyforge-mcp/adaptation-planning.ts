@@ -220,7 +220,7 @@ function parseAuthorProposal(medium: Medium, input: SaveInput) {
     }
     return parseScreenplayProfessionalPayloadV1(input.stage, value)
   } catch (error) {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Enter a valid JSON draft.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_4e136abde70a5e703a8df21c', 'Enter a valid JSON draft.'))
   }
 }
 

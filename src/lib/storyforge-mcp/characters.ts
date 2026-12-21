@@ -98,7 +98,7 @@ export async function previewMcpCharacterChange(owner: Owner, args: Create | Upd
   }
   const proposed: Partial<Character> = 'name' in args ? { ...input, ...args.axes, name: args.name } : input
   try { assertCharacterAuthorFieldsV1(proposed) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid character fields.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_1835a7f0d99723c9445010f5', 'Invalid character fields.')) }
   const links = await readCharacterLinks(owner, proposed)
   const changed = !existing || Object.entries(proposed).some(([field, value]) => Reflect.get(existing, field) !== value)
   const review: CharacterReview = { label: proposed.name ?? existing?.name ?? '',

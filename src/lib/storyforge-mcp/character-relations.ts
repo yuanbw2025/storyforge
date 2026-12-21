@@ -97,7 +97,7 @@ export async function previewMcpRelationChange(owner: Owner, input: Create | Upd
     throw new McpActionError('conflict', new ProjectCopyText('/source_d62057c6ffa9daa44709ba41', 'Read the latest native relationship roster revision.'))
   }
   try { assertCharacterRelationAuthorFieldsV1(input.fields) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid relationship fields.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_85165bc5e3686b8b927037b8', 'Invalid relationship fields.')) }
   const proposed = { ...old, ...input.fields }
   const { fromCharacterId, toCharacterId } = proposed
   if (fromCharacterId === undefined || toCharacterId === undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_303f64b531cb3d79249cff9d', 'Select both native character endpoints.'))

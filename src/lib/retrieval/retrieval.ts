@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { translateRegisteredContextSource, type RegisteredContextTranslator } from '../../i18n/registered-context-source'
 import { capSummaryText as capText, rollupSummaryLines as rollupLines, captureSummaryRowV1, formatNarrativeSummaryContextV1 } from './summary-context-text'
 import { LocalNarrativeIndexError, rethrowNarrativeIndexError } from './index-errors'
@@ -219,7 +220,7 @@ export async function clearProjectRetrievalCache(projectId: number, target?: Wor
   summaries: number
 }> {
   const scope = await resolveScopeLike(target ?? projectId)
-  if (scope.projectId !== projectId) throw new Error('检索索引工作区不匹配')
+  if (scope.projectId !== projectId) throw new ProjectCopyError('/source_fa8256198fcce3118d79c488', '检索索引工作区不匹配')
   const [chunks, summaries] = await Promise.all([
     readOwnedRows<RetrievalChunk>(scope, 'retrievalChunks', { owner: 'work' }),
     readOwnedRows<NarrativeSummaryNode>(scope, 'narrativeSummaryNodes', { owner: 'work' }),

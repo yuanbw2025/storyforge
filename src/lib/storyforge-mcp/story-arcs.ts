@@ -108,7 +108,7 @@ export async function previewMcpStoryArcChange(owner: Owner, input: Create | Upd
       if (inspected.valid) throw new McpActionError('invalid_input', new ProjectCopyText('/source_502770318cd63417bb9e1ab8', 'The saved stage JSON is readable. Select a normal stage edit.'))
       let stages: StoryStage[]
       try { stages = parseAuthorStoryStagesV1(input.edit.stageJson) }
-      catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid story stage repair.') }
+      catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_2a8dad975d23e47ec89e4c54', 'Invalid story stage repair.')) }
       const review: StoryArcReview = { label: old.name, malformedStageJson: old.stages, after: stages,
         removeProgressStage: progressStage && !stages.some(stage => stage.id === progressStage) ? progressStage : undefined }
       return { review, approvalHash, changed: true, repairRaw: old.stages, stages, group }
@@ -129,7 +129,7 @@ export async function previewMcpStoryArcChange(owner: Owner, input: Create | Upd
       stages = previewStoryStageEditV1(old, edit)
       validateAuthorStoryStagesV1(stages)
     } catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid story stage edit.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_0277cc9c9a723f45992a71dd', 'Invalid story stage edit.'))
     }
     const review: StoryArcReview = { label: old.name, before: inspected.stages.find(stage => stage.id === stageId),
       after: stages.find(stage => stage.id === stageId),

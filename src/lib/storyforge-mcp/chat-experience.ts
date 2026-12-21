@@ -78,7 +78,7 @@ export async function prepareMcpChatExperience(owner: Owner, auth: McpAuthorizat
     throw new McpActionError('conflict', new ProjectCopyText('/source_fa354d9216889bd8a61dec91', 'The selected original chat experience file has a different SHA-256.'))
   }
   const review = await previewChatExperiencePackageV1({ scope: owner.scope, bytes: await file.arrayBuffer() }).catch((error: unknown) => {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The selected file is not a verified native chat experience package.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_89f6a1b294bb1e4140c7be4b', 'The selected file is not a verified native chat experience package.'))
   })
   const { releaseHash, releaseVersion, bundleHash, existing } = review
   const blocked = existing.some(row => row.sameContent && row.error || row.localVersion === releaseVersion && !row.sameContent)

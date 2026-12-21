@@ -80,7 +80,7 @@ export async function prepareWorkCoverAdoptionV1(input: {
       || work.updatedAt !== input.expectedWorkUpdatedAt || draft.selectedAssetId !== input.assetId
       || canonicalStringify(asset) !== canonicalStringify(rendered.asset)) throw new SfProjectCopyError("/source_e7e19d9e525399f93d47f516", '作品或候选已修改，请重读后重新确认。')
     const operationKey = input.operationKey ?? crypto.randomUUID()
-    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(operationKey)) throw new Error('封面采用编号无效。')
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(operationKey)) throw new SfProjectCopyError('/source_d4073d4eb1e4c3f4cdc171b7', '封面采用编号无效。')
     const intent: CoverAdoptionIntentV1 = {
       version: 1, operationKey, workCode: work.code, draftKey: draft.draftKey, draftRevision: draft.revision,
       expectedWorkUpdatedAt: work.updatedAt, assetKey: asset.assetKey, candidateHash,

@@ -124,7 +124,7 @@ export async function generateMcpChatConsultation(owner: Owner, auth: McpAuthori
   approvedContext: string, model: McpCapturedModel | undefined, onRun: (id: number) => Promise<void>) {
   const { request, consent } = await previewMcpChatConsultation(owner, input)
   if (approvedContext !== consent.contextHash) throw changed()
-  const config = await readMcpConfirmedModelConfig([model], 'Configure a usable character chat authoring model in StoryForge.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_f6a1ea245edaad59a2712900', 'Configure a usable character chat authoring model in StoryForge.'))
   const view = await generateChatConsultationV2({ scope: owner.scope, request, config, signal: auth.signal,
     onBoundary: async (point, runId) => { if (point === 'prepared') await onRun(runId) },
     assertDispatch: async actual => {

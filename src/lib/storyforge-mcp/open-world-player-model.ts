@@ -207,7 +207,7 @@ async function persistedPresentation(owner: Owner, sessionId: number, runId: num
 export async function startMcpOpenWorldPlayerModel(owner: Owner, auth: McpAuthorization, input: Start,
   model: McpCapturedModel | undefined, onRunCreated: (runId: number) => Promise<void>) {
   const review = await previewMcpOpenWorldPlayerModel(owner, input)
-  const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure the native runtime model before generating a presentation.')
+  const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_1b3a2c3112c45e7bda441f3a', 'Configure the native runtime model before generating a presentation.'))
   const category = openWorldPlayerModelCategory(input.target.kind)
   const parameters = { scope: owner.scope, productRuntimeSessionId: input.sessionId, signal: auth.signal, aiConfig, onRunCreated,
     assertBeforeModel: async (actual: AIConfig) => {

@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 /** Historical output belongs to its original human. Reading never restores an executable candidate. */
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -83,7 +83,7 @@ export async function readTtrpgOpenHistoricalResponseV1(input: HistoricalInput &
   const narration = input.expectedNarration
   if (narration && (call.skillId !== 'prose.ttrpg-open-kp' || call.narrationBinding?.operationKey !== narration.operationKey
     || call.narrationBinding.frozenPlanHash !== narration.frozenPlanHash || call.responseArtifactHash !== narration.rawResponseHash)) {
-    throw new TtrpgOpenReadConflictV1('原 KP 叙述回答与指定行动、结算方案或字节摘要不一致')
+    throw new TtrpgOpenReadConflictV1(new ProjectCopyText('/source_80008f5cf1e995fb6d0061b1', '原 KP 叙述回答与指定行动、结算方案或字节摘要不一致'))
   }
   const imported = await readTtrpgOpenImportedCallOwnerV1(input)
   const local = !imported && narration ? await verifyTtrpgOpenModelCallEvidenceV1({ ...input, call, mode: 'finish' }) : undefined

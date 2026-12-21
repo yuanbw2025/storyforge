@@ -129,7 +129,7 @@ export const useNoteStore = create<NoteStore>((set, get) => ({
       if (!row) return false
       if (!await assertRecordInScope(scope, 'notes', row, { owner: 'work' })) throw new SfProjectCopyError("/source_cb64419cf869500586e000b8", '便签不属于当前作品。')
       await table.delete(id)
-      if (await table.get(id)) throw new Error('便签未能删除。')
+      if (await table.get(id)) throw new SfProjectCopyError('/source_89f4bc625dc734a5abdc4669', '便签未能删除。')
       if (authority) await Dexie.Promise.resolve(authority.record(row, transaction))
       return true
     })

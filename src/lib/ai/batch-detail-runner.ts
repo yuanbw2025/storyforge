@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 /**
  * Phase 30.1 / HARNESS-10 — 细纲批量生成引擎
  *
@@ -112,7 +113,7 @@ export interface BatchDetailResult {
 /** 批量生成细纲：跳过已有、串行调用 AI、逐章确认后受控采纳。 */
 export function batchGenerateDetails(opts: BatchDetailOptions): Promise<BatchDetailResult> {
   return withOutlineBatchWorkLockV1(opts.scope, () => runBatchDetails(opts),
-    () => new Error('当前作品已有正在运行的批量细纲任务。'), 'detailed-outline-batch')
+    () => new ProjectCopyError('/source_7c3ce067035901761efb5c4f', '当前作品已有正在运行的批量细纲任务。'), 'detailed-outline-batch')
 }
 
 async function runBatchDetails(opts: BatchDetailOptions): Promise<BatchDetailResult> {

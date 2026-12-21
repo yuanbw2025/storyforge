@@ -662,7 +662,7 @@ export async function generateImpactStoryTimelineRegenerationCandidateV1(input: 
     if (!isAIConfigReady(effective)) throw getAIConfigRequiredError(effective)
   }
   const { replan, item, readiness, prepared, sourceRevision } = await readImpactStoryTimelineRegenerationSourceV1(input)
-  if (input.authority?.sourceRevision !== undefined && input.authority.sourceRevision !== sourceRevision) throw new Error('影响重建所用的原始资料或提示词已变化。')
+  if (input.authority?.sourceRevision !== undefined && input.authority.sourceRevision !== sourceRevision) throw new SfProjectCopyError('/source_3f51db2139cec87115cfa643', '影响重建所用的原始资料或提示词已变化。')
   const relation = await nextImpactGenerativeSlotRelationV1({ scope: input.scope, replan })
   const authority = input.authority
   let snapshot = await createAgentRunV1({
@@ -835,7 +835,7 @@ function isImpactStoryTimelineRun(row: AgentRunRecord): boolean {
 export async function readImpactStoryTimelineRegenerationRunV1(input: { scope: WorkspaceScope; sourceChapterId: number; runId: number }) {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
   if (!isImpactStoryTimelineRun(snapshot.run) || snapshot.contract.scope.chapterIds?.[0] !== input.sourceChapterId) {
-    throw new Error('原影响重建任务不属于当前来源章节。')
+    throw new SfProjectCopyError('/source_de91028cf3d918f146689544', '原影响重建任务不属于当前来源章节。')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId)
   if (!checkpoint) return { snapshot, candidate: undefined, recovering: false, liveStateMatches: undefined }

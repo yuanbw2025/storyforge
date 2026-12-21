@@ -624,7 +624,7 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
   }
   if (transaction && (!transaction.active || transaction.db !== db || transaction.mode !== 'readwrite'
     || ['agentRuns', 'agentRunEvents'].some(name => !transaction.storeNames.includes(name)))) {
-    fail('transaction', '运行事件需要原写入事务及其投影表')
+    fail('transaction', new SfProjectCopyText('/source_6b8c3e11ded6eed5415e7a86', '运行事件需要原写入事务及其投影表'))
   }
   await (transaction?.table(db.agentRunEvents.name) ?? db.agentRunEvents).add(eventRecord(event))
   const materialized = await persistProjection(snapshot.run.id, projection, event.createdAt, contract, transaction)

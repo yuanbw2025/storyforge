@@ -114,7 +114,7 @@ export async function runMcpOutlineReview(owner: Owner, auth: McpAuthorization, 
   }
 
   const { category } = reviewed
-  const config = await readMcpConfirmedModelConfig([model], 'Select the chapter outline review model first.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_c1821c4a8f627a1ed4f7889b', 'Select the chapter outline review model first.'))
   const resolution = resolveRequestConfig(config, { category, projectId: scope.projectId })
   const dispatch = { projectId: scope.projectId, resolution, signal: auth.signal, result: { beforeModelDispatch: async () => {
     await assertCurrent()

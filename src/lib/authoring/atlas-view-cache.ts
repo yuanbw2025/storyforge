@@ -109,7 +109,7 @@ function damagedRevision(key: string, raw: unknown) {
     if (Array.isArray(original) && Object.keys(original).every((key, index) => key === String(index))
       && Object.keys(original).length === original.length) return value
     if (original && typeof original === 'object' && Object.getPrototypeOf(original) === Object.prototype) return value
-    throw Error('无法核对本机底图记录的原始格式。')
+    throw new SfProjectCopyError('/source_185ccb8a1084ddef536520fc', '无法核对本机底图记录的原始格式。')
   })
   return hashCanonicalValueInTransactionV1({ key, entry })
 }

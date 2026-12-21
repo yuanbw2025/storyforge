@@ -409,7 +409,7 @@ export async function importLocalProductDistributionV2(input: {
   }
   if (input.installationOperationId !== undefined && (!input.assertCommitAuthority ||
     !/^op_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(input.installationOperationId))) {
-    throw new Error('[distribution] 本地包安装回执身份无效')
+    throw new SfProjectCopyError('/source_50c6d71b9ec457ecfc14bc9a', '[distribution] 本地包安装回执身份无效')
   }
   return importVerifiedProductDistributionV2({
     scope,
@@ -564,7 +564,7 @@ export async function deleteImportedProductReleaseV1(input: {
           tx.table(db.productMediaBlobs.name).bulkGet(current.mediaBindingIds),
         ])
         if (remaining[0] || remaining[1].some(Boolean) || remaining[2].some(Boolean) || remaining[3].some(Boolean)) {
-          throw new Error('[distribution] 导入副本或其支配记录未完成删除')
+          throw new SfProjectCopyError('/source_f0c797acac176b00756f2eea', '[distribution] 导入副本或其支配记录未完成删除')
         }
         await input.authority.record(current, tx)
       }

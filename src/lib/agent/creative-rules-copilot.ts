@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { withModelDispatchCheckV1 } from '../ai/model-dispatch-check'
 import { useAIConfigStore } from '../../stores/ai-config'
 import type { Transaction } from 'dexie'
@@ -154,7 +155,7 @@ async function readSnapshot(
   const resolved = scope ?? await resolveReadScopeLike(projectId)
   const rows = transaction ? await readWorkContentRevisionRowsInTransactionV1<CreativeRules>(transaction, resolved, 'creativeRules', { owner: 'work' })
     : await readOwnedRows<CreativeRules>(resolved, 'creativeRules', { owner: 'work' })
-  if (rows.length > 1) throw new Error('创作规则记录不唯一，请核对原作品。')
+  if (rows.length > 1) throw new ProjectCopyError('/source_9b4dea100fa75c913137e664', '创作规则记录不唯一，请核对原作品。')
   return snapshotOf(rows[0] ?? null)
 }
 

@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readInstanceAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -35,7 +35,7 @@ const optionsSkill = 'character.chat-narrative-options'
 const reviewerSkill = 'character.chat-narrative-options-review'
 const optionsCategory = `runtime.${optionsSkill}`
 const reviewCategory = `runtime.${reviewerSkill}`
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 export function reviewProgress(snapshot: AgentRunSnapshotV1) {
   if (snapshot.events.some(event => event.type === 'evidence.artifact.recorded' &&
@@ -139,10 +139,10 @@ async function reviewCompare(owner: Owner, input: Compare) {
   const selected = compareSelection(owner, input), source = input.source
   try {
     if (source.kind === 'resume') {
-      if (input.audienceKeys !== undefined) throw conflict('The original turn keeps its existing conversation audience.')
+      if (input.audienceKeys !== undefined) throw conflict(new ProjectCopyText('/source_f1fcbe9f619b17f496566b70', 'The original turn keeps its existing conversation audience.'))
       const { actor, trigger } = await prepareChatNarrativeTurnResumeV1({ ...selected,
         candidateOnly: { stateHash: input.baseStateHash, triggerSequence: source.triggerSequence } })
-      if (actor !== input.participantKey) throw conflict('The original turn is scheduled for another participant.')
+      if (actor !== input.participantKey) throw conflict(new ProjectCopyText('/source_8fba674c2fcf1ce61c761e18', 'The original turn is scheduled for another participant.'))
       return { view, session, review: { action: 'narrative-compare', scene: view.scene?.title, baseSequence: view.baseSequence,
         narrativeSource: source.kind, narrativeActor: participant.name, audience: view.participants
           .filter(item => trigger.direction?.audienceParticipantKeys?.includes(item.key) ?? true).map(item => item.name) } satisfies ChatPlayerReview }
@@ -152,13 +152,13 @@ async function reviewCompare(owner: Owner, input: Compare) {
     if (source.kind === 'player-response' && !message) throw mcpUnavailable()
     const plan = await prepareChatNarrativeTurnV1({ ...selected, kind: source.kind, replyToSequence,
       audienceKeys: input.audienceKeys, candidateOnly: { stateHash: input.baseStateHash } })
-    if (!plan) throw conflict('The saved player action has already received its narrative turn.')
+    if (!plan) throw conflict(new ProjectCopyText('/source_aacd82b8028b51038b1c3990', 'The saved player action has already received its narrative turn.'))
     return { view, session, review: { action: 'narrative-compare', scene: view.scene?.title, baseSequence: view.baseSequence,
       narrativeSource: source.kind, narrativeActor: participant.name, text: message?.text, audience: view.participants
         .filter(item => plan.requestedDirection?.audienceParticipantKeys?.includes(item.key) ?? true).map(item => item.name) } satisfies ChatPlayerReview }
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw conflict(error instanceof Error ? error.message : 'The narrative turn has changed.')
+    throw conflict(error instanceof Error ? error.message : new ProjectCopyText('/source_934461e287d94da6bac9e40e', 'The narrative turn has changed.'))
   }
 }
 
@@ -191,7 +191,7 @@ export function assertDispatchAuthority(auth: McpAuthorization, models: Array<Mo
     const runId = readRunId()
     if (runId === undefined) throw mcpUnavailable()
     const { snapshot } = await verifyRun(owner, sessionId, runId)
-    if (snapshot.projection.state !== 'running') throw conflict('The narrative run is no longer active.')
+    if (snapshot.projection.state !== 'running') throw conflict(new ProjectCopyText('/source_4cb30658be05cb7229ed118d', 'The narrative run is no longer active.'))
     const head = snapshot.contract.scope.runtime!
     await checkMcpChatSaveHead(owner, { sessionId, baseSequence: head.baseSequence, baseStateHash: head.stateHash })
   }
@@ -201,7 +201,7 @@ export async function generateMcpChatNarrativeCompare(owner: Owner, auth: McpAut
   model: Model | undefined, reviewer: Model | undefined, bind: BindRun): Promise<McpResult> {
   const { session } = await reviewCompare(owner, input)
   const models = [model, reviewer]
-  const aiConfig = await readMcpConfirmedModelConfig(models, 'Configure the narrative model connection in StoryForge.')
+  const aiConfig = await readMcpConfirmedModelConfig(models, new ProjectCopyText('/source_ba78aa09a2a0176d32b732c5', 'Configure the narrative model connection in StoryForge.'))
   let runId: number | undefined
   const selection = { ...compareSelection(owner, input), aiConfig, signal: auth.signal,
     onRunCreated: async (id: number) => { await bind(id); runId = id } }
@@ -214,7 +214,7 @@ export async function generateMcpChatNarrativeCompare(owner: Owner, auth: McpAut
       replyToSequence: input.source.kind === 'player-response' ? input.source.replyToSequence : undefined, audienceKeys: input.audienceKeys,
       candidateOnly: { ...candidateOnly, commandId: operationId, assertCommitAuthority: assertSaveAuthority(auth, session) } })
   }
-  if (runId === undefined) throw conflict('The saved narrative turn changed before a comparison run could start.')
+  if (runId === undefined) throw conflict(new ProjectCopyText('/source_b6dcefd87de3924170756ce8', 'The saved narrative turn changed before a comparison run could start.'))
   return getMcpChatNarrative(await readAuthorizedWorkspace(auth), input.sessionId, runId)
 }
 
@@ -232,13 +232,13 @@ export async function readMcpChatNarrativeOptions(owner: Owner, input: ReadOptio
   const { view } = await readRun(owner, sessionId, runId)
   const { snapshot, candidate } = await readOptions(owner, sessionId, runId)
   if (!candidate.review || snapshot.projection.lastSequence !== expectedLastSequence || candidate.candidateHash !== candidateHash) {
-    throw conflict('Read the current native comparison revision.')
+    throw conflict(new ProjectCopyText('/source_ae06779dbc7c794bad96c8d1', 'Read the current native comparison revision.'))
   }
   const projection = await readChatNarrativeOptionsPreviewV1(owner.scope, sessionId, runId)
-  if ((await readRun(owner, sessionId, runId)).snapshot.projection.lastSequence !== expectedLastSequence) throw conflict('The comparison changed during review.')
-  if (projection.unavailableReason || !projection.options.length) throw conflict('The original comparison is not available in the current player view.')
+  if ((await readRun(owner, sessionId, runId)).snapshot.projection.lastSequence !== expectedLastSequence) throw conflict(new ProjectCopyText('/source_7eecb6807df5674c0f5c6da7', 'The comparison changed during review.'))
+  if (projection.unavailableReason || !projection.options.length) throw conflict(new ProjectCopyText('/source_fe45a99401a357f26fc95ebf', 'The original comparison is not available in the current player view.'))
   const optionKey = 'optionKey' in input ? input.optionKey : undefined
-  if (optionKey && projection.selectedOptionKey && optionKey !== projection.selectedOptionKey) throw conflict('The player has already chosen a different option.')
+  if (optionKey && projection.selectedOptionKey && optionKey !== projection.selectedOptionKey) throw conflict(new ProjectCopyText('/source_f89a11b8695a10cba78ca7d3', 'The player has already chosen a different option.'))
   const narrativeOptions = optionKey === undefined ? projection.options : projection.options.filter(option => option.key === optionKey)
   if (!narrativeOptions.length) throw mcpUnavailable()
   const review: ChatPlayerReview = { action: optionKey === undefined ? 'narrative-read' : 'narrative-select',
@@ -264,11 +264,11 @@ export async function prepareMcpChatNarrativeResume(owner: Owner, input: RunRevi
   const { view } = await readRun(owner, input.sessionId, input.runId)
   const { snapshot, candidate } = await readOptions(owner, input.sessionId, input.runId)
   if (snapshot.projection.lastSequence !== input.expectedLastSequence || snapshot.projection.state !== 'running' || candidate.review) {
-    throw conflict('There is no pending comparison review at this run revision.')
+    throw conflict(new ProjectCopyText('/source_9829105ad03dff723b53c729', 'There is no pending comparison review at this run revision.'))
   }
   await checkMcpChatSaveHead(owner, { sessionId: input.sessionId, baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash })
   const progress = reviewProgress(snapshot)
-  if (progress === 'unknown') throw conflict('The original narrative review result is unknown. It will not be sent again.')
+  if (progress === 'unknown') throw conflict(new ProjectCopyText('/source_ccecdb2b88fc9e3482740b22', 'The original narrative review result is unknown. It will not be sent again.'))
   const review: ChatPlayerReview = { action: 'narrative-resume-review', scene: view.scene?.title, baseSequence: view.baseSequence,
     narrativeRunId: input.runId, ...(progress === 'not_sent' && { maxOutputTokens: requireFixedBudgetValueV1(getAgentSkillV1(reviewerSkill).maxOutputTokens) }) }
   return { view, review, dispatch: progress === 'not_sent' }
@@ -276,7 +276,7 @@ export async function prepareMcpChatNarrativeResume(owner: Owner, input: RunRevi
 
 export async function resumeMcpChatNarrativeReview(owner: Owner, auth: McpAuthorization, input: RunRevision, model: Model | undefined) {
   const { dispatch } = await prepareMcpChatNarrativeResume(owner, input)
-  const aiConfig = dispatch ? await readMcpConfirmedModelConfig([model], 'Configure the narrative review model connection in StoryForge.') : undefined
+  const aiConfig = dispatch ? await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_04d42e5b86dcc6230ed579cf', 'Configure the narrative review model connection in StoryForge.')) : undefined
   await assertWorkspaceCommitAuthority(auth)
   await resumeChatNarrativeReviewV1({ scope: owner.scope, aiConfig, signal: auth.signal, runId: input.runId,
     assertModelDispatchAuthority: assertDispatchAuthority(auth, [model], input.sessionId, () => input.runId) })
@@ -286,7 +286,7 @@ export async function resumeMcpChatNarrativeReview(owner: Owner, auth: McpAuthor
 export async function prepareMcpChatNarrativeCancel(owner: Owner, input: RunRevision) {
   const { view, snapshot } = await readRun(owner, input.sessionId, input.runId)
   if (snapshot.projection.lastSequence !== input.expectedLastSequence || selectionEvent(snapshot) ||
-    ['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) throw conflict('The comparison cannot be cancelled at this run revision.')
+    ['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) throw conflict(new ProjectCopyText('/source_6a6338569f36ab2e21b9390e', 'The comparison cannot be cancelled at this run revision.'))
   const review: ChatPlayerReview = { action: 'narrative-cancel', scene: view.scene?.title, baseSequence: view.baseSequence, narrativeRunId: input.runId }
   return { view, review }
 }

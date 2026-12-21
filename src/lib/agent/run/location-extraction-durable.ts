@@ -298,7 +298,7 @@ export async function previewLocationExtractionSourceV1(scope: WorkspaceScope) {
 
 async function assertLocationExtractionDispatch(prepared: PreparedSourcesV1, dispatch?: LocationExtractionDispatch) {
   if (!dispatch) return
-  if (await locationExtractionSourceHash(prepared) !== dispatch.expectedSourceHash) throw new Error('已确认的地点提取来源发生变化。')
+  if (await locationExtractionSourceHash(prepared) !== dispatch.expectedSourceHash) throw new SfProjectCopyError('/source_38b271e56e6ccb07034eaeaa', '已确认的地点提取来源发生变化。')
   await dispatch.assertDispatch()
 }
 
@@ -861,7 +861,7 @@ export async function readPendingLocationExtractionCandidateV1(input: {
 export async function readLocationExtractionRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
   if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'world-origin.locations')
-    || !snapshot.projection.steps[LOCATION_EXTRACTION_STEP_ID_V1]) throw Error('运行不属于当前作品的地点提取。')
+    || !snapshot.projection.steps[LOCATION_EXTRACTION_STEP_ID_V1]) throw new SfProjectCopyError('/source_5b7640f46947046237cd8843', '运行不属于当前作品的地点提取。')
   const responses = snapshot.events.flatMap(event => event.type === 'evidence.artifact.recorded'
     && event.payload.artifactKind === 'raw-response' && event.payload.stepId === LOCATION_EXTRACTION_STEP_ID_V1
     ? [{ responseHash: event.payload.contentHash, byteLength: event.payload.byteLength }] : [])
@@ -872,9 +872,9 @@ export async function readLocationExtractionRunV1(scope: WorkspaceScope, runId: 
 
 export async function readLocationExtractionResponseV1(scope: WorkspaceScope, runId: number, responseHash: string) {
   const run = await readLocationExtractionRunV1(scope, runId)
-  if (!run.responses.some(response => response.responseHash === responseHash)) throw Error('该地点提取运行没有指定原答。')
+  if (!run.responses.some(response => response.responseHash === responseHash)) throw new SfProjectCopyError('/source_6c32021db964d9e526db99c5', '该地点提取运行没有指定原答。')
   const body = JSON.parse(await readAgentRunArtifactExactV1({ projectId: scope.projectId, artifactKind: 'raw-response', contentHash: responseHash }))
-  if (!body || typeof body.raw !== 'string' || !Number.isInteger(body.callIndex) || body.callIndex < 0) throw Error('地点提取原答工件无效。')
+  if (!body || typeof body.raw !== 'string' || !Number.isInteger(body.callIndex) || body.callIndex < 0) throw new SfProjectCopyError('/source_a957b30ef7ae1d91da5400c1', '地点提取原答工件无效。')
   return { raw: body.raw as string, callIndex: body.callIndex as number, snapshot: run.snapshot }
 }
 
@@ -984,7 +984,7 @@ export async function adoptLocationExtractionCandidateV1(input: {
   onDurableBoundary?: (boundary: LocationExtractionAdoptionBoundaryV1, snapshot: AgentRunSnapshotV1) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw Error('地点提取运行已推进。')
+  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_e63731a5d34f5ae2760b8fe9', '地点提取运行已推进。')
   await input.assertCommitAuthority?.()
   const state = await latestState(input.scope, input.runId)
   const candidate = state.candidate ?? state.intent?.candidate
@@ -1054,7 +1054,7 @@ export async function adoptLocationExtractionCandidateV1(input: {
       }
       const assertCommitAuthority = input.assertCommitAuthority
       const verified = assertCommitAuthority ? await adoptionFreshness({ scope: input.scope, candidate, intent }) : undefined
-      if (verified && !verified.fresh) throw Error('待采纳地点的原生状态已变化。')
+      if (verified && !verified.fresh) throw new SfProjectCopyError('/source_7e3bbdf362e23172e2c34320', '待采纳地点的原生状态已变化。')
       const result = assertCommitAuthority ? await db.transaction('rw', scopeTransactionTables(
         ...adoptionTransactionTablesV1('importantLocations', undefined, { callerOwned: true }), db.chapters,
       ), async () => {
@@ -1062,12 +1062,12 @@ export async function adoptLocationExtractionCandidateV1(input: {
         const basis = await readOwnedRows<any>(input.scope, 'importantLocations', { owner: 'world' })
         const chapters = await readOwnedRows<Chapter>(input.scope, 'chapters', { owner: 'work' })
         if (!sameValue(stableLocations(basis), verified!.rows) || !sameValue(chapterWriteBasis(chapters), verified!.source?.chapterWriteBasis)) {
-          throw Error('待采纳地点的原生状态已变化。')
+          throw new SfProjectCopyError('/source_7e3bbdf362e23172e2c34320', '待采纳地点的原生状态已变化。')
         }
         const transaction = Dexie.currentTransaction
-        if (!transaction?.active) throw Error('缺少原生地点采纳事务。')
+        if (!transaction?.active) throw new SfProjectCopyError('/source_eb6f8a417f0d5d07719c0432', '缺少原生地点采纳事务。')
         const applied = await Dexie.Promise.resolve(adopt(request, { transaction }))
-        if (!transaction.active || Dexie.currentTransaction !== transaction) throw Error('原生地点采纳事务已失效。')
+        if (!transaction.active || Dexie.currentTransaction !== transaction) throw new SfProjectCopyError('/source_fda06783a68c8a4e4a6515ea', '原生地点采纳事务已失效。')
         if (applied.written.length !== intent!.formalItems.length || applied.unknown.length || applied.typeErrors.length || applied.fkErrors.length || applied.skipped.length) {
           throw new SfProjectCopyError2("/source_2e293dc8761c99bb54b83efb", '地点采纳未完整通过注册表校验。')
         }
@@ -1144,7 +1144,7 @@ export async function abandonLocationExtractionV1(input: {
   assertCommitAuthority?: () => Promise<void>
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw Error('地点提取运行已推进。')
+  if (input.expectedLastSequence !== undefined && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_e63731a5d34f5ae2760b8fe9', '地点提取运行已推进。')
   if (snapshot.projection.state === 'completed' || snapshot.projection.state === 'cancelled' || snapshot.projection.state === 'failed') {
     return snapshot
   }

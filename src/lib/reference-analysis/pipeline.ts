@@ -171,7 +171,7 @@ export async function writeShallowAnalysisFromTechniques(
   })
   if (!firstStart) {
     const scope = await resolveWorkspaceScope(ref.projectId)
-    if (scope.workId !== run.workId) throw new Error('当前作品已切换，分析结果已留在原运行。')
+    if (scope.workId !== run.workId) throw new SfProjectCopyError('/source_469bf7fa20f488697551549d', '当前作品已切换，分析结果已留在原运行。')
     await finish(run.id!, scope)
   }
 }
@@ -307,7 +307,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
       }
       await authority?.assertCurrent()
       signal.throwIfAborted()
-      if (scope.workId !== run.workId) throw new Error('当前作品已切换，分析结果已留在原运行。')
+      if (scope.workId !== run.workId) throw new SfProjectCopyError('/source_469bf7fa20f488697551549d', '当前作品已切换，分析结果已留在原运行。')
       await writeAnalysisRow(ref.projectId, row, scope)
       completed++
       const progress = Math.min(100, Math.round((completed / total) * 100))

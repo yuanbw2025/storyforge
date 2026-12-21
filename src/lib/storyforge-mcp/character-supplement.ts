@@ -46,7 +46,7 @@ export async function previewMcpCharacterSupplementStart(owner: Owner, input: St
   if (!character || expectedRevision !== input.expectedRevision || source.pendingRunId || source.pendingOtherCandidate) throw changed()
   let request
   try { request = parseCharacterSupplementTaskInputV1({ characterId: input.characterId, dimensions: input.dimensions, useEvidence: input.useEvidence }) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose registered character dimensions.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_fb792c2efaed728f9d7205df', 'Choose registered character dimensions.')) }
   const instruction = input.authorInstruction || `严格依据当前角色与正式设定补全“${character.name}”的选中字段。`
   const review: CharacterReview = { label: character.name, before: Object.fromEntries(request.dimensions.map(key => [key, character[key] ?? ''])),
     after: { selectedDimensions: request.dimensions, useEvidence: request.useEvidence, authorInstruction: instruction } }
@@ -106,7 +106,7 @@ export async function previewMcpCharacterSupplementDecision(owner: Owner, input:
       draft = serializeCharacterSupplementCandidateV1(parsed, request)
       if (draft === candidate.draft) throw new ProjectCopyError('/source_576e92bb0df227fb12a695e1', 'The revised field values match the current candidate.')
       proposed = parsed.patch
-    } catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the selected fields.') }
+    } catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_b151bc6410afa7588993e1e8', 'Review the selected fields.')) }
   }
   if (change.kind === 'adopt') {
     proposed = parseCharacterSupplementCandidateDraftV1(candidate.draft, request).patch

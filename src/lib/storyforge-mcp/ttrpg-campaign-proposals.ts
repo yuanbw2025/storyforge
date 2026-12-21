@@ -115,7 +115,7 @@ export async function executeMcpTtrpgCampaignProposalStart(owner: Owner, auth: M
   bind: (runId: number, witness: TtrpgCampaignProposalWitness) => Promise<void>) {
   const target = await generationTarget(owner, input)
   if (canonicalStringify(target.approved) !== canonicalStringify(approved)) throw changed()
-  const config = await readMcpConfirmedModelConfig([model], 'Configure the approved campaign proposal model in StoryForge.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_96f744d663c2afe00e8e3c32', 'Configure the approved campaign proposal model in StoryForge.'))
   const { scripted, brief, design, sections, witness } = target
   let runId: number | undefined
   let authorityError: unknown

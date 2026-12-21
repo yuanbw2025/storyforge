@@ -590,7 +590,7 @@ async function commitMemoryEvent(input: {
       || run.projection.lastSequence !== input.expectedRunSequence || run.projection.state !== 'running'
       || runtime.baseSequence !== input.expectedBaseSequence || runtime.stateHash !== input.expectedBaseStateHash
       || run.projection.steps[TEXT_OPEN_WORLD_RUNTIME_MEMORY_STEP_ID_V1]?.candidateHash !== input.payload.candidateHash) {
-      fail('stale', '长期记忆检查点已经变化')
+      fail('stale', new SfProjectCopyText('/source_e733fe094e55a1c27428482c', '长期记忆检查点已经变化'))
     }
     const finalize = async (receipt: TextOpenWorldMemoryCommitReceiptV1) => {
       await Dexie.Promise.resolve(finishMemoryRunInTransaction({ scope: input.scope, snapshot: run, payload: input.payload,

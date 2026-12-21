@@ -88,7 +88,7 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
       await authority.assertCurrent(transaction)
       const inserted = await db.nodeFlows.add(row) as number
       const actual = await db.nodeFlows.get(inserted)
-      if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw Error('原生节点图未能回读。')
+      if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw new SfProjectCopyError('/source_21f81ca629df3f2e45f95cbe', '原生节点图未能回读。')
       await Dexie.Promise.resolve(authority.record(actual, transaction))
       return inserted
     }) : await db.nodeFlows.add(row) as number
@@ -120,10 +120,10 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
     const id = authority ? await db.transaction('rw', scopeTransactionTables(db.nodeFlows, db.worldGroups, db.snapshots, ...(authority.tables ?? [])), async transaction => {
       await resolveScopeLike(scope)
       await authority.assertCurrent(transaction)
-      if (flow.id === undefined) throw Error('已授权的节点图保存需要原生记录 ID。')
+      if (flow.id === undefined) throw new SfProjectCopyError('/source_5e98920ad796147f1ccbc822', '已授权的节点图保存需要原生记录 ID。')
       const saved = await db.nodeFlows.put(row) as number
       const actual = await db.nodeFlows.get(saved)
-      if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw Error('原生节点图变更未能回读。')
+      if (!actual || !await assertRecordInScope(scope, 'nodeFlows', actual, { owner: 'work' })) throw new SfProjectCopyError('/source_9048d0d3b5a14e37e7336f74', '原生节点图变更未能回读。')
       await Dexie.Promise.resolve(authority.record(actual, transaction))
       return saved
     }) : await db.nodeFlows.put(row) as number
@@ -146,7 +146,7 @@ export const useNodeFlowStore = create<NodeFlowStore>((set, get) => ({
       await cascadeRegisteredReferences('nodeFlows', flowId)
       await db.nodeFlows.delete(flowId)
       if (authority) {
-        if (await db.nodeFlows.get(flowId)) throw new Error('删除后仍可读到原节点图。')
+        if (await db.nodeFlows.get(flowId)) throw new SfProjectCopyError('/source_465af14ea73eab1f525ded51', '删除后仍可读到原节点图。')
         await Dexie.Promise.resolve(authority.record(current, transaction))
       }
     })

@@ -52,7 +52,7 @@ export async function saveAvgEditorV1(
     async transaction => {
       if (authority) await Dexie.waitFor(authority.verify(transaction));
       const row = ensure ? await ensure(transaction) : await readAvgDraftV1(scope, transaction);
-      if (authority && row.productionId !== authority.productionId) throw new Error('编辑草稿所属制作已变化');
+      if (authority && row.productionId !== authority.productionId) throw new SfProjectCopyError('/source_7901977e2137bae6614feac3', '编辑草稿所属制作已变化');
       if (row.editorJson && JSON.parse(row.editorJson).schema === 'storyforge.avg.author-workspace')
         throw new SfProjectCopyError("/source_c5885460da56395235a5722b", '请使用原生系统与效果工作区编辑，避免覆盖作者草稿');
       if (row.revision !== revision)
@@ -68,7 +68,7 @@ export async function saveAvgEditorV1(
       await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
       if (authority) {
         const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-        if (!work) throw new Error('AVG 编辑草稿所属作品不存在');
+        if (!work) throw new SfProjectCopyError('/source_23978fd1528c8d032d282870', 'AVG 编辑草稿所属作品不存在');
         await Dexie.waitFor(authority.record(await readAvgDraftV1(scope, transaction), work.title, transaction));
       }
       return next;
@@ -91,7 +91,7 @@ export async function saveAvgAuthorWorkspaceV1(scope: WorkspaceScope, revision: 
     await transaction.table<AvgAuthoringDraftV1, number>(db.avgAuthoringDrafts.name).put(next);
     if (authority) {
       const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-      if (!work) throw new Error('AVG 编辑草稿所属作品不存在');
+      if (!work) throw new SfProjectCopyError('/source_23978fd1528c8d032d282870', 'AVG 编辑草稿所属作品不存在');
       await Dexie.waitFor(authority.record(next, work.title, transaction));
     }
     return next;
@@ -149,7 +149,7 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
   if (input.kind.startsWith("character-") && !input.characterTag.trim())
     throw new SfProjectCopyError("/source_f9099b763ab82c738632904a", "角色素材必须绑定角色标识");
   const contentHash = await sha256MediaData(input.data);
-  if (authority && authority.expectedContentHash !== contentHash) throw new Error('所选 AVG 作者文件的原始字节已变化');
+  if (authority && authority.expectedContentHash !== contentHash) throw new SfProjectCopyError('/source_4a71008a6f1997b8c596ea8c', '所选 AVG 作者文件的原始字节已变化');
   const asset: FrozenRuntimeMediaAssetV2 = {
     assetKey: authority?.assetKey ?? `avg.asset.${crypto.randomUUID()}`,
     version: 1,
@@ -203,7 +203,7 @@ async function importAvgMedia(input: AvgMediaImportInputV1, decode: boolean, aut
       if (prior.length) {
         const [row] = prior;
         if (prior.length !== 1 || !await assertRecordInScope(scope, 'avgDraftMedia', row, { owner: 'work' }) ||
-          row.blobObjectId !== blob.id || row.assetJson !== JSON.stringify(asset)) throw new Error('AVG 素材操作与既有导入不一致');
+          row.blobObjectId !== blob.id || row.assetJson !== JSON.stringify(asset)) throw new SfProjectCopyError('/source_3889faea853ef2eb0b5a3a71', 'AVG 素材操作与既有导入不一致');
         return;
       }
     }

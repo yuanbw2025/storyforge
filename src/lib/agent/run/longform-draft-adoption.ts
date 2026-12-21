@@ -188,7 +188,7 @@ export async function readLongformDraftDecisionV1(target: LongformDraftTarget, r
   const receipt = parseVerificationReceiptV1(payload.receipt)
   if (receipt.receiptHash !== snapshot.projection.terminalReceiptHash || receipt.runId !== runId ||
     receipt.contractHash !== snapshot.run.contractHash || !await verifyVerificationReceiptIntegrityV1(receipt)) {
-    throw new Error('初稿采纳原回执无法核对。')
+    throw new SfProjectCopyError('/source_b91b197527011c45644a5150', '初稿采纳原回执无法核对。')
   }
   const decision = payload.decision?.kind === 'adopt' ? payload.decision : undefined
   if (decision?.volumeId == null || !Array.isArray(decision.chapters)) {

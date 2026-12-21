@@ -192,13 +192,13 @@ async function lateAnchorRank(
 ): Promise<number | null | undefined> {
   const ref = manifest.artifacts.find(item => item.role === 'selector-result')
   const raw = ref && artifactBodies[`selector-result:${ref.contentHash}`]
-  if (!ref || !raw || await sha256Text(raw) !== ref.contentHash) throw new Error('RACE-6 检索证据损坏')
+  if (!ref || !raw || await sha256Text(raw) !== ref.contentHash) throw new SfProjectCopyError('/source_4a8381020bf6d95a6ac4c29c', 'RACE-6 检索证据损坏')
   const { selectorHash, ...selector } = JSON.parse(raw) as ContextSelectorResultV1
   const trace = manifest.gateway.retrievalTrace
   if (selectorHash !== manifest.gateway.selectorHash || await hashCanonicalValue(selector) !== selectorHash
     || selector.inventoryHash !== manifest.gateway.inventoryHash || selector.inventoryHash !== trace.catalogVersion
     || selector.selectorPolicyId !== trace.selectorPolicyId || selector.taskKind !== 'agent-world-origin') {
-    throw new Error('RACE-6 排序与冻结目录不匹配')
+    throw new SfProjectCopyError('/source_523684fe58f8d7975b1af389', 'RACE-6 排序与冻结目录不匹配')
   }
   const ranking = selector.queryRanking
   if (!ranking) return undefined // Historical transcripts cannot establish a new rank.
@@ -206,7 +206,7 @@ async function lateAnchorRank(
   const query = `${WORLDVIEW_AGENT_FIELD_LABELS.races} ${resolveWorldviewFieldModeV1(request)}\n${request}`
   const keys = new Set(ranking.resourceKeys)
   if (ranking.queryHash !== await hashCanonicalValue(query) || keys.size !== ranking.resourceKeys.length
-    || selector.selected.some(item => !keys.has(item.resourceKey))) throw new Error('RACE-6 排序与本次查询不匹配')
+    || selector.selected.some(item => !keys.has(item.resourceKey))) throw new SfProjectCopyError('/source_948ada1309654003516eabe3', 'RACE-6 排序与本次查询不匹配')
   if (!fixture.expectedAnchor) return null
   const nameHash = await sha256Text(fixture.expectedAnchor)
   const names = new Set([...trace.mandatory, ...trace.autoSelected]

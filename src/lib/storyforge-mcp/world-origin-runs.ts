@@ -251,14 +251,14 @@ export async function prepareMcpWorldOriginRunStart(owner: Owner, input: Start) 
   }
   catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native authoring request is invalid.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_82da37b6b030a64581ea334e', 'The native authoring request is invalid.'))
   }
   const { config } = resolveRequestConfig(useAIConfigStore.getState().config, { category: setup.modelCategory })
   if (!isAIConfigReady(config)) throw new McpActionError('conflict', new ProjectCopyText('/source_e1cc07fe9b3a66b5993b029f', 'Set a model for this native drafting task in StoryForge.'))
   if (!usePromptStore.getState().loaded) await usePromptStore.getState().init()
   const plan = await createMasterAgentPlan({ projectId: channel.scope.projectId, scope: channel.scope, worldGroupId: channel.worldGroupId,
     conversationId: channel.conversationId, request: setup.authorRequest, pinnedTask: setup.task }).catch(error => {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The native authoring prompt is invalid.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_695d361db87a45be5b63b653', 'The native authoring prompt is invalid.'))
   })
   const review: McpWorldOriginRunReview = { action: 'start', kind: selected.kind, label: setup.label, mode: setup.mode, group: channel.groupName,
     text: setup.text, template: plan.tasks[0]?.promptExecution?.template.name, ...('prompt' in input && { prompt: input.prompt }),
@@ -367,7 +367,7 @@ async function readChange(owner: Owner, kind: WorldOriginRunKind, input: Change)
         else if (run.selection.kind === 'power') await reviewMcpPowerCandidate(run.candidate.payload.baseSnapshot, change.draft, true)
         else parseHistoryTextOutputV1(change.draft, run.selection.request)
       } catch (error) { throw new McpActionError('invalid_input', run.selection.kind === 'power' && error instanceof Error
-        ? error.message : 'Supply the original candidate JSON fields and identities.') }
+        ? error.message : new ProjectCopyText('/source_088f1de7581e47e5292b47fd', 'Supply the original candidate JSON fields and identities.')) }
     }
     if (change.kind === 'adopt') {
       const { baseSnapshot } = run.candidate.payload

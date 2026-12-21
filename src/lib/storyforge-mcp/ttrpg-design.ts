@@ -126,7 +126,7 @@ export async function executeMcpTtrpgDesign(owner: Owner, auth: McpAuthorization
   let witness: DesignWitness
   if (command.name === 'storyforge_ttrpg_design_generate') {
     if (!checked.request || !('draft' in checked.review)) stale()
-    const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure the campaign design model in StoryForge.')
+    const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_d6d3387ce2bf683dd0a0bdda', 'Configure the campaign design model in StoryForge.'))
     const generated = await design.generateTtrpgOpenAuthoringDesignCandidateV1({
       scope, request: checked.request, revision: checked.review.draft.revision, aiConfig, signal,
       onPrepared: runId => bind({ kind: 'generate', runId }),

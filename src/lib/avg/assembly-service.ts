@@ -194,13 +194,13 @@ export async function prepareAvgGeneratedImageStageRetentionV1(input: AvgImageRe
 export async function keepAvgGeneratedStageDraftV1(input: AvgImageRetentionInputV1,
   authority?: AvgDraftCommitAuthorityV1 & { expectedWorkspaceHash: string }) {
   const { draft, build, production, next } = await prepareAvgGeneratedImageStageRetentionV1(input)
-  if (authority && await hashProductProductionValueV2(next) !== authority.expectedWorkspaceHash) throw new Error('[avg-media] 已核对的演出图在保存前已变化')
+  if (authority && await hashProductProductionValueV2(next) !== authority.expectedWorkspaceHash) throw new SfProjectCopyError('/source_eadff4dcf21605f53b201b58', '[avg-media] 已核对的演出图在保存前已变化')
   return db.transaction('rw', scopeTransactionTables(db.avgAuthoringDrafts, db.productProductions, db.productBuilds, ...(authority?.tables ?? [])), async () => {
     const current = await db.productBuilds.get(input.expectedBuildId), currentProduction = await db.productProductions.get(input.productionId)
     if (!current || current.stateRevision !== build.stateRevision || current.planHash !== build.planHash
       || !currentProduction || currentProduction.stateRevision !== production.stateRevision || currentProduction.currentBuildNumber !== build.buildNumber
       || !await assertRecordInScope(input.scope, 'productProductions', currentProduction, { owner: 'work' })) {
-      throw new Error('[avg-media] 沿用核对期间图片版本已变化')
+      throw new SfProjectCopyError('/source_f2644138fe2d73ba7395feff', '[avg-media] 沿用核对期间图片版本已变化')
     }
     return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next, authority)
   })
@@ -249,7 +249,7 @@ export async function keepAvgGeneratedVoiceStageDraftV1(input: AvgVoiceRetention
     if (!current || current.stateRevision !== build.stateRevision || current.planHash !== build.planHash
       || !currentProduction || currentProduction.stateRevision !== production.stateRevision || currentProduction.currentBuildNumber !== build.buildNumber
       || !await assertRecordInScope(input.scope, 'productProductions', currentProduction, { owner: 'work' })) {
-      throw new Error('[avg-voice] 沿用核对期间配音版本已变化')
+      throw new SfProjectCopyError('/source_be71603d650671c7ed2eb65d', '[avg-voice] 沿用核对期间配音版本已变化')
     }
     return saveAvgAuthorWorkspaceV1(input.scope, draft.revision, next, authority)
   })
@@ -784,7 +784,7 @@ export async function confirmAvgWorkspaceInputV1(input: { scope: WorkspaceScope;
   const details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   if (!details.build || !details.executionBrief?.avgAssembly&&!details.executionBrief?.avgVisualPlanning&&!details.executionBrief?.avgSoundPlanning) throw new SfProjectCopyError("/source_747818f6280aa091c7320b61", '[avg] 当前制作缺少作者组装 Build')
   if (authority && (details.build.id !== authority.buildId || details.build.stateRevision !== authority.expectedBuildRevision))
-    throw new Error('[avg] 作者确认的 Build 已变化')
+    throw new SfProjectCopyError('/source_d1dab02b052ee9c6d58ec504', '[avg] 作者确认的 Build 已变化')
   if (details.executionBrief.avgSoundPlanning && !avgSoundProductionExecutionReadyV1()) throw new SfProjectCopyError("/source_c0264e0a5e3d83914eb2bc4c", '[avg-sound] 正式声音工作流尚未开放')
   const result = await executeProductProductionCommand({scope:input.scope,productionId:input.productionId,assertCommitAuthority:authority?.assertMayCommit,
     command:{type:'adopt-avg-artifact',commandId:authority?.operationId ?? commandId('confirm'),
@@ -812,7 +812,7 @@ type AvgVisualStageContinuation = { expectedBuildId: number; expectedBuildRevisi
 function assertAvgVisualRestartBuild(build: Awaited<ReturnType<typeof readProductProductionDetailsV1>>['build'], source: AvgVisualRestartSource) {
   if (!build || build.id !== source.buildId || build.stateRevision !== source.buildRevision || build.briefHash !== source.briefHash
     || build.planHash !== source.planHash || build.previewHash || !['cancelled', 'failed', 'recovery-required'].includes(build.status))
-    throw new Error('[avg-visual-restart] 原专业视觉版本在核对后已变化')
+    throw new SfProjectCopyError('/source_71a386ae13a273c5ea7cd7ac', '[avg-visual-restart] 原专业视觉版本在核对后已变化')
 }
 
 async function inheritAvgVisualStageV1(input: {
@@ -823,7 +823,7 @@ async function inheritAvgVisualStageV1(input: {
   const sourceBrief = build && details.briefHistory.find(row => row.revision === build.briefRevision && row.briefHash === build.briefHash)
   const brief = sourceBrief && parseProductProductionBriefV3(sourceBrief.briefJson)
   if (!build || !brief?.avgVisualPlanning || await hashProductProductionValueV2(brief) !== build.briefHash)
-    throw new Error('[avg-visual-retain] 原专业版本缺少准确的冻结物件声明')
+    throw new SfProjectCopyError('/source_0b15da3ae1bb2a8b07b0adfe', '[avg-visual-retain] 原专业版本缺少准确的冻结物件声明')
   const inherited = await prepareAvgInheritedStageDraftV1({ scope, workspace, build, productionKey: details.production.productionKey,
     targetBuildNumber: Math.max(...details.buildHistory.map(row => row.buildNumber)) + 1, worldContentHash: brief.source.worldContentHash })
   const { clearUnusedAvgVisualConsumerSlotsV1 } = await import('./visual-planning-scope-draft')
@@ -845,7 +845,7 @@ export async function previewAvgVisualStageContinuationV1(input: AvgVisualStageC
     || build?.id !== input.expectedBuildId || build.stateRevision !== input.expectedBuildRevision || workspace.mediaBatch
     || workspace.voiceProduction || workspace.soundProduction || workspace.soundLocalRepair
     || (build.previewHash ? workspace.basePreviewHash !== build.previewHash : !['cancelled', 'failed', 'recovery-required'].includes(build.status))) {
-    throw new Error('[avg-visual-retain] 已采用图片、演出草稿或原专业版本已变化')
+    throw new SfProjectCopyError('/source_3069d32692dbda03aa4d1e04', '[avg-visual-retain] 已采用图片、演出草稿或原专业版本已变化')
   }
   await assertAvgVisualStageRetentionKnownV4(input.scope, build)
   const inherited = await inheritAvgVisualStageV1({ scope: input.scope, workspace, details })
@@ -859,7 +859,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
   const locale = input.locale === undefined ? undefined : parseProductInstructionLocaleV1(input.locale)
   let draft = await readAvgDraftV1(input.scope)
   if (draft.revision !== input.expectedDraftRevision) throw new SfProjectCopyError("/source_6c63781e8d93260e881269a2", '[avg] 编辑草稿已变化，请刷新后再准备方案')
-  if (input.visualRestart && (!input.visualPlanning || !draft.productionId)) throw new Error('[avg-visual-restart] 缺少原专业视觉制作')
+  if (input.visualRestart && (!input.visualPlanning || !draft.productionId)) throw new SfProjectCopyError('/source_1d256572bbb0fea42698b001', '[avg-visual-restart] 缺少原专业视觉制作')
   let workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   if (workspace.soundLocalRepair && (input.visualPlanning || input.imageRecovery || input.voiceRecovery || input.visualStageContinuation)) throw new SfProjectCopyError("/source_818a646e3efe935f8ca7d5af", '[avg-sound-repair] 请单独准备已保存声音返修，不能夹带其他生成授权')
   if (workspace.voiceLocalRepair && (workspace.mediaBatch || workspace.soundProduction || input.visualPlanning || input.imageRecovery
@@ -1024,7 +1024,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       else if(input.visualStageContinuation)throw new SfProjectCopyError("/source_25c4b6b3400348e85c1606a2", '[avg-visual-retain] 此操作只接受原专业视觉版本')
       const pending = details.production.status === 'brief-ready' && details.brief?.revision !== details.build.briefRevision
         ? parseProductProductionBriefV3(details.brief!.briefJson) : null
-      if (input.visualRestart && pending) throw new Error('[avg-visual-restart] 已有待开始的新方案，请重新核对')
+      if (input.visualRestart && pending) throw new SfProjectCopyError('/source_6e8aac202ba4ed44972884af', '[avg-visual-restart] 已有待开始的新方案，请重新核对')
       if (details.build.previewHash) {
         if (workspace.basePreviewHash !== details.build.previewHash) throw new SfProjectCopyError("/source_08a29a6ee6290e0ff5ecd29a", '[avg] 修订基线已变化，请读取准确预览后再创建新 Build')
         const preview = await verifyStoredProductBuildPreview(details.build)
@@ -1039,7 +1039,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       if (input.visualStageContinuation) {
         inherited = await inheritAvgVisualStageV1({ scope: input.scope, workspace, details })
         if (input.visualStageContinuation.expectedWorkspaceHash && await hashProductProductionValueV2(inherited) !== input.visualStageContinuation.expectedWorkspaceHash)
-          throw new Error('[avg-visual-retain] 确认后保留的演出图片已变化')
+          throw new SfProjectCopyError('/source_1e7eff748daca8af3b260547', '[avg-visual-retain] 确认后保留的演出图片已变化')
       } else if (!old.avgVisualPlanning) {
         inherited = await prepareAvgInheritedStageDraftV1({ scope: input.scope, workspace, build: details.build,
           productionKey: details.production.productionKey, targetBuildNumber: Math.max(...details.buildHistory.map(row => row.buildNumber)) + 1,
@@ -1148,7 +1148,7 @@ export async function prepareAvgAssemblyBriefV1(input: { scope: WorkspaceScope; 
       const current = await readAvgDraftV1(input.scope, transaction)
       const currentWork = await transaction.table<Work, number>(db.works.name).get(input.scope.workId)
       if (canonicalStringify(current) !== canonicalStringify(draft) || currentWork?.title !== work.title)
-        throw new Error('[avg] 作者工作区在保存制作方案前已变化，请重新核对')
+        throw new SfProjectCopyError('/source_52b6274b910a374dac3ff599', '[avg] 作者工作区在保存制作方案前已变化，请重新核对')
       if (input.visualRestart) {
         assertAvgVisualRestartBuild(await db.productBuilds.get(input.visualRestart.buildId) ?? null, input.visualRestart)
       }
@@ -1184,7 +1184,7 @@ export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; product
   if(brief.avgVisualPlanning?.version===5&&!avgVisualPlanningExecutionReadyV5())throw new Error(pt('avgStart1'))
   let draft=await readAvgDraftV1(input.scope)
   if (authority && (draft.revision !== authority.expectedDraftRevision || details.production.stateRevision !== authority.expectedProductionRevision))
-    throw new Error('[avg] 确认的组装草稿或制作方案已经发生变化')
+    throw new SfProjectCopyError('/source_5a6a225f9470bf796ae2ff55', '[avg] 确认的组装草稿或制作方案已经发生变化')
   let workspace=parseAvgAuthorWorkspaceV1(draft.editorJson)
   if ((workspace.soundLocalRepair || brief.avgSoundPlanning?.version === 2) && (brief.avgSoundPlanning?.version !== 2
     || !sameSoundScope(workspace.soundLocalRepair ?? null, brief.avgSoundPlanning.repair))) throw new Error(pt('avgStart2'))
@@ -1261,7 +1261,7 @@ export async function startAvgAssemblyV1(input: { scope: WorkspaceScope; product
     assertMayCommit: async () => {
       await authority.assertMayCommit()
       const current = await readAvgDraftV1(input.scope)
-      if (canonicalStringify(current) !== canonicalStringify(draft)) throw new Error('[avg] 确认的组装草稿已经发生变化')
+      if (canonicalStringify(current) !== canonicalStringify(draft)) throw new SfProjectCopyError('/source_147450f215f9320f304ce377', '[avg] 确认的组装草稿已经发生变化')
     } } })
   details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   const frozen = details.build && details.briefHistory.find(row => row.revision === details.build!.briefRevision
@@ -1300,13 +1300,13 @@ export async function stageAvgWorkspaceInputV1(input: AvgWorkspaceInput & { decl
   authority?: { operationId: string; buildId: number; expectedBuildRevision: number; controlEpoch: number; assertMayCommit: () => Promise<void> }) {
   const { draft, build, taskKey, payload, kind } = await previewAvgWorkspaceInputV1(input)
   if (authority && (build.id !== authority.buildId || build.stateRevision !== authority.expectedBuildRevision || build.controlEpoch !== authority.controlEpoch))
-    throw new Error('[avg] 作者确认的 Build 或执行代次已变化')
+    throw new SfProjectCopyError('/source_fac5afaa27715e6a4bde9007', '[avg] 作者确认的 Build 或执行代次已变化')
   return stageAvgAuthorArtifactV1({ scope: input.scope, buildId: build.id!, expectedBuildRevision: build.stateRevision,
     controlEpoch: build.controlEpoch, taskKey, artifactKey: input.artifactKey, kind, payload, declaration: input.declaration }, authority && {
     operationId: authority.operationId, tables: [db.avgAuthoringDrafts], assertCurrent: async transaction => {
       await authority.assertMayCommit()
       const current = await readAvgDraftV1(input.scope, transaction)
-      if (canonicalStringify(current) !== canonicalStringify(draft)) throw new Error('[avg] 作者草稿在候选保存前已变化')
+      if (canonicalStringify(current) !== canonicalStringify(draft)) throw new SfProjectCopyError('/source_bf4799e64fa34d8a33a7febd', '[avg] 作者草稿在候选保存前已变化')
     },
   })
 }
@@ -1315,7 +1315,7 @@ export async function runAvgAssemblyV1(input: { scope: WorkspaceScope; productio
   authority?: { buildId: number; expectedBuildRevision: number; planHash: string; assertMayExecute: () => Promise<void> }) {
   const details = await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   if (authority && (details.build?.id !== authority.buildId || details.build.stateRevision !== authority.expectedBuildRevision ||
-    details.build.planHash !== authority.planHash)) throw new Error('[avg] 作者确认要组装的 Build 或计划已变化')
+    details.build.planHash !== authority.planHash)) throw new SfProjectCopyError('/source_5df7e15d088ace8a48b71dbb', '[avg] 作者确认要组装的 Build 或计划已变化')
   await authority?.assertMayExecute()
   if (details.executionBrief?.avgSoundPlanning) return (await import('./sound-production-service')).runAvgSoundProductionV1({
     ...input, expectedBuildId: details.build?.id, assertMayExecute: authority?.assertMayExecute,
@@ -1345,7 +1345,7 @@ export async function prepareAvgImageRecoveryBriefV1(input: AvgImageRecoveryBrie
   authority?: NonNullable<Parameters<typeof prepareAvgAssemblyBriefV1>[1]> & { expectedRecoveryHash?: string }) {
   const { recovery } = await previewAvgImageRecoveryBriefV1(input)
   if (authority?.expectedRecoveryHash && await hashProductProductionValueV2(recovery) !== authority.expectedRecoveryHash)
-    throw new Error('[avg-media] 保留或重做的准确图片来源已变化，请重新核对')
+    throw new SfProjectCopyError('/source_1bcacb99ffe142f9854904db', '[avg-media] 保留或重做的准确图片来源已变化，请重新核对')
   return prepareAvgAssemblyBriefV1({ scope: input.scope, expectedDraftRevision: input.expectedDraftRevision, imageRecovery: recovery }, authority)
 }
 
@@ -1372,7 +1372,7 @@ export async function prepareAvgVoiceRecoveryBriefV1(input: AvgVoiceRecoveryBrie
   authority?: NonNullable<Parameters<typeof prepareAvgAssemblyBriefV1>[1]> & { expectedRecoveryHash?: string }) {
   const { voiceRecovery, imageRecovery } = await previewAvgVoiceRecoveryBriefV1(input)
   if (authority?.expectedRecoveryHash && await hashProductProductionValueV2({ voiceRecovery, imageRecovery: imageRecovery ?? null }) !== authority.expectedRecoveryHash)
-    throw new Error('[avg-voice] 保留或重录的准确来源已变化，请重新核对')
+    throw new SfProjectCopyError('/source_16ddde25c143f7da1cb67a41', '[avg-voice] 保留或重录的准确来源已变化，请重新核对')
   return prepareAvgAssemblyBriefV1({ scope: input.scope, expectedDraftRevision: input.expectedDraftRevision,
     voiceRecovery, ...(imageRecovery ? { imageRecovery } : {}) }, authority)
 }
@@ -1404,7 +1404,7 @@ export async function previewAvgVisualRestartV1(input: VisualRestartInput, versi
     ||!['cancelled','failed','recovery-required'].includes(build.status)
     ||details.production.status==='brief-ready')throw new SfProjectCopyError("/source_74ea9dafb12e1a19b1dd0c92", '[avg-visual-restart] 当前失败版本或草稿已变化，请重新核对')
   const ready = planning.version === 5 ? avgVisualPlanningExecutionReadyV5 : (await import('./visual-planning-brief')).avgVisualPlanningExecutionReadyV4
-  if (!ready()) throw new Error('[avg-visual-restart] 当前专业视觉工作台未开放')
+  if (!ready()) throw new SfProjectCopyError('/source_26a8b363a3d997fb12882478', '[avg-visual-restart] 当前专业视觉工作台未开放')
   await assertAvgVisualPlanningRestartKnownV4(input.scope, build)
   const visualRestart = { buildId: build.id, buildRevision: build.stateRevision, briefHash: build.briefHash, planHash: build.planHash }
   const expectedRestartHash = await hashProductProductionValueV2({ visualRestart, planning, draftRevision: draft.revision })
@@ -1413,7 +1413,7 @@ export async function previewAvgVisualRestartV1(input: VisualRestartInput, versi
 
 async function restartVisualPlanning(input: VisualRestartInput, version: 4 | 5, authority?: AvgVisualRestartAuthority) {
   const { visualRestart, expectedRestartHash, planning } = await previewAvgVisualRestartV1(input, version)
-  if (authority && authority.expectedRestartHash !== expectedRestartHash) throw new Error('[avg-visual-restart] 专业视觉基线已变化，请重新核对')
+  if (authority && authority.expectedRestartHash !== expectedRestartHash) throw new SfProjectCopyError('/source_1e4cd1b10944c1baa6cf4c29', '[avg-visual-restart] 专业视觉基线已变化，请重新核对')
   const { sourceInputHash: _hash, aspectRatio: _ratio, ...visualPlanning } = planning.scope
   return prepareAvgAssemblyBriefV1({ scope: input.scope, expectedDraftRevision: input.expectedDraftRevision, visualPlanning, visualRestart }, authority)
 }

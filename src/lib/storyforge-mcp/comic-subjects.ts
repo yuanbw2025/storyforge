@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -22,7 +22,7 @@ type Read = McpToolArguments['storyforge_comic_visual_subject_read']
 type Edit = McpToolArguments['storyforge_comic_visual_subject_change']
 type Root = Awaited<ReturnType<typeof requireRoot>>
 
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function subjectTables() {
   return scopeTransactionTables(...adaptationBriefTransactionTablesV1(), ...comicMediaRemovalTransactionTablesV1(),
@@ -33,7 +33,7 @@ async function requireRoot(owner: Owner, args: Pick<Read, 'adaptationRevision' |
   const root = await readMcpAdaptationRoot(owner, transaction)
   if (root.medium !== 'comic') throw mcpUnavailable()
   if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash) {
-    throw conflict('Read the current comic revision and frozen source before reviewing its visual subjects.')
+    throw conflict(new ProjectCopyText('/source_09e123df81ec37acc377e1ca', 'Read the current comic revision and frozen source before reviewing its visual subjects.'))
   }
   return root
 }
@@ -56,8 +56,8 @@ async function listSubjectOptions(owner: Owner, root: Root, transaction: Transac
   const locations = new Map<string, string>()
   for (const geography of geographies) {
     let parsed: unknown
-    try { parsed = JSON.parse(geography.locations) } catch { throw conflict('Review the current world location records in StoryForge first.') }
-    if (!Array.isArray(parsed)) throw conflict('Review the current world location records in StoryForge first.')
+    try { parsed = JSON.parse(geography.locations) } catch { throw conflict(new ProjectCopyText('/source_4c2413c7c17f6d8fda4b97a7', 'Review the current world location records in StoryForge first.')) }
+    if (!Array.isArray(parsed)) throw conflict(new ProjectCopyText('/source_4c2413c7c17f6d8fda4b97a7', 'Review the current world location records in StoryForge first.'))
     for (const location of parsed) {
       if (location && typeof location.id === 'string' && typeof location.name === 'string') locations.set(location.id, location.name)
     }
@@ -71,7 +71,7 @@ async function findSubject(owner: Owner, root: Root, ref: ComicVisualSubjectRefe
   const subject = await transaction.table<ComicVisualSubject, number>(db.comicVisualSubjects.name).get(ref.subjectId)
   if (!subject || subject.adaptationProjectId !== root.id) throw mcpUnavailable()
   checkOwned(owner, [subject])
-  if (subject.revision !== ref.revision) throw conflict('Read the current native revision of this visual subject.')
+  if (subject.revision !== ref.revision) throw conflict(new ProjectCopyText('/source_4a9cc73d1729b17dc67f8b76', 'Read the current native revision of this visual subject.'))
   return subject
 }
 
@@ -108,12 +108,12 @@ function checkLocalDraft(saved: string | null, approved: unknown, current: unkno
     const json = canonicalStringify(JSON.parse(saved))
     if (json === canonicalStringify(current) || json === canonicalStringify(approved)) return
   } catch { /* Leave the original local draft available for the author. */ }
-  throw conflict('Save the existing local author draft before changing this visual subject or its references.')
+  throw conflict(new ProjectCopyText('/source_90a08eedbb64b100c3842355', 'Save the existing local author draft before changing this visual subject or its references.'))
 }
 
 async function readChange(owner: Owner, args: Edit, transaction: Transaction) {
   const root = await requireRoot(owner, args, transaction)
-  if (root.status === 'complete') throw conflict('Reopen the comic before changing its visual subjects.')
+  if (root.status === 'complete') throw conflict(new ProjectCopyText('/source_fed401d90503c2aac9bd73b9', 'Reopen the comic before changing its visual subjects.'))
   const { change } = args
   const { scope } = owner
   const selected = change.subject ? await findSubject(owner, root, change.subject, transaction) : null
@@ -121,7 +121,7 @@ async function readChange(owner: Owner, args: Edit, transaction: Transaction) {
   let draft: Parameters<typeof saveComicVisualSubject>[0]['draft'] | undefined
   if (change.kind === 'save') {
     const { sourceUnitKeys, ...fields } = change.draft
-    if (selected && selected.stableKey !== fields.stableKey) throw conflict('Keep the existing native subject key when editing its design.')
+    if (selected && selected.stableKey !== fields.stableKey) throw conflict(new ProjectCopyText('/source_66d145cb299199538962f7a3', 'Keep the existing native subject key when editing its design.'))
     const sources = new Map(source!.sourceUnits.map(row => [row.sourceUnitKey, row.sourceUnitId]))
     if (new Set(sourceUnitKeys).size !== sourceUnitKeys.length || sourceUnitKeys.some(key => !sources.has(key))) {
       throw new McpActionError('invalid_input', new ProjectCopyText('/source_2e1f53ecf90e1d8452675de2', 'Choose distinct source units from the current frozen comic source.'))
@@ -140,7 +140,7 @@ async function readChange(owner: Owner, args: Edit, transaction: Transaction) {
   }
   if (change.kind === 'delete') {
     if ((panels.length || assets.length || selected?.selectedMediaAssetKey) && !change.clearReferences) {
-      throw conflict('Explicitly allow clearing the bound comic panels and reference images before deleting this visual subject.')
+      throw conflict(new ProjectCopyText('/source_1ae479fb6ba43899d03a621f', 'Explicitly allow clearing the bound comic panels and reference images before deleting this visual subject.'))
     }
     const affectedPanels = new Map([...panels, ...images?.panels ?? []].map(panel => [panel.id, panel]))
     for (const panel of affectedPanels.values()) {
@@ -165,7 +165,7 @@ export async function recoverMcpComicVisualSubjectChange(owner: Owner, operation
 }
 
 export async function changeMcpComicVisualSubject(owner: Owner, auth: McpAuthorization, args: Edit, approvalHash: string, operationId: string) {
-  const stale = () => conflict('The visual subject or its comic references changed during author review.')
+  const stale = () => conflict(new ProjectCopyText('/source_ca647a2bab93ebc6d920b7dc', 'The visual subject or its comic references changed during author review.'))
   const before = await prepareMcpComicVisualSubjectChange(owner, args)
   if (before.reviewHash !== approvalHash) throw stale()
   const { scope } = owner

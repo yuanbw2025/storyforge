@@ -68,7 +68,7 @@ async function comicReleasePreviewHash(draft: Awaited<ReturnType<typeof prepareC
 
 export async function previewComicReleaseV1(input: ComicReleaseInputV1) {
   const draft = await prepareComicRelease(input)
-  if ((await inspectAdaptationFreshness(draft.root.id!)).status !== 'unchanged') throw new Error('[comic-release] 当前原作与冻结的来源不一致')
+  if ((await inspectAdaptationFreshness(draft.root.id!)).status !== 'unchanged') throw new SfProjectCopyError('/source_afc9efb7788064ccfac4dd7f', '[comic-release] 当前原作与冻结的来源不一致')
   return { previewHash: await comicReleasePreviewHash(draft), version: draft.version, label: draft.label, tier: input.tier,
     pageCount: draft.manifest.pages.length, sourceManifestHash: draft.root.activeSourceManifestHash,
     warnings: draft.manifest.verification.warnings }
@@ -81,7 +81,7 @@ export async function publishComicReleaseV1(input: ComicReleaseInputV1 & {
   const draft = await prepareComicRelease(input)
   const { scope, root, work, latest, version, label, key, manifest, manifestJson, contentHash, createdAt, draftGuard, frozenAssets, blobByAsset } = draft
   if (input.expectedPreviewHash !== undefined && (await comicReleasePreviewHash(draft) !== input.expectedPreviewHash
-    || (await inspectAdaptationFreshness(root.id!)).status !== 'unchanged')) throw new Error('[comic-release] 作者审核的版本预览或来源已变化')
+    || (await inspectAdaptationFreshness(root.id!)).status !== 'unchanged')) throw new SfProjectCopyError('/source_fafbea53de2d472b9ddfcf9e', '[comic-release] 作者审核的版本预览或来源已变化')
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.works, db.creationReleases, db.creationReleaseAssets, db.comicPages, db.comicPanels, db.comicVisualSubjects, db.comicReviewIssues, db.comicMediaAssets, db.mediaBlobObjects,
     ...(input.recordPublication ? [db.snapshots] : []),
     ...(input.expectedPreviewHash !== undefined ? adaptationBriefTransactionTablesV1() : []),
@@ -91,13 +91,13 @@ export async function publishComicReleaseV1(input: ComicReleaseInputV1 & {
     if (!currentRoot || currentRoot.activeSourceManifestHash !== root.activeSourceManifestHash || currentGuard !== draftGuard) throw new ComicMessageErrorV1('msg_cf984e364b')
     const currentWork = await db.works.get(work.id!)
     if (!currentWork || currentWork.updatedAt !== work.updatedAt || canonicalStringify(currentWork) !== canonicalStringify(work)) {
-      throw new Error('[comic-release] 发布 CAS 失败：作品资料已变化')
+      throw new SfProjectCopyError('/source_35005a1e19ccfa9002cc6e1b', '[comic-release] 发布 CAS 失败：作品资料已变化')
     }
     const currentLatest = await db.creationReleases.where('[workId+productKind+version]')
       .between([scope.workId, 'comic', 0], [scope.workId, 'comic', Number.MAX_SAFE_INTEGER]).last()
-    if (currentLatest?.id !== latest?.id || currentLatest?.contentHash !== latest?.contentHash) throw new Error('[comic-release] 发布 CAS 失败：版本链已推进')
+    if (currentLatest?.id !== latest?.id || currentLatest?.contentHash !== latest?.contentHash) throw new SfProjectCopyError('/source_0a51fd8feedfc5bff9c7f660', '[comic-release] 发布 CAS 失败：版本链已推进')
     if (input.expectedPreviewHash !== undefined && (await inspectAdaptationFreshness(root.id!)).status !== 'unchanged') {
-      throw new Error('[comic-release] 发布 CAS 失败：原作已变化')
+      throw new SfProjectCopyError('/source_c5c22d5c95d0c87a2455260b', '[comic-release] 发布 CAS 失败：原作已变化')
     }
     for (const asset of frozenAssets) {
       const current = await db.comicMediaAssets.get(asset.id!)

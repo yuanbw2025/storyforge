@@ -38,7 +38,7 @@ export async function previewAvgVisualImageProcessingV1(input: VisualProcessingI
   const details=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),build=details.build
   const brief=details.brief?parseProductProductionBriefV3(details.brief.briefJson):null,draft=await readAvgDraftV1(input.scope)
   version ??= brief?.avgVisualPlanning?.version
-  if (version == null) throw new Error('[avg-process] 当前方案没有专业图片规划')
+  if (version == null) throw new SfProjectCopyError('/source_4bd12529dd0ea8ee10192d95', '[avg-process] 当前方案没有专业图片规划')
   if(!(version===5?avgVisualPlanningExecutionReadyV5():avgVisualPlanningExecutionReadyV4())||brief?.avgVisualPlanning?.version!==version||details.production.status!=='brief-ready'
     ||details.brief!.briefHash!==input.expectedBriefHash||draft.revision!==input.expectedDraftRevision||draft.productionId!==input.productionId
     ||(build?(!input.expectedBuild||build.id!==input.expectedBuild.id||build.stateRevision!==input.expectedBuild.revision
@@ -52,7 +52,7 @@ export async function previewAvgVisualImageProcessingV1(input: VisualProcessingI
 }
 
 export function withAvgVisualImageProcessingV1(brief: ProductProductionBriefV3, plan: AvgImageProcessingPlan | null) {
-  if (!brief.avgVisualPlanning) throw new Error('[avg-process] 当前方案没有专业图片规划')
+  if (!brief.avgVisualPlanning) throw new SfProjectCopyError('/source_4bd12529dd0ea8ee10192d95', '[avg-process] 当前方案没有专业图片规划')
   const { imageProcessing: previous, ...planning } = brief.avgVisualPlanning
   const version = planning.version
   const nextPlan = plan === null ? null : parseAvgImageProcessingPlan(plan)
@@ -73,7 +73,7 @@ export function withAvgVisualImageProcessingV1(brief: ProductProductionBriefV3, 
 async function prepareVisualProcessing(input: VisualProcessingInput, version: 4 | 5, authority?: VisualProcessingAuthority) {
   const { details, draft, brief, parsed } = await previewAvgVisualImageProcessingV1(input, version)
   if (authority && await hashProductProductionValueV2(parsed) !== authority.expectedResultHash)
-    throw new Error('[avg-process] 已确认的图片加工方案发生变化')
+    throw new SfProjectCopyError('/source_1f311b7f709fe9cde9d2508d', '[avg-process] 已确认的图片加工方案发生变化')
   const { build } = details
   const latest=await readProductProductionDetailsV1(input.scope,input.productionId,['avg']),currentDraft=await readAvgDraftV1(input.scope)
   if(currentDraft.revision!==draft.revision||latest.production.stateRevision!==details.production.stateRevision
@@ -85,7 +85,7 @@ async function prepareVisualProcessing(input: VisualProcessingInput, version: 4 
     briefCommit: authority && { tables: [db.avgAuthoringDrafts], transactionOnly: true, finalize: async (_id, transaction) => {
       const current = await readAvgDraftV1(input.scope, transaction)
       const parent = build?.id ? await db.productBuilds.get(build.id) : null
-      if (!same(current, draft) || !same(parent ?? null, build ?? null)) throw new Error('[avg-process] 保存前原版本或草稿已变化')
+      if (!same(current, draft) || !same(parent ?? null, build ?? null)) throw new SfProjectCopyError('/source_efbb1bd3cad9ee2a08ba739d', '[avg-process] 保存前原版本或草稿已变化')
     } },
     command:{type:'save-brief-revision', commandId: authority?.operationId ?? `avg.visual.process.${crypto.randomUUID()}`,
       expectedStateRevision:details.production.stateRevision,parentRevision:details.brief!.revision,brief:parsed}})

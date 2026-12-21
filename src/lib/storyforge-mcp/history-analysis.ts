@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -42,7 +42,7 @@ export interface HistoryAnalysisReview {
 }
 
 const activeExecutions = new Map<number, AbortController>()
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 const operationFingerprint = (operationId: string) => hashCanonicalValue({ historyAnalysisOperation: operationId })
 const resultField = (mode: Source['mode']) => mode === 'consult' ? 'aiConsult' : 'aiBrainstorm'
 export const mcpHistoryAnalysisModelCategory = (mode: Source['mode']) => mode === 'consult' ? 'history.consult' : 'history.storm'
@@ -70,7 +70,7 @@ async function readRun(owner: Owner, runId: number, expectedLastSequence?: numbe
   const run = await readHistoryAgentRunV1(scope, runId).catch(() => { throw mcpUnavailable() })
   const origin = await getMcpHistoryPartition(owner, run.snapshot.run.worldGroupId ?? null)
   if (expectedLastSequence !== undefined && expectedLastSequence !== run.snapshot.projection.lastSequence) {
-    throw conflict('Read the current native history run sequence.')
+    throw conflict(new ProjectCopyText('/source_3406e9c4142b628145aa0649', 'Read the current native history run sequence.'))
   }
   return { run, origin }
 }
@@ -102,12 +102,12 @@ export async function getMcpHistoryAnalysisStatus(owner: Owner, target: StatusTa
 
 export async function prepareMcpHistoryAnalysisStart(owner: Owner, input: Start): Promise<HistoryAnalysisReview> {
   const { metadata: source, instructions } = await readSource(owner, input)
-  if (source.sourceHash !== input.sourceHash) throw conflict('The saved history source changed. Request a new review.')
+  if (source.sourceHash !== input.sourceHash) throw conflict(new ProjectCopyText('/source_f40d79cf652935280208a37b', 'The saved history source changed. Request a new review.'))
   const status = await getMcpHistoryAnalysisStatus(owner, { worldGroupId: input.worldGroupId, mode: input.mode })
-  if ('active' in status && status.active) throw conflict('Resolve the original analysis in this partition before starting another.')
+  if ('active' in status && status.active) throw conflict(new ProjectCopyText('/source_c446465953a53c375d94d57d', 'Resolve the original analysis in this partition before starting another.'))
   const category = mcpHistoryAnalysisModelCategory(input.mode)
   if (!isAIConfigReady(resolveRequestConfig(useAIConfigStore.getState().config, { category, projectId: owner.scope.projectId }).config)) {
-    throw conflict('Set a model for history analysis in StoryForge.')
+    throw conflict(new ProjectCopyText('/source_a398ee91dca0cc094afd1170', 'Set a model for history analysis in StoryForge.'))
   }
   return { ...source, action: 'start', item: source.name, instructions }
 }
@@ -149,11 +149,11 @@ export async function readMcpHistoryAnalysisPart(owner: Owner, input: Read) {
   const { part } = input
   const review = describeReview(run, origin.groupName)
   if (part.kind === 'candidate') {
-    if (!run.candidate || run.candidate.candidateHash !== part.candidateHash) throw conflict('Read the original history candidate identity.')
+    if (!run.candidate || run.candidate.candidateHash !== part.candidateHash) throw conflict(new ProjectCopyText('/source_8be78739184d9e8698b36568', 'Read the original history candidate identity.'))
     return { content: run.candidate.result, review: { ...review, action: 'read-candidate', candidateText: run.candidate.result } satisfies HistoryAnalysisReview }
   }
   const response = await readHistoryAgentResponseV1(origin.scope, input.runId, part.responseHash).catch(() => { throw mcpUnavailable() })
-  if (response.snapshot.projection.lastSequence !== input.expectedLastSequence) throw conflict('The model response run advanced during disclosure.')
+  if (response.snapshot.projection.lastSequence !== input.expectedLastSequence) throw conflict(new ProjectCopyText('/source_efcdd62b918c23ff993652f1', 'The model response run advanced during disclosure.'))
   return { content: response.raw, review: { ...review, action: 'read-response', responseHash: part.responseHash } satisfies HistoryAnalysisReview }
 }
 
@@ -164,10 +164,10 @@ async function prepareControl(owner: Owner, input: Control) {
   const action = input.change.kind
   const review: HistoryAnalysisReview = { ...describeReview(run, origin.groupName), action }
   if (input.change.kind === 'end') {
-    if (run.candidate || run.intent || !['running', 'paused'].includes(state)) throw conflict('Choose an unresolved history run without a saved candidate.')
+    if (run.candidate || run.intent || !['running', 'paused'].includes(state)) throw conflict(new ProjectCopyText('/source_32c0ddeef9331590b476b3b4', 'Choose an unresolved history run without a saved candidate.'))
   } else {
     if (!run.candidate || run.candidate.candidateHash !== input.change.candidateHash || !['running', 'awaiting_confirmation', 'verifying'].includes(state)
-      || (action === 'reject' && run.intent)) throw conflict('Read the current native history candidate and author decision state.')
+      || (action === 'reject' && run.intent)) throw conflict(new ProjectCopyText('/source_d8e29b5dabb13c06e6123ade', 'Read the current native history candidate and author decision state.'))
     review.candidateText = run.candidate.result
     review.continuingAdoption = Boolean(run.intent)
   }
@@ -193,7 +193,7 @@ export async function executeMcpHistoryAnalysisControl(owner: Owner, auth: McpAu
     try { await adoptHistoryAgentCandidateV1(parameters) } catch (error) {
       const current = await readHistoryAgentRunV1(origin.scope, input.runId).catch(() => null)
       if (current?.snapshot.events.some(event => event.sequence > input.expectedLastSequence && event.type === 'candidate.staled'
-        && event.payload.candidateHash === run.candidate?.candidateHash)) throw conflict('The registered history source changed before adoption.')
+        && event.payload.candidateHash === run.candidate?.candidateHash)) throw conflict(new ProjectCopyText('/source_300a7002f68d3d7b5c358e9f', 'The registered history source changed before adoption.'))
       throw error
     }
   } else if (input.change.kind === 'reject') await rejectHistoryAgentCandidateV1(parameters)

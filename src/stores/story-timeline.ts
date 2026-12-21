@@ -18,11 +18,11 @@ export interface StoryTimelineWriteAuthority {
 
 const authorFields = new Set((FIELD_BY_TARGET.get('storyTimelineEvents') ?? []).filter(field => !field.adoptionPolicy).map(field => field.field))
 async function checkGuardedTimelineFields(scope: WorkspaceScope, fields: Partial<StoryTimelineEvent>) {
-  if (Object.keys(fields).some(field => !authorFields.has(field))) throw new Error('故事年表修改包含身份、归属或未登记作者字段。')
+  if (Object.keys(fields).some(field => !authorFields.has(field))) throw new SfProjectCopyError('/source_c38daefa2e48002e46151dc9', '故事年表修改包含身份、归属或未登记作者字段。')
   if (fields.chapterId != null) {
     const chapter = await db.chapters.get(fields.chapterId)
     if (!chapter || !await assertRecordInScope(scope, 'chapters', chapter, { owner: 'work' }) || fields.chapterTitle !== chapter.title)
-      throw new Error('故事年表来源章节已变化或不属于当前作品。')
+      throw new SfProjectCopyError('/source_5b4081606dc4e44f0783d30d', '故事年表来源章节已变化或不属于当前作品。')
   }
 }
 
@@ -66,12 +66,12 @@ export const useStoryTimelineStore = create<StoryTimelineStore>((set, get) => ({
     const stamped = stampNewRecord(scope, 'storyTimelineEvents', { ...e, createdAt: now() } as StoryTimelineEvent, { owner: 'work' }) as StoryTimelineEvent
     const id = authority ? await db.transaction('rw', scopeTransactionTables(db.storyTimelineEvents, db.chapters, db.snapshots), async () => {
       const { projectId, ...fields } = e
-      if (projectId !== scope.projectId) throw new Error('故事年表创建作用域不匹配。')
+      if (projectId !== scope.projectId) throw new SfProjectCopyError('/source_f9b986155b190a1d253daf64', '故事年表创建作用域不匹配。')
       await authority.assertCurrent()
       await checkGuardedTimelineFields(scope, fields)
       const savedId = await db.storyTimelineEvents.add(stamped)
       const actual = await db.storyTimelineEvents.get(savedId)
-      if (!actual) throw new Error('未读到保存的故事年表。')
+      if (!actual) throw new SfProjectCopyError('/source_ed2df16ce5a3f123ebf72cca', '未读到保存的故事年表。')
       await authority.record({ ...actual, id: savedId })
       return savedId
     }) : await db.storyTimelineEvents.add(stamped)
@@ -100,12 +100,12 @@ export const useStoryTimelineStore = create<StoryTimelineStore>((set, get) => ({
       const current = await db.storyTimelineEvents.get(id)
       if (!current || !await assertRecordInScope(scope, 'storyTimelineEvents', current, { owner: 'work' })) {
         if (!authority) return
-        throw new Error('原故事年表记录已变化。')
+        throw new SfProjectCopyError('/source_c2c39a5399adad130f452103', '原故事年表记录已变化。')
       }
       if (authority) await checkGuardedTimelineFields(scope, patch)
-      if (await db.storyTimelineEvents.update(id, patch) !== 1) throw new Error('故事年表写入0行。')
+      if (await db.storyTimelineEvents.update(id, patch) !== 1) throw new SfProjectCopyError('/source_ab7cab4b79fb6758033714c1', '故事年表写入0行。')
       const actual = await db.storyTimelineEvents.get(id)
-      if (!actual || !await assertRecordInScope(scope, 'storyTimelineEvents', actual, { owner: 'work' })) throw new Error('未读到原作品更新后的年表。')
+      if (!actual || !await assertRecordInScope(scope, 'storyTimelineEvents', actual, { owner: 'work' })) throw new SfProjectCopyError('/source_27390f521fc649d862d0719f', '未读到原作品更新后的年表。')
       if (authority) await authority.record({ ...actual, id })
       return actual
     })
@@ -122,7 +122,7 @@ export const useStoryTimelineStore = create<StoryTimelineStore>((set, get) => ({
       if (authority) await authority.assertCurrent()
       const original = await db.storyTimelineEvents.get(id)
       if (!original) return
-      if (!await assertRecordInScope(scope, 'storyTimelineEvents', original, { owner: 'work' })) throw new Error('故事年表归属已变化。')
+      if (!await assertRecordInScope(scope, 'storyTimelineEvents', original, { owner: 'work' })) throw new SfProjectCopyError('/source_36b977a3a721722d6ff0312d', '故事年表归属已变化。')
       await cascadeRegisteredReferences('storyTimelineEvents', id)
       await db.storyTimelineEvents.delete(id)
       if (authority) await authority.record({ ...original, id })

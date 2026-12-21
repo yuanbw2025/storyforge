@@ -292,13 +292,13 @@ export async function readImpactRemediationRunV1(scope: WorkspaceScope, runId: n
       if (!row.id || !row.resumePayloadJson) continue
       const value: unknown = JSON.parse(row.resumePayloadJson)
       if ((value as { kind?: string } | null)?.kind !== 'impact-remediation-baseline') continue
-      if (!await verifyAgentRunCheckpointV1(scope, row.id)) throw Error('原影响重建基线检查点未通过核对。')
+      if (!await verifyAgentRunCheckpointV1(scope, row.id)) throw new SfProjectCopyError('/source_7700e811e59cd318eb3c8213', '原影响重建基线检查点未通过核对。')
       const parsed = await parseCheckpoint(value)
       if (parsed.kind === 'impact-remediation-baseline') { baseline = parsed; break }
     }
   }
   if (baseline) {
-    if (baseline.plan.source.recordId !== chapterId) throw Error('影响重建基线所属章节不符。')
+    if (baseline.plan.source.recordId !== chapterId) throw new SfProjectCopyError('/source_9876096bd88673b9f40208fe', '影响重建基线所属章节不符。')
     assertExistingContract(snapshot, baseline.plan)
     if (latest) assertCheckpointMatchesPlan(latest, baseline.plan)
   }
@@ -351,10 +351,10 @@ export async function executeImpactRemediationV1(input: {
   if (existing) assertExistingContract(existing, input.plan, input.parent)
   if (input.resumeRunId !== undefined && (existing?.contract.scope.chapterIds?.length !== 1 ||
     existing.contract.scope.chapterIds[0] !== input.plan.source.recordId || existing.contract.scope.worldGroupId !== input.worldGroupId ||
-    existing.contract.lineage?.parent)) throw Error('只能继续同一作品及章节的原影响重建。')
+    existing.contract.lineage?.parent)) throw new SfProjectCopyError('/source_f7d0f750b80342c9c773eb42', '只能继续同一作品及章节的原影响重建。')
   if (input.resumeRunId !== undefined && input.authority &&
     (await readImpactRemediationRunV1(input.scope, input.resumeRunId, input.plan.source.recordId))?.baseline?.sourcesHash !== input.authority.sourcesHash)
-    throw Error('影响重建恢复的原始素材凭据不一致。')
+    throw new SfProjectCopyError('/source_9f48d8e22e3926e72c74012f', '影响重建恢复的原始素材凭据不一致。')
   if (existing && input.resumeRunId === undefined && !input.parent && input.authority &&
     (await readImpactRemediationRunV1(input.scope, existing.run.id, input.plan.source.recordId))?.baseline?.sourcesHash !== input.authority.sourcesHash)
     existing = null

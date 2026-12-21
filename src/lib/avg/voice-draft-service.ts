@@ -39,7 +39,7 @@ export async function buildAvgVoiceDraftInputV1(projectId: number, profile: AvgV
       rights: { basis: 'provider-preset' as const, declaration: row.rightsDeclaration, reference: row.rightsReference } }
     const existing = presets.get(preset.presetKey)
     if (existing && canonicalProductProductionJsonV2(existing) !== canonicalProductProductionJsonV2(preset)) {
-      throw new Error('[avg-voice] 同一个音色预设不能绑定不同音色、权利或修订')
+      throw new SfProjectCopyError('/source_cb848c7b73888db82955a1c5', '[avg-voice] 同一个音色预设不能绑定不同音色、权利或修订')
     }
     presets.set(preset.presetKey, preset)
   }

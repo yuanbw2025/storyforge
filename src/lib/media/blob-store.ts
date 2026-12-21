@@ -205,7 +205,7 @@ export async function readVerifiedMediaObjectV1(input: { scope: WorkspaceScope; 
   if (!row?.id || !await assertRecordInScope(scope, 'mediaBlobObjects', row, { owner: 'work' }) || row.storageState !== 'ready' || row.disposition === 'pending-delete' || !row.data) throw new SfProjectCopyError("/source_9e9d35b69c572a3c72861cf4", '[media] Blob 不存在、已回收、越界或不支持本地预览')
   if (row.data.byteLength !== row.byteSize || await sha256BinaryV1(row.data) !== row.contentHash) throw new SfProjectCopyError("/source_a2f53c526746e3bc0eb22118", '[media] Blob 内容校验失败')
   if (isRasterImageMimeV1(row.mimeType)) await assertStoredRasterImageV1(row.data, row)
-  if (row.mimeType.startsWith('audio/') && inspectAudioBytesV1(row.data).mimeType !== row.mimeType) throw new Error('[media] 音频内容与 MIME 不一致')
+  if (row.mimeType.startsWith('audio/') && inspectAudioBytesV1(row.data).mimeType !== row.mimeType) throw new SfProjectCopyError('/source_852df4bfc1edffb9176ff500', '[media] 音频内容与 MIME 不一致')
   return { ...row, id: row.id, data: row.data }
 }
 

@@ -130,7 +130,7 @@ async function captureRevision(input: RevisionTarget,
   const entries: WorkspaceContentRevisionEntryV1[] = []
   const { transaction } = input
   const specs = contentRevisionTableSpecsV1().filter(spec => isWorkAgentRunScopeV1(input.scope) || spec.domainOwner?.allowed.includes('world'))
-  if (transaction && !isWorkAgentRunScopeV1(input.scope)) throw new Error('原事务内容修订只开放明确的 Work 作用域')
+  if (transaction && !isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError('/source_98162b4faa9cb6620516d699', '原事务内容修订只开放明确的 Work 作用域')
   const scope = input.scope as WorkspaceScope
   const pinned = transaction ? await Dexie.Promise.all([
     Dexie.Promise.all(specs.map(spec => readWorkContentRevisionRowsInTransactionV1(transaction, scope, spec.name))),

@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -29,7 +29,7 @@ type MediaChange = { action: 'upload'; args: Upload } | { action: 'select'; args
 const PAGE_SIZE = 8
 const suffixes: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'audio/wav': 'wav',
   'audio/mpeg': 'mp3', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a' }
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function mediaTables() {
   return scopeTransactionTables(...motionDramaDraftTransactionTablesV1(), ...adaptationBriefTransactionTablesV1(),
@@ -104,7 +104,7 @@ async function inspectOriginal(owner: Owner, view: Awaited<ReturnType<typeof rea
   if (!row) throw mcpUnavailable()
   const metadata = await referenceMetadata(owner, row, view.selectedKey, transaction)
   if (!metadata?.available || !metadata.mimeType || !metadata.contentHash) throw mcpUnavailable()
-  if (metadata.contentHash !== reference.contentHash) throw conflict('Read the current verified media checksum for this reference.')
+  if (metadata.contentHash !== reference.contentHash) throw conflict(new ProjectCopyText('/source_6642244808c34507ce2a1b70', 'Read the current verified media checksum for this reference.'))
   return { row, metadata }
 }
 
@@ -124,7 +124,7 @@ async function inspectChange(owner: Owner, change: MediaChange, transaction: Tra
   if (!view.record) throw mcpUnavailable()
   assertMcpMotionRevision(view.roots, change.args)
   if (change.action === 'remove' && (await inspectMotionMaterialRemovalV1(owner.scope, change.args.subjectKey, transaction)).referenced) {
-    throw conflict('The material is still referenced by the native script, shots or frame bindings.')
+    throw conflict(new ProjectCopyText('/source_a91b6806c2d8772391063a2f', 'The material is still referenced by the native script, shots or frame bindings.'))
   }
   const chosen = change.action === 'select' && change.args.reference
     ? (await inspectOriginal(owner, view, change.args.reference, transaction)).metadata : null
@@ -151,7 +151,7 @@ export async function prepareMcpMotionMediaFile(owner: Owner, args: Upload, file
     const prepared = view.audio ? await prepareAudioBlobV1(data) : await prepareMediaBlobV1(data)
     return { kind: 'motion-media' as const, data, fileName: file.name, byteSize: data.byteLength, digest: prepared.contentHash,
       preview: { mimeType: prepared.mimeType, ...('width' in prepared && { width: prepared.width, height: prepared.height }) } }
-  } catch { throw new McpActionError('invalid_input', view.audio ? 'Choose a supported original audio reference.' : 'Choose a decodable original raster image.') }
+  } catch { throw new McpActionError('invalid_input', view.audio ? new ProjectCopyText('/source_f489783231bae5b7e2eab346', 'Choose a supported original audio reference.') : new ProjectCopyText('/source_9bbdf0593536ca092a3bdd93', 'Choose a decodable original raster image.')) }
 }
 
 export type PreparedMcpMotionMedia = Awaited<ReturnType<typeof prepareMcpMotionMediaFile>>
@@ -167,7 +167,7 @@ export async function recoverMcpMotionMedia(owner: Owner, operationId: string) {
 export async function changeMcpMotionMedia(owner: Owner, auth: McpAuthorization, change: MediaChange, operationId: string,
   reviewHash: string, file?: PreparedMcpMotionMedia) {
   const before = await prepareMcpMotionMediaChange(owner, change)
-  const stale = () => conflict('The native motion-drama reference or frozen source changed during author approval.')
+  const stale = () => conflict(new ProjectCopyText('/source_073061037c20c76175a7ef42', 'The native motion-drama reference or frozen source changed during author approval.'))
   if (before.reviewHash !== reviewHash) throw stale()
   if (change.action === 'upload' && !file) throw mcpUnavailable()
   if (change.action === 'select' && change.args.reference) {

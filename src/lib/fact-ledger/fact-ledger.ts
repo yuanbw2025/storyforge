@@ -171,7 +171,7 @@ export async function adoptFactCandidates(args: {
   if (writer) {
     const rows = await facts.bulkGet(writtenIds)
     if (rows.some(row => !row || row.status !== 'candidate' || row.sourceChapterId !== args.sourceChapterId || row.workId !== scope.workId)) {
-      throw new Error('未能回读原作品账本中的事实候选。')
+      throw new SfProjectCopyError('/source_8a0da6e4c38ed3f4211a0814', '未能回读原作品账本中的事实候选。')
     }
     await writer.record(rows as TemporalFact[], result)
   }
@@ -253,7 +253,7 @@ async function commitFactConfirmation(factId: number, replaceConstitution: boole
     const saveDecision = async (affectedFactIds: number[]) => {
       if (!authority) return
       const written = await db.temporalFacts.get(factId)
-      if (!written) throw new Error('事实决策后态不存在。')
+      if (!written) throw new SfProjectCopyError('/source_b7281b83d3c00f902eee46c5', '事实决策后态不存在。')
       await authority.recordDecision(written, affectedFactIds)
       await authority.assertCommitAuthority()
     }
@@ -393,7 +393,7 @@ async function commitFactRejection(factId: number, authority?: FactDecisionAutho
     await db.temporalFacts.update(factId, { status: 'rejected', updatedAt: now() })
     if (authority) {
       const written = await db.temporalFacts.get(factId)
-      if (!written) throw new Error('事实否决后态不存在。')
+      if (!written) throw new SfProjectCopyError('/source_bd4d530ddf9cd809d60c3d52', '事实否决后态不存在。')
       await authority.recordDecision(written, [factId])
       await authority.assertCommitAuthority()
     }

@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -20,14 +20,14 @@ type ReplyRead = McpToolArguments['storyforge_chat_player_reply_read']
 type ReplyDecision = McpToolArguments['storyforge_chat_player_reply_decide']
 const skillId = 'character.interaction-reply' as const
 export const CHAT_REPLY_MODEL_CATEGORY = 'runtime.' + skillId
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 export async function previewMcpChatReply(owner: Owner, input: Generate, authorizingRunId?: number) {
   const { view, interaction } = await checkMcpChatSaveHead(owner, input)
   const scene = interaction.activeScene
-  if (interaction.chatNarrative) throw conflict('Use the original narrative action in this StoryForge chat session.')
+  if (interaction.chatNarrative) throw conflict(new ProjectCopyText('/source_ec4e1bb326ec108484af4f72', 'Use the original narrative action in this StoryForge chat session.'))
   if (scene?.status !== 'active' || view.status !== 'active' || interaction.remainingDirectorBudget < 1) {
-    throw conflict('This chat scene has no available character reply budget.')
+    throw conflict(new ProjectCopyText('/source_da759d966385b7fac85369ad', 'This chat scene has no available character reply budget.'))
   }
   const participant = view.participants.find(item => item.key === input.participantKey)
   const playerMessage = interaction.messages.find(item => item.eventSequence === input.replyToSequence &&
@@ -35,14 +35,14 @@ export async function previewMcpChatReply(owner: Owner, input: Generate, authori
   if (!participant || !playerMessage || playerMessage.eventSequence <= scene.startedAtSequence) throw mcpUnavailable()
   if (interaction.messages.some(item => item.role === 'character' && item.speakerKey === participant.key &&
     item.replyToSequence === input.replyToSequence && item.supersededBySequence == null)) {
-    throw conflict('This character already has a native reply for the selected message.')
+    throw conflict(new ProjectCopyText('/source_86728bf6608b830e47dd0afe', 'This character already has a native reply for the selected message.'))
   }
   for (const row of await readResumableInteractionRunsV1(owner.scope, input.sessionId)) {
     if (row.id === authorizingRunId) continue
     const contract = JSON.parse(row.contractJson)
     if (contract.scope?.runtime?.baseSequence === input.baseSequence &&
       contract.executionBindings?.some((binding: { skillId: string }) => binding.skillId === skillId)) {
-      throw conflict('Resolve the existing reply run at this save head before sending another model request.')
+      throw conflict(new ProjectCopyText('/source_4be505b967150a14427b389a', 'Resolve the existing reply run at this save head before sending another model request.'))
     }
   }
   return { view, participant, playerMessage, maxOutputTokens: requireFixedBudgetValueV1(getAgentSkillV1(skillId).maxOutputTokens) }
@@ -80,13 +80,13 @@ export async function readMcpChatReplyCandidate(owner: Owner, input: ReplyRead |
   const { sessionId, runId, expectedLastSequence, candidateHash } = input
   const snapshot = await readMcpChatReplyRun(owner, sessionId, runId)
   if (snapshot.projection.state !== 'running' || snapshot.projection.lastSequence !== expectedLastSequence) {
-    throw conflict('Read the current native character reply candidate revision.')
+    throw conflict(new ProjectCopyText('/source_301ab58f0787097135de3234', 'Read the current native character reply candidate revision.'))
   }
   const saved = await readInteractionRuntimeCandidateV1(owner.scope, runId)
   const candidate = saved.candidate
   if (candidate.kind !== 'character-reply-candidate' || candidate.productRuntimeSessionId !== sessionId ||
     candidate.candidateHash !== candidateHash || saved.snapshot.projection.lastSequence !== expectedLastSequence) {
-    throw conflict('The native character reply candidate changed.')
+    throw conflict(new ProjectCopyText('/source_1b0a85ca7e3735f3bfa94970', 'The native character reply candidate changed.'))
   }
   const { view, interaction, session } = await checkMcpChatSaveHead(owner, { sessionId, baseSequence: candidate.baseSequence, baseStateHash: candidate.stateHash })
   if (candidate.audienceKeys != null && !candidate.audienceKeys.includes(interaction.playerKey)) throw mcpUnavailable()
@@ -128,7 +128,7 @@ export async function generateMcpChatReply(owner: Owner, auth: McpAuthorization,
   await assertMcpModelUnchanged(model)
   const aiConfig = useAIConfigStore.getState().config
   const resolved = resolveRequestConfig(aiConfig, { category: CHAT_REPLY_MODEL_CATEGORY, projectId }).config
-  if (!isAIConfigReady(resolved)) throw conflict('Configure the character reply model connection in StoryForge.')
+  if (!isAIConfigReady(resolved)) throw conflict(new ProjectCopyText('/source_79e9743e68386246c7b89e0b', 'Configure the character reply model connection in StoryForge.'))
   let nativeRunId: number | undefined
   const generated = await generateInteractionRuntimeCandidateV1({
     scope: owner.scope, productRuntimeSessionId: input.sessionId, participantKey: selection.participant.key,
@@ -141,7 +141,7 @@ export async function generateMcpChatReply(owner: Owner, auth: McpAuthorization,
     },
     assertModelDispatchAuthority: async actual => {
       await assertMcpModelUnchanged(model)
-      if (model?.hash !== await hashMcpModelConfig(actual)) throw conflict('The actual character reply model connection changed.')
+      if (model?.hash !== await hashMcpModelConfig(actual)) throw conflict(new ProjectCopyText('/source_608c788823b362c260e6dc15', 'The actual character reply model connection changed.'))
       await previewMcpChatReply(await readAuthorizedWorkspace(auth), input, nativeRunId)
     },
   })

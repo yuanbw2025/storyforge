@@ -444,20 +444,20 @@ export async function readCultivationProgressExtractionRunV1(scope: WorkspaceSco
   const chapterId = Number(/^从已写章节 #(\d+) 抽取作者可确认的修炼进度候选$/.exec(snapshot.contract.objective)?.[1])
   if (!Number.isSafeInteger(chapterId) || chapterId < 1 ||
     !snapshot.contract.executionBindings?.some(binding => binding.stepId === CULTIVATION_PROGRESS_EXTRACTION_STEP_ID_V1)) {
-    throw new Error('不是原生修炼进度运行。')
+    throw new SfProjectCopyError('/source_aa2d244da78dc9b85c6f13ee', '不是原生修炼进度运行。')
   }
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   if (!checkpoint) return { snapshot, chapterId, candidate: null, selectedIndexes: null, written: null }
   const { candidate, intent } = await parseState(checkpoint.resumePayload)
   assertCandidateScope(scope, snapshot, candidate)
-  if (chapterId !== candidate.chapterId) throw new Error('修炼进度候选与原章节不匹配。')
+  if (chapterId !== candidate.chapterId) throw new SfProjectCopyError('/source_1a807f20dcceb943691a3117', '修炼进度候选与原章节不匹配。')
   return { snapshot, chapterId, candidate, selectedIndexes: intent?.selectedIndexes ?? null, written: intent?.projection.formalItems.length ?? null }
 }
 
 async function assertCultivationDecision(snapshot: AgentRunSnapshotV1, candidateHash: string | undefined, authority?: DecisionAuthority) {
   if (!authority) return
   if (snapshot.projection.lastSequence !== authority.lastSequence || candidateHash !== authority.candidateHash) {
-    throw new CultivationProgressStaleError('修炼候选或原运行审批位置已变化。')
+    throw new CultivationProgressStaleError(new SfProjectCopyText('/source_33755b23037482f9b13ec951', '修炼候选或原运行审批位置已变化。'))
   }
   await authority.assertCommitAuthority()
 }
@@ -590,7 +590,7 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
   const locale = getLang()
   const prepared = await prepareInput(input.scope, input.chapterId, input.worldGroupId, locale)
   if (input.authority && (input.authority.sourceHash !== await preparedSourceHash(prepared)
-    || (await unfinishedCultivationProgressRunIds(input.scope)).length)) throw new CultivationProgressStaleError('原章节来源或待处理运行已变化。')
+    || (await unfinishedCultivationProgressRunIds(input.scope)).length)) throw new CultivationProgressStaleError(new SfProjectCopyText('/source_e0d0bdc97c9ae91e0b5bd346', '原章节来源或待处理运行已变化。'))
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: input.worldGroupId,
@@ -627,13 +627,13 @@ export async function generateCultivationProgressExtractionCandidateV1(input: {
     const fresh = await prepareInput(input.scope, input.chapterId, input.worldGroupId, locale)
     if (await preparedSourceHash(fresh) !== input.authority!.sourceHash ||
       (await unfinishedCultivationProgressRunIds(input.scope)).some(id => id < snapshot.run.id)) {
-      throw new CultivationProgressStaleError('原章节来源或待处理运行在派发前变化。')
+      throw new CultivationProgressStaleError(new SfProjectCopyText('/source_199c91d09f3c6883a187bef5', '原章节来源或待处理运行在派发前变化。'))
     }
     await input.authority!.assertDispatch(approvedRoute.config)
   } } : undefined
   try {
     await input.onDurableBoundary?.('model.requested', snapshot)
-    if (input.authority && (!approvedRoute || input.runAI)) throw new ModelDispatchGuardRejectedV1(new Error('受控修炼分析须通过应用原生模型入口。'))
+    if (input.authority && (!approvedRoute || input.runAI)) throw new ModelDispatchGuardRejectedV1(new SfProjectCopyError('/source_ff9da4b77ecd7d7baaee0a25', '受控修炼分析须通过应用原生模型入口。'))
     raw = await (input.runAI
       ? input.runAI(prepared.messages)
       : chat(prepared.messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))

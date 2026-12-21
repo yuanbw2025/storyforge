@@ -44,7 +44,7 @@ export function worldviewCandidateAuthorityFromMasterV1(authority?: MasterAgentC
   return authority && { candidateHash: authority.candidateHash, expectedLastSequence: authority.expectedLastSequence,
     operationId: authority.operationFingerprint, async assertMayCommit() {
       const transaction = Dexie.currentTransaction
-      if (!transaction?.active || transaction.mode !== 'readwrite') throw new Error('缺少世界基座的原生作者事务。')
+      if (!transaction?.active || transaction.mode !== 'readwrite') throw new SfProjectCopyError('/source_92b85ebe6f835feaf6b94370', '缺少世界基座的原生作者事务。')
       await authority.assertCommitAuthority(transaction)
     } }
 }

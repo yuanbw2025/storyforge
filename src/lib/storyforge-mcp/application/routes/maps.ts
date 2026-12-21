@@ -239,7 +239,7 @@ export const mapsActions: readonly ActionRoute[] = [
       const recoverable = await run.readRecoverableWorldMapConfigRunV1(target)
       if (recoverable) throw new McpActionError('conflict', new ProjectCopyText('/source_11e3810a01714b0344bd1b79', 'Review the existing map run in StoryForge before starting another.'))
       const { expectedRevision, mode } = command.args
-      const aiConfig = await readMcpConfirmedModelConfig([pending.model], 'Configure the confirmed StoryForge model for map generation.')
+      const aiConfig = await readMcpConfirmedModelConfig([pending.model], new ProjectCopyText('/source_590c93b41037b4d402d265d3', 'Configure the confirmed StoryForge model for map generation.'))
       await assertWorkspaceCommitAuthority(app.auth)
       const generated = await run.generateWorldMapConfigCandidateV1({
         ...target, atlasDraft: mode === 'atlas', aiConfig, signal: app.auth.signal,

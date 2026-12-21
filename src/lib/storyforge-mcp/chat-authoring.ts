@@ -325,7 +325,7 @@ export async function prepareMcpChatCardImport(owner: Owner, input: ImportCard, 
   await previewMcpChatCardImport(owner, input)
   if (!file.size || file.size > CHAT_CARD_FILE_LIMIT) throw new McpActionError('invalid_input', new ProjectCopyText('/source_889df764f51243d0ff873026', 'Choose a local Character Card V2 JSON or PNG within 16 MiB.'))
   const card = await previewChatCharacterCardV2({ bytes: await file.arrayBuffer(), fileName: file.name }).catch((cause: unknown) => {
-    throw new McpActionError('invalid_input', cause instanceof Error ? cause.message : 'Choose a valid Character Card V2 JSON or PNG.')
+    throw new McpActionError('invalid_input', cause instanceof Error ? cause.message : new ProjectCopyText('/source_a0b7f4dbb53cd27f2f8fd9df', 'Choose a valid Character Card V2 JSON or PNG.'))
   })
   const digest = card.origin.contentHash
   if (input.expectedSha256 && input.expectedSha256 !== digest) throw changed()

@@ -157,7 +157,7 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
     const current = get().relations.find(r => r.id === id) ?? await db.characterRelations.get(id)
     const scope = authorization?.scope ?? (current && await resolveScopeLike(current.projectId))
     if (!scope || !current || !await assertRecordInScope(scope, 'characterRelations', current, { owner: 'world' })) {
-      if (authorization) throw new Error('待删除的角色关系已变化。')
+      if (authorization) throw new SfProjectCopyError('/source_dc0d067116864dd894bf8c70', '待删除的角色关系已变化。')
       return
     }
     const nativeTables = transactionTablesForReferenceCascade('characterRelations')
@@ -171,7 +171,7 @@ export const useCharacterRelationStore = create<CharacterRelationStore>((set, ge
       await cascadeRegisteredReferences('characterRelations', id)
       await db.characterRelations.delete(id)
       if (authority) {
-        if (await db.characterRelations.get(id)) throw new Error('关系删除未能回读。')
+        if (await db.characterRelations.get(id)) throw new SfProjectCopyError('/source_035ee6c14ee727cefdf1b1fe', '关系删除未能回读。')
         await Dexie.Promise.resolve(authority.record(current))
       }
     })

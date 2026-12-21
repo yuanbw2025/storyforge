@@ -126,7 +126,7 @@ export async function previewMcpWorldviewSave(owner: Owner, input: FieldSave) {
   try {
     after = mergeAuthorWorldviewObjects(row, { [field]: input.value })[field] as typeof after
   } catch (error) {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The worldview field value is invalid.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_feef1ce7f0291c6f9690a17b', 'The worldview field value is invalid.'))
   }
   const valueHash = hashCanonicalValueInTransactionV1(after)
   return { field, label: spec.aiGeneration.label, worldGroupId, worldGroupName: selected?.name, row, valueHash,

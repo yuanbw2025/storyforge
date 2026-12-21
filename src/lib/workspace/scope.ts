@@ -101,7 +101,7 @@ export async function resolveScope(input: ScopeInput, transaction?: Transaction)
     }
     return scope
   }
-  if (transaction) fail('原事务读取需要确切 WorkspaceScope')
+  if (transaction) fail(new SfProjectCopyText('/source_c82a4e4f42a73b719dd80828', '原事务读取需要确切 WorkspaceScope'))
   if (input.projectId == null) fail(new SfProjectCopyText("/source_cb10cdf5ad3ac2111fdb30c8",'缺少 projectId 或 WorkspaceScope'))
   return resolveWorkspaceScope(input.projectId)
 }
@@ -349,7 +349,7 @@ function bindWorkContentRevisionReader(transaction: Transaction, spec: TableSpec
 function bindLifecycleTransactionReader(transaction: Transaction): ScopeReadTableV1 {
   return current => {
     if (!transaction.active || transaction.db !== db || !transaction.storeNames.includes(current.table.name)
-      || !transaction.idbtrans?.objectStoreNames.contains(current.table.name)) fail('作用域读取的原事务已失效或缺少注册表')
+      || !transaction.idbtrans?.objectStoreNames.contains(current.table.name)) fail(new SfProjectCopyText('/source_560a8ce2aa7e38008f2a5549', '作用域读取的原事务已失效或缺少注册表'))
     return transaction.table<Record<string, unknown>, number>(current.table.name)
   }
 }

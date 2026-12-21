@@ -165,7 +165,7 @@ async function resolveCandidate(
 
 function assertReviewedCandidate(ref: MasterAgentCandidateAdoptionRefV1, resolved: ResolvedMasterCandidateV1) {
   if (ref.external && (ref.external.candidateHash !== resolved.candidate.payload.candidateHash
-    || ref.external.expectedLastSequence !== resolved.snapshot.projection.lastSequence)) throw new Error('原候选或运行序号已变化，请重新核对。')
+    || ref.external.expectedLastSequence !== resolved.snapshot.projection.lastSequence)) throw new SfProjectCopyError('/source_778c82f50432f68f8d668335', '原候选或运行序号已变化，请重新核对。')
 }
 
 function startedFor(
@@ -244,9 +244,9 @@ export async function beginMasterAgentCandidateAdoptionV1(
   input: MasterAgentCandidateAdoptionRefV1,
 ): Promise<ResolvedMasterCandidateV1> {
   const resolved = await resolveCandidate(input)
-  if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw Error('原作者确认不适用于该领域候选。')
-  if (input.assertStoryArcCommitAuthority && resolved.candidate.payload.skillId !== 'outline.story-arcs') throw Error('原作者确认不适用于该领域候选。')
-  if (input.assertCharacterLifecycleCommitAuthority && resolved.candidate.payload.skillId !== 'character.lifecycle') throw Error('原作者确认不适用于该领域候选。')
+  if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw new SfProjectCopyError('/source_7a9163342da64328e7dbad03', '原作者确认不适用于该领域候选。')
+  if (input.assertStoryArcCommitAuthority && resolved.candidate.payload.skillId !== 'outline.story-arcs') throw new SfProjectCopyError('/source_7a9163342da64328e7dbad03', '原作者确认不适用于该领域候选。')
+  if (input.assertCharacterLifecycleCommitAuthority && resolved.candidate.payload.skillId !== 'character.lifecycle') throw new SfProjectCopyError('/source_7a9163342da64328e7dbad03', '原作者确认不适用于该领域候选。')
   const assertCommitAuthority = input.assertStoryCoreCommitAuthority ?? input.assertStoryArcCommitAuthority ?? input.assertCharacterLifecycleCommitAuthority
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-refine') await assertHistoryKeywordRefineReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordRefineSnapshotV1, draft: resolved.candidate.draft })
   if (resolved.candidate.payload.skillId === 'world-origin.history-keyword-content') await assertHistoryKeywordContentReadyV1({ scope: input.scope, worldGroupId: resolved.snapshot.run.worldGroupId ?? null, snapshot: resolved.candidate.payload.baseSnapshot as HistoryKeywordContentSnapshotV1, draft: resolved.candidate.draft })
@@ -488,7 +488,7 @@ async function commitMasterCandidate(
           || event?.content !== resolved.candidate.draft || event.payload !== resolved.candidate.event.payload) throw new SfProjectCopyError("/source_ed067164e639dc66b861a7b6", '原采纳请求或候选已变化。')
         maybeInjectHarnessFaultV1('adoption.before-write')
         if (isLifecycle) {
-          if (!isWorkAgentRunScopeV1(input.scope)) throw new Error('角色状态候选缺少作品归属。')
+          if (!isWorkAgentRunScopeV1(input.scope)) throw new SfProjectCopyError('/source_4b8311224982a13d35d3bc2d', '角色状态候选缺少作品归属。')
           const scope = input.scope
           return Dexie.Promise.resolve(input.assertCharacterLifecycleCommitAuthority?.()).then(() =>
             adoptRestoredCharacterLifecycleCandidateV1({ projectId: scope.projectId, scope,
@@ -615,9 +615,9 @@ export async function rejectMasterAgentCandidateV1(
 ): Promise<AgentRunSnapshotV1> {
   const resolved = await resolveCandidate(input)
   assertReviewedCandidate(input, resolved)
-  if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw Error('原作者确认不适用于该领域候选。')
-  if (input.assertStoryArcCommitAuthority && resolved.candidate.payload.skillId !== 'outline.story-arcs') throw Error('原作者确认不适用于该领域候选。')
-  if (input.assertCharacterLifecycleCommitAuthority && resolved.candidate.payload.skillId !== 'character.lifecycle') throw Error('原作者确认不适用于该领域候选。')
+  if (input.assertStoryCoreCommitAuthority && resolved.candidate.payload.skillId !== 'world-origin.story-core') throw new SfProjectCopyError('/source_7a9163342da64328e7dbad03', '原作者确认不适用于该领域候选。')
+  if (input.assertStoryArcCommitAuthority && resolved.candidate.payload.skillId !== 'outline.story-arcs') throw new SfProjectCopyError('/source_7a9163342da64328e7dbad03', '原作者确认不适用于该领域候选。')
+  if (input.assertCharacterLifecycleCommitAuthority && resolved.candidate.payload.skillId !== 'character.lifecycle') throw new SfProjectCopyError('/source_7a9163342da64328e7dbad03', '原作者确认不适用于该领域候选。')
   const assertCommitAuthority = input.assertStoryCoreCommitAuthority ?? input.assertStoryArcCommitAuthority ?? input.assertCharacterLifecycleCommitAuthority
   const step = resolved.snapshot.projection.steps[resolved.stepId]
   if (step.status === 'failed' && step.confirmation === 'reject') return resolved.snapshot

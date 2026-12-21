@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readTtrpgOpenModelCallRunsV1 } from './open-model-call-evidence'
 import { getAgentSkillV1 } from '../agent/skill-registry'
@@ -60,7 +60,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
   if (authority) {
     const head = await readProductRuntimeStateVersion(input.sessionId)
     if (head.sequence !== authority.expectedHead.sequence || head.stateHash !== authority.expectedHead.stateHash) {
-      throw new TtrpgOpenReadConflictV1('确认继续主持后团局已变化，请重新读取')
+      throw new TtrpgOpenReadConflictV1(new ProjectCopyText('/source_29bb9ed63aad9885bff0459d', '确认继续主持后团局已变化，请重新读取'))
     }
   }
   const commit = authority && { assertCurrentCommit: authority.assertCurrent }

@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
@@ -29,7 +29,7 @@ type Category = Pick<CodexCategory, 'id' | 'name' | 'domain' | 'builtInKey' | 'f
 type Link = { field: string; table: string; id: number; name: string }
 
 const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_b0a82f768eed13337e3ea959', 'The saved Codex entry, category or references changed. Review the current native state.'))
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 
 export function assertCodexProduct(owner: Owner) {
@@ -85,7 +85,7 @@ async function categoryView(owner: Owner, category: Category) {
 }
 
 function pageAt<T>(rows: T[], offset = 0, expectedRevision?: string, revision?: string) {
-  if (offset && !expectedRevision) throw invalid('Supply the current revision for an additional page.')
+  if (offset && !expectedRevision) throw invalid(new ProjectCopyText('/source_8f08689a1cfa2ab0d412f47f', 'Supply the current revision for an additional page.'))
   if (expectedRevision && expectedRevision !== revision) throw stale()
   const page = rows.slice(offset, offset + 40)
   return { page, nextOffset: offset + page.length < rows.length ? offset + page.length : null }
@@ -153,7 +153,7 @@ async function planFields(owner: Owner, categories: ReadonlyArray<CodexCategory>
     for (const [key, value] of Object.entries(attributes)) {
       const definition = schema.get(key)
       if (!definition || definition.type === 'ref' || value && definition.type === 'select' && !definition.options?.includes(value)
-        || value && definition.type === 'number' && (!value.trim() || !Number.isFinite(Number(value)))) throw invalid('An attribute does not match the native Codex field definition.')
+        || value && definition.type === 'number' && (!value.trim() || !Number.isFinite(Number(value)))) throw invalid(new ProjectCopyText('/source_aa56aa57fcddfc7e0544833c', 'An attribute does not match the native Codex field definition.'))
     }
     patch.fields = stringifyEntryFields({ ...parseEntryFields(entry?.fields), ...attributes })
   }
@@ -161,7 +161,7 @@ async function planFields(owner: Owner, categories: ReadonlyArray<CodexCategory>
     for (const [key, ids] of Object.entries(references)) {
       const definition = schema.get(key)
       if (definition?.type !== 'ref' || (definition.refMulti === false && ids.length > 1) || (entry?.id != null && ids.includes(entry.id))) {
-        throw invalid('A reference does not match the native Codex field definition.')
+        throw invalid(new ProjectCopyText('/source_08b011783abd82d8124b3924', 'A reference does not match the native Codex field definition.'))
       }
       const hinted = definition.refCategory ? categories.filter(item => item.builtInKey === definition.refCategory).map(item => item.id) : []
       for (const [index, target] of (await db.codexEntries.bulkGet(ids)).entries()) {
@@ -174,7 +174,7 @@ async function planFields(owner: Owner, categories: ReadonlyArray<CodexCategory>
   }
   if (tags) patch.tags = JSON.stringify(tags)
   if (fields.importantLocationId !== undefined) {
-    if (category.builtInKey !== 'city') throw invalid('The native important location selector belongs to a city entry.')
+    if (category.builtInKey !== 'city') throw invalid(new ProjectCopyText('/source_cebcf65cff756fa8d1040a09', 'The native important location selector belongs to a city entry.'))
     if (fields.importantLocationId !== null) {
       const place = await db.importantLocations.get(fields.importantLocationId)
       if (!place || !await assertRecordInScope(owner.scope, 'importantLocations', place, { owner: 'world' })) throw mcpUnavailable()
@@ -182,7 +182,7 @@ async function planFields(owner: Owner, categories: ReadonlyArray<CodexCategory>
     }
   }
   if (cultivation) {
-    if (category.builtInKey !== 'beast' || (cultivation.systemId == null && cultivation.stageId != null)) throw invalid('Choose the native cultivation system and stage of a beast entry.')
+    if (category.builtInKey !== 'beast' || (cultivation.systemId == null && cultivation.stageId != null)) throw invalid(new ProjectCopyText('/source_de195575d3d54e2ae95846aa', 'Choose the native cultivation system and stage of a beast entry.'))
     if (cultivation.systemId != null) {
       const system = await db.cultivationSystems.get(cultivation.systemId)
       if (!system || (system.worldGroupId ?? null) !== worldGroupId || !await assertRecordInScope(owner.scope, 'cultivationSystems', system, { owner: 'world' })) throw mcpUnavailable()
@@ -207,7 +207,7 @@ export async function prepareMcpCodexEntryChange(owner: Owner, input: Change) {
   if (change.action === 'add') {
     const current = await categoryView(owner, category)
     if (current.categoryRevision !== change.categoryRevision) throw stale()
-    if (current.existingOnly) throw invalid('This legacy category supports existing records only.')
+    if (current.existingOnly) throw invalid(new ProjectCopyText('/source_334d786314555703d5b966d2', 'This legacy category supports existing records only.'))
   }
   const removals = change.action === 'remove' ? await previewCodexEntryReferenceRemovalV1(owner.scope.projectId, change.entryId) : []
   for (const { table, row } of removals) {
@@ -220,7 +220,7 @@ export async function prepareMcpCodexEntryChange(owner: Owner, input: Change) {
   })).values())
   const affected = removalReview.map(({ table, id }) => ({ table, id }))
   const original = entry && Object.fromEntries(Object.keys(patch).map(key => [key, Reflect.get(entry, key)]))
-  if (change.action === 'edit' && Object.entries(patch).every(([key, value]) => Reflect.get(entry!, key) === value)) throw invalid('The saved entry already matches the proposal.')
+  if (change.action === 'edit' && Object.entries(patch).every(([key, value]) => Reflect.get(entry!, key) === value)) throw invalid(new ProjectCopyText('/source_881bc5fcb789e364a9eb9acf', 'The saved entry already matches the proposal.'))
   const review: McpCodexReview = { action: change.action, name: entry?.name ?? (change.action === 'add' ? change.fields.name : ''), category: category.name,
     groupName: scope.groupName, path: codexPath(owner, category), original: change.action === 'remove' ? entry : original,
     proposed: change.action === 'remove' ? undefined : patch, links, affected: removalReview }

@@ -9,7 +9,7 @@ import { formatStyleCalibrationFeedback, formatStyleFewShotPairs, parseStyleCali
 
 export function prepareStyleCalibrationPreviewV1(profile: UserStyleProfile, sourceText: string, locale = getLang()) {
   const source = sourceText.trim()
-  if (!source) throw new Error('请先填写待校准的文字。')
+  if (!source) throw new ProjectCopyError('/source_3d119f7c9f5fe5bee5f27d90', '请先填写待校准的文字。')
   return buildStyleCalibrationPrompt({ profile: profile.profile, sourceText: source,
     revisionPairs: formatStyleFewShotPairs(parseStyleRevisionPairs(profile.revisionPairs), undefined, locale),
     calibrationFeedback: formatStyleCalibrationFeedback(parseStyleCalibrationFeedback(profile.calibrationFeedback), undefined, locale) }, { locale })

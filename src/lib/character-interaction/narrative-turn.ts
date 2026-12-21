@@ -220,9 +220,9 @@ export async function prepareChatNarrativeTurnV1(input: NewTurnSelection) {
 
 function assertChatCompareReadyV1(state: CharacterInteractionRuntimeState, actor: string) {
   const trigger = state.chatNarrative!.triggers.slice(-1)[0]!
-  if (chatHasPendingTurnSettlementV1(state) || chatSituationConstructionRequestV1(state, actor)) throw new Error('请先处理本轮待完成的情境。')
+  if (chatHasPendingTurnSettlementV1(state) || chatSituationConstructionRequestV1(state, actor)) throw new SfProjectCopyError('/source_33528990a3ad979ec26c8432', '请先处理本轮待完成的情境。')
   if (state.chatNarrative?.pendingEdit || trigger.status !== 'ready' || !chatCanActInTurnV1(state, actor, trigger)) {
-    throw new Error('当前没有可以比较的下一步行动。')
+    throw new SfProjectCopyError('/source_90b4833f590cb2a1409d723b', '当前没有可以比较的下一步行动。')
   }
 }
 

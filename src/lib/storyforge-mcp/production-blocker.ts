@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import {
@@ -42,7 +42,7 @@ const sections = {
   'p8f.quest-finalize': QUEST_FINALIZE_REPAIR_SECTIONS_V1,
 }
 type RepairTask = keyof typeof sections
-const changed = (message = 'Read the current native blocked task and its recovery options.') => new McpActionError('conflict', message)
+const changed = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_116ef72efff4d86c50e1bfc0', 'Read the current native blocked task and its recovery options.')) => new McpActionError('conflict', message)
 
 function isRepairTask(taskKey: string | null): taskKey is RepairTask {
   return taskKey != null && Object.prototype.hasOwnProperty.call(sections, taskKey)
@@ -76,7 +76,7 @@ async function readBlocker(owner: Owner, input: Options) {
   try {
     failed = JSON.parse(build.failureJson)
     if (!failed || typeof failed !== 'object' || Array.isArray(failed)) throw new ProjectCopyError('/source_92db73dfd84fbfc4125b7b5a', 'Invalid failure evidence')
-  } catch { throw changed('The native failure evidence cannot be read.') }
+  } catch { throw changed(new ProjectCopyText('/source_e66239da53a6a65bf2816cfd', 'The native failure evidence cannot be read.')) }
   const policy = taskKey ? inspectProductProductionBuildRecoveryPolicyV1({ productType: production.productType, planJson: build.planJson, taskKey }) : null
   const blockerHash = await hashProductProductionValueV2({ productionId: production.id, stateRevision: details.production.stateRevision, build,
     ...(choices.length && { decision, choices, artifacts: artifacts.map(row => row.contentHash) }) })
@@ -149,7 +149,7 @@ export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) 
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new ProjectCopyError('/source_8df6f18abdfee901cfbda3f0', 'Expected object')
     } catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_ea6501984d2f99e123fb3835', 'Provide a complete native task draft as a JSON object.')) }
     if (repairTask) {
-      if (!change.candidates) throw changed('Read an eligible candidate page before submitting this task revision.')
+      if (!change.candidates) throw changed(new ProjectCopyText('/source_c25fa18e0cf70ebffa357f06', 'Read an eligible candidate page before submitting this task revision.'))
       const actual = await readMcpProductionRepairCandidates(owner, { ...input, ...change.candidates })
       if (actual.contextSelectionHash !== change.candidates.contextSelectionHash) throw changed()
       raw.authorContextSelectionHash = actual.contextSelectionHash
@@ -170,7 +170,7 @@ export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) 
       originalResponseHash = source.source.captured.rawResponseHash
     }
   } catch {
-    throw changed('The requested revision, retry or provider accounting is unavailable for this native blocked task.')
+    throw changed(new ProjectCopyText('/source_5eac5af02b21610042644269', 'The requested revision, retry or provider accounting is unavailable for this native blocked task.'))
   }
   return { native, review: { ...summary, action: change.kind, note: input.note ?? null, draft: draft ?? null,
     accounting: originalResponse ? null : summary.accounting, disposition: input.accounting ?? null,
@@ -227,6 +227,6 @@ export async function resolveMcpProductionBlocker(owner: Owner, auth: McpAuthori
     throw cause
   }
   const receipt = await recoverMcpProductionBlocker(await readAuthorizedWorkspace(auth), exact, operationId)
-  if (!receipt) throw changed('The native task recovery receipt could not be verified.')
+  if (!receipt) throw changed(new ProjectCopyText('/source_628921d100fabc8871166c4f', 'The native task recovery receipt could not be verified.'))
   return receipt
 }

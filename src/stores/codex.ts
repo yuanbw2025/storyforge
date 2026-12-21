@@ -114,7 +114,7 @@ async function readOrSeedCodexBuiltInV1(scope: WorkspaceScope, key: BuiltInCodex
     await seedCodexBuiltInsV1(scope)
     selected = await matches()
   }
-  if (selected.length !== 1 || selected[0]?.id == null) throw new Error('内置词条分类无法唯一识别。')
+  if (selected.length !== 1 || selected[0]?.id == null) throw new SfProjectCopyError('/source_31fa5a76665b41778a7bfd08', '内置词条分类无法唯一识别。')
   return selected[0] as CodexCategory & { id: number }
 }
 
@@ -131,7 +131,7 @@ async function assertCodexEntryLinksV1(scope: WorkspaceScope, category: CodexCat
   if (category.builtInKey !== 'beast' || !system || !await assertRecordInScope(scope, 'cultivationSystems', system, { owner: 'world' })
     || (system.worldGroupId ?? null) !== (entry.worldGroupId ?? null)
     || entry.cultivationStageId != null && !parseCultivationStages(system.stages).some(stage => stage.id === entry.cultivationStageId)) {
-    throw new Error('修炼体系和境界需要属于该异兽所在的世界组。')
+    throw new SfProjectCopyError('/source_2202c1bd0cc1e763fa244e46', '修炼体系和境界需要属于该异兽所在的世界组。')
   }
 }
 
@@ -197,7 +197,7 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
     const authority = options?.authority
     const ts = now()
     const scope = await resolveScopeLike(options?.scope ? { ...options.scope } : input.projectId)
-    if (scope.projectId !== input.projectId) throw new Error('分类保存目标与工作区作用域不一致。')
+    if (scope.projectId !== input.projectId) throw new SfProjectCopyError('/source_71e394cb0a2b055371853963', '分类保存目标与工作区作用域不一致。')
     if (codexCategoryFormatIssueV1(input)) throw new SfProjectCopyError("/source_48f3fc1aabc93026263396a9", '专属字段格式异常，请检查字段名称、类型及选项。')
     const created = await db.transaction('rw', scopeTransactionTables(db.codexCategories, ...(authority ? [db.snapshots] : [])), async transaction => {
       await resolveScopeLike(scope)
@@ -302,7 +302,7 @@ export const useCodexStore = create<CodexStore>((set, get) => ({
     const authority = options?.authority
     const ts = now()
     const scope = await resolveScopeLike(options?.scope ? { ...options.scope } : input.projectId)
-    if (scope.projectId !== input.projectId) throw new Error('词条保存目标与工作区作用域不一致。')
+    if (scope.projectId !== input.projectId) throw new SfProjectCopyError('/source_63787301cb898ec619f27d5a', '词条保存目标与工作区作用域不一致。')
     const created = await db.transaction('rw', scopeTransactionTables(db.codexEntries, db.codexCategories, db.importantLocations, db.cultivationSystems,
       ...codexAuthorTables(authority)), async transaction => {
       await resolveScopeLike(scope)

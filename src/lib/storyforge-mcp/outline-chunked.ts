@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useOutlineStore } from '../../stores/outline'
@@ -33,7 +33,7 @@ type Operation = NonNullable<ChunkedOutlineWriteOptions['operation']>
 
 const directionCategory = 'outline.chunked-direction'
 const chapterCategory = 'outline.chapter'
-const conflict = (message = 'Read the original outline session and confirm its current progress.') => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_7d9d3b5d0dc79b095e27f0bc', 'Read the original outline session and confirm its current progress.')) => new McpActionError('conflict', message)
 const fingerprint = (operationId: string) => hashCanonicalValue({ chunkedOutlineOperation: operationId })
 const active = new Map<number, { sessionId: string; controller: AbortController; done: Promise<void> }>()
 
@@ -57,7 +57,7 @@ function makeReview(session: ChunkedOutlineSession, action: McpChunkedOutlineRev
 
 function assertModelReady(owner: Owner, category: Category) {
   if (!isAIConfigReady(resolveRequestConfig(useAIConfigStore.getState().config, { category, projectId: owner.scope.projectId }).config)) {
-    throw conflict('Configure a model for fine-grained chapter outlines in StoryForge.')
+    throw conflict(new ProjectCopyText('/source_0c100296981606a97cb7efcb', 'Configure a model for fine-grained chapter outlines in StoryForge.'))
   }
 }
 
@@ -111,8 +111,8 @@ export async function prepareMcpChunkedOutlineStart(owner: Owner, input: Start) 
   const tree = await readMcpOutlineTree(owner)
   const volume = tree.rows.find(row => row.id === input.volumeId && row.type === 'volume')
   if (!volume) throw mcpUnavailable()
-  if (tree.expectedRevision !== input.expectedRevision) throw conflict('The saved outline changed. Read the current outline before starting.')
-  if (await readChunkedOutlineSession(owner.scope, { volumeId: input.volumeId })) throw conflict('Open the existing fine-grained outline session for this volume.')
+  if (tree.expectedRevision !== input.expectedRevision) throw conflict(new ProjectCopyText('/source_b8d2cf188d05e4197ebefd3e', 'The saved outline changed. Read the current outline before starting.'))
+  if (await readChunkedOutlineSession(owner.scope, { volumeId: input.volumeId })) throw conflict(new ProjectCopyText('/source_cd6fbf53f88e4465ebdd8555', 'Open the existing fine-grained outline session for this volume.'))
   const config = { ...DEFAULT_CHUNKED_CONFIG, blockCount: input.blockCount ?? DEFAULT_CHUNKED_CONFIG.blockCount,
     wordsPerChapter: input.wordsPerChapter ?? DEFAULT_CHUNKED_CONFIG.wordsPerChapter,
     enableNarrativeEngine: input.enableNarrativeEngine ?? DEFAULT_CHUNKED_CONFIG.enableNarrativeEngine }
@@ -148,7 +148,7 @@ export async function prepareMcpChunkedOutlineChange(owner: Owner, input: Change
   const review = makeReview(session, decision.kind)
   const running = active.get(owner.scope.workId)
   if (decision.kind === 'stop') {
-    if (running?.sessionId !== session.sessionId || running.controller.signal.aborted) throw conflict('The original request is no longer active in this window.')
+    if (running?.sessionId !== session.sessionId || running.controller.signal.aborted) throw conflict(new ProjectCopyText('/source_bd59b5fade94fd678c73fafc', 'The original request is no longer active in this window.'))
     return { review, session }
   }
   if (running || session.phase === 'adopted' || session.phase === 'dismissed') throw conflict()
@@ -158,14 +158,14 @@ export async function prepareMcpChunkedOutlineChange(owner: Owner, input: Change
     if (decision.kind === 'favorite') review.favorite = decision.favorite
     else category = chapterCategory
   } else if (decision.kind === 'regenerate') {
-    if (session.phase !== 'choice' || session.awaitingDirectionResponse) throw conflict('Wait for the original direction or select a direction that was already saved.')
+    if (session.phase !== 'choice' || session.awaitingDirectionResponse) throw conflict(new ProjectCopyText('/source_2e26efb5a41fe89d21c7a5e8', 'Wait for the original direction or select a direction that was already saved.'))
     category = directionCategory
   } else if (decision.kind === 'resume') {
     if (session.phase === 'chapters' && session.selectedChoiceId) {
       const inFlight = session.inFlightRunId && await readOutlineGenerationRunStateV1(session.scope, session.inFlightRunId)
       if (!inFlight || inFlight.candidate?.chunked?.sessionId !== session.sessionId) {
         if (session.awaitingChapterResponse || inFlight && !['failed', 'cancelled'].includes(inFlight.snapshot.projection.state)) {
-          throw conflict('The original model outcome is unknown. Inspect the native session before starting another model request.')
+          throw conflict(new ProjectCopyText('/source_78800f3e0914e7484e1d2007', 'The original model outcome is unknown. Inspect the native session before starting another model request.'))
         }
         category = chapterCategory
       }
@@ -205,7 +205,7 @@ async function runModel(owner: Owner, auth: McpAuthorization, session: ChunkedOu
   category: Category, model: Model | undefined, choiceId?: string): Promise<McpResult> {
   const { operation } = options
   const resolution = resolveRequestConfig(useAIConfigStore.getState().config, { category, projectId: owner.scope.projectId })
-  if (model?.category !== category || await hashMcpModelConfig(resolution.config) !== model.hash) throw conflict('Confirm the model for this native step.')
+  if (model?.category !== category || await hashMcpModelConfig(resolution.config) !== model.hash) throw conflict(new ProjectCopyText('/source_bf51d3944689b0e6e4c4edbe', 'Confirm the model for this native step.'))
   const controller = new AbortController()
   let release!: () => void
   const done = new Promise<void>(resolve => { release = resolve })
@@ -282,7 +282,7 @@ export async function changeMcpChunkedOutline(owner: Owner, auth: McpAuthorizati
       current.controller.abort()
       await current.done
       const stopped = await readChunkedOutlineSession(owner.scope, { volumeId: session.volumeId, sessionId: session.sessionId })
-      if (!stopped || stopped.operation?.outcome !== 'stopped') throw conflict('The original request settled before the stop completed.')
+      if (!stopped || stopped.operation?.outcome !== 'stopped') throw conflict(new ProjectCopyText('/source_6aa257d1216ffdff0628cc3a', 'The original request settled before the stop completed.'))
       const proof = { ...operation, outcome: 'stopped' as const }
       await saveChunkedOutlineSession(stopped, { authority, operation: proof })
       return recordedResult(stopped, proof)

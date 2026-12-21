@@ -54,7 +54,7 @@ export async function removeChatSourceUnitBundleV1(scope: WorkspaceScope, revisi
     const saved = await readChatDraftV1(scope)
     if (authority) {
       const work = await db.works.get(scope.workId)
-      if (!work) throw new Error('事实整理所属作品已不存在')
+      if (!work) throw new SfProjectCopyError('/source_b80ab9d65685c42eceb2f8ae', '事实整理所属作品已不存在')
       await authority.record(saved, work.title, transaction)
     }
     return saved

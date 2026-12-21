@@ -148,7 +148,7 @@ export async function readMcpPowerRunSource(owner: Owner, input: Source) {
     const revision = await hashCanonicalValue({ scope, target: request.target, recordHash: baseline.recordHash, referenceHash: baseline.referenceHash })
     return { partition, snapshot, revision }
   } catch (error) {
-    throw new McpActionError('conflict', error instanceof Error ? error.message : 'Review the original power record in StoryForge.')
+    throw new McpActionError('conflict', error instanceof Error ? error.message : new ProjectCopyText('/source_f81907cef12ed55432a6526e', 'Review the original power record in StoryForge.'))
   }
 }
 

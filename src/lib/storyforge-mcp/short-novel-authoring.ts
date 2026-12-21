@@ -121,7 +121,7 @@ async function inspectAuthoring(owner: Owner, args: Read | Write) {
     try { prepared = prepareChange(owner, change, source) }
     catch (error) {
       if (error instanceof McpActionError) throw error
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid short-novel authoring form.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_150ca4d7442f69f56864e024', 'Invalid short-novel authoring form.'))
     }
   }
   const detail = { ...data, ...(Object.keys(drafts).length && { authorDrafts: drafts }), ...(prepared && { proposed: prepared.proposed }) }

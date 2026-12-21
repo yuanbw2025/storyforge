@@ -28,7 +28,7 @@ type Start = McpToolArguments['storyforge_character_generation_start']
 type Read = McpToolArguments['storyforge_character_generation_read']
 type Change = McpToolArguments['storyforge_character_generation_change']
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_e1710fd5c332851dc9b30a55', 'The saved character roster, Prompt or native candidate changed.'))
-const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the native character input.')
+const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_b3ab1872c14f560edc9dcfbc', 'Review the native character input.'))
 const normalized = (name: string) => name.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
 
 async function sourceFor(owner: Owner, worldGroupId?: number, override?: Start['prompt']) {

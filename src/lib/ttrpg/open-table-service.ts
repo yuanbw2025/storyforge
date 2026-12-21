@@ -467,7 +467,7 @@ type RiskDecisionInput = TtrpgOpenTableInputV1 & { operationKey: string; actorKe
 
 function verifyTableCommandHead(command: { baseSequence: number; baseStateHash: string }, authority?: TableHeadAuthority) {
   if (authority && (authority.expectedHead.sequence !== command.baseSequence || authority.expectedHead.stateHash !== command.baseStateHash))
-    throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_1f06174e1ac1795cbc0282a0', '确认后进度已变化，请重新读取'))
 }
 type ManualActionInput = TtrpgOpenTableInputV1 & {
   request: TtrpgOpenRuleRequestV1; rawInput: string; basisHash: string; submissionKey: string;
@@ -488,7 +488,7 @@ async function resumeManualAction(f: TableSource, input: TtrpgOpenTableInputV1, 
   const command = await envelope(input.sessionId, 'manual-operation')
   if (guard?.expectedHead) {
     verifyTableCommandHead(command, { expectedHead: guard.expectedHead, assertCurrent: guard.assertCurrent })
-    if (command.baseSequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('人工行动恢复期间进度已变化')
+    if (command.baseSequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_85e6be1b63b0dff5ec501d97', '人工行动恢复期间进度已变化'))
   }
   if (existing) return { operationKey: existing.operationKey,status: existing.status }
   if (epoch.status !== 'active' || f.runtime.openRun!.coordination.activeEpochKey !== epochKey) throw new SfProjectCopyError("/source_d6bca64376e886dab67ae109", '人工授权已结束，不能重新执行')
@@ -507,17 +507,17 @@ export async function readTtrpgOpenManualResumeV1(input: TtrpgOpenTableInputV1 &
     readProductRuntimeStateVersion(input.sessionId),
     db.productRuntimeEvents.where('[sessionId+sequence]').equals([input.sessionId, epoch.startedRef.sequence]).first(),
   ])
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取人工行动期间进度已变化')
-  if (epoch.startedRef.sessionKey !== f.runtime.sessionKey || authorization?.type !== 'ttrpg.open.epoch.started') throw new Error('缺少人工行动原授权事件')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_cdf64f6519ac071d9ac40617', '读取人工行动期间进度已变化'))
+  if (epoch.startedRef.sessionKey !== f.runtime.sessionKey || authorization?.type !== 'ttrpg.open.epoch.started') throw new SfProjectCopyError('/source_57dd346a2181cad00942f45c', '缺少人工行动原授权事件')
   const payload = JSON.parse(authorization.payloadJson) as { intent?: { rawInput?: string; viewerKey?: string } }
-  if (!payload.intent?.rawInput || payload.intent.viewerKey !== input.viewerKey) throw new Error('原人工行动请求不属于此席位')
+  if (!payload.intent?.rawInput || payload.intent.viewerKey !== input.viewerKey) throw new SfProjectCopyError('/source_68e90adfc27d3e183d674938', '原人工行动请求不属于此席位')
   let result
   if (existing) {
     const event = await db.productRuntimeEvents.where('[sessionId+commandId]').equals([input.sessionId, commandId]).first()
     const saved = event?.type === 'ttrpg.open.operation.started' ?
       (JSON.parse(event.payloadJson) as { operation?: TtrpgOpenOperationV1 }).operation : undefined
     if (!saved || existing.startedRef.sessionKey !== f.runtime.sessionKey || existing.startedRef.sequence !== event?.sequence ||
-      saved.operationKey !== existing.operationKey || saved.authorizationEpochKey !== epoch.epochKey) throw new Error('缺少人工行动原提案回执')
+      saved.operationKey !== existing.operationKey || saved.authorizationEpochKey !== epoch.epochKey) throw new SfProjectCopyError('/source_491d88753057b6ff0d5318e0', '缺少人工行动原提案回执')
     result = { epochKey: epoch.epochKey, operationKey: saved.operationKey, operationStatus: saved.status,
       proposalSequence: existing.startedRef.sequence, authorizationSequence: authorization.sequence }
   }
@@ -543,7 +543,7 @@ export async function previewTtrpgOpenManualActionV1(input: Omit<ManualActionInp
   const rule = catalog.rules.find(r => r.ruleKey === request.ruleKey && r.route === request.route && r.interactionKey === request.interactionKey)
   if (catalog.actorKey !== request.actorKey || request.controllerMode !== 'human') throw new SfProjectCopyError2("/source_8207f3b95277a164cf1ee505", '只能提交本人已认领角色的人工行动')
   if (catalog.basisHash !== input.basisHash || !catalog.canPropose)
-    throw new TtrpgOpenReadConflictV1('人工行动目录已变化或当前不能提出行动')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_3f387f293e4a3be4e70bb2ee', '人工行动目录已变化或当前不能提出行动'))
   if (!rule?.available || !rule.targets.some(t => t.key === request.targetKey))
     throw new SfProjectCopyError('/source_bf5021b4617bedb949fdb7b1', '人工行动或规则目录已变化，请重新读取后选择')
   if (request.discovery && !catalog.discoveries.some(d => d.situationKey === request.discovery!.situationKey && d.evidenceRef === request.discovery!.evidenceRef
@@ -662,23 +662,23 @@ function humanSeatForConsent(f: Awaited<ReturnType<typeof sourceForTable>>, { vi
 }
 export async function readTtrpgOpenTableSeatConsentV1(input: TableSeatConsentInput) {
   const f = await sourceForTable(input), seat = humanSeatForConsent(f, input)
-  if (f.runtime.authorization) throw new TtrpgOpenReadConflictV1('开团确认已完成，不能重新认领席位')
+  if (f.runtime.authorization) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_e50912b8bc9a83bfd354ef66', '开团确认已完成，不能重新认领席位'))
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('查看席位期间开团进度已变化')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_f9111f5e1a3f2bb3c210084a', '查看席位期间开团进度已变化'))
   const { premise, consentChecklist, lines, veils, pauseSignal } = f.content.campaign.sessionZero
   return { head, seatRevision: seat.revision, agreement: { premise, consentChecklist, lines, veils, pauseSignal } }
 }
 async function consentHumanTableSeat(input: TableSeatConsentInput & { aiAdviceAllowed: boolean }, authority?: SeatConsentAuthority) {
   const f = await sourceForTable(input), seat = humanSeatForConsent(f, input)
   if (f.runtime.authorization) {
-    if (authority) throw new TtrpgOpenReadConflictV1('开团确认已完成，不能重新认领席位')
+    if (authority) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_e50912b8bc9a83bfd354ef66', '开团确认已完成，不能重新认领席位'))
     throw new LocalizedConflictError(seatConsentUnavailable[input.role]())
   }
   let commandId: string
   if (authority) {
     const command = await envelope(input.sessionId, 'seat-consent')
     verifyTableCommandHead(command, authority)
-    if (seat.revision !== authority.seatRevision) throw new TtrpgOpenReadConflictV1('本人席位已更新，请重新核对')
+    if (seat.revision !== authority.seatRevision) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_abacdcaafb3e674cd0ecd4b7', '本人席位已更新，请重新核对'))
     commandId = await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, 'table-seat-consent', [seat.viewerKey, authority.submissionKey])
   } else {
     commandId = input.role === 'host' ? `open.host.consent.${crypto.randomUUID()}` : `open.consent.${crypto.randomUUID()}`
@@ -759,7 +759,7 @@ export async function readTtrpgOpenTableStartV1(input: TtrpgOpenTableInputV1 & {
         (JSON.parse(event.payloadJson) as { intent?: { viewerKey?: string } }).intent?.viewerKey === f.seat.viewerKey))
   }
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取开团状态期间进度已变化')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_3fbb6907ff9752cedd9208f8', '读取开团状态期间进度已变化'))
   return { head, humanSeatRevisions: openingSeatRevisions(f), allHumansReady: openingSeatsReady(f), complete, matchesSubmission,
     canContinue: !f.runtime.authorization || f.runtime.authorization.viewerKey === input.viewerKey || pendingOpenings === 0,
     requiredItemKeys: [...f.runtime.product.sessionZero.requiredItemKeys], agreement: { premise, consentChecklist, lines, veils, pauseSignal },
@@ -772,19 +772,19 @@ export async function startTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { acc
   if (authority) {
     verifyTableCommandHead(await envelope(input.sessionId, 'opening'), authority)
     if (f.runtime.authorization && f.runtime.authorization.viewerKey !== input.viewerKey && (await openingSituations(f)).some(item => item.pending))
-      throw new TtrpgOpenReadConflictV1('原开局须由完成 Session Zero 的本人继续')
+      throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_f316c8a4e7ba4c8fe2012749', '原开局须由完成 Session Zero 的本人继续'))
   }
   const commandFor = async (label: 'zero' | 'start' | 'opening', commandId?: string) => {
     const base = await envelope(input.sessionId, label)
     if (!authority) return { ...base, ...(commandId && { commandId }) }
-    if (base.baseSequence !== sequence) throw new TtrpgOpenReadConflictV1('准备开团时存档有新的进度')
+    if (base.baseSequence !== sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_47b1efd136c35ca6a5d2d25e', '准备开团时存档有新的进度'))
     return { ...base, assertCurrentCommit: authority.assertCurrent,
       commandId: commandId ?? await ttrpgOpenScopedKeyV1(f.runtime.sessionKey, `table-${label}`, [f.seat.viewerKey, authority.submissionKey]) }
   }
   if (!f.runtime.authorization) {
     if (!openingSeatsReady(f)) throw new SfProjectCopyError("/source_3208298d6e9b845c175e1455", '请等待其他真人分别确认自己的角色')
     if (authority && stableProductRuntimeJsonV1(openingSeatRevisions(f)) !== stableProductRuntimeJsonV1(authority.humanSeatRevisions))
-      throw new TtrpgOpenReadConflictV1('真人席位确认已变化')
+      throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_a8c336be3b7b7f64776ab36f', '真人席位确认已变化'))
     // AI seats accept no human character decision; their machine consent is limited to the frozen policy.
     for (const seat of f.seats.filter(s => s.controller === 'ai')) {
       if (authority && seat.assignmentState === 'assigned' && seat.consent.aiIdentityDisclosed && seat.consent.aiAdviceAllowed) continue
@@ -831,12 +831,12 @@ function canRequestNewTableIntent(f: Awaited<ReturnType<typeof humanTable>>) {
 export async function readTtrpgOpenTableIntentAdmissionV1(input: TtrpgOpenTableInputV1) {
   const f = await humanTable(input)
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取行动授权期间团局进度已变化')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_5cc9ded3148dd6a97579220b', '读取行动授权期间团局进度已变化'))
   return { head, enabled: canRequestNewTableIntent(f), maximumCostUsd: f.runtime.epochBudget.maximumCostUsd }
 }
 
 export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInputV1 & { purpose: 'intent' | 'companion' | 'kp'; rawInput: string; actorKey?: string; aiConfig: AIConfig; maximumCostUsd: number; signal?: AbortSignal }, authority?: TableCandidateRequestAuthority) {
-  if (authority && input.purpose !== (authority.intentSubmissionKey ? 'intent' : 'kp')) throw new Error('该授权只可用于原请求用途')
+  if (authority && input.purpose !== (authority.intentSubmissionKey ? 'intent' : 'kp')) throw new SfProjectCopyError('/source_6e4e985e94bcba560d990da9', '该授权只可用于原请求用途')
   const f = await humanTable(input), run = f.runtime.openRun
   if (!run) throw new SfProjectCopyError("/source_7c48cb9e7d5d19d468bde4df", '请先完成开团约定并开始冒险')
   const manual = run.coordination.epochs.find(e => e.epochKey === run.coordination.activeEpochKey)?.manualAction
@@ -846,7 +846,7 @@ export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInpu
   if (input.purpose === 'intent' && !input.rawInput.trim()) throw new SfProjectCopyError("/source_b8c37f7464e9b4b6f4be278d", '请先写下自己想采取的行动')
   const submissionKey = authority?.intentSubmissionKey
   if (submissionKey && (!canRequestNewTableIntent(f) || input.maximumCostUsd > f.runtime.epochBudget.maximumCostUsd))
-    throw new TtrpgOpenReadConflictV1('当前席位不能开始新的模型行动')
+    throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_9b7d859bcaefb775168de829', '当前席位不能开始新的模型行动'))
   let started: ProductRuntimeEvent | undefined
   if (!run.coordination.activeEpochKey) {
     const opening = await envelope(input.sessionId, 'epoch')
@@ -859,7 +859,7 @@ export async function requestTtrpgOpenTableCandidateV1(input: TtrpgOpenTableInpu
   }
   const command = await envelope(input.sessionId, 'candidate')
   if (submissionKey) {
-    if (!started || command.baseSequence !== started.sequence) throw new TtrpgOpenReadConflictV1('原行动窗口开启后团局进度已变化')
+    if (!started || command.baseSequence !== started.sequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_d57f2ff69e71d5c9639fe0de', '原行动窗口开启后团局进度已变化'))
   } else verifyTableCommandHead(command, authority)
   const request = { ...command, scope: input.scope, viewerKey: input.viewerKey, rawInput: input.rawInput,
     maximumOutputTokens: Math.min(f.content.campaign.runtimePolicy.maximumOutputTokens,
@@ -946,7 +946,7 @@ export async function previewTtrpgOpenTableClarificationV1(input: TableClarifica
   const inspected = await inspectTtrpgOpenIntentRoutingV2({ scope: input.scope, session: f.session, state: f.state,
     content: f.content, viewerKey: input.viewerKey, candidate })
   const { review } = inspected
-  if (!review.canClarify || review.attempts !== input.expectedCount) throw new TtrpgOpenReadConflictV1('原澄清线程已更新')
+  if (!review.canClarify || review.attempts !== input.expectedCount) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_20f3f4e339cde6e388dd9642', '原澄清线程已更新'))
   const selection = parseTtrpgOpenIntentSelectionV1(input.selection)
   if (selection.method !== null && !review.catalog.rules.some(rule => (rule.interactionKey ?? rule.ruleKey) === selection.method)) throw new SfProjectCopyError2("/source_f7a24682b925765737c664a7", '请选择双方可见的冻结规则方法')
   const effectBindings = input.effectBindings ?? {}
@@ -954,7 +954,7 @@ export async function previewTtrpgOpenTableClarificationV1(input: TableClarifica
     bindings: effectBindings, discovery: input.discovery, state: f.state, content: f.content, runtimeSourceHash: f.session.runtimeSourceHash })
   if (!request && (Object.keys(effectBindings).length || input.discovery)) throw new SfProjectCopyError2("/source_59ed66a0545ecd2e4ef7213f", '尚未明确裁定方式，不能附加后果或线索绑定')
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('澄清预览期间团局进度已变化')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_f85597412fe614794ded8b7d', '澄清预览期间团局进度已变化'))
   return { head, selection, request, sceneScope: sceneScope ?? null, attempt: review.attempts + 1 }
 }
 
@@ -1107,7 +1107,7 @@ export async function resumeTtrpgOpenTableV1(input: TtrpgOpenTableInputV1 & { op
   return resumeTtrpgOpenPlayV1({ ...command, ...(authority && { assertCurrentCommit: async (session: ProductRuntimeSession) => {
     await authority.assertCurrent(session)
     if (firstWrite && await readLatestSessionEventSequenceV1(input.sessionId) !== authority.expectedHead.sequence)
-      throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+      throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_1f06174e1ac1795cbc0282a0', '确认后进度已变化，请重新读取'))
     firstWrite = false
   } }) })
 }
@@ -1115,12 +1115,12 @@ export async function readTtrpgOpenTableSettlementV1(input: TtrpgOpenTableInputV
   const f = await humanDesk(input), run = f.runtime.openRun
   const operation = run?.operations.find(row => row.operationKey === input.operationKey && row.planHash === input.frozenPlanHash)
   const epoch = run?.coordination.epochs.find(row => row.epochKey === operation?.authorizationEpochKey)
-  if (!operation || !epoch || epoch.viewerKey !== f.seat.viewerKey) throw new Error('此席位没有当前行动的原始结算权限')
+  if (!operation || !epoch || epoch.viewerKey !== f.seat.viewerKey) throw new SfProjectCopyError('/source_f4cb90dd148e3d840d8629ea', '此席位没有当前行动的原始结算权限')
   const next = nextTtrpgOpenOperationStepV1(operation)
   const references = [...operation.businessRefs.map(row => row.sourceRef), ...operation.receipts.map(row => row.completedRef),
     ...(operation.completedRef ? [operation.completedRef] : [])].filter(row => row.sessionKey === f.runtime.sessionKey)
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取结算期间进度已变化，请重新读取')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_9e94af037faf3da4e73c0cf3', '读取结算期间进度已变化，请重新读取'))
   return { operationKey: operation.operationKey, frozenPlanHash: operation.planHash, status: operation.status,
     nextStepKey: next?.stepKey ?? null, nextStepKind: next?.kind ?? null, worldTurn: run!.worldTime.worldTurn,
     baseSequence: head.sequence, baseStateHash: head.stateHash, latestSettlementSequence: references.reduce((last, row) => Math.max(last, row.sequence), 0),
@@ -1141,12 +1141,12 @@ export async function recoverTtrpgOpenTableGatesV1(input: TtrpgOpenTableInputV1 
 export async function readTtrpgOpenTableWindowV1(input: TtrpgOpenTableInputV1 & { epochKey: string; submissionKey?: string }) {
   const f = await humanDesk(input), run = f.runtime.openRun
   const epoch = run?.coordination.epochs.find(row => row.epochKey === input.epochKey && row.viewerKey === f.seat.viewerKey)
-  if (!epoch) throw new Error('当前席位没有该轮次的原授权')
+  if (!epoch) throw new SfProjectCopyError('/source_39b251b120ba9706e9353540', '当前席位没有该轮次的原授权')
   const active = run!.coordination.activeEpochKey === epoch.epochKey && epoch.status === 'active'
   const pending = run!.operations.some(op => op.authorizationEpochKey === epoch.epochKey && ['awaiting-approval','executing'].includes(op.status))
   const canClose = active && !pending && epoch.reservedCalls === 0 && !epoch.commonOracle && epoch.triggerKind !== 'request-situation'
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取本轮授权时进度已变化')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_3763da2b492542ac9f26ad4d', '读取本轮授权时进度已变化'))
   let closedSequence: number | null = null
   if (input.submissionKey && epoch.closedRef?.sessionKey === f.runtime.sessionKey) {
     const [event, commandId] = await Promise.all([
@@ -1163,7 +1163,7 @@ export async function finishTtrpgOpenTableWindowV1(input: TtrpgOpenTableInputV1,
   const f = await humanDesk(input), epochKey = f.runtime.openRun?.coordination.activeEpochKey
   if (authority) {
     const current = await readTtrpgOpenTableWindowV1({ ...input, epochKey: authority.epochKey })
-    if (epochKey !== authority.epochKey || !current.canClose) throw new TtrpgOpenReadConflictV1('原授权轮次已变化或还有未结算事项')
+    if (epochKey !== authority.epochKey || !current.canClose) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_49bcecb20dc0268e0ff964ce', '原授权轮次已变化或还有未结算事项'))
   }
   if (!epochKey) return
   if (f.runtime.openRun!.coordination.epochs.find(e => e.epochKey === epochKey)?.triggerKind === 'request-situation') return finishTtrpgOpenSituationDraftV1({ ...input, epochKey })
@@ -1177,7 +1177,7 @@ export async function finishTtrpgOpenTableWindowV1(input: TtrpgOpenTableInputV1,
 export async function readTtrpgOpenTableIntentDispositionV1(input: IntentReviewInput) {
   await humanTable(input)
   const candidate = await readTtrpgOpenIntentCandidateV1(input)
-  if (candidate?.candidateHash !== input.candidateHash) throw new Error('行动候选与当前实际版本不一致')
+  if (candidate?.candidateHash !== input.candidateHash) throw new SfProjectCopyError('/source_4a8979f2d3a9734f277e5a79', '行动候选与当前实际版本不一致')
   return { candidate, rejection: await readTtrpgOpenIntentRejectionV1(input) }
 }
 
@@ -1213,7 +1213,7 @@ export async function previewTtrpgOpenTableHumanNarrationV1(input: HostNarration
   const receipt = createTtrpgOpenHumanNarrationReceiptV1(f.state, { operationKey: input.operationKey, viewerKey: input.viewerKey,
     text: input.text, reason: input.reason, sequence: f.state.lastSequence + 1 })
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('叙述预览期间进度已变化，请重新读取')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_f18ec4ed9af2969595b9cabd', '叙述预览期间进度已变化，请重新读取'))
   return { head, frozenPlanHash: receipt.binding.frozenPlanHash, paragraphs: receipt.narration.paragraphs.map(row => row.text), hasPreviousRequests: receipt.basis.previousRequests.length > 0,
     audience: receipt.recipientActorKeys.map(actorKey => f.state.entities[actorKey]?.name ?? actorKey) }
 }
@@ -1232,7 +1232,7 @@ export async function readTtrpgOpenTableHumanNarrationReceiptV1(input: TtrpgOpen
   if (event?.type !== 'ttrpg.open.narration.recorded') return undefined
   const recorded = JSON.parse(event.payloadJson) as { intent?: { text?: string; viewerKey?: string; reason?: string }; receipt?: unknown }
   if (recorded.intent?.viewerKey !== f.seat.viewerKey || typeof recorded.intent?.text !== 'string' ||
-    stableProductRuntimeJsonV1(saved) !== stableProductRuntimeJsonV1(recorded.receipt)) throw new Error('人工叙述缺少原事务证据')
+    stableProductRuntimeJsonV1(saved) !== stableProductRuntimeJsonV1(recorded.receipt)) throw new SfProjectCopyError('/source_df4080a5b09f47b4641c64fd', '人工叙述缺少原事务证据')
   return { sessionId: input.sessionId, eventSequence: event.sequence, operationKey: input.operationKey, text: recorded.intent.text,
     frozenPlanHash: saved.binding.frozenPlanHash, sourceKind: saved.sourceKind, reason: saved.reason, paragraphs: saved.narration.paragraphs.map(row => row.text) }
 }
@@ -1253,7 +1253,7 @@ export async function readTtrpgOpenTablePreparedCancellationV1(input: TtrpgOpenT
   const f = await humanTable(input), run = f.runtime.openRun
   const call = run?.coordination.calls.find(row => row.requestKey === input.requestKey)
   const epoch = run?.coordination.epochs.find(row => row.epochKey === call?.authorizationEpochKey)
-  if (!call || call.commonOracle || (call.narrationBinding?.viewerKey ?? epoch?.viewerKey) !== input.viewerKey) throw new Error('请求不属于本人的行动')
+  if (!call || call.commonOracle || (call.narrationBinding?.viewerKey ?? epoch?.viewerKey) !== input.viewerKey) throw new SfProjectCopyError('/source_fa3cace0b78ffc3bf90d2d81', '请求不属于本人的行动')
   const snapshot = await readTtrpgOpenOriginalLocalCallRunV1({ ...input, call })
   const historical = snapshot ? null : await (await import('./open-run-portability')).readTtrpgOpenImportedCallOwnerV1(input)
   const runId = snapshot?.run.id ?? historical?.runId
@@ -1265,7 +1265,7 @@ export async function readTtrpgOpenTablePreparedCancellationV1(input: TtrpgOpenT
   if (event?.type === 'ttrpg.open.call.finished' && event.baseSequence != null && event.baseStateHash != null) {
     const payload = JSON.parse(event.payloadJson)
     if (payload.viewerKey !== input.viewerKey || stableProductRuntimeJsonV1(payload.call) !== stableProductRuntimeJsonV1(call))
-      throw new Error('取消回执不属于原请求')
+      throw new SfProjectCopyError('/source_eaf697d8bdfa46e9ff2e677c', '取消回执不属于原请求')
     const runStatus = snapshot?.projection.state ?? (await db.agentRuns.get(runId))?.status
     receipt = { eventSequence: event.sequence, baseSequence: event.baseSequence, baseStateHash: event.baseStateHash,
       usage: call.usage, reconciled: runStatus === 'cancelled' || runStatus === 'failed' }
@@ -1366,7 +1366,7 @@ export async function readTtrpgOpenTableHostingV1(input: TtrpgOpenTableInputV1 &
       && found.sequence === source.sequence && source.sessionKey === f.runtime.sessionKey) event = found
   }
   const head = await readProductRuntimeStateVersion(input.sessionId)
-  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1('读取主持委托期间进度已变化')
+  if (head.sequence !== f.state.lastSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_1a4bebfabd4ebd58cb6dc7be', '读取主持委托期间进度已变化'))
   return { head, epochKey: epoch.epochKey, active: epoch.status === 'active' && f.runtime.openRun!.coordination.activeEpochKey === epoch.epochKey,
     permission, safetyStatus: f.runtime.product.safety.status, policyEnabled: f.content.campaign.runtimePolicy.enabled,
     maximumCalls: epoch.budget.maximumCalls, maximumCostUsd: epoch.budget.maximumCostUsd,
@@ -1450,7 +1450,7 @@ export async function readTtrpgOpenTableStageOpeningV1(input: TtrpgOpenTableInpu
 export async function prepareTtrpgOpenTableStageOpeningV1(input: TtrpgOpenTableInputV1 & { templateKeys: readonly string[]; commandId?: string }) {
   const f = await humanHostTable(input)
   const command = { ...await envelope(input.sessionId, 'stage-opening'), ...(input.commandId && { commandId: input.commandId }) };
-  if (f.state.lastSequence !== command.baseSequence) throw new TtrpgOpenReadConflictV1('读取开局期间进度已变化');
+  if (f.state.lastSequence !== command.baseSequence) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy('/source_9edfee170d00ebf5f649eadd', '读取开局期间进度已变化'));
   const { plan } = await prepareTtrpgOpenNextStagePlanV1({ state: f.state, content: f.content, runtimeSourceHash: f.session.runtimeSourceHash,
     viewerKey: input.viewerKey, commandId: command.commandId, templateKeys: input.templateKeys });
   return { command, plan };

@@ -189,7 +189,7 @@ export async function readNextScreenplaySceneCardV1(scopeInput: WorkspaceScope) 
 export async function createScreenplaySceneFromNextCardV1(scope: WorkspaceScope, expectedCardKey?: string) {
   return db.transaction('rw', screenplaySceneStructureTablesV1(), async () => {
     const { card, beat, sourceUnitIds } = await readNextScreenplaySceneCardV1(scope)
-    if (expectedCardKey && expectedCardKey !== card.stableKey) throw new Error('下一张 Scene Card 已变化。')
+    if (expectedCardKey && expectedCardKey !== card.stableKey) throw new SfProjectCopyError('/source_1d38a9e0490af9fa5aa38fd6', '下一张 Scene Card 已变化。')
     return createScreenplayScene(scope, {
       stableKey: card.stableKey, planSectionKey: beat.sectionKey, episodeNumber: card.episodeNumber,
       sceneNumber: card.sceneNumber, order: card.order, intExt: 'INT', location: '待确认地点', timeOfDay: '日',

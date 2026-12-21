@@ -153,7 +153,7 @@ export async function startMcpChatSourceRun(owner: Owner, auth: McpAuthorization
   if (review.contextHash !== contextHash) throw changed()
   const { prepared } = review
   const category = mcpChatSourceModelCategory(prepared.task)
-  const config = await readMcpConfirmedModelConfig([model], 'Configure a usable character chat model in StoryForge.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_4fec6824e78aea4940ca7097', 'Configure a usable character chat model in StoryForge.'))
   const options: Omit<Parameters<typeof generateChatSourceReviewSuggestionsV1>[0], 'request'> = {
     scope: owner.scope, config, signal: auth.signal,
     onBoundary: async (point, runId) => { if (point === 'prepared') await onRun(runId) },

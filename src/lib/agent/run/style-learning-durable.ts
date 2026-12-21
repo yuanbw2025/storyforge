@@ -501,7 +501,7 @@ export async function generateStyleLearningCandidateV1(input: {
   assertRequest(request)
   const prepared = await prepareInput(input.scope, request, locale)
   if (input.expectedInputHash && await reviewedStyleInput(prepared) !== input.expectedInputHash) {
-    throw new Error('文风学习选定的语料、画像或 Prompt 已变化；未调用模型。')
+    throw new SfProjectCopyError('/source_9feda511e73c45adb9cc71b2', '文风学习选定的语料、画像或 Prompt 已变化；未调用模型。')
   }
   await input.assertBeforeModel?.(resolution?.config)
   let snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, request, locale) })
@@ -637,7 +637,7 @@ export async function readPendingStyleLearningCandidateV1(input: {
 
 export async function readStyleLearningRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
-  if (!isStyleLearningRun(snapshot.run.contractJson)) throw new Error('这不是文风学习运行。')
+  if (!isStyleLearningRun(snapshot.run.contractJson)) throw new SfProjectCopyError('/source_979e913ccb77a6b128d2086a', '这不是文风学习运行。')
   const checkpoint = await readLatestVerifiedAgentRunCheckpointV1(scope, runId)
   const state = checkpoint ? await parseState(checkpoint.resumePayload) : undefined
   if (state) assertCandidateScope(scope, snapshot, state.candidate)
@@ -648,7 +648,7 @@ export async function readStyleLearningRunV1(scope: WorkspaceScope, runId: numbe
 
 export async function readStyleLearningOriginalV1(scope: WorkspaceScope, runId: number, contentHash: string) {
   const { original } = await readStyleLearningRunV1(scope, runId)
-  if (original?.type !== 'evidence.artifact.recorded' || original.payload.contentHash !== contentHash) throw new Error('原模型答复已变化或没有留存。')
+  if (original?.type !== 'evidence.artifact.recorded' || original.payload.contentHash !== contentHash) throw new SfProjectCopyError('/source_5511dd6b56d03fcd0bd94689', '原模型答复已变化或没有留存。')
   return readAgentRunArtifactExactV1({ projectId: scope.projectId, artifactKind: 'raw-response', contentHash })
 }
 
@@ -733,10 +733,10 @@ export async function adoptStyleLearningCandidateV1(input: {
   ) => void | Promise<void>
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: StyleLearningCandidateV1; receiptHash: string }> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('文风学习运行已变化。')
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new SfProjectCopyError('/source_0f975e911f4bd29b2628ac9a', '文风学习运行已变化。')
   const state = await latestState(input.scope, input.runId, snapshot)
   const candidate = state.candidate
-  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) throw new Error('文风学习候选已变化。')
+  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) throw new SfProjectCopyError('/source_2c239e22e43a0ae3922ac182', '文风学习候选已变化。')
   await input.authority?.assertCurrent()
   let intent = state.intent
   assertCandidateScope(input.scope, snapshot, candidate)
@@ -876,9 +876,9 @@ export async function rejectStyleLearningCandidateV1(input: {
   expectedLastSequence?: number
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('文风学习运行已变化。')
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new SfProjectCopyError('/source_0f975e911f4bd29b2628ac9a', '文风学习运行已变化。')
   const { candidate, intent } = await latestState(input.scope, input.runId, snapshot)
-  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) throw new Error('文风学习候选已变化。')
+  if (input.expectedCandidateHash && candidate.candidateHash !== input.expectedCandidateHash) throw new SfProjectCopyError('/source_2c239e22e43a0ae3922ac182', '文风学习候选已变化。')
   assertCandidateScope(input.scope, snapshot, candidate)
   snapshot = await repairCandidateEventIfNeeded(input.scope, snapshot, candidate)
   if (snapshot.projection.state !== 'awaiting_confirmation' || intent) {
@@ -898,7 +898,7 @@ export async function abandonStyleLearningRunV1(input: {
   expectedLastSequence?: number
 }): Promise<AgentRunSnapshotV1> {
   const snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new Error('文风学习运行已变化。')
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) throw new SfProjectCopyError('/source_0f975e911f4bd29b2628ac9a', '文风学习运行已变化。')
   if (!['running', 'paused', 'awaiting_confirmation', 'verifying'].includes(snapshot.projection.state)) {
     throw new SfProjectCopyError("/source_7c7f80e43e9dcaa7e3950a2b", '文风学习运行不在可放弃状态。')
   }

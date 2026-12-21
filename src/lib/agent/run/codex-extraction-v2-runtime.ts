@@ -1019,7 +1019,7 @@ export async function saveCodexExtractionAuthorDraftV2(input: CodexRunOperationA
         const saved = await recordAgentRunArtifactV1({ scope: input.scope, runId: input.runId,
           artifactKind: 'tool-result', content, expectedLastSequence: original.projection.lastSequence, transaction })
         if (receipt) {
-          if (!saved.eventCreated) throw new Error('作者稿已经保存，请读取当前原件。')
+          if (!saved.eventCreated) throw new SfProjectCopyError('/source_103761fff871874f74ad4d0c', '作者稿已经保存，请读取当前原件。')
           await receipt.record(transaction, saved.snapshot, saved.snapshot.projection.lastSequence,
             { kind: 'draft', draftHash: compiled.draft.draftHash, candidateHash: compiled.draft.modelCandidateHash })
         }
@@ -1049,7 +1049,7 @@ export async function abandonCodexExtractionV2(input: CodexRunOperationAuthority
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
     agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents, db.agentRunArtifacts, ...(input.operationReceipt?.tables ?? [])), async transaction => {
       const snapshot = await readVerifiedAgentRunInTransactionV1(scope, input.runId)
-      if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+      if (input.expectedLastSequence != null && input.expectedLastSequence !== snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_b48df7fecac541688528021f', '运行前缀已变化。')
       if (snapshot.contract.version !== 3 || !snapshot.contract.executionBindings.some(binding => binding.skillId === CODEX_EXTRACTION_SKILL_V2)) throw new SfProjectCopyError("/source_55616cbc56a9645a451cdd5f", '该运行不是V2提取。')
       if (['completed','cancelled','failed'].includes(snapshot.projection.state)) return snapshot
       if (await hasCommittedIntentV2(snapshot)) throw new SfProjectCopyError("/source_2df7d13ed2f961adc76c9761", '作者意图已提交，不能取消或再生成；请沿同一意图恢复写入与终验。')
@@ -1129,7 +1129,7 @@ export async function adoptCodexExtractionCandidateV2(input: CodexRunOperationAu
 }): Promise<{ snapshot: AgentRunSnapshotV1; receiptHash: string; written: number }> {
   const scope = { ...input.scope }, selectedIndexes = [...input.selectedIndexes], suppliedEntries = input.entries && structuredClone(input.entries)
   const read = await readCodexExtractionStateV2({ scope, runId: input.runId })
-  if (input.expectedLastSequence != null && input.expectedLastSequence !== read.snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== read.snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_b48df7fecac541688528021f', '运行前缀已变化。')
   await input.assertCommitAuthority?.()
   if (!read.candidate || !read.candidateRef) throw new SfProjectCopyError("/source_2567b26806de57d1e9b4e23e", '缺少当前模型候选原件。')
   const cursor = await CodexExtractionEvidenceCursorV2.open(scope, input.runId)
@@ -1205,7 +1205,7 @@ export async function resumeCodexExtractionCandidateV2(input: CodexRunOperationA
 }): Promise<{ snapshot: AgentRunSnapshotV1; candidate: CodexExtractionCandidateV2; receiptHash?: string }> {
   const scope = { ...input.scope }, config = input.aiConfig && structuredClone(input.aiConfig)
   const read = await readCodexExtractionStateV2({ scope, runId: input.runId })
-  if (input.expectedLastSequence != null && input.expectedLastSequence !== read.snapshot.projection.lastSequence) throw new Error('运行前缀已变化。')
+  if (input.expectedLastSequence != null && input.expectedLastSequence !== read.snapshot.projection.lastSequence) throw new SfProjectCopyError('/source_b48df7fecac541688528021f', '运行前缀已变化。')
   if (read.intent) {
     const adopted = await adoptCodexExtractionCandidateV2({ ...input, scope, selectedIndexes: read.intent.review.selectedIndexes })
     return { snapshot: adopted.snapshot, candidate: read.candidate!, receiptHash: adopted.receiptHash }

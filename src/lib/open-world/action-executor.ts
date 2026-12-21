@@ -975,7 +975,7 @@ async function recoverPendingCommandV1(sessionId: number, authority?: PendingRec
   const projection = parseTextOpenWorldSessionProjectionV1(runtime.textOpenWorld)
   const commandId = projection.protocol.pendingCommandId
   if (authority && (commandId !== authority.commandId || runtime.lastSequence !== authority.expectedHeadSequence
-    || await hashProductRuntimeStateV1(runtime) !== authority.expectedHeadHash)) fail('已核对的待结算命令或存档头已变化')
+    || await hashProductRuntimeStateV1(runtime) !== authority.expectedHeadHash)) fail(new SfProjectCopyText('/source_929a9b36f14219a02a85409c', '已核对的待结算命令或存档头已变化'))
   if (!commandId) return null
   if (session.runtimeHeadSequence > runtime.lastSequence) {
     fail(((sfDetailP023)=>new SfProjectCopyText("/source_2c853696589e56c8d9585a05",`待结算命令事件流与缓存头不一致:${sfDetailP023}`,{p0:sfDetailP023}))(sfCopyParameter(commandId)))
@@ -989,7 +989,7 @@ async function recoverPendingCommandV1(sessionId: number, authority?: PendingRec
   const action = modules.actions.actions.find(item => item.key === actionKey) ?? fail(((sfDetailP024)=>new SfProjectCopyText("/source_6a61b642853b2632fd6ef7c3",`待结算Action不存在:${sfDetailP024}`,{p0:sfDetailP024}))(sfCopyParameter(actionKey)))
   const status = await getTextOpenWorldCommandStatusV1({ sessionId, commandId })
   if (status.status !== 'committed') fail(((sfDetailP025)=>new SfProjectCopyText("/source_fc4526ec4ae623d573344017",`待结算命令不存在:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(commandId)))
-  if (authority && status.receipt.requestFingerprint !== authority.requestFingerprint) fail('已核对的原命令回执已变化')
+  if (authority && status.receipt.requestFingerprint !== authority.requestFingerprint) fail(new SfProjectCopyText('/source_0694814e160da2b8359d1756', '已核对的原命令回执已变化'))
   const envelope = status.envelope
   if (await fingerprintTextOpenWorldCommandV1(envelope) !== status.receipt.requestFingerprint) {
     fail(((sfDetailP026)=>new SfProjectCopyText("/source_696684822a5f8b2ec69a1eef",`待结算命令指纹与原回执不一致:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(commandId)))
@@ -1121,7 +1121,7 @@ export async function resumeTextOpenWorldSystemWorkV1(sessionId: number, authori
   const session = await db.productRuntimeSessions.get(sessionId)
   if (!session || session.kind !== 'text-open-world') fail(new SfProjectCopyText("/source_2d1a429161f7cd905434072c",'文字开放世界Session不存在'))
   if (session.status !== 'active') {
-    if (authority) fail('已核对的存档已无法续接待结算命令')
+    if (authority) fail(new SfProjectCopyText('/source_83c14a1e437e27bd98a8f52e', '已核对的存档已无法续接待结算命令'))
     if (session.status === 'completed') await reconcileTextOpenWorldSessionCompletionV1(sessionId)
     return null
   }

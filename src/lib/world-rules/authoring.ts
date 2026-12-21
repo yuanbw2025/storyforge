@@ -44,7 +44,7 @@ export function applyWorldRulesChangeV1(content: WorldRulesContentV1, change: Wo
     case 'set-entry': case 'clear-entry': {
       const { nodeId } = change
       if (!getAllPredefinedIds().includes(nodeId) && !content.customNodes.some(node => node.id === nodeId)
-        && (change.action !== 'clear-entry' || !Object.prototype.hasOwnProperty.call(content.entries, nodeId))) throw new Error('原世界规则节点不存在。')
+        && (change.action !== 'clear-entry' || !Object.prototype.hasOwnProperty.call(content.entries, nodeId))) throw new SfProjectCopyError('/source_2c0478e06b7ca09c42e86a7a', '原世界规则节点不存在。')
       const entries = { ...content.entries }
       const previous = Object.prototype.hasOwnProperty.call(entries, nodeId) ? entries[nodeId] : createEmptyEntry()
       const next = change.action === 'set-entry' ? { ...previous, ...change.fields } : undefined
@@ -55,17 +55,17 @@ export function applyWorldRulesChangeV1(content: WorldRulesContentV1, change: Wo
     case 'add-node': {
       const { parentId, label } = change.node
       if (parentId != null && !WORLD_RULE_TREE.some(node => node.id === parentId)
-        && !content.customNodes.some(node => node.id === parentId && node.parentId === null)) throw new Error('请选择原规则树中的一级节点。')
+        && !content.customNodes.some(node => node.id === parentId && node.parentId === null)) throw new SfProjectCopyError('/source_46435f146b7d2a85400b108e', '请选择原规则树中的一级节点。')
       const id = newNodeId ?? newWorldRuleNodeIdV1()
-      if (!label.trim() || content.customNodes.some(node => node.id === id)) throw new Error('请填写有效的规则节点名称和身份。')
+      if (!label.trim() || content.customNodes.some(node => node.id === id)) throw new SfProjectCopyError('/source_87adb6b38ad37a8f06d873fe', '请填写有效的规则节点名称和身份。')
       return { ...content, customNodes: [...content.customNodes, { ...change.node, id }] }
     }
     case 'edit-node': {
-      if (!content.customNodes.some(node => node.id === change.nodeId) || change.fields.label?.trim() === '') throw new Error('请核对原自定义规则节点和名称。')
+      if (!content.customNodes.some(node => node.id === change.nodeId) || change.fields.label?.trim() === '') throw new SfProjectCopyError('/source_a002cbb7d7dbeb11fa853f0e', '请核对原自定义规则节点和名称。')
       return { ...content, customNodes: content.customNodes.map(node => node.id === change.nodeId ? { ...node, ...change.fields } : node) }
     }
     case 'remove-node': {
-      if (!content.customNodes.some(node => node.id === change.nodeId)) throw new Error('原自定义规则节点不存在。')
+      if (!content.customNodes.some(node => node.id === change.nodeId)) throw new SfProjectCopyError('/source_3ef2f187b3905a0aff86a2fd', '原自定义规则节点不存在。')
       const removed = new Set(worldRuleNodeRemovalV1(content, change.nodeId).map(node => node.id))
       const entries = { ...content.entries }
       for (const id of removed) delete entries[id]
@@ -97,7 +97,7 @@ export async function createWorldRulesProfileV1(scope: WorkspaceScope, groupId: 
   const id = await records.add(stampNewRecord(scope, 'worldRulesProfiles', { projectId: scope.projectId,
     worldGroupId: groupId, ...content, createdAt: now, updatedAt: now }, { owner: 'world' }))
   const actual = await records.get(id)
-  if (!actual || serializeWorldRulesContentV1(actual) !== serializeWorldRulesContentV1(content)) throw new Error('世界规则首次保存回读未通过。')
+  if (!actual || serializeWorldRulesContentV1(actual) !== serializeWorldRulesContentV1(content)) throw new SfProjectCopyError('/source_7e9560d192a80244a7df7ea9', '世界规则首次保存回读未通过。')
   return actual
 }
 

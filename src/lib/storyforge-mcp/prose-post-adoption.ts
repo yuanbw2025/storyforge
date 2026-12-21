@@ -106,7 +106,7 @@ export async function settleMcpProsePostAdoption(owner: Owner, auth: McpAuthoriz
   }
   try {
     const aiConfig = liveReview.models.length
-      ? await readMcpConfirmedModelConfig(liveReview.models, 'The reviewed after-chapter model connection is unavailable.')
+      ? await readMcpConfirmedModelConfig(liveReview.models, new ProjectCopyText('/source_69d8ae51af50a2dc1e0928b6', 'The reviewed after-chapter model connection is unavailable.'))
       : useAIConfigStore.getState().config
     await assertMayDispatch()
     await runChapterPostAdoptionV1({ project: owner.project, scope: owner.scope, aiConfig, task: { ...task, resumeRunId: child.run.id },

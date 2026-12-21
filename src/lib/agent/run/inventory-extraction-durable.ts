@@ -904,7 +904,7 @@ async function latestState(scope: WorkspaceScope, runId: number) {
 
 function assertInventoryRun(snapshot: AgentRunSnapshotV1) {
   if (!snapshot.contract.executionBindings?.some(binding => binding.skillId === 'prose.inventory-extraction'
-    && binding.stepId === INVENTORY_EXTRACTION_STEP_ID_V1)) throw Error('运行不属于原生物品提取。')
+    && binding.stepId === INVENTORY_EXTRACTION_STEP_ID_V1)) throw new SfProjectCopyError('/source_64fb97e8ed6640931e7b7a60', '运行不属于原生物品提取。')
 }
 
 export async function readInventoryExtractionRunV1(scope: WorkspaceScope, runId: number) {
@@ -913,7 +913,7 @@ export async function readInventoryExtractionRunV1(scope: WorkspaceScope, runId:
   assertInventoryRun(snapshot)
   const state = checkpoint ? await parseInventoryCheckpoint(checkpoint) : undefined
   const plan = state?.candidate?.plan ?? state?.progress?.plan
-  if (plan && (plan.projectId !== scope.projectId || plan.workId !== scope.workId)) throw Error('物品提取计划不属于当前作品。')
+  if (plan && (plan.projectId !== scope.projectId || plan.workId !== scope.workId)) throw new SfProjectCopyError('/source_8089877ccba59f9a827d792b', '物品提取计划不属于当前作品。')
   return { snapshot, candidate: state?.candidate, selectedIndexes: state?.adoption?.selectedIndexes,
     request: plan ? requestInput(plan.request) : undefined, totalCalls: plan?.chunks.length,
     nextChapterIndex: state?.adoption?.nextChapterIndex, nextCallIndex: state?.progress?.nextCallIndex,
@@ -969,7 +969,7 @@ async function continueExtraction(input: {
   let progress = input.progress
   const meta = { category: 'inventory.extract' as const, projectId: input.scope.projectId }
   const authority = input.authority
-  if (authority && !input.aiConfig) throw new ExtractionEvidenceStaleError('受控物品提取缺少应用模型连接。')
+  if (authority && !input.aiConfig) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_f73b8443d3aa2c023293cc8a', '受控物品提取缺少应用模型连接。'))
   const approvedRoute = authority && input.aiConfig ? resolveRequestConfig(input.aiConfig, meta) : undefined
   const chunkTexts = input.prepared.chapters.flatMap(chapter => chapter.chunks)
   const chapterFound = new Map<number, InventoryExtractionCandidateItemV1[]>()
@@ -1008,16 +1008,16 @@ async function continueExtraction(input: {
     let raw: string
     const dispatch: ChatResult | undefined = authority && approvedRoute ? { beforeModelDispatch: async () => {
       await authority.assertDispatch(approvedRoute.config)
-      if ((await unfinishedInventoryRunIds(input.scope)).some(id => id < snapshot.run.id)) throw new ExtractionEvidenceStaleError('本作品另有更早的未完成物品提取。')
+      if ((await unfinishedInventoryRunIds(input.scope)).some(id => id < snapshot.run.id)) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_badb39c3abf38ce66cfb2550', '本作品另有更早的未完成物品提取。'))
       if (await inventorySourceHash(progress.plan.request, await verifyCurrentPlan(input.scope, progress.plan)) !== authority.sourceHash)
-        throw new ExtractionEvidenceStaleError('物品提取审批后来源已变化。')
+        throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_7a34832da8619a598542b56c', '物品提取审批后来源已变化。'))
       const current = await readAgentRunV1(input.scope, snapshot.run.id)
       if (current.projection.state !== 'running' || current.projection.lastSequence !== snapshot.projection.lastSequence)
-        throw new ExtractionEvidenceStaleError('物品提取已经暂停或推进。')
+        throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_3f3cb7e1a9468cce70c303ec', '物品提取已经暂停或推进。'))
       await authority.assertDispatch(approvedRoute.config)
     } } : undefined
     try {
-      if (authority && input.runAI) throw new ModelDispatchGuardRejectedV1(Error('受控物品提取须通过应用原生模型入口。'))
+      if (authority && input.runAI) throw new ModelDispatchGuardRejectedV1(new SfProjectCopyError('/source_bb42c84410df2ce184d6ec23', '受控物品提取须通过应用原生模型入口。'))
       raw = await (input.runAI
         ? input.runAI(messages, callIndex)
         : chat(messages, input.aiConfig!, meta, input.signal, dispatch, undefined, approvedRoute))
@@ -1106,7 +1106,7 @@ export async function generateInventoryExtractionCandidateV1(input: {
   const request = normalizeRequest(input.request)
   const prepared = await prepareSources(input.scope, requestInput(request), getLang())
   if (input.authority && await inventorySourceHash(request, prepared) !== input.authority.sourceHash)
-    throw new ExtractionEvidenceStaleError('物品提取审批后来源已变化。')
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_7a34832da8619a598542b56c', '物品提取审批后来源已变化。'))
   let snapshot = await createAgentRunV1({
     scope: input.scope,
     worldGroupId: null,
@@ -1187,7 +1187,7 @@ export async function resumeInventoryExtractionCandidateV1(input: {
   if (input.authority) {
     assertInventoryRun(checkpoint.snapshot)
     if (checkpoint.snapshot.projection.lastSequence !== input.authority.lastSequence)
-      throw new ExtractionEvidenceStaleError('物品提取的原检查点已推进。')
+      throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_7d50dffc761c305563a1f9eb', '物品提取的原检查点已推进。'))
   }
   const progress = await parseProgress(checkpoint.resumePayload)
   if (
@@ -1340,7 +1340,7 @@ export async function adoptInventoryExtractionCandidateV1(input: {
   if (input.authority) {
     assertInventoryRun(snapshot)
     if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence)
-      throw new ExtractionEvidenceStaleError('物品候选确认后已变化。')
+      throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_e52437fa2a305371ae7bf6e7', '物品候选确认后已变化。'))
     await input.authority.assertCommitAuthority()
   }
   const indexes = [...new Set(input.selectedIndexes)].sort((left, right) => left - right)
@@ -1550,7 +1550,7 @@ export async function abandonInventoryExtractionV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
   if (input.authority) {
     assertInventoryRun(snapshot)
-    if (input.authority.lastSequence !== snapshot.projection.lastSequence) throw new ExtractionEvidenceStaleError('物品提取运行已变化。')
+    if (input.authority.lastSequence !== snapshot.projection.lastSequence) throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_aeee7f850cba7d4e6f998555', '物品提取运行已变化。'))
     await input.authority.assertCommitAuthority()
   }
   if (['completed', 'cancelled', 'failed'].includes(snapshot.projection.state)) return snapshot
@@ -1558,7 +1558,7 @@ export async function abandonInventoryExtractionV1(input: {
   if (!checkpoint && snapshot.projection.state !== 'paused' && !input.authority) throw new SfProjectCopyError("/source_ebabd531d1397c54c9024af6", '物品提取运行缺少可验证检查点。')
   const state = checkpoint ? await parseInventoryCheckpoint(checkpoint) : undefined
   if (input.authority?.candidateHash !== undefined && state?.candidate?.candidateHash !== input.authority.candidateHash)
-    throw new ExtractionEvidenceStaleError('物品候选已变化。')
+    throw new ExtractionEvidenceStaleError(new SfProjectCopyText('/source_f16315fd769b8c887a080ea8', '物品候选已变化。'))
   if (snapshot.projection.steps[INVENTORY_EXTRACTION_STEP_ID_V1]?.confirmation === 'adopt') {
     throw new SfProjectCopyError("/source_98e5deb6783f1e63369edb55", '物品替换已经开始；请继续完成冻结采纳，不能放弃为半完成状态。')
   }

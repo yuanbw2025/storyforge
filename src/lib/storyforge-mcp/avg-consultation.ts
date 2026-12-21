@@ -70,7 +70,7 @@ export async function recoverMcpAvgConsultation(owner: Owner, runId: number) {
 export async function generateMcpAvgConsultation(owner: Owner, auth: McpAuthorization, input: Generate,
   model: McpCapturedModel | undefined, onRunCreated: (id: number) => Promise<void>) {
   const current = await avgConversation(owner, input)
-  const config = await readMcpConfirmedModelConfig([model], 'Select the AVG planning model in StoryForge first.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_2665ded2d13a3a9d4497ff23', 'Select the AVG planning model in StoryForge first.'))
   const turn = await consultAvgV1({ scope: owner.scope, config, question: input.question, signal: auth.signal, authority: {
     expectedRevision: current.draft.revision, onRunCreated,
     async assertCommit(transaction) {

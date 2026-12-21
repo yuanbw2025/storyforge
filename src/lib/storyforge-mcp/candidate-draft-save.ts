@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
 import { agentRunScopeTransactionTablesV1, readVerifiedAgentRunInTransactionV1, withAgentRunMutationLockV1,
@@ -36,7 +36,7 @@ interface CandidateDraftTarget {
   encode(saved: string | null): { content: string; selectedKeys?: readonly string[] }
 }
 
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function selectedKeys(text: string, explicit: string[] | undefined, fallback: readonly string[]) {
   if (explicit === undefined) return fallback
@@ -61,7 +61,7 @@ async function nativeCandidateDraft(owner: Owner, command: CandidateDraftSaveCom
     case 'storyforge_screenplay_candidate_draft_save': {
       const { requireMcpScreenplayCandidate } = await import('./screenplay')
       const { candidate, snapshot, intent } = await requireMcpScreenplayCandidate(owner, command.args)
-      if (intent) throw conflict('The screenplay already has a frozen author decision.')
+      if (intent) throw conflict(new ProjectCopyText('/source_51618ccecebec1493333ac21', 'The screenplay already has a frozen author decision.'))
       return { snapshot, stage: candidate.stage, channel: screenplayAuthorDraftChannelV1(screenplayCandidateDraftKeyV1(candidate)),
         encode(saved) {
           const editor = readScreenplayCandidateDraftV1(saved, candidate.payload)
@@ -73,7 +73,7 @@ async function nativeCandidateDraft(owner: Owner, command: CandidateDraftSaveCom
       const { requireMcpComicCandidate } = await import('./comic')
       const { candidate, snapshot, task } = await requireMcpComicCandidate(owner, command.args)
       if (task.resuming || task.candidateState !== 'available' || !task.controlVerified) {
-        throw conflict('The comic candidate has advanced or needs recovery.')
+        throw conflict(new ProjectCopyText('/source_a57eb5853d59798cc8eefba8', 'The comic candidate has advanced or needs recovery.'))
       }
       return { snapshot, stage: candidate.stage, channel: comicAuthorDraftChannelV1(comicCandidateDraftKeyV1(command.args.runId)),
         encode(saved) {
@@ -87,7 +87,7 @@ async function nativeCandidateDraft(owner: Owner, command: CandidateDraftSaveCom
       const { requireMcpMotionCandidate } = await import('./motion')
       const { candidate, snapshot, task } = await requireMcpMotionCandidate(owner, command.args)
       if (task.resuming || task.candidateState !== 'available' || !task.controlVerified) {
-        throw conflict('The motion-drama candidate has advanced or needs recovery.')
+        throw conflict(new ProjectCopyText('/source_749474de62617534e98be57e', 'The motion-drama candidate has advanced or needs recovery.'))
       }
       return { snapshot, stage: candidate.stage, channel: motionAuthorDraftChannelV1(motionCandidateDraftKeyV1(command.args.runId)),
         encode: () => ({ content: command.args.text }) }
@@ -104,9 +104,9 @@ export async function prepareMcpCandidateDraftSave(owner: Owner, command: Candid
   await flushPendingEditsV1()
   const { args } = command
   const target = await nativeCandidateDraft(owner, command)
-  if (target.snapshot.projection.state !== 'awaiting_confirmation') throw conflict('The candidate is no longer open for draft edits.')
+  if (target.snapshot.projection.state !== 'awaiting_confirmation') throw conflict(new ProjectCopyText('/source_9d35fec37dcb1884a3a7679f', 'The candidate is no longer open for draft edits.'))
   const saved = savedDraft(await readWorkAuthorDraftEventsV1(owner.scope, target.channel.purpose))
-  if (saved.hash !== args.expectedDraftHash) throw conflict('Read the current saved working draft before changing it.')
+  if (saved.hash !== args.expectedDraftHash) throw conflict(new ProjectCopyText('/source_7fc082258f66e02f2e6414b2', 'Read the current saved working draft before changing it.'))
   const encoded = target.encode(saved.text)
   const native: McpCandidateDraftReceipt = { runId: args.runId, candidateHash: args.candidateHash,
     purpose: target.channel.purpose, stage: target.stage, draftHash: hashCanonicalValueInTransactionV1(encoded.content) }
@@ -140,7 +140,7 @@ export async function recoverMcpCandidateDraftSave(owner: Owner, id: string, nat
 
 export async function saveMcpCandidateDraft(owner: Owner, auth: McpAuthorization, command: CandidateDraftSaveCommand, id: string, reviewHash: string) {
   const reviewed = await prepareMcpCandidateDraftSave(owner, command)
-  const changed = () => conflict('The candidate or author draft changed during approval.')
+  const changed = () => conflict(new ProjectCopyText('/source_1ce31d8b8e4d488885bcf83e', 'The candidate or author draft changed during approval.'))
   if (reviewed.reviewHash !== reviewHash) throw changed()
   const { native } = reviewed
   return withAgentRunMutationLockV1(native.runId, () => db.transaction('rw',

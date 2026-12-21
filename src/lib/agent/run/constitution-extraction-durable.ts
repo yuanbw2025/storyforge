@@ -498,11 +498,11 @@ export async function listConstitutionExtractionRunsV1(scope: WorkspaceScope) {
 export async function readConstitutionExtractionRunV1(scope: WorkspaceScope, runId: number) {
   const snapshot = await readAgentRunV1(scope, runId)
   const step = snapshot.projection.steps[CONSTITUTION_EXTRACTION_STEP_ID_V1]
-  if (!step || !contractIsConstitutionExtraction(snapshot.run.contractJson)) throw new Error('不是当前作品的宪法抽取任务。')
+  if (!step || !contractIsConstitutionExtraction(snapshot.run.contractJson)) throw new SfProjectCopyError('/source_06bddeafe5f840ef7da10f0b', '不是当前作品的宪法抽取任务。')
   if (!step.candidateHash && !snapshot.projection.lastCheckpointHash) return { snapshot, candidate: null }
   const { candidate } = await latestState(scope, runId)
   assertCandidateScope(scope, snapshot, candidate)
-  if (step.candidateHash && step.candidateHash !== candidate.candidateHash) throw new Error('宪法候选校验失败。')
+  if (step.candidateHash && step.candidateHash !== candidate.candidateHash) throw new SfProjectCopyError('/source_50331e8f5789d57c4b4dadf0', '宪法候选校验失败。')
   return { snapshot, candidate }
 }
 
@@ -520,7 +520,7 @@ export async function generateConstitutionExtractionCandidateV1(input: {
   if (!input.runAI && !input.aiConfig) throw new SfProjectCopyError("/source_4b26819f9e9383a8fd34a8f4", '世界宪法抽取缺少 AI 配置。')
   await prepareProjectCopyLocale(locale)
   const prepared = await readRegisteredInput(input.scope, locale)
-  if (input.expectedSourceHash && await scanSource(prepared) !== input.expectedSourceHash) throw new Error('宪法扫描来源已变化，请重新确认。')
+  if (input.expectedSourceHash && await scanSource(prepared) !== input.expectedSourceHash) throw new SfProjectCopyError('/source_4dc2243fa8c1597ff028b8d1', '宪法扫描来源已变化，请重新确认。')
   if (!prepared.sources.length) throw new SfProjectCopyError("/source_d7dfa52178aa8a95ce6ce35f", '当前世界观、力量体系、故事核心和角色档案中没有可扫描的已登记字段。')
   let snapshot = await createAgentRunV1({ scope: input.scope, contract: contract(input.scope, locale) })
   snapshot = await append(input.scope, snapshot, 'step.scheduled', { stepId: CONSTITUTION_EXTRACTION_STEP_ID_V1 })
@@ -713,7 +713,7 @@ async function writeFormalFacts(scope: WorkspaceScope, candidate: ConstitutionEx
     timestamp: candidate.writeTimestamp,
     assertBaseline: async () => {
       if (assertCommitAuthority) {
-        if (!Dexie.currentTransaction) throw new Error('宪法抽取缺少原生写入事务。')
+        if (!Dexie.currentTransaction) throw new SfProjectCopyError('/source_4fe828d78864a2ca0c4e1820', '宪法抽取缺少原生写入事务。')
         await assertCommitAuthority(Dexie.currentTransaction)
       }
       const [currentSourceRows, currentSubjects, currentFactRows] = await Promise.all([

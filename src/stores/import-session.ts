@@ -1,4 +1,4 @@
-import { ProjectCopyText as SfForwardedCopy } from "../i18n/project-copy-value"
+import { ProjectCopyText as SfForwardedCopy, ProjectCopyError } from "../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../i18n/project-copy-value"
 /**
  * 导入会话 CRUD store。
@@ -261,7 +261,7 @@ export async function cancelImportSessionInScopeV1(input: { sessionId: number; p
   return db.transaction('rw', scopeTransactionTables(db.importSessions, db.worldGroups), async () => {
     const row = await Dexie.waitFor(readImportSessionAuthorityInTransactionV1(input.sessionId, input.projectId))
     if (options && row.updatedAt !== options.expectedUpdatedAt)
-      throw new ImportSessionAuthorityError('导入已经变化；请重新查看原任务。')
+      throw new ImportSessionAuthorityError(new SfForwardedCopy('/source_720588b22761782550897d41', '导入已经变化；请重新查看原任务。'))
     if (row.status === 'cancelled' || row.status === 'done') return
     await db.importSessions.update(input.sessionId, { status: 'cancelled', updatedAt: Date.now() })
     if (options) await Dexie.waitFor(options.assertCommitAuthority())
@@ -381,7 +381,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       if (!original || data.filename !== original.name ||
         !data.admissionUid || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(data.admissionUid) ||
         !data.originalSha256 || await hashNarrativeBlobV1(original, options?.signal) !== data.originalSha256) {
-        throw new ImportSessionAuthorityError('导入缺少可验证的本机原件。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy('/source_d476be0673c9a8dc335adba9', '导入缺少可验证的本机原件。'))
       }
     }
     const tables = scopeTransactionTables(db.importSessions, db.worldGroups, ...(original ? [db.importFiles] : []), ...(options?.authorityTables ?? []))
@@ -488,7 +488,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       if (approved) {
         approved.signal.throwIfAborted()
         if (session.updatedAt !== approved.session.updatedAt || session.filename !== approved.session.filename ||
-          originalSha256 !== approved.sourceSha256) throw new ImportSessionAuthorityError('导入报告或所选原件已经变化，请重新确认。')
+          originalSha256 !== approved.sourceSha256) throw new ImportSessionAuthorityError(new SfForwardedCopy('/source_53d3f71401efd844e14a9d72', '导入报告或所选原件已经变化，请重新确认。'))
         await Dexie.waitFor(approved.assertBeforeSave(transaction))
       }
       const originals = approved ? transaction.table<ImportFileBlob, number>(db.importFiles.name) : db.importFiles
@@ -496,7 +496,7 @@ export const useImportSessionStore = create<ImportSessionStore>((set, get) => ({
       if (approved) {
         const saved = await originals.get(sessionId)
         if (!saved || saved.fileHash !== row.fileHash || saved.filename !== row.filename ||
-          saved.fileSize !== row.fileSize || saved.blob.size !== row.fileSize) throw new Error('无法核对刚恢复的原件。')
+          saved.fileSize !== row.fileSize || saved.blob.size !== row.fileSize) throw new ProjectCopyError('/source_105ce982dc42ed765df95ea0', '无法核对刚恢复的原件。')
         await Dexie.waitFor(approved.recordSave(saved, transaction))
       }
     })

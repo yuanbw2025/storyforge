@@ -157,7 +157,7 @@ export async function generateTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProto
       const result: ChatResult = {}, started = Date.now()
       let output: string
       try {
-        if (input.assertModelAuthority) await input.assertModelAuthority(resolved?.config ?? fail('缺少真实模型连接'), snapshot.run.id)
+        if (input.assertModelAuthority) await input.assertModelAuthority(resolved?.config ?? fail(new SfProjectCopyText('/source_a44e86be681e634cb97b00c5', '缺少真实模型连接')), snapshot.run.id)
         output = input.runAI ? await input.runAI(messages, input.signal)
           : await chat(messages, input.aiConfig!, meta, input.signal, result, undefined, resolved!)
       } catch (error) {
@@ -209,7 +209,7 @@ export async function readTtrpgDecisionCandidateV1<T>(input: { scope: WorkspaceS
   if (!saved) fail(new SfProjectCopyText("/source_77931dcc86e37ced56868124",'没有可恢复的主持决策'))
   const candidate = saved.resumePayload as TtrpgDecisionCandidateV1<T>
   if (candidate?.schema !== 'storyforge.ttrpg-runtime-decision' || candidate.version !== 1 || candidate.portable !== false
-    || candidate.kind !== input.kind || candidate.runId !== input.runId) fail('主持候选身份无效')
+    || candidate.kind !== input.kind || candidate.runId !== input.runId) fail(new SfProjectCopyText('/source_e74d58a21bcc7ae99aac67f0', '主持候选身份无效'))
   const { candidateHash, ...body } = candidate
   if (await hashCanonicalValue(body) !== candidateHash) fail(new SfProjectCopyText("/source_a0d9b29b6576fac87fc275e9",'主持候选哈希无效'))
   return { candidate, snapshot: saved.snapshot }
@@ -269,7 +269,7 @@ export async function adoptTtrpgDecisionV1<T, V>(protocol: TtrpgDecisionProtocol
   if (payload.candidateHash !== candidateHash || payload.runId !== candidate.runId) fail(new SfProjectCopyText("/source_9bcca58ca6ab5f3ba2ec41fd",'已提交事件与主持候选不符'))
   if (snapshot.projection.state === 'completed') return { candidate, event, snapshot }
   const state = await readProductRuntimeState(candidate.productRuntimeSessionId, event.sequence)
-  if (state.lastSequence !== event.sequence) fail('实际决策回执不能重放')
+  if (state.lastSequence !== event.sequence) fail(new SfProjectCopyText('/source_b7f8eb3e41ec9b630d8bce2a', '实际决策回执不能重放'))
   const postStateHash = await hashStateJson(JSON.stringify(state))
   const adoptionHash = await hashCanonicalValue({ candidateHash, event: event.id, postStateHash })
   if (!snapshot.events.some(row => row.type === 'runtime.candidate.adopted')) snapshot = await appendRuntimeCandidateAdoptedV1({

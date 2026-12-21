@@ -431,7 +431,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     if (!/^invite\.reviewed\.[0-9a-f]{64}$/.test(id) || (role !== 'player' && role !== 'spectator') ||
       (inviteStatus !== 'active' && inviteStatus !== 'used' && inviteStatus !== 'expired' && inviteStatus !== 'revoked') ||
       (role === 'spectator' && row.actorKey !== null) || (inviteStatus !== 'active' && row.inviteToken !== null)) {
-      fail('protocol', '审核邀请回执无效');
+      fail('protocol', new SfProjectCopyText('/source_d3d89e2a78970f9fbf0e5c76', '审核邀请回执无效'));
     }
     return {
       inviteId: id, role, actorKey: role === 'player' ? string(row.actorKey, 'reviewed invitation.actorKey', 200) : null,
@@ -447,7 +447,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     const row = record(response.receipt, 'command receipt');
     exactKeys(row, ['requestId', 'acceptedSequence', 'eventType', 'resultingStateHash'], 'command receipt');
     const hash = string(row.resultingStateHash, 'command receipt.resultingStateHash', 64);
-    if (row.requestId !== input.requestId || !/^[0-9a-f]{64}$/.test(hash)) fail('protocol', '命令回执与原请求不一致');
+    if (row.requestId !== input.requestId || !/^[0-9a-f]{64}$/.test(hash)) fail('protocol', new SfProjectCopyText('/source_b797095fa1c1e43cd5973cf9', '命令回执与原请求不一致'));
     return { requestId: input.requestId, acceptedSequence: integer(row.acceptedSequence, 'command receipt.acceptedSequence', 1),
       eventType: string(row.eventType, 'command receipt.eventType', 200), resultingStateHash: hash };
   }
@@ -462,7 +462,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     const { mode, outcome } = row;
     const validOutcome = mode === 'create' ? outcome === 'created' : mode === 'join' ? outcome === 'joined' || outcome === 'resumed'
       : mode === 'resume' && outcome === 'resumed';
-    if (row.requestId !== input.requestId || row.memberId !== input.memberId || !validOutcome) fail('protocol', '回执与房间连接审核不一致');
+    if (row.requestId !== input.requestId || row.memberId !== input.memberId || !validOutcome) fail('protocol', new SfProjectCopyText('/source_1bed3983c9bb1d0ecccb2238', '回执与房间连接审核不一致'));
     return { requestId: input.requestId, mode: mode as OnlineRoomSeatSetupEvidenceV1['mode'], outcome: outcome as OnlineRoomSeatSetupEvidenceV1['outcome'],
       memberId: input.memberId, acceptedCursor: integer(row.acceptedCursor, 'seat setup receipt.acceptedCursor') };
   }
@@ -601,7 +601,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
     const keys = value.playerCharacterKeys;
     if (keys != null && (!Array.isArray(keys) || keys.length > 20 ||
       keys.some(key => typeof key !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/.test(key)) || new Set(keys).size !== keys.length)) {
-      fail("protocol", "room members.playerCharacterKeys 无效");
+      fail("protocol", new SfProjectCopyText('/source_453a110c995b29f5b26568dc', "room members.playerCharacterKeys 无效"));
     }
     return { members, playerCharacterKeys: Array.isArray(keys) ? keys as string[] : null };
   }

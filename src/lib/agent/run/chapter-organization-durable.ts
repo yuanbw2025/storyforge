@@ -414,7 +414,7 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
   const existingCommit = snapshot.events.find(event => event.type === 'adoption.committed'
     && event.payload.stepId === durable.stepId && event.payload.candidateHash === durable.candidateHash)
   if (existingCommit?.type === 'adoption.committed' && existingCommit.payload.adoptionHash !== adoptionHash) {
-    throw new Error('整理本章的原采纳回执与已写入结果不一致。')
+    throw new SfProjectCopyError('/source_6ea262539d540e376f7e5e34', '整理本章的原采纳回执与已写入结果不一致。')
   }
   if (!existingCommit) snapshot = await append(input.scope, snapshot, 'adoption.committed', {
     stepId: durable.stepId, candidateHash: durable.candidateHash, adoptionHash,

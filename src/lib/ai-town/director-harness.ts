@@ -252,7 +252,7 @@ export async function generateAiTownDirectorCandidateV1(input: {
   const skill = getAgentSkillV1('prose.ai-town-director')
   const boundary = await captureAiTownDirectorRuntimeHarnessBoundaryV1(input)
   if (input.authority && (input.authority.expectedSaveHead.sequence !== boundary.scope.runtime.baseSequence ||
-    input.authority.expectedSaveHead.stateHash !== boundary.scope.runtime.stateHash || input.runAI)) fail('原小镇存档或受控模型配置已变化')
+    input.authority.expectedSaveHead.stateHash !== boundary.scope.runtime.stateHash || input.runAI)) fail(new SfProjectCopyText('/source_de4b7497319532804ec0ab51', '原小镇存档或受控模型配置已变化'))
   const initial = await verifiedTown(input)
   const hasAvailableEvent = availableAiTownEventSeedsV1(initial.town.content, initial.town)
     .some(item => item.available)
@@ -439,7 +439,7 @@ export async function adoptAiTownDirectorCandidateV1(input: {
   const { candidate } = loaded
   if (input.authority) {
     if (input.authority.candidateHash !== candidate.candidateHash || input.authority.lastSequence !== snapshot.projection.lastSequence) {
-      fail('原小镇导演候选或审批位置已变化')
+      fail(new SfProjectCopyText('/source_91a1102505b268c390f0ed06', '原小镇导演候选或审批位置已变化'))
     }
     await input.authority.assertWorkspace()
   }
@@ -452,7 +452,7 @@ export async function adoptAiTownDirectorCandidateV1(input: {
   const prior = (await db.productRuntimeEvents.where('sessionId').equals(candidate.productRuntimeSessionId).toArray())
     .find(item => item.commandId === candidate.commandId) ?? null
   if (!adopted && !prior) {
-    if (!['running', 'awaiting_confirmation'].includes(snapshot.projection.state)) fail('原导演候选已结束')
+    if (!['running', 'awaiting_confirmation'].includes(snapshot.projection.state)) fail(new SfProjectCopyText('/source_2e5c4e482c70ddaabd773d78', '原导演候选已结束'))
     try { await assertAiTownDirectorRuntimeHarnessFreshV1({ scope: input.scope, contractScope: snapshot.contract.scope }) }
     catch (error) {
       snapshot = await append(input.scope, snapshot, 'candidate.staled', {

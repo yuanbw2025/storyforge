@@ -542,7 +542,7 @@ export async function previewMcpTtrpgIntentGenerate(owner: Owner, input: IntentG
     || input.maximumCostUsd > native.maximumCostUsd) throw changed()
   const category = 'runtime.ttrpg-open.intent'
   const model = await captureMcpModel(category, owner.scope.projectId)
-  const config = await readMcpConfirmedModelConfig([model], 'Configure the native tabletop action model in StoryForge.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_e31ee3276fe69f9db491f722', 'Configure the native tabletop action model in StoryForge.'))
   const review: TtrpgOpenReview = { title: lobby.title, role: seat.role, name: seat.name, viewerKey: seat.viewerKey,
     baseSequence: input.baseSequence, part: 'intent-generate', text: input.rawInput, intent: { maximumCostUsd: input.maximumCostUsd } }
   return { nativeInput, review, model, config }
@@ -707,7 +707,7 @@ export async function previewMcpTtrpgKpGenerate(owner: Owner, input: KpGenerate)
     candidate.schema === 'storyforge.ttrpg-open-kp-candidate' && candidate.binding.operationKey === input.operationKey)) throw changed()
   const model = await captureMcpModel('runtime.ttrpg-open.kp', owner.scope.projectId)
   if (model.provider === 'poe') throw mcpUnavailable()
-  const config = await readMcpConfirmedModelConfig([model], 'Configure the native tabletop KP model in StoryForge.')
+  const config = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_6e170e327c8136e3c8d7d977', 'Configure the native tabletop KP model in StoryForge.'))
   const review: TtrpgOpenReview = { ...base, part: 'kp-generate', kp: { operationKey: input.operationKey, maximumCostUsd: input.maximumCostUsd } }
   return { model, config, nativeInput, review }
 }
@@ -792,7 +792,7 @@ export async function changeMcpTtrpgHosting(owner: Owner, auth: McpAuthorization
       const outcome = await resumeTtrpgOpenTableHostingV1({ ...prepared.nativeInput, aiConfig: useAIConfigStore.getState().config,
         signal: auth.signal, authority: { ...options, assertDispatch: async purpose => {
           await readAuthorizedWorkspace(auth)
-          await readMcpConfirmedModelConfig([approvedModels?.[purpose]], 'Configure the reviewed native tabletop model in StoryForge.')
+          await readMcpConfirmedModelConfig([approvedModels?.[purpose]], new ProjectCopyText('/source_7e455c524a02df4fe6b29328', 'Configure the reviewed native tabletop model in StoryForge.'))
         } } })
       const native = await recoverMcpTtrpgHosting(await readAuthorizedWorkspace(auth), input.sessionId, input.viewerKey, operationId, binding)
       if (!native?.result) throw new ProjectCopyError('/source_acfdd2d4dcb7d5a90735b542', 'The original hosting window could not be verified.')
