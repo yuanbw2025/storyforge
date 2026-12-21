@@ -2479,15 +2479,15 @@ async function ensurePlan(input: {
   )) ? currentPlan : null
   let plan: ProductProductionPlanV3
   if (state.creatorContracts || (state.brief.ttrpgOpen && state.build.planRevision > 0)) {
-    const frozenPlanOwner = state.creatorContracts ? 'Creator' : '开放跑团'
+    const frozenPlanOwner = state.creatorContracts ? new SfProjectCopyText('/source_88447b83090cded58b10214c', 'Creator') : new SfProjectCopyText('/source_9b449afabcfb3ef6138b5ba0', '开放跑团')
     if (!currentPlan || await hashProductProductionValueV2(currentPlan) !== state.build.planHash) {
-      throw ((sfErrorP019) => new SfProjectCopyError("/source_f9a4226328fddd1686ba7358", `[product-production-scheduler] ${sfErrorP019} Build 的冻结 Plan 缺失或损坏，不能恢复`, {p0: sfErrorP019}))(`${(frozenPlanOwner)}`)
+      throw ((sfErrorP019) => new SfProjectCopyError("/source_f9a4226328fddd1686ba7358", `[product-production-scheduler] ${sfErrorP019} Build 的冻结 Plan 缺失或损坏，不能恢复`, {p0: sfErrorP019}))(frozenPlanOwner)
     }
     if (currentPlan.controlEpoch > state.build.controlEpoch) {
-      throw ((sfErrorP018) => new SfProjectCopyError("/source_6d2ef0f4b1648c9a5719c778", `[product-production-scheduler] ${sfErrorP018} Build 的 Plan epoch 超前，不能恢复`, {p0: sfErrorP018}))(`${(frozenPlanOwner)}`)
+      throw ((sfErrorP018) => new SfProjectCopyError("/source_6d2ef0f4b1648c9a5719c778", `[product-production-scheduler] ${sfErrorP018} Build 的 Plan epoch 超前，不能恢复`, {p0: sfErrorP018}))(frozenPlanOwner)
     }
     if (input.suppliedPlan) {
-      throw ((sfErrorP017) => new SfProjectCopyError("/source_f88a56658807959bdf015588", `[product-production-scheduler] ${sfErrorP017} Build 不接受外部 Plan 替换`, {p0: sfErrorP017}))(`${(frozenPlanOwner)}`)
+      throw ((sfErrorP017) => new SfProjectCopyError("/source_f88a56658807959bdf015588", `[product-production-scheduler] ${sfErrorP017} Build 不接受外部 Plan 替换`, {p0: sfErrorP017}))(frozenPlanOwner)
     }
     plan = parseProductProductionPlanV3({
       ...currentPlan,

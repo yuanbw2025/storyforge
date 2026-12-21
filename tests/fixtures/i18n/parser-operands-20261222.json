@@ -320,7 +320,7 @@
     },
     {
       "file": "src/lib/open-world/crafting-economy-catalog-production.ts",
-      "sha256": "2cb809ed7c6707e64253bb42cf50beff7471fd79ff1830834338f1b4b8fffa58",
+      "sha256": "6902635b4f3bcd976ac9f460373fb8812384afff917ad835cf5e0649fd2740d1",
       "matches": [
         [
           274,
@@ -362,7 +362,7 @@
     },
     {
       "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
-      "sha256": "1b3693162dc7b5d643dd4e8cf4102e26feb2e5107362ea144de53f17d0779f90",
+      "sha256": "9eb66ecdfce070295a5c04287fb5fbe78d50ae91502cfc8a0a9bac171c0c2b65",
       "matches": [
         [
           264,

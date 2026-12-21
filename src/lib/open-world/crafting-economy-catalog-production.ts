@@ -347,6 +347,7 @@ export type CraftingEconomyRepairSectionV1 = typeof CRAFTING_ECONOMY_REPAIR_SECT
 export async function projectTextOpenWorldCraftingEconomyRepairCandidatesV1(input: {
   contextText: string
   section: CraftingEconomyRepairSectionV1
+  locale?: LangCode
   page: number
   expectedContextSelectionHash?: string
 }) {
@@ -360,7 +361,7 @@ export async function projectTextOpenWorldCraftingEconomyRepairCandidatesV1(inpu
       gameplayRulesetHash: context.gameplayRuleset.gameplayRulesetHash, recipeCategories: RECIPE_CATEGORIES,
       recipeCount: context.recipeDemands.length, vendorCount: context.vendorDemands.length,
       itemCount: context.itemRewardCatalog.items.length,
-      numbering: '配方地点、原料和产物编号属于各需求候选；商店库存编号属于全局物品目录。misc产物的配方类别为tool。' }],
+      numbering: sfProductionInstructionText(input.locale, '/source_46f5ca08aaa51d983a8f7885', '配方地点、原料和产物编号属于各需求候选；商店库存编号属于全局物品目录。misc产物的配方类别为tool。') }],
     recipes: context.recipeDemands.map(({ candidateLocationKeys, candidateIngredientItemKeys, candidateOutputItemKeys, ...demand }) => ({
       ...demand,
       locations: candidateLocationKeys.map((locationKey, index) => ({ stationLocationNumber: index + 1, locationKey })),

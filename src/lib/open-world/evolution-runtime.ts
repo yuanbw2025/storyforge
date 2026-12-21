@@ -593,7 +593,7 @@ export function planOpenWorldEvolutionTurn(input: PlanOpenWorldEvolutionTurnInpu
   if (projected.phase !== 'planning' || projected.qualifiedEndingKey) fail(new SfProjectCopyText("/source_1920538c2f4b0ddf5af67e81",'当前不能结算回合'))
   if (!Array.isArray(input.decisionKeys) || input.decisionKeys.length > projected.actionBudget || new Set(input.decisionKeys).size !== input.decisionKeys.length) fail(new SfProjectCopyText("/source_d740625e3e2ac86d1de9cdcf",'决策队列无效或超过预算'))
   const availability = new Map(availableOpenWorldEvolutionActions(content, projected).map(item => [item.action.key, item]))
-  for (const actionKey of input.decisionKeys) if (!availability.get(actionKey)?.available) fail(((sfDetailP024,sfDetailP1)=>new SfProjectCopyText("/source_7bc979b146033dbce2a924e2",`行动不可用:${sfDetailP024}:${sfDetailP1}`,{p0:sfDetailP024,p1:sfDetailP1}))(sfCopyParameter(actionKey),sfCopyParameter(availability.get(actionKey)?.reason ?? '未登记')))
+  for (const actionKey of input.decisionKeys) if (!availability.get(actionKey)?.available) fail(((sfDetailP024,sfDetailP1)=>new SfProjectCopyText("/source_7bc979b146033dbce2a924e2",`行动不可用:${sfDetailP024}:${sfDetailP1}`,{p0:sfDetailP024,p1:sfDetailP1}))(sfCopyParameter(actionKey),sfCopyParameter(availability.get(actionKey)?.reason ?? new SfProjectCopyText('/source_0db3db44213b39629289a62e', '未登记'))))
   for (const actionKey of input.decisionKeys) {
     const action = availability.get(actionKey)!.action
     if (action.conflictsWith.some(other => input.decisionKeys.includes(other))) fail(((sfDetailP025)=>new SfProjectCopyText("/source_2e32ca08a3e33d08cb05ebef",`行动互斥:${sfDetailP025}`,{p0:sfDetailP025}))(sfCopyParameter(actionKey)))
