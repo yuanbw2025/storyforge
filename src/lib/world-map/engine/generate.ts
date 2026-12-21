@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 /**
  * 地图生成主管线
  * 按顺序执行所有生成步骤
@@ -21,7 +23,7 @@ import { setNamingStyle } from './name-pool'
 import { solveSpatialLayout } from '../spatial-layout'
 
 /** 生成完整地图 */
-export function generateMap(config: MapGenConfig = {}): VoronoiMapData {
+export function generateMap(config: MapGenConfig = {}, locale?: LangCode): VoronoiMapData {
   const {
     width = 1200,
     height = 800,
@@ -33,7 +35,7 @@ export function generateMap(config: MapGenConfig = {}): VoronoiMapData {
     burgDensity = 0.5,
     temperatureShift = 0,
     precipitationFactor = 1.0,
-    mapName = 'Fantasy World',
+    mapName = formatProjectCopyText(locale, '/source_b5277b07753ae2f5cd3e5a48', 'Fantasy World'),
     heightmapTemplate = 'continents',
     namingStyle = 'chinese',
     generateProvinces: doProvinces = true,
@@ -126,7 +128,7 @@ export function generateMap(config: MapGenConfig = {}): VoronoiMapData {
   // 9. 文化
   console.time('[MapEngine] Cultures')
   const cultureCount = Math.max(3, Math.floor(stateCount * 0.8))
-  const cultures = generateCultures(cells, cultureCount, rng)
+  const cultures = generateCultures(cells, cultureCount, rng, locale)
   console.timeEnd('[MapEngine] Cultures')
 
   // 10. 城镇
@@ -146,7 +148,7 @@ export function generateMap(config: MapGenConfig = {}): VoronoiMapData {
 
   // 11. 国家
   console.time('[MapEngine] States')
-  const states = generateStates(cells, burgs, stateCount, rng, stateNames, spatialEntities)
+  const states = generateStates(cells, burgs, stateCount, rng, stateNames, spatialEntities, locale)
   console.timeEnd('[MapEngine] States')
 
   // 12. 省份
@@ -161,7 +163,7 @@ export function generateMap(config: MapGenConfig = {}): VoronoiMapData {
   let roads: VoronoiMapData['roads'] = []
   if (doRoads) {
     console.time('[MapEngine] Roads')
-    roads = generateRoads(cells, burgs, states, rng)
+    roads = generateRoads(cells, burgs, states, rng, locale)
     console.timeEnd('[MapEngine] Roads')
   }
 

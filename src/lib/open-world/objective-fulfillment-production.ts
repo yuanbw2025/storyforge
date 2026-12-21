@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -20,14 +22,14 @@ type Candidate = {
   actorKey?: string; skillKey?: string; itemKey?: string; vendorKeys?: string[]
 }
 function actionEvidence(context: Context) { return context.objectiveEvidenceContract === 'action-paths-v2' }
-function extraCandidates(context: Context, objective: Context['questSkeletons']['objectives'][number]): Omit<Candidate, 'candidateNumber'>[] {
+function extraCandidates(context: Context, objective: Context['questSkeletons']['objectives'][number], locale?: LangCode): Omit<Candidate, 'candidateNumber'>[] {
   if (!actionEvidence(context)) return []
   const fulfills = (item: { fulfilledRequirementKeys: string[] }) => item.fulfilledRequirementKeys.some(key => objective.requirementKeys.includes(key))
   const result: Omit<Candidate, 'candidateNumber'>[] = []
   if (objective.playerIntent === 'trade') for (const vendor of context.craftingEconomyCatalog.vendors.filter(fulfills)) {
     const service = resolveTextOpenWorldVendorServiceV1(context.npcRuntimeCatalog, { ...vendor, actorRequirementKey: vendor.runtimeBinding.actorRequirementKey })
     for (const item of context.itemRewardCatalog.items.filter(item => fulfills(item) && vendor.inventoryEntries.some(entry => entry.itemKey === item.key))) result.push({
-      kind: 'purchase', key: `${vendor.key}.${item.key}`, title: `向${vendor.title}购买${item.title}`,
+      kind: 'purchase', key: `${vendor.key}.${item.key}`, title: ((p0, p1) => formatProjectCopyText(locale, '/source_4366b3ff78ba09947ead3e21', `向${p0}购买${p1}`, { p0, p1 }))(`${(vendor.title)}`, `${(item.title)}`),
       actionKey: `action.buy.${vendor.key}`, locationKeys: [vendor.locationKey], itemKey: item.key,
       vendorKeys: [vendor.key, ...(service.replacement ? [`vendor.replacement.${vendor.key}`] : [])],
     })
@@ -35,12 +37,12 @@ function extraCandidates(context: Context, objective: Context['questSkeletons'][
   const actors = context.npcRuntimeCatalog.actors.filter(fulfills)
   const skills = context.progressionCatalogs.skills.filter(fulfills)
   if (['interact', 'dialogue'].includes(objective.playerIntent) && skills.length) for (const skill of skills) {
-    if (!actors.length) result.push({ kind: 'skill', key: skill.key, title: `已学会${skill.title}`, actionKey: '', locationKeys: [], skillKey: skill.key })
+    if (!actors.length) result.push({ kind: 'skill', key: skill.key, title: ((p0) => formatProjectCopyText(locale, '/source_76483352b51c0a555bc036f1', `已学会${p0}`, { p0 }))(`${(skill.title)}`), actionKey: '', locationKeys: [], skillKey: skill.key })
     else for (const actor of actors) result.push({ kind: 'teaching', key: `${objective.key}.${actor.key}.${skill.key}`,
-      title: `向${actor.name}请教${skill.title}`, actionKey: `action.teach.${objective.key}.${actor.key}.${skill.key}`,
+      title: ((p0, p1) => formatProjectCopyText(locale, '/source_e98b25cd6f5b222ac092d2f5', `向${p0}请教${p1}`, { p0, p1 }))(`${(actor.name)}`, `${(skill.title)}`), actionKey: `action.teach.${objective.key}.${actor.key}.${skill.key}`,
       locationKeys: [actor.homeLocationKey], actorKey: actor.key, skillKey: skill.key })
   } else if (objective.playerIntent === 'dialogue') for (const actor of actors) result.push({
-    kind: 'dialogue', key: `${objective.key}.${actor.key}`, title: `与${actor.name}核对此任务`,
+    kind: 'dialogue', key: `${objective.key}.${actor.key}`, title: ((p0) => formatProjectCopyText(locale, '/source_84e5450273a8d46a2626f01c', `与${p0}核对此任务`, { p0 }))(`${(actor.name)}`),
     actionKey: `action.dialogue.${objective.key}.${actor.key}`, locationKeys: [actor.homeLocationKey], actorKey: actor.key,
   })
   return result
@@ -70,7 +72,7 @@ function proofFlag(kind: Candidate['kind'], key: string): string {
 }
 
 /** Selection candidates come only from the frozen content requirements. */
-export function buildTextOpenWorldObjectiveFulfillmentDemandsV1(context: Context) {
+export function buildTextOpenWorldObjectiveFulfillmentDemandsV1(context: Context, locale?: LangCode) {
   return context.questSkeletons.objectives.flatMap((objective, index) => {
     const quest = context.questSkeletons.quests.find(item => item.key === objective.questKey)!
     if (quest.type === 'template') return []
@@ -85,7 +87,7 @@ export function buildTextOpenWorldObjectiveFulfillmentDemandsV1(context: Context
         kind: 'interaction' as const, key: interaction.key, title: interaction.playerPrompt,
         actionKey: `action.interaction.${interaction.key}`, locationKeys: [interaction.locationKey],
       })),
-      ...extraCandidates(context, objective),
+      ...extraCandidates(context, objective, locale),
     ].map((candidate, candidateIndex) => ({ candidateNumber: candidateIndex + 1, ...candidate }))
     return [{
       objectiveNumber: index + 1, objectiveKey: objective.key, questKey: quest.key,
@@ -96,12 +98,12 @@ export function buildTextOpenWorldObjectiveFulfillmentDemandsV1(context: Context
 }
 
 /** Lossless prompt projection; the frozen Context and candidate numbering are unchanged. */
-export function projectTextOpenWorldObjectiveFulfillmentTableV1(context: Context) {
+export function projectTextOpenWorldObjectiveFulfillmentTableV1(context: Context, locale?: LangCode) {
   const objectiveFields = ['objectiveNumber', 'objectiveKey', 'questKey', 'playerIntent', 'title', 'candidates', 'itemNumbers'] as const
   const candidateFields = ['candidateNumber', 'kind', 'key', 'title', 'actionKey', 'locationKeys', 'actorKey', 'skillKey', 'itemKey', 'vendorKeys'] as const
   return {
     format: 'objective-fulfillment-table-v1', objectiveFields, candidateFields,
-    rows: buildTextOpenWorldObjectiveFulfillmentDemandsV1(context).map(demand => objectiveFields.map(field => field === 'candidates'
+    rows: buildTextOpenWorldObjectiveFulfillmentDemandsV1(context, locale).map(demand => objectiveFields.map(field => field === 'candidates'
       ? demand.candidates.map(candidate => candidateFields.map(key => candidate[key] ?? null))
       : demand[field])),
   }
@@ -215,7 +217,7 @@ export function compileTextOpenWorldObjectiveFulfillmentV1(input: {
   interactions: TextOpenWorldQuestDesignDocumentsV1['catalogBindings']['interactions']
   endings: TextOpenWorldQuestDesignDocumentsV1['endingBindings']['routes']
   actors?: TextOpenWorldQuestDesignDocumentsV1['catalogBindings']['actors']
-}): void {
+}, locale?: LangCode): void {
   const { context, selections, conditions, effects, actions } = input
   const action = (key: string) => actions.find(item => item.key === key) ?? fail(((sfDetailP09)=>new SfProjectCopyText("/source_c1c42b3d17a4d8db6c77112f",`操作不存在:${sfDetailP09}`,{p0:sfDetailP09}))(sfCopyParameter(key)))
   const appendCondition = (owner: TextOpenWorldActionDefinitionV1, condition: TextOpenWorldConditionDefinitionV1) => {
@@ -234,7 +236,7 @@ export function compileTextOpenWorldObjectiveFulfillmentV1(input: {
       appendCondition(owner, {
         key: `condition.fulfillment.${owner.key}.${definition.key}`,
         expression: { op: 'inventory-quantity', itemKey: definition.key, comparator: 'gte', value: item.quantity },
-        failureMessage: `需要持有${item.quantity}份${definition.title}。`,
+        failureMessage: ((p0, p1) => formatProjectCopyText(locale, '/source_9148eb89ac3a02a8d0fac364', `需要持有${p0}份${p1}。`, { p0, p1 }))(`${(item.quantity)}`, `${(definition.title)}`),
       })
       if (item.consume) {
         const key = `effect.fulfillment.${owner.key}.consume.${definition.key}`
@@ -251,7 +253,7 @@ export function compileTextOpenWorldObjectiveFulfillmentV1(input: {
     if (selection.consumedItems.length) appendCondition(owner, {
       key: `condition.fulfillment.${definition.key}.unsettled`,
       expression: { op: 'not', condition: { op: 'world-flag', flagKey: proofFlag('interaction', definition.key), value: true } },
-      failureMessage: '这项实体修复已经结算，无需再次消耗材料。',
+      failureMessage: formatProjectCopyText(locale, '/source_d54874b6c33139029ee8da57', '这项实体修复已经结算，无需再次消耗材料。'),
     })
     proof('interaction', definition.key, owner)
     const binding = input.interactions.find(item => item.interactionKey === definition.key)!
@@ -265,7 +267,7 @@ export function compileTextOpenWorldObjectiveFulfillmentV1(input: {
     effects.push({ key, operation: 'prove-purchase', payload: { vendorKey: transaction.payload.vendorKey } })
     owner.successEffectKeys.push(key)
   })
-  const demands = buildTextOpenWorldObjectiveFulfillmentDemandsV1(context)
+  const demands = buildTextOpenWorldObjectiveFulfillmentDemandsV1(context, locale)
   selections.objectives.forEach((selection, index) => {
     const demand = demands[index]!
     const objective = input.objectives.find(item => item.key === demand.objectiveKey)!
@@ -279,7 +281,7 @@ export function compileTextOpenWorldObjectiveFulfillmentV1(input: {
         { op: 'actor-boolean', actorKey: candidate.actorKey!, field: 'present', value: true },
         ...context.questSkeletons.objectives.filter(other => other.stageKey === objective.stageKey && other.order < objective.order && !other.optional)
           .map(other => ({ op: 'quest-objective' as const, objectiveKey: other.key, status: 'completed' as const })),
-      ] }, failureMessage: '需要在此处与任务指定的人物交谈。' })
+      ] }, failureMessage: formatProjectCopyText(locale, '/source_fa3895f60d4a02e17870bfab', '需要在此处与任务指定的人物交谈。') })
       const teaching: TextOpenWorldActionDefinitionV1 = { ...structuredClone(owner), key: candidate.actionKey,
         category: 'talk', label: candidate.title, description: candidate.title, targetScope: 'actor', locationKeys: candidate.locationKeys,
         requirementConditionKeys: [...owner.requirementConditionKeys, conditionKey], costEffectKeys: [], successEffectKeys: [], failureEffectKeys: [],
@@ -309,7 +311,7 @@ export function compileTextOpenWorldObjectiveFulfillmentV1(input: {
             itemKey: context.itemRewardCatalog.items[item.itemNumber - 1]!.key, comparator: 'gte' as const, value: item.quantity })),
         ],
       })) },
-      failureMessage: selections.version === 2 ? '需要先完成此目标指定的操作并满足该路径的物品条件。' : '需要先完成此目标指定的实际制作或地点交互。',
+      failureMessage: selections.version === 2 ? formatProjectCopyText(locale, '/source_89e38756f793a40aadf3d8af', '需要先完成此目标指定的操作并满足该路径的物品条件。') : formatProjectCopyText(locale, '/source_410692857ed852e84f15ba67', '需要先完成此目标指定的实际制作或地点交互。'),
     })
     if (selections.version === 1) requireItems(owner, selection.items)
     objective.completionConditionKeys = [...owner.requirementConditionKeys]

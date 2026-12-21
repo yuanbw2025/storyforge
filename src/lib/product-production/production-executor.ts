@@ -1,5 +1,5 @@
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
-import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
+import { joinProjectCopyMessages, projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { formatProjectCopyText as sfDefaultSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfImageSourceText } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfVisionSourceText } from "../../i18n/project-copy-value"
@@ -152,7 +152,7 @@ import { productPublicDescriptionV1 } from './public-copy'
 import {
   canonicalizeTextAdventureChoiceLocationsV1,
   planTextAdventureNarrativeLocationsV1,
-  validateTextAdventureNarrativeLocationPlanV1,
+  textAdventureNarrativeLocationDiagnosticsV1,
 } from '../adventure/narrative-location-plan'
 import {
   assembleTextAdventureSceneScriptActV1,
@@ -2570,13 +2570,13 @@ function parseNarrative(
     entryNodeKey: report.entryKey!, nodes, beats, choices: canonicalChoices,
   }
   if (brief.intent.productType === 'text-adventure') {
-    const locationErrors = validateTextAdventureNarrativeLocationPlanV1({
+    const locationErrors = textAdventureNarrativeLocationDiagnosticsV1({
       nodes: narrative.nodes,
       beats: narrative.beats,
       choices: narrative.choices,
       locationTitles: textAdventureLocationTitles,
     })
-    if (locationErrors.length > 0) fail(((sfDetailP017)=>new SfProjectCopyText("/source_b1427a496e916c4fc8bd76fc",`narrative 地点/选择合同无效:${sfDetailP017}`,{p0:sfDetailP017}))(sfCopyParameter(locationErrors.join('；'))))
+    if (locationErrors.length > 0) fail(((sfDetailP017)=>new SfProjectCopyText("/source_b1427a496e916c4fc8bd76fc",`narrative 地点/选择合同无效:${sfDetailP017}`,{p0:sfDetailP017}))(joinProjectCopyMessages(locationErrors, '；')))
   }
   return narrative
 }

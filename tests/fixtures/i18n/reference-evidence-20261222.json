@@ -1,0 +1,42 @@
+{
+  "schema": "storyforge.i18n.reference-evidence.v1",
+  "roles": {
+    "chunk-receipt": "ReferenceDerivedBaselineV1 stores formatted sample and character evidence with the original block ordinal and label. Durable input hashes and consumed offsets are recomputed against that data. AnalysisReportViewer gets localized sourceLabel from mergeAnalysisResults separately from the recorded samples.",
+    "compression-fixture": "The context-compression benchmark includes this exact marker in each binary-search token measurement. This pure baseline helper has only the fixture runner as a consumer. The registered runtime assembles context separately."
+  },
+  "files": [
+    {
+      "file": "src/lib/reference-analysis/derived-agent-baseline.ts",
+      "sha256": "ed11328a2f10cc717b05ee8429907b14aaf0b0baf5b96a04bc90b1543c88e1d6",
+      "matches": [
+        [
+          123,
+          3597,
+          3677,
+          "chunk-receipt",
+          "ArrayLiteralExpression",
+          "37fc5c81dc138598adb170cda917fc45dad5f5cf8f20c53a01446f4767f4ed9e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/reference-analysis/merge-analysis.ts",
+      "sha256": "3b5b5421c9b6a590a3c7072313f867c78111e69d598fe7b89fb9d667a8329cbc",
+      "matches": []
+    },
+    {
+      "file": "src/lib/registry/assemble-context.ts",
+      "sha256": "4b7a0d184453750c3a1506595e78bfe42cb45f730edff6f923570ea0bdc532a3",
+      "matches": [
+        [
+          322,
+          15077,
+          15095,
+          "compression-fixture",
+          "marker",
+          "bfad83b9ce08fd73aa4fcf77c3ef329810c6f9bd3c84d644bd9363553812d9f5"
+        ]
+      ]
+    }
+  ]
+}

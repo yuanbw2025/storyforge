@@ -1213,7 +1213,7 @@ export async function prepareReleasedProductRuntimeSessionRecordV1(
   }
   const manifest = await verifyProductReleaseManifest(productRelease.manifestJson, reader);
   const runtimePackage = requirePlayableProductRuntimePackage(manifest.runtimePackage);
-  assertProductOwnedRuntimeNewWorkV1(runtimePackage, '创建新游戏或运行分支');
+  assertProductOwnedRuntimeNewWorkV1(runtimePackage, new SfProjectCopyText('/source_c6192372cca798d06dd0f89c', '创建新游戏或运行分支'));
   if (input.origin === 'branch') await consumeProductRuntimeBranchPreparationV1(input.kind, input.initialState, manifest.packageHash);
   const sourceManifest = await runtimeSourceManifestFromReleaseV1(manifest);
   assertFrozenRuntimePackageSessionV1({
@@ -1271,7 +1271,7 @@ export async function preparePreviewProductRuntimeSessionRecordV1(
   if (verified.runtimeSourceHash !== input.runtimeSourceHash) {
     throw new SfProjectCopyError("/source_0bd05b09a076ae4adc70fcdc", "上层产品的 Build Preview 冻结绑定无效。");
   }
-  assertProductOwnedRuntimeNewWorkV1(verified.runtimePackage, '创建新试玩或运行分支');
+  assertProductOwnedRuntimeNewWorkV1(verified.runtimePackage, new SfProjectCopyText('/source_ccfa2fc4d10c5ebdcc8452f4', '创建新试玩或运行分支'));
   const sourceBuild = source?.kind === 'build' ? source.build : null;
   if (verified.runtimePackage.productType === 'text-open-world'
     && (!sourceBuild || sourceBuild.packageHash !== verified.runtimeSourceHash
@@ -1635,7 +1635,7 @@ async function appendBuiltEvent(
   const previewSession = await db.productRuntimeSessions.get(sessionId);
   const frozen = previewSession?.kind === 'text-open-world'
     ? await verifyFormalRuntimeSourceV1(previewSession, ['text-open-world']) : null;
-  if (frozen) assertProductOwnedRuntimeNewWorkV1(frozen.runtimePackage, '新增运行事件');
+  if (frozen) assertProductOwnedRuntimeNewWorkV1(frozen.runtimePackage, new SfProjectCopyText('/source_a13e7e638f8129aa87dca7f8', '新增运行事件'));
   return db.transaction(
     "rw",
     [db.productRuntimeSessions, db.productRuntimeEvents,
@@ -1837,7 +1837,7 @@ async function commitNarrativeChoiceWithState(input: {
         return { event: prior, state: currentState, appendedEvents: [] };
       }
       if (frozen) {
-        assertProductOwnedRuntimeNewWorkV1(frozen.runtimePackage, '新增叙事选择事件');
+        assertProductOwnedRuntimeNewWorkV1(frozen.runtimePackage, new SfProjectCopyText('/source_ae35682c437965ccecfad847', '新增叙事选择事件'));
         await assertFormalRuntimeSourceUnchangedV1({ previewSession, session, frozen });
       }
       if (session.status !== "active")

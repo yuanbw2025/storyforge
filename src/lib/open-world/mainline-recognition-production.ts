@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -60,7 +62,7 @@ export function compileTextOpenWorldMainlineRecognitionV1(input: {
   context: Context
   selections: TextOpenWorldMainlineRecognitionSelectionV1[]
   fulfillment: TextOpenWorldQuestFulfillmentSelectionsV1
-} & Pick<TextOpenWorldQuestDesignDocumentsV1, 'actions' | 'conditions' | 'effects' | 'objectives'>): void {
+} & Pick<TextOpenWorldQuestDesignDocumentsV1, 'actions' | 'conditions' | 'effects' | 'objectives'>, locale?: LangCode): void {
   const { context, selections, actions, conditions, effects, objectives } = input
   const demands = buildTextOpenWorldObjectiveFulfillmentDemandsV1(context)
   for (const selection of selections) {
@@ -77,7 +79,7 @@ export function compileTextOpenWorldMainlineRecognitionV1(input: {
     if (!owner.locationKeys.length) fail(new SfProjectCopyText("/source_be79566f170d14bc22bb8574",'主线认可操作地点不属于该任务'))
     const conditionKey = `condition.recognition.${source.key}.unclaimed`
     conditions.push({ key: conditionKey, expression: { op: 'not', condition: { op: 'quest-objective', objectiveKey: source.key, status: 'completed' } },
-      failureMessage: '该主线核验已完成，认可不能重复取得。' })
+      failureMessage: formatProjectCopyText(locale, '/source_d0e9f6285fbf656b5ab2395f', '该主线核验已完成，认可不能重复取得。') })
     owner.requirementConditionKeys.push(conditionKey)
     objective.completionConditionKeys = [...owner.requirementConditionKeys]
     for (const number of selection.factionNumbers) {

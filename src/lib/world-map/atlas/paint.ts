@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 import { DEFAULT_ATLAS_LAYERS, type AtlasLayers } from './layers'
 import { stamp } from './symbols'
 import { terrainWash } from './relief'
@@ -167,7 +169,7 @@ function castle(c: Brush, x: number, y: number) {
   c.fillRect(-2, -2.7, 1.9, 2.7)
   c.restore()
 }
-function compass(c: Brush, x: number, y: number, r: number) {
+function compass(c: Brush, x: number, y: number, r: number, locale?: LangCode) {
   c.save()
   c.translate(x, y)
   c.strokeStyle = '#5d6b57'
@@ -208,7 +210,7 @@ function compass(c: Brush, x: number, y: number, r: number) {
   c.textAlign = 'center'
   c.fillStyle = '#344e4c'
   c.font = '9px ' + serif
-  c.fillText('北', 0, -r - 3)
+  c.fillText(formatProjectCopyText(locale, '/source_01bc01b32975b903cf2b9402', '北'), 0, -r - 3)
   c.restore()
 }
 export function drawTerrain(
@@ -219,8 +221,9 @@ export function drawTerrain(
   painted?: HTMLImageElement,
   style: 'illustrated' | 'sketch' | 'painted' = 'illustrated',
   decorations = true,
+  locale?: LangCode,
 ) {
-  if (style === 'sketch') return drawSketchTerrain(g, seed, layers, decorations)
+  if (style === 'sketch') return drawSketchTerrain(g, seed, layers, decorations, locale)
   const continuous = style === 'painted' && !painted
   const rich = continuous || !!painted
   const surface = painted ? paintedSurface(painted, g, seed) : undefined
@@ -509,7 +512,7 @@ export function drawTerrain(
         [20, -20],
       ].every(([dx, dy]) => !c.isPointInPath(land, (x + dx) * scale, (y + dy) * scale, fillRule))
     ) {
-      compass(c, x, y, 18)
+      compass(c, x, y, 18, locale)
       break
     }
   }
@@ -541,6 +544,7 @@ export function drawLabels(
     kmPerPixel?: number
     fullDetail?: boolean
     screenScale?: number
+    locale?: LangCode
     textScale?: number
     style?: 'illustrated' | 'sketch'
   } = {},
@@ -681,7 +685,7 @@ export function drawLabels(
   const realms = g.features.some((f) => f.kind === 'realm')
   if (realms) {
     c.font = '9px ' + serif
-    const note = '诸天分区示意 · 分区间位置与大小仅用于排版 · 不共用比例尺'
+    const note = formatProjectCopyText(options.locale, '/source_d261879ae82c7c2243160918', '诸天分区示意 · 分区间位置与大小仅用于排版 · 不共用比例尺')
     const width = c.measureText(note).width
     c.fillStyle = '#3c3d4bda'
     c.fillRect((g.width - width) / 2 - 10, g.height - 29, width + 20, 20)

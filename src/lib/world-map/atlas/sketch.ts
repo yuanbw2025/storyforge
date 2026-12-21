@@ -1,3 +1,5 @@
+import type { LangCode } from '../../../i18n/catalog'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 import { seedRandom } from '../engine/random'
 import type { AtlasGeometry, Point } from './geometry'
 import type { AtlasLayers } from './layers'
@@ -52,7 +54,7 @@ function paperGrain(c: Brush, seed: string, width: number, height: number) {
 }
 
 /** Flat cartographic line work. Relief symbols only follow authored ridge/biome features. */
-export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasLayers, decorations = true) {
+export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasLayers, decorations = true, locale?: LangCode) {
   const canvas = document.createElement('canvas')
   const scale = Math.min(3, 4096 / Math.max(g.width, g.height))
   canvas.width = Math.round(g.width * scale); canvas.height = Math.round(g.height * scale)
@@ -161,7 +163,7 @@ export function drawSketchTerrain(g: AtlasGeometry, seed: string, layers: AtlasL
     stroke(c, line([[x, y - radius], [x, y + radius], [x, y], [x - radius, y], [x + radius, y]]), pen, 0.7)
     const north: Point[] = [[x, y - radius], [x - 3, y + 3], [x, y], [x + 3, y + 3]]
     c.fillStyle = pen; c.fill(line(north, true))
-    c.font = '9px "Songti SC",serif'; c.textAlign = 'center'; c.fillText('北', x, y - radius - 4); c.textAlign = 'start'
+    c.font = '9px "Songti SC",serif'; c.textAlign = 'center'; c.fillText(formatProjectCopyText(locale, '/source_01bc01b32975b903cf2b9402', '北'), x, y - radius - 4); c.textAlign = 'start'
     break
   }
   if (decorations) {

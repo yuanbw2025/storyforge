@@ -64,6 +64,7 @@ interface Props {
 export default function AnalysisReportViewer({ reference, run, chunks, isHistorical }: Props) {
   const toast = useToast()
   const aiConfig = useAIConfigStore(state => state.config)
+  const { lang } = useSfHelperLocale()
   const [view, setView] = useState<'merged' | 'chunks'>('merged')
   const [activeDim, setActiveDim] = useState<string | null>(null)
   const [summaryJSON, setSummaryJSON] = useState(run.analysisSummary)
@@ -89,8 +90,8 @@ export default function AnalysisReportViewer({ reference, run, chunks, isHistori
 
   // 合并分析结果（维度部分本地去重；角色部分由 AI 聚合，见下）
   const merged = useMemo(
-    () => mergeAnalysisResults(chunks, isHistorical),
-    [chunks, isHistorical],
+    () => mergeAnalysisResults(chunks, isHistorical, lang),
+    [chunks, isHistorical, lang],
   )
 
   // 解析已有的 AI 角色聚合结果

@@ -104,11 +104,11 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
   }, [symbolStyle, usesSymbols, setError])
   const result = useMemo(() => {
     try {
-      return { geometry: resolveAtlasViewGeometry(config, Boolean(reference)) }
+      return { geometry: resolveAtlasViewGeometry(config, Boolean(reference), lang) }
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) }
     }
-  }, [config, reference])
+  }, [config, reference, lang])
   const { geometry } = result
   const geometryKey = JSON.stringify(geometry) + (config.seed || 'atlas') + viewStyle + symbolStyle + (ownerKey || '')
   const painted = paintedState?.key === geometryKey ? paintedState.image : undefined
@@ -117,10 +117,10 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
   }, [geometryKey])
   const terrain = useMemo(
     () => geometry && renderAtlasViewTerrain({
-      geometry, seed: config.seed || 'atlas', style: viewStyle, layers, symbols: sheet,
+      geometry, seed: config.seed || 'atlas', style: viewStyle, layers, symbols: sheet, locale: lang,
       artwork: painted && { image: painted, version: paintedState?.art?.version },
     }),
-    [geometry, config.seed, sheet, layers, viewStyle, painted, paintedState?.art],
+    [geometry, config.seed, sheet, layers, viewStyle, painted, paintedState?.art, lang],
   )
   const kmPerPixel =
     config.kmPerPixel ??
@@ -225,9 +225,9 @@ export default function WorldAtlasPreview({ config, onReference, navigation, pai
     c.rect(0, 0, geometry.width, geometry.height)
     c.clip()
     c.drawImage(terrain, 0, 0, geometry.width, geometry.height)
-    drawLabels(c, geometry, cam.zoom, !!sheet, { layers, sheet: viewStyle === 'painted' && !painted ? undefined : sheet, kmPerPixel, screenScale: k, textScale,
+    drawLabels(c, geometry, cam.zoom, !!sheet, { locale: lang, layers, sheet: viewStyle === 'painted' && !painted ? undefined : sheet, kmPerPixel, screenScale: k, textScale,
       style: viewStyle === 'sketch' ? 'sketch' : 'illustrated' })
-  }, [geometry, terrain, revision, layers, sheet, expanded, kmPerPixel, textScale, viewStyle, painted])
+  }, [geometry, terrain, revision, layers, sheet, expanded, kmPerPixel, textScale, viewStyle, painted, lang])
   const exportPng = () => {
     if (!terrain || !geometry) return undefined
     return createAtlasPng({

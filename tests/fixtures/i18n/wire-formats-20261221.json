@@ -1099,12 +1099,12 @@
     },
     {
       "file": "src/lib/world-map/atlas/paint.ts",
-      "sha256": "3ff4529b7d7a49979df69678901a684daee51f259abfbeacb45aa2df18e472c1",
+      "sha256": "a49eca806ad9e45a36dcd831796df1ecb6ed9db7956c251d0e9ccb23d1d80c07",
       "matches": [
         [
-          13,
-          535,
-          583,
+          15,
+          662,
+          710,
           "rendering-font",
           "serif",
           "f17bcd071056dd2eb1e852ed00344256684f2e97aeb4ab23ed46c95027db040a"
@@ -1113,12 +1113,12 @@
     },
     {
       "file": "src/lib/world-map/atlas/sketch.ts",
-      "sha256": "05911f0646dfb018a6f0eaf6c17cf30910a7f8b05dad682dc929fef5de66f986",
+      "sha256": "4f330d4c59198e73e61e2c34b805e044d53279dfb8ec372a0ab2ea45b6c45972",
       "matches": [
         [
-          164,
-          8718,
-          8741,
+          166,
+          8864,
+          8887,
           "rendering-font",
           "BinaryExpression",
           "762803cd4929c8abffae8062b7d96e25cfb7511f098dc4bd8ec67d58096b59cb"

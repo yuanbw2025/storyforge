@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -93,7 +95,7 @@ export function compileTextOpenWorldItemAcquisitionsV1(input: {
   fulfillment: TextOpenWorldQuestFulfillmentSelectionsV1
 } & Pick<TextOpenWorldQuestDesignDocumentsV1, 'conditions' | 'effects' | 'actions'> & {
   interactions: TextOpenWorldQuestDesignDocumentsV1['catalogBindings']['interactions']
-}): void {
+}, locale?: LangCode): void {
   const { context, selections, fulfillment, conditions, effects, actions } = input
   for (const selection of selections) {
     const objective = context.questSkeletons.objectives[selection.objectiveNumber - 1]!
@@ -129,7 +131,7 @@ export function compileTextOpenWorldItemAcquisitionsV1(input: {
     }
     const conditionKey = `condition.acquisition.${interaction.key}`
     conditions.push({ key: conditionKey, expression: { op: 'all', conditions: prerequisites },
-      failureMessage: replacement ? '仅限当前任务交付前遗失补领；持有包件时不能重复领取。' : '需进入对应任务阶段、完成前置目标并持有所需凭据；这处物品只能领取一次。' })
+      failureMessage: replacement ? formatProjectCopyText(locale, '/source_36d5ae5577f065dfeb4e5a58', '仅限当前任务交付前遗失补领；持有包件时不能重复领取。') : formatProjectCopyText(locale, '/source_accbe67c33814031687b851f', '需进入对应任务阶段、完成前置目标并持有所需凭据；这处物品只能领取一次。') })
     owner.requirementConditionKeys.push(conditionKey)
     for (const item of selection.items) {
       const definition = context.itemRewardCatalog.items[item.itemNumber - 1]!

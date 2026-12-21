@@ -1,3 +1,5 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { describe, expect, it } from 'vitest'
 import { generateStates } from '../../src/lib/world-map/engine/nations'
 import { generateMap } from '../../src/lib/world-map/engine/generate'
@@ -69,4 +71,18 @@ describe('SFQA119: nation frontier and stored costs share numeric precision', ()
     expect(second).toEqual(first)
     expect(first.states.length).toBeGreaterThan(1)
   })
+})
+
+it.each(SUPPORTED_LOCALES)('renders generated map labels in %s without changing the seeded layout or the author title', async locale => {
+  await prepareProjectCopyLocale(locale)
+  const config = { seed: 'sfqa119-fixed-map', pointCount: 250, width: 400, height: 250, stateCount: 3, mapName: 'My Atlas · 原文 {p0}' }
+  const original = generateMap(config)
+  const data = generateMap(config, locale)
+  const copy = projectCopyTranslator(locale)
+  expect(data.name).toBe(config.mapName)
+  expect(data.states[0].name).toBe(copy.text('/source_73dc52351312fac83e0b8147'))
+  expect(data.cultures[0].name).toBe(copy.text('/source_7106d2a9a2d959f4371f2511'))
+  expect(data.cells).toEqual(original.cells)
+  expect(data.burgs).toEqual(original.burgs)
+  expect(data.spatialPlacements).toEqual(original.spatialPlacements)
 })

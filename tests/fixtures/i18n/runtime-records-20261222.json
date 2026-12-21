@@ -1,0 +1,471 @@
+{
+  "schema": "storyforge.i18n.runtime-records.v1",
+  "roles": {
+    "adventure-autosave": "The automatic checkpoint name is a persisted lookup key. A retry after changing language must still find the previous checkpoint by sequence and the exact automatic prefix.",
+    "town-brief": "Original V1 brief values for pre-existing projects. ProductProductionStudio overrides these three seed fields together with aiTownDefaultText(lang) when creating a new brief.",
+    "town-command": "Original text in recorded town events and public digests. appendAiTownCommand rebuilds the payload at the prior base sequence and compares the entire serialized payload on idempotent retries, including the stored conversation text and reasons.",
+    "town-state": "V1 replay reconstructs the initial town, daily memories and recent public events from the same event stream. These historical records enter the runtime scope and must remain independent of the replay viewer locale.",
+    "inventory-record": "Original inventory module descriptor. AssemblyWorkbench resolves the inventory label through productProductionText for the active locale using the stable module key.",
+    "sound-contract": "The raw sound artifact name is part of exact metadata verified again in sound-production-admission, including for previously produced assets.",
+    "voice-contract": "The voice executor and assertAvgRawVoiceArtifactV1 independently build the exact name and altText. Both sides must continue to accept frozen voice assets after a locale change.",
+    "room-turn": "Browser and durable rooms materialize the submitted public summary and role utterances into the recorded turn, including the same delimiters. These are original bounded player records and must be identical when a command is retried by a different peer.",
+    "decline-wire": "The V2 decline response must match the literal accepted by runtime-state. The online adapter and the local command write the same discriminator in the recorded response.",
+    "evolution-receipt": "Original turn-summary report in open-world-evolution.report.created. Replay copies that report into state.reports with its source sequences and observer, independent of UI language.",
+    "turn-checkpoint": "The automatic checkpoint is a durable name assigned on settlement of a numbered turn. Keep the original historical checkpoint name on replay.",
+    "schedule-state": "The initial canonical actor projection records the fallback scheduleState for actors without an activity. Rebuilding the projection from the frozen package cannot depend on display locale.",
+    "intent-receipt": "The submitted intent classification is recorded before frozen RulePack adjudication. ttrpg-intent-receipt localizes the recognized reason for the viewer without rewriting the submitted receipt.",
+    "biome-record": "Name in biome data at index zero. The map legend filters id zero and uses mapBiomeLabels(lang) for localized presentation of the biome IDs."
+  },
+  "files": [
+    {
+      "file": "src/lib/adventure/player-runtime.ts",
+      "sha256": "870de6d181c697fa3b6572f7dd71a41464e9139f68561186a9616ace5367e2ed",
+      "matches": [
+        [
+          75,
+          4914,
+          4973,
+          "adventure-autosave",
+          "name",
+          "7e4fd77bdf9c3b4a4b7d0451c80e6a4db873150802e5f5ffa617d971eb376343"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai-town/authoring-contract.ts",
+      "sha256": "bfd60b71af3e4aeb98c7c8492de95f2d8bb90c500d58030e3dabb467769ee84e",
+      "matches": [
+        [
+          4,
+          257,
+          262,
+          "town-brief",
+          "DEFAULT_AI_TOWN_SETTINGS.playerName",
+          "cf8ba71c968bfb50ad83cb13ec747d600b5b90ef209508afb480030537aafb63"
+        ],
+        [
+          4,
+          277,
+          296,
+          "town-brief",
+          "DEFAULT_AI_TOWN_SETTINGS.homeConcept",
+          "16bbe94a7b42834f0221ebf52b7e5593db35e3c043c671d9a0afea9b24be6bf6"
+        ],
+        [
+          8,
+          547,
+          570,
+          "town-brief",
+          "DEFAULT_AI_TOWN_SETTINGS.sharedProjectConcept",
+          "d43066e30e7dc7c4117e42d042a142f98b81c71e6c15bf609f4802cc8b87ca5c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai-town/runtime-commands.ts",
+      "sha256": "1f645766ef0798c25f9194c62611a6587981d5bc39e94bb5b27e26cf298ec653",
+      "matches": [
+        [
+          120,
+          6250,
+          6330,
+          "town-command",
+          "ArrowFunction",
+          "3895dff1b6ef233b31bb667d12d8d2bda69470bab39ec54aac391ee7c0f7126d"
+        ],
+        [
+          146,
+          7920,
+          7943,
+          "town-command",
+          "buildPayload.summary",
+          "b202324d5feaa7576cd4db36a50accc724019d26a6a68b66b2817822afa6b25b"
+        ],
+        [
+          205,
+          11245,
+          11290,
+          "town-command",
+          "actionLabel.talk",
+          "4338f1cf6cc3f632a9f873270790a91d9ebbc30fd2be6bea55040939a422c702"
+        ],
+        [
+          205,
+          11277,
+          11283,
+          "town-command",
+          "BinaryExpression",
+          "308cd7639f42a37d7f188b906a147dd410030c669114a602fe0d99ef6f1bb273"
+        ],
+        [
+          208,
+          11454,
+          11460,
+          "town-command",
+          "BinaryExpression",
+          "308cd7639f42a37d7f188b906a147dd410030c669114a602fe0d99ef6f1bb273"
+        ],
+        [
+          206,
+          11306,
+          11353,
+          "town-command",
+          "actionLabel.help",
+          "2177faa32ece6574393ac0745e25312fa0b87885dc1994c2e35e3e5f47d74c8f"
+        ],
+        [
+          206,
+          11339,
+          11344,
+          "town-command",
+          "BinaryExpression",
+          "015c9ffd2818b080486cfb354bdc5ab7a8efef2fda5b8c865c18bdf4561f0a36"
+        ],
+        [
+          207,
+          11369,
+          11406,
+          "town-command",
+          "actionLabel.work",
+          "c880d7ec9e27a43117dd028a04e416f60c7d3fb459f731e5965e0b11cca5a50e"
+        ],
+        [
+          208,
+          11422,
+          11468,
+          "town-command",
+          "actionLabel.gift",
+          "66ea98a41e0d99f2caf5529b9d3305b899035b8a392db09be7d758542d63e494"
+        ],
+        [
+          209,
+          11484,
+          11500,
+          "town-command",
+          "actionLabel.cook",
+          "1c7ceaeefa450b689c2e63a57512724ff68d06b172060af560befb8a89adce8c"
+        ],
+        [
+          210,
+          11516,
+          11532,
+          "town-command",
+          "actionLabel.care",
+          "e5cbd5f299bfcc5d602b050c0d812d6cd2616209a4ce3b3954bda4f324f3ec31"
+        ],
+        [
+          211,
+          11551,
+          11581,
+          "town-command",
+          "actionLabel.observe",
+          "59740b2155c6edd7ebae7af9ebf03f72b06d75a8964dd9e6a04bdbce7b2bfaa0"
+        ],
+        [
+          254,
+          13312,
+          13323,
+          "town-command",
+          "buildPayload.reason",
+          "a77daaab5cdc5c436d02f0d884ef2e3b85a44a938cbe02469f49e85808c5b8d3"
+        ],
+        [
+          347,
+          18790,
+          18883,
+          "town-command",
+          "ConditionalExpression",
+          "97f26be5e50fe2ee97a7dd54184ca9024f4908a16db58b0f1db126bb052ed520"
+        ],
+        [
+          348,
+          18894,
+          18968,
+          "town-command",
+          "ConditionalExpression",
+          "0239ef997cbe7f752be73ce4c8811253db30df6377a1428c382227b0c448ca6b"
+        ],
+        [
+          381,
+          20519,
+          20537,
+          "town-command",
+          "ArrayLiteralExpression",
+          "c056f261caec3c7110e9ad1a62689ae53bdc1fce0ae1c0af2ba981cf8fc7807c"
+        ],
+        [
+          387,
+          20890,
+          20911,
+          "town-command",
+          "buildPayload.reason",
+          "2faab3b460be59c98ff8af868b33e33d8df42e6f1433e115f6d2bc48a81b5b13"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ai-town/runtime.ts",
+      "sha256": "89fbd84aa3e2a70940e251a219dbaf6eacb681f5b93f69124070345180100680",
+      "matches": [
+        [
+          371,
+          31012,
+          31037,
+          "town-state",
+          "ArrayLiteralExpression",
+          "614f4e76970765f6cf30976b1279806ff06b0118f3a6bdc8a0dabb925cc08b6d"
+        ],
+        [
+          442,
+          35438,
+          35490,
+          "town-state",
+          "ReturnStatement",
+          "6689fe720357482c642d2fff43eec16cbafb4bc422f4d78a5dd310258639cb0d"
+        ],
+        [
+          525,
+          40545,
+          40600,
+          "town-state",
+          "appendRecentPublicEvent",
+          "d32ad27dcb5928a8f4311c189a137a510b51a5b1ba663c52680463f5e621972a"
+        ],
+        [
+          527,
+          40744,
+          40788,
+          "town-state",
+          "BinaryExpression",
+          "acec000a46ab5853570ca5aa7c9260a3d442e6578408af48b1f9fad5917b5dac"
+        ],
+        [
+          723,
+          55860,
+          55888,
+          "town-state",
+          "appendRecentPublicEvent",
+          "bb6429200d7c9c7ac186a12677f1055d781492f673e3eb04f57a0a0ae13724c8"
+        ],
+        [
+          750,
+          57590,
+          57657,
+          "town-state",
+          "appendRecentPublicEvent",
+          "5dc5200f2eae1f57d126d0b8e8786ca0e15b45c0996ff4a13f6258a2b57912b1"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "sha256": "d1b021af030ce38177eb8fca9071b9d71f5070381b38e0a9ca97a8cd3b2d03ca",
+      "matches": [
+        [
+          33,
+          1968,
+          1972,
+          "inventory-record",
+          "AVG_MODULE_CONTRACTS_V1.inventory.label",
+          "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/sound-raw-contract.ts",
+      "sha256": "08a5db89d1a17f27c2a63695034643e8b132fa9e323df8b43d8220210e06cfe0",
+      "matches": [
+        [
+          19,
+          1413,
+          1450,
+          "sound-contract",
+          "metadata.name",
+          "a9b202d3afe6e20917dd9451ad88deb1039de80724c2df79716ebeb479a4b132"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-production-executor.ts",
+      "sha256": "2bc110f2b10ba5c12f47a76114bbe0c0292f978b9c96e229ba04baedb64b0963",
+      "matches": [
+        [
+          100,
+          8554,
+          8573,
+          "voice-contract",
+          "asset.name",
+          "b78aba81ced38190cde3ca92cfa13c2016bea87f8b24fc147073ac12a361ba9b"
+        ],
+        [
+          100,
+          8584,
+          8603,
+          "voice-contract",
+          "asset.altText",
+          "b78aba81ced38190cde3ca92cfa13c2016bea87f8b24fc147073ac12a361ba9b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-raw-contract.ts",
+      "sha256": "000f1f6e25ff48bb7160c450433500631459d84415729a4249d0582f55d33470",
+      "matches": [
+        [
+          117,
+          9859,
+          9888,
+          "voice-contract",
+          "expected.name",
+          "b78aba81ced38190cde3ca92cfa13c2016bea87f8b24fc147073ac12a361ba9b"
+        ],
+        [
+          117,
+          9899,
+          9928,
+          "voice-contract",
+          "expected.altText",
+          "b78aba81ced38190cde3ca92cfa13c2016bea87f8b24fc147073ac12a361ba9b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/online/ttrpg-browser-adapter.ts",
+      "sha256": "7fdc675b2e08a5ec554831d2f4d6fcd3e86cfe1e9faa419823df305e226701b4",
+      "matches": [
+        [
+          560,
+          29259,
+          29320,
+          "room-turn",
+          "PropertyAccessExpression",
+          "bdd9e0ad0d2b2b4ea96c7f942807a8350e78d23d2eebb9df119fe644995b6a10"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/online/ttrpg-durable-adapter.ts",
+      "sha256": "48957b7c9824a76612db202d82c9aa76511ceebb65919f8ec80e172cbd198b91",
+      "matches": [
+        [
+          771,
+          29188,
+          29202,
+          "decline-wire",
+          "ConditionalExpression",
+          "196ce77f2bbad16c0703d9f9ff4f13452b5e1de30b5584a00d00b12e7d0037db"
+        ],
+        [
+          1127,
+          45622,
+          45683,
+          "room-turn",
+          "PropertyAccessExpression",
+          "bdd9e0ad0d2b2b4ea96c7f942807a8350e78d23d2eebb9df119fe644995b6a10"
+        ],
+        [
+          1247,
+          50691,
+          50744,
+          "room-turn",
+          "ConditionalExpression",
+          "52652d6f43f671345a585edcbf9511ae64a772092fbd1bccf8fabd44e75d8d61"
+        ],
+        [
+          1341,
+          54506,
+          54559,
+          "room-turn",
+          "ConditionalExpression",
+          "52652d6f43f671345a585edcbf9511ae64a772092fbd1bccf8fabd44e75d8d61"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/open-world/evolution-runtime.ts",
+      "sha256": "59dacde757c6ea8f2c6f9df948df7270ac0162fa69618c4fd93474da912511eb",
+      "matches": [
+        [
+          666,
+          59695,
+          59785,
+          "evolution-receipt",
+          "report.text",
+          "56c05317d5d218c3263a63eb69ad47b876d4b6f54f2f42adff6f77b8ec807767"
+        ],
+        [
+          666,
+          59773,
+          59782,
+          "evolution-receipt",
+          "ConditionalExpression",
+          "cbe320b2ce1d8581ad6e55bf93f6728f031d6569268f3ffff386021b3e766010"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/open-world/runtime-commands.ts",
+      "sha256": "fbc5bd025ffd5b49c78b7baccdc262fde80c14cc3189f34561707a664b7e7c24",
+      "matches": [
+        [
+          192,
+          8504,
+          8530,
+          "turn-checkpoint",
+          "checkpoint.name",
+          "9dc05ef0f35bc8ce76a2a5c61bad4f1588eeb58d9aa7b147fb53e4f0e2085aac"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/open-world/session-projection.ts",
+      "sha256": "c71aa85c2cd5851cbdc050e1c809c4c58c9ddeffd9aa161ddef2f57e8ee182f9",
+      "matches": [
+        [
+          179,
+          14188,
+          14192,
+          "schedule-state",
+          "BinaryExpression",
+          "dae661d17c2dd8f0ac88e0cd5a51cafbac7e963fa28271b8ec3ad76bf4da329a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-commands.ts",
+      "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9",
+      "matches": [
+        [
+          4305,
+          275471,
+          275495,
+          "intent-receipt",
+          "reason",
+          "c9f1a2bb38ace50f40725cc3163887b1ecb7e87485baa1b7ba49843844d0a907"
+        ],
+        [
+          4525,
+          282800,
+          282814,
+          "decline-wire",
+          "ConditionalExpression",
+          "196ce77f2bbad16c0703d9f9ff4f13452b5e1de30b5584a00d00b12e7d0037db"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "sha256": "b0800d233d8daacb56fa3840e9bfa1da33501468fae3ec58cdb9a8e0bd6f4038",
+      "matches": [
+        [
+          9,
+          161,
+          165,
+          "biome-record",
+          "BIOMES.name",
+          "44467431f287c6168cbbac6b069f676f66b943031a7ddf93db8e36b6e4de8ec9"
+        ]
+      ]
+    }
+  ]
+}

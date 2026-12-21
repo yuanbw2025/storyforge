@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { generateMap, renderMap, type LayerVisibility, type MapGenConfig, type MapStylePreset, type VoronoiMapData } from './engine'
@@ -48,6 +49,7 @@ export async function createAtlasPng(input: {
   ctx.drawImage(terrain, 0, 0)
   ctx.scale(canvas.width / geometry.width, canvas.height / geometry.height)
   drawLabels(ctx, geometry, 1, Boolean(sheet), {
+    locale: getLang(),
     layers, sheet: symbols, kmPerPixel, fullDetail: true, screenScale: 1, textScale,
     style: style === 'sketch' ? 'sketch' : 'illustrated',
   })
@@ -61,13 +63,13 @@ export function createSavedMapPng(config: MapGenConfig) {
   if (savedAtlas) {
     const geometry = parseAtlasReference(savedAtlas)
     const layers = DEFAULT_ATLAS_LAYERS
-    const terrain = drawTerrain(geometry, config.seed || 'atlas', undefined, layers, undefined, 'sketch')
+    const terrain = drawTerrain(geometry, config.seed || 'atlas', undefined, layers, undefined, 'sketch', true, getLang())
     return createAtlasPng({
       terrain, geometry, style: 'sketch', layers, textScale: 1, mapName: config.mapName,
       kmPerPixel: config.kmPerPixel ?? (config.mapWidthKm ? config.mapWidthKm / geometry.width : undefined),
     })
   }
-  const map = generateMap({ width: 1200, height: 800, ...config })
+  const map = generateMap({ width: 1200, height: 800, ...config }, getLang())
   return createVoronoiPng(map, {
     kmPerPixel: map.scaleResolution?.kmPerPixel ?? config.kmPerPixel ?? 1,
     stylePreset: config.stylePreset ?? 'topographic',

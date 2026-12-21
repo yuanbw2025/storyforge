@@ -1,4 +1,4 @@
-import { formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfProjectCopyText, formatProjectCopyText, ProjectCopyError as SfProjectCopyError } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 export interface TextAdventureNarrativeLocationPlanEntryV1 {
   sceneIndex: number
@@ -107,19 +107,28 @@ export function validateTextAdventureNarrativeLocationPlanV1(input: {
   choices: FrozenNarrativeChoice[]
   locationTitles: string[]
 }): string[] {
+  return textAdventureNarrativeLocationDiagnosticsV1(input).map(item => item.original)
+}
+
+export function textAdventureNarrativeLocationDiagnosticsV1(input: {
+  nodes: FrozenProductNarrativeNode[]
+  beats: FrozenNarrativeBeat[]
+  choices: FrozenNarrativeChoice[]
+  locationTitles: string[]
+}): SfProjectCopyText[] {
   const sceneNodes = input.nodes.filter(node => node.kind !== 'ending')
   if (!sceneNodes.length || !input.locationTitles.length) return []
   const beatsByNode = new Map<string, string[]>()
   for (const beat of input.beats) {
     beatsByNode.set(beat.nodeKey, [...(beatsByNode.get(beat.nodeKey) ?? []), beat.text])
   }
-  const errors: string[] = []
+  const errors: SfProjectCopyText[] = []
   const assignedTitleByNode = assignedLocationTitleByNodeV1(input.nodes, input.locationTitles)
   sceneNodes.forEach(node => {
     const expectedTitle = assignedTitleByNode.get(node.key)!
     const authoredText = [node.title, node.summary, ...(beatsByNode.get(node.key) ?? [])].join('\n')
     if (!authoredText.includes(expectedTitle)) {
-      errors.push(`${node.key} 必须明确出现地点锚点「${expectedTitle}」`)
+      errors.push(((p0, p1) => new SfProjectCopyText('/source_54e938cdad78a3d4b843be59', `${p0} 必须明确出现地点锚点「${p1}」`, { p0, p1 }))(String(node.key), String(expectedTitle)))
     }
   })
   for (const choice of input.choices) {
@@ -138,11 +147,11 @@ export function validateTextAdventureNarrativeLocationPlanV1(input: {
       title !== expectedTitle && !(allowsSourceOrigin && title === sourceTitle)
     ))
     if (conflictingTitles.length > 0) {
-      errors.push(`${choice.choiceKey} 提到「${conflictingTitles.join('、')}」但目标节点位于「${expectedTitle}」`)
+      errors.push(((p0, p1, p2) => new SfProjectCopyText('/source_69dcce8b81680083d1a63aa8', `${p0} 提到「${p1}」但目标节点位于「${p2}」`, { p0, p1, p2 }))(String(choice.choiceKey), String(conflictingTitles.join('、')), String(expectedTitle)))
       continue
     }
     if (sourceTitle !== expectedTitle && !mentionsExpectedTitle) {
-      errors.push(`${choice.choiceKey} 跨地点转场必须明确目标地点「${expectedTitle}」`)
+      errors.push(((p0, p1) => new SfProjectCopyText('/source_ca101457f5af68aa292e2057', `${p0} 跨地点转场必须明确目标地点「${p1}」`, { p0, p1 }))(String(choice.choiceKey), String(expectedTitle)))
     }
   }
   return errors

@@ -460,12 +460,12 @@
     },
     {
       "file": "src/components/geography/WorldAtlasPreview.tsx",
-      "sha256": "0e6e670f7252e8c9d0b8deab7c6962891d7d0b86c1e5deeefc7df35f7a07d3d0",
+      "sha256": "307a72b77690a1363ee3739f04b6cbb76c6fc65429a1b3d984f6ac79e9ff7b72",
       "matches": [
         [
           181,
-          8495,
-          8501,
+          8527,
+          8533,
           "key",
           "ArrayLiteralExpression",
           "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c"
@@ -540,20 +540,20 @@
     },
     {
       "file": "src/components/project/AnalysisReportViewer.tsx",
-      "sha256": "8ba22538e9c80f10d4b9b1de362760cc73e1cea6f0115c752586e089465e84b2",
+      "sha256": "365ce20fa97dc51d66214e1af161dc528fe08235edd7ff2259ce2abf1721d34a",
       "matches": [
         [
-          230,
-          9823,
-          9832,
+          231,
+          9874,
+          9883,
           "reject",
           "derivedAI.reject",
           "761b7ad8ad439b2855fcbb611331c646ef0870b0631247bba3f3025cb6df5a53"
         ],
         [
-          238,
-          10169,
-          10181,
+          239,
+          10220,
+          10232,
           "reject",
           "derivedAI.reject",
           "25d939ffd0d79b7328ebafc63dd846048db94f1b7f2b2a21ddb77fc4cd54293a"

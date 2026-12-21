@@ -1709,84 +1709,84 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "sha256": "29d3df3a7a95ca46f87046a197eb5c1f96831c7577da9afa34c70f2c54983f91",
+      "sha256": "c41b59ea161c12059a8898e03ea9ecce0467e668133fd0867c29a717cf5ce420",
       "matches": [
         [
           1969,
-          99757,
-          99768,
+          99781,
+          99792,
           "module-key",
           "alias.description",
           "59ad8ff3369b83a30d6907f864f73026098a954b8aad0afefa643d42a194b2eb"
         ],
         [
           7909,
-          415047,
-          415688,
+          415073,
+          415714,
           "image-probe",
           "ConditionalExpression",
           "ba38ac6ef304f88f4136b459a8a50c571d96294f0dad592354e2e9bf7b79fdfe"
         ],
         [
           7910,
-          415703,
-          416868,
+          415729,
+          416894,
           "image-probe",
           "svg",
           "4e0e966c39686be939a410ab87d0d9d6776e560666afc95bfa95a87570cf58e1"
         ],
         [
           9113,
-          497545,
-          497552,
+          497571,
+          497578,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c006c7e3ab14d686f63524136f1ec7c5e553d839bc01c851e4dc9de2bdbfc589"
         ],
         [
           9114,
-          497592,
-          497598,
+          497618,
+          497624,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "16477688c0e00699c6cfa4497a3612d7e83c532062b64b250fed8908128ed548"
         ],
         [
           9115,
-          497640,
-          497646,
+          497666,
+          497672,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "3057b5dce305011309f070ea0f96c33525b10e0f4b0ddbfca2ae13bc6c386703"
         ],
         [
           9116,
-          497690,
-          497697,
+          497716,
+          497723,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "ba4788b226aa8dc2e6dc74248bb9f618cfa8c959e0c26c147be48f6839a0b088"
         ],
         [
           9117,
-          497739,
-          497748,
+          497765,
+          497774,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c7941b6920e2ed43e6bb1a2b450a801a9e3e4e7ab3c018b128b104c9ce24df6a"
         ],
         [
           9118,
-          497792,
-          497797,
+          497818,
+          497823,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "b1f51a511f1da0cd348b8f8598db32e61cb963e5fc69e2b41485bf99590ed75a"
         ],
         [
           9120,
-          497892,
-          497900,
+          497918,
+          497926,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c685a2c9bab235ccdd2ab0ea92281a521c8aaf37895493d080070ea00fc7f5d7"

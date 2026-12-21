@@ -1033,7 +1033,7 @@
     },
     {
       "file": "src/lib/adventure/narrative-location-plan.ts",
-      "sha256": "1662d24347aa559815f752bf55b8ce73dd19c404d1cc56756639428a4cc90fc9",
+      "sha256": "ee0741361daed8f0c00239e119c7839a7e95d415673455a224a2ab5a8df116c1",
       "matches": [
         {
           "line": 55,
@@ -5577,10 +5577,10 @@
     },
     {
       "file": "src/lib/world-map/atlas/enhance.ts",
-      "sha256": "fba964b2fc69cf4e66f2d5bc48b3f37a8b1a7dcaf2e100cb3e0c014d214ca7dd",
+      "sha256": "ad23d9b7b7196dbf9b2a9d6fe9024a8534be63b95ed49f0381fbbe3ec38edf31",
       "matches": [
         {
-          "line": 100,
+          "line": 101,
           "owner": "drawEnhancedAtlas",
           "role": "regexp",
           "group": "terrain",
@@ -5603,31 +5603,31 @@
     },
     {
       "file": "src/lib/world-map/atlas/paint.ts",
-      "sha256": "3ff4529b7d7a49979df69678901a684daee51f259abfbeacb45aa2df18e472c1",
+      "sha256": "a49eca806ad9e45a36dcd831796df1ecb6ed9db7956c251d0e9ccb23d1d80c07",
       "matches": [
         {
-          "line": 354,
+          "line": 357,
           "owner": "drawTerrain",
           "role": "regexp",
           "group": "terrain",
           "digest": "21def5f1d962cf675ed7e120ecf11ba0121878fc36c8a3a5a471a7596e0ff1b8"
         },
         {
-          "line": 413,
+          "line": 416,
           "owner": "drawTerrain",
           "role": "regexp",
           "group": "terrain",
           "digest": "b51a513d128eebc7d1a9f8ed564cf89e0a8c69250ede75a4d4ed972e27407729"
         },
         {
-          "line": 414,
+          "line": 417,
           "owner": "drawTerrain",
           "role": "regexp",
           "group": "terrain",
           "digest": "b51a513d128eebc7d1a9f8ed564cf89e0a8c69250ede75a4d4ed972e27407729"
         },
         {
-          "line": 442,
+          "line": 445,
           "owner": "drawTerrain",
           "role": "regexp",
           "group": "terrain",
