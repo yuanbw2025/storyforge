@@ -1,0 +1,44 @@
+{
+  "zh-CN": {
+    "/source_11c1a5f5a683e809b91c9400": "插件无法导入私有主机文件或源文件夹之外的文件",
+    "/source_508502358f69c8e9bac18f07": "不支持在运行时导入；请将依赖项打包，并使用 SDK 资源",
+    "/source_5630cd6e29614da3bd7025a7": "不允许使用符号链接",
+    "/source_9495200e08a09580e9b1acf2": "不允许使用外部运行时依赖",
+    "/source_a13cf9a755d9114d5d998d54": "插件不得打包宿主的私有文件，也不得打包自身文件夹之外的源代码"
+  },
+  "en": {
+    "/source_11c1a5f5a683e809b91c9400": "Plugin cannot import private host files or files outside its source folder",
+    "/source_508502358f69c8e9bac18f07": "Runtime imports are not supported; bundle dependencies and use SDK resources",
+    "/source_5630cd6e29614da3bd7025a7": "Symlinks are not permitted",
+    "/source_9495200e08a09580e9b1acf2": "External runtime dependency is not allowed",
+    "/source_a13cf9a755d9114d5d998d54": "Plugin cannot bundle private host files or source outside its own folder"
+  },
+  "fr": {
+    "/source_11c1a5f5a683e809b91c9400": "Le plugin ne peut pas importer de fichiers hôtes privés ou des fichiers situés hors de son dossier source",
+    "/source_508502358f69c8e9bac18f07": "Les imports à l’exécution ne sont pas pris en charge ; regroupez les dépendances dans le paquet et utilisez les ressources du SDK",
+    "/source_5630cd6e29614da3bd7025a7": "Les liens symboliques ne sont pas autorisés",
+    "/source_9495200e08a09580e9b1acf2": "Les dépendances d’exécution externes ne sont pas autorisées",
+    "/source_a13cf9a755d9114d5d998d54": "Le module d’extension ne peut pas inclure les fichiers privés de l’hôte ni du code source situé hors de son propre dossier"
+  },
+  "de": {
+    "/source_11c1a5f5a683e809b91c9400": "Das Plugin kann keine privaten Host-Dateien oder Dateien außerhalb seines Quellordners importieren",
+    "/source_508502358f69c8e9bac18f07": "Importe zur Laufzeit werden nicht unterstützt; bündle die Abhängigkeiten und verwende SDK-Ressourcen",
+    "/source_5630cd6e29614da3bd7025a7": "Symbolische Links sind nicht zulässig",
+    "/source_9495200e08a09580e9b1acf2": "Externe Laufzeitabhängigkeiten sind nicht zulässig",
+    "/source_a13cf9a755d9114d5d998d54": "Das Plugin darf weder private Dateien der Host-Anwendung noch Quellcode außerhalb seines eigenen Ordners mitliefern"
+  },
+  "it": {
+    "/source_11c1a5f5a683e809b91c9400": "Il plugin non può importare file host privati o file al di fuori della sua cartella di origine",
+    "/source_508502358f69c8e9bac18f07": "Le importazioni in fase di esecuzione non sono supportate; includi le dipendenze nel pacchetto e usa le risorse dell’SDK",
+    "/source_5630cd6e29614da3bd7025a7": "I collegamenti simbolici non sono consentiti",
+    "/source_9495200e08a09580e9b1acf2": "Le dipendenze esterne in fase di esecuzione non sono consentite",
+    "/source_a13cf9a755d9114d5d998d54": "Il plugin non può includere file privati dell’applicazione host né codice sorgente al di fuori della propria cartella"
+  },
+  "es": {
+    "/source_11c1a5f5a683e809b91c9400": "El plugin no puede importar archivos privados del host ni archivos fuera de su carpeta de origen",
+    "/source_508502358f69c8e9bac18f07": "No se admiten las importaciones en tiempo de ejecución; empaqueta las dependencias y utiliza los recursos del SDK",
+    "/source_5630cd6e29614da3bd7025a7": "No se permiten enlaces simbólicos",
+    "/source_9495200e08a09580e9b1acf2": "No se permiten dependencias externas en tiempo de ejecución",
+    "/source_a13cf9a755d9114d5d998d54": "El complemento no puede empaquetar archivos privados de la aplicación anfitriona ni código fuente situado fuera de su propia carpeta"
+  }
+}

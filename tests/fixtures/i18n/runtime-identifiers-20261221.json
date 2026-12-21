@@ -33,20 +33,20 @@
     },
     {
       "file": "src/entry.ts",
-      "sha256": "c3d7a8e7d916c625f34e35cfdd677d643e4bcbd0443cf63899988aec2678e1b3",
+      "sha256": "5b978a24090c855a5176be4ffd22be0f29fe164e8b9ea38f5428e9ee695716e6",
       "matches": [
         [
-          32,
-          1663,
-          1674,
+          36,
+          1803,
+          1814,
           "error-kind",
           "recordRuntimeDiagnosticError",
           "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954"
         ],
         [
-          57,
-          2662,
-          2683,
+          61,
+          2802,
+          2823,
           "platform-syntax",
           "BinaryExpression",
           "ec0f84cc9ffe5f58447c767cb2058a27f0154af7825f7e03bbd0807912d286f4"
