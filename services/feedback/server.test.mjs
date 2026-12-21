@@ -40,3 +40,26 @@ test('unknown upstream write remains pending and is never replayed',async t=>{
  assert.equal((await send()).status,502);assert.equal((await send()).status,409);assert.equal(writes,1)
 })
 test('multipart follow-up retains attachment rules and targets the existing issue',async t=>{const {base,calls}=await setup(t);const data=new FormData();for(const [k,v]of Object.entries({type:'bug',action:'comment',issueNumber:'42',description:'attachment evidence'}))data.set(k,v);data.set('attachments',new Blob(['safe mock'],{type:'text/plain'}),'sample.txt');assert.equal((await fetch(base+'/feedback',{method:'POST',body:data})).status,200);const write=calls.find(x=>x.method==='POST');assert.match(JSON.parse(String(write?.body)).body,/feedback/);assert.equal(write?.url,repo+'/issues/42/comments')})
+
+test('localizes only presentation and preserves the same receipt across language changes', async t => {
+  const { base, calls } = await setup(t)
+  const data = { action: 'comment', issueNumber: '42', type: 'bug', description: '独立原文 {p0} $&', requestId: '31313131-3131-4131-8131-313131313131' }
+  /** @param {string} language */
+  const submit = (language) => fetch(base + '/feedback', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept-Language': language },
+    body: JSON.stringify(data),
+  })
+  const first = await submit('en-US')
+  assert.equal(first.status, 200)
+  const second = await submit('fr-FR')
+  assert.equal(second.status, 200)
+  assert.deepEqual(await first.json(), await second.json())
+  const writes = calls.filter(x => x.method === 'POST')
+  assert.equal(writes.length, 1)
+  const body = JSON.parse(String(writes[0].body)).body
+  assert.match(body, /^## Additional feedback/)
+  assert.ok(body.includes('## User feedback\n\n' + data.description))
+  const responses = await Promise.all(['es', 'en', 'zh-CN'].map(async language =>
+    (await (await fetch(base + '/feedback?page=0', { headers: { 'Accept-Language': language } })).json()).error))
+  assert.equal(new Set(responses).size, 3)
+})

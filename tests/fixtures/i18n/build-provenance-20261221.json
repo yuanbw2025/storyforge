@@ -102,20 +102,20 @@
     },
     {
       "file": "electron-builder.config.cjs",
-      "sha256": "a798c29caa5590a7423f0a60a56324e57c5dbd7b21bf0c5c72939589fa9be7da",
+      "sha256": "5b3d0d7f96a2da63bf198ba275d98b405b0ab4b51482064649b350b0ec724d0a",
       "matches": [
         [
           10,
-          781,
-          915,
+          864,
+          998,
           "build-config",
           "ArrayLiteralExpression",
           "7d670c53406a751bf2bc5d9b2c1757e67b9eced0c0c104ad69d3aa2a4a407399"
         ],
         [
           17,
-          1543,
-          1551,
+          1626,
+          1634,
           "build-config",
           "linux.category",
           "9e380d9991e6b74209424e3476f284b459effef9b0ccf6d9f3f8acdbde004c9d"
@@ -124,12 +124,12 @@
     },
     {
       "file": "scripts/adventure-player-template.mjs",
-      "sha256": "d881436b91e5d9aea2ad31ec7bb742e0e3f128598262e6abd5eee7fe7c1a5844",
+      "sha256": "5b016eb240b8be6a753f274aa17e816bdb1ba2ec6e9f7c2256a24155b6dab59d",
       "matches": [
         [
-          12,
-          751,
-          808,
+          13,
+          810,
+          867,
           "staging",
           "Error",
           "381dd9cf6022aed3a79fec0a8f736495448324a1fbf871d2a654923f6a88a671"
@@ -232,7 +232,7 @@
     },
     {
       "file": "scripts/distribution/build-portable.py",
-      "sha256": "5323283dc0fe3722fb19b5e7f4535ef19990d5e79ad603eaa7922e4a1fc50c61",
+      "sha256": "8b4e7c24f9dac1120b3b43183ec84757dd8f38365f178a90bd2bf8b428f0807b",
       "matches": [
         [
           22,
@@ -886,116 +886,116 @@
     },
     {
       "file": "tools/mcp-bridge/bridge.mjs",
-      "sha256": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "sha256": "1c375e563bbe760f6f87116c6c9aa85e2e04fdbdfc5e3fd14f0561170086c8c2",
       "matches": [
         [
-          16,
-          1188,
-          1205,
+          17,
+          1268,
+          1285,
           "loopback",
           "Buffer.from",
           "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"
         ],
         [
-          38,
-          2585,
-          2610,
+          39,
+          2771,
+          2796,
           "loopback",
           "server.error",
           "3f2726f7dd33b7486c9f59ef48980ee3998a984bec3f84c9adc751389b1d04f8"
         ],
         [
-          40,
-          2709,
-          2715,
+          41,
+          2895,
+          2901,
           "loopback",
           "response.setHeader",
           "96eb511af4209a0f512ff87044221e988c35a7feb9e046879caef002d8245adc"
         ],
         [
-          40,
-          2717,
-          2725,
+          41,
+          2903,
+          2911,
           "loopback",
           "response.setHeader",
           "d3e1c5f8a6e240fc97f057908e6f99feebc73acb865b641a38e28d6ae9b1264c"
         ],
         [
-          41,
-          2782,
-          2849,
+          42,
+          2968,
+          3035,
           "loopback",
           "response.setHeader",
           "505fc6876a52338a7e761bee523ed7c155bd767b294095a4148a2e76ed28c3a0"
         ],
         [
-          42,
-          2906,
-          2921,
+          43,
+          3092,
+          3107,
           "loopback",
           "response.setHeader",
           "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12"
         ],
         [
-          45,
-          3179,
-          3203,
+          46,
+          3365,
+          3389,
           "loopback",
           "server.error",
           "e1b208b56a10b41c9f414be27a907c72cd3d10a8d75cd6370800d3720e3415eb"
         ],
         [
-          47,
-          3372,
-          3401,
+          48,
+          3558,
+          3587,
           "loopback",
           "server.error",
           "391f5b4cdca30740f24e60de94c2d07f0cb6c8230d3d847356876e33b3400d9f"
         ],
         [
-          48,
-          3482,
-          3526,
+          49,
+          3668,
+          3712,
           "loopback",
           "server.error",
           "8476c9211b3306918520b976d64f97e6b6384b21c3efceb24e6a3fe1d88515c1"
         ],
         [
-          52,
-          3709,
-          3728,
+          53,
+          3895,
+          3914,
           "loopback",
           "Error",
           "66228a295b6f6263415fc8ed7e89e605a32b450d5b0017f8dbe68e9e6d60a836"
         ],
         [
-          54,
-          4035,
-          4066,
+          55,
+          4221,
+          4252,
           "loopback",
           "Error",
           "98f6ddbc657c2a061df8d1006d51cecd168a6e85d7e495bd9f812c9aacddfe15"
         ],
         [
-          55,
-          4182,
-          4223,
+          56,
+          4368,
+          4409,
           "loopback",
           "Error",
           "c4c53da6635ab3eaafaaadd994f3a0b13823e2c1b19977c481cad01c85f247d8"
         ],
         [
-          60,
-          4549,
-          4586,
+          61,
+          4735,
+          4772,
           "loopback",
           "Error",
           "68a38a7b7509c054fd070732ea67717e807042f19a71b054656e4a0670b32296"
         ],
         [
-          64,
-          4940,
-          4960,
+          65,
+          5126,
+          5146,
           "loopback",
           "Error",
           "146835ea0bc8c877bfd661bc1bc8c12560f8e339253e5d51a0b16757641c5cf8"

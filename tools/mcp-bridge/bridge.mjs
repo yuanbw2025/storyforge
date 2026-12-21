@@ -1,3 +1,4 @@
+import { hostCopy, commandLanguage } from './project-copy.mjs'
 import { URL } from 'node:url'
 import { Buffer } from 'node:buffer'
 import { setTimeout, clearTimeout } from 'node:timers'
@@ -9,7 +10,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
  * It forwards MCP messages; the browser's official SDK owns protocol negotiation. */
 export async function startBridge({ origin, token, servers, port = 43127, transportFactory = spec => new StdioClientTransport({ ...spec, stderr: 'ignore' }) }) {
   const allowed = new URL(origin)
-  if (allowed.origin !== origin || !['http:','https:'].includes(allowed.protocol) || typeof token !== 'string' || token.length < 32 || !servers || typeof servers !== 'object') throw new Error('Bridge origin, token or server configuration is invalid')
+  if (allowed.origin !== origin || !['http:','https:'].includes(allowed.protocol) || typeof token !== 'string' || token.length < 32 || !servers || typeof servers !== 'object') throw new Error(hostCopy(commandLanguage(), 'en').text('/source_1fa3fd8accd3de3cdf9d6f6f'))
   const children = new Map()
   const reply = (response, status, value) => { response.writeHead(status, { 'Content-Type': 'application/json' }); response.end(JSON.stringify(value)) }
   const authenticate = value => {
@@ -19,7 +20,7 @@ export async function startBridge({ origin, token, servers, port = 43127, transp
   async function child(name) {
     if (children.has(name)) return children.get(name)
     const spec = servers[name]
-    if (!spec || typeof spec.command !== 'string' || !Array.isArray(spec.args) || !Array.isArray(spec.tools)) throw new Error('Unconfigured server')
+    if (!spec || typeof spec.command !== 'string' || !Array.isArray(spec.args) || !Array.isArray(spec.tools)) throw new Error(hostCopy(commandLanguage(), 'en').text('/source_2686d6c332ea66b3dd257070'))
     const entry = { transport: transportFactory({ command: spec.command, args: spec.args, ...(spec.env ? { env: spec.env } : {}) }), pending: new Map(), ready: null }
     children.set(name, entry)
     entry.transport.onmessage = message => {
@@ -29,7 +30,7 @@ export async function startBridge({ origin, token, servers, port = 43127, transp
       if (!('result' in message) && !('error' in message)) return
       pending.resolve({ ...message, id: pending.originalId })
     }
-    entry.transport.onclose = () => { for (const pending of entry.pending.values()) pending.reject(new Error('Local server closed')); entry.pending.clear(); children.delete(name) }
+    entry.transport.onclose = () => { for (const pending of entry.pending.values()) pending.reject(new Error(hostCopy(commandLanguage(), 'en').text('/source_8eb6666849fd56be40f39b64'))); entry.pending.clear(); children.delete(name) }
     entry.ready = entry.transport.start().catch(error => { children.delete(name); throw error })
     await entry.ready
     return entry
@@ -63,7 +64,7 @@ export async function startBridge({ origin, token, servers, port = 43127, transp
       })
       if (JSON.stringify(result).length > 2_000_000) throw new Error('Response too large')
       reply(response, 200, result)
-    } catch { reply(response, 400, { jsonrpc: '2.0', id, error: { code: -32603, message: 'Local bridge rejected or could not finish this request; no automatic retry.' } }) }
+    } catch { reply(response, 400, { jsonrpc: '2.0', id, error: { code: -32603, message: hostCopy(request.headers['accept-language'], 'en').text('/source_e2953069dfe6ac24cbda0327') } }) }
   })
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve) })
   return { port: server.address().port, async close() { for (const entry of children.values()) await entry.transport.close(); await new Promise(resolve => server.close(resolve)); server.closeAllConnections() } }

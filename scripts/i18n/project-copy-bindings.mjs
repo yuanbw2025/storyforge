@@ -1,3 +1,4 @@
+import { hostReaders } from './standalone-hosts.mjs'
 import path from 'node:path'
 import ts from 'typescript'
 
@@ -116,6 +117,9 @@ export function collectProjectCopyBindings(tree) {
       const specifier = statement.moduleSpecifier.text
       const resolved = specifier.startsWith('@/') ? 'src/' + specifier.slice(2)
         : specifier.startsWith('.') ? path.posix.normalize(path.posix.join(path.posix.dirname(tree.fileName), specifier)) : ''
+      if (module === 'standalone') {
+        return specifier.startsWith('.') && hostReaders.get(tree.fileName) === resolved
+      }
       // Native package validators use NodeNext relative specifiers for the emitted JS.
       if (module === 'project-copy-value' && specifier.startsWith('.') && /\.tsx?$/.test(tree.fileName)
         && resolved === 'src/i18n/project-copy-value.js') return true
@@ -124,6 +128,12 @@ export function collectProjectCopyBindings(tree) {
   }
   /** @param {ts.Node} node */
   function factory(node) {
+    if (ts.isCallExpression(node) && imported(node.expression, 'standalone', 'hostCopy')) {
+      const fallback = node.arguments[1]
+      if (node.questionDotToken || node.arguments.length !== 2 || ts.isSpreadElement(node.arguments[0])
+        || !ts.isStringLiteral(fallback) || !['zh-CN', 'en'].includes(fallback.text)) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
+      return true
+    }
     if (ts.isCallExpression(node) && imported(node.expression, 'project-copy', 'projectCopyTranslator')) {
       if (node.questionDotToken || node.arguments.length !== 1 || ts.isSpreadElement(node.arguments[0])) throw Error('I18N_PROJECT_BINDING_ARGUMENTS_INVALID')
       return true

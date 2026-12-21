@@ -1,3 +1,4 @@
+import { hostCopy, commandLanguage } from './project-copy.mjs'
 import express from 'express'
 import multer from 'multer'
 import crypto from 'crypto'
@@ -74,7 +75,7 @@ const storage = multer.diskStorage({
     const rule = getRule(file)
 
     if (!rule) {
-      return cb(new Error('不支持的附件类型'), '')
+      return cb(new Error(hostCopy(_req.headers['accept-language'], 'zh-CN').text('/source_138f37aa42f4620a9981e296')), '')
     }
 
     cb(
@@ -94,7 +95,7 @@ const upload = multer({
 
   fileFilter: (_req, file, cb) => {
     if (!getRule(file)) {
-      return cb(new Error('不支持的附件类型'))
+      return cb(new Error(hostCopy(_req.headers['accept-language'], 'zh-CN').text('/source_138f37aa42f4620a9981e296')))
     }
 
     cb(null, true)
@@ -126,7 +127,7 @@ const rateLimit = (req, res, next) => {
   if (recent.length >= maxRequests) {
     return res.status(429).json({
       ok: false,
-      error: '提交过于频繁，请稍后再试。'
+      error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_dc6c18be3f9e467506c93410')
     })
   }
 
@@ -163,7 +164,7 @@ const originCheck = (req, res, next) => {
   ) {
     return res.status(403).json({
       ok: false,
-      error: '请求来源无效。'
+      error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_56ffc96ed2705757059b3193')
     })
   }
 
@@ -178,13 +179,13 @@ function clean(value, max = 10000) {
     .slice(0, max)
 }
 
-/** @param {string} type */
-function typeConfig(type) {
+/** @param {string} type @param {string | undefined} language */
+function typeConfig(type, language) {
   if (type === 'bug') {
     return {
       prefix: '[Bug]',
       label: 'bug',
-      titleFallback: '用户提交的问题反馈'
+      titleFallback: hostCopy(language, 'zh-CN').text('/source_1d5c3c8201a0fa3bd11a4e26')
     }
   }
 
@@ -192,7 +193,7 @@ function typeConfig(type) {
     return {
       prefix: '[Feature]',
       label: 'enhancement',
-      titleFallback: '用户提交的功能建议'
+      titleFallback: hostCopy(language, 'zh-CN').text('/source_e699595a731164ca2a5db0ac')
     }
   }
 
@@ -200,41 +201,41 @@ function typeConfig(type) {
     return {
       prefix: '[Docs]',
       label: 'documentation',
-      titleFallback: '用户提交的文档纠错'
+      titleFallback: hostCopy(language, 'zh-CN').text('/source_dd3b94963a01a9356331f802')
     }
   }
 
   return null
 }
 
-/** @param {Express.Request['files']} [files] */
-function validateFiles(files = []) {
+/** @param {Express.Request['files']} [files] @param {string} [language] */
+function validateFiles(files = [], language) {
   let total = 0
 
   for (const file of filesOf(files)) {
     const rule = getRule(file)
 
     if (!rule) {
-      return '存在不支持的附件类型'
+      return hostCopy(language, 'zh-CN').text('/source_947ca4ae2ff32c492801caed')
     }
 
     total += file.size
 
     if (rule.type === 'image' && file.size > MAX_IMAGE) {
-      return `图片 ${file.originalname} 超过 10MB`
+      return hostCopy(language, 'zh-CN').text('/source_080c226c0ec5d34be06fd04a', { p0: file.originalname })
     }
 
     if (rule.type === 'video' && file.size > MAX_VIDEO) {
-      return `视频 ${file.originalname} 超过 100MB`
+      return hostCopy(language, 'zh-CN').text('/source_2c16cd9da0686bf3ffd06a24', { p0: file.originalname })
     }
 
     if (rule.type === 'other' && file.size > MAX_OTHER) {
-      return `附件 ${file.originalname} 超过 30MB`
+      return hostCopy(language, 'zh-CN').text('/source_dcca8379d624f64d10f68cda', { p0: file.originalname })
     }
   }
 
   if (total > MAX_TOTAL) {
-    return '一次提交的附件总大小不能超过约 145MB'
+    return hostCopy(language, 'zh-CN').text('/source_72d208a74c95a15eb7917805')
   }
 
   return null
@@ -256,7 +257,7 @@ const publicIssue = row => ({ number: row.number, title: row.title, state: row.s
 async function github(url, options = {}) {
   const response = await githubFetch(url, { ...options, headers: { ...headers, ...options.headers }, signal: AbortSignal.timeout(20000), redirect: 'error' })
   const data = await response.json()
-  if (!response.ok) { const error = Object.assign(new Error('GitHub unavailable'), { status: response.status }); throw error }
+  if (!response.ok) { const error = Object.assign(new Error(hostCopy(commandLanguage(), 'en').text('/source_846435691763e2a3da3186ad')), { status: response.status }); throw error }
   return data
 }
 app.use(express.json({ limit: '64kb' }))
@@ -264,24 +265,24 @@ app.get('/feedback', originCheck, rateLimit, async (req, res) => {
   try {
     const search = clean(req.query.search, 120)
     const page = issueNumber(req.query.page ?? '1')
-    if (!page || page > 100) return res.status(400).json({ ok: false, error: 'Invalid page' })
+    if (!page || page > 100) return res.status(400).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'en').text('/source_e83e2de9b3f0354a98c2669f') })
     // Quote each word: input cannot override the fixed repository or is:issue.
     const words = search.split(/\s+/).filter(Boolean).map(word => '"' + word.replace(/["\\]/g, '') + '"').join(' ')
     const data = await github('https://api.github.com/search/issues?' + new URLSearchParams({ q: `repo:${GITHUB_REPO} is:issue ${words}`, per_page: '10', page: String(page), sort: 'updated' }))
     res.json({ ok: true, issues: data.items.filter(/** @param {{pull_request?:unknown,repository_url:string}} x */ x => !x.pull_request && x.repository_url === base).map(publicIssue), total: data.total_count, page })
-  } catch { res.status(502).json({ ok: false, error: '问题查询暂时失败，请保留草稿稍后查询。' }) }
+  } catch { res.status(502).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_51a5db6e499916e314d8fd9b') }) }
 })
 app.get('/feedback/:number', originCheck, rateLimit, async (req, res) => {
   const number = issueNumber(req.params.number)
-  if (!number) return res.status(400).json({ ok: false, error: 'Invalid issue' })
+  if (!number) return res.status(400).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'en').text('/source_87de02f1b05ad68203df2c7f') })
   try {
     const row = await github(`${base}/issues/${number}`)
-    if (row.pull_request) return res.status(400).json({ ok: false, error: '请选择 Issue，不是 PR。' })
+    if (row.pull_request) return res.status(400).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_08fe8673166198215339b58c') })
     const page = issueNumber(req.query.page ?? '1')
-    if (!page || page > 100) return res.status(400).json({ ok: false, error: 'Invalid page' })
+    if (!page || page > 100) return res.status(400).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'en').text('/source_e83e2de9b3f0354a98c2669f') })
     const comments = await github(`${base}/issues/${number}/comments?per_page=20&page=${page}`)
     res.json({ ok: true, issue: publicIssue(row), comments: comments.map(/** @param {{body:string,html_url:string,created_at:string,user?:{login:string}}} x */ x => ({ body: x.body, url: x.html_url, createdAt: x.created_at, author: x.user?.login })), page, hasMore: comments.length === 20 })
-  } catch (e) { res.status(e instanceof Error && 'status' in e && e.status === 404 ? 404 : 502).json({ ok: false, error: '无法读取工单，请核对编号。' }) }
+  } catch (e) { res.status(e instanceof Error && 'status' in e && e.status === 404 ? 404 : 502).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_4c2a558f38cec6387bbc5ead') }) }
 })
 
 app.post(
@@ -302,11 +303,11 @@ app.post(
 
         return res.status(400).json({
           ok: false,
-          error: '提交失败。'
+          error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_8a46489e03470483e0513623')
         })
       }
 
-      const fileError = validateFiles(req.files)
+      const fileError = validateFiles(req.files, req.headers['accept-language'])
 
       if (fileError) {
         removeFiles(req.files)
@@ -318,7 +319,7 @@ app.post(
       }
 
       const cfg = typeConfig(
-        clean(req.body.type, 30)
+        clean(req.body.type, 30), req.headers['accept-language']
       )
 
       if (!cfg) {
@@ -326,19 +327,19 @@ app.post(
 
         return res.status(400).json({
           ok: false,
-          error: '反馈类型无效'
+          error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_61cb2fc66f968dd6d0ddf813')
         })
       }
 
       const action = req.body.action || 'create'
       const target = issueNumber(req.body.issueNumber)
       if (!['create','comment'].includes(action) || (action === 'comment' && !target) || (action === 'create' && req.body.issueNumber)) {
-        removeFiles(req.files); return res.status(400).json({ ok: false, error: '请选择新建或明确指定追加的Issue编号。' })
+        removeFiles(req.files); return res.status(400).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_a5a7f30fcddaea76efe22acb') })
       }
       if (action === 'comment') {
         let row
-        try { row = await github(`${base}/issues/${target}`) } catch { removeFiles(req.files); return res.status(404).json({ ok: false, error: '工单不存在或当前不可读。' }) }
-        if (row.pull_request || row.locked) { removeFiles(req.files); return res.status(409).json({ ok: false, error: '该目标是PR或已锁定，不能追加。' }) }
+        try { row = await github(`${base}/issues/${target}`) } catch { removeFiles(req.files); return res.status(404).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_5b2cc9f4f1e4d4a7fa98faca') }) }
+        if (row.pull_request || row.locked) { removeFiles(req.files); return res.status(409).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_a9ff4ea485cefa64595a64aa') }) }
       }
       const title =
         clean(req.body.title, 180) ||
@@ -352,36 +353,36 @@ app.post(
 
         return res.status(400).json({
           ok: false,
-          error: '请填写反馈内容'
+          error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_0ec186360c0ee81bde434f0b')
         })
       }
 
       const fields = [
-        ['反馈类型', clean(req.body.type, 30)],
-        ['StoryForge 版本', clean(req.body.version, 100)],
-        ['操作系统', clean(req.body.os, 100)],
-        ['浏览器', clean(req.body.browser, 100)],
-        ['相关模块', clean(req.body.module, 150)],
-        ['模型 / API', clean(req.body.model, 150)],
-        ['文档页面', clean(req.body.page, 500)],
-        ['联系方式', clean(req.body.contact, 300)]
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_cbeef2541ec5a7e12753e538'), clean(req.body.type, 30)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_2350eb7f97ab2436891d72da'), clean(req.body.version, 100)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_360480034cc3e9d32da9e262'), clean(req.body.os, 100)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_e19c3b9e266c69c952f9f265'), clean(req.body.browser, 100)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_a945ebfe1e88d60af102dc54'), clean(req.body.module, 150)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_f28836158814b44a3192c501'), clean(req.body.model, 150)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_888864b0c36f1dcefffbaf9c'), clean(req.body.page, 500)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_9e38f453fe8574c6d0cfc1cd'), clean(req.body.contact, 300)]
       ].filter(([, value]) => value)
 
       const extraSections = [
-        ['问题 / 使用场景', clean(req.body.problem, 12000)],
-        ['复现步骤', clean(req.body.steps, 12000)],
-        ['期望结果', clean(req.body.expected, 12000)],
-        ['实际结果', clean(req.body.actual, 12000)],
-        ['希望如何改进', clean(req.body.solution, 12000)],
-        ['建议修改', clean(req.body.correction, 12000)],
-        ['补充信息', clean(req.body.extra, 12000)]
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_4356ef02c285358ccff09b8e'), clean(req.body.problem, 12000)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_ce3597f37f12637d47a21061'), clean(req.body.steps, 12000)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_834bf2ae9b7b04e1cd1557a0'), clean(req.body.expected, 12000)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_89e6cbdf5bc4936d95560e37'), clean(req.body.actual, 12000)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_fde16844cd3ad5bc864115d4'), clean(req.body.solution, 12000)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_7df746425e352ec3d5fcf38c'), clean(req.body.correction, 12000)],
+        [hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_dbf4d7a56557eb459cb9a723'), clean(req.body.extra, 12000)]
       ].filter(([, value]) => value)
 
       let body =
-        `## 用户反馈\n\n${description}\n`
+        hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_b4d86c1c3ab7679217c612f1', { p0: description })
 
       if (fields.length) {
-        body += '\n## 环境与信息\n\n'
+        body += hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_799f0f1f3a308e9a99a4884c')
 
         for (const [key, value] of fields) {
           body += `- **${key}：** ${value}\n`
@@ -394,8 +395,7 @@ app.post(
 
       if (filesOf(req.files).length) {
         body +=
-          '\n## 附件\n\n' +
-          '> 附件由 StoryForge 官方反馈系统临时保存，提交约 10 天后链接可能失效。\n\n'
+          hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_dd23e2f2266cdc40e1ee79ce')
 
         for (const file of filesOf(req.files)) {
           const url =
@@ -409,12 +409,12 @@ app.post(
       }
 
       body +=
-        '\n---\n通过 StoryForge 官方网站反馈系统提交。'
+        hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_09d82ca27f7da335b532047e')
 
-      if (body.length > 60000) { removeFiles(req.files); return res.status(413).json({ ok: false, error: '反馈正文过长，请缩短后提交。' }) }
+      if (body.length > 60000) { removeFiles(req.files); return res.status(413).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_165f2dc68aacbae10784c154') }) }
       let receiptPath
       if (req.body.requestId) {
-        if (!/^[0-9a-f-]{36}$/i.test(req.body.requestId)) { removeFiles(req.files); return res.status(400).json({ ok: false, error: 'Invalid requestId' }) }
+        if (!/^[0-9a-f-]{36}$/i.test(req.body.requestId)) { removeFiles(req.files); return res.status(400).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'en').text('/source_afbfcc9dd1152cc3ae2b7940') }) }
         receiptPath = path.join(receiptDir, req.body.requestId + '.json')
         const input = { ...req.body }; delete input.requestId
         const digest = crypto.createHash('sha256').update(JSON.stringify(Object.entries(input).sort()))
@@ -422,11 +422,11 @@ app.post(
         const hash = digest.digest('hex')
         if (fs.existsSync(receiptPath)) {
           const prior = JSON.parse(fs.readFileSync(receiptPath, 'utf8')); removeFiles(req.files)
-          if (prior.hash !== hash) return res.status(409).json({ ok: false, error: 'requestId 已用于不同内容。' })
+          if (prior.hash !== hash) return res.status(409).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_3fcb1192a8fb586a1ea0a88e') })
           if (prior.result) return res.json(prior.result)
-          return res.status(409).json({ ok: false, error: '此前提交结果未知，请先核对GitHub，勿换编号重发。' })
+          return res.status(409).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_9f9b47f99a1443c79e85bcfa') })
         }
-        if (fs.readdirSync(receiptDir).length >= 10000) { removeFiles(req.files); return res.status(503).json({ ok: false, error: '回执容量已满，请稍后联系维护者。' }) }
+        if (fs.readdirSync(receiptDir).length >= 10000) { removeFiles(req.files); return res.status(503).json({ ok: false, error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_8016a0e6752dca4c96fb5d29') }) }
         fs.writeFileSync(receiptPath, JSON.stringify({ hash }), { flag: 'wx', mode: 0o600 })
       }
       dispatched = true
@@ -444,7 +444,7 @@ app.post(
             'User-Agent': 'StoryForge-Feedback'
           },
 
-          body: JSON.stringify(action === 'comment' ? { body: `## 补充反馈（网站匿名提交，非维护者结论）\n\n${body}` } : { title: `${cfg.prefix} ${title}`, body, labels: [cfg.label] })
+          body: JSON.stringify(action === 'comment' ? { body: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_84aac2812253a939b8174a7f', { p0: body }) } : { title: `${cfg.prefix} ${title}`, body, labels: [cfg.label] })
         }
       )
 
@@ -457,11 +457,11 @@ app.post(
 
         return res.status(502).json({
           ok: false,
-          error: 'GitHub未确认成功，请先核对工单；使用原requestId查询回执，勿换编号重发。'
+          error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_dc7fc5badd2bdf5e5d9146b7')
         })
       }
 
-      if (typeof data.html_url !== 'string' || !data.html_url.startsWith('https://github.com/yuanbw2025/storyforge/issues/') || (action === 'create' && !Number.isSafeInteger(data.number))) throw new Error('Unverified GitHub receipt')
+      if (typeof data.html_url !== 'string' || !data.html_url.startsWith('https://github.com/yuanbw2025/storyforge/issues/') || (action === 'create' && !Number.isSafeInteger(data.number))) throw new Error(hostCopy(req.headers['accept-language'], 'en').text('/source_7dc513d20851aecac7972cb0'))
       const result = {
         ok: true,
         issueNumber: action === 'comment' ? target : data.number,
@@ -476,7 +476,7 @@ app.post(
 
       res.status(502).json({
         ok: false,
-        error: '提交结果未知，请先查看GitHub工单，勿立即重复提交。'
+        error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_f8d3ef6bd2a32d6291c5e27d')
       })
     }
   }
@@ -492,20 +492,20 @@ const handleError = (error, req, res, next) => {
   if (error?.code === 'LIMIT_FILE_SIZE') {
     return res.status(413).json({
       ok: false,
-      error: '单个附件不能超过 100MB。'
+      error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_d53758f2baeb33a25657ffe7')
     })
   }
 
   if (error?.code === 'LIMIT_FILE_COUNT') {
     return res.status(413).json({
       ok: false,
-      error: '一次最多上传 3 个附件。'
+      error: hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_171747707b5358edee5104a1')
     })
   }
 
   return res.status(400).json({
     ok: false,
-    error: error?.message || '上传失败'
+    error: error?.message || hostCopy(req.headers['accept-language'], 'zh-CN').text('/source_219481a6dde7d8a575d5ae39')
   })
 }
 app.use(handleError)

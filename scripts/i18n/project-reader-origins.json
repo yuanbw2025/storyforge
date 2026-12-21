@@ -345,7 +345,7 @@
   "consumers": [
     {
       "path": "scripts/distribution/build-portable.py",
-      "sha256": "5323283dc0fe3722fb19b5e7f4535ef19990d5e79ad603eaa7922e4a1fc50c61"
+      "sha256": "8b4e7c24f9dac1120b3b43183ec84757dd8f38365f178a90bd2bf8b428f0807b"
     },
     {
       "path": "scripts/local-codex/bridge.test.mjs",
