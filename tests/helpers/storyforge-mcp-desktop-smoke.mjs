@@ -2,6 +2,10 @@
 
 /* global localStorage, navigator, window */
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
+import console from 'node:console'
+import process from 'node:process'
+import { URL } from 'node:url'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
@@ -398,7 +402,7 @@ try {
   const changedPath = join(backupFolderPath, changedFile)
   await Promise.all(folderFiles.map(file => writeFile(join(backupFolderPath, file), backupBytes)))
   await page.evaluate(() => {
-    const dropHandlers = new AbortController()
+    const dropHandlers = new window.AbortController()
     window.addEventListener('dragover', event => event.preventDefault(), { capture: true, signal: dropHandlers.signal })
     const selected = new Promise(resolve => {
       window.addEventListener('drop', event => {
@@ -418,7 +422,7 @@ try {
       value: async (/** @type {{ mode?: string }} */ options) => {
         const handle = /** @type {(FileSystemDirectoryHandle & {
           queryPermission(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
-        }) | undefined} */ (await Promise.race([selected, new Promise(resolve => setTimeout(resolve, 5000))]))
+        }) | undefined} */ (await Promise.race([selected, new Promise(resolve => window.setTimeout(resolve, 5000))]))
         if (handle?.kind !== 'directory') throw Error('Chromium did not deliver the selected external directory.')
         if (options.mode !== 'read') throw Error('The backup approval must request a read-only directory.')
         const readPermission = await handle.queryPermission({ mode: 'read' })

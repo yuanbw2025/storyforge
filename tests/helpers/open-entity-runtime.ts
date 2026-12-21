@@ -1,6 +1,7 @@
 /** Internal F13 planning fixture, not a produced work or real-provider acceptance. */
 import { readyOpenTtrpgSessionV1, OPEN_HUMAN_VIEWER, openEnvelopeV1 } from './open-ttrpg-session'
 import { startTtrpgOpenEpochV1, consultTtrpgOracleV1 } from '../../src/lib/ttrpg/runtime-commands'
+import { isTtrpgRuntimeContentV2 } from '../../src/lib/ttrpg/content-version'
 import { readProductRuntimeState } from '../../src/lib/product/runtime-core'
 import type { TtrpgOpenEntityProposalV1 } from '../../src/lib/ttrpg/open-entity-contract'
 
@@ -20,8 +21,11 @@ export async function setupOpenEntityPlanningV1(configure?: Parameters<typeof re
     configure?.(pkg)
   }, selectedCharacterKeys)
   await startTtrpgOpenEpochV1({ ...await openEnvelopeV1(f.sessionId, 'entity.start'), viewerKey, triggerKind: viewerKey === 'viewer.gm' ? 'continue-host' : 'submit-action', rawInput: '明确咨询并审查可实例化对象' })
-  const rule = f.runtimePackage.ttrpg?.rulePack.content
-  if (rule?.version !== 2) throw Error('The open entity fixture requires V2 oracle definitions')
+  const content = f.runtimePackage.ttrpg
+  if (!content || !isTtrpgRuntimeContentV2(content) || content.rulePack.content.version !== 2) {
+    throw Error('The open entity fixture requires V2 oracle definitions')
+  }
+  const rule = content.rulePack.content
   const event = await consultTtrpgOracleV1({ ...await openEnvelopeV1(f.sessionId, 'entity.oracle'), viewerKey,
     askedBy: viewerKey === 'viewer.gm' ? 'gm' : 'player:hero', oracleKey: rule.oracles[0].oracleKey, question: '当前可以引入哪些模板内的新对象？' })
   const state = await readProductRuntimeState(f.sessionId)
@@ -32,7 +36,7 @@ export async function setupOpenEntityPlanningV1(configure?: Parameters<typeof re
     { templateKey: 'dynamic.location', name: '新候选地点', description: '尚未实际创建的地点', parameters: {}, locationRef: null, ownerRef: null },
     { templateKey: 'dynamic.item', name: '候选物品', description: '沿原冻结定义创建的物品', parameters: {}, locationRef: null, ownerRef: 'companion.1' },
   ]
-  const input = { state, content: f.runtimePackage.ttrpg!, runtimeSourceHash: f.session.runtimeSourceHash, viewerKey,
+  const input = { state, content, runtimeSourceHash: f.session.runtimeSourceHash, viewerKey,
     commandId: 'entity.propose', sequence: event.sequence + 1, oracleSourceRef: { sessionKey, sequence: event.sequence }, proposals, previousOperations: [] }
   return { f, input, proposals }
 }

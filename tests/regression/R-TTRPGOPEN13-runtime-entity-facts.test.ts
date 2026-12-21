@@ -96,7 +96,10 @@ describe('R-TTRPGOPEN13 semantic facts reference actual prior F13 instances thro
     await expect(commitTtrpgOpenOracleRuntimeEntityFactV1(await command(s, { predicateKey: 'located-at', canonicalValue: 'harbor' }))).rejects.toThrow(/机械 owner/)
     await expect(commitTtrpgOpenOracleRuntimeEntityFactV1(await command(s, { subjectRef: 'entity.' + '0'.repeat(48) }))).rejects.toThrow(/实际 F13 创建/)
     const input = await command(s)
-    await expect(commitTtrpgOpenOracleRuntimeEntityFactV1({ ...input, referencePolicy: 'not-consented' } as typeof input)).rejects.toThrow(/明确确认/)
+    const forged = { ...input }
+    expect(Reflect.set(forged, 'referencePolicy', 'not-consented')).toBe(true)
+    expect(forged.referencePolicy).toBe('not-consented')
+    await expect(commitTtrpgOpenOracleRuntimeEntityFactV1(forged)).rejects.toThrow(/明确确认/)
     await expect(commitTtrpgOpenOracleRuntimeEntityFactV1({ ...input, viewerKey: 'viewer.seat.hero' })).rejects.toThrow(/真人 GM/)
     expect(await readProductRuntimeState(s.f.sessionId)).toEqual(before)
   })
