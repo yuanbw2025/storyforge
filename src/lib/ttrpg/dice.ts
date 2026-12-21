@@ -11,7 +11,7 @@ function fail(message: string | SfProjectCopyFragment): never {
   throw ((sfErrorP0) => new SfProjectCopyError("/source_d91feb01faa48f002072048f", `[ttrpg-dice] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message))
 }
 
-export function assertTtrpgDieSidesV2(value: unknown, label?: string): number {
+export function assertTtrpgDieSidesV2(value: unknown, label?: string | SfProjectCopyFragment): number {
   if (!Number.isInteger(value) || Number(value) < TTRPG_DIE_SIDES_MIN_V2 || Number(value) > TTRPG_DIE_SIDES_MAX_V2) {
     fail(((sfDetailP0,sfDetailP1,sfDetailP2)=>new SfProjectCopyText("/source_e510dc320fe250c4637d26f2",`${sfDetailP0}必须为 d${sfDetailP1}～d${sfDetailP2}`,{p0:sfDetailP0,p1:sfDetailP1,p2:sfDetailP2}))(label === undefined ? new SfProjectCopyText('/source_393eb768f01a21707fe19299', '骰面') : sfCopyParameter(label),sfCopyParameter(TTRPG_DIE_SIDES_MIN_V2),sfCopyParameter(TTRPG_DIE_SIDES_MAX_V2)))
   }
@@ -91,7 +91,7 @@ export function assertTtrpgDiceRollTraceV2(value: unknown): TtrpgDiceRollTraceV2
   const expected = ['algorithm', 'consumedSamples', 'rejectedSamples', 'requestedDice', 'sides']
   if (Object.keys(row).sort().join(',') !== expected.sort().join(',')) fail(new SfProjectCopyText("/source_c74a61566f22be69d41b4ac3",'roll trace 字段不精确'))
   if (row.algorithm !== 'uint32-rejection-v2') fail(new SfProjectCopyText("/source_99d9612446fa366d5ebc68f8",'roll trace 算法无效'))
-  const sides = assertTtrpgDieSidesV2(row.sides, 'roll trace 骰面')
+  const sides = assertTtrpgDieSidesV2(row.sides, new SfProjectCopyText('/source_0716340ce12f5b52063a8701', 'roll trace 骰面'))
   const requestedDice = Number(row.requestedDice)
   const consumedSamples = Number(row.consumedSamples)
   const rejectedSamples = Number(row.rejectedSamples)
