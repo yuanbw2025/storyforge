@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { formatWorldGroupDirectory } from '../ai/world-group-context-text'
 import { registeredContextTranslator } from '../../i18n/registered-context'
 import { readLongformProgressV1 } from './longform-progress'
@@ -155,7 +156,7 @@ export async function readAgentOutlineTree(input: AssembleContextInput): Promise
     siblings.push(node)
     children.set(node.parentId, siblings)
   }
-  const lines: string[] = ['【大纲树】']
+  const lines: string[] = [formatProjectCopyText(input.locale, '/source_d1e8e1b9865eb107541e8df8', '【大纲树】')]
   const seen = new Set<number>()
   const walk = (parentId: number | null, depth: number) => {
     for (const node of children.get(parentId) ?? []) {
@@ -170,10 +171,10 @@ export async function readAgentOutlineTree(input: AssembleContextInput): Promise
   if (visible.length > seen.size) {
     for (const node of visible) {
       if (node.id == null || seen.has(node.id) || lines.length > MAX_OUTLINE_NODES) continue
-      lines.push(`- #${node.id} [${node.type}] ${node.title}（父节点缺失或成环）`)
+      lines.push(((p0, p1, p2) => formatProjectCopyText(input.locale, '/source_826559ad6598fa028b9d0165', `- #${p0} [${p1}] ${p2}（父节点缺失或成环）`, { p0, p1, p2 }))(`${(node.id)}`, `${(node.type)}`, `${(node.title)}`))
     }
   }
-  if (lines.length > MAX_OUTLINE_NODES) lines.push('…（大纲树已按节点上限截断）')
+  if (lines.length > MAX_OUTLINE_NODES) lines.push(formatProjectCopyText(input.locale, '/source_b0756dbb8583feddcd376f8b', '…（大纲树已按节点上限截断）'))
   return lines.join('\n')
 }
 
@@ -232,9 +233,10 @@ export async function readAgentSearchResults(input: AssembleContextInput): Promi
     add('location', location.id, location.name, `${location.description}\n${location.significance}`)
   }
 
-  if (!hits.length) return `【项目内搜索】\n未找到“${query}”`
+  if (!hits.length) return ((p0) => formatProjectCopyText(input.locale, '/source_d206812aa8008d3ba5149929', `【项目内搜索】
+未找到“${p0}”`, { p0 }))(`${(query)}`)
   return [
-    `【项目内搜索】“${query}”（最多 ${limit} 条）`,
+    ((p0, p1) => formatProjectCopyText(input.locale, '/source_91f960d09f7ae3fffa8df3f4', `【项目内搜索】“${p0}”（最多 ${p1} 条）`, { p0, p1 }))(`${(query)}`, `${(limit)}`),
     ...hits.map(hit => `- [${hit.kind}#${hit.id}] ${hit.title}${hit.excerpt ? `：${hit.excerpt}` : ''}`),
   ].join('\n')
 }
