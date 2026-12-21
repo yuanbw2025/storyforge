@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {createMarkdownRenderer} from 'vitepress'
 import {readFileSync} from 'node:fs'
-import {nativeMcpReadmeSections,documentControls,plainCommandFence,stabilizeReadme,supportProfileLabel} from './project-readmes.mjs'
+import {projectReadmes,documentControls,plainCommandFence,stabilizeReadme,supportProfileLabel} from './project-readmes.mjs'
 
 const md = await createMarkdownRenderer(process.cwd() + '/website-docs')
 const source = '# 快速开始\n\n[开始](#快速开始) · [安装](https://docs.storyforge-lab.com/getting-started/install)\n\n```bash\nnpm ci\n```\n'
@@ -66,13 +66,23 @@ test('Markdown and HTML screenshot URLs select native editions after source-link
   assert.throws(()=>stabilizeReadme(a,b.replace('data-current.png','home-current.png'),'fr',md,{}),/TRANSLATED_LINK_CHANGED/)
 })
 
-test('the upstream MCP supplement retains both native sections and refuses changes on either side', () => {
-  /** @param {string} name */
-  const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8')
-  const zh = read('README.md'), en = read('README.en.md')
-  const pair = nativeMcpReadmeSections(zh, en)
-  assert.match(pair.original.body, /storyforge_comic_draft_export/)
-  assert.match(pair.english.body, /storyforge_comic_draft_export/)
-  assert.throws(() => nativeMcpReadmeSections(zh.replace(pair.original.body, ''), en), /MCP_SECTION_CHANGED/)
-  assert.throws(() => nativeMcpReadmeSections(zh, en.replace(pair.english.body, pair.english.body + 'new text')), /MCP_SECTION_CHANGED/)
+test('projects all connection instructions into the five generated READMEs from the same source', async () => {
+  const source = readFileSync(new URL('../../README.md', import.meta.url), 'utf8')
+  const start = source.indexOf('### 从 Codex 或 IDE 连接 StoryForge')
+  const end = source.indexOf('### 第一次接入 AI', start)
+  assert(start > 0 && end > start)
+  const {outputs, manifest} = await projectReadmes()
+  const chapter = manifest.origins.filter(entry => entry.start >= start && entry.end <= end)
+  assert.equal(chapter.length, source.slice(start, end).trim().split(/\n\n+/).length)
+  assert(!('bilingualSupplement' in manifest))
+  for (const origin of chapter) assert.deepEqual(Object.keys(origin.translations), ['zh-CN', 'en', 'fr', 'de', 'it', 'es'])
+  assert.equal(outputs.length, 5)
+  const tokens = documentControls(md, source).code
+  for (const output of outputs) {
+    assert.equal(output.text, readFileSync(new URL('../../' + output.path, import.meta.url), 'utf8'))
+    assert.deepEqual(documentControls(md, output.text).code, tokens)
+    assert.match(output.text, /storyforge_comic_draft_export/)
+    assert.match(output.text, /storyforge_operation_find/)
+    assert.match(output.text, /BROWSER_PAIRING_STATE_DIR/)
+  }
 })
