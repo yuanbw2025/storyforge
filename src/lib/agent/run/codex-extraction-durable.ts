@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { getLang } from '../../../i18n'
@@ -903,7 +904,7 @@ async function continueExtraction(input: CodexDispatchAuthorityV1 & {
       }
       await pauseUnsafeRun(input.scope, snapshot, 'codex-extraction-model-outcome-unknown')
       if (input.runAI) throw error
-      throw ((sfErrorP03) => new SfProjectCopyError("/source_1e3861415bc3975ef2e0da3d", `${sfErrorP03}；原运行与输入已保留，不会自动重发。请先核对原请求。`, {p0: sfErrorP03}))(`${(observedStatus != null ? `词条拆分收到 HTTP ${observedStatus}，但上游结果未知` : '词条拆分请求结果未知')}`)
+      throw ((sfErrorP03) => new SfProjectCopyError("/source_1e3861415bc3975ef2e0da3d", `${sfErrorP03}；原运行与输入已保留，不会自动重发。请先核对原请求。`, {p0: sfErrorP03}))(`${(observedStatus != null ? getProjectCopy().text('/source_9cb24c1bc0fc22c4cbf5c7bb', { p0: `${(observedStatus)}` }) : getProjectCopy().text('/source_34e80ec3730a15bb0a15d906'))}`)
     }
     const outputHash = await hashCanonicalValue({ raw })
     snapshot = await append(input.scope, snapshot, 'model.responded', {

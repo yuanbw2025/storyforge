@@ -55,7 +55,7 @@
     },
     {
       "path": "src/lib/open-world/creator-quality.ts",
-      "sha256": "f853fc3363ae47bf41df4b97e7667cc6186e2f3630f4fa257acf802e99e527e7"
+      "sha256": "8f0a73dbe609214131618bf16e90d1c9117ea80053a550f433ad3ccda4b2ed12"
     },
     {
       "path": "src/lib/product-production/capabilities.ts",
@@ -183,7 +183,7 @@
     },
     {
       "path": "src/lib/character-interaction/harness.ts",
-      "sha256": "7b5c22608373241ee4fc8468c0015293910fd396ad443d0fafd7d8554c65217a"
+      "sha256": "71714ab04e53af3aaff3cae2eb98d49f01a47c7b22aab1932207b873a3f25e03"
     },
     {
       "path": "src/lib/character-interaction/runtime-commands.ts",
@@ -340,6 +340,114 @@
     {
       "path": "src/lib/product/runtime-media-library.ts",
       "sha256": "6acb038018523700304cdc98da76bb7c4d5f565cdf0725bd7d5ed42195131d6c"
+    },
+    {
+      "path": "src/lib/agent/candidate-version-history.ts",
+      "sha256": "d9d29823068754ad1d2408034f47ffa387b5f79944afcaeafa469331c794fe03"
+    },
+    {
+      "path": "src/lib/agent/orchestrator.ts",
+      "sha256": "389b9dbc57d8574f195f47658eb6aa6c11891db524e4bb4916ca90e58cf0df05"
+    },
+    {
+      "path": "src/lib/agent/run/harness-failure.ts",
+      "sha256": "74b1e417eebc3d2935a7e4eedcf9fd17ca061fc2d082668cd309055fd5e6ad5c"
+    },
+    {
+      "path": "src/lib/agent/run/longform-book-runner.ts",
+      "sha256": "a3cde8efb52342bf7559c3818415147c514cbbcd307cd419c61831b5eccd0b41"
+    },
+    {
+      "path": "src/lib/agent/structured-output-pipeline.ts",
+      "sha256": "0e16a928e3ba6ec5351c398c85e66d8645a9bd04def7427962e9311bc9d12ad3"
+    },
+    {
+      "path": "src/lib/ai/parse-outline-output.ts",
+      "sha256": "6e5db3b2ff5267d6d0e69cc66d9e0fed2fa325169bdded0fbab083be9248daad"
+    },
+    {
+      "path": "src/lib/avg/module-capabilities.ts",
+      "sha256": "d1b021af030ce38177eb8fca9071b9d71f5070381b38e0a9ca97a8cd3b2d03ca"
+    },
+    {
+      "path": "src/lib/avg/visual-planning-form.ts",
+      "sha256": "ede93e09e87c45005712abc0b4dc6fe660b6c9be76bb0a36af0c665d05f971c3"
+    },
+    {
+      "path": "src/lib/character-interaction/consultation-candidate.ts",
+      "sha256": "7f6f90ca967101f2f9ef16d8f33e468310c26d14b643e14169e25b2171a9c5b4"
+    },
+    {
+      "path": "src/lib/character-interaction/role-profile-candidate.ts",
+      "sha256": "c8624f28b3ed448a6e318d0fe397e71db3ffc5cde9419b781ea7c5b6b17b83d6"
+    },
+    {
+      "path": "src/lib/character-interaction/source-review-suggestions.ts",
+      "sha256": "fab76fa02e21cbdda0787086bc635406871194182a707049b1ab2d90b6d2b9cb"
+    },
+    {
+      "path": "src/lib/character-interaction/source-unit-confirmation-candidate.ts",
+      "sha256": "a2b8be7abdd3d68f4ff05adffcaad5e17a182fc9012c4d52e60dfa1536f4825b"
+    },
+    {
+      "path": "src/lib/character-interaction/source-units-candidate.ts",
+      "sha256": "2ec8d466252d06a25d3b1ce3565e9576ea139ee20b30710bc44f803ba64240f3"
+    },
+    {
+      "path": "src/lib/doc-parser.ts",
+      "sha256": "3b0e9a68cf4e1ae40e413b335b45548fb61f59b91ce8a39e69e3b0d0d2a3b64a"
+    },
+    {
+      "path": "src/lib/editor/entity-rename.ts",
+      "sha256": "dd5d61755adfef80027d006a6730aac555240a046d64d70eac3b2f0cf7567d65"
+    },
+    {
+      "path": "src/lib/editor/find-replace-operation.ts",
+      "sha256": "338e2954ba5f771b3fd8d1be6607ed8df365fcd49b365cf40407d9490601e470"
+    },
+    {
+      "path": "src/lib/home/catalog.ts",
+      "sha256": "3f9400b04590050198c0b03f40e5a0db0b09b81a4854bef084348187b409a1c2"
+    },
+    {
+      "path": "src/lib/import/dedup.ts",
+      "sha256": "cba875dd0b1e90182181bad59f44e43ecea8b159f97d467d7b3ef9b9b6c1e235"
+    },
+    {
+      "path": "src/lib/open-world/production-contract.ts",
+      "sha256": "05e3eb49500416605418d1f04aff631b1fe1587fcade6162d06192a1f121ba4c"
+    },
+    {
+      "path": "src/lib/open-world/responsibility-contract.ts",
+      "sha256": "c7da5b61f561bfece226d26652b73309f3ac60535658f33f869d47c86fe2ac9c"
+    },
+    {
+      "path": "src/lib/open-world/responsibility-progress.ts",
+      "sha256": "8d7a6f3f44faab701598d3f86f2f80e83a156698fdcb46aed410192999eacf3e"
+    },
+    {
+      "path": "src/lib/product/world-requirement-adapters.ts",
+      "sha256": "d06905c1a6a06cc16f16a19d7142d1909de5c829fc3099333090e56f9c0a71ff"
+    },
+    {
+      "path": "src/lib/relations/relationship-graph.ts",
+      "sha256": "7b84820d47a7e53b78d275bab1d50d6cb2e3e5de8d3688f3d899d7ffe9ab7922"
+    },
+    {
+      "path": "src/lib/ttrpg/open-coordination.ts",
+      "sha256": "c85c3709406bde66341fb204d002bd97e5ab606ae288bb766054ae64cc8b4e37"
+    },
+    {
+      "path": "src/lib/world-engine/releases.ts",
+      "sha256": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498"
+    },
+    {
+      "path": "src/lib/world-map/engine/climate.ts",
+      "sha256": "b0800d233d8daacb56fa3840e9bfa1da33501468fae3ec58cdb9a8e0bd6f4038"
+    },
+    {
+      "path": "src/stores/backup.ts",
+      "sha256": "058518a15a8bea8deee8d9bce6688863b1de30d19b64eb38ede28c2455a6bd80"
     }
   ],
   "consumers": [
@@ -469,7 +577,7 @@
     },
     {
       "path": "src/lib/character-interaction/harness.ts",
-      "sha256": "7b5c22608373241ee4fc8468c0015293910fd396ad443d0fafd7d8554c65217a"
+      "sha256": "71714ab04e53af3aaff3cae2eb98d49f01a47c7b22aab1932207b873a3f25e03"
     },
     {
       "path": "src/lib/ttrpg/open-context-caption.ts",
@@ -518,6 +626,90 @@
     {
       "path": "tests/regression/R-I18N-open-world-admission.test.ts",
       "sha256": "78bb25b1c5276635aa364dd07593af48870f2ddad4397a1d75312a781571ea3f"
+    },
+    {
+      "path": "src/i18n/master-message-presentation.ts",
+      "sha256": "ed5194be542815dd813dc12207fde151a99540aea42ac8460fbb723dc5c8617c"
+    },
+    {
+      "path": "src/components/agent/useMasterCopilot.ts",
+      "sha256": "17cdfd3850e9780258c9b505d841de9ad5aaef42cefc23e8a30ab3926a02689f"
+    },
+    {
+      "path": "src/components/agent/LongformDraftPanel.tsx",
+      "sha256": "ccfbacadf1b23a263fdb821365e6522a0ce10fcd73291967e39f83c56187e717"
+    },
+    {
+      "path": "src/lib/agent/structured-output-pipeline.ts",
+      "sha256": "0e16a928e3ba6ec5351c398c85e66d8645a9bd04def7427962e9311bc9d12ad3"
+    },
+    {
+      "path": "src/i18n/outline-output-parser.ts",
+      "sha256": "c47351e8c5ce18843993a52fedd241e958de90885d7776b161a7f33f7648af5a"
+    },
+    {
+      "path": "src/components/avg/AssemblyWorkbench.tsx",
+      "sha256": "2d9b1f55f7502132748db2700a298266e93ff61b31b0f43cd5e4904c92307ce8"
+    },
+    {
+      "path": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "sha256": "20b41788bec79f197b1b2638f2cedcb18e61aa8990843b287b3efd5874e1dde9"
+    },
+    {
+      "path": "src/components/system/import/ImportDocOverview.tsx",
+      "sha256": "cc9104dea543c7bafe24e64a5dee50a42a5c7b0e0ed793a06cb1e15db7946bc6"
+    },
+    {
+      "path": "src/components/editor/FindReplacePanel.tsx",
+      "sha256": "f9302213b87922ece009d45adfaf384b3786adb8f13bb25f37babf056866a574"
+    },
+    {
+      "path": "src/components/home/home-labels.ts",
+      "sha256": "fb2ecf7fb42e8c52f36911314c0e8ac55232fecf28cbc2dbd549bbb07af517d7"
+    },
+    {
+      "path": "src/components/system/import/ImportReportModal.tsx",
+      "sha256": "5d74daf1c8229d453b23f5adfffe3ab35d807aaea53a09480cb38375808f3b5e"
+    },
+    {
+      "path": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "sha256": "fe0c7cccac45761678ea0bc57ae17424e9244d446c5a5df867f3297b5fc1fcaa"
+    },
+    {
+      "path": "src/lib/open-world/responsibility-progress.ts",
+      "sha256": "8d7a6f3f44faab701598d3f86f2f80e83a156698fdcb46aed410192999eacf3e"
+    },
+    {
+      "path": "src/lib/open-world/creator-source.ts",
+      "sha256": "f400e3338efa994d751583c9dc59829b7e4772e0ba76ffe15b1915f345b7cff0"
+    },
+    {
+      "path": "src/components/relations/RelationGraph.tsx",
+      "sha256": "892edffda9cdc0f8746bb0d37dd56accfb24e901926bb9e8559f587a62e85bde"
+    },
+    {
+      "path": "src/lib/ttrpg/open-runtime-messages.ts",
+      "sha256": "bce7fc32209a6319b407e7d1b6d0cc0a574d7f1624fb719b9a63d53ce3775c17"
+    },
+    {
+      "path": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "sha256": "8fff38ead705389446c43ffddc5119814c0ba621ea136840dbde92da4d8344c4"
+    },
+    {
+      "path": "src/components/geography/WorldMapVoronoi.tsx",
+      "sha256": "663ed30d2dbadf3fadad89967c2775cd7f942962ac1f49d8d8d45102ab820be3"
+    },
+    {
+      "path": "src/components/system/AutoBackupStatusNotice.tsx",
+      "sha256": "805e3ca275f3265c8c5614157c2924dd0432833d7ac9bfcb70b9c663343061b3"
+    },
+    {
+      "path": "tests/regression/R-OPEN-WORLD8-responsibility-ui.test.tsx",
+      "sha256": "9b917bb325e82a24fb8366878a17cadbdaeae0d8a953299b491a23b1d09a800b"
+    },
+    {
+      "path": "tests/regression/R-I18N-map-paint-copy.test.ts",
+      "sha256": "352f418f55cc6c00454daa9fb36640d95d49d6fa74579834f6d0f58be40e0135"
     }
   ],
   "origins": [
@@ -1197,15 +1389,15 @@
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_9a72ab45b14fd650e3316d35",
-      "start": 21283,
-      "end": 21339
+      "start": 21348,
+      "end": 21404
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_63c12d29b8a3ca361019828e",
-      "start": 21374,
-      "end": 21421
+      "start": 21439,
+      "end": 21486
     },
     {
       "file": "src/lib/product-production/capabilities.ts",
@@ -3533,15 +3725,15 @@
       "file": "src/lib/character-interaction/harness.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_7e6c846308607b1770d9d060",
-      "start": 32317,
-      "end": 32328
+      "start": 32382,
+      "end": 32393
     },
     {
       "file": "src/lib/character-interaction/harness.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_4133453a9467ab8e409564ef",
-      "start": 87141,
-      "end": 87153
+      "start": 87206,
+      "end": 87218
     },
     {
       "file": "src/lib/character-interaction/runtime-commands.ts",
@@ -3666,57 +3858,57 @@
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 107149,
-      "end": 107159
+      "start": 107688,
+      "end": 107698
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 108811,
-      "end": 108821
+      "start": 109350,
+      "end": 109360
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 119192,
-      "end": 119202
+      "start": 119731,
+      "end": 119741
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 124591,
-      "end": 124601
+      "start": 125130,
+      "end": 125140
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 133174,
-      "end": 133184
+      "start": 133713,
+      "end": 133723
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 153701,
-      "end": 153711
+      "start": 154240,
+      "end": 154250
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 157074,
-      "end": 157084
+      "start": 157613,
+      "end": 157623
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 173832,
-      "end": 173842
+      "start": 174371,
+      "end": 174381
     },
     {
       "file": "src/lib/open-world/creator-release.ts",
@@ -4130,6 +4322,923 @@
       "key": "/source_04c7031e08a0ce7bf53d8c1e",
       "start": 22003,
       "end": 22011
+    },
+    {
+      "file": "src/lib/agent/candidate-version-history.ts",
+      "reader": "src/i18n/master-message-presentation.ts",
+      "key": "/source_c8c4087858ebf2124b5deb04",
+      "start": 904,
+      "end": 987
+    },
+    {
+      "file": "src/lib/agent/orchestrator.ts",
+      "reader": "src/i18n/master-message-presentation.ts",
+      "key": "/source_314f3cb1618743f70ee69baf",
+      "start": 161354,
+      "end": 161361
+    },
+    {
+      "file": "src/lib/agent/orchestrator.ts",
+      "reader": "src/i18n/master-message-presentation.ts",
+      "key": "/source_594b66ce55e4c99bba30563b",
+      "start": 161364,
+      "end": 161371
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_e4892fe2cdf12bbf8c624130",
+      "start": 846,
+      "end": 854
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_4be2433f9a485e65de94fbfe",
+      "start": 865,
+      "end": 875
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_6e10d01e699206b505cd2b64",
+      "start": 888,
+      "end": 895
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_61647679a411b048536eb197",
+      "start": 907,
+      "end": 917
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_43de42b3b4b7260e666905ca",
+      "start": 931,
+      "end": 937
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_32c191fccda2b058b1e4440d",
+      "start": 948,
+      "end": 956
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_08fcd9f0316e59b30d4ce198",
+      "start": 987,
+      "end": 994
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_ddc21923aa8f96304fe2c123",
+      "start": 1009,
+      "end": 1019
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_68a320dbbe739cd4d9ccd9db",
+      "start": 1030,
+      "end": 1037
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_ea662601be98ece3e8b2da75",
+      "start": 1051,
+      "end": 1057
+    },
+    {
+      "file": "src/lib/agent/run/harness-failure.ts",
+      "reader": "src/components/agent/useMasterCopilot.ts",
+      "key": "/source_551962c53f26231ed02565b3",
+      "start": 1071,
+      "end": 1077
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_9726b3a973c605065f87210a",
+      "start": 11459,
+      "end": 11467
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_0a8eda918e28357f4d7d5336",
+      "start": 11509,
+      "end": 11515
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_6d8ee7a3d07ef55248505af8",
+      "start": 12022,
+      "end": 12028
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_5bd0b6a0ea25df2bd8764f77",
+      "start": 14974,
+      "end": 14980
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_fd178709e7c93617e089e864",
+      "start": 14983,
+      "end": 14992
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_9726b3a973c605065f87210a",
+      "start": 15389,
+      "end": 15397
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_5bd0b6a0ea25df2bd8764f77",
+      "start": 17898,
+      "end": 17904
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "reader": "src/components/agent/LongformDraftPanel.tsx",
+      "key": "/source_5bd0b6a0ea25df2bd8764f77",
+      "start": 23457,
+      "end": 23463
+    },
+    {
+      "file": "src/lib/agent/structured-output-pipeline.ts",
+      "reader": "src/lib/agent/structured-output-pipeline.ts",
+      "key": "/source_35b2348063a3993ad1fc37d1",
+      "start": 5056,
+      "end": 5089
+    },
+    {
+      "file": "src/lib/agent/structured-output-pipeline.ts",
+      "reader": "src/lib/agent/structured-output-pipeline.ts",
+      "key": "/source_914d54b044b36ee8cfa80a04",
+      "start": 7539,
+      "end": 7549
+    },
+    {
+      "file": "src/lib/ai/parse-outline-output.ts",
+      "reader": "src/i18n/outline-output-parser.ts",
+      "key": "/source_c888653ad7dde9658fee7f99",
+      "start": 8371,
+      "end": 8405
+    },
+    {
+      "file": "src/lib/ai/parse-outline-output.ts",
+      "reader": "src/i18n/outline-output-parser.ts",
+      "key": "/source_51f7e122448968556b5ccaa4",
+      "start": 8416,
+      "end": 8433
+    },
+    {
+      "file": "src/lib/ai/parse-outline-output.ts",
+      "reader": "src/i18n/outline-output-parser.ts",
+      "key": "/source_89711e9961e8bdf4ecf48134",
+      "start": 11396,
+      "end": 11422
+    },
+    {
+      "file": "src/lib/ai/parse-outline-output.ts",
+      "reader": "src/i18n/outline-output-parser.ts",
+      "key": "/source_89711e9961e8bdf4ecf48134",
+      "start": 11899,
+      "end": 11930
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_a578dbe5e67fdc9587931112",
+      "start": 1793,
+      "end": 1800
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_6cd0d4f37f7efbdf1ee24781",
+      "start": 2181,
+      "end": 2188
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_284357d98ed34e87bd1f1561",
+      "start": 2370,
+      "end": 2377
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_33ee4fbd0bbed8446e7e251e",
+      "start": 2538,
+      "end": 2546
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_5bf9dda3c5a8528d13316420",
+      "start": 2711,
+      "end": 2718
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_b03d2fbde90316fb6a6a2c18",
+      "start": 2882,
+      "end": 2886
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_aa8a1598e9705a874c98ca80",
+      "start": 3050,
+      "end": 3054
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_f6be7ccde2eb55da7e5f1ae7",
+      "start": 3231,
+      "end": 3238
+    },
+    {
+      "file": "src/lib/avg/module-capabilities.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_1e3c19b8f3026bc6e40f288d",
+      "start": 3391,
+      "end": 3398
+    },
+    {
+      "file": "src/lib/avg/visual-planning-form.ts",
+      "reader": "src/components/avg/AssemblyWorkbench.tsx",
+      "key": "/source_5c967e6033ff72b8d1994cc3",
+      "start": 2009,
+      "end": 2014
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-candidate.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_8e0f12e211fc7644a5cf43d8",
+      "start": 5107,
+      "end": 5151
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile-candidate.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_78beac5769f087849db23afd",
+      "start": 2153,
+      "end": 2190
+    },
+    {
+      "file": "src/lib/character-interaction/source-review-suggestions.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_92838f42209ffb8ad2dfbc87",
+      "start": 6348,
+      "end": 6396
+    },
+    {
+      "file": "src/lib/character-interaction/source-unit-confirmation-candidate.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_9e37fc1c904de6093cceb2da",
+      "start": 2232,
+      "end": 2267
+    },
+    {
+      "file": "src/lib/character-interaction/source-unit-confirmation-candidate.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_eac64d65c7e0e7f2d950992b",
+      "start": 2270,
+      "end": 2295
+    },
+    {
+      "file": "src/lib/character-interaction/source-units-candidate.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_ea961f04555e97b8743e37c7",
+      "start": 3416,
+      "end": 3450
+    },
+    {
+      "file": "src/lib/character-interaction/source-units-candidate.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_253e34e8c8b2b1d6cc07b69c",
+      "start": 4044,
+      "end": 4081
+    },
+    {
+      "file": "src/lib/character-interaction/source-units-candidate.ts",
+      "reader": "src/components/character-interaction/ChatReviewIssue.tsx",
+      "key": "/source_d74ecdf8d882bdaa3ee42462",
+      "start": 4093,
+      "end": 4130
+    },
+    {
+      "file": "src/lib/doc-parser.ts",
+      "reader": "src/components/system/import/ImportDocOverview.tsx",
+      "key": "/source_f9124b40e8ccbeabb73c3cfb",
+      "start": 1496,
+      "end": 1501
+    },
+    {
+      "file": "src/lib/doc-parser.ts",
+      "reader": "src/components/system/import/ImportDocOverview.tsx",
+      "key": "/source_4cfd2a71932c922d7246fe07",
+      "start": 1826,
+      "end": 1842
+    },
+    {
+      "file": "src/lib/editor/entity-rename.ts",
+      "reader": "src/components/editor/FindReplacePanel.tsx",
+      "key": "/source_f5f5223f1623e0a2e07d7d0d",
+      "start": 28437,
+      "end": 28472
+    },
+    {
+      "file": "src/lib/editor/find-replace-operation.ts",
+      "reader": "src/components/editor/FindReplacePanel.tsx",
+      "key": "/source_f5f5223f1623e0a2e07d7d0d",
+      "start": 3855,
+      "end": 3898
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "reader": "src/components/home/home-labels.ts",
+      "key": "/source_5b715411b1f997429e8a1302",
+      "start": 4030,
+      "end": 4035
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "reader": "src/components/home/home-labels.ts",
+      "key": "/source_dc9591e56d502b436c29bdd2",
+      "start": 4044,
+      "end": 4049
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "reader": "src/components/home/home-labels.ts",
+      "key": "/source_784f9b54ae2ba27b3adbae15",
+      "start": 4088,
+      "end": 4093
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "reader": "src/components/home/home-labels.ts",
+      "key": "/source_c6c39053f9d26836fb049f2e",
+      "start": 4186,
+      "end": 4192
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "reader": "src/components/home/home-labels.ts",
+      "key": "/source_0aa9fe578e13e6469d13e725",
+      "start": 4670,
+      "end": 4676
+    },
+    {
+      "file": "src/lib/home/catalog.ts",
+      "reader": "src/components/home/home-labels.ts",
+      "key": "/source_d269670d10e1900c72c03462",
+      "start": 4691,
+      "end": 4699
+    },
+    {
+      "file": "src/lib/import/dedup.ts",
+      "reader": "src/components/system/import/ImportReportModal.tsx",
+      "key": "/source_f2c05b386b39c8819527cd06",
+      "start": 5291,
+      "end": 5330
+    },
+    {
+      "file": "src/lib/import/dedup.ts",
+      "reader": "src/components/system/import/ImportReportModal.tsx",
+      "key": "/source_22ea92b5b7c421ab2fd9fe23",
+      "start": 5348,
+      "end": 5386
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_202e9ac6131adc6638c521bd",
+      "start": 6271,
+      "end": 6303
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_b6e1096fad181b0fdd6642e2",
+      "start": 6718,
+      "end": 6742
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_8cdc11d8689a1334b426976f",
+      "start": 7408,
+      "end": 7437
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_803489f8024478539651613a",
+      "start": 8211,
+      "end": 8245
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_14df5a5ad4bc92d2e8e1430b",
+      "start": 8965,
+      "end": 8992
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_b95e68d06e79026b26a74e3b",
+      "start": 9588,
+      "end": 9615
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_9c74ccc0a2abb3e12540edba",
+      "start": 10413,
+      "end": 10442
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_0a30f326fc86f08aee3a9d66",
+      "start": 11205,
+      "end": 11231
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_2b7f54893405aaf38e97613f",
+      "start": 11916,
+      "end": 11946
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_2011410ef3568813e3f2fd2e",
+      "start": 12810,
+      "end": 12837
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_d339a4cbd5f641f830ddea42",
+      "start": 13730,
+      "end": 13760
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_b341753c977032032f4ecd72",
+      "start": 14626,
+      "end": 14656
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_b1280f2b3be3105ac3b09d01",
+      "start": 15624,
+      "end": 15651
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_fb52121109d5e3cc7b252f60",
+      "start": 16418,
+      "end": 16447
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_9942f34799df9abbf1a3efd8",
+      "start": 17589,
+      "end": 17617
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_06220d1e2ae4b9929b1162ff",
+      "start": 18776,
+      "end": 18805
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_284e0982343ad2cbb327f0cb",
+      "start": 19670,
+      "end": 19697
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_e6e7983951be625c7c4d6637",
+      "start": 20565,
+      "end": 20594
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_178bd81b4f58bf6f45a0bc5e",
+      "start": 21669,
+      "end": 21702
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_c7bb2c47b6e461b8ec0dccc2",
+      "start": 23237,
+      "end": 23272
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_6fdb167ed442fb4abc8e28cd",
+      "start": 24402,
+      "end": 24430
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_0323231f2257d99fef3609f5",
+      "start": 26323,
+      "end": 26353
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_ebb8311c295ee09e36ecea8f",
+      "start": 27092,
+      "end": 27119
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_15b2ba82a0a091bb789d8cf0",
+      "start": 28129,
+      "end": 28156
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_fff5a1fc88682ffda069d745",
+      "start": 29341,
+      "end": 29371
+    },
+    {
+      "file": "src/lib/open-world/production-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_65e6e95df03cd731e21135ab",
+      "start": 31084,
+      "end": 31106
+    },
+    {
+      "file": "src/lib/open-world/responsibility-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_e8650f3431047c129d6a6507",
+      "start": 1063,
+      "end": 1071
+    },
+    {
+      "file": "src/lib/open-world/responsibility-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_27f4b09d7881c75d3eee5a2d",
+      "start": 1108,
+      "end": 1114
+    },
+    {
+      "file": "src/lib/open-world/responsibility-contract.ts",
+      "reader": "src/components/text-game/TextOpenWorldResponsibilityOverview.tsx",
+      "key": "/source_a2c0fb67c15ef7f6d269b6ec",
+      "start": 6962,
+      "end": 6984
+    },
+    {
+      "file": "src/lib/open-world/responsibility-progress.ts",
+      "reader": "src/lib/open-world/responsibility-progress.ts",
+      "key": "/source_ae4b4b358c624f1f05e47db8",
+      "start": 5808,
+      "end": 5816
+    },
+    {
+      "file": "src/lib/open-world/responsibility-progress.ts",
+      "reader": "src/lib/open-world/responsibility-progress.ts",
+      "key": "/source_a709e7f94874ed16c029e67d",
+      "start": 6165,
+      "end": 6218
+    },
+    {
+      "file": "src/lib/open-world/responsibility-progress.ts",
+      "reader": "src/lib/open-world/responsibility-progress.ts",
+      "key": "/source_1413dc8ef5acc3b132dddf96",
+      "start": 6208,
+      "end": 6216
+    },
+    {
+      "file": "src/lib/open-world/responsibility-progress.ts",
+      "reader": "src/lib/open-world/responsibility-progress.ts",
+      "key": "/source_3f819b3938c22eb87514fe45",
+      "start": 6952,
+      "end": 6966
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_934488bffe69301add9fe7f2",
+      "start": 4364,
+      "end": 4377
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_762d105c2fdd5ea5f28d4ae8",
+      "start": 4823,
+      "end": 4834
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_fce413bacec5692569c8775f",
+      "start": 5278,
+      "end": 5286
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_79ec102035d6f37bbac8f912",
+      "start": 5911,
+      "end": 5923
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_7856b45b877247d8e7983531",
+      "start": 6207,
+      "end": 6216
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_0d9f32da3b2558d21683d9a3",
+      "start": 6932,
+      "end": 6939
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_007eebfb59197609b0649486",
+      "start": 9152,
+      "end": 9166
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_63d6b2bbf7dc89e1e07ba0bd",
+      "start": 10042,
+      "end": 10058
+    },
+    {
+      "file": "src/lib/product/world-requirement-adapters.ts",
+      "reader": "src/lib/open-world/creator-source.ts",
+      "key": "/source_d6981c3c247bdd5933b2b595",
+      "start": 10633,
+      "end": 10649
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_23546077a2aadda0ac53bafe",
+      "start": 412,
+      "end": 416
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_cfefb9391ec43e0c203cbeec",
+      "start": 425,
+      "end": 429
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_677aad1a0ee44cd64f798872",
+      "start": 439,
+      "end": 443
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_4ea064c4d27d36518a1b211e",
+      "start": 452,
+      "end": 456
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_40a2cbbccefbaab34741d4d2",
+      "start": 465,
+      "end": 469
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_bce5ddf9e29357a025d3d816",
+      "start": 481,
+      "end": 485
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_f19de766368fa9dcc205d64c",
+      "start": 496,
+      "end": 500
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_97d1c3a3f41beff5946c6b42",
+      "start": 508,
+      "end": 512
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "reader": "src/components/relations/RelationGraph.tsx",
+      "key": "/source_d9be61cbb5ba60c9b91f0853",
+      "start": 527,
+      "end": 532
+    },
+    {
+      "file": "src/lib/ttrpg/open-coordination.ts",
+      "reader": "src/lib/ttrpg/open-runtime-messages.ts",
+      "key": "/source_68b54c43780a4ec08bec5308",
+      "start": 2936,
+      "end": 2977
+    },
+    {
+      "file": "src/lib/ttrpg/open-coordination.ts",
+      "reader": "src/lib/ttrpg/open-runtime-messages.ts",
+      "key": "/source_27d783f07180b0b2a910268a",
+      "start": 3036,
+      "end": 3075
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "key": "/source_52825542459eee3124fa62f9",
+      "start": 2420,
+      "end": 2445
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "key": "/source_6422e52b9184da0cb30593bb",
+      "start": 2479,
+      "end": 2486
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "key": "/source_ecc500d19db97bd3bc52c73e",
+      "start": 2501,
+      "end": 2516
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "key": "/source_d8f7e463ae20a14e663181fb",
+      "start": 2570,
+      "end": 2590
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "key": "/source_11dee9ce035acb8ddbefe698",
+      "start": 2621,
+      "end": 2631
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "key": "/source_5615c30503588248b8db0fda",
+      "start": 2646,
+      "end": 2665
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
+      "key": "/source_cb1df5ec02386e947e8575bb",
+      "start": 23086,
+      "end": 23114
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_f8d32dd401bb36d7e0955e79",
+      "start": 243,
+      "end": 249
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_d7c74071270dc976bb9c3746",
+      "start": 324,
+      "end": 330
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_c8564a1d9acfeab61f1f5088",
+      "start": 405,
+      "end": 411
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_0c615fb7ad774b63419e2d02",
+      "start": 485,
+      "end": 491
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_3af56fb6b13e5616a1471152",
+      "start": 565,
+      "end": 572
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_985ab5d0d596150c2c180233",
+      "start": 644,
+      "end": 651
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_79f0fc54df13d8b4922c3eca",
+      "start": 723,
+      "end": 729
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_67ba51f47e1e4f1f205fe755",
+      "start": 803,
+      "end": 809
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_b1a9b33767008cdec70526ae",
+      "start": 883,
+      "end": 888
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_f45256ebe32487f5f97f7653",
+      "start": 966,
+      "end": 970
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_b7c9a4940d9bfa8c20c6400f",
+      "start": 1050,
+      "end": 1054
+    },
+    {
+      "file": "src/lib/world-map/engine/climate.ts",
+      "reader": "src/components/geography/WorldMapVoronoi.tsx",
+      "key": "/source_c06063869722a3de0bd3f5f5",
+      "start": 1134,
+      "end": 1138
+    },
+    {
+      "file": "src/stores/backup.ts",
+      "reader": "src/components/system/AutoBackupStatusNotice.tsx",
+      "key": "/source_faa71814486db0a0d9a62658",
+      "start": 1998,
+      "end": 2008
     }
   ]
 }

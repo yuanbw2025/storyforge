@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { getLang, type LangCode } from '../../i18n'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -1735,24 +1736,24 @@ async function readQualityWorkspaceWithAuthority(authority: BuildAuthorityV1): P
   })
   const modelFindings = authority.reviews.flatMap(review => review.findings)
   const blockers: string[] = []
-  if (visual.required && visual.receipt?.status !== 'passed') blockers.push('当前 Build 的逐图人工确认尚未通过，请在媒资审查中处理')
-  if (authority.hardChecks.some(check => !check.passed)) blockers.push('存在未通过且不可豁免的代码硬门')
-  if (authority.reviews.some(review => review.verdict !== 'pass')) blockers.push('平衡或叙事模型评审仍要求新Build修复')
+  if (visual.required && visual.receipt?.status !== 'passed') blockers.push(getProjectCopy().text('/source_bafcc74e8b1e225a9fe27f39'))
+  if (authority.hardChecks.some(check => !check.passed)) blockers.push(getProjectCopy().text('/source_f34d497d1a1fdaf0607f5627'))
+  if (authority.reviews.some(review => review.verdict !== 'pass')) blockers.push(getProjectCopy().text('/source_2b8e7ad613d712313d004126'))
   if (!calibrationReceipt) blockers.push(calibrationState.readiness.ready
-    ? '尚未运行当前Build的独立叙事、重复度、时长与成本校准'
-    : `独立校准尚未就绪：${calibrationState.readiness.issue}`)
+    ? getProjectCopy().text('/source_5ebbe47f76d73f455578ca0b')
+    : getProjectCopy().text('/source_9c7116ae84962383ccfaa843', { p0: `${(calibrationState.readiness.issue)}` }))
   else if (calibrationReceipt.status !== 'passed') blockers.push(
-    `独立校准未通过：${calibrationReceipt.evidence.checks.filter(check => !check.passed).map(check => check.summary).join('；')}`,
+    getProjectCopy().text('/source_9cfbea04dc940dabce950c5c', { p0: `${(calibrationReceipt.evidence.checks.filter(check => !check.passed).map(check => check.summary).join('；'))}` }),
   )
-  if (!grayboxReceipt) blockers.push('尚无当前Build的完整隔离灰盒试玩回执')
+  if (!grayboxReceipt) blockers.push(getProjectCopy().text('/source_1a0d4e477b987bf9b1e3978c'))
   if (!semanticReceipt) blockers.push(modelFindings.length
-    ? '模型建议项尚未逐项说明软豁免并完成作者质量复核'
-    : '尚未完成作者叙事、玩法、媒资和可访问性复核')
+    ? getProjectCopy().text('/source_8eae0996b0bf63961e539714')
+    : getProjectCopy().text('/source_48cf74448d2e37bf22cb5543'))
   const blockingIssues = issues.filter(row => row.issue.evidence.severity === 'blocking')
   const unwaivedAdvisories = issues.filter(row => row.issue.evidence.severity === 'advisory' && !row.waiver)
-  if (blockingIssues.length) blockers.push(`${blockingIssues.length}个阻断问题只能通过新Build修复`)
-  if (unwaivedAdvisories.length) blockers.push(`${unwaivedAdvisories.length}个非阻断问题尚未说明软豁免`)
-  if (!releaseReceipt && blockers.length === 0) blockers.push('所有证据已齐，请冻结当前Build的发布质量结论')
+  if (blockingIssues.length) blockers.push(getProjectCopy().text('/source_b602f142532e684e4cb54509', { p0: blockingIssues.length }))
+  if (unwaivedAdvisories.length) blockers.push(getProjectCopy().text('/source_7b48da65a572ba72e2830ec5', { p0: unwaivedAdvisories.length }))
+  if (!releaseReceipt && blockers.length === 0) blockers.push(getProjectCopy().text('/source_21c0e4cc5039327ba78e8a81'))
   return {
     workspace: {
       schema: 'storyforge.text-open-world-creator-quality-workspace', version: 1,

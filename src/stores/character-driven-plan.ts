@@ -191,7 +191,7 @@ export const useCharacterDrivenPlanStore = create<CharacterDrivenPlanStore>((set
       const source = await requireNativePlan(scope, table, id)
       const timestamp = now(), version = Math.max(1, source.version) + 1
       const newId = await table.add(stampNewRecord(scope, 'characterDrivenPlans', {
-        ...source, id: undefined, ragDocumentId: undefined, name: `${source.name} v${version}`,
+        ...source, id: undefined, ragDocumentId: undefined, name: getProjectCopy().text('/source_62b47175d8212b5768089549', { p0: `${(source.name)}`, p1: `${(version)}` }),
         arcs: stringifyCharacterDrivenPlanArcs(parseCharacterDrivenPlanArcs(source.arcs)),
         generatedVolumes: stringifyCharacterDrivenPlotVolumes(parseCharacterDrivenPlotVolumes(source.generatedVolumes)),
         status: source.status === 'adopted' ? 'generated' : source.status,

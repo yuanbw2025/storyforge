@@ -351,7 +351,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       if (!scope || !item?.manifest || item.error) throw new SfProjectCopyError("/source_7c044337dfb17dc20263fcba", '请选择可用的文字冒险发布。')
       const session = await createTextAdventureInstance({
         scope, productReleaseId, worldGroupId: get().worldGroupId,
-        title: title?.trim() || `${item.manifest.definition.title} · 新冒险`,
+        title: title?.trim() || getProjectCopy().text('/source_c6d81e9d5439e77e3827d3a6', { p0: `${(item.manifest.definition.title)}` }),
       })
       if (revision === readRevision) await reload(session.id!)
       return session.id!
@@ -534,7 +534,7 @@ export const useAdventureGamePlayerStore = create<AdventurePlayerState>((set, ge
       if (!parent) throw new SfProjectCopyError("/source_fb656913ef21b3137e6c5672", '当前文字冒险存档不存在。')
       const child = await branchProductRuntimeSession({
         parentSessionId: parent.id!, throughSequence: get().runtimeState.lastSequence,
-        title: title?.trim() || `${parent.title} · 新时间线`,
+        title: title?.trim() || getProjectCopy().text('/source_4350e89afc69c85b73cdf2f5', { p0: `${(parent.title)}` }),
       })
       await reload(child.id!); return child.id!
     }),

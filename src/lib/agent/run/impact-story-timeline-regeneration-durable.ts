@@ -925,7 +925,7 @@ async function writeFormalAtomic(
       }, authority ? { transaction, bindImpactTimelineTransaction: true } : undefined)
       if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
         || result.fkErrors.length || result.skipped.length) {
-        throw ((sfErrorP0) => new SfProjectCopyError("/source_29931db3c45b967c1f5fc6d8", `年表重建未完整通过注册表：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? '字段校验失败')}`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_29931db3c45b967c1f5fc6d8", `年表重建未完整通过注册表：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? getProjectCopy().text('/source_c828a5b6e19d78017fb94724'))}`)
       }
       if (authority) await authority.assertCommitAuthority(transaction)
     }

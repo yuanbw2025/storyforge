@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureProseInstructionLanguageV1, assertCurrentProseInstructionLanguageV1 } from '../../i18n/prose-authoring'
 import { parseProseInstructionLanguageV1, ProseInstructionErrorV1, type ProseInstructionLanguageV1 } from '../../i18n/prose-authoring-source'
@@ -845,13 +846,13 @@ export async function readAuthoringFieldAdoptionViewsV1(input: {
       }
       result[node.id] = { locked: true, completed, canContinue: true,
         presentation: completed ? 'adoptionCompleted' : proof.state === 'committed' ? 'adoptionRecorded' : 'adoptionConfirmed',
-        message: completed ? '正式采纳已完成；原版本和原稿已固定。'
-          : proof.state === 'committed' ? '正式写入凭据已保存；原版本和原稿已固定，仍需继续完成原终验。'
-          : '作者首次确认已保存；原版本和原稿已固定，可继续完成这一次采纳。' }
+        message: completed ? getProjectCopy().text('/source_f92d7f04032991988d609b1c')
+          : proof.state === 'committed' ? getProjectCopy().text('/source_59e1086a1d646044718935e6')
+          : getProjectCopy().text('/source_6da4e72d7375e65754b365ff') }
     } catch (cause) {
       result[node.id] = { locked: true, completed: false, canContinue: false,
         presentation: 'adoptionUnverified', diagnostic: cause,
-        message: `原采纳证据待核验：${cause instanceof Error ? cause.message : String(cause)}` }
+        message: getProjectCopy().text('/source_e7bdfc54e3be3f07d04940dc', { p0: `${(cause instanceof Error ? cause.message : String(cause))}` }) }
     }
   }
   return result
@@ -1032,7 +1033,7 @@ function retainFieldPrefixV1(input: {
   }
   const errors = [...(previous?.errors ?? [])]
   if (input.error != null) errors.push(input.error instanceof Error ? input.error.message : String(input.error))
-  errors.push('已保留封存的候选；本轮仍有未完成或待核验部分。当前仅供核对，不会自动重新生成。')
+  errors.push(getProjectCopy().text('/source_2e2207ddab1c402a1712a457'))
   return {
     ...previous,
     nodeId: input.node.id,
@@ -1906,7 +1907,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     const inputs = incomingFor(graph, node, candidates)
     if (inputs.some(item => candidates[item.sourceNodeId]?.status === 'rejected' || candidateNeedsAuthorRepair(candidates[item.sourceNodeId]))) {
       const completedAt = Date.now()
-      candidates[node.id] = { nodeId: node.id, status: 'blocked', output: '', semantic: 'any', errors: ['上游候选已拒绝或仍需校验采纳，请重新运行上游或完成本地修复后再继续。'], createdAt: completedAt }
+      candidates[node.id] = { nodeId: node.id, status: 'blocked', output: '', semantic: 'any', errors: [getProjectCopy().text('/source_fc5249753559d4fd4275db5a')], createdAt: completedAt }
       await persistAuthoringRun(runId, 'failed', snapshots, candidates, plan, completedAt)
       const failed = { ...run, status: 'failed' as const, updatedAt: completedAt, completedAt, executionPlanJson: JSON.stringify(plan) }
       emit(failed)

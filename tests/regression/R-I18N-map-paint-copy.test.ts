@@ -24,7 +24,7 @@ it('localizes every map layer, style, biome and canvas scale without changing or
   for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
     await prepareProjectCopyLocale(locale)
     const copy = projectCopyTranslator(locale)
-    const labels = [atlasLayerLabels(locale), mapStyleLabels(copy), mapBiomeLabels(copy)]
+    const labels = [atlasLayerLabels(locale), mapStyleLabels(copy), mapBiomeLabels(locale)]
     if (locale === 'zh-CN') expect(labels).toEqual([ATLAS_LAYER_LABELS, STYLE_PRESET_LABELS,
       Object.fromEntries(BIOMES.map(b => [b.id, b.name]))])
     else expect(JSON.stringify(labels)).not.toMatch(/\p{Script=Han}|\/source_/u)

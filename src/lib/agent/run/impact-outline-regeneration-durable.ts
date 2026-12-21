@@ -888,7 +888,7 @@ async function writeSummaryAtomic(
       }, authority ? { transaction, bindOutlineTransaction: true } : undefined)
       if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
         || result.fkErrors.length || result.skipped.length) {
-        throw ((sfErrorP0) => new SfProjectCopyError("/source_b7d4305761e6335c950c0215", `生成式重建摘要未完整通过注册表：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? '字段校验失败')}`)
+        throw ((sfErrorP0) => new SfProjectCopyError("/source_b7d4305761e6335c950c0215", `生成式重建摘要未完整通过注册表：${sfErrorP0}。`, {p0: sfErrorP0}))(`${(result.skipped[0]?.reason ?? getProjectCopy().text('/source_c828a5b6e19d78017fb94724'))}`)
       }
       if (authority) await authority.assertCommitAuthority(transaction)
     }

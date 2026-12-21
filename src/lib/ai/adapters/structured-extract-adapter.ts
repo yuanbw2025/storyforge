@@ -126,7 +126,7 @@ export function parseCodexEntriesStrictV1(
   allowedFields: readonly string[] | readonly CodexFieldDef[],
   evidencePolicy: { operation: 'extract' | 'enrich'; sourceText: string },
 ): ExtractedCodexEntry[] {
-  const source = wholeJSONContainerTextV1(raw, '词条提取候选')
+  const source = wholeJSONContainerTextV1(raw, getProjectCopy().text('/source_80cc7dcadabba3e7225eaeee'))
   let parsed: unknown
   try {
     parsed = JSON.parse(source)
@@ -164,7 +164,7 @@ export function parseCodexEntriesStrictV1(
       || !Array.isArray(row.evidenceQuotes) || row.evidenceQuotes.length > CODEX_LIMITS.evidenceQuotes
       || row.evidenceQuotes.some(quote => typeof quote !== 'string' || !quote.trim() || quote.trim().length > CODEX_LIMITS.quote)
       || !['verbatim-extraction', 'ai-created-suggestion'].includes(String(row.provenance))
-    ) throw ((sfErrorP032, sfErrorP114) => new SfProjectCopyError("/source_f02a4b6b876e32f85584049e", `词条候选 ${sfErrorP032} 字段类型、长度或范围无效。${sfErrorP114}`, {p0: sfErrorP032, p1: sfErrorP114}))(`${(index + 1)}`, `${(Array.isArray(row.tags) && row.tags.length > CODEX_LIMITS.tags ? `tags 最多 ${CODEX_LIMITS.tags} 项，实际 ${row.tags.length} 项。` : '')}`)
+    ) throw ((sfErrorP032, sfErrorP114) => new SfProjectCopyError("/source_f02a4b6b876e32f85584049e", `词条候选 ${sfErrorP032} 字段类型、长度或范围无效。${sfErrorP114}`, {p0: sfErrorP032, p1: sfErrorP114}))(`${(index + 1)}`, `${(Array.isArray(row.tags) && row.tags.length > CODEX_LIMITS.tags ? getProjectCopy().text('/source_de355f03a5abf0a5230b4fb4', { p0: `${(CODEX_LIMITS.tags)}`, p1: `${(row.tags.length)}` }) : '')}`)
     const normalizedName = row.name.trim().toLocaleLowerCase()
     if (names.has(normalizedName)) throw ((sfErrorP031) => new SfProjectCopyError("/source_9aba97cb7a7a1e6943d077d3", `词条候选 ${sfErrorP031} 名称重复。`, {p0: sfErrorP031}))(`${(index + 1)}`)
     names.add(normalizedName)
@@ -389,7 +389,7 @@ function parseCodexEntriesCoreV2(
   evidencePolicy: { operation: 'extract' | 'enrich'; sourceText: string; supplementTags?: boolean; verifiedProgressNames?: readonly string[] },
   authorDraft: boolean,
 ): ExtractedCodexEntry[] {
-  const source = wholeJSONContainerTextV1(raw, '词条提取候选')
+  const source = wholeJSONContainerTextV1(raw, getProjectCopy().text('/source_80cc7dcadabba3e7225eaeee'))
   let parsed: unknown
   try {
     parsed = JSON.parse(source)

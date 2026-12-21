@@ -41,12 +41,12 @@ it('changes track and task labels in the live overview with one snapshot read', 
       await act(async () => { expect(await changeLanguage(locale)).toBe(true) })
       const copy = getProjectCopy(locale)
       for (const task of tasks) {
-        const title = responsibilityObjective(task, copy)
+        const title = responsibilityObjective(task, locale)
         if (locale === 'zh-CN') expect(title).toBe(task.objective)
         expect(section.textContent).toContain(title)
       }
       for (const taskKey of ['media.audio', 'media.visual']) {
-        expect(responsibilityObjective({ taskKey, objective: '' }, copy)).toBe(copy.text('/source_a2c0fb67c15ef7f6d269b6ec'))
+        expect(responsibilityObjective({ taskKey, objective: '' }, locale)).toBe(copy.text('/source_a2c0fb67c15ef7f6d269b6ec'))
       }
       expect(host.textContent).toContain(copy.text('/source_e8650f3431047c129d6a6507'))
       expect(host.textContent).toContain(copy.text('/source_27f4b09d7881c75d3eee5a2d'))

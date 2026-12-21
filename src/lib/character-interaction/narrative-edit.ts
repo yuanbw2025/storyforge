@@ -64,7 +64,7 @@ export async function forkChatMessageEditV1(input: {scope: WorkspaceScope; plan:
   if (current.baseSequence !== input.plan.baseSequence || current.stateHash !== input.plan.stateHash
     || current.sourceSessionId !== input.plan.sourceSessionId || current.sourceSequence !== input.plan.sourceSequence) throw new SfProjectCopyError("/source_0a46373ed0cad78ada3c2cce", '当前时间线已变化，请重新查看改写影响。')
   return branchProductRuntimeSession({seed: authority?.seed, parentSessionId: current.sourceSessionId, throughSequence: current.sourceSequence - 1,
-    title: input.title?.trim() || (current.mode === 'continue' ? '回复续写分支' : '历史改写分支'), intent: {kind: 'character-chat-message-edit', ...(current.mode ? {mode: current.mode} : {}), sourceMessageId: current.messageId, text: input.text}}, authority?.assertMayCommit)
+    title: input.title?.trim() || (current.mode === 'continue' ? getProjectCopy().text('/source_8450cf8a812ccfbeb49b283c') : getProjectCopy().text('/source_8f784775aa1e5f8a844e29bc')), intent: {kind: 'character-chat-message-edit', ...(current.mode ? {mode: current.mode} : {}), sourceMessageId: current.messageId, text: input.text}}, authority?.assertMayCommit)
 }
 
 /** Every retry is a fresh, explicit edit request. Unfinished/unknown runs must

@@ -1094,9 +1094,9 @@ export async function readScreenplayProfessionalTaskV1(scope: WorkspaceScope, ru
   ))
   let closeBlocker: string | undefined
   if (!['planned', 'running', 'awaiting_confirmation', 'verifying', 'paused'].includes(snapshot.projection.state)) closeBlocker = getProjectCopy().text('/source_8b68648b186febe988374b43')
-  else if (hasAdoptionIntent) closeBlocker = '已确认采纳的任务需要恢复采纳，不能丢弃正式写入证据'
+  else if (hasAdoptionIntent) closeBlocker = getProjectCopy().text('/source_b0a1075f3bb14c2a286e0051')
   else if (snapshot.projection.lastCheckpointHash && !saved) closeBlocker = getProjectCopy().text('/source_92287b1be2a8edfdbbf5561d')
-  else if (inFlight) closeBlocker = '模型请求仍在途，不能提前结束本运行；取消或停止等待不代表供应商已取消，请保留原运行等待结果。'
+  else if (inFlight) closeBlocker = getProjectCopy().text('/source_4917835aa8ce6070bc487299')
   return { snapshot, stage, candidate: saved?.candidate, intent: saved?.intent, hasAdoptionIntent, closeBlocker }
 }
 

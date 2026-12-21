@@ -639,7 +639,7 @@ async function freezeOutlineAdoption(candidate: OutlineGenerationCandidateV1, in
   const operationFingerprint = options?.authority?.operationFingerprint
   const recordConfirmation = () => Dexie.Promise.resolve(appendAgentEvent({
     projectId: candidate.projectId, conversationId: candidate.conversationId, kind: 'confirmation',
-    content: '作者已确认采纳大纲候选。', scope, payload: { version: 1, runId: candidate.runId,
+    content: getProjectCopy().text('/source_36acdc131fb142c230532a73'), scope, payload: { version: 1, runId: candidate.runId,
       candidateEventId: candidate.candidateEventId, decision: 'adopted', ...(operationFingerprint && { operationFingerprint }) },
   }, options?.transaction))
   if (
@@ -659,7 +659,7 @@ async function freezeOutlineAdoption(candidate: OutlineGenerationCandidateV1, in
     const payload: OutlineGenerationAdoptionIntentPayloadV1 = { version: 1, type: OUTLINE_GENERATION_ADOPTION_INTENT_PAYLOAD_TYPE,
       runId: candidate.runId, candidateHash: candidate.candidateHash, intentHash, intent: parsedIntent }
     await Dexie.Promise.resolve(appendAgentEvent({ projectId: candidate.projectId, conversationId: candidate.conversationId, kind: 'plan',
-      content: '已冻结作者确认的大纲采纳计划。', payload, scope }, options?.transaction))
+      content: getProjectCopy().text('/source_2dff3fd8160e26c9baa87870'), payload, scope }, options?.transaction))
   }
   if (options?.transaction) await recordConfirmation()
   const confirmed = await appendOutlineEvent(scope, snapshot, 'confirmation.recorded', {
@@ -698,7 +698,7 @@ async function recordOutlineGenerationAdoptionV1(
   const record = async (transaction?: Transaction) => {
     if (appendProof) await Dexie.Promise.resolve(appendAgentEvent({ projectId: candidate.projectId, scope: resolved.scope,
       conversationId: candidate.conversationId, durableRunId: candidate.runId, kind: 'plan',
-      content: '已核验本批新增行及完整来源；后续卷仍检查原始冻结内容。',
+      content: getProjectCopy().text('/source_4ec9bb72c5035ad5748c605f'),
       payload: { version: 1, type: OUTLINE_BATCH_APPEND_PAYLOAD_TYPE_V1, evidence } }, transaction))
     const current = original?.resolved.snapshot ?? await readVerifiedAgentRunInTransactionV1(resolved.scope, candidate.runId)
     const committed = await appendOutlineEvent(resolved.scope, current, 'adoption.committed', {
@@ -1375,7 +1375,7 @@ export async function rejectOutlineGenerationCandidateV1(
   reason: string,
   authority?: OutlineGenerationAuthorityV1,
 ): Promise<void> {
-  const content = reason.trim() || '作者未采纳大纲候选。'
+  const content = reason.trim() || getProjectCopy().text('/source_6c11e613e29dcbf720a96d81')
   // Resolve the full predecessor and original-response evidence before the write transaction.
   const chunk = candidate.chunked ? await resolveOutlineCandidate(candidate) : undefined
   await db.transaction(
@@ -1433,7 +1433,7 @@ export async function rejectOutlineGenerationCandidateV1(
 
 export async function staleOutlineGenerationCandidateV1(
   candidate: OutlineGenerationCandidateV1,
-  reason = '已被新的大纲生成替代',
+  reason = getProjectCopy().text('/source_2c1d14b2c96fa41dbba05650'),
   authority?: OutlineGenerationAuthorityV1,
 ): Promise<void> {
   const { scope, snapshot } = await resolveOutlineCandidate(candidate)

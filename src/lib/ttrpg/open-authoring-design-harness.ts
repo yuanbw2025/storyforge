@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { getLang } from '../../i18n'
 import { isLangCode, type LangCode } from '../../i18n/catalog'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
@@ -214,7 +215,7 @@ export async function recoverTtrpgOpenDesignOriginalReceiptV1(input: { scope: Wo
     const handoffPending = !await snapshotsWithSchema(input.scope, snapshot, HANDOFF)
     if (receipt.status !== 'completed') {
       snapshot = await append(input.scope, snapshot, receipt.status === 'unknown' ? 'run.paused' : 'run.failed', receipt.status === 'unknown'
-        ? { reason: '原本机请求结果未知，部分回答已保留；不能生成候选或重发', recoverable: true }
+        ? { reason: getProjectCopy().text('/source_c0fa802fe7839a60e05e9bb9'), recoverable: true }
         : { code: `ttrpg-design-local-${receipt.status}-no-retry`, retryable: false })
       return { status: receipt.status, candidate: null, handoffPending }
     }
@@ -375,7 +376,7 @@ async function generateOwned(input: Parameters<typeof generateTtrpgOpenAuthoring
         const denied = status != null && status >= 400 && status < 500 && status !== 408
         const knownUnsent = transportResult?.requestLifecycle?.phase === 'pre-dispatch'
         await append(input.scope, snapshot, sent && !denied && !knownUnsent ? 'run.paused' : 'run.failed', sent && !denied && !knownUnsent
-          ? { reason: '设计请求结果待核对；保留原请求和回答，不能自动重发', recoverable: true }
+          ? { reason: getProjectCopy().text('/source_445ec6d3584c10ff1d0b6253'), recoverable: true }
           : { code: denied ? `ttrpg-design-http-${status}-no-retry` : 'ttrpg-design-pre-dispatch-failed', retryable: false })
       }
     } catch { /* Keep the original failure and durable events. */ }

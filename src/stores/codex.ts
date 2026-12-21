@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { transactionTablesForReferences, transactionTablesForReferenceCascade } from '../lib/registry/lifecycle'
 /**
@@ -168,7 +169,7 @@ async function loadRows(input: WorkspaceScopeLike, seed: boolean, set: (patch: P
     if (request === loadSequence) set({ categories, entries, localSaveWitnesses: Object.fromEntries(pairs.flat()),
       loading: false, loadedProjectId: scope.projectId, loadedScope: scope })
   } catch (cause) {
-    if (request === loadSequence) set({ loading: false, loadError: cause instanceof Error ? cause.message : '词条读取失败。' })
+    if (request === loadSequence) set({ loading: false, loadError: cause instanceof Error ? cause.message : getProjectCopy().text('/source_fd13254349b30a2f8ec71656') })
   }
 }
 

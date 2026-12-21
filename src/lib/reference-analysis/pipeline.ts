@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { getLang, type LangCode } from '../../i18n'
 import { isLangCode } from '../../i18n/catalog'
 import { projectCopyTranslator } from '../../i18n/project-copy'
@@ -95,7 +96,7 @@ export function getActiveRefAnalysisRunId(): number | null {
 export function cancelRefAnalysisPipeline() {
   activePaused.value = true
   activeController?.abort()
-  listener.onActivity?.('warn', '✕ 用户取消分析')
+  listener.onActivity?.('warn', getProjectCopy().text('/source_b7b5faadbd706ebd9fa989f7'))
 }
 
 // ── 内存分块文本缓存 ─────────────────────────────────────────
@@ -134,7 +135,7 @@ export async function writeShallowAnalysisFromTechniques(
       referenceId: refId,
       analysisRunId: runId,
       chunkIndex: 0,
-      label: '全书',
+      label: getProjectCopy().text('/source_dfa682163b6370edafb3aa99'),
       narrativeStyle: trim(w.narrativeStyle),
       openingTechnique: trim(w.openingTechnique),
       plotStructure: trim(w.plotStructure),
@@ -150,7 +151,7 @@ export async function writeShallowAnalysisFromTechniques(
       otherTechniques: trim(w.otherTechniques),
       createdAt: Date.now(),
     }, scope, transaction)
-    await completeReferenceAnalysisRun(runId, hasAny ? 1 : 0, hasAny ? undefined : '解析未产出写作技法,无法生成浅层分析', transaction)
+    await completeReferenceAnalysisRun(runId, hasAny ? 1 : 0, hasAny ? undefined : getProjectCopy().text('/source_a58112bfe0630f144f7e2c0a'), transaction)
   }
   const run = await createReferenceAnalysisRun({
     referenceId: refId,
@@ -161,7 +162,7 @@ export async function writeShallowAnalysisFromTechniques(
     expectedChunks: 1,
     sourceKind: 'unknown',
     usageScope: 'analysis-only',
-    rightsNote: '由项目导入解析生成；尚未在版本面板补充来源声明',
+    rightsNote: getProjectCopy().text('/source_6a85f5fde22f599de6a09e7a'),
     rightsConfirmed: false,
   }, firstStart && {
     ...firstStart,
@@ -192,7 +193,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
   authority?.signal.throwIfAborted()
   await authority?.assertCurrent()
   if (activeController) {
-    listener.onActivity?.('warn', '已有参考分析正在运行，请等待或先取消')
+    listener.onActivity?.('warn', getProjectCopy().text('/source_96e17b3cb1c1b91412e99458'))
     listener.onDone?.(refId, false, requestedRunId)
     return
   }
@@ -200,7 +201,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
   try {
     runs = await listReferenceAnalysisRuns(refId)
   } catch {
-    listener.onActivity?.('error', `参考 #${refId} 不存在`)
+    listener.onActivity?.('error', getProjectCopy().text('/source_7162efe46b7f26fc6c811f92', { p0: `${(refId)}` }))
     listener.onDone?.(refId, false, requestedRunId)
     return
   }
@@ -211,7 +212,7 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
     : runs.filter(candidate => candidate.status === 'analyzing')
       .sort((a, b) => b.version - a.version)[0]
   if (!run?.id || run.referenceId !== refId) {
-    listener.onActivity?.('error', '找不到待分析版本')
+    listener.onActivity?.('error', getProjectCopy().text('/source_9fec12683fe7e7b3ffc89aae'))
     listener.onDone?.(refId, false, requestedRunId)
     return
   }
@@ -225,9 +226,9 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
   if (!chunks || chunks.length === 0) {
     await patchReferenceAnalysisRun(run.id, {
       status: 'failed',
-      error: '找不到断点原文，请重新上传文件创建新版本',
+      error: getProjectCopy().text('/source_be5ea1a4d321e4c885868f7b'),
     })
-    listener.onActivity?.('error', '找不到分块原文，需要重新上传')
+    listener.onActivity?.('error', getProjectCopy().text('/source_1e4958c573c2f4ad9191cba6'))
     listener.onDone?.(refId, false, run.id)
     return
   }
@@ -256,12 +257,12 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
       progress: Math.min(100, Math.round(completed / total * 100)),
       error: null,
     })
-    listener.onActivity?.('info', `▶ 开始分析「${ref.title}」v${run.version}，共 ${chunks.length} 块（${depth}）`)
+    listener.onActivity?.('info', getProjectCopy().text('/source_905570781af25ef0fee0c452', { p0: `${(ref.title)}`, p1: `${(run.version)}`, p2: chunks.length, p3: `${(depth)}` }))
 
     for (const planned of chunks) {
       if (activePaused.value) {
-        listener.onActivity?.('warn', '⏸ 分析已中止')
-        await patchReferenceAnalysisRun(run.id, { status: 'cancelled', error: '用户取消' })
+        listener.onActivity?.('warn', getProjectCopy().text('/source_73cb1064deb7d1976c1e8d77'))
+        await patchReferenceAnalysisRun(run.id, { status: 'cancelled', error: getProjectCopy().text('/source_d8ccc062b1d55b9a47439a6b') })
         listener.onDone?.(refId, false, run.id)
         return
       }
@@ -312,8 +313,8 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
       completed++
       const progress = Math.min(100, Math.round((completed / total) * 100))
       await patchReferenceAnalysisRun(run.id, { completedChunks: completed, progress })
-      listener.onProgress?.(progress, `块 ${chunk.index + 1} 完成`)
-      listener.onActivity?.('success', `✓ 块 ${chunk.index + 1} 完成`)
+      listener.onProgress?.(progress, getProjectCopy().text('/source_8c87f295b79f9a9ba2604bd0', { p0: `${(chunk.index + 1)}` }))
+      listener.onActivity?.('success', getProjectCopy().text('/source_95665568d54690de92ee93ec', { p0: `${(chunk.index + 1)}` }))
     }
 
     // 收尾
@@ -322,20 +323,20 @@ export async function runRefAnalysis(refId: number, requestedRunId?: number, aut
     signal.throwIfAborted()
     const successRatio = total > 0 ? finalAnalyses.length / total : 0
     const errMsg = successRatio < 1
-      ? `共 ${total} 块，成功 ${finalAnalyses.length}，失败 ${total - finalAnalyses.length}`
+      ? getProjectCopy().text('/source_2cbe46818589bbeeb1d3a038', { p0: `${(total)}`, p1: finalAnalyses.length, p2: `${(total - finalAnalyses.length)}` })
       : undefined
     const finalStatus = await completeReferenceAnalysisRun(run.id, finalAnalyses.length, errMsg)
     listener.onActivity?.(finalStatus !== 'failed' ? 'success' : 'warn',
-      `分析结束：${finalAnalyses.length} / ${total} 块已入库`)
+      getProjectCopy().text('/source_45d9ebb2738e4599090d6093', { p0: finalAnalyses.length, p1: `${(total)}` }))
     listener.onDone?.(refId, finalStatus !== 'failed', run.id)
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err)
     if (signal.aborted || (err as Error).name === 'AbortError') {
-      listener.onActivity?.('warn', '已中止')
-      await patchReferenceAnalysisRun(run.id, { status: 'cancelled', error: '用户取消' })
+      listener.onActivity?.('warn', getProjectCopy().text('/source_f88bf92acd09db4947fe5041'))
+      await patchReferenceAnalysisRun(run.id, { status: 'cancelled', error: getProjectCopy().text('/source_d8ccc062b1d55b9a47439a6b') })
     } else {
       await patchReferenceAnalysisRun(run.id, { status: 'failed', error: msg })
-      listener.onActivity?.('error', `分析异常：${msg}`)
+      listener.onActivity?.('error', getProjectCopy().text('/source_d74023acf74104cba687df43', { p0: `${(msg)}` }))
     }
     listener.onDone?.(refId, false, run.id)
   } finally {
@@ -549,7 +550,7 @@ async function analyzeChunkDurably(input: ReferenceChunkInput, authority?: Refer
         throw new SfProjectCopyError("/source_869715bbbf17e4164f66b090", '原请求结果未知，未自动重发。')
       }
       if (previous.ordinal >= MAX_ATTEMPTS) throw new SfProjectCopyError("/source_016a2a6b1d17a0e43476db39", '服务限流，已用尽明确重试额度。')
-      listener.onActivity?.('warn', '服务已明确限流；等待一次有界重试。')
+      listener.onActivity?.('warn', getProjectCopy().text('/source_911bbb046c1ae4f1cf519a95'))
       await sleep(RETRY_DELAY_MS)
     }
     input.signal?.throwIfAborted()
