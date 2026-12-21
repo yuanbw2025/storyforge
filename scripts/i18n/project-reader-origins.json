@@ -541,7 +541,7 @@
     },
     {
       "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
-      "sha256": "fa7f43a973ecb2c377a95cc3dd019f3ce413ad81e86ea1ca4c2bb035982f9a9b"
+      "sha256": "9012a7b9d0feb2b9c6f4ea5cec4aeb84587450f8005650d8b163f46508ac0fe2"
     },
     {
       "path": "src/components/ttrpg/TtrpgOnlineRoomPanel.tsx",
