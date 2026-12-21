@@ -10,6 +10,12 @@ describe('R-SHOWCASE1 社区成品进入冻结 E2E 工作区', () => {
     expect(manifest).toBeDefined()
     const entries = runInNewContext(manifest!) as string[]
     const included = (asset: string) => entries.some(entry => asset === entry || asset.startsWith(`${entry}/`))
+    // Vite loads the adventure template before the first page can open.
+    for (const asset of ['scripts/distribution/project-copy.mjs', 'scripts/distribution/project-copy.json']) {
+      expect(included(asset), asset).toBe(true)
+      expect(existsSync(resolve(process.cwd(), asset)), asset).toBe(true)
+    }
+    expect(included('scripts/distribution/build-android.mjs')).toBe(false)
     expect(included('showcase/short-novel')).toBe(true)
     expect(included('showcase/screenplay')).toBe(true)
     for (const slug of ['before-rain-stops', 'borrowed-flame', 'before-the-gun', 'moon-buys-bread']) {
