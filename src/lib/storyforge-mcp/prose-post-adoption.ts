@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -76,7 +77,7 @@ export async function settleMcpProsePostAdoption(owner: Owner, auth: McpAuthoriz
   const authorization = plan.authorization
   if (!authorization || chain.state === 'upstream-invalid' || chain.parent.projection.terminalReceiptHash !== parent.receiptHash
     || await hashChapterText(chapter.content) !== authorization.sourceTextHash) {
-    return { ...base, state: 'blocked', reason: 'The native chapter adoption receipt or manuscript is no longer current.' }
+    return { ...base, state: 'blocked', reason: getProjectCopy().text('/source_529f634068fc6a2bbae0cdd0') }
   }
   const task = { chapterId: parent.chapterId, chapterTitle: chapter.title, chapterContent: chapter.content,
     chapterPlainText: htmlToPlainText(chapter.content), parent: { runId: parent.runId, receiptHash: parent.receiptHash, artifactHash: authorization.sourceTextHash } }
@@ -93,7 +94,7 @@ export async function settleMcpProsePostAdoption(owner: Owner, auth: McpAuthoriz
   } catch (error) {
     await readAuthorizedWorkspace(auth)
     return { ...base, state: error instanceof McpActionError && error.state === 'conflict' ? 'blocked' : 'needs_verification',
-      reason: error instanceof McpActionError ? error.message : 'The chapter was adopted. Its after-chapter preparation needs verification.' }
+      reason: error instanceof McpActionError ? error.message : getProjectCopy().text('/source_b9eccc2d754472a1c087044f') }
   }
   if (!child) return { ...base, state: 'needs_verification' }
   const prepared = { ...base, state: 'prepared', childRunId: child.run.id }
@@ -120,7 +121,7 @@ export async function settleMcpProsePostAdoption(owner: Owner, auth: McpAuthoriz
       } })
   } catch (error) {
     await readAuthorizedWorkspace(auth)
-    return { ...prepared, reason: error instanceof McpActionError ? error.message : 'Read the native after-chapter run before continuing.' }
+    return { ...prepared, reason: error instanceof McpActionError ? error.message : getProjectCopy().text('/source_5fab1cf274a4a25adaa67a2f') }
   }
   return prepared
 }

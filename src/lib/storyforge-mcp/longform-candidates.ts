@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { flushCandidateDraftsV1 } from '../agent/candidate-draft-coordinator'
@@ -160,7 +161,7 @@ export async function executeMcpLongformCandidate(auth: McpAuthorization, owner:
           revisionProof: { expectedCandidateHash: input.candidateHash, expectedLastSequence: input.expectedLastSequence,
             assertCommitAuthority: external.assertCommitAuthority, async recordRevision(candidateHash) {
               await appendAgentEvent({ ...owner.scope, scope: owner.scope, conversationId, durableRunId: input.runId,
-                kind: 'task', content: '作者已编辑原候选。', payload: { candidateEventId: input.candidateEventId, decision: 'revised',
+                kind: 'task', content: getProjectCopy().text('/source_9f2ef10007c57f4719b24ced'), payload: { candidateEventId: input.candidateEventId, decision: 'revised',
                   operationFingerprint: external.operationFingerprint, candidateHash } })
             } },
         })

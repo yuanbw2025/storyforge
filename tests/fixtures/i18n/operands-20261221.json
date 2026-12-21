@@ -2380,12 +2380,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/character-revision-run.ts",
-      "sha256": "d00005948868374f3ad9a6ad10f4b29a6cbea8c2b8a3246ee264dbb2a58cb863",
+      "sha256": "94d86f95d4c284db5abf82d5996a099441a0f6c148c382db5b8f203addf621ad",
       "matches": [
         [
           108,
-          8640,
-          8666,
+          8655,
+          8681,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
@@ -2394,12 +2394,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/character-supplement.ts",
-      "sha256": "a8969cecddb3b96faf3b09c3c999a2846ba6f6368f611543c3524c46f7dac81c",
+      "sha256": "b9f2eb084d3926c40987487d56533fc724ab5f2431dbb7d8e13461c1f74b41b0",
       "matches": [
         [
           93,
-          7263,
-          7289,
+          7302,
+          7328,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
@@ -2408,12 +2408,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/chat-source-authoring.ts",
-      "sha256": "3591f684d0028bedbe5bbd53c79dfa937b75360e6c6c42fb716a86c12e96cea3",
+      "sha256": "daaaafda05343c6c11cd7d9217ce3124853ba2808a2eb65a73fda9b5c3f1233b",
       "matches": [
         [
-          196,
-          14373,
-          14399,
+          197,
+          14438,
+          14464,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
@@ -2658,12 +2658,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/storyline-progress.ts",
-      "sha256": "73b69886c635d023d342cf04fc13f2d544a4e45360cfa9b7cbcf3cb9ffe99245",
+      "sha256": "9898d94de7390f5bc073c89161b1f8dc9674595724ee277d1b0c47abf588c878",
       "matches": [
         [
-          102,
-          6942,
-          6968,
+          103,
+          7117,
+          7143,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"

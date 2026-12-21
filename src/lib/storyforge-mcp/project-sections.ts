@@ -1,3 +1,5 @@
+import { adventurePages } from '../../i18n/adventure-navigation'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ADVENTURE_AUTHOR_PAGES, textGameAuthorSectionId } from '../../components/text-game/author-navigation'
 import { TOWN_PAGES } from '../../components/ai-town/author-navigation'
 import { AVG_PAGES } from '../../components/avg/navigation'
@@ -29,7 +31,7 @@ function longformSections(owner: Owner): ProjectSection[] {
   const { projectId } = owner.scope
   const steps = LONGFORM_STEPS.flatMap(step => step.modules)
     .filter(([id]) => id !== 'world-overview' || owner.project.enableMultiWorld)
-  const panels = [...steps, ...LONGFORM_VERSIONS, ...LONGFORM_SETTINGS, ['import-doc', '文档导入'] as const]
+  const panels = [...steps, ...LONGFORM_VERSIONS, ...LONGFORM_SETTINGS, ['import-doc', getProjectCopy().text('/source_7b6e9c534654f0e0728fc6d8')] as const]
     .map(([id, label]) => ({ id, label, path: longformWorkspacePath(projectId, id) }))
   const worldSections = LONGFORM_SECTIONS
     .filter(([id]) => id === 'derive' || id === 'community')
@@ -70,15 +72,16 @@ function projectSections(owner: Owner) {
   const { projectId, workId } = owner.scope
   const query = new URLSearchParams({ project: String(projectId), work: String(workId) })
   if (product === 'world-engine' && evaluateCurrentProductEntryV1('upper.text-adventure').enterable) {
-    for (const [page, entry] of ADVENTURE_AUTHOR_PAGES) {
+    const localized = adventurePages()
+    for (const [page] of ADVENTURE_AUTHOR_PAGES) {
       const id = textGameAuthorSectionId(false, page)
-      if (id) sections.push({ id, label: '文字冒险 · ' + entry.label, path: '/adventure/' + page + '?' + query })
+      if (id) sections.push({ id, label: getProjectCopy().text('/source_f69f045e3375532dede87c07', { p0: localized[page].label }), path: '/adventure/' + page + '?' + query })
     }
   }
   if ((product === 'world-engine' || product === 'independent.longform' || product === 'independent.shortform')
     && evaluateCurrentProductEntryV1('upper.text-open-world').enterable) {
     query.set('mode', 'production')
-    sections.push({ id: textGameAuthorSectionId(true, 'runtime')!, label: '文字开放世界 · 制作', path: '/openworld/runtime?' + query })
+    sections.push({ id: textGameAuthorSectionId(true, 'runtime')!, label: getProjectCopy().text('/source_f6078f1c62cc39d7906fa78d'), path: '/openworld/runtime?' + query })
   }
   return sections
 }

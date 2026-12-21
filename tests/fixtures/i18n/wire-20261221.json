@@ -71,12 +71,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/queue.ts",
-      "sha256": "12325e0b51f4a2e905b8663ebb80423cbbb24834abb849cb8241433872433324",
+      "sha256": "fa07286112957f9c287995b680a8dd6c79186b333ef81fc92eb31b22a41b56b8",
       "matches": [
         [
-          50,
-          3239,
-          3294,
+          51,
+          3307,
+          3362,
           "operation-reply",
           "requestIssue.message",
           "9de4626d857c31c90c6af2902b18a15cc0c1e6fa106ece0a27be3440e055b690"
@@ -477,28 +477,28 @@
     },
     {
       "file": "src/lib/storyforge-mcp/application/session.ts",
-      "sha256": "04a4280e3c58b5c69e835acdc8e377cd4c10e9309cef0bf314e5b7acdd57cfb1",
+      "sha256": "a88501df170e90fcbcd9f7059a5b60def090cf5a1cf53a095455f90e9da1345c",
       "matches": [
         [
-          53,
-          3847,
-          3894,
+          54,
+          3915,
+          3962,
           "operation-reply",
           "finish.message",
           "c4a70ac81359af9595ddfa58a129acc360e912ad8da5041eeed31c25a4060c1e"
         ],
         [
-          260,
-          16017,
-          16072,
+          261,
+          16085,
+          16140,
           "operation-reply",
           "message",
           "9de4626d857c31c90c6af2902b18a15cc0c1e6fa106ece0a27be3440e055b690"
         ],
         [
-          276,
-          16987,
-          17042,
+          277,
+          17055,
+          17110,
           "operation-reply",
           "message",
           "9de4626d857c31c90c6af2902b18a15cc0c1e6fa106ece0a27be3440e055b690"
@@ -659,20 +659,20 @@
     },
     {
       "file": "src/lib/storyforge-mcp/imported-adaptation.ts",
-      "sha256": "4da6bd7c9f7a213c11932e41bdcf72fa7353327824fdd3649da36660712ca769",
+      "sha256": "a4141eeae7c236be6dac274fc844fe37180702cb2cf4b9d76ea894b743597d15",
       "matches": [
         [
           148,
-          8327,
-          8424,
+          8384,
+          8481,
           "operation-reply",
           "ConditionalExpression",
           "363121369c5ef25eb7071c5e41f4091f7b7738f73508e809c7862262b2677160"
         ],
         [
           149,
-          8433,
-          8530,
+          8490,
+          8587,
           "operation-reply",
           "ConditionalExpression",
           "70b83dc53bc9292485492e326d63b6f1257a530ecb7746caa8cf6981932b45d4"
@@ -681,44 +681,44 @@
     },
     {
       "file": "src/lib/storyforge-mcp/live-chapter-editor.ts",
-      "sha256": "9b4635c1ac184ae40fedd7d41736c8f858b79d998480fc33769d79153b920b4d",
+      "sha256": "52d37c346f71d6931235433ffa49b9519dbea202474a120c91655d62fe25a8ce",
       "matches": [
         [
-          213,
-          12956,
-          13016,
+          214,
+          13021,
+          13081,
           "operation-reply",
           "message",
           "854d6e10ac8e6760d8711b563bd653ca66c84018c6e69b8de9e5f29deaa208ad"
         ],
         [
-          238,
-          14390,
-          14489,
+          239,
+          14455,
+          14554,
           "operation-reply",
           "message",
           "af97eb3c65ac7a7435adc32a0e7aee40186748f14a2a7968ed4a9451e4785189"
         ],
         [
-          334,
-          20592,
-          20687,
+          335,
+          20637,
+          20732,
           "operation-reply",
           "message",
           "6fbc6cd538ae4938c04438cbe28c3131dd7d5bf54ed03cfb75a510cc2749d705"
         ],
         [
-          338,
-          20976,
-          21074,
+          339,
+          21021,
+          21119,
           "operation-reply",
           "message",
           "e0e245bece3fe81c8c65fa9d8761f8497f3d99c5eada3838e293f68820356a62"
         ],
         [
-          357,
-          22347,
-          22433,
+          358,
+          22392,
+          22478,
           "operation-reply",
           "message",
           "1c953acb38813336914c7218016e8055fe11e0c1920d9b1c71adcf3412ddada5"
@@ -727,12 +727,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/longform-candidates.ts",
-      "sha256": "78ceb2cb1d3db728d631c992445d5720b3a48890843ae13eca6d8f03f4344b37",
+      "sha256": "9cb260f1429495e92a47d293b0209d4ae9b94f3e35f4f6efd4163ce2bc4d936f",
       "matches": [
         [
-          189,
-          13769,
-          13846,
+          190,
+          13880,
+          13957,
           "operation-reply",
           "message",
           "14cd4be6c27eb0df02863be9af94611fbbc1a6c409f4b9c2fae045cae6f24490"
@@ -911,20 +911,20 @@
     },
     {
       "file": "src/lib/storyforge-mcp/outline-chunked.ts",
-      "sha256": "3d76d91ba8299b8ae5746ead1b339415828723e2e445389f703bf93e2600cafa",
+      "sha256": "2a6606def0664ac8782d06466147a484d617e3a0da763c741e2603137bea023f",
       "matches": [
         [
-          189,
-          12544,
-          12584,
+          190,
+          12609,
+          12649,
           "operation-reply",
           "message",
           "d98e63fb4bec435a065f6cf787c91aacd84aba55c882a980bf6e7bc6b77c3c6c"
         ],
         [
-          190,
-          12658,
-          12735,
+          191,
+          12723,
+          12800,
           "operation-reply",
           "message",
           "e1c4efd7f20e78a90e8a8a297d0e00c6d79019834902c9b845cbdd0ab1aa1774"
@@ -933,12 +933,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/outline-generation.ts",
-      "sha256": "3239dc3da996db53bc0b5eda103a9ee5a694aed8a2d73977f8e17549c5b70e99",
+      "sha256": "d56d82b53b00fbce0038a0dd5a262720f61eedfb393bbb4952dec905030a37c3",
       "matches": [
         [
-          202,
-          13206,
-          13276,
+          203,
+          13341,
+          13411,
           "operation-reply",
           "message",
           "006b809a8d83fe3f67f050eb43cec56b50d299a62ae2106a7f4443105d0a6131"
@@ -975,12 +975,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/project-sections.ts",
-      "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af",
+      "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a",
       "matches": [
         [
-          110,
-          6496,
-          6571,
+          113,
+          6818,
+          6893,
           "operation-reply",
           "message",
           "ae2b7e10aa6a7a3d78da279749e30292ad8f16081046300d68f9008298794b2e"
@@ -1173,20 +1173,20 @@
     },
     {
       "file": "src/lib/storyforge-mcp/world-origin-runs.ts",
-      "sha256": "4dcab6b81c7d49c9738d3e9b500bcc3f6e2b37d10e4f413904b1c2b4a8f1f9dd",
+      "sha256": "f1f0c22429c1f7ef79717de76f60ced185ac31e99882c7f04e4afa89e6832acd",
       "matches": [
         [
-          432,
-          29705,
-          29787,
+          433,
+          30017,
+          30099,
           "operation-reply",
           "message",
           "2190f98385127b7cf08fcec310c57199c8db13bcd226b17c0bb12c1e1f5fbf75"
         ],
         [
-          489,
-          33722,
-          33805,
+          490,
+          34034,
+          34117,
           "operation-reply",
           "message",
           "7fabc45f7e4562ce40925a6068284b528af4fe8fd7d949aa3a3026679e7cac9f"

@@ -97,7 +97,7 @@ export async function previewMcpOpenWorldRuntimeHeadRepair(owner: Owner, input: 
   const { expectedRevision, inspection } = assessment.summary
   if (!inspection.repairable || !inspection.canonicalStateHash || expectedRevision !== input.expectedRevision) throw saveChanged()
   return { ...assessment, canonicalStateHash: inspection.canonicalStateHash, review: {
-    label: '从规范事件修复运行缓存', description: inspection.detail,
+    label: getProjectCopy().text('/source_427db66c612882ec93431430'), description: inspection.detail,
     location: assessment.session.title, baseSequence: inspection.latestSequence,
   } }
 }

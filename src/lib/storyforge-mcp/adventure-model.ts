@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
@@ -53,7 +54,7 @@ export async function previewMcpAdventureModelStart(owner: Owner, input: Start, 
   if (pending.some(row => nativeSkill(JSON.parse(row.contractJson) as AgentRunContract) === skillId)) {
     throw new McpActionError('conflict', new ProjectCopyText('/source_0b0be2752cd71b17a3f8cfe4', 'Resolve the existing native adventure model run before starting another run of this type.'))
   }
-  const objective = input.task.type === 'intent' ? input.task.text : `润色行动 ${last!.actionKey} 的已发生结果，不改变规则事实。`
+  const objective = input.task.type === 'intent' ? input.task.text : getProjectCopy().text('/source_2778faf7901d7951d2a3717d', { p0: last!.actionKey })
   const review = { ...modelReview(native, input.baseSequence, input.task.type === 'intent' ? input.task.text : last!.actionKey), modelTask: input.task.type }
   const category = `runtime.${skillId}`
   return { native, review, skillId, category, objective }

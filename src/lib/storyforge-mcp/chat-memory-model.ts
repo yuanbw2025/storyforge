@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -159,7 +160,7 @@ export async function generateMcpChatMemory(owner: Owner, auth: McpAuthorization
   let runId: number | undefined
   const generated = await generateInteractionRuntimeCandidateV1({ scope: owner.scope, productRuntimeSessionId: input.sessionId,
     participantKey: participant.key, skillId: curator, aiConfig, signal: auth.signal,
-    objective: `在场景 ${native.interaction.activeScene!.sceneId} 中，仅依据该角色可见的真实消息提出一条可追溯摘要或关键记忆候选。`,
+    objective: getProjectCopy().text('/source_49950ed1e883da49effa4d8c', { p0: native.interaction.activeScene!.sceneId }),
     expectedSaveHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
     onRunCreated: async id => { await bind(id); runId = id },
     assertModelDispatchAuthority: assertMemoryDispatch(auth, models, input.sessionId, () => runId),

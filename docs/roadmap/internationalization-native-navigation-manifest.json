@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "da34f7b396b4533a8afd88a2ddfa054dab2bb0c8629a8a67397fffd4cf7e34b9",
+  "generatorHash": "c144febbaef2da6f9b4f2231e3ab6276a8aafb3df818501ea09d8ec7c3c8e747",
   "locales": [
     "zh-CN",
     "en",
@@ -8718,7 +8718,7 @@
     },
     {
       "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af"
+      "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a"
     },
     {
       "path": "src/components/world-engine/world-engine-presentation.ts",
@@ -8816,7 +8816,7 @@
   "consumers": [
     {
       "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af"
+      "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a"
     },
     {
       "path": "src/components/world-engine/world-engine-presentation.ts",

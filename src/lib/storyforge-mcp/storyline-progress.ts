@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { updateAgentEventCandidate } from '../agent/conversations'
@@ -56,7 +57,7 @@ export async function previewMcpStorylineProgressStart(owner: Owner, input: Star
   const source = await describeMcpStorylineProgressSource(owner, input)
   if (source.requiresGroup || source.expectedRevision !== input.expectedRevision || source.pendingRunId || source.pendingOtherCandidate) throw changed()
   const review: CharacterReview = { label: source.chapterTitle, before: { chapterId: source.chapterId, worldGroupId: source.worldGroupId },
-    after: { target: '本章故事线进度、交汇和疑似新故事线候选' } }
+    after: { target: getProjectCopy().text('/source_c02370c8153d812566f467e7') } }
   return { ...source, review }
 }
 
@@ -80,9 +81,9 @@ export async function startMcpStorylineProgress(owner: Owner, auth: McpAuthoriza
   const { worldGroupId, chapterId, chapterTitle } = await previewMcpStorylineProgressStart(owner, input)
   const { runId } = await startMcpPinnedMasterAuthoringRun({
     owner, worldGroupId, signal: auth.signal, onRunPrepared,
-    instruction: `映射已写章节“${chapterTitle}”如何推进已登记故事线、故事线交汇以及正文中有证据的疑似新线。`,
+    instruction: getProjectCopy().text('/source_3125f37ec0858b528c479810', { p0: chapterTitle }),
     pinnedTask: { id: `storyline-progress-${chapterId}`, agentId: 'outline', skillId,
-      instruction: `映射章节 ID=${chapterId}。章节标题=${chapterTitle}。`, storylineProgressChapterId: chapterId },
+      instruction: getProjectCopy().text('/source_4de887da795151251cc40878', { p0: chapterId, p1: chapterTitle }), storylineProgressChapterId: chapterId },
     async assertMayDispatch() {
       if ((await previewMcpStorylineProgressStart(await readAuthorizedWorkspace(auth), input)).worldGroupId !== worldGroupId) throw changed()
       await assertMcpModelUnchanged(model)
@@ -122,7 +123,7 @@ export async function previewMcpStorylineProgressDecision(owner: Owner, input: C
       if (parsed.progress.length + parsed.crossings.length + parsed.newArcs.length === 0) throw new ProjectCopyError('/source_28d653b0675821afe5d3921f', '候选中没有可采纳的故事线映射。')
       review.after = { ...review.after, ...(change.kind === 'revise' && { draft }) }
     } catch (error) {
-      const validationError = error instanceof Error ? error.message : '故事线候选格式无效。'
+      const validationError = error instanceof Error ? error.message : getProjectCopy().text('/source_40e666667624df5ee14dc9a7')
       if (change.kind === 'adopt') throw new McpActionError('invalid_input', validationError)
       review.after = { ...review.after, draft, validationError }
     }

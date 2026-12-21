@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -137,13 +138,13 @@ export async function startMcpOutlineBatch(owner: Owner, auth: McpAuthorization,
       overrides: { systemPrompt: input.prompt?.systemOverride, userPromptTemplate: input.prompt?.userOverride } },
     assembleContext: async ({ volume, priorOutlineCandidateText, signal }) => prepareOutlineGatewayAssemblyV1({
       projectId: owner.scope.projectId, scope: owner.scope, worldGroupId: volume.worldGroupId ?? null,
-      request: { kind: 'chapters', volumeId: volume.id! }, authorRequest: hint || '依据当前 Canon 把目标卷拆分为未写未来章纲。',
+      request: { kind: 'chapters', volumeId: volume.id! }, authorRequest: hint || getProjectCopy().text('/source_7b1d80550fff885ad355fc2b'),
       config: useAIConfigStore.getState().config, priorOutlineCandidateText, signal,
     }),
   })
   if (original.cancelled && !auth.signal.aborted) {
     for (const candidate of original.candidatesByVolume.values()) {
-      await rejectOutlineGenerationCandidateV1(candidate, '作者取消了批量章纲生成，已生成候选不进入正式数据。', runAuthority)
+      await rejectOutlineGenerationCandidateV1(candidate, getProjectCopy().text('/source_0b25deb8113f92005682b465'), runAuthority)
     }
   }
   await runAuthority.assertCommitAuthority()
@@ -290,13 +291,13 @@ async function settleMcpOutlineBatch(owner: Owner, auth: McpAuthorization, input
     }
     for (const entry of entries) {
       try { await applyOutlineBatchEntry(owner, entry, runAuthority) }
-      catch (error) { message = error instanceof Error ? error.message.slice(0, 300) : 'The native outline write was interrupted.'; break }
+      catch (error) { message = error instanceof Error ? error.message.slice(0, 300) : getProjectCopy().text('/source_8c84e62f4ce616827b4a71c8'); break }
     }
     await useOutlineStore.getState().loadAll(owner.scope)
   } else {
     for (const run of current.selected) {
-      try { await rejectOutlineGenerationCandidateV1(run.candidate!, '作者拒绝了本次跨卷章纲候选。', runAuthority) }
-      catch (error) { message = error instanceof Error ? error.message.slice(0, 300) : 'The native outline decision was interrupted.'; break }
+      try { await rejectOutlineGenerationCandidateV1(run.candidate!, getProjectCopy().text('/source_ee3e80f68414ead21e00541c'), runAuthority) }
+      catch (error) { message = error instanceof Error ? error.message.slice(0, 300) : getProjectCopy().text('/source_8695aea66b5ac8593a1b1b87'); break }
     }
   }
   const actual = await recoverMcpOutlineBatch(owner, operationId, recovery, false)

@@ -20,7 +20,7 @@ type Source = { text: string; digest: string }
 type Identity = { workspaceUid: string; workCode: string }
 type SourceDetails = WorkspaceScope & { workCode: string; title: string; digest: string }
 const selection = { mode: 'entire-work' } as const
-const reviewSavedOriginal = 'The saved original or reserved adaptation changed. Review the original as an adaptation source in its own StoryForge workspace.'
+const reviewSavedOriginal = new ProjectCopyText('/source_7c2c731b534d5470bd937e8c', 'The saved original or reserved adaptation changed. Review the original as an adaptation source in its own StoryForge workspace.')
 
 export type ImportedAdaptationReview = {
   mode: Creation['source']

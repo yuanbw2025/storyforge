@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../../i18n/project-copy-value'
 import type { ProjectCopyFragment } from '../../../i18n/project-copy-value'
 import { isProjectMcpTool, listMcpTools, type McpToolArguments, type ParsedMcpTool } from '../../../../scripts/storyforge-mcp/catalog.mjs'
@@ -281,7 +282,7 @@ export class McpSession {
 
   receiptActionDefinition(name: string) {
     if (name === 'storyforge_extension_workflow_copy') {
-      return { title: 'Copy Workshop workflow', inputSchema: workshopToolInputSchema }
+      return { title: getProjectCopy().text('/source_56339d5fc36d402031470dd6'), inputSchema: workshopToolInputSchema }
     }
     return listMcpTools(this.auth.capability, this.auth.product, this.auth.narrativePreview).find(tool => tool.name === name)
   }

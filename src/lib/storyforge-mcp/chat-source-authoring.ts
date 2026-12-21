@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -206,7 +207,7 @@ export async function previewMcpChatSourceControl(owner: Owner, input: Control) 
   return { title: draft.title, label: tasks[input.task].label, review: run.summary }
 }
 
-function endReason(operationId: string) { return `作者通过 MCP 结束此次资料整理。操作 ${operationId}` }
+function endReason(operationId: string) { return getProjectCopy().text('/source_9fb161cbb5643af537c3ce2b', { p0: operationId }) }
 
 export async function controlMcpChatSourceRun(owner: Owner, auth: McpAuthorization, input: Control, operationId: string) {
   await previewMcpChatSourceControl(owner, input)

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { usePromptStore, type PromptTemplateWriteAuthority } from '../../stores/prompt'
@@ -71,7 +72,7 @@ export async function readMcpPromptAsset(auth: McpAuthorization, input: Read) {
 
 function checkedContent(value: unknown): PromptTemplateContent {
   let content: PromptTemplateContent
-  try { content = readPromptTemplateContent(value, '模板', false) }
+  try { content = readPromptTemplateContent(value, getProjectCopy().text('/source_f69c1851d6698f398168a217'), false) }
   catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_5cf14d21cc252111c58944f9', 'Provide a template that matches the native StoryForge prompt exchange format.')) }
   if (isRetiredPromptModuleKey(content.moduleKey)) throw mcpUnavailable()
   return content

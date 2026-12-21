@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -99,7 +100,7 @@ export async function inspectMcpAvgRevision(owner: Owner, input: Get | Read | Sa
   if (editorJson.length > 2_000_000 && 'change' in input) throw new McpActionError('invalid_input', new ProjectCopyText('/source_89283f8bc6e886046ad45910', 'The AVG editor draft exceeds the native size limit.'))
   const hash = await sha256Text(editorJson)
   let validationError: string | null = null
-  try { validateAvgEditorV1(pkg) } catch (error) { validationError = error instanceof Error ? error.message : 'AVG validation failed.' }
+  try { validateAvgEditorV1(pkg) } catch (error) { validationError = error instanceof Error ? error.message : getProjectCopy().text('/source_ee821c71d0b61488f708f0b8') }
   const valid = validationError === null
   if (preparing && (!persisted || !valid || !['preview-ready', 'released'].includes(production.status))) throw changed()
   const summary = { productionId, buildId: build.id, buildNumber: build.buildNumber, previewHash: base.previewHash,

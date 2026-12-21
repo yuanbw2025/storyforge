@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -244,7 +245,7 @@ async function runModel(owner: Owner, auth: McpAuthorization, session: ChunkedOu
       session.awaitingDirectionResponse = false
     }
     const settled = { ...operation, outcome } satisfies Operation
-    session.error = outcome === 'unknown' ? '上次模型请求的结果未知。' : outcome === 'failed' ? '精细生成停止，请检查工作区和模型后重试。' : undefined
+    session.error = outcome === 'unknown' ? getProjectCopy().text('/source_e06b5215dbfdc112440ce8e0') : outcome === 'failed' ? getProjectCopy().text('/source_9a6ab3e55f973ef360fa3c68') : undefined
     await saveChunkedOutlineSession(session, { ...options, operation: settled })
     return recordedResult(session, settled)
   } finally {

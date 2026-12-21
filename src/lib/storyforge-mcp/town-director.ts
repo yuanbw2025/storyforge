@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -82,7 +83,7 @@ export async function generateMcpTownDirector(owner: Owner, auth: McpAuthorizati
   await assertMcpModelUnchanged(model)
   let ownRunId: number | undefined
   const saved = await generateAiTownDirectorCandidateV1({ scope: owner.scope, productRuntimeSessionId: input.sessionId, aiConfig,
-    objective: '在当前地点、时段、事件冷却和居民生活线约束下，让小镇自然向前发展一步。',
+    objective: getProjectCopy().text('/source_ac0d5cdea0da3b5ed87d3267'),
     signal: auth.signal, onRunCreated: async runId => { ownRunId = runId; await onRun(runId) },
     authority: { expectedSaveHead: { sequence: input.baseSequence, stateHash: input.baseStateHash }, assertDispatch: async actual => {
       await assertMcpModelUnchanged(model)

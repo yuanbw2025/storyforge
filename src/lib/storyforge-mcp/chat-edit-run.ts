@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -26,7 +27,7 @@ type Decide = McpToolArguments['storyforge_chat_player_edit_run_decide']
 type Model = McpCapturedModel | undefined
 const skill = 'character.chat-narrative-action'
 const reviewerSkill = 'character.chat-narrative-action-review'
-const configure = 'Configure the character edit and review connections in StoryForge.'
+const configure = new ProjectCopyText('/source_5e580b57d26714c2f3e7d811', 'Configure the character edit and review connections in StoryForge.')
 
 async function readRun(owner: Owner, sessionId: number, runId: number) {
   const view = await readMcpChatPlayer(owner, sessionId)

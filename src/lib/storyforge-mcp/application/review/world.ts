@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
@@ -178,7 +179,7 @@ export async function prepareWorldReview(app: McpSession, command: RequestedComm
   if (command.name === 'storyforge_story_arc_response_read') {
     const { readMcpStoryArcResponse } = await import('../../story-arc-generation')
     await readMcpStoryArcResponse(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.storyArc = { label: 'Run #' + command.args.runId + ' · ' + command.args.responseHash }
+    pending.storyArc = { label: getProjectCopy().text('/source_a038d0879f511732c7ef5117', { p0: command.args.runId, p1: command.args.responseHash }) }
   }
   if (command.name === 'storyforge_location_read') {
     const { readMcpLocation } = await import('../../locations')

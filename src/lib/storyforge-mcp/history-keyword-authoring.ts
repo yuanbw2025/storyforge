@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { assertHistoryKeywordContentReadyV1, HISTORY_KEYWORD_CONTENT_MODEL_CATEGORY_V1 } from '../agent/history-keyword-content-copilot'
@@ -28,11 +29,11 @@ export type HistoryKeywordRunRequest = { kind: 'suggestions'; request: HistoryKe
 export type HistoryKeywordRunMode = 'suggestions' | HistoryKeywordContentRequestV1['mode'] | HistoryKeywordRefineRequestV1['mode']
 const keywords = {
   suggestions: { skillId: 'world-origin.history-keyword-suggestions', module: 'history.keyword-suggestions',
-    modelCategory: HISTORY_KEYWORD_SUGGESTIONS_MODEL_CATEGORY_V1, label: '推荐历史关键词' },
+    modelCategory: HISTORY_KEYWORD_SUGGESTIONS_MODEL_CATEGORY_V1, get label() { return getProjectCopy().text('/source_77c7cf64379f2fb4eaf2dcf7') } },
   content: { skillId: 'world-origin.history-keyword-content', module: 'history.keyword-content',
-    modelCategory: HISTORY_KEYWORD_CONTENT_MODEL_CATEGORY_V1, label: '起草关键词条目内容' },
+    modelCategory: HISTORY_KEYWORD_CONTENT_MODEL_CATEGORY_V1, get label() { return getProjectCopy().text('/source_df6106c47cc9df6be8e0fa29') } },
   refine: { skillId: 'world-origin.history-keyword-refine', module: 'history.keyword-refine',
-    modelCategory: HISTORY_KEYWORD_REFINE_MODEL_CATEGORY_V1, label: '完善正式历史关键词' },
+    modelCategory: HISTORY_KEYWORD_REFINE_MODEL_CATEGORY_V1, get label() { return getProjectCopy().text('/source_9103706f496cf7ff1110903e') } },
 } as const
 const fields = Object.keys(HISTORY_KEYWORD_CONTENT_FIELDS_V1) as HistoryKeywordContentFieldV1[]
 export const staleHistoryKeywordSource = () => new McpActionError('conflict', new ProjectCopyText('/source_3b30f1ad752c5024b3ad03d1', 'The saved keyword source changed. Read its current revision again.'))
@@ -110,10 +111,10 @@ export async function prepareMcpHistoryKeywordTask(input: Start, source: Awaited
   switch (generation.kind) {
     case 'suggestions': {
       if (source.kind !== 'drafts') throw mcpUnavailable()
-      const text = hint || '依据已确认世界与历史推荐不同维度的关键词，先保留建议。'
+      const text = hint || getProjectCopy().text('/source_5ec6348e7e0d379ba6e0cae1')
       const request = { draftIds: allocateHistoryKeywordSuggestionIdsV1(generation.count) }
       return { ...info, text, mode: 'suggestions' as const, count: generation.count,
-        authorRequest: '推荐历史关键词，先让我选择，再加入独立草稿。', task: { ...common, instruction: text, historyKeywordSuggestionRequest: request } }
+        authorRequest: getProjectCopy().text('/source_5535885760728452cc731bb8'), task: { ...common, instruction: text, historyKeywordSuggestionRequest: request } }
     }
     case 'content': {
       if (source.kind !== 'drafts') throw mcpUnavailable()
@@ -121,16 +122,16 @@ export async function prepareMcpHistoryKeywordTask(input: Start, source: Awaited
       const { scope, worldGroupId } = source.partition
       const frozen = await readHistoryKeywordContentSnapshotV1({ scope, worldGroupId }, request)
       if (frozen.baseline.revision !== source.current.revision) throw staleHistoryKeywordSource()
-      const text = hint || '保留我已填的事实与意图，只起草本次选择的草稿字段，新增前提标为待确认设想。'
+      const text = hint || getProjectCopy().text('/source_0a4747681544fa83efbeae9a')
       return { ...info, text, mode: request.mode, references: describeDraftTargets(source.current.value.drafts, request), count: request.targets.length,
-        authorRequest: '生成已确认范围内的关键词草稿字段，返回候选供我选择。', task: { ...common, instruction: text, historyKeywordContentRequest: request } }
+        authorRequest: getProjectCopy().text('/source_101bebf79bcac62cfd7cb401'), task: { ...common, instruction: text, historyKeywordContentRequest: request } }
     }
     case 'refine': {
       if (source.kind !== 'keyword' || source.row.id !== generation.keywordId) throw mcpUnavailable()
       const request = parseHistoryKeywordRefineRequestV1({ keywordId: generation.keywordId, mode: generation.mode, fields: generation.fields })
-      const text = hint || '保留已确认约束，只完善本次原条目的所选字段。'
+      const text = hint || getProjectCopy().text('/source_44f83daaab4345eb9b8a844c')
       return { ...info, text, mode: request.mode, references: [describeFormalTarget(source.row, request)],
-        authorRequest: '完善原历史关键词所选字段，等待作者确认。', task: { ...common, instruction: text, historyKeywordRefineRequest: request } }
+        authorRequest: getProjectCopy().text('/source_4641292824a6b1acf83d7966'), task: { ...common, instruction: text, historyKeywordRefineRequest: request } }
     }
   }
 }

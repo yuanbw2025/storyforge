@@ -40,7 +40,7 @@ export async function prepareMcpChatSceneChange(owner: Owner, input: Change) {
   const { interaction, view } = native, scene = interaction.activeScene
   const current = projectScene(native), { action } = input
   let selected: SceneConsent
-  if (view.status !== 'active') throw conflict('This chat save is no longer active.')
+  if (view.status !== 'active') throw conflict(new ProjectCopyText('/source_e2bdc7e5ea8ab70f5d7d8be8', 'This chat save is no longer active.'))
   switch (action.kind) {
     case 'start': {
       const template = current.sceneTemplates.find(item => item.sceneKey === action.sceneKey)

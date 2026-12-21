@@ -27,7 +27,7 @@ export const NATIVE_NAVIGATION_SOURCES = [
 export const NATIVE_NAVIGATION_CONSUMERS = [
   {
     "path": "src/lib/storyforge-mcp/project-sections.ts",
-    "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af"
+    "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a"
   },
   {
     "path": "src/components/world-engine/world-engine-presentation.ts",

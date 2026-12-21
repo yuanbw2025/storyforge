@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import { prepareOriginalNovelImportV1 } from '../import/novel-original-import'
@@ -42,7 +43,7 @@ export async function importMcpOriginal(auth: McpAuthorization, file: PreparedMc
   const { original } = file
   assertMcpAuthorization(auth)
   const { scope } = await createWorkspace({
-    workspaceUid, name: original.title, description: '作者从原文导入的独立长篇',
+    workspaceUid, name: original.title, description: getProjectCopy().text('/source_431aa55aca6d2aa67cb3360f'),
     genres: [], status: 'drafting', targetWordCount: Math.max(10_000, original.text.length),
   }, {
     purpose: 'independent-work', kind: 'novel', novelProfile: 'long',

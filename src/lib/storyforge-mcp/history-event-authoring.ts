@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { historyEventModelCategoryV1, historyEventPromptModuleV1 } from '../agent/history-events-copilot'
@@ -65,12 +66,12 @@ export function prepareMcpHistoryEventTask(input: Start, source: Awaited<ReturnT
     ...(generation.mode === 'bridge' && { anchorIds: generation.anchorIds }),
     ...(generation.mode === 'refine' && { targetId: generation.targetId, fields: generation.fields }) })
   const references = describeMcpHistoryEventReferences(historyEventRequest, events)
-  const hint = input.instruction?.trim() || '保持已确认的世界和历史边界；新增设想标为待确认。'
-  const instruction = (mode === 'refine' ? '只完善指定原事件的选定字段，保持未选字段及其他事件。'
-    : events.length ? '补充已有时间轴，不改已有事件。' : '从零构思时间轴或补充新事件。') + hint
+  const hint = input.instruction?.trim() || getProjectCopy().text('/source_05f9cdd9900c3a581f329ced')
+  const instruction = (mode === 'refine' ? getProjectCopy().text('/source_0a516508482213f771dc1930')
+    : events.length ? getProjectCopy().text('/source_6dacb5616719fb81a405b3a9') : getProjectCopy().text('/source_79bfaf0343d9fe01193f0953')) + hint
   const task: PinnedMasterAgentTaskV1 = { id: `history-events-${crypto.randomUUID()}`, agentId: 'world-origin',
     skillId: mode === 'refine' ? 'world-origin.history-event-refine' : 'world-origin.history-events', instruction, historyEventRequest,
     promptExecution: { version: 1, moduleKey: historyEventPromptModuleV1(mode), ...input.prompt } }
-  return { task, mode, count, references, label: mode === 'refine' ? '完善已有历史事件' : '历史事件候选',
-    authorRequest: '为当前历史起草新事件，先保留候选，等待作者选择。', modelCategory: historyEventModelCategoryV1(mode), text: hint }
+  return { task, mode, count, references, label: mode === 'refine' ? getProjectCopy().text('/source_3c3bc8201b969de3827ca583') : getProjectCopy().text('/source_df1b89e9a0663185766d5b39'),
+    authorRequest: getProjectCopy().text('/source_cede7eda7397ce102025a470'), modelCategory: historyEventModelCategoryV1(mode), text: hint }
 }

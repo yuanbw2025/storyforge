@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -171,7 +172,7 @@ export async function recoverMcpChatConsultation(owner: Owner, auth: McpAuthoriz
   return getMcpChatConsultation(await readAuthorizedWorkspace(auth), input.runId)
 }
 
-function endReason(operationId: string) { return `作者通过 MCP 结束此次会谈。操作 ${operationId}` }
+function endReason(operationId: string) { return getProjectCopy().text('/source_6e89d282c3ea1b54ff916027', { p0: operationId }) }
 
 export async function endMcpChatConsultation(owner: Owner, auth: McpAuthorization, input: Run, operationId: string) {
   await readMcpChatConsultationRecovery(owner, input, true)

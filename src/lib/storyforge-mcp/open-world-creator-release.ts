@@ -47,9 +47,9 @@ async function prepareMcpCreatorPublication(owner: Owner, input: Build) {
   const prepared = await prepareTextOpenWorldCreatorReleaseV1({ scope: owner.scope,
     productionId: input.productionId, expectedBuildId: input.buildId })
     .catch(() => {
-      throw new McpActionError('conflict', 'StoryForge could not verify publication readiness for this Build. '
+      throw new McpActionError('conflict', new ProjectCopyText('/source_9c28f5dbaf7b7efe342cb7a4', 'StoryForge could not verify publication readiness for this Build. '
         + 'Check storyforge_open_world_creator_quality first. To review blockers, request storyforge_open_world_creator_quality_read '
-        + 'with the current snapshotHash and author approval.')
+        + 'with the current snapshotHash and author approval.'))
     })
   const { title, releaseVersion, adoptionIntentHash, intent, creatorRelease, mediaAssetKeys } = prepared
   const preview = { productionId: input.productionId, buildId: intent.buildId, title, releaseVersion, adoptionIntentHash,

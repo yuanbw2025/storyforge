@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
@@ -60,13 +61,13 @@ export async function prepareMcpScriptedContinuation(owner: Owner, input: Previe
     targetProductReleaseId: target.releaseId, compatibility, transitionKey, approvedBy: seat.viewerKey })
   if (plan.parentSequence !== input.baseSequence || plan.parentStateHash !== input.baseStateHash
     || ('planHash' in input && plan.planHash !== input.planHash)) throw changed()
-  const title = `${table.product.campaignTitle} · 续团`
+  const title = getProjectCopy().text('/source_2dd46c4f09c88d2905417af6', { p0: table.product.campaignTitle })
   const witness: ScriptedContinuationWitness = { parentSequence: plan.parentSequence, parentStateHash: plan.parentStateHash,
     parentRuntimeSourceHash: input.runtimeSourceHash, transitionKey, approvedBy: plan.approvedBy, planHash: plan.planHash, title,
     targetProductReleaseId: target.releaseId, targetContentHash: target.contentHash, targetRuntimeSourceHash: target.runtimeSourceHash }
   return { table, plan, target, witness, review: { ...review('planHash' in input ? 'continuation-create' : 'continuation-preview'),
     detail: `${target.title} · v${target.version} · ${plan.planHash}`,
-    text: [`保留：${plan.carried.join('、')}`, `重新确认：${plan.reset.join('、')}`, ...plan.warnings].join('\n') } }
+    text: [getProjectCopy().text('/source_7cbdc7957eadae3941faea65', { p0: plan.carried.join('、') }), getProjectCopy().text('/source_d7f729497f83b2f0b8f26bae', { p0: plan.reset.join('、') }), ...plan.warnings].join('\n') } }
 }
 
 export async function recoverMcpScriptedContinuation(owner: Owner, parentSessionId: number, witness: ScriptedContinuationWitness) {

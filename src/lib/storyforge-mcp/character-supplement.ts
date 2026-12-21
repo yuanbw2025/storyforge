@@ -48,7 +48,7 @@ export async function previewMcpCharacterSupplementStart(owner: Owner, input: St
   let request
   try { request = parseCharacterSupplementTaskInputV1({ characterId: input.characterId, dimensions: input.dimensions, useEvidence: input.useEvidence }) }
   catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_fb792c2efaed728f9d7205df', 'Choose registered character dimensions.')) }
-  const instruction = input.authorInstruction || `严格依据当前角色与正式设定补全“${character.name}”的选中字段。`
+  const instruction = input.authorInstruction || getProjectCopy().text('/source_fcce7d525108c2cec6d9f842', { p0: character.name })
   const review: CharacterReview = { label: character.name, before: Object.fromEntries(request.dimensions.map(key => [key, character[key] ?? ''])),
     after: { selectedDimensions: request.dimensions, useEvidence: request.useEvidence, authorInstruction: instruction } }
   return { worldGroupId: worldGroupId ?? null, request, instruction, review }

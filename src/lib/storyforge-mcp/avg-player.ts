@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
@@ -96,7 +97,7 @@ export async function recoverMcpAvgAction(owner: Owner, sessionId: number, opera
   const { view, state } = await readBoundAvgPlayer(owner, sessionId, through)
   const plan = state.avgRules?.systemPlan
   const feedback = event.type === 'avg.inventory.action.committed' && plan?.version === 2
-    ? plan.inventory.actions.find(action => action.key === parseEventPayload(event).actionKey)?.feedback || '操作完成' : undefined
+    ? plan.inventory.actions.find(action => action.key === parseEventPayload(event).actionKey)?.feedback || getProjectCopy().text('/source_99ddd128a7cdd644f482cd6a') : undefined
   return { ...view, commandId: operationId, eventType: event.type, eventSequence: event.sequence, ...(feedback && { feedback }) }
 }
 

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { allowsMcpWorkshopTools, type WorkshopTool } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
@@ -34,7 +35,7 @@ async function availableWorkflows(auth: McpAuthorization, transaction?: Transact
     const { id: profileId, pluginId, digest, generation, revision } = profile
     const identity = await hashCanonicalValue({ scope, profileId, pluginId, digest, generation, revision, flowId })
     const tool = { name: 'storyforge_ext_flow_' + identity.slice(0, 32), pluginId, flowId }
-    const request: ExtensionReviewRequest = { scope, profileId, pluginId, digest, flowId, kind: 'workflow', instruction: 'Copy this workflow to the authorized work.' }
+    const request: ExtensionReviewRequest = { scope, profileId, pluginId, digest, flowId, kind: 'workflow', instruction: getProjectCopy().text('/source_8b7b6a2904ac4792aa78a73f') }
     return { tool, request }
   })))
   return safeStartup() ? [] : workflows

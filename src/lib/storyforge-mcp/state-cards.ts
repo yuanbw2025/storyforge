@@ -134,5 +134,5 @@ export async function previewMcpStateExport(owner: Owner, expectedRevision?: str
 
 export async function exportMcpStateCards(owner: Owner, expectedRevision: string) {
   const { cards, summary } = await previewMcpStateExport(owner, expectedRevision)
-  return { summary, text: formatStateCardContext(cards), filename: `${owner.work.title}_角色状态卡.txt` }
+  return { summary, text: formatStateCardContext(cards), filename: getProjectCopy().text('/source_6b73ec273990074b6bf91c8e', { p0: owner.work.title }) }
 }

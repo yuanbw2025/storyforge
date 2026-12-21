@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
@@ -324,7 +325,7 @@ function hostCommand(table: Table, seat: Seat, change: HostChange) {
     }
     case 'gm-rest': {
       if (!options.rests.some(kind => kind === change.rest)) throw changed()
-      const reason = change.rest === 'short-rest' ? '队伍在安全窗口完成短休。' : '队伍在安全地点完成长休。'
+      const reason = change.rest === 'short-rest' ? getProjectCopy().text('/source_7e6c423daa9aec25bd0d5e09') : getProjectCopy().text('/source_0f7bbc2446b3d4edf715c4cc')
       return { detail: options.recipients.map(row => row.name).join('、'), text: reason,
         run: (envelope: FormalTtrpgCommandEnvelope) => completeTtrpgRestV2({ ...envelope,
           restKey: `rest.${envelope.baseSequence + 1}.${change.rest}`, kind: change.rest, actorKeys: options.recipients.map(row => row.actorKey),
@@ -365,7 +366,7 @@ function campaignCommand(table: Table, gmKey: string, change: CampaignChange) {
   if (change.kind === 'gm-campaign-world-candidate') {
     const last = [...continuity.playSessions].reverse().find(row => row.status === 'completed')
     if (!last) throw changed()
-    const categories = { character: '角色', location: '地点', faction: '势力', artifact: '物品', event: '事件', lore: '设定' }
+    const categories = { character: getProjectCopy().text('/source_acae74bd42b4e88a0af84292'), location: getProjectCopy().text('/source_55b8aaed71d132f626a13a11'), faction: getProjectCopy().text('/source_3816683fc0d09f354ff93372'), artifact: getProjectCopy().text('/source_ab42f07de8c8c114c5faf0ea'), event: getProjectCopy().text('/source_f5ced5fcd365b81c6d728cf7'), lore: getProjectCopy().text('/source_d9b0425b985b71f443eaef59') }
     return { detail: `${last.title} · ${categories[change.category]}`, text: change.summary,
       run: (envelope: FormalTtrpgCommandEnvelope) => recordTtrpgWorldEvolutionV2({ ...envelope, status: 'proposed',
         candidateKey: `world-evolution.${envelope.baseSequence + 1}`, sourceSessionKey: last.sessionKey,
@@ -374,7 +375,7 @@ function campaignCommand(table: Table, gmKey: string, change: CampaignChange) {
   if (change.kind === 'gm-campaign-world-decision') {
     const candidate = continuity.worldEvolution.find(row => row.candidateKey === change.candidateKey)
     if (!candidate || candidate.status !== 'proposed') throw changed()
-    const status = change.status === 'approved-for-world-review' ? '批准复审' : '拒绝'
+    const status = change.status === 'approved-for-world-review' ? getProjectCopy().text('/source_bc2cd5d246af05fbe8f93178') : getProjectCopy().text('/source_94019b7718aff05139b06dcb')
     return { detail: `${status} · ${candidate.sourceSessionKey} · ${candidate.candidateKey}`, text: candidate.summary,
       run: (envelope: FormalTtrpgCommandEnvelope) => recordTtrpgWorldEvolutionV2({ ...envelope, candidateKey: candidate.candidateKey,
         category: candidate.category, summary: candidate.summary, sourceSessionKey: candidate.sourceSessionKey,
@@ -392,7 +393,7 @@ function campaignCommand(table: Table, gmKey: string, change: CampaignChange) {
     if (!active.length) throw changed()
     const ordinal = continuity.playSessions.length + 1
     const sessionKey = `session.${ordinal}`
-    const title = change.title || `第 ${ordinal} 场`
+    const title = change.title || getProjectCopy().text('/source_12516c33c9eca7ed66798073', { p0: ordinal })
     const participantKeys = active.map(row => row.characterKey)
     return { detail: title, characters: participantKeys.map(key => table.characterNames.get(key) ?? key),
       run: (envelope: FormalTtrpgCommandEnvelope) => startTtrpgCampaignSessionV2({ ...envelope, sessionKey, title, participantKeys, gmKey }) }
@@ -402,7 +403,7 @@ function campaignCommand(table: Table, gmKey: string, change: CampaignChange) {
   if (entry.status === 'retired' || entry.status === change.status || (entry.status === 'active' && active.length <= 1)
     || (entry.status === 'reserve' && change.status !== 'active')
     || (change.status === 'retired' && !continuity.playSessions.some(row => row.status === 'completed'))) throw changed()
-  const status = { active: '活动角色', reserve: '后备角色', retired: '退役角色' }
+  const status = { active: getProjectCopy().text('/source_bef6ddb5079d5ea0bdb7e215'), reserve: getProjectCopy().text('/source_e67f3f3d683a5e8658239c5e'), retired: getProjectCopy().text('/source_ed3ecf8f6af30c6728eb5918') }
   return { detail: `${table.characterNames.get(entry.characterKey) ?? entry.characterKey} · ${status[entry.status]} → ${status[change.status]}`,
     text: change.reason, run: (envelope: FormalTtrpgCommandEnvelope) => changeTtrpgCampaignRosterV2({ ...envelope,
       characterKey: entry.characterKey, status: change.status, reason: change.reason, gmKey }) }
@@ -496,7 +497,7 @@ function characterBuildCommand(table: Table, change: CharacterBuild, seat?: Seat
   }) || Object.values(change.attributes).reduce((sum, value) => sum + value, 0) !== current.budget) {
     throw invalid(new ProjectCopyText('/source_2847f68c5805534c94ec0206', 'Use the frozen character attribute limits and exact starting budget.'))
   }
-  return { detail: `${current.name} · ${current.budget} 点`, text: JSON.stringify({ name: change.name, description: change.description,
+  return { detail: getProjectCopy().text('/source_90284f5634273d13d889c47b', { p0: current.name, p1: current.budget }), text: JSON.stringify({ name: change.name, description: change.description,
     attributes: change.attributes, identity: change.identity }, null, 2),
     run: (envelope: FormalTtrpgCommandEnvelope) => customizeTtrpgPlayerCharacterV1({ ...envelope, characterKey: change.actorKey,
       name: change.name, description: change.description, attributes: change.attributes, identity: change.identity }) }
@@ -514,7 +515,7 @@ function characterGrowthCommand(table: Table, change: CharacterGrowth, seat: Sea
     level: advancement.levelIncreaseCost, rank: advancement.rankIncreaseCost }[kind] ?? advancement.attributeIncreaseCost
   if (availableTtrpgCharacterCurrencyV2(table.product, change.actorKey) < cost) throw changed()
   const target = kind === 'attribute' ? table.rulePack.attributes.find(row => row.key === targetKey)?.name
-    : kind === 'skill' ? table.rulePack.actions.find(row => row.key === targetKey)?.name : kind === 'rank' ? '阶位' : '等级'
+    : kind === 'skill' ? table.rulePack.actions.find(row => row.key === targetKey)?.name : kind === 'rank' ? getProjectCopy().text('/source_0c5d342f9054d4c9dcf8ddc5') : getProjectCopy().text('/source_337717173807004592120874')
   return { detail: `${actor.name} · ${target ?? targetKey} · ${cost} ${advancement.currencyName}`,
     run: (envelope: FormalTtrpgCommandEnvelope) => advanceTtrpgCharacterV1({ ...envelope, characterKey: change.actorKey, kind, targetKey }) }
 }
@@ -530,7 +531,7 @@ function playerCommand(table: Table, seat: Seat, change: PlayChange) {
       const scene = previous ? routes.nextScenes.find(item => item.sceneKey === change.sceneKey)
         : table.campaign.scenes.find(item => item.sceneKey === table.product.openingSceneKey && item.sceneKey === change.sceneKey)
       if (!scene || view.pendingEffectChoices.length || view.pendingHumanResponses.length) throw changed()
-      return { detail: scene.title, checkpointName: previous ? `离开${previous.title ?? '场景'}` : undefined,
+      return { detail: scene.title, checkpointName: previous ? getProjectCopy().text('/source_12208880564179c31e9b2819', { p0: previous.title ?? getProjectCopy().text('/source_f7031b9aa0db417bd1e4073d') }) : undefined,
         run: (envelope: FormalTtrpgCommandEnvelope) => openTtrpgCampaignScene({ ...envelope, sceneKey: change.sceneKey }) }
     }
     case 'action': {
@@ -592,7 +593,7 @@ function playerCommand(table: Table, seat: Seat, change: PlayChange) {
     case 'ending': {
       const ending = ttrpgCampaignNavigationV1(table.state, table.campaign).endings.find(item => item.endingKey === change.endingKey)
       if (!ending || view.pendingEffectChoices.length || view.pendingHumanResponses.length) throw changed()
-      return { detail: ending.title, checkpointName: '终章之前',
+      return { detail: ending.title, checkpointName: getProjectCopy().text('/source_5777b722dc1009e9fd15a675'),
         run: (envelope: FormalTtrpgCommandEnvelope) => completeTtrpgCampaignEnding({ ...envelope, endingKey: ending.endingKey,
           completedBy: seat.actorKey ?? seat.viewerKey }) }
     }

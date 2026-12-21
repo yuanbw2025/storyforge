@@ -96,7 +96,7 @@ export async function uploadMcpCloudBackup(owner: Owner, auth: McpAuthorization,
       .catch(error => {
         if (!(error instanceof GistUploadRejected)) throw error
         finishPendingGistUpload(projectId, reference)
-        throw new McpActionError('not_available', `GitHub declined the cloud backup upload (${error.status}).`)
+        throw new McpActionError('not_available', ((status: number) => new ProjectCopyText('/source_3f494ca528c8464fbb14da6d', `GitHub declined the cloud backup upload (${status}).`, { p0: status }))(error.status))
       })
     try {
       pending.remoteResult = { gistId: uploaded.gistId, revision: uploaded.revision }

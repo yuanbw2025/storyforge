@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -114,7 +115,7 @@ export async function startMcpOutlineGeneration(owner: Owner, auth: McpAuthoriza
     const hint = input.instruction?.trim() ?? ''
     const assembled = await prepareOutlineGatewayAssemblyV1({
       projectId: scope.projectId, scope, worldGroupId, request: input.target, config: resolution.config, signal,
-      authorRequest: hint || (category === 'outline.volume' ? '依据当前 Canon 规划未写未来卷纲。' : '依据当前 Canon 规划未写未来章纲。'),
+      authorRequest: hint || (category === 'outline.volume' ? getProjectCopy().text('/source_76313b4d9e431306e398b444') : getProjectCopy().text('/source_7509390bf6634aa0d0b5945b')),
     })
     const transport: ChatResult = { beforeModelDispatch: assertMayDispatch }
     const node = createOutlineGenerationNode({
@@ -314,7 +315,7 @@ export async function changeMcpOutlineGeneration(owner: Owner, auth: McpAuthoriz
         active.controller.abort(operationFingerprint)
         await active.done
       } else if (input.decision.kind === 'reject' && candidate) {
-        await rejectOutlineGenerationCandidateV1(candidate, '作者拒绝了本次大纲候选。', authority)
+        await rejectOutlineGenerationCandidateV1(candidate, getProjectCopy().text('/source_28f1cb4ab2e8635476657150'), authority)
       } else if (candidate && current.intent) {
         await adoptOutlineGenerationCandidateV1({ candidate, intent: current.intent, authority })
         await useOutlineStore.getState().loadAll(owner.scope)

@@ -899851,6 +899851,766 @@
       "Vor dem Aktualisieren einer Weltengruppe oder eines Durchgangs",
       "Prima di aggiornare un gruppo di mondi o un passaggio",
       "Antes de actualizar un grupo de mundos o un pasaje"
+    ],
+    [
+      "domain:project-source",
+      "/source_47a7f5d7b9b1640567f6ad9c",
+      "构建 {p0}",
+      "Build {p0}",
+      "Build {p0}",
+      "Build {p0}",
+      "Build {p0}",
+      "Compilación {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_a038d0879f511732c7ef5117",
+      "运行 #{p0} · {p1}",
+      "Run #{p0} · {p1}",
+      "Exécution #{p0} · {p1}",
+      "Ausführung #{p0} · {p1}",
+      "Esecuzione #{p0} · {p1}",
+      "Ejecución #{p0} · {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_56339d5fc36d402031470dd6",
+      "复制创意工坊工作流",
+      "Copy Workshop workflow",
+      "Copier le flux de travail de l’atelier",
+      "Werkstatt-Workflow kopieren",
+      "Copia il flusso di lavoro del laboratorio",
+      "Copiar el flujo de trabajo del taller"
+    ],
+    [
+      "domain:project-source",
+      "/source_4016e486e039d4f5b3a31d72",
+      "等待在浏览器中试听",
+      "Pending browser audition",
+      "En attente d’écoute dans le navigateur",
+      "Wartet auf die Hörprobe im Browser",
+      "In attesa di ascolto nel browser",
+      "Pendiente de escucha en el navegador"
+    ],
+    [
+      "domain:project-source",
+      "/source_ee821c71d0b61488f708f0b8",
+      "AVG 验证失败。",
+      "AVG validation failed.",
+      "La validation AVG a échoué.",
+      "Die AVG-Prüfung ist fehlgeschlagen.",
+      "Convalida AVG non riuscita.",
+      "Error de validación de AVG."
+    ],
+    [
+      "domain:project-source",
+      "/source_5e580b57d26714c2f3e7d811",
+      "请在 StoryForge 中配置角色编辑和复核所用的连接。",
+      "Configure the character edit and review connections in StoryForge.",
+      "Configurez les connexions de modification et de révision des personnages dans StoryForge.",
+      "Richten Sie in StoryForge die Verbindungen für die Bearbeitung und Prüfung von Figuren ein.",
+      "Configura in StoryForge le connessioni per la modifica e la revisione dei personaggi.",
+      "Configura en StoryForge las conexiones para editar y revisar personajes."
+    ],
+    [
+      "domain:project-source",
+      "/source_3f494ca528c8464fbb14da6d",
+      "GitHub 拒绝了云备份上传请求（{p0}）。",
+      "GitHub declined the cloud backup upload ({p0}).",
+      "GitHub a refusé l’envoi de la sauvegarde dans le cloud ({p0}).",
+      "GitHub hat den Upload der Cloud-Sicherung abgelehnt ({p0}).",
+      "GitHub ha rifiutato il caricamento del backup nel cloud ({p0}).",
+      "GitHub rechazó la subida de la copia de seguridad en la nube ({p0})."
+    ],
+    [
+      "domain:project-source",
+      "/source_367e0a76684551db050cfd76",
+      "社区内置阅读器返回了无效响应。",
+      "The native community reader returned an invalid response.",
+      "Le lecteur intégré de la communauté a renvoyé une réponse invalide.",
+      "Der integrierte Community-Reader hat eine ungültige Antwort zurückgegeben.",
+      "Il lettore integrato della comunità ha restituito una risposta non valida.",
+      "El lector integrado de la comunidad devolvió una respuesta no válida."
+    ],
+    [
+      "domain:project-source",
+      "/source_386b5b6105c28334db4ab82d",
+      "无法连接 StoryForge 公开阅读器。",
+      "The StoryForge public reader connection is unavailable.",
+      "Impossible de se connecter au lecteur public de StoryForge.",
+      "Keine Verbindung zum öffentlichen StoryForge-Reader möglich.",
+      "Impossibile connettersi al lettore pubblico di StoryForge.",
+      "No se puede conectar con el lector público de StoryForge."
+    ],
+    [
+      "domain:project-source",
+      "/source_7c2c731b534d5470bd937e8c",
+      "已保存的原作或预留的改编作品已更改。请在原作自己的 StoryForge 工作区中将其作为改编来源重新核对。",
+      "The saved original or reserved adaptation changed. Review the original as an adaptation source in its own StoryForge workspace.",
+      "L’original enregistré ou l’adaptation réservée a changé. Vérifiez l’original en tant que source d’adaptation dans son propre espace StoryForge.",
+      "Das gespeicherte Original oder die reservierte Adaption hat sich geändert. Prüfen Sie das Original als Adaptionsquelle in seinem eigenen StoryForge-Arbeitsbereich.",
+      "L’originale salvato o l’adattamento riservato è cambiato. Verifica l’originale come fonte per l’adattamento nella sua area di lavoro StoryForge.",
+      "Ha cambiado el original guardado o la adaptación reservada. Revisa el original como fuente de adaptación en su propio espacio de trabajo de StoryForge."
+    ],
+    [
+      "domain:project-source",
+      "/source_65d010f3ae73b344c0d8b08b",
+      "无法从原章节编辑器读回所请求的模式。",
+      "The requested mode could not be read back from the original chapter editor.",
+      "Impossible de relire le mode demandé dans l’éditeur de chapitre d’origine.",
+      "Der angeforderte Modus konnte im ursprünglichen Kapiteleditor nicht ausgelesen werden.",
+      "Impossibile rileggere la modalità richiesta dall’editor originale del capitolo.",
+      "No se pudo volver a leer el modo solicitado en el editor original del capítulo."
+    ],
+    [
+      "domain:project-source",
+      "/source_87aafe192d35fee0aafb6a37",
+      "此导入的 Build 需要在本机核验证据。请检查 storyforge_product_production_progress，并从 storyforge_product_production_get 读取 stateRevision。经作者批准后，调用 storyforge_product_production_control，使用操作 revalidate-import 并传入 expectedStateRevision。继续前再次检查进度。不要重新开始制作。",
+      "This imported Build needs local proof verification. Check storyforge_product_production_progress and read stateRevision from storyforge_product_production_get. With author approval, use storyforge_product_production_control with action revalidate-import and expectedStateRevision. Check progress again before continuing. Do not restart production.",
+      "Ce Build importé nécessite une vérification locale des justificatifs. Consultez storyforge_product_production_progress et lisez stateRevision dans storyforge_product_production_get. Avec l’accord de l’auteur, utilisez storyforge_product_production_control avec l’action revalidate-import et expectedStateRevision. Vérifiez à nouveau la progression avant de continuer. Ne relancez pas la production.",
+      "Für diesen importierten Build müssen die Nachweise lokal geprüft werden. Prüfen Sie storyforge_product_production_progress und lesen Sie stateRevision aus storyforge_product_production_get. Verwenden Sie mit Zustimmung des Autors storyforge_product_production_control mit der Aktion revalidate-import und expectedStateRevision. Prüfen Sie vor dem Fortfahren erneut den Fortschritt. Starten Sie die Produktion nicht neu.",
+      "Questo Build importato richiede una verifica locale delle prove. Controlla storyforge_product_production_progress e leggi stateRevision da storyforge_product_production_get. Con l’approvazione dell’autore, usa storyforge_product_production_control con l’azione revalidate-import ed expectedStateRevision. Ricontrolla lo stato di avanzamento prima di proseguire. Non riavviare la produzione.",
+      "Este Build importado requiere la verificación local de las pruebas. Consulta storyforge_product_production_progress y lee stateRevision en storyforge_product_production_get. Con la aprobación del autor, usa storyforge_product_production_control con la acción revalidate-import y expectedStateRevision. Vuelve a comprobar el progreso antes de continuar. No reinicies la producción."
+    ],
+    [
+      "domain:project-source",
+      "/source_9c28f5dbaf7b7efe342cb7a4",
+      "StoryForge 无法确认此 Build 是否可以发布。请先检查 storyforge_open_world_creator_quality。如需查看阻塞项，请在作者批准后使用当前 snapshotHash 请求 storyforge_open_world_creator_quality_read。",
+      "StoryForge could not verify publication readiness for this Build. Check storyforge_open_world_creator_quality first. To review blockers, request storyforge_open_world_creator_quality_read with the current snapshotHash and author approval.",
+      "StoryForge n’a pas pu vérifier si ce Build est prêt à être publié. Consultez d’abord storyforge_open_world_creator_quality. Pour examiner les blocages, appelez storyforge_open_world_creator_quality_read avec le snapshotHash actuel et l’accord de l’auteur.",
+      "StoryForge konnte die Veröffentlichungsreife dieses Builds nicht bestätigen. Prüfen Sie zuerst storyforge_open_world_creator_quality. Rufen Sie für die Hindernisse mit Zustimmung des Autors storyforge_open_world_creator_quality_read mit dem aktuellen snapshotHash auf.",
+      "StoryForge non ha potuto verificare se questo Build è pronto per la pubblicazione. Controlla prima storyforge_open_world_creator_quality. Per esaminare i blocchi, richiedi storyforge_open_world_creator_quality_read con lo snapshotHash corrente e l’approvazione dell’autore.",
+      "StoryForge no pudo verificar si este Build está listo para publicarse. Consulta primero storyforge_open_world_creator_quality. Para revisar los bloqueos, solicita storyforge_open_world_creator_quality_read con el snapshotHash actual y la aprobación del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_8c84e62f4ce616827b4a71c8",
+      "原有的章纲写入已中断。",
+      "The native outline write was interrupted.",
+      "L’enregistrement du plan des chapitres a été interrompu.",
+      "Das Schreiben der Kapitelübersicht wurde unterbrochen.",
+      "La scrittura della scaletta dei capitoli è stata interrotta.",
+      "Se interrumpió la escritura del esquema de capítulos."
+    ],
+    [
+      "domain:project-source",
+      "/source_8695aea66b5ac8593a1b1b87",
+      "原有的章纲决策已中断。",
+      "The native outline decision was interrupted.",
+      "La décision sur le plan des chapitres a été interrompue.",
+      "Die Entscheidung zur Kapitelübersicht wurde unterbrochen.",
+      "La decisione sulla scaletta dei capitoli è stata interrotta.",
+      "Se interrumpió la decisión sobre el esquema de capítulos."
+    ],
+    [
+      "domain:project-source",
+      "/source_529f634068fc6a2bbae0cdd0",
+      "原章节的采纳回执或手稿已过期。",
+      "The native chapter adoption receipt or manuscript is no longer current.",
+      "Le reçu d’adoption du chapitre ou le manuscrit n’est plus à jour.",
+      "Die Übernahmebestätigung des Kapitels oder das Manuskript ist nicht mehr aktuell.",
+      "La ricevuta di adozione del capitolo o il manoscritto non è più aggiornato.",
+      "El comprobante de adopción del capítulo o el manuscrito ya no está actualizado."
+    ],
+    [
+      "domain:project-source",
+      "/source_b9eccc2d754472a1c087044f",
+      "章节已采纳。请核对章后准备情况。",
+      "The chapter was adopted. Its after-chapter preparation needs verification.",
+      "Le chapitre a été adopté. Vérifiez la préparation de la suite.",
+      "Das Kapitel wurde übernommen. Prüfen Sie die Nachbereitung.",
+      "Il capitolo è stato adottato. Verifica la preparazione successiva al capitolo.",
+      "Se ha adoptado el capítulo. Verifica la preparación posterior al capítulo."
+    ],
+    [
+      "domain:project-source",
+      "/source_5fab1cf274a4a25adaa67a2f",
+      "请先读取原有章后任务的运行记录再继续。",
+      "Read the native after-chapter run before continuing.",
+      "Consultez l’exécution d’origine après le chapitre avant de continuer.",
+      "Lesen Sie vor dem Fortfahren den ursprünglichen Lauf der Kapitelnachbereitung.",
+      "Leggi il registro originale dell’esecuzione successiva al capitolo prima di continuare.",
+      "Consulta la ejecución original posterior al capítulo antes de continuar."
+    ],
+    [
+      "domain:project-source",
+      "/source_8b7b6a2904ac4792aa78a73f",
+      "将此工作流复制到已授权的作品。",
+      "Copy this workflow to the authorized work.",
+      "Copiez ce flux de travail dans l’œuvre autorisée.",
+      "Kopieren Sie diesen Workflow in das autorisierte Werk.",
+      "Copia questo flusso di lavoro nell’opera autorizzata.",
+      "Copia este flujo de trabajo en la obra autorizada."
+    ],
+    [
+      "domain:project-source",
+      "/source_82f7352065b9c0d1d9ba5e50",
+      "原生力量记录",
+      "Native power record",
+      "Fiche de pouvoir d’origine",
+      "Ursprünglicher Krafteintrag",
+      "Scheda originale del potere",
+      "Ficha original del poder"
+    ],
+    [
+      "domain:project-source",
+      "/source_951398f85311f1e8c42ac389",
+      " · 细纲优先，调整节拍",
+      " · Prioritize the scene outline and adjust the beats",
+      " · Privilégier le plan détaillé et ajuster les temps forts",
+      " · Szenenplan priorisieren und Handlungsschritte anpassen",
+      " · Dai priorità alla scaletta dettagliata e adatta gli snodi",
+      " · Priorizar el esquema detallado y ajustar los hitos"
+    ],
+    [
+      "domain:project-source",
+      "/source_a4c3e0d31e9fbee6cca04001",
+      " · 节拍优先，调整细纲",
+      " · Prioritize the beats and adjust the scene outline",
+      " · Privilégier les temps forts et ajuster le plan détaillé",
+      " · Handlungsschritte priorisieren und Szenenplan anpassen",
+      " · Dai priorità agli snodi e adatta la scaletta dettagliata",
+      " · Priorizar los hitos y ajustar el esquema detallado"
+    ],
+    [
+      "domain:project-source",
+      "/source_3e751f9081d05ce1b8d7803a",
+      "角色驱动方案 {p0}",
+      "Character-driven plan {p0}",
+      "Plan centré sur les personnages {p0}",
+      "Figurengeleiteter Plan {p0}",
+      "Piano incentrato sui personaggi {p0}",
+      "Plan centrado en personajes {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_3a8557c7abaf7704da7ad2e8",
+      "依据绑定证据说明“{p0}”为何进入 {p1} 状态。",
+      "Use the linked evidence to explain why “{p0}” entered the {p1} state.",
+      "Expliquez à partir des preuves associées pourquoi « {p0} » est passé à l’état {p1}.",
+      "Erkläre anhand der verknüpften Belege, warum „{p0}“ in den Zustand {p1} gewechselt ist.",
+      "Spiega in base alle prove collegate perché «{p0}» ha assunto lo stato {p1}.",
+      "Explica con las pruebas vinculadas por qué «{p0}» pasó al estado {p1}."
+    ],
+    [
+      "domain:project-source",
+      "/source_39baf23c4afb2dbffceea2be",
+      "为角色“{p0}”生成状态变化候选。",
+      "Propose a status change for the character “{p0}”.",
+      "Proposez un changement d’état pour le personnage « {p0} ».",
+      "Schlage eine Zustandsänderung für die Figur „{p0}“ vor.",
+      "Proponi un cambio di stato per il personaggio «{p0}».",
+      "Propón un cambio de estado para el personaje «{p0}»."
+    ],
+    [
+      "domain:project-source",
+      "/source_3aeb3b8cc9a4c82445a12fb4",
+      "创作总控",
+      "Creative control center",
+      "Centre de création",
+      "Kreativzentrale",
+      "Centro di creazione",
+      "Centro de creación"
+    ],
+    [
+      "domain:project-source",
+      "/source_fcce7d525108c2cec6d9f842",
+      "严格依据当前角色与正式设定补全“{p0}”的选中字段。",
+      "Complete only the selected fields for “{p0}” using strictly the current character and established canon.",
+      "Complétez uniquement les champs sélectionnés de « {p0} » en vous fondant strictement sur le personnage actuel et le canon établi.",
+      "Ergänze nur die ausgewählten Felder für „{p0}“ anhand der aktuellen Figur und des verbindlichen Kanons.",
+      "Completa solo i campi selezionati di «{p0}» basandoti esclusivamente sul personaggio attuale e sul canone stabilito.",
+      "Completa solo los campos seleccionados de «{p0}» basándote exclusivamente en el personaje actual y el canon establecido."
+    ],
+    [
+      "domain:project-source",
+      "/source_6e89d282c3ea1b54ff916027",
+      "作者通过 MCP 结束此次会谈。操作 {p0}",
+      "The author ended this consultation via MCP. Operation {p0}",
+      "L’auteur a mis fin à cette consultation via MCP. Opération {p0}",
+      "Der Autor hat diese Beratung über MCP beendet. Vorgang {p0}",
+      "L’autore ha concluso questa consultazione tramite MCP. Operazione {p0}",
+      "El autor finalizó esta consulta mediante MCP. Operación {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_49950ed1e883da49effa4d8c",
+      "在场景 {p0} 中，仅依据该角色可见的真实消息提出一条可追溯摘要或关键记忆候选。",
+      "In scene {p0}, propose one traceable summary or key memory based only on real messages visible to this character.",
+      "Dans la scène {p0}, proposez un seul résumé ou souvenir clé traçable à partir des seuls messages réels visibles par ce personnage.",
+      "Schlage in Szene {p0} genau eine nachvollziehbare Zusammenfassung oder Schlüsselerinnerung vor. Nutze nur tatsächliche Nachrichten, die diese Figur sehen kann.",
+      "Nella scena {p0}, proponi un solo riassunto o ricordo chiave tracciabile basato esclusivamente sui messaggi reali visibili a questo personaggio.",
+      "En la escena {p0}, propón un único resumen o recuerdo clave rastreable basándote solo en mensajes reales visibles para este personaje."
+    ],
+    [
+      "domain:project-source",
+      "/source_a85b72c4cb064ba79975f7e7",
+      "回应意图：直接回应玩家。回应玩家消息 #{p0}，budgetCost 设为 1，只披露角色实际知道的信息。",
+      "Reply directly to the player’s message #{p0}. Set budgetCost to 1 and disclose only what the character actually knows.",
+      "Répondez directement au message #{p0} du joueur. Réglez budgetCost sur 1 et ne révélez que ce que le personnage sait réellement.",
+      "Antworte direkt auf die Spielernachricht #{p0}. Setze budgetCost auf 1 und gib nur preis, was die Figur tatsächlich weiß.",
+      "Rispondi direttamente al messaggio #{p0} del giocatore. Imposta budgetCost su 1 e rivela solo ciò che il personaggio sa davvero.",
+      "Responde directamente al mensaje #{p0} del jugador. Establece budgetCost en 1 y revela solo lo que el personaje realmente sabe."
+    ],
+    [
+      "domain:project-source",
+      "/source_9fb161cbb5643af537c3ce2b",
+      "作者通过 MCP 结束此次资料整理。操作 {p0}",
+      "The author ended this source review via MCP. Operation {p0}",
+      "L’auteur a mis fin à cet examen des sources via MCP. Opération {p0}",
+      "Der Autor hat diese Quellenprüfung über MCP beendet. Vorgang {p0}",
+      "L’autore ha concluso questa revisione delle fonti tramite MCP. Operazione {p0}",
+      "El autor finalizó esta revisión de fuentes mediante MCP. Operación {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_77c7cf64379f2fb4eaf2dcf7",
+      "推荐历史关键词",
+      "Suggest historical keywords",
+      "Suggérer des mots-clés historiques",
+      "Historische Schlüsselwörter vorschlagen",
+      "Suggerisci parole chiave storiche",
+      "Sugerir palabras clave históricas"
+    ],
+    [
+      "domain:project-source",
+      "/source_df6106c47cc9df6be8e0fa29",
+      "起草关键词条目内容",
+      "Draft the keyword entry",
+      "Rédiger une ébauche de l’entrée du mot-clé",
+      "Entwurf des Schlüsselworteintrags erstellen",
+      "Prepara una bozza della voce della parola chiave",
+      "Redactar el borrador de la entrada de la palabra clave"
+    ],
+    [
+      "domain:project-source",
+      "/source_5ec6348e7e0d379ba6e0cae1",
+      "依据已确认世界与历史推荐不同维度的关键词，先保留建议。",
+      "Suggest keywords across different aspects of the confirmed world and its history. Keep them as suggestions for now.",
+      "Proposez des mots-clés couvrant différents aspects du monde et de son histoire déjà confirmés. Conservez-les au stade de suggestions.",
+      "Schlage Schlüsselwörter zu verschiedenen Aspekten der bestätigten Welt und ihrer Geschichte vor. Behalte sie vorerst als Vorschläge bei.",
+      "Suggerisci parole chiave per diversi aspetti del mondo e della storia confermati. Per ora mantienile come suggerimenti.",
+      "Sugiere palabras clave para distintos aspectos del mundo y la historia confirmados. Por ahora, consérvalas como sugerencias."
+    ],
+    [
+      "domain:project-source",
+      "/source_9f2ef10007c57f4719b24ced",
+      "作者已编辑原候选。",
+      "The author edited the original candidate.",
+      "L’auteur a modifié la proposition d’origine.",
+      "Der Autor hat den ursprünglichen Vorschlag bearbeitet.",
+      "L’autore ha modificato la proposta originale.",
+      "El autor editó la propuesta original."
+    ],
+    [
+      "domain:project-source",
+      "/source_57e35f5857989683da447a16",
+      "模型在 90 秒内没有完成回复。本次等待已停止，原要求仍保存在会谈中。",
+      "The model did not finish replying within 90 seconds. The wait has ended. Your original request is still saved in the conversation.",
+      "Le modèle n’a pas terminé sa réponse en 90 secondes. L’attente a pris fin. Votre demande initiale reste enregistrée dans la conversation.",
+      "Das Modell hat die Antwort nicht innerhalb von 90 Sekunden abgeschlossen. Die Wartezeit ist abgelaufen. Ihre ursprüngliche Anfrage bleibt im Gespräch gespeichert.",
+      "Il modello non ha terminato la risposta entro 90 secondi. L’attesa è finita. La richiesta originale è ancora salvata nella conversazione.",
+      "El modelo no terminó de responder en 90 segundos. La espera ha finalizado. La solicitud original sigue guardada en la conversación."
+    ],
+    [
+      "domain:project-source",
+      "/source_8534500a8b3fdbe90d7e72b2",
+      "本轮已停止，原要求仍保存在会谈中。",
+      "This turn stopped. Your original request is still saved in the conversation.",
+      "Ce tour a été interrompu. Votre demande initiale reste enregistrée dans la conversation.",
+      "Dieser Durchgang wurde angehalten. Ihre ursprüngliche Anfrage bleibt im Gespräch gespeichert.",
+      "Questo turno è stato interrotto. La richiesta originale è ancora salvata nella conversazione.",
+      "Este turno se detuvo. La solicitud original sigue guardada en la conversación."
+    ],
+    [
+      "domain:project-source",
+      "/source_5ef22d345488a323de5d08a1",
+      "本轮会谈没有完成。可以查看已保存的作者要求。",
+      "This turn did not finish. You can review the saved author request.",
+      "Ce tour n’a pas abouti. Vous pouvez consulter la demande enregistrée de l’auteur.",
+      "Dieser Durchgang wurde nicht abgeschlossen. Die gespeicherte Anfrage des Autors ist einsehbar.",
+      "Questo turno non si è concluso. Puoi consultare la richiesta salvata dell’autore.",
+      "Este turno no terminó. Puedes consultar la solicitud guardada del autor."
+    ],
+    [
+      "domain:project-source",
+      "/source_0f6c2c1867e1c822b5217bf3",
+      "本轮创作执行已登记。",
+      "This creative run has been registered.",
+      "Cette exécution de création a été enregistrée.",
+      "Dieser Erstellungslauf wurde registriert.",
+      "Questa esecuzione creativa è stata registrata.",
+      "Se ha registrado esta ejecución creativa."
+    ],
+    [
+      "domain:project-source",
+      "/source_163080d228e512dedd9d105e",
+      "本阶段已生成 {p0} 份候选。请检查、编辑并决定是否采纳。 {p1}",
+      "This stage generated {p0} proposals. Review and edit them, then decide whether to adopt them. {p1}",
+      "Cette étape a produit {p0} propositions. Vérifiez-les, modifiez-les et décidez de les adopter ou non. {p1}",
+      "In dieser Phase wurden {p0} Vorschläge erstellt. Prüfen und bearbeiten Sie sie und entscheiden Sie über die Übernahme. {p1}",
+      "Questa fase ha generato {p0} proposte. Verificale, modificale e decidi se adottarle. {p1}",
+      "Esta etapa generó {p0} propuestas. Revísalas, edítalas y decide si adoptarlas. {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_8bc9dd351e7233cfca85830e",
+      "本轮已停止，已保存的执行和候选仍保留。",
+      "This turn stopped. Saved runs and proposals have been retained.",
+      "Ce tour a été interrompu. Les exécutions et propositions enregistrées sont conservées.",
+      "Dieser Durchgang wurde angehalten. Gespeicherte Läufe und Vorschläge bleiben erhalten.",
+      "Questo turno è stato interrotto. Le esecuzioni e le proposte salvate sono state conservate.",
+      "Este turno se detuvo. Se conservaron las ejecuciones y propuestas guardadas."
+    ],
+    [
+      "domain:project-source",
+      "/source_11ed64525bca9f45c276ea48",
+      "本轮未完成，请核对原执行和候选。",
+      "This turn did not finish. Review the original run and proposals.",
+      "Ce tour n’a pas abouti. Vérifiez l’exécution et les propositions d’origine.",
+      "Dieser Durchgang wurde nicht abgeschlossen. Prüfen Sie den ursprünglichen Lauf und die Vorschläge.",
+      "Questo turno non si è concluso. Verifica l’esecuzione e le proposte originali.",
+      "Este turno no terminó. Revisa la ejecución y las propuestas originales."
+    ],
+    [
+      "domain:project-source",
+      "/source_9cd60a9b5b8e88e970ff9602",
+      "从当前项目生成的实时绑定概览：{p0} 个资料字段。",
+      "Live bindings from the current project cover {p0} data fields.",
+      "Les liaisons en temps réel du projet actuel couvrent {p0} champs de données.",
+      "Die aktuellen Verknüpfungen im Projekt umfassen {p0} Datenfelder.",
+      "I collegamenti in tempo reale del progetto attuale coprono {p0} campi dati.",
+      "Los vínculos en tiempo real del proyecto actual abarcan {p0} campos de datos."
+    ],
+    [
+      "domain:project-source",
+      "/source_1ff5e8ef4fdfe1b6a9ad957b",
+      "所选节点图还没有可运行的节点。",
+      "The selected graph has no runnable nodes yet.",
+      "Le graphe sélectionné ne contient encore aucun nœud exécutable.",
+      "Der ausgewählte Graph enthält noch keine ausführbaren Knoten.",
+      "Il grafo selezionato non contiene ancora nodi eseguibili.",
+      "El grafo seleccionado aún no tiene nodos ejecutables."
+    ],
+    [
+      "domain:project-source",
+      "/source_85dfbe3c7031c66e449a75cc",
+      "所选范围中没有需要重跑的节点。",
+      "No nodes in the selected scope need to be rerun.",
+      "Aucun nœud de la sélection ne doit être réexécuté.",
+      "Im ausgewählten Bereich muss kein Knoten erneut ausgeführt werden.",
+      "Nessun nodo nell’ambito selezionato richiede una nuova esecuzione.",
+      "No es necesario volver a ejecutar ningún nodo del ámbito seleccionado."
+    ],
+    [
+      "domain:project-source",
+      "/source_4a0c2575242946b5247da790",
+      "复核",
+      "Review",
+      "Vérification",
+      "Überprüfung",
+      "Verifica",
+      "Revisión"
+    ],
+    [
+      "domain:project-source",
+      "/source_427db66c612882ec93431430",
+      "从规范事件修复运行缓存",
+      "Repair the runtime cache from canonical events",
+      "Réparer le cache d’exécution à partir des événements de référence",
+      "Laufzeitcache aus kanonischen Ereignissen reparieren",
+      "Ripara la cache di esecuzione dagli eventi canonici",
+      "Reparar la caché de ejecución a partir de los eventos canónicos"
+    ],
+    [
+      "domain:project-source",
+      "/source_ee3e80f68414ead21e00541c",
+      "作者拒绝了本次跨卷章纲候选。",
+      "The author rejected this cross-volume chapter outline proposal.",
+      "L’auteur a refusé cette proposition de plan des chapitres couvrant plusieurs volumes.",
+      "Der Autor hat diesen bandübergreifenden Kapitelplan abgelehnt.",
+      "L’autore ha rifiutato questa proposta di scaletta dei capitoli di più volumi.",
+      "El autor rechazó esta propuesta de esquema de capítulos de varios volúmenes."
+    ],
+    [
+      "domain:project-source",
+      "/source_e06b5215dbfdc112440ce8e0",
+      "上次模型请求的结果未知。",
+      "The outcome of the last model request is unknown.",
+      "Le résultat de la dernière requête au modèle est inconnu.",
+      "Das Ergebnis der letzten Modellanfrage ist unbekannt.",
+      "L’esito dell’ultima richiesta al modello è sconosciuto.",
+      "Se desconoce el resultado de la última solicitud al modelo."
+    ],
+    [
+      "domain:project-source",
+      "/source_9a6ab3e55f973ef360fa3c68",
+      "精细生成停止，请检查工作区和模型后重试。",
+      "Detailed generation stopped. Check the workspace and model before retrying.",
+      "La génération détaillée s’est arrêtée. Vérifiez l’espace de travail et le modèle avant de réessayer.",
+      "Die detaillierte Generierung wurde angehalten. Prüfen Sie vor einem erneuten Versuch den Arbeitsbereich und das Modell.",
+      "La generazione dettagliata si è interrotta. Verifica l’area di lavoro e il modello prima di riprovare.",
+      "La generación detallada se detuvo. Comprueba el espacio de trabajo y el modelo antes de volver a intentarlo."
+    ],
+    [
+      "domain:project-source",
+      "/source_7509390bf6634aa0d0b5945b",
+      "依据当前 Canon 规划未写未来章纲。",
+      "Plan the outlines of future unwritten chapters using the current Canon.",
+      "Planifiez les chapitres à venir qui ne sont pas encore écrits en vous fondant sur le Canon actuel.",
+      "Plane anhand des aktuellen Kanons die Gliederung der noch ungeschriebenen Kapitel.",
+      "Pianifica le scalette dei capitoli futuri ancora da scrivere in base al canone attuale.",
+      "Planifica los esquemas de los capítulos futuros aún sin escribir según el canon actual."
+    ],
+    [
+      "domain:project-source",
+      "/source_28f1cb4ab2e8635476657150",
+      "作者拒绝了本次大纲候选。",
+      "The author rejected this outline proposal.",
+      "L’auteur a refusé cette proposition de plan.",
+      "Der Autor hat diesen Gliederungsvorschlag abgelehnt.",
+      "L’autore ha rifiutato questa proposta di scaletta.",
+      "El autor rechazó esta propuesta de esquema."
+    ],
+    [
+      "domain:project-source",
+      "/source_954e49707d7a4348fd823330",
+      "只创作{p0}。{p1}",
+      "Create only {p0}. {p1}",
+      "Créez uniquement {p0}. {p1}",
+      "Erstelle ausschließlich {p0}. {p1}",
+      "Crea solo {p0}. {p1}",
+      "Crea únicamente {p0}. {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_368b47afe7644fe623f0f816",
+      "为{p0}生成独立候选，等待我确认。{p1}",
+      "Generate a separate proposal for {p0} and wait for my confirmation. {p1}",
+      "Générez une proposition distincte pour {p0} et attendez ma confirmation. {p1}",
+      "Erstelle einen eigenen Vorschlag für {p0} und warte auf meine Bestätigung. {p1}",
+      "Genera una proposta separata per {p0} e attendi la mia conferma. {p1}",
+      "Genera una propuesta independiente para {p0} y espera mi confirmación. {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_a7965b1ddefc2d0a928e0083",
+      "力量规则",
+      "Power rules",
+      "Règles des pouvoirs",
+      "Regeln für Kräfte",
+      "Regole dei poteri",
+      "Reglas de poderes"
+    ],
+    [
+      "domain:project-source",
+      "/source_0a7bd1c6624722db7c8ec7dc",
+      "作者确认本次产品私域补充，保持冻结世界不变。",
+      "The author confirmed this product-specific addition. The frozen world stays unchanged.",
+      "L’auteur a confirmé cet ajout propre au produit. Le monde figé reste inchangé.",
+      "Der Autor hat diese produktspezifische Ergänzung bestätigt. Die eingefrorene Welt bleibt unverändert.",
+      "L’autore ha confermato questa aggiunta specifica del prodotto. Il mondo congelato rimane invariato.",
+      "El autor confirmó esta adición específica del producto. El mundo congelado permanece sin cambios."
+    ],
+    [
+      "domain:project-source",
+      "/source_8dab5bd02200f722e1ada1c1",
+      "作者拒绝当前制作方案，取消此 Build。",
+      "The author rejected the current production plan and cancelled this Build.",
+      "L’auteur a refusé le plan de production actuel et annulé ce Build.",
+      "Der Autor hat den aktuellen Produktionsplan abgelehnt und diesen Build abgebrochen.",
+      "L’autore ha rifiutato il piano di produzione attuale e annullato questo Build.",
+      "El autor rechazó el plan de producción actual y canceló este Build."
+    ],
+    [
+      "domain:project-source",
+      "/source_d1555c6a4265540fdb3ad207",
+      "作者确认 MCP 暂停制作",
+      "The author confirmed pausing production via MCP",
+      "L’auteur a confirmé la mise en pause de la production via MCP",
+      "Der Autor hat die Produktionspause über MCP bestätigt",
+      "L’autore ha confermato la sospensione della produzione tramite MCP",
+      "El autor confirmó la pausa de la producción mediante MCP"
+    ],
+    [
+      "domain:project-source",
+      "/source_37457401364a66e505f7cf91",
+      "作者确认 MCP 归档制作，保留 Build、Release、回执与存档引用",
+      "The author confirmed archiving production via MCP while retaining references to the Build, Release, receipts and saves",
+      "L’auteur a confirmé l’archivage de la production via MCP en conservant les références au Build, à la Release, aux reçus et aux sauvegardes",
+      "Der Autor hat die Archivierung der Produktion über MCP bestätigt. Verweise auf Build, Release, Belege und Spielstände bleiben erhalten",
+      "L’autore ha confermato l’archiviazione della produzione tramite MCP conservando i riferimenti a Build, Release, ricevute e salvataggi",
+      "El autor confirmó archivar la producción mediante MCP y conservar las referencias a Build, Release, comprobantes y partidas guardadas"
+    ],
+    [
+      "domain:project-source",
+      "/source_f69f045e3375532dede87c07",
+      "文字冒险 · {p0}",
+      "Text adventure · {p0}",
+      "Aventure textuelle · {p0}",
+      "Textabenteuer · {p0}",
+      "Avventura testuale · {p0}",
+      "Aventura de texto · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_f6078f1c62cc39d7906fa78d",
+      "文字开放世界 · 制作",
+      "Text open world · Production",
+      "Monde ouvert textuel · Production",
+      "Offene Textwelt · Produktion",
+      "Mondo aperto testuale · Produzione",
+      "Mundo abierto de texto · Producción"
+    ],
+    [
+      "domain:project-source",
+      "/source_3d1a6f3e28c7d1ba39df8e60",
+      "已采纳恢复的原批次候选。",
+      "The recovered proposals from the original batch were adopted.",
+      "Les propositions récupérées du lot initial ont été adoptées.",
+      "Die wiederhergestellten Vorschläge des ursprünglichen Stapels wurden übernommen.",
+      "Le proposte recuperate dal lotto originale sono state adottate.",
+      "Se adoptaron las propuestas recuperadas del lote original."
+    ],
+    [
+      "domain:project-source",
+      "/source_78ef3fc424e3ad7171fb482e",
+      "{p0} · 细纲复核",
+      "{p0} · Scene outline review",
+      "{p0} · Vérification du plan détaillé",
+      "{p0} · Szenenplan prüfen",
+      "{p0} · Verifica della scaletta dettagliata",
+      "{p0} · Revisión del esquema detallado"
+    ],
+    [
+      "domain:project-source",
+      "/source_c02370c8153d812566f467e7",
+      "本章故事线进度、交汇和疑似新故事线候选",
+      "Proposed story arc updates, intersections and possible new arcs in this chapter",
+      "Propositions pour ce chapitre concernant la progression, les croisements et les nouveaux arcs narratifs possibles",
+      "Vorschläge zu Fortschritt, Überschneidungen und möglichen neuen Handlungssträngen in diesem Kapitel",
+      "Proposte per questo capitolo sui progressi, gli incroci e i possibili nuovi archi narrativi",
+      "Propuestas sobre el progreso, los cruces y los posibles nuevos arcos narrativos de este capítulo"
+    ],
+    [
+      "domain:project-source",
+      "/source_40e666667624df5ee14dc9a7",
+      "故事线候选格式无效。",
+      "The story arc proposal has an invalid format.",
+      "Le format de la proposition d’arc narratif est invalide.",
+      "Das Format des Handlungsstrangvorschlags ist ungültig.",
+      "Il formato della proposta di arco narrativo non è valido.",
+      "El formato de la propuesta de arco narrativo no es válido."
+    ],
+    [
+      "domain:project-source",
+      "/source_7cbdc7957eadae3941faea65",
+      "保留：{p0}",
+      "Retained: {p0}",
+      "Conservé : {p0}",
+      "Beibehalten: {p0}",
+      "Conservato: {p0}",
+      "Conservado: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_d7f729497f83b2f0b8f26bae",
+      "重新确认：{p0}",
+      "Confirm again: {p0}",
+      "À confirmer de nouveau : {p0}",
+      "Erneut bestätigen: {p0}",
+      "Da riconfermare: {p0}",
+      "Volver a confirmar: {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_bef6ddb5079d5ea0bdb7e215",
+      "活动角色",
+      "Active character",
+      "Personnage actif",
+      "Aktive Figur",
+      "Personaggio attivo",
+      "Personaje activo"
+    ],
+    [
+      "domain:project-source",
+      "/source_e67f3f3d683a5e8658239c5e",
+      "后备角色",
+      "Reserve character",
+      "Personnage de réserve",
+      "Reservefigur",
+      "Personaggio di riserva",
+      "Personaje de reserva"
+    ],
+    [
+      "domain:project-source",
+      "/source_ed3ecf8f6af30c6728eb5918",
+      "退役角色",
+      "Retired character",
+      "Personnage retiré",
+      "Figur im Ruhestand",
+      "Personaggio ritirato",
+      "Personaje retirado"
+    ],
+    [
+      "domain:project-source",
+      "/source_90284f5634273d13d889c47b",
+      "{p0} · {p1} 点",
+      "{p0} · {p1} points",
+      "{p0} · {p1} points",
+      "{p0} · {p1} Punkte",
+      "{p0} · {p1} punti",
+      "{p0} · {p1} puntos"
+    ],
+    [
+      "domain:project-source",
+      "/source_5f853630c994a9903f3f08ef",
+      "起草{p0}，等待我确认。{p1}",
+      "Draft {p0} and wait for my confirmation. {p1}",
+      "Ébauchez {p0} et attendez ma confirmation. {p1}",
+      "Entwirf {p0} und warte auf meine Bestätigung. {p1}",
+      "Prepara una bozza di {p0} e attendi la mia conferma. {p1}",
+      "Redacta un borrador de {p0} y espera mi confirmación. {p1}"
+    ],
+    [
+      "domain:project-source",
+      "/source_875a24941b0941ce129bcd19",
+      "作者从原有检查点恢复了力量任务。",
+      "The author resumed the power task from an existing checkpoint.",
+      "L’auteur a repris la tâche sur les pouvoirs depuis un point de contrôle existant.",
+      "Der Autor hat die Aufgabe zu den Kräften an einem vorhandenen Prüfpunkt fortgesetzt.",
+      "L’autore ha ripreso l’attività sui poteri da un punto di controllo esistente.",
+      "El autor reanudó la tarea de poderes desde un punto de control existente."
+    ],
+    [
+      "domain:project-source",
+      "/source_e3a0fd5d1ee9ab83b707b994",
+      "作者从原有检查点恢复了历史任务。",
+      "The author resumed the history task from an existing checkpoint.",
+      "L’auteur a repris la tâche historique depuis un point de contrôle existant.",
+      "Der Autor hat die Geschichtsaufgabe an einem vorhandenen Prüfpunkt fortgesetzt.",
+      "L’autore ha ripreso l’attività sulla storia da un punto di controllo esistente.",
+      "El autor reanudó la tarea de historia desde un punto de control existente."
+    ],
+    [
+      "domain:project-source",
+      "/source_28d25ddae0b81ed752e9e303",
+      "作者已编辑原力量候选。",
+      "The author edited the original power proposal.",
+      "L’auteur a modifié la proposition de pouvoir d’origine.",
+      "Der Autor hat den ursprünglichen Vorschlag für die Kräfte bearbeitet.",
+      "L’autore ha modificato la proposta originale sul potere.",
+      "El autor editó la propuesta de poder original."
+    ],
+    [
+      "domain:project-source",
+      "/source_2aa007c6a5f362e5abad6c7e",
+      "作者已编辑原历史候选。",
+      "The author edited the original history proposal.",
+      "L’auteur a modifié la proposition historique d’origine.",
+      "Der Autor hat den ursprünglichen Geschichtsvorschlag bearbeitet.",
+      "L’autore ha modificato la proposta originale sulla storia.",
+      "El autor editó la propuesta de historia original."
     ]
   ]
 }

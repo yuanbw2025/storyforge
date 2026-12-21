@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAvgVoiceCandidateV3, stageAvgAudioReviewV3, stageAvgMediaChoiceV2, stageAvgVisualReviewV1, stageAvgVoiceChoiceV3 } from '../avg/assembly-service'
@@ -51,7 +52,7 @@ function parseProposedAudioReport<T extends { observations: unknown[]; unobserve
   // An exact assessment can be proposed before playback. The native report
   // parser requires an observation or an unobserved item even at this point.
   const reviewHasNoUnobserved = Array.isArray(value.unobserved) && value.unobserved.length === 0
-  const parsed = parse(reviewHasNoUnobserved ? { ...value, unobserved: ['Pending browser audition'] } : value)
+  const parsed = parse(reviewHasNoUnobserved ? { ...value, unobserved: [getProjectCopy().text('/source_4016e486e039d4f5b3a31d72')] } : value)
   if (parsed.observations.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_a1c4e01e658f769b6e835024', 'Use empty observations and null playback evidence. StoryForge records the author’s actual audition.'))
   return reviewHasNoUnobserved ? { ...parsed, unobserved: [] } : parsed
 }

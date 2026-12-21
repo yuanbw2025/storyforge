@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
@@ -60,7 +61,7 @@ function ownsPowerRow(scope: WorkspaceScope, table: string, row: unknown, transa
 }
 
 export const mcpPowerRecordName = (row: Pick<McpPowerRecordRow, 'id' | 'name'>, table: List['table']) =>
-  row.name || (table === 'worldviews' ? '世界力量概览' : String(row.id))
+  row.name || (table === 'worldviews' ? getProjectCopy().text('/source_a6c8ace3cfe47ce3acc67936') : String(row.id))
 export const mcpPowerPath = (owner: Owner) => workPath(owner, 'worldview-origin') + '&originField=power'
 
 function sortedPowerRows(rows: McpPowerRecordRow[], worldGroupId: number | null) {
@@ -172,10 +173,10 @@ export function prepareMcpPowerTask(input: Start, source: Awaited<ReturnType<typ
   const target = source.snapshot.request.target
   const request = parsePowerAuthoringRequestV1({ target,
     allocatedStageIds: Array.from({ length: input.newStageCount ?? 0 }, () => 'stage-' + crypto.randomUUID()) })
-  const label = powerAuthoringLabelV1(target), hint = input.instruction?.trim() || '保持当前作品风格，明确能力边界与代价。'
+  const label = powerAuthoringLabelV1(target), hint = input.instruction?.trim() || getProjectCopy().text('/source_55cfb23e5e81bd03b1646845')
   const task: PinnedMasterAgentTaskV1 = { id: 'power-' + crypto.randomUUID(), agentId: 'world-origin', skillId: POWER_AUTHORING_SKILL,
-    instruction: `只创作${label}。${hint}`, powerAuthoringRequest: request }
-  return { task, authorRequest: `为${label}生成独立候选，等待我确认。${hint}`, text: hint, label,
+    instruction: getProjectCopy().text('/source_954e49707d7a4348fd823330', { p0: label, p1: hint }), powerAuthoringRequest: request }
+  return { task, authorRequest: getProjectCopy().text('/source_368b47afe7644fe623f0f816', { p0: label, p1: hint }), text: hint, label,
     mode: 'power' as const, modelCategory: POWER_AUTHORING_CATEGORY, power: reviewPowerSource(source.snapshot), count: request.allocatedStageIds.length || undefined }
 }
 

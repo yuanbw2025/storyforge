@@ -134,7 +134,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
   if (input.targetNodeId !== undefined && !graph.nodes.some(node => node.id === input.targetNodeId)) throw mcpUnavailable()
   const branch = authoringExecutionSubgraph(graph, input.targetNodeId)
   const issues = validateAuthoringGraph(branch)
-  if (!branch.nodes.length) issues.push({ code: 'empty', message: '所选节点图还没有可运行的节点。' })
+  if (!branch.nodes.length) issues.push({ code: 'empty', message: getProjectCopy().text('/source_1ff5e8ef4fdfe1b6a9ad957b') })
   let rerun: ReturnType<typeof describeRerun> | undefined
   let plan = issues.length ? undefined : buildAuthoringExecutionPlan({ graph, targetNodeId: input.targetNodeId })
   if (plan && input.rerun) {
@@ -147,7 +147,7 @@ export async function getMcpNodeRunPlan(owner: Owner, input: Plan) {
     })
     rerun = describeRerun(choice, prepared)
     plan = prepared.ordered.length ? prepared.plan : undefined
-    if (!plan) issues.push({ code: 'empty', message: '所选范围中没有需要重跑的节点。' })
+    if (!plan) issues.push({ code: 'empty', message: getProjectCopy().text('/source_85dfbe3c7031c66e449a75cc') })
   }
   const nodes = plan?.orderedNodeIds.map(id => graph.nodes.find(node => node.id === id)!) ?? []
   const modelNodes = nodes.filter(authoringNodeRequiresModel)
@@ -222,7 +222,7 @@ async function planNodeModelApprovals(owner: Owner, worldGroupId: number | null,
         })
         qualitySource.report = { runId: report.runId, hash: report.report.artifactHash, issueIds: plan.issueIds,
           protectedQuotes: plan.protectedQuotes, allowedText: plan.allowedSpans.map(({ text }) => text) }
-        roles = [{ category: 'review.revise', callIndex: 0, label: '修订' }, { category: 'review.quality', callIndex: 1, label: '复核' }]
+        roles = [{ category: 'review.revise', callIndex: 0, label: getProjectCopy().text('/source_71fa2ce89be16bee46b03e88') }, { category: 'review.quality', callIndex: 1, label: getProjectCopy().text('/source_4a0c2575242946b5247da790') }]
       }
     }
     if (usesRelationshipService(node)) {

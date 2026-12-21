@@ -217,7 +217,7 @@ export async function generateMcpWorldviewCandidate(
     }
     await assertMayDispatch()
     const scope = owner.scope
-    const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId, purpose: CONVERSATION, title: '创作总控' })
+    const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId, purpose: CONVERSATION, title: getProjectCopy().text('/source_3aeb3b8cc9a4c82445a12fb4') })
     const conversationId = conversation.id!
     if (await findEndableWorldviewRunV2({ scope, conversationId })) {
       throw new McpActionError('conflict', new ProjectCopyText('/source_0e48ab7eb49bec9d619aae27', 'Resolve the current worldview run before starting another.'))

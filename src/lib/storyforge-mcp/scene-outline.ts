@@ -115,7 +115,7 @@ export async function prepareMcpSceneSummaryReview(owner: Owner, args: Acknowled
   const review: ChapterSummaryReview = {
     detailId: detail.id, outlineNodeId: args.nodeId, previousSummary: detail.lastUsedSummary, summary: node.summary || '',
   }
-  return { review, label: `${node.title} · 细纲复核` }
+  return { review, label: getProjectCopy().text('/source_78ef3fc424e3ad7171fb482e', { p0: node.title }) }
 }
 
 export type McpSceneSummaryReviewResult = {
