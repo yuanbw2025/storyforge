@@ -44,7 +44,7 @@ export default function MediaRecoveryPanel({scope,view,disabled,visible,onAction
     <label><SfProjectMessage id="/source_d3c198730e7c912bc7f4acf2" params={{p0: (<input type="checkbox" checked={reviewed} disabled={disabled||!selected.length} onChange={event=>setReviewed(event.target.checked)}/>)}} /></label>
     <button className="lf-action" disabled={disabled||!avgMediaProductionEnabledV2()||!options||!selected.length||!reviewed||rerun.some(r=>!!r.retryBlocker)} onClick={()=>void onAction(async()=>{
       await prepareAvgImageRecoveryBriefV1({scope,productionId,expectedDraftRevision:view.draft.revision,expectedBuildId:options!.buildId,expectedBuildRevision:options!.buildRevision,
-        retainedRequirementKeys:selected,declaration:'作者已查看并明确保留所选原图；未保留项在新版本明确开始后至多一次请求；原账单和未知费用记录保留，不代表商业艺术验收'})
+        retainedRequirementKeys:selected,declaration:sfProjectCopy.text('/source_6c572a3fc9582d329e655f93')})
       await onReload();onNotice(new SfProjectCopyText("/source_6b7fa5a74bace43df91b691a", '图片恢复方案已保存，尚未开始。请到制作页核对保留/重做清单并明确开始新版本。'))
     })}><SfProjectMessage id="/source_4f94d731fc4d3040d4f0d02f" /></button>
   </section>

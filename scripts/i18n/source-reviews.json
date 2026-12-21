@@ -11731,7 +11731,7 @@
     },
     {
       "file": "src/pages/AiTownPage.tsx",
-      "contentHash": "08f82ae2e5c4641a7f685588e95a5d388720b3fa37f95d5cbf1807d8c92ed0a4",
+      "contentHash": "3cd92460bcbdebf7778d9a581d8a6388156c7bded8d77b78335d7b474c304666",
       "literalHash": "10bf1d597abf90a92686f4df4ae2d296adccb7fcf19af9f46eb5b7ff7e7d92e0",
       "count": 2,
       "category": "machine-contract",
@@ -22407,7 +22407,7 @@
     },
     {
       "file": "src/components/text-game/AvgGamePlayer.tsx",
-      "contentHash": "f305f7fbee72d360bc5842197d638dade296a56b01d54fac953b886e5f920d7c",
+      "contentHash": "9118e43acdae9cd95231076f9887843702d2ccf63ff8611cb0caa862d7bd42da",
       "literalHash": "17f79c61913e5a63585b9b87bc57649c764b17052659c28ce2abce9476825c76",
       "count": 1,
       "category": "machine-contract",
@@ -103090,6 +103090,412 @@
         {
           "path": "tests/fixtures/i18n/reference-bundle-evidence-20261221.json",
           "sha256": "f94c415f2f64ff9936748a05866b1e2ba9c3e237bb773a1ab4c4da2b87162be8"
+        }
+      ]
+    },
+    {
+      "file": "src/components/agent/CompanionPortrait.tsx",
+      "contentHash": "f742d4bd20a265e87cb30bbcd28d935380c99c69c86e3bae988e2e84a6700629",
+      "literalHash": "602774005e13907f5a970dbc4fbf2eb4b4ff0b4361b36388ba627778408e3fe2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable original pose names in the master shell source contract. companionPoseLabel resolves the pose key in master-ui. R-I18N-master-shell-source-contract checks label agreement and six native presentations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/agent/CompanionPortrait.tsx",
+      "contentHash": "f742d4bd20a265e87cb30bbcd28d935380c99c69c86e3bae988e2e84a6700629",
+      "literalHash": "0fe55aa395bfe2846f5ebd9f9eba4b7e752a93a9ac19549bb07b4d988ea42575",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable original pose names in the master shell source contract. companionPoseLabel resolves the pose key in master-ui. R-I18N-master-shell-source-contract checks label agreement and six native presentations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/agent/CompanionPortrait.tsx",
+      "contentHash": "f742d4bd20a265e87cb30bbcd28d935380c99c69c86e3bae988e2e84a6700629",
+      "literalHash": "24b3f40433ed1c9ea50fa054ebe5572e343ab10d174fdb4675875cd6886de90d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable original pose names in the master shell source contract. companionPoseLabel resolves the pose key in master-ui. R-I18N-master-shell-source-contract checks label agreement and six native presentations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/agent/CompanionPortrait.tsx",
+      "contentHash": "f742d4bd20a265e87cb30bbcd28d935380c99c69c86e3bae988e2e84a6700629",
+      "literalHash": "1ead396a0d02b0f07fe145d5701ad97cee79b3bf2c1517231e61cd0849b36698",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable original pose names in the master shell source contract. companionPoseLabel resolves the pose key in master-ui. R-I18N-master-shell-source-contract checks label agreement and six native presentations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/agent/CompanionPortrait.tsx",
+      "contentHash": "f742d4bd20a265e87cb30bbcd28d935380c99c69c86e3bae988e2e84a6700629",
+      "literalHash": "a876cd0ed3342a88e6f4b648c03444198c9499296bdd3ec228a454e6c5b4ed59",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable original pose names in the master shell source contract. companionPoseLabel resolves the pose key in master-ui. R-I18N-master-shell-source-contract checks label agreement and six native presentations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/agent/CompanionPortrait.tsx",
+      "contentHash": "f742d4bd20a265e87cb30bbcd28d935380c99c69c86e3bae988e2e84a6700629",
+      "literalHash": "b7e3e715f18b9bace69fef102c98a2f7b43e0b95923692c81cc887d4aee6e7cd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable original pose names in the master shell source contract. companionPoseLabel resolves the pose key in master-ui. R-I18N-master-shell-source-contract checks label agreement and six native presentations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/shared/FailureFeedbackPanel.tsx",
+      "contentHash": "bcb7643c2c7793da420a5ee54fd27b27f07bf162c3a3cc85b636a7c48c81811b",
+      "literalHash": "ac7eefe24020e157e8a5e00bd9380ab356d0b45686241fb0e14d03c8c18cfac1",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Canonical requestType option values submitted to the feedback service, including the default. ClientFeedback uses separate localized improvement, newFeature, experience and other labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/shared/FailureFeedbackPanel.tsx",
+      "contentHash": "bcb7643c2c7793da420a5ee54fd27b27f07bf162c3a3cc85b636a7c48c81811b",
+      "literalHash": "2dbcaac89ca3e4f73c4848faf09f885245d1df189d39450328f9fb850acfaa8c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical requestType option values submitted to the feedback service, including the default. ClientFeedback uses separate localized improvement, newFeature, experience and other labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/shared/FailureFeedbackPanel.tsx",
+      "contentHash": "bcb7643c2c7793da420a5ee54fd27b27f07bf162c3a3cc85b636a7c48c81811b",
+      "literalHash": "fd2a20fc76741d375cf9ac109f19fb327f92665f1d963a376d149e6708acf87f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical requestType option values submitted to the feedback service, including the default. ClientFeedback uses separate localized improvement, newFeature, experience and other labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/shared/FailureFeedbackPanel.tsx",
+      "contentHash": "bcb7643c2c7793da420a5ee54fd27b27f07bf162c3a3cc85b636a7c48c81811b",
+      "literalHash": "d2909f1647e7c891a8282759b2eaa961e84620ff04cda7b8b5478cb540d74fa4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical requestType option values submitted to the feedback service, including the default. ClientFeedback uses separate localized improvement, newFeature, experience and other labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/short-novel/ShortNovelStudio.tsx",
+      "contentHash": "825bdf2182bf9ceec58c31498ff8ad4d9fb145752cef54bf62a9f350c49654c6",
+      "literalHash": "af9a17dca2fc0f4ede7b6eed652c9441d1dc48d7831d751aa712c828dc411bf2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Length of the exact marker used to parse the word count in old chapter summaries. The adjacent startsWith predicate is independently reviewed. This literal only computes a numeric slice offset.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "1fb4d574da92f1c182183f205b77a1fcfc538ab438a04f2399ceac29687a7a56",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "4b8ef57bbe2a91357fbc2292e7a1b0ad1ae3af69b11e21a49e2da577a8229a41",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "2cd436fedbe69b4f09869d11a043eea5a2e117da0606522832ecd979232285c4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "289ae58790a76428e4441010bf9f078c5b93274e6738efd77aa1669198cc1fc5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "574ffe5f37563d76ef04b9460f505688277d54c43ecd02cf86cca3d02d28c02b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "1e9b3dc5ae015ce6275f03a6fbf32c1724d6f85215f8971675d5c37d349c6ca9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "5a62168befd6843a521bd4ad19d4e539c2d831ec4ae076e6fe9b260ecedd68cf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "ee73659853f066dbc08d436303e4f06d3ec6408ff80b12cfb11ac335f3aeb4e4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "144a327039fee815aaee248148a83b5553e8277e73a96440e91c2a6100efd6d4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "contentHash": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "literalHash": "4e5f0a0439493cc71779659001ae0bd26657bb8d66d1d91d829c8202540b9b82",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/main.tsx",
+      "contentHash": "c9371515850283af41d522af70b32f8e9b34e712b8e076711ad7471c14e7a030",
+      "literalHash": "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Stable phase argument of the diagnostic recorder, independent of the displayed startup failure.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "literalHash": "9ae8694ffbd7d587d51834b53a8272e8afc6d9811c8dda18e05e75a13b25daa0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "literalHash": "69cf88f686f9a2aca984e1430ecd602180d63b75f70a6999c88535ff5c3f330c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "literalHash": "0f83503407ff90dbb87a3f080c65690cae7b3830fd6d6f02425623ff780d8ed1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "literalHash": "8447fb0532d16687bebe7947f907803697130be1fd667f3d938626dbae1d2250",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
+        }
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "contentHash": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "literalHash": "d12372882d9edf2e674b1144f99900ea5acad68827c2ba2af8eacf732c390328",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/ui-identity-20261221.json",
+          "sha256": "5e7b207f8b2b6e2d8e18e27cbc95a1e3eb016be577ecf9c91ee63874e19ae3d4"
         }
       ]
     }

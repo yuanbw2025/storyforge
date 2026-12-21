@@ -91,7 +91,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/AiTownPage.tsx",
-    "sha256": "08f82ae2e5c4641a7f685588e95a5d388720b3fa37f95d5cbf1807d8c92ed0a4"
+    "sha256": "3cd92460bcbdebf7778d9a581d8a6388156c7bded8d77b78335d7b474c304666"
   },
   {
     "path": "src/i18n/module-content-type.ts",

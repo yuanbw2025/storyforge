@@ -1,0 +1,289 @@
+{
+  "schema": "storyforge.i18n.ui-identity.v1",
+  "roles": {
+    "pose-id": "Stable original pose names in the master shell source contract. companionPoseLabel resolves the pose key in master-ui. R-I18N-master-shell-source-contract checks label agreement and six native presentations.",
+    "request-type": "Canonical requestType option values submitted to the feedback service, including the default. ClientFeedback uses separate localized improvement, newFeature, experience and other labels.",
+    "offset": "Length of the exact marker used to parse the word count in old chapter summaries. The adjacent startsWith predicate is independently reviewed. This literal only computes a numeric slice offset.",
+    "original-field": "Lookup keys for previously authored location, faction and inventory fields, used only to find or deduplicate an existing source field. Display values and native captions are separate.",
+    "phase": "Stable phase argument of the diagnostic recorder, independent of the displayed startup failure.",
+    "work-filter": "Original Work kind values used to filter existing records. The option captions use the separate workKindLabels lookup populated from project copy."
+  },
+  "files": [
+    {
+      "file": "src/components/agent/CompanionPortrait.tsx",
+      "sha256": "f742d4bd20a265e87cb30bbcd28d935380c99c69c86e3bae988e2e84a6700629",
+      "matches": [
+        [
+          8,
+          346,
+          352,
+          "pose-id",
+          "COMPANION_POSES.idle.label",
+          "602774005e13907f5a970dbc4fbf2eb4b4ff0b4361b36388ba627778408e3fe2"
+        ],
+        [
+          9,
+          398,
+          404,
+          "pose-id",
+          "COMPANION_POSES.listening.label",
+          "0fe55aa395bfe2846f5ebd9f9eba4b7e752a93a9ac19549bb07b4d988ea42575"
+        ],
+        [
+          10,
+          450,
+          456,
+          "pose-id",
+          "COMPANION_POSES.thinking.label",
+          "24b3f40433ed1c9ea50fa054ebe5572e343ab10d174fdb4675875cd6886de90d"
+        ],
+        [
+          11,
+          502,
+          508,
+          "pose-id",
+          "COMPANION_POSES.speaking.label",
+          "1ead396a0d02b0f07fe145d5701ad97cee79b3bf2c1517231e61cd0849b36698"
+        ],
+        [
+          12,
+          552,
+          560,
+          "pose-id",
+          "COMPANION_POSES.ready.label",
+          "a876cd0ed3342a88e6f4b648c03444198c9499296bdd3ec228a454e6c5b4ed59"
+        ],
+        [
+          13,
+          605,
+          611,
+          "pose-id",
+          "COMPANION_POSES.error.label",
+          "b7e3e715f18b9bace69fef102c98a2f7b43e0b95923692c81cc887d4aee6e7cd"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/shared/FailureFeedbackPanel.tsx",
+      "sha256": "bcb7643c2c7793da420a5ee54fd27b27f07bf162c3a3cc85b636a7c48c81811b",
+      "matches": [
+        [
+          12,
+          868,
+          874,
+          "request-type",
+          "emptyDraft.requestType",
+          "ac7eefe24020e157e8a5e00bd9380ab356d0b45686241fb0e14d03c8c18cfac1"
+        ],
+        [
+          96,
+          7490,
+          7496,
+          "request-type",
+          "ArrayLiteralExpression",
+          "ac7eefe24020e157e8a5e00bd9380ab356d0b45686241fb0e14d03c8c18cfac1"
+        ],
+        [
+          96,
+          7498,
+          7504,
+          "request-type",
+          "ArrayLiteralExpression",
+          "2dbcaac89ca3e4f73c4848faf09f885245d1df189d39450328f9fb850acfaa8c"
+        ],
+        [
+          96,
+          7506,
+          7512,
+          "request-type",
+          "ArrayLiteralExpression",
+          "fd2a20fc76741d375cf9ac109f19fb327f92665f1d963a376d149e6708acf87f"
+        ],
+        [
+          96,
+          7514,
+          7518,
+          "request-type",
+          "ArrayLiteralExpression",
+          "d2909f1647e7c891a8282759b2eaa961e84620ff04cda7b8b5478cb540d74fa4"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/short-novel/ShortNovelStudio.tsx",
+      "sha256": "825bdf2182bf9ceec58c31498ff8ad4d9fb145752cef54bf62a9f350c49654c6",
+      "matches": [
+        [
+          295,
+          19020,
+          19027,
+          "offset",
+          "PropertyAccessExpression",
+          "af9a17dca2fc0f4ede7b6eed652c9441d1dc48d7831d751aa712c828dc411bf2"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/state/StatePanel.tsx",
+      "sha256": "6e5990fa562914afc201bb464503438e8710f047a8a962c11e14865346c4195f",
+      "matches": [
+        [
+          53,
+          2877,
+          2881,
+          "original-field",
+          "ArrayLiteralExpression",
+          "1fb4d574da92f1c182183f205b77a1fcfc538ab438a04f2399ceac29687a7a56"
+        ],
+        [
+          53,
+          2883,
+          2887,
+          "original-field",
+          "ArrayLiteralExpression",
+          "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e"
+        ],
+        [
+          53,
+          2889,
+          2894,
+          "original-field",
+          "ArrayLiteralExpression",
+          "4b8ef57bbe2a91357fbc2292e7a1b0ad1ae3af69b11e21a49e2da577a8229a41"
+        ],
+        [
+          53,
+          2896,
+          2902,
+          "original-field",
+          "ArrayLiteralExpression",
+          "2cd436fedbe69b4f09869d11a043eea5a2e117da0606522832ecd979232285c4"
+        ],
+        [
+          54,
+          2938,
+          2942,
+          "original-field",
+          "ArrayLiteralExpression",
+          "289ae58790a76428e4441010bf9f078c5b93274e6738efd77aa1669198cc1fc5"
+        ],
+        [
+          54,
+          2944,
+          2950,
+          "original-field",
+          "ArrayLiteralExpression",
+          "574ffe5f37563d76ef04b9460f505688277d54c43ecd02cf86cca3d02d28c02b"
+        ],
+        [
+          54,
+          2952,
+          2956,
+          "original-field",
+          "ArrayLiteralExpression",
+          "1e9b3dc5ae015ce6275f03a6fbf32c1724d6f85215f8971675d5c37d349c6ca9"
+        ],
+        [
+          54,
+          2958,
+          2962,
+          "original-field",
+          "ArrayLiteralExpression",
+          "5a62168befd6843a521bd4ad19d4e539c2d831ec4ae076e6fe9b260ecedd68cf"
+        ],
+        [
+          55,
+          2994,
+          2999,
+          "original-field",
+          "ArrayLiteralExpression",
+          "ee73659853f066dbc08d436303e4f06d3ec6408ff80b12cfb11ac335f3aeb4e4"
+        ],
+        [
+          55,
+          3001,
+          3005,
+          "original-field",
+          "ArrayLiteralExpression",
+          "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91"
+        ],
+        [
+          55,
+          3007,
+          3011,
+          "original-field",
+          "ArrayLiteralExpression",
+          "144a327039fee815aaee248148a83b5553e8277e73a96440e91c2a6100efd6d4"
+        ],
+        [
+          55,
+          3013,
+          3019,
+          "original-field",
+          "ArrayLiteralExpression",
+          "4e5f0a0439493cc71779659001ae0bd26657bb8d66d1d91d829c8202540b9b82"
+        ]
+      ]
+    },
+    {
+      "file": "src/main.tsx",
+      "sha256": "c9371515850283af41d522af70b32f8e9b34e712b8e076711ad7471c14e7a030",
+      "matches": [
+        [
+          133,
+          5923,
+          5934,
+          "phase",
+          "recordRuntimeDiagnosticError",
+          "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954"
+        ]
+      ]
+    },
+    {
+      "file": "src/pages/HomePage.tsx",
+      "sha256": "2456f73caaedba7c0335decdd453b236ea50b6e975a96e43ae4934c4c74c4182",
+      "matches": [
+        [
+          75,
+          17498,
+          17502,
+          "work-filter",
+          "ArrayLiteralExpression",
+          "9ae8694ffbd7d587d51834b53a8272e8afc6d9811c8dda18e05e75a13b25daa0"
+        ],
+        [
+          75,
+          17503,
+          17507,
+          "work-filter",
+          "ArrayLiteralExpression",
+          "69cf88f686f9a2aca984e1430ecd602180d63b75f70a6999c88535ff5c3f330c"
+        ],
+        [
+          75,
+          17508,
+          17512,
+          "work-filter",
+          "ArrayLiteralExpression",
+          "0f83503407ff90dbb87a3f080c65690cae7b3830fd6d6f02425623ff780d8ed1"
+        ],
+        [
+          75,
+          17513,
+          17517,
+          "work-filter",
+          "ArrayLiteralExpression",
+          "8447fb0532d16687bebe7947f907803697130be1fd667f3d938626dbae1d2250"
+        ],
+        [
+          75,
+          17518,
+          17524,
+          "work-filter",
+          "ArrayLiteralExpression",
+          "d12372882d9edf2e674b1144f99900ea5acad68827c2ba2af8eacf732c390328"
+        ]
+      ]
+    }
+  ]
+}

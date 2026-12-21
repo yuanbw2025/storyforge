@@ -125,7 +125,7 @@ export default function VoiceRecoveryPanel({ scope, view, disabled, visible, onP
       await prepareAvgVoiceRecoveryBriefV1({ scope, productionId, expectedDraftRevision: view.draft.revision, expectedBuildId: options!.buildId,
         expectedBuildRevision: options!.buildRevision, retainedRequirementKeys: voices,
         ...(options!.images ? { retainedImageRequirementKeys: images } : {}),
-        declaration: '作者明确保留本次勾选的准确原音频/原图，其他项在新版本明确开始后至多各请求一次；保留项重新评审/审听和采用，原始结果、失败和未知费用不改写。' })
+        declaration: sfProjectCopy.text('/source_0fbfb870349846fa6ce4a161') })
       setDirty(false); setRevising(false); await onReload(); onNotice(new SfProjectCopyText("/source_56741126ef082ae0a561d9bd", '图音恢复方案已保存，尚未开始。请到制作页核对并明确开始新版本。'))
     })}><SfProjectMessage id="/source_a2b8d95213d1e7b3847e3f83" /></button>
     {dirty && <button className="lf-action" disabled={disabled} onClick={() => { setVoices([]); setImages([]); setReviewed(false); setDirty(false) }}><SfProjectMessage id="/source_e57557e0835e4e966d7d4a1b" /></button>}
