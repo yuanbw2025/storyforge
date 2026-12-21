@@ -49,12 +49,12 @@
     },
     {
       "file": "src/lib/ai/client.ts",
-      "sha256": "1dc680500287e7f703c341c183bf9a409cc7de821318cf3e7dbf277708e7163b",
+      "sha256": "0d0b5c21707b463eeab3ab5aa8ab8487e8bca1761c97d7fef5f32d61a50f3fd4",
       "matches": [
         [
-          321,
-          14535,
-          14560,
+          323,
+          14679,
+          14704,
           "auth-header",
           "headers.Authorization",
           "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891"

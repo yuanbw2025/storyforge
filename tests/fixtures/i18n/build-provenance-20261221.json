@@ -232,7 +232,7 @@
     },
     {
       "file": "scripts/distribution/build-portable.py",
-      "sha256": "064682250fe6a69e666fd7e5dd5cbc05c9dfafcc871fe9fef4c4fe2f2511f30d",
+      "sha256": "5323283dc0fe3722fb19b5e7f4535ef19990d5e79ad603eaa7922e4a1fc50c61",
       "matches": [
         [
           22,

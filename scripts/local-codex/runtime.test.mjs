@@ -4,13 +4,13 @@ import { EventEmitter } from 'node:events'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { CodexRuntime, ISOLATION } from './runtime.mjs'
 
 /** @typedef {import('./runtime.mjs').RuntimeSpawnOptions} RuntimeSpawnOptions */
 /** @typedef {{ephemeral?: boolean; allowProviderModelFallback?: boolean; environments?: unknown[];
- * config?: typeof ISOLATION; developerInstructions?: string; outputSchema?: unknown}} FixtureParams */
+ * config?: typeof ISOLATION; baseInstructions?: string; developerInstructions?: string; outputSchema?: unknown}} FixtureParams */
 /** @typedef {{id?: number; method?: string; params?: FixtureParams; error?: {code?: number}}} FixtureRpc */
 /** @typedef {{account?: {type: string, email?: string}|null, config?: typeof ISOLATION, instructions?: unknown[]|((options: RuntimeSpawnOptions) => string[])|null, useGlobalInstructions?: boolean, model?: string, tool?: boolean, version?: string, terminal?: string, foreignTerminal?: boolean, disconnected?: boolean, codexErrorInfo?: unknown, events?: unknown[], completion?: Record<string, unknown>, declaredInstructionSources?: Array<{path:string,sha256:string}>, beforeReply?: (message: FixtureRpc, calls: readonly FixtureRpc[]) => void}} FixtureOptions */
 /** @param {import('node:test').TestContext} t @param {FixtureOptions} [options] */
@@ -300,4 +300,23 @@ test('completed output stays successful after an error notification and no retry
   assert.equal(updates.find(update => update.text)?.text, '{"title":"候选"}')
   assert.doesNotMatch(JSON.stringify(updates), /POISON/)
   assert.equal(calls.filter(value => value.method === 'turn/start').length, 1)
+})
+
+test('selects only the shipped policy and JSON contract without altering system content or isolation', async t => {
+  const rows = JSON.parse(readFileSync(new URL('../../i18n/translations.json', import.meta.url), 'utf8')).rows
+  const instruction = /** @param {string} key */ key => rows.find((/** @type {string[]} */ row) => row[0] === 'domain:project-source' && row[1] === key)
+  const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(new URL('./instructions.json', import.meta.url), 'utf8'))), locales)
+  for (const [i, instructionLocale] of locales.entries()) {
+    const { runtime, calls } = fixture(t)
+    const author = '作者原文 {p0} / writer text'
+    await runtime.generate({ instructionLocale, model: 'test', responseFormat: 'json_object',
+      messages: [{ role: 'system', content: author }, { role: 'user', content: 'draft' }] }, () => {}, new AbortController().signal)
+    const thread = calls.find(call => call.method === 'thread/start')?.params
+    assert.equal(thread?.baseInstructions, instruction('/source_f0bc6c4628f0c01e94b580e4')[i + 2])
+    assert.equal(thread?.developerInstructions, author + '\n\n' + instruction('/source_a75395e07cafb32de43fd3dc')[i + 2])
+    assert.equal(thread?.allowProviderModelFallback, false)
+    assert.deepEqual(thread?.environments, [])
+    assert.equal(thread?.config?.web_search, 'disabled')
+  }
 })

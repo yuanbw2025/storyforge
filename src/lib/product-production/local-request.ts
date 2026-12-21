@@ -1,5 +1,6 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { isLangCode, type LangCode } from '../../i18n/catalog'
 /** Exact local transport evidence for one already-authorized TTRPG task.
  * Reading a receipt never grants dispatch, accounting, candidate or adoption. */
 import { db } from '../db/schema'
@@ -40,6 +41,7 @@ interface RequestEvidence {
   contractHash: string
   request: CodexRequestRefV1
   messages: ChatMessage[]
+  instructionLocale?: LangCode
   responseFormat: 'json_object'
 }
 interface ResponseEvidence {
@@ -114,7 +116,9 @@ async function verify(value: RequestEvidence, scope: WorkspaceScope, snapshot: A
     || !/^[a-f0-9-]{36}$/i.test(ref.requestId) || !ref.model?.trim()
     || ref.requestHashAlgorithm !== CODEX_REQUEST_HASH_ALGORITHM_V1 || !/^[a-f0-9]{64}$/.test(ref.requestHash)
     || value.responseFormat !== 'json_object' || !Array.isArray(value.messages)
+    || (value.instructionLocale !== undefined && !isLangCode(value.instructionLocale))
     || await sha256Text(JSON.stringify({ id: ref.requestId, model: ref.model, messages: value.messages,
+      instructionLocale: value.instructionLocale,
       receiptRetention: CODEX_DURABLE_RECEIPT_RETENTION_V1, responseFormat: value.responseFormat })) !== ref.requestHash) {
     fail(new SfProjectCopyText("/source_bbcb033c83dd4e5da73aa57b",'原请求与发送前冻结的准确正文或作品身份不一致'))
   }
@@ -123,7 +127,7 @@ async function verify(value: RequestEvidence, scope: WorkspaceScope, snapshot: A
 /** Hook must finish before streamCodex's single POST. A second hook cannot
  * claim another native ID for this same paid attempt, even after refresh. */
 export async function prepareProductProductionLocalRequestV1(input: {
-  owner: ProductProductionLocalRequestOwnerV1; request: Readonly<CodexRequestRefV1>; messages: ChatMessage[]
+  owner: ProductProductionLocalRequestOwnerV1; request: Readonly<CodexRequestRefV1>; messages: ChatMessage[]; instructionLocale?: LangCode
 }) {
   const snapshot = await owned(input.owner, true)
   if (await evidence(input.owner.scope, snapshot, input.owner.taskKey, input.owner.attempt, REQUEST)) {
@@ -131,7 +135,7 @@ export async function prepareProductProductionLocalRequestV1(input: {
   }
   const value: RequestEvidence = { schema: REQUEST, version: 1, portable: false,
     owner: structuredClone(input.owner), contractHash: snapshot.run.contractHash,
-    request: { ...input.request }, messages: structuredClone(input.messages), responseFormat: 'json_object' }
+    request: { ...input.request }, messages: structuredClone(input.messages), instructionLocale: input.instructionLocale, responseFormat: 'json_object' }
   await verify(value, input.owner.scope, snapshot)
   await recordAgentRunArtifactV1({ scope: input.owner.scope, runId: input.owner.runId,
     stepId: input.owner.taskKey, attempt: input.owner.attempt, artifactKind: 'source-snapshot',

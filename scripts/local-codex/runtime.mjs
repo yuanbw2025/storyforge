@@ -3,7 +3,15 @@ import { createInterface } from 'node:readline'
 import { mkdtempSync, rmSync, openSync, closeSync, fstatSync, lstatSync, readFileSync, constants } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir, homedir } from 'node:os'
-import { join, resolve, isAbsolute } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { join, resolve, isAbsolute, dirname } from 'node:path'
+
+// A request may select a shipped locale, never supply provider instructions.
+const instructions = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'instructions.json'), 'utf8'))
+/** @param {unknown} value */
+export function supportsInstructionLocale(value) {
+  return typeof value === 'string' && Object.hasOwn(instructions, value)
+}
 
 // Reuse Codex's credential store; never read/copy its tokens or modify its config.
 export const ISOLATION = {
@@ -280,15 +288,16 @@ export class CodexRuntime {
     let threadId; let turnId; let unsubscribe = () => {}; let timer; let turnDiagnostic
     try {
       this.verifyDeclaredInstructionFiles()
+      const policy = instructions[supportsInstructionLocale(input.instructionLocale) ? input.instructionLocale : 'en']
       const started = await this.rpc('thread/start', {
         model: input.model, modelProvider: 'storyforge-subscription', allowProviderModelFallback: false,
         cwd: this.cwd, sandbox: 'read-only', approvalPolicy: 'never', ephemeral: true,
         environments: [], selectedCapabilityRoots: [], dynamicTools: [],
         config: { ...ISOLATION, 'skills.config': this.disabledSkills },
-        baseInstructions: 'You are the text generation component of StoryForge. Produce only the requested creative or structured output. Use only the supplied context. Do not use tools, files, shell, search, skills, or external memories.',
+        baseInstructions: policy.base,
         developerInstructions: [
           ...input.messages.filter(m => m.role === 'system').map(m => m.content),
-          ...(input.responseFormat === 'json_object' ? ['Return exactly one valid JSON object, without Markdown fences or surrounding prose.'] : []),
+          ...(input.responseFormat === 'json_object' ? [policy.json] : []),
         ].join('\n\n'),
       })
       threadId = started.thread.id

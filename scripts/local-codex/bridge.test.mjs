@@ -261,3 +261,15 @@ test('reference policy preserves more than the former pinned receipt count witho
   assert.equal(validateInput(extended), extended)
   assert.throws(() => validateInput({ ...extended, capacityPolicy: 'unrecognized' }))
 })
+
+test('instructionLocale accepts only a known locale and leaves legacy wire bodies unchanged', () => {
+  const legacy = input()
+  assert.deepEqual(validateInput(legacy), legacy)
+  for (const instructionLocale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es']) {
+    const value = { ...legacy, instructionLocale }
+    assert.deepEqual(validateInput(value), value)
+  }
+  for (const instructionLocale of ['constructor', '__proto__', 'en-US', '', null, ['en'], { en: true }]) {
+    assert.throws(() => validateInput({ ...legacy, instructionLocale }))
+  }
+})

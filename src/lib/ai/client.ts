@@ -153,6 +153,8 @@ export interface ChatResult {
    * Opt-in receipts are held until this owner saves and acknowledges them.
    * This is transport metadata only, not candidate or adoption authority. */
   onCodexRequestPrepared?: (request: Readonly<CodexRequestRefV1>) => Promise<void>
+  /** Locale captured with the wire bytes. Durable callers can pin their original operation locale. */
+  localCodexInstructionLocale?: LangCode
   localCodexRequest?: Readonly<CodexRequestRefV1>
   /**
    * Observable transport boundary for callers that must make durable retry

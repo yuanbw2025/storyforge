@@ -901111,6 +901111,16 @@
       "{p0} ist keine registrierte Quelle für Inhaltsrevisionen des Werks",
       "{p0} non è una fonte registrata di revisioni del contenuto dell’opera",
       "{p0} no es una fuente registrada de revisiones del contenido de la obra"
+    ],
+    [
+      "domain:project-source",
+      "/source_9386260bf36e7533b10f9f7b",
+      "Codex 请求已变化，请重新检查要断开的连接。",
+      "The Codex request changed. Check which connection to disconnect again.",
+      "La demande Codex a changé. Vérifiez à nouveau la connexion à interrompre.",
+      "Die Codex-Anfrage hat sich geändert. Prüfen Sie erneut, welche Verbindung getrennt werden soll.",
+      "La richiesta Codex è cambiata. Verifica di nuovo quale connessione interrompere.",
+      "La solicitud de Codex ha cambiado. Vuelve a comprobar qué conexión debes desconectar."
     ]
   ]
 }
