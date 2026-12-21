@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorkflowStore, type WorkflowWriteAuthority } from '../../stores/workflow'
 import { encodePromptTemplateExchange } from '../ai/prompt-template-exchange'
@@ -12,7 +13,7 @@ type List = McpToolArguments['storyforge_device_workflow_list']
 type Read = McpToolArguments['storyforge_device_workflow_read']
 type Change = McpToolArguments['storyforge_device_workflow_change']
 
-const changed = () => new McpActionError('conflict', 'The prompt workflow changed. Inspect its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0222892faab9f93c6d52bba9', 'The prompt workflow changed. Inspect its current revision.'))
 
 function workflowSummary(row: PromptWorkflow) {
   return { workflowId: row.id!, name: row.name, scope: row.scope, default: row.isDefault === true,
@@ -68,7 +69,7 @@ export async function prepareMcpLibraryExport(auth: McpAuthorization, { library 
 function workflowContent(value: unknown): PromptWorkflow {
   let workflow: PromptWorkflow | null = null
   try { workflow = parseImportedWorkflow(value) } catch { /* Keep parser details in the application. */ }
-  if (!workflow) throw new McpActionError('invalid_input', 'Provide a workflow in the native StoryForge exchange format.')
+  if (!workflow) throw new McpActionError('invalid_input', new ProjectCopyText('/source_c8b5df5e0e048daf74c4a85b', 'Provide a workflow in the native StoryForge exchange format.'))
   return workflow
 }
 
@@ -127,7 +128,7 @@ export async function changeMcpPromptWorkflow(auth: McpAuthorization, input: Cha
     throw error
   }
   const actual = await recoverMcpPromptWorkflowChange(auth, operationId)
-  if (!actual) throw new Error('The exact native prompt workflow acknowledgement could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_f03ca0b334ac6d8f9db6617c', 'The exact native prompt workflow acknowledgement could not be verified.')
   return actual
 }
 

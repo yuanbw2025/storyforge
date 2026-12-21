@@ -71,7 +71,7 @@ function assertRootExport(tree,file,declarations,names,checker){
  }
 }
 export const REVIEWED_BUILTIN_PROMPT_CONSUMERS={
-  "src/lib/storyforge-mcp/prompt-library.ts": "d9bf97b95ec7736204a12b6642a6bcf4d68cf66ff2c7c1acd8e7f0b3c80d7c37",
+  "src/lib/storyforge-mcp/prompt-library.ts": "7cc43abc418a69fa0832387dde87faadec6f40fedfd96b7aa273af4b9995ff85",
   "src/i18n/prompt-library-labels.ts": "596601b9b87e4e4cc80bf2a034146aece0eef993af72c3d6129f91b93e9271f2",
   "src/i18n/builtin-prompts.ts": "47383ff529032f126e040a59ec7da7639d37e4bd7d15a6ff4e46ff1e3054f520",
   "src/stores/prompt.ts": "23334f687cd91c350f19324583bba037845591cd15053495e2e16459ec19da2d",

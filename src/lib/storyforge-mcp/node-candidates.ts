@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -42,7 +43,7 @@ type Read = McpToolArguments['storyforge_node_candidate_read']
 type Revise = McpToolArguments['storyforge_node_candidate_revise']
 type Decide = McpToolArguments['storyforge_node_candidate_decide']
 type RelationshipDecision = McpToolArguments['storyforge_character_relation_extract_change']
-const changed = () => new McpActionError('conflict', 'The original node graph or candidate changed after review.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_48257b4bd84ddf009af6492c', 'The original node graph or candidate changed after review.'))
 
 export async function getMcpNodeCandidate(owner: Owner, input: Get) {
   const { flow, row } = await readMcpNodeRun(owner, input)
@@ -71,7 +72,7 @@ export async function getMcpNodeCandidate(owner: Owner, input: Get) {
 
 export async function readMcpNodeCandidate(owner: Owner, input: Read) {
   const current = await getMcpNodeCandidate(owner, input)
-  if (input.candidateHash !== current.summary.candidateHash) throw new McpActionError('conflict', 'Read the current native node candidate revision.')
+  if (input.candidateHash !== current.summary.candidateHash) throw new McpActionError('conflict', new ProjectCopyText('/source_ff0382d08724f6b63732dd26', 'Read the current native node candidate revision.'))
   return current
 }
 
@@ -81,11 +82,11 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
   const domain = candidate.domain
   const resume = 'decision' in input ? input.resumeOperationId : undefined
   if (resume && (!('decision' in input) || input.decision !== 'adopt' || domain?.kind !== 'character-relation' && domain?.kind !== 'chapter-organization')) {
-    throw new McpActionError('invalid_input', 'Select the original native relationship or organization decision to resume.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_cba3472480660f450eb6bbab', 'Select the original native relationship or organization decision to resume.'))
   }
   const organization = current.summary.organization && await readMcpNodeOrganization(owner, input)
   if (organization && (!resume || resume !== organization.candidate.nodeDecision?.operationId || candidate.status === 'adopted')) {
-    throw new McpActionError('conflict', 'Read the original organization decision and continue it with its operation ID.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f40f01c09e8609da38db8d16', 'Read the original organization decision and continue it with its operation ID.'))
   }
   if (row.status === 'running' || candidate.status === 'rejected' || (candidate.status === 'adopted' && !resume)) throw changed()
   if ('decision' in input && (domain?.kind === 'quality-revision' || domain?.kind === 'character-relation'
@@ -116,7 +117,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     catch (error) {
       throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the exact native fact draft.')
     }
-    if (!candidates.length) throw new McpActionError('invalid_input', 'Review at least one fact with its original manuscript evidence.')
+    if (!candidates.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_49ba41df4fa48acdc88c94d5', 'Review at least one fact with its original manuscript evidence.'))
     const contentRevision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
     const factDecision = { worldGroupId, contentRevision, sourceChapterId: domain.chapterId, candidates }
     const review: NodeFlowReview = { label: target.chapter.title, action: 'adopt', after: { chapterId: domain.chapterId, status: 'candidate', facts: candidates } }
@@ -243,7 +244,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     const decision = { chapterId: chapter.id!, runId: view.runId, candidateHash: domain.candidateHash, decision: input.decision,
       expectedLastSequence: native.projection.lastSequence, requestKey: input.requestKey }
     const { review: nativeReview, candidate: nativeCandidate } = await previewMcpQualityDecision(owner, decision)
-    if (nativeCandidate.outputText !== candidate.output) throw new McpActionError('conflict', 'The node candidate differs from the native verified revision.')
+    if (nativeCandidate.outputText !== candidate.output) throw new McpActionError('conflict', new ProjectCopyText('/source_582d04f36d7a7eeda2029edb', 'The node candidate differs from the native verified revision.'))
     const review: NodeFlowReview = { label: node.title, action: input.decision, draft: nativeReview.before, proposedDraft: nativeReview.after,
       after: { chapterId: decision.chapterId, nativeRunId: decision.runId, protectedQuotes: nativeReview.protectedQuotes } }
     return { current, action: input.decision, review, qualityDecision: decision,
@@ -252,20 +253,20 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
   if (!current.summary.fieldProducer && !current.summary.characterDimensions && !current.summary.characterProfile && !current.summary.storyArc
     && !current.summary.outline && !current.summary.prose && !current.summary.detail && !current.summary.factExtraction && !current.summary.organization
     && (!current.summary.editableDraft || ('decision' in input && input.decision === 'adopt'))) {
-    throw new McpActionError('conflict', 'Select a candidate that supports this native action.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a29490c05d3e0626652f9228', 'Select a candidate that supports this native action.'))
   }
   const action: 'adopt' | 'reject' | 'revise' = 'decision' in input ? input.decision : 'revise'
   let proposedDraft: string | undefined
   if (!('decision' in input)) {
     if (input.variantIndex !== undefined && candidate.variants?.[input.variantIndex] === undefined) throw mcpUnavailable()
     proposedDraft = input.draft ?? (input.variantIndex === undefined ? undefined : candidate.variants?.[input.variantIndex])
-    if (proposedDraft === undefined) throw new McpActionError('invalid_input', 'Submit the edited draft or choose a saved variant.')
+    if (proposedDraft === undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_df60664b259b3c170ad32886', 'Submit the edited draft or choose a saved variant.'))
     if (proposedDraft === candidate.output && (input.variantIndex ?? candidate.selectedVariantIndex ?? 0) === (candidate.selectedVariantIndex ?? 0)) {
-      throw new McpActionError('invalid_input', 'The proposed draft matches the current candidate.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_5fda66131fcd309e7089b706', 'The proposed draft matches the current candidate.'))
     }
   }
   if (action === 'adopt' && candidate.status === 'blocked' && !candidate.authorEditedAfterArtifact) {
-    throw new McpActionError('conflict', 'Repair the blocked native candidate before adoption.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_2c03267e4a32e995a34f7ffa', 'Repair the blocked native candidate before adoption.'))
   }
   const review: NodeFlowReview = { label: node.title, action, draft: candidate.output, proposedDraft }
   return { current, action, review, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, flow: current.flow }) }
@@ -339,7 +340,7 @@ async function applyRelationshipNodeDecision(owner: Owner, auth: McpAuthorizatio
     })
   }
   const result = await recoverMcpNodeCandidateChange(owner, operationId)
-  if (!result) throw new Error('The original relationship and node decision could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_a033dc5a4cd2a264d0c712e3', 'The original relationship and node decision could not be verified.')
   return result
 }
 
@@ -377,7 +378,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       return pending
     }
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original manuscript organization receipt could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_9af9dac7482fdde76661e7c6', 'The original manuscript organization receipt could not be verified.')
     return result
   }
   if (preview.factDecision) {
@@ -393,7 +394,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       await Dexie.Promise.resolve(adoptFactCandidates({ projectId: scope.projectId, scope, ...decision }, {
         transaction,
         async record(rows, result) {
-          if (!rows.length) throw new McpActionError('conflict', 'These facts already exist as ledger candidates.')
+          if (!rows.length) throw new McpActionError('conflict', new ProjectCopyText('/source_1d4e2bc36957dc579e025da3', 'These facts already exist as ledger candidates.'))
           const saved = await recordChapterContinuityAuthoringNodeAdoptionV1({ scope, flow, run, nodeId: input.nodeId,
             chapterId: decision.sourceChapterId, kind: 'facts', transaction })
           await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: rows.length + 1, changeCount: 1,
@@ -403,7 +404,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       }))
     }))
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original fact ledger candidates and node decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_339fcfb03250f57f82675be8', 'The original fact ledger candidates and node decision could not be verified.')
     return result
   }
   if (preview.detailDecision) {
@@ -430,7 +431,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       throw error
     })
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original detailed outline and node decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_a27ed6870eb637ac6cc8bd59', 'The original detailed outline and node decision could not be verified.')
     return result
   }
   if (preview.proseDecision) {
@@ -457,7 +458,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       throw error
     })
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original native chapter and node decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_1695e8d4a10dfb97928df1d8', 'The original native chapter and node decision could not be verified.')
     return result
   }
   if (preview.outlineDecision) {
@@ -484,7 +485,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       throw error
     })
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original outline rows and node decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_d7ff7f175e30dd619d2a442e', 'The original outline rows and node decision could not be verified.')
     return result
   }
   if (preview.storyArcDecision) {
@@ -511,7 +512,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       throw error
     })
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original story arcs and node decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_3deb95431293f98b5cbd66e5', 'The original story arcs and node decision could not be verified.')
     return result
   }
   if (preview.profileDecision) {
@@ -536,7 +537,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
     })).catch(characterProfileDecisionError)
     await useCharacterStore.getState().loadAll(scope)
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original new character and node adoption could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_c0c1db33a373b927c26d7661', 'The original new character and node adoption could not be verified.')
     return result
   }
   if (preview.dimensionDecision) {
@@ -565,7 +566,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       throw error
     })
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The original character and node adoption could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_d71e4614685c1791d2721fb5', 'The original character and node adoption could not be verified.')
     return result
   }
   if (preview.qualityDecision) {
@@ -580,7 +581,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       },
     }))
     const result = await recoverMcpNodeCandidateChange(owner, operationId)
-    if (!result) throw new Error('The native chapter and node decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_a6c595bdd6e99ecc2904f809', 'The native chapter and node decision could not be verified.')
     return result
   }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
@@ -601,7 +602,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
         || (preview.action === 'reject' && actual.status !== 'rejected')
         || (preview.action === 'revise' && actual.output !== preview.review.proposedDraft)
         || ('variantIndex' in input && input.variantIndex !== undefined && actual.selectedVariantIndex !== input.variantIndex)) {
-        throw Error('The original native candidate change could not be verified.')
+        throw new ProjectCopyError('/source_79d9a400b3f11e555754774b', 'The original native candidate change could not be verified.')
       }
       const candidateHash = hashTransaction(actual)
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: preview.action === 'adopt' ? 2 : 1,
@@ -616,6 +617,6 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
     else await reviseAuthoringCandidate({ ...common, reject: true })
   } else await reviseAuthoringCandidate({ ...common, output: input.draft, selectedVariantIndex: input.variantIndex })
   const result = await recoverMcpNodeCandidateChange(owner, operationId)
-  if (!result || !('snapshotId' in result.result) || result.result.snapshotId !== snapshotId) throw Error('The original native candidate receipt could not be verified.')
+  if (!result || !('snapshotId' in result.result) || result.result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_56e45bfc4c8c5825fd90252b', 'The original native candidate receipt could not be verified.')
   return result
 }

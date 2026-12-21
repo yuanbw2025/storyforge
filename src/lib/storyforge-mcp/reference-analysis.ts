@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -24,7 +25,7 @@ type Revision = McpToolArguments['storyforge_document_reference_analysis_read']
 type Prepare = McpToolArguments['storyforge_document_reference_analysis_prepare']
 const pageSize = 25
 
-const changed = () => new McpActionError('conflict', 'The native bookshelf analysis changed. Inspect the current version again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_f1726455cc93b555edf5d52d', 'The native bookshelf analysis changed. Inspect the current version again.'))
 
 async function readReference(owner: Owner, referenceId: number, transaction?: Transaction) {
   assertMcpNarrativeWorkbenchOwner(owner)
@@ -78,10 +79,10 @@ async function checkRevision(owner: Owner, input: Revision, action: 'read' | 'ac
   const { reference, report, view, activeVersionCount } = await readReport(owner, input, transaction)
   if (input.expectedRevision !== (action === 'activate' ? view.activationRevision : view.reportRevision)) throw changed()
   if (action === 'activate' && !['ready', 'superseded'].includes(report.run.status)) {
-    throw new McpActionError('conflict', 'Only a completed inactive analysis can be activated.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f5a173df62bb48defea7d4bc', 'Only a completed inactive analysis can be activated.'))
   }
   if (action === 'resume' && !['analyzing', 'failed', 'cancelled'].includes(report.run.status)) {
-    throw new McpActionError('conflict', 'This analysis version has already finished.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_7e85dc4f32ad9f7c2e565ba0', 'This analysis version has already finished.'))
   }
   return { report, review: { action, title: reference.title, ...view, activeVersionCount, summary: report.run.analysisSummary } }
 }
@@ -103,7 +104,7 @@ export async function previewMcpReferenceSource(owner: Owner, input: Prepare) {
 export type McpReferenceSourceReview = Awaited<ReturnType<typeof previewMcpReferenceSource>>
 
 export async function prepareMcpReferenceSource(file: File, signal: AbortSignal) {
-  if (!/\.(txt|md)$/i.test(file.name)) throw new McpActionError('invalid_input', 'Choose a TXT or Markdown source file.')
+  if (!/\.(txt|md)$/i.test(file.name)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_68f1901fe2232e1e96c04c14', 'Choose a TXT or Markdown source file.'))
   const [plan, digest] = await Promise.all([planReferenceUploadSourceV1(file, { signal }), hashMcpFile(file, signal)])
   return { kind: 'reference-source' as const, fileName: file.name, digest, byteSize: file.size, plan,
     preview: { characters: plan.totalChars, chunks: plan.sourceReader.chunks.length } }
@@ -137,7 +138,7 @@ export async function saveMcpReferenceSource(owner: Owner, auth: McpAuthorizatio
     } },
   })
   const result = await recoverMcpReferenceSource(owner, referenceId, operationId, prepared.digest)
-  if (!result) throw new Error('The saved reference source could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_947022f7190e8d6554738326', 'The saved reference source could not be verified.')
   return result
 }
 
@@ -150,7 +151,7 @@ export function createMcpReferenceAnalysisExecution(auth: McpAuthorization, mode
       await readAuthorizedWorkspace(auth)
       await assertMcpModelUnchanged(model)
       if (!model || await hashMcpModelConfig(config) !== model.hash) {
-        throw new McpActionError('conflict', 'The chosen native connection changed before dispatch.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_96dd1988e486b5bb5fbd093e', 'The chosen native connection changed before dispatch.'))
       }
     },
   }
@@ -170,7 +171,7 @@ export async function resumeMcpReferenceAnalysis(owner: Owner, auth: McpAuthoriz
   model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, stop: AbortSignal): Promise<McpResult> {
   await previewMcpReferenceAnalysis(owner, input, 'resume')
   if (!(await readReferenceAnalysisChunkPlanV1(input.runId))?.length) throw mcpUnavailable()
-  if (getActiveRefAnalysisRunId() !== null) throw new McpActionError('conflict', 'A native bookshelf analysis is already running.')
+  if (getActiveRefAnalysisRunId() !== null) throw new McpActionError('conflict', new ProjectCopyText('/source_7785e590e4cd1d9f9be3b55d', 'A native bookshelf analysis is already running.'))
   await assertMcpModelUnchanged(model)
   try {
     const authority = createMcpReferenceAnalysisExecution(auth, model, AbortSignal.any([auth.signal, stop]))
@@ -222,7 +223,7 @@ export async function commitMcpReferenceActivation(owner: Owner, auth: McpAuthor
   })
 
   const result = await recoverMcpReferenceActivation(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw new Error('The native bookshelf activation receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c9c32f465cb5c477ff0c624a', 'The native bookshelf activation receipt could not be verified.')
   await useReferenceStore.getState().loadAll(owner.scope).catch(() => undefined)
   return result
 }

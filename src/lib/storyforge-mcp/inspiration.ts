@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
@@ -40,7 +41,7 @@ type Export = McpToolArguments['storyforge_work_inspiration_version_export']
 type RunRead = McpToolArguments['storyforge_work_inspiration_run_read']
 type RunChange = McpToolArguments['storyforge_work_inspiration_run_change']
 
-const changed = () => new McpActionError('conflict', 'The original Work inspiration material, prompt or candidate changed. Read its latest revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_81c9479f708f589a467ec773', 'The original Work inspiration material, prompt or candidate changed. Read its latest revision.'))
 const badInput = (message: string) => new McpActionError('invalid_input', message)
 const masterSkill = (mode: InspirationResultMode) => isInspirationPreparationMode(mode) ? 'inspiration.prepare' as const : 'inspiration.reverse' as const
 const fullMode = (owner: Owner) => owner.project.enableMultiWorld ? 'multiworld' as const : 'single' as const
@@ -126,7 +127,7 @@ export async function previewMcpInspirationFragment(owner: Owner, input: Fragmen
   if (change.kind === 'remove') {
     const found = source.fragments.find(fragment => fragment.id === change.fragmentId)
     if (!found) throw mcpUnavailable()
-    if (source.versions.some(version => version.fragmentIds.includes(found.id))) throw new McpActionError('conflict', 'A confirmed version still references this author fragment.')
+    if (source.versions.some(version => version.fragmentIds.includes(found.id))) throw new McpActionError('conflict', new ProjectCopyText('/source_b3b0a3cbb100096766e1cf27', 'A confirmed version still references this author fragment.'))
     review.originals = [{ label: found.label || found.sourceKind, text: found.text }]
   } else {
     if (!change.text.trim()) throw badInput('Enter a nonempty author fragment.')
@@ -166,7 +167,7 @@ export async function changeMcpInspirationFragment(owner: Owner, auth: McpAuthor
     tables: [db.snapshots], assertBeforeWrite, recordWrite: (fragment, workspace, transaction) => record(fragment.id, workspace, transaction),
   })
   const proof = await recoverMcpInspirationFragment(owner, operationId)
-  if (!proof) throw new Error('The native inspiration fragment change could not be verified.')
+  if (!proof) throw new ProjectCopyError('/source_1eabbaacd89e1b6d14ee85ec', 'The native inspiration fragment change could not be verified.')
   return proof
 }
 
@@ -264,9 +265,9 @@ export async function previewMcpInspirationCandidate(owner: Owner, input: RunCha
     if (change.kind === 'adopt') assertMasterCreativeArtifactAdoptableV1(candidate.payload)
     try {
       const draft = change.kind === 'revise' ? change.draft : candidate.draft
-      if (change.kind === 'revise' && draft === candidate.draft) throw new Error('The revised draft matches the original candidate.')
+      if (change.kind === 'revise' && draft === candidate.draft) throw new ProjectCopyError('/source_b68fb91412da31a01b28aa22', 'The revised draft matches the original candidate.')
       const parsed = parseInspirationCandidateDraft(draft, summary.mode)
-      if (!hasInspirationCandidateMaterialV1(parsed, summary.mode)) throw new Error('The inspiration draft has no usable material.')
+      if (!hasInspirationCandidateMaterialV1(parsed, summary.mode)) throw new ProjectCopyError('/source_75ca46cacbc00451a9a0a575', 'The inspiration draft has no usable material.')
     } catch (error) { throw badInput(error instanceof Error ? error.message : 'Verify the selected inspiration draft.') }
   }
   const review: McpInspirationApproval = { title: owner.work.title, action: change.kind, runId: input.runId, mode: summary.mode,
@@ -323,7 +324,7 @@ export async function decideMcpInspirationCandidate(owner: Owner, auth: McpAutho
     } else if (input.change.kind === 'adopt') await commitMasterAgentCandidateAdoptionV1(ref)
     else await rejectMasterAgentCandidateV1(ref)
     const result = await recoverMcpInspirationCandidate(owner, input.runId, operationId)
-    if (!result) throw new Error('The native inspiration candidate decision could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_5369fcdebd1c361ab01c85f4', 'The native inspiration candidate decision could not be verified.')
     return result
   })
 }

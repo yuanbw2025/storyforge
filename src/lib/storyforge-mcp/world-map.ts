@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import type { Transaction } from 'dexie'
@@ -36,7 +37,7 @@ export async function readMcpMapNode(owner: WorkspaceOwnershipResolution, worldN
 
 export async function ensureMapRevision(node: Node, expected: string) {
   if (await mapMcpRevision(node) !== expected) {
-    throw new McpActionError('conflict', 'The saved map changed. Read it again before making this request.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_01bf63b45fde095aee029784', 'The saved map changed. Read it again before making this request.'))
   }
 }
 
@@ -59,7 +60,7 @@ export async function requireMcpMapCandidate(owner: WorkspaceOwnershipResolution
   const node = await readMcpMapNode(owner, input.worldNodeId)
   const pending = await readNativeMapCandidate(owner, node)
   if (pending?.snapshot.run.id !== input.runId || pending.candidate.candidateHash !== input.candidateHash) {
-    throw new McpActionError('conflict', 'Read the exact pending map candidate before requesting its original content.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_adabbd4f5714bc59fbbb990c', 'Read the exact pending map candidate before requesting its original content.'))
   }
   return pending.candidate
 }

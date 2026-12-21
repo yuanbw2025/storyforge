@@ -1,4 +1,4 @@
-import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { readPreparedProjectCopy, ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { getAIConfigPresetApiKeyV1, MODEL_CONNECTION_PROBE_PROMPTS, useAIConfigStore } from '../../stores/ai-config'
@@ -85,7 +85,7 @@ function describeSettings(state: State) {
   }
 }
 
-const changed = () => new McpActionError('conflict', 'The local model configuration changed. Inspect it before requesting a change.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_a94b660ee49c9922216dd850', 'The local model configuration changed. Inspect it before requesting a change.'))
 
 function assertModelSettingsAuthority(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
@@ -118,11 +118,11 @@ export async function readMcpModelUsage(auth: McpAuthorization, input: McpToolAr
   if (!detail) return summary
 
   const { offset = 0, limit = 50, revision: expectedRevision } = detail
-  if (offset > 0 && !expectedRevision) throw new McpActionError('invalid_input', 'Continue with the revision from the first usage page.')
+  if (offset > 0 && !expectedRevision) throw new McpActionError('invalid_input', new ProjectCopyText('/source_6b373ca60de3a6150fb04c57', 'Continue with the revision from the first usage page.'))
   const currentRevision = await revision(JSON.stringify({ projectId, since, entries }))
   assertModelSettingsAuthority(auth)
   if (expectedRevision && currentRevision !== expectedRevision) {
-    throw new McpActionError('conflict', 'The selected usage records changed. Read the first page again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a99785496fb10f072213e19d', 'The selected usage records changed. Read the first page again.'))
   }
   const config = useAIConfigStore.getState()
   const credentials = [config.config.apiKey, config.embedding.apiKey, ...config.presets.map(getAIConfigPresetApiKeyV1)].filter(Boolean)
@@ -193,7 +193,7 @@ function planChange(state: State, change: Request['change']) {
     }
     case 'task-route': {
       const taskKind = AI_TASK_KINDS.find(kind => kind === change.taskKind)
-      if (!taskKind) throw new McpActionError('invalid_input', 'Choose a task kind listed by StoryForge.')
+      if (!taskKind) throw new McpActionError('invalid_input', new ProjectCopyText('/source_813f446fa651e2790569ce55', 'Choose a task kind listed by StoryForge.'))
       return {
         target: taskKind, current: presetLabel(state.taskRoutes[taskKind]), next: preset?.name ?? null, affectedRoutes: [],
         apply: () => {
@@ -290,22 +290,22 @@ export async function changeMcpModelSettings(auth: McpAuthorization, input: Requ
   assertMcpAuthorization(auth)
   if (modelSettingState().stamp !== stamp) throw changed()
   const verify = choice.apply()
-  if (!verify(useAIConfigStore.getState())) throw new Error('The approved StoryForge model preference could not be read back.')
+  if (!verify(useAIConfigStore.getState())) throw new ProjectCopyError('/source_0dde06f5e0dc0d0f062961fa', 'The approved StoryForge model preference could not be read back.')
   return { ...await describeMcpModelSettings(auth), change: input.change.kind }
 }
 
 function modelDestination(config: AIConfig, route: 'models' | 'chat/completions') {
   if (!isAIConfigReady(config) || (route === 'chat/completions' && !config.model.trim())) {
-    throw new McpActionError('not_available', 'Configure the model in StoryForge first.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_388b7290c66218bad6ca9541', 'Configure the model in StoryForge first.'))
   }
   if (config.provider === 'codex') return { destination: 'Local Codex', baseUrl: null }
   const base = normalizeOpenAIBaseUrl(config.baseUrl)
   let destination: URL
   try { destination = new URL(buildOpenAIEndpoint(base.baseUrl, route), location.href) } catch {
-    throw new McpActionError('not_available', 'Configure a usable model connection in StoryForge first.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_64eff2cc95f407806c3d80ba', 'Configure a usable model connection in StoryForge first.'))
   }
   if (!base.baseUrl || !['https:', 'http:'].includes(destination.protocol)) {
-    throw new McpActionError('not_available', 'Configure a usable model connection in StoryForge first.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_64eff2cc95f407806c3d80ba', 'Configure a usable model connection in StoryForge first.'))
   }
   return { destination: destination.origin, baseUrl: base.baseUrl }
 }
@@ -404,11 +404,11 @@ export async function previewMcpModelConnectionEdit(auth: McpAuthorization, inpu
 
 function parseAuthorModelConnection(input: ConnectionEdit, draft: McpModelConnectionDraft) {
   if (!connectionProviders.includes(draft.provider) || (input.connection === 'embedding' && draft.provider === 'codex')) {
-    throw new McpActionError('invalid_input', 'The selected connection provider is unavailable in StoryForge.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_8273ae0d4ba93fa0a08f61b5', 'The selected connection provider is unavailable in StoryForge.'))
   }
   const model = draft.model.trim()
   if (model.length > 256 || (draft.provider !== 'codex' && !model)) {
-    throw new McpActionError('invalid_input', 'Enter the model identifier in StoryForge.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_962d400b69c0c8547cbe74b6', 'Enter the model identifier in StoryForge.'))
   }
   if (draft.provider === 'codex') return { provider: draft.provider,
     baseUrl: PROVIDER_PRESETS.codex.baseUrl!, model, apiKey: '' }
@@ -416,13 +416,13 @@ function parseAuthorModelConnection(input: ConnectionEdit, draft: McpModelConnec
   try {
     const endpoint = new URL(baseUrl, location.href)
     if (!/^(?:https?:\/\/|\/(?!\/))/i.test(baseUrl) || baseUrl.length > 4096 || !['https:', 'http:'].includes(endpoint.protocol) ||
-      endpoint.username || endpoint.password || endpoint.search || endpoint.hash) throw new Error('Invalid credential-free endpoint')
+      endpoint.username || endpoint.password || endpoint.search || endpoint.hash) throw new ProjectCopyError('/source_194dcb5a972ac38d6030f3a6', 'Invalid credential-free endpoint')
   } catch {
-    throw new McpActionError('invalid_input', 'Enter a valid service root without credentials in its address.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_71fa903cad7990704e384409', 'Enter a valid service root without credentials in its address.'))
   }
   const secret = draft.credential === 'replace' ? draft.apiKey.trim() : ''
   if ((draft.credential === 'replace' && !secret) || secret.length > 16_384 || /[\r\n]/.test(secret)) {
-    throw new McpActionError('invalid_input', 'Enter a valid connection credential in StoryForge.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_e8b1dba095a20ac9df3d9fd2', 'Enter a valid connection credential in StoryForge.'))
   }
   return { provider: draft.provider, baseUrl, model, ...(draft.credential !== 'keep' && { apiKey: secret }) }
 }
@@ -437,7 +437,7 @@ export async function editMcpModelConnection(auth: McpAuthorization, input: Conn
   const actual = modelConnectionSource(useAIConfigStore.getState(), input)
   if (actual.provider !== patch.provider || actual.model !== patch.model || actual.baseUrl !== patch.baseUrl ||
     (patch.apiKey !== undefined && actual.apiKey !== patch.apiKey)) {
-    throw new Error('The approved StoryForge model connection could not be read back.')
+    throw new ProjectCopyError('/source_a0f9976a07c03cb3d11b4777', 'The approved StoryForge model connection could not be read back.')
   }
   return { ...await describeMcpModelSettings(auth), connection: input.connection }
 }
@@ -464,7 +464,7 @@ export async function previewMcpCodexControl(auth: McpAuthorization, input: Code
   if (modelSettingState().stamp !== stamp) throw changed()
   if (input.action.kind === 'disconnect' && input.action.connectionRevision !== current.connectionRevision) throw changed()
   if (input.action.kind === 'login' && (current.state === 'ready' || current.activeRequestCount > 0)) {
-    throw new McpActionError('conflict', 'Check the active Codex connection in StoryForge before requesting a login.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_c5391fd16a730b921540055a', 'Check the active Codex connection in StoryForge before requesting a login.'))
   }
   return { kind: 'codex-control' as const, action: input.action.kind, target: 'Codex',
     current: current.state, next: null, affectedRoutes: [], affectsCover: false, destination: undefined,

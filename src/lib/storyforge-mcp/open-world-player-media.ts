@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { projectTextOpenWorldActorsV1 } from '../open-world/actors'
 import { parseTextOpenWorldModulesV1 } from '../open-world/modules'
@@ -13,7 +14,7 @@ import { readOpenWorldSession } from './open-world-player'
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_open_world_player_media_read']
 
-const changed = () => new McpActionError('conflict', 'Refresh the visible images for the exact native open world save.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_6ee2e0c514152fd8ae7e8314', 'Refresh the visible images for the exact native open world save.'))
 
 async function readPlayerMedia(owner: Owner, sessionId: number) {
   const { session, projection, binding, runtime } = await readOpenWorldSession(owner, sessionId)

@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { assertMotionDramaTargetSpecV1 } from '../adaptation/contracts'
 import { adaptationCreationTransactionTablesV1, createAdaptation } from '../adaptation/source-manifest'
@@ -71,11 +72,11 @@ export async function createMcpMotionWorkspace(auth: McpAuthorization, args: Cre
       medium: 'motion-drama', title: args.title, sourceSelection: { mode: 'entire-work' }, targetSpec }, { targetWorkCode: workCode })
     assertMcpAuthorization(auth)
     if (motion.adaptation.sourceCoverage !== (source.mode === 'premise' ? 'outline-only' : 'full-text')) {
-      throw Error('The approved novel source could not be frozen for the new motion-drama work.')
+      throw new ProjectCopyError('/source_445c20932911df267464340e', 'The approved novel source could not be frozen for the new motion-drama work.')
     }
     return motion.scope
   })
   const outcome = await recoverMcpMotionCreation(workspaceUid, workCode)
-  if (!outcome || outcome.projectId !== created.projectId || outcome.workId !== created.workId) throw Error('The created motion-drama work could not be verified.')
+  if (!outcome || outcome.projectId !== created.projectId || outcome.workId !== created.workId) throw new ProjectCopyError('/source_d4dc8041ffc5ecb6235a51a1', 'The created motion-drama work could not be verified.')
   return outcome
 }

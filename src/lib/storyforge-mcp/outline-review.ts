@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -32,7 +33,7 @@ type Draft = Source & ({ kind: 'diagnosis'; report: ChapterReviewResult; context
 // The native review dialog is in-memory. Releasing the attachment, expiring it or
 // closing the connection removes the only handle to its frozen authoring source.
 const drafts = new WeakMap<Blob, Draft>()
-const changed = () => new McpActionError('conflict', 'The outline or its review sources changed. Inspect this volume again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8f71b3227fccb9c6fccc02ff', 'The outline or its review sources changed. Inspect this volume again.'))
 
 async function fresh(owner: Owner, worldGroupId: number | null, revision: Revision, transaction?: Transaction) {
   await assertWorkspaceContentRevisionFreshV1(revision, { scope: owner.scope, worldGroupId, transaction })
@@ -50,7 +51,7 @@ export async function reviewMcpOutlineAction(owner: Owner, auth: McpAuthorizatio
   const volume = rows.find(row => row.id === volumeId && isTopLevelVolumeNode(row))
   if (!volume) throw mcpUnavailable()
   const chapters = rows.filter(row => row.parentId === volumeId && row.type === 'chapter').sort((a, b) => a.order - b.order)
-  if (!chapters.length) throw new McpActionError('conflict', 'This volume has no saved chapter outlines.')
+  if (!chapters.length) throw new McpActionError('conflict', new ProjectCopyText('/source_b452aaf55c96ec6cff3a506e', 'This volume has no saved chapter outlines.'))
   const worldGroupId = volume.worldGroupId ?? null
   const revision = prior?.revision ?? await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
   if (prior) await fresh(owner, worldGroupId, revision)
@@ -72,7 +73,7 @@ export async function reviewMcpOutlineAction(owner: Owner, auth: McpAuthorizatio
   if (prior?.kind !== 'rewrite') throw mcpUnavailable()
   const selected = new Set(action.changeIds)
   if (selected.size !== action.changeIds.length || action.changeIds.some(id => !prior.proposal.changes.some(row => row.id === id))) {
-    throw new McpActionError('invalid_input', 'Select distinct changes from this exact rewrite.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_ebfa2078c9fd0e84dcc12127', 'Select distinct changes from this exact rewrite.'))
   }
   const summary = applySelectedChapterReviewChanges(prior.proposal, selected)
   const chapter = chapters.find(row => row.id === prior.target.id)

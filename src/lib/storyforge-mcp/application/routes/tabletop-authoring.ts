@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { canonicalStringify } from '../../../agent/run/hash'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
@@ -151,7 +152,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
       : await readMcpTtrpgOpenDiscussion(owner, command.args)
     const approved = pending.ttrpgOpen
     if (!approved || review.name !== approved.name || review.title !== approved.title || review.count !== approved.count)
-      throw new McpActionError('conflict', 'The selected tabletop seat or result changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b51bb5da249dcabd57c4ebb9', 'The selected tabletop seat or result changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(projection)], { type: 'application/json' })
     return { state: 'completed', result: { sessionId: command.args.sessionId, role: review.role, part: review.part,
@@ -163,7 +164,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { prepareMcpScriptedTableRead } = await import('../../ttrpg-scripted')
     const checked = await prepareMcpScriptedTableRead(owner, command.args)
     if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(checked.review)) {
-      throw new McpActionError('conflict', 'The selected scripted tabletop view changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_5a1bb005b6482fde40598122', 'The selected scripted tabletop view changed after author review.'))
     }
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([JSON.stringify(checked.view)], { type: 'application/json' }),
@@ -183,7 +184,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { prepareMcpScriptedCharacterOptions } = await import('../../ttrpg-scripted')
     const { review, build } = await prepareMcpScriptedCharacterOptions(owner, command.args)
     if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(review))
-      throw new McpActionError('conflict', 'The selected scripted character changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_3dfbaff63e7ac1e047f090ff', 'The selected scripted character changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([JSON.stringify(build)], { type: 'application/json' }),
       'storyforge-scripted-character-builder.json', app.auth.signal)
@@ -197,7 +198,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     if (command.name === 'storyforge_ttrpg_scripted_media_list') {
       const checked = await native.prepareMcpScriptedMediaList(owner, command.args)
       if (canonicalStringify(checked.review) !== canonicalStringify(approved))
-        throw new McpActionError('conflict', 'The selected tabletop media listing changed after author review.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_2d9dfae9d3d6a14abb1ed3ca', 'The selected tabletop media listing changed after author review.'))
       await readAuthorizedWorkspace(app.auth)
       const attachment = await app.attachments.add(new Blob([JSON.stringify(checked.listing)], { type: 'application/json' }),
         'storyforge-scripted-tabletop-media.json', app.auth.signal)
@@ -207,7 +208,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const attachment = await app.attachments.add(blob, filename, app.auth.signal)
     if (attachment.sha256 !== asset.contentHash) {
       app.attachments.release(attachment.id)
-      throw new McpActionError('conflict', 'The original tabletop image content hash changed.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b37f90dc610d4a5851a6c7b1', 'The original tabletop image content hash changed.'))
     }
     return { state: 'completed', result: { sessionId: command.args.sessionId, asset, attachment } }
   }),
@@ -244,7 +245,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { prepareMcpScriptedKpRead } = await import('../../ttrpg-scripted-kp')
     const checked = await prepareMcpScriptedKpRead(owner, command.args)
     if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(checked.review))
-      throw new McpActionError('conflict', 'The selected scripted narration evidence changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_6d43fec6b68648e82c9ed2f3', 'The selected scripted narration evidence changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([checked.content], { type: checked.mime }), checked.file, app.auth.signal)
     return { state: 'completed', result: { sessionId: command.args.sessionId, runId: command.args.runId, artifact: command.args.artifact, attachment } }
@@ -267,7 +268,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { prepareMcpScriptedDecisionRead } = await import('../../ttrpg-scripted-decision')
     const checked = await prepareMcpScriptedDecisionRead(owner, app.auth, command.args)
     if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(checked.review))
-      throw new McpActionError('conflict', 'The selected scripted decision evidence changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_ef1f2e950e8971c437fa22d1', 'The selected scripted decision evidence changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([checked.content], { type: checked.mime }), checked.file, app.auth.signal)
     return { state: 'completed', result: { sessionId: command.args.sessionId, startOperationId: command.args.startOperationId,
@@ -277,7 +278,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { prepareMcpScriptedContinuation } = await import('../../ttrpg-scripted-continuation')
     const { review, plan, target } = await prepareMcpScriptedContinuation(owner, command.args)
     if (!pending.ttrpgScripted || canonicalStringify(pending.ttrpgScripted) !== canonicalStringify(review))
-      throw new McpActionError('conflict', 'The scripted continuation plan changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_68967d2cf2f5c2519c7b56b7', 'The scripted continuation plan changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([JSON.stringify(plan)], { type: 'application/json' }),
       'storyforge-scripted-continuation-plan.json', app.auth.signal)
@@ -306,7 +307,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { review, catalog } = await (await import('../../ttrpg-open')).readMcpTtrpgManualCatalog(owner, command.args)
     const approved = pending.ttrpgOpen
     if (!approved || review.name !== approved.name || review.count !== approved.count)
-      throw new McpActionError('conflict', 'The selected player’s native action catalog changed.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_2342985f152b696060229103', 'The selected player’s native action catalog changed.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([JSON.stringify(catalog)], { type: 'application/json' })
     return { state: 'completed', result: { sessionId: command.args.sessionId, actorKey: catalog.actorKey, basisHash: catalog.basisHash,
@@ -342,7 +343,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { previewMcpTtrpgPrivateChoice } = await import('../../ttrpg-open')
     const { review, projection } = await previewMcpTtrpgPrivateChoice(owner, command.args)
     if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
-      throw new McpActionError('conflict', 'The reviewed tabletop disclosure changed.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_0576a0f95d7e8ad43ae7581a', 'The reviewed tabletop disclosure changed.'))
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result: projection }
   }),
@@ -360,7 +361,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { previewMcpTtrpgEffect } = await import('../../ttrpg-open')
     const { review, result } = await previewMcpTtrpgEffect(owner, command.args)
     if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
-      throw new McpActionError('conflict', 'The reviewed tabletop effect changed.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_e58fd08ea807ecf294b74e2b', 'The reviewed tabletop effect changed.'))
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result }
   }),
@@ -412,7 +413,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { readMcpTtrpgKpOriginal } = await import('../../ttrpg-open')
     const { report, review, text } = await readMcpTtrpgKpOriginal(owner, command.args)
     if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
-      throw new McpActionError('conflict', 'The selected tabletop response changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_69059c0e288b927db32cc101', 'The selected tabletop response changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const blob = new Blob([text], { type: 'text/plain' })
     return { state: 'completed', result: { ...report,
@@ -433,7 +434,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { readMcpTtrpgContinuationOptions } = await import('../../ttrpg-open')
     const { result, review } = await readMcpTtrpgContinuationOptions(owner, command.args)
     if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
-      throw new McpActionError('conflict', 'The native tabletop continuation options changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_486e3beea2f110d784c15d02', 'The native tabletop continuation options changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result }
   }),
@@ -452,7 +453,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { readMcpTtrpgStageOptions } = await import('../../ttrpg-open')
     const { result, review } = await readMcpTtrpgStageOptions(owner, command.args)
     if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
-      throw new McpActionError('conflict', 'The native tabletop stage changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c0b4c34f123b818de060b96b', 'The native tabletop stage changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result }
   }),
@@ -481,7 +482,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     const { readMcpTtrpgIntentReview } = await import('../../ttrpg-open')
     const { result, review } = await readMcpTtrpgIntentReview(owner, command.args)
     if (!pending.ttrpgOpen || canonicalStringify(review) !== canonicalStringify(pending.ttrpgOpen))
-      throw new McpActionError('conflict', 'The original tabletop action routing changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_4f271a4d7a0108af2513b548', 'The original tabletop action routing changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result }
   }),
@@ -590,7 +591,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
       return original.bookMcpTtrpgOriginal(owner, app.auth, command.args, row.id, pending.ttrpgProductionOriginal)
     const content = await original.readMcpTtrpgOriginal(owner, command.args)
     if (canonicalStringify(content.review) !== canonicalStringify(pending.ttrpgProductionOriginal))
-      throw new McpActionError('conflict', 'The selected tabletop response changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_69059c0e288b927db32cc101', 'The selected tabletop response changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const draft = command.args.view === 'author-draft'
     const blob = new Blob([content.text], { type: draft ? 'application/json' : 'text/plain;charset=utf-8' })
@@ -624,7 +625,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     }
     const evidence = await native.prepareMcpTtrpgCampaignProposalRead(owner, app.auth, command.args)
     if (canonicalStringify(evidence.review) !== canonicalStringify(approved))
-      throw new McpActionError('conflict', 'The selected scripted campaign evidence changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_f1fe7fad3a34ada84b8e5891', 'The selected scripted campaign evidence changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([evidence.content], { type: evidence.mime }), evidence.filename,
       app.auth.signal, command.args.artifact.kind === 'original' ? command.args.artifact.responseHash : undefined)
@@ -647,7 +648,7 @@ export const tabletopAuthoringActions: readonly ActionRoute[] = [
     if (command.name === 'storyforge_ttrpg_production_revision_apply') return revision.applyMcpTtrpgRevision(owner, app.auth, command.args, row.id)
     const source = await revision.readMcpTtrpgRevisionSource(owner, command.args)
     if (canonicalStringify({ kind: 'source', ...source.summary }) !== canonicalStringify(pending.ttrpgProductionRevision))
-      throw new McpActionError('conflict', 'The selected tabletop source changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_e0ae1d5b4d5afcc1acde90bf', 'The selected tabletop source changed after author review.'))
     await readAuthorizedWorkspace(app.auth)
     const attachment = await app.attachments.add(new Blob([source.authorDraftJson], { type: 'application/json' }),
       `storyforge-${source.summary.artifactKey}-${source.summary.version}.json`, app.auth.signal)

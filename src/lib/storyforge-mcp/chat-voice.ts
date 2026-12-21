@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { CHAT_VOICE_PREFERENCES_CHANGED, chatRoleVoiceV1, readChatVoicePreferencesV1, saveChatVoicePreferenceV1 } from '../character-interaction/voice-preferences'
@@ -7,7 +8,7 @@ import { readChat, type ChatPlayerReview } from './chat-player'
 
 type Owner = WorkspaceOwnershipResolution
 type Change = McpToolArguments['storyforge_chat_player_voice_change']
-const moved = () => new McpActionError('conflict', 'The device’s chat voice preferences changed.')
+const moved = () => new McpActionError('conflict', new ProjectCopyText('/source_0f9b0c90ec63b928dcc26ceb', 'The device’s chat voice preferences changed.'))
 
 async function voiceState(owner: Owner, sessionId: number) {
   const { view, interaction } = await readChat(owner, sessionId)
@@ -28,7 +29,7 @@ export async function getMcpChatVoice(owner: Owner, sessionId: number) {
 export async function prepareMcpChatVoiceChange(owner: Owner, input: Change) {
   const native = await voiceState(owner, input.sessionId)
   if (native.summary.revision !== input.expectedRevision) throw moved()
-  if (native.preference.error) throw new McpActionError('not_available', 'The native device voice settings could not be read.')
+  if (native.preference.error) throw new McpActionError('not_available', new ProjectCopyText('/source_9c4df46ddbab7838ab3b1ccd', 'The native device voice settings could not be read.'))
   const { change } = input
   const { view } = native
   const review: ChatPlayerReview = { action: 'voice-change', scene: view.scene?.title, baseSequence: view.baseSequence }
@@ -54,7 +55,7 @@ export async function changeMcpChatVoice(auth: McpAuthorization, input: Change) 
     assertMcpAuthorization(auth)
     const saved = saveChatVoicePreferenceV1(current, change.kind === 'volume' ? { volume: change.volume }
       : { sourceHash: summary.runtimeSourceHash, participantKey: change.participantKey, voiceURI: change.voiceURI })
-    if (saved.error) throw new McpActionError('not_available', 'The native device voice settings could not be saved.')
+    if (saved.error) throw new McpActionError('not_available', new ProjectCopyText('/source_82081bed6d05957264accb6a', 'The native device voice settings could not be saved.'))
     window.dispatchEvent(new Event(CHAT_VOICE_PREFERENCES_CHANGED))
   }
   const actual = await getMcpChatVoice(await readAuthorizedWorkspace(auth), input.sessionId)

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { type QueryRoute, type ActionRoute, query, workspaceAction } from '../routing'
@@ -126,7 +127,7 @@ export const chatAuthoringActions: readonly ActionRoute[] = [
     const { readMcpChatConsultationEvidence } = await import('../../chat-consultation')
     const { data, evidenceHash } = await readMcpChatConsultationEvidence(owner, command.args)
     if (pending.chatConsultation?.frozen?.evidenceHash !== evidenceHash) {
-      throw new McpActionError('conflict', 'The saved chat evidence changed during disclosure approval.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c13189cdf964b916295d11ac', 'The saved chat evidence changed during disclosure approval.'))
     }
     const { rows, title: _title, ...summary } = data
     const attachment = await app.attachments.add(new Blob([JSON.stringify(data)], { type: 'application/json' }),

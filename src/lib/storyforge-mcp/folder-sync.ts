@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { buildWorkspaceImpactPlanV1 } from '../memory/workspace-impact'
 import { isMemoryEngineeringRuntimeEnabledV1 } from '../memory/runtime'
 import { adoptWorkspaceFileChangesV1, buildWorkspaceFileAdoptionCandidatesV1, buildWorkspaceSelfCheckReportV1,
@@ -9,11 +10,11 @@ import { assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError,
 import { assertMcpBoundFolderAuthority } from './folder-snapshot'
 
 type Owner = WorkspaceOwnershipResolution
-const changed = () => new McpActionError('conflict', 'The workspace or bound directory changed. Read the current native difference plan.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_daeb7c6dfe56edeeda9c616d', 'The workspace or bound directory changed. Read the current native difference plan.'))
 
 export function assertMcpMemoryWorkspaceEnabled() {
   if (!isMemoryEngineeringRuntimeEnabledV1()) {
-    throw new McpActionError('not_available', 'The memory workspace is disabled in StoryForge.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_d09ec48b160ce3f9825ea844', 'The memory workspace is disabled in StoryForge.'))
   }
 }
 

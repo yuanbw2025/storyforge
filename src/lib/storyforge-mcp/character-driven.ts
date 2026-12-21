@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -21,7 +22,7 @@ type Read = McpToolArguments['storyforge_work_character_driven_read']
 type Edit = McpToolArguments['storyforge_work_character_driven_change']['change']
 type Mutation = Edit | { action: 'remove-plan'; planId: number } | { action: 'adopt-volumes'; planId: number; volumeIndexes: number[] }
 type Input = { expectedRevision: string; change: Mutation }
-const changed = () => new McpActionError('conflict', 'The original character-driven plan or its native references changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_1858b3ba40bf55ec18b74667', 'The original character-driven plan or its native references changed.'))
 const invalid = (message: string) => new McpActionError('invalid_input', message)
 const planPath = (owner: Owner) => workPath(owner, 'character-driven-plot')
 
@@ -200,16 +201,16 @@ export async function applyMcpCharacterDrivenChange(owner: Owner, auth: McpAutho
   async function record(recordId: number | null, transaction: Transaction, adopted?: CharacterDrivenAdoptionResult) {
     const { activePlanId, plans, expectedRevision } = await readRoster(owner, transaction)
     const actual = plans.find(row => row.id === recordId)
-    if (change.action === 'remove-plan' ? actual !== undefined : recordId !== null && !actual) throw Error('无法核对角色驱动方案的正式后态。')
-    if (change.action === 'set-active' && activePlanId !== change.planId) throw Error('无法核对原作品当前的角色驱动方案。')
+    if (change.action === 'remove-plan' ? actual !== undefined : recordId !== null && !actual) throw new ProjectCopyError('/source_9c9e7582f26cbac9b88926d0', '无法核对角色驱动方案的正式后态。')
+    if (change.action === 'set-active' && activePlanId !== change.planId) throw new ProjectCopyError('/source_f94adf2b661d9f6c4cbfa59b', '无法核对原作品当前的角色驱动方案。')
     const detachedPlanIds = plan.references?.filter(ref => ref.table === 'characterDrivenPlans').map(ref => ref.key)
     if (change.action === 'remove-plan' && (activePlanId === change.planId || plans.some(row => row.parentPlanId === change.planId))) {
-      throw Error('原方案关联仍然存在。')
+      throw new ProjectCopyError('/source_e4de6bb4ff398f10fd620602', '原方案关联仍然存在。')
     }
     const outline = transaction.storeNames.includes('outlineNodes') && adopted
       ? await transaction.table<OutlineNode, number>('outlineNodes').bulkGet([...adopted.volumeIds, ...adopted.chapterIds]) : undefined
     if (outline && (actual?.status !== 'adopted' || (await Promise.all(outline.map(row => assertRecordInScope(scope, 'outlineNodes', row, { owner: 'work' })))).some(owned => !owned))) {
-      throw Error('无法核对原角色驱动卷章及方案状态。')
+      throw new ProjectCopyError('/source_25aafb62fce1795885ef41ef', '无法核对原角色驱动卷章及方案状态。')
     }
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changeCount: 1, changedRecords: 1 + (outline?.length ?? 0) + (detachedPlanIds?.length ?? 0),
       postStateHash: hash({ actual, activePlanId, outline, detachedPlanIds }), characterDrivenChange: {
@@ -234,6 +235,6 @@ export async function applyMcpCharacterDrivenChange(owner: Owner, auth: McpAutho
     default: await store.saveInputs(change.planId, plan.originalInputs!.next, { scope, expected: plan.plan! }, authority)
   }
   const result = await recoverMcpCharacterDrivenChange(owner, operationId)
-  if (result?.snapshotId !== snapshotId) throw Error('The original character-driven receipt could not be verified.')
+  if (result?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_56aace827121ff471e10238b', 'The original character-driven receipt could not be verified.')
   return result
 }

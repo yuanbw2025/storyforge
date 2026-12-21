@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hasFrozenImportIdentityV1 } from '../../stores/import-session'
@@ -40,7 +41,7 @@ export interface McpDocumentReferenceReuseResult {
   analysisRunId: number | null
 }
 
-const changed = () => new McpActionError('conflict', 'The document or its native destination changed. Review the current content again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_c3457acb3ca0c24daa44cce3', 'The document or its native destination changed. Review the current content again.'))
 
 function confirmed(session: ImportSession) {
   return session.status === 'done' && session.chunks.length > 0 && hasFrozenImportIdentityV1(session) &&
@@ -55,13 +56,13 @@ function mergeContent({ worldview, geography, history, characters, outline }: Im
 async function reviewProjectReuse(owner: Owner, input: ProjectReuse, transaction: Transaction) {
   const session = await readMcpDocumentRevision(owner, input, transaction)
   if (session.importTarget !== 'reference' || !confirmed(session)) {
-    throw new McpActionError('conflict', 'Only a fully approved reference import can be reused in the setting library.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_ef9cc56d388166c8208128d6', 'Only a fully approved reference import can be reused in the setting library.'))
   }
   const { scope } = owner
   const worldGroupId = input.worldGroupId ?? null
   const project = await transaction.table(db.projects.name).get(scope.projectId)
   if (!project || Boolean(project.enableMultiWorld) !== (worldGroupId !== null)) {
-    throw new McpActionError('conflict', 'Choose the destination world group for this workspace.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_0e5cc2fdfed1dc289722f053', 'Choose the destination world group for this workspace.'))
   }
   const group = worldGroupId === null ? undefined : await transaction.table(db.worldGroups.name).get(worldGroupId)
   if (worldGroupId !== null && (!group || group.projectId !== scope.projectId || group.worldId !== scope.worldId)) throw mcpUnavailable()
@@ -104,10 +105,10 @@ async function hashNativeWrites(writes: ConfirmedChunkWrites, transaction: Trans
   const records: unknown[] = []
   for (const write of writes) {
     const table = REGISTRY_BY_NAME.get(write.target)?.table
-    if (!table) throw new Error('The importer wrote an unregistered table.')
+    if (!table) throw new ProjectCopyError('/source_689541a289c36b8900f06c93', 'The importer wrote an unregistered table.')
     for (const row of write.rows) {
       const actual = await transaction.table(table.name).get(row.id)
-      if (!actual) throw new Error('A native import record could not be read after writing.')
+      if (!actual) throw new ProjectCopyError('/source_d2cd85972b83a99e557532ef', 'A native import record could not be read after writing.')
       records.push({ target: write.target, id: row.id, fields: Object.fromEntries(row.fields.map(key => [key, actual[key]])) })
     }
   }
@@ -144,7 +145,7 @@ async function readReferenceReuse(auth: McpAuthorization, operationId: string) {
 async function reviewReferenceReuse(owner: Owner, input: ReferenceReuse, prior: McpDocumentReferenceReuseResult | undefined, transaction: Transaction) {
   const session = await readMcpDocumentRevision(owner, input, transaction)
   if (session.importTarget !== 'project' || !confirmed(session)) {
-    throw new McpActionError('conflict', 'Only a fully approved project import can create a reused bookshelf reference.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e2980696bd727a6e1a00730c', 'Only a fully approved project import can create a reused bookshelf reference.'))
   }
   if (prior && (prior.sessionId !== session.id || prior.sourceUpdatedAt !== session.updatedAt || prior.depth !== input.depth)) throw changed()
   const reference = prior && await readMcpReference(owner, prior.referenceId, transaction)
@@ -165,7 +166,7 @@ export async function prepareMcpDocumentReferenceReuse(owner: Owner, auth: McpAu
   const review = await db.transaction('r', referenceDocumentReuseTablesV1(),
     transaction => Dexie.waitFor(reviewReferenceReuse(owner, input, prior, transaction)))
   if (prior && (prior.analysisRunId != null || (await listReferenceAnalysisRuns(prior.referenceId)).length)) {
-    throw new McpActionError('conflict', 'The reference already has an analysis version. Read its native status.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_06cfa31d53516af0e28bc599', 'The reference already has an analysis version. Read its native status.'))
   }
   return { ...review, prior }
 }
@@ -230,5 +231,5 @@ export async function applyMcpDocumentToReference(owner: Owner, auth: McpAuthori
   if (actual) return actual
   if (stop.aborted) return { state: 'cancelled' }
   if (failure) throw failure
-  throw new Error('The native reused reference could not be verified.')
+  throw new ProjectCopyError('/source_3a210e8bd4023353db9d681c', 'The native reused reference could not be verified.')
 }

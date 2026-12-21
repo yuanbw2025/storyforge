@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -43,7 +44,7 @@ const runtimeSkills = {
   direction: { stepId: TEXT_OPEN_WORLD_RUNTIME_DIRECTION_STEP_ID_V1, skillId: 'prose.text-open-world-runtime-direction' },
 } as const
 
-const stale = () => new McpActionError('conflict', 'The selected native save head, player outcome or quest slot changed. Inspect the save again.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_9ced8a4a4d67d0fcee08dad5', 'The selected native save head, player outcome or quest slot changed. Inspect the save again.'))
 
 export function openWorldPlayerModelCategory(kind: Kind) {
   return getTextOpenWorldRuntimeAISkillContractV1(runtimeSkills[kind].skillId).model.routeCategory
@@ -150,7 +151,7 @@ async function previewMemory(owner: Owner, input: Start, projection: TextOpenWor
   const digest = await hashTextOpenWorldRuntimeMemoryWindowV1(parameters)
   const recorded = await db.productRuntimeEvents.where('sessionId').equals(input.sessionId).filter(event => event.type === 'text-open-world.memory.committed'
     && parseTextOpenWorldMemoryCommittedEventPayloadV1(JSON.parse(event.payloadJson)).sourceDialogueHash === digest).first()
-  if (recorded) throw new McpActionError('conflict', 'This dialogue window already has a native long-term memory.')
+  if (recorded) throw new McpActionError('conflict', new ProjectCopyText('/source_edd24ac60e4ccb355b353f08', 'This dialogue window already has a native long-term memory.'))
   const outcome = target.outcome && await playerFeedback(input.sessionId, target.outcome.commandId)
   if (target.outcome && (outcome?.receiptHash !== target.outcome.receiptHash || (outcome.resultingSequence ?? Infinity) > input.baseSequence)) throw stale()
   return { label: scene.actor.name, digest, ...parameters, terminalCommandIds: outcome?.commandId ? [outcome.commandId] : [] }
@@ -231,7 +232,7 @@ export async function startMcpOpenWorldPlayerModel(owner: Owner, auth: McpAuthor
   })()
   const result = await recoverMcpOpenWorldPlayerModel(await readAuthorizedWorkspace(auth), input.sessionId, generated.runId)
   if ((result.state !== 'completed' && result.state !== 'committed') || result.result.candidateHash !== generated.candidateHash) {
-    throw new Error('The original runtime model presentation could not be verified.')
+    throw new ProjectCopyError('/source_cda95e9e206fddc2c16c5f20', 'The original runtime model presentation could not be verified.')
   }
   return result
 }

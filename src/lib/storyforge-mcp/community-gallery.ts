@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { z } from 'zod'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { communityClientConfig } from '../community-works/config'
@@ -111,17 +112,17 @@ async function readPublicationText(read: ReadValue, origin: string, args: McpToo
   }
   const { part = 0, offset = 0 } = continuation ?? {}
   if (continuation && (continuation.source.slug !== slug || continuation.source.section !== section || continuation.source.entry !== entryIndex)) {
-    throw new McpActionError('invalid_input', 'The continuation belongs to a different published section.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_e50a18c53f2b89c4f4ef7cf8', 'The continuation belongs to a different published section.'))
   }
   const source = { slug, section, entry: entryIndex }
   const value = parse(textPart, await read({ operation: 'part', ...source, part }))
   const revision = { id: value.revisionId, sha256: value.revisionHash }
   if (continuation && (continuation.revision.id !== revision.id || continuation.revision.sha256 !== revision.sha256)) {
-    throw new McpActionError('conflict', 'The published revision changed. Start reading this section again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_147e96d3a9b15278c5eccf58', 'The published revision changed. Start reading this section again.'))
   }
   const characters = Array.from(value.text)
   if (characters.length > 250_000 || (value.hasMore && (!characters.length || part === 1000))) throw invalidResponse()
-  if (offset > characters.length) throw new McpActionError('invalid_input', 'The continuation is outside this native text part.')
+  if (offset > characters.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_09891a06448b7c921d8109b5', 'The continuation is outside this native text part.'))
   const end = Math.min(offset + READ_SEGMENT_SIZE, characters.length)
   const cursor = { revision, source }
   const next = end < characters.length ? { ...cursor, part, offset: end } : value.hasMore ? { ...cursor, part: part + 1, offset: 0 } : null

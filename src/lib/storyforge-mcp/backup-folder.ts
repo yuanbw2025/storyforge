@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { generateWorkspaceUid } from '../memory/identity'
 import { folderPermissionGranted, listStoryforgeBackupFiles } from '../storage/folder-backup'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -90,7 +91,7 @@ export function planMcpBackupFolder(
   const selected = new Set(selection.files)
   const entries = prepared.review.entries.filter(entry => selected.has(entry.fileName))
   if (prepared.review.id !== selection.reviewId || !entries.length || entries.length !== selected.size) {
-    throw new McpActionError('conflict', 'Review the currently selected backups before authorizing imports.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e1f4c0ce08f4c26af3792720', 'Review the currently selected backups before authorizing imports.'))
   }
   return { originalOperationId, entries: entries.map(({ fileName, byteSize, sourceSha256, workspaceUid }) => ({
     fileName, byteSize, sourceSha256, workspaceUid: workspaceUid ?? generateWorkspaceUid(),
@@ -113,7 +114,7 @@ export async function importMcpBackupFolder(auth: McpAuthorization, prepared: Pr
       const backup = await prepared.handle.getFileHandle(entry.fileName).then(file => file.getFile())
         .then(prepareMcpBackup).catch(() => undefined)
       assertMcpAuthorization(auth)
-      if (!backup || !sameSource(entry, backup)) throw new McpActionError('conflict', 'An approved backup file changed or is no longer available.')
+      if (!backup || !sameSource(entry, backup)) throw new McpActionError('conflict', new ProjectCopyText('/source_a092d2a0c91323cba77be011', 'An approved backup file changed or is no longer available.'))
       try {
         await importMcpBackup(auth, backup, entry.workspaceUid)
       } catch (error) {
@@ -122,7 +123,7 @@ export async function importMcpBackupFolder(auth: McpAuthorization, prepared: Pr
       }
     }
     if (!await recordMcpBackupFolderCommit(auth.scopeKey, originalOperationId, entry.workspaceUid)) {
-      throw Error('The imported workspace was saved but its folder receipt could not be updated.')
+      throw new ProjectCopyError('/source_0563af2da892d044b1902512', 'The imported workspace was saved but its folder receipt could not be updated.')
     }
   }
   return readMcpBackupFolderProgress(auth, originalOperationId)

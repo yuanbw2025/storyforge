@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
@@ -103,13 +104,13 @@ export async function applyChatEdit(owner: Owner, auth: McpAuthorization, input:
     { stateHash: baseStateHash, commandId, assertMayCommit, assertModelDispatchAuthority: generate
       ? assertDispatchAuthority(auth, models, sessionId, () => runId, readRun) : undefined })
     if (generate) {
-      if (!runId) throw Error('No original character edit run is available.')
+      if (!runId) throw new ProjectCopyError('/source_77786e9149726d5a6cfb09e2', 'No original character edit run is available.')
       return getChatEditRun(await readAuthorizedWorkspace(auth), sessionId, runId)
     }
   }
   const result = await recoverChatMessageChange(await readAuthorizedWorkspace(auth), sessionId, commandId, true)
   if (!result || (input.action.kind === 'cancel' ? !('draftCancelled' in result) :
-    !('message' in result) || result.message.text !== review.text)) throw Error('The edit result could not be verified.')
+    !('message' in result) || result.message.text !== review.text)) throw new ProjectCopyError('/source_ca3c6fcb85c64c415025f774', 'The edit result could not be verified.')
   return { state: 'committed', result }
 }
 

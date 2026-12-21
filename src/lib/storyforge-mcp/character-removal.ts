@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -19,7 +20,7 @@ type Input = McpToolArguments['storyforge_character_remove']
 type Removal = Extract<NonNullable<SnapshotAuthorEditReceiptV1['characterChange']>, { action: 'remove' }>
 type OtherWork = Pick<Work, 'code' | 'title'> & { id: number }
 type ReviewedReference = CharacterRemovalReferenceV1 & { otherWork?: OtherWork }
-const conflict = () => new McpActionError('conflict', 'The character or its original references changed. Review the current removal.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_54e2e873b942c1f95b57b3bb', 'The character or its original references changed. Review the current removal.'))
 
 async function readRemovalReferences(owner: Owner, character: Character & { id: number }, transaction: Transaction): Promise<ReviewedReference[]> {
   const { scope } = owner
@@ -37,7 +38,7 @@ async function readRemovalReferences(owner: Owner, character: Character & { id: 
         return { ...reference, otherWork: { id, code, title } }
       }
     }
-    throw new McpActionError('conflict', 'A reference is outside the editable works of this World. Review the removal in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_80ed4f874cd16917ceac32ed', 'A reference is outside the editable works of this World. Review the removal in StoryForge.'))
   }))
 }
 
@@ -78,7 +79,7 @@ export async function removeMcpCharacter(owner: Owner, auth: McpAuthorization, i
       if (hashCanonicalValueInTransactionV1({ row, references }) !== approvalHash) throw conflict()
     },
     async record(transaction) {
-      if (await transaction.table(db.characters.name).get(input.characterId)) throw Error('The native character still exists.')
+      if (await transaction.table(db.characters.name).get(input.characterId)) throw new ProjectCopyError('/source_fc9cd93a18b00bf390eff4b3', 'The native character still exists.')
       const affected: Removal['affected'] = []
       const otherWorkIds = new Set<number>()
       let deletedRecords = 0
@@ -91,7 +92,7 @@ export async function removeMcpCharacter(owner: Owner, auth: McpAuthorization, i
         const scope = otherWork ? { ...owner.scope, workId: otherWork.id } : owner.scope
         if (action === 'delete' ? actual !== undefined : !actual || !changed.length
           || !await assertLifecycleRecordInTransactionV1(transaction, scope, table, actual)) {
-          throw Error('The original character reference removal could not be verified.')
+          throw new ProjectCopyError('/source_7b1662365ac41a867a9c779b', 'The original character reference removal could not be verified.')
         }
         if (otherWork) {
           otherWorkIds.add(otherWork.id)

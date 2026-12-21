@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -23,7 +24,7 @@ export type DeskProof = Pick<Change, 'sessionId' | 'viewerKey' | 'role' | 'baseS
   commandId: string; action: Action
 }
 function stale(): never {
-  throw new McpActionError('conflict', 'The campaign panel, seat or session changed. Read it again.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_d13f835358fb1509c453d095', 'The campaign panel, seat or session changed. Read it again.'))
 }
 
 // Only the native human-facing projections can cross this boundary. In particular,

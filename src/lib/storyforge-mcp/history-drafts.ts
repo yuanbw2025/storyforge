@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -17,7 +18,7 @@ import { getMcpHistoryPartition } from './history'
 type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_history_drafts_read']
 type Change = McpToolArguments['storyforge_history_drafts_change']
-const changed = () => new McpActionError('conflict', 'The saved history drafts or formal keywords changed. Review the original partition again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_26fcd2e70db86319e6fe48a3', 'The saved history drafts or formal keywords changed. Review the original partition again.'))
 const invalid = (message: string) => new McpActionError('invalid_input', message)
 const keywordIdentity = REGISTRY_BY_NAME.get('historicalKeywords')!.resourceIdentity!.field
 const fingerprint = (operationId: string) => hashCanonicalValue({ historyKeywordDraftOperation: operationId })
@@ -25,9 +26,9 @@ const fingerprint = (operationId: string) => hashCanonicalValue({ historyKeyword
 function draftWriteError(error: unknown): never {
   if (!(error instanceof HistoryKeywordDraftConflictV1)) throw error
   if (error.reason === 'revision') throw changed()
-  if (error.reason === 'same-name') throw new McpActionError('conflict', 'Confirm that keywords with the same name should remain separate.')
+  if (error.reason === 'same-name') throw new McpActionError('conflict', new ProjectCopyText('/source_3ce1ae45f32e36006ba1a4be', 'Confirm that keywords with the same name should remain separate.'))
   if (error.reason === 'identity') throw mcpUnavailable()
-  throw new McpActionError('conflict', 'Review this keyword in the formal history editor.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_fdde09d383d81d358df7daf6', 'Review this keyword in the formal history editor.'))
 }
 
 export interface HistoryDraftReview {
@@ -144,6 +145,6 @@ export async function applyMcpHistoryDraftChange(owner: Owner, auth: McpAuthoriz
     await saveHistoryKeywordDraftsV1({ ...current.origin, expectedRevision: input.expectedRevision, value, authority }).catch(draftWriteError)
   }
   const result = await recoverMcpHistoryDraftChange(owner, operationId, current.origin.worldGroupId)
-  if (!result) throw Error('The native history draft receipt is unavailable.')
+  if (!result) throw new ProjectCopyError('/source_e18975a33e0eff2a2839cb6e', 'The native history draft receipt is unavailable.')
   return result
 }

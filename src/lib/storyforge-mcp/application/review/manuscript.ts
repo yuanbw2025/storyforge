@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { hashCanonicalValue } from '../../../agent/run/hash'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { hashMcpFile } from '../../attachments'
@@ -21,7 +22,7 @@ export async function prepareManuscriptReview(app: McpSession, command: Requeste
     if (original?.name !== 'storyforge_work_entity_rename_preview' || original.state !== 'completed') throw mcpUnavailable()
     if ((original.result as { previewHash?: string } | undefined)?.previewHash !== previewHash
       || original.inputHash !== await hashCanonicalValue({ requestKey: original.requestKey, entity, newName })) {
-      throw new McpActionError('conflict', 'Use the exact name and target of the approved entity rename preview.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_d09141eb7199f9c92d42f4e4', 'Use the exact name and target of the approved entity rename preview.'))
     }
     const api = await import('../../entity-rename')
     const owner = await readAuthorizedWorkspace(app.auth)
@@ -55,7 +56,7 @@ export async function prepareManuscriptReview(app: McpSession, command: Requeste
         || typeof preview?.sourceRevision !== 'string') throw mcpUnavailable()
       if (preview.previewHash !== previewHash
         || original.inputHash !== await hashCanonicalValue({ requestKey: original.requestKey, ...request })) {
-        throw new McpActionError('conflict', 'Use exactly the query, scope and replacement of the approved manuscript preview.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_00e91108eedff4d98865d511', 'Use exactly the query, scope and replacement of the approved manuscript preview.'))
       }
       pending.manuscriptReplacement = await api.prepareMcpManuscriptReplacement(
         owner, app.auth, request, preview.sourceRevision, previewHash)
@@ -107,7 +108,7 @@ export async function prepareManuscriptReview(app: McpSession, command: Requeste
       hash: candidate.candidateHash }
     if (command.name === 'storyforge_document_import_candidate_adopt') {
       if (session.chunks[candidate.chunkIndex]?.durableParse?.confirmation) {
-        throw new McpActionError('conflict', 'The native chunk already has an author confirmation. Read its import status.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_d1e68f543129d58e84100b03', 'The native chunk already has an author confirmation. Read its import status.'))
       }
       const reviewed = await api.prepareMcpDocumentCandidateAdoption(original, command.args.reviewedResult)
       pending.document.hasReviewedEdits = command.args.reviewedResult !== undefined
@@ -127,7 +128,7 @@ export async function prepareManuscriptReview(app: McpSession, command: Requeste
     const { session, file: original } = await readMcpOriginalDocument(await readAuthorizedWorkspace(app.auth), command.args.sessionId, app.auth.signal)
     const hash = session.sourceSha256 ?? await hashMcpFile(original.blob, app.auth.signal)
     if (command.args.expectedSha256 !== undefined && command.args.expectedSha256 !== hash) {
-      throw new McpActionError('conflict', 'The document does not match the requested original file digest.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_5f2039b88acccfef67185368', 'The document does not match the requested original file digest.'))
     }
     pending.document = { filename: original.filename, hash }
   }

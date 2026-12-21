@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { clearAIUsageEntries, readAIUsageRecordKeys, type AIUsageClearReceiptV1, type AIUsageClearTarget } from '../ai/usage-log'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -37,7 +38,7 @@ async function captureUsageClear(auth: McpAuthorization, request: AIUsageClearTa
 }
 
 function staleUsageClear() {
-  return new McpActionError('conflict', 'The selected usage records changed. Inspect the current scope before requesting a clear.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_e2deb32a588d51cf1924e42f', 'The selected usage records changed. Inspect the current scope before requesting a clear.'))
 }
 
 export async function inspectMcpUsageClear(auth: McpAuthorization, target: AIUsageClearTarget, expectedRevision?: string) {
@@ -84,7 +85,7 @@ export async function commitMcpUsageClear(auth: McpAuthorization, review: McpUsa
     const projectId = actual.target.kind === 'project' ? actual.target.projectId : undefined
     const clearedEntries = await clearAIUsageEntries(projectId)
     if (clearedEntries !== actual.recordCount || (await readAIUsageRecordKeys(projectId)).length) {
-      throw new Error('The native usage clear could not be verified.')
+      throw new ProjectCopyError('/source_b260ef5e51570a57162f0db8', 'The native usage clear could not be verified.')
     }
     const clearedAt = Date.now()
     const stored = { operationId: operation.id, expiresAt: operation.expiresAt, actorKey,

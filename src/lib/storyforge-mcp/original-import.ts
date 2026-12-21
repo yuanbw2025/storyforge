@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { isLargeImportTextFileV1, openImportBlobTextSourceV1 } from '../import/blob-text-source'
 import { prepareOriginalNovelImportV1 } from '../import/novel-original-import'
 import { createPastedImportFileV1 } from '../import/pasted-text-source'
@@ -15,7 +16,7 @@ import { hashMcpFile } from './attachments'
 export async function prepareMcpOriginal(source: File | string, signal: AbortSignal) {
   const pasted = typeof source === 'string'
   const file = pasted ? createPastedImportFileV1(source) : source
-  if (!/\.(txt|md)$/i.test(file.name) || file.name.length > 512) throw new Error('请选择 TXT 或 Markdown 原文。')
+  if (!/\.(txt|md)$/i.test(file.name) || file.name.length > 512) throw new ProjectCopyError('/source_36a81a70b774d7d424bcdc02', '请选择 TXT 或 Markdown 原文。')
   const blobTextSource = !pasted && isLargeImportTextFileV1(file) ? await openImportBlobTextSourceV1(file, { signal }) : null
   const rawText = pasted ? source : blobTextSource ? '' : (await (await import('../doc-parser')).extractTextFromFile(file, { signal })).text
   const original = await prepareOriginalNovelImportV1({ filename: pasted ? '' : file.name, rawText, blobTextSource, signal })
@@ -48,7 +49,7 @@ export async function importMcpOriginal(auth: McpAuthorization, file: PreparedMc
     importedNovelText: original.text, importedNovelFilename: original.filename,
   }, () => assertMcpAuthorization(auth))
   const actual = await readMcpOriginalImport(workspaceUid, original.chapterCount, file.digest)
-  if (actual?.workspace.projectId !== scope.projectId) throw new Error('The original manuscript import could not be verified.')
+  if (actual?.workspace.projectId !== scope.projectId) throw new ProjectCopyError('/source_ac8910c1f875b93a4fb7911f', 'The original manuscript import could not be verified.')
   return actual
 }
 
@@ -87,6 +88,6 @@ export async function appendMcpOriginal(
     volumeUid, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth),
   })
   const actual = await readMcpOriginalAppend(owner, volumeUid, original.chapterCount, file.digest)
-  if (!actual || count !== original.chapterCount) throw new Error('The native appended manuscript could not be verified.')
+  if (!actual || count !== original.chapterCount) throw new ProjectCopyError('/source_1acc6bcb39ff4f653f48fc54', 'The native appended manuscript could not be verified.')
   return actual
 }

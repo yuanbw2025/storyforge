@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
 import type { RequestedCommand } from '../commands'
@@ -88,7 +89,7 @@ export async function prepareProductionReview(app: McpSession, command: Requeste
         pending.authorText = { field: { label: 'AVG 方案会谈', value: '发送当前方案与 ' + active.length + ' 条未归档记录',
           proposed: command.args.question } }
       } else {
-        if (!active.length) throw new McpActionError('conflict', 'There are no active AVG turns to archive.')
+        if (!active.length) throw new McpActionError('conflict', new ProjectCopyText('/source_4b22e2cca9567e8822a4eafc', 'There are no active AVG turns to archive.'))
         pending.authorText = { field: { label: '归档会谈', value: active.length + ' 条未归档记录', proposed: '移入会谈历史，保留已保存的方案' } }
       }
     }

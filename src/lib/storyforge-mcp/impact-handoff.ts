@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import {
   beginImpactManualCorrectionV1, completeImpactManualCorrectionV1, IMPACT_MANUAL_CORRECTION_STEP_ID_V1,
@@ -23,7 +24,7 @@ export type ImpactHandoffConsent = {
   record?: Record<string, unknown>
 }
 
-const changed = () => new McpActionError('conflict', 'The native impact handoff, saved target, or correction approval changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_2f56364c3da8f26f3b8f7c10', 'The native impact handoff, saved target, or correction approval changed. Read its current revision.'))
 
 function nativeError(error: unknown): never {
   if (error instanceof ImpactManualCorrectionConflictError) throw changed()

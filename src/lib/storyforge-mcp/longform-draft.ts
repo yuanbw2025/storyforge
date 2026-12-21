@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { captureWorkspaceContentRevisionV1 } from '../authoring/content-revision'
 import { getOrCreateAgentConversation, readActiveAgentConversationV1 } from '../agent/conversation-channel'
@@ -30,7 +31,7 @@ export type McpLongformDraftCommand = Extract<ParsedMcpTool, { name: 'storyforge
 export type McpLongformDraftIntent = { conversationId: number; authorizationHash: string }
 
 export const LONGFORM_AUTHOR_CONVERSATION_PURPOSE = 'master-authoring'
-const changed = () => new McpActionError('conflict', 'The draft, conversation or approved model changed. Review its current state again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_7a90c7d78c1d0cab506bacac', 'The draft, conversation or approved model changed. Review its current state again.'))
 const defaults = { chapterCount: DEFAULT_LONGFORM_DRAFT_CHAPTERS, wordsPerChapter: DEFAULT_LONGFORM_DRAFT_CHAPTER_WORDS }
 
 export async function checkMcpLongformGroup(owner: Owner, worldGroupId: number | null) {
@@ -93,7 +94,7 @@ async function prepareStart(owner: Owner, input: Start) {
   const chapterCount = input.chapterCount ?? defaults.chapterCount
   const wordsPerChapter = input.wordsPerChapter ?? defaults.wordsPerChapter
   if (chapterCount > MAX_DRAFT_CHAPTERS || !Number.isSafeInteger(chapterCount * wordsPerChapter)) {
-    throw new McpActionError('invalid_input', 'Use the native chapter and word-count limits.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_36cb465d43ee9b504de245bb', 'Use the native chapter and word-count limits.'))
   }
   await checkMcpLongformGroup(owner, worldGroupId)
   const conversation = await readActiveAgentConversationV1(owner.scope, LONGFORM_AUTHOR_CONVERSATION_PURPOSE, worldGroupId)
@@ -102,7 +103,7 @@ async function prepareStart(owner: Owner, input: Start) {
     hashCanonicalValue(owner.work), modelReviews(),
   ])
   const instruction = input.instruction?.trim() ?? ''
-  if (!instruction && !dialogue.hasAuthorMessage) throw new McpActionError('invalid_input', 'Add an instruction or use an existing author conversation.')
+  if (!instruction && !dialogue.hasAuthorMessage) throw new McpActionError('invalid_input', new ProjectCopyText('/source_95fbba79409844a65c38b309', 'Add an instruction or use an existing author conversation.'))
   const review = { title: owner.work.title, conversationId: conversation?.id ?? null, worldGroupId, chapterCount, wordsPerChapter, instruction,
     plannedCalls: chapterCount + 1, maxModelCalls: (chapterCount + 1) * MAX_DRAFT_ATTEMPTS, models: publicLongformModels(models) }
   return { action: 'start' as const, review, workHash, contentRevision: revision.vectorHash, dialogueRevision: dialogue.revision, models }
@@ -262,7 +263,7 @@ export async function executeMcpLongformDraft(input: {
     const { runId, candidateHash, expectedLastSequence } = command.args
     await adoptLongformDraftV1(prepared.target, runId, candidateHash, { operationId, expectedLastSequence, assertCommitAuthority })
     const committed = await recoverMcpLongformDraftDecision(owner, runId, operationId)
-    if (!committed) throw new Error('The original longform adoption receipt is unavailable.')
+    if (!committed) throw new ProjectCopyError('/source_d70a9731a949214512e2d3ed', 'The original longform adoption receipt is unavailable.')
     return committed
   }
   if (command.name === 'storyforge_longform_draft_control' && prepared.action === 'control') {

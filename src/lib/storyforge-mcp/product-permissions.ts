@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { hashCanonicalValueInTransactionV1 as digest } from '../agent/run/hash'
@@ -28,10 +29,10 @@ export function readMcpProductPermissions(owner: Owner) {
 function checkChange(project: Project, input: Change) {
   const state = settings(project)
   if (input.expectedRevision !== state.expectedRevision) {
-    throw new McpActionError('conflict', 'The project permission changed. Review the current setting again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_74de6b3541f01dcaec18362c', 'The project permission changed. Review the current setting again.'))
   }
   if (input.change.setting === 'production' ? state.productionEnabled : state.experimentalGmEnabled === input.change.enabled) {
-    throw new McpActionError('conflict', 'This project already has the requested setting.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5e003216426d887cbe9d6d27', 'This project already has the requested setting.'))
   }
 }
 

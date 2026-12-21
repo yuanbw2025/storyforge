@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
 import { useBackupStore } from '../../stores/backup'
@@ -16,7 +17,7 @@ import { assertMcpOriginalAppendOwner } from './original-import'
 type Owner = WorkspaceOwnershipResolution
 type Write = McpToolArguments['storyforge_work_creative_rules_write']
 type Read = McpToolArguments['storyforge_work_creative_rules_read']
-const changed = () => new McpActionError('conflict', 'The current Work creative rules changed. Read the saved revision again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8ae7d0ab8b0e138e1c960a5c', 'The current Work creative rules changed. Read the saved revision again.'))
 export const creativeRulesMcpPath = (owner: Owner) => owner.project.workspacePurpose === 'world-engine' ? worldModulePath(owner.scope.projectId, 'rules') : workPath(owner, 'rules')
 
 export function assertMcpCreativeRulesOwner(owner: Owner) {
@@ -36,7 +37,7 @@ export interface McpCreativeRulesApproval {
 export async function readMcpCreativeRules(owner: Owner) {
   assertMcpCreativeRulesOwner(owner)
   const rows = await readOwnedRows<CreativeRules>(owner.scope, 'creativeRules', { owner: 'work' })
-  if (rows.length > 1) throw new McpActionError('conflict', 'The active Work has multiple native creative rules records.')
+  if (rows.length > 1) throw new McpActionError('conflict', new ProjectCopyText('/source_29fbf3ad3e2970c89773228d', 'The active Work has multiple native creative rules records.'))
   const record = rows[0] ?? null
   return { record, expectedRevision: hash(record) }
 }
@@ -72,7 +73,7 @@ export async function prepareMcpCreativeRulesWrite(owner: Owner, input: Write) {
   const data = { projectId: owner.scope.projectId, ...patch }
   let fields: ReturnType<typeof creativeRulesFormFieldsV1>
   try { fields = creativeRulesFormFieldsV1(data, owner.scope) }
-  catch { throw new McpActionError('invalid_input', 'Select valid author text, rule fields and unique reference IDs.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_30286927321958ebca4e868f', 'Select valid author text, rule fields and unique reference IDs.')) }
   if (citedReferenceIds?.length) {
     const existing = priorCreativeRuleReferencesV1(record)
     const valid = new Set((await ownedReferences(owner)).filter(reference => reference.analysisStatus === 'done' || existing.has(reference.id!)).map(reference => reference.id))
@@ -107,6 +108,6 @@ export async function writeMcpCreativeRules(owner: Owner, auth: McpAuthorization
     },
   } })
   const result = await recoverMcpCreativeRulesWrite(owner, operationId)
-  if (!result) throw new Error('The native creative rules receipt could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_92718416eb138ef288251c02', 'The native creative rules receipt could not be verified.')
   return result
 }

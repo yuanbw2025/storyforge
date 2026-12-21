@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { resolveRequestConfig } from '../ai/client'
@@ -23,7 +24,7 @@ export async function captureMcpModel(category: string, projectId?: number) {
 
 export async function assertMcpModelUnchanged(confirmed: Awaited<ReturnType<typeof captureMcpModel>> | undefined) {
   if (!confirmed || confirmed.hash !== (await captureMcpModel(confirmed.category, confirmed.projectId)).hash) {
-    throw new McpActionError('conflict', 'The model connection changed. Request a new author confirmation.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_02e892e01d5b7be7d67b6c8e', 'The model connection changed. Request a new author confirmation.'))
   }
 }
 
@@ -41,5 +42,5 @@ export async function readMcpConfirmedModelConfig(models: ReadonlyArray<McpCaptu
 export async function assertMcpActualModel(models: ReadonlyArray<McpCapturedModel | undefined>, actual: AIConfig, category: string) {
   const model = models.find(item => item?.category === category)
   await assertMcpModelUnchanged(model)
-  if (model?.hash !== await hashMcpModelConfig(actual)) throw new McpActionError('conflict', 'The actual native model connection changed.')
+  if (model?.hash !== await hashMcpModelConfig(actual)) throw new McpActionError('conflict', new ProjectCopyText('/source_c4f6838f32be0da0576f27a2', 'The actual native model connection changed.'))
 }

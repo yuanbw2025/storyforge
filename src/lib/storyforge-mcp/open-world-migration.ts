@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { migrateTextOpenWorldSaveToReleaseV1, previewTextOpenWorldSaveMigrationV1, readTextOpenWorldSaveMigrationReceiptV1 } from '../open-world/player-save-migration'
@@ -23,7 +24,7 @@ export async function getMcpOpenWorldMigration(owner: Owner, input: Preview) {
 
 export async function previewMcpOpenWorldMigration(owner: Owner, input: Migrate) {
   const { session, preview } = await getMcpOpenWorldMigration(owner, input)
-  if (preview.previewHash !== input.previewHash) throw new McpActionError('conflict', 'The native migration preview changed. Inspect the current source and target versions.')
+  if (preview.previewHash !== input.previewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_253ab25cca7fec2a6d841bea', 'The native migration preview changed. Inspect the current source and target versions.'))
   return { title: session.title, review: { location: preview.summary.locationLabel, label: preview.target.releaseLabel,
     subject: input.title, baseSequence: preview.source.throughSequence, description: preview.warnings.join('\n') } }
 }
@@ -43,6 +44,6 @@ export async function migrateMcpOpenWorldSave(owner: Owner, auth: McpAuthorizati
     targetProductReleaseId: input.targetReleaseId, expectedPreviewHash: input.previewHash, title: input.title },
   { seed: migrationSeed(input.sessionId, operationId), assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await recoverMcpOpenWorldMigration(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!actual || actual.receiptHash !== receipt.receiptHash) throw new Error('The exact native migration receipt could not be verified.')
+  if (!actual || actual.receiptHash !== receipt.receiptHash) throw new ProjectCopyError('/source_30cc183bcdb84a60973adc6c', 'The exact native migration receipt could not be verified.')
   return actual
 }

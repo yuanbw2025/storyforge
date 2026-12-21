@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -24,7 +25,7 @@ export interface McpStyleProfileReview {
   discardedSamples?: { revisions: number; feedback: number }
 }
 
-const changed = () => new McpActionError('conflict', 'The native style profile or selected sample changed. Inspect it again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b40b8a9db00d4d5762362827', 'The native style profile or selected sample changed. Inspect it again.'))
 export const styleProfileRevision = (profile: UserStyleProfile | null) => sha256Text(JSON.stringify(profile))
 
 export async function currentStyleProfile(owner: Owner, expectedRevision: string) {
@@ -109,7 +110,7 @@ export async function commitMcpStyleProfileEdit(owner: Owner, auth: McpAuthoriza
   if (saved === undefined) throw changed()
   const actual = await recoverMcpStyleProfileChange(await readAuthorizedWorkspace(auth), operationId)
   if (!actual || actual.snapshotId !== snapshotId || actual.revision !== await styleProfileRevision(saved)) {
-    throw new Error('The native style-profile edit receipt could not be verified.')
+    throw new ProjectCopyError('/source_41d66427c788d77664a3a806', 'The native style-profile edit receipt could not be verified.')
   }
   await useUserStyleStore.getState().loadProfile(scope)
   return actual

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { prepareAvgImageRecoveryBriefV1, prepareAvgVoiceRecoveryBriefV1, previewAvgImageRecoveryBriefV1,
   previewAvgVoiceRecoveryBriefV1, readAvgImageRecoveryOptionsV1, readAvgRawVoiceCandidateV3,
@@ -22,7 +23,7 @@ type RecoveryMediaKind = 'voice' | 'image'
 export type AvgMediaRecoveryReview = { buildId: number; buildRevision: number; declaration: string; maximumVoiceRequests?: number; maximumImageRequests: number;
   items: Array<{ kind: RecoveryMediaKind; requirementKey: string; label: string; retained: boolean; voiceId?: string; costUsd?: number | null }> }
 
-const changed = () => new McpActionError('conflict', 'Review the recovery options for the exact stopped AVG Build and current author draft.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_68d0a7c6821ce67722f10d99', 'Review the recovery options for the exact stopped AVG Build and current author draft.'))
 
 async function readRecoveryDraft(owner: Owner, input: Options, expectedRevision?: string) {
   const current = await readMcpAvgDraft(owner, expectedRevision === undefined ? undefined : { expectedRevision })
@@ -82,7 +83,7 @@ export async function previewMcpAvgVoiceRecovery(owner: Owner, input: Prepare) {
   const retainedRequirementKeys = input.retainVoices.map(row => row.requirementKey)
   const retainedImageRequirementKeys = input.retainImages?.map(row => row.requirementKey)
   if (options.images?.items.some(row => row.retryBlocker && !retainedImageRequirementKeys?.includes(row.requirementKey)))
-    throw new McpActionError('conflict', 'The stopped Build has an unresolved original image request. Review its native recovery status before preparing a replacement.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_8c4a90349c37aa2835ecaf34', 'The stopped Build has an unresolved original image request. Review its native recovery status before preparing a replacement.'))
   const workspace = parseAvgAuthorWorkspaceV1(draft.editorJson)
   const pendingImages = workspace.mediaBatch?.requirements ?? []
   if (retainedImageRequirementKeys?.some(key => !pendingImages.some(row => row.requirementKey === key))) throw changed()
@@ -156,7 +157,7 @@ export async function prepareMcpAvgImageRecovery(owner: Owner, auth: McpAuthoriz
   const native = await prepareAvgImageRecoveryBriefV1(nativeInput, { operationId, expectedRecoveryHash,
     assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
   const receipt = await recoverMcpAvgImageRecovery(await readAuthorizedWorkspace(auth), operationId)
-  if (!receipt || receipt.productionId !== native.production.id || receipt.briefHash !== native.brief?.briefHash) throw Error('The native AVG image recovery Brief could not be verified.')
+  if (!receipt || receipt.productionId !== native.production.id || receipt.briefHash !== native.brief?.briefHash) throw new ProjectCopyError('/source_e9364373e6f61aeffaad0c91', 'The native AVG image recovery Brief could not be verified.')
   return receipt
 }
 
@@ -184,6 +185,6 @@ export async function prepareMcpAvgVoiceRecovery(owner: Owner, auth: McpAuthoriz
   const native = await prepareAvgVoiceRecoveryBriefV1(nativeInput, { operationId, expectedRecoveryHash,
     assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
   const receipt = await recoverMcpAvgVoiceRecovery(await readAuthorizedWorkspace(auth), operationId)
-  if (!receipt || receipt.productionId !== native.production.id || receipt.briefHash !== native.brief?.briefHash) throw Error('The native AVG recovery Brief could not be verified.')
+  if (!receipt || receipt.productionId !== native.production.id || receipt.briefHash !== native.brief?.briefHash) throw new ProjectCopyError('/source_c5e192073f5ee30a55cae289', 'The native AVG recovery Brief could not be verified.')
   return receipt
 }

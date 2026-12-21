@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { CHAPTER_POST_ADOPTION_STEP_IDS_V1, readChapterPostAdoptionChainStatusV1 } from '../agent/run/chapter-post-adoption-durable'
@@ -30,7 +31,7 @@ export async function inspectMcpProsePostAdoption(owner: Owner, chapterId: numbe
   if (models.some((model, index) => {
     const route = plan.authorization?.modelRoutes[index]
     return model.provider !== route?.provider || model.model !== route.model
-  })) throw new McpActionError('conflict', 'The after-chapter model connection changed during review.')
+  })) throw new McpActionError('conflict', new ProjectCopyText('/source_bce59e018d1b71deb81b0247', 'The after-chapter model connection changed during review.'))
   const embeddingReview = plan.settings.policy === 'auto-with-budget' && !plan.reason
     && plan.settings.taskTypes.includes('retrieval') && isEmbeddingReady(embedding)
     ? { category: 'chapter.retrieval.embedding', provider: embedding.provider, model: embedding.model,
@@ -59,7 +60,7 @@ export function assertMcpProsePostAdoptionAuthority(owner: Owner, auth: McpAutho
     const work = await works.get(owner.scope.workId)
     if (!work || work.projectId !== owner.scope.projectId || work.worldId !== owner.scope.worldId
       || hashCanonicalValueInTransactionV1(resolveWorkPostAdoptionSettingsV1(work)) !== plan.settingsHash) {
-      throw new McpActionError('conflict', 'The Work’s after-chapter policy changed after author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_05184686171cadb215e86510', 'The Work’s after-chapter policy changed after author review.'))
     }
   }
 }
@@ -114,7 +115,7 @@ export async function settleMcpProsePostAdoption(owner: Owner, auth: McpAuthoriz
         const current = useAIConfigStore.getState().embedding
         if (!liveReview.embeddingReview || !isEmbeddingReady(current) || liveReview.embeddingReview.tag !== embeddingModelTag(embedding)
           || liveReview.embeddingReview.tag !== embeddingModelTag(current)) {
-          throw new McpActionError('conflict', 'The embedding connection was not approved for this author action.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_f99c20e8e604dd5f5cf20c96', 'The embedding connection was not approved for this author action.'))
         }
       } })
   } catch (error) {

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { characterChatPath } from '../character-interaction/navigation'
 import { useBackupStore } from '../../stores/backup'
@@ -44,7 +45,7 @@ async function readChatExperienceRelease(owner: Owner, releaseId: number, releas
   const row = await db.productReleases.get(releaseId)
   if (!row?.id || row.productType !== 'character-interaction' || row.worldId !== owner.scope.worldId ||
     !await assertRecordInScope(owner.scope, 'productReleases', row, { owner: 'work' })) throw mcpUnavailable()
-  if (row.contentHash !== releaseHash) throw new McpActionError('conflict', 'The release hash does not match this original character chat version.')
+  if (row.contentHash !== releaseHash) throw new McpActionError('conflict', new ProjectCopyText('/source_ee4aa9a11108722488f89bab', 'The release hash does not match this original character chat version.'))
   const verified = await assertProductReleaseUnchanged(releaseId).catch(() => { throw mcpUnavailable() })
   if (verified.contentHash !== releaseHash || verified.projectId !== row.projectId || verified.workId !== row.workId || verified.worldId !== row.worldId) {
     throw mcpUnavailable()
@@ -62,7 +63,7 @@ export async function exportMcpChatExperience(owner: Owner, auth: McpAuthorizati
   const approved = await previewMcpChatExperienceExport(owner, input)
   const bundle = await exportChatExperiencePackageV1({ scope: owner.scope, productReleaseId: input.releaseId })
   if (bundle.productRelease.contentHash !== approved.releaseHash || bundle.productRelease.manifest.lineage.releaseVersion !== approved.releaseVersion) {
-    throw new McpActionError('conflict', 'The original character chat package changed after author confirmation.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_6e2af182909eaf5ba4347fe3', 'The original character chat package changed after author confirmation.'))
   }
   await readAuthorizedWorkspace(auth)
   return { releaseId: input.releaseId, releaseHash: input.releaseHash, releaseVersion: approved.releaseVersion, bundleHash: bundle.bundleHash,
@@ -71,10 +72,10 @@ export async function exportMcpChatExperience(owner: Owner, auth: McpAuthorizati
 
 export async function prepareMcpChatExperience(owner: Owner, auth: McpAuthorization, input: Import, file: File): Promise<PreparedMcpChatExperience> {
   assertMcpChatExperienceOwner(owner)
-  if (!file.size || file.size > CHAT_EXPERIENCE_FILE_LIMIT) throw new McpActionError('invalid_input', 'Choose a complete native chat experience JSON within 384 MiB.')
+  if (!file.size || file.size > CHAT_EXPERIENCE_FILE_LIMIT) throw new McpActionError('invalid_input', new ProjectCopyText('/source_1dbf33fa674260917c3cbce2', 'Choose a complete native chat experience JSON within 384 MiB.'))
   const digest = await hashMcpFile(file, auth.signal)
   if (input.expectedSha256 && input.expectedSha256 !== digest) {
-    throw new McpActionError('conflict', 'The selected original chat experience file has a different SHA-256.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_fa354d9216889bd8a61dec91', 'The selected original chat experience file has a different SHA-256.'))
   }
   const review = await previewChatExperiencePackageV1({ scope: owner.scope, bytes: await file.arrayBuffer() }).catch((error: unknown) => {
     throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The selected file is not a verified native chat experience package.')
@@ -100,7 +101,7 @@ export async function recoverMcpChatExperienceInstall(owner: Owner, operationId:
 
 export async function importMcpChatExperience(owner: Owner, auth: McpAuthorization, file: PreparedMcpChatExperience, operationId: string) {
   assertMcpChatExperienceOwner(owner)
-  if (file.preview.blocked) throw new McpActionError('conflict', 'A conflicting or damaged version is already installed in this Work.')
+  if (file.preview.blocked) throw new McpActionError('conflict', new ProjectCopyText('/source_7928cd9c39fdfd262f19586c', 'A conflicting or damaged version is already installed in this Work.'))
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '安装角色聊天体验包前', 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const release = await installChatExperiencePackageV1(file.review, {
@@ -118,6 +119,6 @@ export async function importMcpChatExperience(owner: Owner, auth: McpAuthorizati
     },
   })
   const result = await recoverMcpChatExperienceInstall(await readAuthorizedWorkspace(auth), operationId, file.digest)
-  if (!result || result.releaseId !== release.id || result.snapshotId !== snapshotId) throw Error('The native character chat installation receipt could not be verified.')
+  if (!result || result.releaseId !== release.id || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c5183fd34d2064417c38c63d', 'The native character chat installation receipt could not be verified.')
   return result
 }

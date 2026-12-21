@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../i18n/project-copy-value'
 import type { McpClientUpdateReview } from '../client-update'
 import type { PreparedMcpLiveChapterEditor } from '../live-chapter-editor'
 import { hashCanonicalValue } from '../../agent/run/hash'
@@ -93,7 +94,7 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     if (pending.receipt.createdAt + APPROVAL_TIME_MS <= Date.now()) app.pending.delete(id)
   }
   if (app.pending.size >= MAX_PENDING_APPROVALS) {
-    throw new McpActionError('conflict', 'Review the pending requests in StoryForge before adding another.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_1fe101fbf2dbf61670c50365', 'Review the pending requests in StoryForge before adding another.'))
   }
   const pending: PendingRequest = { command, receipt: row, title: definition.title, workshopWorkflow, clientUpdate, liveEditor,
     target: workshopWorkflow?.review.workTitle ?? app.auth.workspace?.title }
@@ -313,10 +314,10 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     if (!isFSASupported()) throw mcpUnavailable()
     const { recoverOperationId } = command.args
     if (recoverOperationId) {
-      if (app.executing.has(recoverOperationId)) throw new McpActionError('conflict', 'The original folder import is still running.')
+      if (app.executing.has(recoverOperationId)) throw new McpActionError('conflict', new ProjectCopyText('/source_24630996326b53befb77d39e', 'The original folder import is still running.'))
       const { readMcpBackupFolderProgress } = await import('../backup-folder')
       if (!(await readMcpBackupFolderProgress(app.auth, recoverOperationId)).remaining.length) {
-        throw new McpActionError('conflict', 'All backups in the original approval were already imported.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_32ea4ef0c9807c109e06ed5e', 'All backups in the original approval were already imported.'))
       }
     }
   }
@@ -352,7 +353,7 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
         : command.args.strategy === 'files-win-conflicts'
       const { candidateSet } = await native.readMcpWorkspaceFolderCandidates(owner, app.auth, expectedPlanHash, handle, includeConflicts)
       if (writes && (candidateSet.blockedDocumentIds.length || !candidateSet.candidates.length))
-        throw new McpActionError('conflict', 'Resolve the blocked documents or select a native plan with adoptable file changes.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_9ae1de4c996b9ef1a398ffba', 'Resolve the blocked documents or select a native plan with adoptable file changes.'))
       pending.folderReviewPaths = candidateSet.candidates.map(candidate => candidate.relativePath)
       pending.folderProposedText = JSON.stringify(candidateSet.candidates.map(({ relativePath, patch }) => ({ relativePath, patch })), null, 2)
     } else {
@@ -546,10 +547,10 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
   }
   if (command.name === 'storyforge_workspace_create') {
     if (command.args.tabletopFormat !== undefined && command.args.product !== 'ttrpg') {
-      throw new McpActionError('invalid_input', 'Only tabletop projects have a campaign format.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_b54072c34a2e7f10b704258b', 'Only tabletop projects have a campaign format.'))
     }
     if (command.args.chatMode !== undefined && command.args.product !== 'character-interaction') {
-      throw new McpActionError('invalid_input', 'Character chat mode applies only to a character chat workspace.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_f35424e6b3e5ed20504a2eab', 'Character chat mode applies only to a character chat workspace.'))
     }
     if (command.args.product === 'character-interaction') (await import('../chat-authoring')).checkMcpChatCreation(command.args)
     if (command.args.product === 'ai-town') (await import('../town-authoring')).checkMcpTownCreation(command.args)

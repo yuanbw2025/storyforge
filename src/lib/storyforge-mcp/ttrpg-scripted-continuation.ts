@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -21,7 +22,7 @@ export type ScriptedContinuationWitness = {
   transitionKey: string; approvedBy: string; planHash: string; title: string;
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current tabletop and re-confirm its exact continuation plan.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_bc8e4dcd47ad2da842f3a3e4', 'Read the current tabletop and re-confirm its exact continuation plan.'))
 
 async function readTarget(owner: Owner, release: ProductRelease | undefined) {
   if (!release?.id || release.projectId !== owner.scope.projectId || release.worldId !== owner.scope.worldId
@@ -101,6 +102,6 @@ export async function executeMcpScriptedContinuation(owner: Owner, auth: McpAuth
     if (canonicalStringify(await readTtrpgSessionParticipantsV2(input.sessionId)) !== roster) throw changed()
   } })
   const verified = await recoverMcpScriptedContinuation(await readAuthorizedWorkspace(auth), input.sessionId, prepared.witness)
-  if (!verified || verified.sessionId !== child.id) throw new Error('The native scripted continuation receipt could not be verified.')
+  if (!verified || verified.sessionId !== child.id) throw new ProjectCopyError('/source_d1512c9650e013af1af8c674', 'The native scripted continuation receipt could not be verified.')
   return verified
 }

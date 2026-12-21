@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { readAgentRunV1, type AgentRunSnapshotV1 } from '../agent/run/event-store'
@@ -58,7 +59,7 @@ export async function readMcpShortNovelStatus(owner: WorkspaceOwnershipResolutio
   ])
   if (!production) throw mcpUnavailable()
   const current = await readShortNovelProductionV1(owner.scope)
-  if (current?.revision !== production.revision) throw new McpActionError('conflict', 'The short novel changed during the status read.')
+  if (current?.revision !== production.revision) throw new McpActionError('conflict', new ProjectCopyText('/source_5cb45feb2dff8728b9d6012c', 'The short novel changed during the status read.'))
   return {
     phase: production.phase, productionRevision: production.revision, sourceHash: shortNovelSourceHash(production, manuscript.manuscriptHash),
     manuscriptHash: manuscript.manuscriptHash, briefConfirmed: Boolean(production.briefConfirmedAt),
@@ -88,7 +89,7 @@ async function readWorkbenchGenerationInput(owner: WorkspaceOwnershipResolution,
     const draft = saved ? parseShortNovelWorkbenchDraftV1(saved) : { text: initialText, instruction: '' }
     return shortNovelGenerationInstructionV1(stage, draft.instruction, draft.text)
   } catch {
-    throw new McpActionError('conflict', 'Read the current short-novel workbench draft in StoryForge before generating.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_dae7f12d085d99f5af70a936', 'Read the current short-novel workbench draft in StoryForge before generating.'))
   }
 }
 
@@ -96,17 +97,17 @@ export async function checkMcpShortNovelGeneration(owner: WorkspaceOwnershipReso
   assertShortNovel(owner)
   if (Boolean(input.chapterKey) !== ['chapter-draft', 'targeted-rewrite'].includes(input.stage)
     || Boolean(input.issueKey) !== (input.stage === 'targeted-rewrite')) {
-    throw new McpActionError('invalid_input', 'Supply a chapter key for chapter drafting or rewriting, and an issue key for rewriting.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_18a0f613df5ff8d07be569ac', 'Supply a chapter key for chapter drafting or rewriting, and an issue key for rewriting.'))
   }
   const { production, manuscript } = await readShortNovelRunSourceV1({
     ...input, scope: owner.scope, artifactKind: input.stage, existingOnly: true,
-  }).catch(() => { throw new McpActionError('conflict', 'Review this stage’s prerequisites and target in StoryForge.') })
+  }).catch(() => { throw new McpActionError('conflict', new ProjectCopyText('/source_d9e43accc1f8697822553e47', 'Review this stage’s prerequisites and target in StoryForge.')) })
   const currentSourceHash = shortNovelSourceHash(production, manuscript.manuscriptHash)
   if (currentSourceHash !== input.sourceHash || production.phase === 'complete') {
-    throw new McpActionError('conflict', 'Read the current short novel state before requesting generation.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_8dd2e0a42fc734d9906f17ed', 'Read the current short novel state before requesting generation.'))
   }
   if ((await listShortNovelTasksV1(owner.scope)).length) {
-    throw new McpActionError('conflict', 'Review the existing short-novel candidate or run before starting another.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5d972964d750216a0e837380', 'Review the existing short-novel candidate or run before starting another.'))
   }
   const workbenchStage = shortNovelGenerationWorkbenchStageV1[input.stage]
   const draftKey = shortNovelAuthorDraftKeyV1(workbenchStage, production.revision)
@@ -127,7 +128,7 @@ export async function generateMcpShortNovel(
   const signal = AbortSignal.any([auth.signal, stop])
   const assertReviewedInput = (current: string) => {
     if (current !== approvedWorkbenchInput) {
-      throw new McpActionError('conflict', 'The short-novel workbench draft changed. Review it again before generating.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c871770fcc091214e377313d', 'The short-novel workbench draft changed. Review it again before generating.'))
     }
   }
   let runId: number | undefined
@@ -169,7 +170,7 @@ export async function checkMcpShortNovelCandidate(owner: WorkspaceOwnershipResol
   assertShortNovel(owner)
   const pending = await readShortNovelCandidateByRunV1(owner.scope, input.runId).catch(() => { throw mcpUnavailable() })
   if (!pending) throw mcpUnavailable()
-  if (pending.candidate.candidateHash !== input.candidateHash) throw new McpActionError('conflict', 'Read the exact pending candidate again.')
+  if (pending.candidate.candidateHash !== input.candidateHash) throw new McpActionError('conflict', new ProjectCopyText('/source_bc1a0e84ba70e65ed6d3b50d', 'Read the exact pending candidate again.'))
   return { ...pending, metadata: candidateMetadata(owner, pending.snapshot, pending.candidate) }
 }
 
@@ -194,7 +195,7 @@ export async function checkMcpShortNovelAdoption(owner: WorkspaceOwnershipResolu
   ])
   if (production?.revision !== pending.candidate.productionRevision || production.phase === 'complete'
     || manuscript.manuscriptHash !== pending.candidate.manuscriptHash) {
-    throw new McpActionError('conflict', 'The short novel changed. Review the pending candidate in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_eb95c9713257421f7d90f324', 'The short novel changed. Review the pending candidate in StoryForge.'))
   }
   const workingDraft = await readWorkingCandidateDraft(owner, pending.candidate)
   const original = pending.candidate.payload
@@ -202,13 +203,13 @@ export async function checkMcpShortNovelAdoption(owner: WorkspaceOwnershipResolu
   let value: unknown = original
   if (edit?.source === 'proposal') value = edit.value
   else if (edit?.source === 'workbench') {
-    if (workingDraft?.draftHash !== edit.draftHash) throw new McpActionError('conflict', 'Read the current saved candidate draft again.')
+    if (workingDraft?.draftHash !== edit.draftHash) throw new McpActionError('conflict', new ProjectCopyText('/source_fce97a106cca30994ef598e1', 'Read the current saved candidate draft again.'))
     try { value = JSON.parse(workingDraft.text) }
-    catch { throw new McpActionError('invalid_input', 'Complete the JSON in the saved candidate draft before adoption.') }
+    catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_7cff628aa7ecf2b51f2faff5', 'Complete the JSON in the saved candidate draft before adoption.')) }
   } else if (workingDraft) {
     try { value = JSON.parse(workingDraft.text) } catch { value = null }
     if (canonicalStringify(value) !== canonicalStringify(original)) {
-      throw new McpActionError('conflict', 'The author edited this candidate. Review the edited draft in the short-novel workbench.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_ab80e7a00c1f920acf9e6935', 'The author edited this candidate. Review the edited draft in the short-novel workbench.'))
     }
   }
   let authorPayload
@@ -247,7 +248,7 @@ export async function decideMcpShortNovelCandidate(
       return { state: 'cancelled', result: { ...pending.metadata, nativeState: confirmed.projection.state } }
     }
     const pending = await checkMcpShortNovelAdoption(owner, request.input)
-    const changed = () => new McpActionError('conflict', 'The short-novel candidate or author draft changed during approval.')
+    const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_a972128359868db885fd02b3', 'The short-novel candidate or author draft changed during approval.'))
     if (pending.reviewHash !== request.reviewHash) throw changed()
     const adopted = await adoptShortNovelCandidateV1({
       ...target, authorPayload: pending.authorPayload, expectedLastSequence: pending.snapshot.projection.lastSequence,
@@ -258,7 +259,7 @@ export async function decideMcpShortNovelCandidate(
     })
     const actual = await readShortNovelDecisionEvidenceV1(owner.scope, adopted.snapshot.run.id)
     const result = actual && committedAdoption(owner, actual)
-    if (!result) throw Error('The adopted short-novel state could not be verified.')
+    if (!result) throw new ProjectCopyError('/source_84a2bdfd7c99087d8c5a8ff3', 'The adopted short-novel state could not be verified.')
     return result
   } catch (error) {
     if (error instanceof ShortNovelRunConflictError || error instanceof ShortNovelCandidateConflictError) {
@@ -289,9 +290,9 @@ export async function readMcpShortNovelTask(owner: WorkspaceOwnershipResolution,
 
 export async function prepareMcpShortNovelTaskChange(owner: WorkspaceOwnershipResolution, args: ChangeTask) {
   const task = await requireMcpShortNovelTask(owner, args.runId)
-  if (task.snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current sequence of this native task.')
+  if (task.snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_721f3f249636aa30240cb8cb', 'Read the current sequence of this native task.'))
   if (args.action === 'close' && task.closeBlocker) throw new McpActionError('conflict', task.closeBlocker)
-  if (args.action === 'resume-adoption' && !task.canResumeAdoption) throw new McpActionError('conflict', 'This task has no resumable author adoption.')
+  if (args.action === 'resume-adoption' && !task.canResumeAdoption) throw new McpActionError('conflict', new ProjectCopyText('/source_7300472bc3918794c19436d7', 'This task has no resumable author adoption.'))
   return { ...describeShortNovelTask(owner, task), authorPayload: args.action === 'resume-adoption' ? task.intent?.authorPayload : undefined,
     reviewHash: hashCanonicalValueInTransactionV1({ sequence: args.expectedLastSequence, action: args.action, intentHash: task.intent?.intentHash }),
   }
@@ -312,7 +313,7 @@ export async function recoverMcpShortNovelTaskChange(owner: WorkspaceOwnershipRe
 export async function changeMcpShortNovelTask(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, args: ChangeTask,
   operationId: string, reviewHash: string | undefined): Promise<McpResult> {
   const current = await prepareMcpShortNovelTaskChange(owner, args)
-  if (current.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The native adoption or task changed during approval.')
+  if (current.reviewHash !== reviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_8f4f7238b38f581377a39440', 'The native adoption or task changed during approval.'))
   const authority = { ...outlineMcpAuthority(auth, operationFingerprint(operationId)), expectedLastSequence: args.expectedLastSequence }
   try {
     if (args.action === 'close') await closeShortNovelTaskV1(owner.scope, args.runId, authority)
@@ -322,7 +323,7 @@ export async function changeMcpShortNovelTask(owner: WorkspaceOwnershipResolutio
     throw error
   }
   const result = await recoverMcpShortNovelTaskChange(owner, args.runId, operationId)
-  if (!result) throw Error('The short-novel task result could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_69e9460c5525064ea33c61f1', 'The short-novel task result could not be verified.')
   return result
 }
 
@@ -368,7 +369,7 @@ export async function previewMcpShortNovelRelease(owner: WorkspaceOwnershipResol
   if (!production) throw mcpUnavailable()
   const report = await inspectShortNovelCompletionV1(owner.scope, { existingOnly: true })
   const current = await readShortNovelProductionV1(owner.scope)
-  if (production.revision !== current?.revision) throw new McpActionError('conflict', 'The production changed during its publication preview.')
+  if (production.revision !== current?.revision) throw new McpActionError('conflict', new ProjectCopyText('/source_e7c68f7500eaf63b28d016dc', 'The production changed during its publication preview.'))
   const ready = report.ready && current.phase !== 'complete'
   const previewHash = await hashCanonicalValue({
     workCode: owner.work.code, workRevision: owner.work.updatedAt, productionRevision: current.revision,
@@ -385,7 +386,7 @@ export async function requireMcpShortNovelPublish(
 ) {
   const preview = await previewMcpShortNovelRelease(owner)
   if (preview.previewHash !== args.previewHash || !preview.ready) {
-    throw new McpActionError('conflict', 'Review the current short novel publication status and its blockers.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_81f8fb77847792a3d5326d95', 'Review the current short novel publication status and its blockers.'))
   }
   return preview
 }
@@ -403,7 +404,7 @@ export async function publishMcpShortNovel(
     const [releases, production] = await Promise.all([listShortNovelReleasesV1(owner.scope), readShortNovelProductionV1(owner.scope)])
     const release = releases.find(item => item.id === published.id)
     if (!release || release.contentHash !== published.contentHash || production?.currentReleaseId !== published.id) {
-      throw new Error('The published short novel could not be verified.')
+      throw new ProjectCopyError('/source_fd2b6ed1e27d0c8feb262279', 'The published short novel could not be verified.')
     }
     return {
       releaseId: release.id, releaseHash: release.contentHash, version: release.version, label: release.label,

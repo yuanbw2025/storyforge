@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { assertProductBuildArtifactContentHashV1, readAcceptedBuildArtifacts } from '../product-production/artifact-store'
@@ -18,7 +19,7 @@ import { requireMcpProduction } from './production'
 
 type Owner = WorkspaceOwnershipResolution
 type Revise = McpToolArguments['storyforge_adventure_author_content_revise']
-const changed = () => new McpActionError('conflict', 'Review the exact current Text Adventure artifacts and retained images before revising them.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_7902134ba8f5318c385032d1', 'Review the exact current Text Adventure artifacts and retained images before revising them.'))
 
 export async function checkMcpAdventureContentRevisionBase(owner: Owner, input: Revise) {
   const { production, build } = await readMcpAdventureAuthorBuild(owner, input)
@@ -27,9 +28,9 @@ export async function checkMcpAdventureContentRevisionBase(owner: Owner, input: 
 }
 
 export async function previewMcpAdventureContentRevision(owner: Owner, input: Revise, selected?: NonNullable<Revise['revisions']>) {
-  if (input.revisions && input.expectedFileSha256) throw new McpActionError('invalid_input', 'Choose inline edits or an author-selected revision file.')
+  if (input.revisions && input.expectedFileSha256) throw new McpActionError('invalid_input', new ProjectCopyText('/source_2aba4791c6c1accbc2ecb140', 'Choose inline edits or an author-selected revision file.'))
   const requested = selected ?? input.revisions
-  if (!requested?.length) throw new McpActionError('invalid_input', 'Select the native revision file before approving the change.')
+  if (!requested?.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_eb2ba63fc916308fcfab1caf', 'Select the native revision file before approving the change.'))
   const { production, build } = await checkMcpAdventureContentRevisionBase(owner, input)
   const lookup = { scope: owner.scope, buildId: input.buildId }
   const rows = (await readAcceptedBuildArtifacts(lookup)).filter(row => row.controlEpoch === build.controlEpoch)
@@ -39,7 +40,7 @@ export async function previewMcpAdventureContentRevision(owner: Owner, input: Re
     if (!isTextContentRevisionKeyV1(value.artifactKey)) throw mcpUnavailable()
     let revision
     try { revision = parseTextAdventureContentRevisionV1(value) }
-    catch { throw new McpActionError('invalid_input', 'Each revised artifact requires valid native text content JSON and a revision note.') }
+    catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_270eba271ad2888b5ddc4814', 'Each revised artifact requires valid native text content JSON and a revision note.')) }
     const row = byKey.get(value.artifactKey)
     if (!row || row.blobObjectId != null || row.version !== revision.expectedArtifactVersion || row.contentHash !== revision.expectedArtifactHash
       || !await assertRecordInScope(owner.scope, 'productBuildArtifacts', row, { owner: 'work' })) throw changed()
@@ -48,13 +49,13 @@ export async function previewMcpAdventureContentRevision(owner: Owner, input: Re
     const proposed = JSON.parse(revision.authorDraftJson)
     if (!revision.artifactKey.startsWith('content.quest-script.')) {
       try { assertStableMediaBindings(previous, proposed) }
-      catch { throw new McpActionError('invalid_input', 'This edit changes scene, speaker, choice or illustration bindings. Use native content and visual evolution.') }
+      catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_8b55bbaeb867243c696a1b09', 'This edit changes scene, speaker, choice or illustration bindings. Use native content and visual evolution.')) }
     }
     if (canonicalProductProductionJsonV2(previous) === canonicalProductProductionJsonV2(proposed)) return undefined
     return { revision, proposedHash: await hashProductProductionValueV2(proposed) }
   }))
   const changes = selections.filter(item => item !== undefined)
-  if (!changes.length) throw new McpActionError('invalid_input', 'No native Text Adventure content changed.')
+  if (!changes.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_10d0723dbbcf4b1bccbb4a70', 'No native Text Adventure content changed.'))
   const images = rows.filter(row => row.kind === 'image')
   const media = (await listTextAdventureMediaAssetsV1(lookup)).filter(asset => byKey.get(asset.artifactKey)?.version === asset.version)
   if (media.length !== images.length) throw changed()
@@ -69,13 +70,13 @@ export type AdventureContentRevisionConsent = Awaited<ReturnType<typeof previewM
 export async function prepareMcpAdventureContentRevisionFile(owner: Owner, input: Revise, file: File, signal: AbortSignal) {
   const { build } = await checkMcpAdventureContentRevisionBase(owner, input)
   if (!file.name.trim() || file.name.length > 500 || !file.size || file.size > TEXT_ADVENTURE_REVISION_FILE_MAX_BYTES) {
-    throw new McpActionError('invalid_input', 'Select a named native revision JSON file within the Text Adventure size limit.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_ea50cda20de3a94bdb8cf91b', 'Select a named native revision JSON file within the Text Adventure size limit.'))
   }
   const [text, digest] = await Promise.all([file.text(), hashMcpFile(file, signal)])
   if (input.expectedFileSha256 && input.expectedFileSha256 !== digest) throw changed()
   let revisions
   try { revisions = parseTextAdventureRevisionFileV1(text, build.buildNumber) }
-  catch { throw new McpActionError('invalid_input', 'Select a valid native revision file for this exact Text Adventure Build.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_4f6bdca73c69d298193be254', 'Select a valid native revision file for this exact Text Adventure Build.')) }
   const { review, reviewed } = await previewMcpAdventureContentRevision(owner, input, revisions)
   return { kind: 'adventure-content-revision' as const, fileName: file.name, byteSize: file.size, digest, reviewed, revisions, preview: review }
 }
@@ -112,6 +113,6 @@ export async function applyMcpAdventureContentRevision(owner: Owner, auth: McpAu
   const result = await reviseTextAdventureContentV1({ scope: owner.scope, details, revisions, assets: media,
     commandId: operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await recoverMcpAdventureContentRevision(await readAuthorizedWorkspace(auth), input.productionId, operationId)
-  if (!actual || actual.buildNumber !== result.buildNumber) throw Error('The native Text Adventure content revision could not be verified.')
+  if (!actual || actual.buildNumber !== result.buildNumber) throw new ProjectCopyError('/source_f902c2de8e0c168c41c4024d', 'The native Text Adventure content revision could not be verified.')
   return actual
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { allowsMcpWorkshopTools, type WorkshopTool } from '../../../scripts/storyforge-mcp/workshop-tools.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -52,7 +53,7 @@ export async function listMcpWorkshopWorkflows(auth: McpAuthorization): Promise<
 }
 
 function changedWorkflow() {
-  return new McpActionError('conflict', 'The enabled Workshop workflow changed. Discover the current tools and review again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_e07539f618cc47c35d1ee739', 'The enabled Workshop workflow changed. Discover the current tools and review again.'))
 }
 
 async function currentWorkflow(auth: McpAuthorization, toolName: string, transaction?: Transaction) {
@@ -117,6 +118,6 @@ export async function copyMcpWorkshopWorkflow(auth: McpAuthorization, toolName: 
     },
   })
   const receipt = await readMcpWorkshopWorkflowReceipt(auth, operation.id)
-  if (!receipt) throw new Error('The native Workshop workflow receipt could not be verified.')
+  if (!receipt) throw new ProjectCopyError('/source_9354e9c011f5c4aa738d30ff', 'The native Workshop workflow receipt could not be verified.')
   return receipt
 }

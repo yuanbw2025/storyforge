@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { actOnMySubmission, communityAuth, CommunityPendingReviewError, CommunityRequestError, readMySubmissions, readMySubmissionStatus,
   readSubmissionForUpload, submitSelectedSnapshot, type CommunitySubmissionRow } from '../community-works/client'
@@ -20,15 +21,15 @@ export type McpCommunityReceipt = ReviewAccount & (
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
 const statusCode = /^[a-z][a-z_]{0,63}$/
-const stale = () => new McpActionError('conflict', 'The approved content, submission or community account changed. Review it again in StoryForge.')
-const choose = () => new McpActionError('invalid_input', 'Choose eligible chapters or completed analysis entries from the authorized Work.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_0b079ca2df61a1d851a7887f', 'The approved content, submission or community account changed. Review it again in StoryForge.'))
+const choose = () => new McpActionError('invalid_input', new ProjectCopyText('/source_1c8e9af782bdcc0dffb929c3', 'Choose eligible chapters or completed analysis entries from the authorized Work.'))
 
 export async function readMcpCommunitySession() {
   const client = communityAuth()
   const { data } = await client?.auth.getSession().catch(() => undefined) ?? {}
   const session = data?.session
   if (!session?.access_token || !uuid.test(session.user?.id ?? '')) {
-    throw new McpActionError('not_available', 'Sign in to the community works collection in StoryForge first.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_86edf89d35ed2cf25b853e97', 'Sign in to the community works collection in StoryForge first.'))
   }
   return session
 }
@@ -89,17 +90,17 @@ export async function prepareMcpCommunitySubmission(auth: McpAuthorization, args
 export type PreparedMcpCommunitySubmission = Awaited<ReturnType<typeof prepareMcpCommunitySubmission>>
 
 function describeStatus(result: { submissionId: string; status: string }, sha256?: string) {
-  if (!uuid.test(result.submissionId) || !statusCode.test(result.status)) throw new Error('The native community receipt is invalid.')
+  if (!uuid.test(result.submissionId) || !statusCode.test(result.status)) throw new ProjectCopyError('/source_1bcf7028167ee9dda6cda81a', 'The native community receipt is invalid.')
   return { submissionId: result.submissionId, status: result.status, ...(sha256 ? { sha256 } : {}) }
 }
 
 function failDispatch(error: unknown): never {
   if (error instanceof McpActionError) throw error
-  if (error instanceof CommunityPendingReviewError) throw new McpActionError('conflict', 'This content has an earlier unverified submission. Find the result in StoryForge with the original options.')
+  if (error instanceof CommunityPendingReviewError) throw new McpActionError('conflict', new ProjectCopyText('/source_f53e3d76144b464d803c7a23', 'This content has an earlier unverified submission. Find the result in StoryForge with the original options.'))
   if (error instanceof CommunityRequestError && error.status >= 400 && error.status < 500) {
-    throw new McpActionError(error.status === 409 ? 'conflict' : 'not_available', 'The native community service refused this request.')
+    throw new McpActionError(error.status === 409 ? 'conflict' : 'not_available', new ProjectCopyText('/source_cc59bb430d942b1444115f1e', 'The native community service refused this request.'))
   }
-  throw new Error('Check the original submission result in StoryForge before sending another request.')
+  throw new ProjectCopyError('/source_1c67632a3f60151740770619', 'Check the original submission result in StoryForge before sending another request.')
 }
 
 export async function sendMcpCommunitySubmission(auth: McpAuthorization, args: Submit, prepared: PreparedMcpCommunitySubmission,

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useStateCardStore, type StateCardWriteAuthority } from '../../stores/state-card'
@@ -18,7 +19,7 @@ type Write = McpToolArguments['storyforge_work_state_write']
 export type StateCardReview = { action: Write['change']['action'] | 'read' | 'export'; entity?: string;
   original?: string; proposed?: string; problem?: string; count?: number }
 
-const changed = () => new McpActionError('conflict', 'The original state card, character, or export revision changed. Read its current state.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_f09ddec9580a8158a36c74d5', 'The original state card, character, or export revision changed. Read its current state.'))
 
 function stateCards(owner: Owner) {
   return readOwnedRows<StateCard>(owner.scope, 'stateCards', { owner: 'work' })
@@ -62,7 +63,7 @@ export async function previewMcpStateChange(owner: Owner, input: Write) {
     entity = character.name
     if (characters.some(row => row.id !== change.characterId && row.name === entity) ||
       (await stateCards(owner)).some(row => row.category === 'character' && row.entityName === entity)) {
-      throw new McpActionError('conflict', 'The character name is ambiguous or already has a native state card.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_5557f23a2f74022385e25918', 'The character name is ambiguous or already has a native state card.'))
     }
   } else {
     current = (await readMcpStateCard(owner, change)).row
@@ -75,10 +76,10 @@ export async function previewMcpStateChange(owner: Owner, input: Write) {
     if (!repaired.ok) throw new McpActionError('invalid_input', repaired.error)
     fields = change.fieldsJson
   } else {
-    if (parsed && !parsed.ok) throw new McpActionError('conflict', 'Approve an explicit repair for this damaged state card.')
+    if (parsed && !parsed.ok) throw new McpActionError('conflict', new ProjectCopyText('/source_59bb394ad116137a6604a8d9', 'Approve an explicit repair for this damaged state card.'))
     if (current && current.category !== 'character') throw mcpUnavailable()
     const authored = prepareAuthoredStateFields(change.fields)
-    if (!authored) throw new McpActionError('invalid_input', 'Provide a field name for each state value.')
+    if (!authored) throw new McpActionError('invalid_input', new ProjectCopyText('/source_9c40420d53451db86b6dd9d7', 'Provide a field name for each state value.'))
     fields = stringifyFields(authored)
   }
   return { current, entity, fields, approvalHash: await hashRevision({ change, entity, fields, current }),
@@ -107,7 +108,7 @@ export async function writeMcpStateCard(owner: Owner, auth: McpAuthorization, in
     if ((await previewMcpStateChange(owner, input)).approvalHash !== approvalHash) throw changed()
   }, record: async card => {
     if (card.entityName !== plan.entity || card.fields !== plan.fields || !await assertRecordInScope(owner.scope, 'stateCards', card, { owner: 'work' }))
-      throw Error('The original state card could not be verified.')
+      throw new ProjectCopyError('/source_876aa3781d6cccb82a4c3ffd', 'The original state card could not be verified.')
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash: await hashRevision(card),
       stateCardChange: { cardId: card.id, action: change.action } })
   } }
@@ -116,7 +117,7 @@ export async function writeMcpStateCard(owner: Owner, auth: McpAuthorization, in
     fields: plan.fields }, { scope: owner.scope, authority })
   else await store.updateCard(change.cardId, { fields: plan.fields }, { authority })
   const result = await recoverMcpStateChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original state card receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_262b945a52e685d67de334fc', 'The original state card receipt could not be verified.')
   return result
 }
 

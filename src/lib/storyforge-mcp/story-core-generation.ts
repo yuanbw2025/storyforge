@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useBackupStore } from '../../stores/backup'
@@ -36,11 +37,11 @@ export async function getMcpStoryCoreSource(owner: Owner, requested?: number) {
 export async function previewMcpStoryCoreGeneration(owner: Owner, input: Generate) {
   const current = await readMcpStoryCoreField(owner, input)
   const source = await getMcpStoryCoreSource(owner, input.worldGroupId)
-  if (source.requiresGroup) throw new McpActionError('invalid_input', 'Choose the World group for this native story generation.')
-  if (source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', 'Read the saved native story source revision.')
-  if (source.pendingRunId || source.pendingOtherCandidate) throw new McpActionError('conflict', 'Resolve the existing native author candidate first.')
+  if (source.requiresGroup) throw new McpActionError('invalid_input', new ProjectCopyText('/source_31362e3d9de0cab8226ef46b', 'Choose the World group for this native story generation.'))
+  if (source.sourceHash !== input.sourceHash) throw new McpActionError('conflict', new ProjectCopyText('/source_2609836a843b303cb62f7e9a', 'Read the saved native story source revision.'))
+  if (source.pendingRunId || source.pendingOtherCandidate) throw new McpActionError('conflict', new ProjectCopyText('/source_5f089a90bdc0645b0133680a', 'Resolve the existing native author candidate first.'))
   const resolution = resolveRequestConfig(useAIConfigStore.getState().config, { category: STORY_CORE_MCP_MODEL })
-  if (!isAIConfigReady(resolution.config)) throw new McpActionError('conflict', 'Set a model for story core in StoryForge.')
+  if (!isAIConfigReady(resolution.config)) throw new McpActionError('conflict', new ProjectCopyText('/source_bd53ce4a0b4a68be63d20826', 'Set a model for story core in StoryForge.'))
   return { ...current, source }
 }
 
@@ -59,20 +60,20 @@ export async function generateMcpStoryCore(owner: Owner, auth: McpAuthorization,
     const request = formatStoryCoreGenerationRequestV1({ field: before.field, mode: input.mode, hint: input.authorInstruction })
     const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
     const conversationId = conversation.id!
-    if (await findResumableMasterAgentRunV1({ scope, conversationId })) throw new McpActionError('conflict', 'Resolve the original native authoring run first.')
+    if (await findResumableMasterAgentRunV1({ scope, conversationId })) throw new McpActionError('conflict', new ProjectCopyText('/source_3e0dc4055e3a566b2307cf78', 'Resolve the original native authoring run first.'))
     const plan = await createMasterAgentPlan({ projectId: scope.projectId, scope, worldGroupId, request,
       pinnedTask: { agentId: 'world-origin', skillId: SKILL, instruction: request, promptExecution: { version: 1, moduleKey: 'story.generate' } } })
     await appendAgentEvent({ projectId: scope.projectId, conversationId, scope, kind: 'message', role: 'user', content: request })
     await appendAgentEvent({ projectId: scope.projectId, conversationId, scope, kind: 'plan', content: plan.summary, payload: plan })
     const resolution = resolveRequestConfig(useAIConfigStore.getState().config, { category: STORY_CORE_MCP_MODEL })
-    if (model?.hash !== await hashMcpModelConfig(resolution.config)) throw new McpActionError('conflict', 'The approved story core model changed.')
+    if (model?.hash !== await hashMcpModelConfig(resolution.config)) throw new McpActionError('conflict', new ProjectCopyText('/source_bf8eb632d4cd39bd8baee50d', 'The approved story core model changed.'))
     await assertMayDispatch()
     const generated = await runDurableMasterAgentPlanV1({ scope, worldGroupId, conversationId, plan, signal: auth.signal,
       storyCoreModelAuthority: { resolution, assertMayDispatch },
       onDurableBoundary: async boundary => { if (boundary.type === 'step.scheduled') await onRun(boundary.runId) },
     })
     const native = await getMcpStoryCoreRun(owner, generated.runId)
-    if (!native.candidate || native.summary.stepState !== 'awaiting_confirmation') throw Error('The native story core generation has no reviewable candidate.')
+    if (!native.candidate || native.summary.stepState !== 'awaiting_confirmation') throw new ProjectCopyError('/source_9bcebffc9ba030b64e18a401', 'The native story core generation has no reviewable candidate.')
     return native.summary
   })
 }
@@ -86,7 +87,7 @@ export async function getMcpStoryCoreRun(owner: Owner, runId: number, expectedLa
 export async function readMcpStoryCoreCandidate(owner: Owner, input: Read) {
   const run = await getMcpStoryCoreRun(owner, input.runId, input.expectedLastSequence)
   if (!run.candidate || run.candidate.event.id == null || run.summary.candidateHash !== input.candidateHash) {
-    throw new McpActionError('conflict', 'Read the current native story core candidate.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_1b35cf9b1e89b79cab0fe7a1', 'Read the current native story core candidate.'))
   }
   const draft = parseStoryCoreCandidateDraft(run.candidate.draft)
   return { ...run, draft, candidate: run.candidate, eventId: run.candidate.event.id }
@@ -104,7 +105,7 @@ export async function previewMcpStoryCoreCandidateChange(owner: Owner, input: Re
   const action = 'value' in input ? 'revise' : input.decision
   if (current.step.status !== 'awaiting_confirmation' && !(action === 'reject' && current.step.status === 'stale')
     && !(action === 'adopt' && current.step.status === 'running' && current.step.confirmation === 'adopt')) {
-    throw new McpActionError('conflict', 'This native candidate does not accept that author decision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_016509d42006c5741d7f9838', 'This native candidate does not accept that author decision.'))
   }
   return current
 }
@@ -124,7 +125,7 @@ export async function reviseMcpStoryCoreCandidate(owner: Owner, auth: McpAuthori
     assertDraftSaved(current.snapshot.run.conversationId!, current.eventId)
     const draft = JSON.stringify({ field: current.draft.field, value: input.value }, null, 2)
     parseStoryCoreCandidateDraft(draft)
-    if (current.draft.value === input.value) throw new McpActionError('invalid_input', 'The proposed value matches the saved candidate.')
+    if (current.draft.value === input.value) throw new McpActionError('invalid_input', new ProjectCopyText('/source_9b10c1c6e54438aaccf618ec', 'The proposed value matches the saved candidate.'))
     const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
     const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修订故事核心候选前', 'manual', owner.project.workspaceUid,
       { assertCommitAuthority })
@@ -135,7 +136,7 @@ export async function reviseMcpStoryCoreCandidate(owner: Owner, auth: McpAuthori
       }) },
     })
     const result = await recoverMcpStoryCoreRevision(owner, operationId)
-    if (!result || result.candidateHash !== candidateHash || result.snapshotId !== snapshotId) throw Error('The original revised candidate could not be verified.')
+    if (!result || result.candidateHash !== candidateHash || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_4ee74f015bae10bb693927c5', 'The original revised candidate could not be verified.')
     return result
   })
 }
@@ -151,14 +152,14 @@ export async function decideMcpStoryCoreCandidate(owner: Owner, auth: McpAuthori
     if (input.decision === 'adopt') {
       const result = await commitMasterAgentCandidateAdoptionV1(ref)
       const actual = await readStoryCoreTextWitnessV1(owner.scope, current.draft.field)
-      if (actual.recordId == null || actual.value !== current.draft.value) throw Error('The adopted native story field could not be verified.')
+      if (actual.recordId == null || actual.value !== current.draft.value) throw new ProjectCopyError('/source_368ccaee481fe2627e605234', 'The adopted native story field could not be verified.')
       const proof = await getMcpStoryCoreRun(owner, input.runId)
-      if (proof.summary.adoptionHash !== result.adoptionHash) throw Error('The original story core adoption receipt could not be verified.')
+      if (proof.summary.adoptionHash !== result.adoptionHash) throw new ProjectCopyError('/source_a42ad6e895ee3c798c1fb517', 'The original story core adoption receipt could not be verified.')
       return { state: 'committed' as const, result: { ...proof.summary, recordId: actual.recordId, valueHash: actual.valueHash } }
     }
     await rejectMasterAgentCandidateV1(ref)
     const proof = await getMcpStoryCoreRun(owner, input.runId)
-    if (proof.summary.confirmation !== 'reject' && proof.summary.runState !== 'cancelled') throw Error('The original story core rejection could not be verified.')
+    if (proof.summary.confirmation !== 'reject' && proof.summary.runState !== 'cancelled') throw new ProjectCopyError('/source_3802f515ad881959d03ad301', 'The original story core rejection could not be verified.')
     return { state: 'cancelled' as const, result: proof.summary }
   })
 }

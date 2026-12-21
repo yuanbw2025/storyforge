@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import { canonicalStringify } from '../agent/run/hash'
 import { REGISTRY_BY_NAME } from '../registry/project-tables'
@@ -13,7 +14,7 @@ export async function readMcpRegisteredCascade(scope: WorkspaceScope, table: str
   const changes = await previewRegisteredReferenceCascade(table, id, transaction)
   for (const change of changes) {
     if (!await assertRecordInScope(scope, change.table, change.row)) {
-      throw new McpActionError('conflict', 'A registered dependency is outside this authorized Work or World.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_65951cfec9cdc39460d300f7', 'A registered dependency is outside this authorized Work or World.'))
     }
   }
   return changes
@@ -32,7 +33,7 @@ export async function verifyMcpRegisteredCascade(changes: ReferenceChange[], tra
     const verified = change.action === 'delete' ? actual === undefined : !!actual
       && change.fieldsSetNull.every(field => actual[field] === null)
       && change.fields.every(field => canonicalStringify(actual[field]) !== canonicalStringify(change.row[field]))
-    if (!verified) throw Error('The original native cascade could not be verified.')
+    if (!verified) throw new ProjectCopyError('/source_940f0cab80da37daa1247503', 'The original native cascade could not be verified.')
     observed.push({ table: change.table, id: change.key, action: change.action, row: actual ?? null })
   }
   return observed

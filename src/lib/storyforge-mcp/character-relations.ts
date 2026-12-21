@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -48,7 +49,7 @@ export async function describeMcpRelationshipGraph(owner: Owner, worldGroupId?: 
 
 export async function readMcpRelationshipGraph(owner: Owner, input: McpToolArguments['storyforge_character_relation_graph_read']) {
   const { projection, expectedRevision, group } = await projectMcpRelationshipGraph(owner, input.worldGroupId)
-  if (!projection || expectedRevision !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current relationship graph revision for the selected World group.')
+  if (!projection || expectedRevision !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_dba4ceccad282eaa6959a1ff', 'Read the current relationship graph revision for the selected World group.'))
   const review: CharacterReview = { label: group?.name ?? owner.work.title, before: { nodes: projection.nodes.length, links: projection.links.length } }
   return { projection, review, expectedRevision }
 }
@@ -73,7 +74,7 @@ export async function readMcpCharacterRelation(owner: Owner, input: Read) {
   assertCharacterOwner(owner)
   const row = await db.characterRelations.get(input.relationId) as Saved | undefined
   if (!row || !await assertRecordInScope(owner.scope, 'characterRelations', row, { owner: 'world' })) throw mcpUnavailable()
-  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the latest native relationship revision.')
+  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_fc7d198316109c33d79d175c', 'Read the latest native relationship revision.'))
   return row
 }
 
@@ -93,13 +94,13 @@ async function endpoints(owner: Owner, fields: Pick<CharacterRelation, 'fromChar
 export async function previewMcpRelationChange(owner: Owner, input: Create | Update) {
   const old = 'relationId' in input ? await readMcpCharacterRelation(owner, input) : undefined
   if (!old && await hashCanonicalValue(await relations(owner)) !== input.expectedRevision) {
-    throw new McpActionError('conflict', 'Read the latest native relationship roster revision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_d62057c6ffa9daa44709ba41', 'Read the latest native relationship roster revision.'))
   }
   try { assertCharacterRelationAuthorFieldsV1(input.fields) }
   catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid relationship fields.') }
   const proposed = { ...old, ...input.fields }
   const { fromCharacterId, toCharacterId } = proposed
-  if (fromCharacterId === undefined || toCharacterId === undefined) throw new McpActionError('invalid_input', 'Select both native character endpoints.')
+  if (fromCharacterId === undefined || toCharacterId === undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_303f64b531cb3d79249cff9d', 'Select both native character endpoints.'))
   const target = { fromCharacterId, toCharacterId }
   const links = [...(old ? await endpoints(owner, old, false) : []), ...await endpoints(owner, target, true)]
   const review: CharacterReview = { label: proposed.label ?? '',
@@ -117,7 +118,7 @@ export async function recoverMcpRelationChange(owner: Owner, operationId: string
 
 export async function writeMcpCharacterRelation(owner: Owner, auth: McpAuthorization, input: Create | Update, operationId: string, approvalHash: string) {
   const preview = await previewMcpRelationChange(owner, input)
-  const conflict = () => new McpActionError('conflict', 'The original relationship or characters changed after review.')
+  const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_f2e98f2ff58d907033af8cb7', 'The original relationship or characters changed after review.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   if (!preview.changed) return { changed: false, relationId: preview.old?.id, expectedRevision: input.expectedRevision }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
@@ -131,7 +132,7 @@ export async function writeMcpCharacterRelation(owner: Owner, auth: McpAuthoriza
       if (await Dexie.waitFor(hashCanonicalValue({ revision, links })) !== approvalHash) throw conflict()
     },
     record: async saved => {
-      if (saved.id === undefined) throw Error('The original relationship identity could not be verified.')
+      if (saved.id === undefined) throw new ProjectCopyError('/source_66aeebba2b5983570aea4c68', 'The original relationship identity could not be verified.')
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1,
         postStateHash: await Dexie.waitFor(hashCanonicalValue(saved)),
         characterRelationChange: { relationId: saved.id, action: preview.old ? 'update' : 'create' } })
@@ -141,19 +142,19 @@ export async function writeMcpCharacterRelation(owner: Owner, auth: McpAuthoriza
   if ('relationId' in input) await store.updateRelation(input.relationId, input.fields, { scope: owner.scope, expected: preview.old, authority })
   else await store.addRelation({ ...input.fields, projectId: owner.scope.projectId }, owner.scope, authority)
   const saved = await recoverMcpRelationChange(owner, operationId)
-  if (!saved || saved.snapshotId !== snapshotId) throw Error('The original relationship result could not be verified.')
+  if (!saved || saved.snapshotId !== snapshotId) throw new ProjectCopyError('/source_54fa92ed25718ae084602603', 'The original relationship result could not be verified.')
   return saved
 }
 
 async function relationRemovalReferences(owner: Owner, relationId: number) {
   const registry = REGISTRY_BY_NAME.get('characterRelations')!
   if (registry.refs?.some(ref => ref.kind === 'simple' && ref.onDelete !== 'keep') || registeredArrayReferencesTo(registry.name).length) {
-    throw new McpActionError('conflict', 'Review the full native relationship removal in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_7739f095b6366d9de524a08e', 'Review the full native relationship removal in StoryForge.'))
   }
   const changes = await previewNarrativeReferenceRemovalV1({ table: registry.name, fromId: relationId })
   for (const change of changes) {
     if (typeof change.row.id !== 'number' || !await assertRecordInScope(owner.scope, change.table, change.row)) {
-      throw new McpActionError('conflict', 'An affected reference is outside this authorized World or Work.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c6870206bef64cf5d5546721', 'An affected reference is outside this authorized World or Work.'))
     }
   }
   return changes
@@ -170,7 +171,7 @@ export async function previewMcpRelationRemoval(owner: Owner, input: Read) {
 
 export async function removeMcpCharacterRelation(owner: Owner, auth: McpAuthorization, input: Read, operationId: string, approvalHash: string) {
   const preview = await previewMcpRelationRemoval(owner, input)
-  const conflict = () => new McpActionError('conflict', 'The original relationship or its references changed after review.')
+  const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_bd00f330582c47b02bc77e0d', 'The original relationship or its references changed after review.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
@@ -189,7 +190,7 @@ export async function removeMcpCharacterRelation(owner: Owner, auth: McpAuthoriz
       for (const { table, row, patch } of preview.changes) {
         const actual = await REGISTRY_BY_NAME.get(table)!.table.get(row.id as number)
         if (!actual || Object.entries(patch).some(([field, value]) => canonicalStringify(actual[field]) !== canonicalStringify(value))) {
-          throw Error('The original relationship reference removal could not be verified.')
+          throw new ProjectCopyError('/source_48420dc393af44300a87fa67', 'The original relationship reference removal could not be verified.')
         }
         updated.push({ table, row: actual })
       }
@@ -200,6 +201,6 @@ export async function removeMcpCharacterRelation(owner: Owner, auth: McpAuthoriz
   }
   await useCharacterRelationStore.getState().deleteRelation(input.relationId, { scope: owner.scope, authority })
   const saved = await recoverMcpRelationChange(owner, operationId)
-  if (!saved || saved.snapshotId !== snapshotId) throw Error('The original relationship removal could not be verified.')
+  if (!saved || saved.snapshotId !== snapshotId) throw new ProjectCopyError('/source_765d660de1d7ffb26ffe4de3', 'The original relationship removal could not be verified.')
   return saved
 }

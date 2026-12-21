@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { isChapterOrganizationCurrent, readLatestChapterOrganizationRun } from '../agent/chapter-organization'
@@ -25,13 +26,13 @@ type Start = McpToolArguments['storyforge_work_chapter_organization_start']
 type Read = McpToolArguments['storyforge_work_chapter_organization_read']
 const stepId = CHAPTER_ORGANIZATION_DURABLE_STEP_ID_V1
 export const chapterOrganizationModelCategory = 'chapter.organize'
-const changed = () => new McpActionError('conflict', 'The native chapter organization, manuscript or its sources changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_2b3b930fafb9e0e172a09bae', 'The native chapter organization, manuscript or its sources changed.'))
 
 async function editorSource(auth: McpAuthorization, owner: Owner, chapterId: number) {
   const { chapter, worldGroupId } = await readMcpChapterReviewTarget(owner, chapterId)
   const capture = await captureEditor(auth, owner, chapterId)
   const selection = capture.surface.readOrganization()
-  if (!selection?.ready || !capture.status.saved) throw new McpActionError('conflict', 'Open and save the chapter in StoryForge before requesting organization.')
+  if (!selection?.ready || !capture.status.saved) throw new McpActionError('conflict', new ProjectCopyText('/source_84ddd35b1350e671f5c06143', 'Open and save the chapter in StoryForge before requesting organization.'))
   const [revision, existing] = await Promise.all([
     captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId }),
     readLatestChapterOrganizationRun({ scope: owner.scope, projectId: owner.scope.projectId, chapterId }),
@@ -116,7 +117,7 @@ async function checkedFocus(auth: McpAuthorization, owner: Owner, input: FocusCh
   const card = focus.cards.find(card => card.id === input.cardId)
   if (!card) throw mcpUnavailable()
   if (card.selection !== (input.selected ? 'available' : 'manual')) {
-    throw new McpActionError('invalid_input', 'Add an available card or remove a manually included card in the current chapter.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_fccc27b173b8d7450fc71f5c', 'Add an available card or remove a manually included card in the current chapter.'))
   }
   return { ...focus, card }
 }

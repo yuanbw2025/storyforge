@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
 import { createMasterAgentPlan, type PinnedMasterAgentTaskV1 } from '../agent/orchestrator'
@@ -50,7 +51,7 @@ export async function startMcpPinnedMasterAuthoringRun(input: {
     await assertMayDispatch()
     const { id: conversationId } = await getOrCreateAgentConversation({ scope, projectId, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
     if (conversationId == null || await findResumableMasterAgentRunV1({ scope, conversationId })) {
-      throw new McpActionError('conflict', 'Resolve the current native authoring run before starting another.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_b223ead42e4d5dfebe474722', 'Resolve the current native authoring run before starting another.'))
     }
     const plan = await createMasterAgentPlan({ scope, projectId, worldGroupId, request: instruction, pinnedTask })
     await appendAgentEvent({ scope, projectId, conversationId, kind: 'message', role: 'user', content: instruction })
@@ -100,7 +101,7 @@ export async function readMcpMasterAuthoringRun(owner: WorkspaceOwnershipResolut
   const snapshot = await readAgentRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() })
   if (snapshot.contract.executionBindings?.length !== 1 || snapshot.contract.executionBindings[0].skillId !== skill
     || snapshot.run.conversationId == null) throw mcpUnavailable()
-  const stale = () => new McpActionError('conflict', 'Read the current native authoring run sequence.')
+  const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_92b8f6e3da33203bbfbefc28', 'Read the current native authoring run sequence.'))
   if (expectedLastSequence !== undefined && snapshot.projection.lastSequence !== expectedLastSequence) throw stale()
   const master = await restoreMasterAgentCandidatesV1({ scope: owner.scope, runId })
   const task = master.plan.tasks[0]

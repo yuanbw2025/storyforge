@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { prepareAvgAssemblyBriefV1, startAvgAssemblyV1 } from '../avg/assembly-service'
 import { avgVoiceProductionEnabledV3 } from '../avg/assembly-contract'
@@ -27,20 +28,20 @@ type Start = McpToolArguments['storyforge_avg_authoring_assembly_start']
 export async function previewMcpAvgAssemblyPreparation(owner: Owner, input: Prepare) {
   const current = await readMcpAvgDraft(owner, input)
   if (!current.draft.editorJson || !current.summary.editorHash || !current.summary.worldReleaseHash) {
-    throw new McpActionError('conflict', 'Save the native AVG workbench configuration and select a frozen source world before preparing production.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5250b1122be413262ba31ff4', 'Save the native AVG workbench configuration and select a frozen source world before preparing production.'))
   }
   let workspace
   try { workspace = parseAvgAuthorWorkspaceV1(current.draft.editorJson) }
-  catch { throw new McpActionError('conflict', 'The saved configuration is not a native AVG workbench draft.') }
+  catch { throw new McpActionError('conflict', new ProjectCopyText('/source_24cd308970a2b3f454efb7f5', 'The saved configuration is not a native AVG workbench draft.')) }
   const visualPlanning = input.visualPlanning ? readAvgVisualPlanningForm(input.visualPlanning, workspace.presentation.aspectRatio) : undefined
   const soundDraft: AvgAuthoringConsent['soundDraft'] = workspace.soundProduction ? { change: 'requirements',
     requirements: workspace.soundProduction.scope, processing: workspace.soundProcessing } : undefined
   if ((soundDraft || workspace.soundLocalRepair) && !avgSoundProductionExecutionReadyV1()) {
-    throw new McpActionError('not_available', 'Formal AVG sound production is disabled in this application build. The saved requirements are available in the workbench.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_d366251729d44463545cfa05', 'Formal AVG sound production is disabled in this application build. The saved requirements are available in the workbench.'))
   }
   if ((workspace.voiceProduction || workspace.voiceLocalRepair) && !avgVoiceProductionEnabledV3()
     || workspace.voiceProcessing && !avgAudioProcessingExecutionReadyV1()) {
-    throw new McpActionError('not_available', 'The saved AVG voice requirements need a build with the corresponding voice or audio processing enabled.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_dff825840cbeee906ef85c62', 'The saved AVG voice requirements need a build with the corresponding voice or audio processing enabled.'))
   }
   const voiceDraft: AvgAuthoringConsent['voiceDraft'] = workspace.voiceProduction ? { change: 'requirements',
     requirements: readAvgVoiceDraftV1(workspace.voiceProduction).voice, processing: workspace.voiceProcessing } : undefined
@@ -50,7 +51,7 @@ export async function previewMcpAvgAssemblyPreparation(owner: Owner, input: Prep
 
 function readAvgVisualPlanningForm(value: Record<string, unknown>, aspectRatio: '16:9' | '4:3') {
   if (!avgVisualPlanningExecutionReadyV4()) throw mcpUnavailable()
-  if ('sourceInputHash' in value || 'aspectRatio' in value) throw new McpActionError('invalid_input', 'The native visual form takes its source and aspect ratio from this saved AVG draft.')
+  if ('sourceInputHash' in value || 'aspectRatio' in value) throw new McpActionError('invalid_input', new ProjectCopyText('/source_1194bd72ca126eecdfa153d1', 'The native visual form takes its source and aspect ratio from this saved AVG draft.'))
   try {
     const scoped = { ...value, aspectRatio, sourceInputHash: '0'.repeat(64) }
     if (value.version === 2) {
@@ -60,7 +61,7 @@ function readAvgVisualPlanningForm(value: Record<string, unknown>, aspectRatio: 
     const { sourceInputHash: _hash, aspectRatio: _ratio, ...form } = parseAvgVisualPlanningScopeV1(scoped)
     return form
   } catch {
-    throw new McpActionError('invalid_input', 'The submitted form did not match the native versioned AVG visual planning contract.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_29ce397668ac7505ed65054f', 'The submitted form did not match the native versioned AVG visual planning contract.'))
   }
 }
 
@@ -92,7 +93,7 @@ export async function prepareMcpAvgAssembly(owner: Owner, auth: McpAuthorization
   })
   const result = await recoverMcpAvgAssemblyPreparation(await readAuthorizedWorkspace(auth), operationId)
   if (!result || result.productionId !== native.production.id || result.briefHash !== native.brief?.briefHash) {
-    throw new Error('The original AVG workbench Brief and SourcePlan could not be verified.')
+    throw new ProjectCopyError('/source_289ca24c8b9a48f6f80dc256', 'The original AVG workbench Brief and SourcePlan could not be verified.')
   }
   return result
 }
@@ -118,7 +119,7 @@ export async function previewMcpAvgAssemblyStart(owner: Owner, input: Start) {
   const details = await readProductProductionDetailsV1(owner.scope, input.productionId, ['avg'])
   if (details.production.status !== 'brief-ready' || details.production.stateRevision !== input.expectedStateRevision ||
     !details.brief || details.brief.status !== 'draft' || details.brief.briefHash !== input.briefHash || details.brief.sourcePlanHash !== input.sourcePlanHash) {
-    throw new McpActionError('conflict', 'Read the current native AVG Brief revision and SourcePlan before starting production.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_3c4da0eb9ca72e3eeab62551', 'Read the current native AVG Brief revision and SourcePlan before starting production.'))
   }
   const original = await readMcpAvgAssemblyBrief(owner, { ...input, briefRevision: details.brief.revision })
   const review: AvgAuthoringConsent = { ...current, assembly: { ...current.assembly, ...original.review.assembly,
@@ -142,7 +143,7 @@ export async function startMcpAvgAssembly(owner: Owner, auth: McpAuthorization, 
   })
   const result = await recoverMcpAvgAssemblyStart(await readAuthorizedWorkspace(auth), input.productionId, operationId)
   if (!result || result.state !== 'committed' || native.build?.id !== result.result.buildId) {
-    throw new Error('The original AVG workbench authorization or plan could not be verified.')
+    throw new ProjectCopyError('/source_55537bbcdca83f42bf3bf6a0', 'The original AVG workbench authorization or plan could not be verified.')
   }
   return result
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import {
@@ -26,7 +27,7 @@ type Source = McpToolArguments['storyforge_work_character_driven_run_source']
 type Start = McpToolArguments['storyforge_work_character_driven_run_start']
 type Read = McpToolArguments['storyforge_work_character_driven_run_read']
 type Change = McpToolArguments['storyforge_work_character_driven_run_change']
-const changed = () => new McpActionError('conflict', 'The saved character-driven source or the native candidate revision changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_eaaf5ad494e22a3923c80ad3', 'The saved character-driven source or the native candidate revision changed.'))
 
 async function readSource(owner: Owner, input: Source) {
   assertMcpCharacterDrivenOwner(owner)
@@ -43,7 +44,7 @@ export async function describeMcpCharacterDrivenSource(owner: Owner, input: Sour
 
 export async function previewMcpCharacterDrivenStart(owner: Owner, input: Start) {
   const { source, plan, arcs, ready, expectedRevision } = await readSource(owner, input)
-  if (source.requiresGroup || !ready) throw new McpActionError('invalid_input', 'Select a World group when required and complete each saved character arc.')
+  if (source.requiresGroup || !ready) throw new McpActionError('invalid_input', new ProjectCopyText('/source_868de1e7bc72ff7a6edfe7dc', 'Select a World group when required and complete each saved character arc.'))
   if (source.sourceHash !== input.sourceHash || expectedRevision !== input.expectedRevision || source.pendingRunId || source.pendingOtherCandidate) throw changed()
   const review: McpCharacterDrivenReview = { action: 'generate', title: plan.name,
     before: { worldGroup: source.group?.name, arcs, userHint: plan.userHint }, proposedText: input.authorInstruction }
@@ -105,7 +106,7 @@ export async function previewMcpCharacterDrivenDecision(owner: Owner, input: Cha
     await assertCharacterDrivenCandidateSourceV1(owner.scope, base).catch(() => { throw changed() })
     if (change.kind === 'adopt') assertMasterCreativeArtifactAdoptableV1(candidate.payload)
     try {
-      if (change.kind === 'revise' && candidate.draft === change.draft) throw new Error('The revised candidate matches the original.')
+      if (change.kind === 'revise' && candidate.draft === change.draft) throw new ProjectCopyError('/source_eebaa994544c1a230addaa96', 'The revised candidate matches the original.')
       validateCharacterDrivenDraftV1(change.kind === 'revise' ? change.draft : candidate.draft, base)
     } catch (error) {
       throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the original candidate draft.')
@@ -164,7 +165,7 @@ export async function decideMcpCharacterDrivenRun(owner: Owner, auth: McpAuthori
     } else if (input.change.kind === 'adopt') await commitMasterAgentCandidateAdoptionV1(ref)
     else await rejectMasterAgentCandidateV1(ref)
     const proof = await recoverMcpCharacterDrivenDecision(owner, input.runId, operationId)
-    if (!proof) throw new Error('无法核对角色驱动候选的原生决定。')
+    if (!proof) throw new ProjectCopyError('/source_a01bad9d5d7bab2720bad3cc', '无法核对角色驱动候选的原生决定。')
     return proof
   })
 }

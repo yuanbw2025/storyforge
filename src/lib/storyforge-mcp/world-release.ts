@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { openWorldReleaseAuthorBrowserV1, openWorldReleaseV1, WORLD_RELEASE_RESOURCE_PROVIDER_V1 } from '../context-gateway/world-release-provider'
 import { bindWorldQueryResourcesV1, closeWorldQueryAccessV1, describeWorldQueryAccessV1 } from '../context-gateway/world-query-client'
@@ -30,7 +31,7 @@ function worldOutletPath(owner: WorkspaceOwnershipResolution, auth: McpAuthoriza
 }
 
 function ensureFrozenHash(actual: string | undefined, expected: string) {
-  if (actual !== expected) throw new McpActionError('conflict', 'Select the exact published world release and its content hash.')
+  if (actual !== expected) throw new McpActionError('conflict', new ProjectCopyText('/source_6906abbade6fdb298611cf5a', 'Select the exact published world release and its content hash.'))
 }
 
 export async function requireMcpWorldPublication(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: ReleaseInput) {
@@ -184,7 +185,7 @@ export async function checkMcpWorldRevision(
   if (!revision) throw mcpUnavailable()
   if (!auth.narrativePreview && revision.formatVersion === 4) throw mcpUnavailable()
   if (revision.contentHash !== input.revisionHash) {
-    throw new McpActionError('conflict', 'Select the exact sealed world revision and its content hash.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_34b0945a37ba36c3d511d51c', 'Select the exact sealed world revision and its content hash.'))
   }
   return revision
 }
@@ -202,7 +203,7 @@ export async function freezeMcpWorldRevision(
     return { ...revisionMetadata(row), path: '/world/versions?project=' + owner.scope.projectId }
   } catch (error) {
     if (error instanceof WorldReleaseConflictError) {
-      throw new McpActionError('conflict', 'The world draft changed. Preview it again before requesting a seal.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_0ce398af80e8c27ce751973e', 'The world draft changed. Preview it again before requesting a seal.'))
     }
     throw error
   }

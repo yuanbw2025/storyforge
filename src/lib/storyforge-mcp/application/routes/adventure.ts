@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { type QueryRoute, type ActionRoute, query, workspaceAction } from '../routing'
@@ -109,7 +110,7 @@ export const adventureActions: readonly ActionRoute[] = [
     await flushPendingEditsV1()
     const reviewedOwner = await readAuthorizedWorkspace(app.auth)
     const approved = await prepareMcpProductPlayerOpen(reviewedOwner, command.name, command.args)
-    if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', 'Save the pending edits in this StoryForge window before opening the player.')
+    if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', new ProjectCopyText('/source_a676481fddcf7d9b79d5f56e', 'Save the pending edits in this StoryForge window before opening the player.'))
     await app.navigateToNativeView(approved.path)
     const result = await readMcpOpenedProductPlayer(reviewedOwner, approved,
       () => !app.auth.signal.aborted && app.isNativeViewOpen(approved.path))

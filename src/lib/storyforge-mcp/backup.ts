@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -11,7 +12,7 @@ import {
 } from './authorization'
 
 function outsideProjectRestoreScope() {
-  return new McpActionError('not_available', 'MCP can only restore archives whose active Work belongs to a StoryForge creation project.')
+  return new McpActionError('not_available', new ProjectCopyText('/source_cea19db580a3ce8742a13107', 'MCP can only restore archives whose active Work belongs to a StoryForge creation project.'))
 }
 
 export function assertMcpBackupProject(input: unknown) {
@@ -59,7 +60,7 @@ export async function importMcpBackup(auth: McpAuthorization, backup: PreparedMc
     destinationWorkspaceUid,
     finalizeInTransaction: async id => {
       const transaction = Dexie.currentTransaction
-      if (!transaction) throw Error('The native backup import transaction is unavailable.')
+      if (!transaction) throw new ProjectCopyError('/source_64f58a82ee0ee794f283a4c4', 'The native backup import transaction is unavailable.')
       guardMcpTransaction(auth, transaction)
       await assertAuthorApprovedSource?.()
       const owner = await resolveWorkspaceOwnership(id, transaction)
@@ -68,6 +69,6 @@ export async function importMcpBackup(auth: McpAuthorization, backup: PreparedMc
     },
   })
   const workspace = await readMcpWorkspaceByUid(destinationWorkspaceUid)
-  if (workspace?.projectId !== projectId) throw Error('Imported workspace readback could not be verified.')
+  if (workspace?.projectId !== projectId) throw new ProjectCopyError('/source_ca2e35ee4117622aa0b5a22f', 'Imported workspace readback could not be verified.')
   return workspace
 }

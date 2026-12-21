@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { usePromptStore } from '../../stores/prompt'
@@ -26,7 +27,7 @@ type Owner = WorkspaceOwnershipResolution
 type Start = McpToolArguments['storyforge_character_generation_start']
 type Read = McpToolArguments['storyforge_character_generation_read']
 type Change = McpToolArguments['storyforge_character_generation_change']
-const changed = () => new McpActionError('conflict', 'The saved character roster, Prompt or native candidate changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_e1710fd5c332851dc9b30a55', 'The saved character roster, Prompt or native candidate changed.'))
 const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the native character input.')
 const normalized = (name: string) => name.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
 
@@ -57,7 +58,7 @@ export async function previewMcpCharacterGeneration(owner: Owner, input: Start) 
   const { context, expectedRevision, characters, prompt, selectedGroup, promptExecution } = await sourceFor(owner, input.worldGroupId, input.prompt)
   if (!characters || !promptExecution || expectedRevision !== input.expectedRevision || context.pendingRunId || context.pendingOtherCandidate) throw changed()
   const dimensions = new Set(input.dimensions ?? CHARACTER_DIMENSIONS.map(dimension => dimension.key))
-  if (input.dimensions && dimensions.size !== input.dimensions.length) throw invalid(new Error('Choose each original character dimension only once.'))
+  if (input.dimensions && dimensions.size !== input.dimensions.length) throw invalid(new ProjectCopyError('/source_cb1210b19501a6fd3ef8d66c', 'Choose each original character dimension only once.'))
   const instruction = buildCharacterGenerationRequestV1({ characters, dimensions, hint: input.authorInstruction })
   const review: CharacterReview = { label: context.group?.name ?? owner.work.title,
     before: { characterCount: characters.length, prompt: prompt?.name, promptRevision: prompt?.revision },
@@ -117,10 +118,10 @@ export async function previewMcpCharacterGenerationDecision(owner: Owner, input:
     if ((candidate.payload.baseSnapshot as CharacterRosterSnapshot).serialized !== roster.serialized) throw changed()
     try {
       proposed = change.kind === 'revise' ? parseCharacterCandidateDraft(change.draft) : original
-      if (roster.visibleNames.includes(normalized(proposed.name))) throw new Error('This World already has a visible character with that name.')
+      if (roster.visibleNames.includes(normalized(proposed.name))) throw new ProjectCopyError('/source_3863a1efddb08001866bb7e3', 'This World already has a visible character with that name.')
       if (change.kind === 'revise') {
         draft = JSON.stringify(proposed, null, 2)
-        if (draft === candidate.draft) throw new Error('The author revision matches the current candidate.')
+        if (draft === candidate.draft) throw new ProjectCopyError('/source_f8b167146bec4d1f0a51077f', 'The author revision matches the current candidate.')
       }
     } catch (error) { throw invalid(error) }
   }
@@ -178,7 +179,7 @@ export async function decideMcpCharacterGeneration(owner: Owner, auth: McpAuthor
     } else if (input.change.kind === 'adopt') await commitMasterAgentCandidateAdoptionV1(ref)
     else await rejectMasterAgentCandidateV1(ref)
     const result = await recoverMcpCharacterGenerationDecision(owner, input.runId, operationId)
-    if (!result) throw new Error('无法核对新角色的原生决定。')
+    if (!result) throw new ProjectCopyError('/source_4da7774a1ccc32638c22ba14', '无法核对新角色的原生决定。')
     return result
   })
 }

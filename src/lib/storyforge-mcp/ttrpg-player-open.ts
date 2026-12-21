@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
 import { readVerifiedProductRuntimeHeadV1 } from '../product/runtime-core'
@@ -11,7 +12,7 @@ import { listMcpTtrpgOpenSeats } from './ttrpg-open'
 
 type OpenTable = McpToolArguments['storyforge_ttrpg_player_open']
 
-const changed = () => new McpActionError('conflict', 'Read the saved tabletop’s current head and select that exact version again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_2b90cb3522bcc2190b434600', 'Read the saved tabletop’s current head and select that exact version again.'))
 
 async function readTtrpgPlayerHead(owner: WorkspaceOwnershipResolution, sessionId: number) {
   if (!evaluateCurrentProductEntryV1('upper.ttrpg').enterable) throw mcpUnavailable()
@@ -61,5 +62,5 @@ export async function readMcpOpenedTtrpgPlayer(owner: WorkspaceOwnershipResoluti
     if (performance.now() >= deadline) break
     await new Promise(resolve => setTimeout(resolve, 50))
   }
-  throw new McpActionError('conflict', 'The connected window did not load the approved native tabletop.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_77c406aa88c228be0aa8324a', 'The connected window did not load the approved native tabletop.'))
 }

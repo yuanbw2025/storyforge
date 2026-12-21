@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -65,7 +66,7 @@ export type ScriptedTableWitness = Pick<Change, 'baseSequence' | 'baseStateHash'
   seatSettings?: { seatKey: string; consentKeys: ConfigurableConsent[]; substitutionPolicyReviewed: boolean }
 }
 
-const changed = () => new McpActionError('conflict', 'Read the current scripted tabletop revision and its permitted options again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_ba8403115273da3349c30964', 'Read the current scripted tabletop revision and its permitted options again.'))
 const invalid = (message: string) => new McpActionError('invalid_input', message)
 const isHuman = (row: Seat) => row.controller === 'human' || row.controller === 'hybrid'
 const seatSummary = (row: Seat) => ({ seatKey: row.seatKey, viewerKey: row.viewerKey, role: row.role === 'gm' ? 'host' : row.role,
@@ -782,7 +783,7 @@ export async function executeMcpScriptedTableChange(owner: Owner, auth: McpAutho
       if (!ownEvent && canonicalStringify(await readTtrpgSessionParticipantsV2(input.sessionId)) !== approvedRoster) throw changed()
     } })
   const saved = await recoverMcpScriptedTableChange(await readAuthorizedWorkspace(auth), input.sessionId, operationId, witness)
-  if (!saved) throw new Error('The native scripted tabletop receipt could not be verified.')
+  if (!saved) throw new ProjectCopyError('/source_9560a87102ca92182182b9ba', 'The native scripted tabletop receipt could not be verified.')
   return saved
 }
 

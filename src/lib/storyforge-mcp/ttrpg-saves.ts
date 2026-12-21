@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import {
@@ -18,7 +19,7 @@ type Save = McpToolArguments['storyforge_ttrpg_open_checkpoint_save']
 type Fork = McpToolArguments['storyforge_ttrpg_open_fork']
 export type TtrpgSaveReview = { action: 'save' | 'fork'; title: string; name: string; sequence: number; source?: string }
 
-const changed = () => new McpActionError('conflict', 'The tabletop save or checkpoint changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_1d09b041426f51c311d0f3a8', 'The tabletop save or checkpoint changed. Read its current revision.'))
 const sourceIdentity = ({ id, projectId, worldId, worldGroupId, workId, kind, productBuildId, productReleaseId, runtimeSourceHash, initialStateJson, seed }: ProductRuntimeSession) =>
   ({ id, projectId, worldId, worldGroupId, workId, kind, productBuildId, productReleaseId, runtimeSourceHash, initialStateJson, seed })
 
@@ -66,7 +67,7 @@ export async function saveMcpTtrpgCheckpoint(owner: Owner, auth: McpAuthorizatio
     },
   })
   const result = await recoverMcpTtrpgCheckpoint(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.checkpointId !== row.id) throw Error('The original tabletop checkpoint could not be verified.')
+  if (!result || result.checkpointId !== row.id) throw new ProjectCopyError('/source_ad54adae8e2f52d91fab2e85', 'The original tabletop checkpoint could not be verified.')
   return result
 }
 
@@ -75,7 +76,7 @@ export async function previewMcpTtrpgFork(owner: Owner, input: Fork) {
   const { source } = input
   if (source.kind === 'head') {
     assertTableHead(lobby, source)
-    if (!input.title) throw new McpActionError('invalid_input', 'Name the branch from the current tabletop head.')
+    if (!input.title) throw new McpActionError('invalid_input', new ProjectCopyText('/source_749651b59be5d31a4a66d1b1', 'Name the branch from the current tabletop head.'))
     const review: TtrpgSaveReview = { action: 'fork', title: session.title, name: input.title, sequence: source.baseSequence }
     return { session, review, checkpoint: undefined }
   }
@@ -115,7 +116,7 @@ export async function forkMcpTtrpgSave(owner: Owner, auth: McpAuthorization, inp
   })
   const result = await recoverMcpTtrpgFork(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
   if (!result || result.sessionId !== child.id || result.parentThroughSequence !== review.sequence) {
-    throw Error('The original tabletop branch could not be verified.')
+    throw new ProjectCopyError('/source_bf9178355f66fa9111764034', 'The original tabletop branch could not be verified.')
   }
   return result
 }

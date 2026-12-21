@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { readGistConnection, readPendingGistUpload, useGistStore } from '../../stores/gist'
 import { listGistRevisions, readGistBackupFile } from '../export/gist-export'
 import { readProjectJSONFile } from '../export/json-file'
@@ -19,7 +20,7 @@ function requireCloudBackup(owner: Owner) {
 function assertBoundCloudBackup(owner: Owner, source: ReturnType<typeof requireCloudBackup>) {
   const current = requireCloudBackup(owner)
   if (current.pat !== source.pat || current.username !== source.username || current.gistId !== source.gistId) {
-    throw new McpActionError('conflict', 'The native GitHub connection or cloud backup binding changed before execution.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a7f75f23e7eb810f6489a447', 'The native GitHub connection or cloud backup binding changed before execution.'))
   }
 }
 
@@ -48,7 +49,7 @@ export async function listMcpCloudBackupRevisions(owner: Owner, auth: McpAuthori
     verifyBackup: async file => { assertCloudBackupOwner(owner, await readProjectJSONFile(file)) },
   }).catch(error => {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('not_available', 'StoryForge could not verify the bound GitHub cloud backup history.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_723b01b8ce36c3c5b308c404', 'StoryForge could not verify the bound GitHub cloud backup history.'))
   })
   assertBoundCloudBackup(owner, source)
   await assertWorkspaceCommitAuthority(auth)
@@ -58,13 +59,13 @@ export async function listMcpCloudBackupRevisions(owner: Owner, auth: McpAuthori
 export async function prepareMcpGistRestore(source: McpCloudBackupSource, auth: McpAuthorization, requestedRevision: string | undefined,
   access: 'workspace' | 'account') {
   const options = { signal: auth.signal, ...(access === 'workspace' ? { privateOwner: source.username } : { owner: source.username }) }
-  const unusable = () => new McpActionError('not_available', 'StoryForge could not verify that GitHub backup revision.')
+  const unusable = () => new McpActionError('not_available', new ProjectCopyText('/source_e60c29571968035c11609435', 'StoryForge could not verify that GitHub backup revision.'))
   const revision = requestedRevision ?? (await listGistRevisions(source.gistId, source.pat, options).catch(() => { throw unusable() }))[0]?.version
   if (!revision || !gistRevisionPattern.test(revision)) throw mcpUnavailable()
   const file = await readGistBackupFile(source.gistId, source.pat, revision, options).catch(() => { throw unusable() })
   const backup = await prepareMcpBackup(file).catch(error => {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', 'The selected GitHub revision is not a valid StoryForge workspace backup.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_22176a3b3fb1d8821c92ab6d', 'The selected GitHub revision is not a valid StoryForge workspace backup.'))
   })
   return { backup, source, review: { revision, sourceSha256: backup.digest, filename: backup.fileName,
     size: backup.byteSize, account: source.username, ...backup.preview } }

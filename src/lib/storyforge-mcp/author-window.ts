@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { flushPendingEditsV1 } from '../authoring/pending-edit-coordinator'
 import { McpActionError } from './action-error'
 
@@ -102,7 +103,7 @@ export class McpAuthorWindow {
 
   async withLiveAuthorState<T>(run: () => Promise<T>): Promise<T> {
     if (!navigator.locks || this.closed.signal.aborted || this.writing || !this.release) {
-      throw new McpActionError('conflict', 'StoryForge cannot confirm that its authoring windows are ready.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_acb528666e3113e155366784', 'StoryForge cannot confirm that its authoring windows are ready.'))
     }
     this.writing = true
     this.release()
@@ -111,7 +112,7 @@ export class McpAuthorWindow {
       await this.shared
       return await navigator.locks.request(LOCK_NAME, { mode: 'exclusive', ifAvailable: true }, async lock => {
         if (!lock || this.composing || this.closed.signal.aborted) {
-          throw new McpActionError('conflict', 'Finish active text composition and close other StoryForge tabs for this profile.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_e450d83c76060348f21ed5c8', 'Finish active text composition and close other StoryForge tabs for this profile.'))
         }
         return run()
       })

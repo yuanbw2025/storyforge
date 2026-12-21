@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -29,7 +30,7 @@ type Decide = McpToolArguments['storyforge_work_impact_regeneration_decide']
 type Mode = 'outline' | 'timeline'
 type Model = Awaited<ReturnType<typeof captureMcpModel>>
 type Run = Awaited<ReturnType<typeof readImpactRun>>
-const changed = () => new McpActionError('conflict', 'The original impact schedule, source, or candidate revision changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_cea26a88dbff5a537dcc3792', 'The original impact schedule, source, or candidate revision changed.'))
 
 export interface McpImpactRegenerationReview {
   action: 'start' | Read['part']['kind'] | Decide['decision']

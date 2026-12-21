@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -20,7 +21,7 @@ import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } fr
 
 type Owner = WorkspaceOwnershipResolution
 type Adopt = McpToolArguments['storyforge_work_chapter_organization_adopt']
-const changed = () => new McpActionError('conflict', 'The original organization decision, manuscript or reviewed records changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_d9ec62540a3a89584c2a42bd', 'The original organization decision, manuscript or reviewed records changed.'))
 
 const groups = (candidate: ChapterOrganizationCandidate) => ({
   stateDiffs: { domain: 'state', label: '角色状态', rows: candidate.stateDiffs },
@@ -47,7 +48,7 @@ function requestedSelection(candidate: ChapterOrganizationCandidate, selection: 
   const empty = Object.fromEntries(Object.keys(selectAllChapterOrganizationCandidates(candidate)).map(key => [key, []]))
   const parsed = readChapterOrganizationSelectionV1({ ...candidate, authorSelection: { ...empty, ...selection } as ChapterOrganizationSelection })
   if (parsed.error || (!allowEmpty && !Object.values(parsed.selection).some(indexes => indexes.length))) {
-    throw new McpActionError('invalid_input', 'Select distinct row indices from this exact native organization candidate.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_447641e64d2fdee7cc4ca93c', 'Select distinct row indices from this exact native organization candidate.'))
   }
   return parsed.selection
 }

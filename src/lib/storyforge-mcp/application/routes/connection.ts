@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable } from '../../authorization'
 import { updateMcpReceipt } from '../../receipts'
 import { type QueryRoute, type ActionRoute, query, action } from '../routing'
@@ -166,7 +167,7 @@ export const connectionActions: readonly ActionRoute[] = [
     const { previewMcpFeedbackDiagnostics } = await import('../../feedback')
     const confirmed = await previewMcpFeedbackDiagnostics(app.auth)
     if (confirmed !== pending.feedbackDiagnostics) {
-      throw new McpActionError('conflict', 'StoryForge’s diagnostic summary changed. Request a new author review.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_7a7bcfdcb26317ff2001fcee', 'StoryForge’s diagnostic summary changed. Request a new author review.'))
     }
     const attachment = await app.attachments.add(new Blob([confirmed], { type: 'application/json' }),
       'storyforge-failure-summary.json', app.auth.signal)
@@ -331,7 +332,7 @@ export const connectionActions: readonly ActionRoute[] = [
   action('storyforge_device_prompt_export_all', async ({ app, pending }, command) => {
     const { prepareMcpLibraryExport } = await import('../../prompt-workflows')
     const { content, filename, review } = await prepareMcpLibraryExport(app.auth, command.args)
-    if (review.revision !== pending.libraryExport?.revision) throw new McpActionError('conflict', 'Review the updated library before export.')
+    if (review.revision !== pending.libraryExport?.revision) throw new McpActionError('conflict', new ProjectCopyText('/source_2998c26cf65231c068830dc7', 'Review the updated library before export.'))
     const attachment = await app.attachments.add(new Blob([content], { type: 'application/json' }), filename, app.auth.signal)
     return { state: 'completed', result: { library: review.library, count: review.names.length, attachment } }
   }),

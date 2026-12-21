@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
@@ -113,10 +114,10 @@ export async function applyMcpChatReplyDecision(owner: Owner, auth: McpAuthoriza
       },
     })
     if (committed.event?.type !== 'interaction.character.reply.committed' ||
-      committed.event.commandId !== candidate.commandId) throw Error('The original character reply event could not be verified.')
+      committed.event.commandId !== candidate.commandId) throw new ProjectCopyError('/source_85fa6aaaf27c1782064e0e1b', 'The original character reply event could not be verified.')
   }
   const result = await getMcpChatReply(await readAuthorizedWorkspace(auth), input.sessionId, input.runId)
-  if (result.state !== (input.decision === 'adopt' ? 'committed' : 'cancelled')) throw Error('The native character reply decision could not be verified.')
+  if (result.state !== (input.decision === 'adopt' ? 'committed' : 'cancelled')) throw new ProjectCopyError('/source_c0d9e08309c10b0bf52a60dd', 'The native character reply decision could not be verified.')
   return result
 }
 

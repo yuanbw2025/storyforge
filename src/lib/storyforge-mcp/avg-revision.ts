@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -19,7 +20,7 @@ type Owner = WorkspaceOwnershipResolution
 type Get = McpToolArguments['storyforge_avg_revision_get']
 type Read = McpToolArguments['storyforge_avg_revision_read']
 type Save = McpToolArguments['storyforge_avg_revision_save']
-const changed = () => new McpActionError('conflict', 'Read the current AVG preview and its version editor draft again.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8306d3ebf179fb27c6f3db15', 'Read the current AVG preview and its version editor draft again.'))
 
 // Only fields visible in the original version editor are editable. Keep the
 // identity, source selection, capabilities, licensing and blob bindings native.
@@ -73,7 +74,7 @@ export async function inspectMcpAvgRevision(owner: Owner, input: Get | Read | Sa
   if (!build?.id || !build.previewManifestJson || !executionBrief || !build.previewHash ||
     !['preview-ready', 'release-ready', 'released'].includes(build.status)) throw mcpUnavailable()
   if (executionBrief.avgAssembly || executionBrief.avgVisualPlanning || executionBrief.avgSoundPlanning) {
-    throw new McpActionError('conflict', 'Use the native AVG assembly workbench for this production.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_413fd0f4721a0660218effea', 'Use the native AVG assembly workbench for this production.'))
   }
   const [base, draftCount] = await Promise.all([verifyProductBuildPreviewManifestV1(build.previewManifestJson),
     db.avgAuthoringDrafts.where('workId').equals(owner.scope.workId).count()])
@@ -84,7 +85,7 @@ export async function inspectMcpAvgRevision(owner: Owner, input: Get | Read | Sa
   if (draft && draft.productionId !== productionId) throw changed()
   const stored: ProductRuntimePackageV1 | undefined = draft?.editorJson ? JSON.parse(draft.editorJson) : undefined
   if (stored && (stored.schema !== 'storyforge.product-runtime-package' || stored.productType !== 'avg')) {
-    throw new McpActionError('conflict', 'Keep the current AVG workbench draft in its original editor.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_acb3fb1c9f906262e1b0cb19', 'Keep the current AVG workbench draft in its original editor.'))
   }
   const persisted = !!stored && draft?.editorPreviewHash === base.previewHash
   const expectedRevision = await hashCanonicalValue({ productionId, title: production.title, stateRevision: production.stateRevision,
@@ -95,7 +96,7 @@ export async function inspectMcpAvgRevision(owner: Owner, input: Get | Read | Sa
   const pkg = await editFields(owner, base.runtimePackage, original, 'change' in input ? input.change : undefined)
   if (!('change' in input) && canonicalStringify(pkg) !== canonicalStringify(original)) throw changed()
   const editorJson = JSON.stringify(pkg)
-  if (editorJson.length > 2_000_000 && 'change' in input) throw new McpActionError('invalid_input', 'The AVG editor draft exceeds the native size limit.')
+  if (editorJson.length > 2_000_000 && 'change' in input) throw new McpActionError('invalid_input', new ProjectCopyText('/source_89283f8bc6e886046ad45910', 'The AVG editor draft exceeds the native size limit.'))
   const hash = await sha256Text(editorJson)
   let validationError: string | null = null
   try { validateAvgEditorV1(pkg) } catch (error) { validationError = error instanceof Error ? error.message : 'AVG validation failed.' }
@@ -130,7 +131,7 @@ export async function saveMcpAvgRevision(owner: Owner, auth: McpAuthorization, i
     },
   })
   const saved = await readCommittedDraft(auth, operationId, snapshotId)
-  if (saved.editorHash !== approvedHash) throw new Error('The saved AVG draft could not be verified.')
+  if (saved.editorHash !== approvedHash) throw new ProjectCopyError('/source_1e00df9047a119209a1b149a', 'The saved AVG draft could not be verified.')
   return saved
 }
 
@@ -147,6 +148,6 @@ export async function prepareMcpAvgRevision(owner: Owner, auth: McpAuthorization
     } },
   })
   const native = await recoverMcpProductionBrief(await readAuthorizedWorkspace(auth), operationId, input.productionId)
-  if (!native) throw new Error('The original AVG revision Brief could not be verified.')
+  if (!native) throw new ProjectCopyError('/source_72aa5c3c4edf248abc983b33', 'The original AVG revision Brief could not be verified.')
   return native
 }

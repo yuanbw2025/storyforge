@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -123,7 +124,7 @@ async function readChange(owner: Owner, args: Edit, transaction: Transaction) {
     if (selected && selected.stableKey !== fields.stableKey) throw conflict('Keep the existing native subject key when editing its design.')
     const sources = new Map(source!.sourceUnits.map(row => [row.sourceUnitKey, row.sourceUnitId]))
     if (new Set(sourceUnitKeys).size !== sourceUnitKeys.length || sourceUnitKeys.some(key => !sources.has(key))) {
-      throw new McpActionError('invalid_input', 'Choose distinct source units from the current frozen comic source.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_2e1f53ecf90e1d8452675de2', 'Choose distinct source units from the current frozen comic source.'))
     }
     draft = { ...fields, sourceUnitIds: sourceUnitKeys.map(key => sources.get(key)!) }
   }
@@ -187,7 +188,7 @@ export async function changeMcpComicVisualSubject(owner: Owner, auth: McpAuthori
       .where('[workId+stableKey]').equals([scope.workId, key]).first()
     if (change.kind === 'save' ? !actual?.id || actual.adaptationProjectId !== root.id || actual.projectId !== scope.projectId
       || (selected && actual.id !== selected.id) || actual.revision !== (selected?.revision ?? 0) + 1 : !!actual) {
-      throw Error('The native visual subject change could not be verified.')
+      throw new ProjectCopyError('/source_9ba619d127a4e6661eb4f026', 'The native visual subject change could not be verified.')
     }
     const scopePanels = new Map([...panels, ...images?.panels ?? []].map(panel => [panel.id!, panel]))
     const savedPanels = await transaction.table<ComicPanel, number>(db.comicPanels.name).bulkGet(Array.from(scopePanels.keys()))
@@ -200,7 +201,7 @@ export async function changeMcpComicVisualSubject(owner: Owner, auth: McpAuthori
     if (change.kind === 'delete' && ((await media.bulkGet(assets.map(asset => asset.id!))).some(Boolean)
       || remaining.some(asset => !asset || asset.referenceAssetKeys.some(reference => removedKeys.has(reference)))
       || savedPanels.some(panel => !panel || [...panel.continuityRefs, ...panel.subjectStates ?? []].some(ref => ref.subjectKey === key)))) {
-      throw Error('The original comic subject references could not be verified.')
+      throw new ProjectCopyError('/source_e056062806d77cee5d0a2034', 'The original comic subject references could not be verified.')
     }
     const clearedReferenceKeys = changedReferences.map(row => row.stableKey)
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changeCount: 1,
@@ -216,6 +217,6 @@ export async function changeMcpComicVisualSubject(owner: Owner, auth: McpAuthori
     await saveComicVisualSubject({ scope, subjectId: change.subject?.subjectId, expectedRevision: change.subject?.revision, draft: before.review.draft! }, commit)
   } else await deleteComicVisualSubject({ scope, subjectId: change.subject.subjectId, clearReferences: change.clearReferences }, commit)
   const result = await recoverMcpComicVisualSubjectChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native comic visual subject receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_d3a1d8707422dba57763f1b1', 'The native comic visual subject receipt could not be verified.')
   return result
 }

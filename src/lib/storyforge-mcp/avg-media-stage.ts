@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAvgVoiceCandidateV3, stageAvgAudioReviewV3, stageAvgMediaChoiceV2, stageAvgVisualReviewV1, stageAvgVoiceChoiceV3 } from '../avg/assembly-service'
 import type { AvgAuthorStageCommitAuthorityV1 } from '../avg/author-artifacts'
@@ -24,7 +25,7 @@ type Owner = WorkspaceOwnershipResolution
 type Stage = McpToolArguments['storyforge_avg_authoring_media_candidate_stage']
 type Domain = 'media' | 'voice' | 'sound'
 
-const changed = () => new McpActionError('conflict', 'Read the current Build, media and adopted review before preparing this candidate.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_2b02a99204d547a398c4fec9', 'Read the current Build, media and adopted review before preparing this candidate.'))
 const same = (left: unknown, right: unknown) => canonicalProductProductionJsonV2(left) === canonicalProductProductionJsonV2(right)
 
 interface StageAction {
@@ -51,7 +52,7 @@ function parseProposedAudioReport<T extends { observations: unknown[]; unobserve
   // parser requires an observation or an unobserved item even at this point.
   const reviewHasNoUnobserved = Array.isArray(value.unobserved) && value.unobserved.length === 0
   const parsed = parse(reviewHasNoUnobserved ? { ...value, unobserved: ['Pending browser audition'] } : value)
-  if (parsed.observations.length) throw new McpActionError('invalid_input', 'Use empty observations and null playback evidence. StoryForge records the author’s actual audition.')
+  if (parsed.observations.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_a1c4e01e658f769b6e835024', 'Use empty observations and null playback evidence. StoryForge records the author’s actual audition.'))
   return reviewHasNoUnobserved ? { ...parsed, unobserved: [] } : parsed
 }
 
@@ -118,7 +119,7 @@ function prepareStageAction(owner: Owner, input: Stage, domain: Domain, requirem
     return { artifactKey, report, submit: commit => stageAvgVisualReviewV1({ ...base, report }, commit) }
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', 'The observations did not match the native AVG review contract for this media.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_11f2284348f009d76a914621', 'The observations did not match the native AVG review contract for this media.'))
   }
 }
 

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { pageTextOpenWorldArtifactGovernanceV1, readTextOpenWorldArtifactGovernanceV1 } from '../open-world/creator-artifact-governance'
@@ -22,7 +23,7 @@ async function readGovernance(owner: Owner, input: Pick<Browse, 'productionId' |
   const projection = await readTextOpenWorldArtifactGovernanceV1({ scope: owner.scope, productionId: input.productionId })
   if (projection.build.id !== input.buildId) throw mcpUnavailable()
   if (input.snapshotHash !== undefined && input.snapshotHash !== projection.snapshotHash) {
-    throw new McpActionError('conflict', 'The native Creator artifact browser changed. Read the current snapshot.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_f6f720835c24a1880edc3743', 'The native Creator artifact browser changed. Read the current snapshot.'))
   }
   return projection
 }
@@ -41,7 +42,7 @@ export async function previewMcpOpenWorldCreatorArtifact(owner: Owner, input: Ar
   const projection = await readGovernance(owner, input)
   const artifact = projection.artifacts.find(entry => entry.rowId === input.rowId)
   if (!artifact || !['verified', 'stale'].includes(artifact.health) || (input.file === 'media' && !artifact.mediaKind)) throw mcpUnavailable()
-  if (artifact.contentHash !== input.contentHash) throw new McpActionError('conflict', 'Choose the original verified artifact hash.')
+  if (artifact.contentHash !== input.contentHash) throw new McpActionError('conflict', new ProjectCopyText('/source_3cd710cae20e3474ddc0bc74', 'Choose the original verified artifact hash.'))
   return { title: projection.production.title, buildNumber: projection.build.buildNumber, artifact }
 }
 

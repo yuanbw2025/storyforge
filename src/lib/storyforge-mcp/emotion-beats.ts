@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { useEmotionBeatStore, type DBEmotionBeatCard, type EmotionBeatWriteAuthority } from '../../stores/emotion-beat'
@@ -19,7 +20,7 @@ type Write = McpToolArguments['storyforge_work_emotion_write']
 export type EmotionBeatReview = { title: string; action: 'read' | 'create' | 'edit' | 'remove' | 'generate' | 'adopt' | 'reject' | 'abandon';
   before?: object; after?: object; sources?: string[]; revision?: string }
 
-const changed = () => new McpActionError('conflict', 'The saved chapter or native emotion beat card changed. Read its current revision.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_a485648a9eb94c8837d40a13', 'The saved chapter or native emotion beat card changed. Read its current revision.'))
 
 async function chapterAndCard(owner: Owner, chapterId: number) {
   const chapter = await db.chapters.get(chapterId)
@@ -81,7 +82,7 @@ export async function writeMcpEmotionBeat(owner: Owner, auth: McpAuthorization, 
     if (plan.action === 'remove' ? current.card !== null
       : !current.card || current.card.id !== row.id || current.source.id !== plan.source.id || !plan.patch ||
         current.card.overallArc !== plan.patch.overallArc || current.card.beats !== stringifyBeats(plan.patch.beats))
-      throw Error('The original emotion beat card could not be verified.')
+      throw new ProjectCopyError('/source_1295641d4e41441f2dddd971', 'The original emotion beat card could not be verified.')
     const postStateHash = await hashRevision(current)
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash,
       emotionBeatChange: { cardId: row.id, chapterId: plan.source.id, outlineNodeId: plan.source.outlineNodeId, action: plan.action } })
@@ -92,6 +93,6 @@ export async function writeMcpEmotionBeat(owner: Owner, auth: McpAuthorization, 
   else await store.saveCard({ projectId: owner.scope.projectId, chapterId: plan.source.id, chapterTitle: plan.source.title,
     overallArc: plan.patch!.overallArc, beats: plan.patch!.beats, source: 'manual' }, authority)
   const result = await recoverMcpEmotionBeatChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original emotion beat receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_48f18f709f0789924544bbfc', 'The original emotion beat receipt could not be verified.')
   return result
 }

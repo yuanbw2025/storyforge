@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -18,7 +19,7 @@ export type AudioConsent = { file?: File; confirmed?: boolean }
 const tickets = new WeakMap<AbortSignal, Map<string, Ticket>>()
 
 function stale(): never {
-  throw new McpActionError('conflict', 'The seat, audio selection or review changed. Prepare the original again.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_2a5d3fe41244824c0c383aa5', 'The seat, audio selection or review changed. Prepare the original again.'))
 }
 function retain(auth: McpAuthorization, identity: string, grant: Review) {
   const local = tickets.get(auth.signal) ?? new Map<string, Ticket>()

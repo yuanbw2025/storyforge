@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -19,7 +20,7 @@ type Read = McpToolArguments['storyforge_history_text_read']
 type Save = McpToolArguments['storyforge_history_text_save']
 const fields = ['overview', 'eraSystem'] as const
 const historyPath = (owner: Owner) => workPath(owner, 'history')
-export const staleHistoryText = () => new McpActionError('conflict', 'The saved history overview or calendar changed. Review the current history again.')
+export const staleHistoryText = () => new McpActionError('conflict', new ProjectCopyText('/source_b50330b0dd6d0e8d1f93ef1b', 'The saved history overview or calendar changed. Review the current history again.'))
 
 export async function readMcpHistoryTextSource(owner: Owner, worldGroupId: number | null) {
   const partition = await getMcpHistoryPartition(owner, worldGroupId)
@@ -44,7 +45,7 @@ export async function readMcpHistoryText(owner: Owner, input: Read) {
   const { partition, baseline, revision } = await readMcpHistoryTextSource(owner, input.worldGroupId ?? null)
   if (revision !== input.expectedRevision) throw staleHistoryText()
   if (baseline.recordId === null) throw mcpUnavailable()
-  if (new Set(input.fields).size !== input.fields.length) throw new McpActionError('invalid_input', 'Choose distinct history fields.')
+  if (new Set(input.fields).size !== input.fields.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_d39d199bd4b8f6e70da57872', 'Choose distinct history fields.'))
   const review: McpHistoryTextReview = { action: 'read', group: partition.groupName,
     fields: input.fields.map(field => ({ field, length: baseline[field].length })) }
   return { review, original: { recordId: baseline.recordId, worldGroupId: partition.worldGroupId, expectedRevision: revision,
@@ -55,7 +56,7 @@ export async function prepareMcpHistoryTextSave(owner: Owner, input: Save) {
   const { partition, baseline, revision } = await readMcpHistoryTextSource(owner, input.worldGroupId ?? null)
   if (revision !== input.expectedRevision) throw staleHistoryText()
   const selected = fields.filter(field => input.fields[field] !== undefined && input.fields[field] !== baseline[field])
-  if (!selected.length) throw new McpActionError('invalid_input', 'Enter a changed history field.')
+  if (!selected.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_10092315c9e57b8297ff82f5', 'Enter a changed history field.'))
   const review: McpHistoryTextReview = { action: 'save', group: partition.groupName,
     fields: selected.map(field => ({ field, original: baseline[field], proposed: input.fields[field] })) }
   return { partition, selected, review, patch: copyHistoryTextPatchV1(Object.fromEntries(selected.map(field => [field, input.fields[field]]))) }
@@ -83,12 +84,12 @@ export async function saveMcpHistoryText(owner: Owner, auth: McpAuthorization, i
       selection: { kind: 'partition', worldGroupId }, patch })
     const { baseline, revision } = await readMcpHistoryTextSource(owner, worldGroupId)
     if (baseline.recordId === null || selected.some(field => baseline[field] !== input.fields[field])) {
-      throw new Error('The original history editor result could not be verified.')
+      throw new ProjectCopyError('/source_2dfbee7130aea8aaffcbc296', 'The original history editor result could not be verified.')
     }
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: selected.length, postStateHash: revision,
       historyTextChange: { recordId: baseline.recordId, worldGroupId, fields: selected } }, transaction)
   })
   const result = await recoverMcpHistoryTextSave(owner, operationId)
-  if (!result) throw new Error('The original history save receipt is unavailable.')
+  if (!result) throw new ProjectCopyError('/source_8592a1001e2b4acecae23ff3', 'The original history save receipt is unavailable.')
   return result
 }

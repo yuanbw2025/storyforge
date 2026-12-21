@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useChapterStore } from '../../stores/chapter'
 import { buildChapterStatusPatchV1 } from '../authoring/chapter-editor-save'
@@ -11,14 +12,14 @@ import { applyMcpWorkEditWithReceipt, recordMcpWorkEdit, recoverMcpWorkEdit } fr
 type StatusChange = McpToolArguments['storyforge_work_chapter_status_change']
 
 function conflict() {
-  return new McpActionError('conflict', 'The original chapter changed. Read its saved revision and request a new status review.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_f8bd22800af15013434a55ee', 'The original chapter changed. Read its saved revision and request a new status review.'))
 }
 
 export async function prepareMcpChapterStatus(auth: McpAuthorization, owner: WorkspaceOwnershipResolution, input: StatusChange) {
   return db.transaction('r', scopeTransactionTables(db.chapters, db.shortNovelProductions), async transaction => {
     await assertMcpEditableNovel(auth, owner, transaction)
     const { chapter } = await readMcpChapter(owner, input)
-    if (chapter.status === input.status) throw new McpActionError('invalid_input', 'The chapter already has this status.')
+    if (chapter.status === input.status) throw new McpActionError('invalid_input', new ProjectCopyText('/source_58dd24605df26d80a21fd831', 'The chapter already has this status.'))
     return { label: `${chapter.title} · 章节状态`, value: chapter.status, proposed: input.status }
   })
 }

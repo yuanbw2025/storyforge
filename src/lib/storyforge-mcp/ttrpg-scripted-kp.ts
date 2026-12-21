@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
 import { canonicalStringify } from '../agent/run/hash'
@@ -24,7 +25,7 @@ type Decide = McpToolArguments['storyforge_ttrpg_scripted_kp_decide']
 export type ScriptedKpWitness = { seat: Get['seat']; decision?: Decide['decision']; candidateHash?: string }
 const category = 'runtime.ttrpg-gm'
 const terminal = new Set(['completed', 'failed', 'cancelled'])
-const changed = () => new McpActionError('conflict', 'Read the exact scripted tabletop and narration run again before confirming.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_c14208682b703140c3818bed', 'Read the exact scripted tabletop and narration run again before confirming.'))
 const isNarration = (contract: AgentRunContract) => contract.executionBindings?.some(binding =>
   binding.skillId === 'prose.ttrpg-gm-narrator' && binding.stepId === TTRPG_GM_RUNTIME_STEP_ID_V1)
 

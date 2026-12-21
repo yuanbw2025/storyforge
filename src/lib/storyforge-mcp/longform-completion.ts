@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import { downloadAndCommitLongformCompletionV1, LongformCompletionConflict, readLongformCompletionV1 } from '../longform/completion'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -20,7 +21,7 @@ export async function inspectMcpLongformCompletion(owner: WorkspaceOwnershipReso
     || effectiveWorkKind(owner.work) !== 'novel' || effectiveNovelProfile(owner.work) !== 'long') throw mcpUnavailable()
   const { work, ...coverage } = await readLongformCompletionV1(owner.scope)
   if (expectedContentHash !== undefined && (!coverage.ready || coverage.contentHash !== expectedContentHash)) {
-    throw new McpActionError('conflict', 'The longform completion check changed or has unresolved items. Review it again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_324c6a154ca8bf45fa2002a7', 'The longform completion check changed or has unresolved items. Review it again.'))
   }
   return { ...coverage, workId: owner.scope.workId, title: work.title, status: work.status, targetWordCount: work.targetWordCount }
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAgentRunV1 } from '../agent/run/event-store'
@@ -27,7 +28,7 @@ type Adopt = McpToolArguments['storyforge_chat_authoring_consult_adopt']
 type Legacy = McpToolArguments['storyforge_chat_authoring_consult_legacy_read']
 
 export const MCP_CHAT_CONSULT_CATEGORY = CHAT_CONSULTATION_MODEL_CATEGORY_V2
-const changed = () => new McpActionError('conflict', 'Read the current character chat draft and original consultation before proceeding.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_7d3c93638fdb5c1d60f31302', 'Read the current character chat draft and original consultation before proceeding.'))
 
 export interface ChatConsultationConsent {
   title: string
@@ -51,7 +52,7 @@ export async function readMcpChatConsultationEvidence(owner: Owner, input: McpTo
   if (!data) throw mcpUnavailable()
   if (data.stateRevision !== input.expectedStateRevision || data.briefRevision !== input.briefRevision ||
     data.briefHash !== input.briefHash || data.sourcePlanHash !== input.sourcePlanHash) {
-    throw new McpActionError('conflict', 'Read the current saved chat production and frozen source plan again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_fb2223dbafd89b681c689e34', 'Read the current saved chat production and frozen source plan again.'))
   }
   const { productionId, total, rows, title, briefRevision } = data
   const evidenceHash = await hashCanonicalValue(data)
@@ -65,13 +66,13 @@ export async function previewMcpChatConsultation(owner: Owner, input: Generate) 
   if (latest && ['pending', 'unknown', 'ready', 'stale'].includes(latest.status)) {
     const run = await readAgentRunV1(owner.scope, latest.runId)
     if (['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(run.projection.state)) {
-      throw new McpActionError('conflict', 'Recover or end the original consultation before sending a new question.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_4c7482b8cb07e2fa0c430a83', 'Recover or end the original consultation before sending a new question.'))
     }
   }
   const request: ChatConsultationRequestV2 = { draftRevision: draft.revision, question: input.question, priorRunId: input.priorRunId ?? null,
     source: input.source ? { ...input.source, draftRevision: draft.revision } : null }
   const context = await readChatConsultationContextV2(owner.scope, request).catch(() => {
-    throw new McpActionError('invalid_input', 'The selected source fragments or prior consultation do not belong to this draft.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_1bd1d0b0756b4c73f63836fd', 'The selected source fragments or prior consultation do not belong to this draft.'))
   })
   const contextHash = await hashCanonicalValue(context)
   const consent: ChatConsultationConsent = { title: summary.title, revision: summary.revision, question: context.question, contextHash,
@@ -208,7 +209,7 @@ export async function adoptMcpChatConsultation(owner: Owner, auth: McpAuthorizat
     },
   })
   const actual = await recoverMcpChatConsultationAdoption(await readAuthorizedWorkspace(auth), input.runId, operationId)
-  if (!actual) throw Error('The original character chat consultation adoption could not be verified.')
+  if (!actual) throw new ProjectCopyError('/source_361443327af41b30e5b90354', 'The original character chat consultation adoption could not be verified.')
   return actual
 }
 

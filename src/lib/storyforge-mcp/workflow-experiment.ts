@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
 import { usePromptStore } from '../../stores/prompt'
@@ -23,8 +24,8 @@ type Session = { graph: string; steps: Draft[] }
 // Only an unexpired, unreleased draft in this window can supply prior step outputs.
 // Keep the provenance in memory. Client JSON and unrelated downloads cannot recreate it.
 const drafts = new WeakMap<Blob, Session>()
-const conflict = () => new McpActionError('conflict', 'The reviewed prompt, workflow, draft or project input changed.')
-const invalid = () => new McpActionError('invalid_input', 'Select a reachable step in the current experiment draft.')
+const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_daa48e4e23eb01aa96315c81', 'The reviewed prompt, workflow, draft or project input changed.'))
+const invalid = () => new McpActionError('invalid_input', new ProjectCopyText('/source_146d721e924002374cd46561', 'Select a reachable step in the current experiment draft.'))
 
 export async function planMcpExperiment(auth: McpAuthorization, input: Input, files: McpAttachments) {
   if (auth.capability !== 'workspace-author') throw mcpUnavailable()

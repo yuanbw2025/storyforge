@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { worldModulePath } from '../../components/world-engine/navigation'
@@ -27,7 +28,7 @@ type Category = Pick<CodexCategory, 'id' | 'name' | 'domain' | 'builtInKey' | 'f
   & Partial<Pick<CodexCategory, 'order'>>
 type Link = { field: string; table: string; id: number; name: string }
 
-const stale = () => new McpActionError('conflict', 'The saved Codex entry, category or references changed. Review the current native state.')
+const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_b0a82f768eed13337e3ea959', 'The saved Codex entry, category or references changed. Review the current native state.'))
 const invalid = (message: string) => new McpActionError('invalid_input', message)
 const hash = (value: unknown) => Dexie.currentTransaction ? Dexie.waitFor(hashCanonicalValue(value)) : hashCanonicalValue(value)
 
@@ -268,7 +269,7 @@ export async function writeMcpCodexEntry(owner: Owner, auth: McpAuthorization, i
   } else if (input.change.action === 'edit') await store.updateEntry(input.change.entryId, reviewed.patch, options)
   else await store.deleteEntry(input.change.entryId, options)
   const result = await recoverMcpCodexEntryChange(owner, operationId)
-  if (result?.snapshotId !== snapshotId) throw new Error('The native Codex change has no verified receipt.')
+  if (result?.snapshotId !== snapshotId) throw new ProjectCopyError('/source_fad833119c9f9f10212e058c', 'The native Codex change has no verified receipt.')
   return result
 }
 

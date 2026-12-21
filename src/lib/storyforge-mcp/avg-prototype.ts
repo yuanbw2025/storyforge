@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { avgRuntimeStage } from '../avg/executable-module'
 import { readAvgPrototypeBrowserEnvironmentV1, scanAvgPrototypeMediaV1 } from '../avg/prototype-media-scan'
@@ -37,7 +38,7 @@ async function readPrototype(owner: Owner, input: Preview, write = false) {
   const brief = parseProductProductionBriefV3(row.briefJson)
   if (!classifyAvgAuthorPrototypeBriefV1(brief)) throw mcpUnavailable()
   if (write) {
-    if (!['preview-ready', 'release-ready'].includes(build.status)) throw new McpActionError('conflict', 'Select the current frozen AVG prototype awaiting review.')
+    if (!['preview-ready', 'release-ready'].includes(build.status)) throw new McpActionError('conflict', new ProjectCopyText('/source_9edfa7d493e589cae8fb0543', 'Select the current frozen AVG prototype awaiting review.'))
     await assertAvgPrototypeBuildWriteEnabledV1(owner.scope, input.buildId, brief)
   }
   const assetCount = avgRuntimeStage(current.verified.runtimePackage)?.assets.length ?? 0
@@ -57,7 +58,7 @@ export async function previewMcpAvgPrototypeRoute(owner: Owner, input: Route) {
   const { current, prototype } = await readPrototype(owner, input, true)
   const sessions = await listCompletedProductBuildPlaythroughsV1({ scope: owner.scope, productBuildId: input.buildId })
   const route = sessions.find(session => session.sessionKind === 'avg' && session.sessionId === input.sessionId)
-  if (!route || route.eventStreamHash !== input.eventStreamHash) throw new McpActionError('conflict', 'Select an exact completed native AVG playtest of this preview.')
+  if (!route || route.eventStreamHash !== input.eventStreamHash) throw new McpActionError('conflict', new ProjectCopyText('/source_d8ca76d8b7c108bd10341747', 'Select an exact completed native AVG playtest of this preview.'))
   return { review: { ...current.review, prototype: { ...prototype, route: { sessionId: route.sessionId, endingKey: route.endingKey, choiceCount: route.choiceCount } } } }
 }
 
@@ -85,7 +86,7 @@ export async function confirmMcpAvgPrototypeRoute(owner: Owner, auth: McpAuthori
     authorConfirmation: 'author-confirmed-main-route', environment: readAvgPrototypeBrowserEnvironmentV1() },
   { operationId, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await recoverMcpAvgPrototypeRoute(await readAuthorizedWorkspace(auth), input.productionId, input.buildId, operationId)
-  if (!actual || actual.receiptHash !== native.gateReceipt.receiptHash) throw new Error('The exact AVG playthrough review could not be verified.')
+  if (!actual || actual.receiptHash !== native.gateReceipt.receiptHash) throw new ProjectCopyError('/source_b7a750ee6cc821cc28fc46ff', 'The exact AVG playthrough review could not be verified.')
   return actual
 }
 
@@ -96,6 +97,6 @@ export async function verifyMcpAvgPrototypeMedia(owner: Owner, auth: McpAuthoriz
   const authorized = await readAuthorizedWorkspace(auth)
   if (!native && review.prototype.assetCount === 0) return { state: 'completed' as const, result: { buildId: input.buildId, assetCount: 0 } }
   const actual = await recoverMcpAvgPrototypeMedia(authorized, input.productionId, input.buildId, operationId)
-  if (!native || !actual || actual.receiptHash !== native.gateReceipt.receiptHash) throw new Error('The exact AVG media verification could not be verified.')
+  if (!native || !actual || actual.receiptHash !== native.gateReceipt.receiptHash) throw new ProjectCopyError('/source_53e90d55d6fb4ca5b9c7bf31', 'The exact AVG media verification could not be verified.')
   return { state: 'committed' as const, result: actual }
 }

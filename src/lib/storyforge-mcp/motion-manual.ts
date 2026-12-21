@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -166,6 +167,6 @@ export async function saveMcpMotionManualStage(owner: Owner, auth: McpAuthorizat
     expectedAdaptationRevision: args.adaptationRevision, expectedProductionRevision: args.productionRevision, commitTables: planningTables(),
     assertBeforeChange: transaction => Dexie.waitFor(check(transaction)), assertCommitAuthority: transaction => Dexie.waitFor(save(transaction)) })
   const result = await recoverMcpMotionManualSave(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native motion-drama stage receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_f993cd5df07478144ad5729d', 'The native motion-drama stage receipt could not be verified.')
   return result
 }

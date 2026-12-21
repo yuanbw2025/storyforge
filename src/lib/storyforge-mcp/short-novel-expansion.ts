@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -66,7 +67,7 @@ export async function expandMcpShortNovel(owner: Owner, auth: McpAuthorization, 
   const current = await readAuthorizedWorkspace(auth, 'short-novel-expansion-receipt')
   const receipt = await recoverMcpShortNovelExpansion(current, operationId)
   if (!receipt || current.work.novelProfile !== 'long' || current.work.updatedAt !== converted.updatedAt || receipt.workUpdatedAt !== converted.updatedAt) {
-    throw new Error('The native short-novel expansion could not be verified.')
+    throw new ProjectCopyError('/source_fc9c8f36ebae6d8b91e81195', 'The native short-novel expansion could not be verified.')
   }
   return receipt
 }

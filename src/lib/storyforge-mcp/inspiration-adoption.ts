@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -15,7 +16,7 @@ import { assertMcpInspirationOwner, inspirationMcpPath, type McpInspirationAppro
 
 type Owner = WorkspaceOwnershipResolution
 type Apply = McpToolArguments['storyforge_work_inspiration_version_apply']
-const changed = () => new McpActionError('conflict', 'The original accepted version, native targets or active Work changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_8ef52190d9e9705d52e6156c', 'The original accepted version, native targets or active Work changed.'))
 
 async function readTargets(owner: Owner, selection: Apply['selection'], transaction?: Transaction) {
   const scoped = <T = Record<string, unknown>>(table: string, domain: 'work' | 'world') => transaction
@@ -86,7 +87,7 @@ export async function applyMcpInspirationVersion(owner: Owner, auth: McpAuthoriz
       const actual = await Promise.all(records.map(async record => {
         const row = await transaction.table(record.table).get(record.id)
         if (!row || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, record.table, row,
-          { owner: record.table === 'storyCores' ? 'work' : 'world' })) throw new Error('The native inspiration adoption could not be read back in its original scope.')
+          { owner: record.table === 'storyCores' ? 'work' : 'world' })) throw new ProjectCopyError('/source_3d61704e9c2c502d3b6db6c3', 'The native inspiration adoption could not be read back in its original scope.')
         return { ...record, row }
       }))
       const proof = { versionId: input.versionId, versionHash: input.versionHash, mode: plan.adoption.kind, records }
@@ -95,6 +96,6 @@ export async function applyMcpInspirationVersion(owner: Owner, auth: McpAuthoriz
     },
   })
   const result = await recoverMcpInspirationAdoption(owner, operationId)
-  if (!result) throw new Error('The native inspiration adoption receipt could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_bcb6be664bd74d3d0376a567', 'The native inspiration adoption receipt could not be verified.')
   return result
 }

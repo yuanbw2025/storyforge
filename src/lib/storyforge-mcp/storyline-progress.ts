@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { updateAgentEventCandidate } from '../agent/conversations'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
@@ -24,7 +25,7 @@ type Source = McpToolArguments['storyforge_work_storyline_progress_source']
 type Start = McpToolArguments['storyforge_work_storyline_progress_start']
 type Read = McpToolArguments['storyforge_work_storyline_progress_read']
 type Change = McpToolArguments['storyforge_work_storyline_progress_change']
-const changed = () => new McpActionError('conflict', 'The saved chapter, native storyline source, or candidate changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_cef01307a5de14037329e9c6', 'The saved chapter, native storyline source, or candidate changed.'))
 
 export type McpStorylineProgressRevision = {
   change: 'revise-storyline-mapping'
@@ -111,14 +112,14 @@ export async function previewMcpStorylineProgressDecision(owner: Owner, input: C
   const review: CharacterReview = { label: candidate.payload.label, originalText: candidate.draft, after: { decision: change.kind } }
   if (change.kind !== 'reject') {
     const draft = change.kind === 'revise' ? change.draft : candidate.draft
-    if (change.kind === 'revise' && draft === candidate.draft) throw new McpActionError('invalid_input', 'The revised draft matches the current candidate.')
+    if (change.kind === 'revise' && draft === candidate.draft) throw new McpActionError('invalid_input', new ProjectCopyText('/source_c2b47af4b20021fa964dcae2', 'The revised draft matches the current candidate.'))
     const { worldGroupId } = await readMcpChapterReviewTarget(owner, run.chapterId)
     const { snapshot, chapterContent } = await readStorylineProgressTargetV1(owner.scope.projectId, run.chapterId, owner.scope)
     if ((worldGroupId !== null && worldGroupId !== run.summary.worldGroupId)
       || snapshot.serialized !== (candidate.payload.baseSnapshot as StorylineProgressCopilotSnapshotV1)?.serialized) throw changed()
     try {
       const parsed = validateCanonicalStorylineCandidateV1({ candidate: parseStorylineProgressCandidateDraftV1(draft), chapterContent, arcs: snapshot.arcs })
-      if (parsed.progress.length + parsed.crossings.length + parsed.newArcs.length === 0) throw new Error('候选中没有可采纳的故事线映射。')
+      if (parsed.progress.length + parsed.crossings.length + parsed.newArcs.length === 0) throw new ProjectCopyError('/source_28d653b0675821afe5d3921f', '候选中没有可采纳的故事线映射。')
       review.after = { ...review.after, ...(change.kind === 'revise' && { draft }) }
     } catch (error) {
       const validationError = error instanceof Error ? error.message : '故事线候选格式无效。'

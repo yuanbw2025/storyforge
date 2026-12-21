@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -88,13 +89,13 @@ async function requireFlow(owner: Owner, flowId: number) {
 
 export async function readMcpNodeFlow(owner: Owner, input: Pick<Read, 'flowId' | 'expectedRevision'>) {
   const row = await requireFlow(owner, input.flowId)
-  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native node graph revision.')
+  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_8bf93d97f996991694f05a25', 'Read the current native node graph revision.'))
   return row
 }
 
 function parseMcpNodeCanvas(graphJson: string) {
   try { return parseAuthoringGraph(graphJson) }
-  catch { throw new McpActionError('conflict', 'Open the original malformed node graph in StoryForge.') }
+  catch { throw new McpActionError('conflict', new ProjectCopyText('/source_ba57d5e70b6ab0a43d8f2cc0', 'Open the original malformed node graph in StoryForge.')) }
 }
 
 export async function getMcpNodeContextCatalog(owner: Owner, input: McpToolArguments['storyforge_node_context_catalog']) {
@@ -132,7 +133,7 @@ export function nativeNodeJsonForDisclosure(value: string) {
     const safe = redactAuthoringSecrets(parsed)
     return canonicalStringify(parsed) === canonicalStringify(safe) ? value : JSON.stringify(safe)
   } catch {
-    throw new McpActionError('conflict', 'The saved document is malformed. Inspect the original repair in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e178b59fe85b27f1b5668e9e', 'The saved document is malformed. Inspect the original repair in StoryForge.'))
   }
 }
 
@@ -167,7 +168,7 @@ export async function previewMcpLegacyWorkflowCopy(owner: Owner, input: Workflow
   return { workflowId: workflow.id, name: workflow.name, previewHash, worldGroupId: group?.id ?? null, mappings, issues }
 }
 
-const legacyWorkflowChanged = () => new McpActionError('conflict', 'The reviewed workflow, target Work, or node mapping changed.')
+const legacyWorkflowChanged = () => new McpActionError('conflict', new ProjectCopyText('/source_609623fe3d00ee5fb59f96ac', 'The reviewed workflow, target Work, or node mapping changed.'))
 
 export async function reviewMcpLegacyWorkflowCopy(owner: Owner, input: WorkflowCopy) {
   const plan = await planLegacyWorkflowCopy(owner, input)
@@ -200,7 +201,7 @@ export async function copyMcpLegacyWorkflow(owner: Owner, auth: McpAuthorization
     throw error
   })
   const result = await recoverMcpNodeFlowChange(owner, operationId)
-  if (!result || result.flowId !== id || result.snapshotId !== snapshotId) throw new Error('The native node copy did not produce its reviewed receipt.')
+  if (!result || result.flowId !== id || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_3fdfe2133e3c34f54207ee7e', 'The native node copy did not produce its reviewed receipt.')
   return result
 }
 
@@ -219,13 +220,13 @@ async function nativeGraphTemplate(owner: Owner, preset: Create['preset'], world
 }
 
 export async function previewMcpNodeFlowCreate(owner: Owner, input: Create) {
-  if (await hashCanonicalValue(await readFlows(owner)) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native node graph roster.')
+  if (await hashCanonicalValue(await readFlows(owner)) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_ae2b20c13840c44acbcf3bb7', 'Read the current native node graph roster.'))
   const group = await readGroup(owner, input.worldGroupId)
   const overviewSource = async () => input.preset.kind === 'overview'
     ? (await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId: group?.id ?? null })).vectorHash : null
   const source = await overviewSource()
   const built = await nativeGraphTemplate(owner, input.preset, group?.id ?? null)
-  if (source !== await overviewSource()) throw new McpActionError('conflict', 'The native overview sources changed.')
+  if (source !== await overviewSource()) throw new McpActionError('conflict', new ProjectCopyText('/source_5c641038219aecdafb9d3604', 'The native overview sources changed.'))
   const review: NodeFlowReview = { label: built.name, action: input.preset.kind, group: group?.name,
     after: { description: built.description, nodes: built.graph.nodes.length, edges: built.graph.edges.length } }
   return { review, built, group, source, approvalHash: await hashCanonicalValue({ revision: input.expectedRevision, group, source, wordCount: owner.work.targetWordCount }) }
@@ -307,13 +308,13 @@ function graphEdit(graph: AuthoringNodeGraph, edit: Exclude<Edit['edit'], { kind
   if (edit.kind === 'move-node') { before = { x: node.x, y: node.y }; after = edit.position; updated = { ...node, ...edit.position } }
   if (edit.kind === 'set-parameter') {
     const parameter = AUTHORING_NODE_BY_ID.get(node.templateId)?.parameters?.find(item => item.key === edit.parameter)
-    if (!parameter) throw new McpActionError('invalid_input', 'Select a parameter registered for this node.')
+    if (!parameter) throw new McpActionError('invalid_input', new ProjectCopyText('/source_295bf3ef855b398090996966', 'Select a parameter registered for this node.'))
     const { value } = edit
     const allowed = parameter.key === 'presetId' ? value === '' || useAIConfigStore.getState().presets.some(preset => preset.id === value)
       : parameter.type === 'select' ? typeof value === 'string' && !!parameter.options?.includes(value)
       : typeof value === (parameter.type === 'text' ? 'string' : parameter.type)
     if (!allowed || (typeof value === 'number' && ((parameter.min != null && value < parameter.min) || (parameter.max != null && value > parameter.max)))) {
-      throw new McpActionError('invalid_input', 'The value is invalid for this native node parameter.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_35b21ea76a6c72ef0b8697fe', 'The value is invalid for this native node parameter.'))
     }
     before = { [parameter.label]: node.config[parameter.key] }; after = { [parameter.label]: value }
     updated = { ...node, config: { ...node.config, [parameter.key]: value } }
@@ -388,7 +389,7 @@ export async function writeMcpNodeFlow(owner: Owner, auth: McpAuthorization, inp
   await readMcpNodeFlow(owner, input)
   try { return await withAuthoringExecutionOwner(input.flowId, persist) }
   catch (error) {
-    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', 'Finish the active run or candidate adoption before editing this node graph.')
+    if (error instanceof AuthoringFlowBusyError) throw new McpActionError('conflict', new ProjectCopyText('/source_4acd83b547011990edcb67e5', 'Finish the active run or candidate adoption before editing this node graph.'))
     throw error
   }
 }
@@ -401,7 +402,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   const creating = 'preset' in input ? await previewMcpNodeFlowCreate(owner, input) : undefined
   const editing = 'flowId' in input ? await previewMcpNodeFlowEdit(owner, input, operationId) : undefined
   const group = creating?.group ?? editing?.group
-  const conflict = () => new McpActionError('conflict', 'The original graph, Work or World group changed after review.')
+  const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_e1cdf8eed0cb313372353a50', 'The original graph, Work or World group changed after review.'))
   const usesWordCount = usesWorkTemplateLength(input)
   const context = 'edit' in input && input.edit.kind === 'configure-context' ? input.edit.selection : undefined
   const characterTarget = editing?.characterTarget
@@ -445,7 +446,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
       const expectedGraph = expected?.graphJson ?? JSON.stringify(creating?.built.graph)
       if (saved.id === undefined || (saved.worldGroupId ?? null) !== (group?.id ?? null) || saved.name !== (expected?.name ?? creating?.built.name)
         || saved.description !== (expected?.description ?? creating?.built.description)
-        || saved.graphJson !== (creating ? expectedGraph : safeAuthoringGraphJson(expectedGraph))) throw Error('The original node graph could not be verified.')
+        || saved.graphJson !== (creating ? expectedGraph : safeAuthoringGraphJson(expectedGraph))) throw new ProjectCopyError('/source_3f34df48b4a130cb1c7052ad', 'The original node graph could not be verified.')
       const postStateHash = await Dexie.waitFor(hashCanonicalValue(saved))
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changedRecords: 1, changeCount: 1, postStateHash,
         nodeFlowChange: { flowId: saved.id, action: creating ? 'create' : 'edit', nodeId: editing?.nodeId, edgeId: editing?.edgeId,
@@ -456,7 +457,7 @@ async function persistMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: C
   if (creating) await store.createFlow(scope.projectId, group?.id ?? null, creating.built, authority)
   else if (editing) await store.saveFlow(editing.next, authority)
   const result = await recoverMcpNodeFlowChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original node graph receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_550787796357e6629b6c860c', 'The original node graph receipt could not be verified.')
   return result
 }
 
@@ -477,7 +478,7 @@ export async function previewMcpNodeFlowRemoval(owner: Owner, input: Read) {
 export async function removeMcpNodeFlow(owner: Owner, auth: McpAuthorization, input: Read, operationId: string, approvalHash: string) {
   return withAuthoringExecutionOwner(input.flowId, async () => {
     const preview = await previewMcpNodeFlowRemoval(owner, input)
-    const conflict = () => new McpActionError('conflict', 'The original graph or attached run records changed after review.')
+    const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_f36bbe091a9dd1cf70a898ba', 'The original graph or attached run records changed after review.'))
     if (preview.approvalHash !== approvalHash) throw conflict()
     const scope = owner.scope
     const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
@@ -500,7 +501,7 @@ export async function removeMcpNodeFlow(owner: Owner, auth: McpAuthorization, in
     }
     await useNodeFlowStore.getState().removeFlow(input.flowId, authority)
     const result = await recoverMcpNodeFlowChange(owner, operationId)
-    if (!result || result.snapshotId !== snapshotId) throw Error('The original node graph removal could not be verified.')
+    if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_ad1e5df434a2ca2160617bf2', 'The original node graph removal could not be verified.')
     return result
   }, true)
 }
@@ -526,7 +527,7 @@ export async function readMcpNodeRunIdentity(owner: Owner, input: Pick<RunRead, 
 
 export async function readMcpNodeRun(owner: Owner, input: Pick<RunRead, 'flowId' | 'runId' | 'expectedRevision'>) {
   const { flow, row } = await readMcpNodeRunIdentity(owner, input)
-  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the original node run revision.')
+  if (await hashCanonicalValue(row) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_d4a854e3d502f89658863fb9', 'Read the original node run revision.'))
   return { flow, row }
 }
 

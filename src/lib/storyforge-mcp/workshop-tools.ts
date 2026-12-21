@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { db } from '../db/schema'
@@ -24,7 +25,7 @@ const receipts = db.extensionScopeActionReceipts
 const terminalStates = ['completed', 'failed', 'cancelled']
 
 function changedTool() {
-  return new McpActionError('conflict', 'The Workshop tool, plugin, or run changed. Review the current state again.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_b1b861ed3f7f0387a204d6af', 'The Workshop tool, plugin, or run changed. Review the current state again.'))
 }
 
 function toolView(run: Run, owner: ExtensionOwner) {
@@ -89,7 +90,7 @@ export async function listMcpExtensionToolRuns(auth: McpAuthorization, input: Li
 
 function assertSeparate(connector: ExtensionConnector, tool: string) {
   try { assertSeparateExtensionMcpEndpoint(connector.url, tool) }
-  catch { throw new McpActionError('invalid_input', 'The Workshop connector cannot call StoryForge’s external MCP server.') }
+  catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_bd2c27e423ca3ccdc5354117', 'The Workshop connector cannot call StoryForge’s external MCP server.')) }
 }
 
 type ConnectorSelection = Pick<Start, 'owner' | 'profileId' | 'expectedProfileRevision' | 'connectorId' | 'tool' | 'input'>
@@ -212,10 +213,10 @@ export async function startMcpExtensionTool(auth: McpAuthorization, input: Start
     const result = await recoverMcpExtensionToolOperation(auth, input.owner, operation.id)
     if (result) return result
     if (waitSignal?.aborted) return { state: 'cancelled', message: 'The local wait ended before a Workshop tool run was recorded.' }
-    throw new McpActionError('invalid_input', 'The declared service did not accept the reviewed connection or input. Check it in Workshop.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_1ee3161c2238dfc6fcdf8dc6', 'The declared service did not accept the reviewed connection or input. Check it in Workshop.'))
   }
   const result = await recoverMcpExtensionToolOperation(auth, input.owner, operation.id)
-  if (!result) throw new Error('The native Workshop tool run could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_38c19e39b14f539ca008649e', 'The native Workshop tool run could not be verified.')
   return result
 }
 

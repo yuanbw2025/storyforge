@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { verifyProductRuntimeSource } from '../product-production/preview-source'
@@ -12,7 +13,7 @@ type Owner = WorkspaceOwnershipResolution
 type Preview = McpToolArguments['storyforge_open_world_creator_play_preview']
 type Play = McpToolArguments['storyforge_open_world_creator_play']
 
-const changed = () => new McpActionError('conflict', 'Select the current Creator Build and its exact verified preview package.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_4698019924bd2b09c697dd3b', 'Select the current Creator Build and its exact verified preview package.'))
 const previewSeed = (operationId: string) => `mcp.creator.preview.${operationId}`
 
 export async function readMcpCreatorPlayPreview(owner: Owner, input: Preview) {
@@ -60,6 +61,6 @@ export async function startMcpCreatorPreview(owner: Owner, auth: McpAuthorizatio
   })
   const actual = await recoverMcpCreatorPreviewPlay(await readAuthorizedWorkspace(auth), input, operationId)
   if (!actual || actual.sessionId !== native.sessionId || actual.runtimeSourceHash !== preview.packageHash
-    || actual.worldGroupId !== preview.worldGroupId) throw new Error('The original Creator playtest save could not be verified.')
+    || actual.worldGroupId !== preview.worldGroupId) throw new ProjectCopyError('/source_010af3fe2cbc4b26e7aee32f', 'The original Creator playtest save could not be verified.')
   return actual
 }

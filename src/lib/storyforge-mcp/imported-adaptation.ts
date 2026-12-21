@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { workspaceReceiptOutsideScope } from './workspace-receipt-scope'
 import { createImportedAdaptationSource } from '../adaptation/imported-source'
@@ -54,13 +55,13 @@ export type ImportedAdaptationReceipt = {
 
 function checkText(text: string) {
   if (!text.trim() || text.length > 5_000_000) {
-    throw new McpActionError('invalid_input', 'Provide non-empty original text of at most five million characters.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_eb1a868eb50312b51319ba96', 'Provide non-empty original text of at most five million characters.'))
   }
   return text
 }
 
 export async function prepareMcpImportedAdaptationFile(auth: McpAuthorization, file: File) {
-  if (!/\.(txt|md|docx|pdf)$/i.test(file.name)) throw new McpActionError('invalid_input', 'Choose a TXT, Markdown, DOCX, or PDF original.')
+  if (!/\.(txt|md|docx|pdf)$/i.test(file.name)) throw new McpActionError('invalid_input', new ProjectCopyText('/source_0185caa58d9ee27a07d39cb1', 'Choose a TXT, Markdown, DOCX, or PDF original.'))
   const { extractTextFromFile } = await import('../doc-parser')
   const text = checkText((await extractTextFromFile(file, { signal: auth.signal })).text)
   const digest = await hashMcpFile(file, auth.signal)
@@ -175,7 +176,7 @@ export async function createMcpImportedAdaptation(auth: McpAuthorization, row: M
         record: async (created, transaction) => {
           assertMcpAdaptationProductAvailable(original.target.medium)
           const root = created.adaptation
-          if (root.id == null) throw new Error('The native adaptation identity is unavailable.')
+          if (root.id == null) throw new ProjectCopyError('/source_878ed26b371da51ae50e29fc', 'The native adaptation identity is unavailable.')
           const path = (root.medium === 'screenplay' ? '/script/source' : '/comic/source') + '?work=' + created.scope.workId
           const receipt: ImportedAdaptationReceipt = { change: 'create-imported-adaptation', creation: {
             workspaceUid: staged.workspaceUid, source: original.source, adaptation: {

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { inspectProductProductionTaskEvidenceV1 } from '../product-production/service'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -9,7 +10,7 @@ type Owner = WorkspaceOwnershipResolution
 type Target = McpToolArguments['storyforge_product_production_task_evidence']
 type Read = McpToolArguments['storyforge_product_production_task_evidence_read']
 type Selection = Pick<Read, 'index' | 'evidenceHash'> & Partial<Pick<Read, 'runId' | 'runAttempt'>>
-const changed = () => new McpActionError('conflict', 'Choose the exact evidence from the current native task and attempt.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_19ce16eda221cb944922fad4', 'Choose the exact evidence from the current native task and attempt.'))
 
 async function taskEvidence(owner: Owner, input: Target & Partial<Pick<Read, 'runId' | 'runAttempt'>>) {
   const { productionId, buildId, taskKey } = input

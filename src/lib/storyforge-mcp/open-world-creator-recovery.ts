@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import {
@@ -13,7 +14,7 @@ type Owner = WorkspaceOwnershipResolution
 type Preview = McpToolArguments['storyforge_open_world_creator_rebuild_preview']
 type Start = McpToolArguments['storyforge_open_world_creator_rebuild']
 
-const changed = () => new McpActionError('conflict', 'Review the current authorized Creator source Build and the exact native rebuild evidence.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_ddc39b002d5bad75201bb600', 'Review the current authorized Creator source Build and the exact native rebuild evidence.'))
 
 async function prepareCreatorRebuild(owner: Owner, input: Preview) {
   await requireOwnedCreatorBuild(owner, input)

@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -146,7 +147,7 @@ export async function prepareMcpSceneOutlineBatchStart(owner: Owner, input: Star
   const { rows, expectedRevision } = await readMcpOutlineTree(owner)
   if (expectedRevision !== input.expectedRevision) throw conflict('Read the current saved outline revision.')
   const requested = input.nodeIds == null ? undefined : new Set(input.nodeIds)
-  if (input.nodeIds && requested!.size !== input.nodeIds.length) throw new McpActionError('invalid_input', 'Select each native chapter once.')
+  if (input.nodeIds && requested!.size !== input.nodeIds.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_d5d428e459973a7f6784d85c', 'Select each native chapter once.'))
   const selection = rows.filter(row => row.type === 'chapter' && (!requested || requested.has(row.id!))).sort((a, b) => a.order - b.order)
   if (!selection.length || requested && requested.size !== selection.length) throw mcpUnavailable()
   const states = await db.transaction('r', scopeTransactionTables(db.outlineNodes, db.detailedOutlines), () =>
@@ -169,7 +170,7 @@ async function writePatch(owner: Owner, nodeId: number, patch: Partial<DetailedO
   const result = await adopt({ projectId: owner.scope.projectId, scope: owner.scope, target: 'detailedOutlines', mode: 'add',
     data: { outlineNodeId: nodeId, ...patch } }, transaction && { transaction, bindOutlineTransaction: true })
   if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length || result.fkErrors.length || result.skipped.length) {
-    throw Error('The exact batch candidate could not be saved through StoryForge’s field registry.')
+    throw new ProjectCopyError('/source_337ff090e331fe664fc182fe', 'The exact batch candidate could not be saved through StoryForge’s field registry.')
   }
 }
 
@@ -374,7 +375,7 @@ export async function changeMcpSceneOutlineBatch(owner: Owner, auth: McpAuthoriz
   }
   await authority.assertCommitAuthority()
   const result = await recoverMcpSceneOutlineBatch(owner, operationId, input.runId)
-  if (!result) throw Error('The native batch decision could not be recovered.')
+  if (!result) throw new ProjectCopyError('/source_29ccaabece4a92e834be05a5', 'The native batch decision could not be recovered.')
   if (input.decision.kind === 'adopt') await useDetailedOutlineStore.getState().loadAll(owner.scope)
   return result
 }

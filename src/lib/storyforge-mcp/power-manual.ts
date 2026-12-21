@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -25,7 +26,7 @@ type Patch = Record<string, string>
 type Cascade = Awaited<ReturnType<typeof previewRegisteredReferenceCascade>>[number]
 type Impact = { table: string; id: number; before: Row; patch: Row }
 const invalid = (message: string) => new McpActionError('invalid_input', message)
-const outsideAuthority = () => new McpActionError('conflict', 'This change affects another Work or World. Review its references in the native StoryForge editor.')
+const outsideAuthority = () => new McpActionError('conflict', new ProjectCopyText('/source_14f105091f322675e0bf29b1', 'This change affects another Work or World. Review its references in the native StoryForge editor.'))
 
 export interface McpPowerManualReview {
   action: Change['action']
@@ -170,15 +171,15 @@ export async function applyMcpPowerManual(owner: Owner, auth: McpAuthorization, 
       if (action === 'remove-path' ? actual !== undefined : !actual || (actual.worldGroupId ?? null) !== plan.worldGroupId
         || !await assertRecordInScope(scope, plan.table, actual, { owner: 'world' })
         || plan.old && actual.ragDocumentId !== plan.old.ragDocumentId
-        || Object.entries(plan.patch).some(([field, value]) => actual[field] !== value)) throw Error('The original native power record could not be verified.')
+        || Object.entries(plan.patch).some(([field, value]) => actual[field] !== value)) throw new ProjectCopyError('/source_3d49a56e03e91b25db6bf7f0', 'The original native power record could not be verified.')
       const cascade = await verifyMcpRegisteredCascade(plan.cascade, transaction)
       const modifications = await Promise.all(plan.impacts.map(async entry => {
         const row = await transaction.table<Row, number>(entry.table).get(entry.id)
         if (!row || Object.entries(entry.patch).some(([field, value]) => canonicalStringify(row[field]) !== canonicalStringify(value))) {
-          throw Error('The original native cultivation reference could not be verified.')
+          throw new ProjectCopyError('/source_344e135682d03caa5f11c519', 'The original native cultivation reference could not be verified.')
         }
         if (!cascade.some(change => change.table === entry.table && change.id === entry.id)
-          && hash(row) !== hash({ ...entry.before, ...entry.patch, updatedAt: row.updatedAt })) throw Error('The native reference changed outside the reviewed fields.')
+          && hash(row) !== hash({ ...entry.before, ...entry.patch, updatedAt: row.updatedAt })) throw new ProjectCopyError('/source_e2ac4bd2450f554b6fe9391e', 'The native reference changed outside the reviewed fields.')
         return { table: entry.table, id: entry.id, row }
       }))
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId, changeCount: 1, changedRecords: 1 + plan.review.affected.length,
@@ -201,6 +202,6 @@ export async function applyMcpPowerManual(owner: Owner, auth: McpAuthorization, 
     case 'remove-path': await systems.deleteSystem(input.change.recordId, scope, authority); break
   }
   const result = await recoverMcpPowerManual(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original native power receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_47d8a62134542e223d8b25ae', 'The original native power receipt could not be verified.')
   return result
 }

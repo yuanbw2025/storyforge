@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import {
@@ -49,7 +50,7 @@ function isRepairTask(taskKey: string | null): taskKey is RepairTask {
 
 function requireSection<T extends string>(available: readonly T[], selection: string) {
   const section = available.find(value => value === selection)
-  if (!section) throw new McpActionError('invalid_input', 'Choose a section registered for the current failed task.')
+  if (!section) throw new McpActionError('invalid_input', new ProjectCopyText('/source_e61dd484e12d985fda8d60a4', 'Choose a section registered for the current failed task.'))
   return section
 }
 
@@ -74,7 +75,7 @@ async function readBlocker(owner: Owner, input: Options) {
   let failed: FailureEvidence
   try {
     failed = JSON.parse(build.failureJson)
-    if (!failed || typeof failed !== 'object' || Array.isArray(failed)) throw Error('Invalid failure evidence')
+    if (!failed || typeof failed !== 'object' || Array.isArray(failed)) throw new ProjectCopyError('/source_92db73dfd84fbfc4125b7b5a', 'Invalid failure evidence')
   } catch { throw changed('The native failure evidence cannot be read.') }
   const policy = taskKey ? inspectProductProductionBuildRecoveryPolicyV1({ productType: production.productType, planJson: build.planJson, taskKey }) : null
   const blockerHash = await hashProductProductionValueV2({ productionId: production.id, stateRevision: details.production.stateRevision, build,
@@ -145,8 +146,8 @@ export async function previewMcpProductionBlocker(owner: Owner, input: Resolve) 
     let raw: Record<string, unknown>
     try {
       raw = JSON.parse(change.authorDraftJson)
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('Expected object')
-    } catch { throw new McpActionError('invalid_input', 'Provide a complete native task draft as a JSON object.') }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new ProjectCopyError('/source_8df6f18abdfee901cfbda3f0', 'Expected object')
+    } catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_ea6501984d2f99e123fb3835', 'Provide a complete native task draft as a JSON object.')) }
     if (repairTask) {
       if (!change.candidates) throw changed('Read an eligible candidate page before submitting this task revision.')
       const actual = await readMcpProductionRepairCandidates(owner, { ...input, ...change.candidates })

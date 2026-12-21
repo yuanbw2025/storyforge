@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, readAuthorizedWorkspace } from '../../authorization'
 import { type QueryRoute, type ActionRoute, query, workspaceAction } from '../routing'
 
@@ -24,7 +25,7 @@ export const tabletopActions: readonly ActionRoute[] = [
     await flushPendingEditsV1()
     const reviewedOwner = await readAuthorizedWorkspace(app.auth)
     const approved = await prepareMcpTtrpgPlayerOpen(reviewedOwner, command.args)
-    if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', 'Save the pending edits in this StoryForge window before opening the tabletop.')
+    if (hasActiveBeforeUnloadWarning()) throw new McpActionError('conflict', new ProjectCopyText('/source_aaedca31617fdfbb85c8bb7f', 'Save the pending edits in this StoryForge window before opening the tabletop.'))
     await app.navigateToNativeView(approved.path)
     const result = await readMcpOpenedTtrpgPlayer(reviewedOwner, approved,
       () => !app.auth.signal.aborted && app.isNativeViewOpen(approved.path))

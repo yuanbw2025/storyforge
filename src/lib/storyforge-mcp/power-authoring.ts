@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
 import { useCultivationStore } from '../../stores/cultivation'
@@ -30,7 +31,7 @@ type Start = McpToolArguments['storyforge_world_power_run_start']
 export type McpPowerRecordRow = Record<string, unknown> & { id?: number; name?: string; worldGroupId?: number | null }
 export const POWER_AUTHORING_SKILL = 'world-origin.power-authoring'
 export const POWER_AUTHORING_CATEGORY = 'agent.world-foundation.power-authoring'
-export const stalePowerSource = () => new McpActionError('conflict', 'The saved power record or its native references changed. Read its current revision.')
+export const stalePowerSource = () => new McpActionError('conflict', new ProjectCopyText('/source_fd666c2f9f99f75cb42f9bd6', 'The saved power record or its native references changed. Read its current revision.'))
 
 export function assertMcpPowerRunOwner(owner: Owner) {
   const purpose = owner.project.workspacePurpose
@@ -192,7 +193,7 @@ export async function reviewMcpPowerCandidate(snapshotValue: unknown, draft?: st
         .map(({ table, id, workId, stageId, label }) => ({ table, id, workId, stageId, label })) }
   }
   if (validateRemovalConfirmation && candidate.confirmedRemovalHash !== undefined && candidate.confirmedRemovalHash !== review.removal?.hash) {
-    throw new Error('先核对删除阶段及原引用，再确认当前删除影响。')
+    throw new ProjectCopyError('/source_c6ddcd5b0486befdec81ca35', '先核对删除阶段及原引用，再确认当前删除影响。')
   }
   return review
 }
@@ -208,7 +209,7 @@ export async function assertMcpPowerCandidateReady(owner: Owner, worldGroupId: n
     }).map(stage => stage.id))
     if (original.baseline.references.some(ref => ref.stageId !== null && affected.has(ref.stageId)
       && ref.workId !== null && ref.workId !== owner.scope.workId)) {
-      throw new Error('调整阶段会修改其他作品的修炼引用，请在 StoryForge 的原生力量面板核对受影响作品。')
+      throw new ProjectCopyError('/source_eac11eea71f5ff6adddb83cd', '调整阶段会修改其他作品的修炼引用，请在 StoryForge 的原生力量面板核对受影响作品。')
     }
   }
   await assertPowerAuthoringCandidateReadyV1({ scope: owner.scope, worldGroupId, snapshot: original, draft })
@@ -224,7 +225,7 @@ export async function previewMcpPowerFactEffects(owner: Owner, snapshotValue: un
     { ...record, ...patch }, transaction)
   for (const { fact } of changes) {
     if (!await assertRecordInScope(owner.scope, 'temporalFacts', fact)) {
-      throw new McpActionError('conflict', '采纳将修改其他作品的设定事实，请在 StoryForge 核对受影响作品。')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_856e241299f90ba514694113', '采纳将修改其他作品的设定事实，请在 StoryForge 核对受影响作品。'))
     }
   }
   changes.sort((left, right) => left.fact.id - right.fact.id)

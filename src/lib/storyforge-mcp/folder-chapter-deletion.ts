@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import { db } from '../db/schema'
 import {
@@ -31,7 +32,7 @@ export interface McpFolderChapterDeletionReceipt {
   completion?: FolderChapterDeletionCompletion
 }
 
-const changed = () => new McpActionError('conflict', 'The native folder, chapter archive, or reviewed workspace changed. Check it again before continuing.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_20064959e4d7f7079967dfe0', 'The native folder, chapter archive, or reviewed workspace changed. Check it again before continuing.'))
 
 async function assertCreationWorkspace(owner: Owner, auth: McpAuthorization, transaction?: Transaction) {
   if (auth.capability !== 'workspace-lifecycle') throw mcpUnavailable()
@@ -149,7 +150,7 @@ export async function commitMcpFolderChapterDeletion(owner: Owner, auth: McpAuth
       if (error instanceof Error && (error.message.includes('请重新检查') || error.message.includes('拒绝覆盖'))) throw changed()
       throw error
     }
-    if (!receipt) throw Error('The native chapter deletion could not be verified.')
+    if (!receipt) throw new ProjectCopyError('/source_6ca01c2b1437285c10735362', 'The native chapter deletion could not be verified.')
     const { report, manifestHash } = await verifyMissingChapterDeletionReadbackV1(receipt.deletion, handle)
     if (!manifestHash) throw changed()
     await assertFolder()
@@ -162,14 +163,14 @@ export async function commitMcpFolderChapterDeletion(owner: Owner, auth: McpAuth
       if (current?.scopeKey !== auth.scopeKey || current.expiresAt <= Date.now()
         || current.result.change !== 'delete-missing-chapter-files' || current.result.completion) throw changed()
       if (await records.update(originalId, { result: { ...current.result, completion } }) !== 1) {
-        throw Error('The native chapter deletion confirmation was not saved.')
+        throw new ProjectCopyError('/source_a7bf07224e939a53612df9d3', 'The native chapter deletion confirmation was not saved.')
       }
       return completedDeletion(current.result, completion)
     })
   }
   return navigator.locks ? navigator.locks.request(`storyforge:folder-chapter-deletion:${owner.project.workspaceUid}`,
     { ifAvailable: true }, lock => {
-      if (!lock) throw new McpActionError('conflict', 'A directory chapter deletion is already running in this workspace.')
+      if (!lock) throw new McpActionError('conflict', new ProjectCopyText('/source_1b9297be953ce88d4f6d239c', 'A directory chapter deletion is already running in this workspace.'))
       return run()
     }) : run()
 }

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readInstanceAgentRunV1 } from '../agent/run/event-store'
 import { canonicalStringify } from '../agent/run/hash'
@@ -44,7 +45,7 @@ const protocol = {
   'companion-action': { skill: 'prose.ttrpg-player-intent', category: 'runtime.ttrpg-player', step: TTRPG_PLAYER_RUNTIME_STEP_ID_V1 },
 } as const
 const terminal = new Set(['failed', 'cancelled', 'completed'])
-const changed = () => new McpActionError('conflict', 'Read the exact tabletop revision and its decision run again before confirming.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_3485a1b30d0aca37fd04d9f0', 'Read the exact tabletop revision and its decision run again before confirming.'))
 
 function decisionActor(access: TableSeat, kind: Kind, actorKey?: string) {
   if (kind === 'director' || kind === 'npc-action') {

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
 import { canonicalProductProductionJsonV2, hashProductProductionValueV2 } from '../product-production/hash'
@@ -12,7 +13,7 @@ import { assertWorkspaceCommitAuthority, McpActionError, readAuthorizedWorkspace
 type Owner = WorkspaceOwnershipResolution
 type Inspect = McpToolArguments['storyforge_adventure_author_visual_review']
 type Confirm = McpToolArguments['storyforge_adventure_author_visual_confirm']
-const changed = () => new McpActionError('conflict', 'Read the current commercial preview and the exact native review before confirming these images.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_75e0218143976c8fc199df25', 'Read the current commercial preview and the exact native review before confirming these images.'))
 
 async function visualWorkspace(owner: Owner, input: Inspect) {
   const { production } = await readMcpAdventureAuthorBuild(owner, input)
@@ -48,7 +49,7 @@ export async function checkMcpAdventureVisualConfirmation(owner: Owner, input: C
     const original = nativeMedia.find(media => media.assetKey === asset.assetKey && media.contentHash === asset.contentHash)
     if (!decision || decision.contentHash !== asset.contentHash || !original) throw changed()
     if (decision.decision === 'rejected' && !decision.note.trim()) {
-      throw new McpActionError('invalid_input', 'Add an author note for each rejected image.')
+      throw new McpActionError('invalid_input', new ProjectCopyText('/source_4dc207929ee7eec0d485b368', 'Add an author note for each rejected image.'))
     }
     return { artifactKey: asset.artifactKey, assetKey: asset.assetKey, contentHash: asset.contentHash,
       alt: String(original.metadata.altText ?? original.metadata.name ?? asset.artifactKey),
@@ -58,7 +59,7 @@ export async function checkMcpAdventureVisualConfirmation(owner: Owner, input: C
   const submitted = assets.map(({ assetKey, decision }) => ({ assetKey, ...decision }))
   const previous = native.receipt?.evidence.assets.map(({ assetKey, decision, note }) => ({ assetKey, decision, note }))
   if (previous && canonicalProductProductionJsonV2(previous) === canonicalProductProductionJsonV2(submitted)) {
-    throw new McpActionError('invalid_input', 'These decisions are already saved in the native review.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_dfd4ce05a792f91c61206d83', 'These decisions are already saved in the native review.'))
   }
   return { originals: native.assets, submitted, productionStateRevision, review: { ...summary, assets } }
 }

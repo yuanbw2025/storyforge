@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { readLatestVerifiedAgentRunCheckpointV1 } from '../agent/run/checkpoint'
@@ -26,7 +27,7 @@ type History = McpToolArguments['storyforge_town_authoring_consult_history']
 type Archive = McpToolArguments['storyforge_town_authoring_consult_archive']
 
 const skillId = 'ai-town.consult.v1'
-const changed = () => new McpActionError('conflict', 'Read the current native authoring draft and original conversation run before proceeding.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_04ba447226fedfcaa7310925', 'Read the current native authoring draft and original conversation run before proceeding.'))
 
 function parseTurns(conversationJson: string) {
   const turns: unknown = JSON.parse(conversationJson)
@@ -41,7 +42,7 @@ async function assertNoUnresolvedConsult(owner: Owner, turns: AiTownConversation
       !['planned', 'running', 'paused', 'awaiting_confirmation', 'verifying'].includes(row.status) || !row.contractJson.includes(skillId)) continue
     const snapshot = await readAgentRunV1(owner.scope, row.id).catch(() => { throw mcpUnavailable() })
     if (snapshot.contract.executionBindings?.some(binding => binding.skillId === skillId)) {
-      throw new McpActionError('conflict', 'The original AI town authoring conversation is still in progress or unresolved.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_3ee369ce62f406e1823cf1b9', 'The original AI town authoring conversation is still in progress or unresolved.'))
     }
   }
 }
@@ -51,7 +52,7 @@ export async function previewMcpTownConsult(owner: Owner, input: Generate) {
   await assertNoUnresolvedConsult(owner, parseTurns(current.draft.conversationJson))
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: AI_TOWN_CONSULT_MODEL_CATEGORY_V1, projectId: owner.scope.projectId }).config)) {
-    throw new McpActionError('conflict', 'Set a usable AI town authoring model in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_20ca3531d4a7267388f02a6b', 'Set a usable AI town authoring model in StoryForge.'))
   }
   return { current, config, review: { ...current.review, note: input.question } }
 }
@@ -100,7 +101,7 @@ export async function generateMcpTownConsult(owner: Owner, auth: McpAuthorizatio
       if ((await readAgentRunV1(refreshed.scope, runId)).projection.state !== 'running') throw changed()
     },
   } }).catch(error => { throw error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error })
-  if (turn.runId == null) throw Error('The original AI town conversation has no native run identity.')
+  if (turn.runId == null) throw new ProjectCopyError('/source_3ea8cdd3989603eba869e48a', 'The original AI town conversation has no native run identity.')
   return getMcpTownConsult(await readAuthorizedWorkspace(auth), turn.runId)
 }
 

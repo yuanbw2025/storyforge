@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { authorWorldQueryPageV1, bindWorldQueryResourcesV1, closeWorldQueryAccessV1, openAuthorWorldQueryAccessV1,
   queryWorldReleaseV1, readWorldQueryOriginalsV1 } from '../context-gateway/world-query-client'
@@ -21,7 +22,7 @@ export async function prepareMcpNarrativeQuery(owner: WorkspaceOwnershipResoluti
   const release = await requireMcpWorldPublication(owner, auth, input)
   if (release.formatVersion !== 4) throw mcpUnavailable()
   if (input.projection.kind === 'character' && input.filters?.time) {
-    throw new McpActionError('invalid_input', 'A character query uses the knowledge cutoff in its projection.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_268a6965c053325bf51a1442', 'A character query uses the knowledge cutoff in its projection.'))
   }
   return release
 }
@@ -42,14 +43,14 @@ async function withNarrativeAccess<T>(owner: WorkspaceOwnershipResolution, auth:
       disclosedThrough: null,
     })
     if (access.scope.worldReleaseHash !== input.releaseHash) {
-      throw new McpActionError('conflict', 'Select the exact frozen World release again.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_60a1722396f3e2250f45db84', 'Select the exact frozen World release again.'))
     }
     assertMcpAuthorization(auth)
     return await read(access)
   } catch (error) {
     if (!(error instanceof WorldQueryErrorV1)) throw error
     if (error.code === 'stale' || error.code === 'cursor') {
-      throw new McpActionError('conflict', 'The frozen World release or query conditions changed. Read the current result again.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_35d278ea780c8a7587ab0e2b', 'The frozen World release or query conditions changed. Read the current result again.'))
     }
     throw mcpUnavailable()
   } finally {
@@ -81,7 +82,7 @@ export async function runMcpNarrativeQuery(owner: WorkspaceOwnershipResolution, 
 export async function readMcpNarrativeQueryOriginals(owner: WorkspaceOwnershipResolution, auth: McpAuthorization, input: Read) {
   return withNarrativeAccess(owner, auth, input, async access => {
     if (access.scopeFingerprint !== input.scopeFingerprint) {
-      throw new McpActionError('conflict', 'Use the original result and its exact World narrative projection.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_1bd22ad4606824698ec10900', 'Use the original result and its exact World narrative projection.'))
     }
     const originals = await readWorldQueryOriginalsV1(access, input)
     const readback = { releaseId: input.releaseId, releaseHash: input.releaseHash, releaseRef: access.reference.referenceHash,

@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import {
@@ -37,7 +38,7 @@ export type StoryTimelineExtractionReview = {
   revision?: string
 }
 
-const changed = () => new McpActionError('conflict', 'The saved manuscript, timeline, or native extraction revision changed. Read the current state.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_17c93c2375ac08741917ebf1', 'The saved manuscript, timeline, or native extraction revision changed. Read the current state.'))
 
 function extractionError(error: unknown): never {
   const cause = error instanceof ModelDispatchGuardRejectedV1 ? error.cause : error
@@ -75,7 +76,7 @@ export async function previewMcpStoryTimelineExtraction(owner: Owner, input: Gen
   if (source.sourceHash !== input.sourceHash) throw changed()
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category: STORY_TIMELINE_MODEL_CATEGORY, projectId: owner.scope.projectId }).config)) {
-    throw new McpActionError('conflict', 'Set an available connection for story timeline extraction in StoryForge.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4ce5d1bb5a2db51368536d50', 'Set an available connection for story timeline extraction in StoryForge.'))
   }
   if ('runId' in input) {
     const { summary, sourceHash } = await getMcpStoryTimelineExtractionRun(owner, input.runId, input.expectedLastSequence)
@@ -126,7 +127,7 @@ export async function previewMcpStoryTimelineAdoption(owner: Owner, input: Adopt
   const indexes = [...input.selectedIndexes].sort((left, right) => left - right)
   if (new Set(indexes).size !== indexes.length || indexes.some(index => index >= candidate.events.length) ||
     (summary.selectedIndexes && canonicalStringify(indexes) !== canonicalStringify(summary.selectedIndexes))) {
-    throw new McpActionError('invalid_input', 'Select valid story timeline rows or reuse the exact frozen selection during recovery.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_64e0d369b6c00327c4eda46e', 'Select valid story timeline rows or reuse the exact frozen selection during recovery.'))
   }
   const chapterTitles = new Map(candidate.plan.chunks.map(chunk => [chunk.chapterId, chunk.chapterTitle]))
   const chapters = candidate.plan.targetChapterIds.map(id => {

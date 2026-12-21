@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -31,7 +32,7 @@ type Target = Upload['target']
 async function mediaRoot(owner: Owner, editing = false, transaction?: Transaction) {
   const root = await readMcpAdaptationRoot(owner, transaction)
   if (root.medium !== 'comic') throw mcpUnavailable()
-  if (editing && root.status === 'complete') throw new McpActionError('conflict', 'Reopen the native comic review before changing its media.')
+  if (editing && root.status === 'complete') throw new McpActionError('conflict', new ProjectCopyText('/source_2963773a4382adf1ebb6af27', 'Reopen the native comic review before changing its media.'))
   return root
 }
 
@@ -46,7 +47,7 @@ export async function requireMcpComicMediaTarget(owner: Owner, target: Target) {
     : (await listComicVisualSubjects(owner.scope)).find(subject => subject.id === target.id)
   if (!row) throw mcpUnavailable()
   if (row.revision !== target.revision || row.status === 'locked') {
-    throw new McpActionError('conflict', 'Read the current unlocked comic target and its exact revision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_2f5a799e24f65c1a432f9ed7', 'Read the current unlocked comic target and its exact revision.'))
   }
   return { adaptationId: root.id, key: row.stableKey, revision: row.revision }
 }
@@ -75,7 +76,7 @@ async function comicAsset(owner: Owner, args: AssetRef) {
   const asset = (await listComicMediaAssets(owner.scope)).find(row => row.stableKey === args.assetKey && row.adaptationProjectId === root.id)
   if (!asset || asset.disposition !== 'available') throw mcpUnavailable()
   const original = await readVerifiedMediaBlobV1({ scope: owner.scope, blobObjectId: asset.blobObjectId }).catch(() => { throw mcpUnavailable() })
-  if (original.contentHash !== args.contentHash) throw new McpActionError('conflict', 'Read the current native media content hash.')
+  if (original.contentHash !== args.contentHash) throw new McpActionError('conflict', new ProjectCopyText('/source_0027c64dba005819739d4201', 'Read the current native media content hash.'))
   if (original.width !== asset.quality.width || original.height !== asset.quality.height || original.mimeType !== asset.quality.mimeType) throw mcpUnavailable()
   return { asset, original }
 }
@@ -103,7 +104,7 @@ async function prepareComicImageCall(owner: Owner, args: Generate, operationId: 
   const aiConfig = useAIConfigStore.getState().config
   let binding
   try { binding = imageBindingFromAIConfigV1(aiConfig, args.imageModel) }
-  catch { throw new McpActionError('conflict', 'The currently configured StoryForge provider has no native comic image connection.') }
+  catch { throw new McpActionError('conflict', new ProjectCopyText('/source_31fd57e8330863ee2d39e13f', 'The currently configured StoryForge provider has no native comic image connection.')) }
   const modelHash = await hashCanonicalValue(binding)
   const rights: MediaRightsV1 = { ...args.rights, source: 'provider-generated', version: 1, declaredAt: Date.now() }
   const common = { scope: owner.scope, aiConfig, imageModel: binding.model, rights,
@@ -113,7 +114,7 @@ async function prepareComicImageCall(owner: Owner, args: Generate, operationId: 
     ? { ...common, panelId: args.target.id, expectedPanelRevision: args.target.revision }
     : { ...common, subjectId: args.target.id, expectedSubjectRevision: args.target.revision }
   const preview = await previewComicImageGenerationV1(input).catch(() => {
-    throw new McpActionError('conflict', 'Check the native image target, frozen source, confirmed visual bible and image provider capabilities. Reference images, seed and inpainting depend on the registered provider.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4e527d2daea39bcbf59d10dc', 'Check the native image target, frozen source, confirmed visual bible and image provider capabilities. Reference images, seed and inpainting depend on the registered provider.'))
   })
   const destination = new URL(binding.baseUrl).origin
   return { input, preview, modelHash, model: { model: binding.model, provider: binding.provider, destination } }
@@ -146,7 +147,7 @@ export async function generateMcpComicImages(
   const assertCurrentRequest = async (currentOwner: Owner) => {
     const current = await prepareComicImageCall(currentOwner, args, operationId)
     if (current.preview.requestHash !== approvedRequestHash || current.modelHash !== approvedModelHash) {
-      throw new McpActionError('conflict', 'The approved image target, prompt or provider connection changed.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c7be168517c7c31d2ea451f3', 'The approved image target, prompt or provider connection changed.'))
     }
     return current.input
   }
@@ -155,15 +156,15 @@ export async function generateMcpComicImages(
     assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
   const native = 'panelId' in input ? await generateComicPanelCandidatesV1(input) : await generateComicSubjectCandidatesV1(input)
   const saved = await readMcpComicGeneratedImages(owner, native.requestHash, input.count)
-  if (!saved) throw Error('The original native image candidates could not be read back.')
+  if (!saved) throw new ProjectCopyError('/source_a2b21a1a136c5ed11a20771d', 'The original native image candidates could not be read back.')
   return saved
 }
 
 export async function prepareMcpComicMediaFile(owner: Owner, args: Upload, file: File) {
   await requireMcpComicMediaTarget(owner, args.target)
-  if (!file.size || file.size > MAX_RASTER_IMAGE_BYTES_V1) throw new McpActionError('invalid_input', 'Select a supported raster image within the native size limit.')
+  if (!file.size || file.size > MAX_RASTER_IMAGE_BYTES_V1) throw new McpActionError('invalid_input', new ProjectCopyText('/source_5101367a96f300b7d676f754', 'Select a supported raster image within the native size limit.'))
   const data = await file.arrayBuffer()
-  const image = await prepareMediaBlobV1(data).catch(() => { throw new McpActionError('invalid_input', 'The image cannot be decoded by StoryForge.') })
+  const image = await prepareMediaBlobV1(data).catch(() => { throw new McpActionError('invalid_input', new ProjectCopyText('/source_bfa130801834bcd96dd2fdd8', 'The image cannot be decoded by StoryForge.')) })
   return { kind: 'comic-media' as const, fileName: file.name, digest: image.contentHash, byteSize: data.byteLength, data,
     preview: { width: image.width, height: image.height, mimeType: image.mimeType } }
 }
@@ -199,12 +200,12 @@ export async function uploadMcpComicMedia(owner: Owner, auth: McpAuthorization, 
   await commitUploadedComicAssetV1({ scope: owner.scope, ...targetId(args.target), expectedRevision: args.target.revision, data: file.data,
     rights: { ...args.rights, source: 'author-upload', version: 1, declaredAt: Date.now() },
     recordAsset: async (asset, contentHash) => {
-      if (file.digest !== contentHash) throw Error('The original comic image no longer matches the author’s selection.')
+      if (file.digest !== contentHash) throw new ProjectCopyError('/source_962fc5cba83ed7d1a474cd01', 'The original comic image no longer matches the author’s selection.')
       await recordMediaAction(owner, auth, snapshotId, operationId, 'upload', args.target, asset, contentHash)
     },
   })
   const proof = await recoverMcpComicMedia(owner, operationId)
-  if (!proof || proof.snapshotId !== snapshotId) throw Error('The image import was not verifiable.')
+  if (!proof || proof.snapshotId !== snapshotId) throw new ProjectCopyError('/source_78909c7450c1b77f12beb198', 'The image import was not verifiable.')
   await comicAsset(owner, proof)
   return proof
 }
@@ -215,12 +216,12 @@ export async function selectMcpComicMedia(owner: Owner, auth: McpAuthorization, 
   await selectComicMediaAssetV1({ scope: owner.scope, ...targetId(args.target), assetKey: args.assetKey, expectedRevision: args.target.revision, expectedContentHash: args.contentHash,
     recordSelection: async (next, asset) => {
       if (asset.id !== before.asset.id || asset.blobObjectId !== before.asset.blobObjectId
-        || next.selectedMediaAssetKey !== args.assetKey || next.revision !== args.target.revision + 1) throw Error('The selected comic image changed.')
+        || next.selectedMediaAssetKey !== args.assetKey || next.revision !== args.target.revision + 1) throw new ProjectCopyError('/source_f6ecfa4342387f3504dc2c35', 'The selected comic image changed.')
       await recordMediaAction(owner, auth, snapshotId, operationId, 'select', { ...args.target, revision: next.revision }, asset, args.contentHash)
     },
   })
   const proof = await recoverMcpComicMedia(owner, operationId)
-  if (!proof || proof.snapshotId !== snapshotId) throw Error('The comic image selection was not verifiable.')
+  if (!proof || proof.snapshotId !== snapshotId) throw new ProjectCopyError('/source_e2ebd010a9f5b65c58871409', 'The comic image selection was not verifiable.')
   return proof
 }
 
@@ -237,7 +238,7 @@ function matchesComicDraft(saved: string | null, official: unknown) {
 async function readMcpComicMediaRemoval(owner: Owner, args: Remove, transaction: Transaction) {
   const root = await mediaRoot(owner, true, transaction)
   if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash) {
-    throw new McpActionError('conflict', 'Read the current comic production revision and frozen source before removing media.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a96083f7856b5f193fb77148', 'Read the current comic production revision and frozen source before removing media.'))
   }
   const { scope } = owner
   const current = await transaction.table<ComicMediaAsset, number>(db.comicMediaAssets.name).where('[workId+stableKey]')
@@ -246,20 +247,20 @@ async function readMcpComicMediaRemoval(owner: Owner, args: Remove, transaction:
     || current.disposition !== 'available') throw mcpUnavailable()
   const impact = await inspectComicMediaRemovalV1({ scope, adaptationProjectId: root.id, assetKeys: [args.assetKey] }, transaction)
   const [original] = impact.originals
-  if (!original || original.contentHash !== args.contentHash) throw new McpActionError('conflict', 'Read the current native media content hash.')
-  if (impact.locked) throw new McpActionError('conflict', 'Unlock the affected panel, page or visual subject before removing its image.')
+  if (!original || original.contentHash !== args.contentHash) throw new McpActionError('conflict', new ProjectCopyText('/source_0027c64dba005819739d4201', 'Read the current native media content hash.'))
+  if (impact.locked) throw new McpActionError('conflict', new ProjectCopyText('/source_7a9c3ef2ccbf429c0107be39', 'Unlock the affected panel, page or visual subject before removing its image.'))
   if (impact.panels.length + impact.subjects.length + impact.references.length > 0 && !args.clearReferences) {
-    throw new McpActionError('conflict', 'Explicitly approve clearing existing uses of this native image before asking the author to remove it.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_58a2bdb19229bd92ab93e963', 'Explicitly approve clearing existing uses of this native image before asking the author to remove it.'))
   }
   for (const panel of impact.panels) {
     if (!matchesComicDraft(await readComicAuthorDraft(scope, comicPanelDraftKeyV1(panel), transaction), panel)) {
-      throw new McpActionError('conflict', 'Save the current panel draft before removing its selected image.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_deff79eeffc868fdcddf18d1', 'Save the current panel draft before removing its selected image.'))
     }
   }
   for (const subject of impact.subjects) {
     const saved = await readComicAuthorDraft(scope, comicVisualSubjectDraftKeyV1(subject), transaction)
     if (!matchesComicDraft(saved, comicVisualSubjectDraftV1(subject))) {
-      throw new McpActionError('conflict', 'Save the current visual subject draft before removing its selected image.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_c23fca13dda919be1f8a9e6b', 'Save the current visual subject draft before removing its selected image.'))
     }
   }
   const review = { asset: current, original, selectedPanels: impact.panels, selectedSubjects: impact.subjects, references: impact.references }
@@ -280,7 +281,7 @@ export async function recoverMcpComicMediaRemoval(owner: Owner, operationId: str
 }
 
 export async function removeMcpComicMedia(owner: Owner, auth: McpAuthorization, operationId: string, args: Remove, reviewHash: string) {
-  const stale = () => new McpActionError('conflict', 'The selected comic image or its current references changed during approval.')
+  const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_c028ded0d726e9d4ab21b463', 'The selected comic image or its current references changed during approval.'))
   const before = await prepareMcpComicMediaRemoval(owner, args)
   if (before.reviewHash !== reviewHash) throw stale()
   const snapshotId = await snapshotMediaAction(owner, auth, '删除漫画图片候选前')
@@ -294,13 +295,13 @@ export async function removeMcpComicMedia(owner: Owner, auth: McpAuthorization, 
     const { asset, original, selectedPanels, selectedSubjects, references } = before.review
     if (root.id !== before.root.id || root.revision !== before.root.revision) throw stale()
     const media = transaction.table<ComicMediaAsset, number>(db.comicMediaAssets.name)
-    if (await media.get(asset.id!)) throw Error('The original native asset still exists in this comic draft.')
+    if (await media.get(asset.id!)) throw new ProjectCopyError('/source_67480f5cb3d1d78680999072', 'The original native asset still exists in this comic draft.')
     const panels = await transaction.table<ComicPanel, number>(db.comicPanels.name).bulkGet(selectedPanels.map(row => row.id!))
     const subjects = await transaction.table<ComicVisualSubject, number>(db.comicVisualSubjects.name).bulkGet(selectedSubjects.map(row => row.id!))
     const remaining = await media.bulkGet(references.map(row => row.id!))
     if (panels.some((row, index) => !row || row.selectedMediaAssetKey !== null || row.revision !== selectedPanels[index].revision + 1)
       || subjects.some((row, index) => !row || row.selectedMediaAssetKey !== null || row.revision !== selectedSubjects[index].revision + 1)
-      || remaining.some(row => !row || row.referenceAssetKeys.includes(args.assetKey))) throw Error('The native comic image references could not be verified.')
+      || remaining.some(row => !row || row.referenceAssetKeys.includes(args.assetKey))) throw new ProjectCopyError('/source_f1df9c63d3ef37eeeb89c417', 'The native comic image references could not be verified.')
     await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, { operationId,
       changedRecords: 1 + panels.length + subjects.length + remaining.length, changeCount: 1,
       postStateHash: hashCanonicalValueInTransactionV1({ root, removed: original, panels, subjects, remaining }),
@@ -313,6 +314,6 @@ export async function removeMcpComicMedia(owner: Owner, auth: McpAuthorization, 
     assertCommitAuthority: (transaction: Transaction) => Dexie.waitFor(saveReceipt(transaction)),
   })
   const result = await recoverMcpComicMediaRemoval(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The native image removal receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c368ac0f98c40d1180321d96', 'The native image removal receipt could not be verified.')
   return result
 }

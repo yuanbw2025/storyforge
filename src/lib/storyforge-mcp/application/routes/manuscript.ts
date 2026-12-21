@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../../../i18n/project-copy-value'
 import {
   assertMcpAuthorization, assertWorkspaceCommitAuthority, McpActionError, mcpUnavailable,
   readAuthorizedWorkspace,
@@ -165,14 +166,14 @@ export const manuscriptActions: readonly ActionRoute[] = [
     return executeMcpLongformConversation({ auth: app.auth, owner, command, prepared: pending.longformConversation, operationId: row.id,
       attachments: app.attachments, recordRun: async nativeRunId => {
         if (!await updateMcpReceipt({ id: row.id, scopeKey: row.scopeKey, expectedState: 'running', patch: { nativeRunId } })) {
-          throw new Error('The native authoring run could not be linked to this conversation operation.')
+          throw new ProjectCopyError('/source_500cd6b3485d71415708d693', 'The native authoring run could not be linked to this conversation operation.')
         }
       } })
   }),
   workspaceAction([...longformDraftCommands, ...longformBookCommands], async ({ app, owner, pending, row }, command) => {
     const persist = async (patch: Parameters<typeof updateMcpReceipt>[0]['patch']) => {
       const linked = await updateMcpReceipt({ id: row.id, scopeKey: app.auth.scopeKey, expectedState: 'running', patch })
-      if (!linked) throw new Error('The native draft operation could not be linked to its receipt.')
+      if (!linked) throw new ProjectCopyError('/source_47500e04e403b79f5980532d', 'The native draft operation could not be linked to its receipt.')
     }
     const connection = { auth: app.auth, owner, operationId: row.id, attachments: app.attachments,
       recordIntent: (nativeLongformDraftIntent: NonNullable<McpReceipt['nativeLongformDraftIntent']>) => persist({ nativeLongformDraftIntent }),
@@ -428,7 +429,7 @@ export const manuscriptActions: readonly ActionRoute[] = [
     const { readMcpChapterOrganizationAttachment } = await import('../../chapter-organization')
     const read = async () => {
       const source = await readMcpChapterOrganizationAttachment(await readAuthorizedWorkspace(app.auth), command.args)
-      if (source.contentHash !== pending.chapterOrganizationReadHash) throw new McpActionError('conflict', 'The native organization result changed during author review.')
+      if (source.contentHash !== pending.chapterOrganizationReadHash) throw new McpActionError('conflict', new ProjectCopyText('/source_019223b8e3924517ae3ee27e', 'The native organization result changed during author review.'))
       return source
     }
     const { content, mimeType, filename, summary } = await read()
@@ -477,7 +478,7 @@ export const manuscriptActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_work_chapter_after_run', async ({ app, owner, pending, row }, command) => {
     const { runMcpChapterAfter } = await import('../../chapter-after')
     if (!pending.chapterAfterApprovalHash) throw mcpUnavailable()
-    if (app.chapterAfterActive) throw new McpActionError('conflict', 'This authorized window already has an active after-chapter task.')
+    if (app.chapterAfterActive) throw new McpActionError('conflict', new ProjectCopyText('/source_83dafb1996aff01e66cf392f', 'This authorized window already has an active after-chapter task.'))
     app.chapterAfterActive = true
     try {
       return await runMcpChapterAfter(owner, app.auth, command.args, pending.chapterAfterApprovalHash, async nativeRunId => {
@@ -574,7 +575,7 @@ export const manuscriptActions: readonly ActionRoute[] = [
   workspaceAction('storyforge_work_editor_settings_search', async ({ app, owner, pending }, command) => {
     const { prepareMcpEditorSettingLookup } = await import('../../editor-setting-lookup')
     const { content, hash } = await prepareMcpEditorSettingLookup(owner, command.args)
-    if (hash !== pending.editorSettingLookupHash) throw new McpActionError('conflict', 'The native setting matches changed. Review a fresh search.')
+    if (hash !== pending.editorSettingLookupHash) throw new McpActionError('conflict', new ProjectCopyText('/source_a64210182b4add197acb0f70', 'The native setting matches changed. Review a fresh search.'))
     await readAuthorizedWorkspace(app.auth)
     return { state: 'completed', result: {
       chapterId: content.chapterId, worldGroupId: content.worldGroupId, count: content.results.length,

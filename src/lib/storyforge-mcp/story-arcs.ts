@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -56,7 +57,7 @@ async function readStoryArcState(owner: Owner, arcId: number) {
   const crossings = [...new Map([...left, ...right].map(row => [row.id, row])).values()].sort((a, b) => a.id! - b.id!)
   if ((progress && !await assertRecordInScope(owner.scope, 'storylineProgress', progress, { owner: 'work' }))
     || (await Promise.all(crossings.map(row => assertRecordInScope(owner.scope, 'storylineCrossings', row, { owner: 'work' })))).includes(false)) {
-    throw new McpActionError('conflict', 'The original progress or crossings contain an inconsistent Work reference.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5aaa921a9c46c1494fa06bf8', 'The original progress or crossings contain an inconsistent Work reference.'))
   }
   return { arc, progress: progress ?? null, crossings }
 }
@@ -80,13 +81,13 @@ export async function listMcpStoryArcs(owner: Owner, afterArcId?: number) {
 
 export async function readMcpStoryArc(owner: Owner, input: Read) {
   const state = await readStoryArcState(owner, input.arcId)
-  if (await hashCanonicalValue(state) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native story arc and progress revision.')
+  if (await hashCanonicalValue(state) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_40bd5106d387e59edaa91f10', 'Read the current native story arc and progress revision.'))
   return state
 }
 
 async function readSelectedWorldGroup(owner: Owner, worldGroupId?: number) {
   if (worldGroupId === undefined) return undefined
-  if (!owner.project.enableMultiWorld) throw new McpActionError('invalid_input', 'This Work uses a single World group.')
+  if (!owner.project.enableMultiWorld) throw new McpActionError('invalid_input', new ProjectCopyText('/source_8fdf11904400a485ca39cfe9', 'This Work uses a single World group.'))
   const group = await db.worldGroups.get(worldGroupId)
   if (!group || !await assertRecordInScope(owner.scope, 'worldGroups', group, { owner: 'world' })) throw mcpUnavailable()
   return { id: worldGroupId, name: group.name }
@@ -95,7 +96,7 @@ async function readSelectedWorldGroup(owner: Owner, worldGroupId?: number) {
 export async function previewMcpStoryArcChange(owner: Owner, input: Create | Update | Edit, operationId: string) {
   const state = 'arcId' in input ? await readMcpStoryArc(owner, input) : undefined
   const baseline = state ? state : await roster(owner)
-  if (!state && await hashCanonicalValue(baseline) !== input.expectedRevision) throw new McpActionError('conflict', 'Read the current native story arc roster revision.')
+  if (!state && await hashCanonicalValue(baseline) !== input.expectedRevision) throw new McpActionError('conflict', new ProjectCopyText('/source_566d7af2b5114e57740765a7', 'Read the current native story arc roster revision.'))
   const group = 'worldGroupId' in input ? await readSelectedWorldGroup(owner, input.worldGroupId) : undefined
   const approvalHash = await hashCanonicalValue({ revision: input.expectedRevision, group })
   const old = state?.arc
@@ -104,7 +105,7 @@ export async function previewMcpStoryArcChange(owner: Owner, input: Create | Upd
     const inspected = inspectStages(old.stages)
     const progressStage = state?.progress?.currentStageId
     if (input.edit.kind === 'repair') {
-      if (inspected.valid) throw new McpActionError('invalid_input', 'The saved stage JSON is readable. Select a normal stage edit.')
+      if (inspected.valid) throw new McpActionError('invalid_input', new ProjectCopyText('/source_502770318cd63417bb9e1ab8', 'The saved stage JSON is readable. Select a normal stage edit.'))
       let stages: StoryStage[]
       try { stages = parseAuthorStoryStagesV1(input.edit.stageJson) }
       catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid story stage repair.') }
@@ -112,7 +113,7 @@ export async function previewMcpStoryArcChange(owner: Owner, input: Create | Upd
         removeProgressStage: progressStage && !stages.some(stage => stage.id === progressStage) ? progressStage : undefined }
       return { review, approvalHash, changed: true, repairRaw: old.stages, stages, group }
     }
-    if (!inspected.valid) throw new McpActionError('conflict', 'Stage JSON is unreadable. Open the saved story arc and review the original repair in StoryForge.')
+    if (!inspected.valid) throw new McpActionError('conflict', new ProjectCopyText('/source_4ff7ec9c6a5aa7ae708d38e3', 'Stage JSON is unreadable. Open the saved story arc and review the original repair in StoryForge.'))
     let edit: StoryStageEditV1
     if (input.edit.kind === 'add') edit = { kind: 'add', stage: { ...input.edit.stage, id: operationId.slice(3) } }
     else if (input.edit.kind === 'patch') {
@@ -151,7 +152,7 @@ export async function recoverMcpStoryArcChange(owner: Owner, operationId: string
 export async function writeMcpStoryArc(owner: Owner, auth: McpAuthorization, input: Create | Update | Edit, operationId: string, approvalHash: string) {
   const preview = await previewMcpStoryArcChange(owner, input, operationId)
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const conflict = () => new McpActionError('conflict', 'The original story arc, progress or World group changed after review.')
+  const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_b22709797f1eca41c6e185ef', 'The original story arc, progress or World group changed after review.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   if (!preview.changed) return { changed: false, arcId: 'arcId' in input ? input.arcId : undefined, expectedRevision: input.expectedRevision }
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改故事线前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
@@ -164,12 +165,12 @@ export async function writeMcpStoryArc(owner: Owner, auth: McpAuthorization, inp
       if (await Dexie.waitFor(hashCanonicalValue({ revision, group })) !== approvalHash) throw conflict()
     },
     record: async saved => {
-      if (saved.id === undefined) throw Error('The native story arc has no identity.')
+      if (saved.id === undefined) throw new ProjectCopyError('/source_76757a45c685f518bbf46e1b', 'The native story arc has no identity.')
       const actual = await readStoryArcState(owner, saved.id)
       if (('fields' in input && Object.entries(input.fields).some(([field, value]) => Reflect.get(actual.arc, field) !== value))
         || (preview.stages && actual.arc.stages !== stringifyStages(preview.stages))
         || (preview.review.removeProgressStage && actual.progress?.currentStageId !== null)) {
-        throw Error('The native story arc write could not be verified.')
+        throw new ProjectCopyError('/source_559fe4609c304c377515534b', 'The native story arc write could not be verified.')
       }
       const action = 'edit' in input ? `stage-${input.edit.kind}` as const : 'arcId' in input ? 'update' : 'create'
       await writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
@@ -184,7 +185,7 @@ export async function writeMcpStoryArc(owner: Owner, auth: McpAuthorization, inp
   else if (preview.repairRaw !== undefined) await store.updateStages(input.arcId, preview.stages, owner.scope, preview.repairRaw, authority)
   else if (preview.edit) await store.editStage(input.arcId, preview.edit, owner.scope, undefined, authority)
   const saved = await recoverMcpStoryArcChange(owner, operationId)
-  if (!saved || saved.snapshotId !== snapshotId) throw Error('The original story arc result could not be verified.')
+  if (!saved || saved.snapshotId !== snapshotId) throw new ProjectCopyError('/source_c1df5e93a320c8a8e0ffea7b', 'The original story arc result could not be verified.')
   return saved
 }
 
@@ -198,7 +199,7 @@ export async function previewMcpStoryArcRemoval(owner: Owner, input: Read) {
 
 export async function removeMcpStoryArc(owner: Owner, auth: McpAuthorization, input: Read, operationId: string, approvalHash: string) {
   const preview = await previewMcpStoryArcRemoval(owner, input)
-  const conflict = () => new McpActionError('conflict', 'The approved story arc or its registered references changed.')
+  const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_09e84f158ad13349f16cd2d7', 'The approved story arc or its registered references changed.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
   const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除故事线前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
@@ -219,6 +220,6 @@ export async function removeMcpStoryArc(owner: Owner, auth: McpAuthorization, in
   }
   await useStoryArcStore.getState().deleteArc(input.arcId, owner.scope, authority)
   const result = await recoverMcpStoryArcChange(owner, operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original story arc removal could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_f23282ed3337e7ed1c5ae0bf', 'The original story arc removal could not be verified.')
   return result
 }

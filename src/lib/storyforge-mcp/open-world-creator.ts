@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { evaluateCurrentProductEntryV1 } from '../product/product-catalog'
@@ -30,14 +31,14 @@ export async function getMcpOpenWorldCreatorSource(owner: Owner, input: World) {
   const { sources } = await listMcpOpenWorldCreatorSources(owner)
   const source = sources.find(entry => entry.worldReference.localReleaseRecordId === input.worldReleaseId)
   if (!source) throw mcpUnavailable()
-  if (source.worldReference.releaseHash !== input.releaseHash) throw new McpActionError('conflict', 'Choose the exact immutable WorldRelease for the Creator.')
+  if (source.worldReference.releaseHash !== input.releaseHash) throw new McpActionError('conflict', new ProjectCopyText('/source_c2d0735eb0d790d3775ea0b5', 'Choose the exact immutable WorldRelease for the Creator.'))
   return source
 }
 
 async function readCreatorSource(owner: Owner, input: World) {
   const source = await getMcpOpenWorldCreatorSource(owner, input)
   if (!source.purposeAllowed || !source.sourcePurpose) throw mcpUnavailable()
-  if (source.readiness === 'blocked') throw new McpActionError('conflict', 'Resolve the blocking gaps in the native Creator source before starting.')
+  if (source.readiness === 'blocked') throw new McpActionError('conflict', new ProjectCopyText('/source_278f658c262d6e2177b8fc77', 'Resolve the blocking gaps in the native Creator source before starting.'))
   const preview = await inspectTextOpenWorldCreatorWorldSourceV1({ scope: owner.scope, localReleaseRecordId: input.worldReleaseId,
     expectedReleaseHash: input.releaseHash, sourcePurpose: source.sourcePurpose })
   const selection: TextOpenWorldCreatorSourceSelectionV1 = { sourceKind: 'world-release', sourceScope: owner.scope,
@@ -91,7 +92,7 @@ export async function listMcpOpenWorldCreatorProtagonists(owner: Owner, conversa
 
 export async function readMcpOpenWorldCreatorDraft(owner: Owner, input: Omit<Draft, 'requestKey'>) {
   const current = await readMcpOpenWorldCreator(owner, input.conversationId)
-  if (current.summary.draftHash !== input.draftHash || current.summary.sequence !== input.sequence) throw new McpActionError('conflict', 'Refresh the native Creator draft before selecting it.')
+  if (current.summary.draftHash !== input.draftHash || current.summary.sequence !== input.sequence) throw new McpActionError('conflict', new ProjectCopyText('/source_d0e962fbff69db07cc049350', 'Refresh the native Creator draft before selecting it.'))
   return current
 }
 
@@ -115,7 +116,7 @@ export async function saveMcpOpenWorldCreatorDraft(owner: Owner, auth: McpAuthor
     { operationId, expectedSequence: input.sequence, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await recoverMcpOpenWorldCreatorEdit(await readAuthorizedWorkspace(auth), operationId)
   if (!actual || actual.kind !== 'draft-saved' || actual.conversationId !== input.conversationId || actual.draftHash !== proposedHash) {
-    throw new Error('The original native Creator draft save could not be verified.')
+    throw new ProjectCopyError('/source_714388d15d3563d2f777d6f5', 'The original native Creator draft save could not be verified.')
   }
   return actual
 }
@@ -123,7 +124,7 @@ export async function saveMcpOpenWorldCreatorDraft(owner: Owner, auth: McpAuthor
 export async function previewMcpOpenWorldCreatorConfirmation(owner: Owner, input: Draft) {
   const { session, summary } = await readMcpOpenWorldCreatorDraft(owner, input)
   if (session.sourceIssue || session.selection?.sourceKind !== 'world-release') throw mcpUnavailable()
-  if (session.draft.unresolvedQuestions.length) throw new McpActionError('conflict', 'Resolve the open questions in this native draft before confirming the Brief.')
+  if (session.draft.unresolvedQuestions.length) throw new McpActionError('conflict', new ProjectCopyText('/source_5d2544736ed5f5ab8d1f90b8', 'Resolve the open questions in this native draft before confirming the Brief.'))
   if (!isTextOpenWorldCreatorEndingCountV1(session.draft.scale.endings)) throw new McpActionError('conflict', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
   await assertTextOpenWorldCreatorBriefLifecycleV1({ scope: session.scope, production: session.production, phase: 'revise' })
   return { session, summary, productBoundary: TEXT_OPEN_WORLD_CREATOR_PRODUCT_BOUNDARY_V1 }
@@ -136,7 +137,7 @@ export async function confirmMcpOpenWorldCreatorBrief(owner: Owner, auth: McpAut
     { operationId, expectedSequence: input.sequence, assertMayCommit: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await recoverMcpOpenWorldCreatorEdit(await readAuthorizedWorkspace(auth), operationId)
   if (!actual || actual.kind !== 'brief-confirmed' || actual.conversationId !== input.conversationId || actual.briefHash !== confirmed.confirmedBrief?.briefHash) {
-    throw new Error('The original native Creator Brief confirmation could not be verified.')
+    throw new ProjectCopyError('/source_f080166cf4a0cb45df95a89a', 'The original native Creator Brief confirmation could not be verified.')
   }
   return actual
 }

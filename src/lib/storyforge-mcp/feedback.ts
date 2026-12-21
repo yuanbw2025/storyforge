@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue, hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -18,7 +19,7 @@ export type McpFeedbackReceipt =
   | { kind: 'mark-read'; feedbackId: string; readRevision: number }
   | { kind: 'stop-followup' | 'clear-unavailable'; feedbackId: string }
 
-const changed = () => new McpActionError('conflict', 'The original feedback changed. Review the current receipt in StoryForge.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_e096486aa76fa4d1ddba38ac', 'The original feedback changed. Review the current receipt in StoryForge.'))
 
 function assertFeedbackAccess(auth: McpAuthorization) {
   assertMcpAuthorization(auth)
@@ -34,7 +35,7 @@ export async function previewMcpFeedbackDiagnostics(auth: McpAuthorization) {
 
 function entries() {
   const snapshot = feedbackSnapshot()
-  if (snapshot.error) throw new McpActionError('not_available', 'StoryForge could not read its local feedback inbox.')
+  if (snapshot.error) throw new McpActionError('not_available', new ProjectCopyText('/source_52f77b4572c086e08a3f7060', 'StoryForge could not read its local feedback inbox.'))
   return snapshot.entries
 }
 
@@ -156,7 +157,7 @@ export async function applyMcpFeedbackAction(auth: McpAuthorization, review: Mcp
   const assertAuthorized = () => assertFeedbackAccess(auth)
   const options = { signal: auth.signal, assertAuthorized }
   if ((action.kind === 'refresh-inbox' || action.kind === 'refresh') && !navigator.onLine) {
-    throw new McpActionError('not_available', 'This StoryForge window is offline. The local inbox remains available.')
+    throw new McpActionError('not_available', new ProjectCopyText('/source_c236e064fc90c2e34d8b8de0', 'This StoryForge window is offline. The local inbox remains available.'))
   }
   if (action.kind === 'refresh-inbox') {
     const states = new Map(review.records.map(row => [row.feedbackId, row.state]))

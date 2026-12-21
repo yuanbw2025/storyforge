@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { UseAIStreamReturn } from '../../hooks/useAIStream'
@@ -66,9 +67,9 @@ export async function previewMcpProseGeneration(owner: Owner, args: Generate) {
   const nodes = await readOwnedRows<OutlineNode>(owner.scope, 'outlineNodes', { owner: 'work' })
   const byId = new Map(nodes.flatMap(node => node.id == null ? [] : [[node.id, node] as const]))
   const outline = byId.get(chapter.outlineNodeId)
-  if (!outline?.id || outline.type !== 'chapter') throw new McpActionError('conflict', 'The native chapter requires its saved outline.')
+  if (!outline?.id || outline.type !== 'chapter') throw new McpActionError('conflict', new ProjectCopyText('/source_f74199f643b2c7031dd57795', 'The native chapter requires its saved outline.'))
   const existing = htmlToPlainText(chapter.content)
-  if (args.operation === 'continue' && !existing.trim()) throw new McpActionError('invalid_input', 'The native continuation requires an existing manuscript.')
+  if (args.operation === 'continue' && !existing.trim()) throw new McpActionError('invalid_input', new ProjectCopyText('/source_bed46db385d00334db9f39f4', 'The native continuation requires an existing manuscript.'))
   const worldGroupId = owner.project.enableMultiWorld ? resolveCanonicalOutlineAncestry(outline.id, byId).worldGroupId : null
   const contentRevision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
   const lengthPlan = resolveProseLength(args)
@@ -87,7 +88,7 @@ export async function generateMcpProse(
   onRunPrepared: (runId: number) => Promise<void>,
 ) {
   const approved = await previewMcpProseGeneration(owner, args)
-  if (approved.approvalHash !== expectedHash) throw new McpActionError('conflict', 'The saved chapter or registered context changed after approval.')
+  if (approved.approvalHash !== expectedHash) throw new McpActionError('conflict', new ProjectCopyText('/source_bf3ada118d23cb1b06c03687', 'The saved chapter or registered context changed after approval.'))
   const assertMayDispatch = async () => {
     await readAuthorizedWorkspace(auth)
     await assertMcpModelUnchanged(model)
@@ -162,18 +163,18 @@ export async function getMcpProseTask(owner: Owner, args: Task) {
 export async function previewMcpProseControl(owner: Owner, args: Control, action: 'stop' | 'end' | 'resume') {
   const chapter = await chapterFor(owner, args.chapterId)
   const snapshot = await proseRun(owner, args)
-  if (snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the exact current native chapter run sequence.')
+  if (snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_8e315410aed499b02dbb870c', 'Read the exact current native chapter run sequence.'))
   const active = isProseLengthTaskExecutingV2(owner.scope, args.runId)
-  if (action === 'stop' && !active) throw new McpActionError('conflict', 'This window has no active execution to stop.')
-  if (action !== 'stop' && active) throw new McpActionError('conflict', 'The native chapter task is currently running.')
+  if (action === 'stop' && !active) throw new McpActionError('conflict', new ProjectCopyText('/source_a7a938e0fa2124735fb69e70', 'This window has no active execution to stop.'))
+  if (action !== 'stop' && active) throw new McpActionError('conflict', new ProjectCopyText('/source_dc992d73918470cd6466d97b', 'The native chapter task is currently running.'))
   const step = snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
   if (action === 'end' && (step?.status === 'awaiting_confirmation' || ['completed', 'failed', 'cancelled'].includes(snapshot.projection.state))) {
-    throw new McpActionError('conflict', 'Decide any pending candidate separately. A terminal task cannot be ended again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_e0f9420181115f05c954319d', 'Decide any pending candidate separately. A terminal task cannot be ended again.'))
   }
   if (action === 'resume') {
     const stored = await readProseLengthTaskV2(owner.scope, args.runId).catch(() => { throw mcpUnavailable() })
     if (stored.snapshot.projection.lastSequence !== args.expectedLastSequence || !['planned', 'running'].includes(snapshot.projection.state)
-      || step?.status === 'awaiting_confirmation') throw new McpActionError('conflict', 'The native chapter checkpoint cannot resume at this sequence.')
+      || step?.status === 'awaiting_confirmation') throw new McpActionError('conflict', new ProjectCopyText('/source_3e06ce30994345a42b272342', 'The native chapter checkpoint cannot resume at this sequence.'))
     return { chapter, operation: stored.root.operation }
   }
   return { chapter }
@@ -181,7 +182,7 @@ export async function previewMcpProseControl(owner: Owner, args: Control, action
 
 export async function stopMcpProse(owner: Owner, auth: McpAuthorization, args: Control) {
   await previewMcpProseControl(await readAuthorizedWorkspace(auth), args, 'stop')
-  if (!stopProseLengthTaskV2(owner.scope, args.runId)) throw new McpActionError('conflict', 'The active task already advanced.')
+  if (!stopProseLengthTaskV2(owner.scope, args.runId)) throw new McpActionError('conflict', new ProjectCopyText('/source_9a229b832b84a360968dd7e1', 'The active task already advanced.'))
   return { chapterId: args.chapterId, runId: args.runId, stopRequested: true }
 }
 
@@ -197,7 +198,7 @@ export async function endMcpProse(owner: Owner, auth: McpAuthorization, args: Co
   await endProseLengthTaskV2({ scope: owner.scope, runId: args.runId, expectedLastSequence: args.expectedLastSequence,
     authority: { operationId, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) } })
   const result = await recoverMcpProseEnd(owner, args, operationId)
-  if (!result) throw Error('The native chapter task closure could not be verified.')
+  if (!result) throw new ProjectCopyError('/source_cf215a04a5f759769d4f8169', 'The native chapter task closure could not be verified.')
   return result
 }
 
@@ -232,7 +233,7 @@ export async function requireMcpProseCandidate(owner: Owner, args: CandidateRef)
   if (!candidate?.taskLengthV2 || candidate.durable.candidateHash !== args.candidateHash
     || candidate.durable.candidateHash !== snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]?.candidateHash
     || await hashCanonicalValue(candidate.outputText) !== candidate.outputTextHash) {
-    throw new McpActionError('conflict', 'Read the exact current native chapter candidate before requesting disclosure or a decision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_aecce91f6a038782aa0d6df3', 'Read the exact current native chapter candidate before requesting disclosure or a decision.'))
   }
   await assertProseTaskCandidateEvidenceV2({ scope: owner.scope, runId: args.runId, text: candidate.outputText, evidence: candidate.taskLengthV2 })
   return { candidate, chapter, snapshot }
@@ -241,7 +242,7 @@ export async function requireMcpProseCandidate(owner: Owner, args: CandidateRef)
 export async function readMcpProseResponse(owner: Owner, args: Response) {
   const chapter = await chapterFor(owner, args.chapterId)
   const snapshot = await proseRun(owner, args)
-  if (snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', 'Read the current chapter run sequence.')
+  if (snapshot.projection.lastSequence !== args.expectedLastSequence) throw new McpActionError('conflict', new ProjectCopyText('/source_4fc3ce7052ba70e28b431adf', 'Read the current chapter run sequence.'))
   if (!nativeResponses(snapshot).includes(args.responseHash)) throw mcpUnavailable()
   const body = await readAgentRunArtifactExactV1({ projectId: owner.scope.projectId, artifactKind: 'raw-response', contentHash: args.responseHash })
   const row = JSON.parse(body) as Partial<ProseTaskRawResponseV2>
@@ -254,11 +255,11 @@ export async function previewMcpProseRevision(owner: Owner, args: Revise) {
   const current = await requireMcpProseCandidate(owner, args)
   if (current.snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]?.status !== 'awaiting_confirmation'
     || args.draft === current.candidate.outputText || !normalizeProseForEditorV1(args.draft).trim()) {
-    throw new McpActionError('conflict', 'Provide a changed draft while the original native candidate is awaiting confirmation.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4299bdf0cfeea0a425116a11', 'Provide a changed draft while the original native candidate is awaiting confirmation.'))
   }
   await assertWorkspaceContentRevisionFreshV1(current.candidate.contentRevision,
     { scope: owner.scope, worldGroupId: current.candidate.worldGroupId })
-    .catch(() => { throw new McpActionError('conflict', 'The chapter context changed after this candidate was generated.') })
+    .catch(() => { throw new McpActionError('conflict', new ProjectCopyText('/source_93e7f9c61aa04ca192f88a1b', 'The chapter context changed after this candidate was generated.')) })
   return current
 }
 
@@ -285,7 +286,7 @@ export async function reviseMcpProse(owner: Owner, auth: McpAuthorization, args:
     }),
   } })
   const proof = await recoverMcpProseRevision(owner, operationId)
-  if (!proof || revised.outputText !== args.draft || proof.candidateHash !== revised.durable.candidateHash) throw Error('The native chapter revision could not be verified.')
+  if (!proof || revised.outputText !== args.draft || proof.candidateHash !== revised.durable.candidateHash) throw new ProjectCopyError('/source_58794e4765bedfa0f653f320', 'The native chapter revision could not be verified.')
   return proof
 }
 
@@ -293,17 +294,17 @@ export async function previewMcpProseDecision(owner: Owner, args: Decide) {
   const found = await requireMcpProseCandidate(owner, args)
   const step = found.snapshot.projection.steps[PROSE_GENERATION_STEP_ID_V1]
   if (args.decision === 'reject') {
-    if (step.status !== 'awaiting_confirmation' && step.status !== 'stale') throw new McpActionError('conflict', 'The draft has already been decided.')
+    if (step.status !== 'awaiting_confirmation' && step.status !== 'stale') throw new McpActionError('conflict', new ProjectCopyText('/source_b5782b13365a82715e9feda3', 'The draft has already been decided.'))
     return { ...found, contentHtml: null, afterReview: undefined }
   }
   if (step.status !== 'awaiting_confirmation' || found.candidate.taskLengthV2?.disposition === 'needs-attention') {
-    throw new McpActionError('conflict', 'Review the native author draft or repair its length in the chapter editor.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_52f75bc13477000aeac55a89', 'Review the native author draft or repair its length in the chapter editor.'))
   }
   const draft = plainTextToHtml(normalizeProseForEditorV1(found.candidate.outputText))
   const contentHtml = found.candidate.operation === 'continue' ? found.chapter.content + draft : draft
   if (await hashChapterText(contentHtml) !== found.candidate.expectedContentHash
     || await hashChapterText(found.chapter.content) !== found.candidate.sourceTextHash) {
-    throw new McpActionError('conflict', 'The saved manuscript changed after this native candidate was generated.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_c5cd1256a08652c68a051a5b', 'The saved manuscript changed after this native candidate was generated.'))
   }
   const afterReview = await inspectMcpProsePostAdoption(owner, args.chapterId, contentHtml)
   return { ...found, contentHtml, afterReview }
@@ -331,7 +332,7 @@ export async function recoverMcpProseDecision(owner: Owner, auth: McpAuthorizati
 export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args: Decide, operationId: string, approvedAfterReviewHash?: string) {
   const { candidate, contentHtml, afterReview } = await previewMcpProseDecision(owner, args)
   if (afterReview?.reviewHash !== approvedAfterReviewHash) {
-    throw new McpActionError('conflict', 'The after-chapter policy, budget or model connection changed. Review the chapter adoption again.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a488518f14f7295229e6495c', 'The after-chapter policy, budget or model connection changed. Review the chapter adoption again.'))
   }
   const assertCommitAuthority = afterReview ? assertMcpProsePostAdoptionAuthority(owner, auth, afterReview.plan)
     : (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction)
@@ -355,11 +356,11 @@ export async function decideMcpProse(owner: Owner, auth: McpAuthorization, args:
   } else {
     await rejectProseGenerationCandidateV1({ scope: owner.scope, candidate, runId: args.runId, authority: { assertCommitAuthority,
       recordDecision: (snapshot, transaction) => {
-        if (snapshot.projection.state !== 'failed' && snapshot.projection.state !== 'cancelled') throw Error('The native rejection did not settle.')
+        if (snapshot.projection.state !== 'failed' && snapshot.projection.state !== 'cancelled') throw new ProjectCopyError('/source_1cd2d11caf525efcea091ae0', 'The native rejection did not settle.')
         return record(null, transaction)
       } } })
   }
   const outcome = await recoverMcpProseDecision(owner, auth, operationId, afterReview)
-  if (!outcome) throw Error('The native chapter decision could not be verified.')
+  if (!outcome) throw new ProjectCopyError('/source_36fabbb423d2f76fb20c1cda', 'The native chapter decision could not be verified.')
   return outcome
 }

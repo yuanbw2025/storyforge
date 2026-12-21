@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { archiveNonTextImportSourceV1, cancelImportSessionInScopeV1, hashImportChunkTextV1, hasArchivedImportOriginalV1,
@@ -190,12 +190,12 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
     const group = settings.targetWorldGroupId === null ? undefined
       : await transaction.table<{ name: string }, number>(db.worldGroups.name).get(settings.targetWorldGroupId)
     if (group?.name !== file.review.worldGroupName) {
-      throw new McpActionError('conflict', 'The import destination changed. Review the file again.')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_63c340e37f3696b922460a95', 'The import destination changed. Review the file again.'))
     }
   }
   const readback = async (id: number) => {
     const actual = await readMcpPreparedDocument(owner, admissionUid, file.digest, auth.signal)
-    if (actual?.sessionId !== id) throw new Error('The native import and original file could not be verified.')
+    if (actual?.sessionId !== id) throw new SfProjectCopyError('/source_2a33b99899ca860d7b351ae3', 'The native import and original file could not be verified.')
     return actual
   }
   if (source.kind === 'empty') {
@@ -216,7 +216,7 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
       index: plan.index, startChar: plan.startChar, endChar: plan.endChar, charCount: plan.charCount,
       label: plan.label, sourceTextHash: await hashImportChunkTextV1(plan.text),
     })))
-  if (!plans.length) throw new McpActionError('invalid_input', 'The document has no usable native parse ranges.')
+  if (!plans.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_130dc498cdc40cc55ea0ff1e', 'The document has no usable native parse ranges.'))
   assertMcpAuthorization(auth)
   const id = await useImportSessionStore.getState().create({
     projectId: owner.scope.projectId, targetScope: owner.scope, admissionUid, originalSha256: file.digest, sourceInput: file.sourceInput,
@@ -232,7 +232,7 @@ export async function createMcpDocumentImport(owner: Owner, auth: McpAuthorizati
       await assertDestination(transaction)
       const matches = await readDocumentImportMatches(owner, target, file.fileName, file.fileHash, file.review.volumes, transaction)
       if (JSON.stringify(matches) !== JSON.stringify(file.review.matches)) {
-        throw new McpActionError('conflict', 'The duplicate warnings changed. Review the file again.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_294bdb892f1d8092ae69ccc2', 'The duplicate warnings changed. Review the file again.'))
       }
     },
   })
@@ -245,7 +245,7 @@ async function verifyFrozenMcpOriginal(file: File, session: ImportSession, signa
   const source = pasted
     ? { kind: 'text' as const, text: await readPastedImportTextV1(file, signal) }
     : await extractDocument(file, signal)
-  if (source.kind === 'empty') throw new McpActionError('conflict', 'The native parser found no copyable text in this original.')
+  if (source.kind === 'empty') throw new McpActionError('conflict', new ProjectCopyText('/source_7733969121ca8f73fdf19f6c', 'The native parser found no copyable text in this original.'))
   if (source.kind === 'streamed') {
     await verifyBlobImportSourceV1(source.source, session, signal)
     return source
@@ -256,7 +256,7 @@ async function verifyFrozenMcpOriginal(file: File, session: ImportSession, signa
 export async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, session: ImportSession & { id: number }, signal = auth.signal) {
   const original = await readOwnedImportOriginalV1({ scope: owner.scope, sessionId: session.id, signal }).catch(() => {
     signal.throwIfAborted()
-    throw new McpActionError('conflict', 'The original document is missing or changed. Restore the originally confirmed file.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_6de9ba8b6565feffb26a4ef5', 'The original document is missing or changed. Restore the originally confirmed file.'))
   })
   const file = new File([original.blob], original.filename, { type: original.blob.type })
   const source = await verifyFrozenMcpOriginal(file, session, signal)
@@ -270,13 +270,13 @@ export async function restoreMcpOriginal(owner: Owner, auth: McpAuthorization, s
 export async function checkMcpDocumentNext(owner: Owner, input: Next) {
   const session = await readMcpDocumentSession(owner, input.sessionId)
   if (session.status === 'archived') {
-    throw new McpActionError('conflict', 'This original has no copyable text. Provide a readable source for a new import.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a189b361dfed7655cf94322a', 'This original has no copyable text. Provide a readable source for a new import.'))
   }
   const chunk = session.chunks.find(item => item.status !== 'done')
   if (!hasFrozenImportIdentityV1(session) || session.status === 'done' || session.status === 'cancelled' ||
     chunk?.index !== input.chunkIndex || chunk.sourceTextHash !== input.sourceTextHash || chunk.durableParse ||
     chunk.status !== 'pending' || chunk.attempts !== 0) {
-    throw new McpActionError('conflict', 'The selected document chunk changed or has already run. Read the native import status.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_5633a72a14a04fb4f267a55d', 'The selected document chunk changed or has already run. Read the native import status.'))
   }
   return { session, chunk }
 }
@@ -307,7 +307,7 @@ export async function parseMcpDocumentNext(owner: Owner, auth: McpAuthorization,
   const actual = await recoverMcpDocumentAttempt(owner, input, operationId)
   if (actual) return actual
   if (stop.aborted) return { state: 'cancelled', message: 'StoryForge stopped before claiming this document chunk.' }
-  throw new Error('The native document parse did not produce a verified candidate. Check the import report.')
+  throw new SfProjectCopyError('/source_31c47444dc605a7c6ffba7ec', 'The native document parse did not produce a verified candidate. Check the import report.')
 }
 
 export async function recoverMcpDocumentAttempt(owner: Owner, { sessionId, chunkIndex, sourceTextHash }: Attempt,
@@ -342,7 +342,7 @@ export async function readMcpDocumentCandidate(owner: Owner, input: Candidate) {
   const { sessionId, chunkIndex, candidateHash } = input
   const evidence = await readDocumentImportChunkEvidenceV1({ projectId: owner.scope.projectId, sessionId, chunkIndex })
   if (!evidence?.candidate || evidence.candidate.candidateHash !== candidateHash) {
-    throw new McpActionError('conflict', 'The document candidate changed or is unavailable.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a53f9045347a49da36665ad7', 'The document candidate changed or is unavailable.'))
   }
   return { session, candidate: evidence.candidate }
 }
@@ -383,7 +383,7 @@ export async function recoverMcpDocumentAdoption(owner: Owner, input: Candidate,
   }
   if (confirmation.editedHash !== expectedReviewedResultHash ||
     (expected && confirmation.confirmationKey !== documentConfirmationKey(expected.operationId))) {
-    throw new McpActionError('conflict', 'The native chunk was saved by a different author confirmation.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_a47fb2754d7b635540274848', 'The native chunk was saved by a different author confirmation.'))
   }
   const { projection } = await readAgentRunV1(owner.scope, link.runId)
   if (projection.state !== 'completed' || projection.terminalReceiptHash !== receipt.receiptHash) return undefined
@@ -406,14 +406,14 @@ export async function adoptMcpDocumentCandidate(owner: Owner, auth: McpAuthoriza
       guardMcpTransaction(auth, transaction)
       await assertWorkspaceCommitAuthority(auth, transaction)
       if ((await prepareMcpDocumentCandidateAdoption(original, reviewedResult)).approvalHash !== approvalHash) {
-        throw new McpActionError('conflict', 'A native character in this document review changed. Review the current import again.')
+        throw new McpActionError('conflict', new ProjectCopyText('/source_c34ca47b5dce21590905f16d', 'A native character in this document review changed. Review the current import again.'))
       }
     }).catch(error => {
     if (error instanceof DocumentImportReviewConflict) throw new McpActionError('conflict', error.message)
     throw error
   })
   const actual = await recoverMcpDocumentAdoption(owner, input, expected)
-  if (actual?.receiptHash !== receipt.receiptHash) throw new Error('The native document adoption could not be verified.')
+  if (actual?.receiptHash !== receipt.receiptHash) throw new SfProjectCopyError('/source_1227c3b7364c452e850bb2e3', 'The native document adoption could not be verified.')
   return actual
 }
 
@@ -428,7 +428,7 @@ type DocumentRevision = { sessionId: number; expectedUpdatedAt: number }
 export async function readMcpDocumentRevision(owner: Owner, input: DocumentRevision, transaction?: Transaction) {
   const session = await readMcpDocumentSession(owner, input.sessionId, transaction)
   if (session.updatedAt !== input.expectedUpdatedAt) {
-    throw new McpActionError('conflict', 'The native import changed. Read its latest revision.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_fa8f70581b27667b97d7c366', 'The native import changed. Read its latest revision.'))
   }
   return session
 }
@@ -436,11 +436,11 @@ export async function readMcpDocumentRevision(owner: Owner, input: DocumentRevis
 export async function checkMcpDocumentOriginalRestore(owner: Owner, input: OriginalRestore) {
   const session = await readMcpDocumentRevision(owner, input)
   if (!(hasArchivedImportOriginalV1(session) || session.chunks.length && hasFrozenImportIdentityV1(session)) || session.status === 'cancelled') {
-    throw new McpActionError('conflict', 'This import has no verified source to restore.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_66fe1bff69087f56545cdbf1', 'This import has no verified source to restore.'))
   }
   if (input.source === 'paste' && session.sourceInput !== 'pasted-text' &&
     (session.originalSha256 || session.filename !== '未命名文档')) {
-    throw new McpActionError('conflict', 'This import requires the original file.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_4ea1930fe4ca74b4b6901a1a', 'This import requires the original file.'))
   }
   return session
 }
@@ -460,12 +460,12 @@ export async function prepareMcpDocumentOriginalRestore(owner: Owner, input: Ori
   const file = selected.name === filename ? selected : new File([selected], filename, { type: selected.type })
   const digest = await hashMcpFile(file, signal)
   if (session.originalSha256 && session.originalSha256 !== digest) {
-    throw new McpActionError('conflict', '原件字节与本次导入保存的 SHA-256 不一致。')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_fe17783f3c8cc80145c49230', '原件字节与本次导入保存的 SHA-256 不一致。'))
   }
   if (!hasArchivedImportOriginalV1(session)) {
     await verifyFrozenMcpOriginal(file, session, signal).catch(() => {
       signal.throwIfAborted()
-      throw new McpActionError('conflict', '提供的原件与已确认的分块范围或摘要不一致。')
+      throw new McpActionError('conflict', new ProjectCopyText('/source_3b7701792fc6e8073bb22ebb', '提供的原件与已确认的分块范围或摘要不一致。'))
     })
   }
   const archive = await db.importFiles.get(session.id)
@@ -474,7 +474,7 @@ export async function prepareMcpDocumentOriginalRestore(owner: Owner, input: Ori
       await verifyFrozenMcpOriginal(new File([original.blob], original.filename, { type: original.blob.type }), session, signal)
       return true
     }).catch(() => { signal.throwIfAborted(); return false })
-    if (readable) throw new McpActionError('conflict', '这份旧导入的现有原件仍可使用，请从原会话继续。')
+    if (readable) throw new McpActionError('conflict', new ProjectCopyText('/source_cadcd087a117f9e1d7ec7d5f', '这份旧导入的现有原件仍可使用，请从原会话继续。'))
   }
   await readImportOriginalAuthorityV1(session.id, owner.scope.projectId, session)
   return { kind: 'document-original-restore' as const, file, fileName: filename, byteSize: file.size, digest, session,
@@ -511,7 +511,7 @@ export async function applyMcpDocumentOriginalRestore(owner: Owner, auth: McpAut
         await readMcpDocumentRevision(owner, input, transaction)
         const archive = await transaction.table<ImportFileBlob, number>(db.importFiles.name).get(session.id)
         if (originalArchiveRevision(archive) !== prepared.archiveRevision) {
-          throw new McpActionError('conflict', 'The original archive changed. Review the source again.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_4374947279b731db6a824474', 'The original archive changed. Review the source again.'))
         }
       },
       async recordSave(saved, transaction) {
@@ -531,13 +531,13 @@ export async function checkMcpImportedReferenceAnalysis(owner: Owner, input: Doc
   const session = await readMcpDocumentRevision(owner, input)
   if (session.importTarget !== 'reference' || session.status !== 'done' || session.publishedReferenceId == null ||
     !hasFrozenImportIdentityV1(session) || !session.chunks.every(chunk => chunk.durableParse?.confirmation)) {
-    throw new McpActionError('conflict', 'The original document must be fully approved as a bookshelf reference first.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_96dc40521576121f61c3b3d6', 'The original document must be fully approved as a bookshelf reference first.'))
   }
   const { readMcpReference } = await import('./reference-analysis')
   const reference = await readMcpReference(owner, session.publishedReferenceId)
   if (reference.importSessionId !== session.id) throw mcpUnavailable()
   if (session.referenceAnalysisStartedAt != null) {
-    throw new McpActionError('conflict', 'Analysis has already started for this import. Inspect the original bookshelf version.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_8a591165546ff4a1ce2cc23d', 'Analysis has already started for this import. Inspect the original bookshelf version.'))
   }
   return { session, depth: session.analysisDepth ?? 'quick', title: reference.title }
 }
@@ -582,7 +582,7 @@ export async function startMcpImportedReferenceAnalysis(owner: Owner, auth: McpA
   const result = await recoverMcpImportedReferenceAnalysis(owner, input.sessionId, operationId, stop.aborted)
   if (result) return result
   if (stop.aborted) return { state: 'cancelled' }
-  throw new McpActionError('conflict', 'No bookshelf analysis was started for this operation. Inspect the original import.')
+  throw new McpActionError('conflict', new ProjectCopyText('/source_2042529c0b04c45b68764b5f', 'No bookshelf analysis was started for this operation. Inspect the original import.'))
 }
 
 export async function readMcpCancelledDocument(owner: Owner, sessionId: number) {
@@ -592,7 +592,7 @@ export async function readMcpCancelledDocument(owner: Owner, sessionId: number) 
 
 export async function checkMcpDocumentCancellation(owner: Owner, input: DocumentRevision) {
   const session = await readMcpDocumentRevision(owner, input)
-  if (session.status === 'done' || session.status === 'archived') throw new McpActionError('conflict', 'This native import has no pending work.')
+  if (session.status === 'done' || session.status === 'archived') throw new McpActionError('conflict', new ProjectCopyText('/source_26378ac95f4c808e6d50e946', 'This native import has no pending work.'))
   return session
 }
 
@@ -601,7 +601,7 @@ export async function cancelMcpDocument(owner: Owner, auth: McpAuthorization, in
   await cancelImportSessionInScopeV1({ sessionId: input.sessionId, projectId: owner.scope.projectId },
     { expectedUpdatedAt: input.expectedUpdatedAt, assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const actual = await readMcpCancelledDocument(owner, input.sessionId)
-  if (!actual) throw new Error('The native import cancellation could not be verified.')
+  if (!actual) throw new SfProjectCopyError('/source_6088132a3e2032ee59af40e8', 'The native import cancellation could not be verified.')
   return actual
 }
 
@@ -629,20 +629,20 @@ export async function clearMcpDocument(owner: Owner, auth: McpAuthorization, inp
     return prior?.change === 'clear-document-import' ? prior : undefined
   }, async () => {
     const reviewed = await prepareMcpDocumentCleanup(owner, input)
-    if (reviewed.reviewHash !== reviewHash) throw new McpActionError('conflict', 'The local import records changed. Review the cleanup again.')
+    if (reviewed.reviewHash !== reviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_7e179ebdf47727d2530d9ecc', 'The local import records changed. Review the cleanup again.'))
     await useImportSessionStore.getState().deleteSession(input.sessionId, {
       transactionTables: [db.workNoteOperationReceipts],
       async assertBeforeRemoval(transaction) {
         guardMcpTransaction(auth, transaction)
         await assertWorkspaceCommitAuthority(auth, transaction)
         if ((await reviewDocumentCleanup(owner, input, transaction)).reviewHash !== reviewHash) {
-          throw new McpActionError('conflict', 'The local import records changed. Review the cleanup again.')
+          throw new McpActionError('conflict', new ProjectCopyText('/source_7e179ebdf47727d2530d9ecc', 'The local import records changed. Review the cleanup again.'))
         }
       },
       async recordRemoval(transaction) {
         const impact = await inspectImportSessionRemovalV1(input.sessionId, transaction)
         if (impact.logCount || impact.original || await transaction.table(db.importSessions.name).get(input.sessionId)) {
-          throw new Error('The original import records were not removed.')
+          throw new SfProjectCopyError('/source_91ee8b3a9d6acbc282313d44', 'The original import records were not removed.')
         }
         await recordMcpWorkEdit(auth, transaction, operation, { change: 'clear-document-import', sessionId: input.sessionId,
           removedLogs: reviewed.impact.logCount, removedOriginal: reviewed.impact.original

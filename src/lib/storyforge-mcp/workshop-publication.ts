@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -20,7 +21,7 @@ type Publication = NonNullable<ExtensionScopeActionReceiptV1['publication']>
 const receipts = db.extensionScopeActionReceipts
 
 function changedPublication() {
-  return new McpActionError('conflict', 'The native Workshop contribution or its destination has changed. Request a fresh preview.')
+  return new McpActionError('conflict', new ProjectCopyText('/source_3bb14e61e61c642ed04032ae', 'The native Workshop contribution or its destination has changed. Request a fresh preview.'))
 }
 
 async function publicationScopeTitle(scope: ExtensionScope) {
@@ -41,7 +42,7 @@ async function capturePublication(auth: McpAuthorization, input: Preview) {
   const native = await (selection.kind === 'world-semantics'
     ? previewWorldSemantics(request).then(value => ({ kind: 'world-semantics' as const, value }))
     : previewExtensionRulePack(request).then(value => ({ kind: 'rule-pack' as const, value })))
-    .catch(() => { throw new McpActionError('invalid_input', 'The selected native Workshop contribution could not be previewed.') })
+    .catch(() => { throw new McpActionError('invalid_input', new ProjectCopyText('/source_1f1504358916d506ed59e47f', 'The selected native Workshop contribution could not be previewed.')) })
   if (native.value.profile.revision !== profile.revision || !matchesExtensionScope(scope, native.value.profile)) throw changedPublication()
   const scopeTitle = await publicationScopeTitle(scope)
   const previewHash = await hashCanonicalValue({ scope, workspaceUid, scopeTitle, selection, profile, nativeHash: native.value.hash })
@@ -143,7 +144,7 @@ export async function applyMcpExtensionPublication(auth: McpAuthorization, input
     })
   }
   const proof = await readMcpExtensionPublicationReceipt(auth, owner, operation.id)
-  if (!proof) throw new Error('The persisted native Workshop contribution could not be verified.')
+  if (!proof) throw new ProjectCopyError('/source_7d3e4d4bc895ee591eccc97a', 'The persisted native Workshop contribution could not be verified.')
   return proof
 }
 

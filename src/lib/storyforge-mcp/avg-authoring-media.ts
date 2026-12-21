@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { canonicalStringify } from '../agent/run/hash'
 import type { AvgAuthoringDraftV1 } from '../avg/authoring-contract'
@@ -21,7 +22,7 @@ export interface PreparedMcpAvgAuthorMedia {
   data: ArrayBuffer
 }
 
-const changed = () => new McpActionError('conflict', 'The selected AVG media, Work draft or its active Build changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_68e1f2b68044ece701e0c728', 'The selected AVG media, Work draft or its active Build changed.'))
 const assetKey = (operationId: string) => `avg.asset.${operationId.slice(3)}`
 
 async function assertImportEditable(owner: Owner, draft: AvgAuthoringDraftV1) {
@@ -38,7 +39,7 @@ export async function previewMcpAvgAuthorMediaImport(owner: Owner, input: Import
   const current = await readMcpAvgMediaDraft(owner, input)
   await assertImportEditable(owner, current.draft)
   if (input.kind.startsWith('character-') && !input.characterTag) {
-    throw new McpActionError('invalid_input', 'Choose the character coordinate for this AVG artwork.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_8f05438485837d8630ae7536', 'Choose the character coordinate for this AVG artwork.'))
   }
   const media = { name: input.name, kind: input.kind, license: input.license, altText: input.altText, characterTag: input.characterTag }
   return { current, review: { ...current.review, media } }
@@ -46,12 +47,12 @@ export async function previewMcpAvgAuthorMediaImport(owner: Owner, input: Import
 
 export async function prepareMcpAvgAuthorMedia(owner: Owner, input: Import, file: File, signal: AbortSignal): Promise<PreparedMcpAvgAuthorMedia> {
   await previewMcpAvgAuthorMediaImport(owner, input)
-  if (!file.size || file.size > 32 * 1024 * 1024) throw new McpActionError('invalid_input', 'Select an AVG image or audio file within 32 MiB.')
+  if (!file.size || file.size > 32 * 1024 * 1024) throw new McpActionError('invalid_input', new ProjectCopyText('/source_97287785f0ee02f5892f8c07', 'Select an AVG image or audio file within 32 MiB.'))
   const mimeType = resolveAvgAuthorMediaFileTypeV1(file)
   const data = await file.arrayBuffer()
-  try { assertAvgMediaBytesV1(data, mimeType) } catch { throw new McpActionError('invalid_input', 'The selected AVG author media does not match a supported original format.') }
+  try { assertAvgMediaBytesV1(data, mimeType) } catch { throw new McpActionError('invalid_input', new ProjectCopyText('/source_a73fa7b55c527d84b6f4cab5', 'The selected AVG author media does not match a supported original format.')) }
   if (['bgm', 'ambience', 'sfx', 'voice'].includes(input.kind) !== mimeType.startsWith('audio/')) {
-    throw new McpActionError('invalid_input', 'The selected AVG media format does not match its requested role.')
+    throw new McpActionError('invalid_input', new ProjectCopyText('/source_0355aa60565fc48b884623cf', 'The selected AVG media format does not match its requested role.'))
   }
   const digest = await hashMcpFile(file, signal)
   if (input.expectedSha256 && input.expectedSha256 !== digest) throw changed()
@@ -101,6 +102,6 @@ export async function importMcpAvgAuthorMedia(owner: Owner, auth: McpAuthorizati
     },
   })
   const actual = await recoverMcpAvgAuthorMedia(await readAuthorizedWorkspace(auth), operationId, file.digest)
-  if (!actual || canonicalStringify(actual.asset) !== canonicalStringify(saved)) throw new Error('The original AVG author upload could not be verified.')
+  if (!actual || canonicalStringify(actual.asset) !== canonicalStringify(saved)) throw new ProjectCopyError('/source_f205cbdd2f35f0bb2735f7b0', 'The original AVG author upload could not be verified.')
   return actual
 }

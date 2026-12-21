@@ -1,3 +1,4 @@
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
 import { canonicalStringify, hashCanonicalValue } from '../agent/run/hash'
@@ -18,7 +19,7 @@ type Save = McpToolArguments['storyforge_avg_player_checkpoint_save']
 type Fork = McpToolArguments['storyforge_avg_player_fork']
 type Delete = McpToolArguments['storyforge_avg_player_save_delete']
 
-const changed = () => new McpActionError('conflict', 'The native AVG save, checkpoint, or branch links changed.')
+const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_9fe85425ffcf578f92455f29', 'The native AVG save, checkpoint, or branch links changed.'))
 
 export async function listMcpAvgCheckpoints(owner: Owner, input: McpToolArguments['storyforge_avg_player_checkpoint_list']) {
   const { session } = await readBoundAvgPlayer(owner, input.sessionId)
@@ -45,7 +46,7 @@ export async function saveMcpAvgCheckpoint(owner: Owner, auth: McpAuthorization,
     },
   })
   const result = await recoverMcpAvgCheckpoint(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.checkpointId !== checkpoint.id) throw Error('The original AVG checkpoint could not be verified.')
+  if (!result || result.checkpointId !== checkpoint.id) throw new ProjectCopyError('/source_8f1d8b49f62bb84f6fdf9d27', 'The original AVG checkpoint could not be verified.')
   return result
 }
 
@@ -93,7 +94,7 @@ export async function forkMcpAvgSave(owner: Owner, auth: McpAuthorization, input
     if (canonicalStringify(await readMcpRuntimeCheckpoint(current, input.checkpointId)) !== canonicalStringify(checkpoint)) throw changed()
   })
   const result = await recoverMcpAvgFork(await readAuthorizedWorkspace(auth), input.sessionId, operationId)
-  if (!result || result.sessionId !== child.id) throw Error('The original AVG branch could not be verified.')
+  if (!result || result.sessionId !== child.id) throw new ProjectCopyError('/source_1e84c2e75fabcf0415ab14a5', 'The original AVG branch could not be verified.')
   return result
 }
 
@@ -133,7 +134,7 @@ export async function removeMcpAvgSave(owner: Owner, auth: McpAuthorization, inp
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   } catch {
     await readAuthorizedWorkspace(auth)
-    throw new McpActionError('conflict', 'StoryForge could not create a verified workspace backup. The original AVG save is intact.')
+    throw new McpActionError('conflict', new ProjectCopyText('/source_356194b65423e7a57fc88ab6', 'StoryForge could not create a verified workspace backup. The original AVG save is intact.'))
   }
   await deleteProductRuntimeSession(input.sessionId, {
     verify: async (current, children, tx) => {
@@ -149,6 +150,6 @@ export async function removeMcpAvgSave(owner: Owner, auth: McpAuthorization, inp
     },
   })
   const result = await recoverMcpAvgSaveRemoval(await readAuthorizedWorkspace(auth), operationId)
-  if (!result || result.snapshotId !== snapshotId) throw Error('The original AVG save removal receipt could not be verified.')
+  if (!result || result.snapshotId !== snapshotId) throw new ProjectCopyError('/source_4298f1dc98e1e97acd06be99', 'The original AVG save removal receipt could not be verified.')
   return result
 }
