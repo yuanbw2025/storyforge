@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { isBuiltinWorkspace } from '../workspace/builtin-identity'
 import { isMcpProjectProduct, MCP_GRANT_SCOPES, type McpGrantScope } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
@@ -40,7 +41,7 @@ export function readMcpAccount() {
 }
 
 export function mcpUnavailable(): McpActionError {
-  return new McpActionError('not_available', 'The requested resource is unavailable to this StoryForge connection.')
+  return new McpActionError('not_available', new ProjectCopyText('/source_dc88aa84cdaeac9ee0b78ffa', 'The requested resource is unavailable to this StoryForge connection.'))
 }
 
 export function assertMcpAuthorization(auth: McpAuthorization): void {

@@ -1,3 +1,4 @@
+import type { ProjectCopyFragment } from '../../../i18n/project-copy-value'
 import { isProjectMcpTool, listMcpTools, type McpToolArguments, type ParsedMcpTool } from '../../../../scripts/storyforge-mcp/catalog.mjs'
 import type { ClientAccountWindow } from '../../account/client-account'
 import type { McpVoiceTranscript } from '../longform-voice'
@@ -167,7 +168,7 @@ export class McpSession {
     readonly auth: McpAuthorization,
     readonly window: McpAuthorWindow,
     private readonly onApprovals: (approvals: McpApproval[]) => void,
-    readonly onFailure: (message: string) => void,
+    readonly onFailure: (message: string, localized?: ProjectCopyFragment) => void,
     private readonly navigate: (path: string, options?: { state: { onlineHandoffKey: string } }) => void | Promise<void>,
     readonly proseStream: Pick<UseAIStreamReturn, 'start'> & Partial<Pick<UseAIStreamReturn, 'stop'>>,
     readonly communityGallery?: CommunityGalleryReader,

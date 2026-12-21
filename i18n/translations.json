@@ -864821,6 +864821,46 @@
       "Aktualisierung der Reparaturfreigabe aufzeichnen",
       "Registra la verifica dell'aggiornamento del rilascio di riparazione",
       "Grabar la verificación de actualización de la versión de reparación"
+    ],
+    [
+      "domain:project-source",
+      "/source_dc88aa84cdaeac9ee0b78ffa",
+      "当前 StoryForge 连接无法访问请求的资源。",
+      "The requested resource is unavailable to this StoryForge connection.",
+      "Cette connexion à StoryForge ne permet pas d’accéder à la ressource demandée.",
+      "Die angeforderte Ressource ist über diese StoryForge-Verbindung nicht verfügbar.",
+      "La risorsa richiesta non è disponibile per questa connessione a StoryForge.",
+      "La conexión actual a StoryForge no permite acceder al recurso solicitado."
+    ],
+    [
+      "domain:project-source",
+      "/source_21b6aed01d0ca26e34eba979",
+      "应用内的账户窗口已发生变化。请先核对当前状态，再请求操作。",
+      "The native account window changed. Check its current state before requesting an action.",
+      "La fenêtre du compte a changé dans l’application. Vérifiez son état avant de demander une action.",
+      "Das Kontofenster in der App hat sich geändert. Prüfen Sie seinen aktuellen Zustand, bevor Sie eine Aktion anfordern.",
+      "La finestra dell’account nell’app è cambiata. Verificane lo stato prima di richiedere un’azione.",
+      "La ventana de la cuenta ha cambiado en la aplicación. Comprueba su estado antes de solicitar una acción."
+    ],
+    [
+      "domain:project-source",
+      "/source_739bcdaa2b24f2e4f48f9178",
+      "无法确认本机账户是否已退出登录。",
+      "The local account sign-out could not be verified.",
+      "Impossible de confirmer la déconnexion du compte sur cet appareil.",
+      "Die Abmeldung des Kontos auf diesem Gerät konnte nicht bestätigt werden.",
+      "Impossibile verificare se la disconnessione dell’account su questo dispositivo è riuscita.",
+      "No se pudo verificar si se cerró la sesión de la cuenta en este dispositivo."
+    ],
+    [
+      "domain:project-source",
+      "/source_a66cb72677a00dac61516975",
+      "StoryForge 正准备重启。请在窗口就绪后核对操作。",
+      "StoryForge is preparing to restart. Review the operation when the window is ready.",
+      "StoryForge se prépare à redémarrer. Vérifiez l’opération dès que la fenêtre sera prête.",
+      "StoryForge bereitet den Neustart vor. Prüfen Sie den Vorgang, sobald das Fenster bereit ist.",
+      "StoryForge si sta preparando al riavvio. Verifica l’operazione quando la finestra sarà pronta.",
+      "StoryForge se está preparando para reiniciarse. Revisa la operación cuando la ventana esté lista."
     ]
   ]
 }
