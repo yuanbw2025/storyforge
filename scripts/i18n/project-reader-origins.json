@@ -359,7 +359,7 @@
     },
     {
       "path": "src/lib/agent/structured-output-pipeline.ts",
-      "sha256": "0e16a928e3ba6ec5351c398c85e66d8645a9bd04def7427962e9311bc9d12ad3"
+      "sha256": "5b89eaf420fb53a494fbef84ab2dffa34f14fbe9c7762cd2c95824bc5c9c6ec3"
     },
     {
       "path": "src/lib/ai/parse-outline-output.ts",
@@ -641,7 +641,7 @@
     },
     {
       "path": "src/lib/agent/structured-output-pipeline.ts",
-      "sha256": "0e16a928e3ba6ec5351c398c85e66d8645a9bd04def7427962e9311bc9d12ad3"
+      "sha256": "5b89eaf420fb53a494fbef84ab2dffa34f14fbe9c7762cd2c95824bc5c9c6ec3"
     },
     {
       "path": "src/i18n/outline-output-parser.ts",

@@ -787,45 +787,17 @@ export function buildStructuredOutputRepairMessagesV1(input: {
     })),
   ]
   const shape = input.evidence.contractShape
-  if (input.language !== undefined) {
-    const snapshot = typeof input.language === 'string' ? captureStructuredOutputRepairV1(input.language) : input.language
-    const t = (key: keyof typeof snapshot.messages, params?: Parameters<typeof structuredOutputRepairTextV1>[2]) => structuredOutputRepairTextV1(snapshot, key, params)
-    return [{ role: 'system', content: [t('systemRole'), t('systemPreserve'), t('schema', { schema: input.evidence.schemaId, target: input.evidence.target }),
-      t('root', { root: shape.root }),
-      ...(shape.root === 'object' && shape.allowedRootFields ? [t('allowedFields', { fields: shape.allowedRootFields.join(t('fieldSeparator')) })] : []),
-      ...(shape.root === 'object' && shape.requiredRootFields.length ? [t('requiredFields', { fields: shape.requiredRootFields.join(t('fieldSeparator')) })] : []),
-      t('jsonOnly'),
-    ].join('\n') }, { role: 'user', content: [t('issuesHeading'), JSON.stringify(issues.map(item => ({ ...item,
-      message: snapshot.locale === 'zh-CN' ? item.message : input.issueMessage?.(item) ?? structuredOutputRepairIssueTextV1(snapshot, item, shape.root),
-    }))), t('previousHeading'), input.evidence.originalText].join('\n') }]
-  }
-  const shapeRules = [
-    `JSON 根类型必须是 ${shape.root === 'object' ? 'object' : 'array'}。`,
-    ...(shape.root === 'object' && shape.allowedRootFields
-      ? [`根对象只允许直接包含这些字段：${shape.allowedRootFields.join('、')}。不得增加外层包装字段。`]
-      : []),
-    ...(shape.root === 'object' && shape.requiredRootFields.length
-      ? [`根对象必须包含这些字段：${shape.requiredRootFields.join('、')}。`]
-      : []),
-  ]
-  return [{
-    role: 'system',
-    content: [
-      '你是严格结构修复器。只修复列出的结构、字段和目标错误，不重新创作。',
-      '保留上一次输出中的合法内容、事实、名称与顺序；不得添加未要求的新内容。',
-      `输出必须符合 schema=${input.evidence.schemaId}，target=${input.evidence.target}。`,
-      ...shapeRules,
-      '只输出一个完整 JSON 根，不要解释，不要 Markdown。',
-    ].join('\n'),
-  }, {
-    role: 'user',
-    content: [
-      '【只允许修复的问题】',
-      JSON.stringify(issues),
-      '【上一次原始输出】',
-      input.evidence.originalText,
-    ].join('\n'),
-  }]
+  const snapshot = typeof input.language === 'object' ? input.language
+    : captureStructuredOutputRepairV1(input.language ?? 'zh-CN')
+  const t = (key: keyof typeof snapshot.messages, params?: Parameters<typeof structuredOutputRepairTextV1>[2]) => structuredOutputRepairTextV1(snapshot, key, params)
+  return [{ role: 'system', content: [t('systemRole'), t('systemPreserve'), t('schema', { schema: input.evidence.schemaId, target: input.evidence.target }),
+    t('root', { root: shape.root }),
+    ...(shape.root === 'object' && shape.allowedRootFields ? [t('allowedFields', { fields: shape.allowedRootFields.join(t('fieldSeparator')) })] : []),
+    ...(shape.root === 'object' && shape.requiredRootFields.length ? [t('requiredFields', { fields: shape.requiredRootFields.join(t('fieldSeparator')) })] : []),
+    t('jsonOnly'),
+  ].join('\n') }, { role: 'user', content: [t('issuesHeading'), JSON.stringify(issues.map(item => ({ ...item,
+    message: snapshot.locale === 'zh-CN' ? item.message : input.issueMessage?.(item) ?? structuredOutputRepairIssueTextV1(snapshot, item, shape.root),
+  }))), t('previousHeading'), input.evidence.originalText].join('\n') }]
 }
 
 export function classifyStructuredGateIssueV1(input: {

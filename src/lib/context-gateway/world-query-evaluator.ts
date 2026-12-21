@@ -1,3 +1,6 @@
+import { projectCopyParts, joinProjectCopyMessages, type ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { rememberWorldQueryPresentationV1 } from './world-query-presentation'
+
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { estimateTokens } from '../ai/context-budget'
@@ -26,7 +29,7 @@ const same = (a: unknown, b: unknown) => canonicalNarrativeJsonV1(a) === canonic
 const sorted = (values: Iterable<string>) => [...new Set(values)].sort(compareUnicodeCodePointsV1)
 const preview = (text: string, max: number) => Array.from(text).slice(0, max).join('')
 const lexical = (text: string) => text.replace(/[A-Z]/g, char => char.toLowerCase())
-const predicateLabel = (key: string) => WORLD_SEMANTIC_REGISTRY_V4.predicates.find(predicate => predicate.key === key)?.label ?? '属性'
+const predicateLabel = (key: string) => WORLD_SEMANTIC_REGISTRY_V4.predicates.find(predicate => predicate.key === key)?.label ?? new SfForwardedCopy('/source_86de52d178203799951d818b', '属性')
 
 function assertGrant(query: WorldQueryV1, grant: WorldQueryGrantV1, reference: WorldReferenceV2): void {
   if (grant.purpose === 'product-preparation' && query.evidenceDepth !== 'metadata') worldQueryFailV1('depth', new SfForwardedCopy("/source_b1d042d12410392662adf3ff",'产品定向目录不能作为正式生产原文授权'))
@@ -55,31 +58,31 @@ function decodeCursor(value: string | null, queryHash: string, viewFingerprint: 
   } catch { return worldQueryFailV1('cursor', new SfForwardedCopy("/source_479f08ee2748bad993b48a62",'查询游标与版本、条件、授权或预算不一致')) }
 }
 
-function recordLabel(record: NarrativeRecordV1, atom: NonNullable<WorldQueryItemV1['atom']>, records: Map<string, NarrativeRecordV1>): string {
-  const label = (key: string) => { const entity = records.get(key); return entity?.kind === 'entity' ? entity.payload.canonicalLabel : '已确认对象' }
-  if ('holderKey' in atom) return `${label(atom.holderKey)}的认知`
+function recordLabel(record: NarrativeRecordV1, atom: NonNullable<WorldQueryItemV1['atom']>, records: Map<string, NarrativeRecordV1>): string | ProjectCopyFragment {
+  const label = (key: string) => { const entity = records.get(key); return entity?.kind === 'entity' ? entity.payload.canonicalLabel : new SfForwardedCopy('/source_e2c3e7bead57a39a0a29d951', '已确认对象') }
+  if ('holderKey' in atom) return ((p0) => new SfForwardedCopy('/source_c5635f95d4338228dbdc6dca', `${p0}的认知`, { p0 }))(label(atom.holderKey))
   switch (record.kind) {
     case 'entity': return record.payload.canonicalLabel
-    case 'assertion': return `${label(record.payload.subjectRef.semanticId)} · ${predicateLabel(record.payload.predicateKey)}`
-    case 'event': return ({ action: '行动', observation: '观察', communication: '传递信息' })[record.payload.eventType]
-    case 'relation': return `${label(record.payload.fromRef.semanticId)} · ${record.payload.relationType} · ${label(record.payload.toRef.semanticId)}`
-    case 'rule': return preview(record.payload.statement, 160) || '已确认规则'
-    case 'development': return `${({ thread: '故事线', goal: '目标', conflict: '冲突', commitment: '承诺', foreshadow: '伏笔' })[record.payload.developmentType]} · ${({ open: '未完成', advancing: '推进中', blocked: '受阻', resolved: '已解决', fulfilled: '已兑现', abandoned: '已放弃' })[record.payload.state]}`
-    case 'disclosure': return '已确认揭示'
-    case 'epistemic-event': return `${label(record.payload.holderRef.semanticId)}的认知`
+    case 'assertion': return projectCopyParts([label(record.payload.subjectRef.semanticId), ' · ', predicateLabel(record.payload.predicateKey)])
+    case 'event': return ({ action: new SfForwardedCopy('/source_253fb75906c692ba3b0a4ab7', '行动'), observation: new SfForwardedCopy('/source_f262badacb76ab43faaefdb3', '观察'), communication: new SfForwardedCopy('/source_6d55579325ee3f8aacd40348', '传递信息') })[record.payload.eventType]
+    case 'relation': return projectCopyParts([label(record.payload.fromRef.semanticId), ' · ', record.payload.relationType, ' · ', label(record.payload.toRef.semanticId)])
+    case 'rule': return preview(record.payload.statement, 160) || new SfForwardedCopy('/source_1a5f0294079aced84d2ef6ac', '已确认规则')
+    case 'development': return projectCopyParts([({ thread: new SfForwardedCopy('/source_e8968d4c3efe641c08dc456a', '故事线'), goal: new SfForwardedCopy('/source_f5b7125eeea90e2cde0d13f0', '目标'), conflict: new SfForwardedCopy('/source_4ade93319dec35c842ab01f9', '冲突'), commitment: new SfForwardedCopy('/source_a2335f3879b766e8ae45ece6', '承诺'), foreshadow: new SfForwardedCopy('/source_be43b8623bc39d80e135142e', '伏笔') })[record.payload.developmentType], ' · ', ({ open: new SfForwardedCopy('/source_f9a2dd40318078b2ad027717', '未完成'), advancing: new SfForwardedCopy('/source_c346b6762758f1ae954f58b0', '推进中'), blocked: new SfForwardedCopy('/source_973ea026221e6205651a333b', '受阻'), resolved: new SfForwardedCopy('/source_c7d7c8d4ab86a53c26574fdd', '已解决'), fulfilled: new SfForwardedCopy('/source_95a0284ff84fd6eb6586c379', '已兑现'), abandoned: new SfForwardedCopy('/source_b6719689189554a458cc745a', '已放弃') })[record.payload.state]])
+    case 'disclosure': return new SfForwardedCopy('/source_0eb2f125db5e10203db2d50f', '已确认揭示')
+    case 'epistemic-event': return ((p0) => new SfForwardedCopy('/source_c5635f95d4338228dbdc6dca', `${p0}的认知`, { p0 }))(label(record.payload.holderRef.semanticId))
   }
 }
 
 function readableSummary(record: NarrativeRecordV1, atom: NonNullable<WorldQueryItemV1['atom']>, sourceText: string | undefined,
-  records: Map<string, NarrativeRecordV1>): string {
-  const label = (key: string) => { const entity = records.get(key); return entity?.kind === 'entity' ? entity.payload.canonicalLabel : '已确认对象' }
-  const value = (item: TypedValueV1): string => item.kind === 'entity-ref' ? label(item.value.semanticId)
-    : item.kind === 'ordered-set' ? item.values.map(value).join('、') : String(item.value)
-  if ('holderKey' in atom) return `${label(atom.holderKey)}${atom.attitude === 'doubt' ? '怀疑' : atom.attitude === 'know' ? '知道' : '相信'}：${value(atom.assertedValue)}`
-  if (record.kind === 'entity') return record.payload.aliases.length ? `别名：${record.payload.aliases.join('、')}` : record.payload.canonicalLabel
-  if (record.kind === 'assertion') return `${predicateLabel(record.payload.predicateKey)}：${record.payload.polarity === 'negative' ? '并非' : ''}${value(record.payload.value)}`
+  records: Map<string, NarrativeRecordV1>): string | ProjectCopyFragment {
+  const label = (key: string) => { const entity = records.get(key); return entity?.kind === 'entity' ? entity.payload.canonicalLabel : new SfForwardedCopy('/source_e2c3e7bead57a39a0a29d951', '已确认对象') }
+  const value = (item: TypedValueV1): string | ProjectCopyFragment => item.kind === 'entity-ref' ? label(item.value.semanticId)
+    : item.kind === 'ordered-set' ? joinProjectCopyMessages(item.values.map(value), '、') : String(item.value)
+  if ('holderKey' in atom) return projectCopyParts([label(atom.holderKey), atom.attitude === 'doubt' ? new SfForwardedCopy('/source_e738a91616ffca68198e7e1f', '怀疑') : atom.attitude === 'know' ? new SfForwardedCopy('/source_d7b6472b11240bd231fedbae', '知道') : new SfForwardedCopy('/source_34241e377625e23c49ba5f15', '相信'), '：', value(atom.assertedValue)])
+  if (record.kind === 'entity') return record.payload.aliases.length ? ((p0) => new SfForwardedCopy('/source_4124a0b6c53ccfe5b66b3b5f', `别名：${p0}`, { p0 }))(record.payload.aliases.join('、')) : record.payload.canonicalLabel
+  if (record.kind === 'assertion') return projectCopyParts([predicateLabel(record.payload.predicateKey), '：', record.payload.polarity === 'negative' ? new SfForwardedCopy('/source_34e644ed5d6ebc70129a0b57', '并非') : '', value(record.payload.value)])
   if (sourceText) return preview(sourceText, 400)
-  if (record.kind === 'event') return `参与者：${record.payload.participants.map(item => label(item.entityRef.semanticId)).join('、') || '未注明'}`
+  if (record.kind === 'event') return ((p0) => new SfForwardedCopy('/source_9ebdd094eed63147f3f33c50', `参与者：${p0}`, { p0 }))(record.payload.participants.map(item => label(item.entityRef.semanticId)).join('、') || new SfForwardedCopy('/source_96be57d16952983bac484799', '未注明'))
   if (record.kind === 'rule') return record.payload.statement
   return recordLabel(record, atom, records)
 }
@@ -186,7 +189,8 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
       spanText.set(id, new TextDecoder('utf-8', { fatal: true }).decode(source.slice(span.start, span.end)))
     }
     const text = query.text === null ? null : lexical(query.text)
-    const texts = new Map<number, string>(), labels = new Map<number, string>(), summaries = new Map<number, string>()
+    const texts = new Map<number, string>(), labels = new Map<number, string | ProjectCopyFragment>()
+    const summaries = new Map<number, string | ProjectCopyFragment>()
     const titleScores = new Map<number, number>(), sourceTitles = new Map<number, string>()
     const visibleById = new Map([...visible].map(position => [records[position].semanticId, records[position]]))
     for (const position of visible) {
@@ -196,7 +200,7 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
       if (sourceTitle) sourceTitles.set(position, sourceTitle)
       // Search directory labels without relabeling the semantic resource. Its
       // descriptor hash must still agree across author and product reads.
-      titleScores.set(position, text && (lexical(title).includes(text) || sourceTitle && lexical(sourceTitle).includes(text)) ? 1 : 0)
+      titleScores.set(position, text && (lexical(String(title)).includes(text) || sourceTitle && lexical(sourceTitle).includes(text)) ? 1 : 0)
       labels.set(position, title)
       summaries.set(position, readableSummary(record, atom, recordProofs.get(position)!.map(id => spanText.get(id)).find(Boolean), visibleById))
       texts.set(position, [title, ...(sourceTitle ? [sourceTitle] : []), canonicalNarrativeJsonV1(atom), ...recordProofs.get(position)!.flatMap(id => spanText.has(id) ? [spanText.get(id)!] : [])].join('\n'))
@@ -276,7 +280,7 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
       const complete = query.evidenceDepth === 'original' ? originalAvailable : record.evidenceIds.every(id => spanText.has(id))
       const atom = atoms.get(position)!
       const item: WorldQueryItemV1 = { semanticId: record.semanticId, revisionHash: record.revisionHash, kind: record.kind,
-        title: labels.get(position)!, summary: preview(summaries.get(position)!, 400), modality: record.modality,
+        title: String(labels.get(position)!), summary: preview(String(summaries.get(position)!), 400), modality: record.modality,
         ...(sourceTitles.has(position) ? { authorSource: { version: 1 as const, title: sourceTitles.get(position)!,
           sourceResourceKey: record.provenance.sourceResourceKey, sourceRevision: record.provenance.sourceRevision } } : {}),
         authority: record.authority, reviewState: record.reviewState, depth: query.evidenceDepth,
@@ -303,6 +307,9 @@ export function createWorldQueryEvaluatorV1(input: VerifiedQueryInputV1) {
       if (base.items.length >= query.budget.maxRecords) {
         base.diagnostics.push({ code: 'insufficient', semanticIds: [], reason: 'complete-item-exceeds-remaining-budget' })
         nextOffset = at; break
+      }
+      if (grant.purpose === 'author-review') {
+        rememberWorldQueryPresentationV1(item, labels.get(position)!, summaries.get(position)!)
       }
       base.items.push(item); base.budgetUsed.tokens += tokens; base.budgetUsed.records++
       base.budgetUsed.evidenceBytes += evidenceBytes; nextOffset = at + 1

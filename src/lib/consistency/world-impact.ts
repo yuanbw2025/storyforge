@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { NarrativeDomainProjectionV1 } from '../types/narrative-projection'
 import type { NarrativeRecordV1, NarrativeEvidenceSourceV1 } from '../types/narrative-ir'
@@ -125,6 +127,48 @@ async function snapshot(input: WorldImpactSnapshotV1, predicates?: readonly Fact
   return { projection, records, sources, originals, vector, edges, locked, unknown }
 }
 
+// The impact plan is hashed. Reuse its label recipe for the preview, never
+// store a translation or infer a message by searching author text.
+function impactLabels(allRecords: Map<string, NarrativeRecordV1>, predicates?: readonly FactPredicateSpec[], locale?: LangCode) {
+  const entityName = (id: string) => { const record = allRecords.get(id); return record?.kind === 'entity' ? record.payload.canonicalLabel : formatProjectCopyText(locale, '/source_3c1917e1c662c19146207ce4', '相关内容') }
+  const recordLabel = (record: NarrativeRecordV1): string => {
+    switch (record.kind) {
+      case 'entity': return record.payload.canonicalLabel
+      case 'assertion': return ((p0, p1) => formatProjectCopyText(locale, '/source_73338fe506069ce531119f10', `${p0}的${p1}`, { p0, p1 }))(`${(entityName(record.payload.subjectRef.semanticId))}`, `${(predicates?.find(spec => spec.key === record.payload.predicateKey)?.label ?? formatProjectCopyText(locale, '/source_e0a17c9963046f3ca48d2f61', '状态'))}`)
+      case 'relation': return ((p0, p1) => formatProjectCopyText(locale, '/source_213f8d417f77185115f6a8c6', `${p0}与${p1}的关系`, { p0, p1 }))(`${(entityName(record.payload.fromRef.semanticId))}`, `${(entityName(record.payload.toRef.semanticId))}`)
+      case 'event': return ((p0) => formatProjectCopyText(locale, '/source_91745c4f503298da8530935a', `${p0}的事件`, { p0 }))(`${(record.payload.participants.map(item => entityName(item.entityRef.semanticId)).join('、') || formatProjectCopyText(locale, '/source_d91004e5dddcc3c956e39b25', '已确认'))}`)
+      case 'epistemic-event': return ((p0) => formatProjectCopyText(locale, '/source_c5635f95d4338228dbdc6dca', `${p0}的认知`, { p0 }))(`${(entityName(record.payload.holderRef.semanticId))}`)
+      case 'rule': return record.payload.statement
+      case 'development': return ((p0, p1) => formatProjectCopyText(locale, '/source_73338fe506069ce531119f10', `${p0}的${p1}`, { p0, p1 }))(`${(record.payload.ownerRefs.map(ref => entityName(ref.semanticId)).join('、') || formatProjectCopyText(locale, '/source_2a031ca1f3c959c9daecb639', '故事'))}`, `${(({ thread: formatProjectCopyText(locale, '/source_e8968d4c3efe641c08dc456a', '故事线'), goal: formatProjectCopyText(locale, '/source_f5b7125eeea90e2cde0d13f0', '目标'), conflict: formatProjectCopyText(locale, '/source_4ade93319dec35c842ab01f9', '冲突'), commitment: formatProjectCopyText(locale, '/source_a2335f3879b766e8ae45ece6', '承诺'), foreshadow: formatProjectCopyText(locale, '/source_be43b8623bc39d80e135142e', '伏笔') } as const)[record.payload.developmentType])}`)
+      case 'disclosure': return formatProjectCopyText(locale, '/source_c79a3b7f860c402db378cdd8', '面向读者的揭示')
+    }
+  }
+  const sourceLabels = new Map([...allRecords.values()].map(record => [sourceKey({ sourceResourceKey: record.provenance.sourceResourceKey,
+    fieldPointer: record.provenance.sourceField }), ((p0) => formatProjectCopyText(locale, '/source_f7e4b446e79807dd3672d94b', `原文 · ${p0}`, { p0 }))(`${(recordLabel(record))}`)]))
+  const title = (kind: WorldImpactItemV1['kind'], key: string) =>
+    kind === 'time-context' ? formatProjectCopyText(locale, '/source_6052a8738103d5d4621bd85f', '时间体系与叙述顺序') : kind === 'source' ? sourceLabels.get(key) ?? formatProjectCopyText(locale, '/source_158c43caf2b511fdf1c63b77', '原文证据') : recordLabel(allRecords.get(key)!)
+  const original = (key: string) =>
+    ((p0) => formatProjectCopyText(locale, '/source_9029bb1c6bdc5f3b867e707e', `原始设定 · ${p0}`, { p0 }))(`${([...allRecords.values()].filter(record => record.provenance.sourceResourceKey === key).map(recordLabel).join('、') || formatProjectCopyText(locale, '/source_38b7466db616cb234273d02c', '未投影内容'))}`)
+  return { title, original }
+}
+
+export function worldImpactDisplayLabelsV1(plan: WorldImpactPlanV1, before: NarrativeRecordV1[], after: NarrativeRecordV1[],
+  predicates: readonly FactPredicateSpec[], locale: LangCode): Map<string, string> {
+  const records = new Map([...before, ...after].map(record => [record.semanticId, record]))
+  const saved = impactLabels(records, predicates)
+  const display = impactLabels(records, predicates, locale)
+  return new Map(plan.items.map(({ key, kind, label }) => {
+    if (kind === 'record' && !records.has(key)) return [key, label]
+    const original = kind === 'source' && key.startsWith('original:')
+    const render = (view: ReturnType<typeof impactLabels>) => original
+      ? view.original(key.slice('original:'.length)) : view.title(kind, key)
+    // Keep historical or truncated labels exactly as reviewed.
+    if (render(saved) !== label) return [key, label]
+    const translated = render(display)
+    return [key, original ? translated : [...translated].slice(0, 120).join('')]
+  }))
+}
+
 /** Deterministic, read-only counterpart of the existing chapter impact graph.
  * It never mutates Canon, summaries, retrieval caches, releases or sessions.
  * Missing semantics remain review candidates, not fabricated hard edges. */
@@ -141,26 +185,12 @@ export async function buildWorldImpactPlanV1(input: { base: WorldImpactSnapshotV
   const evidenceChanged = new Set<string>()
   const items = new Map<string, WorldImpactItemV1>()
   const allRecords = new Map([...base.records, ...next.records])
-  const entityName = (id: string) => { const record = allRecords.get(id); return record?.kind === 'entity' ? record.payload.canonicalLabel : '相关内容' }
-  const recordLabel = (record: NarrativeRecordV1): string => {
-    switch (record.kind) {
-      case 'entity': return record.payload.canonicalLabel
-      case 'assertion': return `${entityName(record.payload.subjectRef.semanticId)}的${input.predicates?.find(spec => spec.key === record.payload.predicateKey)?.label ?? '状态'}`
-      case 'relation': return `${entityName(record.payload.fromRef.semanticId)}与${entityName(record.payload.toRef.semanticId)}的关系`
-      case 'event': return `${record.payload.participants.map(item => entityName(item.entityRef.semanticId)).join('、') || '已确认'}的事件`
-      case 'epistemic-event': return `${entityName(record.payload.holderRef.semanticId)}的认知`
-      case 'rule': return record.payload.statement
-      case 'development': return `${record.payload.ownerRefs.map(ref => entityName(ref.semanticId)).join('、') || '故事'}的${({ thread: '故事线', goal: '目标', conflict: '冲突', commitment: '承诺', foreshadow: '伏笔' } as const)[record.payload.developmentType]}`
-      case 'disclosure': return '面向读者的揭示'
-    }
-  }
-  const sourceLabels = new Map([...allRecords.values()].map(record => [sourceKey({ sourceResourceKey: record.provenance.sourceResourceKey,
-    fieldPointer: record.provenance.sourceField }), `原文 · ${recordLabel(record)}`]))
+  const labels = impactLabels(allRecords, input.predicates)
   const baseEvidence = new Map(base.projection.bundle.evidence.map(span => [span.evidenceId, span]))
   const nextEvidence = new Map(next.projection.bundle.evidence.map(span => [span.evidenceId, span]))
   const item = async (key: string, kind: WorldImpactItemV1['kind'], before: unknown, after: unknown, oldHash: string | null, newHash: string | null) => {
     const changed = oldHash !== newHash
-    const label = kind === 'time-context' ? '时间体系与叙述顺序' : kind === 'source' ? sourceLabels.get(key) ?? '原文证据' : recordLabel(allRecords.get(key)!)
+    const label = labels.title(kind, key)
     const row: WorldImpactItemV1 = { key, label: [...label].slice(0, 120).join(''), kind, disposition: changed ? 'rebuild' : 'unaffected', operation: oldHash === null ? 'added' : newHash === null ? 'removed' : changed ? 'changed' : 'retained',
       oldHash, newHash, fieldDiffs: changed ? await diff(before, after) : [], path: [], pathRootKey: null, pathComplete: true, evidenceIds: [], unknownEdges: [],
       confidence: 'deterministic', locked: protectedSemanticIds.includes(key), authorDecisionRequired: false }
@@ -183,7 +213,7 @@ export async function buildWorldImpactPlanV1(input: { base: WorldImpactSnapshotV
   for (const key of strings([...base.originals.keys(), ...next.originals.keys()])) {
     const a = base.originals.get(key), b = next.originals.get(key)
     const original = await item(`original:${key}`, 'source', a, b, a ? await hash(a) : null, b ? await hash(b) : null)
-    original.label = `原始设定 · ${[...allRecords.values()].filter(record => record.provenance.sourceResourceKey === key).map(recordLabel).join('、') || '未投影内容'}`
+    original.label = labels.original(key)
     if (original.disposition !== 'unaffected') {
       // Whole frozen originals are preserved even when a projector only knows
       // the entity name. Such an edit cannot be reported as semantically safe.
