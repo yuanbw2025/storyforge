@@ -18,8 +18,8 @@ export function EditorSection({
     {approval.comparisonClipboard && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.comparisonClipboard.label}</p>
       <p>{approval.comparisonClipboard.side === 'original'
-        ? (zh ? '复制完整原文' : 'Copy the entire original')
-        : (zh ? '复制完整候选正文' : 'Copy the entire candidate')} · {approval.comparisonClipboard.bytes.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
+        ? (sfProjectCopy.text('/source_503e8e3407c37af37d2ec9db'))
+        : (sfProjectCopy.text('/source_09e75d89b1376c376c6ba3e5'))} · {approval.comparisonClipboard.bytes.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
     </div>}
     {approval.liveEditor && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.liveEditor.title} · {EDITOR_MODE_LABELS[approval.liveEditor.mode][zh ? 'zh' : 'en']}</p>
@@ -28,28 +28,27 @@ export function EditorSection({
           ? `包含 ${chapterContext.packet.sourceRefs.length} 条来源引用`
           : `${chapterContext.packet.sourceRefs.length} source references`}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-          aria-label={zh ? '将共享的上下文原文' : 'Context text to share'}>{chapterContext.packet.content}</pre>
+          aria-label={sfProjectCopy.text('/source_a02f676f76364405e9d426e2')}>{chapterContext.packet.content}</pre>
       </> : approval.liveEditor.targetMode ? <>
-        <p>{zh ? '切换到' : 'Switch to'} · {EDITOR_MODE_LABELS[approval.liveEditor.targetMode][zh ? 'zh' : 'en']}</p>
-        <p>{zh ? '先保存当前章节草稿，再切换此窗口的编辑模式。' : 'Save the current chapter draft before changing the editor mode in this window.'}</p>
+        <p>{sfProjectCopy.text('/source_69bbc493494b45bb0264ae20')} · {EDITOR_MODE_LABELS[approval.liveEditor.targetMode][zh ? 'zh' : 'en']}</p>
+        <p>{sfProjectCopy.text('/source_90d4c24dc582e4ed005e7385')}</p>
         {(approval.liveEditor.mode === 'richtext' || approval.liveEditor.targetMode === 'richtext') &&
-          <p>{zh ? '在富文本与 Markdown 之间切换会开始新的撤销历史。'
-            : 'Switching between rich text and Markdown starts a new undo history.'}</p>}
+          <p>{sfProjectCopy.text('/source_cef138d0d6785a8d2b870497')}</p>}
       </> : editorPosition ? <>
         <p>{editorPosition.kind === 'chapter' && editorPosition.placement === 'select'
-          ? (zh ? '选择整章正文' : 'Select the entire chapter')
+          ? (sfProjectCopy.text('/source_73c868aedd2af11125e1e6db'))
           : EDITOR_POSITION_LABELS[editorPosition.placement][zh ? 'zh' : 'en']}</p>
         {editorPosition.quote && <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-          aria-label={zh ? '定位的原文' : 'Quote location'}>{editorPosition.quote.before}<mark
+          aria-label={sfProjectCopy.text('/source_6d67eb98835aac9fb0ca19eb')}>{editorPosition.quote.before}<mark
             className="bg-accent/20 text-text-primary">{editorPosition.quote.text}</mark>{editorPosition.quote.after}</pre>}
       </> : editorInsertion ? <>
-        <p>{approval.liveEditor.mode === 'richtext' ? (zh ? '在光标处插入纯文本' : 'Insert plain text at the caret')
-          : (zh ? '在光标处插入 Markdown' : 'Insert Markdown at the caret')}</p>
+        <p>{approval.liveEditor.mode === 'richtext' ? (sfProjectCopy.text('/source_e4dcd32dc3ce148ba3c53a2d'))
+          : (sfProjectCopy.text('/source_a35bca653b5be5c8c399e0d6'))}</p>
         <pre className="whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-          aria-label={zh ? '光标位置' : 'Caret location'}>{editorInsertion.before}<span className="font-bold text-accent"
-            aria-label={zh ? '光标' : 'Caret'}>│</span>{editorInsertion.after}</pre>
+          aria-label={sfProjectCopy.text('/source_9a044b6bdadedfc4c9cd0ef0')}>{editorInsertion.before}<span className="font-bold text-accent"
+            aria-label={sfProjectCopy.text('/source_eb3b503db0f8c1ec1b0e20c3')}>│</span>{editorInsertion.after}</pre>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-          aria-label={zh ? '将插入的文字' : 'Text to insert'}>{editorInsertion.text}</pre>
+          aria-label={sfProjectCopy.text('/source_8387a1757c1aeef940949d37')}>{editorInsertion.text}</pre>
       </> : editorFormat ? <>
         <p>{EDITOR_FORMAT_LABELS[editorFormat.command.kind][zh ? 'zh' : 'en']}
           {editorFormat.command.kind === 'heading' && <> · H{editorFormat.command.level}</>}
@@ -58,36 +57,36 @@ export function EditorSection({
             : <><span aria-hidden="true" className="inline-block size-3 rounded border border-border"
               style={{ backgroundColor: editorFormat.command.color }} /> <code>{editorFormat.command.color}</code></>}</>}
         </p>
-        <p>{editorFormat.target === 'selection' ? (zh ? '当前选中文字' : 'Current text selection')
-          : (zh ? '当前段落范围' : 'Current paragraph range')}</p>
+        <p>{editorFormat.target === 'selection' ? (sfProjectCopy.text('/source_b0eaf0261cc2dc374218b1a8'))
+          : (sfProjectCopy.text('/source_56be582f485f322d237789e8'))}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-          aria-label={zh ? '排版作用范围' : 'Formatting scope'}>{editorFormat.text || (zh ? '空段落' : 'Empty paragraph')}</pre>
-        {editorFormat.replacesText && <p>{zh ? '插入操作会替换选中的文字。' : 'Insertion replaces the selected text.'}</p>}
+          aria-label={sfProjectCopy.text('/source_3e22e936916fc2dded897cc4')}>{editorFormat.text || (sfProjectCopy.text('/source_0d6036ee9d2e2b7c2d81b87f'))}</pre>
+        {editorFormat.replacesText && <p>{sfProjectCopy.text('/source_7b5a7b29d1143d3a9fd95cc2')}</p>}
       </> : approval.liveEditor.selection ? <>
-        <p>{approval.liveEditor.saved ? (zh ? '已保存正文的选区' : 'Selection from the saved chapter') : (zh ? '编辑中草稿的选区' : 'Selection from the live draft')}</p>
+        <p>{approval.liveEditor.saved ? (sfProjectCopy.text('/source_8d0f3d0662bb9a8feed1468e')) : (sfProjectCopy.text('/source_00f31db278e513332aca493b'))}</p>
         <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
-          aria-label={approval.liveEditor.action === 'replace' ? (zh ? '将替换的原文' : 'Original text to replace')
-            : (zh ? '将共享的选中文字' : 'Selected text to share')}>{approval.liveEditor.selection.text}</pre>
+          aria-label={approval.liveEditor.action === 'replace' ? (sfProjectCopy.text('/source_7009f470f0f114d82a8049d8'))
+            : (sfProjectCopy.text('/source_5d7414510349e5a9322f7078'))}>{approval.liveEditor.selection.text}</pre>
         {approval.liveEditor.replacement !== undefined && <>
-          <p>{approval.liveEditor.replacement === '' ? (zh ? '删除这段选中的正文。' : 'Delete the selected text.')
-            : approval.liveEditor.mode === 'richtext' ? (zh ? '以纯文本替换' : 'Replace with plain text')
-            : (zh ? '以 Markdown 替换' : 'Replace with Markdown')}</p>
+          <p>{approval.liveEditor.replacement === '' ? (sfProjectCopy.text('/source_b9ce1ebbc8efc9020074e7b6'))
+            : approval.liveEditor.mode === 'richtext' ? (sfProjectCopy.text('/source_231de7bed5d9f89abd4f318b'))
+            : (sfProjectCopy.text('/source_961e96cda2884ebb2aa70d00'))}</p>
           {approval.liveEditor.replacement !== '' && <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded bg-bg-base p-3 text-xs"
             aria-label={zh ? sfProjectCopy.text("/source_94cd111fd9c51ce9d379bb69") : 'Replacement text'}>{approval.liveEditor.replacement}</pre>}
         </>}
       </> : <p>{approval.liveEditor.action === 'undo'
-        ? (zh ? '在当前编辑器撤销一步，结果进入正文的自动保存流程。' : 'Undo one step in this editor. The chapter’s normal autosave handles the result.')
-        : (zh ? '在当前编辑器重做一步，结果进入正文的自动保存流程。' : 'Redo one step in this editor. The chapter’s normal autosave handles the result.')}</p>}
+        ? (sfProjectCopy.text('/source_812162b4c11b69a153265023'))
+        : (sfProjectCopy.text('/source_040947bc43e4d1056020d08a'))}</p>}
     </div>}
     {approval.usageClear && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{approval.usageClear.target.kind === 'device' ? (zh ? '本机此浏览器配置的全部消耗记录' : 'All usage records in this browser profile')
-        : `${approval.usageClear.title ?? (zh ? '所选本机工作区' : 'Selected local workspace')} · ${approval.usageClear.target.workspaceUid}`}</p>
+      <p>{approval.usageClear.target.kind === 'device' ? (sfProjectCopy.text('/source_6a035c1943d35505e828011a'))
+        : `${approval.usageClear.title ?? (sfProjectCopy.text('/source_b7b0a17bf387a0a5daa84834'))} · ${approval.usageClear.target.workspaceUid}`}</p>
       <p>{zh ? `将清空 ${approval.usageClear.recordCount.toLocaleString()} 条消耗记录。此操作不可撤销。`
         : `${approval.usageClear.recordCount.toLocaleString()} usage records will be cleared. This action cannot be undone.`}</p>
     </div>}
     {connectionEdit && modelConnectionDraft && <div className="mt-3 grid gap-2 text-sm">
       <label className="grid gap-1">
-        {zh ? '模型服务提供商' : 'Model provider'}
+        {sfProjectCopy.text('/source_552625e51702f6d9597c6150')}
         <select value={modelConnectionDraft.provider} onChange={event => {
           const provider = connectionEdit.providers.find(option => option === event.target.value)
           if (!provider) return
@@ -99,32 +98,31 @@ export function EditorSection({
         </select>
       </label>
       {modelConnectionDraft.provider !== 'codex' && <label className="grid gap-1">
-        {zh ? '模型服务地址' : 'Service base URL'}
+        {sfProjectCopy.text('/source_f2cc2239743b64eb03346fca')}
         <input value={modelConnectionDraft.baseUrl} autoComplete="off" spellCheck={false} onChange={event =>
           setModelConnectionDraft({ ...modelConnectionDraft, baseUrl: event.target.value })} />
       </label>}
       <label className="grid gap-1">
-        {zh ? '模型标识' : 'Model identifier'}
+        {sfProjectCopy.text('/source_766b0ce09cc8f7eceb8cf435')}
         <input value={modelConnectionDraft.model} autoComplete="off" spellCheck={false} onChange={event =>
           setModelConnectionDraft({ ...modelConnectionDraft, model: event.target.value })} />
       </label>
       {modelConnectionDraft.provider !== 'codex' && <label className="grid gap-1">
-        {zh ? '连接密钥' : 'Connection credential'}
+        {sfProjectCopy.text('/source_53df64932d1b9cb34567dee3')}
         <select value={modelConnectionDraft.credential} onChange={event => {
           const credential = event.target.value
           if (credential === 'keep' || credential === 'replace' || credential === 'clear') {
             setModelConnectionDraft({ ...modelConnectionDraft, credential, apiKey: '' })
           }
         }}>
-          <option value="keep">{zh ? '沿用匹配此连接的密钥' : 'Keep the credential if it matches this connection'}</option>
-          <option value="replace">{zh ? '填写新密钥' : 'Enter a new credential'}</option>
-          <option value="clear">{zh ? '清空密钥' : 'Clear the credential'}</option>
+          <option value="keep">{sfProjectCopy.text('/source_85f2e70ebb518e9667b23cff')}</option>
+          <option value="replace">{sfProjectCopy.text('/source_5247d659bd592f46fb34628b')}</option>
+          <option value="clear">{sfProjectCopy.text('/source_498e19eb0a4c96624f1712db')}</option>
         </select>
-        {connectionEdit.hasKey && modelConnectionDraft.credential === 'keep' && <span>{zh
-          ? '更换到其他连接后需配置该连接的密钥。' : 'A different connection needs its own credential.'}</span>}
+        {connectionEdit.hasKey && modelConnectionDraft.credential === 'keep' && <span>{sfProjectCopy.text('/source_cd7ead0f956231437539acde')}</span>}
       </label>}
       {modelConnectionDraft.provider !== 'codex' && modelConnectionDraft.credential === 'replace' && <label className="grid gap-1">
-        {zh ? '新密钥，仅在本机填写' : 'New credential, entered locally'}
+        {sfProjectCopy.text('/source_98429c6207c74bea55fbb7d0')}
         <input type="password" value={modelConnectionDraft.apiKey} autoComplete="off" onChange={event =>
           setModelConnectionDraft({ ...modelConnectionDraft, apiKey: event.target.value })} />
       </label>}
@@ -134,89 +132,75 @@ export function EditorSection({
         {' · '}{approval.importedAdaptation.title}</p>
       <p>{approval.importedAdaptation.sourceTitle ?? (approval.importedAdaptation.title + ' · 原作')}</p>
       <details>
-        <summary>{zh ? '核对改编目标' : 'Review adaptation settings'}</summary>
+        <summary>{sfProjectCopy.text('/source_00bd509f13dba730b1969f5e')}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.importedAdaptation.target.targetSpec, null, 2)}</pre>
       </details>
       {approval.importedAdaptation.original && <details>
-        <summary>{zh ? '核对原作正文' : 'Review the original manuscript'}</summary>
+        <summary>{sfProjectCopy.text('/source_e00cc143227b3414d0405a19')}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.importedAdaptation.original.text}</pre>
       </details>}
     </div>}
     {approval.adaptation && <div className="mt-2 max-h-56 space-y-1 overflow-auto break-words text-sm">
       <p>{zh ? ADAPTATION_PRODUCTS[approval.adaptation.medium] : approval.adaptation.medium}
         {approval.adaptation.title && <> · {approval.adaptation.title}</>}</p>
-      <p>{approval.adaptation.unitCount} {zh ? '个来源单元' : 'source units'}
-        {approval.adaptation.writtenChapterCount !== undefined && <> · {approval.adaptation.writtenChapterCount} {zh ? '个有正文的章节' : 'chapters with text'}</>}</p>
+      <p>{approval.adaptation.unitCount} {sfProjectCopy.text('/source_50fbcd2197e68de40e503135')}
+        {approval.adaptation.writtenChapterCount !== undefined && <> · {approval.adaptation.writtenChapterCount} {sfProjectCopy.text('/source_decd6901817507df1b7fcedb')}</>}</p>
       <ul>{approval.adaptation.labels.map((label, index) => <li key={index}>{label}</li>)}</ul>
-      <p className="break-all">{zh ? '来源校验' : 'Source hash'} <code>{approval.adaptation.hash}</code></p>
+      <p className="break-all">{sfProjectCopy.text('/source_d1d233a309b36cec02a66ef0')} <code>{approval.adaptation.hash}</code></p>
       {approval.adaptation.targetSpec && <details>
-        <summary>{zh ? '查看实际改编设置' : 'View adaptation settings'}</summary>
+        <summary>{sfProjectCopy.text('/source_a989d45283f36b1ea6053432')}</summary>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.adaptation.targetSpec, null, 2)}</pre>
       </details>}
     </div>}
     {approval.document && <div className="mt-2 space-y-1 break-words text-sm">
       {approval.document.filename && <p>{approval.document.filename}</p>}
-      {archivingDocument ? <p>{zh ? '原件将存档在当前作品' : 'The original stays in this work’s local archive'}</p>
+      {archivingDocument ? <p>{sfProjectCopy.text('/source_896fa41c98594e5cc1f2156c')}</p>
         : approval.document.target && <p>{approval.document.target === 'reference'
-        ? (zh ? '当前作品的项目参考' : 'Reference in the current work')
-        : (zh ? '当前作品与世界' : 'Current work and world')}
+        ? (sfProjectCopy.text('/source_168c4e98d532267ef14bbdd5'))
+        : (sfProjectCopy.text('/source_4203d175f319f0112e981b82'))}
       {approval.document.worldGroupName && <> · {approval.document.worldGroupName}</>}
       {approval.document.depth && <> · {zh ? (approval.document.depth === 'deep' ? '深度分析' : '浅层分析') : approval.document.depth}</>}</p>}
-      {approval.document.chunkIndex !== undefined && <p>{zh ? '分块' : 'Chunk'} {approval.document.chunkIndex + 1}
+      {approval.document.chunkIndex !== undefined && <p>{sfProjectCopy.text('/source_a3354eb1c36846d14c41080c')} {approval.document.chunkIndex + 1}
         {approval.document.charCount != null && <> · {approval.document.charCount.toLocaleString()} {zh ? <SfProjectMessage id="/source_556c52be5c7e6ebbfd76bedd" /> : 'characters'}</>}</p>}
       {choosingDocument && !archivingDocument && <p>{approval.document.manualChunkChars === undefined
         ? (zh ? <SfProjectMessage id="/source_862c53e4aa7d0063b95ba57a" /> : 'Automatic chunking')
         : (zh ? `手动分块，每块目标 ${approval.document.manualChunkChars.toLocaleString()} 字符`
           : `Manual chunking, aiming for ${approval.document.manualChunkChars.toLocaleString()} characters per chunk`)}</p>}
-      {restoringDocumentOriginal && <p>{zh
-        ? '确认后将原件存回这个导入会话。'
-        : 'Restore the original file to this import session.'}</p>}
+      {restoringDocumentOriginal && <p>{sfProjectCopy.text('/source_cae8ffe59fc4de43b73ceb3e')}</p>}
       {approval.document.hash && <p className="break-all">SHA-256 <code>{approval.document.hash}</code></p>}
-      {approval.name === 'storyforge_document_import_parse_next' && <p>{zh
-        ? '应用会将这个原文分块发送给所列模型，可能产生费用。结果会保留为待采纳的候选。'
-        : 'The listed model receives this source chunk and may incur charges. The result awaits adoption.'}</p>}
-      {approval.document.hasReviewedEdits && <p>{zh
-        ? '本次确认会保存预览中的修订内容。词条候选保留原有出处，等导入完成后单独审查。'
-        : 'This approval saves the edited result shown below. Setting entries keep their original evidence for a separate review when the import finishes.'}</p>}
+      {approval.name === 'storyforge_document_import_parse_next' && <p>{sfProjectCopy.text('/source_d3c692070774aed8096d6421')}</p>}
+      {approval.document.hasReviewedEdits && <p>{sfProjectCopy.text('/source_94314f33795f5a3dc30cbd4e')}</p>}
       {approval.name === 'storyforge_document_import_reference_analysis_start' && <p>{approval.document.depth === 'deep'
-        ? (zh ? '原生深层分析会把原分块发送给所列模型。结果等待另行激活。' : 'Deep analysis sends the original chunks to the listed model. Activation requires a separate decision.')
-        : (zh ? '沿用已确认的写作技法。如果产出分析，项目参考会激活这个浅层版本。' : 'The app uses the reviewed techniques and activates the shallow version when analysis is available.')}</p>}
-      {approval.name === 'storyforge_document_import_apply_to_project' && <p>{zh
-        ? '将预览中的世界观、角色与大纲按原生导入规则写入目标设定库。'
-        : 'StoryForge applies the reviewed setting, characters and outline to this destination through the native importer.'}</p>}
-      {approval.name === 'storyforge_document_import_codex_review' && <p>{zh
-        ? '向连接客户端披露此报告的词条候选、支持引文、可用分类及同名匹配。'
-        : 'Share the report’s proposed entries, supporting quotes, categories, and same-name matches with the connected client.'}</p>}
-      {approval.name === 'storyforge_document_import_codex_adopt' && <p>{zh
-        ? '将列出的候选写入所选世界。对同一分类下的同名词条，只补空字段并合并标签。'
-        : 'Adopt the listed candidates into this world. Same-name entries in the same category receive missing fields and additional tags.'}</p>}
+        ? (sfProjectCopy.text('/source_63b807c51164aba6968d5355'))
+        : (sfProjectCopy.text('/source_5710bd99b34887087dc5b26c'))}</p>}
+      {approval.name === 'storyforge_document_import_apply_to_project' && <p>{sfProjectCopy.text('/source_f8f11469908b33a558b66be4')}</p>}
+      {approval.name === 'storyforge_document_import_codex_review' && <p>{sfProjectCopy.text('/source_a3cd8b0650f2083bc2940b96')}</p>}
+      {approval.name === 'storyforge_document_import_codex_adopt' && <p>{sfProjectCopy.text('/source_1a07ed2b7eeaf138f6c99a74')}</p>}
       {approval.name === 'storyforge_document_import_apply_to_reference' && <p>{approval.document.depth === 'deep'
-        ? (zh ? '沿用已采纳的原文分块，在该参考上启动深层分析。结果等待另行激活。'
-          : 'Reuse the approved source chunks for deep analysis of this reference. Activation requires a separate decision.')
-        : (zh ? '沿用已确认的写作技法，在该参考上生成浅层分析。'
-          : 'Create a shallow analysis for this reference using the reviewed techniques.')}</p>}
+        ? (sfProjectCopy.text('/source_35c1c8022ba7718fa939b0c4'))
+        : (sfProjectCopy.text('/source_ee57f6421d6d637af346f3c3'))}</p>}
       {approval.document.cleanup && <p>{zh
         ? `将删除此会话与 ${approval.document.cleanup.logCount} 条本机日志${approval.document.cleanup.originalBytes == null ? '' : `及原文件（${approval.document.cleanup.originalBytes.toLocaleString()} 字节）`}。保留已入库的项目内容。`
         : `Delete this session and ${approval.document.cleanup.logCount} local logs${approval.document.cleanup.originalBytes == null ? '' : `, along with the original file (${approval.document.cleanup.originalBytes.toLocaleString()} bytes)`}. Adopted project content is retained.`}</p>}
       {approval.document.responseExcerpt !== undefined && <details open>
-        <summary>{zh ? '查看原始答复开头' : 'Preview the start of the original response'}</summary>
+        <summary>{sfProjectCopy.text('/source_9f0d29d7cf5a7431ac08574b')}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{approval.document.responseExcerpt}</pre>
       </details>}
       {!!approval.document.characterMatches?.length && <div>
-        <p>{zh ? '以下同名角色将按原生规则追加文字' : 'Import will append text to these same-name characters'}</p>
+        <p>{sfProjectCopy.text('/source_3275c2cd730d3393ebbcedf1')}</p>
         <ul>{approval.document.characterMatches.map(character => <li key={character.id}>#{character.id} · {character.name}</li>)}</ul>
       </div>}
       {approval.document.candidateResult && <details open>
-        <summary>{zh ? '查看本次采纳的完整候选' : 'Review the exact candidate'}</summary>
+        <summary>{sfProjectCopy.text('/source_b2c278f6dd34b63f1d8a8563')}</summary>
         <pre className="max-h-48 overflow-auto whitespace-pre-wrap">{JSON.stringify(approval.document.candidateResult, null, 2)}</pre>
       </details>}
     </div>}
     {approval.chapterOpening && <div className="mt-2 space-y-1 break-words text-sm">
       <p>{approval.chapterOpening.title} · {zh ? <SfProjectMessage id="/source_28f55b4b28b4776cd4e9aae1" /> : 'Outline'} #{approval.chapterOpening.outlineNodeId}</p>
       {approval.chapterOpening.chapterId == null
-        ? <p>{zh ? '将为此章纲建立所属作品的空白正文。' : 'An empty manuscript will be created for this outline in the authorized work.'}</p>
-        : <p>{zh ? '使用已保存正文' : 'Use the saved manuscript'} #{approval.chapterOpening.chapterId}</p>}
-      {approval.chapterOpening.openEditor && <p>{zh ? '在此窗口打开章节编辑器。' : 'Open the chapter editor in this window.'}</p>}
+        ? <p>{sfProjectCopy.text('/source_05ebc34479a404340406b702')}</p>
+        : <p>{sfProjectCopy.text('/source_9c399ea62c11509ad4f05ca6')} #{approval.chapterOpening.chapterId}</p>}
+      {approval.chapterOpening.openEditor && <p>{sfProjectCopy.text('/source_cb4f81fcdf2d252684e465e0')}</p>}
     </div>}
     {approval.authorText && <AuthorTextReview edit={approval.authorText} zh={zh} />}
     {approval.outline && <OutlineChangeReview outline={approval.outline} zh={zh} />}
@@ -236,7 +220,7 @@ export function EditorSection({
         <summary>{item.title}</summary><p className="whitespace-pre-wrap">{item.summary}</p>
       </details>)}
       {approval.outlineGeneration.instruction && <p className="whitespace-pre-wrap">{approval.outlineGeneration.instruction}</p>}
-      {approval.outlineGeneration.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
+      {approval.outlineGeneration.prompt && <details><summary>{sfProjectCopy.text('/source_cf67b8cb16cc02242f436d61')}</summary>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.outlineGeneration.prompt, null, 2)}</pre></details>}
     </div>}
     {approval.outlineBatch && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
@@ -252,12 +236,12 @@ export function EditorSection({
           <p className="whitespace-pre-wrap">{chapter.summary}</p></details>)}
       </section>)}
       {approval.outlineBatch.instruction && <p className="whitespace-pre-wrap">{approval.outlineBatch.instruction}</p>}
-      {approval.outlineBatch.prompt && <details><summary>{zh ? '本次提示词参数和改写' : 'Prompt parameters and overrides'}</summary>
+      {approval.outlineBatch.prompt && <details><summary>{sfProjectCopy.text('/source_cf67b8cb16cc02242f436d61')}</summary>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.outlineBatch.prompt, null, 2)}</pre></details>}
     </div>}
     {approval.detailedScene && <DetailedSceneChangeReview scene={approval.detailedScene} zh={zh} />}
     {approval.cloudBackupRestore && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? '将使用以下 GitHub 备份创建独立工作区。' : 'StoryForge will restore this GitHub backup into a separate workspace.'}</p>
+      <p>{sfProjectCopy.text('/source_f8d633a95eb5ce6df33b1bff')}</p>
       <p>{approval.cloudBackupRestore.projectName ?? approval.cloudBackupRestore.filename} · GitHub @{approval.cloudBackupRestore.account}</p>
       <p>{approval.cloudBackupRestore.filename} · {approval.cloudBackupRestore.size.toLocaleString()} <SfProjectMessage id="/source_277089d91c0bdf4f2e6862ba" /></p>
       <p className="break-all">{zh ? <SfProjectMessage id="/source_71fa2ce89be16bee46b03e88" /> : 'Revision'} <code>{approval.cloudBackupRestore.revision}</code></p>

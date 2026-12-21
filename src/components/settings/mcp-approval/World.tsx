@@ -1,3 +1,4 @@
+import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { useTranslation } from '../../../i18n'
@@ -128,13 +129,14 @@ const CODEX_REVIEW_ACTIONS = {
 } as const
 
 export function CodexReview({ codex, zh }: { codex: NonNullable<McpApproval['codex']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p className="font-medium">{CODEX_REVIEW_ACTIONS[codex.action][zh ? 0 : 1]} · {codex.category} · {codex.name}{codex.groupName && ` · ${codex.groupName}`}</p>
-    {codex.original && <div><p>{zh ? '当前保存内容' : 'Saved content'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.original, null, 2)}</pre></div>}
-    {codex.proposed && <div><p>{zh ? '确认保存内容' : 'Content to save'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.proposed, null, 2)}</pre></div>}
-    {!!codex.links?.length && <div><p>{zh ? '选定的关联' : 'Selected references'}</p>
+    {codex.original && <div><p>{consentCopy.text('/source_af22ce9db2433d8e6cfd026a')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.original, null, 2)}</pre></div>}
+    {codex.proposed && <div><p>{consentCopy.text('/source_036f357c0f7cd3c3ea42def4')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(codex.proposed, null, 2)}</pre></div>}
+    {!!codex.links?.length && <div><p>{consentCopy.text('/source_815baae16db9425f1cb8573e')}</p>
       <ul>{codex.links.map(link => <li key={`${link.field}:${link.table}:${link.id}`}>{link.name} · #{link.id}</li>)}</ul></div>}
-    {!!codex.affected?.length && <div><p>{zh ? '删除词条时会清除这些关联' : 'Removing the entry clears these references'}</p>
+    {!!codex.affected?.length && <div><p>{consentCopy.text('/source_73986b0f16da4b42eabefc76')}</p>
       <ul>{codex.affected.map(item => <li key={`${item.table}:${item.id}`}>{item.name && `${item.name} · `}{item.table} · #{item.id}</li>)}</ul></div>}
   </div>
 }
@@ -148,32 +150,34 @@ const CODEX_CATEGORY_DOMAINS = {
 } as const
 
 export function CodexCategoryReview({ category, zh }: { category: NonNullable<McpApproval['codexCategory']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   const language = zh ? 0 : 1
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p className="font-medium">{CODEX_CATEGORY_REVIEW_ACTIONS[category.action][language]} · {CODEX_CATEGORY_DOMAINS[category.domain][language]} · {category.title}</p>
-    {category.parent !== undefined && <p>{zh ? '目标上级' : 'Destination parent'} · {category.parent ?? (zh ? '根分类' : 'Root')}</p>}
-    {category.original && <div><p>{zh ? '当前保存内容' : 'Saved content'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.original, null, 2)}</pre></div>}
-    {category.proposed && <div><p>{zh ? '确认保存内容' : 'Content to save'}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.proposed, null, 2)}</pre></div>}
-    {!!category.initializing?.length && <p>{zh ? '首次初始化的内置分类' : 'Built-in categories to initialize'} · {category.initializing.join(', ')}</p>}
-    {!!category.retainedFields?.length && <p>{zh ? '原字段值仍保存在词条中' : 'Original field values remain stored'} · {category.retainedFieldEntryCount} {zh ? '条词条' : 'entries'} · {category.retainedFields.join(', ')}</p>}
-    {!!category.categories?.length && <div><p>{zh ? '将删除的分类' : 'Categories to remove'} · {category.categories.length}</p>
+    {category.parent !== undefined && <p>{consentCopy.text('/source_f1ac2686f63b56967c6745ba')} · {category.parent ?? (consentCopy.text('/source_c8cc1ea47b91a4f674c2bc12'))}</p>}
+    {category.original && <div><p>{consentCopy.text('/source_af22ce9db2433d8e6cfd026a')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.original, null, 2)}</pre></div>}
+    {category.proposed && <div><p>{consentCopy.text('/source_036f357c0f7cd3c3ea42def4')}</p><pre className="whitespace-pre-wrap">{JSON.stringify(category.proposed, null, 2)}</pre></div>}
+    {!!category.initializing?.length && <p>{consentCopy.text('/source_3a195d2a62b0182d9b5e952a')} · {category.initializing.join(', ')}</p>}
+    {!!category.retainedFields?.length && <p>{consentCopy.text('/source_0eb36b32ed92bb6768c0fef3')} · {category.retainedFieldEntryCount} {consentCopy.text('/source_3e8abd5c93efb68c57f91acf')} · {category.retainedFields.join(', ')}</p>}
+    {!!category.categories?.length && <div><p>{consentCopy.text('/source_e6f54e0ad21a66bfb07f938b')} · {category.categories.length}</p>
       <ul>{category.categories.map(item => <li key={item.id}>{item.name} · #{item.id}</li>)}</ul></div>}
-    {!!category.entries?.length && <div><p>{zh ? '将删除的词条' : 'Entries to remove'} · {category.entries.length}</p>
-      <ul>{category.entries.map(item => <li key={item.id}>{item.name} · #{item.id}{item.worldGroupId != null && ` · ${zh ? '世界组' : 'World group'} #${item.worldGroupId}`}</li>)}</ul></div>}
-    {!!category.references?.length && <div><p>{zh ? '将清除的关联' : 'References to clear'}</p>
+    {!!category.entries?.length && <div><p>{consentCopy.text('/source_f4c5f8a04a36980c7f8b8fb9')} · {category.entries.length}</p>
+      <ul>{category.entries.map(item => <li key={item.id}>{item.name} · #{item.id}{item.worldGroupId != null && ` · ${consentCopy.text('/source_8e19fb84bf9d450c3b881346')} #${item.worldGroupId}`}</li>)}</ul></div>}
+    {!!category.references?.length && <div><p>{consentCopy.text('/source_e7eae2c00c06e6ea24bf457f')}</p>
       <ul>{category.references.map(item => <li key={`${item.table}:${item.id}`}>{item.name && `${item.name} · `}{item.table} · #{item.id}</li>)}</ul></div>}
   </div>
 }
 
 export function HistoryAnalysisReview({ analysis, zh }: { analysis: NonNullable<McpApproval['historyAnalysis']>; zh: boolean }) {
-  const task = analysis.mode === 'consult' ? (zh ? '历史考据' : 'Historical research') : (zh ? '头脑风暴' : 'Brainstorming')
+  const consentCopy = useConsentCopy()
+  const task = analysis.mode === 'consult' ? (consentCopy.text('/source_395355ee4c49c0d6614747e1')) : (consentCopy.text('/source_80f8f26612ccce778c556560'))
   const action = {
-    start: zh ? '生成候选' : 'Generate candidate', adopt: analysis.continuingAdoption
-      ? (zh ? '继续原确认' : 'Continue the original adoption') : (zh ? '采纳候选' : 'Adopt candidate'),
-    reject: zh ? '拒绝候选' : 'Reject candidate', end: zh ? '结束原任务' : 'End original run',
-    'read-candidate': zh ? '披露候选' : 'Disclose candidate', 'read-response': zh ? '披露模型原答' : 'Disclose original response',
+    start: consentCopy.text('/source_d0b66c02f67f1d378248156d'), adopt: analysis.continuingAdoption
+      ? (consentCopy.text('/source_afc4cb14f182c8e81d712491')) : (consentCopy.text('/source_3d30d2669ee661e6c7891b69')),
+    reject: consentCopy.text('/source_979833fa6c0585747a9e4d7a'), end: consentCopy.text('/source_a55f8851d1a695d094574d83'),
+    'read-candidate': consentCopy.text('/source_d915f2877ad96e2fa99f23a2'), 'read-response': consentCopy.text('/source_4704cb6a8391d49067c60e37'),
   }[analysis.action]
-  const target = analysis.targetKind === 'event' ? (zh ? '历史事件' : 'History event') : (zh ? '历史关键词' : 'History keyword')
+  const target = analysis.targetKind === 'event' ? (consentCopy.text('/source_a3ebea4a716f7261955040ec')) : (consentCopy.text('/source_967429de52f409a44a3a6e81'))
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p className="font-medium">{action} · {task}{analysis.targetId && ` · ${target} ${analysis.item ?? `#${analysis.targetId}`}`}
       {analysis.group && ` · ${analysis.group}`}{analysis.runId && ` · #${analysis.runId}`}</p>
@@ -185,26 +189,27 @@ export function HistoryAnalysisReview({ analysis, zh }: { analysis: NonNullable<
 }
 
 export function CodexProductionReview({ production, zh }: { production: NonNullable<McpApproval['codexProduction']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   const action = { start: ['生成候选', 'Generate candidates'], resume: ['恢复原任务', 'Resume original run'],
     revise: ['保存作者稿', 'Save author draft'], adopt: ['采纳所选词条', 'Adopt selected entries'],
     reject: ['拒绝候选', 'Reject candidates'], end: ['结束原任务', 'End original run'], disclose: ['披露原件', 'Disclose original'] }[production.action]
-  const mode = production.mode === 'extract' ? (zh ? '原文拆分' : 'Source extraction') : (zh ? '创意补全' : 'Creative enrichment')
+  const mode = production.mode === 'extract' ? (consentCopy.text('/source_b62edd67d6aee3b341832d30')) : (consentCopy.text('/source_fb3a199442945debf5e26962'))
   return <div className="space-y-2 text-xs">
     <p className="font-medium">{action[zh ? 0 : 1]} · {mode} · {production.category ?? `#${production.categoryId}`}
       {production.worldGroup && ` · ${production.worldGroup}`}
       {production.runId && ` · #${production.runId}`}
     </p>
     {production.action === 'start' && <p>{production.supplementTags
-      ? (zh ? '允许补充标签' : 'Allow supplementary tags') : (zh ? '补充标签关闭' : 'Supplementary tags off')}</p>}
-    {production.context && <p>{zh ? '已登记的世界上下文' : 'Registered World context'} · {production.context.sources.join(', ')}</p>}
+      ? (consentCopy.text('/source_7548cb23822d032d0e0e776d')) : (consentCopy.text('/source_7ce04de50afb45a504db1427'))}</p>}
+    {production.context && <p>{consentCopy.text('/source_9bf34f25b01e25a74b20868f')} · {production.context.sources.join(', ')}</p>}
     {production.recoverySource && <p>{({
-      'saved-response': zh ? '使用已保存的模型原答' : 'Use the saved model response',
-      'provider-receipt': zh ? '查询原模型请求回执' : 'Check the original model request receipt',
-      'original-model': zh ? '用原模型继续尚未派发的内容' : 'Send the remaining input to the original model',
+      'saved-response': consentCopy.text('/source_78d17060a69f63adbb06a4f7'),
+      'provider-receipt': consentCopy.text('/source_04c72aebf48ca20cc285f7b2'),
+      'original-model': consentCopy.text('/source_d8efeb71a17bd27af14d0383'),
     })[production.recoverySource]}</p>}
     {production.disclosure && <p className="break-all">
-      {({ candidate: zh ? '模型候选' : 'Model candidate', draft: zh ? '作者稿' : 'Author draft',
-        source: zh ? '原输入' : 'Original input', response: zh ? '模型原答' : 'Original model response' })[production.disclosure.kind]}
+      {({ candidate: consentCopy.text('/source_6e31f7869c05c249362b8793'), draft: consentCopy.text('/source_6118db8fe1138c1145e90ecb'),
+        source: consentCopy.text('/source_85fecc399d58b03c810504f8'), response: consentCopy.text('/source_745ee575e2f58873477aecfd') })[production.disclosure.kind]}
       {production.disclosure.hash && ` · ${production.disclosure.hash}`}
     </p>}
     {production.text && <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{production.text}</pre>}
@@ -216,16 +221,15 @@ export function CodexProductionReview({ production, zh }: { production: NonNulla
 }
 
 export function LocationExtractionReview({ extraction, zh }: { extraction: NonNullable<McpApproval['locationExtraction']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   return <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
     <p>{LOCATION_EXTRACTION_ACTIONS[extraction.action][zh ? 0 : 1]}{extraction.runId !== undefined && <> · #{extraction.runId}</>}</p>
     {extraction.source && <div>
-      <p>{zh ? '已保存章节' : 'Saved chapters'} · {extraction.source.chapterCount} · {zh ? <SfProjectMessage2 id="/source_3186fef1a2be5f84f805f99c" /> : 'Model requests'} · {extraction.source.callCount}</p>
-      <p>{zh ? '所列模型会接收已保存的正文和地点上下文，可能产生费用。生成结果待作者采纳。'
-        : 'The listed model receives saved manuscript and location context and may incur charges. Candidates await adoption.'}</p>
+      <p>{consentCopy.text('/source_46f57c49522f76f04978e90b')} · {extraction.source.chapterCount} · {zh ? <SfProjectMessage2 id="/source_3186fef1a2be5f84f805f99c" /> : 'Model requests'} · {extraction.source.callCount}</p>
+      <p>{consentCopy.text('/source_7a4c2a407d941bd0aea8c78a')}</p>
     </div>}
-    {extraction.callIndex !== undefined && <p>{zh ? '原始请求' : 'Original request'} · {extraction.callIndex + 1}</p>}
-    {extraction.recoveringAdoption && <p>{zh ? '继续原作者确认的采纳，只校验或保存已选地点。'
-      : 'Continue the original author-approved adoption and verify or save the selected locations.'}</p>}
+    {extraction.callIndex !== undefined && <p>{consentCopy.text('/source_8533c0e879a4507a1b6f06ce')} · {extraction.callIndex + 1}</p>}
+    {extraction.recoveringAdoption && <p>{consentCopy.text('/source_9ff915aeba70afb296e1f1a5')}</p>}
     {extraction.rows?.map(row => <div key={row.index}>
       <p className="font-medium">{row.name} {row.tags.join(' · ')}</p>
       {row.description && <p className="whitespace-pre-wrap">{row.description}</p>}
@@ -237,16 +241,16 @@ export function LocationExtractionReview({ extraction, zh }: { extraction: NonNu
 export function WorldPatchReview({ selection, zh }: {
   selection: NonNullable<NonNullable<McpApproval['ttrpgOpen']>['worldPatch']>; zh: boolean
 }) {
+  const consentCopy = useConsentCopy()
   const audience = zh
     ? { 'gm-only': '仅主持', private: '私密', party: '队伍', public: '公开' }
     : { 'gm-only': 'Host only', private: 'Private', party: 'Party', public: 'Public' }
   return <section className="space-y-2 rounded border border-border p-3">
-    <p>{zh ? '确认后，客户端将收到所选事实、来源证据和世界对照资料。世界内容保持不变。'
-      : 'The client will receive selected facts, source evidence and frozen World comparisons. The World stays unchanged.'}</p>
-    <p>{zh ? '对照资料可见范围' : 'Comparison scope'} · {audience.public} · {audience.party}
+    <p>{consentCopy.text('/source_414681096b726a53b4e7541c')}</p>
+    <p>{consentCopy.text('/source_d43636bda8e7de8f5a078a2b')} · {audience.public} · {audience.party}
       {selection.includePrivate && ' · ' + audience.private}
       {selection.includeGmOnly && ' · ' + audience['gm-only']}</p>
-    <p>{zh ? '选中' : 'Selected'} {selection.facts.length} · {zh ? '仅附待审编号' : 'Pending IDs only'} {selection.pendingCount}</p>
+    <p>{consentCopy.text('/source_40b27a04d754795eeb269935')} {selection.facts.length} · {consentCopy.text('/source_f19acab27d13bf3c24dcb117')} {selection.pendingCount}</p>
     <ul className="max-h-56 space-y-2 overflow-auto">
       {selection.facts.map(fact => <li key={fact.factKey} className="border-t border-border pt-2">
         <strong>{audience[fact.audience]}</strong> · <code>{fact.factKey}</code>

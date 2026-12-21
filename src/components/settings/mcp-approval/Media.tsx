@@ -1,3 +1,4 @@
+import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { McpAvgAudioObservation, McpAvgAudition } from '../../../lib/storyforge-mcp/avg-media-stage'
 import type { McpApplication, McpApproval } from '../../../lib/storyforge-mcp/application'
@@ -22,11 +23,12 @@ export function ApprovalMediaPreview({ media, label, onImageLoad, onImageError }
     : <img className="mx-auto max-h-60 max-w-full object-contain" src={url} alt={label} onLoad={onImageLoad} onError={onImageError} />
 }
 
-export function TableAudioApproval({ app, id, mode, zh, onChange }: {
+export function TableAudioApproval({ app, id, mode, onChange }: {
   app: McpApplication; id: string; zh: boolean
   mode: NonNullable<NonNullable<McpApproval['ttrpgOpen']>['audio']>
   onChange: (value: import('../../../lib/storyforge-mcp/ttrpg-audio').AudioConsent) => void
 }) {
+  const consentCopy = useConsentCopy()
   const [file, setFile] = useState<File>()
   const [active, setActive] = useState(false)
   const [url, setUrl] = useState('')
@@ -55,23 +57,24 @@ export function TableAudioApproval({ app, id, mode, zh, onChange }: {
     }).catch(invalidate)
     return close
   }, [app, id, active, listening, onChange])
-  const label = mode === 'listen-accept' ? (zh ? '我本人已试听并认可此候选的质量' : 'I listened and accept this candidate’s quality')
-    : mode === 'listen-reject' ? (zh ? '我本人已试听并按上述理由拒绝此候选' : 'I listened and reject this candidate for the reason shown')
-    : listening ? (zh ? '结束本机试听，不发送音频' : 'End local preview and keep audio on this device')
-    : (zh ? '我有权为本局所列接收者使用这份音频' : 'I have the rights to use this audio for the listed recipients')
+  const label = mode === 'listen-accept' ? (consentCopy.text('/source_c2637127af048545e1e99517'))
+    : mode === 'listen-reject' ? (consentCopy.text('/source_3d74232127cafdf5c2172c1c'))
+    : listening ? (consentCopy.text('/source_d58bfe86a569fed107a5750a'))
+    : (consentCopy.text('/source_d758475da7bfd561808c6d35'))
   return <div className="space-y-2">
-    {mode === 'upload' && <input type="file" accept="audio/*" aria-label={zh ? '选择本局音频' : 'Choose session audio'}
+    {mode === 'upload' && <input type="file" accept="audio/*" aria-label={consentCopy.text('/source_d814833701c20b71dad613ec')}
       onChange={event => { setFile(event.currentTarget.files?.[0]); setAgreed(false); onChange({}) }} />}
-    {listening && !active && <button type="button" className="lf-action" onClick={() => setActive(true)}>{zh ? '读取原音频供本机试听' : 'Load original audio locally'}</button>}
+    {listening && !active && <button type="button" className="lf-action" onClick={() => setActive(true)}>{consentCopy.text('/source_a53d1ad74715968fda7f7d7e')}</button>}
     {url && <audio src={url} controls preload="metadata" onEnded={() => setHeard(true)} />}
     <label><input type="checkbox" checked={agreed} disabled={(listening && !url) || (opinion && !heard) || (mode === 'upload' && !file)}
       onChange={event => { setAgreed(event.currentTarget.checked); onChange({ file, confirmed: event.currentTarget.checked }) }} /> {label}</label>
   </div>
 }
 
-export function AvgAudioApproval({ app, operationId, onReady, zh }: {
+export function AvgAudioApproval({ app, operationId, onReady }: {
   app: McpApplication; operationId: string; onReady: (ready: boolean) => void; zh: boolean
 }) {
+  const consentCopy = useConsentCopy()
   const [source, setSource] = useState<McpAvgAudition>()
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -85,10 +88,10 @@ export function AvgAudioApproval({ app, operationId, onReady, zh }: {
   }
   return <div className="my-2 space-y-1">
     {!source && <button type="button" className="lf-action" disabled={loading} onClick={() => { void load() }}>
-      {zh ? '核验并打开准确音频' : 'Open the verified audio'}
+      {consentCopy.text('/source_67c7554c0b4fc701a729a596')}
     </button>}
-    {failed && <p role="alert">{zh ? '准确音频校验失败。' : 'The exact audio could not be verified.'}</p>}
-    {source && <Suspense fallback={<p role="status">{zh ? '正在打开原生审听控件…' : 'Opening the native audition player…'}</p>}>
+    {failed && <p role="alert">{consentCopy.text('/source_7c0473f7cd026264322c311b')}</p>}
+    {source && <Suspense fallback={<p role="status">{consentCopy.text('/source_4db7d5513a7aadbc3ed04009')}</p>}>
       {source.kind === 'sound' ? <AvgSoundAudition {...source} disabled={false} onObservation={heard => observe(heard && { kind: 'sound', heard })} />
         : <AvgVoiceAudition {...source} onObservation={heard => observe(heard && { kind: 'voice', heard })} />}
     </Suspense>}
@@ -97,13 +100,14 @@ export function AvgAudioApproval({ app, operationId, onReady, zh }: {
 
 type AvgRecoveryReview = import('../../../lib/storyforge-mcp/avg-media-recovery').AvgMediaRecoveryReview
 
-export function AvgRecoveryOriginal({ app, operationId, item, zh, onViewed }: {
+export function AvgRecoveryOriginal({ app, operationId, item, onViewed }: {
   app: McpApplication; operationId: string; item: AvgRecoveryReview['items'][number]; zh: boolean; onViewed: (key: string) => void
 }) {
+  const consentCopy = useConsentCopy()
   const [media, setMedia] = useState<Blob>()
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
-  const label = item.kind === 'voice' ? (zh ? '打开原音频' : 'Open original audio') : (zh ? '打开原图' : 'Open original image')
+  const label = item.kind === 'voice' ? (consentCopy.text('/source_cf4125a3fce69017209493b7')) : (consentCopy.text('/source_ab9e283c1020641bbbe50fb4'))
   const load = async () => {
     setLoading(true)
     setFailed(false)
@@ -118,11 +122,12 @@ export function AvgRecoveryOriginal({ app, operationId, item, zh, onViewed }: {
       onImageLoad={() => { if (app.observeAvgMediaRecoveryApprovalImage(operationId, item.requirementKey)) onViewed(`image:${item.requirementKey}`) }}
       onImageError={() => { setMedia(undefined); setFailed(true) }} />
       : <button type="button" className="lf-action" aria-label={`${label} · ${item.requirementKey}`} disabled={loading} onClick={() => { void load() }}>{label}</button>}
-    {failed && <p role="alert">{zh ? '无法核对这个原件。' : 'This original could not be verified.'}</p>}
+    {failed && <p role="alert">{consentCopy.text('/source_770e38c27aa82da0e09d9ace')}</p>}
   </div>
 }
 
 export function CoverImageApproval({ review, zh }: { review: NonNullable<McpApproval['coverImageReview']>; zh: boolean }) {
+  const consentCopy = useConsentCopy()
   const artifact = review.artifact && ({
     'candidate-image': ['候选原图', 'Original candidate image'], draft: ['封面草稿', 'Cover brief'],
     'retained-response': ['保存的服务响应原文', 'Retained provider response'],
@@ -132,24 +137,24 @@ export function CoverImageApproval({ review, zh }: { review: NonNullable<McpAppr
     <p>{review.title}{review.runId && ` · #${review.runId}`}{artifact && ` · ${artifact}`}</p>
     {review.connection && <p>{review.connection}</p>}
     {review.sources && <>
-      <p>{zh ? '确认后向所列图片服务发送一次生成请求，可能产生费用。' : 'Approval sends one request to the listed image service and may incur a charge.'}</p>
+      <p>{consentCopy.text('/source_4712986c13e43eabe24a8bf6')}</p>
       <pre className="max-h-44 overflow-auto whitespace-pre-wrap">{JSON.stringify(zh ? {
         作品名: review.title, 简介: review.sources.description, 题材: review.sources.genres, 提示词: review.sources.prompt,
       } : { title: review.title, ...review.sources }, null, 2)}</pre>
     </>}
-    {review.unresolvedPrevious && <p role="status">{zh ? '原请求结果未知。此操作将发起另一笔付费请求。'
-      : 'The previous request has an unknown outcome. This authorizes a new billable request.'}</p>}
-    {(review.action === 'recover' || review.action === 'repair') && <p>{zh ? '从本机已经保存的响应恢复候选。' : 'Recover the candidate from the response saved on this device.'}</p>}
-    {review.action === 'stop' && <p>{zh ? '结束本机等待。已发出的请求可能产生费用。' : 'Stop waiting on this device. A dispatched request may still incur a charge.'}</p>}
+    {review.unresolvedPrevious && <p role="status">{consentCopy.text('/source_20bfdb25988066135258035c')}</p>}
+    {(review.action === 'recover' || review.action === 'repair') && <p>{consentCopy.text('/source_feee635c0067878c86cddc49')}</p>}
+    {review.action === 'stop' && <p>{consentCopy.text('/source_1453e031fa943218cbaeff47')}</p>}
     {review.digest && <code className="break-all">{review.digest}</code>}
-    {review.image && <ApprovalMediaPreview media={review.image} label={zh ? '本次确认的封面候选原图' : 'Original cover candidate for this approval'} />}
+    {review.image && <ApprovalMediaPreview media={review.image} label={consentCopy.text('/source_a91d7ba7c354408ee0485f54')} />}
   </div>
 }
 
-export function VisualApprovalImage({ app, operationId, imageKey, asset, onViewed, zh }: {
+export function VisualApprovalImage({ app, operationId, imageKey, asset, onViewed }: {
   app: McpApplication; operationId: string; imageKey: string; onViewed: (key: string) => void; zh: boolean
   asset: { alt: string; width: number; height: number; license: string; decision: { decision: 'approved' | 'rejected'; note: string } }
 }) {
+  const consentCopy = useConsentCopy()
   const [requested, setRequested] = useState(false)
   const [url, setUrl] = useState('')
   const [failed, setFailed] = useState(false)
@@ -166,12 +171,12 @@ export function VisualApprovalImage({ app, operationId, imageKey, asset, onViewe
   }, [app, operationId, imageKey, requested])
   return <details className="rounded border border-border p-2" onToggle={event => { if (event.currentTarget.open) setRequested(true) }}>
     <summary className="cursor-pointer">{asset.alt} · {asset.decision.decision === 'approved'
-      ? (zh ? '拟接受' : 'Proposed approval') : (zh ? '拟退回' : 'Proposed rejection')}</summary>
-    {failed ? <p role="alert">{zh ? '图片校验或解码失败。' : 'The image could not be verified or decoded.'}</p>
+      ? (consentCopy.text('/source_3da0f8cbd4e3963f0309d1e0')) : (consentCopy.text('/source_2f0cc35802d2c0579de92a9d'))}</summary>
+    {failed ? <p role="alert">{consentCopy.text('/source_715b5741986d3fd5a402569a')}</p>
       : url ? <img src={url} alt={asset.alt} className="mx-auto max-h-72 max-w-full object-contain"
         onLoad={() => { if (app.observeVisualApprovalImage(operationId, imageKey)) onViewed(imageKey) }}
         onError={() => setFailed(true)} />
-        : requested && <p role="status">{zh ? '正在核验图片' : 'Verifying the image'}</p>}
+        : requested && <p role="status">{consentCopy.text('/source_8ca234fd87c0f46f1e581cb4')}</p>}
     <p>{asset.width}×{asset.height} · {asset.license}</p>
     {asset.decision.note && <p className="whitespace-pre-wrap">{asset.decision.note}</p>}
   </details>

@@ -1,3 +1,4 @@
+import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
 import { CREATOR_QUALITY_CHECKS } from '../../../lib/storyforge-mcp/open-world-creator-quality-checks'
@@ -13,14 +14,15 @@ export function CreatorSection({
   setCreatorMediaReview, creatorRebuild, creatorRepairAcknowledged, setCreatorRepairAcknowledged, creatorEdit,
   creatorEditLabels, creatorWarnings, setCreatorWarnings, creatorPossibleCharge, setCreatorPossibleCharge,
 }: ApprovalView['creator']) {
+  const consentCopy = useConsentCopy()
   return <>
     {approval.openWorldCreator?.confirmPreflight && <fieldset className="mt-2 space-y-1 text-sm">
-      <legend>{zh ? '核对模型与预算' : 'Review the model and budget'}</legend>
+      <legend>{consentCopy.text('/source_1c738c3a8128e6f8e011a5b1')}</legend>
       {([
-        ['credentialPolicyReviewed', zh ? '我确认凭证的使用方式' : 'I reviewed the credential policy'],
-        ['providerAndModelReviewed', zh ? '我确认本次制作的提供商与模型' : 'I verified the provider and model for this Build'],
-        ['priceAndBudgetReviewed', zh ? '我确认报价、调用次数和预算上限' : 'I reviewed the quote, call limit and budget cap'],
-        ['mediaCostBoundaryReviewed', zh ? '我确认媒资费用需要另行核对' : 'I reviewed the separate media cost approval'],
+        ['credentialPolicyReviewed', consentCopy.text('/source_2d3a27b62f633c60adc92541')],
+        ['providerAndModelReviewed', consentCopy.text('/source_cc99090146dc8e7f0f488995')],
+        ['priceAndBudgetReviewed', consentCopy.text('/source_9467faf24cebd73595d5411a')],
+        ['mediaCostBoundaryReviewed', consentCopy.text('/source_e637bd545a62679a1388db2b')],
       ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorBudgetReview[key]}
           onChange={event => setCreatorBudgetReview({ ...creatorBudgetReview, [key]: event.currentTarget.checked })} />
@@ -31,20 +33,20 @@ export function CreatorSection({
       <legend><SfProjectMessage id="/source_fe985ae40a56044f9712d862" params={{p0: (creatorRelease.label), p1: (creatorRelease.releaseVersion)}} /></legend>
       <dl className="max-h-40 overflow-auto break-all">
         {([
-          [zh ? '来源凭据' : 'Source pin', creatorRelease.sourcePinHash],
-          [zh ? '实际来源清单' : 'Source manifest', creatorRelease.sourceManifestHash],
-          [zh ? '装配报告' : 'Integration report', creatorRelease.integrationReportHash],
-          [zh ? '治理快照' : 'Governance snapshot', creatorRelease.governanceSnapshotHash],
-          [zh ? '运行包' : 'Runtime package', creatorRelease.packageHash],
-          [zh ? '最终质量回执' : 'Final quality receipt', creatorRelease.releaseQualityReceiptHash],
-          [zh ? '媒资数量' : 'Media count', creatorRelease.mediaAssetCount],
+          [consentCopy.text('/source_0e4e56439b51007d8fc4330e'), creatorRelease.sourcePinHash],
+          [consentCopy.text('/source_5cd472ba009fa3284003ce17'), creatorRelease.sourceManifestHash],
+          [consentCopy.text('/source_507d694b30320b7025b37eb7'), creatorRelease.integrationReportHash],
+          [consentCopy.text('/source_20cbc96f1af3a217474b8a30'), creatorRelease.governanceSnapshotHash],
+          [consentCopy.text('/source_1cfcdaa84bee0b58608dd919'), creatorRelease.packageHash],
+          [consentCopy.text('/source_5efc8798447b9d609e7065eb'), creatorRelease.releaseQualityReceiptHash],
+          [consentCopy.text('/source_ea02516ef3f8b8dd6bc8ffd6'), creatorRelease.mediaAssetCount],
         ] as const).map(([label, value]) => <div key={label}><dt>{label}</dt><dd><code>{value}</code></dd></div>)}
       </dl>
       {([
-        ['sourceAndRightsReviewed', zh ? '我已复核来源与权利' : 'I verified the source and rights'],
-        ['buildAndQualityReviewed', zh ? '我已复核 Build 与质量证据' : 'I verified the Build and quality evidence'],
-        ['immutableReleaseReviewed', zh ? '我理解发布版本不可变' : 'I understand that the release is immutable'],
-        ['publishNow', zh ? '我确认立即正式发布' : 'I authorize publication now'],
+        ['sourceAndRightsReviewed', consentCopy.text('/source_cc71cdfcc116b238a086d723')],
+        ['buildAndQualityReviewed', consentCopy.text('/source_160626049aca9fe9cabc2a8f')],
+        ['immutableReleaseReviewed', consentCopy.text('/source_ebbde0bdc5bf04946281ea5d')],
+        ['publishNow', consentCopy.text('/source_29381b81e6e4dd1dc7eee97a')],
       ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorPublication[key]}
           onChange={event => setCreatorPublication({ ...creatorPublication, [key]: event.currentTarget.checked })} />
@@ -54,8 +56,8 @@ export function CreatorSection({
     {creatorQuality && <fieldset className="mt-2 space-y-1 text-sm">
       <legend>{qualityChangeLabels[creatorQuality.kind]}</legend>
       {creatorQuality.kind === 'calibrate' && <p>{creatorQuality.reuseReceiptHash
-        ? (zh ? '复用已保存的评分并复核当前制作账本。' : 'Reuse the saved assessment and verify the current production ledger.')
-        : (zh ? '所列审查模型会读取此 Build 的冻结校准资料，调用可能产生费用。' : 'The listed review model receives this Build’s frozen calibration context and may incur charges.')}</p>}
+        ? (consentCopy.text('/source_edd333dad09ae383ce745273'))
+        : (consentCopy.text('/source_131682eda9651131dde881ac'))}</p>}
       <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{JSON.stringify(creatorQuality, null, 2)}</pre>
       {CREATOR_QUALITY_CHECKS[creatorQuality.kind].map(key => <label key={key} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorQualityChecks[key] ?? false}
@@ -64,7 +66,7 @@ export function CreatorSection({
       </label>)}
     </fieldset>}
     {creatorVisual && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{zh ? '逐图确认' : 'Review each image'} · {reviewImagesViewed.size}/{creatorVisual.assets.length}</legend>
+      <legend>{consentCopy.text('/source_f3600319409d88b91929b048')} · {reviewImagesViewed.size}/{creatorVisual.assets.length}</legend>
       <div className="max-h-80 space-y-2 overflow-auto break-words">
         {creatorVisual.characterGroups.filter(group => group.artifactKeys.length > 1).map(group => <p key={group.characterKey}>
           {group.characterKey} · {group.artifactKeys.join(' · ')}
@@ -75,13 +77,13 @@ export function CreatorSection({
       <label className="flex items-start gap-2">
         <input type="checkbox" disabled={!creatorImagesComplete} checked={visualInspectionConfirmed}
           onChange={event => setVisualInspectionConfirmed(event.currentTarget.checked)} />
-        <span>{zh ? '我已亲自查看全部图片，核对角色一致性并确认每张图的判断，未使用自动化工具或模型代签。' : 'I personally viewed every image, checked character consistency and confirmed each decision. No automation or model signed off for me.'}</span>
+        <span>{consentCopy.text('/source_29237fc94d14e22b658e0398')}</span>
       </label>
     </fieldset>}
     {creatorMedia && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{zh ? '媒资子 Build' : 'Media Build'} #{creatorMedia.targetBuildNumber}</legend>
-      <p>{creatorMedia.capability.adapterId} · {zh ? '费用上限' : 'Cost cap'} US${creatorMedia.capability.maximumCostUsd}</p>
-      <p>{zh ? '头像' : 'Portraits'} {creatorMedia.requiredCoverage.portraitSlotCount} · {zh ? '背景' : 'Backgrounds'} {creatorMedia.requiredCoverage.backgroundSlotCount}</p>
+      <legend>{consentCopy.text('/source_136edc99961291a550ea920a')} #{creatorMedia.targetBuildNumber}</legend>
+      <p>{creatorMedia.capability.adapterId} · {consentCopy.text('/source_03d58438d7c10bf5a9945051')} US${creatorMedia.capability.maximumCostUsd}</p>
+      <p>{consentCopy.text('/source_19f27fe93d26abb63f621bf0')} {creatorMedia.requiredCoverage.portraitSlotCount} · {consentCopy.text('/source_1042b2acbb668b5aa46f9483')} {creatorMedia.requiredCoverage.backgroundSlotCount}</p>
       <p className="break-all"><code>{creatorMedia.mediaPlanHash}</code></p>
       {creatorMedia.imports.length > 0 && <ul className="max-h-48 overflow-auto break-words">
         {creatorMedia.imports.map(item => <li key={item.artifactKey}>
@@ -90,10 +92,10 @@ export function CreatorSection({
         </li>)}
       </ul>}
       {([
-        ['completeBundle', zh ? '我确认替换完整媒资组' : 'I confirm the full media replacement'],
-        ['rightsAndProvenance', zh ? '我已核对来源、许可和产品使用权' : 'I verified media sources, licenses and product usage rights'],
-        ['costAndProvider', zh ? '我已核对媒资提供商与费用上限' : 'I verified the media provider and cost cap'],
-        ['oldBuildImmutable', zh ? '我确认创建独立的媒资子 Build' : 'I confirm creation of a new media Build'],
+        ['completeBundle', consentCopy.text('/source_19fd86b6d5c7917820aefcf0')],
+        ['rightsAndProvenance', consentCopy.text('/source_7a1522df0dc1d28047581a65')],
+        ['costAndProvider', consentCopy.text('/source_4dd8ded82feb10b9db12b9bc')],
+        ['oldBuildImmutable', consentCopy.text('/source_090797586b4b1746e496482d')],
       ] as const).map(([key, label]) => <label key={key} className="flex items-start gap-2">
         <input type="checkbox" checked={creatorMediaReview[key]}
           onChange={event => setCreatorMediaReview({ ...creatorMediaReview, [key]: event.currentTarget.checked })} />
@@ -101,27 +103,26 @@ export function CreatorSection({
       </label>)}
     </fieldset>}
     {creatorRebuild && <fieldset className="mt-2 space-y-2 text-sm">
-      <legend>{creatorRebuild.kind === 'budget-recovery' ? (zh ? '预算续建' : 'Budget recovery') : (zh ? '工件修复' : 'Artifact repair')}</legend>
-      <p>{zh ? '待执行任务' : 'Remaining tasks'} {creatorRebuild.remainingTasks.length} · {zh ? '复用任务' : 'Reused tasks'} {creatorRebuild.reusedTasks.length}</p>
-      <p>{zh ? '预留模型调用' : 'Reserved model calls'} {creatorRebuild.estimatedRerunBudget.modelCalls} · {zh ? '费用上界' : 'Cost cap'} {creatorRebuild.estimatedRerunBudget.maximumCostUsd === null
+      <legend>{creatorRebuild.kind === 'budget-recovery' ? (consentCopy.text('/source_d124d7993c6ad5cffe5250b9')) : (consentCopy.text('/source_052d687c8305859ab400cc50'))}</legend>
+      <p>{consentCopy.text('/source_e0abad6ded445b366ec128f9')} {creatorRebuild.remainingTasks.length} · {consentCopy.text('/source_3d87ff762b63202b0e5267bf')} {creatorRebuild.reusedTasks.length}</p>
+      <p>{consentCopy.text('/source_5fd101692433f71593986524')} {creatorRebuild.estimatedRerunBudget.modelCalls} · {consentCopy.text('/source_5267555f4b6122a3fee206b0')} {creatorRebuild.estimatedRerunBudget.maximumCostUsd === null
         ? (zh ? <SfProjectMessage2 id="/source_86d04e56cb0fdba5b3281993" /> : 'Unpriced') : `US$${creatorRebuild.estimatedRerunBudget.maximumCostUsd}`}</p>
       <p className="break-all"><code>{creatorRebuild.evidenceHash}</code></p>
-      <details><summary>{zh ? '待执行任务' : 'Remaining tasks'}</summary><p className="break-all">{creatorRebuild.remainingTasks.join(' · ')}</p></details>
+      <details><summary>{consentCopy.text('/source_e0abad6ded445b366ec128f9')}</summary><p className="break-all">{creatorRebuild.remainingTasks.join(' · ')}</p></details>
       {creatorRebuild.kind === 'artifact-repair' && <label className="flex items-start gap-2">
         <input type="checkbox" checked={creatorRepairAcknowledged} onChange={event => setCreatorRepairAcknowledged(event.currentTarget.checked)} />
-        <span>{zh ? '我确认在新 Build 采用修订，重新执行受影响任务，并逐项复验复用任务。'
-          : 'I approve the edits for a new Build, rerunning affected tasks and revalidating reused tasks.'}</span>
+        <span>{consentCopy.text('/source_332efa320dd6c7464865b985')}</span>
       </label>}
     </fieldset>}
     {creatorEdit && <fieldset className="mt-2 space-y-2 text-sm">
       <legend>{creatorEditLabels[creatorEdit.decision.kind]}</legend>
-      {creatorEdit.unavailableBase && <p>{zh ? '原草稿已无法核对，仅可拒绝候选。' : 'The original draft is no longer available. You can only reject this candidate.'}</p>}
+      {creatorEdit.unavailableBase && <p>{consentCopy.text('/source_ae6aa45b1e012179b39fcfc9')}</p>}
       {creatorEdit.proposedFields && <>
         <p>{zh ? <SfProjectMessage2 id="/source_711193dea267612f9b62c0de" /> : 'Current candidate'}</p>
         <CreatorEditFields fields={creatorEdit.proposedFields} zh={zh} />
       </>}
       {creatorEdit.revisedFields && <>
-        <p>{zh ? '修订后的候选' : 'Revised candidate'}</p>
+        <p>{consentCopy.text('/source_2b0ca060070d94d0504841d9')}</p>
         <CreatorEditFields fields={creatorEdit.revisedFields} zh={zh} />
       </>}
       {creatorEdit.warnings.map(warning => <label key={warning.code} className="flex items-start gap-2">
@@ -133,28 +134,28 @@ export function CreatorSection({
       </label>)}
       {creatorEdit.decision.kind === 'abandon-unknown' && <label className="flex items-start gap-2">
         <input type="checkbox" checked={creatorPossibleCharge} onChange={event => setCreatorPossibleCharge(event.currentTarget.checked)} />
-        <span>{zh ? '我确认该请求可能已经计费，仍决定放弃。' : 'I acknowledge the request may have incurred a charge and choose to abandon it.'}</span>
+        <span>{consentCopy.text('/source_a3cc7a99d162938771796cb6')}</span>
       </label>}
     </fieldset>}
     {approval.openWorldPlayer && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.openWorldPlayer.location} · #{approval.openWorldPlayer.baseSequence}</p>
-      {approval.openWorldPlayer.archiveCounts && <p>{zh ? '已核验的事件' : 'Verified events'} · {approval.openWorldPlayer.archiveCounts.events}
+      {approval.openWorldPlayer.archiveCounts && <p>{consentCopy.text('/source_3ed44e2d052e80056c5491cc')} · {approval.openWorldPlayer.archiveCounts.events}
         {' · '}{zh ? <SfProjectMessage2 id="/source_199a0dbda6dd07453efc5591" /> : 'Checkpoints'} · {approval.openWorldPlayer.archiveCounts.checkpoints}</p>}
       <p>{approval.openWorldPlayer.label}{approval.openWorldPlayer.subject && ` · ${approval.openWorldPlayer.subject}`}{approval.openWorldPlayer.quantity != null && ` × ${approval.openWorldPlayer.quantity}`}</p>
       {approval.openWorldPlayer.price && <p>{approval.openWorldPlayer.price.amount} {approval.openWorldPlayer.price.currency}</p>}
-      {approval.openWorldPlayer.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.openWorldPlayer.branchCount}</p>}
+      {approval.openWorldPlayer.branchCount != null && <p>{consentCopy.text('/source_f597f0b7c771abe7ce395adf')} {approval.openWorldPlayer.branchCount}</p>}
       {approval.openWorldPlayer.description && <p>{approval.openWorldPlayer.description}</p>}
       {approval.openWorldPlayer.media && <p>{approval.openWorldPlayer.media.mimeType} · {approval.openWorldPlayer.media.byteSize} bytes · <code>{approval.openWorldPlayer.media.assetHash}</code></p>}
     </div>}
     {approval.avgAction && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
       <p>{approval.avgAction.scene}</p>
-      <p>{{ choose: zh ? '选择剧情分支' : 'Choose this branch', 'reach-beat': zh ? '读完并继续' : 'Advance after reading',
-        item: zh ? '操作当前证物' : 'Use the selected evidence', history: zh ? '披露已读历史' : 'Disclose reading history',
-        media: zh ? '披露原始媒资' : 'Disclose original media', checkpoint: zh ? '保存阅读检查点' : 'Save reading checkpoint',
-        fork: zh ? '从检查点另起存档' : 'Fork from checkpoint', 'save-delete': zh ? '备份并删除存档' : 'Back up and delete save' }[approval.avgAction.action]} · #{approval.avgAction.baseSequence}</p>
+      <p>{{ choose: consentCopy.text('/source_e6a4653acfff4bc3143dd5cd'), 'reach-beat': consentCopy.text('/source_e21f5b77dbc12c241836b30f'),
+        item: consentCopy.text('/source_34a997cbe6c32a3e683f5a13'), history: consentCopy.text('/source_966e5bf72620c53902e13945'),
+        media: consentCopy.text('/source_130308c4a9f2300c8a2b020c'), checkpoint: consentCopy.text('/source_5be0f27f4e51c9ddfe8e33ee'),
+        fork: consentCopy.text('/source_9aafdcbc4a3b33839a0b8b48'), 'save-delete': consentCopy.text('/source_1c960038854c0715baff17c4') }[approval.avgAction.action]} · #{approval.avgAction.baseSequence}</p>
       {approval.avgAction.text && <p>{approval.avgAction.text}</p>}
-      {approval.avgAction.entryCount != null && <p>{zh ? '历史条数' : 'History entries'} {approval.avgAction.entryCount}</p>}
-      {approval.avgAction.branchCount != null && <p>{zh ? '保留的独立分支数' : 'Independent branches preserved'} {approval.avgAction.branchCount}</p>}
+      {approval.avgAction.entryCount != null && <p>{consentCopy.text('/source_648af54a14f3bcce2f2939bf')} {approval.avgAction.entryCount}</p>}
+      {approval.avgAction.branchCount != null && <p>{consentCopy.text('/source_f597f0b7c771abe7ce395adf')} {approval.avgAction.branchCount}</p>}
     </div>}
   </>
 }
