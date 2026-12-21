@@ -189,7 +189,7 @@ export function CommunitySection({
       {approval.name === 'storyforge_project_snapshot_delete' && <p>{sfDisplayCopy.text('/source_061da42b5d009e5ac8f1fe1b')}</p>}
     </div>}
     {approval.production && <p className="mt-2 text-sm">
-      {zh ? PRODUCTION_ACTIONS[approval.production.action] : approval.production.action}
+      {PRODUCTION_ACTIONS[approval.production.action]?.(lang) ?? approval.production.action}
       {' · '}{sfDisplayCopy.text('/source_23755198683f37079603ae9a')} {approval.production.expectedStateRevision}
     </p>}
     <ProductBlockerReview review={approval.productBlocker} zh={zh} />

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -9,6 +10,7 @@ import type { ApprovalView } from './use-approval'
 export function WritingSection({
   approval, zh, characterAffectedLabel, otherCharacterWorkReferences, chapterExtraction,
 }: ApprovalView['writing']) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   return <>
     {approval.longformDraft && <LongformDraftApproval review={approval.longformDraft} zh={zh} />}
@@ -16,7 +18,7 @@ export function WritingSection({
     {approval.longformConversation && <LongformConversationApproval review={approval.longformConversation} zh={zh} />}
     {approval.longformCandidate && <LongformCandidateApproval review={approval.longformCandidate} zh={zh} />}
     {approval.creation && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{zh ? CREATE_PRODUCT_NAMES[approval.creation.product] : approval.creation.product}</p>
+      <p>{CREATE_PRODUCT_NAMES[approval.creation.product]?.(lang) ?? approval.creation.product}</p>
       {approval.creation.tabletopFormat && <p>{approval.creation.tabletopFormat === 'open'
         ? (consentCopy.text('/source_9be4566b24ad4183d9552673'))
         : (consentCopy.text('/source_a9209a79076efb5080b64577'))}</p>}

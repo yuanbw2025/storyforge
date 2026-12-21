@@ -867241,6 +867241,76 @@
       "Absatzabstand im Editor",
       "Spaziatura dei paragrafi nell’editor",
       "Espaciado entre párrafos del editor"
+    ],
+    [
+      "domain:project-source",
+      "/source_97f4a29f404287bbf4a44025",
+      "独立世界",
+      "Independent world",
+      "Monde indépendant",
+      "Eigenständige Welt",
+      "Mondo indipendente",
+      "Mundo independiente"
+    ],
+    [
+      "domain:project-source",
+      "/source_f9e02d3c13aaa72c56da7e17",
+      "工作台",
+      "Workbench",
+      "Atelier",
+      "Arbeitsbereich",
+      "Area di lavoro",
+      "Espacio de trabajo"
+    ],
+    [
+      "domain:project-source",
+      "/source_77ea6ed7612aeb5885e2b21c",
+      "停止并保留 Build",
+      "Stop and keep the Build",
+      "Arrêter et conserver le Build",
+      "Anhalten und Build behalten",
+      "Interrompi e conserva la Build",
+      "Detener y conservar la Build"
+    ],
+    [
+      "domain:project-source",
+      "/source_7242f5edf30be95ba4ae47bb",
+      "删除尚未开工的文字冒险制作草稿。保留原作品、世界和其他制作记录。",
+      "Delete the unstarted text adventure draft. Keep the original work, world and other production records.",
+      "Supprimer le brouillon de l’aventure textuelle dont la production n’a pas démarré. Conserver l’œuvre originale, le monde et les autres dossiers de production.",
+      "Den noch nicht begonnenen Textabenteuer-Entwurf löschen. Ursprüngliches Werk, Welt und andere Produktionsdaten bleiben erhalten.",
+      "Elimina la bozza dell’avventura testuale la cui produzione non è ancora iniziata. Conserva l’opera originale, il mondo e gli altri dati di produzione.",
+      "Eliminar el borrador de la aventura de texto cuya producción aún no ha comenzado. Conservar la obra original, el mundo y los demás registros de producción."
+    ],
+    [
+      "domain:project-source",
+      "/source_794d6e2d48117f70d4f88335",
+      "在当前作品复验导入的制作记录。保留原有用量、未完成任务和阻塞状态，不调用模型。",
+      "Recheck the imported production record in this work. Keep previous usage, unfinished tasks and blocked states. No model will be called.",
+      "Revérifier le dossier de production importé dans cette œuvre. Conserver la consommation antérieure, les tâches inachevées et les blocages. Aucun modèle ne sera appelé.",
+      "Importierten Produktionsdatensatz in diesem Werk erneut prüfen. Bisheriger Verbrauch, offene Aufgaben und Sperren bleiben erhalten. Es wird kein Modell aufgerufen.",
+      "Verifica di nuovo il registro di produzione importato in quest’opera. Mantieni i consumi precedenti, le attività incomplete e gli stati di blocco. Non verrà chiamato alcun modello.",
+      "Volver a comprobar el registro de producción importado en esta obra. Se conservan el consumo anterior, las tareas pendientes y los bloqueos. No se invocará ningún modelo."
+    ],
+    [
+      "domain:project-source",
+      "/source_1dae533e287e75a7d2a205c7",
+      "连续性审校",
+      "Continuity review",
+      "Vérification de la continuité",
+      "Kontinuitätsprüfung",
+      "Verifica della continuità",
+      "Revisión de continuidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_d375e15a3b1114503ae64423",
+      "按审校问题重写",
+      "Rewrite based on review findings",
+      "Réécrire en tenant compte des problèmes relevés",
+      "Anhand der Prüfergebnisse neu schreiben",
+      "Riscrivi in base ai problemi rilevati",
+      "Reescribir según los problemas detectados"
     ]
   ]
 }

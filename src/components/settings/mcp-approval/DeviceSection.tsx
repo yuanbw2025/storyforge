@@ -24,9 +24,9 @@ export function DeviceSection({
       <p>{sfDisplayCopy.text('/source_587f686ab753c916644f462c')} <code>{approval.worldRevision.hash}</code></p>
     </div>}
     {approval.format && <p className="mt-2 text-sm">{zh ? <SfProjectMessage2 id="/source_7a1260e05e2987ccd1b425f0" /> : 'Export format'} <strong>{approval.format}</strong></p>}
-    {approval.view && <p className="mt-2 text-sm">{zh ? VIEW_NAMES[approval.view] : approval.view}</p>}
+    {approval.view && <p className="mt-2 text-sm">{VIEW_NAMES[approval.view]?.(lang) ?? approval.view}</p>}
     {approval.search && <div className="mt-2 space-y-1 break-words text-sm">
-      <p>{zh ? <SfProjectMessage2 id="/source_7b656ed69c4053d6ec19aeb6" /> : 'Content type'} · {zh ? SEARCH_NAMES[approval.search.kind ?? 'all'] : approval.search.kind ?? 'all'}</p>
+      <p>{zh ? <SfProjectMessage2 id="/source_7b656ed69c4053d6ec19aeb6" /> : 'Content type'} · {SEARCH_NAMES[approval.search.kind ?? 'all']?.(lang) ?? approval.search.kind ?? 'all'}</p>
       <p>{sfDisplayCopy.text('/source_18dc0e3e89cd19334f211ebc')} · {approval.search.query}</p>
     </div>}
     {approval.metadata && <div className="mt-2 max-h-56 overflow-auto whitespace-pre-wrap break-words text-sm">

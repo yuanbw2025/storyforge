@@ -1,3 +1,4 @@
+import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage } from "../../../i18n/project-copy-react"
@@ -9,6 +10,7 @@ import type { ApprovalView } from './use-approval'
 export function ProductionSection({
   productionReview, approval, zh, creatorResume, creatorAcknowledgements, setCreatorAcknowledgements,
 }: ApprovalView['production']) {
+  const { lang } = useTranslation()
   const consentCopy = useConsentCopy()
   return <>
     {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
@@ -60,7 +62,7 @@ export function ProductionSection({
       {approval.model.model} · {approval.model.provider} · {approval.model.destination} · {approval.mapMode}
     </p>}
     {approval.shortNovel && <div className="mt-2 max-h-56 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{zh ? SHORT_NOVEL_STAGES[approval.shortNovel.stage] : approval.shortNovel.stage}</p>
+      <p>{SHORT_NOVEL_STAGES[approval.shortNovel.stage](lang)}</p>
       {approval.shortNovel.runId && <p>{consentCopy.text('/source_e9105ccb053d1e642e9c9661')} · #{approval.shortNovel.runId}</p>}
       {approval.shortNovel.chapterKey && <p>{zh ? <SfProjectMessage2 id="/source_f3cf056a6a4cebb1d064ee2d" /> : 'Chapter'} · {approval.shortNovel.chapterKey}</p>}
       {approval.shortNovel.issueKey && <p>{consentCopy.text('/source_5be4e72c7ccd8dad904aa73c')} · {approval.shortNovel.issueKey}</p>}
@@ -91,7 +93,7 @@ export function ProductionSection({
         ? (<SfProjectMessage id="/source_d64b97c803a8d33c7990568c" />)
         : approval.shortNovelAuthoring.action === 'decide-issue'
           ? (consentCopy.text('/source_ae3b2d425fcafbfdc1b108e2'))
-          : (zh ? SHORT_NOVEL_STAGES[approval.shortNovelAuthoring.stage] : approval.shortNovelAuthoring.stage)}</p>
+          : (SHORT_NOVEL_STAGES[approval.shortNovelAuthoring.stage](lang))}</p>
       <p>{approval.shortNovelAuthoring.action === 'read'
         ? (consentCopy.text('/source_abc45b5baa3f072ccb77ddfa'))
         : (consentCopy.text('/source_abbaedaa744a9e6dc3123d9e'))}</p>
