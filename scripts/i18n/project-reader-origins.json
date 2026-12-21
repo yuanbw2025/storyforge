@@ -176,6 +176,170 @@
     {
       "path": "src/lib/ttrpg/viewer-projection.ts",
       "sha256": "a9e95d9d238925227c98e63c73e1541b70527642f32132847fd0dcf26300b4eb"
+    },
+    {
+      "path": "src/lib/adventure/runtime-commands.ts",
+      "sha256": "0e479f96710f2f43802e5f3e37d5764a2f46d0800a586bf71de2ebeb6bd6cedd"
+    },
+    {
+      "path": "src/lib/character-interaction/harness.ts",
+      "sha256": "7b5c22608373241ee4fc8468c0015293910fd396ad443d0fafd7d8554c65217a"
+    },
+    {
+      "path": "src/lib/character-interaction/runtime-commands.ts",
+      "sha256": "5c25edc3b26989487cf7a67faf5b51a290abe3ce44b63ca47f01e9ae39a95552"
+    },
+    {
+      "path": "src/lib/open-world/commands.ts",
+      "sha256": "33b53b64488e9482544a574604192f1acac24156619935f522c004396a669297"
+    },
+    {
+      "path": "src/lib/open-world/crafting-economy-catalog-production.ts",
+      "sha256": "2cb809ed7c6707e64253bb42cf50beff7471fd79ff1830834338f1b4b8fffa58"
+    },
+    {
+      "path": "src/lib/open-world/creator-artifact-edit.ts",
+      "sha256": "9eb8226ac71a97270e10e02f86d2fcb80199dea1a54689ba8586e0bf43edc929"
+    },
+    {
+      "path": "src/lib/open-world/creator-artifact-repair.ts",
+      "sha256": "8b4eb18525a288d46aa39d814648877a0a876fb479f5cfc81b06bc54114104f5"
+    },
+    {
+      "path": "src/lib/open-world/creator-brief.ts",
+      "sha256": "6426ecb1c3fceb2122f61bffc07c432f40c709a518ca3c9fc1aff834ec32df91"
+    },
+    {
+      "path": "src/lib/open-world/creator-production-start.ts",
+      "sha256": "3283dd034dd60533d837afa44a9eb58d3772f7a7b8f89cbc2355d3b19f1d8442"
+    },
+    {
+      "path": "src/lib/open-world/creator-release.ts",
+      "sha256": "311f743593a2ea21b931881b1ece4803b45b15c47a4d75481661d68958a5319a"
+    },
+    {
+      "path": "src/lib/open-world/encounter-catalog-production.ts",
+      "sha256": "1ad169fdc999b6566f762d3e08b3e12b808c010fae5551f90281875ca5c3e3c0"
+    },
+    {
+      "path": "src/lib/open-world/events.ts",
+      "sha256": "123cfa53fa5913fd27a857e2d13b3698b5817e3eb443a6720b805294b80de172"
+    },
+    {
+      "path": "src/lib/open-world/experience-design.ts",
+      "sha256": "5602d87c81ddd93c98e7820a55defcff0c0a530d3b5269648d505aa2b896e602"
+    },
+    {
+      "path": "src/lib/open-world/gameplay-ruleset.ts",
+      "sha256": "46245b00313420dc391f456d842dfd961aa4633d55eec1dfbfcbc7e5096f9ab7"
+    },
+    {
+      "path": "src/lib/open-world/item-reward-catalog-production.ts",
+      "sha256": "efffc86c4a576544d391a71c3f4f24aced68df07aabcd685be792c126719f4bb"
+    },
+    {
+      "path": "src/lib/open-world/mainline-production.ts",
+      "sha256": "dd2e114befadd64c74d1727d998d0ce2658d02b16f5582ad79eb79af612cc37c"
+    },
+    {
+      "path": "src/lib/open-world/map-interaction-catalog-production.ts",
+      "sha256": "b6d56fb1cbc609fe4e3b64a6fbc3cf5c7a2d262b8dd47c50e7adea05c20249d6"
+    },
+    {
+      "path": "src/lib/open-world/npc-runtime-catalog-production.ts",
+      "sha256": "6850be156cf87306eb0532352a2ee4cdc0ade165d0bb5f0c8674e4a45e2b81a0"
+    },
+    {
+      "path": "src/lib/open-world/player-build.ts",
+      "sha256": "3a42530f75a03f9de0dca4f10035e425104b21c6e07e974aac72924097517a42"
+    },
+    {
+      "path": "src/lib/open-world/player-save-migration.ts",
+      "sha256": "2e6ab818e7f69a27b93bbf9aed0b1bd19ff386575b20edc2cc4b6f3482e45c52"
+    },
+    {
+      "path": "src/lib/open-world/presentation-profile.ts",
+      "sha256": "c293a9b44bdc3d46835802c9c47d13f9cf22065740073d6da4e1700e79fc3a29"
+    },
+    {
+      "path": "src/lib/open-world/production-executor.ts",
+      "sha256": "0b3ff87a08ad92c3ab4e303c6ccbaa8f0805b62138de9f01853832afa4b9c0cd"
+    },
+    {
+      "path": "src/lib/open-world/production-model-protocol.ts",
+      "sha256": "2df60dd465af06c95231c5ccba512945f5a43e9927a4b4a54f44ed8a389f667a"
+    },
+    {
+      "path": "src/lib/open-world/progression-catalogs-production.ts",
+      "sha256": "0097415b00f5ac80f0efb7a079202a1b2e2f9bbeb64ac84ef960d90709a0a80f"
+    },
+    {
+      "path": "src/lib/open-world/quality-review-production.ts",
+      "sha256": "fc9bdc075f4060d038746d0df986fa895e5a1368bff34eb33e3a1e869140fd09"
+    },
+    {
+      "path": "src/lib/open-world/quest-finalize-production.ts",
+      "sha256": "2e6006fc1ec444ab74b3816909758ad067783a68df65f7fac107ebab2285a2ea"
+    },
+    {
+      "path": "src/lib/open-world/quest-skeletons-production.ts",
+      "sha256": "bf8bc95165f892c2485316e96244c5f4ad985c35086bcc95ed0ff255a598405e"
+    },
+    {
+      "path": "src/lib/open-world/region-narrative-packs-production.ts",
+      "sha256": "c4ffbf10d2188b71a1a5964c6e76ce3b21bab69f50bc88341f1bb2eedb80bd95"
+    },
+    {
+      "path": "src/lib/open-world/region-skeleton.ts",
+      "sha256": "ce77ca2557d70c30ebf878cfbaef2c645cc06fe0cbde611f95905385ff73c617"
+    },
+    {
+      "path": "src/lib/open-world/runtime-ai-execution.ts",
+      "sha256": "361ec9797b106937ce5c9c7ff890e23dab7134197c2be26879700310a8157ac9"
+    },
+    {
+      "path": "src/lib/open-world/runtime-commands.ts",
+      "sha256": "fbc5bd025ffd5b49c78b7baccdc262fde80c14cc3189f34561707a664b7e7c24"
+    },
+    {
+      "path": "src/lib/open-world/runtime-package-production.ts",
+      "sha256": "5a35f292462ecb25dac52ef4004d2901921d80e4fa0b22c7a912c33e52681ea9"
+    },
+    {
+      "path": "src/lib/open-world/scene-scripts-production.ts",
+      "sha256": "1d13fbad6e15a642ba600634b9ff8c1daccbe1e8dbbcc2e4999f3c34968da7f6"
+    },
+    {
+      "path": "src/lib/open-world/significant-threads-production.ts",
+      "sha256": "6860391791d82adc06bbdd02dd05bc2736c2863ad4c9e2578fca5cca34c35fc8"
+    },
+    {
+      "path": "src/lib/open-world/source-curation.ts",
+      "sha256": "866e2d656671b393ac51642b607a3acf7ff47c967e7de8585e3f7542b107ddc6"
+    },
+    {
+      "path": "src/lib/open-world/story-architecture.ts",
+      "sha256": "c52785e80f1e8594fc58e2ad4f9987d7d2cffb1c6852cf8806c36c0f52dc9d78"
+    },
+    {
+      "path": "src/lib/open-world/system-finalize-production.ts",
+      "sha256": "35e5acfad6d7433fe59dc27f16772f09d6c84c867cfd5a92dac826b720960d15"
+    },
+    {
+      "path": "src/lib/product-production/adoption.ts",
+      "sha256": "c2148f8fe2fb62937ecf58cbad1ae938d5b7af61f57d31142734e59427bb95f4"
+    },
+    {
+      "path": "src/lib/product-production/artifact-store.ts",
+      "sha256": "01aaa3a5179cc00de3973bef1ac2a6d72cbfc370ccab409d7e0ed6f2fac950bb"
+    },
+    {
+      "path": "src/lib/product-production/scheduler.ts",
+      "sha256": "84238a4320b01d4b556519a1ce7739ae7a40795921094f4d5d64a86b2f45c5bc"
+    },
+    {
+      "path": "src/lib/product/runtime-media-library.ts",
+      "sha256": "6acb038018523700304cdc98da76bb7c4d5f565cdf0725bd7d5ed42195131d6c"
     }
   ],
   "consumers": [
@@ -342,6 +506,18 @@
     {
       "path": "tests/regression/R-TTRPGOPEN7-context-inspection.test.ts",
       "sha256": "3f08a08e8bf0c9059a5c5c126ab63188fd786f5fcdc2643cd936d8676511eb97"
+    },
+    {
+      "path": "src/i18n/open-world-source-admission.ts",
+      "sha256": "01004b6c7b3d84a39d64ad9df5d41a9f38e6a786ac83985f41ec4e618e9017e0"
+    },
+    {
+      "path": "src/lib/open-world/source-admission.ts",
+      "sha256": "225e26adac3fe83ff61a41cc7b139f4b30a375c1f4949965056e0f3078209c73"
+    },
+    {
+      "path": "tests/regression/R-I18N-open-world-admission.test.ts",
+      "sha256": "78bb25b1c5276635aa364dd07593af48870f2ddad4397a1d75312a781571ea3f"
     }
   ],
   "origins": [
@@ -3338,6 +3514,622 @@
       "key": "/source_b7657eef60717d63daf130a4",
       "start": 38993,
       "end": 39008
+    },
+    {
+      "file": "src/lib/adventure/runtime-commands.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_47f4b72132a080fe5e87263f",
+      "start": 23380,
+      "end": 23390
+    },
+    {
+      "file": "src/lib/adventure/runtime-commands.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_47f4b72132a080fe5e87263f",
+      "start": 26395,
+      "end": 26405
+    },
+    {
+      "file": "src/lib/character-interaction/harness.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_7e6c846308607b1770d9d060",
+      "start": 32317,
+      "end": 32328
+    },
+    {
+      "file": "src/lib/character-interaction/harness.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_4133453a9467ab8e409564ef",
+      "start": 87141,
+      "end": 87153
+    },
+    {
+      "file": "src/lib/character-interaction/runtime-commands.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_d560ee742ca2869d2f7075f3",
+      "start": 13874,
+      "end": 13884
+    },
+    {
+      "file": "src/lib/open-world/commands.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_1e77246e57ed84729a27feab",
+      "start": 6455,
+      "end": 6463
+    },
+    {
+      "file": "src/lib/open-world/crafting-economy-catalog-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 49800,
+      "end": 49816
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e0e46e25c34fd29d41c8937a",
+      "start": 129423,
+      "end": 129435
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_132ca55698342822b562bb76",
+      "start": 149777,
+      "end": 149788
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_a757cf6183bc9c25d9dcf99c",
+      "start": 172266,
+      "end": 172278
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e8f44e318ca7e142f8c97768",
+      "start": 192143,
+      "end": 192157
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b632174f0e0d397c2f217d88",
+      "start": 197588,
+      "end": 197599
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-repair.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_8c8a9af2389bfe59550c5cf1",
+      "start": 14471,
+      "end": 14479
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-repair.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_c03a4ecc087edc89fbad86b7",
+      "start": 23442,
+      "end": 23450
+    },
+    {
+      "file": "src/lib/open-world/creator-brief.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_c29f4d563b8f0cfb83456512",
+      "start": 30500,
+      "end": 30508
+    },
+    {
+      "file": "src/lib/open-world/creator-brief.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e9300cddf2ce5969458fdcfa",
+      "start": 43851,
+      "end": 43861
+    },
+    {
+      "file": "src/lib/open-world/creator-brief.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_565862334776ac898a256c6f",
+      "start": 57460,
+      "end": 57470
+    },
+    {
+      "file": "src/lib/open-world/creator-brief.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_509219cf772e8027933f6806",
+      "start": 70468,
+      "end": 70476
+    },
+    {
+      "file": "src/lib/open-world/creator-production-start.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e7f03192913c7a7b9942020b",
+      "start": 33202,
+      "end": 33210
+    },
+    {
+      "file": "src/lib/open-world/creator-production-start.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e7f03192913c7a7b9942020b",
+      "start": 34769,
+      "end": 34777
+    },
+    {
+      "file": "src/lib/open-world/creator-production-start.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e7f03192913c7a7b9942020b",
+      "start": 34838,
+      "end": 34846
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 107149,
+      "end": 107159
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 108811,
+      "end": 108821
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 119192,
+      "end": 119202
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 124591,
+      "end": 124601
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 133174,
+      "end": 133184
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 153701,
+      "end": 153711
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 157074,
+      "end": 157084
+    },
+    {
+      "file": "src/lib/open-world/creator-quality.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_62d75321644b85a2cf4c1ba2",
+      "start": 173832,
+      "end": 173842
+    },
+    {
+      "file": "src/lib/open-world/creator-release.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_80af83b06e1c52e00960ec67",
+      "start": 2821,
+      "end": 2832
+    },
+    {
+      "file": "src/lib/open-world/encounter-catalog-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 43481,
+      "end": 43497
+    },
+    {
+      "file": "src/lib/open-world/events.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_79550de0958e88946d18ea85",
+      "start": 7870,
+      "end": 7880
+    },
+    {
+      "file": "src/lib/open-world/experience-design.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 65824,
+      "end": 65840
+    },
+    {
+      "file": "src/lib/open-world/gameplay-ruleset.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 38288,
+      "end": 38304
+    },
+    {
+      "file": "src/lib/open-world/item-reward-catalog-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 62318,
+      "end": 62334
+    },
+    {
+      "file": "src/lib/open-world/mainline-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 43514,
+      "end": 43530
+    },
+    {
+      "file": "src/lib/open-world/map-interaction-catalog-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 34820,
+      "end": 34836
+    },
+    {
+      "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 58617,
+      "end": 58633
+    },
+    {
+      "file": "src/lib/open-world/player-build.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 30294,
+      "end": 30310
+    },
+    {
+      "file": "src/lib/open-world/player-save-migration.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_f72bf4cf79445d6844bb0d93",
+      "start": 8706,
+      "end": 8718
+    },
+    {
+      "file": "src/lib/open-world/player-save-migration.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_fa629a8e47ab2b2a0d59c0ee",
+      "start": 8797,
+      "end": 8807
+    },
+    {
+      "file": "src/lib/open-world/presentation-profile.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 21650,
+      "end": 21666
+    },
+    {
+      "file": "src/lib/open-world/production-executor.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 4971,
+      "end": 4987
+    },
+    {
+      "file": "src/lib/open-world/production-executor.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e5e328800c530ba8f8467376",
+      "start": 6523,
+      "end": 6532
+    },
+    {
+      "file": "src/lib/open-world/production-executor.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 24567,
+      "end": 24583
+    },
+    {
+      "file": "src/lib/open-world/production-model-protocol.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_7383370b2e73c1da15f42faa",
+      "start": 11467,
+      "end": 11482
+    },
+    {
+      "file": "src/lib/open-world/production-model-protocol.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_c55db5111a69c3a372237374",
+      "start": 15603,
+      "end": 15613
+    },
+    {
+      "file": "src/lib/open-world/progression-catalogs-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 41033,
+      "end": 41049
+    },
+    {
+      "file": "src/lib/open-world/quality-review-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 53587,
+      "end": 53603
+    },
+    {
+      "file": "src/lib/open-world/quest-finalize-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 244118,
+      "end": 244134
+    },
+    {
+      "file": "src/lib/open-world/quest-skeletons-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 57910,
+      "end": 57926
+    },
+    {
+      "file": "src/lib/open-world/region-narrative-packs-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 80232,
+      "end": 80248
+    },
+    {
+      "file": "src/lib/open-world/region-skeleton.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 57354,
+      "end": 57370
+    },
+    {
+      "file": "src/lib/open-world/runtime-ai-execution.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_957e269fa79d1afb3f7747fc",
+      "start": 4985,
+      "end": 4993
+    },
+    {
+      "file": "src/lib/open-world/runtime-commands.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_e6d5635607a8944700978db6",
+      "start": 5930,
+      "end": 5940
+    },
+    {
+      "file": "src/lib/open-world/runtime-commands.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_06d82b2332a137bd1dafcd3d",
+      "start": 16757,
+      "end": 16769
+    },
+    {
+      "file": "src/lib/open-world/runtime-package-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 92848,
+      "end": 92864
+    },
+    {
+      "file": "src/lib/open-world/runtime-package-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 94246,
+      "end": 94262
+    },
+    {
+      "file": "src/lib/open-world/scene-scripts-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 205619,
+      "end": 205635
+    },
+    {
+      "file": "src/lib/open-world/significant-threads-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 55208,
+      "end": 55224
+    },
+    {
+      "file": "src/lib/open-world/source-curation.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_32ba0516684f92e4d2af2ed2",
+      "start": 79694,
+      "end": 79706
+    },
+    {
+      "file": "src/lib/open-world/source-curation.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 86725,
+      "end": 86741
+    },
+    {
+      "file": "src/lib/open-world/story-architecture.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 53445,
+      "end": 53461
+    },
+    {
+      "file": "src/lib/open-world/system-finalize-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 62432,
+      "end": 62448
+    },
+    {
+      "file": "src/lib/open-world/system-finalize-production.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b57e5dca8c15526d23fb387f",
+      "start": 92341,
+      "end": 92357
+    },
+    {
+      "file": "src/lib/product-production/adoption.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b93359623d40f02121671cbd",
+      "start": 53646,
+      "end": 53655
+    },
+    {
+      "file": "src/lib/product-production/adoption.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b93359623d40f02121671cbd",
+      "start": 58900,
+      "end": 58909
+    },
+    {
+      "file": "src/lib/product-production/artifact-store.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_a6b4d48d558de06c052ae5ea",
+      "start": 186659,
+      "end": 186668
+    },
+    {
+      "file": "src/lib/product-production/artifact-store.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_f786f8376e0242b5cf3cd584",
+      "start": 199601,
+      "end": 199610
+    },
+    {
+      "file": "src/lib/product-production/artifact-store.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_f786f8376e0242b5cf3cd584",
+      "start": 199670,
+      "end": 199679
+    },
+    {
+      "file": "src/lib/product-production/artifact-store.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_0c185b4cb441d46245b7be86",
+      "start": 251268,
+      "end": 251280
+    },
+    {
+      "file": "src/lib/product-production/artifact-store.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_46c8f4da878308504521f22d",
+      "start": 251729,
+      "end": 251739
+    },
+    {
+      "file": "src/lib/product-production/artifact-store.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_3256895ed474dfae11211217",
+      "start": 265645,
+      "end": 265659
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_c07621d404bc188664777f78",
+      "start": 78379,
+      "end": 78388
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_996d07ee04098291ff756d01",
+      "start": 232172,
+      "end": 232187
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_b59adf3823ce742d304b334a",
+      "start": 245089,
+      "end": 245105
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_5c8e44071d4631acb2988729",
+      "start": 268828,
+      "end": 268842
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_bc64869bff16dbaf8ce54c9f",
+      "start": 415493,
+      "end": 415501
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_32aeb7449751c713c7fcfc83",
+      "start": 415689,
+      "end": 415697
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_d1d58eaf9610714d9701af36",
+      "start": 424364,
+      "end": 424373
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_351dcd0c57d0e09748a717f9",
+      "start": 8893,
+      "end": 8909
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_35a89c2274f977790faf7728",
+      "start": 10999,
+      "end": 11009
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_35a89c2274f977790faf7728",
+      "start": 12711,
+      "end": 12721
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_aa8240c87438900dad85f800",
+      "start": 94329,
+      "end": 94341
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_021398cef8c44c0b31d8a0a8",
+      "start": 107489,
+      "end": 107512
+    },
+    {
+      "file": "src/lib/product/runtime-media-library.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_235c5c22233b94388f6ad986",
+      "start": 8909,
+      "end": 8921
+    },
+    {
+      "file": "src/lib/product/runtime-media-library.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_ac9100e9278e754a81b2d27e",
+      "start": 12342,
+      "end": 12371
+    },
+    {
+      "file": "src/lib/product/runtime-media-library.ts",
+      "reader": "src/i18n/open-world-source-admission.ts",
+      "key": "/source_04c7031e08a0ce7bf53d8c1e",
+      "start": 22003,
+      "end": 22011
     }
   ]
 }

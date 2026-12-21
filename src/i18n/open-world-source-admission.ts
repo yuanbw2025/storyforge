@@ -1,0 +1,61 @@
+import { ProjectCopyText } from './project-copy-value'
+
+// Only registered operation names passed to the WorldRelease admission check.
+// This lookup is never applied to a model response, reason, or author input.
+const operations = [
+  new ProjectCopyText('/source_47f4b72132a080fe5e87263f', '新增冒险兼容行动'),
+  new ProjectCopyText('/source_7e6c846308607b1770d9d060', '新互动兼容模型运行'),
+  new ProjectCopyText('/source_4133453a9467ab8e409564ef', '采纳新的互动兼容候选'),
+  new ProjectCopyText('/source_d560ee742ca2869d2f7075f3', '新增互动兼容事件'),
+  new ProjectCopyText('/source_1e77246e57ed84729a27feab', '新增运行命令'),
+  new ProjectCopyText('/source_b57e5dca8c15526d23fb387f', '执行新的文字开放世界制作任务'),
+  new ProjectCopyText('/source_e0e46e25c34fd29d41c8937a', '新增工件修改模型请求'),
+  new ProjectCopyText('/source_132ca55698342822b562bb76', '创建新工件修改候选'),
+  new ProjectCopyText('/source_a757cf6183bc9c25d9dcf99c', '修订新的工件修改候选'),
+  new ProjectCopyText('/source_e8f44e318ca7e142f8c97768', '冻结新的作者工件修改意图'),
+  new ProjectCopyText('/source_b632174f0e0d397c2f217d88', '确认新工件修改意图'),
+  new ProjectCopyText('/source_8c8a9af2389bfe59550c5cf1', '规划局部返修'),
+  new ProjectCopyText('/source_c03a4ecc087edc89fbad86b7', '授权局部返修'),
+  new ProjectCopyText('/source_c29f4d563b8f0cfb83456512', '创建来源会谈'),
+  new ProjectCopyText('/source_e9300cddf2ce5969458fdcfa', '保存制作简报草稿'),
+  new ProjectCopyText('/source_565862334776ac898a256c6f', '制作简报模型会谈'),
+  new ProjectCopyText('/source_509219cf772e8027933f6806', '确认制作简报'),
+  new ProjectCopyText('/source_e7f03192913c7a7b9942020b', '准备正式制作'),
+  new ProjectCopyText('/source_62d75321644b85a2cf4c1ba2', '新增制作质量验收'),
+  new ProjectCopyText('/source_80af83b06e1c52e00960ec67', '确认发布新产品版本'),
+  new ProjectCopyText('/source_79550de0958e88946d18ea85', '新增运行结果事件'),
+  new ProjectCopyText('/source_f72bf4cf79445d6844bb0d93', '从旧存档迁移到新会话'),
+  new ProjectCopyText('/source_fa629a8e47ab2b2a0d59c0ee', '迁移到新发布版本'),
+  new ProjectCopyText('/source_e5e328800c530ba8f8467376', '冻结新制作来源'),
+  new ProjectCopyText('/source_7383370b2e73c1da15f42faa', '新的制作模型或作者修订执行'),
+  new ProjectCopyText('/source_c55db5111a69c3a372237374', '发送制作模型请求'),
+  new ProjectCopyText('/source_957e269fa79d1afb3f7747fc', '运行模型调用'),
+  new ProjectCopyText('/source_e6d5635607a8944700978db6', '新增演化回合事件'),
+  new ProjectCopyText('/source_06d82b2332a137bd1dafcd3d', '新增开放世界互动事件'),
+  new ProjectCopyText('/source_32ba0516684f92e4d2af2ed2', '新的来源整理模型调用'),
+  new ProjectCopyText('/source_b93359623d40f02121671cbd', '发布新产品版本'),
+  new ProjectCopyText('/source_a6b4d48d558de06c052ae5ea', '验收新制作工件'),
+  new ProjectCopyText('/source_f786f8376e0242b5cf3cd584', '验收新来源工件'),
+  new ProjectCopyText('/source_0c185b4cb441d46245b7be86', '续建工件到新执行轮次'),
+  new ProjectCopyText('/source_46c8f4da878308504521f22d', '更新制作执行计划'),
+  new ProjectCopyText('/source_3256895ed474dfae11211217', '续建工件到新 Build'),
+  new ProjectCopyText('/source_c07621d404bc188664777f78', '领取新制作任务'),
+  new ProjectCopyText('/source_996d07ee04098291ff756d01', '建立制作 Root Run'),
+  new ProjectCopyText('/source_b59adf3823ce742d304b334a', '建立制作 carry Run'),
+  new ProjectCopyText('/source_5c8e44071d4631acb2988729', '开始制作 attempt'),
+  new ProjectCopyText('/source_bc64869bff16dbaf8ce54c9f', '继续制作调度'),
+  new ProjectCopyText('/source_32aeb7449751c713c7fcfc83', '开始制作调度'),
+  new ProjectCopyText('/source_d1d58eaf9610714d9701af36', '领取制作子任务'),
+  new ProjectCopyText('/source_351dcd0c57d0e09748a717f9', '规划新媒资 Provider'),
+  new ProjectCopyText('/source_35a89c2274f977790faf7728', '导入新的作者媒资'),
+  new ProjectCopyText('/source_aa8240c87438900dad85f800', '自动执行新的制作任务'),
+  new ProjectCopyText('/source_021398cef8c44c0b31d8a0a8', '创建新的 Build 试玩 Session'),
+  new ProjectCopyText('/source_235c5c22233b94388f6ad986', '克隆新的运行媒资绑定'),
+  new ProjectCopyText('/source_ac9100e9278e754a81b2d27e', '克隆新的运行媒资前必须在事务外核验同一父子实例与原绑定'),
+  new ProjectCopyText('/source_04c7031e08a0ce7bf53d8c1e', '新增运行媒资'),
+]
+const byOperation = new Map(operations.map(message => [String(message), message]))
+
+export function openWorldAdmissionOperation(operation: string): string | ProjectCopyText {
+  return byOperation.get(operation) ?? operation
+}
