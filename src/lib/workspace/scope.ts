@@ -342,7 +342,7 @@ export function assertLifecycleRecordInTransactionV1(transaction: Transaction, s
 }
 
 function bindWorkContentRevisionReader(transaction: Transaction, spec: TableSpec): ScopeReadTableV1 {
-  if (!spec.workspaceProjection && !spec.worldSemantic && spec.name !== 'worldGroups') fail(`${spec.name} 未登记为作品内容修订来源`)
+  if (!spec.workspaceProjection && !spec.worldSemantic && spec.name !== 'worldGroups') fail(((p0) => new SfProjectCopyText('/source_a68c5df5a051469f41df010a', `${p0} 未登记为作品内容修订来源`, { p0 }))(spec.name))
   return bindLifecycleTransactionReader(transaction)
 }
 

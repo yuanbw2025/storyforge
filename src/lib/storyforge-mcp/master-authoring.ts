@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { appendAgentEvent, getOrCreateAgentConversation, readActiveAgentConversationV1, readAgentEvents } from '../agent/conversation-channel'
 import { withSavedMasterCopilotV1 } from '../agent/master-copilot-session'
@@ -49,7 +50,7 @@ export async function startMcpPinnedMasterAuthoringRun(input: {
   const projectId = scope.projectId
   return withSavedMasterCopilotV1(scope, worldGroupId, async () => {
     await assertMayDispatch()
-    const { id: conversationId } = await getOrCreateAgentConversation({ scope, projectId, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
+    const { id: conversationId } = await getOrCreateAgentConversation({ scope, projectId, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: getProjectCopy().text('/source_3aeb3b8cc9a4c82445a12fb4') })
     if (conversationId == null || await findResumableMasterAgentRunV1({ scope, conversationId })) {
       throw new McpActionError('conflict', new ProjectCopyText('/source_b223ead42e4d5dfebe474722', 'Resolve the current native authoring run before starting another.'))
     }

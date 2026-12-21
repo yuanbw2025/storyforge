@@ -137,7 +137,7 @@ export async function previewMcpPowerManual(owner: Owner, input: Input, allocate
     for (const { fact, status } of facts) impacts.push({ table: 'temporalFacts', id: fact.id, before: { ...fact }, patch: { status } })
   }
   for (const entry of impacts) if (!await assertRecordInScope(owner.scope, entry.table, entry.before)) throw outsideAuthority()
-  const review: McpPowerManualReview = { action, title: old ? mcpPowerRecordName(old, table) : patch.name || (table === 'worldviews' ? '世界力量概览' : '力量规则'),
+  const review: McpPowerManualReview = { action, title: old ? mcpPowerRecordName(old, table) : patch.name || (table === 'worldviews' ? getProjectCopy().text('/source_a6c8ace3cfe47ce3acc67936') : getProjectCopy().text('/source_a7965b1ddefc2d0a928e0083')),
     group: partition.groupName, recordId, stageId,
     before: old && powerValuesForReview(action === 'remove-path' ? old : Object.fromEntries(Object.keys(patch).map(key => [key, old[key]]))),
     after: action === 'remove-path' ? undefined : powerValuesForReview(patch), affected: summarizeImpacts(cascade, impacts) }

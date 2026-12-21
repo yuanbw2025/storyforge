@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { readComicAssetDataUrlV1 } from './media-service'
 import { inspectComicQualityV1, type ComicQualityReportV1 } from './qa'
 import { renderComicStoryboardTextV1, type ComicBookRenderV1, type ComicPageRenderV1 } from './renderers'
@@ -16,12 +17,12 @@ type ComicDraftTextV1 = ComicDraftBookV1 & {
 }
 
 const draftExportSuffixes: Record<ComicDraftExportFormatV1, string> = {
-  'storyboard-markdown': '-分镜脚本.md',
-  'structure-json': '-结构.json',
+  get 'storyboard-markdown'() { return '-' + getProjectCopy().text('/source_4b81fe4792ece19423ec43f1') + '.md' },
+  get 'structure-json'() { return '-' + getProjectCopy().text('/source_3b15fa5b2ac08ae5e71e52f0') + '.json' },
   'png-zip': '.zip',
   'webp-zip': '.zip',
   cbz: '.cbz',
-  'print-html': '-打印.html',
+  get 'print-html'() { return '-' + getProjectCopy().text('/source_d7bfe7b5055c225a2aef372f') + '.html' },
 }
 
 export function comicDraftExportFilenameV1(title: string, format: ComicDraftExportFormatV1) {

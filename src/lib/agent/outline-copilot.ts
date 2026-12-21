@@ -302,7 +302,7 @@ export async function readOutlineCopilotTargetV1(input: {
     throw new SfProjectCopyError("/source_3ade5c947f55383d87b11f4c", '当前世界没有可展开的卷纲。')
   }
   if (mode === 'chapters' && input.targetVolumeTitle && targetVolume?.title.trim() !== input.targetVolumeTitle) {
-    throw new Error(`当前要求与选定卷《${input.targetVolumeTitle}》不一致。`)
+    throw ((p0) => new SfProjectCopyError('/source_a8dfcf0370ed1f7967ff3f32', `当前要求与选定卷《${p0}》不一致。`, { p0 }))(input.targetVolumeTitle)
   }
   const parentVolumeId = targetVolume?.id ?? null
   return { request, worldGroupId, volumes, mode, targetVolume, parentVolumeId,

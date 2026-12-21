@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { readClientAccount } from '../account/client-account'
 import { hashCanonicalValue } from '../agent/run/hash'
 import type { AtlasLegacyPaintPreview, AtlasPaintPreview } from '../world-map/atlas/paint-preview'
@@ -35,8 +36,8 @@ export interface AtlasPaintDraft extends DraftInput {
   actor: string
 }
 
-export class AtlasPaintDraftConflict extends Error {
-  constructor() { super('底图候选已变化或正在处理，请重新核对。') }
+export class AtlasPaintDraftConflict extends ProjectCopyDiagnosticError {
+  constructor() { super(new ProjectCopyText('/source_138b02fefd45ceaa33ad6312', '底图候选已变化或正在处理，请重新核对。')) }
 }
 
 interface TemporaryAtlasPaintView {

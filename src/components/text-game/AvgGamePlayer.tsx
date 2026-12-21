@@ -280,7 +280,7 @@ export default function AvgGamePlayer(props: { project: Project; scope: Workspac
     if (!voiceReady && nativeReading) {
       const c = nativeReading.current
       if (nativeReading.plan.manualVoice === 'interrupt' && c?.lineKey === currentBeat.beatKey) {
-        void store.voiceCommand({ type: 'observe', expectedSessionId:store.selectedSessionId!, lineKey: currentBeat.beatKey, visit: narrative!.visitedNodeKeys.length-1, generation: c.generation, outcome: 'interrupted', reason: '用户手动推进/已读快进', playedMs: Math.max(0, Math.round(((document.querySelector('audio[data-channel="voice"]') as HTMLAudioElement | null)?.currentTime ?? 0)*1000)) }).then(() => setAfterIdentity(beatIdentity)).catch(() => undefined)
+        void store.voiceCommand({ type: 'observe', expectedSessionId:store.selectedSessionId!, lineKey: currentBeat.beatKey, visit: narrative!.visitedNodeKeys.length-1, generation: c.generation, outcome: 'interrupted', reason: sfProjectCopy.text('/source_a0b865852f18297001f3a710'), playedMs: Math.max(0, Math.round(((document.querySelector('audio[data-channel="voice"]') as HTMLAudioElement | null)?.currentTime ?? 0)*1000)) }).then(() => setAfterIdentity(beatIdentity)).catch(() => undefined)
       }
       return
     }

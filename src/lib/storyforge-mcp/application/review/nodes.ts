@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../../i18n/project-copy-browser'
 import { readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
 import { type RequestedCommand, worldOriginRunKind, isWorldOriginRunCommand } from '../commands'
@@ -52,7 +53,7 @@ export async function prepareNodesReview(app: McpSession, command: RequestedComm
   if (command.name === 'storyforge_world_power_record_read') {
     const { readMcpPowerRecord } = await import('../../power-authoring')
     const { review, group } = await readMcpPowerRecord(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.worldOriginRun = { action: 'source', kind: 'power', mode: 'power', label: '原生力量记录', group, power: review }
+    pending.worldOriginRun = { action: 'source', kind: 'power', mode: 'power', label: getProjectCopy().text('/source_82f7352065b9c0d1d9ba5e50'), group, power: review }
   }
   if (command.name === 'storyforge_world_power_change' || command.name === 'storyforge_world_power_remove') {
     const { previewMcpPowerManual } = await import('../../power-manual')

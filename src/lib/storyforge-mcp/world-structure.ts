@@ -174,7 +174,7 @@ function describeEnablePlan(plan: MultiWorldEnablePlanV1) {
   }
   return plan.worlds.map(world => ({
     worldId: world.id, name: world.name, works: plan.works.filter(work => work.worldId === world.id).map(work => work.title),
-    primaryName: world.primary?.name ?? '主世界', createPrimary: world.primary == null, records: counts.get(world.id) ?? 0,
+    primaryName: world.primary?.name ?? getProjectCopy().text('/source_7c6b6e9124bfc132929988bf'), createPrimary: world.primary == null, records: counts.get(world.id) ?? 0,
   }))
 }
 

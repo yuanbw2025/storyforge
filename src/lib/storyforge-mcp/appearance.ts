@@ -17,7 +17,7 @@ import {
 } from '../theme'
 import { assertMcpAuthorization, McpActionError, type McpAuthorization } from './authorization'
 
-const labels = { 'zh-CN': '简体中文', en: 'English' }
+const labels = { 'zh-CN': directory['zh-CN'].name, en: 'English' }
 type AppearanceRequest = McpToolArguments['storyforge_device_appearance_set']
 
 function readDeviceAppearance() {

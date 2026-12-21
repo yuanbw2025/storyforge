@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { z } from 'zod'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -46,7 +47,7 @@ class PublicCommunityError extends Error {
   constructor(readonly state: 'not_available' | 'application_unavailable', message: string) { super(message) }
 }
 
-const invalidResponse = () => new PublicCommunityError('application_unavailable', 'The native community reader returned an invalid response.')
+const invalidResponse = () => new PublicCommunityError('application_unavailable', getProjectCopy().text('/source_367e0a76684551db050cfd76'))
 
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value)
@@ -139,7 +140,7 @@ export async function readMcpCommunityGallery(auth: McpAuthorization, transport:
     assertMcpAuthorization(auth)
     let response: unknown
     try { response = await transport(input, auth.signal) }
-    catch { throw new PublicCommunityError('application_unavailable', 'The StoryForge public reader connection is unavailable.') }
+    catch { throw new PublicCommunityError('application_unavailable', getProjectCopy().text('/source_386b5b6105c28334db4ab82d')) }
     assertMcpAuthorization(auth)
     const result = parse(readResponse, response)
     if (result.state !== 'available') throw new PublicCommunityError(result.state, result.message)

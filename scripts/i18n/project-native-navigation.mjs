@@ -27,7 +27,7 @@ export const NATIVE_NAVIGATION_SOURCES = [
 export const NATIVE_NAVIGATION_CONSUMERS = [
   {
     "path": "src/lib/storyforge-mcp/project-sections.ts",
-    "sha256": "e79b7f8d7ffc81a8dd0a72a1fb309b8bd0750489c7e05a2fb74ac459a60577af"
+    "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a"
   },
   {
     "path": "src/components/world-engine/world-engine-presentation.ts",
@@ -91,7 +91,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/pages/AiTownPage.tsx",
-    "sha256": "08f82ae2e5c4641a7f685588e95a5d388720b3fa37f95d5cbf1807d8c92ed0a4"
+    "sha256": "3cd92460bcbdebf7778d9a581d8a6388156c7bded8d77b78335d7b474c304666"
   },
   {
     "path": "src/i18n/module-content-type.ts",
@@ -119,7 +119,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/i18n/project-copy-core.mjs",
-    "sha256": "191ecbbea3c9249e64c8f9841ac2b1ea374b857b0239d93e8756f5569679d611"
+    "sha256": "df871197d24f534595b2dd3bd081985fe02584e8c0e9f85a99fca957c2af5e27"
   },
   {
     "path": "src/i18n/index.ts",

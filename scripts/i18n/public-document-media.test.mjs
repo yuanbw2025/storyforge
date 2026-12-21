@@ -44,9 +44,21 @@ test('the Qwen settings guide reads each locale edition and keeps unrelated scre
   assert.throws(()=>localizePublicDocumentMedia(href,'unknown'),/LOCALE_INVALID/)
 })
 
+test('settings tutorials route the selector to the active language without changing unrelated assets',()=>{
+  const href='/images/tutorials/settings/language-settings.png?v=2#selector'
+  for(const locale of ['zh-CN',...PUBLIC_MEDIA_LOCALES]){
+    const expected=locale==='zh-CN'?href:'/images/tutorials/'+locale+'/settings/language-settings.png?v=2#selector'
+    assert.equal(localizePublicDocumentMedia(href,locale),expected)
+    assert.ok(fs.existsSync('website-docs/public'+expected.split('?')[0]))
+  }
+  const wrong=href.replace('/settings/','/interactive/')
+  assert.equal(localizePublicDocumentMedia(wrong,'it'),wrong)
+  assert.throws(()=>localizePublicDocumentMedia(href,'unknown'),/LOCALE_INVALID/)
+})
+
 test('all reviewed original assets and native screenshots have exact witnessed bytes and dimensions',()=>{
   const result=checkPublicDocumentMedia(process.cwd())
-  assert.equal(result.sources,38);assert.equal(result.editions,165);assert.equal(result.locales,5)
+  assert.equal(result.sources,39);assert.equal(result.editions,170);assert.equal(result.locales,5)
 })
 
 test('live collection uses the checked original and localized editions, leaving unrelated media pending',()=>{

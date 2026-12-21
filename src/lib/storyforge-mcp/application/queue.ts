@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyText, projectCopyParts, joinProjectCopyMessages } from '../../../i18n/project-copy-value'
 import type { McpClientUpdateReview } from '../client-update'
 import type { PreparedMcpLiveChapterEditor } from '../live-chapter-editor'
@@ -568,7 +569,7 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     const targetSpec = checkMotionCreationTarget(command.args)
     const source = command.name === 'storyforge_workspace_create_motion_drama' ? checkMotionCreationSource(command.args.source) : undefined
     pending.target = command.args.title
-    pending.motion = { stage: 'create', targets: [`${command.args.title} · 原著`, command.args.title],
+    pending.motion = { stage: 'create', targets: [getProjectCopy().text('/source_242b9e2970c70ed0cc87538b', { p0: command.args.title }), command.args.title],
       draft: JSON.stringify({ targetSpec, source }, null, 2) }
   }
   if (command.name === 'storyforge_work_append_original') {

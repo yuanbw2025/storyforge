@@ -15,6 +15,7 @@ export type ProjectCopyManifest = Readonly<{
 }>
 
 export function createProjectCopyService(manifest: unknown, loadBucket: (locale: LangCode, bucket: string) => Promise<unknown>): Readonly<{
+  historicalParts(locale: LangCode, key: ProjectCopyKey, params: ProjectCopyParams): Promise<readonly ProjectCopyPart[]>
   isPrepared(locale: LangCode): boolean
   prepare(locale: LangCode): Promise<void>
   translator(locale: LangCode): Readonly<{

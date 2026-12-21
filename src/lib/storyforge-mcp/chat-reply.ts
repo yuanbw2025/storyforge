@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -133,7 +134,7 @@ export async function generateMcpChatReply(owner: Owner, auth: McpAuthorization,
   const generated = await generateInteractionRuntimeCandidateV1({
     scope: owner.scope, productRuntimeSessionId: input.sessionId, participantKey: selection.participant.key,
     skillId, replyToSequence: selection.playerMessage.eventSequence, replyBudgetCost: 1,
-    objective: `回应意图：直接回应玩家。回应玩家消息 #${input.replyToSequence}，budgetCost 设为 1，只披露角色实际知道的信息。`,
+    objective: getProjectCopy().text('/source_a85b72c4cb064ba79975f7e7', { p0: input.replyToSequence }),
     expectedSaveHead: { sequence: input.baseSequence, stateHash: input.baseStateHash },
     aiConfig: resolved, signal: auth.signal, onRunCreated: async runId => {
       await onRun(runId)

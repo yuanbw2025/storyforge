@@ -129,7 +129,7 @@ export async function previewMcpCharacterDrivenChange(owner: Owner, input: Input
   switch (change.action) {
     case 'create': {
       if (change.name !== undefined && !change.name.trim()) throw invalid(new ProjectCopyText('/source_9d298eaec532029fff4abb90', 'Enter a plan name.'))
-      review.title = change.name?.trim() || `角色驱动方案 ${roster!.plans.length + 1}`
+      review.title = change.name?.trim() || getProjectCopy().text('/source_3e751f9081d05ce1b8d7803a', { p0: roster!.plans.length + 1 })
       break
     }
     case 'copy': review.before = plan; break

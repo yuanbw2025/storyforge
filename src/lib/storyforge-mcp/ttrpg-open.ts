@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import type { Transaction } from 'dexie'
@@ -835,7 +836,7 @@ export async function generateMcpTtrpgKp(owner: Owner, auth: McpAuthorization, i
   const assertTableAuthority = tabletopCommitAuthority(owner, auth, input.sessionId)
   let binding: McpTtrpgKpOperation | undefined
   try {
-    await requestTtrpgOpenTableCandidateV1({ ...prepared.nativeInput, purpose: 'kp', rawInput: '根据已知情况继续当前行动。',
+    await requestTtrpgOpenTableCandidateV1({ ...prepared.nativeInput, purpose: 'kp', rawInput: getProjectCopy().text('/source_f60d3dde5655ce726d252a1b'),
       aiConfig: prepared.config, maximumCostUsd: input.maximumCostUsd, signal: auth.signal }, {
       expectedHead: { sequence: input.baseSequence, stateHash: input.baseStateHash }, assertDispatch,
       assertCurrent: async session => { await assertTableAuthority(session); await assertMcpModelUnchanged(model) },

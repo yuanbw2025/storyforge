@@ -67,7 +67,7 @@ export async function prepareMcpChapterCoordination(owner: Owner, args: Apply) {
   if (canonicalStringify(direction.before) === canonicalStringify(direction.after)) {
     throw new McpActionError('invalid_input', new ProjectCopyText('/source_c73cf0fb3458af1c5d4b7221', 'The target already matches this adjustment.'))
   }
-  return { direction, detailId: detail.id, cardId: card.id, label: title + (args.priority === 'outline' ? ' · 细纲优先，调整节拍' : ' · 节拍优先，调整细纲') }
+  return { direction, detailId: detail.id, cardId: card.id, label: title + (args.priority === 'outline' ? getProjectCopy().text('/source_951398f85311f1e8c42ac389') : getProjectCopy().text('/source_a4c3e0d31e9fbee6cca04001')) }
 }
 
 export type McpChapterCoordinationResult = Awaited<ReturnType<typeof getMcpChapterCoordination>> & {

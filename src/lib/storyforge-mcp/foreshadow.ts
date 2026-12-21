@@ -25,7 +25,7 @@ export type ForeshadowReview = { name: string; action: Write['change']['action']
   chapters?: Array<{ id: number; title: string }>; affected?: McpCascadeReview }
 
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_f95315511ca4c72e08b88596', 'The native foreshadowing record or its chapter references changed. Read the latest revision.'))
-const newForeshadow = { name: '新伏笔', type: 'chekhov', status: 'planned', description: '', notes: '',
+const newForeshadow = { get name() { return getProjectCopy().text('/source_3cec08681dc8697f525cf770') }, type: 'chekhov', status: 'planned', description: '', notes: '',
   plantChapterId: null, resolveChapterId: null, echoChapterIds: '[]' } satisfies Omit<Foreshadow, 'projectId' | 'id' | 'createdAt' | 'updatedAt'>
 
 async function foreshadowRows(owner: Owner) {
@@ -84,7 +84,7 @@ export async function previewMcpForeshadowWrite(owner: Owner, input: Write) {
     .filter((id): id is number => typeof id === 'number'))]
   const chapters = await linkedChapters(owner, ids)
   const cascade = change.action === 'remove' ? await readMcpRegisteredCascade(owner.scope, 'foreshadows', change.foreshadowId) : []
-  const review: ForeshadowReview = { action: change.action, name: patch?.name ?? old?.name ?? '新伏笔', chapters,
+  const review: ForeshadowReview = { action: change.action, name: patch?.name ?? old?.name ?? getProjectCopy().text('/source_3cec08681dc8697f525cf770'), chapters,
     before: old && (patch ? Object.fromEntries(Object.keys(patch).map(key => [key, Reflect.get(old, key)])) : { description: old.description, status: old.status }),
     after: patch, ...(change.action === 'remove' && { affected: describeMcpRegisteredCascade(cascade) }) }
   return { old, patch, ids, cascade, review, approvalHash: await hashCanonicalValue({ expectedRevision, chapters, cascade }) }

@@ -688,12 +688,11 @@ export default function AiTownPage() {
                 {(primary === "workbench"
                   ? [
                       {
-                        label: "S2 · 方案与配置",
-                        pages: [...TOWN_SETUP_PAGES.slice(0, -1), ["agent", "方案会谈"], TOWN_SETUP_PAGES[4]],
+                        pages: [...TOWN_SETUP_PAGES.slice(0, -1), ["agent"], TOWN_SETUP_PAGES[4]],
                       },
-                      { label: "S3 · 制作与检查", pages: TOWN_BUILD_PAGES },
+                      { pages: TOWN_BUILD_PAGES },
                     ]
-                  : [{ label: "游玩与团局", pages: TOWN_PLAY_PAGES }]
+                  : [{ pages: TOWN_PLAY_PAGES }]
                 ).map((g) => (
                   <section key={g.pages[0][0]}>
                     <h3>{nativeNavigation.groupLabel(g.pages[0][0])}</h3>

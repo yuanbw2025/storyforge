@@ -54,7 +54,7 @@
     },
     {
       "file": "src/lib/agent/outline-copilot.ts",
-      "sha256": "c5bf60315e30552f679093e9d78095115abfbae83f8eb1a9df0dbd7c62f55503",
+      "sha256": "02b26b4b5280425b981ef582d68a8773c27d0010b9e7aca42abd102835f0d4ca",
       "matches": [
         {
           "line": 247,
@@ -155,17 +155,17 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "sha256": "080ae7797c7a13b651449ecf11cdd68049c3e9fc977a2122b5e1f4cbf731f793",
+      "sha256": "ba083e5f1087272b54218459ef9a9d4a45685be7e1448f0a766a9f16f163746b",
       "matches": [
         {
-          "line": 517,
+          "line": 518,
           "owner": "commitMasterCandidate",
           "role": "includes search",
           "group": "errors",
           "digest": "63980cd94fa29b99ba14e7cfb5540d60c31929ee5b599bdbc9686f707a72af6f"
         },
         {
-          "line": 517,
+          "line": 518,
           "owner": "commitMasterCandidate",
           "role": "includes search",
           "group": "errors",
@@ -241,31 +241,31 @@
     },
     {
       "file": "src/lib/node-authoring/domain-execution.ts",
-      "sha256": "c381182689f55c3cc8b8c99c89d29455d477fea9dd0311d39fa2af86b4844020",
+      "sha256": "6fbca7d092d747ac5a4230766410828c2dd3bc91f99aab8139203a054e12a70b",
       "matches": [
         {
-          "line": 601,
+          "line": 602,
           "owner": "outlineAuthoringRequestV1",
           "role": "regexp",
           "group": "intent",
           "digest": "6c23ee67cc7eb5a51dc34808f87c5b9fa8f650e5d45f6788d2332311ebe0c11d"
         },
         {
-          "line": 755,
+          "line": 756,
           "owner": "executeDetail",
           "role": "segmentText selector 1",
           "group": "intent",
           "digest": "f04a56c7524b38b21701c056d5f66cd002fe7a71d6223db01a2e38765a70609f"
         },
         {
-          "line": 756,
+          "line": 757,
           "owner": "executeDetail",
           "role": "segmentText selector 1",
           "group": "intent",
           "digest": "2319f4e82b6af94e1cf407ceffc1ddc39f50e2bb1423f4e23624d318192df7cf"
         },
         {
-          "line": 757,
+          "line": 758,
           "owner": "executeDetail",
           "role": "segmentText selector 1",
           "group": "intent",

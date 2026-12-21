@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readPendingChatNarrativeRunsV1 } from '../character-interaction/narrative-turn'
@@ -39,7 +40,7 @@ export async function prepareMcpChatSceneChange(owner: Owner, input: Change) {
   const { interaction, view } = native, scene = interaction.activeScene
   const current = projectScene(native), { action } = input
   let selected: SceneConsent
-  if (view.status !== 'active') throw conflict('This chat save is no longer active.')
+  if (view.status !== 'active') throw conflict(new ProjectCopyText('/source_e2bdc7e5ea8ab70f5d7d8be8', 'This chat save is no longer active.'))
   switch (action.kind) {
     case 'start': {
       const template = current.sceneTemplates.find(item => item.sceneKey === action.sceneKey)
@@ -112,7 +113,7 @@ export async function changeMcpChatScene(owner: Owner, auth: McpAuthorization, i
     switch (action.kind) {
       case 'start': return startInteractionScene({ ...envelope, sceneId: `scene:chat:${operationId}`, sceneKey: action.sceneKey }, assertCommit)
       case 'end': return endInteractionScene({ ...envelope, sceneId: native.interaction.activeScene!.sceneId,
-        reason: action.reason ?? '玩家结束场景并跳过记忆整理' }, assertCommit)
+        reason: action.reason ?? getProjectCopy().text('/source_249bc2853b9591a5c2772aab') }, assertCommit)
       case 'presence': return (action.present ? joinInteractionParticipant : leaveInteractionParticipant)({ ...envelope, participantKey: action.participantKey }, assertCommit)
       case 'fixed': return applyChatFixedRelationshipActionV1({ ...envelope, ruleKey: action.ruleKey }, assertCommit)
       case 'choice': return (await commitNarrativeChoiceWithStateV1({ ...envelope, choiceKey: action.choiceKey }, async transaction => {

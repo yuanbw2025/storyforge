@@ -1,4 +1,5 @@
-import type { LangCode } from '../../i18n/catalog'
+import { SUPPORTED_LOCALES, type LangCode } from '../../i18n/catalog'
+import { historicalProjectCopyParts, isProjectCopyLocalePrepared } from '../../i18n/project-copy'
 import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -425,7 +426,7 @@ async function readVerifiedRuntimeDialogueCandidate(input: { scope: WorkspaceSco
   const saved = await readLatestVerifiedAgentRunCheckpointV1(input.scope, input.runId, { owner: 'instance' })
   if (!saved || !saved.snapshot.projection.terminalReceiptHash || saved.snapshot.projection.state !== 'completed'
     || saved.snapshot.run.productRuntimeSessionId !== input.productRuntimeSessionId) return undefined
-  const candidate = record(saved.resumePayload, '对白检查点') as unknown as RuntimeDialogueCandidateV1
+  const candidate = record(saved.resumePayload, new SfProjectCopyText('/source_b99caf2a21f8bed725ec4c03', '对白检查点')) as unknown as RuntimeDialogueCandidateV1
   const { candidateHash, contextManifestHash, ...body } = candidate
   const binding = saved.snapshot.contract.version === 3 ? saved.snapshot.contract.scope.runtime : undefined
   const stepId = TEXT_OPEN_WORLD_RUNTIME_DIALOGUE_STEP_ID_V1
@@ -450,11 +451,24 @@ export async function readTextOpenWorldRuntimeDialogueResolutionV1(input: { scop
   const { candidate, objective } = saved
   const { scene } = await loadSurface({ ...input, selectedSceneKey: candidate.selectedSceneKey })
   if (scene.actor.key !== candidate.actorKey) return undefined
-  const prefix = `让${scene.actor.name}在场景${candidate.selectedSceneKey}回应玩家：`
-  if (!objective.startsWith(prefix)) return undefined
-  const utterance = objective.slice(prefix.length)
-  if (await sha256Text(utterance) !== candidate.utteranceHash) return undefined
-  return { resolution: presentDialogue(candidate, scene.actor.name), utterance }
+  // V1 persisted the objective and the exact utterance hash, but no UI locale.
+  // Match template parts, never delimiters in the actor name or the player's own text.
+  const locales = [...SUPPORTED_LOCALES].sort((a, b) => Number(isProjectCopyLocalePrepared(b)) - Number(isProjectCopyLocalePrepared(a)))
+  for (const locale of locales) {
+    const parts = await historicalProjectCopyParts(locale, '/source_ed50bbfbddf3ac64b51c7e44', {
+      p0: scene.actor.name, p1: candidate.selectedSceneKey, p2: '',
+    })
+    const slot = parts.findIndex(part => part.kind === 'parameter' && part.name === 'p2')
+    if (slot < 0 || parts.slice(slot + 1).some(part => part.kind === 'parameter' && part.name === 'p2')) continue
+    const prefix = parts.slice(0, slot).map(part => part.text).join('')
+    const suffix = parts.slice(slot + 1).map(part => part.text).join('')
+    if (objective.length <= prefix.length + suffix.length || !objective.startsWith(prefix) || !objective.endsWith(suffix)) continue
+    const utterance = objective.slice(prefix.length, objective.length - suffix.length)
+    if (await sha256Text(utterance) === candidate.utteranceHash) {
+      return { resolution: presentDialogue(candidate, scene.actor.name), utterance }
+    }
+  }
+  return undefined
 }
 
 export async function generateTextOpenWorldRuntimeDialogueV1(input: {

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -229,12 +230,12 @@ async function readSource(owner: Owner, input: Start) {
 
 function prepareTextTask(input: TextStart) {
   const fieldLabel = HISTORY_TEXT_LABELS_V1[input.field]
-  const instruction = input.instruction?.trim() || '保持已确认世界约束；空白可从幻想设想起步。'
+  const instruction = input.instruction?.trim() || getProjectCopy().text('/source_a3153f253127085bf63aa2b3')
   const task: PinnedMasterAgentTaskV1 = { id: `history-${crypto.randomUUID()}`, agentId: 'world-origin', skillId: textSkill,
-    instruction: `只创作${fieldLabel}。${instruction}`, historyTextRequest: { field: input.field, mode: input.mode },
+    instruction: getProjectCopy().text('/source_954e49707d7a4348fd823330', { p0: fieldLabel, p1: instruction }), historyTextRequest: { field: input.field, mode: input.mode },
     promptExecution: { version: 1, moduleKey: historyTextPromptModuleV1(input.field), ...input.prompt } }
   return { task, label: fieldLabel, mode: input.mode, text: instruction, modelCategory: HISTORY_TEXT_MODEL_CATEGORY_V1,
-    authorRequest: `起草${fieldLabel}，等待我确认。${input.instruction ?? ''}` }
+    authorRequest: getProjectCopy().text('/source_5f853630c994a9903f3f08ef', { p0: fieldLabel, p1: input.instruction ?? '' }) }
 }
 
 export async function prepareMcpWorldOriginRunStart(owner: Owner, input: Start) {
@@ -325,7 +326,7 @@ async function runReview(run: NativeRun, action: McpWorldOriginRunReview['action
     case 'text': return { ...review, label: HISTORY_TEXT_LABELS_V1[selection.request.field], mode: selection.request.mode }
     case 'event': {
       const snapshot = candidate ? parseHistoryEventCreationSnapshotV1(candidate.payload.baseSnapshot) : undefined
-      return { ...review, label: selection.request.mode === 'refine' ? '完善已有历史事件' : '历史事件候选', mode: selection.request.mode,
+      return { ...review, label: selection.request.mode === 'refine' ? getProjectCopy().text('/source_3c3bc8201b969de3827ca583') : getProjectCopy().text('/source_df1b89e9a0663185766d5b39'), mode: selection.request.mode,
         references: snapshot ? describeMcpHistoryEventReferences(snapshot.request, snapshot.baseline.events) : undefined }
     }
     case 'keyword': return { ...review, label: historyKeywordRunMetadata(selection.request).label, mode: describeHistoryKeywordRun(selection.request).mode,
@@ -507,7 +508,7 @@ export async function changeMcpWorldOriginRun(owner: Owner, auth: McpAuthorizati
       await assertMayDispatch()
       await runMasterWithWorldviewV2({ scope, worldGroupId: channel.worldGroupId, runId: input.runId, signal, authority: { assertMayDispatch } })
       await appendAgentEvent({ scope, projectId: scope.projectId, conversationId: channel.conversationId!, durableRunId: input.runId, kind: 'task',
-        content: kind === 'power' ? '作者从原有检查点恢复了力量任务。' : '作者从原有检查点恢复了历史任务。', payload: { operationFingerprint, resumedFromSequence: input.expectedLastSequence },
+        content: kind === 'power' ? getProjectCopy().text('/source_875a24941b0941ce129bcd19') : getProjectCopy().text('/source_e3a0fd5d1ee9ab83b707b994'), payload: { operationFingerprint, resumedFromSequence: input.expectedLastSequence },
         authority: { assertCommitAuthority } })
     } else {
       const candidateEventId = current.candidate!.event.id!
@@ -528,7 +529,7 @@ export async function changeMcpWorldOriginRun(owner: Owner, auth: McpAuthorizati
           revisionProof: { expectedCandidateHash: change.candidateHash, expectedLastSequence: input.expectedLastSequence,
             assertCommitAuthority, async recordRevision(candidateHash) {
               await appendAgentEvent({ scope, projectId: scope.projectId, conversationId, durableRunId: input.runId, kind: 'task',
-                content: kind === 'power' ? '作者已编辑原力量候选。' : '作者已编辑原历史候选。', payload: { candidateEventId, decision: 'revised', operationFingerprint, candidateHash } })
+                content: kind === 'power' ? getProjectCopy().text('/source_28d25ddae0b81ed752e9e303') : getProjectCopy().text('/source_2aa007c6a5f362e5abad6c7e'), payload: { candidateEventId, decision: 'revised', operationFingerprint, candidateHash } })
             } },
         })
       } else if (change.kind === 'reject') await rejectMasterWithWorldviewV2(ref)

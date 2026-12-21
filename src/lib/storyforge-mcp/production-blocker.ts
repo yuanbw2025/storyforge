@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
@@ -211,12 +212,12 @@ export async function resolveMcpProductionBlocker(owner: Owner, auth: McpAuthori
         break
       case 'accept-product-private-expansion':
         await resolveTextAdventureSourceDecisionV1({ scope, details, action: input.change.kind,
-          note: note ?? '作者确认本次产品私域补充，保持冻结世界不变。' }, authority)
+          note: note ?? getProjectCopy().text('/source_0a7bd1c6624722db7c8ec7dc') }, authority)
         break
       case 'cancel-build': {
         const cancel = isTextAdventureSourceDecisionBlockerV1(details)
           ? resolveTextAdventureSourceDecisionV1 : resolveTextAdventureMediaAnchorDecisionV1
-        await cancel({ scope, details, action: 'cancel', note: note ?? '作者拒绝当前制作方案，取消此 Build。' }, authority)
+        await cancel({ scope, details, action: 'cancel', note: note ?? getProjectCopy().text('/source_8dab5bd02200f722e1ada1c1') }, authority)
         break
       }
       default: await retryProductProductionBlockerV1(native, authority)

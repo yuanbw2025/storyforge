@@ -641,9 +641,9 @@ export async function controlMcpProduction(
   const base = { commandId: operationId, expectedStateRevision: args.expectedStateRevision }
   let command: ProductProductionCommandV1
   switch (args.action) {
-    case 'pause': command = { ...base, type: 'pause', reason: '作者确认 MCP 暂停制作' }; break
+    case 'pause': command = { ...base, type: 'pause', reason: getProjectCopy().text('/source_d1555c6a4265540fdb3ad207') }; break
     case 'stop': command = { ...base, type: 'stop', retention: 'keep-build' }; break
-    case 'archive': command = { ...base, type: 'archive', reason: '作者确认 MCP 归档制作，保留 Build、Release、回执与存档引用' }; break
+    case 'archive': command = { ...base, type: 'archive', reason: getProjectCopy().text('/source_37457401364a66e505f7cf91') }; break
     case 'restore': command = { ...base, type: 'restore' }; break
   }
   const { executeProductProductionCommand } = await import('../product-production/commands')

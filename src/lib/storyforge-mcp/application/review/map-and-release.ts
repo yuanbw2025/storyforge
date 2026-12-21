@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
@@ -296,7 +297,7 @@ export async function prepareMapAndReleaseReview(app: McpSession, command: Reque
       pending.adventureAuthorReviewRevision = reviewed
     } else {
       const { production, build } = await checkMcpAdventureContentRevisionBase(owner, command.args)
-      pending.target = [production.title, `Build ${build.buildNumber}`].join(' · ')
+      pending.target = [production.title, getProjectCopy().text('/source_47a7f5d7b9b1640567f6ad9c', { p0: build.buildNumber })].join(' · ')
     }
   }
   if (command.name === 'storyforge_adventure_author_visual_confirm') {

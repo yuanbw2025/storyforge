@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import { parseChapterMemoryOutput, prepareChapterMemoryRequest, type ParsedChapterMemory } from '../../ai/adapters/chapter-memory-adapter'
@@ -107,7 +108,7 @@ export async function generateChapterMemoryCandidateV1(input: {
     { id: 'chapter-memory.saved', kind: 'post-state-matches' as const, required: true },
   ]
   let snapshot = await createAgentRunV1({ scope, worldGroupId: source.worldGroupId, contract: {
-    version: 1, objective: `生成章节 ${chapterId} 的可确认章节记忆`, workflowKind: 'generate-verify-revise',
+    version: 1, objective: getProjectCopy().text('/source_afb0a85266d9f8a791d5877c', { p0: chapterId }), workflowKind: 'generate-verify-revise',
     scope: { projectId: scope.projectId, worldGroupId: source.worldGroupId, chapterIds: [chapterId], outlineNodeIds: [source.chapter.outlineNodeId] },
     permissions: { contextSourceKeys: [...SOURCE_KEYS], writeTargets: SKILL.writeTargets.map(target => ({
       table: target.table, fields: [...target.fields], mode: 'author-confirmed',

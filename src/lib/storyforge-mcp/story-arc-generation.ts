@@ -78,7 +78,7 @@ export async function generateMcpStoryArc(owner: Owner, auth: McpAuthorization, 
     }
     await assertMayDispatch()
     const request = input.authorInstruction
-    const conversation = await getOrCreateAgentConversation({ scope, projectId: scope.projectId, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
+    const conversation = await getOrCreateAgentConversation({ scope, projectId: scope.projectId, worldGroupId, purpose: MCP_MASTER_CONVERSATION, title: getProjectCopy().text('/source_3aeb3b8cc9a4c82445a12fb4') })
     const conversationId = conversation.id!
     if (await findResumableMasterAgentRunV1({ scope, conversationId })) throw new McpActionError('conflict', new ProjectCopyText('/source_3e0dc4055e3a566b2307cf78', 'Resolve the original native authoring run first.'))
     const plan = await createMasterAgentPlan({ scope, projectId: scope.projectId, worldGroupId, request,

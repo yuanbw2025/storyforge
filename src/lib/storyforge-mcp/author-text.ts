@@ -61,7 +61,7 @@ export async function previewMcpChapterSave(owner: Owner, auth: McpAuthorization
   const change: AuthorTextChangeV1 = {
     target: 'chapters', id: input.chapterId, label: detail.title,
     before: { content: chapter.content, wordCount: chapter.wordCount }, after: { content: html, wordCount },
-    baseline: canonicalStringify(chapter), fields: ['正文'], count: 1,
+    baseline: canonicalStringify(chapter), fields: [getProjectCopy().text('/source_a77a84219ac1f8550683cf98')], count: 1,
   }
   let comparison: Awaited<ReturnType<typeof chapterComparison>> | undefined
   if (input.workflow === 'compare-polish') {

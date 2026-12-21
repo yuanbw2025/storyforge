@@ -129,7 +129,7 @@ export async function runMcpOutlineReview(owner: Owner, auth: McpAuthorization, 
       if (reviewed.kind === 'diagnose') {
         const { text } = await prepareOutlineGatewayAssemblyV1({ projectId: scope.projectId, scope, worldGroupId,
           request: { kind: 'chapters', volumeId: source.volumeId }, config: resolution.config, signal: auth.signal,
-          authorRequest: reviewed.action.instruction ?? '依据当前 Canon 把目标卷拆分为未写未来章纲。' })
+          authorRequest: reviewed.action.instruction ?? getProjectCopy().text('/source_7b1d80550fff885ad355fc2b') })
         const report = await reviewChapterOutlines(chapters, reviewed.action.question, text, dispatch)
         draft = { ...source, kind: 'diagnosis', context: text, report }
       } else {

@@ -60,9 +60,9 @@ export async function creatorReviewConflict(
     const progress = await readMcpProductionProgress(owner, { productionId: ids.productionId, buildId: ids.buildId, offset: 0 })
       .catch(() => null)
     if (progress?.importedProofRecoveryRequired) {
-      throw new McpActionError('conflict', 'This imported Build needs local proof verification. Check storyforge_product_production_progress '
+      throw new McpActionError('conflict', new ProjectCopyText('/source_87aafe192d35fee0aafb6a37', 'This imported Build needs local proof verification. Check storyforge_product_production_progress '
         + 'and read stateRevision from storyforge_product_production_get. With author approval, use storyforge_product_production_control '
-        + 'with action revalidate-import and expectedStateRevision. Check progress again before continuing. Do not restart production.')
+        + 'with action revalidate-import and expectedStateRevision. Check progress again before continuing. Do not restart production.'))
     }
   }
   throw fallback

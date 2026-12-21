@@ -25,7 +25,7 @@ export type StoryTimelineReview = { title: string; action: Write['change']['acti
   chapter?: { id: number; title: string }; affected?: McpCascadeReview }
 
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_b4f7bcc28b36fc932d14fe84', 'The native story timeline item or chapter changed. Read the latest revision.'))
-const defaultEvent = { title: '新事件', importance: 2 }
+const defaultEvent = { get title() { return getProjectCopy().text('/source_88d5015d1ac60b732648d324') }, importance: 2 }
 
 async function timelineRows(owner: Owner) {
   assertMcpNarrativeWorkbenchOwner(owner)

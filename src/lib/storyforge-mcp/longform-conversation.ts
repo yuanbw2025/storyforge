@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { getAIConfigPresetApiKeyV1, useAIConfigStore } from '../../stores/ai-config'
@@ -259,8 +260,8 @@ export async function executeMcpLongformConversation(input: { auth: McpAuthoriza
         await assertWorkspaceCommitAuthority(auth)
         const stopped = planningSignal.aborted
         await appendMasterConversationEventsV1(target, [{ kind: stopped ? 'message' : 'error', role: 'assistant',
-          content: timeout.aborted ? '模型在 90 秒内没有完成回复。本次等待已停止，原要求仍保存在会谈中。'
-            : stopped ? '本轮已停止，原要求仍保存在会谈中。' : '本轮会谈没有完成。可以查看已保存的作者要求。',
+          content: timeout.aborted ? getProjectCopy().text('/source_57e35f5857989683da447a16')
+            : stopped ? getProjectCopy().text('/source_8534500a8b3fdbe90d7e72b2') : getProjectCopy().text('/source_5ef22d345488a323de5d08a1'),
           payload: { operationFingerprint: fingerprint, phase: stopped ? 'stopped' : 'failed' } }], authority)
         if (error instanceof McpActionError && !stopped) throw error
       }
@@ -280,7 +281,7 @@ export async function executeMcpLongformConversation(input: { auth: McpAuthoriza
       const recordRun = async (id: number) => {
         runId = id
         await input.recordRun(id)
-        await appendMasterConversationEventsV1(target, [{ kind: 'task', content: '本轮创作执行已登记。', durableRunId: id,
+        await appendMasterConversationEventsV1(target, [{ kind: 'task', content: getProjectCopy().text('/source_0f6c2c1867e1c822b5217bf3'), durableRunId: id,
           payload: { operationFingerprint: fingerprint, phase: 'run', runId: id } }], authority)
       }
       if (command.name === 'storyforge_longform_conversation_resume') {
@@ -291,13 +292,13 @@ export async function executeMcpLongformConversation(input: { auth: McpAuthoriza
       try {
         const durable = await runMasterWithWorldviewV2({ ...target, plan, runId, signal, authority: { assertMayDispatch, onRunPrepared: recordRun } })
         await appendMasterConversationEventsV1(target, [{ kind: 'message', role: 'assistant', durableRunId: durable.runId,
-          content: `本阶段已生成 ${durable.candidates.length} 份候选。请检查、编辑并决定是否采纳。 ${formatMasterBudgetSummaryV2(durable.budgetEvidence)}`,
+          content: getProjectCopy().text('/source_163080d228e512dedd9d105e', { p0: durable.candidates.length, p1: formatMasterBudgetSummaryV2(durable.budgetEvidence) }),
           payload: { operationFingerprint: fingerprint, phase: 'finished', runId: durable.runId } }], authority)
       } catch (error) {
         await assertWorkspaceCommitAuthority(auth)
         const stopped = signal.aborted
         await appendMasterConversationEventsV1(target, [{ kind: stopped ? 'message' : 'error', role: 'assistant',
-          content: stopped ? '本轮已停止，已保存的执行和候选仍保留。' : '本轮未完成，请核对原执行和候选。',
+          content: stopped ? getProjectCopy().text('/source_8bc9dd351e7233cfca85830e') : getProjectCopy().text('/source_11ed64525bca9f45c276ea48'),
           ...(runId !== undefined && { durableRunId: runId }), payload: { operationFingerprint: fingerprint, phase: stopped ? 'stopped' : 'failed', runId } }], authority)
         if (error instanceof McpActionError && !stopped) throw error
       }

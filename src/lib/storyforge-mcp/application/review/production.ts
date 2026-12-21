@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { McpActionError, readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
@@ -67,7 +68,7 @@ export async function prepareProductionReview(app: McpSession, command: Requeste
     const { checkMcpProductPreview } = await import('../../runtime')
     const preview = await checkMcpProductPreview(await readAuthorizedWorkspace(app.auth), command.args)
     pending.target = preview.title
-    pending.productRuntime = { kind: 'preview', productType: preview.productType, label: `Build #${preview.buildNumber}`,
+    pending.productRuntime = { kind: 'preview', productType: preview.productType, label: getProjectCopy().text('/source_6af06334a966e1e6e415cf55', { p0: preview.buildNumber }),
       sourceHash: preview.previewHash, runtimeSourceHash: preview.packageHash, worldGroupId: preview.worldGroupId }
   }
   if (command.name === 'storyforge_avg_authoring_consult_generate' || command.name === 'storyforge_avg_authoring_consult_read'

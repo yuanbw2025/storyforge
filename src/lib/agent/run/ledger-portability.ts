@@ -547,7 +547,7 @@ export async function finalizeImportedAgentRunLedgersV1(input: {
   for (const runId of input.runIds) {
     const run = await db.agentRuns.get(runId)
     if (!run || run.id == null) fail(((sfDetailP027)=>new SfProjectCopyText("/source_2d20544af95ee52c1bc9044c",`导入 run ${sfDetailP027} 不存在`,{p0:sfDetailP027}))(sfCopyParameter(runId)))
-    if (run.localPrivateDocumentImportOriginJson !== undefined) fail(`导入 run ${runId} 含不可迁移的本机参考凭据`)
+    if (run.localPrivateDocumentImportOriginJson !== undefined) fail(((p0) => new SfForwardedCopy('/source_6c1f1391b600dbdf243211fd', `导入 run ${p0} 含不可迁移的本机参考凭据`, { p0 }))(runId))
     if (run.portableDocumentImportOriginJson !== undefined) {
       await Dexie.waitFor(assertPortableDocumentImportOriginV1(run, JSON.parse(run.contractJson)))
     }

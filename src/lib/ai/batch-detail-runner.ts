@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 /**
  * Phase 30.1 / HARNESS-10 — 细纲批量生成引擎
@@ -389,7 +390,7 @@ async function runBatchDetails(opts: BatchDetailOptions): Promise<BatchDetailRes
             const unknown = transport?.requestLifecycle?.phase === 'request-dispatched'
             snapshot = await failDetailedOutlineBatchStepV1({ scope, snapshot, outlineNodeId: ch.id!,
               code: unknown ? 'detailed_outline_batch_model_result_unknown' : 'detailed_outline_batch_dispatch_denied', retryable: false })
-            await pauseDetailedOutlineBatchRunV1({ scope, snapshot, reason: unknown ? '原模型回复未知。' : '生成授权或来源已变化。' })
+            await pauseDetailedOutlineBatchRunV1({ scope, snapshot, reason: unknown ? getProjectCopy(opts.locale).text('/source_aeb9ec874b96591b7cfcb54c') : getProjectCopy(opts.locale).text('/source_23e97eeaac5773548affbaf7') })
           }
           return { generated, skipped: chapters.length - todo.length, failed: failed + 1, cancelled: !!signal?.aborted, elapsed: Date.now() - start, runIds }
         }

@@ -207,12 +207,12 @@ export async function copyMcpLegacyWorkflow(owner: Owner, auth: McpAuthorization
 }
 
 async function nativeGraphTemplate(owner: Owner, preset: Create['preset'], worldGroupId: number | null) {
-  if (preset.kind === 'blank') return { name: '未命名节点图', description: '', graph: emptyAuthoringGraph() }
-  if (preset.kind === 'creation-chain') return { name: '完整创作链',
-    description: '世界与故事 → 角色 → 卷纲 → 章纲 → 细纲 → 正文；每一步都需作者确认后写回。', graph: buildAuthoringCreationChainGraph().graph }
+  if (preset.kind === 'blank') return { name: getProjectCopy().text('/source_33df9064bae8156b52999595'), description: '', graph: emptyAuthoringGraph() }
+  if (preset.kind === 'creation-chain') return { name: getProjectCopy().text('/source_0f0c4544f4d17f5d62d91c34'),
+    description: getProjectCopy().text('/source_a6bc8748daaae1fde4f43814'), graph: buildAuthoringCreationChainGraph().graph }
   if (preset.kind === 'overview') {
     const overview = await buildAuthoringOverviewGraph({ projectId: owner.scope.projectId, worldGroupId })
-    return { name: '项目资料概览', description: `从当前项目生成的实时绑定概览：${overview.entryCount} 个资料字段。`, graph: overview.graph }
+    return { name: getProjectCopy().text('/source_95db2c80909c65cbe730f3a6'), description: getProjectCopy().text('/source_9cd60a9b5b8e88e970ff9602', { p0: overview.entryCount }), graph: overview.graph }
   }
   if (!('templateId' in preset)) throw mcpUnavailable()
   const template = buildOfficialAuthoringFlowForWork(preset.templateId, owner.work.targetWordCount)

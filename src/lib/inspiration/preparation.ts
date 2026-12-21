@@ -1,3 +1,5 @@
+import { formatInspirationGenerationRequestV1 } from '../../i18n/inspiration-request'
+import { getLang } from '../../i18n/index'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { usePromptStore } from '../../stores/prompt'
 import { renderPrompt } from '../ai/prompt-engine'
@@ -6,7 +8,7 @@ import type { LangCode } from '../../i18n/catalog'
 import type { InspirationResultMode } from '../types/inspiration-workspace'
 import { parseStructuredOutputV1 } from '../agent/structured-output-pipeline'
 
-import { INSPIRATION_PREPARATION_MODULES, isInspirationPreparationMode, readInspirationPreparationModeV1,
+import { INSPIRATION_PREPARATION_MODULES, readInspirationPreparationModeV1,
   readInspirationReverseModeV1, type InspirationPreparationMode } from './preparation-contract'
 export { INSPIRATION_PREPARATION_MODES, INSPIRATION_PREPARATION_LABELS, INSPIRATION_PREPARATION_MODULES,
   isInspirationPreparationMode, type InspirationPreparationMode } from './preparation-contract'
@@ -34,12 +36,8 @@ export function inspirationDirectionIndexFromRequest(request: string): number | 
 }
 
 export function buildInspirationUserRequestV1(mode: InspirationResultMode, authorHint: string, directionIndex?: number): string {
-  return [
-    isInspirationPreparationMode(mode) ? `灵感准备任务=${mode}。基于所选素材生成准备候选。`
-      : `灵感反推模式=${mode}。基于作者选择的灵感碎片生成结构化灵感反推候选。`,
-    authorHint.trim() ? '作者补充要求：' + authorHint.trim() : '',
-    directionIndex != null ? `灵感方向选择=${directionIndex}。` : '',
-  ].filter(Boolean).join('\n')
+  const request = formatInspirationGenerationRequestV1({ mode, userHint: authorHint.trim(), locale: getLang() })
+  return directionIndex == null ? request : request + '\ninspirationDirectionIndex=' + directionIndex
 }
 export function parseInspirationPreparationDraft(raw: string, mode: InspirationPreparationMode): InspirationPreparationResult {
   return parseStructuredOutputV1({ raw, contract: { version: 1, schemaId: `inspiration-preparation-${mode}.v1`, target: 'inspirationWorkspaces.versions', root: 'object', maxChars: 40000, allowedRootFields: ['summary', 'authorMaterial', 'proposals', 'openQuestions'], requiredRootFields: ['summary', 'authorMaterial', 'proposals', 'openQuestions'] }, parse: value => {

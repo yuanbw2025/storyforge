@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import type { LangCode } from '../../../i18n/catalog'
 import { detailGenerationTranslatorV1 } from '../../../i18n/detail-generation-source'
@@ -288,7 +289,7 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
         await input.authority!.assertCommitAuthority(transaction)
         if (conversation.id == null) throw new SfProjectCopyError('/source_545521aa1e14702c67a62756', '批量细纲运行缺少原生会谈。')
         await appendAgentEvent({ projectId: input.scope.projectId, scope: input.scope, conversationId: conversation.id,
-          durableRunId: snapshot.run.id, kind: 'task', content: '开始批量生成场景细纲。', payload: {
+          durableRunId: snapshot.run.id, kind: 'task', content: getProjectCopy(input.instructionLocale).text('/source_6774a237fa0774e170d078cb'), payload: {
             version: 1, type: DETAILED_OUTLINE_BATCH_STARTED_V1, runId: snapshot.run.id,
             operationFingerprint: input.authority!.operationFingerprint, targetRevisions: input.targetRevisions, requestedNodeIds: input.requestedNodeIds,
           } }, transaction)
@@ -880,7 +881,7 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
         const postStateHash = hashCanonicalValueInTransactionV1(stored)
         if (current.run.conversationId == null) throw new SfProjectCopyError('/source_34ccc0e37be73f1bb36abf81', '批量细纲采纳缺少原生会谈。')
         await appendAgentEvent({ projectId: scope.projectId, scope, conversationId: current.run.conversationId, durableRunId: input.runId,
-          kind: 'confirmation', content: '作者确认采纳本章细纲。', payload: {
+          kind: 'confirmation', content: getProjectCopy().text('/source_795419646821c1ce3ca5b851'), payload: {
             version: 1, type: DETAILED_OUTLINE_BATCH_ADOPTED_V1, runId: input.runId, outlineNodeId: candidate.outlineNodeId,
             candidateHash, postStateHash, operationFingerprint: proof.operationFingerprint,
           } }, transaction)

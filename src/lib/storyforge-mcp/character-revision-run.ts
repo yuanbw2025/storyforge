@@ -25,7 +25,6 @@ import { hasMcpMasterAuthorDecision, readMcpMasterAuthoringRun, readMcpMasterAut
 import { assertMcpModelUnchanged, type captureMcpModel } from './model'
 
 const skillId = 'outline.character-revision' as const
-const instruction = '分析当前角色变更对已写事实、角色状态、故事线和未来大纲的影响，并生成三档可审查方案。'
 export const characterRevisionModelCategory = AGENT_ROLE_CATEGORIES.outline + '.character-revision'
 type Owner = WorkspaceOwnershipResolution
 type Source = McpToolArguments['storyforge_work_character_revision_source']
@@ -86,6 +85,7 @@ export async function recoverMcpCharacterRevisionStart(owner: Owner, runId: numb
 export async function startMcpCharacterRevision(owner: Owner, auth: McpAuthorization, input: Start,
   model: Awaited<ReturnType<typeof captureMcpModel>> | undefined, onRunPrepared: (runId: number) => Promise<void>) {
   const { snapshot, worldGroupId } = await previewMcpCharacterRevisionStart(owner, input)
+  const instruction = getProjectCopy().text('/source_56b13a889e603e63f35870e7')
   const { runId } = await startMcpPinnedMasterAuthoringRun({ owner, worldGroupId, instruction, signal: auth.signal, onRunPrepared,
     pinnedTask: { agentId: 'outline', skillId, instruction, characterRevisionRequest: snapshot.request },
     async assertMayDispatch() {

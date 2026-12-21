@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Table, Transaction } from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -58,7 +59,7 @@ export async function downloadAndExpandShortNovelV1(scope: WorkspaceScope, optio
   const backup = createProjectJSONBlob(data)
   const evidence = await options?.prepareEvidence?.(backup, plan)
   await options?.assertCommitAuthority()
-  await saveFile(backup, `${plan.title}-短篇转换前备份.json`)
+  await saveFile(backup, getProjectCopy().text('/source_144e6e2838ab8b011df01fe1', { p0: plan.title }) + '.json')
   return switchNovelProfile({ projectId: scope.projectId, workId: scope.workId, profile: 'long', targetWordCount: plan.targetWordCount }, {
     tables: [db.outlineNodes, ...(evidence?.tables ?? [])],
     assertBefore: async (_work, transaction) => {

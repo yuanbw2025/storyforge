@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
@@ -244,7 +245,7 @@ export async function applyMcpLiveChapterMode(auth: McpAuthorization, owner: Own
     return !auth.signal.aborted && (!current || current.switchMode === switchMode && current.chapterId === input.chapterId)
   }
   const mounted = await waitForMcpChapterEditor(owner, input.chapterId, matchingWindow, input.mode)
-  const unverified = { state: 'needs_verification' as const, message: 'The requested mode could not be read back from the original chapter editor.' }
+  const unverified = { state: 'needs_verification' as const, message: getProjectCopy().text('/source_65d010f3ae73b344c0d8b08b') }
   if (!mounted || !savedBeforeSwitch) return unverified
   const observed = await captureEditor(auth, await readAuthorizedWorkspace(auth), input.chapterId)
   if (observed.surface.switchMode !== switchMode || observed.status.mode !== input.mode) return unverified

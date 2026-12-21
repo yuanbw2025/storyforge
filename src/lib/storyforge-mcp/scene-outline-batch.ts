@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -334,7 +335,7 @@ async function finishRecoveredCandidate(owner: Owner, auth: McpAuthorization, ca
     await assertWorkspaceCommitAuthority(auth)
     snapshot = (await verifyDetailedOutlineBatchRunV1({ scope: owner.scope, runId: snapshot.run.id, candidates, postStates })).snapshot
   } else {
-    await pauseDetailedOutlineBatchRunV1({ scope: owner.scope, snapshot, reason: '已采纳恢复的原批次候选。' })
+    await pauseDetailedOutlineBatchRunV1({ scope: owner.scope, snapshot, reason: getProjectCopy().text('/source_3d1a6f3e28c7d1ba39df8e60') })
   }
 }
 

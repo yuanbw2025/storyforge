@@ -84,10 +84,10 @@ export async function startMcpCharacterLifecycle(owner: Owner, auth: McpAuthoriz
       await assertMcpModelUnchanged(model)
     }
     await assertMayDispatch()
-    const instruction = input.authorInstruction || `依据绑定证据说明“${native.review.title}”为何进入 ${input.targetStatus} 状态。`
-    const request = `为角色“${native.review.title}”生成状态变化候选。`
+    const instruction = input.authorInstruction || getProjectCopy().text('/source_3a8557c7abaf7704da7ad2e8', { p0: native.review.title, p1: input.targetStatus })
+    const request = getProjectCopy().text('/source_39baf23c4afb2dbffceea2be', { p0: native.review.title })
     const conversation = await getOrCreateAgentConversation({ projectId: scope.projectId, scope, worldGroupId,
-      purpose: MCP_MASTER_CONVERSATION, title: '创作总控' })
+      purpose: MCP_MASTER_CONVERSATION, title: getProjectCopy().text('/source_3aeb3b8cc9a4c82445a12fb4') })
     const conversationId = conversation.id!
     if (await findResumableMasterAgentRunV1({ scope, conversationId })) throw changed()
     const plan = await createMasterAgentPlan({ projectId: scope.projectId, scope, worldGroupId, request,

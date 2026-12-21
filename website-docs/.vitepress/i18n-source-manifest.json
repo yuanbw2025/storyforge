@@ -1,7 +1,7 @@
 {
   "schema": "storyforge.i18n.documents.v1",
   "generatorHash": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b",
-  "resourceHash": "e8b8ecefc66274e62fa5e0c6427788eda0c42d7e525807c55073d735b3db7f9a",
+  "resourceHash": "2c5c115f337a6a71e8f0618b52172c897cbbb3a8b8ae65c5ac12e55257c91807",
   "locales": [
     "zh-CN",
     "en",
@@ -57523,31 +57523,31 @@
       "source": "website-docs/getting-started/install.md",
       "locale": "en",
       "target": "website-docs/en/getting-started/install.md",
-      "targetHash": "3b5792841ba619b599717ffdec517639d7d602649bc436af0f248f08adba8600"
+      "targetHash": "75cc305052d2ae7b14377d3e1a9e6c8a983066763014be846d3c903eeddb1e62"
     },
     {
       "source": "website-docs/getting-started/install.md",
       "locale": "fr",
       "target": "website-docs/fr/getting-started/install.md",
-      "targetHash": "a428439aef5900f95a5eceb3be265158a4cbacc9f111c6093ed98aaa5db0fe59"
+      "targetHash": "d52f081b353d1586ad81ae04f134454f67fce771ddb599120cf28416acaa2cf5"
     },
     {
       "source": "website-docs/getting-started/install.md",
       "locale": "de",
       "target": "website-docs/de/getting-started/install.md",
-      "targetHash": "ef097a11d731c420594b8392c62fa1380e78619177f68a7d9e8168666c16480a"
+      "targetHash": "dc4fece733e0b4b9058bccd8a0925dd7bf3acc11c3bf648b0829c91a7e8294d8"
     },
     {
       "source": "website-docs/getting-started/install.md",
       "locale": "it",
       "target": "website-docs/it/getting-started/install.md",
-      "targetHash": "1f7b7c54e09d185139a27648a67aa9777f6658a11f446635893f9321d1547148"
+      "targetHash": "a8e39434713db5584c459f910d244ecfa1c489ed6c9751a1d8d4bc801015bd2b"
     },
     {
       "source": "website-docs/getting-started/install.md",
       "locale": "es",
       "target": "website-docs/es/getting-started/install.md",
-      "targetHash": "ffb1f9d648ece6fcc7507c63ff7dac7cbdc3ea93b25a35da85a75eb5ae33513b"
+      "targetHash": "cae897b95e5a9c9adfad1c939642e8e158469565d12ae3ee20014e04f3087382"
     },
     {
       "source": "website-docs/getting-started/model-config.md",

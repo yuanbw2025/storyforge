@@ -1,0 +1,22 @@
+{
+  "schema": "storyforge.i18n.checkpoint-id.v1",
+  "roles": {
+    "chapter-memory-step": "Stable checkpoint stepId linking executionBindings, scheduling, attempts and receipts in the durable chapter memory run. This identity must match existing runs across application languages."
+  },
+  "files": [
+    {
+      "file": "src/lib/agent/run/chapter-memory-durable.ts",
+      "sha256": "32ae6f348fc1ccdbbd82959d0c5c441bcf97e0d717983da1803ecc0d47668e94",
+      "matches": [
+        [
+          29,
+          2219,
+          2243,
+          "chapter-memory-step",
+          "STEP",
+          "4559bcc1492a5616f9d5f77f9587aa0e0ea050526b4041d7513f8489682c0d10"
+        ]
+      ]
+    }
+  ]
+}

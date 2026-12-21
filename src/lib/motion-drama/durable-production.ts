@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { MotionMessageErrorV1, motionOwnedDiagnosticParamV1, motionDiagnosticTextV1 } from '../../i18n/motion-diagnostics'
 import type { LangCode } from '../../i18n/catalog'
@@ -860,7 +861,7 @@ export async function recoverMotionDramaCandidateV1(scope: WorkspaceScope, runId
         const payload: MotionCandidateRecoveryV1 = { version: 1, kind: 'motion-drama-candidate-recovery', operationId: authority.operationId,
           runId: captured.runId, generation: captured.generation, recoveredSequence: event.sequence, checkpointHash, candidateHash: candidate.candidateHash, stage }
         await appendAgentEvent({ projectId: captured.scope.projectId, conversationId: conversation.id!, scope: captured.scope, durableRunId: captured.runId,
-          kind: 'message', role: 'user', content: '作者从已保存的检查点恢复了候选。', payload }, transaction)
+          kind: 'message', role: 'user', content: getProjectCopy().text('/source_cfb59c17c1833fcfda45225e'), payload }, transaction)
         await authority.assertCommitAuthority(transaction)
       }
       return { snapshot: recovered, candidate }

@@ -1690,7 +1690,7 @@ async function verifyChapterArchiveV1(root: FileSystemDirectoryHandle, relativeP
   try {
     await assertWorkspaceFilePreimage(await fileAt(root, relativePath), relativePath, expectedHash)
   } catch {
-    throw new Error(`[memory-workspace] 回收副本核对失败，请重新检查: ${relativePath}`)
+    throw ((p0) => new SfProjectCopyError2('/source_d37ec96bce63958354ed944a', `[memory-workspace] 回收副本核对失败，请重新检查: ${p0}`, { p0 }))(relativePath)
   }
 }
 
@@ -2101,11 +2101,11 @@ async function restoreWorkspaceFromSourceV1(
     if (!pending) await db.workspaceDocuments.bulkAdd(restoredBindings)
     else await db.transaction('rw', db.workspaceDocuments, async () => {
       const staged = await readWorkspaceRecoveryBindingV1(projectId)
-      assertSameRestoreValueV1(pending, staged?.restorePending, '待恢复核对身份')
+      assertSameRestoreValueV1(pending, staged?.restorePending, new SfForwardedCopy('/source_5bd2c7f493000b949bfc6a31', '待恢复核对身份'))
       const remaining = new Map(restoredBindings.map(binding => [binding.relativePath, binding]))
       const existing = await db.workspaceDocuments.where('projectId').equals(projectId).toArray()
       for (const { id: _id, restorePending: _pending, ...binding } of existing) {
-        assertSameRestoreValueV1(remaining.get(binding.relativePath), binding, '恢复绑定原件')
+        assertSameRestoreValueV1(remaining.get(binding.relativePath), binding, new SfForwardedCopy('/source_7b6803c8f03ca3f01b9c7c8a', '恢复绑定原件'))
         remaining.delete(binding.relativePath)
       }
       if (remaining.size) await db.workspaceDocuments.bulkAdd([...remaining.values()])
@@ -2219,7 +2219,7 @@ async function restoreWorkspaceFromSourceV1(
         if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) throw new SfProjectCopyError('/source_64cb7c281eff3ac0073ff91d', '[memory-workspace] 工作区身份已改变')
         const recoveryBinding = await readWorkspaceRecoveryBindingV1(id)
         if (!recoveryBinding?.id || recoveryBinding.workspaceUid !== workspaceUid) throw new SfProjectCopyError('/source_04b80f7699d1c704d40681a3', '[memory-workspace] 未找到本次恢复后的原生绑定')
-        assertSameRestoreValueV1(pending, recoveryBinding.restorePending, '最终恢复核对身份')
+        assertSameRestoreValueV1(pending, recoveryBinding.restorePending, new SfForwardedCopy('/source_88fb63ebfcc3e7a23454d77e', '最终恢复核对身份'))
         const restoreReceipt: WorkspacePackageRestoreReceiptV1 = {
           ...identity, ...(resumed ? { completionOperationId: authority.operationId } : {}),
           planHash: actual.report.plan.planHash, cleanDocuments: actual.report.summary.clean, reboundHarnessRunCount: actual.reboundHarnessRunCount,

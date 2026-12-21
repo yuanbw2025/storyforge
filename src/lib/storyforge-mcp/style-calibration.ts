@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -107,7 +108,7 @@ export class McpStyleCalibrationDrafts {
         sourceText: review.source!, resultText: review.result! })
       return commitMcpStyleProfileEdit(owner, auth, profile, { kind: 'record-feedback', feedback }, operationId)
     }
-    const pair = createStyleRevisionPair({ chapterTitle: '互动校准样本', beforeText: review.source!,
+    const pair = createStyleRevisionPair({ chapterTitle: getProjectCopy().text('/source_9903e9e34093e3ff15be6422'), beforeText: review.source!,
       afterText: review.result!, authorNote: input.save.note })
     if (!pair) throw new McpActionError('invalid_input', new ProjectCopyText('/source_addb682503ccd62c1301eba1', 'Choose a result that differs from the original source before saving a sample.'))
     return commitMcpStyleProfileEdit(owner, auth, profile, { kind: 'capture-pair', pair }, operationId)

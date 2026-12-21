@@ -5,7 +5,7 @@
 
 Der aktuelle main-Branch bietet 简体中文, English, Français, Deutsch, Italiano und Español. Wählen Sie die Sprache unten in der Startseiten-Seitenleiste oder unter Allgemeine Einstellungen → Sprache → Anwendungssprache. Öffnen Sie auf Mobilgeräten zuerst das Startmenü. Prüfen Sie die aktualisierten Schaltflächen und Meldungen; die Auswahl bleibt beim Neuladen erhalten. Beim ersten Öffnen gilt die Browsersprache, bei nicht unterstützten Sprachen Englisch.
 
-![Sprachauswahl in den tatsächlichen Einstellungen, hier auf vereinfachtem Chinesisch](/images/tutorials/settings/language-settings.png)
+![In den Einstellungen ist Deutsch als Anwendungssprache ausgewählt](/images/tutorials/de/settings/language-settings.png)
 
 Der Wechsel übersetzt keine Manuskripte, Werktitel, eigenen Vorlagen oder vorhandenen Modellantworten. Laufende Aufgaben mit mehreren Abschnitten behalten die beim Start festgelegte Sprache. Bearbeiten Sie erst die ursprüngliche Aufgabe und starten Sie dann ausdrücklich eine neue Aufgabe mit der neuen Sprache. Mitgelieferte Spiele und ihre eigenen Seiten behalten ihre jeweiligen Sprachen. Im oberen Sprachmenü der Wissensdatenbank stehen alle sechs Fassungen bereit.
 

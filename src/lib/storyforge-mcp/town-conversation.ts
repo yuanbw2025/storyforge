@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -174,7 +175,7 @@ export async function generateMcpTownReply(owner: Owner, auth: McpAuthorization,
   let ownRunId: number | undefined
   const generated = await generateInteractionRuntimeCandidateV1({ scope: owner.scope, productRuntimeSessionId: input.sessionId,
     participantKey: participant.participantKey, skillId: SKILL, replyToSequence: message.eventSequence, replyBudgetCost: 1, aiConfig,
-    objective: `在后日谈小镇当下回应玩家消息 #${message.eventSequence}；保持自己的日程、知识边界和独立立场。`,
+    objective: getProjectCopy().text('/source_40891827c1b872fdf0a7d2cf', { p0: message.eventSequence }),
     expectedSaveHead: { sequence: input.baseSequence, stateHash: input.baseStateHash }, signal: auth.signal,
     onRunCreated: async runId => { ownRunId = runId; await onRun(runId) }, assertModelDispatchAuthority: async actual => {
       await assertMcpModelUnchanged(model)

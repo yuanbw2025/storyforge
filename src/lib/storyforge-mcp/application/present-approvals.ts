@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { usesAuthorPastedText } from './commands'
 import type { PreparedImport, PendingRequest, McpApproval } from './requests'
 
@@ -144,7 +145,7 @@ export function presentApprovals(pending: ReadonlyMap<string, PendingRequest>): 
     ttrpgProductionOriginal,
     ttrpgProductionRevision,
     derivation: command.name === 'storyforge_work_world_derive' ? {
-      worldName: command.args.targetName ?? (target ? target + ' · 世界' : ''), publish: command.args.publish === true,
+      worldName: command.args.targetName ?? (target ? getProjectCopy().text('/source_72d22874e0b10b391c6bab10', { p0: target }) : ''), publish: command.args.publish === true,
       sourcePreviewHash: command.args.sourcePreviewHash,
     } : undefined,
     atlas: command.name === 'storyforge_world_map_atlas_png' || command.name === 'storyforge_world_map_basemap_export' ? command.args : undefined,
