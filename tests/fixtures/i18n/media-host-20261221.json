@@ -1,0 +1,4886 @@
+{
+  "schema": "storyforge.i18n.media-host.v1",
+  "roles": {
+    "model-install": "Model acquisition and runtime guard exceptions for a local service process. These check fixed revisions, paths, hashes or modules before a client operation can run.",
+    "operator": "Local worker startup, argparse diagnostics or console status for a service process. Only structured responses cross the application transport. No author prompt is read from the command line help.",
+    "foreground-worker": "Local segmentation validation or worker exception. The client transport treats any non-success response as a structured failure and uses its own translated message.",
+    "foreground-failure": "Failure data returned by the optional local segmentation service. The SAM 2 transport tests status and response type and throws a registered project error before accepting any image bytes.",
+    "audio-worker": "Audio worker validation or internal processing exception. Local voice and music clients use response status, selected metadata and typed errors. They do not interpolate the external worker diagnostic into display text.",
+    "model-receipt": "Local model and evaluation receipt field or licensing provenance. This is metadata in the worker output, independent of the client labels for playback and evaluation.",
+    "loopback-http": "HTTP error payload for a rejected local audio request. The voice and sound transports validate HTTP status and a typed receipt. They generate application messages without reading the raw failure text.",
+    "worker": "The speech subprocess writes the original diagnostic to bounded stderr or exits on a failed check. product-jobs and reading-preview consume exit codes, result hashes and typed output. The bridge does not send raw worker stderr to the browser.",
+    "policy": "Metadata describing the voice engine execution limit for the host receipt. The server uses numeric bounds and the client does not use the metadata as a caption.",
+    "voice-validator": "Internal validation or subprocess failure. product-bridge converts an exception to an HTTP 409 and a stable review-required code with automatic retry disabled. The client in open-local-voice-transport supplies its own registered status messages, without displaying the thrown string.",
+    "ps-fields": "Exact column selector passed to the operating system process listing."
+  },
+  "files": [
+    {
+      "file": "scripts/avg-local-audio/pinned_model_install.py",
+      "sha256": "1033e8b556a4fc5fecb40c01d622042bb68eda40f4526514d40e710446d94dbf",
+      "matches": [
+        [
+          38,
+          1238,
+          1282,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "a96edfeee0dcc51bdab005ed04be644742d31b1c2bf417a0b0ce159c225ae041"
+        ],
+        [
+          40,
+          1422,
+          1465,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "3baeaf311f1ba8a5c1dc9cc0c94759981500a3ead32c7dd335bf8b111813793e"
+        ],
+        [
+          43,
+          1592,
+          1632,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "7b66901afdcbf6939e8fc44c104e49242ce63438aa6bc44be709f52a82e75260"
+        ],
+        [
+          56,
+          2697,
+          2741,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "f2012c85df19aa5f0083ff8ed6ef63301eab5c7ff3100e763c4923331ab8b8b3"
+        ],
+        [
+          97,
+          3989,
+          4014,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "install_from_manifest"
+          },
+          "76c4de9a0853f5d084d153be98a55b091b26fbbd2a34216b013bcb080dfc833d"
+        ],
+        [
+          22,
+          487,
+          527,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "unique_fields"
+          },
+          "df8862a2db70bd2d4e1756d787f9c9b3eaa54b9a3f8250462854039172e6f6db"
+        ],
+        [
+          47,
+          1929,
+          1960,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "1912e0e8b8e78a35cb78a12b72110895bfdafae1b825a3e86f2dc7615a9e2f4a"
+        ],
+        [
+          49,
+          2121,
+          2147,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "bd38dc7f616365cb5db60e9d46f410a939d4d5ab60549355c03163df60a68c85"
+        ],
+        [
+          52,
+          2398,
+          2433,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "1122bac7ae5a02af04d073034ca6a0eafe9bbba1cb474a0c10b0e81a618c4275"
+        ],
+        [
+          54,
+          2546,
+          2594,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_manifest"
+          },
+          "77a7db011665cddc5103c1e01f16bb1b9a77659a102812b2021f45030e9bd823"
+        ],
+        [
+          65,
+          2944,
+          2997,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "checked_path"
+          },
+          "8aa99105db258203c3daca4e849c4fd416dcf6e5f8c30c28b912213e05433e0a"
+        ],
+        [
+          121,
+          5551,
+          5614,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "install_from_manifest"
+          },
+          "3ade5136ffe8f465163e855a49fec376b1dae1a73e5e20f0a47ffd62e41b0358"
+        ],
+        [
+          106,
+          4442,
+          4481,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "install_from_manifest"
+          },
+          "0fb00318395c1214aebd6804095b3e83878ed82a5d3f2b9aa37b7afa26db1ee4"
+        ],
+        [
+          108,
+          4612,
+          4687,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "install_from_manifest"
+          },
+          "56f1c295aa38bc6802a201da044fe746cf1c4e4a8aea54896652b94905517034"
+        ],
+        [
+          139,
+          6682,
+          6718,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "download"
+          },
+          "29cc7254dd5b9a594dbc46f5cf51715704cb1b07c304470c0e5300d89c5fa509"
+        ],
+        [
+          149,
+          7212,
+          7261,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "install_from_manifest"
+          },
+          "430622295c5dada267d70911910850de911044619f5e49c5de8af0aa686581ca"
+        ],
+        [
+          114,
+          5024,
+          5087,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "install_from_manifest"
+          },
+          "419453b732fa16054f5fac094fbd77056a1c49ce402effb001e74d3a159ce4cc"
+        ],
+        [
+          118,
+          5325,
+          5396,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "install_from_manifest"
+          },
+          "e9da614f96bb6edb437c51e043ce30f3c3f1cdac6b2758dec4becac46fe483d1"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-foreground/runtime_guard.py",
+      "sha256": "93cec04af37b94eab4c60b5e467e95a4462edbc9b325a3ab2494b378024e7de0",
+      "matches": [
+        [
+          15,
+          492,
+          523,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "_verify_blob"
+          },
+          "ee1f25593cd143b23c1e7c3df2691eaaee886bfb1cf07e9135743f3ef02a396b"
+        ],
+        [
+          20,
+          769,
+          808,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "_verify_blob"
+          },
+          "e2c7337be53b365fb74094a354609da1c1328b73de147062df30e105faf6a31b"
+        ],
+        [
+          69,
+          2979,
+          3025,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ModuleNotFoundError",
+            "argument": 0,
+            "scope": "find_spec"
+          },
+          "1308807e5a0997287a3b19ce7a80d7d7bd49524878cd8ac487bd6e93b3f73994"
+        ],
+        [
+          91,
+          4202,
+          4226,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "bind_sam_source"
+          },
+          "ea470bee786b0710967227d20460d42c282c19f40e7ac5827ba654d36f023c31"
+        ],
+        [
+          94,
+          4380,
+          4395,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "bind_sam_source"
+          },
+          "dcec1e19db6a6c8effb8d067d7651c843a78485ca3b84245b74cf3b8a05f27fb"
+        ],
+        [
+          111,
+          5090,
+          5116,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "bind_sam_source"
+          },
+          "41062aa4d4fd02bfcb1c5d47a4b34b7e398c9ac80669ca5041453879b16ad9e9"
+        ],
+        [
+          114,
+          5245,
+          5277,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "bind_sam_source"
+          },
+          "9b75b3f7dd95caa3ae2d0acc6a72ac5db99995da17e776d7c51db9fc8e3f38ba"
+        ],
+        [
+          117,
+          5427,
+          5449,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "bind_sam_source"
+          },
+          "9eee7cef83b6a741c5682d3cdd779439e15f94dcba886d11866d9cb5e8605884"
+        ],
+        [
+          100,
+          4646,
+          4666,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "bind_sam_source"
+          },
+          "df9dde74bc07fa8ed85ec8c27828af62e54d8b36ead5cd2577b9904ff56ec620"
+        ],
+        [
+          107,
+          4952,
+          4987,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "bind_sam_source"
+          },
+          "0f2ef52645a37c2fd6bbb3a851dd4a6757e5cef2faa474ee675094326ef95c0a"
+        ],
+        [
+          87,
+          3958,
+          3982,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "git"
+          },
+          "60e5cadc34f9404270a44cd15c2ad1d9a7a628a0e3683741512c29436abbc8a4"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-foreground/server.py",
+      "sha256": "11b416756643fe62b01acb14e16be9f00b22c52bd5d961ad2c5cda53cca105c7",
+      "matches": [
+        [
+          581,
+          32186,
+          32302,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "print",
+            "argument": 0,
+            "scope": "main"
+          },
+          "8c8ca86b9b815b3c30a772a2bc398d36c65e34b87fe5fc2e0b4c02bc1f194ebb"
+        ],
+        [
+          89,
+          3579,
+          3652,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "argparse.ArgumentTypeError",
+            "argument": 0,
+            "scope": "parse_loopback_origin"
+          },
+          "69b6ddc364c1aa6d2755c1285c0f6fe90b1e33314a7290d1b64085d74f03e7b6"
+        ],
+        [
+          133,
+          5634,
+          5676,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "derive_neutral_background_v1"
+          },
+          "b2bbda8ef0272218819b3aac1cf71af587a9939be20a2a3d58b66ebee2a9c61c"
+        ],
+        [
+          137,
+          5919,
+          5969,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "derive_neutral_background_v1"
+          },
+          "9bc964935a62b0a40af569fc9e1e33768135f5425731dec9f6e5fde0e7013170"
+        ],
+        [
+          141,
+          6155,
+          6196,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "derive_neutral_background_v1"
+          },
+          "eefeb49f5c0c858a6cf1098560ca7d132bdc6cd38694f32ba92675cf8d6445c7"
+        ],
+        [
+          149,
+          6617,
+          6670,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "derive_neutral_background_v1"
+          },
+          "80127563b8f4d8d180f8eb21597cdfeb26a55a0e2c9b50179b1a5e6dbb4b877e"
+        ],
+        [
+          157,
+          7092,
+          7123,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "derive_neutral_background_v1"
+          },
+          "c374b9855fc7600e5110dcca2fa8b986a6a9f1e4a3fa066ae131564b6055357b"
+        ],
+        [
+          166,
+          7580,
+          7619,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "select_candidate_observations_v5"
+          },
+          "9b78cb0c5b565438c51492d79611d29e3e838c700e0f45ca87cad87737e588e1"
+        ],
+        [
+          181,
+          8642,
+          8695,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "select_candidate_observations_v5"
+          },
+          "65c1ddc92d1f74d56989555351496d19db01ab0c1f5a034ca58b8676adc5fbb6"
+        ],
+        [
+          216,
+          10960,
+          10972,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "1facdf8a0c8672216c4a0d273e4bc07f120fa85af3d93c68868e9e3c5bbbb64b"
+        ],
+        [
+          219,
+          11134,
+          11148,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "76db33df8c0ba971b8be63ea2ecea6b6e3cae2dbb2eedb3e298f779556aa26f1"
+        ],
+        [
+          222,
+          11273,
+          11297,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "89cc03a357f5d12aac94b1a670313f61520fdbc4c7b9fc999c316fc99dcd2c9a"
+        ],
+        [
+          225,
+          11465,
+          11483,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "7063fb10613fb1364f3dad3fc98352a4a37b67f0635247c61bb1d89c84de4115"
+        ],
+        [
+          231,
+          11813,
+          11829,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "486acb636cf1799c7c15225e7d407f013868709fabc0df7c75a4469520b74cf4"
+        ],
+        [
+          261,
+          13115,
+          13140,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "verify_model_installation"
+          },
+          "39b1ef30b51ead0553d4a84664f38d6cb1d4b4e39c318e80b36f357b04f5bade"
+        ],
+        [
+          264,
+          13278,
+          13310,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "verify_model_installation"
+          },
+          "990d3693cec63859aa3281925e9071e37f4fabc996947c2e018054e2a3176ba1"
+        ],
+        [
+          571,
+          31466,
+          31535,
+          "operator",
+          {
+            "parentType": "keyword",
+            "keyword": "help",
+            "call": "parser.add_argument",
+            "scope": "main"
+          },
+          "c05f5068c106cbcd22c6150f6a4e2fb6dbfcb4801ef046444123b6138b942ee3"
+        ],
+        [
+          574,
+          31645,
+          31666,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "SystemExit",
+            "argument": 0,
+            "scope": "main"
+          },
+          "12c0d8621cbb28e3d5ba955e2cc6ffa7b387bcb267a2352da16ad8bd9dd14ed4"
+        ],
+        [
+          84,
+          3188,
+          3245,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "argparse.ArgumentTypeError",
+            "argument": 0,
+            "scope": "parse_loopback_origin"
+          },
+          "df3319416560ce2303d21f1b92982bc01e21d326d909ef06cab1852376ca4444"
+        ],
+        [
+          109,
+          4692,
+          4727,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "portrait_prompts"
+          },
+          "faa682eda4957591b176949444b5dde233c4c1692a4553f4e23d163884bc2174"
+        ],
+        [
+          172,
+          8008,
+          8046,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "select_candidate_observations_v5"
+          },
+          "80bb6dcd8b80805b3fc147b9baf97180a23245f6a30372c1fb96f6fe930f8556"
+        ],
+        [
+          177,
+          8430,
+          8462,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "select_candidate_observations_v5"
+          },
+          "1226c46130cf468a631f965f88ecb35dbe2596cf2ce14a83bb2f634189582ae7"
+        ],
+        [
+          197,
+          9637,
+          9679,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "select_portrait_mask"
+          },
+          "5234bc2d828f11fc537e8a2267067ffdccc2240785a05d8e9ee08986d62b3373"
+        ],
+        [
+          204,
+          10205,
+          10250,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "select_portrait_mask"
+          },
+          "906935bb21dbdf8a659e4c5234608f78cb2f4c90ca7ae339c9aff3add4f7d10d"
+        ],
+        [
+          229,
+          11661,
+          11669,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "0103f9d1c6f86c90dd10899e1ee609088092d8e120e0ae7ea8b7f689fa44b17f"
+        ],
+        [
+          237,
+          12048,
+          12064,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "8355ad0c248ac0a4384cf3e1afed85ffc2f6ea4676efc6890d8823102819e1b0"
+        ],
+        [
+          244,
+          12337,
+          12354,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "9f99159072518f84204e55b3b003537848f6fa406c4c07cbb4b1fa2734587b2d"
+        ],
+        [
+          246,
+          12427,
+          12442,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "6476c4a0ed937c77b295c08059f0fff2349d7930d30dc9897a7713d500ba94a8"
+        ],
+        [
+          249,
+          12577,
+          12603,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "05ac621d419deb8f9abcc0b65b6ee01796feecd9f33bb35a7819ddb52a4e15fd"
+        ],
+        [
+          252,
+          12726,
+          12736,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validate_source"
+          },
+          "5d09c4ef25f6e5158bd5ea95371c2f8b7ee7ef98bcf9ecd7bc772db1a45d5130"
+        ],
+        [
+          282,
+          14207,
+          14231,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "__init__"
+          },
+          "cc56cb7f1a43c9f0576d49e6fa6f5aa6f67fe6c849184c8b887d6def2ee9a739"
+        ],
+        [
+          284,
+          14343,
+          14367,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "__init__"
+          },
+          "1d2902d12d30722980c2ae3c1d733ef89d3c6a923cd65e6108168bb99341896f"
+        ],
+        [
+          311,
+          15634,
+          15661,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "_segment"
+          },
+          "75c251f74b763a8b573afc5be8f8fe46d9fecbeb20e1ced6de61a91e9c3f06ff"
+        ],
+        [
+          338,
+          17398,
+          17425,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "_segment"
+          },
+          "7a9b52b562657b95c5418847a0824dc0ce69475b9d59eaf04374b9566bff9d42"
+        ],
+        [
+          345,
+          17822,
+          17845,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "_segment"
+          },
+          "88077df50e92d89e2f0bafcdaccc155d51048389051255e0a066572cbf38de45"
+        ],
+        [
+          348,
+          18025,
+          18046,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "_segment"
+          },
+          "8e96fce4867ef847d2ed1043b490c1f04cf75dce9ec3a30bacba1fb9e4e5472b"
+        ],
+        [
+          362,
+          18890,
+          18950,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "_segment"
+          },
+          "551d39f14cb34a9d20c1462b077fb58f5c70af324b4010e35517ee03e5d4377b"
+        ],
+        [
+          516,
+          27499,
+          27559,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "do_POST"
+          },
+          "551d39f14cb34a9d20c1462b077fb58f5c70af324b4010e35517ee03e5d4377b"
+        ],
+        [
+          364,
+          19038,
+          19065,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "_segment"
+          },
+          "955155acd2a6a3250cda48170b411b6a0a383e60d8348174381fed6a43985318"
+        ],
+        [
+          201,
+          9901,
+          9945,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "select_portrait_mask"
+          },
+          "d8d35c020d4f95ba50751c3a3ad2295a1f4089d404a07cf727217b41dbba7ebd"
+        ],
+        [
+          321,
+          16217,
+          16280,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "ForegroundQualityError",
+            "argument": 0,
+            "scope": "_segment"
+          },
+          "95db260b5565a5b3c74e5c3804d06816a98dac5c25c35888a624e8008e4109ac"
+        ],
+        [
+          439,
+          22415,
+          22452,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_GET"
+          },
+          "49bdca410a7dedc49076d34a7948dd921045e7b7273cb4a1a407c4afbf1850b9"
+        ],
+        [
+          459,
+          23825,
+          23862,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "49bdca410a7dedc49076d34a7948dd921045e7b7273cb4a1a407c4afbf1850b9"
+        ],
+        [
+          442,
+          22602,
+          22617,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_GET"
+          },
+          "f4a305fa2b2e17c170d62e2682cd3caa8a170431306fe053df4a8bc333a328ec"
+        ],
+        [
+          462,
+          23997,
+          24012,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "f4a305fa2b2e17c170d62e2682cd3caa8a170431306fe053df4a8bc333a328ec"
+        ],
+        [
+          466,
+          24199,
+          24239,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "5dd6861c30362f8c23bf0cf59aa89fdfe3b7dd4c0abe40b3556fa60d0bc7ff60"
+        ],
+        [
+          470,
+          24425,
+          24469,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "f0f0a04b7f5ab38e6255445cf65f343245290db5e5bc8e062d8b34fe77e56c59"
+        ],
+        [
+          474,
+          24606,
+          24629,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "58f8124f3f23a2e8743b8516fda89c6242dc6bb8865719e87f318d15bda6a062"
+        ],
+        [
+          506,
+          26614,
+          26636,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "do_POST"
+          },
+          "ada548458f906c6ee6e854c0f3775732689ddafed2568449c21a0e29055cd459"
+        ],
+        [
+          508,
+          26854,
+          26865,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "do_POST"
+          },
+          "c2d28692bb7720bbbbe04eaa768fc002aff094593e37952b68e4066dbf5cecb1"
+        ],
+        [
+          488,
+          25487,
+          25535,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "575287d7adafd3cf7c18e7a7ed08eb97a4021b1093e13627d1030004c33165bf"
+        ],
+        [
+          514,
+          27323,
+          27380,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "do_POST"
+          },
+          "13c5fbe1f83b603b50535eaf6389dd0962c305c3007a8a26958fd1bc6cbd89a8"
+        ],
+        [
+          524,
+          28280,
+          28343,
+          "foreground-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "do_POST"
+          },
+          "98064924d1b3d0a2db73944da53d01388c640e0c2634cb598f2a868020392a32"
+        ],
+        [
+          557,
+          30762,
+          30791,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "2005b1dfd6f65707a9ba3da723941ddc8d9f4dd120c32608c776af3734178211"
+        ],
+        [
+          563,
+          31117,
+          31148,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "62a76a489f3b657b101d01f9eaad9694873259995b45b1913f536609a94f4deb"
+        ],
+        [
+          481,
+          25050,
+          25092,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "539db24d82fb3678b7a775f48625dcfb331fcd6815b4fefd05aa7a9d25ab47b3"
+        ],
+        [
+          484,
+          25232,
+          25282,
+          "foreground-failure",
+          {
+            "parentType": "Dict",
+            "field": "error",
+            "scope": "do_POST"
+          },
+          "f1cd2004f505029b5e1b9cc6dea3e073fa12290b7ede1aea5fe18dc9387cad62"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/engine.py",
+      "sha256": "32da7a2bfc1d81fc865a3c09df1a2d2a86350b321a16b06b2c6f67441966710d",
+      "matches": [
+        [
+          17,
+          546,
+          601,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "59042fa2f08bd369ef840b91cb1e63a414a6e191728c27d20d4490a2af247d95"
+        ],
+        [
+          20,
+          853,
+          921,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "4522c529bb80655aa0181ad7d3db5cf71a9e538038f1826b91500eb61ca8dca5"
+        ],
+        [
+          22,
+          1012,
+          1061,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "e6f0f0f09eb8c4b9ba7b6b8982ac4e78c3549aacb26087fa5b1e38d59999298a"
+        ],
+        [
+          24,
+          1206,
+          1283,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "63cc67248b91bddc0f2f88093ed9baa19dc723cf2c2fa3d55a11d6ac8624f958"
+        ],
+        [
+          26,
+          1418,
+          1457,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "70ced2eb9585999ceacee9dcbb7bd4c75b7c527930022261f9787abf66b7999b"
+        ],
+        [
+          28,
+          1548,
+          1580,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "33d1f2734d2ba5cd38c8a29af1366143fb9d84d223e874e2b086f012f7ba2271"
+        ],
+        [
+          109,
+          6778,
+          6834,
+          "model-receipt",
+          {
+            "parentType": "Dict",
+            "field": "chargeScope",
+            "scope": "generate"
+          },
+          "daedfcf57724d235022b033d6148857cd3f5d07d8d601340201562d432cae2c6"
+        ],
+        [
+          35,
+          1763,
+          1819,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "__init__"
+          },
+          "1ada463c67a44f856c203ad1a41d778bc925749076d88046f81893406c6de08c"
+        ],
+        [
+          49,
+          2792,
+          2843,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "__init__"
+          },
+          "714002127361a31b0bbd2c76febdf487b7612faeba4662c669bbb1f08a495db2"
+        ],
+        [
+          57,
+          3146,
+          3198,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "assert_fresh"
+          },
+          "34448bcf500621a9e9b18a499ec77c5f8820ac56dc88ce43dc9a88071de2ba27"
+        ],
+        [
+          62,
+          3322,
+          3385,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "generate"
+          },
+          "91e40c0ce8c193d51c15950b332a5cc5d3801dabd5066c3481c1ae75839f56ae"
+        ],
+        [
+          79,
+          4520,
+          4574,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "generate"
+          },
+          "a26885516165cab3aee835cf04b108924f4f194a63a8993aaf119495cf8bbdd2"
+        ],
+        [
+          86,
+          5007,
+          5042,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "generate"
+          },
+          "2d9e18269ab21872c14b58ad3236d2d94c164b20ec6f10630b8e314d506f5aa3"
+        ],
+        [
+          90,
+          5365,
+          5434,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "generate"
+          },
+          "adae63037852b4e9166b0b59b77850125dbb74ac2a587e32b970511ddd31f96d"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/haar_correction.py",
+      "sha256": "71e91968deb3aa2175714839088a35402a542bf67f9d1801be3d7721d7f24862",
+      "matches": [
+        [
+          15,
+          516,
+          572,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "haar_pair"
+          },
+          "d1dfccd24293fe3e8cd1697ca8b6bc6d8a6633d72541437230df8d8a9e7605d6"
+        ],
+        [
+          26,
+          975,
+          1015,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "inverse_pair"
+          },
+          "793e31ecf0aa75a28dcea321147830edb2c18c8cd4de35f302f898d73ba7281e"
+        ],
+        [
+          34,
+          1432,
+          1489,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "__init__"
+          },
+          "9127c4c911b1ee83b2c237488d54acf5f9409cc0c819edba0221a356ac65a00d"
+        ],
+        [
+          36,
+          1631,
+          1685,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "__init__"
+          },
+          "3650a5f1b8d68da2c9815ca61550b7faa4d4e66a00fe65d044e26713826f488c"
+        ],
+        [
+          48,
+          2164,
+          2202,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "apply"
+          },
+          "5f5f1a3bf6c596e8c57d414cf3aa6aec7674c1ca8b8d1b3d7b77b9227902c669"
+        ],
+        [
+          51,
+          2320,
+          2358,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "apply"
+          },
+          "3a4261d07ab2c694d9082d0173ae4dc5093b872add8f41a734ba0a58406ebe21"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/licensed_library.py",
+      "sha256": "af13b30702f97890bf6a5669b6e988561e1f27bb7bc400f550f6139f6748c311",
+      "matches": [
+        [
+          22,
+          753,
+          782,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "catalogue"
+          },
+          "053c9d89e108070860fd487b394b56a9ab3449b4cc4f72312198408060ec97b1"
+        ],
+        [
+          30,
+          1086,
+          1134,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "publisher_catalogue"
+          },
+          "53cfa9117d0efda2b70bd2d34c3028d0a253d01d3de159c07bd13b9400d988b5"
+        ],
+        [
+          36,
+          1343,
+          1384,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_file"
+          },
+          "1ae0dea612854d9d1ae1e56ac9353d249ed3f9723d04d3e0e3d1272ff3859371"
+        ],
+        [
+          40,
+          1585,
+          1624,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_file"
+          },
+          "b9df3d2d5f4c47b5400586479e64b15de701be660e8a23dec20e74e292d8d26d"
+        ],
+        [
+          56,
+          2055,
+          2105,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_publisher_licence"
+          },
+          "40165dd74f69e0cb5f5a3199b0ece572b35f08cc5a1659932283f3a9bf668999"
+        ],
+        [
+          62,
+          2490,
+          2545,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_publisher_licence"
+          },
+          "11d3d51a6fda7304627b64a726c4278289913b4bf8d7e45df3696ae033fafb64"
+        ],
+        [
+          73,
+          3014,
+          3066,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "397d8316663920533d3b37716defaaf709fc13e45b22342b0e9491ec1e916e7c"
+        ],
+        [
+          82,
+          3415,
+          3441,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "186878852f5fb29e1cebdb72bb412b8948ee7ca9308012f1e380795361c751ca"
+        ],
+        [
+          86,
+          3600,
+          3638,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "2dd2d471fc1c44fe654557e3df6909f9a28529b9d5795d714ad88c8b68452708"
+        ],
+        [
+          109,
+          5323,
+          5350,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "3d1adbced7d84c481169af7f193f69aaa497780f2ccb617b4110e22d5b10457f"
+        ],
+        [
+          95,
+          4240,
+          4283,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "51c9484e7b5a3993ceeddf8b0c16265b6b28406185cfdd1bec1f73891e655852"
+        ],
+        [
+          106,
+          5073,
+          5127,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "fc80b04503e6627f96ca41031a8c21905097c9c3ebd46377ae509e2c67c060ef"
+        ],
+        [
+          100,
+          4601,
+          4636,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "328416e0631d61c5f47b98c74f273859d834230b1e80d357e710bf95ee57db9a"
+        ],
+        [
+          104,
+          4887,
+          4922,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "original_member"
+          },
+          "d3cf19f6620cb221ac2c3c44b0599900790b0512cab4f065259f9a64b9ba8555"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/local_protocol.py",
+      "sha256": "6745559efce48e4e724ccbba323755d34a0bd204f435ee231af75a9150220989",
+      "matches": [
+        [
+          51,
+          2144,
+          2195,
+          "model-receipt",
+          {
+            "parentType": "Dict",
+            "field": "chargeScope",
+            "scope": "capabilities"
+          },
+          "4284d572d9b1149c380ce85618a34ae13a3591b4ed885f3708081ed4024e2b4a"
+        ],
+        [
+          78,
+          3542,
+          3607,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "journal_identity"
+          },
+          "f832ce553a18c7cd8e46ed623fb1acaa4010067c1c8b42642c38dd5f27c1d02d"
+        ],
+        [
+          84,
+          3754,
+          3782,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_body"
+          },
+          "604e03f30db3fce13eb06d6334d022191270ecce6e4f06871b972d32fd3636e1"
+        ],
+        [
+          91,
+          4051,
+          4095,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_request"
+          },
+          "78fdc76fe1b1846f76bfb40e0bcdd07987b30eaf4132b82d4e831c0143e621ce"
+        ],
+        [
+          97,
+          4289,
+          4330,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "request_key"
+          },
+          "c1f9eceb650e4341c4346907c231200eb9f569405f7db6df5ac34ae003d4c6f7"
+        ],
+        [
+          103,
+          4525,
+          4560,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_json"
+          },
+          "656749cd7dfd3cb952682298971503ecaf539c5d83d8908c00c33592a77855e7"
+        ],
+        [
+          106,
+          4697,
+          4724,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "read_json"
+          },
+          "94a5f3278585bdcd326ebe4fe61d33ac4cdc9f84e91377d7b9ed42f9e04abdb7"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/offline_handler.py",
+      "sha256": "bdbea2b41a368fce75a00b603bf6e9060e854c67ad694ec320a9fee312810041",
+      "matches": [
+        [
+          17,
+          629,
+          676,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "make_handler"
+          },
+          "bdce5294797dd60f6d07e88c326857e6392c1cd6cb33fad7c4f5c18cf10c2866"
+        ],
+        [
+          86,
+          4860,
+          4899,
+          "model-receipt",
+          {
+            "parentType": "Tuple",
+            "scope": "_initialize_mlx_backends"
+          },
+          "d39de7a78e3ac922277ad1a3f5a383d207823e43563450d89a9b4f6f3a9b9150"
+        ],
+        [
+          86,
+          4901,
+          4940,
+          "model-receipt",
+          {
+            "parentType": "Tuple",
+            "scope": "_initialize_mlx_backends"
+          },
+          "d39de7a78e3ac922277ad1a3f5a383d207823e43563450d89a9b4f6f3a9b9150"
+        ],
+        [
+          41,
+          1917,
+          1977,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "_ensure_models_present"
+          },
+          "f0b9c26aaa8b7f150d4ae5f231f107971c07195068466c5de8af64b8a804a969"
+        ],
+        [
+          47,
+          2229,
+          2276,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "_sync_model_code_if_needed"
+          },
+          "4c5c878799560fdbe54a2f30ed19a27dd1c477d6d082893487cc44da902df796"
+        ],
+        [
+          53,
+          2762,
+          2796,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "_load_main_model_from_checkpoint"
+          },
+          "19872573c65b0ae059b88360e2a1ab512f6cca9a5cfd11f10aacf328d5ffb0b7"
+        ],
+        [
+          66,
+          3715,
+          3766,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "_load_vae_model"
+          },
+          "13e0b1454b4af4c20e4813f2a8e7ca4017c8e06fc5d9c7d394e30555a0aafd11"
+        ],
+        [
+          75,
+          4262,
+          4296,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "_load_text_encoder_and_tokenizer"
+          },
+          "61b75a417ea4ae50a59bfdbea9c4e39d2dc4980c3827fd4215bfc7130352bee8"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/production_job.py",
+      "sha256": "3df895c67d41bb5b326a1ee6cbe8fd08a981b4a6997c87b306f00e7203f58ed4",
+      "matches": [
+        [
+          155,
+          8679,
+          8730,
+          "model-receipt",
+          {
+            "parentType": "Dict",
+            "field": "chargeScope",
+            "scope": "validated_result"
+          },
+          "4284d572d9b1149c380ce85618a34ae13a3591b4ed885f3708081ed4024e2b4a"
+        ],
+        [
+          24,
+          765,
+          796,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "inspect_wav"
+          },
+          "bc431dce409c4fe2d6a022d969298d25d94930fd9a0ca9dbc9b1aa8986a76616"
+        ],
+        [
+          49,
+          2214,
+          2256,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "worker"
+          },
+          "b27f6e711e9219d19aa80b229ee1e9efec51208138df5ee2c758decaff1678b7"
+        ],
+        [
+          56,
+          2572,
+          2629,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "worker"
+          },
+          "1b94c192b0982b2679b1bc5e538024e4ce15b748e530c8b51487faf8b7ccbdd0"
+        ],
+        [
+          59,
+          2787,
+          2834,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "worker"
+          },
+          "a18d809b7750515f64ad1ecead897a3c297b6bfbf796f7b55f72c6ecd9394204"
+        ],
+        [
+          62,
+          2992,
+          3041,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "worker"
+          },
+          "36c5861a0391ec09b12b657d081bd3933d8492b4a3683ae28c8fdee64ba14860"
+        ],
+        [
+          127,
+          6419,
+          6457,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validated_result"
+          },
+          "163557368c6870f8e93bdac73ba5cde56591fcefb7b703340be4fd5caad19c9b"
+        ],
+        [
+          136,
+          7223,
+          7265,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validated_result"
+          },
+          "9d688319c4b7ddc9f05e006f6dd64fc91a2667b2615e7aa2a161e0d2778e7599"
+        ],
+        [
+          140,
+          7484,
+          7532,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validated_result"
+          },
+          "483b66260bdaded9177b865cd8261e2a2dee8e30a26ae901f6b4cf856ba2bab7"
+        ],
+        [
+          142,
+          7635,
+          7674,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validated_result"
+          },
+          "8afae80ce1ad7280721c358e51199ae5994f24d6ffa9ea30c2c1058df1a326eb"
+        ],
+        [
+          146,
+          7891,
+          7934,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validated_result"
+          },
+          "75bac111650c6d409f9c5af8d04cff368793989181997b0a284395505251f3ea"
+        ],
+        [
+          166,
+          9414,
+          9468,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "run"
+          },
+          "c3ed28b0a693cb7338e3678ccb6148c0c6b9b47aed5ab4a1abef40d360ebb00e"
+        ],
+        [
+          171,
+          9658,
+          9722,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "run"
+          },
+          "242076febd18594bdfea8f1d10e3a52c5c05980f39438627847b286518b9682b"
+        ],
+        [
+          214,
+          12443,
+          12496,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "parser.error",
+            "argument": 0
+          },
+          "9c44ba595b68ed755d03e3560de24df31344845c23022ecac3849602a8e93cc4"
+        ],
+        [
+          35,
+          1466,
+          1490,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "inspect_wav"
+          },
+          "792c169b938d7f604c37ede4356e6a97d6133c9ea483b88427c0d43449cce38f"
+        ],
+        [
+          81,
+          4039,
+          4079,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "worker"
+          },
+          "a7dd500e2addb1c68da32d1359cde338150c6ed482fe9aa3652ced2cadda08d5"
+        ],
+        [
+          150,
+          8186,
+          8228,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "validated_result"
+          },
+          "4ee464a5ea35c13d854b799c27e717cc8b0fa4575c48dd0b28c924983cab82d1"
+        ],
+        [
+          29,
+          1091,
+          1124,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "inspect_wav"
+          },
+          "cb932a1211824eb28c003b3e1bba947e5878adc87b1d25f22dc502ef9d58503a"
+        ],
+        [
+          31,
+          1228,
+          1259,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "inspect_wav"
+          },
+          "bd9669e068f4b73597c66a41a4c51ff53de86e8b7200e5c411b7442bfdb899c4"
+        ],
+        [
+          33,
+          1369,
+          1395,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "inspect_wav"
+          },
+          "c383839fc1913d9280485fff10512fa3a3b292872d336ee805d4b728e5d54ef4"
+        ],
+        [
+          180,
+          10240,
+          10293,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "run"
+          },
+          "afbeed7711e9ddbd08340bb5621afa02041f32ea35d95c4026aadd022896a19f"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/runtime_guard.py",
+      "sha256": "4319e4369a52d5199e17a9af55a6951a4e8104f3ab73526380ee0d419a1ed019",
+      "matches": [
+        [
+          48,
+          1769,
+          1817,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "b0cf193400428c1ea0f35911676705bc999ec7fd2e7cd1d9b9fff21297aade0b"
+        ],
+        [
+          50,
+          1941,
+          1979,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "5a8b6d4a5ac5f65ab1caa5c5e5c561ee763c954e0f1846683e372c37f7e797e8"
+        ],
+        [
+          53,
+          2163,
+          2201,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "9fe442c02f3ae620d7fa26f99d087a5910a3a0a7e3af16ead711a756ec57c89f"
+        ],
+        [
+          85,
+          3939,
+          3977,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "c4a950540aa6052a2bea5ff695b6d6297bb7ce25f4f562ebf336857efdecf6c2"
+        ],
+        [
+          88,
+          4244,
+          4283,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "a7b01f982552f9200d83c4c3297bb5ed174f52da89012a5eb76a9e1e7ba48ff1"
+        ],
+        [
+          91,
+          4416,
+          4470,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "9373beb0102e597de76cf1d22cc86c54fdecd1d9192b5708f2b639888c11d299"
+        ],
+        [
+          26,
+          955,
+          1011,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "reject"
+          },
+          "a6a1b7065d9e40e8f1dcae550d81c7118ce06ddc73bbf9aa11ae60283b2da383"
+        ],
+        [
+          59,
+          2441,
+          2492,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "4275c40fd1a9ee3a77adef066f73bf71c13aef2819a4beb97472b5700efd80f9"
+        ],
+        [
+          62,
+          2594,
+          2633,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "6ec56e727db645a55dad4c991b53c518bff514821a0d0b7b24e0f6ab706d8f0e"
+        ],
+        [
+          66,
+          2754,
+          2803,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "4cfbf5a8730c762045ff43d0c23acc5e0ffb7de5815e6f094a00debaf48dc610"
+        ],
+        [
+          69,
+          2960,
+          2999,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "c74e83cc1f7d23bbf973b4f558ed208951eeee45a50962b83d037d099a2a747e"
+        ],
+        [
+          74,
+          3304,
+          3358,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "45471f1c9aaf0270f296fe45162b572be58d8b8148fdab8a897867a0ae427fe6"
+        ],
+        [
+          77,
+          3552,
+          3612,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_source"
+          },
+          "3c749d889dc813b2133fede049bee3d33e033e693287c4424a444316910cee3a"
+        ],
+        [
+          96,
+          4684,
+          4734,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "4b63db6e92030fc267e21b5815efb9e0c613b92166900b43dad3189a119c54b7"
+        ],
+        [
+          99,
+          4911,
+          4955,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "1a703963afa5168db7fe4b57914c7b13303019ce8cf2b05cf585cbe8b7cab61c"
+        ],
+        [
+          103,
+          5231,
+          5276,
+          "model-install",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "472d1d079e418342b3121bed1b58a59daad663cbc6bb569cb26a29535aa72e67"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-music/server.py",
+      "sha256": "4ec13cd2c974d0881c3da06413f1828a758e9ce05e956a28c9714137da6900a7",
+      "matches": [
+        [
+          227,
+          13640,
+          13722,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "print",
+            "argument": 0,
+            "scope": "main"
+          },
+          "48d730562b41243e529aabebeb7f5c8150094089c8105d66bd9ea320a203a482"
+        ],
+        [
+          215,
+          12652,
+          12759,
+          "operator",
+          {
+            "parentType": "keyword",
+            "keyword": "help",
+            "call": "parser.add_argument",
+            "scope": "main"
+          },
+          "cc0628879e7f4e020fb7b6078b338aaaaee7e58acc345efa5a7b3a9543414d2a"
+        ],
+        [
+          219,
+          13058,
+          13120,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "parser.error",
+            "argument": 0,
+            "scope": "main"
+          },
+          "b58fa5519d1549915a866f3d78212c8176b4e73a2a5f4b70c8eae55e17fa6f60"
+        ],
+        [
+          222,
+          13278,
+          13344,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "parser.error",
+            "argument": 0,
+            "scope": "main"
+          },
+          "49754e5d67a044f00d159b0ce6fd9517cda154323eacf09489fe2766cabe0f4d"
+        ],
+        [
+          75,
+          2968,
+          2991,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_OPTIONS"
+          },
+          "f7319959f10f0697facc6abc653a1dd18a78d8db8a3b325682710bf9887931f4"
+        ],
+        [
+          81,
+          3259,
+          3282,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_GET"
+          },
+          "f7319959f10f0697facc6abc653a1dd18a78d8db8a3b325682710bf9887931f4"
+        ],
+        [
+          125,
+          6416,
+          6439,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "f7319959f10f0697facc6abc653a1dd18a78d8db8a3b325682710bf9887931f4"
+        ],
+        [
+          97,
+          4486,
+          4501,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_GET"
+          },
+          "f4a305fa2b2e17c170d62e2682cd3caa8a170431306fe053df4a8bc333a328ec"
+        ],
+        [
+          127,
+          6519,
+          6534,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "f4a305fa2b2e17c170d62e2682cd3caa8a170431306fe053df4a8bc333a328ec"
+        ],
+        [
+          103,
+          4708,
+          4736,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "result"
+          },
+          "240fd4489fe6cd806652198fa4f3560962e3799db31322bc7a24771fc89eb978"
+        ],
+        [
+          133,
+          6805,
+          6881,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "3678681210359c4ff9aae013b8e86cb66c972fd5d08ac97b6cebb96dd11272ac"
+        ],
+        [
+          137,
+          7207,
+          7258,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "8f39e5d1dcdc29724c81fb190742b4dad40208f01cadf8a7cabc3223fc05a21a"
+        ],
+        [
+          139,
+          7415,
+          7443,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "2cce575460d9865615a06c747e0567b9a84af2b575f3acfb9061fe6e3e607df6"
+        ],
+        [
+          84,
+          3453,
+          3500,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_GET"
+          },
+          "90dc68f249c6d6328da3adc7bbed1b9c6b43ede6410c75f556618b7b4a6e8a2d"
+        ],
+        [
+          121,
+          6247,
+          6319,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "result"
+          },
+          "c3e8e81c1deb85f1528f6394db23752aaf54928fcf3af452b76873e4d746405b"
+        ],
+        [
+          144,
+          7651,
+          7668,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "do_POST"
+          },
+          "14061036f4b58bad7a16b5a07b20212e78491f3fa767065a2c0056635b589a09"
+        ],
+        [
+          146,
+          7762,
+          7795,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "60374d41c92eae33da22be743d36c8d8cf43c63807abc6e928c428317e4f1104"
+        ],
+        [
+          150,
+          8061,
+          8108,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "f475eb1d7bdb1bab6bffe0fbed8ec36ccb9dae97420dc86cc5095538782d5cad"
+        ],
+        [
+          152,
+          8200,
+          8269,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "10a126ca6c19c396b034f2c3c02af1e995c55c81dda42f6f83712257de656220"
+        ],
+        [
+          154,
+          8377,
+          8444,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "f988baba5e2478ba120ce8ef3e472b1ed06613748afbe02f6bb624424a22873e"
+        ],
+        [
+          156,
+          8604,
+          8659,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "0a5e53c596beb3dcddb5e424bbcabab5a938c2535f58c7c26f2bcad45805c278"
+        ],
+        [
+          173,
+          9979,
+          10039,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "023d6a2f9d46883d7fae430bbaada37254543ebddabab3e99052b8768dfb07aa"
+        ],
+        [
+          94,
+          4286,
+          4350,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_GET"
+          },
+          "5fdc9c267f1bdd2f29cc5578c7aa509b649872ee1f9d00f5d878332be3d443b1"
+        ],
+        [
+          110,
+          5230,
+          5298,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "result"
+          },
+          "eabab4a351f8e5ff7ae40dcee44c3e8304a3b5403a30399898fd9be6cb0de3f7"
+        ],
+        [
+          169,
+          9762,
+          9822,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "8ee4cd7509851c685d8eba861fde291a04f1bef25c7cadccb70ceab06d7d3700"
+        ],
+        [
+          87,
+          3722,
+          3774,
+          "model-receipt",
+          {
+            "parentType": "Dict",
+            "field": "observation",
+            "scope": "do_GET"
+          },
+          "a3ed8450a718eff7ee5b0fbc236ad7fa77409e2399b49b552035b308247562ff"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-voice/license_inventory.py",
+      "sha256": "18ea2f192ed4561a0a634039acd80a66c03f02ff1fb01330fd1dcb81cb53b185",
+      "matches": [
+        [
+          24,
+          1203,
+          1288,
+          "model-receipt",
+          {
+            "parentType": "Dict",
+            "field": "scope",
+            "scope": "inventory"
+          },
+          "b097ba8d3c1c1602677ab31d5e64977d678fd3a0ba1d2d17b2037f1e2929efe7"
+        ],
+        [
+          33,
+          1554,
+          1608,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "parser.error",
+            "argument": 0
+          },
+          "e56f150da0af5c4ddf901e9841d883675b832edeb181ad661f102ce43b17e5d6"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/avg-local-voice/server.py",
+      "sha256": "6394aed23dc540ad8aaa3a8d1d54b002b3ced847190c7a6d67760a6b34062d0b",
+      "matches": [
+        [
+          60,
+          2245,
+          2282,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "88a0b0b47d9edced6d82629f13232652c048d4c96e530b098bb2e7e21979c596"
+        ],
+        [
+          62,
+          2422,
+          2465,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "232af994aa14140cf7591bb3a8e7a6fa30e60ce0223f330833fad202a3a53e4d"
+        ],
+        [
+          65,
+          2653,
+          2695,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "f18e349a7e47ba5f591845fad2692124dad6fdea40d7414bcc7138b828c3730a"
+        ],
+        [
+          67,
+          2813,
+          2849,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "9a4ad043c63ef31fdc037158f94158b7219c5550faa27db1fd7208b28967139f"
+        ],
+        [
+          69,
+          2952,
+          2988,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "parse_request"
+          },
+          "9859888611e06d0f0a0d2b978dbb7223eabc4dc636cdafe171e32f90ddce3607"
+        ],
+        [
+          82,
+          3423,
+          3455,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "1b3a586523cfe5c140bf59077597a5a393ffc02f36589b8e016a182a69ee77c6"
+        ],
+        [
+          88,
+          3843,
+          3887,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "b6a9ba4ff92cbb55164b869efa111fec151d617b73dd3c3f83b8690eec7daf80"
+        ],
+        [
+          93,
+          4180,
+          4213,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "dab42aaf850fa8740ea71f5806a4a22790b48da49e5b5afd62a73356fd3ef953"
+        ],
+        [
+          95,
+          4340,
+          4375,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "d9fabf3408dc8ce350bea30f71acdb034bbfee72bc02e12bebaea95801587fc9"
+        ],
+        [
+          97,
+          4499,
+          4521,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "78c7ac57da7284d5bcf22880dcd0c9cec931b5a688a59778b567c9854f6e1e06"
+        ],
+        [
+          111,
+          5085,
+          5141,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "__init__"
+          },
+          "337fefdeb7e9e418edb8fd34d24a20299e7df722229eddabfae50c81a791ef5d"
+        ],
+        [
+          127,
+          6037,
+          6062,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "synthesize"
+          },
+          "f3b37fedc193f56fa2331a28f7b8648fbc41eb4daf2c1ffdcdd16a883d12e9e6"
+        ],
+        [
+          130,
+          6271,
+          6294,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "synthesize"
+          },
+          "9ff09c7ac439e739acbd91e750255a59f369c8695d34ee7511dd4c425ecafbd3"
+        ],
+        [
+          133,
+          6447,
+          6478,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "synthesize"
+          },
+          "0b23b14a74cdebc8420874974601b901c3ac1c358a590a9b5838270f96d10726"
+        ],
+        [
+          194,
+          9312,
+          9336,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_OPTIONS"
+          },
+          "60f8f7877ea096d09833da9e1e7a9a3755e6f8b0886b1916b0d6a687d97711f5"
+        ],
+        [
+          201,
+          9710,
+          9733,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_GET"
+          },
+          "f7319959f10f0697facc6abc653a1dd18a78d8db8a3b325682710bf9887931f4"
+        ],
+        [
+          208,
+          9981,
+          10004,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "f7319959f10f0697facc6abc653a1dd18a78d8db8a3b325682710bf9887931f4"
+        ],
+        [
+          203,
+          9814,
+          9829,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_GET"
+          },
+          "f4a305fa2b2e17c170d62e2682cd3caa8a170431306fe053df4a8bc333a328ec"
+        ],
+        [
+          210,
+          10085,
+          10100,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "f4a305fa2b2e17c170d62e2682cd3caa8a170431306fe053df4a8bc333a328ec"
+        ],
+        [
+          216,
+          10557,
+          10607,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "d0d04b53f368b2fd12330ef7344e44dd76c917d00aa7d95b061d71d6c43a3707"
+        ],
+        [
+          225,
+          11059,
+          11104,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "93f29ef7cb380f58a95a106a099fee4859e163529d093dbf9eafd8c82565d838"
+        ],
+        [
+          251,
+          12526,
+          12581,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "parser.error",
+            "argument": 0,
+            "scope": "main"
+          },
+          "073e74b98dc56c8eb31d282371faf83f617915846a8fac56c5dfd2f8fea4427a"
+        ],
+        [
+          55,
+          1959,
+          1976,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "unique_pairs"
+          },
+          "ef41f14d23e7b99df9895087ad3aa283e8f7eb85812c0c906770729cc5a888ad"
+        ],
+        [
+          101,
+          4743,
+          4802,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_model"
+          },
+          "56ac49a70951ad37e1cd19d23aca4dd0e13262b9385541dce189e74716afa17f"
+        ],
+        [
+          220,
+          10750,
+          10767,
+          "audio-worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "do_POST"
+          },
+          "14061036f4b58bad7a16b5a07b20212e78491f3fa767065a2c0056635b589a09"
+        ],
+        [
+          223,
+          10920,
+          10954,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "dbc9a615257f1f33c687b57a472e5e86aefc7206e7a7c356ba54f921d010f284"
+        ],
+        [
+          229,
+          11283,
+          11339,
+          "loopback-http",
+          {
+            "parentType": "Call",
+            "call": "self.error",
+            "argument": 1,
+            "scope": "do_POST"
+          },
+          "f2939f289c8b6223a60c0fede37f73431360d72cbe251ae7a6c1a9763d1d4842"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/engine.py",
+      "sha256": "ff035fee84b1e6fa8bc9681a28d18b3c14b7c25a6f40ba9163d38edf7bb0af9f",
+      "matches": [
+        [
+          32,
+          1096,
+          1129,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_case"
+          },
+          "7a8561628d2f7e93fb6e47b00e11ecf60d8b9b94a1006ea07d5846e2e8ca904a"
+        ],
+        [
+          35,
+          1317,
+          1347,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_case"
+          },
+          "92b20961de29d627767cfe3b371710271005381140288f7338badc0824674dca"
+        ],
+        [
+          66,
+          3764,
+          3802,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_runtime"
+          },
+          "2ec43cac0995bf3fc4284edbb86eea53ebdf66edc0b3ab0c7c38126520c9554d"
+        ],
+        [
+          100,
+          5938,
+          5972,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "046a870dfe7389b16f94abe832f33512f386d20934f6589b2c47cec8d7c9dc86"
+        ],
+        [
+          102,
+          6083,
+          6133,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "7ff915f921d547a5aeec035d59540574d1b701d49a7dedac1ebef515fecb9fbe"
+        ],
+        [
+          106,
+          6452,
+          6489,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "eeaf865218b654d96a6889584f6c1f3fa2a8209bb8fb86d35a9f768c98db1557"
+        ],
+        [
+          107,
+          6594,
+          6635,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "0da5e576befc915e8b7a831074cbbabad02351475905e24c9c45eada4417b522"
+        ],
+        [
+          133,
+          8283,
+          8338,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "d4629de9bfd7b9f1069920dc48ee9991b16bae157fe7ba4d49cda089b692f1c1"
+        ],
+        [
+          156,
+          10561,
+          10598,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "88433fe25a9e05ea4b9eb14458cd98aabdb4bbfa1a089fcbf733bc13f14d4a86"
+        ],
+        [
+          159,
+          10788,
+          10816,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "9931fa56037f23ed8b7ee335a54dd9542f23dbdc772ef239773e630f6044722d"
+        ],
+        [
+          51,
+          2700,
+          2749,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "derive_source"
+          },
+          "8ec434f7f0951c7b4d1d6cd6696fad29e3f02cea34c43266e4888bc51ac50be9"
+        ],
+        [
+          77,
+          4520,
+          4569,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_runtime"
+          },
+          "46b2002d8275582c4656ab1cf1eefb3c7b13d5ff0cd25a9e7a10de5715146d79"
+        ],
+        [
+          83,
+          4855,
+          4879,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_runtime"
+          },
+          "bf9fc7da3f418fe14f0e185dd8ec1d3a058af3b0615ddd1388bce13b627eacec"
+        ],
+        [
+          87,
+          5171,
+          5217,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_runtime"
+          },
+          "d577e25d76c6e921adb0426964423f64af716df82cbd5f344be41f8ff560c50e"
+        ],
+        [
+          120,
+          7688,
+          7734,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "offline"
+          },
+          "e5d1b2cb628c615d1091b9dc704cfd5bdef47474ab33b1478e13b27f52528c00"
+        ],
+        [
+          150,
+          9909,
+          9948,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "c6558331bfa9c4769d04bf2093a6867baf8b1f0e71522812953f5c6f235478d8"
+        ],
+        [
+          70,
+          4021,
+          4042,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_runtime"
+          },
+          "da569671f395ceb4f11646725dcdc16917775de8f0c5fdfe13048c15130b26b6"
+        ],
+        [
+          92,
+          5635,
+          5742,
+          "policy",
+          {
+            "parentType": "Dict",
+            "field": "durationPatch",
+            "scope": "verify_runtime"
+          },
+          "813fa2a0ff2bfdb58c4ab1249e16e9f3725404d7037a1f2cb5a94780c52a0be9"
+        ],
+        [
+          72,
+          4143,
+          4167,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_runtime"
+          },
+          "3ef9691adbf5aa06adcc52c15fe12d7ee291eb7bd96075fb6b76fffe7227e378"
+        ],
+        [
+          75,
+          4351,
+          4389,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_runtime"
+          },
+          "5f9d0de97b9e7a85320a94d9c9b2fd783182a0bee394effe1b824f0e0eb20ebc"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/product-bridge.mjs",
+      "sha256": "183cf4f526ce69e8416a606c6646be857843172d9a6da9408c59b7f88a36fdd2",
+      "matches": [
+        [
+          18,
+          1345,
+          1360,
+          "voice-validator",
+          "Error",
+          "1905f298d508f7b8ba329e69770fa40e774a95cdbf35c393b8e18ae4d73ea4ab"
+        ],
+        [
+          20,
+          1487,
+          1515,
+          "voice-validator",
+          "Error",
+          "9ed36db25a0ea65824121c769e93874d0daf8380513e68f972e180332ac246a8"
+        ],
+        [
+          33,
+          2368,
+          2403,
+          "voice-validator",
+          "Error",
+          "48e47ef1f94e703082d1d2f49166fd06e6ee931c5c19825e2fe77d591f6c6161"
+        ],
+        [
+          41,
+          3163,
+          3198,
+          "voice-validator",
+          "Error",
+          "69ac7f0d0e08cb50172fcacb78b2df3c620a08bc20e04d7b3bb9921ea6771baa"
+        ],
+        [
+          43,
+          3342,
+          3390,
+          "voice-validator",
+          "Error",
+          "775437c70b6a87517d4393d379b07b2def8c74cf3870b61f25a0ac247dd38338"
+        ],
+        [
+          48,
+          3746,
+          3773,
+          "voice-validator",
+          "Error",
+          "359134c75a8f1ae2b3f8c8ce2e0733315b8a0e646632bce1ede02f5ccaf18ce0"
+        ],
+        [
+          58,
+          4769,
+          4815,
+          "voice-validator",
+          "Error",
+          "4f1f63a433ce7146b4b09261265d2f0c4414509a9ced93414bf791649a508b2c"
+        ],
+        [
+          59,
+          5054,
+          5085,
+          "voice-validator",
+          "Error",
+          "a344910940e5ee74e45c0a666629a4638a394820607c904d6a18d32c7f2772e6"
+        ],
+        [
+          60,
+          5319,
+          5350,
+          "voice-validator",
+          "Error",
+          "30d3319335a04b80d16b98719027073069e2bb9636319e87d6e403ead0004d61"
+        ],
+        [
+          61,
+          5638,
+          5671,
+          "voice-validator",
+          "Error",
+          "8eefccd404f692dfb69778e8c09bfafc04926961d0c286bb53a49ebe3facad21"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/product-contract.mjs",
+      "sha256": "00049600259f8a3a3341e387fef63f0ebf87a3b17acf3a16bfe1fdc461a6dc7e",
+      "matches": [
+        [
+          23,
+          1622,
+          1685,
+          "voice-validator",
+          "Error",
+          "760109e6753e036ab1c1ae033f9b5ec09cbe574a4c992d6d6a6630004a35118b"
+        ],
+        [
+          44,
+          3621,
+          3664,
+          "voice-validator",
+          "Error",
+          "7da68d7a72cf73ba42118c174cbb9aade0dc0adcc8e5d56136e96cec6009f7fa"
+        ],
+        [
+          47,
+          4084,
+          4118,
+          "voice-validator",
+          "Error",
+          "f8006f66632cdb24050f5bb830c896d6dc087baf6d8ab8359a8bec2754654ad6"
+        ],
+        [
+          49,
+          4274,
+          4312,
+          "voice-validator",
+          "Error",
+          "9312467f239e5ebbd9f72491f31755b6045617974e7cf624ec75e43fc04a058c"
+        ],
+        [
+          54,
+          4808,
+          4847,
+          "voice-validator",
+          "Error",
+          "dfa5cde7d6a491d3d23d741b06db863c1333c9b253dd02c071375072e975ea15"
+        ],
+        [
+          73,
+          6780,
+          6821,
+          "voice-validator",
+          "Error",
+          "3f4813af070986fa84ca3c6ba2b859ae463895dcda8c8d97799e59c4c63b2a47"
+        ],
+        [
+          76,
+          7070,
+          7106,
+          "voice-validator",
+          "Error",
+          "b2ce1a1d0b2d7e79e61c420181c43dc1a85ba2068fc70cefc33532fe8f64a473"
+        ],
+        [
+          83,
+          7478,
+          7516,
+          "voice-validator",
+          "Error",
+          "e08bc91a14a4836d74ebc8f45e89c823603e1743a271e08dd2b10cabdafda501"
+        ],
+        [
+          90,
+          8213,
+          8273,
+          "voice-validator",
+          "Error",
+          "658fb67d8422c5edd5be98236a6f415ea571a1932f70c5951b6e103344b7e04d"
+        ],
+        [
+          98,
+          9225,
+          9263,
+          "voice-validator",
+          "Error",
+          "706ff10c2a5075086abc72654cf0d72df383e4bda22c68e7cd227b6631dae8da"
+        ],
+        [
+          102,
+          9863,
+          9905,
+          "voice-validator",
+          "Error",
+          "ab2449db19907b073e30d406506030a44a536053384f0abfb111faa0ec8f901d"
+        ],
+        [
+          109,
+          10689,
+          10729,
+          "voice-validator",
+          "Error",
+          "402073bb0d580baef8c0a1a42f12ea2aa15c84a73bc9c3dd8129621e89ed6c57"
+        ],
+        [
+          114,
+          10938,
+          10965,
+          "voice-validator",
+          "Error",
+          "7369ae43991e73c0068ce389e9f2aafa1e9961c99bf43c70af2ed7489a8dc4af"
+        ],
+        [
+          118,
+          11484,
+          11520,
+          "voice-validator",
+          "Error",
+          "7dc3fc251f5c9efc8548b0fb131ee0534d5c7e15998dead446e43a24787713cc"
+        ],
+        [
+          126,
+          12205,
+          12262,
+          "voice-validator",
+          "Error",
+          "d9e4343a5b9d46918f7f7372bb3f18a7fba3502cc7e849e57579e5d92fabc661"
+        ],
+        [
+          131,
+          12669,
+          12737,
+          "voice-validator",
+          "Error",
+          "936a7ffc6d7c6e00ef53c1b6f3e68631e23cdc0a316cfed2481f634d48a952d1"
+        ],
+        [
+          134,
+          12865,
+          12910,
+          "voice-validator",
+          "Error",
+          "934818a04e8316e77b79370746e332fcbe23b38ae87118a2b52f2ac24f6d5b55"
+        ],
+        [
+          145,
+          13576,
+          13613,
+          "voice-validator",
+          "Error",
+          "b55e81cb2b185d17224153c1f524fe5914cc3e86d867d8e29a7db277f59ddbf3"
+        ],
+        [
+          152,
+          14281,
+          14339,
+          "voice-validator",
+          "Error",
+          "1969e30855cf5ea7e976a3aaa8682d58653b3e03929ae8cc05b61d9de9003527"
+        ],
+        [
+          166,
+          16485,
+          16527,
+          "voice-validator",
+          "Error",
+          "ded26b53e54e71f153450c0f4f2f10b8fa1e26937a5d6e6a3c2cc2399fe9296d"
+        ],
+        [
+          169,
+          16925,
+          16957,
+          "voice-validator",
+          "Error",
+          "c5278a0f79fb5b7b45209ebacfe5ee8c73d1413bd351b5b345383929ceda4920"
+        ],
+        [
+          175,
+          17752,
+          17802,
+          "voice-validator",
+          "Error",
+          "463d4a6b5d426575180623e0ad2a10921b233d20fd70fd9053a26a405689a87b"
+        ],
+        [
+          182,
+          18388,
+          18441,
+          "voice-validator",
+          "Error",
+          "21bc0e7d3a7c06cc158aa0b075e8d4071560b5214f51f615d8ee865f0de19fa9"
+        ],
+        [
+          188,
+          19073,
+          19103,
+          "voice-validator",
+          "Error",
+          "1b0c3c257164e833183bdf14b501b9c24fd300887c2bb66be0931ba9889e672d"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/product-jobs.mjs",
+      "sha256": "b12bce9881c805a39dec023c1f807c710c9ac15b6837f59dec100a9016f1319b",
+      "matches": [
+        [
+          18,
+          1412,
+          1453,
+          "voice-validator",
+          "Error",
+          "4b9a83e69d32ce7cd19e2115b5e453ada7925ad0fb8fe461ea6bfad0ef47773a"
+        ],
+        [
+          22,
+          1635,
+          1660,
+          "voice-validator",
+          "Error",
+          "8c561117132c1f0428a4ddb746640d34e327036e3088ed49df99fe195095d643"
+        ],
+        [
+          31,
+          2278,
+          2329,
+          "voice-validator",
+          "Error",
+          "0acd21c8e48b1276cea1eda4dca481d7f5422a5fd41b50b615365a18fe9e50e7"
+        ],
+        [
+          43,
+          3269,
+          3293,
+          "voice-validator",
+          "Error",
+          "fc2d9f25a12941dd75b566b05125bae49a7675c3d4a80c7c0a1c1bf3516deaad"
+        ],
+        [
+          48,
+          3588,
+          3617,
+          "voice-validator",
+          "Error",
+          "892619845f587ba6660fec293d93d5e290e382e7d71d666475c1580a074f3505"
+        ],
+        [
+          54,
+          4217,
+          4277,
+          "voice-validator",
+          "Error",
+          "db1e323400d78105d4408054dea3ae6120fc459dd05a6219ec8d788bfccee9ec"
+        ],
+        [
+          60,
+          4642,
+          4668,
+          "voice-validator",
+          "Error",
+          "52689a1914bc3834e5398181d0b7e980076cbb2cd3073cc6f9450b8f31f027ba"
+        ],
+        [
+          68,
+          5261,
+          5301,
+          "voice-validator",
+          "Error",
+          "49e228b099cb215929d929e6ca7ec772ceb59e430e26883291ec02425b742b7d"
+        ],
+        [
+          74,
+          5535,
+          5555,
+          "voice-validator",
+          "Error",
+          "fa27a82dfc68e964add2d0eab2db800a5524e1d9dc5bbf7cf44cde2a3ed656b1"
+        ],
+        [
+          76,
+          5808,
+          5838,
+          "voice-validator",
+          "Error",
+          "2555b0ad9fc3d61ab95ca7dbfe71e06356aa7b741ca530505af59aed51865966"
+        ],
+        [
+          80,
+          5953,
+          5966,
+          "ps-fields",
+          "ArrayLiteralExpression",
+          "5a890c3254fd158f0186a9bd731851d6aed35b6eaaf9c1fcd70a772c18cf92a0"
+        ],
+        [
+          87,
+          6495,
+          6534,
+          "voice-validator",
+          "Error",
+          "babe95d24325bd57143e906ee2cb697dc43c0c2a418b6933d2d838f653c7257c"
+        ],
+        [
+          90,
+          6716,
+          6787,
+          "voice-validator",
+          "Error",
+          "3a180336dcc4745990202c8627eff54f6a496011b9b378323e54018657f348d8"
+        ],
+        [
+          92,
+          7020,
+          7056,
+          "voice-validator",
+          "Error",
+          "71c616b93dec5f20f3fd01f96be5956a38b6952139d37380f7b5e27dc3ffbd71"
+        ],
+        [
+          98,
+          7416,
+          7443,
+          "voice-validator",
+          "Error",
+          "18ea0137af67575ec93f5fe32c9e109fbbb044275cdefd37047117bb51c296db"
+        ],
+        [
+          106,
+          7915,
+          7955,
+          "voice-validator",
+          "Error",
+          "4cddc90fe101de78bd49a0d2e8744bff77400087563d9f3e313666f1b4dd65f5"
+        ],
+        [
+          130,
+          9886,
+          9921,
+          "voice-validator",
+          "Error",
+          "42c9daef608f6a9db67ee48e073a96a489c6e37dfddd0784cd86bd350f21ac31"
+        ],
+        [
+          139,
+          10718,
+          10741,
+          "voice-validator",
+          "Error",
+          "27a4139aa023cd2c8779c6167d11b25a60c9275cc13b8bbccd6069b106c13e3f"
+        ],
+        [
+          177,
+          13161,
+          13184,
+          "voice-validator",
+          "Error",
+          "27a4139aa023cd2c8779c6167d11b25a60c9275cc13b8bbccd6069b106c13e3f"
+        ],
+        [
+          142,
+          10936,
+          10999,
+          "voice-validator",
+          "Error",
+          "5f79b44c3b836ba2873b08be87f0ba4f735faddf7273c0ef0712f83f82d64654"
+        ],
+        [
+          145,
+          11135,
+          11179,
+          "voice-validator",
+          "Error",
+          "41ea57af428149a1beb1414b25183d5a53ea41f522990d65972a5c9731569e31"
+        ],
+        [
+          179,
+          13301,
+          13334,
+          "voice-validator",
+          "Error",
+          "c62b7499cbce2e1d8afb7ce6174e2aa878d1eae2a3b716fb7ec33ebace229169"
+        ],
+        [
+          315,
+          24790,
+          24823,
+          "voice-validator",
+          "Error",
+          "c62b7499cbce2e1d8afb7ce6174e2aa878d1eae2a3b716fb7ec33ebace229169"
+        ],
+        [
+          185,
+          13807,
+          13851,
+          "voice-validator",
+          "Error",
+          "5935a100980086d0f43bf4e744660b7352ae9fd52c9ad0bb629b6de3e6647248"
+        ],
+        [
+          190,
+          14270,
+          14335,
+          "voice-validator",
+          "Error",
+          "95b146eed7d9966a4e1ef871a5eb987bbe087d55a69e0e767150d284d34908a8"
+        ],
+        [
+          204,
+          15422,
+          15453,
+          "voice-validator",
+          "Error",
+          "f4bd0aa87a29fb33fb2016abbca3c4cd982db844be54a92f324a7b2e4f7001fc"
+        ],
+        [
+          253,
+          19201,
+          19242,
+          "voice-validator",
+          "Error",
+          "b2196a18c0747ac6cdd999059a48054f79ee4758dc24c79653341ec8fe3b01dd"
+        ],
+        [
+          254,
+          19402,
+          19443,
+          "voice-validator",
+          "Error",
+          "34bf5e156a844ea63de67ba474534829bb0506497dcdac8843622d9487809c95"
+        ],
+        [
+          255,
+          19558,
+          19604,
+          "voice-validator",
+          "Error",
+          "fdb2ec2caa9889d5c7a44794ded63b3dfe83f6488c362caf17964974f0c4ed1f"
+        ],
+        [
+          289,
+          22390,
+          22418,
+          "voice-validator",
+          "Error",
+          "d0db581da7fa487beb895eb5bdd70736bb14733a5dd06bf1b92ebcc5ed39d552"
+        ],
+        [
+          296,
+          22851,
+          22917,
+          "voice-validator",
+          "Error",
+          "4d3b1a8bb7c3b0971d949a048680ce9383dda51c3ae230177985076b5087f06c"
+        ],
+        [
+          298,
+          23136,
+          23171,
+          "voice-validator",
+          "Error",
+          "5265bfd3ccda3c9b6e276f8aeb4a8cebd081d2132ebc0b06ff9d2081283c9ba3"
+        ],
+        [
+          309,
+          24170,
+          24223,
+          "voice-validator",
+          "Error",
+          "26eece67bc0241487e0b90260facfb05a65f1a6c91b7e1afc2edce29c5927624"
+        ],
+        [
+          317,
+          24932,
+          24995,
+          "voice-validator",
+          "Error",
+          "f73bf47747e23c5a893d9fd00fcffd4d467220edf8cd8a849e592667ee72fd0c"
+        ],
+        [
+          323,
+          25832,
+          25896,
+          "voice-validator",
+          "Error",
+          "7e8c98f283547aab608c5dd17d1d3eb03fd8772fec6a892da6b49bedb9f39964"
+        ],
+        [
+          331,
+          26479,
+          26539,
+          "voice-validator",
+          "Error",
+          "720bbd30e904ef752ed205ff7667a93edaee93d1219b1d930e82c53c4aab78bb"
+        ],
+        [
+          338,
+          27055,
+          27115,
+          "voice-validator",
+          "Error",
+          "720bbd30e904ef752ed205ff7667a93edaee93d1219b1d930e82c53c4aab78bb"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/product-worker.py",
+      "sha256": "1fa35c1629b54a9bef580910a69c5c6b6a48840b4acf6264a5ff9bffaabc7a0a",
+      "matches": [
+        [
+          55,
+          2499,
+          2536,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "plan_segments"
+          },
+          "d9ae9837356e237939a637e34f62a56f3e3cda518494a4b334d3507f335e423e"
+        ],
+        [
+          69,
+          3602,
+          3653,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "plan_segments"
+          },
+          "d9a9de88e50699b1ca30c88a03405a6960d272f341e8ff669b9f8e7e2cfc4912"
+        ],
+        [
+          73,
+          3792,
+          3843,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "18a9de6b4d92660f487953a42f4f9792de2d84e72eb67b593d40a220ce8c5dfd"
+        ],
+        [
+          76,
+          4134,
+          4163,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "037c650d322d0e436fac0f6665040f9a6e21b15dd2a395c483b67f76b2ee2632"
+        ],
+        [
+          78,
+          4271,
+          4306,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "28494d3fa3654aa00965927220beafcc27c6f70eef79c8651edc28b8be571d9e"
+        ],
+        [
+          82,
+          4703,
+          4726,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "4cf540e5be5f908c4351e5a828f1ca59efaeec204a75e056455f8059d180e52f"
+        ],
+        [
+          86,
+          5230,
+          5277,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "c898a2d363d937df518afef1c7ea3f9ddb0003338d306f4fa10ebfed748d5c13"
+        ],
+        [
+          94,
+          6454,
+          6484,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "5ec2fabd6a0f69f5c0c020e274881cb6cee037b723d762b14014a27d9eec899f"
+        ],
+        [
+          135,
+          9496,
+          9567,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "27496a3e93d7e181c983a8237a554e31685592894863f36bf52267aac9fcf119"
+        ],
+        [
+          137,
+          9737,
+          9788,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "f108581d59e15cb3998db35cc729da5969e0376cf237579ef9ab829a8e4ac475"
+        ],
+        [
+          65,
+          3052,
+          3133,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "plan_segments"
+          },
+          "29758a4133c314522e580f3e981b7bc16224e8cdf3d830654d1d3560d5c60fe6"
+        ],
+        [
+          91,
+          6176,
+          6215,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "source_check"
+          },
+          "470eb97aa388461f4e654c5da3396a2100cf5fb4df101b76bba9efc659a6e6ff"
+        ],
+        [
+          122,
+          8209,
+          8252,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "offline"
+          },
+          "0faa4312676ec81bcb8e268f96ff27e84564137dca826ed93443ddd8406182f4"
+        ],
+        [
+          123,
+          8371,
+          8423,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "offline"
+          },
+          "fa7aa1d0ccd7df47570f2bb733d04c98b5b7d6c570f98ad6f61173dc6c358f48"
+        ],
+        [
+          235,
+          19884,
+          19920,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "print",
+            "argument": 0
+          },
+          "580c5d15752d2a97135578499026c0208217d9e08ff9137c3cee7cf4ceb03ac0"
+        ],
+        [
+          146,
+          10632,
+          10696,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "InterruptedError",
+            "argument": 0,
+            "scope": "current"
+          },
+          "27aa9eadec307f7083cd4252b3b1c26df119b19572377bd5d2d098d5b0559bce"
+        ],
+        [
+          147,
+          10784,
+          10818,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "TimeoutError",
+            "argument": 0,
+            "scope": "current"
+          },
+          "0b9a87bd4f0aea76aa150d8946b1943321364990a70b760b324e98a14a232851"
+        ],
+        [
+          154,
+          11347,
+          11404,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "ed4b51b823d9e14328ab3dea8aae89e64cef061a15adeeb8cef69a7e67eb37de"
+        ],
+        [
+          175,
+          13097,
+          13133,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "11a6d831c7da212a245ad4f1e111150bb0f9a697d431d8f1ef8911a218a7a2e4"
+        ],
+        [
+          203,
+          16798,
+          16848,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "ec1287e1b2ede4c64854359b66a31544faa3e642410e724311dd09353837a3cf"
+        ],
+        [
+          207,
+          17220,
+          17246,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "247308496e1201c192f962206520ff68f327bfd2055d5fe623e792434e9cb2a9"
+        ],
+        [
+          196,
+          15522,
+          15562,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "9d807850103e06f1c1cfe1a9938cefd5adc862bfada8afa160a91f08b37c2cb8"
+        ],
+        [
+          199,
+          15873,
+          15901,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "fa0615ff17ef46051883c94523afa618e975cc27ab3b7cf37eeabe6decdb400e"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/qwen-product.py",
+      "sha256": "1515cd8b4a2b96c3acabb18a158ecaa1fb75be8ed58178d4b73e6958997c1961",
+      "matches": [
+        [
+          11,
+          519,
+          552,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "83b7788e891dd9d32fb5dae2b916a3293e94e74699c5768c1d55d3ffb47aaf26"
+        ],
+        [
+          12,
+          655,
+          678,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "69f2dbd1b51528ae8baa549f5412cd81ab216033a35780a7d5c355eaf690069e"
+        ],
+        [
+          13,
+          794,
+          818,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "674a0cd10715ffbc24a26699b403b21e3ec1e125ce6079d3caf720ccf59dd7d9"
+        ],
+        [
+          46,
+          3160,
+          3213,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "36d4156fbb604926ef6e6e1b2b58aad4b78893437157908b9e1eb488ad4fdde8"
+        ],
+        [
+          57,
+          3995,
+          4017,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "2de67b7bb1c9b9aaa95751972820bf7559699aa18b487aa47ef821b9034f1dec"
+        ],
+        [
+          61,
+          4312,
+          4341,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "c2a2504e378dae123716b186288996f6077875c55e17a3d9af1645e17801165e"
+        ],
+        [
+          65,
+          4729,
+          4759,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "2a27b7171bfe4edb7145ac781f7a1162c3f727246d5980f1f301b3d7e667dae1"
+        ],
+        [
+          72,
+          5417,
+          5442,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "229bf7d5bba1de2dbf6164936f88d487b044e1932e8944dfaf9c7af2ebe3d461"
+        ],
+        [
+          74,
+          5573,
+          5597,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "dc742b00a3636ac06d37cf605a1695d1bd524c54c9d60d6ae873c72446126fa0"
+        ],
+        [
+          77,
+          5897,
+          5935,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "a554fcefadc0bc32922579828643860944a5a5b3671815008121d0ae506257fa"
+        ],
+        [
+          83,
+          6457,
+          6510,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "30ec47e417d887b92b951dfc5cb8f59023999ede7375027815f09b05330c14d8"
+        ],
+        [
+          105,
+          8274,
+          8335,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "SystemExit",
+            "argument": 0
+          },
+          "d6a94108ee548c32be2912ca507563b83aded29f0eb2a923c9d07309333e36c1"
+        ],
+        [
+          107,
+          8513,
+          8546,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0
+          },
+          "183aab42e15bc860c2ed1a79703683e360a15a6bc0536a39cb776aebdb83ea2f"
+        ],
+        [
+          15,
+          997,
+          1023,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "83e770a946c507765697c90e685cf7a5e300f986c9d8c80e1d0c7ed394968e23"
+        ],
+        [
+          18,
+          1167,
+          1193,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "e74316d23e5a77cfcff7f31495e02d8a49e4018a1a1252a2644e20d716b45028"
+        ],
+        [
+          23,
+          1580,
+          1605,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "1bceccaef9671a5ba84ccb4520e6704842c21d2d86eaa3af1e54ebee2df21d8c"
+        ],
+        [
+          26,
+          1784,
+          1802,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "c74dd270f4cbeafc5bb4be120890b55978d036202ddbd806543bd66d692787d8"
+        ],
+        [
+          28,
+          1925,
+          1942,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "dc32a422026decbac4056c68fc0b9e784def293a3280ee5c2cff37c54079b940"
+        ],
+        [
+          31,
+          2076,
+          2099,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "4c0546cfbb5fe298dff007ebf7c195286761822f85fa79cf4a9e7afbdae43ae0"
+        ],
+        [
+          33,
+          2324,
+          2345,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "3811ac38f551b94d280a2b0f39c3a11273ae7c1a4740a2feaa61aec7a5d8a12a"
+        ],
+        [
+          35,
+          2544,
+          2568,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "e15c3df4f7ab8a4efee284ba7ab59e1a4beb47eeddac88d152144e06dd23e330"
+        ],
+        [
+          48,
+          3327,
+          3361,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_native"
+          },
+          "fbbcbef6d0a570392c69682406a90bf57bf5d3e45556afb9ffdbb486611611f6"
+        ],
+        [
+          55,
+          3691,
+          3760,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "MemoryError",
+            "argument": 0,
+            "scope": "check_memory"
+          },
+          "bf62fc557ff9be1e32cc240d32e28de5255d7ad62a860d1faf7773f0be46ba64"
+        ],
+        [
+          87,
+          6689,
+          6740,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "synthesize"
+          },
+          "83ca2e889d38ecf401834f6a8c285e06c97b1157a1f9aea75c5a5b47ffeff874"
+        ],
+        [
+          91,
+          7125,
+          7162,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "synthesize"
+          },
+          "f9572c5c498de633c0e45e0ecbd5bcfecfc07c06aac71867c633dbc2b6e0b246"
+        ],
+        [
+          94,
+          7534,
+          7570,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "synthesize"
+          },
+          "9f34cc935e700ccdb6835b22b635932c7dacf96ca4fb24cdc8bf1ceac3fb73cb"
+        ],
+        [
+          115,
+          9123,
+          9158,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0
+          },
+          "98c71be9b059e4e01b43c7f29486cebd1a0b1a1c3ea978b28914bb96f3676239"
+        ],
+        [
+          21,
+          1379,
+          1400,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "verify_assets"
+          },
+          "d9a9af5799ce305fbd3d0302b36b77bd747e7ff82e3907790400c6d2b5f27517"
+        ],
+        [
+          124,
+          9828,
+          9884,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0
+          },
+          "af6f831912e0ca7613a687f33c09db00a56a3bf5c8444cd68a452a721a9de6d9"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/reading-preview.mjs",
+      "sha256": "5e4a24166bf424ace41c4b31c384435d32e06676372ccc9f7e7548456582123a",
+      "matches": [
+        [
+          20,
+          1201,
+          1228,
+          "voice-validator",
+          "Error",
+          "e6b8034873d9aa08e3cea32374e1596603219df6c9bf86c13d89915f6459d711"
+        ],
+        [
+          27,
+          1687,
+          1704,
+          "voice-validator",
+          "Error",
+          "8918df699387b2382723a61075dcbeac3e70169273114f1340ba5d13aaec107e"
+        ],
+        [
+          35,
+          2422,
+          2447,
+          "voice-validator",
+          "Error",
+          "e03cdbdef73ad8cca41abd91ba31462e735248cdf1d78cc217f8e3a2968bdb9c"
+        ],
+        [
+          39,
+          2727,
+          2749,
+          "voice-validator",
+          "Error",
+          "c38dc685f8177f6ff7c9aa5d9e7d8e31391d074bc43b6419e999bdddac773115"
+        ],
+        [
+          54,
+          4133,
+          4155,
+          "voice-validator",
+          "Error",
+          "d236a657d02bdb71184423c9551ab2524028f6ca0fa4e8abc62f68bf45f2f928"
+        ],
+        [
+          58,
+          4550,
+          4560,
+          "voice-validator",
+          "Error",
+          "2e1f8fd6cde761fa8a01b1d7d1eeee4ce37da3ef1b4a2284124d68e060ddfac9"
+        ],
+        [
+          61,
+          4737,
+          4753,
+          "voice-validator",
+          "Error",
+          "8d657e3ecebd1b32a95339253f4493af7fc8be3c688f75c8b8f03c1cc2b1e863"
+        ],
+        [
+          64,
+          5061,
+          5076,
+          "voice-validator",
+          "Error",
+          "af6209db9fcb1f2e6d33f0a050e397849974120684ba6e45f03107cbd0e54661"
+        ],
+        [
+          70,
+          5246,
+          5262,
+          "voice-validator",
+          "Error",
+          "db861ca0bd9ecd7c2dc641b630d881ef82db5baf9ef635a4e9a2a5d4b58bc09b"
+        ],
+        [
+          71,
+          5365,
+          5378,
+          "voice-validator",
+          "Error",
+          "9dc7f833623bb81e2a06e5d5ae8038c9badafed990c064a6132c755043220263"
+        ],
+        [
+          102,
+          7261,
+          7294,
+          "voice-validator",
+          "Error",
+          "c0629a3bf7b30ae75875bac6342d4e0898f0a4dfe4eb5f804c3198df42a72baf"
+        ],
+        [
+          111,
+          7721,
+          7735,
+          "voice-validator",
+          "Error",
+          "a9d15472a5db4b46a53121f9c41fcbaf3b5822e59437b6c8b303e2e3ac4ce157"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/ttrpg-local-tts/reading_frontend.py",
+      "sha256": "6107f891dc7061959387a8fa60b93af8ab08074338125df9463ea5293892fc26",
+      "matches": [
+        [
+          30,
+          827,
+          879,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "apply_readings"
+          },
+          "dc4c0bd65660b8c968cbe48b9a6f0f7ccfef9158fb330734bc96ddd327e3b34f"
+        ],
+        [
+          32,
+          990,
+          1021,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "apply_readings"
+          },
+          "13cc069b730dd50f747d7a3dff2a3bd0bc7bcc54261a96cb4ea0bd682228412c"
+        ],
+        [
+          54,
+          2178,
+          2224,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "apply_readings"
+          },
+          "cd0c653f1aefcfe1554ad6ea22da2dba46a28e51e94762c136642845df57fe20"
+        ],
+        [
+          108,
+          5551,
+          5592,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_normalizer"
+          },
+          "f11d249997a6a067832785566b860db14e51ba390d1b4f9f6909c44b22633f0c"
+        ],
+        [
+          111,
+          5745,
+          5784,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_normalizer"
+          },
+          "9cbce3f82e0da5e197eccea030ff50f3b7ff5432c7a3235227ad8f3be97f32cc"
+        ],
+        [
+          113,
+          5882,
+          5914,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_normalizer"
+          },
+          "7088e1a35886c85e2d980fe4e95d1c137a8c0e960f54dcdf97f4cc4ca4c86705"
+        ],
+        [
+          124,
+          6408,
+          6450,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "load_normalizer"
+          },
+          "979f371d92f88ea335953604509a810e03daf01c71584ec0dc4513cabeca2b18"
+        ],
+        [
+          134,
+          6882,
+          6932,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "709ffc7e90768644e3aad8c9ea1a3f68ecc4b54fe9d67340b7476a63bc9dd856"
+        ],
+        [
+          138,
+          7170,
+          7217,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "15e89aeb1802e115830036dae4bf6572586c191c3a691853f326a00fdd60e54c"
+        ],
+        [
+          141,
+          7354,
+          7397,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "cba66fce98a0fa126fafe336d1978e9d543c2526682ba73b7b98da7d17b4e394"
+        ],
+        [
+          144,
+          7658,
+          7695,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "d578ff0f7c89f32138b5bb619ca4c3f1edbad4679d012d7b43166c08d96bd6a4"
+        ],
+        [
+          157,
+          8607,
+          8650,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "main"
+          },
+          "d834fc2de538b133d7f99ebdeadbadafc712bd8b37175ae21650127588cefcd2"
+        ],
+        [
+          43,
+          1410,
+          1443,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "apply_readings"
+          },
+          "80e03c1781438de7cb0517f468f1a8043ede2ab559889207c9c98201cc054e29"
+        ],
+        [
+          48,
+          1841,
+          1921,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "apply_readings"
+          },
+          "a79418471d33f5a5343474cc14549f2075ebf6eeebb1a287fb0f31d5cd9c222a"
+        ],
+        [
+          91,
+          4375,
+          4435,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "ValueError",
+            "argument": 0,
+            "scope": "preview"
+          },
+          "3d6b16191228da12fb892e4277654f01062ec0038d202cfe239e0d32d0ec8861"
+        ],
+        [
+          147,
+          7820,
+          7861,
+          "worker",
+          {
+            "parentType": "Call",
+            "call": "RuntimeError",
+            "argument": 0,
+            "scope": "offline"
+          },
+          "4063747f400352f3ee9516762c3ca53d4100a2f77a572dd8f3bb88a122de48bd"
+        ],
+        [
+          165,
+          8823,
+          8861,
+          "operator",
+          {
+            "parentType": "Call",
+            "call": "print",
+            "argument": 0
+          },
+          "1acd560a1113d008a61cce06a8b4119b89551822072d10c32a46685a75918328"
+        ]
+      ]
+    }
+  ]
+}
