@@ -370,10 +370,6 @@
       "sha256": "d1b021af030ce38177eb8fca9071b9d71f5070381b38e0a9ca97a8cd3b2d03ca"
     },
     {
-      "path": "src/lib/avg/visual-planning-form.ts",
-      "sha256": "e5e97359b39b13241f6e1a97ccb2fe8dffb54f381bc19336bb752403bd87ecb5"
-    },
-    {
       "path": "src/lib/character-interaction/consultation-candidate.ts",
       "sha256": "7f6f90ca967101f2f9ef16d8f33e468310c26d14b643e14169e25b2171a9c5b4"
     },
@@ -4581,13 +4577,6 @@
       "key": "/source_1e3c19b8f3026bc6e40f288d",
       "start": 3391,
       "end": 3398
-    },
-    {
-      "file": "src/lib/avg/visual-planning-form.ts",
-      "reader": "src/components/avg/AssemblyWorkbench.tsx",
-      "key": "/source_5c967e6033ff72b8d1994cc3",
-      "start": 2485,
-      "end": 2490
     },
     {
       "file": "src/lib/character-interaction/consultation-candidate.ts",
