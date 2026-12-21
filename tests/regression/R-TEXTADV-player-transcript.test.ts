@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { projectAdventureTranscript } from '../../src/lib/adventure/player-experience'
 import { db } from '../../src/lib/db/schema'
 import type { AdventureActionHistoryEntry, AdventureProductRuntimePackageV1, ProductRuntimeEvent } from '../../src/lib/types'
@@ -136,9 +136,16 @@ describe('TEXTADV · 行动正文只读取明确绑定的叙事场景', () => {
     const actions = [history('child:last', 9)]
     const before = JSON.stringify([source, actions, ledger])
     const chinese = projectAdventureTranscript(source, actions, ledger)[0]
+    expect(chinese.changes.slice(1, 7)).toEqual([
+      `装备：${authored}`, `收起：${authored}`, '解除状态：Cold', '接受任务：Quest', '完成任务：Quest', '任务失败：Other',
+    ])
+    const applied = [event(8, 'adventure.condition.applied', { conditionKey: 'Cold' }), ledger[8]!]
+    expect(projectAdventureTranscript(source, actions, applied)[0].changes).toEqual(['获得状态：Cold'])
     const labels = new Set<string>()
     for (const locale of ['en', 'fr', 'de', 'it', 'es'] as const) {
       await prepareProjectCopyLocale(locale)
+      const appliedText = projectCopyTranslator(locale).text('/source_748be870000a11442e3a4867', { p0: 'Cold' })
+      expect(projectAdventureTranscript(source, actions, applied, locale)[0].changes).toEqual([appliedText])
       const entry = projectAdventureTranscript(source, actions, ledger, locale)[0]
       expect(entry).toEqual({ ...chinese, changes: entry.changes })
       expect(entry.changes).toHaveLength(8)

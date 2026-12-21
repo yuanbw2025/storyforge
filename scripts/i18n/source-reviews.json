@@ -116384,6 +116384,132 @@
           "sha256": "a84f68bb13ee617a5839bbc61d467f534ab63f2d2f02f2bf61b88c26040ffaf1"
         }
       ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "e864c25273945e00147713266994b5bc2742a9790ecc6eb2bd45b1fd4f9c78f3",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original event transcript frame of /source_415243b2f8d2a0c0cbea7f1b in formatProjectCopyText. The six-language runtime supplies the unchanged title as p0. The unversioned transcript retains the old event wording.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-copy-bindings.mjs",
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
+        },
+        {
+          "path": "tests/regression/R-TEXTADV-player-transcript.test.ts",
+          "sha256": "00b2b9eb5bace8d1d7dd213c6f37f96bdedc10dc562e9fda7fe6bb46cb6c2910"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "f347f26f7b2ff0b03a5c7ac067dfe972b4deb4e390d48babf68a5f6f2b4c6460",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original event transcript frame of /source_dcab81575d770ddfd2cccc77 in formatProjectCopyText. The six-language runtime supplies the unchanged title as p0. The unversioned transcript retains the old event wording.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-copy-bindings.mjs",
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
+        },
+        {
+          "path": "tests/regression/R-TEXTADV-player-transcript.test.ts",
+          "sha256": "00b2b9eb5bace8d1d7dd213c6f37f96bdedc10dc562e9fda7fe6bb46cb6c2910"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "e068f0eaab7eb87828b4a688eb2ab3a1cdc89ecc2e7a0629e76a699642d6f9f1",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original event transcript frame of /source_748be870000a11442e3a4867 in formatProjectCopyText. The six-language runtime supplies the unchanged title as p0. The unversioned transcript retains the old event wording.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-copy-bindings.mjs",
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
+        },
+        {
+          "path": "tests/regression/R-TEXTADV-player-transcript.test.ts",
+          "sha256": "00b2b9eb5bace8d1d7dd213c6f37f96bdedc10dc562e9fda7fe6bb46cb6c2910"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "ba91a04444b1d02935275144f551b5d2266eb6df73171b3b9984b7d2dea43256",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original event transcript frame of /source_022b9d6e97a39be55daab24e in formatProjectCopyText. The six-language runtime supplies the unchanged title as p0. The unversioned transcript retains the old event wording.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-copy-bindings.mjs",
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
+        },
+        {
+          "path": "tests/regression/R-TEXTADV-player-transcript.test.ts",
+          "sha256": "00b2b9eb5bace8d1d7dd213c6f37f96bdedc10dc562e9fda7fe6bb46cb6c2910"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "1e7d61b22e07ad1857b23818fb8b5b342a019b14cfc2bf9c32dfc4d330f392af",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original event transcript frame of /source_a33193cd055b0be8ab21adba in formatProjectCopyText. The six-language runtime supplies the unchanged title as p0. The unversioned transcript retains the old event wording.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-copy-bindings.mjs",
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
+        },
+        {
+          "path": "tests/regression/R-TEXTADV-player-transcript.test.ts",
+          "sha256": "00b2b9eb5bace8d1d7dd213c6f37f96bdedc10dc562e9fda7fe6bb46cb6c2910"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "017ea9729ac153ef5f93baab32318f6f140cd04e8ca7f9e1b5d55ac80ed8990b",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original event transcript frame of /source_19e5d7c8d7185d4e0aed00f1 in formatProjectCopyText. The six-language runtime supplies the unchanged title as p0. The unversioned transcript retains the old event wording.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-copy-bindings.mjs",
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
+        },
+        {
+          "path": "tests/regression/R-TEXTADV-player-transcript.test.ts",
+          "sha256": "00b2b9eb5bace8d1d7dd213c6f37f96bdedc10dc562e9fda7fe6bb46cb6c2910"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adventure/player-experience.ts",
+      "contentHash": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
+      "literalHash": "67186066222b5213cb645096ef922e20203f81c0ee5eb07cbf4039bb92a90019",
+      "count": 1,
+      "category": "canonical-source",
+      "reason": "Original event transcript frame of /source_6d4a3259908c20778098145b in formatProjectCopyText. The six-language runtime supplies the unchanged title as p0. The unversioned transcript retains the old event wording.",
+      "evidence": [
+        {
+          "path": "scripts/i18n/project-copy-bindings.mjs",
+          "sha256": "dd51087d5aeb9fe092618ecef741735876128dca90128d62cba365c876e184f0"
+        },
+        {
+          "path": "tests/regression/R-TEXTADV-player-transcript.test.ts",
+          "sha256": "00b2b9eb5bace8d1d7dd213c6f37f96bdedc10dc562e9fda7fe6bb46cb6c2910"
+        }
+      ]
     }
   ]
 }
