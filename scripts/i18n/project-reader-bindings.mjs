@@ -6,7 +6,7 @@ import { collectProjectCopyBindings } from './project-copy-bindings.mjs'
 import { messageParameters } from '../../src/i18n/message-contract.mjs'
 
 const manifest = 'scripts/i18n/project-reader-origins.json'
-const manifestHash = 'c4035af012361cf137fd89287d38fa84a03fcb4b9c30aeb9ca15ad47a307a070'
+const manifestHash = 'd5a58d18fb1c5a5dd697f677948d13dc46135dc2dccdf13d676a984cc4d2d366'
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const policy = 'scripts/local-codex/instructions.json'
 const sourceCatalog = 'domain:project-source'
@@ -54,9 +54,13 @@ export function reconcileRegisteredReaders(root, indexed) {
     const row = rows.get(key)
     if (!row || row.length !== 8 || !sources.has(file) || !readers.has(reader)
       || row.slice(2).some(value => typeof value !== 'string' || !value.trim())) fail(file)
-    const source = String(row[2]), digest = hash(source)
+    // Some provider-owned instruction contracts use English as the original.
+    // Bind only the column whose exact digest identifies the source key.
+    const english = String(row[3])
+    const source = file !== policy && key === '/source_' + hash(english).slice(0, 24) ? english : String(row[2])
+    const digest = hash(source)
     const params = JSON.stringify(messageParameters(source))
-    if (row.slice(3).some(value => JSON.stringify(messageParameters(String(value))) !== params)) fail(key)
+    if (row.slice(2).some(value => JSON.stringify(messageParameters(String(value))) !== params)) fail(key)
     let proposal = key
     if (file === policy) {
       if (reader !== 'scripts/local-codex/runtime.mjs' || !pointer || !/^\/zh-CN\/(base|json)$/.test(pointer)

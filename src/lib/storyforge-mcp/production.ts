@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -12,7 +13,7 @@ import { db } from '../db/schema'
 import { readProductProductionDetailsV1 } from '../product-production/read-details'
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import type { ProductProductionBriefDraftInputV3 } from '../product-production/consultation'
-import { evaluateCurrentProductEntryV1, PRODUCT_CATALOG_V1, productCatalogIdForProductionV1 } from '../product/product-catalog'
+import { evaluateCurrentProductEntryV1, productCatalogForLocaleV1, productCatalogIdForProductionV1 } from '../product/product-catalog'
 import type { ProductBuildRecordV1, ProductionProductKindV1, ProductProductionBriefV3, ProductProductionCommandV1, ProductProductionRecordV1, ProductRelease } from '../types'
 import { PRODUCTION_PRODUCT_KINDS_V1 } from '../types/product-identity'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
@@ -29,7 +30,7 @@ function productEnterable(productType: ProductionProductKindV1) {
 
 export function listMcpProductCatalog() {
   return {
-    products: PRODUCT_CATALOG_V1.map(({ id, label, family, status, sourcePolicy }) => ({
+    products: productCatalogForLocaleV1(getLang()).map(({ id, label, family, status, sourcePolicy }) => ({
       id, label, family, status, sourcePolicy, enterable: evaluateCurrentProductEntryV1(id).enterable,
     })),
   }

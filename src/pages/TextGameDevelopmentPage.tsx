@@ -133,6 +133,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
     ?? (project?.workspacePurpose === 'independent-work' ? 'novel' : 'world-release')
 
   const decision = evaluateProductEntryV1({
+    locale: lang,
     productId: openWorld ? 'upper.text-open-world' : 'upper.text-adventure',
     channel: currentProductCatalogChannelV1(),
     experimentalOptIn: currentExperimentalProductOptInV1(),
@@ -251,7 +252,7 @@ export default function TextGameDevelopmentPage({ openWorld = false }: { openWor
   const studio = <>
     <section className="lf-paper">
       <h3>{title} · {openWorld ? <SfProjectMessage2 id="/source_22e23f069fd736734e4f3c6e" /> : <SfProjectMessage2 id="/source_66d038dffd6825538beeb08e" />}</h3>
-      <p>{openWorld ? sfProjectCopy.text("/source_6436a821524569eb9aca71c6") : sfProjectCopy.text("/source_350d9e42f9c4e5efab0720b0")}</p>
+      <p>{decision.entry.maturityNote}</p>
       {openWorld && <div className="home-actions">
         <button className="lf-action lf-action-primary" onClick={() => navigate('/play/salt-ridge')}>
           <SfProjectMessage id="/source_602a09f328b272a0b1d2e5de" params={{ p0: originals.titles.salt }} /></button>
