@@ -174,7 +174,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "ui-preview/src/views.tsx",
-      "sha256": "49f381473717d8010c5a404686c522a23785e7add0feb2daac9435c6a3345fd8"
+      "sha256": "0401732d890e22beed12544b44c194cb54f403bf750d89d7e27a667b9bdbf162"
     },
     {
       "path": "ui-preview/src/players.tsx",
@@ -182,7 +182,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "ui-preview/src/workspaces.tsx",
-      "sha256": "911e362c7c295e486bd5122bacb44dd918fde733e884ea727994106f82b50ed5"
+      "sha256": "abf916f851ab4ac1e18807ca0e36a43be7ca1a26b71f4deba878c430900e7b6b"
     }
   ],
   "sourceLabels": [
