@@ -34,3 +34,8 @@ test('refuses missing, moved, duplicated or altered legacy records and replaceme
     assert.throws(()=>reconcileReferenceLineage(process.cwd(),files),/I18N_REFERENCE_PACKAGE_LINEAGE_CHANGED/)
   }
 })
+
+test('standalone canonical check recollects the TSX and archived modules',()=>{
+  const result=reconcileReferenceLineage(process.cwd(),[])
+  assert.equal(result.retainedBindings,70)
+})
