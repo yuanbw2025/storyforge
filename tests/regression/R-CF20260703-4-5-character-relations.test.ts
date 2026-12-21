@@ -1,3 +1,4 @@
+import { projectCopyBucket } from '../../src/i18n/project-copy-core.mjs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { db } from '../../src/lib/db/schema'
@@ -118,7 +119,7 @@ describe('CF-20260703-4/5 · 角色关系保存反馈与角色词条同步', () 
       de: 'Beziehung gespeichert.', it: 'Relazione salvata.', es: 'Relación guardada.',
     }
     for (const [locale, message] of Object.entries(messages)) {
-      const catalog = JSON.parse(readFileSync(`src/i18n/project-copy/${locale}/d.json`, 'utf8'))
+      const catalog = JSON.parse(readFileSync(`src/i18n/project-copy/${locale}/${projectCopyBucket(key)}.json`, 'utf8'))
       expect(catalog[key]).toBe(message)
     }
   })

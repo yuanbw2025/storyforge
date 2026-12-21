@@ -1,3 +1,4 @@
+import { projectCopyBucket } from '../../src/i18n/project-copy-core.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -56,7 +57,7 @@ test('every shipped reference read has all six master resources with its exact d
       const cell = entry.row[index+2]
       assert.ok(typeof cell==='string',file.file+':'+binding.key)
       assert.deepEqual(messageParameters(cell).sort(), binding.parameters, file.file+':'+binding.key)
-      const loaded = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/project-copy', locale, binding.key[8]+'.json'),'utf8'))
+      const loaded = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/project-copy', locale, projectCopyBucket(binding.key)+'.json'),'utf8'))
       assert.equal(loaded[binding.key], cell, 'App resource: '+locale+':'+binding.key)
       // These labels keep their existing input element after the translated
       // text. A future translation cannot silently move or drop that node.

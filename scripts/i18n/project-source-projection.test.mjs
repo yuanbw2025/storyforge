@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { appProjectSourceKeys, playerProjectSourceFiles, projectSourceResources } from './project-source-projection.mjs'
-import { createProjectCopyService } from '../../src/i18n/project-copy-core.mjs'
+import { createProjectCopyService, projectCopyBucket, projectCopyBuckets } from '../../src/i18n/project-copy-core.mjs'
 
 const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
 const source = '项目规则：{p0}；索引={{"index":{p1}}}'
@@ -129,6 +129,19 @@ test('player dependency projection excludes editor-only text and never executes 
   } finally { fs.rmSync(root, { recursive: true }) }
 })
 
+test('every digest prefix has one of 32 destinations and rejects the previous layout', () => {
+  const destinations = Array.from({ length: 256 }, (_, prefix) =>
+    projectCopyBucket('/source_' + prefix.toString(16).padStart(2, '0') + '0'.repeat(22)))
+  assert.equal(projectCopyBuckets.length, 32)
+  assert.deepEqual([...new Set(destinations)], projectCopyBuckets)
+  for (const bucket of projectCopyBuckets) assert.equal(destinations.filter(value => value === bucket).length, 8)
+  assert.equal(projectCopyBucket('/source_070000000000000000000000'), '0')
+  assert.equal(projectCopyBucket('/source_080000000000000000000000'), '0h')
+  const { manifest } = projection()
+  assert.throws(() => createProjectCopyService({ ...manifest, schema: 'storyforge.i18n.project-copy.v1' },
+    async () => ({})), /I18N_PROJECT_MANIFEST_INVALID/)
+})
+
 test('historical messages verify one bucket and leave UI readiness untouched', async () => {
   const { manifest, resources } = projection()
   /** @type {Array<[string, string]>} */
@@ -139,7 +152,7 @@ test('historical messages verify one bucket and leave UI readiness untouched', a
   })
   const params = { p0: 'A {p1} / 原文', p1: 15000 }
   const parts = await service.historicalParts('en', key, params)
-  assert.deepEqual(calls, [['en', key[8]]])
+  assert.deepEqual(calls, [['en', projectCopyBucket(key)]])
   assert.equal(service.isPrepared('en'), false)
   assert.throws(() => service.translator('en'), /I18N_LOCALE_NOT_PREPARED/)
   await service.prepare('en')
