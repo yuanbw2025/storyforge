@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { detailGenerationTranslatorV1 } from '../../i18n/detail-generation-source'
@@ -243,7 +244,7 @@ function detailedOutlineArtifactBodyV1(input: {
     const issue = createCreativeIssueV1({
       code: 'detailed-outline-response-invalid',
       path: '$',
-      message: error instanceof Error ? error.message : '场景细纲结构无效。',
+      message: error instanceof Error ? error.message : getProjectCopy().text('/source_620250e2942e6e8b58b549de'),
       action: 'edit',
     })
     return {

@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type {
@@ -86,6 +88,7 @@ function narrativeProseOutsideQuotes(value: string, locationTitles: readonly str
 }
 
 function projectPlayerNameToSecondPersonInSummary(input: {
+  locale?: LangCode
   value: string
   playerName?: string
   locationTitles?: readonly string[]
@@ -116,8 +119,8 @@ function projectPlayerNameToSecondPersonInSummary(input: {
       return spans
     }, [])
   const rewrite = (value: string) => value
-    .split(`${playerName}的`).join('你的')
-    .split(playerName).join('你')
+    .split(`${playerName}的`).join(formatProjectCopyText(input.locale, '/source_c84459f0729f445c3ec28740', '你的'))
+    .split(playerName).join(formatProjectCopyText(input.locale, '/source_b759182aa16e08708bd19acb', '你'))
   let cursor = 0
   let projected = ''
   for (const span of mergedSpans) {
@@ -480,6 +483,7 @@ export function parseTextAdventureSceneScriptBundleArtifactV1(input: {
       const title = input.sceneTitles[sceneKey]
       if (!title) fail(((sfDetailP023)=>new SfProjectCopyText("/source_ef586bdf7962c2e904b2a447",`${sfDetailP023} 缺少已冻结叙事弧场景标题`,{p0:sfDetailP023}))(sfCopyParameter(sceneKey)))
       const authoredSummary = projectPlayerNameToSecondPersonInSummary({
+        locale: input.brief.instructionLocale,
         value: text(item.summary, `scenes[${sourceIndex}].summary`, 2_000),
         playerName,
         locationTitles: input.locationTitles,
@@ -543,7 +547,7 @@ export function parseTextAdventureSceneScriptBundleArtifactV1(input: {
         unavailableReason: (item.unavailableReason === undefined
           ? ''
           : boundedString(item.unavailableReason, `choiceCandidates[${sourceIndex}].unavailableReason`, 500))
-          || '当前状态不满足此行动条件。',
+          || formatProjectCopyText(input.brief.instructionLocale, '/source_0cd807b74ce11474e02ede86', '当前状态不满足此行动条件。'),
         order: (() => {
           if (item.order !== undefined) {
             integer(item.order, `choiceCandidates[${sourceIndex}].order`, 0, 100)
@@ -592,6 +596,7 @@ export function parseTextAdventureSceneScriptBundleArtifactV1(input: {
         fail(((sfDetailP030,sfDetailP111,sfDetailP23)=>new SfProjectCopyText("/source_7c5067d6df94b000f4656050",`${sfDetailP030} 的 ${sfDetailP111} 以玩家姓名「${sfDetailP23}」进行第三人称叙事；narration/action 必须使用第二人称「你」`,{p0:sfDetailP030,p1:sfDetailP111,p2:sfDetailP23}))(sfCopyParameter(endingKey),sfCopyParameter(perspectiveViolation.beatKey),sfCopyParameter(playerName)))
       }
       const endingSummary = projectPlayerNameToSecondPersonInSummary({
+        locale: input.brief.instructionLocale,
         value: text(item.summary, `endings[${index}].summary`, 2_000),
         playerName,
         locationTitles: input.locationTitles,
