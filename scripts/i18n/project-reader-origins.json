@@ -439,7 +439,7 @@
     },
     {
       "path": "src/lib/world-engine/releases.ts",
-      "sha256": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498"
+      "sha256": "07d3b8da07d6723834225411bc36225766a133f259c42f6716a674d51bb3c3da"
     },
     {
       "path": "src/lib/world-map/engine/climate.ts",
@@ -5104,50 +5104,50 @@
       "file": "src/lib/world-engine/releases.ts",
       "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
       "key": "/source_52825542459eee3124fa62f9",
-      "start": 2420,
-      "end": 2445
+      "start": 2485,
+      "end": 2510
     },
     {
       "file": "src/lib/world-engine/releases.ts",
       "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
       "key": "/source_6422e52b9184da0cb30593bb",
-      "start": 2479,
-      "end": 2486
+      "start": 2544,
+      "end": 2551
     },
     {
       "file": "src/lib/world-engine/releases.ts",
       "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
       "key": "/source_ecc500d19db97bd3bc52c73e",
-      "start": 2501,
-      "end": 2516
+      "start": 2566,
+      "end": 2581
     },
     {
       "file": "src/lib/world-engine/releases.ts",
       "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
       "key": "/source_d8f7e463ae20a14e663181fb",
-      "start": 2570,
-      "end": 2590
+      "start": 2635,
+      "end": 2655
     },
     {
       "file": "src/lib/world-engine/releases.ts",
       "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
       "key": "/source_11dee9ce035acb8ddbefe698",
-      "start": 2621,
-      "end": 2631
+      "start": 2686,
+      "end": 2696
     },
     {
       "file": "src/lib/world-engine/releases.ts",
       "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
       "key": "/source_5615c30503588248b8db0fda",
-      "start": 2646,
-      "end": 2665
+      "start": 2711,
+      "end": 2730
     },
     {
       "file": "src/lib/world-engine/releases.ts",
       "reader": "src/components/world-engine/WorldNarrativeReleasePanel.tsx",
       "key": "/source_cb1df5ec02386e947e8575bb",
-      "start": 23086,
-      "end": 23114
+      "start": 23151,
+      "end": 23179
     },
     {
       "file": "src/lib/world-map/engine/climate.ts",

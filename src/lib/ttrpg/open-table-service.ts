@@ -1523,7 +1523,7 @@ export async function confirmTtrpgOpenTableContinuationV1(input: TtrpgOpenTableI
   assertCommitAuthority?: () => Promise<void>) {
   const f = await humanHostTable(input);
   if (input.preview.parentSessionId !== input.sessionId || input.preview.plan.approvedBy !== input.viewerKey) throw new SfProjectCopyError("/source_e3d65b99aea89805ad0ccab4", '续团预览不属于当前桌面身份');
-  return createTtrpgOpenContinuationFromPlanV1({ scope: input.scope, preview: input.preview, title: `${f.session.title} · 续团`, worldGroupId: f.session.worldGroupId }, assertCommitAuthority);
+  return createTtrpgOpenContinuationFromPlanV1({ scope: input.scope, preview: input.preview, title: getProjectCopy().text('/source_2dd46c4f09c88d2905417af6', { p0: String(f.session.title) }), worldGroupId: f.session.worldGroupId }, assertCommitAuthority);
 }
 
 export async function readTtrpgOpenTableContinuationReceiptV1(input: TtrpgOpenTableInputV1 & {

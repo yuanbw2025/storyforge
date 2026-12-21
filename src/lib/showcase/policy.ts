@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { ADVENTURE_WEB_PLAYER_NOTICE, IS_ADVENTURE_WEB_PLAYER } from '../adventure/web-player-policy'
 
 /** A build profile, never a URL switch or a user preference. */
@@ -5,10 +6,11 @@ export const IS_SHOWCASE = import.meta.env.MODE === 'showcase'
 export const IS_MODEL_DISABLED_BUILD = IS_SHOWCASE || IS_ADVENTURE_WEB_PLAYER
 export const SHOWCASE_DATABASE = 'storyforge-website-experience-v1'
 export const SHOWCASE_STORAGE_PREFIX = 'storyforge-website-experience-v1:'
-export const SHOWCASE_NOTICE = '官网体验版不连接模型或外部服务。请下载 StoryForge，在本机配置后使用 AI 创作。'
+export const SHOWCASE_NOTICE_TEXT = new ProjectCopyText('/source_221a8c66ded0b968e26fe030', '官网体验版不连接模型或外部服务。请下载 StoryForge，在本机配置后使用 AI 创作。')
+export const SHOWCASE_NOTICE = SHOWCASE_NOTICE_TEXT.original
 
 export function assertGenerationAvailable(): void {
-  if (IS_SHOWCASE) throw new Error(SHOWCASE_NOTICE)
+  if (IS_SHOWCASE) throw new ProjectCopyDiagnosticError(SHOWCASE_NOTICE_TEXT)
   if (IS_ADVENTURE_WEB_PLAYER) throw new Error(ADVENTURE_WEB_PLAYER_NOTICE)
 }
 

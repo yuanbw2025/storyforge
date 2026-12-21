@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -526,7 +527,7 @@ async function commitNarrativeWorldRevisionV4(input: {
   scope: WorkspaceScope; label: string; parentRevisionId?: number | null; selectedTables?: string[]; includeWorkSources?: boolean; signal?: AbortSignal
   compilerVersion?: NarrativeDomainCompilerV4
 }, inputJson: string, compiled: WorldReleaseCompiledV4, authority?: NarrativeWorldRevisionAuthorityV4): Promise<WorldRevision> {
-  const label = input.label.trim() || '叙事世界修订'
+  const label = input.label.trim() || getProjectCopy().text('/source_c63e5827d9ad8ddaf947f7eb')
   return db.transaction('rw', [...narrativeReleaseCaptureTablesV4(), db.worldRevisions, ...(authority?.tables ?? [])], async transaction => {
     if (input.signal?.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_95b857fa264e69707d494218', '编译已取消'))
     if (authority) await authority.before(transaction)
