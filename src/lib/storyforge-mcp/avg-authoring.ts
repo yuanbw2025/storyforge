@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -544,7 +545,7 @@ export async function recoverMcpAvgDraftChange(owner: Owner, operationId: string
 }
 
 export async function prepareDraftCommit(owner: Owner, auth: McpAuthorization, baseline: Summary | null, operationId: string, changedRecords: number) {
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存 AVG 方案前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_f03f6269d908e59a5363edf0'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: AvgDraftCommitAuthorityV1 = {
     tables: [db.snapshots, db.worldReleases],

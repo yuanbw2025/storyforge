@@ -88,7 +88,7 @@ export async function readChatSourceUnitAdoptionV1(scope: WorkspaceScope, runId:
 export async function recoverChatSourceUnitConfirmationV1(scope: WorkspaceScope, runId: number, options?: ChatSourceRunRecoveryV1) {
   return harness.withLock(scope, true, async () => {
     const {snapshot, payload} = await checked(scope, runId)
-    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原事实确认已变化')
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new SfProjectCopyError('/source_1f3c786a8911a6929934ec1f', '原事实确认已变化')
     await options?.assertCurrent()
     if (payload.adoption) await verify(scope, snapshot, payload)
     else if (!['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) await harness.finish(scope, snapshot, payload)
@@ -108,7 +108,7 @@ export async function adoptChatSourceUnitConfirmationV1(input: {scope: Workspace
     if (!payload.result?.passed || !payload.result.report || await hash(payload.result) !== expectedCandidateHash
       || canonicalStringify(candidate) !== canonicalStringify(payload.context.candidate) || canonicalStringify(permissions) !== canonicalStringify(payload.context.permissions)) throw new SfProjectCopyError("/source_0d126acb8e5fcc1dfc640401", '当前事实或权限与复核结果不符，请重新复核')
     if (payload.adoption) {
-      if (authority && payload.adoption.operationId !== authority.operationId) throw new Error('本次候选已由另一项操作采纳')
+      if (authority && payload.adoption.operationId !== authority.operationId) throw new SfProjectCopyError('/source_3dd7b44e841e4b6c60107468', '本次候选已由另一项操作采纳')
       await verify(scope, loaded.snapshot, payload)
       return readChatSourceUnitConfirmationRunV1(scope, runId)
     }

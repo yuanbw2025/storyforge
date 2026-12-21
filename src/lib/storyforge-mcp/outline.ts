@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -222,7 +223,7 @@ export async function writeMcpOutline(owner: Owner, auth: McpAuthorization, oper
   const plan = await previewMcpOutlineWrite(owner, args)
   ensureReview(plan.reviewHash)
   const snapshotId = await useBackupStore.getState().createSnapshot(
-    scope.projectId, '大纲修改前', 'manual', project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) },
+    scope.projectId, getProjectCopy().text('/source_b5bcb3c79f82a37b6a99ceee'), 'manual', project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) },
   )
   const review: ReviewedOutlineWrite = {
     assertBefore: async () => {

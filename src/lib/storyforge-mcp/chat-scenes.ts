@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readPendingChatNarrativeRunsV1 } from '../character-interaction/narrative-turn'
 import { applyChatFixedRelationshipActionV1, endInteractionScene, joinInteractionParticipant, leaveInteractionParticipant, startInteractionScene } from '../character-interaction/runtime-commands'
@@ -15,7 +15,7 @@ type Head = McpToolArguments['storyforge_chat_player_scene_get']
 type Change = McpToolArguments['storyforge_chat_player_scene_change']
 type Native = Awaited<ReturnType<typeof checkMcpChatSaveHead>>
 type SceneConsent = NonNullable<ChatPlayerReview['sceneChange']>
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function projectScene({ interaction, state, view }: Native) {
   const active = interaction.activeScene
@@ -43,31 +43,31 @@ export async function prepareMcpChatSceneChange(owner: Owner, input: Change) {
   switch (action.kind) {
     case 'start': {
       const template = current.sceneTemplates.find(item => item.sceneKey === action.sceneKey)
-      if (!template) throw conflict('The approved scene cannot open at the current save head.')
+      if (!template) throw conflict(new ProjectCopyText('/source_43af72e0c2f4fff3ab5ad365', 'The approved scene cannot open at the current save head.'))
       selected = { kind: action.kind, label: template.title }
       break
     }
     case 'end':
-      if (!scene) throw conflict('There is no active scene to end.')
+      if (!scene) throw conflict(new ProjectCopyText('/source_f55de36a2568ff387b019af7', 'There is no active scene to end.'))
       selected = { kind: action.kind, label: scene.title }
       break
     case 'presence': {
       const character = current.cast.find(item => item.participantKey === action.participantKey)
       if (!character) throw mcpUnavailable()
       if (character.present === action.present || interaction.chatNarrative?.pendingEdit ||
-        (await readPendingChatNarrativeRunsV1(owner.scope, input.sessionId, interaction)).length) throw conflict('This character cannot change presence at the current save head.')
+        (await readPendingChatNarrativeRunsV1(owner.scope, input.sessionId, interaction)).length) throw conflict(new ProjectCopyText('/source_9f5e7e1a70a6486ecdca18ae', 'This character cannot change presence at the current save head.'))
       selected = { kind: action.kind, label: character.name, present: action.present }
       break
     }
     case 'choice': {
       const choice = current.choices.find(item => item.choiceKey === action.choiceKey)
-      if (!choice?.available) throw conflict('The selected link is unavailable in the current scene.')
+      if (!choice?.available) throw conflict(new ProjectCopyText('/source_6daaeacfeb25952611c63c35', 'The selected link is unavailable in the current scene.'))
       selected = { kind: action.kind, label: choice.text }
       break
     }
     case 'fixed': {
       const rule = current.fixedActions.find(item => item.ruleKey === action.ruleKey)
-      if (!rule || !view.canSend) throw conflict('The original classic action is unavailable in the current scene.')
+      if (!rule || !view.canSend) throw conflict(new ProjectCopyText('/source_092af0cc568b04f1343d3910', 'The original classic action is unavailable in the current scene.'))
       selected = { kind: action.kind, label: rule.label }
     }
   }

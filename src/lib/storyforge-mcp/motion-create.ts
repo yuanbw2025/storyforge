@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { assertMotionDramaTargetSpecV1 } from '../adaptation/contracts'
 import { adaptationCreationTransactionTablesV1, createAdaptation } from '../adaptation/source-manifest'
@@ -24,7 +24,7 @@ export function checkMotionCreationTarget(args: Creation) {
 
 export function checkMotionCreationSource(source: Inline['source']) {
   try { return inspectMotionNovelSourceV1(source) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Provide a valid novel source.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_0a6412cdd67c98cf767932a3', 'Provide a valid novel source.')) }
 }
 
 export async function prepareMcpMotionCreationFile(auth: McpAuthorization, file: File) {
@@ -36,7 +36,7 @@ export async function prepareMcpMotionCreationFile(auth: McpAuthorization, file:
       preview: { words: source.words, extractedText: source.text } }
   } catch (error) {
     assertMcpAuthorization(auth)
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Choose a supported original novel file.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_46c9bdb5e1a6daba737b9163', 'Choose a supported original novel file.'))
   }
 }
 

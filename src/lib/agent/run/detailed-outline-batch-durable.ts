@@ -286,7 +286,7 @@ export async function createDetailedOutlineBatchDurableRunV1(input: {
       tables: [db.agentConversations, db.agentEvents],
       async record(snapshot, transaction) {
         await input.authority!.assertCommitAuthority(transaction)
-        if (conversation.id == null) throw new Error('批量细纲运行缺少原生会谈。')
+        if (conversation.id == null) throw new SfProjectCopyError('/source_545521aa1e14702c67a62756', '批量细纲运行缺少原生会谈。')
         await appendAgentEvent({ projectId: input.scope.projectId, scope: input.scope, conversationId: conversation.id,
           durableRunId: snapshot.run.id, kind: 'task', content: '开始批量生成场景细纲。', payload: {
             version: 1, type: DETAILED_OUTLINE_BATCH_STARTED_V1, runId: snapshot.run.id,
@@ -761,7 +761,7 @@ function writeVerifiedBatchDecision<T>(scope: WorkspaceScope, snapshot: AgentRun
       .then(() => transaction.table(db.agentRuns.name).get(snapshot.run.id))
       .then(row => {
         if (!row || row.projectionHash !== snapshot.run.projectionHash || row.lastSequence !== snapshot.projection.lastSequence
-          || row.workId !== scope.workId || row.projectId !== scope.projectId) throw new Error('批量细纲运行已推进，请重新核对。')
+          || row.workId !== scope.workId || row.projectId !== scope.projectId) throw new SfProjectCopyError('/source_24456579e50ab80a556ae75a', '批量细纲运行已推进，请重新核对。')
         return write(transaction)
       }),
   ))
@@ -775,7 +775,7 @@ export async function rejectDetailedOutlineBatchCandidateV1(input: {
   proof?: DetailedOutlineBatchDecisionProofV1
 }): Promise<AgentRunSnapshotV1> {
   let snapshot = await readAgentRunV1(input.scope, input.runId)
-  if (input.proof && snapshot.projection.lastSequence !== input.proof.expectedLastSequence) throw new Error('批量细纲运行已推进，请重新核对。')
+  if (input.proof && snapshot.projection.lastSequence !== input.proof.expectedLastSequence) throw new SfProjectCopyError('/source_24456579e50ab80a556ae75a', '批量细纲运行已推进，请重新核对。')
   const step = snapshot.projection.steps[input.candidate.stepId]
   if (!step || step.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash) {
     throw new SfProjectCopyError("/source_0734e7801e7720e93fa17204", '批量细纲候选当前不等待作者确认。')
@@ -824,7 +824,7 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
     throw new SfProjectCopyError("/source_62bb595068b975ebbb9ec464", '批量细纲候选已变化或 hash 校验失败。')
   }
   const beforeDecision = await readAgentRunV1(input.scope, input.runId)
-  if (input.proof && beforeDecision.projection.lastSequence !== input.proof.expectedLastSequence) throw new Error('批量细纲运行已推进，请重新核对。')
+  if (input.proof && beforeDecision.projection.lastSequence !== input.proof.expectedLastSequence) throw new SfProjectCopyError('/source_24456579e50ab80a556ae75a', '批量细纲运行已推进，请重新核对。')
   const pendingStep = beforeDecision.projection.steps[input.candidate.stepId]
   if (!pendingStep || pendingStep.status !== 'awaiting_confirmation' || pendingStep.candidateHash !== input.candidate.durable.candidateHash) {
     throw new SfProjectCopyError("/source_7680c39f29c63f705cb63a51", '批量细纲候选不在等待作者确认状态。')
@@ -876,9 +876,9 @@ export async function commitDetailedOutlineBatchCandidateV1(input: {
         current = await appendBatchDecisionEvent(scope, current, transaction, 'adoption.started', { stepId, candidateHash, intentHash })
         await input.adopt(transaction)
         const stored = await input.postState(transaction)
-        if (!stored || !input.postStateMatches?.(stored)) throw new Error('批量细纲采纳后无法按原候选核验正式数据。')
+        if (!stored || !input.postStateMatches?.(stored)) throw new SfProjectCopyError('/source_bde39e975a7cfb8e05b4897c', '批量细纲采纳后无法按原候选核验正式数据。')
         const postStateHash = hashCanonicalValueInTransactionV1(stored)
-        if (current.run.conversationId == null) throw new Error('批量细纲采纳缺少原生会谈。')
+        if (current.run.conversationId == null) throw new SfProjectCopyError('/source_34ccc0e37be73f1bb36abf81', '批量细纲采纳缺少原生会谈。')
         await appendAgentEvent({ projectId: scope.projectId, scope, conversationId: current.run.conversationId, durableRunId: input.runId,
           kind: 'confirmation', content: '作者确认采纳本章细纲。', payload: {
             version: 1, type: DETAILED_OUTLINE_BATCH_ADOPTED_V1, runId: input.runId, outlineNodeId: candidate.outlineNodeId,

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import Dexie from 'dexie'
@@ -110,7 +111,7 @@ async function snapshotComicAction(owner: Owner, auth: McpAuthorization, label: 
 
 export async function startMcpComic(owner: Owner, auth: McpAuthorization, args: Start, operationId: string) {
   const { root } = await prepareMcpComicStart(owner, args)
-  const snapshotId = await snapshotComicAction(owner, auth, '漫画开始制作前')
+  const snapshotId = await snapshotComicAction(owner, auth, getProjectCopy().text('/source_e1e1b3ad7e533e0cfd0e04d1'))
   await startComicProductionV1({ scope: owner.scope, expectedAdaptationRevision: root.revision, recordStart: async actual => {
     if (actual.id !== root.id || actual.status !== 'producing' || actual.activeSourceManifestHash !== args.manifestHash
       || actual.revision !== root.revision + 1) throw new ProjectCopyError('/source_2c492f51e3f2a8fb56636454', 'The native comic production transition could not be verified.')
@@ -161,7 +162,7 @@ export async function recoverMcpComicRelease(owner: Owner, operationId: string) 
 
 export async function publishMcpComic(owner: Owner, auth: McpAuthorization, args: Publish, operationId: string) {
   await checkMcpComicRelease(owner, args)
-  const snapshotId = await snapshotComicAction(owner, auth, '漫画发布前')
+  const snapshotId = await snapshotComicAction(owner, auth, getProjectCopy().text('/source_4e63deb0b6e6fe75483054b4'))
   await publishComicReleaseV1({ ...nativeReleaseInput(owner, args), expectedPreviewHash: args.previewHash,
     recordPublication: release => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
       operationId, changedRecords: 1, changeCount: 1, postStateHash: release.contentHash,
@@ -372,7 +373,7 @@ export async function decideMcpComic(owner: Owner, auth: McpAuthorization, args:
   const authority = { operationId, expectedLastSequence: reviewed.current.task.lastSequence,
     assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }
   if (args.decision === 'adopt' && args.allowReplaceDownstream && !args.recoverOperationId) {
-    await snapshotComicAction(owner, auth, '漫画下游草稿替换前')
+    await snapshotComicAction(owner, auth, getProjectCopy().text('/source_03dfa606e35910836bce2242'))
   }
   if (args.decision === 'adopt') {
     const checkpoint = args.recoverOperationId ? undefined : guardMcpCandidateIntent(auth, reviewed.workingDraft?.text ?? null,

@@ -1,7 +1,7 @@
 {
   "schema": "storyforge.i18n.reference-plugin-origins.v1",
   "generator": "scripts/i18n/project-reference-plugins.mjs",
-  "generatorSha256": "5f384ca85102ee285a1f457588939a178d71392dab9715977d90f9b835bebeb3",
+  "generatorSha256": "732b17f2b1cda955954fb3a5a65b3f33cb72a31869b848ce177673bf48cc8691",
   "sources": [
     {
       "path": "examples/plugins/calendar-service/manifest.json",
@@ -216,6 +216,10 @@
       "sha256": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
       "member": "manifest.json",
       "memberSha256": "537e8a42fe0fca253b1e372f6deb873635345762adb1cedaac1c4c2de185fbf7"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "sha256": "60ff966d4e4fc56d2d076d5ffec817005d19f964fe111282eef09b289d1a3de6"
     }
   ],
   "origins": [
@@ -1100,6 +1104,294 @@
       "pointer": "/rulePacks/0/title",
       "textHash": "a16672fda70fa732ce5b846c7489d962d8143515a052cb48489ffea79b674968",
       "key": "/source_a16672fda70fa732ce5b846c"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/0/name",
+      "textHash": "ec51fd63fa40718e46012f0900436bda5669e75ee4e2a7a7a330b18fc1b6a39b",
+      "key": "/source_ec51fd63fa40718e46012f09"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/0/description",
+      "textHash": "8c9ce16655f524d8efeb916bb901fa69b82257db09b8df6afbb0c0b3ffdc9f2d",
+      "key": "/source_8c9ce16655f524d8efeb916b"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/1/name",
+      "textHash": "480c1e9ad25c4d802782f1b574111cd82057b28fae0e5318187bf5d45a2b0f26",
+      "key": "/source_480c1e9ad25c4d802782f1b5"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/1/description",
+      "textHash": "3c97d955d9679d5c6ef0cb02d5e5387ca7ef2b1ffa5a19b0cc54c19d8df78112",
+      "key": "/source_3c97d955d9679d5c6ef0cb02"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/2/name",
+      "textHash": "db3c7d76457e9c3eee80a50d1ebf4fcffce40ecf2bfad552eeafc3ff286631f7",
+      "key": "/source_db3c7d76457e9c3eee80a50d"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/2/description",
+      "textHash": "df638a506a9ad8191fec9a4aa402dbd3024927104c4ff1b7050f8cac035a96ad",
+      "key": "/source_df638a506a9ad8191fec9a4a"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/3/name",
+      "textHash": "cc23ce19f5b4568d9b720e8f4dd4fde4c0733481f6dc3e76aef046bdf3cc600c",
+      "key": "/source_cc23ce19f5b4568d9b720e8f"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/3/description",
+      "textHash": "de2193131fc4dd6b429637bd21ec0f1b2d86c1d3cd978399f0a869e76d78c319",
+      "key": "/source_de2193131fc4dd6b429637bd"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/4/name",
+      "textHash": "f7d49940720731ed10d40113e064de4b6c932e4ab226db61bcca95bc9a9a932e",
+      "key": "/source_f7d49940720731ed10d40113"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/4/description",
+      "textHash": "c7c6f32e9edec81c84cf96ed989d8f5dd6977b8c92994ff07bd2dc15b3b43e5c",
+      "key": "/source_c7c6f32e9edec81c84cf96ed"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/5/name",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/5/description",
+      "textHash": "861b46645b020109b28ad20276e2b49196127c43bcc8cb6601853e97b3ccfadc",
+      "key": "/source_861b46645b020109b28ad202"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/6/name",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/6/description",
+      "textHash": "e9f16f39147957f388ee83eed198819f808e614f6775696298ad3b1f32757e93",
+      "key": "/source_e9f16f39147957f388ee83ee"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/7/name",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/7/description",
+      "textHash": "308bd3b50288ce585cb4b334dbd9ddb8f374e861c4fbecfdacfb7e550183a311",
+      "key": "/source_308bd3b50288ce585cb4b334"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/8/name",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/8/description",
+      "textHash": "c86e942fe5f1a93765aed3681cdb3d61a50e066906f2b2c51267c098d4cc8afe",
+      "key": "/source_c86e942fe5f1a93765aed368"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/9/name",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/9/description",
+      "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
+      "key": "/source_477a0ba3f84310c80b3535a5"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/10/name",
+      "textHash": "2263c2a4fa07ed0fe51377ca5ad761dcae41fba22ececfd6e62ba9bc639d456f",
+      "key": "/source_2263c2a4fa07ed0fe51377ca"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/10/description",
+      "textHash": "bf7d69051c44d7ea5130c22d078bfd5d79945045a371aede944390e47fa71118",
+      "key": "/source_bf7d69051c44d7ea5130c22d"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/11/name",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/11/description",
+      "textHash": "0d9918028eab76352972d04f473387d0447e807b53602a976c8efa9a87ca9b6c",
+      "key": "/source_0d9918028eab76352972d04f"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/12/name",
+      "textHash": "ec51fd63fa40718e46012f0900436bda5669e75ee4e2a7a7a330b18fc1b6a39b",
+      "key": "/source_ec51fd63fa40718e46012f09"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/12/description",
+      "textHash": "8c9ce16655f524d8efeb916bb901fa69b82257db09b8df6afbb0c0b3ffdc9f2d",
+      "key": "/source_8c9ce16655f524d8efeb916b"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/13/name",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/13/description",
+      "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
+      "key": "/source_477a0ba3f84310c80b3535a5"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/14/name",
+      "textHash": "480c1e9ad25c4d802782f1b574111cd82057b28fae0e5318187bf5d45a2b0f26",
+      "key": "/source_480c1e9ad25c4d802782f1b5"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/14/description",
+      "textHash": "3c97d955d9679d5c6ef0cb02d5e5387ca7ef2b1ffa5a19b0cc54c19d8df78112",
+      "key": "/source_3c97d955d9679d5c6ef0cb02"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/15/name",
+      "textHash": "db3c7d76457e9c3eee80a50d1ebf4fcffce40ecf2bfad552eeafc3ff286631f7",
+      "key": "/source_db3c7d76457e9c3eee80a50d"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/15/description",
+      "textHash": "df638a506a9ad8191fec9a4aa402dbd3024927104c4ff1b7050f8cac035a96ad",
+      "key": "/source_df638a506a9ad8191fec9a4a"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/16/name",
+      "textHash": "cc23ce19f5b4568d9b720e8f4dd4fde4c0733481f6dc3e76aef046bdf3cc600c",
+      "key": "/source_cc23ce19f5b4568d9b720e8f"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/16/description",
+      "textHash": "de2193131fc4dd6b429637bd21ec0f1b2d86c1d3cd978399f0a869e76d78c319",
+      "key": "/source_de2193131fc4dd6b429637bd"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/17/name",
+      "textHash": "2baddaa3ca2ab54d95456542019dfc6d902e26d54f55facf55b3dbee9311a67e",
+      "key": "/source_2baddaa3ca2ab54d95456542"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/17/description",
+      "textHash": "861b46645b020109b28ad20276e2b49196127c43bcc8cb6601853e97b3ccfadc",
+      "key": "/source_861b46645b020109b28ad202"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/18/name",
+      "textHash": "4b037086961b33dbd9dfa142e07219b223b1333bbbf556c8d93b5e3a9f6f2c88",
+      "key": "/source_4b037086961b33dbd9dfa142"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/18/description",
+      "textHash": "e9f16f39147957f388ee83eed198819f808e614f6775696298ad3b1f32757e93",
+      "key": "/source_e9f16f39147957f388ee83ee"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/19/name",
+      "textHash": "5f9de63a846c223e108301e64246cda00d303631385cc6924f7e202a9453ffbd",
+      "key": "/source_5f9de63a846c223e108301e6"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/19/description",
+      "textHash": "308bd3b50288ce585cb4b334dbd9ddb8f374e861c4fbecfdacfb7e550183a311",
+      "key": "/source_308bd3b50288ce585cb4b334"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/20/name",
+      "textHash": "cb5fdeb2b861b6511c873d023233c27f1a06ee8e43e3dfe567cda580f050f574",
+      "key": "/source_cb5fdeb2b861b6511c873d02"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/20/description",
+      "textHash": "c86e942fe5f1a93765aed3681cdb3d61a50e066906f2b2c51267c098d4cc8afe",
+      "key": "/source_c86e942fe5f1a93765aed368"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/21/name",
+      "textHash": "301ba0dd0cc235d2212e06da4bb08483b479da754bb2a58e64bc55fa0a30f7a4",
+      "key": "/source_301ba0dd0cc235d2212e06da"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/21/description",
+      "textHash": "477a0ba3f84310c80b3535a564364062b0240ec79571c725e18cff1f5cbf25cf",
+      "key": "/source_477a0ba3f84310c80b3535a5"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/22/name",
+      "textHash": "2263c2a4fa07ed0fe51377ca5ad761dcae41fba22ececfd6e62ba9bc639d456f",
+      "key": "/source_2263c2a4fa07ed0fe51377ca"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/22/description",
+      "textHash": "bf7d69051c44d7ea5130c22d078bfd5d79945045a371aede944390e47fa71118",
+      "key": "/source_bf7d69051c44d7ea5130c22d"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/23/name",
+      "textHash": "429b3256014adeace3122f2a0472bf67c181fa3f0087b61d34fc8a331c73fbf2",
+      "key": "/source_429b3256014adeace3122f2a"
+    },
+    {
+      "path": "public/workshop/catalog.json",
+      "pointer": "/entries/23/description",
+      "textHash": "0d9918028eab76352972d04f473387d0447e807b53602a976c8efa9a87ca9b6c",
+      "key": "/source_0d9918028eab76352972d04f"
     }
   ],
   "resourceHash": "3bf9a46753a711f4c42f8f051415fedea2c93e89d95bce6e85b6815eb9307bc4",

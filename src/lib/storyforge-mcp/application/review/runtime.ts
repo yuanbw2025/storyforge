@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { readAuthorizedWorkspace } from '../../authorization'
 import type { RequestedCommand } from '../commands'
 import type { PendingRequest } from '../requests'
@@ -292,9 +293,9 @@ export async function prepareRuntimeReview(app: McpSession, command: RequestedCo
     const owner = await readAuthorizedWorkspace(app.auth)
     const { summary } = await reviewMcpTtrpgDiagnostics(owner, command.args)
     pending.target = owner.work.title
-    pending.authorText = { field: { label: '开放跑团试玩 #' + summary.sessionId + ' · 制作版本 ' + summary.buildNumber,
-      value: '记录 ' + summary.sequence + ' · 检查 ' + summary.evaluations + ' · 恢复 ' + summary.recoveries + ' · 待处理 ' + summary.pending,
-      proposed: command.args.part === 'report' ? '分享原生诊断 JSON，包含完整检查依据和恢复记录' : '分享修订要求草稿，保留存档和已有版本' } }
+    pending.authorText = { field: { label: ((p0, p1) => new ProjectCopyText('/source_33382131375e9e9770f0a443', `开放跑团试玩 #${p0} · 制作版本 ${p1}`, { p0, p1 }))(summary.sessionId, summary.buildNumber),
+      value: ((p0, p1, p2, p3) => new ProjectCopyText('/source_155554072d7b60b4f0701e32', `记录 ${p0} · 检查 ${p1} · 恢复 ${p2} · 待处理 ${p3}`, { p0, p1, p2, p3 }))(summary.sequence, summary.evaluations, summary.recoveries, summary.pending),
+      proposed: command.args.part === 'report' ? new ProjectCopyText('/source_503bca113f339baebd7fffa8', '分享原生诊断 JSON，包含完整检查依据和恢复记录') : new ProjectCopyText('/source_b18b95ba5d82c8a9804f8497', '分享修订要求草稿，保留存档和已有版本') } }
   }
   if (command.name === 'storyforge_ttrpg_production_original_retain' || command.name === 'storyforge_ttrpg_production_original_book'
     || command.name === 'storyforge_ttrpg_production_original_read') {

@@ -135,7 +135,7 @@ else {
         if (!prepared?.isCurrent()) {
           prepared?.resume()
           if (!mainWindow.isDestroyed()) await dialog.showMessageBox(mainWindow, {
-            type: 'info', message: 'StoryForge 仍在保存编辑或等待已确认的操作完成。', detail: '作品窗口会继续运行。处理完成后可再次退出。',
+            type: 'info', message: text('/source_096250a369c562ec8f345c3d'), detail: text('/source_9ba995716754ff1cf1b12725'),
           })
           return
         }

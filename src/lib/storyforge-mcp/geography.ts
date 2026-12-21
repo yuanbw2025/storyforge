@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -136,7 +137,7 @@ export async function recoverMcpGeographyChange(owner: Owner, operationId: strin
 export async function writeMcpGeography(owner: Owner, auth: McpAuthorization, prepared: McpGeographyPreparation, operationId: string) {
   const { target } = prepared.source
   if ((await readGeographySource(owner, target.worldGroupId)).revision !== prepared.source.revision) throw stale()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '编辑地理设定前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_974e89aef3feef3f2426d30f'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: GeographyFormWriteAuthorityV1 = {
     async assertMayCommit(transaction) {

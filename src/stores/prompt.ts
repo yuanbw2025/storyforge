@@ -63,7 +63,7 @@ export function promptGenreSnapshot(rows: PromptTemplate[], current = selectedPr
 }
 
 export function genreActivationTargets(rows: PromptTemplate[], genreId: string) {
-  if (!GENRE_PACKS.some(entry => entry.id === genreId)) throw new Error('未找到题材包。')
+  if (!GENRE_PACKS.some(entry => entry.id === genreId)) throw new SfProjectCopyError('/source_39bfccc87c5b5fccdf1dd7a2', '未找到题材包。')
   const seen = new Set<string>()
   return rows.filter(row => {
     if (isRetiredPromptModuleKey(row.moduleKey)) return false
@@ -330,7 +330,7 @@ export const usePromptStore = create<PromptStore>((set, get) => ({
       const rows = await db.promptTemplates.toArray()
       // Compare the list the author saw before picking any current targets.
       if ('expectedSnapshot' in review) {
-        if (promptGenreSnapshot(rows) !== review.expectedSnapshot) throw new Error('提示词库或当前题材包已变化，请刷新后重新核对。')
+        if (promptGenreSnapshot(rows) !== review.expectedSnapshot) throw new SfProjectCopyError('/source_2e0ac240851432a70d088306', '提示词库或当前题材包已变化，请刷新后重新核对。')
       } else {
         review.assertCurrent(undefined, rows)
       }

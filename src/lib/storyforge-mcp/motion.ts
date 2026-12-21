@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { getLang } from '../../i18n'
 import Dexie, { type Transaction } from 'dexie'
@@ -101,7 +102,7 @@ export async function recoverMcpMotionEpisode(owner: Owner, operationId: string)
 
 export async function setMcpMotionEpisode(owner: Owner, auth: McpAuthorization, args: Episode, operationId: string) {
   await prepareMcpMotionEpisode(owner, args)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '漫剧切换当前集前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_9bd3f62a594ce2a0731206d7'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await setCurrentMotionDramaEpisodeV1({ scope: owner.scope, episodeNumber: args.episodeNumber, expectedRevision: args.productionRevision,
     recordSelection: async production => {
@@ -335,7 +336,7 @@ export async function decideMcpMotion(owner: Owner, auth: McpAuthorization, args
   const authority = { operationId, expectedLastSequence: reviewed.current.task.lastSequence,
     assertCommitAuthority: (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction) }
   if (args.decision === 'adopt') {
-    if (reviewed.replaceDownstream) await useBackupStore.getState().createSnapshot(owner.scope.projectId, '漫剧候选重建下游前',
+    if (reviewed.replaceDownstream) await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_6c979f2c952411f9517f7760'),
       'manual', owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await adoptMotionDramaProfessionalCandidateV1({ scope: owner.scope, runId: args.runId, authorPayload: reviewed.payload,
       authority: { ...authority, ...(!args.recoverOperationId && {
@@ -432,7 +433,7 @@ export async function recoverMcpMotionPack(owner: Owner, operationId: string) {
 export async function compileMcpMotionPack(owner: Owner, auth: McpAuthorization, args: Compile, operationId: string, reviewHash: string) {
   const reviewed = await prepareMcpMotionPack(owner, args)
   if (reviewed.reviewHash !== reviewHash) throw new McpActionError('conflict', new ProjectCopyText('/source_b29193186071b7eabc3912d4', 'The selected native episode or provider profile changed during author review.'))
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '编译漫剧制作包前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_7ee6782417860940724fda84'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await compileMotionDramaPromptPackV1({ scope: owner.scope, episodeNumber: args.episodeNumber, provider: args.provider,
     providerProfileId: args.provider === 'seedance' ? reviewed.providerProfile.id : undefined,
@@ -483,7 +484,7 @@ export async function recoverMcpMotionRelease(owner: Owner, operationId: string)
 
 export async function publishMcpMotion(owner: Owner, auth: McpAuthorization, args: Publish, operationId: string) {
   await checkMcpMotionRelease(owner, args)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '发布漫剧前期交付包前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_e6724bbc92f3787252f9af5b'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await publishMotionDramaReleaseV1({ ...motionReleaseInput(owner, args), expectedPreviewHash: args.previewHash,
     recordRelease: release => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {

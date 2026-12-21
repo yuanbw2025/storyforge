@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -62,7 +63,7 @@ export async function recoverMcpTownSaveRemoval(owner: Owner, operationId: strin
 export async function removeMcpTownSave(owner: Owner, auth: McpAuthorization, input: Delete, operationId: string) {
   const { native } = await previewMcpTownSaveRemoval(owner, input)
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除 AI 小镇存档前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_444ceb4bef91ddbb274518b0'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority })
   await deleteProductRuntimeSession(input.sessionId, {
     verify: async (session, children, transaction) => {

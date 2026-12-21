@@ -51,7 +51,7 @@ function findActiveConversation(rows: AgentConversation[], purpose: string, worl
 
 function readChannelConversations(scope: AgentAuthorChannelScopeV1, transaction?: Transaction) {
   if (!transaction) return channelOwned<AgentConversation>(scope, 'agentConversations')
-  if (!isWorkAuthorChannelScopeV1(scope)) throw Error('原事务对话查询需要确定的作品作用域。')
+  if (!isWorkAuthorChannelScopeV1(scope)) throw new SfProjectCopyError('/source_3f55a79486ced5376953f60e', '原事务对话查询需要确定的作品作用域。')
   return readOwnedRowsInTransactionV1<AgentConversation>(transaction, scope, 'agentConversations', { owner: 'work' })
 }
 
@@ -105,14 +105,14 @@ export async function getOrCreateAgentConversation(input: {
   }
   if (!ownerTransaction) return db.transaction('rw', scopeTransactionTables(db.agentConversations, ...(isWorkAuthorChannelScopeV1(scope) ? [] : [db.worldGroups])), getOrCreate)
   if (!input.scope || !isWorkAuthorChannelScopeV1(input.scope) || ownerTransaction.mode !== 'readwrite') {
-    throw Error('原事务建立对话需要作品作用域及读写权限。')
+    throw new SfProjectCopyError('/source_919d5613283f17ba14f609c2', '原事务建立对话需要作品作用域及读写权限。')
   }
   return getOrCreate(ownerTransaction)
 }
 
 export async function readAgentEvents(conversationId: number, scope?: AgentAuthorChannelScopeV1, transaction?: Transaction): Promise<AgentEvent[]> {
   if (transaction && (!scope || !isWorkAuthorChannelScopeV1(scope) || transaction.db !== db || !transaction.active)) {
-    throw Error('原事务消息查询需要确定的作品作用域。')
+    throw new SfProjectCopyError('/source_023819403cbe721ff479f46d', '原事务消息查询需要确定的作品作用域。')
   }
   const conversations = transaction?.table<AgentConversation, number>(db.agentConversations.name) ?? db.agentConversations
   const eventsTable = transaction?.table<AgentEvent, number>(db.agentEvents.name) ?? db.agentEvents
@@ -180,7 +180,7 @@ export async function appendAgentEvent(input: {
     const existing = candidates.filter((_, index) => ownership[index])
     const sequence = existing.reduce((max, event) => Math.max(max, event.sequence), 0) + 1
     if (input.authority?.expectedLastSequence !== undefined && input.authority.expectedLastSequence !== sequence - 1) {
-      throw new Error('创作会谈已变化，请重新核对。')
+      throw new SfProjectCopyError('/source_1be7f6fdf99f3a4c09b27b08', '创作会谈已变化，请重新核对。')
     }
     const createdAt = Date.now()
     const event = stampChannel(scope, 'agentEvents', {
@@ -205,11 +205,11 @@ export async function appendAgentEvent(input: {
     return { ...event, id }
   }
   if (!ownerTransaction) return db.transaction('rw', tables, write)
-  if (!ownerTransaction.active) throw new Error('原会谈事务已提前结束。')
+  if (!ownerTransaction.active) throw new SfProjectCopyError('/source_2fb15daa496a30406df2d8f2', '原会谈事务已提前结束。')
   if (!input.scope || !isWorkAuthorChannelScopeV1(input.scope) || input.authority
     || ownerTransaction.db !== db || ownerTransaction.mode !== 'readwrite'
     || tables.some(table => !ownerTransaction.storeNames.includes(table.name))) {
-    throw new Error('写入会谈需要包含原对话及消息的调用方事务。')
+    throw new SfProjectCopyError('/source_e6e88b385e98e0019f0dd21a', '写入会谈需要包含原对话及消息的调用方事务。')
   }
   return await Dexie.Promise.resolve(write(ownerTransaction))
 }

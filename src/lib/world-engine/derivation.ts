@@ -215,7 +215,7 @@ export async function deriveNovelToWorld(
         const current = await readDerivationSource(sourceScope)
         if (current.work.updatedAt !== sourceWork.updatedAt || current.work.title !== sourceWork.title
           || !(await verifyWorkspaceContentRevisionV1(sourceRevision, { scope: sourceScope, worldGroupId: null })).fresh) {
-          throw new NovelWorldDerivationConflictError('[derivation] 派生期间源作品已变化，请重新审阅。')
+          throw new NovelWorldDerivationConflictError(new SfProjectCopyText('/source_428214f94441552ab4e42380', '[derivation] 派生期间源作品已变化，请重新审阅。'))
         }
         await assertCommitAuthority()
       }),

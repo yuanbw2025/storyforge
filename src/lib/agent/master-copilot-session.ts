@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { WorkspaceScope } from '../types'
 import { CandidateDraftSyncErrorV1, flushCandidateDraftV1, flushCandidateDraftsV1 } from './candidate-draft-coordinator'
 
@@ -114,7 +115,7 @@ export async function withSavedMasterCopilotV1<T>(scope: WorkspaceScope, worldGr
 ) => Promise<T>): Promise<T> {
   const scopeKey = masterCopilotWorkScopeKeyV1(scope, worldGroupId)
   const owner = claimMasterCopilotScope(scopeKey)
-  if (!owner) throw new Error('当前创作对话正在执行，请先完成该操作。')
+  if (!owner) throw new ProjectCopyError('/source_f864b7850406cd8de7c65a82', '当前创作对话正在执行，请先完成该操作。')
   try {
     await flushCandidateDraftsV1(scopeKey + ':conversation:')
     return await run((conversationId, eventId) => {

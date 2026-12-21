@@ -30,7 +30,7 @@ export async function previewCharacterRemovalReferencesV1(input: Pick<CharacterR
   const affected = new Map<string, CharacterRemovalReferenceV1>()
   await remapCharacterReferences(input, (table, original, action, fields = []) => {
     const row = original as Record<string, unknown>
-    if (typeof row.id !== 'number') throw new Error('角色引用缺少原始记录编号。')
+    if (typeof row.id !== 'number') throw new SfProjectCopyError('/source_092fe0dbfd0b4c538e91e325', '角色引用缺少原始记录编号。')
     const key = table + ':' + row.id
     const previous = affected.get(key)
     affected.set(key, { table, row, action: previous?.action === 'delete' ? 'delete' : action,

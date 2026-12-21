@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -240,7 +241,7 @@ export async function executeMcpTtrpgDraft(owner: Owner, auth: McpAuthorization,
   }
   const source = command.name === 'storyforge_ttrpg_authoring_source_save' || command.name === 'storyforge_ttrpg_authoring_brief_prepare'
     ? await sourceWitness(owner, draft) : undefined
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存跑团方案前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_be3a13702bf650975ae161dc'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const briefHash = command.name === 'storyforge_ttrpg_authoring_brief_prepare' ? command.args.briefHash : undefined
   const readTitle = async (transaction: Transaction) => {

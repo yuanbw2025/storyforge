@@ -97,15 +97,15 @@ export async function verifyAvgAuthorCandidateRecordV1(row: ProductBuildArtifact
   }
   const accepted = envelope.schema === 'storyforge.avg.author-adoption'
   const witness = accepted ? envelope.candidate : envelope
-  if (!witness || witness.schema !== 'storyforge.avg.author-candidate') throw new Error('[avg] 工件缺少作者候选凭证')
+  if (!witness || witness.schema !== 'storyforge.avg.author-candidate') throw new SfProjectCopyError('/source_b29d7ea6a26165eb31143b29', '[avg] 工件缺少作者候选凭证')
   const { candidateHash, ...body } = witness
   if (body.artifactKey !== row.artifactKey || body.kind !== row.kind || body.controlEpoch !== row.controlEpoch ||
     body.payloadHash !== row.contentHash || await hash(JSON.parse(row.payloadJson)) !== row.contentHash || await hash(body) !== candidateHash) {
-    throw new Error('[avg] 作者候选的内容或凭证不一致')
+    throw new SfProjectCopyError('/source_2d6f5f923f71b1b3b640bc6d', '[avg] 作者候选的内容或凭证不一致')
   }
   if (accepted) {
     const { receiptHash, ...receipt } = envelope
-    if (!receipt.commandId || receiptHash !== await hash(receipt)) throw new Error('[avg] 作者采用凭证不一致')
+    if (!receipt.commandId || receiptHash !== await hash(receipt)) throw new SfProjectCopyError('/source_3ee428ba4eee6b396b976d73', '[avg] 作者采用凭证不一致')
     return { witness, receiptHash, commandId: receipt.commandId }
   }
   return { witness, receiptHash: null, commandId: null }

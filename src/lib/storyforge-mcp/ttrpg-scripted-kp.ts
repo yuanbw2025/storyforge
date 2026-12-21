@@ -95,7 +95,7 @@ export async function executeMcpScriptedKpStart(owner: Owner, auth: McpAuthoriza
   approved: ScriptedTableReview, model: McpCapturedModel | undefined, bind: (id: number) => Promise<void>) {
   return withTtrpgKpTableLockV1(input.sessionId, async () => {
     if (canonicalStringify(await inspectStart(owner, input)) !== canonicalStringify(approved)) throw changed()
-    const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure the approved native narration model in StoryForge.')
+    const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_f90fe3d280ae70e849ad4ed7', 'Configure the approved native narration model in StoryForge.'))
     let runId: number | undefined
     let authorityError: unknown
     try {

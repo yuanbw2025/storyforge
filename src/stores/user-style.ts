@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../i18n/project-copy-value'
 /**
  * 自适应文风学习 Store(FB-5)
  *
@@ -218,7 +219,7 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     const pair = createStyleRevisionPair(input, getLang())
     if (!pair) return null
     const scope = await resolveScopeLike(authority?.scope ?? projectId)
-    if (scope.projectId !== projectId) throw new Error('改稿样本必须属于原作品。')
+    if (scope.projectId !== projectId) throw new ProjectCopyError('/source_02b082def4dff18eddd97a2e', '改稿样本必须属于原作品。')
     const row = await db.transaction('rw', scopeTransactionTables(db.userStyleProfiles, ...(authority?.transactionTables ?? [])), async transaction => {
       if (authority) await Dexie.Promise.resolve(authority.assertCommitAuthority(transaction))
       const existing = (await readOwnedRows<UserStyleProfile>(scope, 'userStyleProfiles', { owner: 'work' }))[0]
@@ -254,7 +255,7 @@ export const useUserStyleStore = create<UserStyleState>((set, get) => ({
     const existing = (await readOwnedRows<UserStyleProfile>(scope, 'userStyleProfiles', { owner: 'work' }))[0]
     if (existing?.id) {
       const saved = await changeUserStyleProfileV1({ scope, profileId: existing.id, edit: { kind: 'record-feedback', feedback } })
-      if (!saved) throw new Error('文风画像已经变化，请重新打开后保存反馈。')
+      if (!saved) throw new ProjectCopyError('/source_7ce02adaa9b3c1563c317759', '文风画像已经变化，请重新打开后保存反馈。')
       set({ profile: saved })
       return feedback
     }

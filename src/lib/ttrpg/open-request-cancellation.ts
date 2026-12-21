@@ -1,4 +1,4 @@
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { readTtrpgOpenImportedCallOwnerV1 } from './open-run-portability'
 /** A human can cancel a genuinely un-dispatched request; its counted slot is retained. */
 import type { Transaction } from 'dexie'
@@ -36,7 +36,7 @@ async function cancelPrepared(input: PreparedCancellationInputV1, common: boolea
   if (currentRun.run.contractHash !== call.runContractHash && !imported) throw new SfProjectCopyError("/source_5b9824cc36e8f2bb373eb57d", '取消需要原始请求的准确运行证明')
   const version = await readProductRuntimeStateVersion(input.sessionId)
   if (input.expectedHead && (version.sequence !== input.expectedHead.sequence || version.stateHash !== input.expectedHead.stateHash))
-    throw new TtrpgOpenReadConflictV1('确认后进度已变化，请重新读取')
+    throw new TtrpgOpenReadConflictV1(new ProjectCopyText('/source_1f06174e1ac1795cbc0282a0', '确认后进度已变化，请重新读取'))
   const event = await finishTtrpgOpenModelCallV1({ ...input, commandId: 'human-cancel-prepared', baseSequence: version.sequence, baseStateHash: version.stateHash,
     status: 'failed', responseArtifactHash: null, usage: { source: 'unknown', inputTokens: 0, outputTokens: 0, actualCostUsd: 0 }, terminalReason: 'cancelled-before-dispatch' })
   if (common) return event

@@ -117,7 +117,9 @@ export async function projectReferencePlugins(root, write = false) {
     }
     throw Error('I18N_REFERENCE_PLUGIN_RESOURCE_MISSING:'+occurrence.pointer)
   }
-  const catalog = /** @type {{entries: CatalogEntry[]}} */ (JSON.parse(fs.readFileSync(path.join(root,'public/workshop/catalog.json'),'utf8')))
+  const catalogPath = 'public/workshop/catalog.json'
+  const catalogBytes = fs.readFileSync(path.join(root,catalogPath))
+  const catalog = /** @type {{entries: CatalogEntry[]}} */ (JSON.parse(catalogBytes.toString('utf8')))
   const retiredFile=path.join(root,'tools/plugin-sdk/reference-retirements.json')
   /** @type {Omit<CatalogEntry, 'url' | 'archived'>[]} */
   const retired=fs.existsSync(retiredFile)?JSON.parse(fs.readFileSync(retiredFile,'utf8')).entries:[]
@@ -172,7 +174,10 @@ export async function projectReferencePlugins(root, write = false) {
   const manifests = new Map()
   /** @type {Map<string, ExtensionManifest>} */
   const originals = new Map()
-  const origins = [], keys = new Set()
+  /** @type {{path:string;pointer:string;textHash:string;key:string}[]} */
+  const origins = []
+  /** @type {Set<string>} */
+  const keys = new Set()
   for (const file of audit.indexed) {
     if (file.parseErrors || file.uncollectedHanSpans.length) throw Error('I18N_REFERENCE_PLUGIN_SOURCE_INCOMPLETE')
     const original = /** @type {ExtensionManifest} */ (JSON.parse(texts.get(file.path)))
@@ -185,7 +190,7 @@ export async function projectReferencePlugins(root, write = false) {
       const key = bind(occurrence,original)
       const target=displayField(pointer) ? fields : defaults
       target[pointer]=key; keys.add(key)
-      origins.push({path:file.path,pointer,textHash:occurrence.textHash,key})
+      origins.push({path:file.path,pointer,textHash:required(occurrence.textHash,'I18N_REFERENCE_PLUGIN_ORIGIN_MISSING'),key})
     }
     const manifestHash = messageCatalogSourceHash(original)
     const connectorTitles = Object.fromEntries((original.connectors??[]).flatMap((connector,index)=>
@@ -232,6 +237,26 @@ export async function projectReferencePlugins(root, write = false) {
   }
   const entries = packages.filter(({entry})=>!entry.archived).map(({entry,manifest})=>({pluginId:entry.id,digest:entry.digest,identityHash:messageCatalogSourceHash({...entry,url:undefined}),
     manifestHash:messageCatalogSourceHash(manifest)})).sort((a,b)=>a.identityHash.localeCompare(b.identityHash,'en'))
+  // WorkshopPage displays the localized manifest fields for an exact catalog
+  // identity. Bind only the two leaves selected by localizeReferenceCatalogEntry.
+  if (entries.length) sources.push({path:catalogPath,sha256:sha(catalogBytes)})
+  for (const [index, entry] of catalog.entries.entries()) {
+    if (!knownIds.has(entry.id)) continue
+    const identity = messageCatalogSourceHash({...entry,url:undefined})
+    const matches = entries.filter(link=>link.identityHash===identity)
+    if (matches.length!==1 || matches[0].digest!==entry.digest || matches[0].pluginId!==entry.id) {
+      throw Error('I18N_REFERENCE_PLUGIN_CATALOG_IDENTITY_INVALID')
+    }
+    const projected = required(manifests.get(matches[0].manifestHash),'I18N_REFERENCE_PLUGIN_ORIGIN_MISSING')
+    for (const field of /** @type {const} */ (['name','description'])) {
+      const key = projected.fields['/'+field]
+      const origin = origins.find(item=>item.path==='public/workshop/'+entry.url+'!/manifest.json' && item.pointer==='/'+field)
+      if (!key || !origin || origin.key!==key || typeof entry[field]!=='string' || sha(entry[field])!==origin.textHash) {
+        throw Error('I18N_REFERENCE_PLUGIN_CATALOG_CHANGED')
+      }
+      origins.push({path:catalogPath,pointer:'/entries/'+index+'/'+field,textHash:origin.textHash,key})
+    }
+  }
   // Keep resource availability for retained reference versions even after a
   // current example changes its copy. This does not claim bundle source coverage.
   const resourceKeys=[...new Set([...keys,...bundleKeys])].sort()

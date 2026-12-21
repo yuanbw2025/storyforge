@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { comicChoiceTextV1 } from '../../i18n/comic-choice-labels'
 import type { LangCode } from '../../i18n/catalog'
 import { comicImageTextV1 } from '../../i18n/comic-image'
@@ -212,7 +213,7 @@ export async function commitUploadedComicAssetV1(input: {
   const image = await prepareMediaBlobV1(input.data)
   return db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.comicMediaAssets, db.mediaBlobObjects, db.comicPages, db.comicPanels, db.comicVisualSubjects,
     ...(input.recordAsset ? [db.snapshots] : [])), async () => {
-    if ((await requireComicRoot(scope, true)).id !== root.id) throw new Error('[media] 漫画改编归属已变化')
+    if ((await requireComicRoot(scope, true)).id !== root.id) throw new ProjectCopyError('/source_f803e2d679437d11cc139295', '[media] 漫画改编归属已变化')
     const panel = input.panelId == null ? null : await db.comicPanels.get(input.panelId)
     const subject = input.subjectId == null ? null : await db.comicVisualSubjects.get(input.subjectId)
     if (panel && (panel.projectId !== scope.projectId || panel.workId !== scope.workId || panel.status === 'locked'
@@ -220,7 +221,7 @@ export async function commitUploadedComicAssetV1(input: {
     if (subject && (subject.workId !== scope.workId || subject.adaptationProjectId !== root.id || subject.status === 'locked')) throw new ComicMessageErrorV1('msg_91629f8f85')
     const target = panel ?? subject
     if (!target) throw new ComicMessageErrorV1('msg_0e3774301b')
-    if (input.expectedRevision !== undefined && target.revision !== input.expectedRevision) throw new Error('[media] 媒体绑定目标的修订已经变化')
+    if (input.expectedRevision !== undefined && target.revision !== input.expectedRevision) throw new ProjectCopyError('/source_050c4f7898af3f0830235fd0', '[media] 媒体绑定目标的修订已经变化')
     const blob = await putPreparedMediaBlobV1(scope, image)
     const now = Date.now()
     const role: ComicMediaAssetRole = panel ? 'panel-render' : roleForSubject(subject!)
@@ -316,7 +317,7 @@ async function prepareComicPanelImage(input: ComicPanelImageInputV1) {
 
 export async function generateComicPanelCandidatesV1(input: ComicPanelImageInputV1): Promise<ComicImageGenerationResultV1> {
   const { scope, root, panel, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash } = await prepareComicPanelImage(input)
-  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
+  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new ProjectCopyError('/source_f69f3b2e527e1431b640fc01', '[media] 作者确认的图片请求已经变化')
   const reuseRequestHash = (await readComicImageSubmissionV1(scope, logicalRequestHash)) ?? requestHash
   const existing = await db.comicMediaAssets.where('requestHash').equals(reuseRequestHash).toArray()
   if (existing.length) {
@@ -401,7 +402,7 @@ async function prepareComicSubjectImage(input: ComicSubjectImageInputV1) {
 
 export async function generateComicSubjectCandidatesV1(input: ComicSubjectImageInputV1): Promise<ComicImageGenerationResultV1> {
   const { scope, root, subject, providerSize, binding, capabilityWarnings, transmittedReferenceAssetKeys, prompt, promptHash, requestHash, requestIdentity, logicalRequestHash } = await prepareComicSubjectImage(input)
-  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new Error('[media] 作者确认的图片请求已经变化')
+  if (input.expectedRequestHash !== undefined && input.expectedRequestHash !== requestHash) throw new ProjectCopyError('/source_f69f3b2e527e1431b640fc01', '[media] 作者确认的图片请求已经变化')
   const reuseRequestHash = (await readComicImageSubmissionV1(scope, logicalRequestHash)) ?? requestHash
   const existing = await db.comicMediaAssets.where('requestHash').equals(reuseRequestHash).toArray()
   if (existing.length) {
@@ -464,7 +465,7 @@ export async function selectComicMediaAssetV1(input: { scope: WorkspaceScope; as
     if (input.expectedContentHash) {
       const blob = await db.mediaBlobObjects.get(asset.blobObjectId)
       if (!blob || blob.disposition !== 'available' || blob.storageState !== 'ready' || blob.contentHash !== input.expectedContentHash) {
-        throw new Error('[media] 图片原件已变化')
+        throw new ProjectCopyError('/source_2d2c8af0c4cbe8d07c858f68', '[media] 图片原件已变化')
       }
     }
     if (input.panelId != null) {

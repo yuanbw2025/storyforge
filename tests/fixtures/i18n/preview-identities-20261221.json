@@ -1,0 +1,3888 @@
+{
+  "schema": "storyforge.i18n.preview-identities.v1",
+  "files": [
+    {
+      "file": "ui-preview/src/PreviewApp.tsx",
+      "sha256": "e35730f22da8bca28fdf5996418fee252f5c6bc853f5b7c06fbb934a5130f591",
+      "positions": [
+        {
+          "line": 18,
+          "start": 1226,
+          "end": 1230,
+          "identity": "常规",
+          "role": "native",
+          "key": "/source_40fae00b7c6d8ac0cd85538a",
+          "readerOffsets": [
+            10891
+          ]
+        },
+        {
+          "line": 33,
+          "start": 10869,
+          "end": 10873,
+          "identity": "常规",
+          "role": "native",
+          "key": "/source_40fae00b7c6d8ac0cd85538a",
+          "readerOffsets": [
+            10891
+          ]
+        },
+        {
+          "line": 24,
+          "start": 3096,
+          "end": 3102,
+          "identity": "已选世界",
+          "role": "native",
+          "key": "/source_4710a0ddbd9ec368c62e52e0",
+          "readerOffsets": [
+            11053
+          ]
+        },
+        {
+          "line": 33,
+          "start": 11029,
+          "end": 11035,
+          "identity": "已选世界",
+          "role": "native",
+          "key": "/source_4710a0ddbd9ec368c62e52e0",
+          "readerOffsets": [
+            11053
+          ]
+        },
+        {
+          "line": 31,
+          "start": 9828,
+          "end": 9833,
+          "identity": "分步骤",
+          "role": "native",
+          "key": "/source_1256f2cdfe11d04e2cb502a5",
+          "readerOffsets": [
+            9367
+          ]
+        },
+        {
+          "line": 31,
+          "start": 9847,
+          "end": 9853,
+          "identity": "节点模式",
+          "role": "native",
+          "key": "/source_f196f61715056d486170ad78",
+          "readerOffsets": [
+            9519
+          ]
+        },
+        {
+          "line": 31,
+          "start": 9864,
+          "end": 9874,
+          "identity": "Agent 对话",
+          "role": "native",
+          "key": "/source_7c90eaf2fe9cbb3e6022067e",
+          "readerOffsets": [
+            9672
+          ]
+        },
+        {
+          "line": 33,
+          "start": 10948,
+          "end": 10954,
+          "identity": "未选世界",
+          "role": "native",
+          "key": "/source_b21693e8ef549b902e2c139f",
+          "readerOffsets": [
+            10972
+          ]
+        },
+        {
+          "line": 33,
+          "start": 11110,
+          "end": 11115,
+          "identity": "运行中",
+          "role": "native",
+          "key": "/source_e35774a790619636753ebbf3",
+          "readerOffsets": [
+            11133
+          ]
+        },
+        {
+          "line": 33,
+          "start": 11190,
+          "end": 11195,
+          "identity": "待确认",
+          "role": "native",
+          "key": "/source_0bf3a4f69b03769a8f0fd885",
+          "readerOffsets": [
+            11213
+          ]
+        },
+        {
+          "line": 33,
+          "start": 11270,
+          "end": 11274,
+          "identity": "失败",
+          "role": "native",
+          "key": "/source_772d834db49ccda1adb7a8b4",
+          "readerOffsets": [
+            11292
+          ]
+        },
+        {
+          "line": 33,
+          "start": 11349,
+          "end": 11355,
+          "identity": "版本过期",
+          "role": "native",
+          "key": "/source_c444c4188182394589a8b0ad",
+          "readerOffsets": [
+            11373
+          ]
+        },
+        {
+          "line": 33,
+          "start": 11430,
+          "end": 11434,
+          "identity": "空白",
+          "role": "native",
+          "key": "/source_f0bf4574ce25c131e712b6ec",
+          "readerOffsets": [
+            11452
+          ]
+        },
+        {
+          "line": 36,
+          "start": 11934,
+          "end": 11940,
+          "identity": "Home",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 11949,
+          "end": 11958,
+          "identity": "Library",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12020,
+          "end": 12027,
+          "identity": "Users",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12038,
+          "end": 12047,
+          "identity": "Network",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12056,
+          "end": 12062,
+          "identity": "List",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12086,
+          "end": 12095,
+          "identity": "Feather",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12348,
+          "end": 12357,
+          "identity": "Feather",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12166,
+          "end": 12173,
+          "identity": "Clock",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12380,
+          "end": 12387,
+          "identity": "Clock",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12196,
+          "end": 12201,
+          "identity": "Map",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12208,
+          "end": 12215,
+          "identity": "Image",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12426,
+          "end": 12433,
+          "identity": "Image",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12282,
+          "end": 12292,
+          "identity": "Settings",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12300,
+          "end": 12306,
+          "identity": "Save",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12314,
+          "end": 12322,
+          "identity": "Upload",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12331,
+          "end": 12341,
+          "identity": "Sparkles",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12365,
+          "end": 12373,
+          "identity": "Search",
+          "role": "icon"
+        },
+        {
+          "line": 36,
+          "start": 12410,
+          "end": 12419,
+          "identity": "Package",
+          "role": "icon"
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/modal.tsx",
+      "sha256": "c2d77a9a495159ee2bf8162b5dc2246db31e698ba5a51c90835f84e46d97ee70",
+      "positions": [
+        {
+          "line": 23,
+          "start": 9675,
+          "end": 9681,
+          "identity": "新建作品",
+          "role": "native",
+          "key": "/source_0495760e018558e07e5927b3",
+          "readerOffsets": [
+            6561
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9701,
+          "end": 9709,
+          "identity": "尚未选择世界",
+          "role": "native",
+          "key": "/source_a364afd1e15c83a8282f8540",
+          "readerOffsets": [
+            6713
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9724,
+          "end": 9731,
+          "identity": "候选与差异",
+          "role": "native",
+          "key": "/source_00bf7c0f8b022eba71279bd6",
+          "readerOffsets": [
+            6866
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9745,
+          "end": 9751,
+          "identity": "生成配置",
+          "role": "native",
+          "key": "/source_6c8ceaa91effcb67a02a582e",
+          "readerOffsets": [
+            7019
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9764,
+          "end": 9771,
+          "identity": "失败与恢复",
+          "role": "native",
+          "key": "/source_cf5724cdc1590df1a58f8400",
+          "readerOffsets": [
+            7172
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9792,
+          "end": 9801,
+          "identity": "版本过期与对比",
+          "role": "native",
+          "key": "/source_e141346be34a7c6bcc58f3d8",
+          "readerOffsets": [
+            7325
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9814,
+          "end": 9821,
+          "identity": "发布前确认",
+          "role": "native",
+          "key": "/source_e1f8f4f1f2c9f9e0a7c7f6d1",
+          "readerOffsets": [
+            7478
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9833,
+          "end": 9840,
+          "identity": "导出与格式",
+          "role": "native",
+          "key": "/source_29c8a920f07cbe5924f2b503",
+          "readerOffsets": [
+            7631
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9861,
+          "end": 9866,
+          "identity": "导入中",
+          "role": "native",
+          "key": "/source_3eda56709c1361352251da94",
+          "readerOffsets": [
+            7784
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9876,
+          "end": 9882,
+          "identity": "文件冲突",
+          "role": "native",
+          "key": "/source_5cf375b8deecf5cf63212389",
+          "readerOffsets": [
+            7939
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9894,
+          "end": 9900,
+          "identity": "删除影响",
+          "role": "native",
+          "key": "/source_dfde24687b09b54669289c5e",
+          "readerOffsets": [
+            8096
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9913,
+          "end": 9919,
+          "identity": "恢复版本",
+          "role": "native",
+          "key": "/source_3e98228515b975af7973d9fd",
+          "readerOffsets": [
+            8253
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9931,
+          "end": 9937,
+          "identity": "创建分支",
+          "role": "native",
+          "key": "/source_c6fe4bf1b98122a142c92604",
+          "readerOffsets": [
+            8410
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9947,
+          "end": 9953,
+          "identity": "保存进度",
+          "role": "native",
+          "key": "/source_5ea11db9fc7fc4dcf809f06c",
+          "readerOffsets": [
+            8567
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9965,
+          "end": 9971,
+          "identity": "战败恢复",
+          "role": "native",
+          "key": "/source_56beff1fec4f61eccbe3ef95",
+          "readerOffsets": [
+            8724
+          ]
+        },
+        {
+          "line": 23,
+          "start": 9993,
+          "end": 9999,
+          "identity": "阅读设置",
+          "role": "native",
+          "key": "/source_863c2a1656503df6c8439094",
+          "readerOffsets": [
+            8881
+          ]
+        },
+        {
+          "line": 23,
+          "start": 10016,
+          "end": 10024,
+          "identity": "世界出口修改",
+          "role": "native",
+          "key": "/source_e6287ed645e8ead93d0f8372",
+          "readerOffsets": [
+            9038
+          ]
+        },
+        {
+          "line": 23,
+          "start": 10034,
+          "end": 10040,
+          "identity": "商店交易",
+          "role": "native",
+          "key": "/source_910567340ed503205d9b32e0",
+          "readerOffsets": [
+            9195
+          ]
+        },
+        {
+          "line": 23,
+          "start": 10051,
+          "end": 10057,
+          "identity": "配方制作",
+          "role": "native",
+          "key": "/source_a21bb4bbfd24ff8be8098343",
+          "readerOffsets": [
+            9352
+          ]
+        },
+        {
+          "line": 23,
+          "start": 10069,
+          "end": 10076,
+          "identity": "共识与暂停",
+          "role": "native",
+          "key": "/source_99aa04d050839438fe3c4a54",
+          "readerOffsets": [
+            9509
+          ]
+        },
+        {
+          "line": 34,
+          "start": 19129,
+          "end": 19138,
+          "identity": "背景与角色图像",
+          "role": "native",
+          "key": "/source_603b0584b1f5c868f8338e8e",
+          "readerOffsets": [
+            19156
+          ]
+        },
+        {
+          "line": 34,
+          "start": 19213,
+          "end": 19221,
+          "identity": "环境声与音乐",
+          "role": "native",
+          "key": "/source_40ad10c063d10d2c70c98e64",
+          "readerOffsets": [
+            19239
+          ]
+        },
+        {
+          "line": 34,
+          "start": 19296,
+          "end": 19302,
+          "identity": "自动播放",
+          "role": "native",
+          "key": "/source_a5a25e880c5e12bd1379af6d",
+          "readerOffsets": [
+            19320
+          ]
+        },
+        {
+          "line": 34,
+          "start": 19377,
+          "end": 19386,
+          "identity": "仅快进已读内容",
+          "role": "native",
+          "key": "/source_f39d6cd3f1ff26c286d4c4c2",
+          "readerOffsets": [
+            19404
+          ]
+        },
+        {
+          "line": 34,
+          "start": 19461,
+          "end": 19469,
+          "identity": "减少动画效果",
+          "role": "native",
+          "key": "/source_cb89b23249a8dcaffa6559bd",
+          "readerOffsets": [
+            19487
+          ]
+        },
+        {
+          "line": 35,
+          "start": 20448,
+          "end": 20454,
+          "identity": "恢复药剂",
+          "role": "native",
+          "key": "/source_95da5d1f24b51f6ee99542ac",
+          "readerOffsets": [
+            20472
+          ]
+        },
+        {
+          "line": 35,
+          "start": 20529,
+          "end": 20535,
+          "identity": "航海干粮",
+          "role": "native",
+          "key": "/source_66b8b8ea6895cb2ec82d7f2d",
+          "readerOffsets": [
+            20553
+          ]
+        },
+        {
+          "line": 35,
+          "start": 20610,
+          "end": 20616,
+          "identity": "旧铜短剑",
+          "role": "native",
+          "key": "/source_db80d0d13743504995be5556",
+          "readerOffsets": [
+            20634
+          ]
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/players.tsx",
+      "sha256": "55c239a202a58a0cf852d901e0890443f4d2e519ebc028644d89a85895fff858",
+      "positions": [
+        {
+          "line": 22,
+          "start": 2143,
+          "end": 2151,
+          "identity": "没有邮戳的信",
+          "role": "native",
+          "key": "/source_d34eaf3cdd9aa0742e8f3bb5",
+          "readerOffsets": [
+            2171
+          ]
+        },
+        {
+          "line": 22,
+          "start": 2218,
+          "end": 2227,
+          "identity": "潮水留下的地图",
+          "role": "native",
+          "key": "/source_e2c89e2662924eca83809ef5",
+          "readerOffsets": [
+            2247
+          ]
+        },
+        {
+          "line": 22,
+          "start": 2294,
+          "end": 2301,
+          "identity": "沉默的铜铃",
+          "role": "native",
+          "key": "/source_ce4763d5db61c5cc3b1794c8",
+          "readerOffsets": [
+            2321
+          ]
+        },
+        {
+          "line": 22,
+          "start": 4809,
+          "end": 4813,
+          "identity": "交谈",
+          "role": "native",
+          "key": "/source_3f5dc7fad0c0607533a3d657",
+          "readerOffsets": [
+            4833
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13793,
+          "end": 13797,
+          "identity": "交谈",
+          "role": "native",
+          "key": "/source_3f5dc7fad0c0607533a3d657",
+          "readerOffsets": [
+            12689
+          ]
+        },
+        {
+          "line": 22,
+          "start": 4880,
+          "end": 4884,
+          "identity": "调查",
+          "role": "native",
+          "key": "/source_cd69d24f7b529097dc1a1d19",
+          "readerOffsets": [
+            4904
+          ]
+        },
+        {
+          "line": 22,
+          "start": 4951,
+          "end": 4955,
+          "identity": "观察",
+          "role": "native",
+          "key": "/source_f262badacb76ab43faaefdb3",
+          "readerOffsets": [
+            4975
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13893,
+          "end": 13897,
+          "identity": "观察",
+          "role": "native",
+          "key": "/source_f262badacb76ab43faaefdb3",
+          "readerOffsets": [
+            13630
+          ]
+        },
+        {
+          "line": 22,
+          "start": 5022,
+          "end": 5028,
+          "identity": "使用物品",
+          "role": "native",
+          "key": "/source_708bfb0d0883edff0b08af3e",
+          "readerOffsets": [
+            5048
+          ]
+        },
+        {
+          "line": 22,
+          "start": 5095,
+          "end": 5099,
+          "identity": "休息",
+          "role": "native",
+          "key": "/source_fff33732fc978a09a1bbdd36",
+          "readerOffsets": [
+            5119
+          ]
+        },
+        {
+          "line": 22,
+          "start": 5166,
+          "end": 5172,
+          "identity": "规则查询",
+          "role": "native",
+          "key": "/source_a3d7ff6587e6cdb2f8eca49d",
+          "readerOffsets": [
+            5192
+          ]
+        },
+        {
+          "line": 34,
+          "start": 11120,
+          "end": 11126,
+          "identity": "盐铃广场",
+          "role": "native",
+          "key": "/source_48a1a7b1539a2520bac915a5",
+          "readerOffsets": [
+            10503
+          ]
+        },
+        {
+          "line": 34,
+          "start": 11135,
+          "end": 11139,
+          "identity": "船坊",
+          "role": "native",
+          "key": "/source_1e369881bc29b10d1309a961",
+          "readerOffsets": [
+            10656
+          ]
+        },
+        {
+          "line": 34,
+          "start": 11148,
+          "end": 11154,
+          "identity": "潮汐诊所",
+          "role": "native",
+          "key": "/source_f1fd84b089fc8ac487477328",
+          "readerOffsets": [
+            10810
+          ]
+        },
+        {
+          "line": 34,
+          "start": 11163,
+          "end": 11168,
+          "identity": "旧邮局",
+          "role": "native",
+          "key": "/source_281ab72ea42b72ccebe22f2a",
+          "readerOffsets": [
+            10964
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13816,
+          "end": 13820,
+          "identity": "帮助",
+          "role": "native",
+          "key": "/source_a57cfcb8428da4085ea1de04",
+          "readerOffsets": [
+            12845
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13821,
+          "end": 13828,
+          "identity": "Heart",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36824,
+          "end": 36831,
+          "identity": "Heart",
+          "role": "icon"
+        },
+        {
+          "line": 34,
+          "start": 13831,
+          "end": 13835,
+          "identity": "工作",
+          "role": "native",
+          "key": "/source_bc62d1b6b936c78dbbd0bbe5",
+          "readerOffsets": [
+            13001
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13836,
+          "end": 13845,
+          "identity": "Package",
+          "role": "icon"
+        },
+        {
+          "line": 47,
+          "start": 20551,
+          "end": 20560,
+          "identity": "Package",
+          "role": "icon"
+        },
+        {
+          "line": 57,
+          "start": 26424,
+          "end": 26433,
+          "identity": "Package",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36758,
+          "end": 36767,
+          "identity": "Package",
+          "role": "icon"
+        },
+        {
+          "line": 84,
+          "start": 41547,
+          "end": 41556,
+          "identity": "Package",
+          "role": "icon"
+        },
+        {
+          "line": 34,
+          "start": 13848,
+          "end": 13852,
+          "identity": "送礼",
+          "role": "native",
+          "key": "/source_6bc7bd4f61ad6ba15dc2ccce",
+          "readerOffsets": [
+            13157
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13853,
+          "end": 13863,
+          "identity": "Bookmark",
+          "role": "icon"
+        },
+        {
+          "line": 34,
+          "start": 13866,
+          "end": 13870,
+          "identity": "做饭",
+          "role": "native",
+          "key": "/source_39712e9368a8e037292019ad",
+          "readerOffsets": [
+            13313
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13871,
+          "end": 13877,
+          "identity": "Leaf",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36716,
+          "end": 36722,
+          "identity": "Leaf",
+          "role": "icon"
+        },
+        {
+          "line": 34,
+          "start": 13880,
+          "end": 13884,
+          "identity": "照顾",
+          "role": "native",
+          "key": "/source_eb9bc7e8e961b0402a50c007",
+          "readerOffsets": [
+            13471
+          ]
+        },
+        {
+          "line": 34,
+          "start": 13885,
+          "end": 13890,
+          "identity": "Sun",
+          "role": "icon"
+        },
+        {
+          "line": 57,
+          "start": 26278,
+          "end": 26283,
+          "identity": "Sun",
+          "role": "icon"
+        },
+        {
+          "line": 34,
+          "start": 13898,
+          "end": 13903,
+          "identity": "Eye",
+          "role": "icon"
+        },
+        {
+          "line": 37,
+          "start": 16596,
+          "end": 16600,
+          "identity": "历史",
+          "role": "native",
+          "key": "/source_ed765ef62edc158375a13c2d",
+          "readerOffsets": [
+            15638
+          ]
+        },
+        {
+          "line": 37,
+          "start": 16613,
+          "end": 16617,
+          "identity": "自动",
+          "role": "native",
+          "key": "/source_7eb336e42cb5076b0eac0305",
+          "readerOffsets": [
+            15797
+          ]
+        },
+        {
+          "line": 37,
+          "start": 16627,
+          "end": 16631,
+          "identity": "快读",
+          "role": "native",
+          "key": "/source_c6df517ae33b7a470ce23657",
+          "readerOffsets": [
+            15956
+          ]
+        },
+        {
+          "line": 37,
+          "start": 16642,
+          "end": 16646,
+          "identity": "保存",
+          "role": "native",
+          "key": "/source_ea7a13a92d8a6e484225ca53",
+          "readerOffsets": [
+            16115
+          ]
+        },
+        {
+          "line": 37,
+          "start": 16656,
+          "end": 16660,
+          "identity": "读取",
+          "role": "native",
+          "key": "/source_75ae66292ad1a273babfee25",
+          "readerOffsets": [
+            16274
+          ]
+        },
+        {
+          "line": 37,
+          "start": 16670,
+          "end": 16674,
+          "identity": "设置",
+          "role": "native",
+          "key": "/source_b2eff15c5c4bb3cfe731be39",
+          "readerOffsets": [
+            16433
+          ]
+        },
+        {
+          "line": 47,
+          "start": 20546,
+          "end": 20550,
+          "identity": "背包",
+          "role": "native",
+          "key": "/source_015845346aa9dc94f515bee8",
+          "readerOffsets": [
+            19747
+          ]
+        },
+        {
+          "line": 47,
+          "start": 20563,
+          "end": 20567,
+          "identity": "能力",
+          "role": "native",
+          "key": "/source_291ff48eaea649eff0805d3d",
+          "readerOffsets": [
+            19906
+          ]
+        },
+        {
+          "line": 47,
+          "start": 20568,
+          "end": 20578,
+          "identity": "Sparkles",
+          "role": "icon"
+        },
+        {
+          "line": 84,
+          "start": 41471,
+          "end": 41481,
+          "identity": "Sparkles",
+          "role": "icon"
+        },
+        {
+          "line": 47,
+          "start": 20581,
+          "end": 20585,
+          "identity": "任务",
+          "role": "native",
+          "key": "/source_a55516bdc91beb519786bdd5",
+          "readerOffsets": [
+            20065
+          ]
+        },
+        {
+          "line": 47,
+          "start": 20586,
+          "end": 20592,
+          "identity": "Flag",
+          "role": "icon"
+        },
+        {
+          "line": 47,
+          "start": 20595,
+          "end": 20601,
+          "identity": "行动日志",
+          "role": "native",
+          "key": "/source_eaed1e5e8545fc601f19f3f4",
+          "readerOffsets": [
+            20224
+          ]
+        },
+        {
+          "line": 47,
+          "start": 20617,
+          "end": 20621,
+          "identity": "存档",
+          "role": "native",
+          "key": "/source_c73a6774d91ca0f610a2d634",
+          "readerOffsets": [
+            18913,
+            20383
+          ]
+        },
+        {
+          "line": 47,
+          "start": 20622,
+          "end": 20628,
+          "identity": "Save",
+          "role": "icon"
+        },
+        {
+          "line": 47,
+          "start": 21886,
+          "end": 21895,
+          "identity": "询问钥匙的来历",
+          "role": "native",
+          "key": "/source_9001d29424cf4cd3bc329f44",
+          "readerOffsets": [
+            21916
+          ]
+        },
+        {
+          "line": 47,
+          "start": 21963,
+          "end": 21970,
+          "identity": "查看旧信柜",
+          "role": "native",
+          "key": "/source_b7ae598a8a0f7e265bc1b337",
+          "readerOffsets": [
+            21991
+          ]
+        },
+        {
+          "line": 47,
+          "start": 22038,
+          "end": 22048,
+          "identity": "与顾晚汐聊聊过去",
+          "role": "native",
+          "key": "/source_2a4effdd1e0d117afeb93727",
+          "readerOffsets": [
+            22069
+          ]
+        },
+        {
+          "line": 47,
+          "start": 22116,
+          "end": 22122,
+          "identity": "离开邮局",
+          "role": "native",
+          "key": "/source_37422ffbca42399e33e00151",
+          "readerOffsets": [
+            22143
+          ]
+        },
+        {
+          "line": 57,
+          "start": 25983,
+          "end": 25991,
+          "identity": "与老船匠交谈",
+          "role": "native",
+          "key": "/source_8968feabeb8511e7c8d83057",
+          "readerOffsets": [
+            25025
+          ]
+        },
+        {
+          "line": 57,
+          "start": 26066,
+          "end": 26073,
+          "identity": "查看告示板",
+          "role": "native",
+          "key": "/source_41cc23384252102c907d2e8a",
+          "readerOffsets": [
+            25184
+          ]
+        },
+        {
+          "line": 57,
+          "start": 26143,
+          "end": 26150,
+          "identity": "走向旧码头",
+          "role": "native",
+          "key": "/source_c8cd3e9dceedcca3b705b14f",
+          "readerOffsets": [
+            25343
+          ]
+        },
+        {
+          "line": 57,
+          "start": 26207,
+          "end": 26212,
+          "identity": "Map",
+          "role": "icon"
+        },
+        {
+          "line": 57,
+          "start": 27596,
+          "end": 27601,
+          "identity": "Map",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36805,
+          "end": 36810,
+          "identity": "Map",
+          "role": "icon"
+        },
+        {
+          "line": 57,
+          "start": 26215,
+          "end": 26221,
+          "identity": "休息片刻",
+          "role": "native",
+          "key": "/source_cbcc82c19ef865917376cea2",
+          "readerOffsets": [
+            25502
+          ]
+        },
+        {
+          "line": 57,
+          "start": 26286,
+          "end": 26294,
+          "identity": "访问材料商人",
+          "role": "native",
+          "key": "/source_e69537164ba2f14228825ffc",
+          "readerOffsets": [
+            25661
+          ]
+        },
+        {
+          "line": 57,
+          "start": 26351,
+          "end": 26358,
+          "identity": "Coins",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36843,
+          "end": 36850,
+          "identity": "Coins",
+          "role": "icon"
+        },
+        {
+          "line": 57,
+          "start": 26361,
+          "end": 26367,
+          "identity": "尝试制作",
+          "role": "native",
+          "key": "/source_6833da1582e3592213d10b56",
+          "readerOffsets": [
+            25820
+          ]
+        },
+        {
+          "line": 57,
+          "start": 27185,
+          "end": 27189,
+          "identity": "雾港",
+          "role": "native",
+          "key": "/source_b8cf184eb96f8dc77003668b",
+          "readerOffsets": [
+            27210
+          ]
+        },
+        {
+          "line": 57,
+          "start": 27257,
+          "end": 27263,
+          "identity": "盐脊集市",
+          "role": "native",
+          "key": "/source_98ba507cc324dc6817fa5e54",
+          "readerOffsets": [
+            27284
+          ]
+        },
+        {
+          "line": 57,
+          "start": 27331,
+          "end": 27336,
+          "identity": "旧码头",
+          "role": "native",
+          "key": "/source_16a6f55e820dc5cba3b6e9d7",
+          "readerOffsets": [
+            27357
+          ]
+        },
+        {
+          "line": 57,
+          "start": 27404,
+          "end": 27408,
+          "identity": "北屿",
+          "role": "native",
+          "key": "/source_870d6df9d336b195e64b6026",
+          "readerOffsets": [
+            27429
+          ]
+        },
+        {
+          "line": 57,
+          "start": 27589,
+          "end": 27595,
+          "identity": "Home",
+          "role": "icon"
+        },
+        {
+          "line": 67,
+          "start": 30316,
+          "end": 30324,
+          "identity": "旧邮局的午后",
+          "role": "native",
+          "key": "/source_ad0275d8c0ef97c8a235cdbf",
+          "readerOffsets": [
+            30345,
+            32438
+          ]
+        },
+        {
+          "line": 67,
+          "start": 30392,
+          "end": 30402,
+          "identity": "进入盐脊海岸之前",
+          "role": "native",
+          "key": "/source_19c7040a68758a78938ca90a",
+          "readerOffsets": [
+            30423
+          ]
+        },
+        {
+          "line": 67,
+          "start": 30470,
+          "end": 30479,
+          "identity": "第一封信的去向",
+          "role": "native",
+          "key": "/source_a6cc1a126b1adfdd2b08d786",
+          "readerOffsets": [
+            30500
+          ]
+        },
+        {
+          "line": 67,
+          "start": 30547,
+          "end": 30554,
+          "identity": "雨中的灯塔",
+          "role": "native",
+          "key": "/source_96480ec92be377878333f055",
+          "readerOffsets": [
+            30575
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36691,
+          "end": 36697,
+          "identity": "旧铜钥匙",
+          "role": "native",
+          "key": "/source_e4b9469dd659e7fed001b83d",
+          "readerOffsets": [
+            35415
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36698,
+          "end": 36703,
+          "identity": "Key",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36710,
+          "end": 36715,
+          "identity": "潮生草",
+          "role": "native",
+          "key": "/source_6054d10c76127cb9e6a36cae",
+          "readerOffsets": [
+            35574
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36729,
+          "end": 36735,
+          "identity": "旧铜短剑",
+          "role": "native",
+          "key": "/source_db80d0d13743504995be5556",
+          "readerOffsets": [
+            35733,
+            37149
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36736,
+          "end": 36744,
+          "identity": "Swords",
+          "role": "icon"
+        },
+        {
+          "line": 84,
+          "start": 41397,
+          "end": 41405,
+          "identity": "Swords",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36751,
+          "end": 36757,
+          "identity": "航海干粮",
+          "role": "native",
+          "key": "/source_66b8b8ea6895cb2ec82d7f2d",
+          "readerOffsets": [
+            35892
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36774,
+          "end": 36781,
+          "identity": "父亲的罗盘",
+          "role": "native",
+          "key": "/source_3888159d262bb79f3e13ca49",
+          "readerOffsets": [
+            36051
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36782,
+          "end": 36791,
+          "identity": "Compass",
+          "role": "icon"
+        },
+        {
+          "line": 74,
+          "start": 36798,
+          "end": 36804,
+          "identity": "地图碎片",
+          "role": "native",
+          "key": "/source_ef1cad34dc1bc08dd4cbf910",
+          "readerOffsets": [
+            36210
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36817,
+          "end": 36823,
+          "identity": "恢复药剂",
+          "role": "native",
+          "key": "/source_95da5d1f24b51f6ee99542ac",
+          "readerOffsets": [
+            36369
+          ]
+        },
+        {
+          "line": 74,
+          "start": 36838,
+          "end": 36842,
+          "identity": "港币",
+          "role": "native",
+          "key": "/source_86e7ba554eed12a0b30fa1c7",
+          "readerOffsets": [
+            36528
+          ]
+        },
+        {
+          "line": 84,
+          "start": 41334,
+          "end": 41340,
+          "identity": "普通攻击",
+          "role": "native",
+          "key": "/source_d90c73f75ac24cd1d042b256",
+          "readerOffsets": [
+            40694
+          ]
+        },
+        {
+          "line": 84,
+          "start": 41408,
+          "end": 41414,
+          "identity": "使用技能",
+          "role": "native",
+          "key": "/source_37a41b2e983b06ee9554ce6b",
+          "readerOffsets": [
+            40853
+          ]
+        },
+        {
+          "line": 84,
+          "start": 41484,
+          "end": 41490,
+          "identity": "使用道具",
+          "role": "native",
+          "key": "/source_716f29df23234ee8fe6f6d57",
+          "readerOffsets": [
+            41012
+          ]
+        },
+        {
+          "line": 84,
+          "start": 41559,
+          "end": 41565,
+          "identity": "尝试逃跑",
+          "role": "native",
+          "key": "/source_7b522ad6088b0ddcb03a0592",
+          "readerOffsets": [
+            41171
+          ]
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/ui.tsx",
+      "sha256": "91c7836ce6eba46b6bf9234b88be85e1867153b4e55d4c71ed95156aef196525",
+      "positions": [
+        {
+          "line": 7,
+          "start": 1402,
+          "end": 1411,
+          "identity": "Feather",
+          "role": "icon"
+        },
+        {
+          "line": 16,
+          "start": 3163,
+          "end": 3170,
+          "identity": "自定义设置",
+          "role": "native",
+          "key": "/source_eb04f71bf56f5c993b680839",
+          "readerOffsets": [
+            3193
+          ]
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/views.tsx",
+      "sha256": "0401732d890e22beed12544b44c194cb54f403bf750d89d7e27a667b9bdbf162",
+      "positions": [
+        {
+          "line": 23,
+          "start": 4867,
+          "end": 4873,
+          "identity": "雾港纪事",
+          "role": "native",
+          "key": "/source_81bd2297c9f961a9d5909365",
+          "readerOffsets": [
+            4280
+          ]
+        },
+        {
+          "line": 23,
+          "start": 4893,
+          "end": 4899,
+          "identity": "长篇小说",
+          "role": "native",
+          "key": "/source_8f1ef9cd8623a40457841da2",
+          "readerOffsets": [
+            4349
+          ]
+        },
+        {
+          "line": 23,
+          "start": 4900,
+          "end": 4913,
+          "identity": "第三章  海水退去以后",
+          "role": "native",
+          "key": "/source_9eb3eca90279689b5e22ff02",
+          "readerOffsets": [
+            4418
+          ]
+        },
+        {
+          "line": 23,
+          "start": 4930,
+          "end": 4936,
+          "identity": "春日来信",
+          "role": "native",
+          "key": "/source_e3b40d6e0a00bd8766d6b9fd",
+          "readerOffsets": [
+            4571
+          ]
+        },
+        {
+          "line": 23,
+          "start": 4957,
+          "end": 4963,
+          "identity": "短篇小说",
+          "role": "native",
+          "key": "/source_d18020c1a735614b0584b0d4",
+          "readerOffsets": [
+            4641
+          ]
+        },
+        {
+          "line": 23,
+          "start": 4964,
+          "end": 4976,
+          "identity": "第二节  未寄出的信",
+          "role": "native",
+          "key": "/source_e5ff5fcf27b33d62f5416b19",
+          "readerOffsets": [
+            4711
+          ]
+        },
+        {
+          "line": 30,
+          "start": 10698,
+          "end": 10707,
+          "identity": "Feather",
+          "role": "icon"
+        },
+        {
+          "line": 30,
+          "start": 10902,
+          "end": 10908,
+          "identity": "Play",
+          "role": "icon"
+        },
+        {
+          "line": 30,
+          "start": 11544,
+          "end": 11550,
+          "identity": "周五夜航",
+          "role": "native",
+          "key": "/source_8c53dd44b015b5ca0aaae2d0",
+          "readerOffsets": [
+            11569
+          ]
+        },
+        {
+          "line": 30,
+          "start": 11626,
+          "end": 11632,
+          "identity": "潮声之下",
+          "role": "native",
+          "key": "/source_cb20d6f20ec38a4d6cf1582b",
+          "readerOffsets": [
+            11651
+          ]
+        },
+        {
+          "line": 51,
+          "start": 18728,
+          "end": 18734,
+          "identity": "雾海群岛",
+          "role": "native",
+          "key": "/source_73ea3de4e6c1c454bb2efed0",
+          "readerOffsets": [
+            18270
+          ]
+        },
+        {
+          "line": 51,
+          "start": 18757,
+          "end": 18780,
+          "identity": "低魔海洋 · 12 个地点 · 8 位人物",
+          "role": "native",
+          "key": "/source_d555d36c63daceca4f063906",
+          "readerOffsets": [
+            18340
+          ]
+        },
+        {
+          "line": 51,
+          "start": 18783,
+          "end": 18789,
+          "identity": "苍云九州",
+          "role": "native",
+          "key": "/source_1665439954fd57976e09685b",
+          "readerOffsets": [
+            18496
+          ]
+        },
+        {
+          "line": 51,
+          "start": 18802,
+          "end": 18826,
+          "identity": "东方幻想 · 24 个地点 · 16 位人物",
+          "role": "native",
+          "key": "/source_9789165c5a8ef8f0e6c46174",
+          "readerOffsets": [
+            18566
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21484,
+          "end": 21491,
+          "identity": "规则与起源",
+          "role": "native",
+          "key": "/source_5a9103a276696ab4d526948e",
+          "readerOffsets": [
+            20118
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21501,
+          "end": 21510,
+          "identity": "6 项世界规则",
+          "role": "native",
+          "key": "/source_a6fd225539ed9ba0134a169a",
+          "readerOffsets": [
+            20188
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21522,
+          "end": 21529,
+          "identity": "自然与地理",
+          "role": "native",
+          "key": "/source_b5624a4de27ad857f4522aeb",
+          "readerOffsets": [
+            20344
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21530,
+          "end": 21535,
+          "identity": "Map",
+          "role": "icon"
+        },
+        {
+          "line": 51,
+          "start": 21536,
+          "end": 21552,
+          "identity": "12 个地点 · 4 片海域",
+          "role": "native",
+          "key": "/source_63f595f0d76e62f86a3b4dde",
+          "readerOffsets": [
+            20414
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21564,
+          "end": 21571,
+          "identity": "人文与社会",
+          "role": "native",
+          "key": "/source_956b5aaf3d90a7e2a1b54e0d",
+          "readerOffsets": [
+            20570
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21572,
+          "end": 21578,
+          "identity": "Home",
+          "role": "icon"
+        },
+        {
+          "line": 51,
+          "start": 21579,
+          "end": 21594,
+          "identity": "3 个组织 · 2 个文明",
+          "role": "native",
+          "key": "/source_b008683dc292722a27818718",
+          "readerOffsets": [
+            20640
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21607,
+          "end": 21614,
+          "identity": "人物与关系",
+          "role": "native",
+          "key": "/source_61329fdd2970af925f3712b9",
+          "readerOffsets": [
+            20796
+          ]
+        },
+        {
+          "line": 59,
+          "start": 24697,
+          "end": 24704,
+          "identity": "人物与关系",
+          "role": "native",
+          "key": "/source_61329fdd2970af925f3712b9",
+          "readerOffsets": [
+            24216
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21615,
+          "end": 21622,
+          "identity": "Users",
+          "role": "icon"
+        },
+        {
+          "line": 59,
+          "start": 24760,
+          "end": 24767,
+          "identity": "Users",
+          "role": "icon"
+        },
+        {
+          "line": 51,
+          "start": 21623,
+          "end": 21639,
+          "identity": "8 位人物 · 12 条关系",
+          "role": "native",
+          "key": "/source_5375542a0dc4f4d96b62b0aa",
+          "readerOffsets": [
+            20866
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21655,
+          "end": 21662,
+          "identity": "历史与事实",
+          "role": "native",
+          "key": "/source_87d085003950c834cb4b8855",
+          "readerOffsets": [
+            21022
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21663,
+          "end": 21670,
+          "identity": "Clock",
+          "role": "icon"
+        },
+        {
+          "line": 51,
+          "start": 21671,
+          "end": 21687,
+          "identity": "24 条事件 · 来源已记录",
+          "role": "native",
+          "key": "/source_15b0535d92f1ef7397cde88f",
+          "readerOffsets": [
+            21092
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21700,
+          "end": 21706,
+          "identity": "世界地图",
+          "role": "native",
+          "key": "/source_271fb89bc723744f078e647f",
+          "readerOffsets": [
+            21250
+          ]
+        },
+        {
+          "line": 51,
+          "start": 21707,
+          "end": 21716,
+          "identity": "Compass",
+          "role": "icon"
+        },
+        {
+          "line": 59,
+          "start": 24833,
+          "end": 24842,
+          "identity": "Compass",
+          "role": "icon"
+        },
+        {
+          "line": 51,
+          "start": 21717,
+          "end": 21728,
+          "identity": "北屿、雾港与沉钟湾",
+          "role": "native",
+          "key": "/source_a05a87563a85294ff18bf1e5",
+          "readerOffsets": [
+            21321
+          ]
+        },
+        {
+          "line": 59,
+          "start": 24770,
+          "end": 24777,
+          "identity": "探索与发现",
+          "role": "native",
+          "key": "/source_acc9bce8d2fa645e497a7448",
+          "readerOffsets": [
+            24375
+          ]
+        },
+        {
+          "line": 59,
+          "start": 24845,
+          "end": 24852,
+          "identity": "情节与冲突",
+          "role": "native",
+          "key": "/source_452bc76b0096dd7dfa63fdb7",
+          "readerOffsets": [
+            24534
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29100,
+          "end": 29106,
+          "identity": "体验目标",
+          "role": "native",
+          "key": "/source_b4abdcfdab08caa35e593e55",
+          "readerOffsets": [
+            27858
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29127,
+          "end": 29133,
+          "identity": "世界来源",
+          "role": "native",
+          "key": "/source_7c2de9530df8b5e698ad9d6c",
+          "readerOffsets": [
+            28017
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29255,
+          "end": 29261,
+          "identity": "内容规模",
+          "role": "native",
+          "key": "/source_d970ddf1048c38f9f0b9fcb0",
+          "readerOffsets": [
+            28176
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29262,
+          "end": 29287,
+          "identity": "3 个段落 · 8 个场景 · 4 位主要人物",
+          "role": "native",
+          "key": "/source_14c5b0e1522a5437e30276c8",
+          "readerOffsets": [
+            28247
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29290,
+          "end": 29296,
+          "identity": "读取范围",
+          "role": "native",
+          "key": "/source_0138daf75360c818e6b9f788",
+          "readerOffsets": [
+            28406
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29297,
+          "end": 29314,
+          "identity": "人物、地点、规则；历史按需读取",
+          "role": "native",
+          "key": "/source_57b916a22ad46ab8c9aea808",
+          "readerOffsets": [
+            28477
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29317,
+          "end": 29323,
+          "identity": "制作方式",
+          "role": "native",
+          "key": "/source_44fca91b8484e14d1e39aaef",
+          "readerOffsets": [
+            28636
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29324,
+          "end": 29340,
+          "identity": "分步骤制作，关键内容由你确认",
+          "role": "native",
+          "key": "/source_ca2605fd284131eb967903b5",
+          "readerOffsets": [
+            28707
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29343,
+          "end": 29349,
+          "identity": "本次产出",
+          "role": "native",
+          "key": "/source_5be57d8402126f9bb70c315b",
+          "readerOffsets": [
+            28866
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29350,
+          "end": 29373,
+          "identity": "正文与结构、产品规则、所需素材和可使用版本",
+          "role": "native",
+          "key": "/source_80b3774248887bc3a7e2a450",
+          "readerOffsets": [
+            28937
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29759,
+          "end": 29765,
+          "identity": "内容规划",
+          "role": "native",
+          "key": "/source_8dfb4210093ff4e3c5ffaec3",
+          "readerOffsets": [
+            29786
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29833,
+          "end": 29839,
+          "identity": "分项制作",
+          "role": "native",
+          "key": "/source_c8ad10b398ff814c98b9d617",
+          "readerOffsets": [
+            29860
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29907,
+          "end": 29913,
+          "identity": "素材准备",
+          "role": "native",
+          "key": "/source_acf789b00bab68e893ceb05b",
+          "readerOffsets": [
+            29934
+          ]
+        },
+        {
+          "line": 69,
+          "start": 29981,
+          "end": 29987,
+          "identity": "整体验证",
+          "role": "native",
+          "key": "/source_699dc62cda6296201d6727c8",
+          "readerOffsets": [
+            30008
+          ]
+        },
+        {
+          "line": 69,
+          "start": 30055,
+          "end": 30061,
+          "identity": "形成版本",
+          "role": "native",
+          "key": "/source_4c28cb3a204a153b8ec4c290",
+          "readerOffsets": [
+            30082
+          ]
+        },
+        {
+          "line": 78,
+          "start": 33384,
+          "end": 33388,
+          "identity": "克制",
+          "role": "native",
+          "key": "/source_1228949e418eb03840e99340",
+          "readerOffsets": [
+            33407
+          ]
+        },
+        {
+          "line": 78,
+          "start": 33464,
+          "end": 33468,
+          "identity": "细致",
+          "role": "native",
+          "key": "/source_2e20a02577f3b22ce4100fcf",
+          "readerOffsets": [
+            33487
+          ]
+        },
+        {
+          "line": 78,
+          "start": 33544,
+          "end": 33548,
+          "identity": "守诺",
+          "role": "native",
+          "key": "/source_068aee86cbc42da2833d2a2f",
+          "readerOffsets": [
+            33567
+          ]
+        },
+        {
+          "line": 95,
+          "start": 40819,
+          "end": 40826,
+          "identity": "门上的铜铃",
+          "role": "native",
+          "key": "/source_def0aa4538897420961e39f6",
+          "readerOffsets": [
+            40847
+          ]
+        },
+        {
+          "line": 95,
+          "start": 40894,
+          "end": 40902,
+          "identity": "一杯凉透的茶",
+          "role": "native",
+          "key": "/source_b0b74327d8c5e278ecec8e80",
+          "readerOffsets": [
+            40923
+          ]
+        },
+        {
+          "line": 95,
+          "start": 40970,
+          "end": 40978,
+          "identity": "没有邮戳的信",
+          "role": "native",
+          "key": "/source_d34eaf3cdd9aa0742e8f3bb5",
+          "readerOffsets": [
+            40999
+          ]
+        },
+        {
+          "line": 107,
+          "start": 44156,
+          "end": 44160,
+          "identity": "构思",
+          "role": "native",
+          "key": "/source_ede5fa04078d5ffd37379fc6",
+          "readerOffsets": [
+            44180
+          ]
+        },
+        {
+          "line": 107,
+          "start": 44237,
+          "end": 44244,
+          "identity": "世界与人物",
+          "role": "native",
+          "key": "/source_d221afc31204879ee97e2753",
+          "readerOffsets": [
+            44264
+          ]
+        },
+        {
+          "line": 107,
+          "start": 44321,
+          "end": 44327,
+          "identity": "大纲细纲",
+          "role": "native",
+          "key": "/source_5a5b691e88bfa98dca40e7ac",
+          "readerOffsets": [
+            44347
+          ]
+        },
+        {
+          "line": 107,
+          "start": 44404,
+          "end": 44408,
+          "identity": "正文",
+          "role": "native",
+          "key": "/source_8ae21d45574370d0f90ee476",
+          "readerOffsets": [
+            44428
+          ]
+        },
+        {
+          "line": 107,
+          "start": 45286,
+          "end": 45292,
+          "identity": "Bold",
+          "role": "icon"
+        },
+        {
+          "line": 107,
+          "start": 45293,
+          "end": 45301,
+          "identity": "Italic",
+          "role": "icon"
+        },
+        {
+          "line": 107,
+          "start": 45302,
+          "end": 45308,
+          "identity": "Link",
+          "role": "icon"
+        },
+        {
+          "line": 107,
+          "start": 45309,
+          "end": 45315,
+          "identity": "List",
+          "role": "icon"
+        },
+        {
+          "line": 107,
+          "start": 46039,
+          "end": 46043,
+          "identity": "续写",
+          "role": "native",
+          "key": "/source_1ce7ce9e4fc7f4cb0aaf896a",
+          "readerOffsets": [
+            46063
+          ]
+        },
+        {
+          "line": 107,
+          "start": 46120,
+          "end": 46124,
+          "identity": "扩写",
+          "role": "native",
+          "key": "/source_5c94dd1d60d2ab7586566d1d",
+          "readerOffsets": [
+            46144
+          ]
+        },
+        {
+          "line": 107,
+          "start": 46201,
+          "end": 46205,
+          "identity": "润色",
+          "role": "native",
+          "key": "/source_a62e3ad5a91033929c349d25",
+          "readerOffsets": [
+            46225
+          ]
+        },
+        {
+          "line": 107,
+          "start": 46282,
+          "end": 46290,
+          "identity": "去 AI 味",
+          "role": "native",
+          "key": "/source_535cc59ed5c1f804d2063994",
+          "readerOffsets": [
+            46310
+          ]
+        },
+        {
+          "line": 107,
+          "start": 46367,
+          "end": 46373,
+          "identity": "整理本章",
+          "role": "native",
+          "key": "/source_e9477608b29892a38122bac6",
+          "readerOffsets": [
+            46393
+          ]
+        },
+        {
+          "line": 107,
+          "start": 46450,
+          "end": 46456,
+          "identity": "影响分析",
+          "role": "native",
+          "key": "/source_fe9d6692932bb22caf73c434",
+          "readerOffsets": [
+            46476
+          ]
+        },
+        {
+          "line": 107,
+          "start": 47955,
+          "end": 47961,
+          "identity": "大纲预览",
+          "role": "native",
+          "key": "/source_8a8ca1d0f0c9e06527c4f15b",
+          "readerOffsets": [
+            47982
+          ]
+        },
+        {
+          "line": 107,
+          "start": 48029,
+          "end": 48035,
+          "identity": "角色设定",
+          "role": "native",
+          "key": "/source_76753dd485a267cae5f5f51f",
+          "readerOffsets": [
+            48056
+          ]
+        },
+        {
+          "line": 107,
+          "start": 48103,
+          "end": 48109,
+          "identity": "本章伏笔",
+          "role": "native",
+          "key": "/source_5a3ef2aa288afd016adebcc5",
+          "readerOffsets": [
+            48130
+          ]
+        },
+        {
+          "line": 107,
+          "start": 48177,
+          "end": 48181,
+          "identity": "便签",
+          "role": "native",
+          "key": "/source_7cf7f7d38508faf7af28f053",
+          "readerOffsets": [
+            48202
+          ]
+        },
+        {
+          "line": 107,
+          "start": 48249,
+          "end": 48255,
+          "identity": "质量审校",
+          "role": "native",
+          "key": "/source_6970bac61e588a5a54d4a866",
+          "readerOffsets": [
+            48276
+          ]
+        },
+        {
+          "line": 107,
+          "start": 48323,
+          "end": 48329,
+          "identity": "查找替换",
+          "role": "native",
+          "key": "/source_7d67c51efd46f1d67b2bb647",
+          "readerOffsets": [
+            48350
+          ]
+        },
+        {
+          "line": 115,
+          "start": 49260,
+          "end": 49274,
+          "identity": "北岸码头 · 外 · 晨",
+          "role": "native",
+          "key": "/source_99a7864a5151b68a431e84e3",
+          "readerOffsets": [
+            49295
+          ]
+        },
+        {
+          "line": 115,
+          "start": 49342,
+          "end": 49356,
+          "identity": "港口街道 · 外 · 日",
+          "role": "native",
+          "key": "/source_87adc36f6851ae146cbb6fe0",
+          "readerOffsets": [
+            49377
+          ]
+        },
+        {
+          "line": 115,
+          "start": 49424,
+          "end": 49438,
+          "identity": "旧邮局 · 内 · 午后",
+          "role": "native",
+          "key": "/source_e7d022b483a6325b7b2f326a",
+          "readerOffsets": [
+            49459
+          ]
+        },
+        {
+          "line": 115,
+          "start": 49506,
+          "end": 49521,
+          "identity": "灯塔阶梯 · 外 · 傍晚",
+          "role": "native",
+          "key": "/source_7734fdf1932925a8edf852a1",
+          "readerOffsets": [
+            49542
+          ]
+        },
+        {
+          "line": 115,
+          "start": 51803,
+          "end": 51807,
+          "identity": "动作",
+          "role": "native",
+          "key": "/source_a49a9c5f38692f1d881fa86b",
+          "readerOffsets": [
+            51827
+          ]
+        },
+        {
+          "line": 115,
+          "start": 51884,
+          "end": 51888,
+          "identity": "角色",
+          "role": "native",
+          "key": "/source_acae74bd42b4e88a0af84292",
+          "readerOffsets": [
+            51908
+          ]
+        },
+        {
+          "line": 115,
+          "start": 51965,
+          "end": 51969,
+          "identity": "对白",
+          "role": "native",
+          "key": "/source_0997958e9b89e4d258c19c3b",
+          "readerOffsets": [
+            51989
+          ]
+        },
+        {
+          "line": 115,
+          "start": 52046,
+          "end": 52050,
+          "identity": "括注",
+          "role": "native",
+          "key": "/source_b07872daff8c3affb79c77fc",
+          "readerOffsets": [
+            52070
+          ]
+        },
+        {
+          "line": 115,
+          "start": 52127,
+          "end": 52131,
+          "identity": "转场",
+          "role": "native",
+          "key": "/source_053b6d3e6323ac8719687966",
+          "readerOffsets": [
+            52151
+          ]
+        },
+        {
+          "line": 115,
+          "start": 52208,
+          "end": 52214,
+          "identity": "双人对白",
+          "role": "native",
+          "key": "/source_03cccc8213135769990cc188",
+          "readerOffsets": [
+            52234
+          ]
+        },
+        {
+          "line": 153,
+          "start": 66509,
+          "end": 66515,
+          "identity": "叙述节奏",
+          "role": "native",
+          "key": "/source_914cdbaa27504d4b6d91bc7a",
+          "readerOffsets": [
+            65854
+          ]
+        },
+        {
+          "line": 153,
+          "start": 66574,
+          "end": 66581,
+          "identity": "句式与语言",
+          "role": "native",
+          "key": "/source_326c2d6992d262813eedf044",
+          "readerOffsets": [
+            66016
+          ]
+        },
+        {
+          "line": 153,
+          "start": 66640,
+          "end": 66646,
+          "identity": "情绪表达",
+          "role": "native",
+          "key": "/source_5bb5fa00d38953ef65bb86de",
+          "readerOffsets": [
+            66178
+          ]
+        },
+        {
+          "line": 153,
+          "start": 66705,
+          "end": 66711,
+          "identity": "对白习惯",
+          "role": "native",
+          "key": "/source_041e12d6c069830becea5f3c",
+          "readerOffsets": [
+            66340
+          ]
+        },
+        {
+          "line": 161,
+          "start": 68738,
+          "end": 68753,
+          "identity": "正文续写 · 保持人物视角",
+          "role": "native",
+          "key": "/source_3b7a8c2a5ca5609d816158c2",
+          "readerOffsets": [
+            68774
+          ]
+        },
+        {
+          "line": 161,
+          "start": 68821,
+          "end": 68835,
+          "identity": "章纲生成 · 因果与转折",
+          "role": "native",
+          "key": "/source_6cde4249fdb176d62f558f58",
+          "readerOffsets": [
+            68856
+          ]
+        },
+        {
+          "line": 161,
+          "start": 68903,
+          "end": 68916,
+          "identity": "场景考证 · 生活细节",
+          "role": "native",
+          "key": "/source_ec0806a142ae0377a116c037",
+          "readerOffsets": [
+            68937
+          ]
+        },
+        {
+          "line": 161,
+          "start": 68984,
+          "end": 68997,
+          "identity": "文风润色 · 克制表达",
+          "role": "native",
+          "key": "/source_f026d17d648cb03a1c7d3cba",
+          "readerOffsets": [
+            69018
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72164,
+          "end": 72172,
+          "identity": "卷二大纲候选",
+          "role": "native",
+          "key": "/source_461cc382e13c55c388583909",
+          "readerOffsets": [
+            70987
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72229,
+          "end": 72234,
+          "identity": "待确认",
+          "role": "native",
+          "key": "/source_0bf3a4f69b03769a8f0fd885",
+          "readerOffsets": [
+            71059
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72248,
+          "end": 72259,
+          "identity": "第 3 页画面制作",
+          "role": "native",
+          "key": "/source_129c03e55c218a4c43e6f34d",
+          "readerOffsets": [
+            71221
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72316,
+          "end": 72322,
+          "identity": "等待挑选",
+          "role": "native",
+          "key": "/source_051f3a4a99f69966a1a14b90",
+          "readerOffsets": [
+            71293
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72323,
+          "end": 72330,
+          "identity": "Image",
+          "role": "icon"
+        },
+        {
+          "line": 169,
+          "start": 72333,
+          "end": 72341,
+          "identity": "战役场景制作",
+          "role": "native",
+          "key": "/source_6e38afd0cf81b768aa632978",
+          "readerOffsets": [
+            71455
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72398,
+          "end": 72403,
+          "identity": "进行中",
+          "role": "native",
+          "key": "/source_dc9591e56d502b436c29bdd2",
+          "readerOffsets": [
+            71527
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72418,
+          "end": 72425,
+          "identity": "人物参考图",
+          "role": "native",
+          "key": "/source_c7f9ee335287403a9876f939",
+          "readerOffsets": [
+            71689
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72482,
+          "end": 72487,
+          "identity": "已中断",
+          "role": "native",
+          "key": "/source_88cf2dc00c34d3d48c286f06",
+          "readerOffsets": [
+            71761
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72504,
+          "end": 72512,
+          "identity": "小镇居民日程",
+          "role": "native",
+          "key": "/source_a82b9d83bc0cb56c4730df26",
+          "readerOffsets": [
+            71923
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72569,
+          "end": 72574,
+          "identity": "已完成",
+          "role": "native",
+          "key": "/source_33d8af75535e9295398dd96d",
+          "readerOffsets": [
+            70700,
+            71995
+          ]
+        },
+        {
+          "line": 169,
+          "start": 72575,
+          "end": 72582,
+          "identity": "Check",
+          "role": "icon"
+        },
+        {
+          "line": 177,
+          "start": 74552,
+          "end": 74560,
+          "identity": "海水退去以后",
+          "role": "native",
+          "key": "/source_d389cc92572c571596c56e18",
+          "readerOffsets": [
+            74581
+          ]
+        },
+        {
+          "line": 177,
+          "start": 74628,
+          "end": 74635,
+          "identity": "沉默的铜铃",
+          "role": "native",
+          "key": "/source_ce4763d5db61c5cc3b1794c8",
+          "readerOffsets": [
+            74656
+          ]
+        },
+        {
+          "line": 177,
+          "start": 74703,
+          "end": 74711,
+          "identity": "旧邮局的来历",
+          "role": "native",
+          "key": "/source_a878fef0fb65f14ec713f64e",
+          "readerOffsets": [
+            74732
+          ]
+        },
+        {
+          "line": 177,
+          "start": 74779,
+          "end": 74791,
+          "identity": "顾晚汐 · 私人秘密",
+          "role": "native",
+          "key": "/source_b979ebb55b4d4a4f69d865ab",
+          "readerOffsets": [
+            74812
+          ]
+        },
+        {
+          "line": 184,
+          "start": 75875,
+          "end": 75883,
+          "identity": "Upload",
+          "role": "icon"
+        },
+        {
+          "line": 184,
+          "start": 78120,
+          "end": 78127,
+          "identity": "雾港失踪案",
+          "role": "native",
+          "key": "/source_a56fe297dcac39e3e363e80d",
+          "readerOffsets": [
+            78147
+          ]
+        },
+        {
+          "line": 184,
+          "start": 78204,
+          "end": 78210,
+          "identity": "灯塔来信",
+          "role": "native",
+          "key": "/source_a66fa10e2395544938344611",
+          "readerOffsets": [
+            78230
+          ]
+        },
+        {
+          "line": 184,
+          "start": 78287,
+          "end": 78295,
+          "identity": "潮汐镇的日常",
+          "role": "native",
+          "key": "/source_89b50a07256ab075c0c49c6f",
+          "readerOffsets": [
+            78315,
+            80167
+          ]
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/src/workspaces.tsx",
+      "sha256": "abf916f851ab4ac1e18807ca0e36a43be7ca1a26b71f4deba878c430900e7b6b",
+      "positions": [
+        {
+          "line": 16,
+          "start": 1843,
+          "end": 1850,
+          "identity": "Check",
+          "role": "icon"
+        },
+        {
+          "line": 29,
+          "start": 14806,
+          "end": 14813,
+          "identity": "Check",
+          "role": "icon"
+        },
+        {
+          "line": 29,
+          "start": 16113,
+          "end": 16120,
+          "identity": "Check",
+          "role": "icon"
+        },
+        {
+          "line": 16,
+          "start": 4280,
+          "end": 4286,
+          "identity": "世界规则",
+          "role": "native",
+          "key": "/source_d4ea23bcee28c84250ceaa4e",
+          "readerOffsets": [
+            3116
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4296,
+          "end": 4303,
+          "identity": "6 条规则",
+          "role": "native",
+          "key": "/source_c15685b6586204c184112a99",
+          "readerOffsets": [
+            3184
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4304,
+          "end": 4319,
+          "identity": "潮汐记忆、听潮者与自然边界",
+          "role": "native",
+          "key": "/source_dbf50f79189cdd4f49f3f56f",
+          "readerOffsets": [
+            3252
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4322,
+          "end": 4326,
+          "identity": "人物",
+          "role": "native",
+          "key": "/source_6f91bb13f450f9ef99dbdc02",
+          "readerOffsets": [
+            3404
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4327,
+          "end": 4334,
+          "identity": "Users",
+          "role": "icon"
+        },
+        {
+          "line": 29,
+          "start": 14744,
+          "end": 14751,
+          "identity": "Users",
+          "role": "icon"
+        },
+        {
+          "line": 29,
+          "start": 16074,
+          "end": 16081,
+          "identity": "Users",
+          "role": "icon"
+        },
+        {
+          "line": 16,
+          "start": 4335,
+          "end": 4342,
+          "identity": "8 位人物",
+          "role": "native",
+          "key": "/source_116e4c7f07ef592eb6f517b8",
+          "readerOffsets": [
+            3473
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4343,
+          "end": 4355,
+          "identity": "顾晚汐、林舟、余澜等",
+          "role": "native",
+          "key": "/source_a08c70ac07f8b505b416e701",
+          "readerOffsets": [
+            3542
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4358,
+          "end": 4362,
+          "identity": "地点",
+          "role": "native",
+          "key": "/source_55b8aaed71d132f626a13a11",
+          "readerOffsets": [
+            3695
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4363,
+          "end": 4368,
+          "identity": "Map",
+          "role": "icon"
+        },
+        {
+          "line": 89,
+          "start": 60956,
+          "end": 60961,
+          "identity": "Map",
+          "role": "icon"
+        },
+        {
+          "line": 16,
+          "start": 4369,
+          "end": 4377,
+          "identity": "12 个地点",
+          "role": "native",
+          "key": "/source_b447f634af5333cad0d31e5d",
+          "readerOffsets": [
+            3764
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4378,
+          "end": 4391,
+          "identity": "旧邮局、北岸码头、灯塔",
+          "role": "native",
+          "key": "/source_41db9232da6ad47d49f85a9c",
+          "readerOffsets": [
+            3833
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4394,
+          "end": 4401,
+          "identity": "历史与事实",
+          "role": "native",
+          "key": "/source_87d085003950c834cb4b8855",
+          "readerOffsets": [
+            3986
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4402,
+          "end": 4409,
+          "identity": "Clock",
+          "role": "icon"
+        },
+        {
+          "line": 16,
+          "start": 4410,
+          "end": 4418,
+          "identity": "24 条记录",
+          "role": "native",
+          "key": "/source_a71883b733e261010ae1e184",
+          "readerOffsets": [
+            4055
+          ]
+        },
+        {
+          "line": 16,
+          "start": 4419,
+          "end": 4433,
+          "identity": "沉船事件、邮局与航海公会",
+          "role": "native",
+          "key": "/source_881a64eba137274e6e20f698",
+          "readerOffsets": [
+            4124
+          ]
+        },
+        {
+          "line": 24,
+          "start": 8068,
+          "end": 8074,
+          "identity": "核心目标",
+          "role": "native",
+          "key": "/source_8cb104fbe6ffb0a107cb5b9f",
+          "readerOffsets": [
+            8094
+          ]
+        },
+        {
+          "line": 24,
+          "start": 8141,
+          "end": 8148,
+          "identity": "人物与身份",
+          "role": "native",
+          "key": "/source_5cd1c43a9d7df3a6afbc6987",
+          "readerOffsets": [
+            8168
+          ]
+        },
+        {
+          "line": 24,
+          "start": 8215,
+          "end": 8222,
+          "identity": "结构与范围",
+          "role": "native",
+          "key": "/source_5b928c4936481221ccaf43b1",
+          "readerOffsets": [
+            8242
+          ]
+        },
+        {
+          "line": 24,
+          "start": 8289,
+          "end": 8298,
+          "identity": "需要确认的选择",
+          "role": "native",
+          "key": "/source_422464b332b31232a8c1a121",
+          "readerOffsets": [
+            8318
+          ]
+        },
+        {
+          "line": 29,
+          "start": 14715,
+          "end": 14722,
+          "identity": "资料与来源",
+          "role": "native",
+          "key": "/source_408598464af3c52d6b9f23e2",
+          "readerOffsets": [
+            13929
+          ]
+        },
+        {
+          "line": 29,
+          "start": 14723,
+          "end": 14733,
+          "identity": "Database",
+          "role": "icon"
+        },
+        {
+          "line": 29,
+          "start": 14736,
+          "end": 14743,
+          "identity": "人物与关系",
+          "role": "native",
+          "key": "/source_61329fdd2970af925f3712b9",
+          "readerOffsets": [
+            14085
+          ]
+        },
+        {
+          "line": 29,
+          "start": 14754,
+          "end": 14760,
+          "identity": "内容生成",
+          "role": "native",
+          "key": "/source_8b7012efc779f6d5b7b489f8",
+          "readerOffsets": [
+            14241
+          ]
+        },
+        {
+          "line": 29,
+          "start": 14761,
+          "end": 14771,
+          "identity": "Sparkles",
+          "role": "icon"
+        },
+        {
+          "line": 29,
+          "start": 14774,
+          "end": 14781,
+          "identity": "处理与检查",
+          "role": "native",
+          "key": "/source_652e22afd15452efd6b8ba03",
+          "readerOffsets": [
+            14397
+          ]
+        },
+        {
+          "line": 29,
+          "start": 14798,
+          "end": 14805,
+          "identity": "采纳与输出",
+          "role": "native",
+          "key": "/source_57f5a223cd4f3d62a9dfae53",
+          "readerOffsets": [
+            14553
+          ]
+        },
+        {
+          "line": 29,
+          "start": 16103,
+          "end": 16112,
+          "identity": "Feather",
+          "role": "icon"
+        },
+        {
+          "line": 62,
+          "start": 38685,
+          "end": 38694,
+          "identity": "Feather",
+          "role": "icon"
+        },
+        {
+          "line": 54,
+          "start": 35144,
+          "end": 35154,
+          "identity": "今天 14:26",
+          "role": "native",
+          "key": "/source_ba9db1fd38c59721e6aff7a5",
+          "readerOffsets": [
+            34387
+          ]
+        },
+        {
+          "line": 54,
+          "start": 35155,
+          "end": 35178,
+          "identity": "完善第三章的线索，补齐人物参考与来源说明。",
+          "role": "native",
+          "key": "/source_a0a941efcb25389dce34d54a",
+          "readerOffsets": [
+            34458
+          ]
+        },
+        {
+          "line": 54,
+          "start": 35244,
+          "end": 35254,
+          "identity": "昨天 21:10",
+          "role": "native",
+          "key": "/source_0feab93a79ee8dd4179fa3fe",
+          "readerOffsets": [
+            34617
+          ]
+        },
+        {
+          "line": 54,
+          "start": 35255,
+          "end": 35274,
+          "identity": "调整人物对话，确认主要场景与结构。",
+          "role": "native",
+          "key": "/source_08bd8733b2b0ab869c7ee8d5",
+          "readerOffsets": [
+            34688
+          ]
+        },
+        {
+          "line": 54,
+          "start": 35340,
+          "end": 35351,
+          "identity": "09 月 12 日",
+          "role": "native",
+          "key": "/source_2cc4584831bea3e8adeed56f",
+          "readerOffsets": [
+            34847
+          ]
+        },
+        {
+          "line": 54,
+          "start": 35352,
+          "end": 35371,
+          "identity": "确定作品开场，保存第一轮完整草稿。",
+          "role": "native",
+          "key": "/source_23d5cfe28a61be8f3bee2fd9",
+          "readerOffsets": [
+            34918
+          ]
+        },
+        {
+          "line": 54,
+          "start": 36868,
+          "end": 36878,
+          "identity": "Fountain",
+          "role": "format"
+        },
+        {
+          "line": 54,
+          "start": 36964,
+          "end": 36973,
+          "identity": "PNG ZIP",
+          "role": "format"
+        },
+        {
+          "line": 54,
+          "start": 36974,
+          "end": 36984,
+          "identity": "WebP ZIP",
+          "role": "format"
+        },
+        {
+          "line": 54,
+          "start": 37249,
+          "end": 37259,
+          "identity": "Markdown",
+          "role": "format"
+        },
+        {
+          "line": 62,
+          "start": 38017,
+          "end": 38024,
+          "identity": "连接与模型",
+          "role": "native",
+          "key": "/source_da6c05c52a15e7512d626e55",
+          "readerOffsets": [
+            38045
+          ]
+        },
+        {
+          "line": 62,
+          "start": 38092,
+          "end": 38100,
+          "identity": "任务模型路由",
+          "role": "native",
+          "key": "/source_6aed35d39c35d18a8aaa1737",
+          "readerOffsets": [
+            38121
+          ]
+        },
+        {
+          "line": 62,
+          "start": 38168,
+          "end": 38175,
+          "identity": "图像与音频",
+          "role": "native",
+          "key": "/source_dfb4dc5ba905327b8d00c9b4",
+          "readerOffsets": [
+            38196
+          ]
+        },
+        {
+          "line": 62,
+          "start": 38243,
+          "end": 38249,
+          "identity": "创作偏好",
+          "role": "native",
+          "key": "/source_88facbb4c728bbba18ada9f8",
+          "readerOffsets": [
+            38270
+          ]
+        },
+        {
+          "line": 62,
+          "start": 38317,
+          "end": 38324,
+          "identity": "外观与阅读",
+          "role": "native",
+          "key": "/source_0f993817a04c52492b00db8e",
+          "readerOffsets": [
+            38345
+          ]
+        },
+        {
+          "line": 62,
+          "start": 38392,
+          "end": 38398,
+          "identity": "本地存储",
+          "role": "native",
+          "key": "/source_7015255aa19be8d55726a6ad",
+          "readerOffsets": [
+            38419
+          ]
+        },
+        {
+          "line": 62,
+          "start": 38466,
+          "end": 38473,
+          "identity": "高级与诊断",
+          "role": "native",
+          "key": "/source_10ace2658d21150e3c930f84",
+          "readerOffsets": [
+            38494
+          ]
+        },
+        {
+          "line": 62,
+          "start": 38658,
+          "end": 38664,
+          "identity": "Link",
+          "role": "icon"
+        },
+        {
+          "line": 62,
+          "start": 38677,
+          "end": 38684,
+          "identity": "Image",
+          "role": "icon"
+        },
+        {
+          "line": 62,
+          "start": 38695,
+          "end": 38700,
+          "identity": "Eye",
+          "role": "icon"
+        },
+        {
+          "line": 62,
+          "start": 38701,
+          "end": 38709,
+          "identity": "Folder",
+          "role": "icon"
+        },
+        {
+          "line": 69,
+          "start": 44543,
+          "end": 44551,
+          "identity": "Folder",
+          "role": "icon"
+        },
+        {
+          "line": 62,
+          "start": 39081,
+          "end": 39087,
+          "identity": "日常创作",
+          "role": "native",
+          "key": "/source_65759367a40a37832c06b2b0",
+          "readerOffsets": [
+            39108
+          ]
+        },
+        {
+          "line": 62,
+          "start": 39155,
+          "end": 39161,
+          "identity": "长篇精修",
+          "role": "native",
+          "key": "/source_7981fcb26a1e773fb3c14a76",
+          "readerOffsets": [
+            39182
+          ]
+        },
+        {
+          "line": 62,
+          "start": 39229,
+          "end": 39235,
+          "identity": "本地模型",
+          "role": "native",
+          "key": "/source_44ac539067ed26a16bce1054",
+          "readerOffsets": [
+            39256,
+            41995
+          ]
+        },
+        {
+          "line": 62,
+          "start": 40566,
+          "end": 40578,
+          "identity": "长篇 · 大纲与正文",
+          "role": "native",
+          "key": "/source_7523d6cdda87beb024aa21ab",
+          "readerOffsets": [
+            40599
+          ]
+        },
+        {
+          "line": 62,
+          "start": 40646,
+          "end": 40658,
+          "identity": "短篇 · 故事与审校",
+          "role": "native",
+          "key": "/source_62600e29c002512045bf4120",
+          "readerOffsets": [
+            40679
+          ]
+        },
+        {
+          "line": 62,
+          "start": 40726,
+          "end": 40741,
+          "identity": "改编 · 剧本、漫画与漫剧",
+          "role": "native",
+          "key": "/source_b3ba4d5880cf655e7feae2bd",
+          "readerOffsets": [
+            40762
+          ]
+        },
+        {
+          "line": 62,
+          "start": 40809,
+          "end": 40825,
+          "identity": "互动产品 · 方案与内容制作",
+          "role": "native",
+          "key": "/source_0465cf96866258556e37f1af",
+          "readerOffsets": [
+            40846
+          ]
+        },
+        {
+          "line": 62,
+          "start": 40893,
+          "end": 40907,
+          "identity": "游戏运行 · 对话与叙事",
+          "role": "native",
+          "key": "/source_a37eb11f4d114a83424a8a67",
+          "readerOffsets": [
+            40928
+          ]
+        },
+        {
+          "line": 62,
+          "start": 41092,
+          "end": 41100,
+          "identity": "继承通用模型",
+          "role": "native",
+          "key": "/source_5e158bf277696d4f7aaaeebe",
+          "readerOffsets": [
+            41123
+          ]
+        },
+        {
+          "line": 62,
+          "start": 41184,
+          "end": 41192,
+          "identity": "使用独立预设",
+          "role": "native",
+          "key": "/source_974feec44e63749ede9eecfb",
+          "readerOffsets": [
+            41215
+          ]
+        },
+        {
+          "line": 69,
+          "start": 44443,
+          "end": 44452,
+          "identity": "正文与阅读文件",
+          "role": "native",
+          "key": "/source_f8948aff698fb70d4cfb2043",
+          "readerOffsets": [
+            43749
+          ]
+        },
+        {
+          "line": 69,
+          "start": 44464,
+          "end": 44491,
+          "identity": "Markdown / TXT，适合阅读与继续编辑。",
+          "role": "native",
+          "key": "/source_d2434177a8e037cb20eb6251",
+          "readerOffsets": [
+            43820
+          ]
+        },
+        {
+          "line": 69,
+          "start": 44494,
+          "end": 44502,
+          "identity": "完整作品备份",
+          "role": "native",
+          "key": "/source_3bb711ec5a1e2740ef62e78a",
+          "readerOffsets": [
+            43979
+          ]
+        },
+        {
+          "line": 69,
+          "start": 44503,
+          "end": 44509,
+          "identity": "Save",
+          "role": "icon"
+        },
+        {
+          "line": 69,
+          "start": 44510,
+          "end": 44531,
+          "identity": "内容、结构与关联记录，用于恢复与迁移。",
+          "role": "native",
+          "key": "/source_734d461d60add4a8825ca7a8",
+          "readerOffsets": [
+            44050
+          ]
+        },
+        {
+          "line": 69,
+          "start": 44534,
+          "end": 44542,
+          "identity": "本地工作区包",
+          "role": "native",
+          "key": "/source_c31b6ad306471dc9cc846b6d",
+          "readerOffsets": [
+            44209
+          ]
+        },
+        {
+          "line": 69,
+          "start": 44552,
+          "end": 44572,
+          "identity": "正文文件和工作区投影，保留文件组织。",
+          "role": "native",
+          "key": "/source_5391ccc7c0b9097c7afa465f",
+          "readerOffsets": [
+            44280
+          ]
+        },
+        {
+          "line": 89,
+          "start": 58492,
+          "end": 58496,
+          "identity": "雾港",
+          "role": "native",
+          "key": "/source_b8cf184eb96f8dc77003668b",
+          "readerOffsets": [
+            58517,
+            59886
+          ]
+        },
+        {
+          "line": 89,
+          "start": 60689,
+          "end": 60693,
+          "identity": "雾港",
+          "role": "native",
+          "key": "/source_b8cf184eb96f8dc77003668b",
+          "readerOffsets": [
+            58517,
+            59886
+          ]
+        },
+        {
+          "line": 89,
+          "start": 58564,
+          "end": 58570,
+          "identity": "北岸码头",
+          "role": "native",
+          "key": "/source_8a50afd17114f7da1712305c",
+          "readerOffsets": [
+            58591,
+            60366
+          ]
+        },
+        {
+          "line": 89,
+          "start": 60729,
+          "end": 60735,
+          "identity": "北岸码头",
+          "role": "native",
+          "key": "/source_8a50afd17114f7da1712305c",
+          "readerOffsets": [
+            58591,
+            60366
+          ]
+        },
+        {
+          "line": 89,
+          "start": 58638,
+          "end": 58643,
+          "identity": "旧邮局",
+          "role": "native",
+          "key": "/source_281ab72ea42b72ccebe22f2a",
+          "readerOffsets": [
+            58664,
+            60046,
+            61493
+          ]
+        },
+        {
+          "line": 89,
+          "start": 60702,
+          "end": 60707,
+          "identity": "旧邮局",
+          "role": "native",
+          "key": "/source_281ab72ea42b72ccebe22f2a",
+          "readerOffsets": [
+            58664,
+            60046,
+            61493
+          ]
+        },
+        {
+          "line": 89,
+          "start": 58711,
+          "end": 58715,
+          "identity": "白塔",
+          "role": "native",
+          "key": "/source_4305d242601bff50fed75f95",
+          "readerOffsets": [
+            58736,
+            60206
+          ]
+        },
+        {
+          "line": 89,
+          "start": 60716,
+          "end": 60720,
+          "identity": "白塔",
+          "role": "native",
+          "key": "/source_4305d242601bff50fed75f95",
+          "readerOffsets": [
+            58736,
+            60206
+          ]
+        },
+        {
+          "line": 89,
+          "start": 58783,
+          "end": 58788,
+          "identity": "沉钟湾",
+          "role": "native",
+          "key": "/source_ccf59b339cf3f4ccc076fa41",
+          "readerOffsets": [
+            58809,
+            60526
+          ]
+        },
+        {
+          "line": 89,
+          "start": 60744,
+          "end": 60749,
+          "identity": "沉钟湾",
+          "role": "native",
+          "key": "/source_ccf59b339cf3f4ccc076fa41",
+          "readerOffsets": [
+            58809,
+            60526
+          ]
+        },
+        {
+          "line": 89,
+          "start": 58856,
+          "end": 58860,
+          "identity": "北屿",
+          "role": "native",
+          "key": "/source_870d6df9d336b195e64b6026",
+          "readerOffsets": [
+            58881
+          ]
+        },
+        {
+          "line": 89,
+          "start": 60949,
+          "end": 60955,
+          "identity": "Home",
+          "role": "icon"
+        },
+        {
+          "line": 109,
+          "start": 71903,
+          "end": 71914,
+          "identity": "01 · 邮局外景",
+          "role": "native",
+          "key": "/source_9c8facc097f5867a41bf6b66",
+          "readerOffsets": [
+            71935
+          ]
+        },
+        {
+          "line": 109,
+          "start": 71982,
+          "end": 71994,
+          "identity": "02 · 门上的铜铃",
+          "role": "native",
+          "key": "/source_56cd4c16317814a8b5ad33de",
+          "readerOffsets": [
+            72015
+          ]
+        },
+        {
+          "line": 109,
+          "start": 72062,
+          "end": 72075,
+          "identity": "03 · 没有邮戳的信",
+          "role": "native",
+          "key": "/source_ea27ee8f68849f27fb0d1d69",
+          "readerOffsets": [
+            72096
+          ]
+        },
+        {
+          "line": 109,
+          "start": 72143,
+          "end": 72155,
+          "identity": "04 · 林舟的停顿",
+          "role": "native",
+          "key": "/source_77e23ae9ca0c63cd9e25d324",
+          "readerOffsets": [
+            72176
+          ]
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/assets/world-map.svg",
+      "sha256": "b73b1debb0930b0bcf587d922768c74650e11572953e3848e036590bcf847dfb",
+      "positions": [
+        {
+          "line": 145,
+          "start": 6570,
+          "end": 6577,
+          "identity": "北 冥 雪 原",
+          "role": "map"
+        },
+        {
+          "line": 371,
+          "start": 15967,
+          "end": 15970,
+          "identity": "苍龙江",
+          "role": "map"
+        },
+        {
+          "line": 417,
+          "start": 19450,
+          "end": 19453,
+          "identity": "苍云城",
+          "role": "map"
+        },
+        {
+          "line": 418,
+          "start": 19585,
+          "end": 19587,
+          "identity": "帝都",
+          "role": "map"
+        },
+        {
+          "line": 429,
+          "start": 20279,
+          "end": 20282,
+          "identity": "天剑峰",
+          "role": "map"
+        },
+        {
+          "line": 430,
+          "start": 20392,
+          "end": 20397,
+          "identity": "天剑宗祖山",
+          "role": "map"
+        },
+        {
+          "line": 441,
+          "start": 21063,
+          "end": 21066,
+          "identity": "万药谷",
+          "role": "map"
+        },
+        {
+          "line": 442,
+          "start": 21176,
+          "end": 21180,
+          "identity": "丹药圣地",
+          "role": "map"
+        },
+        {
+          "line": 453,
+          "start": 21846,
+          "end": 21849,
+          "identity": "玄冥港",
+          "role": "map"
+        },
+        {
+          "line": 454,
+          "start": 21959,
+          "end": 21963,
+          "identity": "东海门户",
+          "role": "map"
+        },
+        {
+          "line": 465,
+          "start": 22664,
+          "end": 22666,
+          "identity": "炎都",
+          "role": "map"
+        },
+        {
+          "line": 466,
+          "start": 22797,
+          "end": 22801,
+          "identity": "炎荒主城",
+          "role": "map"
+        },
+        {
+          "line": 473,
+          "start": 23134,
+          "end": 23137,
+          "identity": "渡海城",
+          "role": "map"
+        },
+        {
+          "line": 476,
+          "start": 23387,
+          "end": 23394,
+          "identity": "东 极 之 海",
+          "role": "map"
+        },
+        {
+          "line": 477,
+          "start": 23579,
+          "end": 23584,
+          "identity": "西 荒 海",
+          "role": "map"
+        },
+        {
+          "line": 478,
+          "start": 23800,
+          "end": 23807,
+          "identity": "天 墟 之 海",
+          "role": "map"
+        },
+        {
+          "line": 479,
+          "start": 23992,
+          "end": 23999,
+          "identity": "南 溟 大 海",
+          "role": "map"
+        },
+        {
+          "line": 480,
+          "start": 24184,
+          "end": 24191,
+          "identity": "太 渊 深 海",
+          "role": "map"
+        },
+        {
+          "line": 484,
+          "start": 24464,
+          "end": 24471,
+          "identity": "苍 云 大 陆",
+          "role": "map"
+        },
+        {
+          "line": 487,
+          "start": 24671,
+          "end": 24675,
+          "identity": "炎荒之地",
+          "role": "map"
+        },
+        {
+          "line": 490,
+          "start": 24857,
+          "end": 24864,
+          "identity": "瀛 洲 群 岛",
+          "role": "map"
+        },
+        {
+          "line": 493,
+          "start": 25043,
+          "end": 25050,
+          "identity": "昆 仑 山 脉",
+          "role": "map"
+        },
+        {
+          "line": 496,
+          "start": 25257,
+          "end": 25262,
+          "identity": "天 剑 湾",
+          "role": "map"
+        },
+        {
+          "line": 499,
+          "start": 25475,
+          "end": 25479,
+          "identity": "玄冥半岛",
+          "role": "map"
+        },
+        {
+          "line": 527,
+          "start": 27003,
+          "end": 27004,
+          "identity": "北",
+          "role": "map"
+        },
+        {
+          "line": 528,
+          "start": 27128,
+          "end": 27129,
+          "identity": "南",
+          "role": "map"
+        },
+        {
+          "line": 529,
+          "start": 27258,
+          "end": 27259,
+          "identity": "东",
+          "role": "map"
+        },
+        {
+          "line": 530,
+          "start": 27387,
+          "end": 27388,
+          "identity": "西",
+          "role": "map"
+        },
+        {
+          "line": 535,
+          "start": 27743,
+          "end": 27746,
+          "identity": "图 例",
+          "role": "map"
+        },
+        {
+          "line": 543,
+          "start": 28138,
+          "end": 28140,
+          "identity": "都城",
+          "role": "map"
+        },
+        {
+          "line": 548,
+          "start": 28338,
+          "end": 28342,
+          "identity": "宗门圣地",
+          "role": "map"
+        },
+        {
+          "line": 552,
+          "start": 28502,
+          "end": 28504,
+          "identity": "山脉",
+          "role": "map"
+        },
+        {
+          "line": 556,
+          "start": 28614,
+          "end": 28616,
+          "identity": "林地",
+          "role": "map"
+        },
+        {
+          "line": 560,
+          "start": 28802,
+          "end": 28804,
+          "identity": "江河",
+          "role": "map"
+        },
+        {
+          "line": 564,
+          "start": 28988,
+          "end": 28992,
+          "identity": "势力范围",
+          "role": "map"
+        },
+        {
+          "line": 568,
+          "start": 29155,
+          "end": 29157,
+          "identity": "冰原",
+          "role": "map"
+        },
+        {
+          "line": 614,
+          "start": 31516,
+          "end": 31525,
+          "identity": "苍云界·人间界舆图",
+          "role": "map"
+        },
+        {
+          "line": 615,
+          "start": 31676,
+          "end": 31715,
+          "identity": "Map of the Mortal Realm · Cangyun World",
+          "role": "map"
+        },
+        {
+          "line": 624,
+          "start": 32269,
+          "end": 32275,
+          "identity": "1000 里",
+          "role": "map"
+        }
+      ]
+    },
+    {
+      "file": "ui-preview/tsconfig.json",
+      "sha256": "10cc7a2a05fb37dab490fd2079091325a935e5e539f887c7c56c45210d0a12d6",
+      "positions": [
+        {
+          "line": null,
+          "identity": "Bundler",
+          "role": "config"
+        }
+      ]
+    }
+  ]
+}

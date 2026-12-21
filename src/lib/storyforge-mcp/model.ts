@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { hashCanonicalValue } from '../agent/run/hash'
 import { resolveRequestConfig } from '../ai/client'
@@ -30,7 +30,7 @@ export async function assertMcpModelUnchanged(confirmed: Awaited<ReturnType<type
 
 export type McpCapturedModel = Awaited<ReturnType<typeof captureMcpModel>>
 
-export async function readMcpConfirmedModelConfig(models: ReadonlyArray<McpCapturedModel | undefined>, unavailable: string) {
+export async function readMcpConfirmedModelConfig(models: ReadonlyArray<McpCapturedModel | undefined>, unavailable: string | ProjectCopyFragment) {
   const config = useAIConfigStore.getState().config
   for (const model of models) {
     await assertMcpModelUnchanged(model)

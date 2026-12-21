@@ -84,7 +84,7 @@ export async function prepareMcpNodeOrganizationDecision(owner: Owner, ref: Node
     }
   } catch (error) {
     if (error instanceof McpActionError) throw error
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the saved organization draft.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_0a5e5717378ad0544f686b66', 'Review the saved organization draft.'))
   }
   if (!Object.values(selectAllChapterOrganizationCandidates(candidate)).some(indexes => indexes.length)) {
     throw new McpActionError('invalid_input', new ProjectCopyText('/source_413ac0e33a10939e3a658e29', 'Select a native organization candidate with changes to review.'))

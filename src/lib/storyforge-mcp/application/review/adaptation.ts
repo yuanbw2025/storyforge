@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { hashCanonicalValue } from '../../../agent/run/hash'
 import { readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
@@ -24,7 +25,7 @@ export async function prepareAdaptationReview(app: McpSession, command: Requeste
   if (command.name === 'storyforge_work_chapter_after_skip') {
     const { previewMcpChapterAfterSkip } = await import('../../chapter-after')
     const { chapter, child } = await previewMcpChapterAfterSkip(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.authorText = { field: { label: chapter.title, value: `章后建议运行 #${child.run.id}`, proposed: '本次不运行', currentView: true } }
+    pending.authorText = { field: { label: chapter.title, value: ((p0) => new ProjectCopyText('/source_483fd7bc0cb35ce29aaf24a7', `章后建议运行 #${p0}`, { p0 }))(child.run.id), proposed: new ProjectCopyText('/source_4408e30cdbcc85b55eb19110', '本次不运行'), currentView: true } }
   }
   if (command.name === 'storyforge_work_chapter_after_run') {
     const { previewMcpChapterAfter } = await import('../../chapter-after')

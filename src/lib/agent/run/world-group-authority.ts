@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import { chat, resolveRequestConfig, type ChatResult } from '../../ai/client'
 import { db } from '../../db/schema'
@@ -15,7 +16,7 @@ export async function assertWorldGroupDecisionV1(snapshot: AgentRunSnapshotV1, s
   if (!authority) return
   if (snapshot.projection.lastSequence !== authority.lastSequence
     || authority.candidateHash !== undefined && snapshot.projection.steps[stepId]?.candidateHash !== authority.candidateHash) {
-    throw new Error('世界候选或任务已变化，请重新核对。')
+    throw new ProjectCopyError('/source_cafc3d71872d5520d6e1a3d8', '世界候选或任务已变化，请重新核对。')
   }
   await authority.assertCommitAuthority()
 }
@@ -23,7 +24,7 @@ export async function assertWorldGroupDecisionV1(snapshot: AgentRunSnapshotV1, s
 export async function assertWorldGroupRunWritingV1(transaction: Transaction, snapshot: AgentRunSnapshotV1) {
   const run = await transaction.table<AgentRunRecord, number>(db.agentRuns.name).get(snapshot.run.id)
   if (!run || run.status !== 'running' || run.lastSequence !== snapshot.projection.lastSequence
-    || run.projectionHash !== snapshot.run.projectionHash) throw new Error('原世界采纳任务已推进，请重新核对。')
+    || run.projectionHash !== snapshot.run.projectionHash) throw new ProjectCopyError('/source_e8ec5da83543ffa9389ca94d', '原世界采纳任务已推进，请重新核对。')
 }
 
 export interface WorldGroupModelControlV1 {

@@ -55,7 +55,7 @@ export async function appendOriginalNovelToWorkV1(
       || work?.kind !== 'novel' || work.novelProfile !== 'long') throw new SfProjectCopyError("/source_ae67fd95a346bf8b3107e710", '目标不是当前独立长篇作品；未导入正文。')
     if (assertCommitAuthority) await assertCommitAuthority()
     const nodes = await readOwnedRows<OutlineNode>(scope, 'outlineNodes', { owner: 'work' })
-    if (volumeUid && nodes.some(node => node.ragDocumentId === volumeUid)) throw new Error('该导入卷的稳定身份已存在。')
+    if (volumeUid && nodes.some(node => node.ragDocumentId === volumeUid)) throw new SfProjectCopyError('/source_e11cdc647428a46eaf272d11', '该导入卷的稳定身份已存在。')
     const chapters = await readOwnedRows<Chapter>(scope, 'chapters', { owner: 'work' })
     const now = Date.now()
     const parentId = await db.outlineNodes.add(stampNewRecord(scope, 'outlineNodes', {

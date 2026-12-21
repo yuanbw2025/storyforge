@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments, ParsedMcpTool } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -160,7 +161,7 @@ export async function executeMcpRetrieval(owner: Owner, auth: McpAuthorization, 
   const tables = prepared.target ? [getTableSpec(prepared.target.tableName).table, db.worldGroups]
     : command.name === 'storyforge_fact_candidate_import' ? [db.temporalFacts, db.chapters, db.outlineNodes, db.characters]
       : [db.retrievalChunks, db.narrativeSummaryNodes, db.chapters, db.outlineNodes, db.characters, db.importantLocations, db.codexEntries]
-  const snapshotId = await useBackupStore.getState().createSnapshot(projectId, '更改资料库或导入事实候选前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(projectId, getProjectCopy().text('/source_c3b2c6c4d599a16f126e39f4'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await db.transaction('rw', scopeTransactionTables(db.snapshots, ...tables), async tx => {
     guardMcpTransaction(auth, tx)

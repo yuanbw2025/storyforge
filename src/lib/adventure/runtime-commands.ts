@@ -20,7 +20,7 @@ export async function readAdventureCommandThroughSequenceV1(event: ProductRuntim
   if (event.type === 'narrative.choice.committed') return readNarrativeChoiceThroughSequenceV1(event);
   const next = await db.productRuntimeEvents.where('[sessionId+sequence]').equals([event.sessionId, event.sequence + 1]).first();
   if (event.type === 'adventure.skill-point.allocated' && next?.type === 'adventure.narrative.synced') return next.sequence;
-  throw new Error('[adventure] 找不到原生行动的完整事件边界。');
+  throw new SfProjectCopyError('/source_8acb8642a35793f2bb414982', '[adventure] 找不到原生行动的完整事件边界。');
 }
 
 function adventureNarrativeChoiceCommandId(
@@ -135,7 +135,7 @@ export async function commitAdventureNarrativeChoice(input: {
     ) {
       const baseStateHash = await hashStateJson(JSON.stringify(state));
       if (authority && (state.lastSequence !== authority.baseSequence || baseStateHash !== authority.baseStateHash)) {
-        throw Error("文字冒险选项的已确认状态已变化");
+        throw new SfProjectCopyError('/source_9d0afaa7417f6d1bdc859ba3', "文字冒险选项的已确认状态已变化");
       }
       const applied = await commitAdventureAction({
         sessionId: session.id!,
@@ -146,13 +146,13 @@ export async function commitAdventureNarrativeChoice(input: {
       }, authority);
       state = await readProductRuntimeState(session.id!);
       if (authority && (applied.sequence !== state.lastSequence || applied.baseSequence !== authority.baseSequence ||
-        applied.baseStateHash !== authority.baseStateHash)) throw Error("文字冒险选项行动之后的状态已变化");
+        applied.baseStateHash !== authority.baseStateHash)) throw new SfProjectCopyError('/source_95238e3c0a85e410e3310e19', "文字冒险选项行动之后的状态已变化");
       if (authority) recoveredAction = applied;
     }
   }
   const baseStateHash = await hashStateJson(JSON.stringify(state));
   if (authority && !recoveredAction && (state.lastSequence !== authority.baseSequence || baseStateHash !== authority.baseStateHash)) {
-    throw Error("文字冒险选项的已确认状态已变化");
+    throw new SfProjectCopyError('/source_9d0afaa7417f6d1bdc859ba3', "文字冒险选项的已确认状态已变化");
   }
   const command = {
     sessionId: session.id!,
@@ -164,7 +164,7 @@ export async function commitAdventureNarrativeChoice(input: {
   if (!authority) return commitNarrativeChoice(command);
   return (await commitNarrativeChoiceWithStateV1(command, async transaction => {
     const current = await transaction.table<ProductRuntimeSession, number>(db.productRuntimeSessions.name).get(input.sessionId);
-    if (!current) throw Error("文字冒险存档已不存在");
+    if (!current) throw new SfProjectCopyError('/source_84008a5eb603c8942a8c2980', "文字冒险存档已不存在");
     await authority.assertCurrent(current, transaction);
   })).event;
 }

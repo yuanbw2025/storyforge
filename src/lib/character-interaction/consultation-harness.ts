@@ -149,7 +149,7 @@ export async function recoverChatConsultationV2(scope: WorkspaceScope, runId: nu
   options?: {expectedLastSequence: number; assertCurrent: () => Promise<void>}) {
   return harness.withLock(scope, true, async () => {
     const {snapshot, payload} = await checked(scope, runId)
-    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原会谈已变化，请重新检查')
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new SfProjectCopyError('/source_d78cab070db801a9136d45d7', '原会谈已变化，请重新检查')
     await options?.assertCurrent()
     if (payload.adoption) await verify(scope, snapshot, payload)
     else if (!['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) await harness.finish(scope, snapshot, payload)
@@ -169,7 +169,7 @@ export async function adoptChatConsultationV2(input: {scope: WorkspaceScope; run
     if (await hash(payload.result) !== expectedCandidateHash || !payload.result?.candidate) throw new SfProjectCopyError("/source_889368f885cfba4e83006f3a", '本次方案候选已变化或不能采纳')
     if (payload.adoption) {
       if (canonicalStringify(fields) !== canonicalStringify(payload.adoption.fields)) throw new SfProjectCopyError("/source_3c18d0f3487ee4edeb84de14", '本次运行已经采纳其他字段，请在已保存方案中编辑')
-      if (operationId && operationId !== payload.adoption.operationId) throw new Error('这条候选已被另一项操作采用')
+      if (operationId && operationId !== payload.adoption.operationId) throw new SfProjectCopyError('/source_2533e498d04b7fe64778befe', '这条候选已被另一项操作采用')
       await verify(scope, loaded.snapshot, payload)
       return readChatConsultationV2(scope, runId)
     }

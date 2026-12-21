@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -73,7 +74,7 @@ export async function saveMcpHistoryText(owner: Owner, auth: McpAuthorization, i
   await flushPendingEditsV1()
   await prepareMcpHistoryTextSave(owner, input)
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '保存历史总述与纪年前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_aeff4c82a2c8907d9b6c4d84'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority })
   await db.transaction('rw', scopeTransactionTables(db.worldGroups, db.histories, db.snapshots), async transaction => {
     guardMcpTransaction(auth, transaction)

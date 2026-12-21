@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
@@ -65,7 +66,7 @@ export async function decideMcpMotionReview(owner: Owner, auth: McpAuthorization
   const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_68c431347e1a2b456d610e22', 'The native motion-drama issue or production changed during approval.'))
   if ((await prepareMcpMotionReviewDecision(owner, args)).hash !== approvedHash) throw stale()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '漫剧审查处理前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d40fd679fe0b68426459fb68'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const inspect = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

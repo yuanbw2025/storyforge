@@ -1,4 +1,5 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -23,7 +24,7 @@ type Edit = McpToolArguments['storyforge_work_character_driven_change']['change'
 type Mutation = Edit | { action: 'remove-plan'; planId: number } | { action: 'adopt-volumes'; planId: number; volumeIndexes: number[] }
 type Input = { expectedRevision: string; change: Mutation }
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_1858b3ba40bf55ec18b74667', 'The original character-driven plan or its native references changed.'))
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const planPath = (owner: Owner) => workPath(owner, 'character-driven-plot')
 
 export interface McpCharacterDrivenReview {
@@ -89,7 +90,7 @@ type InputEdit = Extract<Edit, { action: 'set-note' | 'add-character' | 'fill-ar
 async function readInputChange(owner: Owner, plan: CharacterDrivenPlan, change: InputEdit, transaction?: Transaction) {
   const arcs = parseCharacterDrivenPlanArcs(plan.arcs)
   const arc = 'arcIndex' in change ? arcs[change.arcIndex] : undefined
-  if ('arcIndex' in change && !arc) throw invalid('Select the position of an existing author arc.')
+  if ('arcIndex' in change && !arc) throw invalid(new ProjectCopyText('/source_1b5a43090f68735224c55714', 'Select the position of an existing author arc.'))
   const recordId = change.action === 'add-character' ? change.characterId : change.action === 'fill-arc' ? arc?.characterId : undefined
   let character: Character | undefined
   if (recordId != null) {
@@ -99,11 +100,11 @@ async function readInputChange(owner: Owner, plan: CharacterDrivenPlan, change: 
   let nextArcs: CharacterDrivenPlanArc[] = arcs
   if (change.action === 'add-character') {
     if (!character || (character.roleWeight !== 'main' && character.roleWeight !== 'secondary') || arcs.some(row => row.characterId === recordId)) {
-      throw invalid('Select an available main or secondary character in the original World.')
+      throw invalid(new ProjectCopyText('/source_d4491c76a66b888ae7e9d3f3', 'Select an available main or secondary character in the original World.'))
     }
     nextArcs = [...arcs, makeCharacterDrivenArcV1(character)]
   } else if (change.action === 'fill-arc') {
-    if (!character) throw invalid('The original character for this arc is missing.')
+    if (!character) throw invalid(new ProjectCopyText('/source_62e261da847c5ea352ea18e3', 'The original character for this arc is missing.'))
     nextArcs = arcs.map((row, index) => index === change.arcIndex ? fillCharacterDrivenArcV1(row, character!) : row)
   } else if (change.action === 'remove-arc') nextArcs = arcs.filter((_, index) => index !== change.arcIndex)
   else if (change.action === 'set-arc') nextArcs = arcs.map((row, index) => index === change.arcIndex ? { ...row, ...change.fields } : row)
@@ -127,13 +128,13 @@ export async function previewMcpCharacterDrivenChange(owner: Owner, input: Input
   let unchanged = false
   switch (change.action) {
     case 'create': {
-      if (change.name !== undefined && !change.name.trim()) throw invalid('Enter a plan name.')
+      if (change.name !== undefined && !change.name.trim()) throw invalid(new ProjectCopyText('/source_9d298eaec532029fff4abb90', 'Enter a plan name.'))
       review.title = change.name?.trim() || `角色驱动方案 ${roster!.plans.length + 1}`
       break
     }
     case 'copy': review.before = plan; break
     case 'rename':
-      if (!change.name.trim()) throw invalid('Enter a plan name.')
+      if (!change.name.trim()) throw invalid(new ProjectCopyText('/source_9d298eaec532029fff4abb90', 'Enter a plan name.'))
       review.before = { name: plan!.name }
       review.after = { name: change.name.trim() }
       unchanged = plan!.name === change.name.trim()
@@ -156,7 +157,7 @@ export async function previewMcpCharacterDrivenChange(owner: Owner, input: Input
       if (plan?.status !== 'generated') throw changed()
       const volumes = parseCharacterDrivenPlotVolumes(plan.generatedVolumes)
       if (new Set(change.volumeIndexes).size !== change.volumeIndexes.length || change.volumeIndexes.some(index => !volumes[index])) {
-        throw invalid('Select distinct indexes from the original generated volumes.')
+        throw invalid(new ProjectCopyText('/source_3fee0b3e5cc1ee23ada83c67', 'Select distinct indexes from the original generated volumes.'))
       }
       groupId = await readCharacterDrivenAdoptionGroupV1(scope, transaction)
       const rows = transaction ? await readWorkContentRevisionRowsInTransactionV1<OutlineNode>(transaction, scope, 'outlineNodes', { owner: 'work' })
@@ -187,7 +188,7 @@ export async function applyMcpCharacterDrivenChange(owner: Owner, auth: McpAutho
   if (plan.approvalHash !== approvalHash) throw changed()
   if (plan.unchanged) return { changed: false, expectedRevision: input.expectedRevision, path: planPath(owner) }
   const { scope } = owner, { change } = input
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改角色驱动方案前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a7248f7f993c93c45cda3afb'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: CharacterDrivenPlanWriteAuthorityV1 = {
     scope,

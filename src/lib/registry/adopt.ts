@@ -120,8 +120,8 @@ const hasBoundRecordReads = (owner?: CallerOwnedAdoptionV1) => owner?.bindOutlin
 function assertCallerAdoptionTransaction(owner: CallerOwnedAdoptionV1 | undefined, tables: readonly Table[] = [], requireAmbient = true) {
   if (!owner) return
   const transaction = owner.transaction
-  if (!transaction.active) throw new Error('[adopt] 调用方原写入事务已结束。')
-  if (requireAmbient && !hasBoundRecordReads(owner) && Dexie.currentTransaction !== transaction) throw new Error('[adopt] 当前执行没有绑定调用方事务。')
+  if (!transaction.active) throw new SfProjectCopyError('/source_276583f096063a06bf00b2a2', '[adopt] 调用方原写入事务已结束。')
+  if (requireAmbient && !hasBoundRecordReads(owner) && Dexie.currentTransaction !== transaction) throw new SfProjectCopyError('/source_eac98ef6f17cf8c5e9a77e5c', '[adopt] 当前执行没有绑定调用方事务。')
   if (transaction.db !== db || transaction.mode !== 'readwrite' || tables.some(table => !transaction.storeNames.includes(table.name)))
     throw new SfProjectCopyError("/source_9ea5ff2d94fa147e04e1c788", '[adopt] 缺少调用方原写入事务或完整注册表闭包。')
 }
@@ -180,20 +180,20 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
   assertCallerAdoptionTransaction(owner, owner ? callerOwnedAdoptionEffectTablesV1(input.target) : [])
   const boundDetailedOutline = owner?.bindOutlineTransaction && input.target === 'detailedOutlines'
   if (owner?.bindOutlineTransaction && (input.target !== 'outlineNodes' && !boundDetailedOutline || !input.scope)) {
-    throw new Error('[adopt] 原事务的大纲写入需要已核对的作品作用域。')
+    throw new SfProjectCopyError('/source_0daf15e941830639adf03063', '[adopt] 原事务的大纲写入需要已核对的作品作用域。')
   }
   const boundImpactTimeline = owner?.bindImpactTimelineTransaction && input.target === 'storyTimelineEvents' && input.scope
     && input.recordId != null && input.mode === 'merge-diffs' && !Array.isArray(input.data)
     && Object.keys(input.data).every(field => ['storyTime', 'importance', 'description'].includes(field))
   if (owner?.bindImpactTimelineTransaction && (!boundImpactTimeline || owner.bindOutlineTransaction)) {
-    throw new Error('[adopt] 原事务的年表重建只允许定点更新故事时间、重要度和说明。')
+    throw new SfProjectCopyError('/source_50294d494b331addc0d215b9', '[adopt] 原事务的年表重建只允许定点更新故事时间、重要度和说明。')
   }
   const boundCharacterRelationships = owner?.bindCharacterRelationshipsTransaction && input.scope
     && ((input.target === 'characterRelations' && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data))
       || (input.target === 'characters' && input.recordId != null && input.mode === 'merge-diffs' && !Array.isArray(input.data)
         && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'relationships')))
   if (owner?.bindCharacterRelationshipsTransaction && (!boundCharacterRelationships || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction)) {
-    throw new Error('[adopt] 原事务的角色关系采纳只允许添加关系并同步原角色关系字段。')
+    throw new SfProjectCopyError('/source_811c820f7324cacd65a25b78', '[adopt] 原事务的角色关系采纳只允许添加关系并同步原角色关系字段。')
   }
   if (owner?.bindCharacterSupplementTransaction && (input.target !== 'characters' || !input.scope || input.recordId == null
     || input.mode !== 'merge-diffs' || Array.isArray(input.data) || !Object.keys(input.data).length
@@ -201,32 +201,32 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction
     || owner.bindNewCharacterTransaction || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction
     || owner.bindChatPlanTransaction)) {
-    throw new Error('[adopt] 原事务的角色补全只允许更新获准角色的登记维度。')
+    throw new SfProjectCopyError('/source_348d88b30b6b531ac9b812cf', '[adopt] 原事务的角色补全只允许更新获准角色的登记维度。')
   }
   if (owner?.bindNewCharacterTransaction && (input.target !== 'characters' || !input.scope || input.recordId != null
     || input.mode !== 'add' || Array.isArray(input.data) || input.data.isCrossWorld !== false
     || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction || owner.bindCharacterSupplementTransaction
     || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction || owner.bindChatPlanTransaction)) {
-    throw new Error('[adopt] 原事务只允许向已核对的 World 新增一条角色主档。')
+    throw new SfProjectCopyError('/source_7344ec05eb8f89e48b501b1d', '[adopt] 原事务只允许向已核对的 World 新增一条角色主档。')
   }
   const boundStoryArcCreation = owner?.bindStoryArcCreationTransaction && input.scope && input.target === 'storyArcs'
     && input.recordId == null && input.mode === 'add-many' && Array.isArray(input.data) && input.data.length > 0
     && input.data.every(row => row.origin === 'ai' && row.status === 'active' && typeof row.stages === 'string')
-  if (owner?.bindStoryArcCreationTransaction && !boundStoryArcCreation) throw new Error('[adopt] 原事务仅允许新增已登记的故事线候选。')
+  if (owner?.bindStoryArcCreationTransaction && !boundStoryArcCreation) throw new SfProjectCopyError('/source_7b561d089512ca039c27aa3c', '[adopt] 原事务仅允许新增已登记的故事线候选。')
   const boundChapterContent = owner?.bindChapterContentTransaction && input.target === 'chapters' && input.scope
     && input.recordId != null && input.mode === 'replace' && input.compareAndSet?.kind === 'chapter-source-text-hash'
     && !Array.isArray(input.data) && typeof input.data.content === 'string' && typeof input.data.wordCount === 'number'
     && Object.keys(input.data).length === 2
   if (owner?.bindChapterContentTransaction && (!boundChapterContent || owner.bindOutlineTransaction
     || owner.bindImpactTimelineTransaction || owner.bindCharacterRelationshipsTransaction)) {
-    throw new Error('[adopt] 原事务的正文采纳需要冻结的正文与字数。')
+    throw new SfProjectCopyError('/source_cd06024e40cc02ab717fd188', '[adopt] 原事务的正文采纳需要冻结的正文与字数。')
   }
   const boundProseCandidate = owner?.bindProseCandidateTransaction && input.target === 'chapters' && input.scope && !input.compareAndSet
     && !Array.isArray(input.data) && typeof input.data.content === 'string' && typeof input.data.wordCount === 'number' && input.data.status === 'draft'
     && (input.recordId != null && input.mode === 'replace' && Object.keys(input.data).length === 3
       || input.recordId == null && input.mode === 'add' && typeof input.data.outlineNodeId === 'number' && typeof input.data.title === 'string'
         && Object.keys(input.data).every(field => ['content', 'wordCount', 'status', 'outlineNodeId', 'title', 'order', 'notes'].includes(field)))
-  if (owner?.bindProseCandidateTransaction && !boundProseCandidate) throw new Error('[adopt] 原事务只接受节点正文的已登记候选字段。')
+  if (owner?.bindProseCandidateTransaction && !boundProseCandidate) throw new SfProjectCopyError('/source_4b715c323a667a74afd57287', '[adopt] 原事务只接受节点正文的已登记候选字段。')
   const boundInspirationWorkspace = owner?.bindInspirationTransaction === 'workspace' && input.target === 'inspirationWorkspaces'
     && input.mode === 'replace' && Object.keys(input.data).length === 1 && Object.keys(input.data).every(field => field === 'fragments' || field === 'versions')
   const boundInspirationAdoption = owner?.bindInspirationTransaction === 'adoption' && (input.target === 'characters'
@@ -235,21 +235,21 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
     && (boundInspirationWorkspace || boundInspirationAdoption)
   if (owner?.bindInspirationTransaction && (!boundInspiration || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction
     || owner.bindCharacterRelationshipsTransaction || owner.bindChapterContentTransaction)) {
-    throw new Error('[adopt] 原事务的灵感工作区或正式采纳需要明确的本机目标。')
+    throw new SfProjectCopyError('/source_d7d5832e04c4a906985ae561', '[adopt] 原事务的灵感工作区或正式采纳需要明确的本机目标。')
   }
   const boundCreativeRules = owner?.bindCreativeRulesTransaction && input.target === 'creativeRules' && input.scope
     && input.recordId == null && input.mode === 'replace' && !Array.isArray(input.data) && Object.keys(input.data).length === 1
     && Object.keys(input.data).every(field => ['writingStyle', 'atmosphere', 'specialRequirements', 'systemFictionElements'].includes(field))
   if (owner?.bindCreativeRulesTransaction && (!boundCreativeRules || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction
     || owner.bindCharacterRelationshipsTransaction || owner.bindChapterContentTransaction || owner.bindInspirationTransaction)) {
-    throw new Error('[adopt] 原事务的创作规则采纳只允许当前作品的一个原生模型字段。')
+    throw new SfProjectCopyError('/source_aade22be0b491bc1f51be0c2', '[adopt] 原事务的创作规则采纳只允许当前作品的一个原生模型字段。')
   }
   const boundChatPlan = owner?.bindChatPlanTransaction && input.target === 'chatAuthoringDrafts' && input.scope
     && input.recordId != null && input.mode === 'replace' && !Array.isArray(input.data) && Object.keys(input.data).length === 1
     && typeof input.data.settingsJson === 'string'
   if (owner?.bindChatPlanTransaction && (!boundChatPlan || owner.bindOutlineTransaction || owner.bindImpactTimelineTransaction
     || owner.bindCharacterRelationshipsTransaction || owner.bindChapterContentTransaction || owner.bindInspirationTransaction || owner.bindCreativeRulesTransaction)) {
-    throw new Error('[adopt] 原事务的角色聊天方案采纳需要当前作品的一项已登记设置。')
+    throw new SfProjectCopyError('/source_421d28512a4b7dacd513bc92', '[adopt] 原事务的角色聊天方案采纳需要当前作品的一项已登记设置。')
   }
   const chapterReconciliationWrite = input.target === 'chapters' && input.recordId != null && input.mode === 'replace' &&
     !Array.isArray(input.data) && Object.keys(input.data).length === 1 && Object.prototype.hasOwnProperty.call(input.data, 'planReconciliation')
@@ -261,14 +261,14 @@ export async function adopt(input: AdoptWorldHistoryAnalysisInputV1 | AdoptInput
       || input.target === 'storylineProgress' && (input.mode === 'add' && input.recordId == null || input.mode === 'replace' && input.recordId != null)
         && !Array.isArray(input.data)
       || ['storylineCrossings', 'storyArcs'].includes(input.target) && input.mode === 'add' && input.recordId == null && !Array.isArray(input.data))
-  if (owner?.bindChapterOrganizationTransaction && !boundChapterOrganization) throw new Error('[adopt] 整理本章只允许已登记的领域写入。')
+  if (owner?.bindChapterOrganizationTransaction && !boundChapterOrganization) throw new SfProjectCopyError('/source_52a60b24879cc40a29d795fa', '[adopt] 整理本章只允许已登记的领域写入。')
   const boundReferenceAnalysis = owner?.bindReferenceAnalysisTransaction && input.scope && !Array.isArray(input.data) &&
     (input.target === 'referenceChunkAnalysis' && input.mode === 'add' && input.recordId == null ||
       (input.target === 'referenceAnalysisRuns' || input.target === 'references') && input.mode === 'replace' && input.recordId != null)
-  if (owner?.bindReferenceAnalysisTransaction && !boundReferenceAnalysis) throw new Error('[adopt] 参考分析只允许当前作品的已登记分析记录。')
+  if (owner?.bindReferenceAnalysisTransaction && !boundReferenceAnalysis) throw new SfProjectCopyError('/source_4f4066aa77401cd39613c7d8', '[adopt] 参考分析只允许当前作品的已登记分析记录。')
   if (owner?.bindDocumentCodexTransaction && (input.target !== 'codexEntries' || !input.scope || Array.isArray(input.data)
     || (input.recordId == null ? input.mode !== 'add' : input.mode !== 'replace'))) {
-    throw new Error('[adopt] 文档词条只允许原事务中的单条词条新增或定点更新。')
+    throw new SfProjectCopyError('/source_cea357da4cc663412fc6852b', '[adopt] 文档词条只允许原事务中的单条词条新增或定点更新。')
   }
   if (owner && ((!CALLER_OWNED_ADOPTION_TARGETS_V1.has(input.target) && !boundDetailedOutline && !boundImpactTimeline && !boundCharacterRelationships && !boundChapterContent && !boundProseCandidate && !boundInspiration && !boundCreativeRules && !boundChatPlan && !boundStoryArcCreation && !chapterReconciliationWrite && !cultivationProgressBatch && !boundChapterOrganization && !boundReferenceAnalysis) || input.narrativeCandidate || (input.compareAndSet && !boundChapterContent) ||
     ADOPTION_BY_TARGET.get(input.target)?.writePolicy))
@@ -427,7 +427,7 @@ export async function clearAdoptedCollection(input: {
   scope: Record<string, unknown>
 }, transaction?: Transaction): Promise<number> {
   if (transaction && !['itemLedger', 'storyTimelineEvents'].includes(input.target)) {
-    throw new Error('[adopt] 整理本章的原事务只允许替换本章的物品或年表。')
+    throw new SfProjectCopyError('/source_7e3db58f0c4cb2e8689d8446', '[adopt] 整理本章的原事务只允许替换本章的物品或年表。')
   }
   const workspaceScope = await resolveScope({ projectId: input.projectId, scope: input.workspaceScope }, transaction)
   const owner = transaction && { transaction, bindChapterOrganizationTransaction: true as const }

@@ -117,7 +117,7 @@ export async function commitTextOpenWorldOutcomeBatchV1(input: {
     if (!commandEvent || commandEvent.type !== 'text-open-world.command.committed') fail(new SfProjectCopyText("/source_33196c2c8b658ababe2bf18b",'对应命令尚未提交'))
     const command = parseTextOpenWorldCommandEventPayloadV1(payload(commandEvent))
     if (command.envelope.commandId !== input.commandId) fail(new SfProjectCopyText("/source_8c4bab1c59c04b3c970143e2",'命令索引与payload不一致'))
-    if (authority && command.requestFingerprint !== authority.requestFingerprint) fail('已核对的原命令回执已变化')
+    if (authority && command.requestFingerprint !== authority.requestFingerprint) fail(new SfProjectCopyText('/source_0694814e160da2b8359d1756', '已核对的原命令回执已变化'))
     const outcomeFingerprint = await createTextOpenWorldOutcomeFingerprintV1({
       commandId: input.commandId, commandSequence: commandEvent.sequence, ruleset: input.ruleset,
       randomRequests, plan: input.plan, receipt: input.receipt, outcome: input.outcome, reason: input.reason, degradation: input.degradation,
@@ -168,7 +168,7 @@ export async function commitTextOpenWorldOutcomeBatchV1(input: {
       replayProductRuntimeEventsVerifiedAsyncV1(JSON.parse(session.initialStateJson), events)))
     if (authority) {
       if (currentState.lastSequence !== authority.expectedHeadSequence ||
-        await hashProductRuntimeStateV1(currentState) !== authority.expectedHeadHash) fail('已核对的待结算命令或存档头已变化')
+        await hashProductRuntimeStateV1(currentState) !== authority.expectedHeadHash) fail(new SfProjectCopyText('/source_929a9b36f14219a02a85409c', '已核对的待结算命令或存档头已变化'))
       await authority.assertMaySettle(session, transaction)
     }
     let sequence = projection.lastSequence

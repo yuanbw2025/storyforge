@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { useBackupStore } from '../../stores/backup'
 import { sha256Text } from '../ai/chapter-memory/text-normalization'
@@ -63,7 +64,7 @@ export async function saveMcpWorkCover(owner: Owner, auth: McpAuthorization, exp
   if (image === (owner.work.coverImage ?? '')) return { ...await describeMcpWorkCover(owner, auth), changed: false }
   const postStateHash = file ? await hashMcpFile(readManualWorkCoverBytes(image), auth.signal) : await sha256Text('')
   if (file && file.digest !== postStateHash) throw changed()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '作品封面变更前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_9fdc6ae433540aa234b99fbe'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const updatedAt = await db.transaction('rw', db.projects, db.worlds, db.works, db.snapshots, async tx => {
     await assertWorkspaceCommitAuthority(auth, tx)

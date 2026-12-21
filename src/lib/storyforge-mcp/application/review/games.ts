@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
 import type { RequestedCommand } from '../commands'
@@ -52,16 +53,16 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
       pending.target = summary.title
       pending.openWorldCreatorConsultationHash = reviewHash
       pending.model = await captureMcpModel(native.MCP_CREATOR_CONSULTATION_CATEGORY, owner.scope.projectId)
-      pending.authorText = { field: { label: '本次会谈的世界来源、草稿与补充', value: JSON.stringify(review, null, 2) } }
+      pending.authorText = { field: { label: new ProjectCopyText('/source_0a9779def0881c7fe7cb394a', '本次会谈的世界来源、草稿与补充'), value: JSON.stringify(review, null, 2) } }
     } else if (command.name === 'storyforge_open_world_creator_consultation_read') {
       const original = await native.readMcpCreatorConsultation(owner, command.args)
       pending.target = original.title
-      pending.authorText = { field: { label: '本次披露的原会谈证据', value: original.value } }
+      pending.authorText = { field: { label: new ProjectCopyText('/source_67070cb5d960dd7387d3edd7', '本次披露的原会谈证据'), value: original.value } }
     } else {
       const prepared = await native.previewMcpCreatorConsultationChange(owner, command.args)
       pending.target = prepared.summary.title
-      pending.authorText = { field: { label: 'Creator 会谈候选', value: JSON.stringify(prepared.candidate, null, 2),
-        proposed: prepared.action === 'apply' ? JSON.stringify(prepared.proposedDraft, null, 2) : '在原会谈中恢复已留存候选。' } }
+      pending.authorText = { field: { label: new ProjectCopyText('/source_1723ada352ac1c6dfabbddc3', 'Creator 会谈候选'), value: JSON.stringify(prepared.candidate, null, 2),
+        proposed: prepared.action === 'apply' ? JSON.stringify(prepared.proposedDraft, null, 2) : new ProjectCopyText('/source_18c4aa1600d9814ff06c6705', '在原会谈中恢复已留存候选。') } }
     }
   }
   if (command.name === 'storyforge_open_world_creator_preflight_confirm') {

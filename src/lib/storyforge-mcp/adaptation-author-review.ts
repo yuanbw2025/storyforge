@@ -1,4 +1,5 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -21,7 +22,7 @@ type Owner = WorkspaceOwnershipResolution
 type Input = McpToolArguments['storyforge_adaptation_author_review']
 type Root = Awaited<ReturnType<typeof readMcpAdaptationRoot>>
 
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function reviewTables() {
   return scopeTransactionTables(...adaptationBriefTransactionTablesV1(), db.agentRuns, db.agentEvents, db.agentConversations,
@@ -62,21 +63,21 @@ function checkDraft(saved: string | null, official: unknown) {
   try {
     if (canonicalStringify(JSON.parse(saved)) === canonicalStringify(official)) return
   } catch { /* Native draft remains available for its author. */ }
-  throw conflict('Save the current author draft in StoryForge before confirming its review.')
+  throw conflict(new ProjectCopyText('/source_96e1aad5f608c6b9dd1efb12', 'Save the current author draft in StoryForge before confirming its review.'))
 }
 
 async function prepareReview(owner: Owner, input: Input, transaction: Transaction) {
   const root = await readMcpAdaptationRoot(owner, transaction)
   if (root.revision !== input.adaptationRevision || root.activeSourceManifestHash !== input.manifestHash || root.status === 'complete') {
-    throw conflict('Read the current editable adaptation revision before confirming its review.')
+    throw conflict(new ProjectCopyText('/source_09576e555362968e305e1389', 'Read the current editable adaptation revision before confirming its review.'))
   }
   const activeTasks = await transaction.table<AgentRunRecord, number>(db.agentRuns.name).where('workId').equals(root.workId)
     .filter(run => run.projectId === root.projectId && ['running', 'awaiting_confirmation', 'verifying'].includes(run.status)
       && run.contractJson.includes(`${root.medium}-professional:`)).count()
-  if (activeTasks) throw conflict('Complete the active production candidate before confirming a manual review.')
+  if (activeTasks) throw conflict(new ProjectCopyText('/source_1a285b98da3a400ca553bbbf', 'Complete the active production candidate before confirming a manual review.'))
   const target = input.target
   const review = await readTarget(owner, root, target, transaction)
-  if (review.target.revision !== target.revision) throw conflict('The selected scene or page revision changed before review.')
+  if (review.target.revision !== target.revision) throw conflict(new ProjectCopyText('/source_240828113bc93d78c10894cb', 'The selected scene or page revision changed before review.'))
   if (review.medium === 'screenplay') {
     const saved = await readScreenplayAuthorDraft(owner.scope, screenplaySceneDraftKeyV1(review.target), transaction)
     checkDraft(saved, portableScreenplaySceneDraftV1(review.target))
@@ -85,7 +86,7 @@ async function prepareReview(owner: Owner, input: Input, transaction: Transactio
     const expected = new Map(target.panels.map(panel => [panel.panelId, panel.revision]))
     if (!review.panels.length || target.panels.length !== review.panels.length || expected.size !== review.panels.length
       || review.panels.some(panel => expected.get(panel.id!) !== panel.revision)) {
-      throw conflict('Read and supply the exact current revision of every panel on the comic page.')
+      throw conflict(new ProjectCopyText('/source_e2fa97b1a581275976945620', 'Read and supply the exact current revision of every panel on the comic page.'))
     }
     for (const panel of review.panels) {
       checkDraft(await readComicAuthorDraft(owner.scope, comicPanelDraftKeyV1(panel), transaction), panel)
@@ -108,11 +109,11 @@ export async function recoverMcpAdaptationAuthorReview(owner: Owner, operationId
 }
 
 export async function confirmMcpAdaptationAuthorReview(owner: Owner, auth: McpAuthorization, input: Input, reviewHash: string, operationId: string) {
-  const stale = () => conflict('The selected native review data changed during author approval.')
+  const stale = () => conflict(new ProjectCopyText('/source_5bd5ed97d7bc7422ef7b425e', 'The selected native review data changed during author approval.'))
   const before = await prepareMcpAdaptationAuthorReview(owner, input)
   if (before.reviewHash !== reviewHash) throw stale()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '改编作者审查确认前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d5352fe87414a593a6d90ffa'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const beforeChange = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

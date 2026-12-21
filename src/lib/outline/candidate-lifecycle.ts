@@ -453,7 +453,7 @@ async function assertOutlineCandidateSnapshotInTransaction(
     || !event || event.payload !== original.event.payload || event.content !== original.event.content
     || event.conversationId !== original.event.conversationId || event.projectId !== original.event.projectId
     || event.workId !== original.event.workId) {
-    throw new Error('大纲候选或原运行已变化，请重新核对。')
+    throw new SfProjectCopyError('/source_ce22f65b8579ea6f583294e1', '大纲候选或原运行已变化，请重新核对。')
   }
 }
 
@@ -708,7 +708,7 @@ async function recordOutlineGenerationAdoptionV1(
     }, transaction)
   }
   if (original) {
-    if (!original.transaction.active) throw new Error('大纲的正式写入与回执必须处于同一事务。')
+    if (!original.transaction.active) throw new SfProjectCopyError('/source_2deab4c65d1ee1c1ebeee160', '大纲的正式写入与回执必须处于同一事务。')
     await Dexie.Promise.resolve(record(original.transaction))
   }
   else await db.transaction('rw', scopeTransactionTables(db.agentRuns, db.agentRunEvents, ...(appendProof ? [db.agentConversations, db.agentEvents] : [])), async () => record())
@@ -797,7 +797,7 @@ async function executeOutlineAdoptionIntent(
   })
   if (transaction) await Dexie.waitFor(future)
   else await future
-  if (transaction && !transaction.active) throw new Error('原事务在正式大纲写入前已结束。')
+  if (transaction && !transaction.active) throw new SfProjectCopyError('/source_a59ab060c868117dac1f7561', '原事务在正式大纲写入前已结束。')
   if (intent.kind === 'single-volume' || intent.kind === 'single-chapter') {
     const result = await adoptGeneratedOutlineSummary(
       candidate.projectId,
@@ -1006,7 +1006,7 @@ export async function adoptOutlineGenerationCandidateV1(input: {
     const frozen = await adoptionIntentForSnapshot(resolved.scope, resolved.snapshot, input.candidate)
     if (!frozen) throw new SfProjectCopyError("/source_9fb7ec2e0436bdb6b29f147a", '待恢复采纳缺少原确认计划')
     if (input.candidate.batch) await assertOutlineCandidateContentFresh(input.candidate, resolved.scope)
-    if (await hashCanonicalValue(frozen.intent) !== await hashCanonicalValue(input.intent)) throw new Error('必须沿用原确认计划恢复大纲采纳')
+    if (await hashCanonicalValue(frozen.intent) !== await hashCanonicalValue(input.intent)) throw new SfProjectCopyError('/source_7044b395706ad54a84230af9', '必须沿用原确认计划恢复大纲采纳')
     if (!input.candidate.batch && input.authority) await beginOutlineGenerationAdoptionV1(input.candidate, input.intent, input.authority)
     const receipt = await verifyOutlineGenerationAdoptionV1(input.candidate, frozen.intent, input.authority)
     return { evidence: { recovered: true }, ...receipt }
@@ -1033,7 +1033,7 @@ export async function adoptOutlineGenerationCandidateV1(input: {
   try {
     await beginOutlineGenerationAdoptionV1(input.candidate, input.intent, input.candidate.batch ? undefined : input.authority)
   } catch (error) {
-    if (!input.candidate.batch && error instanceof Error && error.name === 'PrematureCommitError') throw new Error('大纲确认事务提前结束。')
+    if (!input.candidate.batch && error instanceof Error && error.name === 'PrematureCommitError') throw new SfProjectCopyError('/source_d4d4d6f57dad1a62d5ecd9a7', '大纲确认事务提前结束。')
     throw error
   }
   await inject('after-intent')

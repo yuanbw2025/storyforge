@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -33,7 +34,7 @@ type Read = McpToolArguments['storyforge_work_character_revision_read']
 type Copy = McpToolArguments['storyforge_work_character_revision_plan_copy']
 type Change = McpToolArguments['storyforge_work_character_revision_change']
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_5b04f7aabbb58c96e5fe55a5', 'The original character-revision sources, candidate or outline changed.'))
-const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : 'Check the native character-revision selection.')
+const invalid = (error: unknown) => new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_0c6b268d83474226db66ed2f', 'Check the native character-revision selection.'))
 
 async function sourceFor(owner: Owner, input: Source) {
   assertMcpCharacterDrivenOwner(owner)
@@ -181,7 +182,7 @@ export async function decideMcpCharacterRevision(owner: Owner, auth: McpAuthoriz
     else {
       if (!current.draft) throw changed()
       const draft = current.draft
-      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '角色变更修订章纲前', 'manual', owner.project.workspaceUid,
+      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_2d3e322456dde18583693c6e'), 'manual', owner.project.workspaceUid,
         { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
       const recordSelection = (candidateHash: string, transaction: Transaction) => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {
         operationId, changedRecords: decision.outlineNodeIds.length, changeCount: decision.outlineNodeIds.length, postStateHash: candidateHash,

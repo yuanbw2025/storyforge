@@ -873,7 +873,7 @@ export async function repairTextOpenWorldPlayerCheckpointV1(input: {
     ? await inspectTextOpenWorldCheckpointV1(input.checkpointId)
     : null
   if (before?.valid || (!before && await verifyProductRuntimeCheckpoint(input.checkpointId))) {
-    if (authority && checkpoint.lastRepairOperationId !== authority.operationId) fail('存档已由其他操作修复')
+    if (authority && checkpoint.lastRepairOperationId !== authority.operationId) fail(new SfProjectCopyText('/source_256ff38ffefd809b3a9c6685', '存档已由其他操作修复'))
     return projectCheckpoint(checkpoint, session, 'save-repaired')
   }
   if (normalizedPurpose(checkpoint) === 'invalid'
@@ -919,7 +919,7 @@ export async function inspectTextOpenWorldPlayerRuntimeHeadV1(input: {
   sessionId: number
 }): Promise<{ runtimeFormat: 'vnext' | 'legacy'; inspection: TextOpenWorldRuntimeHeadInspectionV1 }> {
   const session = await ownedSession(await resolveOwner(input.owner), input.sessionId)
-  if (!await sessionSourceIsVerifiedForProjection(session)) fail('存档冻结来源无法核验')
+  if (!await sessionSourceIsVerifiedForProjection(session)) fail(new SfProjectCopyText('/source_ed98e107f7411da01738d4c3', '存档冻结来源无法核验'))
   const runtimeFormat = runtimeHeadFormat(session)
   if (runtimeFormat === 'vnext') return { runtimeFormat, inspection: await inspectTextOpenWorldRuntimeHeadV1(input.sessionId) }
   const canonical = await canonicalBoundary(session)

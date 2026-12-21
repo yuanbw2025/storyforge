@@ -256,7 +256,7 @@ export type WorldGroupDeletionRecordV1 = { table: string; key: number; row: Grou
 async function readWorldGroupDeletionRows(projectId: number, groupId: number, transaction?: Transaction) {
   const table = (name: string) => transaction?.table<GroupRow, number>(name) ?? db.table<GroupRow, number>(name)
   const group = await table('worldGroups').get(groupId)
-  if (!group || group.projectId !== projectId) throw new Error('原世界分组不存在或已不属于该项目。')
+  if (!group || group.projectId !== projectId) throw new SfProjectCopyError('/source_ae56baee9c39f11972b1c078', '原世界分组不存在或已不属于该项目。')
   const [scoped, characters, fromLinks, toLinks] = await Dexie.Promise.all([
     Dexie.Promise.all(worldScopedTables().map(async spec => {
       const field = spec.worldGroupField ?? 'worldGroupId'
@@ -318,7 +318,7 @@ export async function cascadeDeleteGroup(projectId: number, wgId: number, bounda
   const tables = [...transactionTablesFor('deleteGroup'), ...(boundary?.tables ?? [])]
   await db.transaction('rw', tables, async transaction => {
     if (boundary) await Dexie.Promise.resolve(boundary.assertCurrent(transaction))
-    if ((await transaction.table('worldGroups').get(wgId))?.projectId !== projectId) throw new Error('原世界分组不存在或已不属于该项目。')
+    if ((await transaction.table('worldGroups').get(wgId))?.projectId !== projectId) throw new SfProjectCopyError('/source_ae56baee9c39f11972b1c078', '原世界分组不存在或已不属于该项目。')
     await clearRegisteredArrayReferences('worldGroups', wgId, transaction)
     const { table, scoped, characters, links } = await readWorldGroupDeletionRows(projectId, wgId, transaction)
     for (const { name, field, rows } of scoped) {

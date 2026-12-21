@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -101,7 +102,7 @@ export async function writeMcpStateCard(owner: Owner, auth: McpAuthorization, in
   const { change } = input
   if (change.action === 'edit' && plan.current?.fields === plan.fields) return { changed: false, cardId: change.cardId,
     expectedRevision: change.expectedRevision, path: workPath(owner, 'state-table') }
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改状态卡前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_9f4efbcf1774a45f95f056fa'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: StateCardWriteAuthority = { scope: owner.scope, assertCurrent: async () => {
     await assertWorkspaceCommitAuthority(auth)

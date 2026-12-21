@@ -39,7 +39,7 @@ async function verificationTarget(owner: Owner, args: Status) {
 export async function getMcpSceneVerificationSource(owner: Owner, input: Source) {
   const context = await verificationTarget(owner, input)
   const prepared = await prepareSceneVerification(context.target, input).catch(error => {
-    throw new McpActionError('conflict', error instanceof Error ? error.message : 'The native scene research sources could not be prepared.')
+    throw new McpActionError('conflict', error instanceof Error ? error.message : new ProjectCopyText('/source_ac176f771cf7a6f0bb6ce4c2', 'The native scene research sources could not be prepared.'))
   })
   const { title, worldGroup, target } = context
   const sourceHash = await hashCanonicalValue({ target, messages: prepared.messages, contextSources: prepared.contextSources })

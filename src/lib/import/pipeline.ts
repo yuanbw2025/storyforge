@@ -93,7 +93,7 @@ export async function runSession(
     throw new ImportSessionAuthorityError(new SfForwardedCopy("/source_0e37dcf9d90535c578b30202",'已结束的导入不能再次发送模型请求。'))
   const first = session.chunks.find(chunk => chunk.status !== 'done')
   if (options && first?.index !== options.expectedChunkIndex)
-    throw new ImportSessionAuthorityError('当前分块与已确认的下一块不一致；请重新查看导入。')
+    throw new ImportSessionAuthorityError(new SfForwardedCopy('/source_be5f102980ebfb0b5ab463d5', '当前分块与已确认的下一块不一致；请重新查看导入。'))
   const attach = (phase: 'running' | 'paused' | 'failed' | 'done') => status.attachSession({
     sessionId, filename: session.filename, totalChunks: session.totalChunks, phase,
     finishedChunks: session.chunks.filter(chunk => chunk.status === 'done').length,
@@ -197,7 +197,7 @@ export async function applyReferenceFromSession(
       const reference = await transaction.table(db.references.name).get(id)
       if (!reference || reference.projectId !== live.projectId || reference.workId !== live.targetScope.workId ||
         reference.importSessionId !== live.id || reference.fileHash !== live.fileHash || reference.analysisDepth !== depth)
-        throw new ImportSessionAuthorityError('该参考与已确认的原导入不一致。')
+        throw new ImportSessionAuthorityError(new SfForwardedCopy('/source_7ab7c576cbee8d3dcb4c3747', '该参考与已确认的原导入不一致。'))
       await Dexie.waitFor(approved.recordReference(id, transaction))
       return id
     })

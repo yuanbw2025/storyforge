@@ -89,7 +89,7 @@ export async function persistForeshadowCreationV1(scope: WorkspaceScope, draft: 
   const id = await table.add(row)
   if (!transaction) return { ...row, id }
   const actual = await table.get(id)
-  if (!actual || !await assertRecordInScope(scope, 'foreshadows', actual, { owner: 'work' })) throw new Error('未读到原作品的新伏笔。')
+  if (!actual || !await assertRecordInScope(scope, 'foreshadows', actual, { owner: 'work' })) throw new SfProjectCopyError('/source_569a69db4f0cd25abe585e76', '未读到原作品的新伏笔。')
   return { ...actual, id }
 }
 

@@ -148,7 +148,7 @@ export async function executeMcpFactRun(owner: Owner, auth: McpAuthorization, co
   }
   let witness: FactRunWitness
   if (command.name === 'storyforge_work_constitution_generate' || command.name === 'storyforge_work_annotation_generate') {
-    const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure a native authoring model first.')
+    const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_b2ccb5140460519b1cc5185d', 'Configure a native authoring model first.'))
     const assertModelAuthority = async (config: AIConfig) => {
       await assertMcpActualModel([model], config, category(family))
       await guard()

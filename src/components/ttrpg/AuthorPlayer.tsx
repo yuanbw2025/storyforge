@@ -1,5 +1,5 @@
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
-import { ProjectCopyMessage as SfProjectMessage } from "../../i18n/project-copy-react"
+import { ProjectCopyMessage as SfProjectMessage, useProjectCopy } from "../../i18n/project-copy-react"
 import { useLocation } from 'react-router';
 import { clearCommunityRoomEntry, readCommunityRoomEntry } from '../../lib/community/room-entry';
 import { useEffect, useState } from "react";
@@ -21,6 +21,7 @@ export default function AuthorPlayer({
   page: string;
   onSession: (id: number) => void;
 }) {
+  const copy = useProjectCopy()
   const location = useLocation();
   const key: unknown = location.state?.onlineHandoffKey;
   const roomEntry = readCommunityRoomEntry(key, scope, sessionId);
@@ -99,7 +100,7 @@ export default function AuthorPlayer({
               void createProductRuntimeInstanceFromSource({
                 scope,
                 source: { kind: "release", productReleaseId: r.id! },
-                title: `${r.label} · 新团局`,
+                title: copy.text('/source_d158b59434e66a4c65364419', { p0: r.label }),
               })
                 .then((s) => onSession(s.id!))
                 .catch((e) => setError(preserveSfProjectMessage(e, String(e), "string")))
@@ -112,7 +113,7 @@ export default function AuthorPlayer({
         )}
       </section>
       <div className="ttrpg-runtime">
-        {roomKey && persistedRoom?.key !== roomKey ? <p role="status">正在读取团局…</p> : <TtrpgRuntimePanel
+        {roomKey && persistedRoom?.key !== roomKey ? <p role="status"><SfProjectMessage id="/source_8cb78e3e9cb1a66f2dc81479" /></p> : <TtrpgRuntimePanel
           key={`${scope.workId}:${sessionId ?? ""}`}
           project={project}
           worldGroupId={worldGroupId}

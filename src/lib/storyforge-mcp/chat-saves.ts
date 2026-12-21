@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -49,7 +50,7 @@ export async function recoverMcpChatSaveRemoval(owner: Owner, operationId: strin
 
 export async function removeMcpChatSave(owner: Owner, auth: McpAuthorization, input: Removal, operationId: string) {
   const { native } = await prepareMcpChatSaveRemoval(owner, input)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除角色聊天存档前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_5b0ef7d7a27d95ad89d1d5fe'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await deleteProductRuntimeSession(input.sessionId, {
     verify: async (session, children, transaction) => {

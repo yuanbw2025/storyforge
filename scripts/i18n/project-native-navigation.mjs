@@ -43,7 +43,7 @@ export const NATIVE_NAVIGATION_CONSUMERS = [
   },
   {
     "path": "src/components/longform/LongformLayout.tsx",
-    "sha256": "0e1d42d2257c4f8b6ac566fd54db6e6cf372f81970a436b842db0631fa9098f6"
+    "sha256": "d5496bfe98bad8c70024eda336c4adc8af274b8d5d3a4f205d168a4eacc4cecb"
   },
   {
     "path": "src/pages/WorkspacePage.tsx",

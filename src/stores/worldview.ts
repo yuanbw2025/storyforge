@@ -246,7 +246,7 @@ async function storyCoreTextWitnesses(row: StoryCore | undefined, scope: Workspa
 
 export async function readStoryCoreTextWitnessV1(scope: WorkspaceScope, field: LocalSaveStoryCoreFieldV1) {
   const rows = await readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' })
-  if (rows.length > 1) throw Error('故事核心记录不唯一。')
+  if (rows.length > 1) throw new SfProjectCopyError('/source_43e375ab3122c0298daa0f65', '故事核心记录不唯一。')
   return storyCoreTextWitness(rows[0], scope, field, 'database-read')
 }
 
@@ -274,7 +274,7 @@ function saveConfirmedStoryCoreTextField(data: Partial<StoryCore>, scope: Worksp
       .then(([project, work]) => {
         const supported = project?.workspacePurpose === 'independent-work' && work?.novelProfile === 'long'
           || project?.workspacePurpose === 'world-engine' && proof != null
-        if (!supported || work?.kind !== 'novel') throw new Error('故事核心保存需要独立长篇或已确认的世界叙事作品。')
+        if (!supported || work?.kind !== 'novel') throw new SfProjectCopyError('/source_dbf9b981c00fe87e7f892367', '故事核心保存需要独立长篇或已确认的世界叙事作品。')
         return Dexie.waitFor(readOwnedRows<StoryCore>(scope, 'storyCores', { owner: 'work' }))
       }).then(rows => {
         if (rows.length > 1) throw new SfProjectCopyError("/source_80a93541de3e1fc5c899ef08", '故事核心记录不唯一，已保留草稿。')
@@ -423,7 +423,7 @@ export const useWorldviewStore = create<WorldviewStore>((set, get) => ({
           )).then(list => {
             const matches = list.filter(row => (row.worldGroupId ?? null) === targetWorldGroupId)
             const target = authority && selectedId !== undefined ? matches.find(row => row.id === selectedId) : matches[0]
-            if (authority && (selectedId !== undefined ? !target : matches.length > 0)) throw new Error('原世界设定已变化，未保存。')
+            if (authority && (selectedId !== undefined ? !target : matches.length > 0)) throw new SfProjectCopyError('/source_19e24ab5731ff2d5a8e5b261', '原世界设定已变化，未保存。')
             const merged = mergeAuthorWorldviewObjects(target, { ...patch })
             const base = { projectId, scope, worldGroupId: targetWorldGroupId, target: 'worldviews', mode: 'replace' as const, data: merged }
             if (target?.id != null) return Dexie.Promise.resolve(adopt({ ...base, recordId: target.id, preserveAuthorText: true }, owned))

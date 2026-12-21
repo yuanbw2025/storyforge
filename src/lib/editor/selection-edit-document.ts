@@ -16,17 +16,17 @@ type SelectionRange = Pick<SelectionSnapshotV1, 'from' | 'to'>
 
 function textFromRange(doc: ProseMirrorNode, { from, to }: SelectionRange) {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to <= from || to >= doc.content.size
-    || !doc.resolve(from).parent.inlineContent || !doc.resolve(to).parent.inlineContent) throw new Error('选择的文字与已保存正文的位置不一致。')
+    || !doc.resolve(from).parent.inlineContent || !doc.resolve(to).parent.inlineContent) throw new SfProjectCopyError('/source_8e1f54347147b213a6b2137b', '选择的文字与已保存正文的位置不一致。')
   let containsNonText = false
   doc.nodesBetween(from, to, node => {
     if (node.isAtom && !node.isText && node.type.name !== 'hardBreak') containsNonText = true
   })
-  if (containsNonText) throw new Error('选择包含非文字内容，请调整改写范围。')
+  if (containsNonText) throw new SfProjectCopyError('/source_b5b5e5af30f94e359bd97f2a', '选择包含非文字内容，请调整改写范围。')
   return doc.textBetween(from, to, '\n')
 }
 
 function requireExactRange(doc: ProseMirrorNode, selection: Omit<SelectionSnapshotV1, 'sourceHtml'>) {
-  if (textFromRange(doc, selection) !== selection.text) throw new Error('选择的文字与已保存正文的位置不一致。')
+  if (textFromRange(doc, selection) !== selection.text) throw new SfProjectCopyError('/source_8e1f54347147b213a6b2137b', '选择的文字与已保存正文的位置不一致。')
 }
 
 export function readSavedSelectionRangeV1(sourceHtml: string, { from, to }: SelectionRange): SelectionSnapshotV1 {
@@ -59,7 +59,7 @@ export function resolveSelectionEditTargetV1(sourceHtml: string, target: Selecti
     requireExactRange(doc, target)
     return { from: target.from, to: target.to, text: target.text, sourceHtml }
   }
-  if (!target.text) throw new Error('请选择需要改写的原文。')
+  if (!target.text) throw new SfProjectCopyError('/source_662c09d4f8bd3063b35f2743', '请选择需要改写的原文。')
   const { from, to } = findRichEditorQuoteRangeV1(doc, target)
   return { from, to, text: target.text, sourceHtml }
 }
@@ -82,7 +82,7 @@ export function findRichEditorQuoteRangeV1(doc: ProseMirrorNode, target: { text:
     const from = positions[index], end = positions[index + target.text.length - 1]
     return from != null && end != null && doc.textBetween(from, end + 1, '\n') === target.text
   })
-  if (index === null) throw new Error('按原文精确选择一处文字，重复引用需指定次序或编辑器位置。')
+  if (index === null) throw new SfProjectCopyError('/source_3dc5cab701179158771fb75d', '按原文精确选择一处文字，重复引用需指定次序或编辑器位置。')
   const match = { from: positions[index]!, to: positions[index + target.text.length - 1]! + 1 }
   requireExactRange(doc, { ...match, text: target.text })
   return { ...match, quote: describeChapterQuote(plain, index, target.text) }
@@ -102,7 +102,7 @@ export function replaceEditorRangeTextV1(transaction: Transaction, selection: Om
 export function previewSelectionEditReplacementV1(selection: SelectionSnapshotV1, text: string, wholeChapter = false): string {
   if (wholeChapter) {
     const current = resolveSelectionEditTargetV1(selection.sourceHtml, { kind: 'chapter' })
-    if (current.from !== selection.from || current.to !== selection.to || current.text !== selection.text) throw new Error('整章改写的原稿或范围已变化。')
+    if (current.from !== selection.from || current.to !== selection.to || current.text !== selection.text) throw new SfProjectCopyError('/source_eed8d22de6491667c2d5114e', '整章改写的原稿或范围已变化。')
     return plainTextToHtml(text)
   }
   const editor = new AuthoringRichTextSessionV1(selection.sourceHtml)

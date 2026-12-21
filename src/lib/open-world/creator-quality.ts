@@ -2027,7 +2027,7 @@ function assertCreatorRouteWitnesses(candidates: TextOpenWorldCreatorGrayboxCand
   if (bySession.size !== candidates.length || expected.length !== candidates.length || candidates.some(({ sessionId, witness }) => {
     const reviewed = bySession.get(sessionId)
     return reviewed?.eventStreamHash !== witness.eventStreamHash || reviewed?.currentStateHash !== witness.currentStateHash
-  })) fail('已复核的试玩路线事件或存档状态已变化')
+  })) fail(new SfProjectCopyText('/source_c653793a4deb8ea0fa84bc36', '已复核的试玩路线事件或存档状态已变化'))
 }
 
 export async function recordTextOpenWorldCreatorGrayboxV1(input: {
@@ -2271,7 +2271,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
   }
   const quality = await readQualityWorkspaceWithAuthority(authority)
   if (quality.internal.updateVerificationReceipt) {
-    if (commit) fail('当前 Creator 修复版的更新验证已经冻结')
+    if (commit) fail(new SfProjectCopyText('/source_ea066037bb588a6a3fb64204', '当前 Creator 修复版的更新验证已经冻结'))
     return publicReceipt(quality.internal.updateVerificationReceipt)!
   }
   const context = quality.internal.updateContext
@@ -2341,7 +2341,7 @@ export async function recordTextOpenWorldCreatorUpdateVerificationV1(input: {
     fail(new SfProjectCopyText("/source_26a08e13cdb6dc089f9183cf",'存档验证模式无效'))
   }
   if (input.expectedSaveStateHashes && (input.expectedSaveStateHashes.source !== sourceSave.stateHash
-    || input.expectedSaveStateHashes.migrated !== (targetSave?.stateHash ?? null))) fail('已复核的更新验证存档状态已变化')
+    || input.expectedSaveStateHashes.migrated !== (targetSave?.stateHash ?? null))) fail(new SfProjectCopyText('/source_5f399d98d69aa55ca65c96b3', '已复核的更新验证存档状态已变化'))
   const verifiedAt = Date.now()
   const repairAuthorization = context.repairAuthorizations[context.repairAuthorizations.length - 1]!
   const evidence = parseTextOpenWorldCreatorUpdateVerificationEvidenceV1({
@@ -2541,7 +2541,7 @@ export async function recordTextOpenWorldCreatorIssueV1(input: {
       throughSequence: runtimeCas.candidate.witness.throughSequence,
     }
     if (input.expectedRuntimeWitness && (runtimeWitness.eventStreamHash !== input.expectedRuntimeWitness.eventStreamHash
-      || runtimeWitness.currentStateHash !== input.expectedRuntimeWitness.currentStateHash)) fail('问题关联灰盒Session已变化')
+      || runtimeWitness.currentStateHash !== input.expectedRuntimeWitness.currentStateHash)) fail(new SfProjectCopyText('/source_e914c49074287bf6ad83d20d', '问题关联灰盒Session已变化'))
   }
   const issueFingerprint = await hashProductProductionValueV2({
     build: authority.buildBinding,

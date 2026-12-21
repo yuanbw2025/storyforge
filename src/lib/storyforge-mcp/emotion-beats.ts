@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -72,7 +73,7 @@ export async function writeMcpEmotionBeat(owner: Owner, auth: McpAuthorization, 
   const plan = await previewMcpEmotionBeatChange(owner, input)
   if (plan.card && plan.patch && plan.card.overallArc === plan.patch.overallArc && plan.card.beats === stringifyBeats(plan.patch.beats))
     return { changed: false, ...plan.summary }
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改情感节拍卡前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_f0500699f159fd4dac2ca6e7'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const authority: EmotionBeatWriteAuthority = { scope: owner.scope, assertCurrent: async () => {
     await assertWorkspaceCommitAuthority(auth)

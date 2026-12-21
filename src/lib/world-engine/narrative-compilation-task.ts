@@ -83,7 +83,7 @@ export async function captureNarrativeCompilationSelectionV1(input: CompilationS
   if (input.baseRevisionId !== undefined) {
     const revision = await db.worldRevisions.get(input.baseRevisionId)
     if (!revision || revision.projectId !== request.scope.projectId || revision.worldId !== request.scope.worldId) throw new SfProjectCopyError("/source_4cf4c7ed47624d17d0a912da", '[narrative-compile-task] 比较基准不属于当前世界')
-    if (input.baseRevisionHash !== undefined && revision.contentHash !== input.baseRevisionHash) throw new WorldReleaseConflictError('比较基准已变化')
+    if (input.baseRevisionHash !== undefined && revision.contentHash !== input.baseRevisionHash) throw new WorldReleaseConflictError(new ProjectCopyText('/source_b125f038c5528361f2a82a6e', '比较基准已变化'))
     if (JSON.parse(revision.manifestJson).version !== 4) throw new SfProjectCopyError("/source_12314dfe5c43f023251ce2ad", '[narrative-compile-task] 增量比较只接受已冻结的叙事 v4 修订')
     state.baseline = { version: 1, manifestJson: revision.manifestJson, contentHash: revision.contentHash }
     if (input.baseRevisionHash !== undefined) state.baseRevisionId = input.baseRevisionId
@@ -96,7 +96,7 @@ export async function createNarrativeCompilationTaskV1(input: CompilationSelecti
   const locale = getLang()
   const { checkpoint: state, inputJson } = await captureNarrativeCompilationSelectionV1(input)
   const scope = state.scope
-  if (input.expectedInputHash !== undefined && input.expectedInputHash !== state.inputHash) throw new WorldReleaseConflictError('原生编译来源已变化')
+  if (input.expectedInputHash !== undefined && input.expectedInputHash !== state.inputHash) throw new WorldReleaseConflictError(new ProjectCopyText('/source_e93af2c0ee9920e0aaebbe0b', '原生编译来源已变化'))
   const snapshot = await createAgentRunV1({ scope, contract: {
     version: 1, objective: readPreparedProjectCopy(locale).text('/source_a82c00de2a35bba224629f3c'), workflowKind: 'plan-execute',
     scope: { projectId: scope.projectId, worldGroupId: null }, runtimeBindingHash: await bindingHash(state),
@@ -112,11 +112,11 @@ export async function createNarrativeCompilationTaskV1(input: CompilationSelecti
         await authority.before(transaction)
         const current = await Dexie.Promise.resolve(captureWorldReleaseInputInTransactionV4({ scope, selectedTables: state.selectedTables,
           includeWorkSources: state.includeWorkSources, compilerVersion: state.input.compilerVersion }))
-        if (canonicalNarrativeJsonV1(current) !== inputJson) throw new WorldReleaseConflictError('原生编译来源在捕获过程中已变化')
+        if (canonicalNarrativeJsonV1(current) !== inputJson) throw new WorldReleaseConflictError(new ProjectCopyText('/source_b5bf8d7209dae51ebb31c2cc', '原生编译来源在捕获过程中已变化'))
         if (state.baseRevisionId !== undefined) {
           const base = await db.worldRevisions.get(state.baseRevisionId)
           if (base?.projectId !== scope.projectId || base.worldId !== scope.worldId || base.contentHash !== state.baseline?.contentHash
-            || base.manifestJson !== state.baseline?.manifestJson) throw new WorldReleaseConflictError('比较基准已变化')
+            || base.manifestJson !== state.baseline?.manifestJson) throw new WorldReleaseConflictError(new ProjectCopyText('/source_b125f038c5528361f2a82a6e', '比较基准已变化'))
         }
       }
       let run = await appendInTransaction(scope, initial, 'step.scheduled', { stepId: STEP })
@@ -180,7 +180,7 @@ export async function sealNarrativeCompilationTaskV1(input: { scope: WorkspaceSc
   }
   if ((request.expectedLastSequence !== undefined && loaded.snapshot.projection.lastSequence !== request.expectedLastSequence)
     || (request.expectedReceiptHash !== undefined && loaded.checkpoint.receiptHash !== request.expectedReceiptHash)) {
-    throw new WorldReleaseConflictError('原生编译任务或完成回执已变化')
+    throw new WorldReleaseConflictError(new ProjectCopyText('/source_9f392814c65f3d4033fdcf3b', '原生编译任务或完成回执已变化'))
   }
   if (loaded.snapshot.projection.state !== 'completed' || !loaded.checkpoint.result) throw new SfProjectCopyError("/source_e849a266a2677aad0d5e0081", '[narrative-compile-task] 编译尚未完成')
   if (loaded.checkpoint.baseline) {
@@ -229,7 +229,7 @@ type ContinueCompilation = { scope: WorkspaceScope; runId: number; signal?: Abor
 
 function assertTaskExpected(task: NarrativeCompilationTask, expected: TaskExpectation | undefined) {
   if (expected && (task.snapshot.projection.lastSequence !== expected.lastSequence || task.checkpoint.inputHash !== expected.inputHash)) {
-    throw new WorldReleaseConflictError('原生编译任务或输入已变化')
+    throw new WorldReleaseConflictError(new ProjectCopyText('/source_81b6fd42d8d28a8536ea8e4e', '原生编译任务或输入已变化'))
   }
 }
 
@@ -240,7 +240,7 @@ export function continueNarrativeCompilationTaskV1(input: ContinueCompilation, a
   const locks = globalThis.navigator?.locks
   if (!locks) return continueCompilation(input, authority)
   return locks.request(`storyforge:narrative-compilation:${input.runId}`, { ifAvailable: true }, lock => {
-    if (!lock) throw new WorldReleaseConflictError('原生编译已在一个作者窗口运行')
+    if (!lock) throw new WorldReleaseConflictError(new ProjectCopyText('/source_e36bc73d920484aa81726797', '原生编译已在一个作者窗口运行'))
     return continueCompilation(input, authority)
   })
 }

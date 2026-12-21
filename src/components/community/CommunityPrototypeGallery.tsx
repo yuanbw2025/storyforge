@@ -69,7 +69,7 @@ export default function CommunityPrototypeGallery(props: {
       if (!providedScope && entry.productType !== 'ai-town') throw new SfProjectCopyError("/source_07da34cbbe73f0a9eb544772", '请先选择对应产品的作品。')
       let scope = providedScope ?? retryScopes.current[entry.prototypeId]
       if (!scope) {
-        const installed = await createWorkspaceForProductDistributionV1({ name: `${entry.title}（体验副本）`, genres: [], description: entry.summary, targetWordCount: 0, status: 'drafting' }, { bundle, expectedBundleHash: bundle.bundleHash, expectedProductType: entry.productType })
+        const installed = await createWorkspaceForProductDistributionV1({ name: sfProjectCopy.text('/source_1a96af249631906a96676772', { p0: entry.title }), genres: [], description: entry.summary, targetWordCount: 0, status: 'drafting' }, { bundle, expectedBundleHash: bundle.bundleHash, expectedProductType: entry.productType })
         scope = installed.workspace.scope
         bundle = installed.bundle
       }
@@ -90,7 +90,7 @@ export default function CommunityPrototypeGallery(props: {
             requiresAttribution: true,
             termsUrl: 'https://github.com/yuanbw2025/storyforge/blob/main/public/prototypes/COMMUNITY-PROTOTYPE-LICENSE.md',
           },
-          attribution: ['StoryForge 社区原型；原创 AI 媒资仍需供应商条款复核，禁止商业复用。'],
+          attribution: [sfProjectCopy.text('/source_bd4b949b4378052942c12957')],
           localCopyPreserved: true,
           acquiredAt: Date.now(),
         },

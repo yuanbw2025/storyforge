@@ -188,7 +188,7 @@ export async function executeMcpScriptedDecisionStart(owner: Owner, auth: McpAut
     const get = { sessionId: input.sessionId, seat: input.seat, startOperationId }
     const witness = { ...get, kind, actorKey, baseSequence: input.baseSequence, baseStateHash: input.baseStateHash, runtimeSourceHash: input.runtimeSourceHash }
     const category = protocol[kind].category
-    const aiConfig = await readMcpConfirmedModelConfig([model], 'Configure the approved native tabletop model in StoryForge.')
+    const aiConfig = await readMcpConfirmedModelConfig([model], new ProjectCopyText('/source_9ad689dbc3a193d169afe84f', 'Configure the approved native tabletop model in StoryForge.'))
     let runId: number | undefined
     let authorityError: unknown
     try {

@@ -165,7 +165,7 @@ export default function TtrpgSessionRecap({ recap, hidden, resolveEntityName }: 
                 (name) => getSfHelperCopy().text('/source_20ab56cbff752d34dd72bbff', { p0: name }),
               ),
               ...recap.outstanding.incompleteClockTitles.map(
-                (name) => `Clock ${name}`,
+                (name) => getSfHelperCopy().text('/source_eeb16edeb5ec0abf83d16534', { p0: name }),
               ),
             ].join(separator) || getSfHelperCopy().text("/source_4b7eb3d026a81912b5951286"))}} /></p>
         </article>

@@ -97,7 +97,7 @@ export async function readChatRoleProfileAdoptionV1(scope: WorkspaceScope, runId
 export async function recoverChatRoleProfileRunV1(scope: WorkspaceScope, runId: number, options?: ChatSourceRunRecoveryV1) {
   return harness.withLock(scope, true, async () => {
     const {snapshot, payload} = await checked(scope, runId)
-    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new Error('原人物整理已变化')
+    if (options && snapshot.projection.lastSequence !== options.expectedLastSequence) throw new SfProjectCopyError('/source_b066bb6b3c8211908edc3217', '原人物整理已变化')
     await options?.assertCurrent()
     if (payload.adoption) await verify(scope, snapshot, payload)
     else if (!['completed', 'failed', 'cancelled'].includes(snapshot.projection.state)) await harness.finish(scope, snapshot, payload)
@@ -121,7 +121,7 @@ export async function adoptChatRoleProfileCandidateV1(input: {
     if (await hash(payload.result) !== expectedCandidateHash || !payload.result?.candidate) throw new SfProjectCopyError("/source_761b635d7c2e24b54a9d908a", '本次人物候选已变化或不能采纳')
     if (payload.adoption) {
       if (canonicalStringify(candidate) !== canonicalStringify(payload.adoption.candidate)) throw new SfProjectCopyError("/source_b5da8f53285125664ca5d551", '本次运行已经采纳其他修订，请在已保存人物整理中编辑')
-      if (authority && payload.adoption.operationId !== authority.operationId) throw new Error('本次候选已由另一项操作采纳')
+      if (authority && payload.adoption.operationId !== authority.operationId) throw new SfProjectCopyError('/source_3dd7b44e841e4b6c60107468', '本次候选已由另一项操作采纳')
       await verify(scope, loaded.snapshot, payload)
       return readChatRoleProfileRunV1(scope, runId)
     }

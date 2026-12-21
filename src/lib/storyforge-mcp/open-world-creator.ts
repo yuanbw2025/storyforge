@@ -101,7 +101,7 @@ export async function previewMcpOpenWorldCreatorDraftEdit(owner: Owner, input: S
   if (current.session.sourceIssue || current.session.selection?.sourceKind !== 'world-release') throw mcpUnavailable()
   let draft: TextOpenWorldCreatorBriefDraftV1
   try { draft = parseTextOpenWorldCreatorBriefDraftV1(input.draft) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Use the native Creator draft schema.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_2d9702c98527aab2977d14a2', 'Use the native Creator draft schema.')) }
   if (!isTextOpenWorldCreatorEndingCountV1(draft.scale.endings)) throw new McpActionError('invalid_input', TEXT_OPEN_WORLD_CREATOR_ENDING_COUNT_ERROR_V1)
   const changes = [...new Set([...Object.keys(current.session.draft), ...Object.keys(draft)])].filter(key => {
     const field = key as keyof typeof draft

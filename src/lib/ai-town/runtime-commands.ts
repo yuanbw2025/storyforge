@@ -100,7 +100,7 @@ async function appendAiTownCommand(
     event.id = await eventsTable.add(event)
     if (await sessions.update(input.sessionId, {
       updatedAt: event.createdAt,
-    }) !== 1) throw new Error('[ai-town] 原存档未保存命令')
+    }) !== 1) throw new SfProjectCopyError('/source_5786f8c9a290787c491c1826', '[ai-town] 原存档未保存命令')
     if (assertCommitAuthority) await Dexie.Promise.resolve(assertCommitAuthority(session, transaction))
     return event
   })
@@ -323,7 +323,7 @@ export async function recordAiTownConversationV1(
         if (event.type !== 'town.conversation.integrated') return false
         const payload = parseEventPayload(event)
         return payload.residentKey === residentKey && Array.isArray(payload.sourceSequences) && payload.sourceSequences[0] === sourceSequences[0]
-      })) throw new Error('[ai-town] 此玩家消息已整合进该居民的对话记忆')
+      })) throw new SfProjectCopyError('/source_6498bc01a02a63c0e55e13ff', '[ai-town] 此玩家消息已整合进该居民的对话记忆')
       const playerMessage = interaction.messages.find(message => message.eventSequence === sourceSequences[0])
       if (!playerMessage || playerMessage.role !== 'player'
         || (playerMessage.audienceKeys != null && !playerMessage.audienceKeys.includes(participantKey))

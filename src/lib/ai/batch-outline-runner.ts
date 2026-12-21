@@ -84,7 +84,7 @@ const lockedBatches = new Set<string>()
 const batchScopeKey = (scope: WorkspaceScope) => `${scope.projectId}:${scope.worldId}:${scope.workId}`
 
 export async function withOutlineBatchWorkLockV1<T>(scope: WorkspaceScope, action: () => Promise<T>,
-  busy: () => Error = () => new Error('当前作品已有正在运行的批量章纲任务。'),
+  busy: () => Error = () => new SfProjectCopyError('/source_e113ae2c38bdd2db59e9aeee', '当前作品已有正在运行的批量章纲任务。'),
   purpose: 'outline-batch' | 'detailed-outline-batch' = 'outline-batch',
 ): Promise<T> {
   const key = batchScopeKey(scope)
@@ -179,7 +179,7 @@ export async function runBatchOutlineGeneration(
   const scope = await resolveScopeLike(options.scope ?? options.project.id)
   const work = options.work ?? await db.works.get(scope.workId)
   if (!work || scope.projectId !== options.project.id || scope.workId !== work.id || scope.worldId !== work.worldId) {
-    throw new Error('批量章纲与原作品不匹配')
+    throw new SfProjectCopyError('/source_99b4eee62c0d8b90610673f9', '批量章纲与原作品不匹配')
   }
   const key = batchScopeKey(scope)
   const batchGroupId = options.batchGroupId ?? newBatchGroupId()

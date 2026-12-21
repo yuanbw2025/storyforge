@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -143,7 +144,7 @@ export async function reviseMcpCharacterLifecycle(owner: Owner, auth: McpAuthori
     const current = await previewMcpCharacterLifecycleDecision(await readAuthorizedWorkspace(auth), input)
     assertDraftSaved(current.snapshot.run.conversationId!, current.eventId)
     const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修订角色状态候选前', 'manual',
+    const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_cd435768b91027798a40e824'), 'manual',
       owner.project.workspaceUid, { assertCommitAuthority })
     const candidateHash = await updateAgentEventCandidate(current.eventId, owner.scope.projectId, current.serialized!, owner.scope, {
       revisionProof: { assertCommitAuthority, recordRevision: hash => writeMcpSnapshotEditReceipt(owner, auth, snapshotId, {

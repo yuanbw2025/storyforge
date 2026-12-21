@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -115,7 +116,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     let candidates: ReturnType<typeof parseCanonicalFactCandidateDraftV1>
     try { candidates = parseCanonicalFactCandidateDraftV1({ raw: candidate.output, chapterContent: normalizeChapterText(target.chapter.content) }) }
     catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the exact native fact draft.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_7f9cb588cd38d963ae38eeb3', 'Review the exact native fact draft.'))
     }
     if (!candidates.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_49ba41df4fa48acdc88c94d5', 'Review at least one fact with its original manuscript evidence.'))
     const contentRevision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
@@ -134,7 +135,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     let draft: ReturnType<typeof parseDetailedOutlineCopilotDraftV1>
     try { draft = parseDetailedOutlineCopilotDraftV1(candidate.output, 'enhanced') }
     catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the exact native detail candidate.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_bf52bfb3d65a38c0edc3f65a', 'Review the exact native detail candidate.'))
     }
     const contentRevision = await captureWorkspaceContentRevisionV1({ scope: owner.scope, worldGroupId })
     if (domain.contentRevision && domain.contentRevision.vectorHash !== contentRevision.vectorHash) throw changed()
@@ -151,7 +152,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
       draft: candidate.output, worldGroupId: flow.worldGroupId ?? null }
     const verified = await validateProseCopilotDraftV1({ ...proseDecision, scope: owner.scope }).catch(error => {
       if (error instanceof ProseCopilotStaleError) throw changed()
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the native manuscript candidate.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_5df63e56584f7a894e68d30a', 'Review the native manuscript candidate.'))
     })
     const review: NodeFlowReview = { label: node.title, action: 'adopt', proposedDraft: verified.candidate, after: current.summary.prose }
     return { current, action: input.decision, review, proseDecision,
@@ -161,7 +162,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     const artifact = candidate.creativeArtifacts?.[candidate.selectedVariantIndex ?? 0]
     if (!artifact || !candidate.authorEditedAfterArtifact && (artifact.status === 'blocked' || artifact.status === 'manual-repair')) throw changed()
     const checked = revalidateOutlineCreativeDraftV1({ draft: candidate.output, snapshot: domain.snapshot, previousArtifact: artifact })
-    if (checked.status !== 'ready') throw new McpActionError('invalid_input', checked.issues[0]?.message ?? 'Review the native outline draft.')
+    if (checked.status !== 'ready') throw new McpActionError('invalid_input', checked.issues[0]?.message ?? new ProjectCopyText('/source_09cd1a22e1fd5e0a617b3bde', 'Review the native outline draft.'))
     const outlineDecision = { snapshot: domain.snapshot, parentVolumeId: domain.parentVolumeId, mode: domain.mode,
       draft: candidate.output, worldGroupId: flow.worldGroupId ?? null }
     const review: NodeFlowReview = { label: node.title, action: 'adopt', after: { ...current.summary.outline, items: parseOutlineCandidateDraft(candidate.output) } }
@@ -175,7 +176,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     if (!candidate.authorEditedAfterArtifact && (artifact.status === 'blocked' || artifact.status === 'manual-repair')) throw changed()
     const kind = domain.requestKind ?? resolveStoryArcRequestKindV1(typeof node.config.request === 'string' ? node.config.request : '')
     const checked = revalidateStoryArcCreativeDraftV1({ draft: candidate.output, snapshot: domain.snapshot, kind, mutation, previousArtifact: artifact })
-    if (checked.status !== 'ready') throw new McpActionError('invalid_input', checked.issues[0]?.message ?? 'Review the native story arc draft.')
+    if (checked.status !== 'ready') throw new McpActionError('invalid_input', checked.issues[0]?.message ?? new ProjectCopyText('/source_c1295660624a8355b320d766', 'Review the native story arc draft.'))
     const storyArcDecision = { snapshot: domain.snapshot, mutation, draft: candidate.output, worldGroupId: flow.worldGroupId ?? null }
     const review: NodeFlowReview = { label: node.title, action: 'adopt', after: parseStoryArcCandidateDraftForMutationV1(candidate.output, domain.snapshot, mutation) }
     return { current, action: input.decision, review, storyArcDecision,
@@ -185,7 +186,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     let profile: ReturnType<typeof parseCharacterCandidateDraft>
     try { profile = parseCharacterCandidateDraft(candidate.output) }
     catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the exact native character profile.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_6acdd83f90671edb7bc325cc', 'Review the exact native character profile.'))
     }
     const worldGroupId = flow.worldGroupId ?? null
     const snapshot = { serialized: domain.rosterSnapshot, visibleNames: [] }
@@ -203,7 +204,7 @@ export async function previewMcpNodeCandidateChange(owner: Owner, input: Revise 
     let patch: ReturnType<typeof parseCharacterSupplementCandidateDraftV1>['patch']
     try { patch = parseCharacterSupplementCandidateDraftV1(candidate.output, request).patch }
     catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the exact native character dimensions.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_713b71fe3798442a763b0d98', 'Review the exact native character dimensions.'))
     }
     const dimensionDecision = { snapshot: domain.snapshot, draft: candidate.output, worldGroupId: flow.worldGroupId ?? null,
       characterRevision: hashTransaction(character) }
@@ -319,7 +320,7 @@ async function applyRelationshipNodeDecision(owner: Owner, auth: McpAuthorizatio
   const { scope } = owner
   const originalOperationId = decision.decision.kind === 'resume' ? decision.decision.originalOperationId : operationId
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '审核节点角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a895b2ce0e01d8d1a822c740'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const nodeRelationshipDecision = { runId: decision.runId, candidateHash: decision.candidateHash, originalOperationId }
   const native = await withAuthoringExecutionOwner(input.flowId, () => decideMcpRelationExtraction(owner, auth, decision, operationId, {
     tables: [db.nodeFlows, db.nodeRuns, db.snapshots],
@@ -356,7 +357,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
       await assertWorkspaceCommitAuthority(auth)
       await db.transaction('r', [db.nodeFlows, db.nodeRuns], transaction => readApprovedNodeDecision(transaction, input, decision, approvalHash))
     }
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点章后整理前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_a28584b216108160c43e1e5d'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     try {
       await withAuthoringExecutionOwner(input.flowId, async () => {
@@ -383,7 +384,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.factDecision) {
     const decision = preview.factDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '转入节点事实候选前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_067932a3081bf7e716e7deac'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     const tables = scopeTransactionTables(...contentRevisionTableSpecsV1().map(spec => spec.table), db.worldGroups, db.nodeRuns, db.nodeFlows, db.snapshots)
     await withAuthoringExecutionOwner(input.flowId, () => db.transaction('rw', tables, async transaction => {
@@ -409,7 +410,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.detailDecision) {
     const decision = preview.detailDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点细纲前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d083b84b20e229b3b7682c95'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptDetailAuthoringCandidateV1({ scope, ...decision,
       authority: {
@@ -436,7 +437,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.proseDecision) {
     const decision = preview.proseDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点正文前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_79fcd140f5b762dff22a7235'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredProseCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -463,7 +464,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.outlineDecision) {
     const decision = preview.outlineDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点大纲前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_742bbb83e3789d7687e54db7'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredOutlineCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -490,7 +491,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.storyArcDecision) {
     const decision = preview.storyArcDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点故事线前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_10699c334ad46b863b24fec0'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredStoryArcCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -517,7 +518,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.profileDecision) {
     const decision = preview.profileDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点角色主档前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_c96d102e5c04f8abe98c0ac7'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptCharacterCopilotCandidate({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -542,7 +543,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
   }
   if (preview.dimensionDecision) {
     const decision = preview.dimensionDecision
-    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳节点角色维度前', 'manual', owner.project.workspaceUid,
+    const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_6ede47918a6c38d27b3e2912'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
     await withAuthoringExecutionOwner(input.flowId, () => adoptRestoredCharacterSupplementCandidateV1({ projectId: scope.projectId, scope, ...decision,
       authority: {
@@ -585,7 +586,7 @@ export async function applyMcpNodeCandidateChange(owner: Owner, auth: McpAuthori
     return result
   }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '处理节点候选前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d2f102af893ba9e764e2a2a1'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: NodeCandidateWriteAuthority = {
     assertCurrent: async (transaction = Dexie.currentTransaction ?? undefined) => {
       if (transaction) guardMcpTransaction(auth, transaction)

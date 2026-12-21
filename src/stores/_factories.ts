@@ -457,7 +457,7 @@ export function createProjectSingletonStore<K extends string, T extends ProjectS
                 if (!current && proofRequest!.raw === '') throw new SfProjectCopyError("/source_6e267076dae8ad347f239785", '尚未填写：空字段未创建记录，不能确认已保存。')
               }
               if (rulesForm) {
-                if (all.length > 1) throw new Error('创作规则记录不唯一，已保留输入。')
+                if (all.length > 1) throw new SfProjectCopyError('/source_669bcb1a671918525639d186', '创作规则记录不唯一，已保留输入。')
                 await assertCreativeRulesFormExpectedV1(scope, data as Record<string, unknown>, current as unknown as CreativeRules | null, rulesForm, transaction!)
               }
               if (data.id != null && data.id !== current?.id) {

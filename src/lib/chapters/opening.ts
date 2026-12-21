@@ -1,10 +1,11 @@
+import { ProjectCopyDiagnosticError } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
 import type { Chapter, OutlineNode, WorkspaceScope } from '../types'
 import { assertRecordInScope, assertWorkContentRevisionRowInTransactionV1 } from '../workspace/scope'
 import { pickBestChapterForOutline } from './selectors'
 
-export class ChapterOpeningConflictV1 extends Error {}
+export class ChapterOpeningConflictV1 extends ProjectCopyDiagnosticError {}
 
 export async function readChapterOpeningV1(scope: WorkspaceScope, outlineNodeId: number, transaction?: Transaction): Promise<{ outline: OutlineNode; chapter?: Chapter } | null> {
   const outlines = transaction?.table<OutlineNode, number>(db.outlineNodes.name) ?? db.outlineNodes

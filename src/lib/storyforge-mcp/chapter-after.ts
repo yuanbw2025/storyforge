@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -185,7 +186,7 @@ export async function adoptMcpChapterAfter(owner: Owner, auth: McpAuthorization,
     }
   }
   await assertMayWrite()
-  await useBackupStore.getState().createSnapshot(owner.scope.projectId, '采纳章后整理候选前', 'manual', owner.project.workspaceUid,
+  await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_24cf24785b263e338834a664'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await assertMayWrite()
   const started = await beginChapterPostAdoptionOrganizationAdoptionV1({ scope: owner.scope, runId: args.childRunId, candidateHash: args.candidateHash })
@@ -279,7 +280,7 @@ export async function runMcpChapterAfter(owner: Owner, auth: McpAuthorization, a
   if (!child) {
     const prepared = await prepareChapterPostAdoptionV1({ project: owner.project, scope: owner.scope, aiConfig, task })
     child = prepared.snapshot
-    if (!child) throw new McpActionError('conflict', prepared.reason ?? 'The native after-chapter policy stopped preparation.')
+    if (!child) throw new McpActionError('conflict', prepared.reason ?? new ProjectCopyText('/source_7da1b54838d168b41f8eadc3', 'The native after-chapter policy stopped preparation.'))
   }
   await onRunPrepared(child.run.id)
   await guard()

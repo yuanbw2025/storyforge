@@ -34,7 +34,7 @@ async function captureMcpChatImageConnection(projectId: number) {
 async function planMcpChatVisuals(owner: Owner, input: Preview) {
   const { view, session } = await checkMcpChatSaveHead(owner, input)
   const plan = await readChatRuntimeVisualDispatchV1(owner.scope, input.sessionId, input.retryFailed).catch(error => {
-    throw new McpActionError('not_available', error instanceof Error ? error.message : 'The selected image plan is unavailable.')
+    throw new McpActionError('not_available', error instanceof Error ? error.message : new ProjectCopyText('/source_c0e8111fe31043af55e5ad28', 'The selected image plan is unavailable.'))
   })
   if (plan.context.sequence !== input.baseSequence || plan.context.stateHash !== input.baseStateHash ||
     plan.context.releaseHash !== session.runtimeSourceHash) throw moved()
@@ -58,7 +58,7 @@ export async function prepareMcpChatVisualGeneration(owner: Owner, input: Genera
   if (!slots.length && !plan.recoverableRunIds.length) throw new McpActionError('conflict', new ProjectCopyText('/source_14cf4546ac5054b0a494750a', 'There are no new or retained images to process at this save head.'))
   if (plan.count + slots.length > plan.context.maximumImages) throw new McpActionError('conflict', new ProjectCopyText('/source_496d4924e6e808dd1e819304', 'The remaining image limit cannot cover this frame.'))
   const connection = slots.length ? await captureMcpChatImageConnection(owner.scope.projectId) : undefined
-  if (connection && !connection.readiness.ready) throw new McpActionError('not_available', connection.readiness.issue ?? 'Configure the native image service in StoryForge.')
+  if (connection && !connection.readiness.ready) throw new McpActionError('not_available', connection.readiness.issue ?? new ProjectCopyText('/source_09d321dbea7dd27a53d93b6c', 'Configure the native image service in StoryForge.'))
   const review: ChatPlayerReview = { action: 'media-generate', baseSequence: view.baseSequence, scene: view.scene?.title,
     visuals: { slots, recoverable: plan.recoverableRunIds.length, retryFailed: input.retryFailed } }
   return { view, session, review, expected, model: connection?.model, expectedCount: slots.length + plan.recoverableRunIds.length }

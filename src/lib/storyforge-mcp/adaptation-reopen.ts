@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { useBackupStore } from '../../stores/backup'
 import { reopenAdaptationProductionV1 } from '../adaptation/completion'
@@ -43,7 +44,7 @@ export async function recoverMcpAdaptationReopen(owner: Owner, operationId: stri
 export async function reopenMcpAdaptation(owner: Owner, auth: McpAuthorization, adaptationRevision: number, reviewHash: string, operationId: string) {
   const stale = () => new McpActionError('conflict', new ProjectCopyText('/source_11575cfa39dbf85073a0d491', 'The completed adaptation or its release history changed during author review.'))
   if ((await prepareMcpAdaptationReopen(owner, adaptationRevision)).reviewHash !== reviewHash) throw stale()
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '改编重新打开审校前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_8c9def95dfc34bdefef14dd7'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await db.transaction('rw', scopeTransactionTables(db.adaptationProjects, db.creationReleases, db.snapshots), async transaction => {
     guardMcpTransaction(auth, transaction)

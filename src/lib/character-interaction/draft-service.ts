@@ -100,7 +100,7 @@ async function commitChatDraftV1(scope: WorkspaceScope, next: ChatAuthoringDraft
     if (title !== undefined) await updateWorkTitle(scope, title, transaction);
     if (authority) {
         const work = await transaction.table<Work, number>(db.works.name).get(scope.workId);
-        if (!work) throw new Error('角色聊天作品不存在');
+        if (!work) throw new SfProjectCopyError('/source_a8017cdcab839e4ec1986671', '角色聊天作品不存在');
         await authority.record(next, work.title, transaction);
     }
     return next;
@@ -149,7 +149,7 @@ export async function selectChatWorldV1(scope: WorkspaceScope, revision: number,
                 revision: revision + 1, updatedAt: Date.now()}, transaction, authority?.draft);
         },
     });
-    if (!saved) throw new Error('角色聊天世界来源未保存');
+    if (!saved) throw new SfProjectCopyError('/source_9feb91a28b41d7123c901134', '角色聊天世界来源未保存');
     return saved;
 }
 

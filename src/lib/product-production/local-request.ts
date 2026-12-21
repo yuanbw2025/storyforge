@@ -201,7 +201,7 @@ export async function readProductProductionOriginalLocalReceiptV1(input: Product
   expectedRequestHash?: string | null
 }): Promise<ProductProductionOriginalLocalReceiptV1> {
   const proof = await originalRequest(input)
-  if (input.expectedRequestHash !== undefined && (proof?.original.request.requestHash ?? null) !== input.expectedRequestHash) fail('原请求绑定已变化，请重新核对')
+  if (input.expectedRequestHash !== undefined && (proof?.original.request.requestHash ?? null) !== input.expectedRequestHash) fail(new SfProjectCopyText('/source_6b3a3fe82af8a400c8b4b94f', '原请求绑定已变化，请重新核对'))
   if (!proof) return { status: 'unbound' }
   const { snapshot, original } = proof
   const saved = await evidence<ResponseEvidence>(input.scope, snapshot, input.taskKey, input.attempt, RESPONSE)
@@ -229,7 +229,7 @@ export async function inspectProductProductionOriginalCaptureSourceV1(input: Pro
   const { snapshot, original } = proof
   if (!['failed', 'cancelled'].includes(snapshot.run.status)) fail(new SfProjectCopyText("/source_dadcb7f94031782e8168a534",'原任务尚未结束；请由原执行者保存响应'))
   const build = await db.productBuilds.get(input.buildId)
-  if (!build) fail('原 Build 已不可读')
+  if (!build) fail(new SfProjectCopyText('/source_11f7ef67aa5f5461f472bde6', '原 Build 已不可读'))
   if (mode === 'current') {
     if (build.status !== 'recovery-required' || build.controlEpoch !== original.owner.controlEpoch
       || build.planHash !== original.owner.planHash) fail(new SfProjectCopyText("/source_12145369f74a2f6d2c1464ff",'原 Build 已变化，只能保留历史查询，不能交接为当前待审稿'))

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -46,7 +47,7 @@ async function adoptionPlan(owner: Owner, input: Apply, transaction?: Transactio
     : selection.kind === 'single' && single ? { ...selection, result: single } : undefined
   if (!adoption) throw mcpUnavailable()
   try { validateInspirationAdoptionV1(adoption) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The selected reverse-generation material is invalid.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_1baaf494525f9f039c23db0e', 'The selected reverse-generation material is invalid.')) }
   return { adoption, version, targets, approvalHash: hash({ scope: owner.scope, version, selection, targets }) }
 }
 
@@ -74,7 +75,7 @@ export async function applyMcpInspirationVersion(owner: Owner, auth: McpAuthoriz
   const plan = await adoptionPlan(owner, input)
   if (plan.approvalHash !== approved) throw changed()
   const { scope } = owner
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '采纳灵感反推版本前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_85b43a89b018b6135f49d27b'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await commitInspirationAdoptionV1(scope, plan.adoption, {
     tables: [db.snapshots, db.inspirationWorkspaces],

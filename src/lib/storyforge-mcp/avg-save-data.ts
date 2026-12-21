@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -130,7 +131,7 @@ export async function removeMcpAvgSave(owner: Owner, auth: McpAuthorization, inp
   const { native } = await previewMcpAvgSaveRemoval(owner, input)
   let snapshotId: number
   try {
-    snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除 AVG 存档前', 'manual', owner.project.workspaceUid,
+    snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_21123ba3390361d702ed4067'), 'manual', owner.project.workspaceUid,
       { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   } catch {
     await readAuthorizedWorkspace(auth)

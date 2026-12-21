@@ -1,0 +1,2942 @@
+{
+  "schema": "storyforge.i18n.operands.v1",
+  "roles": {
+    "ipc": "Both sides of Electron IPC must use the same channel identifier. Only the first argument is the channel. Payloads and native messages are separate.",
+    "voice": "The voiceId passed to the synthesizer is a stable product voice identifier, independent of language and voice descriptions.",
+    "style": "CSS utility classes select colors, layout and editor decoration. The stylesheet and editor depend on these exact selectors.",
+    "path": "Routing or API request string. The handler reads these exact path segments and search parameter names. No user-facing caption is part of the path.",
+    "status": "The selected filter is a machine state matched against candidate records. The control has its own visible label.",
+    "key": "KeyboardEvent.key values used by directional input handling. These are browser identifiers, independent of the keyboard label.",
+    "reject": "Selects the pending operation to discard in the owning hook. This is the action discriminator, separate from button or dialog text.",
+    "font": "Canvas font declaration, including the font family used to measure and draw a separate label.",
+    "mime": "Content type with explicit charset or schema version used by the download or artifact reader. This identifies the byte format, independently of displayed titles.",
+    "selector": "DOM selector used for focus traversal. The selector syntax must stay the same across languages.",
+    "actor-schema": "The parser compares the sorted keys of the submitted object to this exact field set. Optional fields depend on schema version and the original payload. Altering a key changes validation.",
+    "css": "The inline CSS declaration block is consumed by the style parser. Text content stays separately checked.",
+    "keys": "Object.keys is sorted and joined for an exact payload or recovery record comparison. These names must match the submitted fields."
+  },
+  "files": [
+    {
+      "file": "scripts/desktop/http-transport.mjs",
+      "sha256": "4c2ee1924f4d494c7a98948921cfc54e5e38b7b24315b80fa9ea49db35c7c545",
+      "matches": [
+        [
+          54,
+          3317,
+          3343,
+          "ipc",
+          "ipcMain.handle",
+          "f4dba1415d3453d81828d5f280fcc5d2079bffa597e43da0b37561f442bb9dd3"
+        ],
+        [
+          58,
+          3434,
+          3452,
+          "ipc",
+          "ipcMain.handle",
+          "298de3a6091699343cbc4adf8195345d6b0aeabdfac12eb19660e1b043bbe0a5"
+        ],
+        [
+          108,
+          6906,
+          6931,
+          "ipc",
+          "ipcMain.handle",
+          "2d01639003378961251973eb1e320ef435e00c518c1063573d55fd60f24bd62e"
+        ],
+        [
+          181,
+          11650,
+          11668,
+          "ipc",
+          "ipcMain.handle",
+          "161f32abaeecd140eb373cac69bc6c1ba879ce3d59932565518d1e511fecbd3a"
+        ],
+        [
+          196,
+          12457,
+          12477,
+          "ipc",
+          "ipcMain.handle",
+          "46814600b9424dad6bfa496aa2d19a7b3c4a507d3653d2df825c2fe31ae4f371"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/desktop/language.mjs",
+      "sha256": "e3faecbf80e31bccb79490bd3f42958dcfe15562b21a852774f636222d174cc3",
+      "matches": [
+        [
+          84,
+          3941,
+          3962,
+          "ipc",
+          "ipcMain.handle",
+          "827a94f1185731954ac7229052a6ed70675149a33b7133fa81ba7f8b1bff4922"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/desktop/main.mjs",
+      "sha256": "21e19e7fdb1169b30ed6b02f0c75c575cae132e17677a8fc01f8ed78d39f9909",
+      "matches": [
+        [
+          89,
+          4746,
+          4771,
+          "ipc",
+          "ipcMain.handle",
+          "2160a43c474687ee9b37e94ce3fadb3ca0b4c0f1557d60f2c168bfa52e24c921"
+        ],
+        [
+          93,
+          5083,
+          5111,
+          "ipc",
+          "ipcMain.handle",
+          "ce6b8a1cad6eaa87ee66b13518b2c0f9880772f99fb18169eff62828dc95497e"
+        ],
+        [
+          97,
+          5443,
+          5471,
+          "ipc",
+          "ipcMain.handle",
+          "f42b0a259423a2b545ed17226ab3cd93c3b8b59aee5c35010c71f53309e6eba0"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/desktop/preload.cjs",
+      "sha256": "fbfff5eb40a3dffe43d3ea83c21f60c6913cc7f3211c0dde72ef32cb1d2d0e5d",
+      "matches": [
+        [
+          4,
+          267,
+          288,
+          "ipc",
+          "ipcRenderer.invoke",
+          "827a94f1185731954ac7229052a6ed70675149a33b7133fa81ba7f8b1bff4922"
+        ],
+        [
+          5,
+          367,
+          390,
+          "ipc",
+          "ipcRenderer.invoke",
+          "3e96fb1811caa2dc317232dd4c1b464cf4d2e1c8a628a6d3777c4078fb1cfcaa"
+        ],
+        [
+          7,
+          472,
+          498,
+          "ipc",
+          "ipcRenderer.invoke",
+          "f4dba1415d3453d81828d5f280fcc5d2079bffa597e43da0b37561f442bb9dd3"
+        ],
+        [
+          8,
+          573,
+          591,
+          "ipc",
+          "ipcRenderer.invoke",
+          "298de3a6091699343cbc4adf8195345d6b0aeabdfac12eb19660e1b043bbe0a5"
+        ],
+        [
+          9,
+          682,
+          707,
+          "ipc",
+          "ipcRenderer.invoke",
+          "2d01639003378961251973eb1e320ef435e00c518c1063573d55fd60f24bd62e"
+        ],
+        [
+          10,
+          791,
+          809,
+          "ipc",
+          "ipcRenderer.invoke",
+          "161f32abaeecd140eb373cac69bc6c1ba879ce3d59932565518d1e511fecbd3a"
+        ],
+        [
+          11,
+          895,
+          915,
+          "ipc",
+          "ipcRenderer.invoke",
+          "46814600b9424dad6bfa496aa2d19a7b3c4a507d3653d2df825c2fe31ae4f371"
+        ],
+        [
+          13,
+          970,
+          991,
+          "ipc",
+          "ipcRenderer.invoke",
+          "ddfe0d7208b8951a920bb3c9c09f85652d66fd3e3c8c3976713c52d7deb977aa"
+        ],
+        [
+          14,
+          1058,
+          1079,
+          "ipc",
+          "ipcRenderer.invoke",
+          "478d609d45644adc42e61d044af52e3da63e30760ed333bcdb856dc69ecbc600"
+        ],
+        [
+          15,
+          1158,
+          1182,
+          "ipc",
+          "ipcRenderer.invoke",
+          "54b54a92282ce05437d56e26d74993ad924b31ca61a6757e434ef80157c6a23c"
+        ],
+        [
+          16,
+          1260,
+          1283,
+          "ipc",
+          "ipcRenderer.invoke",
+          "655fc60711a7cb2adb3124f43f3dd82df460caabd44e46101ac7affd56cbae43"
+        ],
+        [
+          17,
+          1406,
+          1429,
+          "ipc",
+          "ipcRenderer.invoke",
+          "5b33dc3b98460bfe72c96c3de2b31cff925c310c6dba0f73ab41173525dd907f"
+        ],
+        [
+          23,
+          1969,
+          1991,
+          "ipc",
+          "ipcRenderer.send",
+          "081049ac9d7b39d0c11acdb6efdf1bd4ee0c0c36bd7e91c883d4f87ebffd1a9c"
+        ],
+        [
+          24,
+          2053,
+          2075,
+          "ipc",
+          "ipcRenderer.send",
+          "081049ac9d7b39d0c11acdb6efdf1bd4ee0c0c36bd7e91c883d4f87ebffd1a9c"
+        ],
+        [
+          36,
+          2573,
+          2598,
+          "ipc",
+          "ipcRenderer.invoke",
+          "2160a43c474687ee9b37e94ce3fadb3ca0b4c0f1557d60f2c168bfa52e24c921"
+        ],
+        [
+          37,
+          2675,
+          2703,
+          "ipc",
+          "ipcRenderer.invoke",
+          "ce6b8a1cad6eaa87ee66b13518b2c0f9880772f99fb18169eff62828dc95497e"
+        ],
+        [
+          38,
+          2758,
+          2786,
+          "ipc",
+          "ipcRenderer.invoke",
+          "f42b0a259423a2b545ed17226ab3cd93c3b8b59aee5c35010c71f53309e6eba0"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/desktop/restart-readiness.mjs",
+      "sha256": "a0849c6726d51dc814578bc5044f8c57177a13b1c7f1fb68097ae08ed1613429",
+      "matches": [
+        [
+          39,
+          2202,
+          2225,
+          "ipc",
+          "owner.send",
+          "013c5b8f495b160653bade156bcb865e8fc572a72ae25ec113d2ee40b880b679"
+        ],
+        [
+          77,
+          3800,
+          3824,
+          "ipc",
+          "owner.send",
+          "4172e2016e564408e6a165c9213ae2154de6267da2fea6246f68d942f5b34906"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/desktop/storyforge-mcp.mjs",
+      "sha256": "93e3f13b5da29e7a7f69340aeb5ff8dbb2147ffdce252255ae2df6ee0b10bfa6",
+      "matches": [
+        [
+          44,
+          1972,
+          1995,
+          "ipc",
+          "ipcMain.handle",
+          "3e96fb1811caa2dc317232dd4c1b464cf4d2e1c8a628a6d3777c4078fb1cfcaa"
+        ],
+        [
+          66,
+          3072,
+          3095,
+          "ipc",
+          "ipcMain.removeHandler",
+          "3e96fb1811caa2dc317232dd4c1b464cf4d2e1c8a628a6d3777c4078fb1cfcaa"
+        ]
+      ]
+    },
+    {
+      "file": "scripts/desktop/updater.mjs",
+      "sha256": "4221f4751000b817a10e7fa85269fa94fdc89c94c2878bc2e389b64bfaa57e6a",
+      "matches": [
+        [
+          34,
+          2397,
+          2420,
+          "ipc",
+          "window.webContents.send",
+          "79590fe2f692ea243c8d3e45571437df5bb9aec6b5689b32f55b37fcc8efcc16"
+        ],
+        [
+          91,
+          6128,
+          6149,
+          "ipc",
+          "ipcMain.handle",
+          "ddfe0d7208b8951a920bb3c9c09f85652d66fd3e3c8c3976713c52d7deb977aa"
+        ],
+        [
+          92,
+          6275,
+          6298,
+          "ipc",
+          "ipcMain.handle",
+          "5b33dc3b98460bfe72c96c3de2b31cff925c310c6dba0f73ab41173525dd907f"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/avg/VoiceProductionPanel.tsx",
+      "sha256": "8c7c7d7950a2fd2ac00ab2400df40be139da00953eca214a8ca07f0c316c42e1",
+      "matches": [
+        [
+          89,
+          7159,
+          7167,
+          "voice",
+          "voiceId",
+          "6bd6fffd27624969fe5a7a489586fc0f474aceee4adf8e7448568618c7aca30c"
+        ],
+        [
+          110,
+          10088,
+          10096,
+          "voice",
+          "ConditionalExpression",
+          "6bd6fffd27624969fe5a7a489586fc0f474aceee4adf8e7448568618c7aca30c"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/editor/ChapterEditorHeader.tsx",
+      "sha256": "f68506f102501b3cc1b0309c1cedac2c858d8f083900da8e65968adafca57841",
+      "matches": [
+        [
+          14,
+          838,
+          870,
+          "style",
+          "STATUS_STYLE.outline",
+          "4b640379ca35dd7e0f87b7f846f70e28e146cb9b2f52b1a14ad7b2d233498fac"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/editor/CoordinationView.tsx",
+      "sha256": "2c12b47dd1e8c0252e57e3c354f94d907db811579d8cf404b06ad4fe602e2603",
+      "matches": [
+        [
+          67,
+          2823,
+          2873,
+          "style",
+          "ReturnStatement",
+          "71362e04559a51172eface575235ba9d521053cffb422a64d17fdbe4501b3112"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/editor/EmotionBeatCard.tsx",
+      "sha256": "805e3273c1296bbf96e569a5f0f2a0b75cb27c14f85f4095668db20093a3a8a2",
+      "matches": [
+        [
+          44,
+          1840,
+          1872,
+          "style",
+          "ReturnStatement",
+          "4b640379ca35dd7e0f87b7f846f70e28e146cb9b2f52b1a14ad7b2d233498fac"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/editor/RichEditor.tsx",
+      "sha256": "12b16da12d6f04bbd191d1c3a3dfda44fa46034139fc9ff5e0ec15d7c6396273",
+      "matches": [
+        [
+          202,
+          8779,
+          8895,
+          "style",
+          "editor.editorProps.attributes.class",
+          "2ede326050d87794997ebd115be5daa44c5ea5da57b45b38210ab9128d468be1"
+        ],
+        [
+          276,
+          12039,
+          12086,
+          "style",
+          "plugin.props.class",
+          "cbaea95f67b43683811d642557a6d987c29f277bde06cbcfb7bb657e11fe0b10"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/editor/RichEditorToolbar.tsx",
+      "sha256": "f6dadda2dd9586980f109e452d145f3ef764c545bf721ad6a3d277caadb94bc3",
+      "matches": [
+        [
+          139,
+          4393,
+          4549,
+          "style",
+          "ArrowFunction",
+          "cde5db489db62f78c3cf4c382f26d930a87d39b81091464c074274804d4f3b96"
+        ],
+        [
+          141,
+          4488,
+          4547,
+          "style",
+          "ConditionalExpression",
+          "a4356ca3d0621e56745500c5eb4107fd4134daa6198c7b61be6c524d03cfe3f8"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/extensions/PluginPublicationReview.tsx",
+      "sha256": "3fa4fbd9a6dfd587049884a4f3c0861026531e9834720e002b350f511e60512c",
+      "matches": [
+        [
+          17,
+          3247,
+          3319,
+          "path",
+          "ConditionalExpression",
+          "694a74ee7fb863995a6d316c6e23d2f3c4c76768c516b88cc1f85e9182b77b46"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/facts/KnowledgeLedgerPanel.tsx",
+      "sha256": "1e3966713c55a5d5f3cd503d594ec85e9ddd586f20d445bb89767b813c78e99d",
+      "matches": [
+        [
+          80,
+          4089,
+          4100,
+          "status",
+          "setStatus",
+          "dda18a0e21ae47c53b4309434cbc02ae8bf764fa83a6defbb719431242722aa7"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/geography/WorldAtlasPreview.tsx",
+      "sha256": "0e6e670f7252e8c9d0b8deab7c6962891d7d0b86c1e5deeefc7df35f7a07d3d0",
+      "matches": [
+        [
+          181,
+          8495,
+          8501,
+          "key",
+          "ArrayLiteralExpression",
+          "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/history/HistoryFailure.tsx",
+      "sha256": "315946577c41c2c18f3cc1b65f91f0496d96238874d7cec5f12ede211e0cbd5d",
+      "matches": [
+        [
+          5,
+          285,
+          305,
+          "style",
+          "BindingElement",
+          "ca7e5635f46c550e2af5e32c92e403ca4c1d457370bfdb4993ce3766d7075c70"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/history/HistoryPanel.tsx",
+      "sha256": "0295e15ae66060b73396265786947b4f82f4eedc79e5f8876cf0d5d395736505",
+      "matches": [
+        [
+          502,
+          27627,
+          27636,
+          "reject",
+          "historyAI.reject",
+          "89fc0f6aa4921aac940a46b4653de04bb4aeae84578070b219ebfabd3aa360db"
+        ],
+        [
+          623,
+          35028,
+          35037,
+          "reject",
+          "historyAI.reject",
+          "89fc0f6aa4921aac940a46b4653de04bb4aeae84578070b219ebfabd3aa360db"
+        ],
+        [
+          503,
+          27708,
+          27715,
+          "reject",
+          "historyAI.reject",
+          "9a105749cfcbac2e07d7640697861f62dfcc7c02bc24519e9c287431bc493f9d"
+        ],
+        [
+          624,
+          35109,
+          35116,
+          "reject",
+          "historyAI.reject",
+          "9a105749cfcbac2e07d7640697861f62dfcc7c02bc24519e9c287431bc493f9d"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/layout/ContentTypeBadge.tsx",
+      "sha256": "29c2cd4bea717fadab9d2559f5852fcfb484e1e99c30f98add7478c972d1f9e8",
+      "matches": [
+        [
+          21,
+          760,
+          806,
+          "style",
+          "TYPE_STYLES.system",
+          "a7c50ea4ab3cb69edcd518430a3c20ed4ba0ccb357a0d5d061ac5b484d3a010d"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/project/AnalysisReportViewer.tsx",
+      "sha256": "8ba22538e9c80f10d4b9b1de362760cc73e1cea6f0115c752586e089465e84b2",
+      "matches": [
+        [
+          230,
+          9823,
+          9832,
+          "reject",
+          "derivedAI.reject",
+          "761b7ad8ad439b2855fcbb611331c646ef0870b0631247bba3f3025cb6df5a53"
+        ],
+        [
+          238,
+          10169,
+          10181,
+          "reject",
+          "derivedAI.reject",
+          "25d939ffd0d79b7328ebafc63dd846048db94f1b7f2b2a21ddb77fc4cd54293a"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/project/reference-view.ts",
+      "sha256": "e9104aa68debba378bc06dc5bd9e02f27df6ce22a62799687b5cf875a1937839",
+      "matches": [
+        [
+          11,
+          485,
+          528,
+          "style",
+          "REFERENCE_TYPE_CONFIG.story.color",
+          "d1858a2cc5a1d6683e9c906a8b96a8c69adbbb2fd59aac9ad19502137cefe55b"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/relations/RelationGraph.tsx",
+      "sha256": "892edffda9cdc0f8746bb0d37dd56accfb24e901926bb9e8559f587a62e85bde",
+      "matches": [
+        [
+          69,
+          3080,
+          3136,
+          "font",
+          "BinaryExpression",
+          "22adaab222886993738fe2d5405fa47a0064ebcc48b91c8e3491a6bf338855a9"
+        ],
+        [
+          94,
+          4008,
+          4047,
+          "font",
+          "BinaryExpression",
+          "4af1ddbaa2958646a9a96a1460f4025717a00bd15f5f4022d50a08f09d15498f"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/screenplay/ScreenplayStudio.tsx",
+      "sha256": "28fa69471ad80c6eb4202ad510a56a938f90b7acb0e2372eabf89b0a4cff02f9",
+      "matches": [
+        [
+          166,
+          13774,
+          13805,
+          "mime",
+          "download",
+          "fe9d43c6155ca196d5bba1aae26813149108f355e540aa9d1c1053b758464f7c"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/shared/AcknowledgedTextField.tsx",
+      "sha256": "3615a562b42d6482e6274f1258e1ece5f342057a05a6131a88c0b16eab2a7115",
+      "matches": [
+        [
+          151,
+          9175,
+          9307,
+          "style",
+          "BinaryExpression",
+          "eb258e0268313f7751c1ea0c6b35b05078aa0dac12681939e36425601514c036"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/shared/Toast.tsx",
+      "sha256": "13ad250e5ae3f40046866f8191dc79907fcfc5b002100b649816ace67a16d4a3",
+      "matches": [
+        [
+          75,
+          2270,
+          2316,
+          "style",
+          "COLORS.success",
+          "d471a6b67ed136496e955550b44ffa94e1fd9bef3beddb9f64eff6ddc734767a"
+        ],
+        [
+          76,
+          2327,
+          2367,
+          "style",
+          "COLORS.error",
+          "51a21627a9a11619a4fe6013891b26b41d4ca4dcc74c80e53148a547885ff597"
+        ],
+        [
+          77,
+          2377,
+          2420,
+          "style",
+          "COLORS.info",
+          "f7d9596c12463a19e909e11fba28979865ddf0132f9f34ee03a3ae4f5d86cb8c"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/system/import/ImportProgressPanel.tsx",
+      "sha256": "972d5223de9a66ed3259167419be3c2e3515fb447b0ee7318bb2ccd63924860a",
+      "matches": [
+        [
+          76,
+          3664,
+          3692,
+          "style",
+          "color",
+          "8bd9724b7be5e0808a5d44f674d136a27abdad3a947fefbf17ba535f783c3501"
+        ],
+        [
+          82,
+          3966,
+          4012,
+          "style",
+          "BinaryExpression",
+          "097148e2b01be11bc2ac47e4220c3b7ffff91956f2b1a21c98d10682a3c1292d"
+        ],
+        [
+          89,
+          4419,
+          4459,
+          "style",
+          "BinaryExpression",
+          "fe4198988fa55d9993fa1585a085b042aa457d08d99563cc5328a6daca66ac5a"
+        ],
+        [
+          93,
+          4687,
+          4741,
+          "style",
+          "BinaryExpression",
+          "3fc560fa0b885de5ff0cea08b63b903d8aebbc6458efddefcdd132575462de75"
+        ],
+        [
+          98,
+          4983,
+          5025,
+          "style",
+          "BinaryExpression",
+          "48e9c87633a6d14b0d832a1c19242722cbca00d6f34078922d7f358da2b9171b"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorArtifactEditor.tsx",
+      "sha256": "43e7f885cb914af6074dca763ff3e1b82797fc2896f790534acedaa27c406990",
+      "matches": [
+        [
+          706,
+          30103,
+          30108,
+          "key",
+          "ArrayLiteralExpression",
+          "f4db1e48476f60753980b10d66219042b3a3d9c65c9cc77a53d81b88fd869c64"
+        ],
+        [
+          722,
+          30943,
+          30949,
+          "key",
+          "ArrayLiteralExpression",
+          "3a78695388b38b5cceefaf6796b0137877514593543b91af2752d5a17e3d736c"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldCreatorBriefStudio.tsx",
+      "sha256": "1fc40e1d9e5c2dfa3e8ee2c5da9e1a67ac529f6d98b618246aeb837fbbac53df",
+      "matches": [
+        [
+          101,
+          4488,
+          4600,
+          "style",
+          "common.className",
+          "6981fc192105151a903e47c58422ab06e9de21af073fcd8e29238d22037fbeaf"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldTutorialCoach.tsx",
+      "sha256": "761814e2d436cf0af8238dead631cbfd77340e769ff3bb18411cefb410cf0cb2",
+      "matches": [
+        [
+          153,
+          5965,
+          5989,
+          "selector",
+          "ArrayLiteralExpression",
+          "cdad4f9fc6ff46b914baaef1e59b8ceec7f56b33dbcd6cf4012477bf630eaccd"
+        ],
+        [
+          155,
+          6010,
+          6033,
+          "selector",
+          "ArrayLiteralExpression",
+          "757ed40253fd14b80f0c3bb0546028dc30f9350ee8fb37f4edf6d5d6200c2666"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/text-game/TextOpenWorldWorldRecordPanel.tsx",
+      "sha256": "6ac1a1b16dc5def3961b4abc5634a8b0f8a59dc273c9ec42c8cdf7d3efb1b86c",
+      "matches": [
+        [
+          16,
+          774,
+          837,
+          "style",
+          "ATTITUDE_CLASSES.bad",
+          "e2e382b04ba5305ffb4ea3cd873105b65184e6162c6cc4e8c4050ca176a054d0"
+        ],
+        [
+          17,
+          850,
+          892,
+          "style",
+          "ATTITUDE_CLASSES.neutral",
+          "747580e4a5ca7aa8dec265363cf6fc665a27418ce91e59f5390309bfed3bf811"
+        ],
+        [
+          18,
+          902,
+          981,
+          "style",
+          "ATTITUDE_CLASSES.good",
+          "0b8938f0f651a28d97daffdac22aae29bbe463a8220e79a64635ef8b1f1d2594"
+        ]
+      ]
+    },
+    {
+      "file": "src/components/timeline/StoryTimelinePanel.tsx",
+      "sha256": "4b2c0e4f575da4bd4c1d6add5efd56b51ab21b58da6fe52be91976bb1f743b6c",
+      "matches": [
+        [
+          49,
+          2329,
+          2361,
+          "style",
+          "1",
+          "4b640379ca35dd7e0f87b7f846f70e28e146cb9b2f52b1a14ad7b2d233498fac"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/consultation-candidate.ts",
+      "sha256": "7f6f90ca967101f2f9ef16d8f33e468310c26d14b643e14169e25b2171a9c5b4",
+      "matches": [
+        [
+          18,
+          1907,
+          1923,
+          "actor-schema",
+          "exact",
+          "2959bec262fad108bd79bfb62b2318edb0305e29558fe5ec5819f0fc12f9a28f"
+        ],
+        [
+          22,
+          2256,
+          2291,
+          "actor-schema",
+          "exact",
+          "3c1049a2a99e89b04faa6e5980d261e11f9d35570ce2e34d2f4ffcf476622c17"
+        ],
+        [
+          29,
+          3050,
+          3069,
+          "actor-schema",
+          "exact",
+          "e02e1089469577aa9090c186ff421ab998051750f96df85446d4cac66d9d1bad"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/fact-evidence.ts",
+      "sha256": "9a12b1f9d6eba456a46d41587705025a2259f8710465a7ded4531ff66f69eaf6",
+      "matches": [
+        [
+          29,
+          1892,
+          1909,
+          "actor-schema",
+          "row",
+          "a6da99175beccdf7a58f4f589cb1f93213b66e84670aee2dfb8199db6994ac1f"
+        ],
+        [
+          35,
+          2354,
+          2409,
+          "actor-schema",
+          "row",
+          "57adbe3466f8f3d46cb63b793d21b3c86320dd0d932d2d8733082d701c185cc0"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/memory-reconciliation.ts",
+      "sha256": "afdcf109c2b18110c9520888b5b8393ac708d973a5d8906d2eeff1e8727ec7ab",
+      "matches": [
+        [
+          26,
+          2025,
+          2078,
+          "actor-schema",
+          "object",
+          "8d5b8d066cdd5adc88eabf1301b00c502a9b2953f8d41ce3b26a8996d735e3b1"
+        ],
+        [
+          63,
+          4626,
+          4665,
+          "actor-schema",
+          "object",
+          "a2114a9223f06390afe7a2ba136d4a5ed47072c2562a8b09542c8d942045f4fb"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-actions.ts",
+      "sha256": "7b6c133bfeb9177d5acec7542ad1677f795a89e7f83852b0d6497df89f59db7f",
+      "matches": [
+        [
+          60,
+          4967,
+          5079,
+          "actor-schema",
+          "ArrayLiteralExpression",
+          "c81736a0f4e27171fedc1daa3cc054950108e678e3f68f0af27a4ed6ea49eb29"
+        ],
+        [
+          65,
+          5492,
+          5544,
+          "actor-schema",
+          "object",
+          "1d7f6feaa7464933e61aaa3e16fd0051d16add93a7002917fe544d04876c8e49"
+        ],
+        [
+          71,
+          5951,
+          6027,
+          "actor-schema",
+          "object",
+          "1bb4821110bdba7838f4a2403e677ab9cf210eaf3d96ce0ff68c9bd4856db8d9"
+        ],
+        [
+          76,
+          6289,
+          6323,
+          "actor-schema",
+          "object",
+          "429ee930ae8ab99d46ee51454faccfe3bbcdb6566f5b2095148861fb4920989a"
+        ],
+        [
+          82,
+          6758,
+          6807,
+          "actor-schema",
+          "object",
+          "a6040d99f0ca01966fdc7d84c51093cefd682b67d3a39e58782082de1b568b58"
+        ],
+        [
+          87,
+          7111,
+          7181,
+          "actor-schema",
+          "object",
+          "2e1e1c0a4cfa28e979a9fc8312129d3103862e2a29d88c0560b2b51124a7f0d0"
+        ],
+        [
+          93,
+          7752,
+          7775,
+          "actor-schema",
+          "object",
+          "01c5e45e43baae6132bad377b95cce213e1cb55d05084c07318299f6a4c75c31"
+        ],
+        [
+          97,
+          7965,
+          7998,
+          "actor-schema",
+          "object",
+          "0464231f7a620d201acd142cf88fd83dae5a0c0483348cf27025ba6e812a6877"
+        ],
+        [
+          105,
+          8603,
+          8820,
+          "actor-schema",
+          "object",
+          "9e0235a757374ab12e6be6d5e4b0680b1aa3a030f420fb2ddf76ff62a45d40e1"
+        ],
+        [
+          115,
+          9518,
+          9581,
+          "actor-schema",
+          "object",
+          "9f0017f5bb0d00899e197cb2572e25d2183e16428955abf9d5b743bfcf8a0c45"
+        ],
+        [
+          118,
+          9872,
+          9922,
+          "actor-schema",
+          "object",
+          "19f710a913cc10f7190f40ed8bd29d6d0ca3ebada23234fec83facf9612cb15c"
+        ],
+        [
+          131,
+          10957,
+          11007,
+          "actor-schema",
+          "object",
+          "19f710a913cc10f7190f40ed8bd29d6d0ca3ebada23234fec83facf9612cb15c"
+        ],
+        [
+          120,
+          10100,
+          10158,
+          "actor-schema",
+          "object",
+          "bd4cf6cd0a3507fb560699c52738594b049c2459db9830788bc04bee574d520a"
+        ],
+        [
+          128,
+          10711,
+          10776,
+          "actor-schema",
+          "object",
+          "fd5bd64bc03dc6c5a95852a46b14511cbb0bef1e445398790f71c2ad206f038d"
+        ],
+        [
+          139,
+          11743,
+          11804,
+          "actor-schema",
+          "object",
+          "cfbda823c28523b826ec30d77462295ad74179b03f2b7596455d2a8a97d2742e"
+        ],
+        [
+          396,
+          35799,
+          36087,
+          "actor-schema",
+          "object",
+          "26b9b41c1d78db0b0b984694383e90d6d2740f72faf5bf082bc483c1c13bd894"
+        ],
+        [
+          401,
+          36526,
+          36547,
+          "actor-schema",
+          "object",
+          "f8f26a29b63ff111a37cfc848f5458b8255b12cd7df604721334ac5a3c920e4c"
+        ],
+        [
+          410,
+          37203,
+          37226,
+          "actor-schema",
+          "object",
+          "60360068bfa6f3e4ebf432c451727fe5b46f7a9613bdf3433336e4000d0fe7d0"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-commitments.ts",
+      "sha256": "4f9f01db415d2cec7d664bd1de2c24fb22210b09e9bed3c63cbad31bcfb0d89a",
+      "matches": [
+        [
+          26,
+          2053,
+          2081,
+          "actor-schema",
+          "ConditionalExpression",
+          "58842a6011ac1ae6d7ec486d1714fc460539dee257c38b85785104de5b116a9d"
+        ],
+        [
+          26,
+          2084,
+          2120,
+          "actor-schema",
+          "ConditionalExpression",
+          "999d99b4f31b6a37ca4867a795fcdffbb520117f778734e5120e165bee7a678e"
+        ],
+        [
+          45,
+          3561,
+          3650,
+          "actor-schema",
+          "object",
+          "348fea29ae74bb511f6714d62343be1fe6ee4cc1fbefecd2d318c7af076f823a"
+        ],
+        [
+          47,
+          3747,
+          3775,
+          "actor-schema",
+          "object",
+          "25e0c8a864cf9e070f0d5c7ce3f1b9f401b6096e4ebb6971bf5d069a584b3b84"
+        ],
+        [
+          53,
+          4313,
+          4341,
+          "actor-schema",
+          "object",
+          "25e0c8a864cf9e070f0d5c7ce3f1b9f401b6096e4ebb6971bf5d069a584b3b84"
+        ],
+        [
+          63,
+          5309,
+          5342,
+          "actor-schema",
+          "object",
+          "962b6eb257345cb24735835bf0ddb8f03591010a8c940708d9c6616aa578a8a6"
+        ],
+        [
+          170,
+          14640,
+          14667,
+          "actor-schema",
+          "object",
+          "3e4ca5a83aaa37000aee519980b84009445720cfaefd4adc7b82e2c9635c89e5"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-contract.ts",
+      "sha256": "aaf41ce60428596d1366e0d3acd86e0b5c46cd251214da816cb6fe8604977aaf",
+      "matches": [
+        [
+          34,
+          2954,
+          3155,
+          "actor-schema",
+          "row",
+          "1d565f8cf2649c706fa8982de798a834b0277c34877a02034c9b41cf44bdbb5d"
+        ],
+        [
+          44,
+          4450,
+          4472,
+          "actor-schema",
+          "row",
+          "d8d31e44f532df6d1a65edaa4cf61f687cc921d029bd47d911bf2d4103e7750f"
+        ],
+        [
+          104,
+          9690,
+          9822,
+          "actor-schema",
+          "row",
+          "c74b72b70c1a684ef7cffeb1cd9f401ea5e7418e69675d9235d3267a1c7087d0"
+        ],
+        [
+          133,
+          13969,
+          14018,
+          "actor-schema",
+          "row",
+          "83ade03805cc16d2bc13574c5878bf29d00062e554c17b4f75c878be6a301eb9"
+        ],
+        [
+          142,
+          15272,
+          15469,
+          "actor-schema",
+          "row",
+          "c0c2bcf36ca153a8c898f538494777f978b812f1d0f58420c3c4e586cf341f9d"
+        ],
+        [
+          164,
+          18043,
+          18389,
+          "actor-schema",
+          "row",
+          "3320adb24d3dcadc2f89cf75127e1f94a7b541dfdf1acf7f615df22e90db9201"
+        ],
+        [
+          177,
+          19785,
+          19843,
+          "actor-schema",
+          "row",
+          "0b60624e7396e23892f58991d599f0cb4eec9173ab9b9d35e420ee9f73094460"
+        ],
+        [
+          180,
+          20435,
+          20545,
+          "actor-schema",
+          "row",
+          "892ab1813f477bbbe5ea12744a4caf3fef1cfefea494773903bf26e7346211b6"
+        ],
+        [
+          197,
+          22490,
+          22522,
+          "actor-schema",
+          "row",
+          "1fa44dc184807279352ae22f50a8fb33f504cba71c0646c6999b66f884c1c1d7"
+        ],
+        [
+          203,
+          22889,
+          22959,
+          "actor-schema",
+          "row",
+          "d2f4cbc38e60abf951c4b36cb2fbdbcf05c491cac0f1d36567bad960d6fd56de"
+        ],
+        [
+          241,
+          26857,
+          26964,
+          "actor-schema",
+          "row",
+          "465f5a1587ba1676ad3bf0a98e4a5232d1e613d010fc353a5ee3d8de3f1d5701"
+        ],
+        [
+          253,
+          28462,
+          28702,
+          "actor-schema",
+          "row",
+          "7d80479ab4be0d317ef8a55183b2556cd04c1621c97bad90a0cb1e4c77ae75f0"
+        ],
+        [
+          289,
+          32438,
+          32692,
+          "actor-schema",
+          "row",
+          "a7cd8cbf3dd9166636d6b8d810caeac79a8c285cc96c291678974ae24fd55447"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-discovery.ts",
+      "sha256": "034d0b5dba87888db249ca6c762bab00c1bb19714ad2c6506d63de0bde08d91c",
+      "matches": [
+        [
+          27,
+          2094,
+          2145,
+          "actor-schema",
+          "row",
+          "589bdfa3ed52591415a08b0b0f0eaf1adf950d94ef1af9dd65a02f407315606e"
+        ],
+        [
+          45,
+          3538,
+          3618,
+          "actor-schema",
+          "row",
+          "47aba50170097960ca59f05ae3e077ef3d50c2104fa0c8870c654a4cea45aefb"
+        ],
+        [
+          91,
+          7818,
+          7916,
+          "actor-schema",
+          "row",
+          "668a9a0dac3f92656638462c53a08187a358bb6f96eeede0627d4a74a73e57ec"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-edit-contract.ts",
+      "sha256": "f1e081f6f24457b132178638a4cf0d6303f4f397a3bf6a5cfc84fb71fc5cb8c9",
+      "matches": [
+        [
+          10,
+          1014,
+          1099,
+          "actor-schema",
+          "ConditionalExpression",
+          "5e3f6a32e1b36b5b8e9eaee6e610e24e5c845121d9c347352a692f5707c2cd20"
+        ],
+        [
+          10,
+          1120,
+          1192,
+          "actor-schema",
+          "ConditionalExpression",
+          "87f4f356e9be82eed6a4627ac5edfcc232bbe361a645b4551ac3f1b39310a1a3"
+        ],
+        [
+          10,
+          1195,
+          1262,
+          "actor-schema",
+          "ConditionalExpression",
+          "f8f2ef83b5db15656c5005699cd2ec75ff5c37c1767ebf4013b9ecbede4df359"
+        ],
+        [
+          26,
+          3481,
+          3513,
+          "actor-schema",
+          "ConditionalExpression",
+          "d968d078d5452699ab627846fd7253da93ce276ebf544eda4d89edbbe889e428"
+        ],
+        [
+          26,
+          3516,
+          3543,
+          "actor-schema",
+          "ConditionalExpression",
+          "d6826b56b41fec448d196b49b113bc51c1ec929c6b5cb04999bb9d0a48028c7c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-inquiry.ts",
+      "sha256": "5babbd785f95aec90d9e0ffd351f04f8eee51e9ba570136bb074716fe34ff9b3",
+      "matches": [
+        [
+          23,
+          2208,
+          2383,
+          "actor-schema",
+          "fields",
+          "a75d3b32c94b9b750d3b30a4c2f43593050ae4588513d4da604ec333f006fe7c"
+        ],
+        [
+          35,
+          3440,
+          3470,
+          "actor-schema",
+          "object",
+          "ad8556e186c687e93f1e1cdd36e1bb18e377739a94b6779531a914805ce1f803"
+        ],
+        [
+          43,
+          3958,
+          3978,
+          "actor-schema",
+          "object",
+          "36b5620471fd50a92b1a3add1cabd381887959128bee615000ef70ea161806ea"
+        ],
+        [
+          47,
+          4358,
+          4379,
+          "actor-schema",
+          "object",
+          "f8f26a29b63ff111a37cfc848f5458b8255b12cd7df604721334ac5a3c920e4c"
+        ],
+        [
+          53,
+          4773,
+          4796,
+          "actor-schema",
+          "object",
+          "60360068bfa6f3e4ebf432c451727fe5b46f7a9613bdf3433336e4000d0fe7d0"
+        ],
+        [
+          132,
+          12668,
+          12703,
+          "actor-schema",
+          "object",
+          "7f47cf7fae41def13fbd8620f226e696a69d105b27257210533cd0a96a89d1ed"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-player-pause.ts",
+      "sha256": "eb1dadc199bafb4ed30e5135fa2ee97a8ecd8858acf58c51f9e42bde7911459a",
+      "matches": [
+        [
+          19,
+          1614,
+          1649,
+          "actor-schema",
+          "row",
+          "47fb63e958c182ed46f61b87f55478a783b7721d45b21be5eab2e38039de5b22"
+        ],
+        [
+          25,
+          2066,
+          2100,
+          "actor-schema",
+          "row",
+          "327b66ae5b6792d47f134f30ffc71af618ddf9f48243ecc2413db42e4e1ffc6d"
+        ],
+        [
+          28,
+          2313,
+          2341,
+          "actor-schema",
+          "row",
+          "25e0c8a864cf9e070f0d5c7ce3f1b9f401b6096e4ebb6971bf5d069a584b3b84"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-production.ts",
+      "sha256": "a0949da623368b2fd91b55c3ca1381e22d7b3279094af97476389932e2f7e479",
+      "matches": [
+        [
+          60,
+          3141,
+          3186,
+          "actor-schema",
+          "record",
+          "0d1a779b8ec1b8efc0e01ca43fe340a8c3845f6ae65fee66755500ed2a7c54a7"
+        ],
+        [
+          74,
+          5131,
+          5176,
+          "actor-schema",
+          "record",
+          "6d957f8bcca001f52fc59a965af6ea370c07643b5b10b3529b8f3f9f1ff4cb4f"
+        ],
+        [
+          91,
+          6234,
+          6258,
+          "actor-schema",
+          "record",
+          "f1ed4ff12eaf5bfd0616088750b80f2c82e3bda1a0e6c5e78e3bbf2bfe0312db"
+        ],
+        [
+          109,
+          7467,
+          7500,
+          "actor-schema",
+          "record",
+          "4cd013ea6239d5b06727176e53403df0a42cb813ad108a562d3541e8282f9aec"
+        ],
+        [
+          113,
+          7757,
+          7847,
+          "actor-schema",
+          "record",
+          "2f659d718891773a979093ca8901f505221a1518c0c9cc8f5803572677140f87"
+        ],
+        [
+          131,
+          9325,
+          9401,
+          "actor-schema",
+          "record",
+          "0e2a959c345687f9dfaa788b0707ce93d2daf85083924789ded40c0073d72fac"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-scene-transition.ts",
+      "sha256": "0e816adfbc6158408dbb68273383c174fc42bc5e59592eecedede7045f02d97d",
+      "matches": [
+        [
+          24,
+          1860,
+          1964,
+          "actor-schema",
+          "row",
+          "c31468418c896920ab72fdbbc80d8a8b4bc8b5801e7aec16ae4550351291ab65"
+        ],
+        [
+          78,
+          6660,
+          6763,
+          "actor-schema",
+          "row",
+          "8add7760a2944f0c3a5e7b61fb7da69f5cbbc75b7b0d547bd0bbc23b1446bda7"
+        ],
+        [
+          83,
+          7163,
+          7191,
+          "actor-schema",
+          "row",
+          "25e0c8a864cf9e070f0d5c7ce3f1b9f401b6096e4ebb6971bf5d069a584b3b84"
+        ],
+        [
+          119,
+          10531,
+          10600,
+          "actor-schema",
+          "row",
+          "4119a1e8d3b4bc162eb95c077f23e65fec29bb7e4f5b149a9adc588108494a55"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-setup.ts",
+      "sha256": "73ca22501bde1271e305b0d39e36b96fd4dd6fd3df055740f37253e5e2c481b0",
+      "matches": [
+        [
+          31,
+          1745,
+          1821,
+          "actor-schema",
+          "ConditionalExpression",
+          "3f6a76e4035e51f14bdcaaaaddc53132ddf87fd1a1c33811d550a51b495e2dbc"
+        ],
+        [
+          31,
+          1824,
+          1881,
+          "actor-schema",
+          "ConditionalExpression",
+          "91fbb05bb367f659ed5646884939555c838f5fc8087548e49043def89a6357fa"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/narrative-situations.ts",
+      "sha256": "14935c7c9a817b47fa2422234187edbe3d4c8686e44debb1616d751506d972be",
+      "matches": [
+        [
+          44,
+          3287,
+          3441,
+          "actor-schema",
+          "object",
+          "0a80fbe0388562ba1a18560772edff8b0903b7938c938af0c0e8020fe99c8425"
+        ],
+        [
+          50,
+          3852,
+          3913,
+          "actor-schema",
+          "object",
+          "f8af7ee359e77098eed2d345fbbca23c6d64c726ea1e2dca2aba957207fa3dc4"
+        ],
+        [
+          56,
+          4294,
+          4353,
+          "actor-schema",
+          "object",
+          "8c0ee83b52264fe23ed67b7075ccd42263b42bc4393a67ba5e8e28aea62309ee"
+        ],
+        [
+          60,
+          4574,
+          4661,
+          "actor-schema",
+          "object",
+          "bc910c201a755e1b2e8d34bb43ab156972967cc6b3d3c41a54a532a543badef4"
+        ],
+        [
+          68,
+          5137,
+          5169,
+          "actor-schema",
+          "object",
+          "1fa44dc184807279352ae22f50a8fb33f504cba71c0646c6999b66f884c1c1d7"
+        ],
+        [
+          77,
+          5632,
+          5709,
+          "actor-schema",
+          "object",
+          "d905da37b303f45ab662cdc076723457f9bc5843ca3d079cff8fe319d1ce0272"
+        ],
+        [
+          84,
+          6262,
+          6283,
+          "actor-schema",
+          "object",
+          "f8f26a29b63ff111a37cfc848f5458b8255b12cd7df604721334ac5a3c920e4c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/persona-source.ts",
+      "sha256": "131ec0b6f0aea22c77fd3622e3fbe1435215ebcc7e2914f5c8eb9482cf7a6425",
+      "matches": [
+        [
+          20,
+          1394,
+          1436,
+          "actor-schema",
+          "ConditionalExpression",
+          "7ffb42da5030c818d6caca1343dd42b036470f3aa1043820800c8e1939993bb1"
+        ],
+        [
+          20,
+          1439,
+          1474,
+          "actor-schema",
+          "ConditionalExpression",
+          "afe17c3476bed46a78ea531d251a48826fc3e9060ec5251e277f6f22aacd0a73"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/resolution-evidence.ts",
+      "sha256": "75a78dda476f90d35ced246eb1063e9daf81ac884fc817cb030cbd6cab5b9d07",
+      "matches": [
+        [
+          45,
+          3421,
+          3444,
+          "actor-schema",
+          "row",
+          "8f5b59c355cc4ca8fae75da93cc3df8d6c861c28e9c712a7117aa11293c7f375"
+        ],
+        [
+          52,
+          4052,
+          4096,
+          "actor-schema",
+          "row",
+          "119d29ef6b12121e465db4e3b0955badda1cba6cb28ed7dac37a2730795d5efb"
+        ],
+        [
+          52,
+          4127,
+          4148,
+          "actor-schema",
+          "row",
+          "c706664c94960c864340015a639e143a60367707a1518f56220230cf2da6cb45"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/role-profile.ts",
+      "sha256": "6af614a90af996a7a8508e766f01e9e82eda3eddd6a6af319cdfb744726e5cb6",
+      "matches": [
+        [
+          47,
+          3014,
+          3034,
+          "actor-schema",
+          "record",
+          "51c8bed8efb6636eefdda9df52d65fd0e7cf86d976ddcd655d54d182c3025c1d"
+        ],
+        [
+          56,
+          3705,
+          3724,
+          "actor-schema",
+          "record",
+          "e02e1089469577aa9090c186ff421ab998051750f96df85446d4cac66d9d1bad"
+        ],
+        [
+          97,
+          6840,
+          6865,
+          "actor-schema",
+          "record",
+          "6a5a96206519b249808fa705dd357dd30ccc380d8f33a5fbcfe4db26c2d4d679"
+        ],
+        [
+          101,
+          7184,
+          7248,
+          "actor-schema",
+          "record",
+          "b9f8b3ea5137bbaea11ab8e19678f38b20fe4a99c8016680ec12ecfe86a1303b"
+        ],
+        [
+          108,
+          7779,
+          7803,
+          "actor-schema",
+          "record",
+          "a7885e0429f3e774fb978d5113a7a93f8be5c1567589ba363d9c7bd4bd497517"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/runtime.ts",
+      "sha256": "101d8a43902e74dec6b949bf8aa3acd29ae1420b8adfbd69bd3a748d63ba69e9",
+      "matches": [
+        [
+          301,
+          21906,
+          22051,
+          "actor-schema",
+          "ConditionalExpression",
+          "75a7fefaf8e42b3262da497a355bad2728e63fa66a005cb5c1696a0ab361f722"
+        ],
+        [
+          301,
+          22076,
+          22209,
+          "actor-schema",
+          "ConditionalExpression",
+          "6257d63aad0d690a7fff05ebc0e662d826483955eea3032285623c6b2053e944"
+        ],
+        [
+          301,
+          22257,
+          22366,
+          "actor-schema",
+          "ConditionalExpression",
+          "7f4c81af4d40b3bde8d709da471520cb0eac00db555d997ef3301f4ec08868b7"
+        ],
+        [
+          301,
+          22391,
+          22478,
+          "actor-schema",
+          "ConditionalExpression",
+          "42d332eb3e375aaac7c5690ed45d18ace11a93f9e3d73eee088004b08bf4d8e3"
+        ],
+        [
+          301,
+          22481,
+          22550,
+          "actor-schema",
+          "ConditionalExpression",
+          "94b11f2c6ffbe1c6634b5f36b4f5c177babf93467ed117c262e8e70e0bf73dfb"
+        ],
+        [
+          324,
+          25269,
+          25326,
+          "actor-schema",
+          "ConditionalExpression",
+          "e2bcf49520d22382e005310d676156bc0c1a9d82ebbe7f2599b97b0eed73556c"
+        ],
+        [
+          324,
+          25329,
+          25366,
+          "actor-schema",
+          "ConditionalExpression",
+          "f4930b814e63983046b11f7d4203f18b8a5e8463a7f4f264206176e7ddd5c646"
+        ],
+        [
+          341,
+          27180,
+          27223,
+          "actor-schema",
+          "ConditionalExpression",
+          "b9b4cc6d1b4eac37756a7dcb16213d69c6ff82413e883de39388ab320bcaa163"
+        ],
+        [
+          341,
+          27226,
+          27259,
+          "actor-schema",
+          "ConditionalExpression",
+          "f299275c36e075cf9d75c9b4d1bfab06371e57dfeb958787b231f4e7fc8ffefc"
+        ],
+        [
+          347,
+          28040,
+          28085,
+          "actor-schema",
+          "ConditionalExpression",
+          "640ef384e5d2058eac6ed9e99c5292997e5c6a0a00a123c6df189f00769934c5"
+        ],
+        [
+          348,
+          28161,
+          28211,
+          "actor-schema",
+          "ConditionalExpression",
+          "0c62b57af9c8d255dc9d30de09ce479c503ac5a83a5c0d60d2f5b56b00d7b42e"
+        ],
+        [
+          348,
+          28214,
+          28254,
+          "actor-schema",
+          "ConditionalExpression",
+          "a42f04c955b464f050b47e779b40e6660f265b2138a5057d9693e49071b7fd70"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/situation-harness.ts",
+      "sha256": "d7774e0aa494126d812bef92cab66a433e63e5f59f5006add30d7336cbe79416",
+      "matches": [
+        [
+          191,
+          19194,
+          19216,
+          "actor-schema",
+          "ConditionalExpression",
+          "bc76b47101a870292add9deec59a13d09399990ee2f8807961d4b67aa320e3e7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/situation-production-review.ts",
+      "sha256": "13b7d305744486fff914273ca7f4a473b5a1cdb6cd5a4a9950650a43a7a883dc",
+      "matches": [
+        [
+          51,
+          4199,
+          4236,
+          "actor-schema",
+          "ConditionalExpression",
+          "c29ce06bba6846a9813a6e18ea930c05a518b4c87e5c1981b17d947b8ceb98e4"
+        ],
+        [
+          51,
+          4255,
+          4280,
+          "actor-schema",
+          "ConditionalExpression",
+          "182b843ebd445541bd41d3462c8e00a1724d92ae552396fa6d397fbc5b59cb3f"
+        ],
+        [
+          51,
+          4283,
+          4301,
+          "actor-schema",
+          "ConditionalExpression",
+          "f80555554ac8a096364ce888bf89e68d3441c2da0aa285bc2aa08ac2adc361be"
+        ],
+        [
+          57,
+          4812,
+          4842,
+          "actor-schema",
+          "record",
+          "9df5b370e8199520572a326d973d64b6e331aa63326034d3eeb283ca2664471d"
+        ],
+        [
+          62,
+          5421,
+          5443,
+          "actor-schema",
+          "record",
+          "36302e6252c48861a0b8016f69c3b70800d12c19fbfef5c43577b13b5d540d5a"
+        ],
+        [
+          96,
+          8470,
+          8520,
+          "actor-schema",
+          "record",
+          "de7e8cfdfb8047685351dfaa637c583d1fc946c3a6c275954e95a7f3bdce6b72"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-projection.ts",
+      "sha256": "1f532db867b0d751372dd8c57c0afcd9ab6ccdbd14ed20a80236f73daee082e4",
+      "matches": [
+        [
+          72,
+          3835,
+          3905,
+          "actor-schema",
+          "ConditionalExpression",
+          "d8fb8ba4894b0faf0784471c59870cd0877cc086ceabedffc15c7020688932f7"
+        ],
+        [
+          72,
+          3908,
+          3968,
+          "actor-schema",
+          "ConditionalExpression",
+          "c8dc7d4e9b1b3192e88d1b3310b1a516b57e42ab594065e20afc0ae40c7d33bc"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-review-context.ts",
+      "sha256": "ac058102e3ee34d97ccfa871665e8c919d0e85c5ae37d4a1e847a55c6f1fbf43",
+      "matches": [
+        [
+          39,
+          1765,
+          1817,
+          "actor-schema",
+          "ConditionalExpression",
+          "e50b438662983be02dbb684e7156c458084faefc9f0c580fcf58b3d72d8271d0"
+        ],
+        [
+          39,
+          1820,
+          1863,
+          "actor-schema",
+          "ConditionalExpression",
+          "8c57624fd40f6fed9988896f40f8b81552633796ec2f2fa299166e36a048808c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-unit-authorization.ts",
+      "sha256": "5ca55d0bbc540c05143a0dfdfe6f2438df8d75c90c70ea7f461f101f6f34c3fe",
+      "matches": [
+        [
+          38,
+          3033,
+          3183,
+          "actor-schema",
+          "record",
+          "fc9e6fbb86476a5182ea5f9141bfb575313758a34ca56a05a44c339fd3cdde48"
+        ],
+        [
+          43,
+          3744,
+          3790,
+          "actor-schema",
+          "record",
+          "8bc5a63ea1f0ac4998700f57706068279d4ecd693bd3ae6124c97e31255e04e1"
+        ],
+        [
+          52,
+          4566,
+          4594,
+          "actor-schema",
+          "record",
+          "1b54f5ac9c24f9d1d52fc40060292fd5ecaa6d7f4c50bb46c25131f53c000198"
+        ],
+        [
+          57,
+          4945,
+          5017,
+          "actor-schema",
+          "record",
+          "c90e4dbb8b44734aa2eaa617f43af5227d363596361e1a67673569ffe6ac6fa7"
+        ],
+        [
+          79,
+          7282,
+          7306,
+          "actor-schema",
+          "record",
+          "0417fa2640a4754c65e61f99a48726b84334d5907570a71785bedc5d103855b0"
+        ],
+        [
+          83,
+          7619,
+          7670,
+          "actor-schema",
+          "record",
+          "f3ca7df8fe2a2a81a2b3ffa4e8854ca587828811fb3d9f9dbab49dfc1b0e35ed"
+        ],
+        [
+          84,
+          7698,
+          7803,
+          "actor-schema",
+          "record",
+          "cc876af933830c6923f96bb509e9b57a2468094cf03aef6b8ea6b94b93d3e914"
+        ],
+        [
+          91,
+          8512,
+          8653,
+          "actor-schema",
+          "record",
+          "ff8188e31b468573d5ff455a50c71510055ba1fc2fb4b527fb80a55bbc6ad07c"
+        ],
+        [
+          99,
+          9376,
+          9733,
+          "actor-schema",
+          "record",
+          "8778bd76f0de8b4e411e0d99c344323392406befc43f07038270de4e75d36ed6"
+        ],
+        [
+          110,
+          10759,
+          10770,
+          "actor-schema",
+          "record",
+          "4f095ade7ba2fd9b27ce098f09f3fdd6ddbc0b7be7596165a52522948a4286f1"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/source-units.ts",
+      "sha256": "55fe8580eb969e48b41c6e48761c512fa1b1ce0469c39bf75a9de2b1d57e3fc3",
+      "matches": [
+        [
+          33,
+          2394,
+          2425,
+          "actor-schema",
+          "record",
+          "e7952a9f9b6b11c1e893498f3a51f1609d06b78ed5dff07d3d6a345caae71af8"
+        ],
+        [
+          39,
+          2955,
+          2972,
+          "actor-schema",
+          "record",
+          "56eb743a2f0e15ec299dab144b84ce0187b247b8ba1b70d81f6896e3bac293e8"
+        ],
+        [
+          73,
+          5313,
+          5360,
+          "actor-schema",
+          "record",
+          "d21753549e608fcad186e82f76e70016059ac040180df323357ab32f8c0e65cd"
+        ],
+        [
+          82,
+          6122,
+          6143,
+          "actor-schema",
+          "ConditionalExpression",
+          "8b8c554910e71ba6ff90e1c69c46a62553b9e0b85adeee05db77075874d65c5c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/character-interaction/visual-design.ts",
+      "sha256": "ce7b98adef4224f647142a668a7a194740180e2c71a53714065e1834c63a5e26",
+      "matches": [
+        [
+          108,
+          8135,
+          8159,
+          "actor-schema",
+          "exact",
+          "02488d9b2512536dc4a30f36c21cf34338c378925b87d47985c24ce627a50658"
+        ],
+        [
+          111,
+          8466,
+          8512,
+          "actor-schema",
+          "exact",
+          "8be76c61e0076012449327fef9e3b9265c0b5d456615e3ef4cc98b207e7aec55"
+        ],
+        [
+          118,
+          9146,
+          9170,
+          "actor-schema",
+          "exact",
+          "b898281b99122a985e447f94f013141267596c20095714dcba52f9d680a4f876"
+        ],
+        [
+          131,
+          10267,
+          10333,
+          "actor-schema",
+          "exact",
+          "52fe3e48a6c547652f42c9cc093233eb19fd85addc7e7168ba0473f03850e814"
+        ],
+        [
+          136,
+          10768,
+          10820,
+          "actor-schema",
+          "exact",
+          "9ce47c948c89e2584fba17e11f212b63ccdc5359fb914f2151299f0baf6667ed"
+        ],
+        [
+          140,
+          11082,
+          11105,
+          "actor-schema",
+          "exact",
+          "f2fca7dba22681bc575f0de6753df3e0b0e2d05814c68147413a5af061be2f0b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/comic/draft-export.ts",
+      "sha256": "061ac79055dcd810f57512c41cf35622cbd98c4e5cdfe77c781db624b65bcb7a",
+      "matches": [
+        [
+          37,
+          1610,
+          1636,
+          "mime",
+          "mimeType",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          49,
+          1950,
+          1982,
+          "mime",
+          "mimeType",
+          "ce58f2c43b3e44fcde114a5337223939cb05fd032fdc1d01d096014708e5b904"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/community-works/client.ts",
+      "sha256": "919520ab503547ffbf0bf16ed3a98a5bc2eac0dd2a7d3611ea84fc300ef2eea5",
+      "matches": [
+        [
+          74,
+          3661,
+          3721,
+          "path",
+          "requestJson",
+          "2bc7dd26ebf8cdcd75c89233c0667cc0ec6f6f5d68106af4fe0f9e21e7821451"
+        ],
+        [
+          230,
+          12602,
+          12648,
+          "path",
+          "requestJson",
+          "8bf00e91e57163a057a4923ab65a46be4fb9a3f6b7600637067824d87577f9e3"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/community-works/snapshot-seal.ts",
+      "sha256": "a0d8d32ac1dacb41b03e403ba6147c58c5c395e826baff49eae65ccd931b19ac",
+      "matches": [
+        [
+          31,
+          1366,
+          1428,
+          "mime",
+          "contentType",
+          "76b824f20441e5ae061b55a39ff9cc343124202ffa8dc35f643542af2402c2cd"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/community/room-entry.ts",
+      "sha256": "fe6291f3846b6a612dd4fb30881b51483d33ab70fa2c6619e1275dd121bff418",
+      "matches": [
+        [
+          48,
+          3331,
+          3413,
+          "path",
+          "path",
+          "3148a9da33048bc7b75bfaf1a5f41171317f08b32c3b853f91e48fbe9c1da658"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/editor/authoring-markdown-view.ts",
+      "sha256": "febc4d1f356eb53962f2c8532b85b78fba39a5808fbed30fa4e675705630903b",
+      "matches": [
+        [
+          206,
+          12775,
+          13056,
+          "css",
+          "BinaryExpression",
+          "8cca2e14b9da27ff0881ef01b3176af149301b1eba1428f1b10846164a812fd9"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/in-app-browser-performance-lab.ts",
+      "sha256": "f9cd63a565c2cfe294e79fd0fa03e282a5dcc511f8d6e8d819181096340ac38b",
+      "matches": [
+        [
+          261,
+          12148,
+          12286,
+          "css",
+          "BinaryExpression",
+          "2682f4158d9cc82f01158c83450cab980e0cb6b12e29afaa4abec3edb5cb4d9e"
+        ],
+        [
+          263,
+          12359,
+          12419,
+          "css",
+          "BinaryExpression",
+          "97aaa97111461118764a9e95d4397a24fcb222e8786bf5dccc4057ce04e3fa0f"
+        ],
+        [
+          265,
+          12493,
+          12622,
+          "css",
+          "BinaryExpression",
+          "35996a6010409fc723202d639a0a0c65fb861c63d839afcee2fb980b9504c1e2"
+        ],
+        [
+          268,
+          12723,
+          12842,
+          "css",
+          "BinaryExpression",
+          "ab0982c909c0fa2b74f5b80dc32e799e513e050695c076dab95ba0fc9b88329c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/recovery/project-import.ts",
+      "sha256": "e42613a8cd544b37603a3a4b557b7f5011392b2c2948d1ff6ab64c81263c6b6e",
+      "matches": [
+        [
+          63,
+          5505,
+          5548,
+          "path",
+          "result.path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ],
+        [
+          68,
+          5972,
+          6015,
+          "path",
+          "result.path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ],
+        [
+          79,
+          6846,
+          6889,
+          "path",
+          "result.path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/review/adaptation.ts",
+      "sha256": "7d27600e1dc61eabe1fca37c14a6e5f856f79066fa3e648f25ad12bea5ee4c5c",
+      "matches": [
+        [
+          203,
+          15003,
+          15051,
+          "path",
+          "ConditionalExpression",
+          "3852dec77b96a1f1ff3f11980f0a2c35e19146a5fcd86eea041952aebaf40219"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/avg.ts",
+      "sha256": "7b0981e05ee0c03d1d93e796de860fdc27b8b38472c408e41e9404bebd1b3782",
+      "matches": [
+        [
+          86,
+          5457,
+          5483,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/continuity.ts",
+      "sha256": "3dfb3e8a4cfd94da0f8b2b33ec6e983c1c36cfb21b443661afdbceac7a5318e8",
+      "matches": [
+        [
+          474,
+          33615,
+          33641,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          493,
+          35099,
+          35125,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          583,
+          41230,
+          41256,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          750,
+          53480,
+          53506,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/manuscript.ts",
+      "sha256": "5878cd8f94e82942fc99b476abf893b1e12d520ff526342d185e97f25e114dd7",
+      "matches": [
+        [
+          326,
+          22161,
+          22187,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/projects.ts",
+      "sha256": "6d0e07db020bfdbe254e10b1364f4ef9450ac1ae25816682c98de0e8a404e889",
+      "matches": [
+        [
+          86,
+          5558,
+          5601,
+          "path",
+          "projectsActions.result.path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/tabletop-authoring.ts",
+      "sha256": "78fbb2f747aca3baba05e082c192be04f610d41f5786b82092572dd939177d6e",
+      "matches": [
+        [
+          597,
+          43568,
+          43594,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/town.ts",
+      "sha256": "7f5a30c918d0627fe97c482f41e83e42c58b6f180983f000c5587992d6153236",
+      "matches": [
+        [
+          220,
+          15631,
+          15657,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/application/routes/world.ts",
+      "sha256": "563115457991767448ba73c6ce53f84403d48f9a1ad547f6e3db95601796e460",
+      "matches": [
+        [
+          262,
+          17511,
+          17537,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          262,
+          17540,
+          17572,
+          "mime",
+          "ConditionalExpression",
+          "ce58f2c43b3e44fcde114a5337223939cb05fd032fdc1d01d096014708e5b904"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/backup-folder.ts",
+      "sha256": "5478ba24ab96bd9e8b62a4c1a1da346479e2b4e586cf52e451795c818fc44127",
+      "matches": [
+        [
+          43,
+          2393,
+          2436,
+          "path",
+          "path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/chapter-organization.ts",
+      "sha256": "1b3307b4f20ca02ec9f7811490992a5d73980bc7c7ba6ab909ddc4518516360e",
+      "matches": [
+        [
+          224,
+          15122,
+          15148,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/character-generation.ts",
+      "sha256": "0a5ea57f8c8c12f751e057793172b26064197a259d21dd03406e6ea6220ceb5e",
+      "matches": [
+        [
+          105,
+          8340,
+          8366,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/character-relation-extract.ts",
+      "sha256": "2e00d31ee609b1be69f128244d3ba08d0e39220bf11d4e2f021b7e8d4049673f",
+      "matches": [
+        [
+          115,
+          8321,
+          8347,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/character-revision-run.ts",
+      "sha256": "d00005948868374f3ad9a6ad10f4b29a6cbea8c2b8a3246ee264dbb2a58cb863",
+      "matches": [
+        [
+          108,
+          8640,
+          8666,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/character-supplement.ts",
+      "sha256": "a8969cecddb3b96faf3b09c3c999a2846ba6f6368f611543c3524c46f7dac81c",
+      "matches": [
+        [
+          93,
+          7263,
+          7289,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/chat-source-authoring.ts",
+      "sha256": "91a85e979f524d75c5611b57968cd21593b23bf9672a46d9cb54c2f98c1e1a95",
+      "matches": [
+        [
+          196,
+          14088,
+          14114,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/cloud-backup.ts",
+      "sha256": "08e3d643f48df4d5a9ba4d98d08512335bdcedcf040605391b4c99d469134bea",
+      "matches": [
+        [
+          89,
+          5536,
+          5579,
+          "path",
+          "path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/consistency-audit.ts",
+      "sha256": "b0c3a1aa9cc6350f54138aac93f286c6849266dcbd155f7868121722a511b872",
+      "matches": [
+        [
+          132,
+          9632,
+          9658,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/creative-rules-run.ts",
+      "sha256": "f8a344f9327367f9d9381e9f7a62510d0216d7582e8a4fad19343db10f63dde4",
+      "matches": [
+        [
+          84,
+          6698,
+          6724,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/impact-regeneration.ts",
+      "sha256": "e3d2f90e61e8bea81ce863d8a70dcf0eb20bdcd9d97d42f7b642258c18a0d209",
+      "matches": [
+        [
+          130,
+          8413,
+          8439,
+          "mime",
+          "mimeType",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/inspiration.ts",
+      "sha256": "982e14253e2f36877b36dfb3731206db9900c286a87a073fb02b65abaccd5bc2",
+      "matches": [
+        [
+          103,
+          7627,
+          7653,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          253,
+          18774,
+          18800,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/longform-book.ts",
+      "sha256": "b70dc1a6a56f62960fa251d80220b76c11613bfd3ea3267d6e7f2cfe72919ddb",
+      "matches": [
+        [
+          117,
+          8355,
+          8381,
+          "mime",
+          "BinaryExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          134,
+          9502,
+          9528,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          127,
+          9168,
+          9200,
+          "mime",
+          "BinaryExpression",
+          "ce58f2c43b3e44fcde114a5337223939cb05fd032fdc1d01d096014708e5b904"
+        ],
+        [
+          134,
+          9531,
+          9563,
+          "mime",
+          "ConditionalExpression",
+          "ce58f2c43b3e44fcde114a5337223939cb05fd032fdc1d01d096014708e5b904"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/longform-draft.ts",
+      "sha256": "5061d201e5f084ddc8999d6ce8c4ec084228672b0b89e7ab7a51f02c626c4af9",
+      "matches": [
+        [
+          121,
+          8421,
+          8447,
+          "mime",
+          "BinaryExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          129,
+          9162,
+          9194,
+          "mime",
+          "BinaryExpression",
+          "ce58f2c43b3e44fcde114a5337223939cb05fd032fdc1d01d096014708e5b904"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/motion-create.ts",
+      "sha256": "b11c84f49844cbef516a49d97a9737b23cc9aeb1549e11981d2ac8aca854c70d",
+      "matches": [
+        [
+          58,
+          3910,
+          3947,
+          "path",
+          "path",
+          "2516d15eebdf803a10e86de174228b5293da4bad0a88c9e4eeb630c683ab16b7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/narrative-compilation.ts",
+      "sha256": "7c324c550917210673f385df15952d230a9a53d624cb56913e18966ef9b9e56b",
+      "matches": [
+        [
+          37,
+          2464,
+          2534,
+          "path",
+          "ReturnStatement",
+          "c4ffecd46a83b61acb2f2d705abb4504aa5f835772eb70498c682e2a6878ba0b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/open-world-player-model.ts",
+      "sha256": "6d769a38bc4fc8fb993b9f9ca69a1b362dfaa9c6b71f4b31c05b03230717e08b",
+      "matches": [
+        [
+          277,
+          20421,
+          20447,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/quality-review.ts",
+      "sha256": "68b6c18cd9849579f4550a6a6a1c780ecdb6bcb268739fe39645a00a385e1b52",
+      "matches": [
+        [
+          219,
+          14506,
+          14532,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/reference-derived.ts",
+      "sha256": "0b9fba4ff0a686007a133537dbdf2aaae3c383781bcbb548b0ec535f640e3044",
+      "matches": [
+        [
+          130,
+          7833,
+          7859,
+          "mime",
+          "mimeType",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/short-novel.ts",
+      "sha256": "d97ddf9f614b72f30156226982181c3dbf557316dcd8f8edc9df04209e24c22c",
+      "matches": [
+        [
+          411,
+          26768,
+          26818,
+          "path",
+          "path",
+          "80bd35b8f909ce1c17d571bb8e348760ad269746c38e8ebc91649065adad9e5d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/snapshots.ts",
+      "sha256": "f99bb5947f5b63b1c3369e09a9af046f18ec9f469ce212bb25ace44422bfb494",
+      "matches": [
+        [
+          118,
+          6929,
+          6962,
+          "path",
+          "path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/storyline-progress.ts",
+      "sha256": "73b69886c635d023d342cf04fc13f2d544a4e45360cfa9b7cbcf3cb9ffe99245",
+      "matches": [
+        [
+          102,
+          6942,
+          6968,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/style-learning.ts",
+      "sha256": "0d00798e3d904a9a3ba209346db01dea42ab82a2b250c568d46b5364611e1dbd",
+      "matches": [
+        [
+          121,
+          7239,
+          7265,
+          "mime",
+          "mimeType",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ],
+        [
+          125,
+          7523,
+          7552,
+          "mime",
+          "mimeType",
+          "a7ebff32e7b1553044a71ebddb8af0822660d269175a7742d68af7bb56e33093"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/task-center.ts",
+      "sha256": "dd3bab1b9a76215c574aefa165f1fe414637231f8a3f2d4df4186a40fbdd70a4",
+      "matches": [
+        [
+          53,
+          3416,
+          3448,
+          "path",
+          "ConditionalExpression",
+          "deb8e26857179fdf24679c55d59fbf07aa28eb228c8b82610e1c69ff265081b6"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/workspace-package.ts",
+      "sha256": "f001e722f746254d32bc9a13b707dff3816d7be5b3f1c3d2028bd0daa450e105",
+      "matches": [
+        [
+          43,
+          2554,
+          2597,
+          "path",
+          "path",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/workspace.ts",
+      "sha256": "14e471bc3fb3b209f583168330cddb351283dbddf2397cfe686fca359c7a66e4",
+      "matches": [
+        [
+          30,
+          1501,
+          1550,
+          "path",
+          "ReturnStatement",
+          "a2f524822cc788c380ae5e55db7b70808b53d259e6253e5c824d23f4045d1f0c"
+        ],
+        [
+          31,
+          1578,
+          1623,
+          "path",
+          "ReturnStatement",
+          "8150898dd06ae5f12f2897a218273c701915ffb3e6e531d06d327b76858c229c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/world-group-generation.ts",
+      "sha256": "2c8e22a3d6ddad6f1fcbb574eca9c498b35d1cb642288e94f46b82e4e02a643e",
+      "matches": [
+        [
+          201,
+          11909,
+          11935,
+          "mime",
+          "ConditionalExpression",
+          "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/world-release.ts",
+      "sha256": "7c7aa4800a0c5ac81e60a1d6aaaa958b1111f15d548b56b61c2936dde49f2abc",
+      "matches": [
+        [
+          29,
+          1673,
+          1826,
+          "path",
+          "ReturnStatement",
+          "d201f744efbecf4d2f7f5d51b9db3c010dd917de6265224020652733804c4617"
+        ],
+        [
+          166,
+          8784,
+          8834,
+          "path",
+          "path",
+          "9a23a22d015f14b65b0da69ff06d4ac2a1ab23d62e329ae34f5a6a3f7582ff1b"
+        ],
+        [
+          203,
+          10691,
+          10741,
+          "path",
+          "path",
+          "9a23a22d015f14b65b0da69ff06d4ac2a1ab23d62e329ae34f5a6a3f7582ff1b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/storyforge-mcp/world-sharing.ts",
+      "sha256": "b25bd10a6a2f51cbe3c12194c38974824c10a28742eaee5021cbc673601d3c2c",
+      "matches": [
+        [
+          42,
+          2541,
+          2588,
+          "path",
+          "path",
+          "6583e6796a9f82fbb434f49db2cddf507aaeaef3890f1d489821652e23524b67"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/runtime-event-reducer.ts",
+      "sha256": "c327ab372da603a0e6193d050b0925d5e9480eba8e0dd383af48992d958ee22d",
+      "matches": [
+        [
+          244,
+          20553,
+          20607,
+          "keys",
+          "ConditionalExpression",
+          "43dd8a0ae2777868329a539e8174d7109813877a8793301daf6e6bc6239e6786"
+        ],
+        [
+          244,
+          20610,
+          20644,
+          "keys",
+          "ConditionalExpression",
+          "21538685f4e01b009c97417fa1f80de5e92d252c231126958f993a301a05c28b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/types/note.ts",
+      "sha256": "d99249af8873f3687e6b014d9c3c2ec7ba066a214d34e6ac65157b4c8c18778b",
+      "matches": [
+        [
+          33,
+          931,
+          968,
+          "style",
+          "NOTE_COLORS.yellow.bg",
+          "c109101b148c8163493ee5bcef20cfbca34fbf1dbcf0fff5ef10172fedadfb4a"
+        ],
+        [
+          33,
+          976,
+          1014,
+          "style",
+          "NOTE_COLORS.yellow.text",
+          "8370315b629e9288bba2cd8bcb5516a34a66e49a9f33d68831c98a0f931c998c"
+        ],
+        [
+          34,
+          1047,
+          1080,
+          "style",
+          "NOTE_COLORS.blue.bg",
+          "7efa7294d9ab81cb59bfa0af4eda05d3901806d104871206ef67e40d0c00927d"
+        ],
+        [
+          34,
+          1092,
+          1126,
+          "style",
+          "NOTE_COLORS.blue.text",
+          "a9523e43786e0ca086a665c99874b106fe3a7be5072c239f2f8940b0965d4ca0"
+        ],
+        [
+          35,
+          1163,
+          1198,
+          "style",
+          "NOTE_COLORS.green.bg",
+          "72ffbb3c7eb4864f3ce1a95a4b6b3cbe30f372850d3120f10f0e692629209df5"
+        ],
+        [
+          35,
+          1208,
+          1244,
+          "style",
+          "NOTE_COLORS.green.text",
+          "dd9549be8c260258f83f8fd20d773632898da9bf0711293616a93492465f502e"
+        ],
+        [
+          36,
+          1279,
+          1312,
+          "style",
+          "NOTE_COLORS.pink.bg",
+          "4eeb830bd06b697064c9274d40eaf8bd95f8d6632010bd32fd4ab933af2af0d0"
+        ],
+        [
+          37,
+          1395,
+          1432,
+          "style",
+          "NOTE_COLORS.purple.bg",
+          "a9426d292e76887fb80c868a8689c567f220c918f53b2e101057fb384b6f3694"
+        ],
+        [
+          37,
+          1440,
+          1478,
+          "style",
+          "NOTE_COLORS.purple.text",
+          "23d6f6ee123e0b09e6b65772c1147a321ea6fe186e5c03454cce7bbd45187ad3"
+        ],
+        [
+          38,
+          1511,
+          1548,
+          "style",
+          "NOTE_COLORS.orange.bg",
+          "40a08974e185386ef9641cbf1d26dce374985f08af00e73ca01ce7255142e1f7"
+        ],
+        [
+          38,
+          1556,
+          1594,
+          "style",
+          "NOTE_COLORS.orange.text",
+          "bf0efde5f71e9d608fd087f18dcc0f1dce39d9a9dfa6a0a9e81f3ab2e3e771fa"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/contracts.ts",
+      "sha256": "856b1e5f521e3060d73bd86fb95d6943b430404e9945d1815069be2db61d810a",
+      "matches": [
+        [
+          48,
+          2573,
+          2739,
+          "keys",
+          "ConditionalExpression",
+          "e5511a7cc985419e1040bb45e2e241e3fca8d99afa34ba9eac3f84c812f837e6"
+        ],
+        [
+          49,
+          2746,
+          2883,
+          "keys",
+          "ConditionalExpression",
+          "7ea54a8e4d923e5fea132597a445d157601995020681af4a5977a05cd6c029cd"
+        ]
+      ]
+    }
+  ]
+}

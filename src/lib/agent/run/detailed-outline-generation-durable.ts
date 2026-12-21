@@ -775,7 +775,7 @@ export async function rejectDetailedOutlineGenerationCandidateV1(input: {
     await input.proof?.assertCommitAuthority()
     const step = snapshot.projection.steps[DETAILED_OUTLINE_GENERATION_STEP_ID_V1]
     if (input.proof && (step?.status !== 'awaiting_confirmation' || step.candidateHash !== input.candidate.durable.candidateHash)) {
-      throw new Error('细纲候选已变化，不能拒绝旧候选。')
+      throw new SfProjectCopyError('/source_42a033e2466e01c3835d7104', '细纲候选已变化，不能拒绝旧候选。')
     }
     if (!(step?.status === 'failed' && step.confirmation === 'reject')) {
       if (!step || step.status !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_4272d27ff57d31685d5a925e", '细纲候选当前不等待作者确认。')

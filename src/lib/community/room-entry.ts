@@ -18,7 +18,7 @@ export async function readCommunityTtrpgRelease(scopeInput: WorkspaceScope, rele
 export async function readCommunityRoomRelease(scope: WorkspaceScope, releaseHash: string) {
   const release = await readCommunityTtrpgRelease(scope, releaseHash)
   const { runtimePackage } = await verifyProductRuntimeSource({ scope, source: { kind: 'release', productReleaseId: release.id! }, ttrpgProtocol: 2 })
-  if (!runtimePackage.ttrpg || isTtrpgRuntimeContentV2(runtimePackage.ttrpg)) throw new Error('这份跑团发行版本尚未开放在线桌面。')
+  if (!runtimePackage.ttrpg || isTtrpgRuntimeContentV2(runtimePackage.ttrpg)) throw new ProjectCopyError('/source_eb57052ae142d5db26e19163', '这份跑团发行版本尚未开放在线桌面。')
   return release
 }
 
@@ -27,7 +27,7 @@ export async function prepareCommunityRoomEntry(input: {
   assertAuthorized?: () => Promise<void>; signal?: AbortSignal
 }) {
   const { scope, worldGroupId, handoff, assertAuthorized } = input
-  if (handoff.expiresAt <= Date.now()) throw new Error('在线席位已过期。')
+  if (handoff.expiresAt <= Date.now()) throw new ProjectCopyError('/source_7a85168636c98f10a65ee54a', '在线席位已过期。')
   const release = await readCommunityRoomRelease(scope, handoff.releaseHash)
   const start = async () => {
     await assertAuthorized?.()
@@ -36,13 +36,13 @@ export async function prepareCommunityRoomEntry(input: {
       && row.projectId === scope.projectId && row.workId === scope.workId && row.worldId === scope.worldId && (row.worldGroupId ?? null) === worldGroupId)
       ?? await createProductRuntimeInstance({ scope, kind: 'ttrpg', title: `${release.label} · 在线战役`,
         productSource: { kind: 'release', productReleaseId: release.id! }, worldGroupId }, assertAuthorized)
-    if (!session.id) throw new Error('无法读回在线跑团的本地存档。')
+    if (!session.id) throw new ProjectCopyError('/source_2c34bcf532193bd48b49af42', '无法读回在线跑团的本地存档。')
     return session.id
   }
   const lock = `storyforge-community-room:${scope.projectId}:${scope.workId}:${release.id}:${worldGroupId ?? 'root'}`
   const sessionId = navigator.locks?.request ? await navigator.locks.request(lock, { signal: input.signal }, start) : await start()
   await assertAuthorized?.()
-  if (handoff.expiresAt <= Date.now()) throw new Error('在线席位已过期。')
+  if (handoff.expiresAt <= Date.now()) throw new ProjectCopyError('/source_7a85168636c98f10a65ee54a', '在线席位已过期。')
   const key = crypto.randomUUID()
   pendingRoomEntry = { key, scope, sessionId, worldGroupId, handoff }
   return { sessionId, path: `/ttrpg/room?project=${scope.projectId}&work=${scope.workId}&session=${sessionId}`, state: { onlineHandoffKey: key } }

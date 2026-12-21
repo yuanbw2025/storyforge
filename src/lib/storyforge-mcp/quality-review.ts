@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Table, Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -256,7 +257,7 @@ interface McpQualityDecisionProjection {
 export async function decideMcpQualityRevision(owner: Owner, auth: McpAuthorization, input: Decide, operationId: string, projection?: McpQualityDecisionProjection) {
   const { candidate } = await previewMcpQualityDecision(owner, input)
   const assertCommitAuthority = (transaction?: Transaction) => assertWorkspaceCommitAuthority(auth, transaction)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '审核范围修订前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_e62a6e257fe5fc1ed9127266'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const recordDecision = async (receiptHash: string | null, transaction: Transaction, adopted?: AdoptResult) => {
     const decision = { chapterId: input.chapterId, runId: input.runId, candidateHash: input.candidateHash, decision: input.decision, receiptHash }
     const nodeProjection = await projection?.record(decision, transaction, adopted)

@@ -276,7 +276,7 @@ export async function configureTtrpgSessionParticipantV2(input: {
         .toArray();
       if (authority) {
         if (events.reduce((sequence, event) => Math.max(sequence, event.sequence), 0) !== authority.expectedSequence)
-          throw new TtrpgOpenReadConflictV1('席位确认期间开团进度已变化');
+          throw new TtrpgOpenReadConflictV1(new SfProjectCopyText('/source_626e3e057a064ba48a0d3b02', '席位确认期间开团进度已变化'));
         await authority.assertCurrent(session);
       }
       const rows = await db.ttrpgSessionParticipants

@@ -543,7 +543,7 @@ export class AuthoritativeOnlineRoomV1 {
             ),
           }),
     };
-    if (input.seatSetup && !member.principalHash) fail('protocol', '房间创建回执需要托管账号身份');
+    if (input.seatSetup && !member.principalHash) fail('protocol', new SfProjectCopyText('/source_0da07f30670de05e1862dc82', '房间创建回执需要托管账号身份'));
     const creation = await room.prepareSeatSetup(input.seatSetup, 'create', 'created', member, {
       roomId: room.roomId, releaseHash: room.releaseHash, displayName: member.displayName,
     });
@@ -574,7 +574,7 @@ export class AuthoritativeOnlineRoomV1 {
       if (!gm || gm.tokenHash !== presented)
         fail("unauthorized", new SfProjectCopyText("/source_fd46a5539b0485ff5084cc41","主持凭据不属于该房间"));
       if (seatSetup && (await this.matchSeatSetup(gm, seatSetup))?.mode !== 'create') {
-        fail('request_conflict', '当前房间未记录这次创建审核');
+        fail('request_conflict', new SfProjectCopyText('/source_eb63dad32059c410203f0c87', '当前房间未记录这次创建审核'));
       }
       gm.connected = true;
       gm.lastSeenAt = this.now();
@@ -656,9 +656,9 @@ export class AuthoritativeOnlineRoomV1 {
       const reviewedId = input.review && await this.reviewedInviteId(gm.memberId, input.review.requestId);
       const prior = reviewedId && this.invites.get(reviewedId);
       if (prior && input.review) {
-        if (prior.reviewed?.fingerprint !== reviewed?.fingerprint) fail('request_conflict', '邀请请求编号已用于不同的审核内容');
+        if (prior.reviewed?.fingerprint !== reviewed?.fingerprint) fail('request_conflict', new SfProjectCopyText('/source_3dcf379be93d5acece930d6a', '邀请请求编号已用于不同的审核内容'));
         const recovered = await this.describeReviewedInvite(prior, gm.memberId, input.review.requestId, input.signReviewedInvite);
-        if (!recovered.inviteToken) fail('invite_invalid', '原邀请已使用、过期或撤销');
+        if (!recovered.inviteToken) fail('invite_invalid', new SfProjectCopyText('/source_68dbfb542ea3ea8710e5051b', '原邀请已使用、过期或撤销'));
         return { inviteId: recovered.inviteId, inviteToken: recovered.inviteToken };
       }
       this.assertManagementReview(input.review);
@@ -672,8 +672,8 @@ export class AuthoritativeOnlineRoomV1 {
         fail("invite", new SfProjectCopyText("/source_2529737295d9afbf78194014","观战邀请不能绑定角色"));
       const selectedPlayerKeys = this.adapter.listSelectedPlayerCharacterKeys?.();
       if (actorKey && selectedPlayerKeys && !selectedPlayerKeys.includes(actorKey))
-        fail("invite", "玩家邀请只能绑定当前房间已选角色");
-      if (input.review && (maximumUses !== 1 || input.stableInvite)) fail('invite', '审核邀请必须为单次原生邀请');
+        fail("invite", new SfProjectCopyText('/source_f20e44814f3c716b52ce60f0', "玩家邀请只能绑定当前房间已选角色"));
+      if (input.review && (maximumUses !== 1 || input.stableInvite)) fail('invite', new SfProjectCopyText('/source_c50179c62ed27bfa02b90432', '审核邀请必须为单次原生邀请'));
       const stableInvite =
         input.stableInvite == null
           ? null
@@ -736,7 +736,7 @@ export class AuthoritativeOnlineRoomV1 {
     return this.withRoomLock(async () => {
       const latest = await this.readNewerSnapshot();
       const gm = await this.authenticate(input.gmMemberId, input.gmAuthToken, latest?.members);
-      if (gm.role !== 'gm') fail('forbidden', '只有当前主持人可查询本人签发的审核邀请');
+      if (gm.role !== 'gm') fail('forbidden', new SfProjectCopyText('/source_539a52e74cc240c6d33eb1b0', '只有当前主持人可查询本人签发的审核邀请'));
       const inviteId = await this.reviewedInviteId(gm.memberId, input.requestId);
       const invite = latest ? latest.invites.find(row => row.inviteId === inviteId) : this.invites.get(inviteId);
       if (invite?.reviewed?.issuerMemberId !== gm.memberId) return null;
@@ -759,7 +759,7 @@ export class AuthoritativeOnlineRoomV1 {
 
   private async signNativeInvite(signer: OnlineRoomReviewedInviteSignerV1 | undefined,
     input: Omit<Parameters<OnlineRoomReviewedInviteSignerV1>[0], 'roomId' | 'releaseHash'>): Promise<string> {
-    if (!signer) fail('domain_configuration', '房间服务缺少审核邀请签发器');
+    if (!signer) fail('domain_configuration', new SfProjectCopyText('/source_204fc6d927479e0a3456d4a3', '房间服务缺少审核邀请签发器'));
     return text(await signer({ ...input, roomId: this.roomId, releaseHash: this.releaseHash }), 'inviteToken', 500);
   }
 
@@ -769,7 +769,7 @@ export class AuthoritativeOnlineRoomV1 {
     const inviteStatus = invite.reviewed?.revokedAt != null ? 'revoked' : invite.remainingUses === 0 ? 'used'
       : expiresAt <= this.now() ? 'expired' : 'active';
     const inviteToken = inviteStatus === 'active' ? await this.signNativeInvite(signer, { issuerMemberId, requestId, role, actorKey, expiresAt }) : null;
-    if (inviteToken && await hashCanonicalValue(inviteToken) !== invite.tokenHash) fail('domain_configuration', '签发器不能恢复原邀请凭据');
+    if (inviteToken && await hashCanonicalValue(inviteToken) !== invite.tokenHash) fail('domain_configuration', new SfProjectCopyText('/source_489e4d07e85428f4dac4170e', '签发器不能恢复原邀请凭据'));
     return { inviteId, role, actorKey, expiresAt, inviteStatus, inviteToken };
   }
 
@@ -803,7 +803,7 @@ export class AuthoritativeOnlineRoomV1 {
         input.memberAuthToken == null
           ? null
           : text(input.memberAuthToken, "memberAuthToken", 500);
-      if (input.seatSetup && !principalHash) fail('protocol', '房间加入回执需要托管账号身份');
+      if (input.seatSetup && !principalHash) fail('protocol', new SfProjectCopyText('/source_370e8ff5874a64f1bf4897f6', '房间加入回执需要托管账号身份'));
       const setupInput = input.seatSetup ? { inviteId: key(input.inviteId, 'inviteId'),
         inviteHash: await hashCanonicalValue(text(input.inviteToken, 'inviteToken', 500)),
         displayName: text(input.displayName, 'displayName', 100) } : null;
@@ -918,7 +918,7 @@ export class AuthoritativeOnlineRoomV1 {
     if (stored) {
       if (!('kind' in stored) || stored.evidence.memberId !== member.memberId || stored.evidence.mode !== mode ||
         stored.proofHash !== proofHash || stored.inputHash !== inputHash) {
-        fail('request_conflict', '房间连接请求编号已用于其他审核或席位');
+        fail('request_conflict', new SfProjectCopyText('/source_24f4a4f18c3707752845cad0', '房间连接请求编号已用于其他审核或席位'));
       }
       return undefined;
     }
@@ -1545,7 +1545,7 @@ export async function verifyOnlineRoomSnapshotV1(
       setupIds.has(id) || !snapshot.members.some(member => member.memberId === memberId && member.principalHash) ||
       !/^[0-9a-f]{64}$/.test(proof.proofHash) || !/^[0-9a-f]{64}$/.test(proof.inputHash) ||
       !Number.isInteger(acceptedCursor) || acceptedCursor < 0 || acceptedCursor > snapshot.sequence) {
-      fail('snapshot_corrupt', '房间连接回执无效');
+      fail('snapshot_corrupt', new SfProjectCopyText('/source_6fd5073498a7d39e0e937d51', '房间连接回执无效'));
     }
     setupIds.add(id);
   }
@@ -1556,7 +1556,7 @@ export async function verifyOnlineRoomSnapshotV1(
       !Number.isInteger(invite.expiresAt) || (invite.remainingUses !== 0 && invite.remainingUses !== 1) ||
       (invite.role === 'player' ? typeof invite.actorKey !== 'string' || !invite.actorKey : invite.role !== 'spectator' || invite.actorKey !== null) ||
       (invite.reviewed.revokedAt !== undefined && (!Number.isInteger(invite.reviewed.revokedAt) || invite.remainingUses !== 0)))) {
-      fail('snapshot_corrupt', '审核邀请回执无效');
+      fail('snapshot_corrupt', new SfProjectCopyText('/source_d3d89e2a78970f9fbf0e5c76', '审核邀请回执无效'));
     }
   }
   if (transfer != null) {

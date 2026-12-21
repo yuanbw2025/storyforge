@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -126,7 +127,7 @@ export async function writeMcpLocation(owner: Owner, auth: McpAuthorization, inp
   const preview = await previewMcpLocationChange(owner, input)
   if (preview.approvalHash !== approvalHash) throw new McpActionError('conflict', new ProjectCopyText('/source_df07a5f794c7dfaa49200991', 'The native location or references changed after review.'))
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改地点主档前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_697a1b8613fdcab49cc664e0'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: LocationWriteAuthority = {
     scope: owner.scope,
     assertCurrent: async () => {

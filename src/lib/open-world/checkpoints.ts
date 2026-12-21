@@ -104,7 +104,7 @@ export async function writeTextOpenWorldVerifiedRuntimeHeadV1(
   authority?: TextOpenWorldRuntimeHeadRepairAuthorityV1,
 ): Promise<void> {
   if (authority && (authority.expectedSequence !== evidence.sequence || authority.expectedStateHash !== evidence.stateHash)) {
-    fail('规范事件结果在修复前已变化，请重试')
+    fail(new SfProjectCopyText('/source_d69b66664a520ab6317d26e7', '规范事件结果在修复前已变化，请重试'))
   }
   const tables = [db.productRuntimeSessions, db.productRuntimeEvents]
   await db.transaction('rw', authority ? scopeTransactionTables(...tables) : tables, async transaction => {
@@ -117,7 +117,7 @@ export async function writeTextOpenWorldVerifiedRuntimeHeadV1(
       current.runtimeHeadSequence !== session.runtimeHeadSequence || current.runtimeHeadStateHash !== session.runtimeHeadStateHash ||
       current.runtimeHeadStateJson !== session.runtimeHeadStateJson) fail(new SfProjectCopyText('/source_a5f0d68bbbf9cc8a6bcf74cb', 'Session在修复期间已变化，请重试'))
     const latest = await eventsFor(current)
-    if (JSON.stringify(latest) !== JSON.stringify(evidence.events)) fail('Session事件在修复期间已变化，请重试')
+    if (JSON.stringify(latest) !== JSON.stringify(evidence.events)) fail(new SfProjectCopyText('/source_dcac3f1f340e101971dc2762', 'Session事件在修复期间已变化，请重试'))
     const abort = () => transaction.abort()
     authority?.signal.addEventListener('abort', abort, { once: true })
     try {

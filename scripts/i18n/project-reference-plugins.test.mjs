@@ -9,7 +9,22 @@ test('the current reference projection exactly matches shipped manifests, catalo
   const report=await projectReferencePlugins(path.resolve(import.meta.dirname,'../..'))
   assert.deepEqual(report.changedFiles,[])
   assert.equal(report.manifests,25); assert.equal(report.catalogEntries,24)
-  assert.equal(report.keys,99); assert.equal(report.origins,147)
+  assert.equal(report.keys,99); assert.equal(report.origins,147 + 2 * report.catalogEntries)
+  const root = path.resolve(import.meta.dirname,'../..')
+  const file = 'public/workshop/catalog.json'
+  const catalog = JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))
+  /** @type {{origins:{path:string;pointer:string;key:string;textHash:string}[]}} */
+  const projection = JSON.parse(fs.readFileSync(path.join(root,'docs/roadmap/internationalization-reference-plugin-manifest.json'),'utf8'))
+  const entries = projection.origins.filter(origin=>origin.path===file)
+  assert.equal(entries.length,48)
+  for (const [index,entry] of catalog.entries.entries()) {
+    for (const field of ['name','description']) {
+      const ref=projection.origins.find(item=>item.path==='public/workshop/'+entry.url+'!/manifest.json' && item.pointer==='/'+field)
+      assert.ok(ref)
+      assert.deepEqual(entries.find(item=>item.pointer==='/entries/'+index+'/'+field),
+        {...ref,path:file,pointer:'/entries/'+index+'/'+field})
+    }
+  }
 })
 
 test('a reference rule asset cannot advertise a package version different from its rule identity',async()=>{

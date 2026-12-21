@@ -159,7 +159,7 @@ export async function setCurrentMotionDramaEpisodeV1(input: { scope: WorkspaceSc
     if (episodeNumber > targetSpec.episodeCount) throw new MotionMessageErrorV1('msg_b68e89663c')
     if (expectedRevision != null && roots.production.revision !== expectedRevision) throw new MotionMessageErrorV1('msg_317a8afd6e')
     const changes = { currentEpisodeNumber: episodeNumber, revision: roots.production.revision + 1, updatedAt: Date.now() }
-    if (await db.motionDramaProductions.update(roots.production.id, changes) !== 1) throw new Error('[motion-drama] 生产根已消失')
+    if (await db.motionDramaProductions.update(roots.production.id, changes) !== 1) throw new SfProjectCopyError('/source_8addf60ab7a64fbd87f139f9', '[motion-drama] 生产根已消失')
     await input.recordSelection?.({ ...roots.production, ...changes })
   })
 }

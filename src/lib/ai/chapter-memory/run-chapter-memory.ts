@@ -1,3 +1,4 @@
+import { ProjectCopyError } from '../../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { ChatMessage } from '../../types'
 import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
@@ -93,7 +94,7 @@ export async function runChapterMemoryTask(args: {
     ? await db.transaction('rw', scopeTransactionTables(...adoptionTransactionTablesV1('chapters', data), db.outlineNodes, db.detailedOutlines), async () => {
       await Dexie.Promise.resolve(args.assertMayCommit!())
       if ((await loadChapterPlanSnapshot(args.projectId, args.chapterId, scope)).planSourceHash !== planSnapshot.planSourceHash)
-        throw Error('计划或章纲已变化，请重新核对章节记忆。')
+        throw new ProjectCopyError('/source_14d417c29e8ac5266f4a94eb', '计划或章纲已变化，请重新核对章节记忆。')
       const result = await Dexie.Promise.resolve(write())
       await Dexie.Promise.resolve(args.assertMayCommit!())
       return result

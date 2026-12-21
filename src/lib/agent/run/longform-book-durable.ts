@@ -176,13 +176,13 @@ export async function createLongformBookV1(target: LongformDraftTarget, options:
     const workHash = await hashCanonicalValue(work)
     const revision = await captureWorkspaceContentRevisionV1(target)
     if (external && (external.dialogueRevision !== dialogue.revision || external.workHash !== workHash || external.contentRevision !== revision.vectorHash)) {
-      throw new Error('作品或会谈在确认期间已变化，请重新核对。')
+      throw new SfProjectCopyError('/source_b8b709a75c900171fb8fd25b', '作品或会谈在确认期间已变化，请重新核对。')
     }
     const models = Object.fromEntries(await Promise.all(
       (Object.keys(LONGFORM_BOOK_MODELS) as BookModelStage[]).map(async stage => [stage, await freezeLongformDraftModelV1(stage, locale)] as const),
     )) as BookAuthorization['models']
     if (external?.models.some(model => models[model.stage].routeHash !== model.routeHash || models[model.stage].templateHash !== model.templateHash)) {
-      throw new Error('模型连接或写作模板已变化，请重新核对。')
+      throw new SfProjectCopyError('/source_692270b3b62adc4cd1353a67', '模型连接或写作模板已变化，请重新核对。')
     }
     const authorization: BookAuthorization = {
       version: 2, scope, worldGroupId, conversationId, brief, targetWords, chapterWords,
@@ -217,7 +217,7 @@ export async function createLongformBookV1(target: LongformDraftTarget, options:
 export async function assertBookFreshV1(target: LongformDraftTarget, authorization: BookAuthorization) {
   await assertLongformDraftFreshV1(target, authorization)
   if (authorization.dialogueRevision && (await readLongformDraftDialogueV1(target.scope, target.conversationId)).revision !== authorization.dialogueRevision) {
-    throw new Error('创作会谈已变化，请重新核对。')
+    throw new SfProjectCopyError('/source_1be7f6fdf99f3a4c09b27b08', '创作会谈已变化，请重新核对。')
   }
 }
 

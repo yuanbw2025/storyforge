@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { db } from '../db/schema'
@@ -25,7 +25,7 @@ type NativeTask = Awaited<ReturnType<typeof readNarrativeCompilationTaskV1>>
 type TaskCheckpoint = Pick<NativeTask, 'snapshot' | 'checkpoint'>
 type Operation = Pick<McpReceipt, 'id' | 'expiresAt' | 'name'>
 
-const conflict = (message = 'The original World sources, compilation, or revision changed.') => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_a45c1e88a299e84dc4ad28df', 'The original World sources, compilation, or revision changed.')) => new McpActionError('conflict', message)
 
 function assertPreview(owner: Owner, auth: McpAuthorization) {
   assertMcpAuthorization(auth)
@@ -45,7 +45,7 @@ function revisionInfo(row: WorldRevision) {
 async function checkedRevision(owner: Owner, ref: NonNullable<Preview['base']>) {
   const row = await db.worldRevisions.get(ref.revisionId)
   if (!row || row.projectId !== owner.scope.projectId || row.worldId !== owner.scope.worldId) throw mcpUnavailable()
-  if (row.contentHash !== ref.revisionHash) throw conflict('Select the exact native revision and its hash.')
+  if (row.contentHash !== ref.revisionHash) throw conflict(new ProjectCopyText('/source_74e75cf71093cf596de2f714', 'Select the exact native revision and its hash.'))
   return row
 }
 
@@ -129,7 +129,7 @@ export async function readMcpNarrativeCompilationPart(owner: Owner, auth: McpAut
   const task = await readTask(owner, auth, input.runId)
   const part = (await parts(task.checkpoint)).find(item => item.kind === input.part.kind)
   if (!part) throw mcpUnavailable()
-  if (part.hash !== input.part.hash) throw conflict('Select the exact original compilation artifact.')
+  if (part.hash !== input.part.hash) throw conflict(new ProjectCopyText('/source_3bec330e2a1194dda4a756d1', 'Select the exact original compilation artifact.'))
   const content = includeOriginal ? canonicalNarrativeJsonV1(part.value) : undefined
   return { kind: part.kind, hash: part.hash, content }
 }
@@ -138,8 +138,8 @@ export async function prepareMcpNarrativeCompilationControl(owner: Owner, auth: 
   const task = await readTask(owner, auth, input.runId)
   if (task.historicalOnly) throw mcpUnavailable()
   if (task.checkpoint.inputHash !== input.expectedInputHash || task.snapshot.projection.lastSequence !== input.expectedLastSequence) throw conflict()
-  if (['completed', 'cancelled', 'failed'].includes(task.snapshot.projection.state)) throw conflict('The native compilation already has a terminal result.')
-  if (input.action === 'resume' && task.staleReason) throw conflict('The captured World sources changed. Capture the new source before compiling.')
+  if (['completed', 'cancelled', 'failed'].includes(task.snapshot.projection.state)) throw conflict(new ProjectCopyText('/source_64e78901d38d1847ebb45582', 'The native compilation already has a terminal result.'))
+  if (input.action === 'resume' && task.staleReason) throw conflict(new ProjectCopyText('/source_9928f4b38eff03e1d2aa9f9c', 'The captured World sources changed. Capture the new source before compiling.'))
   return describeTask(owner, task)
 }
 
@@ -154,7 +154,7 @@ export async function prepareMcpNarrativeCompilationSeal(owner: Owner, auth: Mcp
     ? available.find(row => (baseRevisionId === undefined || row.id === baseRevisionId) && row.contentHash === baseline.contentHash && row.manifestJson === baseline.manifestJson)
     : available[0]
   if (baseline && (!parent || parent.contentHash !== baseline.contentHash || parent.manifestJson !== baseline.manifestJson
-    || baseRevisionId !== undefined && parent.id !== baseRevisionId)) throw conflict('The parent must match the exact frozen comparison baseline.')
+    || baseRevisionId !== undefined && parent.id !== baseRevisionId)) throw conflict(new ProjectCopyText('/source_6731c12daf993ae39e4ad93d', 'The parent must match the exact frozen comparison baseline.'))
   return { parent: parent ? revisionInfo(parent) : null, contentHash: task.checkpoint.result.contentHash,
     receiptHash: task.checkpoint.receiptHash, inputHash: task.checkpoint.inputHash, selectedTables: task.checkpoint.selectedTables,
     includeWorkSources: task.checkpoint.includeWorkSources }

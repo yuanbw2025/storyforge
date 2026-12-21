@@ -214,7 +214,7 @@ export async function checkMcpShortNovelAdoption(owner: WorkspaceOwnershipResolu
   }
   let authorPayload
   try { authorPayload = parseShortNovelCandidateAuthorPayloadV1(pending.candidate, value, manuscript) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'The submitted author edit is invalid.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_7d3d281ba4dbee1ab2f71f0a', 'The submitted author edit is invalid.')) }
   const authorPayloadHash = hashCanonicalValueInTransactionV1(authorPayload)
   const reviewHash = hashCanonicalValueInTransactionV1({ candidateHash: pending.candidate.candidateHash, authorPayloadHash,
     sequence: pending.snapshot.projection.lastSequence, draftHash: workingDraft?.draftHash,

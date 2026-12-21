@@ -344,7 +344,7 @@ export async function previewTextOpenWorldSaveMigrationV1(input: {
 
 async function migrationReceipt(child: ProductRuntimeSession & { id: number }, parentId: number, targetVersion: number,
   previewHash: string): Promise<TextOpenWorldSaveMigrationReceiptV1> {
-  if (child.parentSessionId !== parentId || child.parentThroughSequence == null) fail('迁移分支缺少原始时间线坐标')
+  if (child.parentSessionId !== parentId || child.parentThroughSequence == null) fail(new SfProjectCopyText('/source_81380d3a54f6dfe9b4defc64', '迁移分支缺少原始时间线坐标'))
   const body = { version: TEXT_OPEN_WORLD_SAVE_MIGRATION_VERSION_V1, sessionId: child.id, parentSessionId: parentId,
     parentThroughSequence: child.parentThroughSequence, targetReleaseVersion: targetVersion, previewHash, preservedOriginalBranch: true as const }
   return { ...body, receiptHash: await hashProductProductionValueV2(body) }
@@ -360,11 +360,11 @@ export async function readTextOpenWorldSaveMigrationReceiptV1(input: {
   const [parent, child] = await Promise.all([db.productRuntimeSessions.get(input.sourceSessionId), db.productRuntimeSessions.get(input.migratedSessionId)])
   if (!parent?.id || !child?.id || !sessionMatchesScope(parent, scope) || !sessionMatchesScope(child, scope)
     || child.parentSessionId !== parent.id || child.parentThroughSequence == null || parent.productReleaseId == null
-    || child.productReleaseId == null || (child.worldGroupId ?? null) !== (parent.worldGroupId ?? null)) fail('迁移存档作用域或分支关系不一致')
+    || child.productReleaseId == null || (child.worldGroupId ?? null) !== (parent.worldGroupId ?? null)) fail(new SfProjectCopyText('/source_401269e6ef362a895525c479', '迁移存档作用域或分支关系不一致'))
   const [original, target, events] = await Promise.all([db.productReleases.get(parent.productReleaseId), db.productReleases.get(child.productReleaseId),
     db.productRuntimeEvents.where('[sessionId+sequence]').between([parent.id, 0], [parent.id, child.parentThroughSequence], true, true).toArray()])
   if (!original || !target || events.some(event => event.projectId !== scope.projectId || (event.worldGroupId ?? null) !== (parent.worldGroupId ?? null))) {
-    fail('迁移发布或规范事件不属于原存档')
+    fail(new SfProjectCopyText('/source_1a5d1b9df3d49f5d8d6afda3', '迁移发布或规范事件不属于原存档'))
   }
   const [source, migrated, sourceStateHash] = await Promise.all([verifyOwnedTextOpenWorldPlayerReleaseV1(scope, original),
     verifyOwnedTextOpenWorldPlayerReleaseV1(scope, target),

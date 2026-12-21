@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../../i18n/project-copy-value'
+import { ProjectCopyText, projectCopyParts, joinProjectCopyMessages } from '../../../i18n/project-copy-value'
 import type { McpClientUpdateReview } from '../client-update'
 import type { PreparedMcpLiveChapterEditor } from '../live-chapter-editor'
 import { hashCanonicalValue } from '../../agent/run/hash'
@@ -166,44 +166,44 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     const { prepareMcpLongformVoice } = await import('../longform-voice')
     const owner = await readAuthorizedWorkspace(app.auth)
     const { status, speech } = await prepareMcpLongformVoice(app.auth, owner, command.args)
-    const input = status.inputMode === 'browser' ? '浏览器语音识别' : '助手设置中已配置的识别服务'
-    const output = status.outputMode === 'browser' ? '浏览器朗读' : '助手设置中已配置的合成服务'
+    const input = status.inputMode === 'browser' ? new ProjectCopyText('/source_15c605f3f967550395e50c74', '浏览器语音识别') : new ProjectCopyText('/source_6efdf180758a54427a42cb4f', '助手设置中已配置的识别服务')
+    const output = status.outputMode === 'browser' ? new ProjectCopyText('/source_f42f1e778068b133fc45ae4c', '浏览器朗读') : new ProjectCopyText('/source_a738d1058304be4b3087951f', '助手设置中已配置的合成服务')
     const { kind } = command.args.action
-    const actions = { listen: `使用当前设备麦克风，录音由${input}处理。识别文字进入当前输入框供编辑。`,
-      finish: `结束录音，由${input}识别并填写当前输入框。`,
-      speak: `使用${output}播放所选内容（${speech?.ref.characters ?? 0} 字符）。`,
-      stop: '停止当前朗读或放弃当前录音。',
-      'open-settings': '打开本机助手与语音设置。打开时停止当前语音。', 'close-settings': '关闭助手与语音设置。' }
+    const actions = { listen: ((p0) => new ProjectCopyText('/source_c36f1b54593800b145a62a43', `使用当前设备麦克风，录音由${p0}处理。识别文字进入当前输入框供编辑。`, { p0 }))(input),
+      finish: ((p0) => new ProjectCopyText('/source_f1187b5f4b642928b6632e6b', `结束录音，由${p0}识别并填写当前输入框。`, { p0 }))(input),
+      speak: ((p0, p1) => new ProjectCopyText('/source_b45c8c27336332349a807b9f', `使用${p0}播放所选内容（${p1} 字符）。`, { p0, p1 }))(output, speech?.ref.characters ?? 0),
+      stop: new ProjectCopyText('/source_9afacce2503d31089cc7313c', '停止当前朗读或放弃当前录音。'),
+      'open-settings': new ProjectCopyText('/source_e9d54511d0b9bfba977379fa', '打开本机助手与语音设置。打开时停止当前语音。'), 'close-settings': new ProjectCopyText('/source_0aec9068d9889e2b89a64b75', '关闭助手与语音设置。') }
     pending.target = owner.work.title
-    pending.authorText = { field: { label: '炉娘语音', value: speech?.text, proposed: actions[kind] } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_48ca111e106d5a4b9202a6b9', '炉娘语音'), value: speech?.text, proposed: actions[kind] } }
   }
   if (command.name === 'storyforge_longform_voice_transcript_read') {
     const { readMcpVoiceTranscript } = await import('../longform-voice')
     const owner = await readAuthorizedWorkspace(app.auth)
     const transcript = await readMcpVoiceTranscript(app.auth, owner, command.args, app.longformVoiceCapture?.transcript)
     pending.target = owner.work.title
-    pending.authorText = { field: { label: '本次麦克风识别文字', value: await transcript.blob.text(),
-      proposed: '将这份识别文字交给当前 MCP 连接。' } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_0e1f8d9a477229e2acab0079', '本次麦克风识别文字'), value: await transcript.blob.text(),
+      proposed: new ProjectCopyText('/source_57d99d93ea0b345f3fb907a8', '将这份识别文字交给当前 MCP 连接。') } }
   }
   if (command.name === 'storyforge_chat_player_voice_session_control') {
     const { prepareMcpChatVoiceSession } = await import('../chat-live-voice')
     const { native, speech, voice } = await prepareMcpChatVoiceSession(app.auth, await readAuthorizedWorkspace(app.auth), command.args)
     const { kind } = command.args.action
-    const actions = { listen: '使用当前设备的麦克风和浏览器识别。识别文字须单独确认才会进入输入框。',
-      finish: '结束当前录音并在应用内核对识别文字。', speak: '在此设备上朗读这条当前玩家可见的角色对白。',
-      stop: '停止当前朗读或放弃当前录音。', pause: '暂停当前角色朗读。', resume: '继续当前角色朗读。',
-      'discard-transcript': '放弃以下尚未填写的识别文字。',
-      'confirm-transcript': '将以下文字追加到此存档、此听众的未发送草稿。' }
+    const actions = { listen: new ProjectCopyText('/source_4287259cef98762a5f6d31f8', '使用当前设备的麦克风和浏览器识别。识别文字须单独确认才会进入输入框。'),
+      finish: new ProjectCopyText('/source_63a20d5466f0634087baccfc', '结束当前录音并在应用内核对识别文字。'), speak: new ProjectCopyText('/source_298824777733ee9e83d56bd6', '在此设备上朗读这条当前玩家可见的角色对白。'),
+      stop: new ProjectCopyText('/source_9afacce2503d31089cc7313c', '停止当前朗读或放弃当前录音。'), pause: new ProjectCopyText('/source_027be53fb150e0400e68e03d', '暂停当前角色朗读。'), resume: new ProjectCopyText('/source_56ab85d0c79bd8636fdb9f28', '继续当前角色朗读。'),
+      'discard-transcript': new ProjectCopyText('/source_c9ca118268d77b0a2be38485', '放弃以下尚未填写的识别文字。'),
+      'confirm-transcript': new ProjectCopyText('/source_ff61053925ed6c74860adc25', '将以下文字追加到此存档、此听众的未发送草稿。') }
     pending.target = native.view.title
-    pending.authorText = { field: { label: '角色聊天语音', proposed: actions[kind],
+    pending.authorText = { field: { label: new ProjectCopyText('/source_c61e4d1fed448c7a57c92826', '角色聊天语音'), proposed: actions[kind],
       value: speech?.spoken ?? (kind === 'confirm-transcript' || kind === 'discard-transcript' ? voice.transcript : undefined) } }
   }
   if (command.name === 'storyforge_chat_player_voice_transcript_read') {
     const { readMcpChatVoiceTranscript } = await import('../chat-live-voice')
     const transcript = await readMcpChatVoiceTranscript(app.auth, await readAuthorizedWorkspace(app.auth), command.args)
     pending.target = transcript.title
-    pending.authorText = { field: { label: '本次麦克风识别文字', value: transcript.text,
-      proposed: '将这份识别文字交给当前 MCP 连接。' } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_0e1f8d9a477229e2acab0079', '本次麦克风识别文字'), value: transcript.text,
+      proposed: new ProjectCopyText('/source_57d99d93ea0b345f3fb907a8', '将这份识别文字交给当前 MCP 连接。') } }
   }
   if (command.name === 'storyforge_longform_candidate_change') {
     const { prepareMcpLongformCandidate } = await import('../longform-candidates')
@@ -438,7 +438,7 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     || command.name === 'storyforge_document_reference_derived_decide') {
     const owner = await readAuthorizedWorkspace(app.auth)
     const native = await import('../reference-derived')
-    const label = command.args.mode === 'summary' ? '参考综合分析' : '参考角色聚合'
+    const label = command.args.mode === 'summary' ? new ProjectCopyText('/source_a2ed9c9eac34319e283f000e', '参考综合分析') : new ProjectCopyText('/source_7801fe35a6f06dda800d9b4f', '参考角色聚合')
     if (command.name === 'storyforge_document_reference_derived_start') {
       const review = await native.previewMcpReferenceDerivedStart(owner, command.args)
       pending.target = review.title
@@ -450,25 +450,25 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
         : await native.previewMcpReferenceDerivedDecision(owner, app.auth, command.args)
       pending.target = review.title
       const action = command.name === 'storyforge_document_reference_derived_read'
-        ? { candidate: '披露候选', original: '披露原答' }[command.args.artifact.kind]
-        : { adopt: '采纳候选', reject: '拒绝候选', abandon: '放弃运行' }[command.args.decision.kind]
-      pending.authorText = { field: { label: `${label} · ${action} · #${command.args.runId}`, value: review.digest, proposed: review.candidate } }
+        ? { candidate: new ProjectCopyText('/source_2d6327ea51b638ea312b3979', '披露候选'), original: new ProjectCopyText('/source_3f1a3701ce4371356a8f1d69', '披露原答') }[command.args.artifact.kind]
+        : { adopt: new ProjectCopyText('/source_c9622bd67c1c53529c1fc5bd', '采纳候选'), reject: new ProjectCopyText('/source_aeb833fe59fa369b9c968a0a', '拒绝候选'), abandon: new ProjectCopyText('/source_e69ec4124fb9a03edda80648', '放弃运行') }[command.args.decision.kind]
+      pending.authorText = { field: { label: projectCopyParts([label, ' · ', action, ' · #', String(command.args.runId)]), value: review.digest, proposed: review.candidate } }
     }
   }
   if (command.name === 'storyforge_document_reference_read') {
     const { readMcpReferenceRecord } = await import('../reference-records')
     const record = await readMcpReferenceRecord(await readAuthorizedWorkspace(app.auth), command.args)
     pending.target = record.value.title
-    pending.authorText = { field: { label: '项目参考', value: JSON.stringify(record.value, null, 2) } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_8814b0af93fd02b3a31e9083', '项目参考'), value: JSON.stringify(record.value, null, 2) } }
     pending.referenceRecordReviewHash = record.valueHash
   }
   if (command.name === 'storyforge_document_reference_imported_read') {
     const { readMcpImportedReferenceRecord } = await import('../reference-records')
     const owner = await readAuthorizedWorkspace(app.auth)
     const record = await readMcpImportedReferenceRecord(owner, command.args)
-    const labels = { worldview: '世界观', characters: '角色', outline: '大纲' }
+    const labels = { worldview: new ProjectCopyText('/source_6c4144d9addce6c7447b9682', '世界观'), characters: new ProjectCopyText('/source_acae74bd42b4e88a0af84292', '角色'), outline: new ProjectCopyText('/source_dbd2d7ec9164bc7885374631', '大纲') }
     pending.target = record.value.title
-    pending.authorText = { field: { label: record.sections.map(section => labels[section]).join('、'),
+    pending.authorText = { field: { label: joinProjectCopyMessages(record.sections.map(section => labels[section]), '、'),
       value: JSON.stringify(record.value, null, 2) } }
     pending.referenceRecordReviewHash = record.valueHash
   }
@@ -476,7 +476,7 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     const { prepareMcpReferenceRecordEdit } = await import('../reference-records')
     const record = await prepareMcpReferenceRecordEdit(await readAuthorizedWorkspace(app.auth), command.args)
     pending.target = record.value.title
-    pending.authorText = { field: { label: '项目参考', value: JSON.stringify(record.value, null, 2),
+    pending.authorText = { field: { label: new ProjectCopyText('/source_8814b0af93fd02b3a31e9083', '项目参考'), value: JSON.stringify(record.value, null, 2),
       proposed: JSON.stringify(command.args.changes, null, 2) } }
     pending.referenceRecordReviewHash = record.reviewHash
   }
@@ -484,7 +484,7 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     const { prepareMcpReferenceRemoval } = await import('../reference-records')
     const reviewed = await prepareMcpReferenceRemoval(await readAuthorizedWorkspace(app.auth), command.args)
     pending.target = reviewed.value.title
-    pending.authorText = { field: { label: '项目参考', value: JSON.stringify(reviewed.value, null, 2) } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_8814b0af93fd02b3a31e9083', '项目参考'), value: JSON.stringify(reviewed.value, null, 2) } }
     pending.referenceRecordReviewHash = reviewed.reviewHash
   }
   if (command.name === 'storyforge_document_reference_analysis_read' || command.name === 'storyforge_document_reference_analysis_activate' ||
@@ -543,7 +543,7 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     pending.target = owner.work.title
     pending.authorText = command.name === 'storyforge_work_info_update'
       ? { fields: prepareMcpWorkInfoUpdate(owner, command.args) }
-      : { field: { label: '作品简介', value: readMcpWorkInfoDescription(owner, command.args.expectedUpdatedAt) } }
+      : { field: { label: new ProjectCopyText('/source_cd3a52bfeb48b19c69148017', '作品简介'), value: readMcpWorkInfoDescription(owner, command.args.expectedUpdatedAt) } }
   }
   if (command.name === 'storyforge_workspace_create') {
     if (command.args.tabletopFormat !== undefined && command.args.product !== 'ttrpg') {
@@ -624,10 +624,10 @@ export async function queueCommand(app: McpSession, command: RequestedCommand): 
     const { previewMcpWorkPanelLayout } = await import('../work-panel-layout')
     const { panel, collapsed, width, stacked } = previewMcpWorkPanelLayout(app.auth, await readAuthorizedWorkspace(app.auth), command.args)
     const { change } = command.args
-    const current = stacked ? '已展开 · 窄屏排列' : `已展开 · ${width} px`
-    pending.authorText = { field: { label: panel === 'chapters' ? '章节侧栏' : '大纲侧栏',
-      value: collapsed ? '已收起' : current,
-      proposed: change.kind === 'resize' ? `调整为 ${change.width} px` : change.kind === 'expand' ? '展开侧栏' : '收起侧栏' } }
+    const current = stacked ? new ProjectCopyText('/source_5e478ef00586c5f3d92cdee9', '已展开 · 窄屏排列') : ((p0) => new ProjectCopyText('/source_72380b1e73cedaecccaf8706', `已展开 · ${p0} px`, { p0 }))(width)
+    pending.authorText = { field: { label: panel === 'chapters' ? new ProjectCopyText('/source_1f724d7f5508c1a570705902', '章节侧栏') : new ProjectCopyText('/source_10a942d15883a068482488d1', '大纲侧栏'),
+      value: collapsed ? new ProjectCopyText('/source_e64447db76a9d57a90532c5d', '已收起') : current,
+      proposed: change.kind === 'resize' ? ((p0) => new ProjectCopyText('/source_28334c338aeb7a9b69c1330f', `调整为 ${p0} px`, { p0 }))(change.width) : change.kind === 'expand' ? new ProjectCopyText('/source_658ff1eade42c4b40bcd23bb', '展开侧栏') : new ProjectCopyText('/source_bb0b6e36b3ae63825f914a92', '收起侧栏') } }
   }
   if (command.name === 'storyforge_world_map_view_change' || command.name === 'storyforge_world_map_view_export_png') {
     const { reviewMcpMapViewChange, reviewMcpMapViewExport } = await import('../world-map-view')

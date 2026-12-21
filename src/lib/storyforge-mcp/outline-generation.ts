@@ -1,3 +1,4 @@
+import { ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
 import { useOutlineStore } from '../../stores/outline'
@@ -38,7 +39,7 @@ type Change = McpToolArguments['storyforge_work_outline_generation_change']
 type Read = McpToolArguments['storyforge_work_outline_generation_read']
 type ActiveRun = { runId: number; controller: AbortController; done: Promise<void> }
 const activeRuns = new Map<number, ActiveRun>()
-const outdated = (message = 'The original outline run or its target changed. Review the native result again.') =>
+const outdated = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_01e418fb738e3cd2a46e459f', 'The original outline run or its target changed. Review the native result again.')) =>
   new McpActionError('conflict', message)
 const fingerprint = (operationId: string) => hashCanonicalValue({ outlineGenerationOperation: operationId })
 
@@ -78,7 +79,7 @@ export async function prepareMcpOutlineGenerationStart(owner: Owner, input: Star
   const category = outlineGenerationModuleKey(input.target)
   const config = useAIConfigStore.getState().config
   if (!isAIConfigReady(resolveRequestConfig(config, { category, projectId: owner.scope.projectId }).config)) {
-    throw outdated('Set a model for volume or chapter outlines in StoryForge.')
+    throw outdated(new ProjectCopyText('/source_eeec7cd59f0549aeb8199545', 'Set a model for volume or chapter outlines in StoryForge.'))
   }
   if (!usePromptStore.getState().loaded) await usePromptStore.getState().init()
   const template = usePromptStore.getState().getActive(category)
@@ -101,9 +102,9 @@ export async function startMcpOutlineGeneration(owner: Owner, auth: McpAuthoriza
     const assertMayDispatch = async () => {
       await authority.assertCommitAuthority()
       await assertMcpModelUnchanged(model)
-      if (approved.promptHash !== await hashCanonicalValue(usePromptStore.getState().getActive(category))) throw outdated('The selected outline prompt changed during author review.')
+      if (approved.promptHash !== await hashCanonicalValue(usePromptStore.getState().getActive(category))) throw outdated(new ProjectCopyText('/source_a7af8be2a79f442c5110dc4c', 'The selected outline prompt changed during author review.'))
       await assertWorkspaceContentRevisionFreshV1(revision, { scope, worldGroupId })
-        .catch(() => { throw outdated('The project content changed during author review.') })
+        .catch(() => { throw outdated(new ProjectCopyText('/source_da6ee78fd599861d4cacf1ad', 'The project content changed during author review.')) })
     }
     await assertMayDispatch()
     const controller = new AbortController()
@@ -244,7 +245,7 @@ export async function prepareMcpOutlineGenerationChange(owner: Owner, input: Cha
   if (step?.status !== 'awaiting_confirmation' && step?.confirmation !== 'adopt') throw outdated()
   if (!step.adoptionHash && candidate.contentRevision) await assertWorkspaceContentRevisionFreshV1(candidate.contentRevision, {
     scope: owner.scope, worldGroupId: candidate.worldGroupId,
-  }).catch(() => { throw outdated('The candidate’s original project content has changed.') })
+  }).catch(() => { throw outdated(new ProjectCopyText('/source_aa081c92fdcef929e435190c', 'The candidate’s original project content has changed.')) })
   const items = parseOutlineCandidateItems(request, candidate.output)
   const single = request.kind === 'single-volume' || request.kind === 'single-chapter'
   if (single && (!target || items.length !== 1)) throw outdated()

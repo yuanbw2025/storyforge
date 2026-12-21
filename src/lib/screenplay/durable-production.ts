@@ -935,11 +935,11 @@ export async function adoptScreenplayProfessionalCandidateV1(input: {
   let snapshot = await readAgentRunV1(input.scope, input.runId); const state = await latest(input.scope, input.runId); const candidate = state.candidate
   if (candidate.projectId !== input.scope.projectId || candidate.worldId !== input.scope.worldId || candidate.workId !== input.scope.workId) throw new ScreenplayMessageErrorV1('msg_4dd47feb88')
   if (input.authority?.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.authority.expectedLastSequence) {
-    throw new Error('[screenplay-run] 待确认运行已推进，请重新核对候选')
+    throw new SfProjectCopyError('/source_5c58b3b0988efce55145e7bd', '[screenplay-run] 待确认运行已推进，请重新核对候选')
   }
   const config = STAGES[candidate.stage]; let intent = state.intent
   if (input.authority && intent && intent.operationId !== input.authority.operationId) {
-    throw new Error('[screenplay-run] 只能恢复原作者确认绑定的操作')
+    throw new SfProjectCopyError('/source_5dbe0778505576e30b8ad7e9', '[screenplay-run] 只能恢复原作者确认绑定的操作')
   }
   await input.authority?.assertCommitAuthority()
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
@@ -1042,13 +1042,13 @@ export async function rejectScreenplayProfessionalCandidateWithAuthorityV1(input
   scope: WorkspaceScope; runId: number; candidateHash: string; operationId: string; assertCommitAuthority: () => Promise<void>; expectedLastSequence?: number
 }) {
   const run = await readScreenplayProfessionalRunV1(input.scope, input.runId)
-  if (run.intent || run.candidate.candidateHash !== input.candidateHash) throw new Error('[screenplay-run] 候选不在指定确认边界')
+  if (run.intent || run.candidate.candidateHash !== input.candidateHash) throw new SfProjectCopyError('/source_83eacf1a59053cd4ada9353b', '[screenplay-run] 候选不在指定确认边界')
   const stepId = STAGES[run.candidate.stage].stepId
   return withAgentRunMutationLockV1(input.runId, () => db.transaction('rw',
     scopeTransactionTables(...agentRunScopeTransactionTablesV1(input.runId, db.agentRuns, db.agentRunEvents)), async () => {
       let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)
       if (snapshot.projection.state !== 'awaiting_confirmation' || snapshot.projection.lastSequence !== (input.expectedLastSequence ?? run.snapshot.projection.lastSequence)
-        || snapshot.projection.steps[stepId]?.candidateHash !== input.candidateHash) throw new Error('[screenplay-run] 候选已变化')
+        || snapshot.projection.steps[stepId]?.candidateHash !== input.candidateHash) throw new SfProjectCopyError('/source_bd8fbb3929e462fb84352c74', '[screenplay-run] 候选已变化')
       await input.assertCommitAuthority()
       snapshot = await appendBriefEvent(input.scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: input.candidateHash, decision: 'reject' })
       const result = await appendBriefEvent(input.scope, snapshot, 'run.cancelled', { reason: 'author-rejected-screenplay:' + input.operationId })
@@ -1075,14 +1075,14 @@ export async function readScreenplayProfessionalTaskV1(scope: WorkspaceScope, ru
     const stageBinding = STAGES[key]
     return binding?.stepId === stageBinding.stepId && binding.skillId === stageBinding.skillId
   })
-  if (!stage || otherBindings.length) throw new Error('[screenplay-run] 当前运行不是本作品的单岗位剧本任务')
+  if (!stage || otherBindings.length) throw new SfProjectCopyError('/source_58d921f2450bd25058a18ba7', '[screenplay-run] 当前运行不是本作品的单岗位剧本任务')
   let saved: Awaited<ReturnType<typeof latest>> | undefined
   if (snapshot.projection.lastCheckpointHash) {
     try { saved = await latest(scope, runId) }
     catch { /* Unverified checkpoints may contain an author adoption intent. */ }
   }
   if (saved && (saved.candidate.projectId !== scope.projectId || saved.candidate.worldId !== scope.worldId
-    || saved.candidate.workId !== scope.workId || saved.candidate.stage !== stage)) throw new Error('[screenplay-run] 候选越过当前岗位或作品')
+    || saved.candidate.workId !== scope.workId || saved.candidate.stage !== stage)) throw new SfProjectCopyError('/source_96638db4dbdbf120f60bb7f8', '[screenplay-run] 候选越过当前岗位或作品')
   const hasAdoptionIntent = !!saved?.intent || snapshot.events.some(event => event.generation === snapshot.projection.generation
     && (event.type === 'adoption.started' || event.type === 'adoption.committed' || (event.type === 'confirmation.recorded' && event.payload.decision === 'adopt')))
   const inFlight = snapshot.projection.state === 'running' && snapshot.events.some(event => (
@@ -1106,7 +1106,7 @@ export async function closeScreenplayTaskV1(scope: WorkspaceScope, runId: number
   const task = await readScreenplayProfessionalTaskV1(scope, runId)
   const { snapshot, closeBlocker } = task
   if (authority && (snapshot.projection.generation !== authority.generation || snapshot.projection.lastSequence !== authority.lastSequence)) {
-    throw new Error('[screenplay-run] 剧本任务已经推进，请核对当前序号')
+    throw new SfProjectCopyError('/source_bbdc5d595eb102800b473e93', '[screenplay-run] 剧本任务已经推进，请核对当前序号')
   }
   if (closeBlocker) throw new Error(closeBlocker)
   return appendAgentRunEventV1({

@@ -1334,7 +1334,7 @@ async function adoptCandidates(input: {
   const scope = await resolveScope({ projectId: input.projectId, scope: input.scope })
   const mutation = input.mutation ?? { operation: 'create' }
   const { authority } = input
-  if (authority && mutation.operation !== 'create') throw new Error('画布故事线采纳只接受新增候选。')
+  if (authority && mutation.operation !== 'create') throw new SfProjectCopyError('/source_893e9ab9fa0708cbd7af4b99', '画布故事线采纳只接受新增候选。')
   return db.transaction('rw', scopeTransactionTables(
     db.storyArcs,
     db.storyCores,
@@ -1418,7 +1418,7 @@ async function adoptCandidates(input: {
       if (rows.some(row => !row || row.projectId !== scope.projectId || row.workId !== scope.workId
         || (row.worldGroupId ?? null) !== input.worldGroupId)
         || input.candidates.some(candidate => !rows.some(row => row && storyArcCandidateMatchesRowV1(candidate, row)))) {
-        throw new Error('未能回读原作品中新增的故事线及各阶段。')
+        throw new SfProjectCopyError('/source_753d666d1925a1005d655eab', '未能回读原作品中新增的故事线及各阶段。')
       }
       await authority.record(rows as StoryArc[], result, transaction)
     }
@@ -1692,7 +1692,7 @@ export async function prepareStoryArcCopilot(
     if (authorize && resolution) {
       const upstream = result.beforeModelDispatch
       result.beforeModelDispatch = async () => { await upstream?.(); await authorize(resolution.config) }
-      if (dependencies.runAI) throw new Error('授权的故事线节点需要可核验的模型连接。')
+      if (dependencies.runAI) throw new SfProjectCopyError('/source_6119d9d818ea2f3a3ca12c0a', '授权的故事线节点需要可核验的模型连接。')
     }
     const output = dependencies.runAI
       ? await dependencies.runAI(messages)

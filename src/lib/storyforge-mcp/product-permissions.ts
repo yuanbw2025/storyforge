@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -56,7 +57,7 @@ export async function recoverMcpProductPermission(owner: Owner, operationId: str
 export async function changeMcpProductPermission(owner: Owner, auth: McpAuthorization, input: Change, operationId: string) {
   reviewMcpProductPermission(owner, input)
   const { projectId } = owner.scope
-  const snapshotId = await useBackupStore.getState().createSnapshot(projectId, '更新工作区制作授权前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(projectId, getProjectCopy().text('/source_5ccefa40b4dd487373d24cae'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   await db.transaction('rw', [db.projects, db.snapshots], async transaction => {
     guardMcpTransaction(auth, transaction)

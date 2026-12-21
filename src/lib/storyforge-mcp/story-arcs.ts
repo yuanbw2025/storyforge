@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -108,7 +109,7 @@ export async function previewMcpStoryArcChange(owner: Owner, input: Create | Upd
       if (inspected.valid) throw new McpActionError('invalid_input', new ProjectCopyText('/source_502770318cd63417bb9e1ab8', 'The saved stage JSON is readable. Select a normal stage edit.'))
       let stages: StoryStage[]
       try { stages = parseAuthorStoryStagesV1(input.edit.stageJson) }
-      catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid story stage repair.') }
+      catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_2a8dad975d23e47ec89e4c54', 'Invalid story stage repair.')) }
       const review: StoryArcReview = { label: old.name, malformedStageJson: old.stages, after: stages,
         removeProgressStage: progressStage && !stages.some(stage => stage.id === progressStage) ? progressStage : undefined }
       return { review, approvalHash, changed: true, repairRaw: old.stages, stages, group }
@@ -129,7 +130,7 @@ export async function previewMcpStoryArcChange(owner: Owner, input: Create | Upd
       stages = previewStoryStageEditV1(old, edit)
       validateAuthorStoryStagesV1(stages)
     } catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid story stage edit.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_0277cc9c9a723f45992a71dd', 'Invalid story stage edit.'))
     }
     const review: StoryArcReview = { label: old.name, before: inspected.stages.find(stage => stage.id === stageId),
       after: stages.find(stage => stage.id === stageId),
@@ -155,7 +156,7 @@ export async function writeMcpStoryArc(owner: Owner, auth: McpAuthorization, inp
   const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_b22709797f1eca41c6e185ef', 'The original story arc, progress or World group changed after review.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   if (!preview.changed) return { changed: false, arcId: 'arcId' in input ? input.arcId : undefined, expectedRevision: input.expectedRevision }
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改故事线前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_c8f97ca4dce35336c4d7bbcb'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: StoryArcWriteAuthority = {
     assertCurrent: async () => {
       await assertCommitAuthority()
@@ -202,7 +203,7 @@ export async function removeMcpStoryArc(owner: Owner, auth: McpAuthorization, in
   const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_09e84f158ad13349f16cd2d7', 'The approved story arc or its registered references changed.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除故事线前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_94cb52ccfc6a3ed92e330a6c'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: StoryArcWriteAuthority = {
     assertCurrent: async () => {
       await assertCommitAuthority()

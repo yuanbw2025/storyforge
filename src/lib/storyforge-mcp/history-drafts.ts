@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -19,7 +19,7 @@ type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_history_drafts_read']
 type Change = McpToolArguments['storyforge_history_drafts_change']
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_26fcd2e70db86319e6fe48a3', 'The saved history drafts or formal keywords changed. Review the original partition again.'))
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const keywordIdentity = REGISTRY_BY_NAME.get('historicalKeywords')!.resourceIdentity!.field
 const fingerprint = (operationId: string) => hashCanonicalValue({ historyKeywordDraftOperation: operationId })
 
@@ -81,7 +81,7 @@ export async function prepareMcpHistoryDraftChange(owner: Owner, input: Change) 
   if (edit.kind === 'add') review.rows = [edit.values]
   else if (edit.kind === 'create-keywords') {
     const selected = value.drafts.filter(row => row.selected && !row.deleted)
-    if (current.revision === null || !selected.length || selected.some(row => !row.keyword.trim())) throw invalid('Select and name the drafts to create.')
+    if (current.revision === null || !selected.length || selected.some(row => !row.keyword.trim())) throw invalid(new ProjectCopyText('/source_5dd8e4ecfc291b21d6826148', 'Select and name the drafts to create.'))
     const keywords = await formalKeywords(origin)
     const names = new Set(selected.map(row => historyKeywordDraftNameKeyV1(row.keyword)))
     review.existingNames = keywords.filter(row => names.has(historyKeywordDraftNameKeyV1(row.keyword))).map(row => row.keyword)
@@ -95,11 +95,11 @@ export async function prepareMcpHistoryDraftChange(owner: Owner, input: Change) 
     const row = value.drafts.find(item => item.draftId === edit.draftId)
     if (!row) throw mcpUnavailable()
     if (edit.kind === 'restore') {
-      if (!row.deleted) throw invalid('Choose an author-deleted draft.')
+      if (!row.deleted) throw invalid(new ProjectCopyText('/source_9b5016fad26b2bbb4e51f4ce', 'Choose an author-deleted draft.'))
       value = deleteHistoryKeywordDraftV1(value, row.draftId, false)
     } else {
       if (row.deleted || (await formalKeywords(origin)).some(keyword => Reflect.get(keyword, keywordIdentity) === row.draftId)) {
-        throw invalid('Choose an active draft that has yet to become a formal keyword.')
+        throw invalid(new ProjectCopyText('/source_ef460ccbf44f53f69eedf436', 'Choose an active draft that has yet to become a formal keyword.'))
       }
       if (edit.kind === 'delete') value = deleteHistoryKeywordDraftV1(value, row.draftId, true)
       else if (edit.kind === 'select') value = selectHistoryKeywordDraftV1(value, row.draftId, edit.selected)
@@ -108,7 +108,7 @@ export async function prepareMcpHistoryDraftChange(owner: Owner, input: Change) 
     review.rows = [value.drafts.find(item => item.draftId === row.draftId)!]
   }
   if (edit.kind !== 'add' && edit.kind !== 'create-keywords' && JSON.stringify(value) === JSON.stringify(current.value)) {
-    throw invalid('The saved drafts already have this state.')
+    throw invalid(new ProjectCopyText('/source_da6de14dff718056c04395ec', 'The saved drafts already have this state.'))
   }
   return { origin, value, review, expectedKeywords }
 }

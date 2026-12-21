@@ -1,4 +1,5 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -19,7 +20,7 @@ type Preview = McpToolArguments['storyforge_adaptation_source_sync_preview']
 type Sync = McpToolArguments['storyforge_adaptation_source_sync']
 type Root = Awaited<ReturnType<typeof readMcpAdaptationRoot>>
 
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function sourceTables() {
   return scopeTransactionTables(...adaptationBriefTransactionTablesV1(), db.creationReleases,
@@ -49,11 +50,11 @@ async function affectedDraft(owner: Owner, root: Root, transaction: Transaction)
 async function inspectSync(owner: Owner, args: Preview, transaction: Transaction) {
   const root = await readMcpAdaptationRoot(owner, transaction)
   if (root.revision !== args.adaptationRevision || root.activeSourceManifestHash !== args.manifestHash) {
-    throw conflict('Read the current adaptation and frozen source before reviewing synchronization.')
+    throw conflict(new ProjectCopyText('/source_12dc56247cefd289cc30a967', 'Read the current adaptation and frozen source before reviewing synchronization.'))
   }
   const draft = await affectedDraft(owner, root, transaction)
   if (root.medium === 'motion-drama' && args.productionRevision !== undefined && args.productionRevision !== draft.productionRevision) {
-    throw conflict('Read the current motion-drama production revision before synchronizing.')
+    throw conflict(new ProjectCopyText('/source_eff36dc34aac0d5fcc27b0b5', 'Read the current motion-drama production revision before synchronizing.'))
   }
   const current = await inspectAdaptationFreshness(root.id)
   const changes = current.changes.map(({ kind, label }) => ({ kind, label }))
@@ -75,7 +76,7 @@ export async function prepareMcpAdaptationSync(owner: Owner, args: Sync) {
   const review = await previewMcpAdaptationSync(owner, args)
   if (review.summary.previewHash !== args.previewHash || !review.selectionHash
     || (review.root.medium === 'motion-drama' && args.productionRevision == null)) {
-    throw conflict('Review the changed source preview and its current production revision before synchronizing.')
+    throw conflict(new ProjectCopyText('/source_4990409a1a30cd8c503f17de', 'Review the changed source preview and its current production revision before synchronizing.'))
   }
   return { ...review, selectionHash: review.selectionHash }
 }
@@ -91,8 +92,8 @@ export async function recoverMcpAdaptationSync(owner: Owner, operationId: string
 export async function syncMcpAdaptationSource(owner: Owner, auth: McpAuthorization, args: Sync, operationId: string) {
   const approved = await prepareMcpAdaptationSync(owner, args)
   const { scope } = owner
-  const stale = () => conflict('The linked source, draft records or releases changed during author approval.')
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '改编原著同步前', 'manual', owner.project.workspaceUid,
+  const stale = () => conflict(new ProjectCopyText('/source_a754cd2eff6d8b8b3a8bfb22', 'The linked source, draft records or releases changed during author approval.'))
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_ecd17f9688dc6994400d8fb3'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const check = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

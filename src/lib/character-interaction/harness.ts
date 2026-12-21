@@ -705,7 +705,7 @@ async function generateRuntimeCandidate(input: InteractionRuntimeGenerationInput
     ...(situation ? {view: 'chat-situation' as const} : {}),
   })
   if (input.expectedSaveHead && (boundary.scope.runtime?.baseSequence !== input.expectedSaveHead.sequence ||
-    boundary.scope.runtime?.stateHash !== input.expectedSaveHead.stateHash)) fail('角色聊天存档在确认后已推进')
+    boundary.scope.runtime?.stateHash !== input.expectedSaveHead.stateHash)) fail(new SfProjectCopyText('/source_dc2f619e66f06c820bc2fbc2', '角色聊天存档在确认后已推进'))
   const initialState = await readProductRuntimeState(input.productRuntimeSessionId)
   const revision = input.skillId === CHAT_ACTION_REVISION_SKILL ? await readChatActionRevisionSourceV1({scope: input.scope, sessionId: input.productRuntimeSessionId, actorKey: participantKey}) : null
   if (input.skillId === CHAT_ACTION_REVISION_SKILL && !revision) fail(new SfProjectCopyText("/source_3fd6427ef7aca264c1afbc0f",'当前未通过回复不能修订'))
@@ -1121,18 +1121,18 @@ export async function adoptInteractionRuntimeCandidateV1(input: {
   input = { ...input, scope: structuredClone(input.scope) }
   const loaded = await readInteractionRuntimeCandidateV1(input.scope, input.runId)
   let { snapshot } = loaded
-  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail('角色候选运行已推进，请刷新后重新确认。')
+  if (input.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.expectedLastSequence) fail(new SfProjectCopyText('/source_daf0b41e34ec63423620ee41', '角色候选运行已推进，请刷新后重新确认。'))
   const { candidate } = loaded
-  if (input.assertReplyCommitAuthority && candidate.kind !== 'character-reply-candidate') fail('该授权只适用于角色回复候选。')
+  if (input.assertReplyCommitAuthority && candidate.kind !== 'character-reply-candidate') fail(new SfProjectCopyText('/source_5139456a29f640df46958b48', '该授权只适用于角色回复候选。'))
   if (input.assertEditCommitAuthority) {
-    if (candidate.kind !== 'chat-narrative-action-candidate') fail('该授权只适用于改写行动候选。')
+    if (candidate.kind !== 'chat-narrative-action-candidate') fail(new SfProjectCopyText('/source_9de99e0b1921725a6b6946cd', '该授权只适用于改写行动候选。'))
     const draft = (await readChatRuntimeStateAtSequenceV1(candidate.productRuntimeSessionId, candidate.baseSequence)).interaction?.chatNarrative?.pendingEdit
-    if (!draft || draft.role !== 'character' || draft.actorKey !== candidate.participantKey || draft.requestedSequence !== candidate.baseSequence) fail('行动不属于这条改写草稿。')
+    if (!draft || draft.role !== 'character' || draft.actorKey !== candidate.participantKey || draft.requestedSequence !== candidate.baseSequence) fail(new SfProjectCopyText('/source_098169c178dd84a82181b4f4', '行动不属于这条改写草稿。'))
   }
   const options = candidate.kind === 'chat-narrative-options-candidate'
   const assertOptionAuthority = input.assertOptionCommitAuthority
-  if (assertOptionAuthority && !options) fail('该授权只适用于可比较的角色行动候选。')
-  if (input.assertMemoryCommitAuthority && candidate.kind !== 'memory-curator-candidate') fail('该授权只适用于角色记忆整理候选。')
+  if (assertOptionAuthority && !options) fail(new SfProjectCopyText('/source_bbd3ceb412b0b713ebf9da3e', '该授权只适用于可比较的角色行动候选。'))
+  if (input.assertMemoryCommitAuthority && candidate.kind !== 'memory-curator-candidate') fail(new SfProjectCopyText('/source_e3253e4708ca1dc658ef24c6', '该授权只适用于角色记忆整理候选。'))
   const confirmation = options ? snapshot.events.find(e => e.type === 'confirmation.recorded' && e.payload.stepId === INTERACTION_RUNTIME_STEP_ID_V1 && e.payload.decision === 'adopt') : null
   const recordedOption = confirmation?.type === 'confirmation.recorded' ? confirmation.payload.reviewItemId : undefined
   const optionKey = options ? input.optionKey ?? recordedOption : undefined

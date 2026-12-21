@@ -655,7 +655,7 @@ async function adoptIdleAuthoringCandidate(input: Parameters<typeof adoptAuthori
   if (node.binding?.mode === 'live') throw new SfProjectCopyError("/source_0b4c8b2229df4ac82ad29fdf", '实时 Canon 绑定节点只读，不能重复采纳；请采纳它的下游候选节点。')
   const template = AUTHORING_NODE_BY_ID.get(node.templateId)
   const actionBinding = template ? authoringDomainActionBindingV1(template) : null
-  if (input.authority && !fieldProducerNodeV1(node)) throw new Error('所选授权需要正式字段节点。')
+  if (input.authority && !fieldProducerNodeV1(node)) throw new SfProjectCopyError('/source_3ae5dbde21dcb790bd713270', '所选授权需要正式字段节点。')
   const latestRuns = (await readOwnedRows<NodeRunRecord>(scope, 'nodeRuns', { owner: 'work' }))
     .filter(run => run.flowId === input.flow.id && (input.runId == null || run.id === input.runId))
   latestRuns.sort((left, right) => right.startedAt - left.startedAt)
@@ -882,9 +882,9 @@ async function persistAuthoringRun(
   }
   await db.transaction('rw', db.nodeRuns, async () => {
     const run = await db.nodeRuns.get(runId)
-    if (!run || run.status !== 'running') throw new Error('原节点运行已停止或变化；未覆盖结果。')
+    if (!run || run.status !== 'running') throw new SfProjectCopyError('/source_ddd636d9cb9ca8b90d8700ce', '原节点运行已停止或变化；未覆盖结果。')
     if (await db.nodeRuns.update(runId, { ...patch, stopReceipts: appendAuthoringRunStopReceipt(run, stopReceipt) }) !== 1) {
-      throw new Error('未能保存原节点运行的停止回执。')
+      throw new SfProjectCopyError('/source_13fc389ee40d6a7e4ecd36f6', '未能保存原节点运行的停止回执。')
     }
   })
 }
@@ -1064,7 +1064,7 @@ function restoreFieldSourceV1(snapshot: AuthoringRunSnapshot, read: FieldPrefixR
 
 async function recordAuthoringRunRecovery(authority: AuthoringRunRecoveryAuthority, expected: NodeRunRecord, transaction: Transaction) {
   const saved = await db.nodeRuns.get(expected.id!)
-  if (!saved || canonicalStringify(saved) !== canonicalStringify(expected)) throw new Error('未能精确回读原节点运行的恢复结果。')
+  if (!saved || canonicalStringify(saved) !== canonicalStringify(expected)) throw new SfProjectCopyError('/source_7fd31145d090b8a5aa4d277c', '未能精确回读原节点运行的恢复结果。')
   await authority.record(saved, transaction)
 }
 
@@ -1145,10 +1145,10 @@ async function beginAuthoringResumeV1(input: {
     // the database reads in waitFor would block them behind this transaction.
     if (input.verifyReusedSources) await input.verifyReusedSources(flow)
     const change = { status: 'running' as const, updatedAt: input.now, completedAt: null, executionPlanJson: JSON.stringify(input.plan) }
-    if (await db.nodeRuns.update(current.id!, change) !== 1) throw new Error('未能保存原节点运行的续跑状态。')
+    if (await db.nodeRuns.update(current.id!, change) !== 1) throw new SfProjectCopyError('/source_f69219688e56ea6b4e247ace', '未能保存原节点运行的续跑状态。')
     if (input.authority) {
       const saved = await db.nodeRuns.get(current.id!)
-      if (!saved || canonicalStringify(saved) !== canonicalStringify({ ...current, ...change })) throw new Error('未能精确回读原节点运行的续跑状态。')
+      if (!saved || canonicalStringify(saved) !== canonicalStringify({ ...current, ...change })) throw new SfProjectCopyError('/source_9bc3c8e2390aee5193066182', '未能精确回读原节点运行的续跑状态。')
       await input.authority.recordClaimed(saved, transaction)
     }
   })
@@ -1258,7 +1258,7 @@ async function recoverIdleAuthoringRun(input: Parameters<typeof recoverInterrupt
     const run = await db.nodeRuns.get(input.runId)
     if (!run || run.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', run, { owner: 'work' })) throw new SfProjectCopyError("/source_f0ed55224c62a726359411f7", '运行不存在或不属于当前作品。')
     if (authority && (canonicalStringify(run) !== canonicalStringify(storedRun) || canonicalStringify(await db.nodeFlows.get(flow.id!)) !== canonicalStringify(flow))) {
-      throw new Error('恢复期间原作品或节点图已变化；未覆盖新内容。')
+      throw new SfProjectCopyError('/source_bceec385c3d177ef024cefec', '恢复期间原作品或节点图已变化；未覆盖新内容。')
     }
     let recovered = run
     if (run.status === 'running') {
@@ -1310,7 +1310,7 @@ async function reviseIdleAuthoringCandidate(input: Parameters<typeof reviseAutho
     || (detailAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'detail')
     || (factAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'facts')
     || (organizationAuthoringNodeV1(originalNode) && frozen?.domain?.kind === 'chapter-organization')))) {
-    throw new Error('所选授权需要正式字段或支持修改的原生草稿节点。')
+    throw new SfProjectCopyError('/source_98af7c93375ff2b3f6eadec9', '所选授权需要正式字段或支持修改的原生草稿节点。')
   }
   let fieldRead: FieldPrefixReadV1 | null = null
   if (originalNode && fieldProducerNodeV1(originalNode)) {
@@ -1428,20 +1428,20 @@ export async function recordQualityAuthoringNodeDecisionV1(input: { scope: Works
   const candidate = candidates[nodeId]
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'quality-revision' || candidate.domain.candidateHash !== input.candidateHash) {
-    throw new Error('原节点修订候选已变化，未记录章节决定。')
+    throw new SfProjectCopyError('/source_937ecdf51724ac780a85f907', '原节点修订候选已变化，未记录章节决定。')
   }
   if (input.decision === 'adopt') {
     if (!input.adopted?.written.some(item => item.id === input.chapterId && item.fields.includes('content'))) {
-      throw new Error('节点采纳需要同一原生事务的实际章节写入结果。')
+      throw new SfProjectCopyError('/source_3ed03a620c453e97c67138a5', '节点采纳需要同一原生事务的实际章节写入结果。')
     }
     const actualChapter = await transaction.table<Record<string, unknown>, number>(db.chapters.name).get(input.chapterId)
     if (!actualChapter || !await assertWorkContentRevisionRowInTransactionV1(transaction, scope, 'chapters', actualChapter, { owner: 'work' })) {
-      throw new Error('未能回读原作品的章节修订。')
+      throw new SfProjectCopyError('/source_78173bb169087722b135589f', '未能回读原作品的章节修订。')
     }
     const graph = parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson)
     const canonReceipt = await Dexie.Promise.resolve(captureAuthoringCanonReceipt({ scope, target: 'chapters', beforeIds: new Set([input.chapterId]),
       result: input.adopted, output: candidate.output, graph, nodeId, verifiedRows: [actualChapter] }))
-    if (!canonReceipt) throw new Error('未能回读原章节修订写入凭据。')
+    if (!canonReceipt) throw new SfProjectCopyError('/source_ccaa59e92fd752c4148c1166', '未能回读原章节修订写入凭据。')
     return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
   }
   return recordRejectedAuthoringCandidateV1(run, nodeId, candidates, transaction)
@@ -1455,12 +1455,12 @@ export async function recordRelationshipAuthoringNodeDecisionV1(input: { scope: 
   const candidate = candidates[nodeId]
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'character-relation' || candidate.domain.candidateHash !== change.candidateHash
-    || candidate.domain.producerRunId !== change.runId) throw new Error('原节点角色关系候选已变化。')
+    || candidate.domain.producerRunId !== change.runId) throw new SfProjectCopyError('/source_832840b377de679711dc7c7a', '原节点角色关系候选已变化。')
   if (change.decision === 'reject') return recordRejectedAuthoringCandidateV1(run, nodeId, candidates, transaction)
   const graph = parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson)
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characterRelations', beforeIds: new Set(),
     result: change.adopted, output: candidate.output, graph, nodeId, verifiedRows: change.rows.map(row => ({ ...row })) })
-  if (!canonReceipt) throw new Error('未能回读原候选采纳的角色关系记录。')
+  if (!canonReceipt) throw new SfProjectCopyError('/source_2fb0201d8e8fa6bca65da8fb', '未能回读原候选采纳的角色关系记录。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1470,11 +1470,11 @@ export async function recordStoryArcAuthoringNodeAdoptionV1(input: { scope: Work
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'story-arc' || rows.some(row => row.id == null || !adopted.written.some(item => item.id === row.id))) {
-    throw new Error('原故事线候选或新增故事线已变化。')
+    throw new SfProjectCopyError('/source_1b686ba7661c025e9a24d0a6', '原故事线候选或新增故事线已变化。')
   }
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'storyArcs', beforeIds: new Set(), result: adopted,
     graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: rows.map(row => ({ ...row })) })
-  if (!canonReceipt) throw new Error('未能回读原故事线候选采纳后的凭据。')
+  if (!canonReceipt) throw new SfProjectCopyError('/source_3266b036c39814df478b0f08', '未能回读原故事线候选采纳后的凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1484,11 +1484,11 @@ export async function recordOutlineAuthoringNodeAdoptionV1(input: { scope: Works
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'outline' || rows.some(row => row.id == null || !adopted.written.some(item => item.id === row.id))) {
-    throw new Error('原节点大纲候选或新增大纲已变化。')
+    throw new SfProjectCopyError('/source_6055e5b3f066df900c6bfedb', '原节点大纲候选或新增大纲已变化。')
   }
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'outlineNodes', beforeIds: new Set(), result: adopted,
     graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: rows.map(row => ({ ...row })) })
-  if (!canonReceipt) throw new Error('未能回读原大纲候选采纳后的凭据。')
+  if (!canonReceipt) throw new SfProjectCopyError('/source_4bbfbf257e900bc3feaaba9a', '未能回读原大纲候选采纳后的凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1498,12 +1498,12 @@ export async function recordProseAuthoringNodeAdoptionV1(input: { scope: Workspa
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'prose' || chapter.id == null || chapter.outlineNodeId !== candidate.domain.outlineNodeId) {
-    throw new Error('原节点正文候选或目标章节已变化。')
+    throw new SfProjectCopyError('/source_3e6cfa64e636fe5980137c87', '原节点正文候选或目标章节已变化。')
   }
   const beforeIds = new Set(candidate.domain.snapshot.chapterId == null ? [] : [candidate.domain.snapshot.chapterId])
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'chapters', beforeIds, result: adopted,
     graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...chapter }] })
-  if (!canonReceipt) throw new Error('未能回读原正文候选采纳后的凭据。')
+  if (!canonReceipt) throw new SfProjectCopyError('/source_4ea7d8a02387b4ab50f64730', '未能回读原正文候选采纳后的凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1513,11 +1513,11 @@ export async function recordDetailAuthoringNodeAdoptionV1(input: { scope: Worksp
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'detail' || detail.id == null || detail.outlineNodeId !== candidate.domain.outlineNodeId) {
-    throw new Error('原节点细纲候选或目标章纲已变化。')
+    throw new SfProjectCopyError('/source_5130e2e443245937c0fa8ef8', '原节点细纲候选或目标章纲已变化。')
   }
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'detailedOutlines', beforeIds: new Set(previousId == null ? [] : [previousId]),
     result: adopted, graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...detail }] })
-  if (!canonReceipt) throw new Error('未能回读原细纲候选采纳后的凭据。')
+  if (!canonReceipt) throw new SfProjectCopyError('/source_87483df7632a2d887b3b4910', '未能回读原细纲候选采纳后的凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1527,7 +1527,7 @@ export async function recordChapterContinuityAuthoringNodeAdoptionV1(input: { sc
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== kind || candidate.domain.chapterId !== chapterId) {
-    throw new Error('原节点候选或来源章节已变化。')
+    throw new SfProjectCopyError('/source_e014ab48f37e734bade55a04', '原节点候选或来源章节已变化。')
   }
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, transaction })
 }
@@ -1538,11 +1538,11 @@ export async function recordNewCharacterAuthoringNodeAdoptionV1(input: { scope: 
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'character' || character.id == null || !adopted.written.some(row => row.id === character.id)) {
-    throw new Error('原角色候选或新增主档已变化。')
+    throw new SfProjectCopyError('/source_2357eea7a43d8d292b505935', '原角色候选或新增主档已变化。')
   }
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characters', beforeIds: new Set(), result: adopted,
     graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, output: candidate.output, verifiedRows: [{ ...character }] })
-  if (!canonReceipt) throw new Error('未能回读原角色候选采纳后的主档凭据。')
+  if (!canonReceipt) throw new SfProjectCopyError('/source_76245480c45070a9050cd982', '未能回读原角色候选采纳后的主档凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1552,13 +1552,13 @@ export async function recordCharacterSupplementAuthoringNodeAdoptionV1(input: { 
   const candidate = readAuthoringRunCandidate(run, nodeId)
   if (run.id == null || run.status === 'running' || candidate?.status === 'adopted' || candidate?.status === 'rejected'
     || candidate?.domain?.kind !== 'character-supplement' || character.id !== candidate.domain.snapshot.request.characterId
-    || canonicalStringify(fields) !== canonicalStringify(candidate.domain.snapshot.request.dimensions)) throw new Error('原角色维度候选已变化。')
+    || canonicalStringify(fields) !== canonicalStringify(candidate.domain.snapshot.request.dimensions)) throw new SfProjectCopyError('/source_3c76c621b24f59e8a8d45c98', '原角色维度候选已变化。')
   const written = adopted.written.find(row => row.id === character.id)
-  if (!written || !fields.every(field => written.fields.includes(field))) throw new Error('未能回读原角色维度的正式写入。')
+  if (!written || !fields.every(field => written.fields.includes(field))) throw new SfProjectCopyError('/source_147476eeeac1032670cb72b9', '未能回读原角色维度的正式写入。')
   const canonReceipt = await captureAuthoringCanonReceipt({ scope, target: 'characters', beforeIds: new Set([character.id!]),
     result: { ...adopted, written: [{ id: character.id!, fields }] }, output: candidate.output,
     graph: parseAuthoringGraph(run.graphSnapshotJson ?? flow.graphJson), nodeId, verifiedRows: [{ ...character }] })
-  if (!canonReceipt) throw new Error('未能回读原角色维度的正式凭据。')
+  if (!canonReceipt) throw new SfProjectCopyError('/source_37d06983202014f12355bd86', '未能回读原角色维度的正式凭据。')
   return recordAdoptedAuthoringCandidate({ scope, flow, runId: run.id, nodeId, output: candidate.output, canonReceipt, transaction })
 }
 
@@ -1568,7 +1568,7 @@ async function recordRejectedAuthoringCandidateV1(run: NodeRunRecord, nodeId: st
   const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
   await runs.put(updated)
   const saved = await runs.get(run.id!)
-  if (!saved || canonicalStringify(saved) !== canonicalStringify(updated)) throw new Error('未能回读原候选的节点拒绝结果。')
+  if (!saved || canonicalStringify(saved) !== canonicalStringify(updated)) throw new SfProjectCopyError('/source_950cd164c4954547c9b85d6a', '未能回读原候选的节点拒绝结果。')
   return saved
 }
 
@@ -1631,7 +1631,7 @@ export async function prepareAuthoringRerunV1(input: {
   if (base.id == null || base.flowId !== flow.id || !await assertRecordInScope(scope, 'nodeRuns', base, { owner: 'work' })) {
     throw new SfProjectCopyError("/source_829c595b94b1902a9d13e1e9", '过期重跑基线不存在或不属于当前节点图。')
   }
-  if (input.selection && base.status === 'running') throw new Error('请先停止或恢复原运行，再核对重跑。')
+  if (input.selection && base.status === 'running') throw new SfProjectCopyError('/source_88efdb5d3bebba94268b607d', '请先停止或恢复原运行，再核对重跑。')
   const basePlan = parseAuthoringExecutionPlan(base.executionPlanJson)
   if (!basePlan || (!executionGraphMatches(basePlan.graphHash, graph) && (!(input.runNodeIds || input.selection) || !base.graphSnapshotJson))) {
     throw new SfProjectCopyError("/source_34685c89df2a841195c91f57", '节点图已变化，不能复用旧运行候选；请开始一次新的运行。')
@@ -1667,7 +1667,7 @@ export async function prepareAuthoringRerunV1(input: {
     const producers = await db.agentRuns.where('workId').equals(scope.workId)
       .filter(row => row.nodeRunId === base.id && !!row.nodeProducerNodeId && rerunNodes.has(row.nodeProducerNodeId)).toArray()
     if (producers.some(row => ['running', 'paused', 'recovering', 'recovery_required', 'verifying'].includes(row.status))) {
-      throw new Error('所选节点的原模型结果尚待核验；请先恢复原运行。')
+      throw new SfProjectCopyError('/source_863a43492508b54e993587d7', '所选节点的原模型结果尚待核验；请先恢复原运行。')
     }
   }
   return { snapshots, candidates, ordered, plan: buildAuthoringExecutionPlan({ graph, targetNodeId, runNodeIds: rerunNodes }),
@@ -1713,9 +1713,9 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
   if (input.flow.id == null) throw new SfProjectCopyError("/source_b42997ce522902c84e910286", '请先保存节点图。')
   const { startAuthority, resumeAuthority } = input
   if (startAuthority && (input.resumeRunId != null || Boolean(startAuthority.rerun) !== (input.baseRunId != null))) {
-    throw new Error('所选运行授权必须匹配这次新运行或重跑。')
+    throw new SfProjectCopyError('/source_80ec6538b64f8bd45d1826a7', '所选运行授权必须匹配这次新运行或重跑。')
   }
-  if (resumeAuthority && input.resumeRunId == null) throw new Error('续跑授权必须绑定原生运行断点。')
+  if (resumeAuthority && input.resumeRunId == null) throw new SfProjectCopyError('/source_22a399deb1e98eb08be5d00e', '续跑授权必须绑定原生运行断点。')
   const { authorizeFieldDispatch, assertMayPersist } = startAuthority ?? resumeAuthority ?? {}
   const scope = await resolveScopeLike(input.flow.projectId)
   const storedFlow = await db.nodeFlows.get(input.flow.id)
@@ -1751,7 +1751,7 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
     }
     ;({ ordered, plan, snapshots, candidates } = prepareAuthoringResumeV1({ run: existing, graph, storedFlow, worldGroupId: input.flow.worldGroupId ?? null }))
     if (resumeAuthority && ordered.some(node => authoringNodeRequiresModel(node)
-      && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('待续跑节点需要对应的模型授权。')
+      && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new SfProjectCopyError('/source_9c1a272f8a9d82cc0ba1a1e4', '待续跑节点需要对应的模型授权。')
 
     if (plan.instructionLanguage) assertNodeExecutionInstructionsCurrentV1(plan.instructionLanguage)
     if (plan.contextLanguage) {
@@ -1858,15 +1858,15 @@ async function runOwnedAuthoringGraph(input: Parameters<typeof runAuthoringGraph
       run = await db.transaction('rw', tables, async transaction => {
         const current = await db.nodeFlows.get(input.flow.id!)
         if (!current || !await assertRecordInScope(scope, 'nodeFlows', current, { owner: 'work' })
-          || input.signal?.aborted) throw new Error('原生节点图或运行授权已变化。')
+          || input.signal?.aborted) throw new SfProjectCopyError('/source_59a8628cab46907593e9d409', '原生节点图或运行授权已变化。')
         await startAuthority.assertCurrent(current, transaction)
         const row = await prepareRow(current, transaction)
         if (ordered.some(node => authoringNodeRequiresModel(node)
-          && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new Error('所选节点需要对应的模型授权。')
+          && (!authorizeFieldDispatch || !supportsAuthoringModelApprovalV1(node)))) throw new SfProjectCopyError('/source_6e05053ea26b08c639600a3d', '所选节点需要对应的模型授权。')
         const runs = transaction.table<NodeRunRecord, number>(db.nodeRuns.name)
         const id = await runs.add(row)
         const saved = await runs.get(id)
-        if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new Error('原生节点运行未能回读。')
+        if (!saved || saved.flowId !== current.id || !await assertRecordInScope(scope, 'nodeRuns', saved, { owner: 'work' })) throw new SfProjectCopyError('/source_8f0707566631a71b4d4f3abb', '原生节点运行未能回读。')
         await startAuthority.recordStarted(saved, transaction)
         return saved
       })

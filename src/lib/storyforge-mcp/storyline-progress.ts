@@ -48,7 +48,7 @@ export async function describeMcpStorylineProgressSource(owner: Owner, input: So
       arcs: snapshot.arcs.map(({ id, name, stages }) => ({ arcId: id, name,
         stages: parseStages(stages).map(({ id, title }) => ({ stageId: id, title })) })) }
   } catch (error) {
-    throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Use a saved chapter and registered story arcs.')
+    throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_7c203b83109e0e59c43916c7', 'Use a saved chapter and registered story arcs.'))
   }
 }
 

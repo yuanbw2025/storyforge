@@ -1560,12 +1560,12 @@ function assertDeletionSyncMatchesReviewV1(
     const derived = item.relativePath === '.storyforge/recovery/project.json' || item.relativePath === '.storyforge/runs/memory-index.json'
     if (!prior || prior.relativePath !== item.relativePath || prior.fileByteHash !== item.fileByteHash
       || prior.fileCanonicalHash !== item.fileCanonicalHash || !derived && prior.databaseCanonicalHash !== item.databaseCanonicalHash) {
-      throw new Error('[memory-workspace] 删除后工作区或硬盘另有变化，请重新检查并确认同步')
+      throw new SfProjectCopyError('/source_b96fb4f235b3a39eb1e5a4df', '[memory-workspace] 删除后工作区或硬盘另有变化，请重新检查并确认同步')
     }
     beforePaths.delete(item.identity.documentId)
   }
   if ([...beforePaths.keys()].some(id => !removed.has(id))) {
-    throw new Error('[memory-workspace] 删除后工作区或硬盘另有变化，请重新检查并确认同步')
+    throw new SfProjectCopyError('/source_b96fb4f235b3a39eb1e5a4df', '[memory-workspace] 删除后工作区或硬盘另有变化，请重新检查并确认同步')
   }
 }
 
@@ -1706,7 +1706,7 @@ export async function verifyMissingChapterDeletionReadbackV1(
       db.chapters.get(chapter.chapterId),
       db.workspaceDocuments.where('[projectId+relativePath]').equals([deletion.projectId, chapter.relativePath]).first(),
     ])
-    if (original || binding) throw new Error('[memory-workspace] 原章节或绑定已变化，请重新检查')
+    if (original || binding) throw new SfProjectCopyError('/source_2fb71e2656e871b203721bca', '[memory-workspace] 原章节或绑定已变化，请重新检查')
     await assertWorkspaceFilePreimage(await fileAt(root, chapter.relativePath), chapter.relativePath, null)
     await verifyChapterArchiveV1(root, chapter.archivePath, chapter.archiveByteHash)
   }))
@@ -1981,7 +1981,7 @@ export async function restoreWorkspaceFromFolderV1(
 ): Promise<{ projectId: number; report: WorkspaceSelfCheckReportV1; reboundHarnessRunCount: number }> {
   if (options) {
     const { pkg } = await inspectWorkspaceFolderRestoreV1(root)
-    if (pkg.packageHash !== options.expectedPackageHash) throw new Error('[memory-workspace] 已选择的恢复目录在确认后变化')
+    if (pkg.packageHash !== options.expectedPackageHash) throw new SfProjectCopyError('/source_694262d308cb5c4b4a951922', '[memory-workspace] 已选择的恢复目录在确认后变化')
     options.authority.assertCommitAuthority()
     return restoreWorkspaceFromSourceV1(packageDirectoryHandleV1(pkg), true, { workspaceUid: pkg.workspaceUid,
       packageHash: pkg.packageHash, authority: options.authority }, root)
@@ -2055,7 +2055,7 @@ async function restoreWorkspaceFromSourceV1(
     operationId: authority.recoverOperationId ?? authority.operationId, sourceSha256: authority.sourceSha256, packageHash: options.packageHash,
   } : undefined
   const resumed = authority?.recoverOperationId && identity ? await readPendingWorkspacePackageRestoreV1(workspaceUid, identity) : undefined
-  if (authority?.recoverOperationId && !resumed) throw new Error('[memory-workspace] 未找到与所选工作区包完全一致的待核对恢复')
+  if (authority?.recoverOperationId && !resumed) throw new SfProjectCopyError('/source_5dc52f5fd204c93f174fbc9e', '[memory-workspace] 未找到与所选工作区包完全一致的待核对恢复')
   if (!resumed && await db.projects.where('workspaceUid').equals(workspaceUid).first()) {
     throw new SfProjectCopyError('/source_16356ebade0829f3783bc6a7', '[memory-workspace] 该 LocalWorkspace 已存在；恢复只用于浏览器数据丢失后的重建')
   }
@@ -2080,7 +2080,7 @@ async function restoreWorkspaceFromSourceV1(
   }
   const recovery = portableBindings.find(binding => binding.relativePath === PACKAGE_RECOVERY_PATH
     && binding.documentKind === 'recovery-capsule' && binding.tableName === '__recovery__')
-  if (pending && !recovery) throw new Error('[memory-workspace] 未找到原生恢复胶囊绑定')
+  if (pending && !recovery) throw new SfProjectCopyError('/source_917159c9bcbac9e9f99131f7', '[memory-workspace] 未找到原生恢复胶囊绑定')
   const finalizeRestore = async (projectId: number): Promise<RestoredWorkspaceV1> => {
     if (!pending) await db.projects.update(projectId, projectTimestamps)
     await resolveWorkspaceOwnership(projectId)
@@ -2161,7 +2161,7 @@ async function restoreWorkspaceFromSourceV1(
         if (verifiedNodeCount !== null && !commitHarnessRebindToDirectory) {
           return { projectId, report, reboundHarnessRunCount: verifiedNodeCount }
         }
-        if (!commitHarnessRebindToDirectory) throw new Error('[memory-workspace] 无法在只读工作区包中同步重绑定的旧目录证据')
+        if (!commitHarnessRebindToDirectory) throw new SfProjectCopyError('/source_e456e7613b4c3b98417dc2dc', '[memory-workspace] 无法在只读工作区包中同步重绑定的旧目录证据')
         // A general project import cannot trust a completed receipt whose
         // contract was rebound to new local IDs. The ledger finalizer appends
         // an explicit stale/cancel event. Workspace restore is already an
@@ -2202,7 +2202,7 @@ async function restoreWorkspaceFromSourceV1(
     projectId ??= await importProjectJSON(backup, {
       finalizeInTransaction: authority && pending && recovery ? async id => {
         if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) {
-          throw new Error('[memory-workspace] 恢复期间出现相同工作区身份，未创建项目')
+          throw new SfProjectCopyError('/source_2b39a19daa7b043685766a2b', '[memory-workspace] 恢复期间出现相同工作区身份，未创建项目')
         }
         authority.assertCommitAuthority()
         await db.projects.update(id, projectTimestamps)
@@ -2215,15 +2215,15 @@ async function restoreWorkspaceFromSourceV1(
     if (authority && pending && identity) {
       const id = projectId
       await db.transaction('rw', db.projects, db.workspaceDocuments, async () => {
-        if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 工作区身份已改变')
+        if ((await db.projects.get(id))?.workspaceUid !== workspaceUid) throw new SfProjectCopyError('/source_64cb7c281eff3ac0073ff91d', '[memory-workspace] 工作区身份已改变')
         const recoveryBinding = await readWorkspaceRecoveryBindingV1(id)
-        if (!recoveryBinding?.id || recoveryBinding.workspaceUid !== workspaceUid) throw new Error('[memory-workspace] 未找到本次恢复后的原生绑定')
+        if (!recoveryBinding?.id || recoveryBinding.workspaceUid !== workspaceUid) throw new SfProjectCopyError('/source_04b80f7699d1c704d40681a3', '[memory-workspace] 未找到本次恢复后的原生绑定')
         assertSameRestoreValueV1(pending, recoveryBinding.restorePending, '最终恢复核对身份')
         const restoreReceipt: WorkspacePackageRestoreReceiptV1 = {
           ...identity, ...(resumed ? { completionOperationId: authority.operationId } : {}),
           planHash: actual.report.plan.planHash, cleanDocuments: actual.report.summary.clean, reboundHarnessRunCount: actual.reboundHarnessRunCount,
         }
-        if (await db.workspaceDocuments.update(recoveryBinding.id, { restorePending: undefined, restoreReceipt }) !== 1) throw new Error('[memory-workspace] 恢复凭据未写入')
+        if (await db.workspaceDocuments.update(recoveryBinding.id, { restorePending: undefined, restoreReceipt }) !== 1) throw new SfProjectCopyError('/source_fa497fd05924ac56122b4719', '[memory-workspace] 恢复凭据未写入')
         authority.assertCommitAuthority()
       })
     }

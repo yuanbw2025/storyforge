@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -106,7 +107,7 @@ export async function writeMcpForeshadow(owner: Owner, auth: McpAuthorization, i
   }
   const { scope } = owner
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修改伏笔前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_d34898f974fe3b953f979c46'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: ForeshadowWriteAuthority = {
     scope,
     assertCurrent: async () => {

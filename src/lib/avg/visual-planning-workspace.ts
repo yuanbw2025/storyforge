@@ -225,7 +225,7 @@ async function refuseVisualBatch(input:Parameters<typeof refuseAvgVisualPlanning
   if(!receipt.ok)throw productionCommandError(receipt)
   const paused=await readProductProductionDetailsV1(input.scope,input.productionId,['avg'])
   if(paused.build?.id!==input.expectedBuildId||paused.production.status!=='paused'||paused.production.stateRevision!==receipt.stateRevision){
-    throw new Error('[avg-visual-plan] 退回已记录；制作状态发生变化，请重新核对准确 Build')
+    throw new SfProjectCopyError('/source_381050ec337ae47da7b5c397', '[avg-visual-plan] 退回已记录；制作状态发生变化，请重新核对准确 Build')
   }
   await stopProductProductionV1({scope:input.scope,production:paused.production},authority&&{commandId:`${authority.operationId}.stop`,assertCommitAuthority:authority.assertCommitAuthority})
 }

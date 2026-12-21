@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -97,7 +98,7 @@ export async function previewMcpRelationChange(owner: Owner, input: Create | Upd
     throw new McpActionError('conflict', new ProjectCopyText('/source_d62057c6ffa9daa44709ba41', 'Read the latest native relationship roster revision.'))
   }
   try { assertCharacterRelationAuthorFieldsV1(input.fields) }
-  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Invalid relationship fields.') }
+  catch (error) { throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_85165bc5e3686b8b927037b8', 'Invalid relationship fields.')) }
   const proposed = { ...old, ...input.fields }
   const { fromCharacterId, toCharacterId } = proposed
   if (fromCharacterId === undefined || toCharacterId === undefined) throw new McpActionError('invalid_input', new ProjectCopyText('/source_303f64b531cb3d79249cff9d', 'Select both native character endpoints.'))
@@ -122,7 +123,7 @@ export async function writeMcpCharacterRelation(owner: Owner, auth: McpAuthoriza
   if (preview.approvalHash !== approvalHash) throw conflict()
   if (!preview.changed) return { changed: false, relationId: preview.old?.id, expectedRevision: input.expectedRevision }
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '修改角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_c331d5062e8685dc7c105a32'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: RelationWriteAuthority = {
     assertCurrent: async () => {
       await assertCommitAuthority()
@@ -174,7 +175,7 @@ export async function removeMcpCharacterRelation(owner: Owner, auth: McpAuthoriz
   const conflict = () => new McpActionError('conflict', new ProjectCopyText('/source_bd00f330582c47b02bc77e0d', 'The original relationship or its references changed after review.'))
   if (preview.approvalHash !== approvalHash) throw conflict()
   const assertCommitAuthority = () => assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除角色关系前', 'manual', owner.project.workspaceUid, { assertCommitAuthority })
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_ab6ff59b37584f5a618ec3cd'), 'manual', owner.project.workspaceUid, { assertCommitAuthority })
   const authority: RelationWriteAuthority = {
     assertCurrent: async () => {
       await assertCommitAuthority()

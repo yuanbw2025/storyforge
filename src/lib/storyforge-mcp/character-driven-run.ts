@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useBackupStore } from '../../stores/backup'
@@ -109,7 +110,7 @@ export async function previewMcpCharacterDrivenDecision(owner: Owner, input: Cha
       if (change.kind === 'revise' && candidate.draft === change.draft) throw new ProjectCopyError('/source_eebaa994544c1a230addaa96', 'The revised candidate matches the original.')
       validateCharacterDrivenDraftV1(change.kind === 'revise' ? change.draft : candidate.draft, base)
     } catch (error) {
-      throw new McpActionError('invalid_input', error instanceof Error ? error.message : 'Review the original candidate draft.')
+      throw new McpActionError('invalid_input', error instanceof Error ? error.message : new ProjectCopyText('/source_422b92ef8aaad3df6130fccb', 'Review the original candidate draft.'))
     }
   }
   const review: McpCharacterDrivenReview = { action: `${change.kind}-candidate`, title: candidate.payload.label,
@@ -152,7 +153,7 @@ export async function decideMcpCharacterDrivenRun(owner: Owner, auth: McpAuthori
     }
     const ref = { scope, worldGroupId, runId: input.runId, candidateEventId, external }
     if (input.change.kind === 'revise') {
-      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '修订角色驱动候选前', 'manual', owner.project.workspaceUid,
+      const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_b137316a4808418521a51461'), 'manual', owner.project.workspaceUid,
         { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
       await updateAgentEventCandidate(candidateEventId, scope.projectId, input.change.draft, scope, {
         revisionProof: { expectedLastSequence: input.expectedLastSequence, expectedCandidateHash: input.candidateHash,

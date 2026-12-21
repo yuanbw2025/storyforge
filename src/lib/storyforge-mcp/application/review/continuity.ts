@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../../i18n/project-copy-value'
 import { hashCanonicalValueInTransactionV1 } from '../../../agent/run/hash'
 import { mcpUnavailable, readAuthorizedWorkspace } from '../../authorization'
 import { captureMcpModel } from '../../model'
@@ -82,8 +83,8 @@ export async function prepareContinuityReview(app: McpSession, command: Requeste
     const source = await readMcpChapterOrganizationAttachment(await readAuthorizedWorkspace(app.auth), command.args)
     pending.chapterOrganizationReadHash = source.contentHash
     pending.authorText = { field: {
-      label: command.args.part.kind === 'candidate' ? '整理本章候选' : '整理本章模型原答',
-      value: source.summary.title + ' · 原任务 #' + source.summary.runId, proposed: '分享这次整理的原文件',
+      label: command.args.part.kind === 'candidate' ? new ProjectCopyText('/source_9c18b1297b2f57027961546d', '整理本章候选') : new ProjectCopyText('/source_26441326aa643c0b9ca45d2e', '整理本章模型原答'),
+      value: ((p0, p1) => new ProjectCopyText('/source_0fe43132a75f327ae86ecfa4', `${p0} · 原任务 #${p1}`, { p0, p1 }))(source.summary.title, source.summary.runId), proposed: new ProjectCopyText('/source_a2b5e0dce22ef48e33546885', '分享这次整理的原文件'),
     } }
   }
   if (command.name === 'storyforge_work_chapter_organization_selection_save') {
@@ -303,7 +304,7 @@ export async function prepareContinuityReview(app: McpSession, command: Requeste
     pending.factRunReviewHash = planned.hash
     pending.target = planned.review.title
     pending.model = planned.model
-    pending.authorText = { field: { label: '事实与注释 / Facts and annotations', value: JSON.stringify(planned.review, null, 2) } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_e9b24fbdc5bc7fc536909ca2', '事实与注释 / Facts and annotations'), value: JSON.stringify(planned.review, null, 2) } }
   }
   if (command.name === 'storyforge_work_retrieval_read' || command.name === 'storyforge_work_retrieval_policy'
     || command.name === 'storyforge_work_retrieval_index' || command.name === 'storyforge_fact_memory_export'
@@ -313,7 +314,7 @@ export async function prepareContinuityReview(app: McpSession, command: Requeste
     const review = await reviewMcpRetrieval(owner, command)
     pending.retrievalReviewHash = hashCanonicalValueInTransactionV1(review)
     pending.target = owner.work.title
-    pending.authorText = { field: { label: '资料库与事实 / Retrieval and facts', value: JSON.stringify(review, null, 2) } }
+    pending.authorText = { field: { label: new ProjectCopyText('/source_17872a764a69bbcdcbfa8c2a', '资料库与事实 / Retrieval and facts'), value: JSON.stringify(review, null, 2) } }
   }
   if (command.name === 'storyforge_fact_read' || command.name === 'storyforge_fact_decide') {
     const owner = await readAuthorizedWorkspace(app.auth)

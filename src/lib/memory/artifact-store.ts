@@ -90,7 +90,7 @@ export async function recordAgentRunArtifactV1(input: {
 }> {
   if ((input.stepId == null) !== (input.attempt == null)) fail('step-attempt', new SfProjectCopyText("/source_5ef4f993ced1579821a38a6f",'stepId 与 attempt 必须同时提供'))
   if (input.transaction && (Dexie.currentTransaction !== input.transaction || !input.transaction.active || input.transaction.mode !== 'readwrite')) {
-    fail('transaction', 'exact artifact 写入需要原生调用方事务')
+    fail('transaction', new SfProjectCopyText('/source_2294789f2f9ecfebb4a901ff', 'exact artifact 写入需要原生调用方事务'))
   }
   assertSafeContent(input.artifactKind, input.content)
   const contentHash = await hashExactArtifactContent(input.content)
@@ -104,7 +104,7 @@ export async function recordAgentRunArtifactV1(input: {
   const persist = async () => {
     const transaction = input.transaction ?? Dexie.currentTransaction
     if (input.assertCommitAuthority) {
-      if (!transaction?.active) fail('transaction', 'exact artifact 写入缺少原生事务')
+      if (!transaction?.active) fail('transaction', new SfProjectCopyText('/source_da8df7e90e87b249cedc7198', 'exact artifact 写入缺少原生事务'))
       await Dexie.Promise.resolve(input.assertCommitAuthority(transaction))
     }
     let snapshot = await readVerifiedAgentRunInTransactionV1(input.scope, input.runId)

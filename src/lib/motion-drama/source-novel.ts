@@ -16,7 +16,7 @@ export function inspectMotionNovelSourceV1(input: MotionNovelInput) {
 }
 
 export async function readMotionNovelFileV1(file: File, signal?: AbortSignal) {
-  if (!/\.(txt|md|docx|pdf)$/i.test(file.name)) throw Error('漫剧原作支持 TXT、Markdown、DOCX 和 PDF 文件')
+  if (!/\.(txt|md|docx|pdf)$/i.test(file.name)) throw new SfProjectCopyError('/source_f181f8ae77cc691079bcbf25', '漫剧原作支持 TXT、Markdown、DOCX 和 PDF 文件')
   const { extractTextFromFile } = await import('../doc-parser')
   const original = await extractTextFromFile(file, { signal })
   return inspectMotionNovelSourceV1({ mode: 'manuscript', text: original.text })

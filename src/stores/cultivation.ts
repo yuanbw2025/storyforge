@@ -173,7 +173,7 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
     const frozenScope = explicitScope ? { ...explicitScope } : undefined
     const existingSystem = get().systems.find(system => system.id === id) ?? await db.cultivationSystems.get(id)
     if (!existingSystem) {
-      if (authority) throw new Error('原修炼体系已不存在。')
+      if (authority) throw new SfProjectCopyError('/source_6e27285cfded94303975b590', '原修炼体系已不存在。')
       return
     }
     const scope = await resolveScopeLike(frozenScope ?? existingSystem.projectId)
@@ -183,12 +183,12 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
       const records = transaction.table<CultivationSystem, number>(db.cultivationSystems.name)
       const current = await records.get(id)
       if (!current || !await assertRecordInScope(scope, 'cultivationSystems', current, { owner: 'world' })) {
-        if (authority) throw new Error('原修炼体系已不存在或不属于当前 World。')
+        if (authority) throw new SfProjectCopyError('/source_78079d006898da5d5251b132', '原修炼体系已不存在或不属于当前 World。')
         return
       }
       await clearCultivationSystemReferences(current.projectId, new Set([id]), transaction)
       await records.delete(id)
-      if (await records.get(id)) throw new Error('无法核对原修炼体系已删除。')
+      if (await records.get(id)) throw new SfProjectCopyError('/source_9f0f80ec950278ae1cb8a076', '无法核对原修炼体系已删除。')
       if (authority) await Dexie.Promise.resolve(authority.record(id, transaction))
     })
     writeRevision++

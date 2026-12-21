@@ -219,7 +219,7 @@ export async function stopWaitingMotionDramaTaskV1(scope: WorkspaceScope, runId:
   taskStage(initial)
   const existing = taskWaitControl(initial, await taskChannelEvents(captured.scope))
   const readExisting = (record: NonNullable<typeof existing>) => {
-    if (authority && record.payload.operationId !== authority.operationId) throw new Error('[motion-drama-task] 原任务已由另一项作者确认停止等待')
+    if (authority && record.payload.operationId !== authority.operationId) throw new SfProjectCopyError('/source_d839231df167761e41021a8c', '[motion-drama-task] 原任务已由另一项作者确认停止等待')
     return record.event
   }
   if (existing?.payload.generation === captured.generation) return readExisting(existing)
@@ -655,10 +655,10 @@ export async function adoptMotionDramaProfessionalCandidateV1(input: { scope: Wo
   const current = await readAgentRunV1(scope, runId)
   if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new MotionMessageErrorV1('msg_634cdcfd38')
   if (input.authority?.expectedLastSequence !== undefined && input.authority.expectedLastSequence !== current.projection.lastSequence) {
-    throw new Error('[motion-drama-run] 待确认运行已推进，请重新核对候选')
+    throw new SfProjectCopyError('/source_6b4220d2385d1f7acd021043', '[motion-drama-run] 待确认运行已推进，请重新核对候选')
   }
   if (taskStage(snapshot) !== candidate.stage || snapshot.projection.steps[step]?.candidateHash !== candidate.candidateHash) throw new MotionMessageErrorV1('msg_fc0d59900e')
-  if (input.authority && intent && intent.operationId !== input.authority.operationId) throw new Error('[motion-drama-run] 只能恢复原作者确认绑定的操作')
+  if (input.authority && intent && intent.operationId !== input.authority.operationId) throw new SfProjectCopyError('/source_922a1f144d9ea2648ccadae8', '[motion-drama-run] 只能恢复原作者确认绑定的操作')
   await input.authority?.assertCommitAuthority()
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
   // A nonportable imported intent is evidence, never fresh write authority.
@@ -738,7 +738,7 @@ export async function rejectMotionDramaProfessionalCandidateV1(scope: WorkspaceS
       const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
       if (state.candidate.candidateHash !== authority.candidateHash
         || current.projection.lastSequence !== (authority.expectedLastSequence ?? snapshot.projection.lastSequence)
-        || current.projection.state !== 'awaiting_confirmation') throw new Error('[motion-drama-run] 当前候选已变化')
+        || current.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError('/source_7c49d4f1f9531a0b9ad1251c', '[motion-drama-run] 当前候选已变化')
       await authority.assertCommitAuthority(transaction)
       const record = async <T extends AgentRunEventTypeV1>(from: AgentRunSnapshotV1, type: T, payload: AgentRunEventPayloadByTypeV1[T]) => {
         const event = parseAgentRunEventV1({ version: 1, runId, sequence: from.projection.lastSequence + 1, generation: from.projection.generation,

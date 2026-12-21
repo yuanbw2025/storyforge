@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { inputBudgetsAtExpiry } from '../helpers/input-budget-window'
 import { resetModelCapacityForTestsV1 } from '../../src/lib/ai/model-capacity'
 import { screenplayStageInputBudgetV1 } from '../../src/lib/screenplay/durable-production'
 import { useAIConfigStore } from '../../src/stores/ai-config'
@@ -6,16 +7,18 @@ import { useAIConfigStore } from '../../src/stores/ai-config'
 const previous = useAIConfigStore.getState()
 
 describe('B31a · 剧本改编阶段输入预算跟随已证实容量（固定值仅为下限）', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', async () => Response.json({ models: [] }))
+  })
+  afterEach(() => { vi.unstubAllGlobals() })
   afterEach(() => { useAIConfigStore.setState(previous, true); resetModelCapacityForTestsV1() })
 
   it('已证实大容量模型：预算高于原 48k 参考，不再被固定应用额度压住来源', async () => {
-    const budget = await screenplayStageInputBudgetV1({
-      aiConfig: { provider: 'deepseek', model: 'deepseek-v4-flash',
-        baseUrl: 'https://api.deepseek.com/v1', apiKey: 'isolated-only',
-        maxTokens: 8_000, temperature: 0 },
-      projectId: 1, category: 'screenplay.scene-card', outputReservation: 32_000,
-    })
-    expect(budget).toBeGreaterThan(48_000)
+    const { valid, expired } = await inputBudgetsAtExpiry(aiConfig => screenplayStageInputBudgetV1({
+      aiConfig, projectId: 1, category: 'screenplay.scene-card', outputReservation: 32_000,
+    }))
+    expect(valid).toBeGreaterThan(48_000)
+    expect(expired).toBe(48_000)
   })
 
   it('未知/保守容量：不低于原 48k 参考，且不放大作者显式上限', async () => {

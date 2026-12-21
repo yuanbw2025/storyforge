@@ -1,4 +1,4 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -53,7 +53,7 @@ function executionSignal(auth: McpAuthorization) {
   return {
     signal: AbortSignal.any([auth.signal, controller.signal]),
     bind(runId: number) {
-      if (currentRunId !== undefined || activeExecutions.has(runId)) throw conflict('The original native run is already executing.')
+      if (currentRunId !== undefined || activeExecutions.has(runId)) throw conflict(new ProjectCopyText('/source_226e7efb64f484c80ec0ef4b', 'The original native run is already executing.'))
       currentRunId = runId
       activeExecutions.set(runId, controller)
     },
@@ -106,8 +106,8 @@ export interface CodexProductionReview {
   supplementTags?: boolean
 }
 
-const conflict = (message: string) => new McpActionError('conflict', message)
-const invalid = (message: string) => new McpActionError('invalid_input', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
+const invalid = (message: string | ProjectCopyFragment) => new McpActionError('invalid_input', message)
 const modelCategory = (mode: Target['mode']) => mode === 'extract' ? 'codex.extract' : 'codex.enrich'
 
 function targetOf(run: Run) {
@@ -126,7 +126,7 @@ async function readRun(owner: Owner, runId: number, expectedLastSequence?: numbe
     ? { version: 2, native: await readCodexExtractionStateV2({ scope: owner.scope, runId }).catch(() => { throw mcpUnavailable() }) }
     : { version: 1, native: await readCodexExtractionRunV1(owner.scope, runId).catch(() => { throw mcpUnavailable() }) }
   if (expectedLastSequence !== undefined && run.native.snapshot.projection.lastSequence !== expectedLastSequence) {
-    throw conflict('Read the current native Codex run sequence before requesting the action.')
+    throw conflict(new ProjectCopyText('/source_704355270f8afa7513101da5', 'Read the current native Codex run sequence before requesting the action.'))
   }
   return run
 }
@@ -217,13 +217,13 @@ const enrichmentRequest = (input: Start) => ({ categoryId: input.categoryId, wor
 export async function previewMcpCodexProductionStart(owner: Owner, input: Start): Promise<CodexProductionReview> {
   const { group, category, revision } = await readTarget(owner, input)
   if (input.categoryRevision !== revision || codexCategoryFormatIssueV1(category) || category.builtInKey === 'humSociety') {
-    throw conflict('Select a current Codex category that supports generation.')
+    throw conflict(new ProjectCopyText('/source_6277166007e5814da474c0ac', 'Select a current Codex category that supports generation.'))
   }
   const active = await activeRun(owner, input)
-  if (active.run || active.blocked) throw conflict('Resolve the original run for this category before starting another.')
+  if (active.run || active.blocked) throw conflict(new ProjectCopyText('/source_9928666c13e73112d356b50c', 'Resolve the original run for this category before starting another.'))
   const categoryForModel = modelCategory(input.mode)
   if (!isAIConfigReady(resolveRequestConfig(useAIConfigStore.getState().config, { category: categoryForModel }).config)) {
-    throw conflict('Set a model for this Codex task in StoryForge.')
+    throw conflict(new ProjectCopyText('/source_256ed1b4ff2630e14ca47bf7', 'Set a model for this Codex task in StoryForge.'))
   }
   const baseline = await readCodexExtractionBaselineV1({ scope: owner.scope, categoryId: input.categoryId, worldGroupId: group.worldGroupId })
   return { action: 'start', mode: input.mode, categoryId: input.categoryId, category: category.name,
@@ -241,7 +241,7 @@ export async function startMcpCodexProduction(owner: Owner, auth: McpAuthorizati
     const { group, revision } = await readTarget(owner, input)
     const baseline = await readCodexExtractionBaselineV1({ scope: owner.scope, categoryId: input.categoryId, worldGroupId: group.worldGroupId })
     if (input.categoryRevision !== revision || review.sourceHash !== await hashCanonicalValue(baseline)) {
-      throw conflict('The original category or existing entries changed. Request a new confirmation.')
+      throw conflict(new ProjectCopyText('/source_cb7b15bef976d90f80d75451', 'The original category or existing entries changed. Request a new confirmation.'))
     }
   }
   await assertDispatchAuthority()
@@ -273,7 +273,7 @@ export async function readMcpCodexProductionPart(owner: Owner, input: Read) {
   const review: CodexProductionReview = { ...targetOf(run), action: 'disclose', runId: input.runId, disclosure: { kind: part.kind } }
   const name = `storyforge-codex-${input.runId}-${part.kind}`
   if (part.kind === 'candidate') {
-    if (!candidate || candidate.candidateHash !== part.candidateHash) throw conflict('Read the exact native candidate identity.')
+    if (!candidate || candidate.candidateHash !== part.candidateHash) throw conflict(new ProjectCopyText('/source_6d36ea3f213867c8c4274ea0', 'Read the exact native candidate identity.'))
     review.disclosure = { kind: part.kind, hash: part.candidateHash }
     review.rows = candidate.entries.map((entry, index) => ({ ...entry, index }))
     // V1 stores its source and request material inside the plan. Disclose only
@@ -285,7 +285,7 @@ export async function readMcpCodexProductionPart(owner: Owner, input: Read) {
   }
   if (part.kind === 'draft') {
     const draft = run.version === 2 ? run.native.draft : null
-    if (!draft || draft.draftHash !== part.draftHash) throw conflict('Read the exact native author draft identity.')
+    if (!draft || draft.draftHash !== part.draftHash) throw conflict(new ProjectCopyText('/source_cac413cfd31dfe06b878fecb', 'Read the exact native author draft identity.'))
     review.disclosure = { kind: part.kind, hash: part.draftHash }
     review.rows = draft.entries.map((entry, index) => ({ ...entry, index }))
     return { review, content: JSON.stringify(draft), type: 'application/json', name: name + '.json' }
@@ -303,7 +303,7 @@ export async function readMcpCodexProductionPart(owner: Owner, input: Read) {
     return { review, content: response.body.response.text, type: 'text/plain;charset=utf-8', name: name + '.txt' }
   }
   const response = await readCodexExtractionResponseV1(owner.scope, input.runId, responseHash).catch(() => { throw mcpUnavailable() })
-  if (response.snapshot.projection.lastSequence !== input.expectedLastSequence) throw conflict('The response run advanced during disclosure.')
+  if (response.snapshot.projection.lastSequence !== input.expectedLastSequence) throw conflict(new ProjectCopyText('/source_fa3f88a76097ed6e0837bec4', 'The response run advanced during disclosure.'))
   return { review, content: response.raw, type: 'text/plain;charset=utf-8', name: name + '.txt' }
 }
 
@@ -314,7 +314,7 @@ async function inspectControl(owner: Owner, input: Control) {
   const state = snapshot.projection.state
   let edited: ExtractedCodexEntry[] | undefined
   if (change.kind === 'resume') {
-    if (activeExecutions.has(input.runId)) throw conflict('The original native run is still executing.')
+    if (activeExecutions.has(input.runId)) throw conflict(new ProjectCopyText('/source_d93ef20ad827a76ba7931241', 'The original native run is still executing.'))
     const { recovery, recoverySource } = describe(run)
     if (recovery === 'original-checkpoint' && recoverySource) {
       review.recoverySource = recoverySource
@@ -324,27 +324,27 @@ async function inspectControl(owner: Owner, input: Control) {
       const indexes = run.version === 2 ? run.native.intent?.review.selectedIndexes : run.native.intent?.selectedIndexes
       const entries = run.version === 2 ? run.native.draft?.entries ?? candidate.entries : candidate.entries
       review.rows = indexes?.map(index => ({ ...entries[index], index }))
-    } else throw conflict('The original checkpoint cannot safely resume.')
+    } else throw conflict(new ProjectCopyText('/source_f1fe4d27bec1fbfe7a25c9d9', 'The original checkpoint cannot safely resume.'))
   } else if (change.kind === 'end') {
-    if (candidate || intent || !['planned', 'running', 'paused'].includes(state)) throw conflict('Select an unfinished native Codex run.')
+    if (candidate || intent || !['planned', 'running', 'paused'].includes(state)) throw conflict(new ProjectCopyText('/source_ff048cd6e31faad8900e9c45', 'Select an unfinished native Codex run.'))
   } else {
     if (!candidate || candidate.candidateHash !== change.candidateHash || state !== 'awaiting_confirmation' || intent) {
-      throw conflict('Read the current unconfirmed native Codex candidate.')
+      throw conflict(new ProjectCopyText('/source_d1857be964484d0e5faf64aa', 'Read the current unconfirmed native Codex candidate.'))
     }
     const draft = run.version === 2 ? run.native.draft : null
     const entries = draft?.entries ?? candidate.entries
     if (change.kind === 'reject') review.rows = entries.map((entry, index) => ({ ...entry, index }))
     else {
-      if (change.draftHash !== draft?.draftHash) throw conflict('Read the current author draft identity.')
+      if (change.draftHash !== draft?.draftHash) throw conflict(new ProjectCopyText('/source_255ab44bf0f8ff79eecff1fd', 'Read the current author draft identity.'))
       const indexes = change.selectedIndexes
       if ((entries.length && !indexes.length) || new Set(indexes).size !== indexes.length || indexes.some(index => !entries[index])) {
-        throw invalid('Choose distinct indices of the original candidate.')
+        throw invalid(new ProjectCopyText('/source_ef066ace50d1ff4fa8867e16', 'Choose distinct indices of the original candidate.'))
       }
       if (change.kind === 'revise') {
-        if (run.version !== 2) throw invalid('Only the native extraction workflow has an author draft.')
+        if (run.version !== 2) throw invalid(new ProjectCopyText('/source_e56f0e1c637723bc74396ad7', 'Only the native extraction workflow has an author draft.'))
         const changes = new Map(change.edits.map(edit => [edit.index, edit.fields]))
         if (changes.size !== change.edits.length || [...changes.keys()].some(index => !entries[index])) {
-          throw invalid('Edit distinct entries from the original candidate.')
+          throw invalid(new ProjectCopyText('/source_b3515fcf0dbbff9d37c7fff5', 'Edit distinct entries from the original candidate.'))
         }
         edited = entries.map((entry, index) => ({ ...entry, ...changes.get(index) }))
       }
@@ -353,8 +353,8 @@ async function inspectControl(owner: Owner, input: Control) {
         const compiled = await compileCodexExtractionReviewV2({ root: materials.root, candidate: run.native.candidate,
           candidateRef: run.native.candidateRef, entries: edited ?? entries, selectedIndexes: indexes,
           sourceText: materials.source.rawText, baseline: materials.baselineState })
-          .catch(() => { throw invalid('The proposed draft or selection fails the original category and source checks.') })
-        if (change.kind === 'revise' && draft?.draftHash === compiled.draft.draftHash) throw conflict('The native author draft already matches these edits.')
+          .catch(() => { throw invalid(new ProjectCopyText('/source_1583caa90f2057604052669c', 'The proposed draft or selection fails the original category and source checks.')) })
+        if (change.kind === 'revise' && draft?.draftHash === compiled.draft.draftHash) throw conflict(new ProjectCopyText('/source_6ebc4e30f7c4c21392c954ed', 'The native author draft already matches these edits.'))
         if (edited) edited = compiled.draft.entries
       }
       review.rows = (edited ?? entries).flatMap((entry, index) => indexes.includes(index)
@@ -392,7 +392,7 @@ export async function controlMcpCodexProduction(owner: Owner, auth: McpAuthoriza
     else await adoptCodexExtractionCandidateV1({ ...parameters, selectedIndexes: [...selectedIndexes] })
     return readResult()
   }
-  if (change.kind !== 'resume' || !review.recoverySource) throw conflict('Read the original recovery boundary.')
+  if (change.kind !== 'resume' || !review.recoverySource) throw conflict(new ProjectCopyText('/source_275df856ea2f4c7c75f784b6', 'Read the original recovery boundary.'))
   const assertDispatchAuthority = async () => {
     await readAuthorizedWorkspace(auth)
     if (review.modelCategory) await assertMcpModelUnchanged(model)

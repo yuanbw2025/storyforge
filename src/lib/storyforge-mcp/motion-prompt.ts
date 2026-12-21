@@ -1,4 +1,5 @@
-import { ProjectCopyError } from '../../i18n/project-copy-value'
+import { getProjectCopy } from '../../i18n/project-copy-browser'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import Dexie, { type Transaction } from 'dexie'
 import { useBackupStore } from '../../stores/backup'
@@ -21,7 +22,7 @@ type Owner = WorkspaceOwnershipResolution
 type Read = McpToolArguments['storyforge_motion_prompt_read']
 type Edit = McpToolArguments['storyforge_motion_prompt_edit']
 
-const conflict = (message: string) => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment) => new McpActionError('conflict', message)
 
 function promptTables() {
   return scopeTransactionTables(...motionDramaPromptTransactionTablesV1(true), db.adaptationProjects, db.snapshots)
@@ -56,13 +57,13 @@ export async function readMcpMotionPrompt(owner: Owner, args: Read) {
 
 async function inspectEdit(owner: Owner, args: Edit, transaction: Transaction) {
   const before = await readNativePrompt(owner, args, transaction)
-  if (before.promptHash !== args.expectedPromptHash) throw conflict('Read the current native prompt and saved author instruction before editing.')
+  if (before.promptHash !== args.expectedPromptHash) throw conflict(new ProjectCopyText('/source_f33cf253a117b60af5b6c6ae', 'Read the current native prompt and saved author instruction before editing.'))
   const { change } = args
-  if (change.kind === 'reset' && !before.output.override) throw conflict('This scope already uses its native fallback prompt.')
+  if (change.kind === 'reset' && !before.output.override) throw conflict(new ProjectCopyText('/source_41c5fbad038de5958804685e', 'This scope already uses its native fallback prompt.'))
   const restored = change.kind === 'restore' ? before.output.history.find(row => row.key === change.historyKey) : undefined
   if (change.kind === 'restore' && !restored) throw mcpUnavailable()
   const proposed = 'instruction' in change ? change.instruction : restored?.text.trim() ?? null
-  if (change.kind === 'restore' && !proposed) throw conflict('The recorded version has no instruction to restore.')
+  if (change.kind === 'restore' && !proposed) throw conflict(new ProjectCopyText('/source_b005d88493576e70ac4861de', 'The recorded version has no instruction to restore.'))
   return { ...before, proposed, reviewHash: hashCanonicalValueInTransactionV1({ promptHash: before.promptHash, change, proposed }) }
 }
 
@@ -81,11 +82,11 @@ export async function recoverMcpMotionPrompt(owner: Owner, operationId: string) 
 
 export async function editMcpMotionPrompt(owner: Owner, auth: McpAuthorization, args: Edit, operationId: string, reviewHash: string) {
   const before = await prepareMcpMotionPromptEdit(owner, args)
-  const stale = () => conflict('The native stage prompt or author instruction changed during approval.')
+  const stale = () => conflict(new ProjectCopyText('/source_4c5f6c9088dbb7d302feec97', 'The native stage prompt or author instruction changed during approval.'))
   if (before.reviewHash !== reviewHash) throw stale()
   const { scope } = owner
   const action = args.change.kind
-  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, '漫剧提示词编辑前', 'manual', owner.project.workspaceUid,
+  const snapshotId = await useBackupStore.getState().createSnapshot(scope.projectId, getProjectCopy().text('/source_cf2e831ecb6b8d1feb57bafc'), 'manual', owner.project.workspaceUid,
     { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const check = async (transaction: Transaction) => {
     guardMcpTransaction(auth, transaction)

@@ -618,7 +618,7 @@ export async function adoptCharacterCopilotCandidate(input: {
         if (!created || !await assertWorkContentRevisionRowInTransactionV1(transaction, workspaceScope, 'characters', created, { owner: 'world' })
           || (created.homeWorldGroupId ?? null) !== input.worldGroupId || created.isCrossWorld
           || Object.entries(parsed).some(([key, value]) => (created[key as keyof Character] ?? '') !== value)) {
-          throw new Error('未能回读原 World 中新增的完整角色。')
+          throw new SfProjectCopyError('/source_eb273a92e10f6a903fe08a5a', '未能回读原 World 中新增的完整角色。')
         }
         await authority.record(created, result, transaction)
       }

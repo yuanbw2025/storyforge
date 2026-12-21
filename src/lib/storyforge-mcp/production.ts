@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { readAvgDraftV1 } from '../avg/draft-service'
@@ -569,7 +570,7 @@ async function deleteAdventureDraft(owner: WorkspaceOwnershipResolution, auth: M
   ])
   await flushPendingEditsV1()
   await assertWorkspaceCommitAuthority(auth)
-  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, '删除文字冒险制作草稿前', 'manual',
+  const snapshotId = await useBackupStore.getState().createSnapshot(owner.scope.projectId, getProjectCopy().text('/source_584631cf6e6ee42046328bbd'), 'manual',
     owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) })
   const deletedAdventureDraft = { productionId: row.id, title: row.title, stateRevision: row.stateRevision }
   await db.transaction('rw', transactionTablesFor('deleteProject'), async tx => {

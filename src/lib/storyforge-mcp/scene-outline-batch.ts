@@ -1,4 +1,4 @@
-import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyError, ProjectCopyText, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useAIConfigStore } from '../../stores/ai-config'
@@ -56,7 +56,7 @@ type Active = {
 
 const active = new Map<number, Active>()
 const category = 'detail.enhance'
-const conflict = (message = 'Read the current native scene-outline batch and review its exact chapter.') => new McpActionError('conflict', message)
+const conflict = (message: string | ProjectCopyFragment = new ProjectCopyText('/source_5a3be396a103a1691fcd2121', 'Read the current native scene-outline batch and review its exact chapter.')) => new McpActionError('conflict', message)
 const fingerprint = (operationId: string) => hashCanonicalValue({ sceneOutlineBatchOperation: operationId })
 const sceneRevision = ({ node, detail }: { node: OutlineNode; detail?: DetailedOutline }) => ({ node, detail: detail ?? null })
 
@@ -68,7 +68,7 @@ async function chapterState(owner: Owner, nodeId: number, transaction?: Transact
     ? assertWorkContentRevisionRowInTransactionV1(transaction, owner.scope, table, row, { owner: 'work' })
     : assertRecordInScope(owner.scope, table, row, { owner: 'work' })
   if (node?.type !== 'chapter' || !await owns('outlineNodes', node)) throw mcpUnavailable()
-  if (rows.length > 1) throw conflict('Verify the duplicate native scene outlines in StoryForge.')
+  if (rows.length > 1) throw conflict(new ProjectCopyText('/source_5105330a2e529db6e8503654', 'Verify the duplicate native scene outlines in StoryForge.'))
   const detail = rows[0]
   if (detail && !await owns('detailedOutlines', detail)) throw mcpUnavailable()
   if (detail) normalizeDetailedScenes(detail.scenes)
@@ -136,16 +136,16 @@ async function assertNoPendingChapter(owner: Owner, eligible: readonly number[])
   for (const id of pending) {
     const { snapshot } = await requireRun(owner, id)
     if (eligible.some(nodeId => snapshot.projection.steps[detailedOutlineBatchStepIdV1(nodeId)]?.status === 'awaiting_confirmation')) {
-      throw conflict('Resolve the original pending scene-outline candidate before starting another batch for that chapter.')
+      throw conflict(new ProjectCopyText('/source_0c26aa4186f8d843ddb337aa', 'Resolve the original pending scene-outline candidate before starting another batch for that chapter.'))
     }
   }
 }
 
 export async function prepareMcpSceneOutlineBatchStart(owner: Owner, input: Start) {
   await flushPendingEditsV1()
-  if (active.has(owner.scope.workId)) throw conflict('A native scene-outline batch is already active in this work.')
+  if (active.has(owner.scope.workId)) throw conflict(new ProjectCopyText('/source_4cb58b62b003a6eeaaa95784', 'A native scene-outline batch is already active in this work.'))
   const { rows, expectedRevision } = await readMcpOutlineTree(owner)
-  if (expectedRevision !== input.expectedRevision) throw conflict('Read the current saved outline revision.')
+  if (expectedRevision !== input.expectedRevision) throw conflict(new ProjectCopyText('/source_a36f2cb98eeb8eeb41c63bb6', 'Read the current saved outline revision.'))
   const requested = input.nodeIds == null ? undefined : new Set(input.nodeIds)
   if (input.nodeIds && requested!.size !== input.nodeIds.length) throw new McpActionError('invalid_input', new ProjectCopyText('/source_d5d428e459973a7f6784d85c', 'Select each native chapter once.'))
   const selection = rows.filter(row => row.type === 'chapter' && (!requested || requested.has(row.id!))).sort((a, b) => a.order - b.order)
@@ -160,7 +160,7 @@ export async function prepareMcpSceneOutlineBatchStart(owner: Owner, input: Star
   if (eligible.length) {
     await assertNoPendingChapter(owner, eligible)
     const resolution = resolveRequestConfig(useAIConfigStore.getState().config, { category, projectId: owner.scope.projectId })
-    if (!isAIConfigReady(resolution.config)) throw conflict('Select a model for scene outlines in StoryForge.')
+    if (!isAIConfigReady(resolution.config)) throw conflict(new ProjectCopyText('/source_6ee6a8143d2db26f4f279440', 'Select a model for scene outlines in StoryForge.'))
   }
   return { review, targetRevisions, eligible, hash: await hashCanonicalValue(targetRevisions),
     chapters: states.map(state => state.node), details: states.flatMap(state => state.detail ? [state.detail] : []) }
@@ -265,7 +265,7 @@ export async function prepareMcpSceneOutlineBatchChange(owner: Owner, input: Cha
   if (original.snapshot.projection.lastSequence !== input.expectedLastSequence) throw conflict()
   const { decision } = input
   if (decision.kind === 'stop') {
-    if (active.get(owner.scope.workId)?.runId !== input.runId) throw conflict('This window is not executing that native scene-outline batch.')
+    if (active.get(owner.scope.workId)?.runId !== input.runId) throw conflict(new ProjectCopyText('/source_eec59ccb629859480e68b681', 'This window is not executing that native scene-outline batch.'))
     const view = await describe(owner, original)
     const review: McpSceneOutlineBatchReview = { action: 'stop', chapters: view.chapters.map(({ nodeId, title }) => ({ nodeId, title: title ?? '' })) }
     return { original, review }
@@ -344,9 +344,9 @@ export async function changeMcpSceneOutlineBatch(owner: Owner, auth: McpAuthoriz
   const gate = candidate ? original.start?.targetRevisions?.[candidate.outlineNodeId] : undefined
   const approved = candidate && input.decision.kind === 'adopt'
     ? await chapterState(owner, candidate.outlineNodeId) : undefined
-  if (approved?.detail?.scenes.length) throw conflict('The chapter already has saved scenes. Review them in StoryForge before generating again.')
+  if (approved?.detail?.scenes.length) throw conflict(new ProjectCopyText('/source_503f6035f1836e6acc01e11a', 'The chapter already has saved scenes. Review them in StoryForge before generating again.'))
   const expected = approved ? await hashCanonicalValue(sceneRevision(approved)) : undefined
-  if (gate && expected && gate !== expected) throw conflict('The exact chapter or its scene outline changed after generation began.')
+  if (gate && expected && gate !== expected) throw conflict(new ProjectCopyText('/source_7d09681d631959d9f27103d8', 'The exact chapter or its scene outline changed after generation began.'))
   const proof: DetailedOutlineBatchDecisionProofV1 = { ...authority, expectedLastSequence: input.expectedLastSequence,
     assertBeforeAdoption: approved && candidate ? async transaction => {
       const current = await chapterState(owner, candidate.outlineNodeId, transaction)

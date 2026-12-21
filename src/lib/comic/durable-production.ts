@@ -382,7 +382,7 @@ export async function stopWaitingComicProfessionalTaskV1(
   taskStage(initial)
   const existing = taskWaitControl(initial, await taskChannelEvents(captured.scope))
   const readExisting = (record: NonNullable<typeof existing>) => {
-    if (authority && record.payload.operationId !== authority.operationId) throw new Error('[comic-task] 当前任务已由另一项作者确认停止等待')
+    if (authority && record.payload.operationId !== authority.operationId) throw new SfProjectCopyError('/source_35474c1937c7ea865c67d4a3', '[comic-task] 当前任务已由另一项作者确认停止等待')
     return record.event
   }
   if (existing?.payload.generation === captured.generation) return readExisting(existing)
@@ -691,7 +691,7 @@ async function latest(scope: WorkspaceScope, runId: number): Promise<{ candidate
 
 async function parseProfessionalCheckpointV1(payload: unknown): Promise<{ candidate: ComicProfessionalCandidateV1; intent: ComicProfessionalIntentV1 | null }> {
   const value = payload as any
-  if (value?.kind === 'comic-professional-intent') { const candidate = await parseCandidate(value.candidate); const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, value.authorPayload); if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new ComicMessageErrorV1('msg_bf64e2b6c5'); if (value.allowReplaceDownstream != null && typeof value.allowReplaceDownstream !== 'boolean') throw new ComicMessageErrorV1('msg_3145fd79c1'); if (value.operationId !== undefined && !validComicAuthorOperation(value.operationId)) throw new Error('[comic-run] 作者操作标识无效'); if (typeof value.authorVisualInspectionConfirmed !== 'boolean') throw new ComicMessageErrorV1('msg_0641de2108'); const { intentHash: _intentHash, ...body } = value; if (await hashCanonicalValue(body) !== value.intentHash) throw new ComicMessageErrorV1('msg_a7506f7fd8'); return { candidate, intent: value as ComicProfessionalIntentV1 } }
+  if (value?.kind === 'comic-professional-intent') { const candidate = await parseCandidate(value.candidate); const authorPayload = parseComicProfessionalPayloadV1(candidate.stage, value.authorPayload); if (await hashCanonicalValue(authorPayload) !== value.authorPayloadHash) throw new ComicMessageErrorV1('msg_bf64e2b6c5'); if (value.allowReplaceDownstream != null && typeof value.allowReplaceDownstream !== 'boolean') throw new ComicMessageErrorV1('msg_3145fd79c1'); if (value.operationId !== undefined && !validComicAuthorOperation(value.operationId)) throw new SfProjectCopyError('/source_3a4e52ca5af9d3e4da07b043', '[comic-run] 作者操作标识无效'); if (typeof value.authorVisualInspectionConfirmed !== 'boolean') throw new ComicMessageErrorV1('msg_0641de2108'); const { intentHash: _intentHash, ...body } = value; if (await hashCanonicalValue(body) !== value.intentHash) throw new ComicMessageErrorV1('msg_a7506f7fd8'); return { candidate, intent: value as ComicProfessionalIntentV1 } }
   return { candidate: await parseCandidate(value), intent: null }
 }
 
@@ -879,7 +879,7 @@ async function adoptComicBriefAtomically(
   const stepId = `comic-professional:${candidate.stage}`
   let intent = initial.intent
   if (intent) {
-    if (input.authority && input.authority.operationId !== intent.operationId) throw new Error('[comic-run] 恢复操作与冻结的作者意图不一致')
+    if (input.authority && input.authority.operationId !== intent.operationId) throw new SfProjectCopyError('/source_f401469fb5bb15bd7eeefb52', '[comic-run] 恢复操作与冻结的作者意图不一致')
     if (input.authorPayload !== undefined
       && await hashCanonicalValue(parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload)) !== intent.authorPayloadHash) {
       throw new ComicMessageErrorV1('msg_0bb811f374')
@@ -1011,7 +1011,7 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
   const current = await readAgentRunV1(scope, runId)
   if (current.projection.generation !== snapshot.projection.generation || current.projection.lastSequence !== snapshot.projection.lastSequence || current.projection.contractHash !== snapshot.projection.contractHash) throw new ComicMessageErrorV1('msg_7bbe87b8f6')
   if (input.authority?.expectedLastSequence !== undefined && snapshot.projection.lastSequence !== input.authority.expectedLastSequence) {
-    throw new Error('[comic-run] 待确认运行已推进，请重新核对候选')
+    throw new SfProjectCopyError('/source_5dc1f453ee9e669cfc53521d', '[comic-run] 待确认运行已推进，请重新核对候选')
   }
   if (taskStage(snapshot) !== candidate.stage || snapshot.projection.steps[stepId]?.candidateHash !== candidate.candidateHash) throw new ComicMessageErrorV1('msg_d652a448d7')
   if (snapshot.projection.state === 'completed' && snapshot.projection.terminalReceiptHash) return { snapshot, candidate, receiptHash: snapshot.projection.terminalReceiptHash }
@@ -1021,9 +1021,9 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
   await rootFor(scope, candidate.adaptationProjectId)
   if (candidate.stage === 'adaptation-brief') return adoptComicBriefAtomically(input, snapshot, state)
   if (intent) {
-    if (input.authority && input.authority.operationId !== intent.operationId) throw new Error('[comic-run] 恢复操作与冻结的作者意图不一致')
+    if (input.authority && input.authority.operationId !== intent.operationId) throw new SfProjectCopyError('/source_f401469fb5bb15bd7eeefb52', '[comic-run] 恢复操作与冻结的作者意图不一致')
     if (input.authorPayload !== undefined && await hashCanonicalValue(parseComicProfessionalPayloadV1(candidate.stage, input.authorPayload)) !== intent.authorPayloadHash) {
-      throw new Error('[comic-run] 恢复不能改写已冻结的作者候选')
+      throw new SfProjectCopyError('/source_24fce68454a5098fc2142d79', '[comic-run] 恢复不能改写已冻结的作者候选')
     }
   } else {
     if (snapshot.projection.state !== 'awaiting_confirmation') throw new SfProjectCopyError("/source_27a6dd2a1a8e786817c4e70f", '[comic-run] 候选不在可采纳状态')
@@ -1048,9 +1048,9 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
     await input.authority?.assertCommitAuthority()
     snapshot = await append(scope, snapshot, 'confirmation.recorded', { stepId, candidateHash: candidate.candidateHash, decision: 'adopt' })
   }
-  if (snapshot.projection.steps[stepId]?.confirmation !== 'adopt') throw new Error('[comic-run] 缺少原作者确认')
+  if (snapshot.projection.steps[stepId]?.confirmation !== 'adopt') throw new SfProjectCopyError('/source_c4e3470a400492fc9c451c0e', '[comic-run] 缺少原作者确认')
   const start = snapshot.events.find(event => event.type === 'adoption.started' && event.generation === snapshot.projection.generation && event.payload.stepId === stepId)
-  if (start?.type === 'adoption.started' && start.payload.intentHash && start.payload.intentHash !== intent.intentHash) throw new Error('[comic-run] 冻结的采纳意图已变化')
+  if (start?.type === 'adoption.started' && start.payload.intentHash && start.payload.intentHash !== intent.intentHash) throw new SfProjectCopyError('/source_9e34ccaeecee5244aee55d45', '[comic-run] 冻结的采纳意图已变化')
   if (!start) {
     snapshot = await append(scope, snapshot, 'adoption.started', { stepId, candidateHash: candidate.candidateHash, intentHash: intent.intentHash })
     await input.onDurableBoundary?.('adoption.started', snapshot)
@@ -1066,7 +1066,7 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
       assertCommitAuthority: async () => {
         await authority?.assertCommitAuthority()
         const current = await readVerifiedAgentRunInTransactionV1(scope, runId)
-        if (current.projection.lastSequence !== expectedSequence) throw new Error('[comic-run] 采纳期间原任务已变化')
+        if (current.projection.lastSequence !== expectedSequence) throw new SfProjectCopyError('/source_4dca3fff6ec02bbf9523a2f1', '[comic-run] 采纳期间原任务已变化')
         const stateHash = await postStateHash(candidate)
         const outputHash = await Dexie.waitFor(hashCanonicalValue({ intentHash: frozen.intentHash, stateHash }))
         const committed = await appendComicEventInTransaction(scope, current, 'adoption.committed',
@@ -1077,7 +1077,7 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
         await authority?.assertCommitAuthority()
       },
     }))
-    if (!receiptHash) throw new Error('[comic-run] 未保存正式采纳凭据')
+    if (!receiptHash) throw new SfProjectCopyError('/source_e7a99657c9c32a6d6d34ea68', '[comic-run] 未保存正式采纳凭据')
     await input.onDurableBoundary?.('verification.accepted', snapshot)
     return { snapshot, candidate, receiptHash }
   } else if (!adoptionHash) {
@@ -1094,7 +1094,7 @@ export async function adoptComicProfessionalCandidateV1(input: { scope: Workspac
   }
   const stateHash = await postStateHash(candidate)
   if (input.authority && await hashCanonicalValue({ intentHash: intent.intentHash, stateHash }) !== adoptionHash) {
-    throw new Error('[comic-run] 正式采纳后态与原凭据不一致')
+    throw new SfProjectCopyError('/source_87cf2e549a0a5c5ca990e6bb', '[comic-run] 正式采纳后态与原凭据不一致')
   }
   const result = await finishComicAdoption(scope, snapshot, intent, adoptionHash, stateHash, append)
   await input.onDurableBoundary?.('verification.accepted', result.snapshot)
@@ -1154,7 +1154,7 @@ export async function rejectComicProfessionalCandidateV1(
       if (taskStage(current) !== state.candidate.stage || current.projection.steps[stepId]?.candidateHash !== authority.candidateHash
         || current.projection.lastSequence !== (authority.expectedLastSequence ?? snapshot.projection.lastSequence)
         || current.projection.state !== 'awaiting_confirmation') {
-        throw new Error('[comic-run] 当前候选已变化')
+        throw new SfProjectCopyError('/source_4ca1bdfe5bd2c3785c34bcd6', '[comic-run] 当前候选已变化')
       }
       await authority.assertCommitAuthority()
       const confirmed = await appendComicEventInTransaction(scope, current, 'confirmation.recorded', { stepId, candidateHash: authority.candidateHash, decision: 'reject' })
@@ -1227,7 +1227,7 @@ export async function recoverComicProfessionalCandidateV1(scope: WorkspaceScope,
 ): Promise<{ snapshot: AgentRunSnapshotV1; candidate: ComicProfessionalCandidateV1 }> {
   const captured = { scope: { ...scope }, runId, generation: expected.generation, lastSequence: expected.lastSequence, candidateHash: expected.candidateHash }
   if (!/^[a-f0-9]{64}$/.test(captured.candidateHash)) throw new ComicMessageErrorV1('msg_bf5db8d3e0')
-  if (authority && !validComicAuthorOperation(authority.operationId)) throw new Error('[comic-task] 恢复操作标识无效')
+  if (authority && !validComicAuthorOperation(authority.operationId)) throw new SfProjectCopyError('/source_13d934c2527c0b57305c5797', '[comic-task] 恢复操作标识无效')
   const verified = await readLatestVerifiedAgentRunCheckpointV1(captured.scope, captured.runId)
   if (!verified) throw new ComicMessageErrorV1('msg_34f27186d6')
   const candidate = await parseCandidate(verified.resumePayload)
