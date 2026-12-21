@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { useTranslation } from '../../i18n'
 import { productProductionLaneLabel, productProductionStatusLabel, productProductionText } from '../../i18n/product-production'
 import { responsibilityDetails } from '../../lib/open-world/responsibility-progress'
@@ -17,7 +18,8 @@ import type {
 
 
 
-export function responsibilityObjective(task: {taskKey: string; objective: string}, copy: ReturnType<typeof useSfProjectCopy>) {
+export function responsibilityObjective(task: {taskKey: string; objective: string}, locale: LangCode) {
+  const copy = getSfHelperCopy(locale)
   switch (task.taskKey) {
     case 'p0.source-lock': return copy.text('/source_202e9ac6131adc6638c521bd')
     case 'p1.source-curation': return copy.text('/source_b6e1096fad181b0fdd6642e2')
@@ -135,7 +137,7 @@ export default function TextOpenWorldResponsibilityOverview(props: TextOpenWorld
           <details><summary className="cursor-pointer"><SfProjectMessage id="/source_2a6d0fd31ea55939fd9c4a02" /></summary>
             <ul className="mt-2 max-h-96 space-y-3 overflow-auto">{track.tasks.map(task => <li key={task.taskKey}>
               <strong className="break-all">{task.stage} · {task.taskKey}</strong>
-              <p>{responsibilityObjective(task, sfDisplayCopy)}</p><p><SfProjectMessage id="/source_3c3a373a6946db6052efc500" params={{p0: productProductionLaneLabel(task.lane, lang), p1: productProductionStatusLabel(task.progress.status, lang)}} /></p>
+              <p>{responsibilityObjective(task, lang)}</p><p><SfProjectMessage id="/source_3c3a373a6946db6052efc500" params={{p0: productProductionLaneLabel(task.lane, lang), p1: productProductionStatusLabel(task.progress.status, lang)}} /></p>
               <p className="break-all"><SfProjectMessage id="/source_97bc039a66281365116d0d29" params={{p0: (task.inputArtifactKeys.join(separator) || getSfHelperCopy().text("/source_07be29ac25acd63d1ab947f0"))}} /></p>
               <p className="break-all"><SfProjectMessage id="/source_f7285b18b02eadcec63ecf17" params={{p0: (task.downstreamTaskKeys.join(separator) || getSfHelperCopy().text("/source_f4f9c6b1712aaf65cefa10ca"))}} /></p>
               {task.progress.runId && <button type="button" onClick={() => props.onInspectTask(task.taskKey)}
