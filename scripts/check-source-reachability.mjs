@@ -121,6 +121,12 @@ const entrypoints = [
   'src/lib/avg/image-foreground.worker.ts',
 ].map(file => path.resolve(root, file))
 
+// The atlas demo has its own Vite HTML entry outside tsconfig's src tree.
+// Follow its imports so removing the launcher dependency still exposes orphaned copy.
+const atlasDemo = path.resolve(root, 'examples/world-map-atlas/demo/open.ts')
+sourceFiles.add(atlasDemo)
+entrypoints.push(atlasDemo)
+
 const graph = new Map()
 for (const file of sourceFiles) {
   const imports = ts.preProcessFile(fs.readFileSync(file, 'utf8'), true, true).importedFiles
