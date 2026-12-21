@@ -1,0 +1,996 @@
+{
+  "schema": "storyforge.reference-package-lineage.v1",
+  "catalog": "60ff966d4e4fc56d2d076d5ffec817005d19f964fe111282eef09b289d1a3de6",
+  "items": [
+    {
+      "path": "examples/plugins/research-desk/src/index.tsx",
+      "sha256": "1e9e402951c8e3fa0d6941056f417727d0346028807a6bf4b5527c1fd106f7f2",
+      "origins": [
+        [
+          709,
+          828,
+          "bf90297d9116e1d838d30b56969af8f0b076fff3d40a552c52a2fcc90d30fcdf",
+          [
+            [
+              "domain:project-source",
+              "/source_bf90297d9116e1d838d30b56"
+            ]
+          ],
+          null
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin!/main.js",
+      "sha256": "707a7415908b9d087f347e204aa019d43492b2cee4339894d523a0506822ceec",
+      "plugin": "storyforge.calendar",
+      "version": "1.0.0",
+      "digest": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "current": "1.0.1",
+      "currentDigest": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "currentCode": "1942358127bd8db4d0a6b02c2d9452477d483d40552ede5d125469077b0f7c26",
+      "origins": [
+        [
+          1299,
+          1353,
+          "e376f950c3127341ce61938925c0ef7cb01db054acea94a65bb2d48a57a34081",
+          [
+            [
+              "domain:project-source",
+              "/source_e376f950c3127341ce619389"
+            ]
+          ],
+          "/source_e376f950c3127341ce619389"
+        ],
+        [
+          1356,
+          1386,
+          "c8cdd1f08975f75fd064989cb2cbc06616b4a946bf76eb8679a7c025dd746782",
+          [
+            [
+              "domain:project-source",
+              "/source_c8cdd1f08975f75fd064989c"
+            ]
+          ],
+          "/source_c8cdd1f08975f75fd064989c"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin!/main.js",
+      "sha256": "759e3e35dcdef3ad9403e0b9bad212d5e6d7cb420d85970512b98a8879a9a49a",
+      "plugin": "storyforge.harbor-rules",
+      "version": "1.0.0",
+      "digest": "4863c0bc14f8d158902629b2f298fef61007ea889ce09e8ca12c7f9d5ebae885",
+      "current": "1.0.2",
+      "currentDigest": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "currentCode": "492639e4cd9e2c55c9e2c35a4ef250a21b3ff38529f4ebb77c1634f5daa8a242",
+      "origins": [
+        [
+          1483,
+          1539,
+          "c3353d890a844806a8ddf7efbeeda702d462c29508a74ac0340f2b9aa24cd724",
+          [
+            [
+              "domain:project-source",
+              "/source_c3353d890a844806a8ddf7ef"
+            ]
+          ],
+          "/source_c3353d890a844806a8ddf7ef"
+        ],
+        [
+          1589,
+          1879,
+          "d3b185a91d02cfd75e1816df63a6e8f0e015128e8442c7e8429419b2de97cfef",
+          [
+            [
+              "domain:project-source",
+              "/source_d3b185a91d02cfd75e1816df"
+            ]
+          ],
+          "/source_d3b185a91d02cfd75e1816df"
+        ],
+        [
+          1978,
+          2034,
+          "703406036a273a707d3e92913316ecbb18d1befd5e83657b1e3e15f431e9c718",
+          [
+            [
+              "domain:project-source",
+              "/source_703406036a273a707d3e9291"
+            ]
+          ],
+          "/source_703406036a273a707d3e9291"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin!/main.js",
+      "sha256": "f00fa3794cdd9d84fc4455b93245fae94ff8e6638ce1a298e9c2177a8b9d4ca2",
+      "plugin": "storyforge.idea-cards",
+      "version": "1.0.0",
+      "digest": "cc486fffcf8b714f4315eea9a859512d58cf6ce4d9801984810b4fe919aa953e",
+      "current": "1.0.1",
+      "currentDigest": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "currentCode": "f486313d82a2874d0e399a2a38d6848fe96dc23e994fcd550b3a2e50da316094",
+      "origins": [
+        [
+          3860,
+          3904,
+          "9ba0bdc45805a386f694a163b107247f52c7ebdb8a4c401916fca82c9f3a4e21",
+          [
+            [
+              "domain:project-source",
+              "/source_9ba0bdc45805a386f694a163"
+            ]
+          ],
+          "/source_9ba0bdc45805a386f694a163"
+        ],
+        [
+          3954,
+          4128,
+          "54058d6cef6736e9151579bf8da80dd9dffe0fffac38a9729b2faf94c2ebc590",
+          [
+            [
+              "domain:project-source",
+              "/source_54058d6cef6736e9151579bf"
+            ]
+          ],
+          "/source_54058d6cef6736e9151579bf"
+        ],
+        [
+          4239,
+          4325,
+          "5f60f2484610521f8c6cacd7cf6aa9e210d07b20cc72300e1278c25e94174981",
+          [
+            [
+              "domain:project-source",
+              "/source_5f60f2484610521f8c6cacd7"
+            ]
+          ],
+          "/source_5f60f2484610521f8c6cacd7"
+        ],
+        [
+          4338,
+          4382,
+          "f6b8a6487e40fc50c9e9763cf7fa2900df6562359165918442cb73fc25440c8c",
+          [
+            [
+              "domain:project-source",
+              "/source_f6b8a6487e40fc50c9e9763c"
+            ]
+          ],
+          "/source_f6b8a6487e40fc50c9e9763c"
+        ],
+        [
+          4465,
+          4509,
+          "56758df2a6b92a1c637e311e8598c7be285d27100fae7032778b356245a2883a",
+          [
+            [
+              "domain:project-source",
+              "/source_56758df2a6b92a1c637e311e"
+            ]
+          ],
+          "/source_56758df2a6b92a1c637e311e"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin!/main.js",
+      "sha256": "4e71cc3fd5b2bf360539aeb7ba37d419f9030f7ba6a4acf95d6e8489a2fdda5a",
+      "plugin": "storyforge.plot-flow",
+      "version": "1.0.0",
+      "digest": "d862984aac3b1488b5e1f4d7649134715a6a98c94ba910ea41afd75475833ee7",
+      "current": "1.0.1",
+      "currentDigest": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "currentCode": "543393863f2557dc0f95d2b18ca6f33790357d0fc7a0000ba37b16691a398797",
+      "origins": [
+        [
+          1479,
+          1495,
+          "fd011374c3dfd62e75cadfc5de7a8f184a3b5f56040db961eebdcbd3c2bbc4bd",
+          [
+            [
+              "domain:project-source",
+              "/source_fd011374c3dfd62e75cadfc5"
+            ]
+          ],
+          "/source_fd011374c3dfd62e75cadfc5"
+        ],
+        [
+          1546,
+          1602,
+          "16955ec88539d972fd1f821eccb2c83629cd9e5e5b878e8c26419135af6ad687",
+          [
+            [
+              "domain:project-source",
+              "/source_16955ec88539d972fd1f821e"
+            ]
+          ],
+          "/source_16955ec88539d972fd1f821e"
+        ],
+        [
+          1652,
+          1978,
+          "b7fb17b57c93de8ae223b1d9e278e1a1420fab3d0270fc5a6f6041ef56494188",
+          [
+            [
+              "domain:project-source",
+              "/source_b7fb17b57c93de8ae223b1d9"
+            ]
+          ],
+          "/source_b7fb17b57c93de8ae223b1d9"
+        ],
+        [
+          2080,
+          2106,
+          "5c49be02d7cbfd11f073c35c50798234290acfaba9f394897cb380a10d0a906d",
+          [
+            [
+              "domain:project-source",
+              "/source_5c49be02d7cbfd11f073c35c"
+            ]
+          ],
+          "/source_5c49be02d7cbfd11f073c35c"
+        ],
+        [
+          2159,
+          2185,
+          "b324f0d28dfab56449657a74652fac1598249af8b1b7c6d270a96a1de1e4f7ab",
+          [
+            [
+              "domain:project-source",
+              "/source_b324f0d28dfab56449657a74"
+            ]
+          ],
+          "/source_b324f0d28dfab56449657a74"
+        ],
+        [
+          2238,
+          2276,
+          "61a0fcf50645e73018b090e9a3d5b0ada8c57cf239020bca490e2a321e6dd659",
+          [
+            [
+              "domain:project-source",
+              "/source_61a0fcf50645e73018b090e9"
+            ]
+          ],
+          "/source_61a0fcf50645e73018b090e9"
+        ],
+        [
+          2395,
+          2439,
+          "0ac919787dbebfa1aa4668a679b79ff7008e239602c4f10d79d0ace00462a455",
+          [
+            [
+              "domain:project-source",
+              "/source_0ac919787dbebfa1aa4668a6"
+            ]
+          ],
+          "/source_0ac919787dbebfa1aa4668a6"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.0.sfplugin!/main.js",
+      "sha256": "34cc507006b5a7a359c6be661b6b42d08d63cb7f912a5cec35288059e12d4988",
+      "plugin": "storyforge.research-desk",
+      "version": "1.0.0",
+      "digest": "51f379fdccfb7bf7098f36d51b1ac4a95ecf5def90cff70a2f16ee4748638796",
+      "current": "1.0.1",
+      "currentDigest": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "currentCode": "38c0aea01dc38b640918e0d985baa897f6fe53e9390a4add72b6937b4207c85b",
+      "origins": [
+        [
+          3741,
+          3860,
+          "bf90297d9116e1d838d30b56969af8f0b076fff3d40a552c52a2fcc90d30fcdf",
+          [
+            [
+              "domain:project-source",
+              "/source_bf90297d9116e1d838d30b56"
+            ]
+          ],
+          null
+        ],
+        [
+          3981,
+          4061,
+          "e45442b32f9dacb8f2e63100cabca1c3396e9d93076e611822b77409b2d1b93d",
+          [
+            [
+              "domain:project-source",
+              "/source_e45442b32f9dacb8f2e63100"
+            ]
+          ],
+          "/source_e45442b32f9dacb8f2e63100"
+        ],
+        [
+          4672,
+          4770,
+          "d106a454bd670c68c79a785ad02e27cd5ce01b667262e5efbab0e27523e73d87",
+          [
+            [
+              "domain:project-source",
+              "/source_d106a454bd670c68c79a785a"
+            ]
+          ],
+          "/source_d106a454bd670c68c79a785a"
+        ],
+        [
+          4951,
+          5019,
+          "97b76fe1f88e8aa299e0c3c410fd6f22f1965ceb9463ba6abcf6e6ddded93f37",
+          [
+            [
+              "domain:project-source",
+              "/source_97b76fe1f88e8aa299e0c3c4"
+            ]
+          ],
+          "/source_97b76fe1f88e8aa299e0c3c4"
+        ],
+        [
+          5069,
+          5214,
+          "3787a70a8191fb476f8c1459fcaf80a7ed0d0dc3160170a192f0e03f620b1e89",
+          [
+            [
+              "domain:project-source",
+              "/source_3787a70a8191fb476f8c1459"
+            ]
+          ],
+          "/source_3787a70a8191fb476f8c1459"
+        ],
+        [
+          5272,
+          5316,
+          "05fcdf60d001eb533aeb68de4c41242dc7c5e7187d3eb0a9e83c2040d101cfc7",
+          [
+            [
+              "domain:project-source",
+              "/source_05fcdf60d001eb533aeb68de"
+            ]
+          ],
+          "/source_05fcdf60d001eb533aeb68de"
+        ],
+        [
+          5388,
+          5437,
+          "d618e7299cda8caa2ddfd3182dc470a9ec55acd5ba9fc83be51ba3e4f7a5bb34",
+          [
+            [
+              "domain:project-source",
+              "/source_d618e7299cda8caa2ddfd318"
+            ]
+          ],
+          "/source_d618e7299cda8caa2ddfd318"
+        ],
+        [
+          5562,
+          5588,
+          "62897928cb69394ab96d2e819aefc3ccad0544050382951f7e8b9efd3cacb9cb",
+          [
+            [
+              "domain:project-source",
+              "/source_62897928cb69394ab96d2e81"
+            ]
+          ],
+          "/source_62897928cb69394ab96d2e81"
+        ],
+        [
+          5591,
+          5629,
+          "bf2f3471c073e0741023882bd5bfb4fdf3ec60148c7b03c6fc45190c1b639a35",
+          [
+            [
+              "domain:project-source",
+              "/source_bf2f3471c073e0741023882b"
+            ]
+          ],
+          "/source_bf2f3471c073e0741023882b"
+        ],
+        [
+          5978,
+          6004,
+          "3995d7ef3e994e2e10fb274edd70ac1f355cd49568d52cf4efd3e4334ef2f9e4",
+          [
+            [
+              "domain:project-source",
+              "/source_3995d7ef3e994e2e10fb274e"
+            ]
+          ],
+          "/source_3995d7ef3e994e2e10fb274e"
+        ],
+        [
+          6110,
+          6148,
+          "257427020ccdcacfb9ab2406615d1b978ba56043a06fa8331df664141308571d",
+          [
+            [
+              "domain:project-source",
+              "/source_257427020ccdcacfb9ab2406"
+            ]
+          ],
+          "/source_257427020ccdcacfb9ab2406"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin!/main.js",
+      "sha256": "38c0aea01dc38b640918e0d985baa897f6fe53e9390a4add72b6937b4207c85b",
+      "plugin": "storyforge.research-desk",
+      "version": "1.0.1",
+      "digest": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "current": "1.0.1",
+      "currentDigest": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "currentCode": "38c0aea01dc38b640918e0d985baa897f6fe53e9390a4add72b6937b4207c85b",
+      "origins": [
+        [
+          3914,
+          4033,
+          "bf90297d9116e1d838d30b56969af8f0b076fff3d40a552c52a2fcc90d30fcdf",
+          [
+            [
+              "domain:project-source",
+              "/source_bf90297d9116e1d838d30b56"
+            ]
+          ],
+          null
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.0.sfplugin!/main.js",
+      "sha256": "34097902b142749bc6c200238de2d9e59e259f0971e3f64f327b4d2d85bbb8a8",
+      "plugin": "storyforge.story-board",
+      "version": "1.0.0",
+      "digest": "51f438670a44df73c170b1d7dba0cde3765c974c814b0ff4501f59113a8460b4",
+      "current": "1.0.1",
+      "currentDigest": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "currentCode": "aabe7b955792b56f84419650fc4115c4b60a7ed6ae626df16fe6054c6c64a438",
+      "origins": [
+        [
+          3824,
+          3886,
+          "ef31175860ec475f1394a3bc20502721c01c68e4d591b8f95066e711ca7c2c2f",
+          [
+            [
+              "domain:project-source",
+              "/source_ef31175860ec475f1394a3bc"
+            ]
+          ],
+          "/source_ef31175860ec475f1394a3bc"
+        ],
+        [
+          3978,
+          4160,
+          "5c7077475b13f933f3f154d7e9eb274cd794b34fc598f32671621947465e383f",
+          [
+            [
+              "domain:project-source",
+              "/source_5c7077475b13f933f3f154d7"
+            ]
+          ],
+          "/source_5c7077475b13f933f3f154d7"
+        ],
+        [
+          4173,
+          4223,
+          "de1a0e2be686dcfbaf1fe9378bfc91d3cd25429d5aa53e0214ae9a0e0889b2ff",
+          [
+            [
+              "domain:project-source",
+              "/source_de1a0e2be686dcfbaf1fe937"
+            ]
+          ],
+          "/source_de1a0e2be686dcfbaf1fe937"
+        ],
+        [
+          4457,
+          4472,
+          "0352a9ff3eb865ed59d6d2399d643599858802f4fd3c15c92f303bdbaa65dae5",
+          [
+            [
+              "domain:project-source",
+              "/source_0352a9ff3eb865ed59d6d239"
+            ]
+          ],
+          "/source_48100b50433be9838b2cdf7a"
+        ],
+        [
+          4543,
+          4569,
+          "5f11300492d0e3695bd6cdfac32f76b982b7039415235cf93e3c9eb5b8ef1443",
+          [
+            [
+              "domain:project-source",
+              "/source_5f11300492d0e3695bd6cdfa"
+            ]
+          ],
+          "/source_5f11300492d0e3695bd6cdfa"
+        ],
+        [
+          4801,
+          4983,
+          "144af2f3e42f8e03129776cb9a320af3d812f8ed9eea06f089fd64e18f79df74",
+          [
+            [
+              "domain:project-source",
+              "/source_144af2f3e42f8e03129776cb"
+            ]
+          ],
+          "/source_144af2f3e42f8e03129776cb"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin!/main.js",
+      "sha256": "9aabde24b3be1100cba4bdad885adf5a84eaab4d8398e257e201c812972da998",
+      "plugin": "storyforge.tool-desk",
+      "version": "1.0.0",
+      "digest": "103a2aea97157c30183b5e94f6dbff3b0134b4f3026f34b9c585172789367a52",
+      "current": "1.0.1",
+      "currentDigest": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "currentCode": "d5c2d88c823cfadf6a1bee82cea6eb36a707122c21c4d45de8e062c5e72474d5",
+      "origins": [
+        [
+          3470,
+          3484,
+          "c499ec83c91d203a288b63f3d95c5f830d244a1fe358e0ea1641ea5bc47ef300",
+          [
+            [
+              "domain:project-source",
+              "/source_c499ec83c91d203a288b63f3"
+            ]
+          ],
+          "/source_c499ec83c91d203a288b63f3"
+        ],
+        [
+          3592,
+          3648,
+          "35a27c066d19280c728bfcc524c95e482e0e07736189bfbc7c6c2e07c4f9a7a7",
+          [
+            [
+              "domain:project-source",
+              "/source_35a27c066d19280c728bfcc5"
+            ]
+          ],
+          "/source_35a27c066d19280c728bfcc5"
+        ],
+        [
+          3698,
+          3867,
+          "b21fe94c55f38781b55b325dbce8ef579f585f1e62ca00f58f57d5b2257cdd73",
+          [
+            [
+              "domain:project-source",
+              "/source_b21fe94c55f38781b55b325d"
+            ]
+          ],
+          "/source_b21fe94c55f38781b55b325d"
+        ],
+        [
+          3934,
+          3960,
+          "29dfbd88fb47745fd80eaa2fe74f8a252572cc52e3b79b06741d032de4c4a308",
+          [
+            [
+              "domain:project-source",
+              "/source_29dfbd88fb47745fd80eaa2f"
+            ]
+          ],
+          "/source_9a6ee23aa591a9f54270c355"
+        ],
+        [
+          4187,
+          4225,
+          "fd5900eabf52b0b6b6c91b3f2cb1648ca7ffeb174e35dbbfa053530f5480a61f",
+          [
+            [
+              "domain:project-source",
+              "/source_fd5900eabf52b0b6b6c91b3f"
+            ]
+          ],
+          "/source_fd5900eabf52b0b6b6c91b3f"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin!/main.js",
+      "sha256": "d4c41fa0dddc5f9e92c3ead7996add4076086e0ec042b2c8e59073872dc63f11",
+      "plugin": "storyforge.world-festivals",
+      "version": "1.0.0",
+      "digest": "2e2348eedd50e8cc6ecd17d3d5f5e6e2bffb33af1a64aeedb2eae28419c56315",
+      "current": "1.0.1",
+      "currentDigest": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "currentCode": "1f31c438fdb726612d4f0517930771cfb6693849de38489d1f9ad2d700fc7e59",
+      "origins": [
+        [
+          4216,
+          4242,
+          "47d3ea5701de4a6ead7e87080197f715ce03965aec429e7f25b67c3ee99007be",
+          [
+            [
+              "domain:project-source",
+              "/source_47d3ea5701de4a6ead7e8708"
+            ]
+          ],
+          "/source_47d3ea5701de4a6ead7e8708"
+        ],
+        [
+          4267,
+          4293,
+          "549ae058bb32e82d11d71106c2ae7b1a1be9684df45093473d97f38aaa72ccf7",
+          [
+            [
+              "domain:project-source",
+              "/source_549ae058bb32e82d11d71106"
+            ]
+          ],
+          "/source_549ae058bb32e82d11d71106"
+        ],
+        [
+          4308,
+          4334,
+          "66b9be9744e788fa332e20063df6cdc9ecb44911a31f30612305ea629b396377",
+          [
+            [
+              "domain:project-source",
+              "/source_66b9be9744e788fa332e2006"
+            ]
+          ],
+          "/source_66b9be9744e788fa332e2006"
+        ],
+        [
+          4349,
+          4375,
+          "33b1bd5657f3e08ca588b2ba3d56c54bd64551cabba5beba4ed94ce8526adf9f",
+          [
+            [
+              "domain:project-source",
+              "/source_33b1bd5657f3e08ca588b2ba"
+            ]
+          ],
+          "/source_33b1bd5657f3e08ca588b2ba"
+        ],
+        [
+          4389,
+          4415,
+          "fddc6844183853d8c1b11bcbb5be7f2ff5ddb5db15cbf84ced6082e29e61efa8",
+          [
+            [
+              "domain:project-source",
+              "/source_fddc6844183853d8c1b11bcb"
+            ]
+          ],
+          "/source_fddc6844183853d8c1b11bcb"
+        ],
+        [
+          4786,
+          4812,
+          "d3c06281a7afab9d2763937305b204250d1cea8a7d4ad4e31d5bff74522ddc38",
+          [
+            [
+              "domain:project-source",
+              "/source_d3c06281a7afab9d27639373"
+            ]
+          ],
+          "/source_d3c06281a7afab9d27639373"
+        ],
+        [
+          5087,
+          5137,
+          "2920c255e2d671794858997541f9982be942096688f991428ef02921456605e6",
+          [
+            [
+              "domain:project-source",
+              "/source_2920c255e2d6717948589975"
+            ]
+          ],
+          "/source_2920c255e2d6717948589975"
+        ],
+        [
+          5490,
+          5576,
+          "e7dc411e64876e32b48d448b216f55376f4abeae15e66883562ab0c6554c9052",
+          [
+            [
+              "domain:project-source",
+              "/source_e7dc411e64876e32b48d448b"
+            ]
+          ],
+          "/source_e7dc411e64876e32b48d448b"
+        ],
+        [
+          5626,
+          5886,
+          "dbf00805f00fc4d82a98a06ae7c1ffc7b4fb2c3da4bf633e1df86c36f97071db",
+          [
+            [
+              "domain:project-source",
+              "/source_dbf00805f00fc4d82a98a06a"
+            ]
+          ],
+          "/source_dbf00805f00fc4d82a98a06a"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin!/main.js",
+      "sha256": "5db1e3082436646864059c669a49caf0b01bec3b1f5a9c0c1291c6d7e1a55e02",
+      "plugin": "storyforge.world-timeline",
+      "version": "1.0.0",
+      "digest": "d7d061c53796d737e11322646bb1003db8d9382c0418d8a1415bd168f44187cb",
+      "current": "1.0.2",
+      "currentDigest": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "currentCode": "beac5d22b789a061bb18c960dbfff7aff28f15432cb73825878005a0d68738ba",
+      "origins": [
+        [
+          4644,
+          4661,
+          "9de2b92e946328176fd2600315114360003ca1bc12b947c26e873ce4a348a686",
+          [
+            [
+              "domain:project-source",
+              "/source_9de2b92e946328176fd26003"
+            ]
+          ],
+          "/source_9de2b92e946328176fd26003"
+        ],
+        [
+          4716,
+          4778,
+          "c33a2f55ae37e0ef62ff1b837d5e763b98c82ff67baa6e943917afcd26ef0ca9",
+          [
+            [
+              "domain:project-source",
+              "/source_c33a2f55ae37e0ef62ff1b83"
+            ]
+          ],
+          "/source_c33a2f55ae37e0ef62ff1b83"
+        ],
+        [
+          4884,
+          5030,
+          "7fd41f18e7507e41f0ad1b1fc210381de58acde45f37c9288ec4f89e5e667282",
+          [
+            [
+              "domain:project-source",
+              "/source_7fd41f18e7507e41f0ad1b1f"
+            ]
+          ],
+          "/source_7fd41f18e7507e41f0ad1b1f"
+        ],
+        [
+          5043,
+          5079,
+          "52a121ee787d9b83fd449195a8ab465d9fee893497f4206de2870e8f4e36468f",
+          [
+            [
+              "domain:project-source",
+              "/source_52a121ee787d9b83fd449195"
+            ]
+          ],
+          "/source_52a121ee787d9b83fd449195"
+        ],
+        [
+          5150,
+          5188,
+          "84318c9eddef4aaa1ebb710a5e775988ef0cb964e86cd58695e091838835a983",
+          [
+            [
+              "domain:project-source",
+              "/source_84318c9eddef4aaa1ebb710a"
+            ]
+          ],
+          "/source_84318c9eddef4aaa1ebb710a"
+        ],
+        [
+          5203,
+          5265,
+          "20c83f321dfb2529d012093f11dba28c37d7eefb459ef970074327baa17b3c92",
+          [
+            [
+              "domain:project-source",
+              "/source_20c83f321dfb2529d012093f"
+            ]
+          ],
+          "/source_20c83f321dfb2529d012093f"
+        ],
+        [
+          5615,
+          5641,
+          "b10b29ca43f2142e198d5a2f8f2248b241e369b0f6e58c933f9d3c8252aff304",
+          [
+            [
+              "domain:history-ui",
+              "/eventDatePending"
+            ]
+          ],
+          "/source_23b3b5fd1011bdd8af973be5"
+        ],
+        [
+          5861,
+          5983,
+          "461bc60797a4343b34a0df6fb7e877936fc921f604f9b914a60e24ad42fb4d23",
+          [
+            [
+              "domain:project-source",
+              "/source_461bc60797a4343b34a0df6f"
+            ]
+          ],
+          "/source_461bc60797a4343b34a0df6f"
+        ],
+        [
+          6095,
+          6133,
+          "3a1c4c8ad2a02b3d7506081ff14792ead18a4544bff436635fd9ba4c716c85fc",
+          [
+            [
+              "domain:project-source",
+              "/source_3a1c4c8ad2a02b3d7506081f"
+            ]
+          ],
+          "/source_3a1c4c8ad2a02b3d7506081f"
+        ],
+        [
+          6204,
+          6230,
+          "cb48b59c86edcf070237f696f54fa3a3485235ffb873ea27c0c0ebea1707ada3",
+          [
+            [
+              "domain:history-ui",
+              "/eventNameLabel"
+            ]
+          ],
+          "/source_7ba8c1df82bdc7f8f48d5127"
+        ],
+        [
+          6432,
+          6464,
+          "b2a9e3295d065e1bab540ec7c26d29eedc82a674e605ed4929d740e64b7f7160",
+          [
+            [
+              "domain:project-source",
+              "/source_b2a9e3295d065e1bab540ec7"
+            ]
+          ],
+          "/source_dd24a8026f06e73318b5dcde"
+        ],
+        [
+          6664,
+          6690,
+          "03f77516620bed40bfe3d2fdf427aaabf78f753701a9c22a0c5032d067f42fef",
+          [
+            [
+              "domain:project-source",
+              "/source_03f77516620bed40bfe3d2fd"
+            ]
+          ],
+          "/source_251d61387112fbf6e70b73c4"
+        ],
+        [
+          6953,
+          6991,
+          "420dbfbe897c49232750b3895e7b9c4d90278820ea4528528df886ac32cf675f",
+          [
+            [
+              "domain:project-source",
+              "/source_420dbfbe897c49232750b389"
+            ]
+          ],
+          "/source_420dbfbe897c49232750b389"
+        ]
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin!/main.js",
+      "sha256": "527e26fd8a5423006f35c63a284a0a74595d5a3f7546eaf01393ae833d9adc3e",
+      "plugin": "storyforge.writing-notes",
+      "version": "1.0.0",
+      "digest": "2d479fbf79be0fc75a6034cdc591df67b3260da1f15a3595de266b66bb12946c",
+      "current": "1.0.1",
+      "currentDigest": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "currentCode": "4f8b39ac01f092486c9ea174e44604ff95d76b8ba1e51e76cf0255144fb69841",
+      "origins": [
+        [
+          4310,
+          4366,
+          "33b0e536c6c9bf315963084c26e70b2355e352779ae2fef8a7dd4ef27e4d486c",
+          [
+            [
+              "domain:project-source",
+              "/source_33b0e536c6c9bf315963084c"
+            ]
+          ],
+          "/source_33b0e536c6c9bf315963084c"
+        ],
+        [
+          4609,
+          4665,
+          "91c0c39dab4b1bd5a10816a42c240ea8936ce079d7e7239398a8619fcbcb4ee2",
+          [
+            [
+              "domain:project-source",
+              "/source_91c0c39dab4b1bd5a10816a4"
+            ]
+          ],
+          "/source_91c0c39dab4b1bd5a10816a4"
+        ],
+        [
+          4717,
+          4839,
+          "073533159a5342c3bd95727eaf2c1e9cc89269409c7b8474e5729fa84c3b82ba",
+          [
+            [
+              "domain:project-source",
+              "/source_073533159a5342c3bd95727e"
+            ]
+          ],
+          "/source_073533159a5342c3bd95727e"
+        ],
+        [
+          4902,
+          4940,
+          "f156fe1768b7a9ddda5439d9ad9be06ce478e6552d4053414f755c2354c05a55",
+          [
+            [
+              "domain:project-source",
+              "/source_f156fe1768b7a9ddda5439d9"
+            ]
+          ],
+          "/source_f156fe1768b7a9ddda5439d9"
+        ],
+        [
+          5061,
+          5207,
+          "c3fa36f77c939bf662d197dc4a741c8e1335004b032e285f8d5007959bc28b0c",
+          [
+            [
+              "domain:project-source",
+              "/source_c3fa36f77c939bf662d197dc"
+            ]
+          ],
+          "/source_c3fa36f77c939bf662d197dc"
+        ],
+        [
+          5414,
+          5440,
+          "ff509c9ba052a21c008c88b36ef5f13acc9cb693641689b35747be6daf11d9d6",
+          [
+            [
+              "domain:node-workspace",
+              "/saving"
+            ],
+            [
+              "domain:outline-rules-ui",
+              "/saving"
+            ],
+            [
+              "domain:prompt-library",
+              "/saving"
+            ],
+            [
+              "domain:stream-ui",
+              "/saving"
+            ]
+          ],
+          "/source_996e0560b892f265c2024def"
+        ],
+        [
+          5443,
+          5469,
+          "b29051d6c3f8caa417352226dc3d82ebe13f27f48340b453fbb2d03dfc5e765b",
+          [
+            [
+              "domain:project-source",
+              "/source_b29051d6c3f8caa417352226"
+            ]
+          ],
+          "/source_996e0560b892f265c2024def"
+        ]
+      ]
+    }
+  ]
+}

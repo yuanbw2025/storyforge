@@ -10,6 +10,7 @@ import process from 'node:process'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {reconcileReferenceLineage} from './project-reference-lineage.mjs'
 import {reconcileReferenceSourceBindings} from './project-reference-source-bindings.mjs'
 import {reconcileKitSourceBindings} from './project-kit-source-bindings.mjs'
 import { PROVIDER_MODEL_COPY_CONSUMERS } from './project-provider-model-copy.mjs'
@@ -354,6 +355,7 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
   result[name]={...bindCheckedCanonicalSources(indexed,name,manifest,hash(bytes)),reviewedConsumers:reviewedConsumers[name]}
  }
  result.referencePlugins=reconcileReferenceSourceBindings(root,indexed)
+ result.referenceLineage=reconcileReferenceLineage(root,indexed)
  result.issueForms=reconcileIssueForms(root,indexed)
  result.nativeViews=reconcileNativeViews(root,indexed)
  result.workflowOrigins=reconcileWorkflowOrigins(root,indexed)
