@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { readAvgHeldImageQueueFailureV4 } from './visual-held-image-failure'
@@ -67,7 +68,7 @@ export async function assertAvgProductionRequestsKnownV1(scope:WorkspaceScope,so
             expectedBriefHash:build.briefHash,expectedPlanHash:build.planHash,controlEpoch:plan.controlEpoch,
             taskKey:attempt.taskKey,runId:attempt.runId,attempt:attempt.attempt})
           observedFailures.add(`${attempt.runId}:${attempt.attempt}`)
-        }catch(error){throw fail(((sfDetailP0)=>new SfProjectCopyText("/source_d948a1d5efe55815c993bd19",`旧调用仍有未知结果，原始失败不可核验；不能重发：${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(error instanceof Error?error.message:'缺少证据')))}
+        }catch(error){throw fail(((sfDetailP0)=>new SfProjectCopyText("/source_d948a1d5efe55815c993bd19",`旧调用仍有未知结果，原始失败不可核验；不能重发：${sfDetailP0}`,{p0:sfDetailP0}))(sfCopyParameter(error instanceof Error?error.message:getProjectCopy().text('/source_80c6819f0938440065ce31a0'))))}
       }
       // The attempt array alone is not evidence that a dispatched Run vanished.
       // Read its immutable events, so clearing a cached ledger cannot erase a

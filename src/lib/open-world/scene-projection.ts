@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type {
   TextOpenWorldActionAvailabilityV1,
   TextOpenWorldActionInputBindingsV1,
@@ -160,7 +161,7 @@ export function projectTextOpenWorldScenesV1(
     return {
       status: 'unsupported',
       reason: 'narrative-v2-and-action-v15-required',
-      message: '当前冻结运行包不含P9场景与输入绑定；调用方必须使用旧版场景降级展示。',
+      message: getProjectCopy().text('/source_0882f0af721558ba06e18d91'),
       narrativeVersion: modules.narrative.version,
       actionVersion: modules.actions.version,
       currentLocationKey,
@@ -239,18 +240,18 @@ export function projectTextOpenWorldScenesV1(
       const presentationMode: TextOpenWorldProjectedSceneV1['presentationMode'] = legacyObjectiveLocationFallback
         ? 'legacy-objective-location-fallback'
         : legacyLocationFallback ? 'legacy-endpoint-fallback' : 'authored'
-      const endpointActorName = actor?.name ?? '任务发布者'
-      const endpointLocationTitle = location?.title ?? '其常驻地点'
+      const endpointActorName = actor?.name ?? getProjectCopy().text('/source_c4c334b8d5e1c17f410259fb')
+      const endpointLocationTitle = location?.title ?? getProjectCopy().text('/source_d7072e6efdf10335828a49dd')
       const compatibilityOpening = legacyObjectiveLocationFallback
-        ? `你已来到${endpointLocationTitle}，可以在这里继续核验目标“${scene.title}”。`
+        ? getProjectCopy().text('/source_960b8481131ba8215121b090', { p0: `${(endpointLocationTitle)}`, p1: `${(scene.title)}` })
         : scene.sourceKind === 'quest-offer'
-        ? `${endpointActorName}正在${endpointLocationTitle}等候，并向你说明这项委托。`
-        : `${endpointActorName}正在${endpointLocationTitle}等候你处理后续。`
+        ? getProjectCopy().text('/source_186f1b1162c4dae891074858', { p0: `${(endpointActorName)}`, p1: `${(endpointLocationTitle)}` })
+        : getProjectCopy().text('/source_deba453457ca6b1b6cbec6b6', { p0: `${(endpointActorName)}`, p1: `${(endpointLocationTitle)}` })
       const compatibilityBody = legacyObjectiveLocationFallback
-        ? '现场调查与目标确认分别结算；完成所需行动后，才能确认目标。'
+        ? getProjectCopy().text('/source_767ebf8f7c10414fd5e9f43d')
         : scene.sourceKind === 'quest-offer'
-        ? `你可以在这里了解“${scene.title}”并决定是否接受。`
-        : `你可以在这里继续处理“${scene.title}”的收束与奖励。`
+        ? getProjectCopy().text('/source_2d26e95e094a039be6f30cb4', { p0: `${(scene.title)}` })
+        : getProjectCopy().text('/source_e8b684b6e2750550ecc90368', { p0: `${(scene.title)}` })
       return {
         key: scene.key,
         order: scene.order,
@@ -266,8 +267,8 @@ export function projectTextOpenWorldScenesV1(
         actor,
         presentationMode,
         compatibilityNotice: legacyObjectiveLocationFallback
-          ? '此旧版场景的目标地点已按冻结的必需调查证据归一；原包不变，正文使用确定性兼容回退。'
-          : legacyLocationFallback ? '此旧版场景的任务端点已归一到发布者常驻地点；为避免地点矛盾，正文使用确定性兼容回退。'
+          ? getProjectCopy().text('/source_99418d901fe616a3d4112987')
+          : legacyLocationFallback ? getProjectCopy().text('/source_fd0704158e9975e53a573981')
           : null,
         fixedChoiceKeys: fixedChoices.map(choice => choice.key),
         fixedChoices,

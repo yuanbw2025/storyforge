@@ -2415,10 +2415,10 @@
     },
     {
       "file": "src/lib/avg/automatic-checkpoint.ts",
-      "sha256": "8010c169c52e429d35be3819e8de375765ccf5ebf25be783090f9b4832b7efd8",
+      "sha256": "64d93aa1b2a0f79c673ba7e2b0178326b7c4eff8329862ae8e4d41f628bd89ad",
       "matches": [
         {
-          "line": 13,
+          "line": 14,
           "owner": "ensureAvgAutomaticCheckpointV1",
           "role": "startsWith search",
           "group": "legacy",
@@ -2798,10 +2798,10 @@
     },
     {
       "file": "src/lib/import/chunker.ts",
-      "sha256": "73818fb14f4e2327de95ff1fc7359c7ac65c8bac2106b430b8b20591be22fba4",
+      "sha256": "5df4a72ec9b66b1047eb56bf0eae943d0ae0cc258a9096a5269b685cbad22aac",
       "matches": [
         {
-          "line": 37,
+          "line": 38,
           "owner": "CHAPTER_REGEX",
           "role": "regexp",
           "group": "input",
@@ -3046,17 +3046,17 @@
     },
     {
       "file": "src/lib/open-world/creator-production-preflight.ts",
-      "sha256": "b8ef04646f76d41fe6e4886e8fcb1a445227d779089754b04fd315e78ddad633",
+      "sha256": "c476d537c78bb155be08086dc221acb601a2ee6cc7845f5e0ebf61c0d8cd413c",
       "matches": [
         {
-          "line": 925,
+          "line": 926,
           "owner": "describeTextOpenWorldProviderFailureV1",
           "role": "regexp",
           "group": "errors",
           "digest": "6ce30920ab377923cff1b7dbb0fc7b6f5fe6333cbadd445354864a6a92ea0524"
         },
         {
-          "line": 929,
+          "line": 930,
           "owner": "describeTextOpenWorldProviderFailureV1",
           "role": "regexp",
           "group": "errors",
@@ -5590,10 +5590,10 @@
     },
     {
       "file": "src/lib/world-map/atlas/paint-package.ts",
-      "sha256": "c9af1b3cc4d0bd15cc09c29a757f1cc5612b23aab630065ab7c234bf1f44fdf0",
+      "sha256": "82f25276981a28d8a441d87d52e85783a8ba4ed1203010b33cada2559ba5ee9d",
       "matches": [
         {
-          "line": 31,
+          "line": 32,
           "owner": "atlasTerrainHash",
           "role": "regexp",
           "group": "terrain",

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import Dexie, { type Transaction } from 'dexie'
 import { adopt } from '../registry/adopt'
 import type { AdoptResult } from '../registry/types'
@@ -41,7 +42,7 @@ export async function adoptGeneratedOutlineSummary(
   }, transaction && { transaction, bindOutlineTransaction: true }))
   return {
     written: result.written.length > 0,
-    reason: result.written.length === 0 ? (result.skipped[0]?.reason ?? '结果为空') : undefined,
+    reason: result.written.length === 0 ? (result.skipped[0]?.reason ?? getProjectCopy().text('/source_b23a1b5a9057fc604e3c9149')) : undefined,
   }
 }
 
@@ -76,7 +77,7 @@ export async function adoptGeneratedOutlineItems(
       writtenCount++
       if (firstId == null) firstId = id
     } else {
-      skippedReasons.add(result.skipped[0]?.reason ?? '未知原因')
+      skippedReasons.add(result.skipped[0]?.reason ?? getProjectCopy().text('/source_a1a9da9ee6ed040160b2b2f4'))
     }
   }
 

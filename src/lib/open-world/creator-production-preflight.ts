@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as FixedPreflightCopy } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -909,30 +910,30 @@ export function describeTextOpenWorldProviderFailureV1(cause: unknown): TextOpen
   const failure = failureStatus(cause)
   if (isProviderQuotaRejectionV1({ status: failure.status, message: failure.message })) return {
     kind: 'insufficient-balance',
-    message: '模型服务余额不足或配额已经用完，生产已暂停，没有隐藏重发。',
-    retryHint: '补足余额或额度后，从原检查点显式继续。',
+    message: getProjectCopy().text('/source_d5b8feb8571b842d130ed34c'),
+    retryHint: getProjectCopy().text('/source_bce4af85627d3bef31a0ca9c'),
   }
   if ([401, 403].includes(failure.status)) return {
     kind: 'authorization',
-    message: '模型服务拒绝了当前凭证或模型权限，生产已暂停。',
-    retryHint: '在设置中更换 Key 或模型并重新完成生产前确认。',
+    message: getProjectCopy().text('/source_f26c6c4361570e97655fee90'),
+    retryHint: getProjectCopy().text('/source_5fcddd2aea4b249356a0141c'),
   }
   if (failure.status === 429) return {
     kind: 'rate-limit',
-    message: '模型服务触发了频率限制，本次状态保持可恢复。',
-    retryHint: '等待限流窗口恢复后显式重试。',
+    message: getProjectCopy().text('/source_971936a0415fcd60ea6a388b'),
+    retryHint: getProjectCopy().text('/source_c442887ec08cb714c5dc9d49'),
   }
   if (failure.name === 'AbortError' || /timeout|超时/i.test(failure.message)) return {
-    kind: 'timeout', message: '模型请求超时，结果状态未被假定为成功。',
-    retryHint: '先核对运行记录的交付状态，再决定是否重试。',
+    kind: 'timeout', message: getProjectCopy().text('/source_a9600ac63f99e75e27e2bcfb'),
+    retryHint: getProjectCopy().text('/source_8a82d67de50eb88048fbed17'),
   }
   if (failure.name === 'TypeError' || /failed to fetch|network|断网|网络/i.test(failure.message)) return {
-    kind: 'network', message: '模型服务网络不可用，生产已停在可恢复边界。',
-    retryHint: '恢复网络后从检查点显式继续。',
+    kind: 'network', message: getProjectCopy().text('/source_6e93ba72d29b0dc533f6cbb8'),
+    retryHint: getProjectCopy().text('/source_ea755cb4667ccaa1e6781595'),
   }
   return {
-    kind: 'unknown-result', message: '模型请求失败或结果状态未知，系统不会隐藏重发。',
-    retryHint: '查看安全运行证据并由作者决定继续方式。',
+    kind: 'unknown-result', message: getProjectCopy().text('/source_1024db13a807422836477ce5'),
+    retryHint: getProjectCopy().text('/source_507bb0fc1e8aadce8a3722bd'),
   }
 }
 

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /**
  * 把一块解析结果即时写入 DB（worldview / characters / outline 三表）。
@@ -365,7 +366,7 @@ function* applyChunkInSequence(
           target: 'outlineNodes', mode: 'add',
           data: {
             parentId: null, type: 'volume', worldGroupId: targetWorldGroupId,
-            title: '导入章节', summary: '',
+            title: getProjectCopy().text('/source_6b2e0914b88c006d230acdef'), summary: '',
             order: existingNodes.filter(n => n.parentId === null).length,
           },
         })
@@ -373,7 +374,7 @@ function* applyChunkInSequence(
         if (fallbackVolumeId != null) {
           existingNodes.push({
             id: fallbackVolumeId, projectId, parentId: null, type: 'volume',
-            title: '导入章节', summary: '', order: 0, worldGroupId: targetWorldGroupId,
+            title: getProjectCopy().text('/source_6b2e0914b88c006d230acdef'), summary: '', order: 0, worldGroupId: targetWorldGroupId,
             createdAt: Date.now(), updatedAt: Date.now(),
           } as typeof existingNodes[number])
           outlineAdded++

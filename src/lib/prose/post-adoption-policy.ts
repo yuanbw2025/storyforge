@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
@@ -290,18 +291,18 @@ export function preflightPostAdoptionAutoV1(
   snapshot: PostAdoptionAuthorizationSnapshotV1,
 ): PostAdoptionAutoPreflightV1 {
   if (snapshot.policy !== 'auto-with-budget') {
-    return { allowed: false, reason: '当前 Work 没有启用 auto-with-budget。', snapshot }
+    return { allowed: false, reason: getProjectCopy().text('/source_65bd23ea88d9a24bc5d507b6'), snapshot }
   }
   if (snapshot.estimate.modelCalls > snapshot.budget.maxModelCalls) {
-    return { allowed: false, reason: '预计模型调用次数超过预授权上限。', snapshot }
+    return { allowed: false, reason: getProjectCopy().text('/source_5a50c5b86c2313a701c32e61'), snapshot }
   }
 
 
   if (snapshot.estimate.costUsd == null && !snapshot.budget.allowUnknownCost) {
-    return { allowed: false, reason: '当前模型没有可信价格表，且未授权未知费用自动运行。', snapshot }
+    return { allowed: false, reason: getProjectCopy().text('/source_04c91861e0dda6d808378160'), snapshot }
   }
   if (snapshot.estimate.costUsd && snapshot.estimate.costUsd.max > snapshot.budget.maxCostUsd) {
-    return { allowed: false, reason: '预计费用超过预授权上限。', snapshot }
+    return { allowed: false, reason: getProjectCopy().text('/source_4a41b6fe243fcb7098d58dc0'), snapshot }
   }
   return { allowed: true, reason: null, snapshot }
 }

@@ -2243,12 +2243,12 @@
     },
     {
       "file": "src/stores/text-open-world-player.ts",
-      "sha256": "fc5f43a24ba7731ffffe6725a296a2fe073195946003412e6e25ceedb8a895a8",
+      "sha256": "5008e8de3b320e64936d44ad486c45794dfd93f5afae1b2ef31b42ccb9aedba5",
       "matches": [
         [
-          768,
-          31683,
-          31743,
+          769,
+          31937,
+          31997,
           "trace-identity",
           "BinaryExpression",
           "45b618d1957720d66ed118ee6b2709286c2768704c23849d7862c2306dc0c0b1"

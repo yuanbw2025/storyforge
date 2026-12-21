@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError, ProjectCopyDiagnosticError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { screenplayContextTranslatorV1 } from '../../i18n/screenplay-generation'
 import type { LangCode } from '../../i18n/catalog'
@@ -722,10 +723,10 @@ export async function inspectAdaptationFreshness(adaptationProjectId: number): P
   if (!root) throw new ScreenplayMessageErrorV1('msg_3315d45f12')
   if (root.lineageMode === 'detached') return { status: 'detached', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null, changes: [] }
   const activeUnits = await listActiveSourceUnits(adaptationProjectId)
-  if (root.sourceWorkId == null) return { status: 'missing', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null, changes: [{ sourceUnitKey: 'work', kind: 'missing', label: '来源小说已删除' }] }
+  if (root.sourceWorkId == null) return { status: 'missing', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null, changes: [{ sourceUnitKey: 'work', kind: 'missing', label: getProjectCopy().text('/source_fe499ebad9345a93aacb5732') }] }
   const sourceWork = await db.works.get(root.sourceWorkId)
   if (!sourceWork || effectiveWorkKind(sourceWork) !== 'novel' || sourceWork.projectId !== root.projectId || sourceWork.worldId !== root.worldId) {
-    return { status: 'missing', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null, changes: [{ sourceUnitKey: 'work', kind: 'missing', label: '来源小说不可用' }] }
+    return { status: 'missing', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null, changes: [{ sourceUnitKey: 'work', kind: 'missing', label: getProjectCopy().text('/source_f667a57c4ef8d2de260b3d41') }] }
   }
   const selection = selectionFromRoot(root, activeUnits)
   if (!selection) {
@@ -759,7 +760,7 @@ export async function inspectAdaptationFreshness(adaptationProjectId: number): P
   } catch (error) {
     return {
       status: 'missing', activeManifestVersion: root.activeSourceManifestVersion, storedHash: root.activeSourceManifestHash, currentHash: null,
-      changes: [{ sourceUnitKey: 'selection', kind: 'missing', label: error instanceof Error ? error.message : '来源范围不可用' }],
+      changes: [{ sourceUnitKey: 'selection', kind: 'missing', label: error instanceof Error ? error.message : getProjectCopy().text('/source_552b8d09287ff3abeccb76d7') }],
     }
   }
 }

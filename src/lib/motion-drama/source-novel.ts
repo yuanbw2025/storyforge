@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { CreateWorkspaceInput } from '../types'
 import { countWords } from '../utils/html'
@@ -9,7 +10,7 @@ type MotionNovelInput = { mode: 'premise' | 'manuscript'; text: string }
 
 export function inspectMotionNovelSourceV1(input: MotionNovelInput) {
   const text = input.text.trim()
-  if (!text) throw Error(input.mode === 'premise' ? '请填写一句话故事' : '请填写来源正文')
+  if (!text) throw Error(input.mode === 'premise' ? getProjectCopy().text('/source_70a9aad8856100f031b2983c') : getProjectCopy().text('/source_77905d76dce942f4b12a7567'))
   const words = countWords(text)
   if (input.mode === 'manuscript' && words > MAX_IMPORTED_WORDS) throw new SfProjectCopyError("/source_9553722e7a58386d9f893ad4", '超过 25,000 字的原著请先在长篇中导入，再选择本地小说')
   return { mode: input.mode, text, words }
@@ -27,8 +28,8 @@ export async function createMotionNovelSourceV1(input: { title: string; source: 
   if (!title) throw new SfProjectCopyError("/source_55f2e94e186fcc1cbc5b84ef", '请填写漫剧素材名称')
   const source = inspectMotionNovelSourceV1(input.source)
   const premise = source.mode === 'premise'
-  return createWorkspace({ workspaceUid: input.workspaceUid, name: `${title} · 原著`, description: premise ? source.text : source.text.slice(0, 240),
+  return createWorkspace({ workspaceUid: input.workspaceUid, name: getProjectCopy().text('/source_242b9e2970c70ed0cc87538b', { p0: `${(title)}` }), description: premise ? source.text : source.text.slice(0, 240),
     genres: [], status: 'drafting', targetWordCount: premise ? 20_000 : Math.max(5_000, source.words),
-  }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', initialChapterSummary: premise ? source.text : '作者导入的原著',
+  }, { purpose: 'independent-work', kind: 'novel', novelProfile: 'short', initialChapterSummary: premise ? source.text : getProjectCopy().text('/source_d088ac9fdf3b1171618cbb79'),
     initialChapterContent: premise ? undefined : source.text })
 }

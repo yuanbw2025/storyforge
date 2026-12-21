@@ -35,7 +35,7 @@ export const REGISTRY_FIELD_CAPTION_CONSUMERS = [
   },
   {
     "path": "src/lib/editor/registered-text-replacement.ts",
-    "sha256": "76369e1c7e101820eeb3bd02bb6efcffc03597f69ef7984a4ce4fb752f0c3455"
+    "sha256": "33f2ba8460f8a41cc02a1ff5fe5a76530a06cf1c8397a881012a09a5ac328836"
   },
   {
     "path": "src/components/world-engine/WorldResourceBrowser.tsx",

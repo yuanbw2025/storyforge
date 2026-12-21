@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import type { HeldItemProjection } from '../consistency/held-items'
 import { checkHeldItemAcquisition } from '../consistency/held-items'
@@ -37,7 +38,7 @@ export async function saveComparePolishDraft(
   if (!plainText.trim()) throw new ProjectCopyError('/source_8b979457e404e8efc151b260', '对照润色稿不能为空。')
   const wordCount = countWords(plainText)
   const patch = { content: args.draftHtml, wordCount }
-  const label = `对照润色前 · ${args.chapterTitle}`
+  const label = getProjectCopy().text('/source_1daa1ea1c1f131edc738839f', { p0: `${(args.chapterTitle)}` })
   const snapshotId = 'commit' in args ? await args.commit(label, patch) : await args.createSnapshot(args.projectId, label, 'manual')
   if ('updateChapter' in args) await args.updateChapter(args.chapterId, patch)
   return { snapshotId, html: args.draftHtml, plainText, wordCount }

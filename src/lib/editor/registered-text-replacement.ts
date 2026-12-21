@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { registeredFieldFirstLabelCopy } from '../../i18n/registered-field-captions'
 import { captureProjectCopyParameter, ProjectCopyText, ProjectCopyDiagnosticError, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -266,7 +267,7 @@ export async function commitTextReplacementV1(
   authorization?: TextEditCommitAuthorityV1,
 ): Promise<AuthorTextEditReceiptV1> {
   return commitAuthorTextChangesV1({ scope: preview.scope, worldGroupId: preview.request.worldGroupId,
-    changes: preview.changes, createSnapshot, label: `批量替换「${preview.request.query}」前`, authorization, registeredReplacement: true })
+    changes: preview.changes, createSnapshot, label: getProjectCopy().text('/source_7644a4c679e0ad5ce4eb6ecc', { p0: `${(preview.request.query)}` }), authorization, registeredReplacement: true })
 }
 
 export function registeredReplacementProofV1(scope: WorkspaceScope, snapshot: Snapshot | undefined) {

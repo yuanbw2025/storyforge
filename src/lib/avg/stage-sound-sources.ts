@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -153,8 +154,8 @@ export async function prepareAvgInheritedSoundDraftV1(input: Input & { workspace
     if (existing && !same(existing.source, source)) throw new SfProjectCopyError("/source_1cb00cdd50b398bdfcc40891", '[avg-sound] 不能覆盖已有声音来源')
     if (!existing) entries.push({ assetKey: choice.payload.asset.assetKey, source,
       declaration: choice.payload.version === 2
-        ? '在编辑草稿保留准确已采用加工声音与原播放用途；新版本仍须独立确认演出、路线与全部媒资'
-        : '在编辑草稿保留准确原声音与原播放用途；新版本仍须独立确认演出、路线与全部媒资' })
+        ? getProjectCopy().text('/source_22b1f4c66f04609d582ff696')
+        : getProjectCopy().text('/source_4ad03abef5c2431b0902c391') })
   }
   if (entries.length) next.presentation.inheritedSounds = entries
   await readAvgInheritedStageSoundsV1({ ...input, payload: next.presentation, scripts: next.scripts })

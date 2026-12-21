@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../i18n/project-copy-browser'
 import { db } from '../lib/db/schema'
 import type { CodexCategory, WorldOwnerScope } from '../lib/types'
 import { removeCodexEntryReferences } from '../lib/codex/references'
@@ -53,12 +54,12 @@ export async function retireKnownHistoryDataV1(projectId?: number): Promise<Reti
       if (root.id == null || deleted.has(root.id)) continue
       const definition = fingerprint(root)
       if (!definition) {
-        result.unresolved.push({ categoryId: root.id, reason: '旧分类已改名、改定义或被复用，未推断删除归属。' })
+        result.unresolved.push({ categoryId: root.id, reason: getProjectCopy().text('/source_6f2bca87b1c94965f87669a1') })
         continue
       }
       const owner = root as CodexCategory & { worldId?: number; workId?: number }
       if (owner.workId != null) {
-        result.unresolved.push({ categoryId: root.id, reason: '旧分类带有冲突的 Work 归属。' })
+        result.unresolved.push({ categoryId: root.id, reason: getProjectCopy().text('/source_603bc5987fc523674b059efb') })
         continue
       }
       let scope: WorldOwnerScope
@@ -66,7 +67,7 @@ export async function retireKnownHistoryDataV1(projectId?: number): Promise<Reti
         scope = await resolveWorldOwnerScopeLike({ projectId: root.projectId, worldId: owner.worldId! })
       } catch (error) {
         if (!(error instanceof Error) || !error.message.startsWith('[scope]')) throw error
-        result.unresolved.push({ categoryId: root.id, reason: '旧分类的当前 World 归属无法核验。' })
+        result.unresolved.push({ categoryId: root.id, reason: getProjectCopy().text('/source_6d223ca639cf15767ce6be80') })
         continue
       }
       const pending = [root], seen = new Set<number>()
@@ -88,7 +89,7 @@ export async function retireKnownHistoryDataV1(projectId?: number): Promise<Reti
           || !await assertRecordInScope(scope, 'codexEntries', entry, { owner: 'world' })) { valid = false; break }
       }
       if (!valid) {
-        result.unresolved.push({ categoryId: root.id, reason: '子分类、词条定义或归属不同；整棵旧分类保留。' })
+        result.unresolved.push({ categoryId: root.id, reason: getProjectCopy().text('/source_b45e476232b9cd976fcc2b9e') })
         continue
       }
       const entryIds = new Set(entries.map(entry => entry.id!))
