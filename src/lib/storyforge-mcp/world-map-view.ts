@@ -1,10 +1,10 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, projectCopyParts, joinProjectCopyMessages, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { flushSync } from 'react-dom'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { hashCanonicalValueInTransactionV1 } from '../agent/run/hash'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
-import { ATLAS_LAYER_LABELS } from '../world-map/atlas/layers'
-import { STYLE_PRESET_LABELS } from '../world-map/engine/style-presets'
+import { ATLAS_LAYER_COPY } from '../world-map/atlas/layers'
+import { STYLE_PRESET_COPY } from '../world-map/engine/style-presets'
 import { findMountedMapView, type MapRenderView, type MapViewChange, type MapViewLayer } from '../world-map/mounted-map-view'
 import { assertMcpAuthorization, McpActionError, mcpUnavailable, readAuthorizedWorkspace, type McpAuthorization } from './authorization'
 import type { McpResult } from './receipts'
@@ -83,7 +83,7 @@ async function checkedExportView(auth: McpAuthorization, owner: Owner, input: Ex
 
 type PreparedViewChange = Awaited<ReturnType<typeof checkedView>> & {
   apply: () => void | Promise<boolean>
-  proposed: string
+  proposed: ProjectCopyFragment
 }
 
 async function prepareChange(auth: McpAuthorization, owner: Owner, input: Change): Promise<PreparedViewChange> {
@@ -94,58 +94,62 @@ async function prepareChange(auth: McpAuthorization, owner: Owner, input: Change
     const current = await checkedView(auth, owner, input)
     if (!current.panel.canSelect(target.id)) throw mcpUnavailable()
     if (mapMcpRevision(target) !== change.expectedTargetRevision) throw changedView()
-    return { ...current, apply: () => current.panel.selectNode(target.id), proposed: '打开地图 · ' + target.name }
+    return { ...current, apply: () => current.panel.selectNode(target.id), proposed: ((p0) => new ProjectCopyText('/source_22b6f52a2ed7790ad2171370', `打开地图 · ${p0}`, { p0 }))(target.name) }
   }
   if (change.action === 'mode') {
-    return { ...opened, apply: () => opened.panel.selectMode(change.mode), proposed: '切换地图视图 · ' + modeLabel(change.mode) }
+    return { ...opened, apply: () => opened.panel.selectMode(change.mode), proposed: ((p0) => new ProjectCopyText('/source_372f748427e1bf076d061c79', `切换地图视图 · ${p0}`, { p0 }))(modeLabel(change.mode)) }
   }
   const apply = opened.renderer?.prepare(change)
   if (!apply) throw new McpActionError('invalid_input', new ProjectCopyText('/source_a25f55884201b7c790e1db30', 'The current map renderer does not have this view control available.'))
   return { ...opened, apply, proposed: describeChange(change) }
 }
 
-const ATLAS_STYLE_LABELS = { sketch: '简笔地图', illustrated: '绘本地图', painted: '连续绘画' }
-const STYLE_LABELS = { ...STYLE_PRESET_LABELS, ...ATLAS_STYLE_LABELS }
-const PANEL_LABELS = { settings: '渲染设置', legend: '图例', layers: '图层筛选', expanded: '全屏地图' }
+const ATLAS_STYLE_LABELS = { sketch: new ProjectCopyText('/source_b7dabfed31b6deca5233464e', '简笔地图'), illustrated: new ProjectCopyText('/source_5f408e73067b64a55b399ea0', '绘本地图'), painted: new ProjectCopyText('/source_021dc95517e57b5b2bb63c6c', '连续绘画') }
+const STYLE_LABELS = { ...STYLE_PRESET_COPY, ...ATLAS_STYLE_LABELS }
+const PANEL_LABELS = { settings: new ProjectCopyText('/source_66f326211c4104f8e5513018', '渲染设置'), legend: new ProjectCopyText('/source_5f6a03b217245ff838c75a71', '图例'), layers: new ProjectCopyText('/source_def7c36b1e52eacc934980ac', '图层筛选'), expanded: new ProjectCopyText('/source_749f6dfb0b74233088f2cc7f', '全屏地图') }
 const anchorPercent = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 2 })
-const modeLabel = (mode: 'atlas' | 'voronoi') => mode === 'atlas' ? '地图图集' : '奇幻地图'
+const modeLabel = (mode: 'atlas' | 'voronoi') => mode === 'atlas' ? new ProjectCopyText('/source_1c973ec8e483d2ef6b419808', '地图图集') : new ProjectCopyText('/source_c8127d16fff7b8d7024e4220', '奇幻地图')
 
 function describeChange(change: Exclude<MapViewChange, { action: 'mode' | 'select-node' }>) {
   switch (change.action) {
-    case 'style': return '切换画风 · ' + STYLE_LABELS[change.style]
-    case 'layer': return (change.visible ? '显示图层 · ' : '隐藏图层 · ') + ATLAS_LAYER_LABELS[change.layer]
-    case 'panel': return (change.open ? '展开 · ' : '收起 · ') + PANEL_LABELS[change.panel]
-    case 'zoom': return change.direction === 'in' ? '放大地图' : '缩小地图'
-    case 'zoom-at': return `${change.direction === 'in' ? '放大' : '缩小'}地图 · 以画布左起 ${anchorPercent.format(change.anchorX)}、上起 ${anchorPercent.format(change.anchorY)} 处为中心`
-    case 'pan': return `平移地图 · 横向 ${change.x} px，纵向 ${change.y} px`
-    case 'fit': return '返回全图'
-    case 'retry-render': return '用原保存配置重试渲染'
-    case 'atlas-geometry': return change.geometry === 'automatic' ? '查看纯自动结果' : '查看作者参考布局'
-    case 'atlas-symbols': return change.symbols === 'ink' ? '使用中式插画' : '使用欧式插画'
-    case 'atlas-text-scale': return `地图文字大小 · ${Math.round(change.scale * 100)}%`
+    case 'style': return ((p0) => new ProjectCopyText('/source_62a4e9832a437bc35e4274af', `切换画风 · ${p0}`, { p0 }))(STYLE_LABELS[change.style])
+    case 'layer': return change.visible
+      ? ((p0) => new ProjectCopyText('/source_9173dd44fc1aff4d50930fbc', `显示图层 · ${p0}`, { p0 }))(ATLAS_LAYER_COPY[change.layer])
+      : ((p0) => new ProjectCopyText('/source_5150bce99c79fec556bb1c02', `隐藏图层 · ${p0}`, { p0 }))(ATLAS_LAYER_COPY[change.layer])
+    case 'panel': return change.open
+      ? ((p0) => new ProjectCopyText('/source_d56fab37ff0112ead4acc843', `展开 · ${p0}`, { p0 }))(PANEL_LABELS[change.panel])
+      : ((p0) => new ProjectCopyText('/source_a27582adb8c40e93ac2fd622', `收起 · ${p0}`, { p0 }))(PANEL_LABELS[change.panel])
+    case 'zoom': return change.direction === 'in' ? new ProjectCopyText('/source_f29dc14cc085a02c4d451dcb', '放大地图') : new ProjectCopyText('/source_da4163fd46406c3f2152efd8', '缩小地图')
+    case 'zoom-at': return ((p0, p1, p2) => new ProjectCopyText('/source_e3aa9bc9f47a4554a71f4faa', `${p0}地图 · 以画布左起 ${p1}、上起 ${p2} 处为中心`, { p0, p1, p2 }))(change.direction === 'in' ? new ProjectCopyText('/source_89dcdd63f13bebff6af48204', '放大') : new ProjectCopyText('/source_2bebc75545b1e31eb0866bd2', '缩小'), anchorPercent.format(change.anchorX), anchorPercent.format(change.anchorY))
+    case 'pan': return ((p0, p1) => new ProjectCopyText('/source_28909d697aebfeb9fa859ad4', `平移地图 · 横向 ${p0} px，纵向 ${p1} px`, { p0, p1 }))(change.x, change.y)
+    case 'fit': return new ProjectCopyText('/source_603a7caca3014fcf52df633e', '返回全图')
+    case 'retry-render': return new ProjectCopyText('/source_9a5077dc5032d26f04e4d469', '用原保存配置重试渲染')
+    case 'atlas-geometry': return change.geometry === 'automatic' ? new ProjectCopyText('/source_3ef94f68a7865b75cad50a26', '查看纯自动结果') : new ProjectCopyText('/source_f2b6bb809b52cd64afacb959', '查看作者参考布局')
+    case 'atlas-symbols': return change.symbols === 'ink' ? new ProjectCopyText('/source_4569fb7d2ba52d74d4aaa3a0', '使用中式插画') : new ProjectCopyText('/source_042f7b287d133efc245affaf', '使用欧式插画')
+    case 'atlas-text-scale': return ((p0) => new ProjectCopyText('/source_f00eeba0fbea2837c4fe0d7d', `地图文字大小 · ${p0}%`, { p0 }))(Math.round(change.scale * 100))
   }
 }
 
 function describeView(view: { name: string; mode: 'atlas' | 'voronoi'; render: MapRenderView | null }) {
   const { name, mode, render } = view
   if (!render?.ready) {
-    const status = render?.kind === 'voronoi' && render.phase === 'failed' ? '地图渲染失败' : '地图尚未就绪'
-    return `${name} · ${modeLabel(mode)} · ${status}`
+    const status = render?.kind === 'voronoi' && render.phase === 'failed' ? new ProjectCopyText('/source_d0ce34d60edc1f0ab30ba004', '地图渲染失败') : new ProjectCopyText('/source_e748d0787bd5dc73507cb15f', '地图尚未就绪')
+    return projectCopyParts([name, ' · ', modeLabel(mode), ' · ', status])
   }
   const enabledLayers = (Object.entries(render.layers) as [MapViewLayer, boolean][])
     .filter(([key, visible]) => visible && (render.kind === 'voronoi' || render.availableLayers.includes(key)))
-    .map(([key]) => ATLAS_LAYER_LABELS[key])
+    .map(([key]) => ATLAS_LAYER_COPY[key])
   const atlas = render.kind === 'atlas' ? [
-    render.geometry === 'automatic' ? '设定自动布局' : '作者参考布局', render.artworkVisible ? '含当前绘画底图' : '程序渲染',
-    render.symbolsLoaded ? (render.symbols === 'ink' ? '中式插画' : '欧式插画') : '程序符号',
-    `文字 ${Math.round(render.textScale * 100)}%`,
+    render.geometry === 'automatic' ? new ProjectCopyText('/source_d55a0c43daa9459aec373d37', '设定自动布局') : new ProjectCopyText('/source_43355ba61ec825b121d32804', '作者参考布局'), render.artworkVisible ? new ProjectCopyText('/source_57c276e4c63ae278d91a5c82', '含当前绘画底图') : new ProjectCopyText('/source_569e600853b5df7e4f5a129f', '程序渲染'),
+    render.symbolsLoaded ? (render.symbols === 'ink' ? new ProjectCopyText('/source_a89668b8156b65eae7bb9c8f', '中式插画') : new ProjectCopyText('/source_3e73a0f5fdfc13e2395613b0', '欧式插画')) : new ProjectCopyText('/source_c5959c0113570f25c8b2bf5a', '程序符号'),
+    ((p0) => new ProjectCopyText('/source_90db5befe63788bcddb09865', `文字 ${p0}%`, { p0 }))(Math.round(render.textScale * 100)),
   ] : []
-  return [`${name} · ${modeLabel(render.kind)} · ${STYLE_LABELS[render.style]}`, ...atlas, '可见图层 · ' + enabledLayers.join('、')].join('\n')
+  return joinProjectCopyMessages([projectCopyParts([name, ' · ', modeLabel(render.kind), ' · ', STYLE_LABELS[render.style]]), ...atlas, ((p0) => new ProjectCopyText('/source_47c430fa4aa4f325f0d2dce6', `可见图层 · ${p0}`, { p0 }))(joinProjectCopyMessages(enabledLayers, '、'))], '\n')
 }
 
 export async function reviewMcpMapViewChange(auth: McpAuthorization, owner: Owner, input: Change) {
   const { status, proposed } = await prepareChange(auth, owner, input)
-  return { label: '当前地图视图', value: describeView(status), proposed }
+  return { label: new ProjectCopyText('/source_7f6f20bdb2d7c18bac7cd3cc', '当前地图视图'), value: describeView(status), proposed }
 }
 
 function matchesRenderedChange(before: MapRenderView | null, after: MapRenderView | null,
@@ -222,7 +226,7 @@ export async function applyMcpMapViewChange(auth: McpAuthorization, owner: Owner
 
 export async function reviewMcpMapViewExport(auth: McpAuthorization, owner: Owner, input: ExportRequest) {
   const { status } = await checkedExportView(auth, owner, input)
-  return { label: '将导出的地图视图', value: describeView(status), proposed: '按当前画风和可见图层分享原生全图 PNG' }
+  return { label: new ProjectCopyText('/source_baeea73b1a78170968cd9a63', '将导出的地图视图'), value: describeView(status), proposed: new ProjectCopyText('/source_fad2b1a64ff8af9dd97dff22', '按当前画风和可见图层分享原生全图 PNG') }
 }
 
 export async function exportMcpMapView(auth: McpAuthorization, owner: Owner, input: ExportRequest) {
@@ -244,10 +248,10 @@ async function checkedOffshoreLocations(auth: McpAuthorization, owner: Owner, in
 
 export async function reviewMcpMapOffshoreLocations(auth: McpAuthorization, owner: Owner, input: PlacementRequest) {
   const { status, offshore } = await checkedOffshoreLocations(auth, owner, input)
-  const layout = offshore.geometry === 'automatic' ? '设定自动布局' : '作者参考布局'
-  const names = offshore.locations.length ? offshore.locations.join('、') : '没有离岸地点'
-  return { label: '核对离岸地点', value: `${status.name} · ${layout}\n${names}`,
-    proposed: '将这份离岸地点清单分享给当前连接' }
+  const layout = offshore.geometry === 'automatic' ? new ProjectCopyText('/source_d55a0c43daa9459aec373d37', '设定自动布局') : new ProjectCopyText('/source_43355ba61ec825b121d32804', '作者参考布局')
+  const names = offshore.locations.length ? offshore.locations.join('、') : new ProjectCopyText('/source_2ef94b8253c330700823a0db', '没有离岸地点')
+  return { label: new ProjectCopyText('/source_ffe5ec33fa2415f4b8069ad7', '核对离岸地点'), value: projectCopyParts([status.name, ' · ', layout, '\n', names]),
+    proposed: new ProjectCopyText('/source_e1367048abe93a0a9841b279', '将这份离岸地点清单分享给当前连接') }
 }
 
 export async function readMcpMapOffshoreLocations(auth: McpAuthorization, owner: Owner, input: PlacementRequest) {

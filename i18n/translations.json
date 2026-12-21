@@ -898151,6 +898151,336 @@
       "Schreiben in die Zwischenablage abgebrochen.",
       "Scrittura negli appunti annullata.",
       "Se canceló la escritura en el portapapeles."
+    ],
+    [
+      "domain:project-source",
+      "/source_22b6f52a2ed7790ad2171370",
+      "打开地图 · {p0}",
+      "Open map · {p0}",
+      "Ouvrir la carte · {p0}",
+      "Karte öffnen · {p0}",
+      "Apri mappa · {p0}",
+      "Abrir mapa · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_372f748427e1bf076d061c79",
+      "切换地图视图 · {p0}",
+      "Switch map view · {p0}",
+      "Changer de vue · {p0}",
+      "Kartenansicht wechseln · {p0}",
+      "Cambia vista della mappa · {p0}",
+      "Cambiar vista del mapa · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_5f6a03b217245ff838c75a71",
+      "图例",
+      "Legend",
+      "Légende",
+      "Legende",
+      "Legenda",
+      "Leyenda"
+    ],
+    [
+      "domain:project-source",
+      "/source_749f6dfb0b74233088f2cc7f",
+      "全屏地图",
+      "Full-screen map",
+      "Carte en plein écran",
+      "Karte im Vollbild",
+      "Mappa a schermo intero",
+      "Mapa a pantalla completa"
+    ],
+    [
+      "domain:project-source",
+      "/source_c8127d16fff7b8d7024e4220",
+      "奇幻地图",
+      "Fantasy map",
+      "Carte fantastique",
+      "Fantasy-Karte",
+      "Mappa fantasy",
+      "Mapa de fantasía"
+    ],
+    [
+      "domain:project-source",
+      "/source_62a4e9832a437bc35e4274af",
+      "切换画风 · {p0}",
+      "Change map style · {p0}",
+      "Changer le style de carte · {p0}",
+      "Kartenstil wechseln · {p0}",
+      "Cambia stile della mappa · {p0}",
+      "Cambiar estilo del mapa · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_9173dd44fc1aff4d50930fbc",
+      "显示图层 · {p0}",
+      "Show layer · {p0}",
+      "Afficher le calque · {p0}",
+      "Ebene einblenden · {p0}",
+      "Mostra livello · {p0}",
+      "Mostrar capa · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_5150bce99c79fec556bb1c02",
+      "隐藏图层 · {p0}",
+      "Hide layer · {p0}",
+      "Masquer le calque · {p0}",
+      "Ebene ausblenden · {p0}",
+      "Nascondi livello · {p0}",
+      "Ocultar capa · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_d56fab37ff0112ead4acc843",
+      "展开 · {p0}",
+      "Expand · {p0}",
+      "Développer · {p0}",
+      "Aufklappen · {p0}",
+      "Espandi · {p0}",
+      "Expandir · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_a27582adb8c40e93ac2fd622",
+      "收起 · {p0}",
+      "Collapse · {p0}",
+      "Réduire · {p0}",
+      "Zuklappen · {p0}",
+      "Comprimi · {p0}",
+      "Contraer · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_f29dc14cc085a02c4d451dcb",
+      "放大地图",
+      "Zoom in on the map",
+      "Agrandir la carte",
+      "Karte vergrößern",
+      "Ingrandisci la mappa",
+      "Acercar el mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_da4163fd46406c3f2152efd8",
+      "缩小地图",
+      "Zoom out on the map",
+      "Réduire la carte",
+      "Karte verkleinern",
+      "Riduci la mappa",
+      "Alejar el mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_e3aa9bc9f47a4554a71f4faa",
+      "{p0}地图 · 以画布左起 {p1}、上起 {p2} 处为中心",
+      "{p0} · Center on the canvas at {p1} from the left and {p2} from the top",
+      "{p0} · Centrer à {p1} du bord gauche et {p2} du haut du canevas",
+      "{p0} · Auf der Zeichenfläche bei {p1} von links und {p2} von oben zentrieren",
+      "{p0} · Centra al {p1} da sinistra e al {p2} dall’alto dell’area di disegno",
+      "{p0} · Centrar al {p1} desde la izquierda y al {p2} desde arriba del lienzo"
+    ],
+    [
+      "domain:project-source",
+      "/source_28909d697aebfeb9fa859ad4",
+      "平移地图 · 横向 {p0} px，纵向 {p1} px",
+      "Pan map · {p0} px horizontally, {p1} px vertically",
+      "Déplacer la carte · {p0} px à l’horizontale, {p1} px à la verticale",
+      "Karte verschieben · {p0} px horizontal, {p1} px vertikal",
+      "Sposta mappa · {p0} px in orizzontale, {p1} px in verticale",
+      "Desplazar mapa · {p0} px en horizontal, {p1} px en vertical"
+    ],
+    [
+      "domain:project-source",
+      "/source_603a7caca3014fcf52df633e",
+      "返回全图",
+      "Show the entire map",
+      "Afficher la carte entière",
+      "Gesamte Karte anzeigen",
+      "Mostra l’intera mappa",
+      "Mostrar el mapa completo"
+    ],
+    [
+      "domain:project-source",
+      "/source_9a5077dc5032d26f04e4d469",
+      "用原保存配置重试渲染",
+      "Retry rendering with the saved settings",
+      "Relancer le rendu avec les paramètres enregistrés",
+      "Mit gespeicherten Einstellungen erneut rendern",
+      "Riprova il rendering con le impostazioni salvate",
+      "Reintentar el renderizado con los ajustes guardados"
+    ],
+    [
+      "domain:project-source",
+      "/source_f2b6bb809b52cd64afacb959",
+      "查看作者参考布局",
+      "View the author’s reference layout",
+      "Afficher la disposition de référence de l’auteur",
+      "Referenzlayout des Autors anzeigen",
+      "Mostra la disposizione di riferimento dell’autore",
+      "Ver la distribución de referencia del autor"
+    ],
+    [
+      "domain:project-source",
+      "/source_4569fb7d2ba52d74d4aaa3a0",
+      "使用中式插画",
+      "Use Chinese-style illustrations",
+      "Utiliser des illustrations de style chinois",
+      "Illustrationen im chinesischen Stil verwenden",
+      "Usa illustrazioni in stile cinese",
+      "Usar ilustraciones de estilo chino"
+    ],
+    [
+      "domain:project-source",
+      "/source_042f7b287d133efc245affaf",
+      "使用欧式插画",
+      "Use European-style illustrations",
+      "Utiliser des illustrations de style européen",
+      "Illustrationen im europäischen Stil verwenden",
+      "Usa illustrazioni in stile europeo",
+      "Usar ilustraciones de estilo europeo"
+    ],
+    [
+      "domain:project-source",
+      "/source_f00eeba0fbea2837c4fe0d7d",
+      "地图文字大小 · {p0}%",
+      "Map text size · {p0}%",
+      "Taille du texte de la carte · {p0} %",
+      "Kartenschriftgröße · {p0} %",
+      "Dimensione del testo sulla mappa · {p0}%",
+      "Tamaño del texto del mapa · {p0} %"
+    ],
+    [
+      "domain:project-source",
+      "/source_d0ce34d60edc1f0ab30ba004",
+      "地图渲染失败",
+      "Map rendering failed",
+      "Échec du rendu de la carte",
+      "Karte konnte nicht gerendert werden",
+      "Rendering della mappa non riuscito",
+      "Error al renderizar el mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_e748d0787bd5dc73507cb15f",
+      "地图尚未就绪",
+      "Map not ready yet",
+      "La carte n’est pas encore prête",
+      "Karte noch nicht bereit",
+      "La mappa non è ancora pronta",
+      "El mapa aún no está listo"
+    ],
+    [
+      "domain:project-source",
+      "/source_57c276e4c63ae278d91a5c82",
+      "含当前绘画底图",
+      "Includes the current background artwork",
+      "Avec le fond illustré actuel",
+      "Mit aktuellem Hintergrundbild",
+      "Include lo sfondo illustrato attuale",
+      "Incluye el fondo ilustrado actual"
+    ],
+    [
+      "domain:project-source",
+      "/source_569e600853b5df7e4f5a129f",
+      "程序渲染",
+      "Procedural rendering",
+      "Rendu procédural",
+      "Prozedurale Darstellung",
+      "Rendering procedurale",
+      "Renderizado procedimental"
+    ],
+    [
+      "domain:project-source",
+      "/source_c5959c0113570f25c8b2bf5a",
+      "程序符号",
+      "Procedural symbols",
+      "Symboles procéduraux",
+      "Prozedurale Symbole",
+      "Simboli procedurali",
+      "Símbolos procedimentales"
+    ],
+    [
+      "domain:project-source",
+      "/source_90db5befe63788bcddb09865",
+      "文字 {p0}%",
+      "Text {p0}%",
+      "Texte {p0} %",
+      "Text {p0} %",
+      "Testo {p0}%",
+      "Texto {p0} %"
+    ],
+    [
+      "domain:project-source",
+      "/source_47c430fa4aa4f325f0d2dce6",
+      "可见图层 · {p0}",
+      "Visible layers · {p0}",
+      "Calques visibles · {p0}",
+      "Sichtbare Ebenen · {p0}",
+      "Livelli visibili · {p0}",
+      "Capas visibles · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_7f6f20bdb2d7c18bac7cd3cc",
+      "当前地图视图",
+      "Current map view",
+      "Vue actuelle de la carte",
+      "Aktuelle Kartenansicht",
+      "Vista attuale della mappa",
+      "Vista actual del mapa"
+    ],
+    [
+      "domain:project-source",
+      "/source_baeea73b1a78170968cd9a63",
+      "将导出的地图视图",
+      "Map view to export",
+      "Vue de la carte à exporter",
+      "Zu exportierende Kartenansicht",
+      "Vista della mappa da esportare",
+      "Vista del mapa que se va a exportar"
+    ],
+    [
+      "domain:project-source",
+      "/source_fad2b1a64ff8af9dd97dff22",
+      "按当前画风和可见图层分享原生全图 PNG",
+      "Share the full map as a native PNG with the current style and visible layers",
+      "Partager la carte entière au format PNG natif avec le style actuel et les calques visibles",
+      "Die gesamte Karte im aktuellen Stil mit sichtbaren Ebenen als native PNG-Datei teilen",
+      "Condividi la mappa intera in PNG nativo con lo stile attuale e i livelli visibili",
+      "Compartir el mapa completo como PNG nativo con el estilo actual y las capas visibles"
+    ],
+    [
+      "domain:project-source",
+      "/source_2ef94b8253c330700823a0db",
+      "没有离岸地点",
+      "No offshore locations",
+      "Aucun lieu au large",
+      "Keine Orte vor der Küste",
+      "Nessun luogo al largo",
+      "No hay lugares en alta mar"
+    ],
+    [
+      "domain:project-source",
+      "/source_ffe5ec33fa2415f4b8069ad7",
+      "核对离岸地点",
+      "Review offshore locations",
+      "Vérifier les lieux au large",
+      "Orte vor der Küste prüfen",
+      "Controlla i luoghi al largo",
+      "Revisar los lugares en alta mar"
+    ],
+    [
+      "domain:project-source",
+      "/source_e1367048abe93a0a9841b279",
+      "将这份离岸地点清单分享给当前连接",
+      "Share this list of offshore locations with the current connection",
+      "Partager cette liste de lieux au large avec la connexion actuelle",
+      "Diese Liste der Orte vor der Küste mit der aktuellen Verbindung teilen",
+      "Condividi questo elenco di luoghi al largo con la connessione attuale",
+      "Compartir esta lista de lugares en alta mar con la conexión actual"
     ]
   ]
 }

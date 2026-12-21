@@ -1143,28 +1143,28 @@
     },
     {
       "file": "src/lib/storyforge-mcp/world-map-view.ts",
-      "sha256": "9f45157c329c047885cf0ca24e3510363b9ce084df1219c473867728cd69b86d",
+      "sha256": "bd784e394ecbfb45fa2e699e542e26d6e49f8b62989da8fba116ee8ccb321515",
       "matches": [
         [
-          196,
-          11427,
-          11505,
+          200,
+          14300,
+          14378,
           "operation-reply",
           "message",
           "96ff5584dba78ec7fd692a6fd022b23ea8704450150295354b69a68c7cbe1a0f"
         ],
         [
-          214,
-          12560,
-          12624,
+          218,
+          15433,
+          15497,
           "operation-reply",
           "message",
           "2e139a4cc77aaa6def1ea3f5acbf7f575e607a273515f59eb1dce70f1a97d0a3"
         ],
         [
-          218,
-          12897,
-          12962,
+          222,
+          15770,
+          15835,
           "operation-reply",
           "message",
           "f582751b8b9c92054572dc9b10859534108fdba0eef6163045e267aa668cbb67"

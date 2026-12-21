@@ -1,3 +1,4 @@
+import { ProjectCopyText } from '../../../i18n/project-copy-value'
 /**
  * 地图渲染风格预设
  * 每种预设定义颜色方案、字体、透明度等
@@ -257,11 +258,16 @@ export function getStyleConfig(preset: MapStylePreset = 'topographic'): StyleCon
 }
 
 /** 风格预设描述（UI 用） */
-export const STYLE_PRESET_LABELS: Record<MapStylePreset, string> = {
-  topographic: '等高线地形图',
-  parchment: '羊皮纸古典',
-  watercolor: '水彩手绘',
-  dark: '暗黑风格',
-  clean: '简洁现代',
-  atlas: '地图集',
+export const STYLE_PRESET_COPY: Record<MapStylePreset, ProjectCopyText> = {
+  topographic: new ProjectCopyText('/source_37ffce0fa9ef37ed03a04ac4', '等高线地形图'),
+  parchment: new ProjectCopyText('/source_0b15056493d13b1f653dcd87', '羊皮纸古典'),
+  watercolor: new ProjectCopyText('/source_a62fd14d069b9cfa9c65fdb0', '水彩手绘'),
+  dark: new ProjectCopyText('/source_9a0001bca0cef1e762928be7', '暗黑风格'),
+  clean: new ProjectCopyText('/source_a050c31a774f164836f98804', '简洁现代'),
+  atlas: new ProjectCopyText('/source_f643c5e8ebbe4055ec0625ed', '地图集'),
 }
+
+// The renderer and public engine export retain the original labels.
+export const STYLE_PRESET_LABELS = Object.fromEntries(
+  Object.entries(STYLE_PRESET_COPY).map(([id, label]) => [id, String(label)]),
+) as Record<MapStylePreset, string>
