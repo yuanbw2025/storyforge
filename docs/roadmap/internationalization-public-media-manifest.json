@@ -1094,6 +1094,46 @@
       }
     },
     {
+      "id": "language-settings",
+      "sources": [
+        {
+          "path": "website-docs/public/images/tutorials/settings/language-settings.png",
+          "sha256": "dabf09fb83b44c819fd80eb2c0d332f470ad4c8aac2b1c7cd290bcba4cdc7257"
+        }
+      ],
+      "captureProof": {
+        "path": "tests/fixtures/i18n/native-language-settings-20261221.json",
+        "sha256": "3ee7f1358fa0bb9ff8dec683487c7730455c61b33e2eeb7fd10b83db93fb12c4"
+      },
+      "editions": {
+        "en": {
+          "path": "website-docs/public/images/tutorials/en/settings/language-settings.png",
+          "sha256": "717c18790748e4796f84dd24e93588aed8841f805edc2a494ef689b61dee4992",
+          "height": 110
+        },
+        "fr": {
+          "path": "website-docs/public/images/tutorials/fr/settings/language-settings.png",
+          "sha256": "80693f81dfa6b6aa44e87458d34624f8607f21a8dd435f5f324b536c0c8a0ebb",
+          "height": 110
+        },
+        "de": {
+          "path": "website-docs/public/images/tutorials/de/settings/language-settings.png",
+          "sha256": "f53ccb3fa2463f013affdeef348673dc85a1689c5b06992b6517eb1170323774",
+          "height": 110
+        },
+        "it": {
+          "path": "website-docs/public/images/tutorials/it/settings/language-settings.png",
+          "sha256": "c8c3c817ba163927a5466e7401ef943bd0b6b36b6ec6008ae3c03d1db1bca9b2",
+          "height": 110
+        },
+        "es": {
+          "path": "website-docs/public/images/tutorials/es/settings/language-settings.png",
+          "sha256": "cf68c33be47b570402e1f179bde22f673f479f222c24815d336715f2be5b980b",
+          "height": 110
+        }
+      }
+    },
+    {
       "id": "mcp-authorization",
       "sources": [
         {

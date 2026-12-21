@@ -5,7 +5,7 @@
 
 La rama main actual ofrece 简体中文, English, Français, Deutsch, Italiano y Español. Elige el idioma al pie de la barra lateral de inicio o en Configuración general → Idioma → Idioma de la aplicación. En móvil, abre primero el menú de inicio. Comprueba los botones y mensajes; la elección se conserva al recargar. La primera visita usa el idioma del navegador o el inglés si no está disponible.
 
-![Selector de idioma en la configuración real, mostrado en chino simplificado](/images/tutorials/settings/language-settings.png)
+![Español seleccionado como idioma de la aplicación en los ajustes](/images/tutorials/es/settings/language-settings.png)
 
 El cambio no traduce manuscritos, títulos, plantillas propias ni respuestas ya recibidas. Una tarea por segmentos en curso conserva el idioma fijado al comenzar. Para usar otro idioma, atiende primero la tarea original y después inicia explícitamente una nueva. Los juegos incluidos y sus páginas propias mantienen sus idiomas. El menú superior de la documentación permite cambiar entre las seis versiones.
 

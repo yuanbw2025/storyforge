@@ -5,7 +5,7 @@
 
 The current main branch offers 简体中文, English, Français, Deutsch, Italiano and Español. Choose a language at the bottom of the home sidebar or under General settings → Language → Application language. On mobile, expand the home menu first. Check that buttons and messages update; your choice survives a refresh. The first visit follows the browser language, falling back to English when unsupported.
 
-![Language selector in the actual settings, shown in Simplified Chinese](/images/tutorials/settings/language-settings.png)
+![Application language set to English in Settings](/images/tutorials/en/settings/language-settings.png)
 
 Switching does not translate your manuscripts, work titles, custom templates or existing model replies. An ongoing segmented task keeps the language frozen at its start. To use a new language, handle the original task first, then explicitly start a new one. Bundled games and their dedicated pages keep their own languages. The knowledge base offers all six editions through its top language menu.
 

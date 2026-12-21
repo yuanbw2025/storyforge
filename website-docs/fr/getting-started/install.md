@@ -5,7 +5,7 @@
 
 La branche main actuelle propose 简体中文, English, Français, Deutsch, Italiano et Español. Choisissez une langue en bas de la barre latérale d’accueil ou dans Paramètres généraux → Langue → Langue de l’application. Sur mobile, ouvrez d’abord le menu d’accueil. Vérifiez les boutons et messages ; le choix est conservé après actualisation. À la première ouverture, la langue du navigateur est utilisée, ou l’anglais si elle n’est pas prise en charge.
 
-![Sélecteur de langue dans les paramètres réels, affiché en chinois simplifié](/images/tutorials/settings/language-settings.png)
+![Sélection du français comme langue de l’application dans les paramètres](/images/tutorials/fr/settings/language-settings.png)
 
 Le changement ne traduit pas vos manuscrits, titres, modèles personnalisés ni réponses déjà reçues. Une tâche segmentée en cours conserve la langue figée au démarrage. Pour utiliser une autre langue, traitez d’abord la tâche initiale, puis lancez explicitement une nouvelle tâche. Les jeux fournis et leurs pages dédiées conservent leurs langues. Le menu supérieur de la documentation donne accès aux six versions.
 

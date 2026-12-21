@@ -1,0 +1,69 @@
+{
+  "schema": "storyforge.i18n.language-selector-screenshot.v1",
+  "sourceHead": "eb97c47216ccf33a3e9a074ec34fd280836105ec",
+  "nativeComponent": "src/components/settings/LanguageSelector.tsx",
+  "componentHash": "39fd0f27560429f9a0d6cd346a1b9f68f0b0069bf644e67aea7e2e2bff71f9bd",
+  "route": "/storyforge/home/settings",
+  "selectableLocales": [
+    "zh-CN",
+    "en",
+    "fr",
+    "de",
+    "it",
+    "es"
+  ],
+  "modelRequests": 0,
+  "authorDataAccessed": false,
+  "blockedRequests": 0,
+  "environment": "Isolated Playwright test account, local read-only requests, 1280x900. Selection, heading, label and enabled state read back from the native settings route.",
+  "localeReadback": [
+    {
+      "locale": "zh-CN",
+      "heading": "语言",
+      "label": "应用语言",
+      "sha256": "dabf09fb83b44c819fd80eb2c0d332f470ad4c8aac2b1c7cd290bcba4cdc7257",
+      "width": 1032,
+      "height": 110
+    },
+    {
+      "locale": "en",
+      "heading": "Language",
+      "label": "Application language",
+      "sha256": "717c18790748e4796f84dd24e93588aed8841f805edc2a494ef689b61dee4992",
+      "width": 1032,
+      "height": 110
+    },
+    {
+      "locale": "fr",
+      "heading": "Langue",
+      "label": "Langue de l’application",
+      "sha256": "80693f81dfa6b6aa44e87458d34624f8607f21a8dd435f5f324b536c0c8a0ebb",
+      "width": 1032,
+      "height": 110
+    },
+    {
+      "locale": "de",
+      "heading": "Sprache",
+      "label": "Anwendungssprache",
+      "sha256": "f53ccb3fa2463f013affdeef348673dc85a1689c5b06992b6517eb1170323774",
+      "width": 1032,
+      "height": 110
+    },
+    {
+      "locale": "it",
+      "heading": "Lingua",
+      "label": "Lingua dell’applicazione",
+      "sha256": "c8c3c817ba163927a5466e7401ef943bd0b6b36b6ec6008ae3c03d1db1bca9b2",
+      "width": 1032,
+      "height": 110
+    },
+    {
+      "locale": "es",
+      "heading": "Idioma",
+      "label": "Idioma de la aplicación",
+      "sha256": "cf68c33be47b570402e1f179bde22f673f479f222c24815d336715f2be5b980b",
+      "width": 1032,
+      "height": 110
+    }
+  ]
+}

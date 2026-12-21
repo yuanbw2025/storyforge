@@ -7,7 +7,8 @@ export const PUBLIC_MEDIA_MANIFEST = 'docs/roadmap/internationalization-public-m
 export const PUBLIC_MEDIA_LOCALES = ['en','fr','de','it','es']
 export const PUBLIC_MEDIA_NAMES = ['home-current','longform-create-current','longform-outline-current','data-current','ttrpg-current']
 export const PUBLIC_TUTORIAL_MEDIA_NAMES = ['openworld-source','openworld-brief','openworld-scale','openworld-confirmation','openworld-model-budget','openworld-showcase-start','openworld-player-scene','openworld-player-map','openworld-player-saves', "ttrpg-library", "ttrpg-world-selection", "ttrpg-vision", "ttrpg-rules", "ttrpg-seats", "ttrpg-plan-confirmation",'ttrpg-session-zero','ttrpg-consensus', "shared-world-release", "adventure-wizard", "adventure-direction", "adventure-analysis-entry", "adventure-starting-points", "adventure-brief-save", "adventure-production-start", "adventure-export-gates"]
-export const PUBLIC_SETTINGS_MEDIA_NAMES = ['qwen-retirement-plan']
+const LANGUAGE_MEDIA = 'language-settings'
+export const PUBLIC_SETTINGS_MEDIA_NAMES = ['qwen-retirement-plan', LANGUAGE_MEDIA]
 const MCP_AUTHORIZATION_MEDIA = 'mcp-authorization'
 const MCP_AUTHORIZATION_SOURCES = ['/images/tutorials/mcp/authorization.png', '/images/tutorials/mcp/authorization-en.png']
 const LONGFORM_LENGTH_MEDIA = 'one-click-book'
@@ -69,15 +70,20 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
     const tutorial = tutorialMediaSource(asset.id)
     const mcp = asset.id === MCP_AUTHORIZATION_MEDIA
     const longform = asset.id === LONGFORM_LENGTH_MEDIA
+    const language = asset.id === LANGUAGE_MEDIA
     const canonical = mcp ? MCP_AUTHORIZATION_SOURCES.map(url => 'website-docs/public' + url)
       : tutorial ? ['website-docs/public/images/tutorials/' + tutorial.directory + '/' + asset.id + '.' + tutorial.extension]
       : ['docs/assets/readme/' + asset.id + '.png', ...(asset.id === 'ttrpg-current' ? [] : ['website-docs/public/assets/current/' + asset.id + '.png'])]
     if (tutorial) file(asset.captureProof)
     /** @type {Map<string, {locale: string; sha256: string; width: number; height: number}>} */
     const capturedSizes = new Map()
-    if (mcp || longform) {
+    if (mcp || longform || language) {
       const witness = JSON.parse(file(asset.captureProof).toString('utf8'))
       const { localeReadback } = witness
+      if (language && (witness.schema !== 'storyforge.i18n.language-selector-screenshot.v1'
+        || witness.nativeComponent !== 'src/components/settings/LanguageSelector.tsx' || witness.route !== '/storyforge/home/settings'
+        || witness.modelRequests !== 0 || witness.authorDataAccessed !== false || !/^[a-f0-9]{40}$/.test(witness.sourceHead)
+        || JSON.stringify(witness.selectableLocales) !== JSON.stringify(['zh-CN', ...PUBLIC_MEDIA_LOCALES]))) fail()
       if (longform && (witness.schema !== 'storyforge.i18n.longform-help-screenshot.v1'
         || witness.nativeComponent !== 'src/components/agent/LongformDraftPanel.tsx' || witness.route !== '/long'
         || witness.modelRequests !== 0 || !/^[a-f0-9]{40}$/.test(witness.sourceHead))) fail()
@@ -85,6 +91,8 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
       for (const capture of localeReadback) {
         if (!capture || typeof capture.locale !== 'string' || capturedSizes.has(capture.locale)) fail()
         if (longform && JSON.stringify(capture.lengthInputs) !== JSON.stringify(['1000000','3000'])) fail()
+        if (language && (capture.width !== 1032 || capture.height !== 110 || !capture.heading?.trim() || !capture.label?.trim()
+          || (capture.locale === 'zh-CN' && capture.sha256 !== asset.sources?.[0]?.sha256))) fail()
         capturedSizes.set(capture.locale, capture)
       }
       if (!capturedSizes.has('zh-CN')) fail()
@@ -100,9 +108,9 @@ export function checkPublicDocumentMedia(root, manifest = JSON.parse(fs.readFile
       if (row?.path !== expected) fail()
       const image = file(row)
       const capture = capturedSizes.get(locale)
-      const width = longform ? capture?.width : mcp ? 1192 : 1440
-      const height = mcp || longform ? row.height : 1000
-      if ((mcp || longform) && (!capture || capture.width !== width || capture.height !== height || capture.sha256 !== row.sha256)) fail()
+      const width = language || longform ? capture?.width : mcp ? 1192 : 1440
+      const height = mcp || longform || language ? row.height : 1000
+      if ((mcp || longform || language) && (!capture || capture.width !== width || capture.height !== height || capture.sha256 !== row.sha256)) fail()
       if (width === undefined || !Number.isSafeInteger(width) || width <= 0
         || height === undefined || !Number.isSafeInteger(height) || height <= 0 || image.length < 24
         || image.subarray(0,8).toString('hex') !== '89504e470d0a1a0a'
