@@ -109860,6 +109860,2498 @@
           "sha256": "77c9406766726ae9f618e3d8daa33b2f26f28f43650d3fd82450ad435292b0ad"
         }
       ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-human-review.ts",
+      "contentHash": "1d92120f8165a71e3ad6d03d438c5657c04b0c24680d08b0968234a152b59e2b",
+      "literalHash": "559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact randomized A/B candidate identifiers consumed by the H86 blind comparison, not answer text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-human-review.ts",
+      "contentHash": "1d92120f8165a71e3ad6d03d438c5657c04b0c24680d08b0968234a152b59e2b",
+      "literalHash": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exact randomized A/B candidate identifiers consumed by the H86 blind comparison, not answer text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "ba87f3141abb5d84c7dba83d5aacad2e3f5713bd394aa05231ae04e46f443ad1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "e1a293715217b33ebeffc29debd946d350a1a272c2f3fd0518dc122f8877cb3a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "01a257b810d855bd29f464bdebb37ffa618b085d84349abab464654f13c34154",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "6fffdead6e90e9040b113688eb8bda26a92f3bcd60d0af3df2e5457e88700f44",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "78108566d53da18c18617c2ff96eecff70d4451409600e561ac2e45a4c215c34",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "f8b69ac2f0c54e8288a9950976f15e5687de15617ad9f56e260982a8503db6ce",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "1818ae38b92e6bda66ee0d7207254bc5ced4133a54a259cba1aa5ed7114bfffc",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "245ef833a5dbfbaa9637d1829f8beff85e489bf721e3b1ec7296594bbd6415f6",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "0dae5145bd06e98dc12c114ce43a1b3ca85e33ce38640d39a7144ea4617ba75a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "5ae69a4c6d3c4db5c1a25ef9f8ac4bd7d47dba8357c0c5fbee39b225a3e1223b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "a847ccad3c69955bb20bb8a33679d17beadd0f26bbcbbb4dbb208d6c96fe6d03",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "18096f9bf2b2540e226d7bcb384843d6ae66f4e5a023588e01d8aec5adc71b43",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "1f9ac2101d76d8fc1e82e40e0f43f24ac72629da08c6c28230e53ed36584c0bd",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path.ts",
+      "contentHash": "1cb0b6af272b2c57b548e646306fac68055984dbdd1b7e27f7d6a6e67124e80a",
+      "literalHash": "341500f4ce10829dd9c46beaba2f7b83fa854d190ef94e2c4806d5821e7bc372",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H86 baseline-direct stimulus and independent grader, frozen by H86_BASELINE_PROMPT_VERSION_V1 and H86_VERIFIER_PROMPT_VERSION_V1. Changing either by UI language breaks paired trials.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "314a050b45b541f7649c043b5f635a92be676a21bee05d645545227ddbecaca5",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "095da1bc342f75fcf97d32ca276275cc3ccc7763bb95db1381164103b139f1f3",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "d0b4bb25f10c5e16a00449ae5f7c12b989679c87f6c28e76694d890b83894c89",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "36d1236cc7cdc836f958b6481a161cc39696c0e20041f27fc5df6cff61f2e4ee",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "1aa85f21ad6a26853356eaa4e8fc1bde8ccae324c2699378a2cf2ba85393d1bb",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "4a699c9dfa23ef226585c0d13f641df3931aaaa75d92411b25711c95a75ee0f2",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "60dae942ebe07384a0e3869ce38013c2a33a12d5bc751485f7bc24e4fd3a765f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "da009270c450b6df220db774ffef34658314c3b712e365817dc76a2f506dd820",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "1d9b53bd476730385aa684ab171cdb756e62ec476069fb5d2f977060f4c65117",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "f5501066beac8fd3afa6b58c253f61afa517698331be01505291da67e82e967b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/context-compression/runner.ts",
+      "contentHash": "97ef491e8ba7a6d60141e237bceb3aa9fb4cf7199d4067a8925b188910690f59",
+      "literalHash": "78f5cf889d460bf0be15f0b0612fcac53283ad18804340dbb540bfcfb155e724",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H17 versioned fixed Chinese evaluation inputs shared by full and compressed variants. Preserve identical historical background, continuity and request words.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "c9d72867b130cc34ee9e5bcd92052e9092ce105266d4fee8a999ac3ae033be00",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "5ae69a4c6d3c4db5c1a25ef9f8ac4bd7d47dba8357c0c5fbee39b225a3e1223b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "7085cf75b8beb1004d59ede4db3e24cb867a0921afc16cb07da15d8ff9339f1b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "6e4e5c2682f0dfc2db885e4c21f121b7b0784035123d4b39f4d7448b48034bff",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "187d05cb50ec5db33f0597f5488b33e160c610b7746d68aa52171c1daac5505a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "af4bd577914d6814624860382acaa4b837042e83f112bf510900881123d7268c",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "f37513f4c12eb880dfe06668bb70301466614595b92afae3b683d1aa3e6be5cb",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/creative-reliability/protocol.ts",
+      "contentHash": "d6d3286a8d15090fbba71a18fe781661f52cf7a5a655dab9b1ef9825cf7e2159",
+      "literalHash": "fa67485893f0e5e66392ebc399cccc096819ce8fe98b743bc9347405b597809b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "CREL13 baseline and independent evaluator protocol under CREATIVE_RELIABILITY_BASELINE_PROMPT_VERSION_V1 and CREATIVE_RELIABILITY_VERIFIER_PROMPT_VERSION_V1. No author-facing instructions included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "ac03e19dc8f9644f7eaea8def3c279729a52a8bc90753c68ebf844095e00b569",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "6d85d197c2f1d1d8297a035badda8322f4ca712ac8a947a7154f5a3300fff5f4",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "62723e867aa8bfb6c84d0db28bb09bf5d212c36e6e2904143323f280a9c9977a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "f8f2fa1ed077797ec26779573cf40991d063d0918bdd09381a696d72e5cc864e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "86985ce5f212a59d993d4883f8338d314415622f0965328ad1b07f8be50ed267",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "e9e001d88b3356c6d785b5afc53c17926a0aaff2f412dcfa36db37be99548ea2",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "e957450fac27cbe5aaad46b1a6dad99d0296b449671a8fc2d5988ad5ba30be0e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "04a54c1a209f9381925fca71cf2812cb13930d301cb459174c1da872f52c0b46",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "04372d9f9964ef255c68e4e8c743703468d1cff0607b373e683f709fbbff62e4",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "83d7ab31a1951c3c2e8f29c9f8ac524a8f29979632034f525a0c1b25d55a6854",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "b63d04813d947292ad42578f8ecaf05d7277eae1ca5d622570d833b45adde303",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "41c6cd8ed2b8d03c096f76337cc6cb3b73a5390dd31fe2a9cc58ab2ccbdee2a8",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "cd29f3e5f5017dadc3aa87f8dbe955a4f2b1a763ba0e68e5b9b30c584ed69d87",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "8e6cc3c97890050bc091bb8695546b0ab9fb4a2847b0a4339d79b8f4d098a41e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "c4ce3abf93c43d48d3dab868549e9817741d790907a473de397e0a9d87c03b66",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "6f2af736a074ac55c931c8c151956a3d0814148af87516af8aaf6b82d2477d56",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "660ad248aec2a66ce7b95b6a4a4b5e61c09b5fe8d416301f33679f5aeb4e5e1e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "e2de29916fa55f16ad121f7df84976816f87eb426ea085d07f37a19cd49a1659",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "83905b2e71985053d77dff128ce26692d87b8a4f65d9b07cfcf0ad4f3a6fc58e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "36c57e43a8be1a6d791bed5fd99cf657093364729fda813a08a62b18a42eeea8",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "1e83a6269bb9480c1f7b83fe458fbf62823fa6b4006d0e1ffa4822978ea5a481",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "4ec9f9f4471e3e231e30afcfff4fa1bf5097068a7339709b9eeefaea81982fa3",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "a3078180e7b3b2a10a070589b93522d7d848b7b298521c0e7efa29f98489b1f6",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "3e6ff1ca892994be48d638768495d1d2d784974e5554f2bf2ee20c55c04f8467",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "52a004eaaa4c129da0db1f78862616faa4ec1df71af9a98a61fa175af0d5adb1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "91f94702e19711e4e0e11bcd82f302aed4ba3171ad2a5de85c47eab9b25796fb",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "218b72ac65a37fa99c11044bf580c18f0b584c96c65c35a8557af9a9cfac310f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/evidence-report.ts",
+      "contentHash": "081368ca1c68462a3d92254e4820190f471d4c7d1bdeb24cb97b4508400b6a22",
+      "literalHash": "fb64db44658ec338bf003e10f4882f6f98a304fa478fa501b21e109340c61234",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Versioned H4 judge v1 through v7 and repair protocol v1. Exact fixed benchmark stimuli tied to recorded source identities and report replay.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "df4948d1a4ba6511ce41b609c098fd810f1f9935685f2c44b450b6ab80eb4f52",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "6f672745504f5c8c181857cb66b7d257ecc59a2cc6d60a87545f62c48be8e219",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "b3e8569f3d913b683d1ef86e16cd006555bdada25cfd471fabb13479fb71ee8e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "92ac8f82b2806f6ce35ec34aaa8d774da56e31a79d5f65f42b24dab83a7c9b94",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "1bfa2ed9aa6691d2868b2f97a0ad555025bece97bf830033097643a7f1047757",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "ac322e233fed32aa53b281163c1aae2dfae72f8412c10f079ea152659b1e9d54",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "5b8ebcb610db5613b5988d6ff82d8b177bcff3dbcb75f843f7aba688b416aa31",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "33d27602dacae18c7f41dcffd01b018bedd08f8afd5e3876d68d568f0b19d622",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "3fef5145e93dd1803866d02e0192c201b481882b0d556df410c06c4dc68cd428",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "c0669a8bf1838bc523c72a50b007165bd3d16515c73e577b790fe2b1e1a885d1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "1b501f8ebdfa4b7dfad1f202b6fe636039d6dc1954566c64203bca757eab6dd8",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "e2469a54eb00695c760a35b21dd5d35523016c2d86b777c1af670353fbce7825",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "c8c7b3573c12115286feb6bc5f8e3daed1335f7f817538d8ab3250d50a067a79",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "783f20f73111ffbcb82287a51ca6eca06318db7ee046f067866a1ea307d63a72",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "fcb5e4597257019c91ec44c6051381f6eb9de1476814a95c6e9adb682bb36609",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "contentHash": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "literalHash": "84031372af44cad76ea7e08398eb3b22bec5e0ad943677f6f55fdd415b53c972",
+      "count": 1,
+      "category": "author-original",
+      "reason": "H4 frozen second-stage adjudication and bounded correction stimuli. Keep H4_SUBTYPE_ADJUDICATION_PROMPT_VERSION_V1 and adjudication evidence reproducible.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/runner.ts",
+      "contentHash": "e6fc07f1d6a02fc6cbd1accddde229799ee9a2c614f3fb8ab7fbd36764aa9a6c",
+      "literalHash": "f182fffdcc8d7e823af366ce0a594611e57e4db16f62ce5524abb115376e2802",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Fixed long-consistency fixture inputs and simulated author parameters used in baseline versus continuity comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/runner.ts",
+      "contentHash": "e6fc07f1d6a02fc6cbd1accddde229799ee9a2c614f3fb8ab7fbd36764aa9a6c",
+      "literalHash": "9c38d4af8fb63d1629d62dd2877e250fb64e7c2445a7513a9308e76e0f6db366",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Fixed long-consistency fixture inputs and simulated author parameters used in baseline versus continuity comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/runner.ts",
+      "contentHash": "e6fc07f1d6a02fc6cbd1accddde229799ee9a2c614f3fb8ab7fbd36764aa9a6c",
+      "literalHash": "a567bdaa11367f260f0708391f4d10766b5962f565d9e432f17981a3584fe1e2",
+      "count": 2,
+      "category": "author-original",
+      "reason": "Fixed long-consistency fixture inputs and simulated author parameters used in baseline versus continuity comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/runner.ts",
+      "contentHash": "e6fc07f1d6a02fc6cbd1accddde229799ee9a2c614f3fb8ab7fbd36764aa9a6c",
+      "literalHash": "47392b92a02b2be16d4ea95894dab91e7a3fe3ef73cb362ca19362b0e02fb0fa",
+      "count": 2,
+      "category": "author-original",
+      "reason": "Fixed long-consistency fixture inputs and simulated author parameters used in baseline versus continuity comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/runner.ts",
+      "contentHash": "e6fc07f1d6a02fc6cbd1accddde229799ee9a2c614f3fb8ab7fbd36764aa9a6c",
+      "literalHash": "3b9ac84584439d239121c0130bd84584135c5340fed72d26a1d7fcaa3d0eab38",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Fixed long-consistency fixture inputs and simulated author parameters used in baseline versus continuity comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/runner.ts",
+      "contentHash": "e6fc07f1d6a02fc6cbd1accddde229799ee9a2c614f3fb8ab7fbd36764aa9a6c",
+      "literalHash": "a202c76867bd9e2a8e078b98dda7440b3218a8b5a99221cd6e3c093723fd7013",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Fixed long-consistency fixture inputs and simulated author parameters used in baseline versus continuity comparisons.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "87dbb46901a4957d5f3cdba555533e6c9be7aeb090d7132b2e82de272a93ab02",
+      "count": 6,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "68c2d90425b0f178dcb681e81c3feac08d32fc3290600e1fd182d5930c1b76b1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "0eba45609a325a2cedf1d74f86bd4471cfc15570e34bd9eca2faed841e1c0090",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "1671d13b3c0430ec168783f8f7cf7960fa590f6b775c2198d7a53da19d4e2f3b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "1a266105c59d2198f9496e4efd8afd951df1b4966f475698b08aabe419230a22",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "d41170ca0ae7d646158e4a484a371e497323322e3d6e75976d7b47ca0d20c529",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "f1fa13653d7907d97a51a0851181b8562c8f7dd02db56c2abf8a77f1c64985c9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "9aff52ce1fabb6ead5a6697784a9c7105c87e8069a974066808805a6602af0b7",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "df75c5dd38fafb774cc2546af42da28330a8e7e072621ebf27816c6d8cf13e34",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "007b7e8ba1fa7711104c4dfb391098ab4862c7c8dc89937da3f3e134b509d9a3",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "eb8b54541efd6bdde7dc67716cbe2294d664a4e24e1e0aab386cf98c80d87f43",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "8b7ce64c6407b6851ea37b01201bbe72455a2b47b659e9d6d59ddc310c07eeb9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "7b6dc9b0009ee6cbe4e783e8fb7d85b3d30fb9b4b7217bfe48420506fa3ac051",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "934843438ff95864d2bb88602e1de89c2600088299d77ed4cdcb0b9d834b2f36",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "397a2c24788891fc31f075d61b98a34e3763148f433fe6bd858698af7b032b61",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "d670951486516d375fb87b0fd68d3d8d5c442bda781374b7b5e20352c57cced9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "123469386727bd5fc16e78f5b1c2a3b9c381fd5aa2cf6a9ae8e16adb45c67af8",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "d2b2b29c78542b67b1007a28cc7d59a0e06346dcba9e24b46ddf6942d88ac014",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "f43011230fe0392b6c8a023c57368e1a0837780eed44a4041e4d799dd6b2de49",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "5590e4b285f33d5a4a82e9df35d5ceb1cadcdd2e311c2b26f4509f357f5273c5",
+      "count": 4,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "87945c23081c31f7e3d5b4e47deb1d311518da1eed5c7eecf8a5b815ec77585e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "abee02e5a4fcc0f6d2895e32de638bbf36cde07ec712c781901d8677f628807b",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "200c63ad088bd8a731938161ace80915426aafe53ef0fb14faa5f90ffd87dce8",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "fe52940b235afb1aadd5d6a21c2da3f744ffffa0b7caa80b94c2b663910ffda6",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "3f01a05bc41bdd09f0f802b51b70ba46265db359def9e9a9c42dae21ca9bb6ba",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "8a296d20d966868de9f3f74d4fd5248dee19b11c3d8a078a5aeddff9381484ac",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "a18c5204f2bd14503726f6c1f1a88f8514fb5c687d62f76b60d999b2784d9429",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "56c1f4da5e4b4829104faaa76b160139f80a2dc9d7ada3bde57b1f0de162c28a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "929e95a84237a23a1aefcd8f82d3d41974a63c7df1da9c2a8a659182bd8f0caf",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "57f66aeb1bec6ec7c38f5d0e09ce76ff02a58404ceb1d5eb77e59d4257abea7d",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "64ab05475ad1c2696c8510ccb46a492ad69202c234fefbe5c41946f768f16e3c",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "7930a8cb00f2927026c7ce8c0bac92b9feeaa5969c71e9d8e5bfc2ec0c526808",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "40dab60fe471ceef51135dd39e11a29d97cd431db64e6eb1ed8c58d4630d0ce3",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "aa60b783e39a447b8bc759243f790a1ab2df772a71ec02502ee01a1951337812",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "11333e8767ff49adbb362205878fea2099168fa25e0ea8340d3d54b0a65abe1f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "e3bbfcbfa1424c7e0eebb87d608e35bc37c587988a2acde6f6e76419ab8e3ac1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "f1464ae249ebfef6b854b283bc1488c8c3b3c57ff2197884aec47a5db61bf57d",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "4e55cda6d9294aba96f3539ca0b79e88418dd8cb416ba4d14b2ff2bc796cbaa1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "537d61cfb91a0cac9de9f0fcd65d04598037060a45f7384b15e5cb3dd8b30d56",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "412f2b875689ac76aa51bf15ebb3c42368fb17c58ca73a080bec10c4dbc2afb1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "2394af067edae31b0094bb6fdad7887fbe56d096ae37966801071d03b7f71168",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "ce8b52130da688ca5c45a0ef3d8a332fa33df655f6d75fb6fc97f58adf24fce2",
+      "count": 3,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "2f25088630b344783a83721a68c3bfc631712c9f9ab2c70093b3326cd712ade2",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "25b6a696e93d4ea0ce0a2e67b6d24c7ad7e13f5c241e2a7262ab29380be23ed5",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "1975c51da3166f3da43bf89f1cf4641fe4c0bfe2afdff8523d4ebef9b79c1f5a",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "64556dd233d828992897f5524f6c79d451e9d7bbcda9014c938725ee2702ca51",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "4d229f1de7b7eb0a2ee49b5939149696a6c835294e073cd78987270c965f3103",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "a5c45501064dfc65607d8afb571ac8a30155458004f40e7748bc2c6e44497ede",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "f84e747b43712e19a65ac8dba11b9bb675bbe2a49fa5fe6ed4737fa05ab386b0",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "971039bc3b59565cd11243bc9cf1c612f881d0af8ccbe84098748959d3afaf05",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "bad73d9fa055ee39999099c25d71fc338fcfb8854e500ff8f023285698511f84",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "9b07691b9d971ffb82f4f957997ebdc201238c29f901a17e514b3784a7150659",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "381df19fa3716f62d2362d9e50bbb31df89c1c287c3000f51122981e671f7f63",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "bc5aa85df0868ab9f6e0311e32d5532367ddc951f4465bae92e3f2d72e7f99fa",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "c77ee0791ebb71f45d87766890cae53e273312e3197204bf1f58d299f029f7b7",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "581dd75f5b5fa5e152391b149904c2f4bd1e6913ec648f2c7949588712cfcb81",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "0adf639d2eb79f0c205e21ce47390666fcbf603be2e4af6a0d8f30d2f638706d",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "fb40af073ceb33cc4b202af6b75b96e5718e59168bba4284d24c2434dc49e0e2",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "963657af464d33d7ea9a06f1d7d0444fb3408c0709b9b6af24ef1f1c5a3b5f3e",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/taxonomy.ts",
+      "contentHash": "fd88984be09d90ab146a8121b9ae9769c5eacd3c995bda9a5ee29c65af5553c0",
+      "literalHash": "8079141d72fcb4f5e8b5ce90b25a4ed7d83e715dd132a5c88afae4845434eaa9",
+      "count": 1,
+      "category": "author-original",
+      "reason": "constory-bench-19-v1 reference labels and fixed Chinese definitions/boundaries. Both H4 evaluators include them verbatim in the reproducible input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/protocol.ts",
+      "contentHash": "e3d05a8f7b8c779c6c05317a06566213d221b2dd76547f32cf7faba1ccd81550",
+      "literalHash": "263b09258e2a7782d320b3b1da90d1ca83d8ce56767d015f6ce135b66cf6cc2f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Frozen TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADER_PROMPT_VERSION_V1 evaluation protocol. Neither player-facing options nor game text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/protocol.ts",
+      "contentHash": "e3d05a8f7b8c779c6c05317a06566213d221b2dd76547f32cf7faba1ccd81550",
+      "literalHash": "65f4b35506dd405d2263767f0b4bd3bfb934f7a7cb1a1906fc94d646384d7010",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Frozen TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADER_PROMPT_VERSION_V1 evaluation protocol. Neither player-facing options nor game text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/protocol.ts",
+      "contentHash": "e3d05a8f7b8c779c6c05317a06566213d221b2dd76547f32cf7faba1ccd81550",
+      "literalHash": "9711c3139be4542ad852c0a7c0ee888da164cafe5f62dacb867d0628e831d0c6",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Frozen TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADER_PROMPT_VERSION_V1 evaluation protocol. Neither player-facing options nor game text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/protocol.ts",
+      "contentHash": "e3d05a8f7b8c779c6c05317a06566213d221b2dd76547f32cf7faba1ccd81550",
+      "literalHash": "152e5ea9c667900303753903675fbe5567e54713d608103e88d40e6875e5c1b4",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Frozen TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADER_PROMPT_VERSION_V1 evaluation protocol. Neither player-facing options nor game text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/protocol.ts",
+      "contentHash": "e3d05a8f7b8c779c6c05317a06566213d221b2dd76547f32cf7faba1ccd81550",
+      "literalHash": "c1222250d5557a048ce685fb7d9a550071726061c8970d051bd13398e63b0c3d",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Frozen TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADER_PROMPT_VERSION_V1 evaluation protocol. Neither player-facing options nor game text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/protocol.ts",
+      "contentHash": "e3d05a8f7b8c779c6c05317a06566213d221b2dd76547f32cf7faba1ccd81550",
+      "literalHash": "bde2f53e24f3af4f77bfe6cff54c086820313ded4263e4206be019a3b12624b5",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Frozen TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADER_PROMPT_VERSION_V1 evaluation protocol. Neither player-facing options nor game text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "8a8841725620895543050d14da7a0e8fc87c1710da2762fdcd063725c6b0ae83",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "103ef6fd548e28ae4de88dd5cc110af83fe18734198181c2a8f14291a50bc1db",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "8fc283a02750b27f3aaedc7df6caa745b0ebb9c0d8dabb79ade395ea0149358d",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "089be145b18a0b7e05c44881c3ab0983e123fe1c7096fd2e07918e3167a6e456",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "19c61c138974cc080f463eda5b8dff6f6acf62ae995b3e9139632e8fb0727efb",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "eea9f46e5de2cee1afdf3434941b5f4981243bb7739a989f50ad05e33ec21e02",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "8e5b48f49ef84afb987412bfa8857cd20173307c021667ae45f52e6d2f806793",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "bf70b4f639ce2919fcef34de39bf075d61d675828bb55cf22576d6d71bded044",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "c88fa138047d56313bd75956e6b5a9b6c79b3916f113f20235253a8b25c2ffaa",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "f364a4bbb440497e36faadb5569a3f8917d7285b8e83a3720fea0a1c4a4bc5ab",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "0a1d5a9664461e2da92a7b9d028e37a9c8b241e8a44105bc0191ea0d3d40c315",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "834b7bcd437807bbf95dc346dd361f65c33d30b244bdc6dc8cd2a5fa2e522344",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "8b12d6224a55f12016f4009d0257748f4f5a0a58d4472abc049bb3ffef87c7f1",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "d648cd099f234a6987cb6844cdd50e010e199eb5cf75ea36df27f426df1934d0",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "c7bcc6d27f3abaaa5410e40c17f0c5ca79781a74e176695193c22aa4a8064d62",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/protocol.ts",
+      "contentHash": "96990c1d573b0c92e304da04d59a7fb24df52ebfd0c8b5814fc3e6340faccc29",
+      "literalHash": "52e77ac60b54c3f94e61d670027986f6dcf39c18ba045f7dca2edd01a979b5f0",
+      "count": 1,
+      "category": "author-original",
+      "reason": "RACE6 blind evaluator V21 and fixed v3 preflight original test case, always identical across evaluated configurations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "0d0d408fe2d4cde1e1cd8d1102d1a1719727c5209917b4604a2e34b6538e1713",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "2b0e797fd653f83a0669d0f42188ab9612dd211b2c88a3d492906db91ec2a602",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "038f55b75481463f12d9a2d0f84983d2cae0c324545b08de9f96054d574b80da",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "5ad28a7adaad1f59e8118025573de180d60a818be533edf77ffb7c3f19971bcf",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "7ffb25a0ab8b8f2dcb1bfa19bef855cde27aa86eef3260431e809e10e0153bf8",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "bde8a4a37cf4dcbc63fc39d940bdeb412242a9a5301d7acf642a323f3daddcc4",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "37dd4c91d1c5b6d94680715dc5254f12a54a1a5c0bea50d4a1a360c6868e1794",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "14268e45cefa8ee6a332f3564f4b771a9ed9f6615115e339b6fae9a42724a705",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "9fe94a4f6d42d44e88304906b46b7a93fce72db1567ffafd22323cc9d343ac6f",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "b9405ccd1ca72384ecc5ded2004594ac8b59b9348fe4f18ea9a92d7ed243f751",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/races-gateway/runner.ts",
+      "contentHash": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "literalHash": "dec882fe45f7f619491ce02d4ba654c3c50cc67d35d71d6c2da1066d7b0e8323",
+      "count": 1,
+      "category": "author-original",
+      "reason": "Isolated RACE6 synthetic identities, author request, distractors and stale-source mutation under the fixed fixture protocol.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-eval-20261221.json",
+          "sha256": "28e1b4c4e238d5717253bdfab1c6bad21595466e1acfdb3a282a9a17a5e9db37"
+        }
+      ]
     }
   ]
 }
