@@ -43,6 +43,12 @@ const engineeringTools = new Set([
   'scripts/coverage-shards.mjs',
   'scripts/run-coverage-shard.mjs',
   'scripts/run-isolated-coverage.mjs',
+  'scripts/deploy/publish-protected-docs.py',
+  'scripts/narrative-author-quality-contract.mjs',
+  'scripts/preparation-world-entry-evaluation.mjs',
+  'scripts/preparation-worldview-contract.mjs',
+  'scripts/reference-capacity-contract.mjs',
+  'scripts/reference-quality-contract.mjs',
   'scripts/deploy/verify-docs-ssh-host-key.mjs',
   'scripts/deploy/verify-protected-docs.mjs',
   'scripts/distribution/android-build-source.mjs',
@@ -338,6 +344,50 @@ function propertyContext(property, tree) {
   return result.length <= 80 ? result : property.name.getText(tree)
 }
 
+// The registration notes document data ownership and review policy. They
+// are not descriptors or default values. Only direct fields of typed entries
+// are eligible. Nested labels and independently rendered messages stay visible.
+/** @param {ts.PropertyAssignment} property @param {ts.SourceFile} tree */
+function registrationRole(property, tree) {
+  const object = property.parent, field = property.name.getText(tree)
+  if (!ts.isObjectLiteralExpression(object) || !ts.isStringLiteralLike(property.initializer)) return
+  let list = object.parent
+  const nestedReason = field === 'reason' && ts.isPropertyAssignment(list)
+    && list.name.getText(tree) === 'memoryClassification' && ts.isObjectLiteralExpression(list.parent)
+  if (nestedReason) list = list.parent.parent
+  if (tree.fileName === 'src/lib/registry/project-tables.ts' && field === 'reason' && ts.isReturnStatement(list)
+    && ts.isBlock(list.parent) && ts.isFunctionDeclaration(list.parent.parent)
+    && list.parent.parent.name?.text === 'classifyWorkspaceMemory'
+    && list.parent.parent.type?.getText(tree) === 'WorkspaceMemoryClassificationV1') return 'engineering-registry-rationale'
+  const expression = ts.isParenthesizedExpression(list) ? list.parent : undefined
+  if (tree.fileName === 'src/lib/registry/adoption-schema.ts' && expression && ts.isArrowFunction(expression)
+    && expression.type?.getText(tree) === 'AdoptionExtensionSpec' && ts.isCallExpression(expression.parent)
+    && ts.isPropertyAccessExpression(expression.parent.expression) && expression.parent.expression.name.text === 'map'
+    && ts.isSpreadElement(expression.parent.parent)) list = expression.parent.parent.parent
+  if (!ts.isArrayLiteralExpression(list)) return
+  const source = list.parent
+  const declaration = ts.isVariableDeclaration(source) ? source
+    : ts.isCallExpression(source) && source.expression.getText(tree) === 'Object.freeze'
+      && source.arguments.length === 1 && ts.isVariableDeclaration(source.parent) ? source.parent : undefined
+  if (!declaration || declaration.initializer !== source && declaration.initializer !== list
+    || !ts.isIdentifier(declaration.name) || !ts.isVariableDeclarationList(declaration.parent)
+    || !ts.isVariableStatement(declaration.parent.parent) || declaration.parent.parent.parent !== tree) return
+  const key = declaration.name.text
+  if (tree.fileName === 'src/lib/registry/project-tables.ts' && key === 'PROJECT_TABLE_REGISTRATIONS'
+    && declaration.type?.getText(tree) === 'ProjectTableRegistration[]' && source === declaration) {
+    if (field === 'name' && /^[a-z][a-zA-Z0-9]*$/.test(property.initializer.text)) return 'database-schema-identity'
+    if (field === 'note' || nestedReason) return 'engineering-registry-rationale'
+  }
+  if (tree.fileName === 'src/lib/registry/adoption-schema.ts'
+    && declaration.type?.getText(tree) === 'readonly AdoptionExtensionSpec[]'
+    && ((key === 'ADOPTION_EXTENSION_REGISTRATIONS' && source === declaration)
+      || (key === 'ADOPTION_EXTENSIONS' && ts.isCallExpression(source)))) {
+    if (field === 'reason') return 'engineering-registry-rationale'
+    // The generated AI manual prints the literal policy reference as inline code.
+    if (field === 'policyRegistry') return 'registry-policy-identity'
+  }
+}
+
 /** Syntactic identities are retained; this never inspects user input at runtime.
  * @param {ts.Node} node @param {ts.SourceFile} tree @param {ReturnType<typeof createSourceCodeRoles>} [roles]
  * @returns {LiteralRole} */
@@ -425,9 +475,24 @@ function literalPurpose(node, tree, roles) {
   if (ts.isJsxText(node)) return { purpose: 'ui-text' }
   if (ts.isPropertyAssignment(parent)) {
     const name = parent.name.getText(tree)
+    if (parent.initializer === value) {
+      const role = registrationRole(parent, tree)
+      if (role) return { retain: role }
+      if (name === 'accept' && tree.fileName === 'src/components/settings/mcp-approval/labels.ts'
+        && ts.isStringLiteralLike(value) && value.text.split(',').every(part =>
+          /^(?:\.[a-z0-9]+(?:[.-][a-z0-9]+)*|(?:application|image|audio|video|text)\/[a-z0-9.+*-]+)$/i.test(part.trim()))) {
+        return { retain: 'file-picker-filter' }
+      }
+    }
     return { purpose: /prompt|instruction|userHint|systemPrompt/i.test(name) ? 'built-in-instruction' : 'project-fixed-metadata', context: propertyContext(parent, tree) }
   }
-  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) return { purpose: 'project-fixed-text', context: parent.name.text }
+  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) {
+    if (tree.fileName === 'src/lib/registry/adoption-schema.ts' && parent.name.text === 'NARRATIVE_ADOPTION_POLICY'
+      && ts.isStringLiteralLike(value) && value.text === 'PROJECT_TABLES.worldSemantic.projector + FIELD_REGISTRY + source hash CAS') {
+      return { retain: 'registry-policy-identity' }
+    }
+    return { purpose: 'project-fixed-text', context: parent.name.text }
+  }
   return { purpose: 'project-fixed-text', context: ts.SyntaxKind[parent.kind] }
 }
 
