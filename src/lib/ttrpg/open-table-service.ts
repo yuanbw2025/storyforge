@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
 import { tableRow, tableValue } from '../../i18n/ttrpg-table-view'
@@ -1510,7 +1511,7 @@ export async function readTtrpgOpenTableContinuationChoicesV1(input: TtrpgOpenTa
   if (!content || !isTtrpgRuntimeContentV2(content)) throw new SfProjectCopyError("/source_06fe5df3d470cc0107122a64", '请选择开放跑团发布');
   return { pitch: content.campaign.pitch, choices: ttrpgOpenSituationCatalogV1(content.campaign, f.runtime.openRun).templates
     .filter(t => f.seat.role === 'gm' || ttrpgOpenSessionSituationActorAccessV1(f.runtime.openRun, t.templateKey, f.seat.actorKey!))
-    .map((t, index) => ({ templateKey: t.templateKey, title: f.seat.role === 'gm' ? t.title : `开局方案 ${index + 1}`,
+    .map((t, index) => ({ templateKey: t.templateKey, title: f.seat.role === 'gm' ? t.title : getProjectCopy().text('/source_a98e5b34469acb70e212aab4', { p0: index + 1 }),
       selected: content.campaign.openingSituationKeys.includes(t.templateKey) })) };
 }
 export async function prepareTtrpgOpenTableContinuationV1(input: TtrpgOpenTableInputV1 & { targetProductReleaseId: number;

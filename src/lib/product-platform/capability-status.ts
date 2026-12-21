@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 export const PRODUCT_PLATFORM_ROLLOUT_STAGES_V1 = [
@@ -56,61 +57,65 @@ import { validateTtrpgCompletionEvidenceV2 } from './ttrpg-completion-evidence'
 export const CURRENT_TTRPG_COMPLETION_ATTESTATION_V2: unknown = null
 const TTRPG_COMPLETION_PROVED_V2 = validateTtrpgCompletionEvidenceV2(CURRENT_TTRPG_COMPLETION_ATTESTATION_V2)
 
-export const PRODUCT_PLATFORM_CAPABILITIES_V1: readonly ProductPlatformCapabilityStatusV1[] = Object.freeze([
+function platformCapabilities(locale?: LangCode): readonly ProductPlatformCapabilityStatusV1[] {
+  return Object.freeze([
   {
-    id: 'product-world-source-bundle', rollout: 'default', evidence: 'proved', userLabel: '世界游戏出口',
-    reason: '不可变 WorldRelease 可编译为带来源证据的 ProductWorldSourceBundle。',
+    id: 'product-world-source-bundle', rollout: 'default', evidence: 'proved', userLabel: formatProjectCopyText(locale, '/source_d8dc46eeb4d672101e829aaa', '世界游戏出口'),
+    reason: formatProjectCopyText(locale, '/source_a5f7f56ec37b9e65a7dab751', '不可变 WorldRelease 可编译为带来源证据的 ProductWorldSourceBundle。'),
     requiresOnlineService: false, requiresAiGmBetaGate: false,
     allowedEnvironments: ['test', 'development', 'preview', 'production'],
   },
   {
-    id: 'product-production-v3', rollout: 'author-opt-in', evidence: 'proved', userLabel: '自动游戏制作',
-    reason: '五种已接入产品（跑团、角色互动、文字冒险、AVG、文字开放世界）均进入 Brief、Build、Preview、质量门与原子发布链；AI 小镇仍保持独立边界且尚未接入。TTRPG 使用九步 Brief、提案选择、验证后的 CampaignPack 与冻结 RulePack，不再依赖固定模板。',
+    id: 'product-production-v3', rollout: 'author-opt-in', evidence: 'proved', userLabel: formatProjectCopyText(locale, '/source_a3ced3420d48131f700452fd', '自动游戏制作'),
+    reason: formatProjectCopyText(locale, '/source_7c71f86cfcfeab523b03eec3', '五种已接入产品（跑团、角色互动、文字冒险、AVG、文字开放世界）均进入 Brief、Build、Preview、质量门与原子发布链；AI 小镇仍保持独立边界且尚未接入。TTRPG 使用九步 Brief、提案选择、验证后的 CampaignPack 与冻结 RulePack，不再依赖固定模板。'),
     requiresOnlineService: false, requiresAiGmBetaGate: false,
     allowedEnvironments: ['test', 'development', 'preview', 'production'],
   },
   {
     id: 'ttrpg-formal-local',
     rollout: TTRPG_COMPLETION_PROVED_V2 ? 'default' : 'developer',
-    evidence: TTRPG_COMPLETION_PROVED_V2 ? 'proved' : 'partial', userLabel: '本地跑团内核',
-    reason: '世界承接、九步制作、完整车卡、深规则、逐行动反馈、奖惩/物品/次数、真人与 AI 席位、媒资、保存回放和长战役已形成开发环境完整链；非 fixture Golden A/B/C 与真实新用户门尚未密封通过。',
+    evidence: TTRPG_COMPLETION_PROVED_V2 ? 'proved' : 'partial', userLabel: formatProjectCopyText(locale, '/source_c87fbae73dc9ccc14f5f16bd', '本地跑团内核'),
+    reason: formatProjectCopyText(locale, '/source_ac5975a82b790b52870e1f43', '世界承接、九步制作、完整车卡、深规则、逐行动反馈、奖惩/物品/次数、真人与 AI 席位、媒资、保存回放和长战役已形成开发环境完整链；非 fixture Golden A/B/C 与真实新用户门尚未密封通过。'),
     requiresOnlineService: false, requiresAiGmBetaGate: false,
     allowedEnvironments: TTRPG_COMPLETION_PROVED_V2
       ? ['test', 'development', 'preview', 'production']
       : ['test', 'development'],
   },
   {
-    id: 'ttrpg-ai-gm', rollout: 'experimental-project', evidence: 'partial', userLabel: 'AI 主持 Beta',
-    reason: '合同、工具边界、有限修复和密封评测已完成；真实模型样本门未通过前不能称 Beta。',
+    id: 'ttrpg-ai-gm', rollout: 'experimental-project', evidence: 'partial', userLabel: formatProjectCopyText(locale, '/source_8d499370f6dcddcba7db2230', 'AI 主持 Beta'),
+    reason: formatProjectCopyText(locale, '/source_436e695b0a05094b43654520', '合同、工具边界、有限修复和密封评测已完成；真实模型样本门未通过前不能称 Beta。'),
     requiresOnlineService: false, requiresAiGmBetaGate: true,
     allowedEnvironments: ['test', 'development', 'preview', 'production'],
   },
   {
-    id: 'online-authoritative-room', rollout: 'developer', evidence: 'partial', userLabel: '在线多人房间',
-    reason: '权威协议、托管组合根、真实 HTTP 多账号、持久恢复、投影和可验证骰子已通过；尚未部署外部身份、数据库与实时服务。',
+    id: 'online-authoritative-room', rollout: 'developer', evidence: 'partial', userLabel: formatProjectCopyText(locale, '/source_cc38c31f9659c7422bfe3dd1', '在线多人房间'),
+    reason: formatProjectCopyText(locale, '/source_b77eff35bbabddd2e3cc2bf6', '权威协议、托管组合根、真实 HTTP 多账号、持久恢复、投影和可验证骰子已通过；尚未部署外部身份、数据库与实时服务。'),
     requiresOnlineService: true, requiresAiGmBetaGate: false,
     allowedEnvironments: ['test', 'development', 'preview'],
   },
   {
-    id: 'release-catalog', rollout: 'developer', evidence: 'partial', userLabel: '作品目录与社区',
-    reason: '目录、发行物、权利审核、许可、领取、验证评论和治理已进入统一 HTTP 服务；尚未部署外部身份、搜索和对象存储。',
+    id: 'release-catalog', rollout: 'developer', evidence: 'partial', userLabel: formatProjectCopyText(locale, '/source_2f5c581937f91aa56ee53d69', '作品目录与社区'),
+    reason: formatProjectCopyText(locale, '/source_5f309e92115a939028c334b2', '目录、发行物、权利审核、许可、领取、验证评论和治理已进入统一 HTTP 服务；尚未部署外部身份、搜索和对象存储。'),
     requiresOnlineService: true, requiresAiGmBetaGate: false,
     allowedEnvironments: ['test', 'development', 'preview'],
   },
   {
-    id: 'commerce-payments', rollout: 'developer', evidence: 'partial', userLabel: '交易与结算',
-    reason: '订单、签名回执、权益、退款、运营与双边账本已进入统一托管组合；真实支付商、税务、风控和部署灾备尚未接入。',
+    id: 'commerce-payments', rollout: 'developer', evidence: 'partial', userLabel: formatProjectCopyText(locale, '/source_71028f378b06e584c4a73972', '交易与结算'),
+    reason: formatProjectCopyText(locale, '/source_48e01cc79db848f0b2dee656', '订单、签名回执、权益、退款、运营与双边账本已进入统一托管组合；真实支付商、税务、风控和部署灾备尚未接入。'),
     requiresOnlineService: true, requiresAiGmBetaGate: false,
     allowedEnvironments: ['test', 'development'],
   },
-])
+  ])
+}
 
+export const PRODUCT_PLATFORM_CAPABILITIES_V1 = platformCapabilities()
 const CAPABILITY_BY_ID = new Map(PRODUCT_PLATFORM_CAPABILITIES_V1.map(item => [item.id, item]))
 
 export function getProductPlatformCapabilityStatusV1(
   id: ProductPlatformCapabilityIdV1,
+  locale?: LangCode,
 ): ProductPlatformCapabilityStatusV1 {
-  const capability = CAPABILITY_BY_ID.get(id)
+  const capability = locale ? platformCapabilities(locale).find(entry => entry.id === id) : CAPABILITY_BY_ID.get(id)
   if (!capability) throw ((sfErrorP0) => new SfProjectCopyError("/source_7c506df4dcab976969b00931", `[product-platform-capability] 未登记能力:${sfErrorP0}`, {p0: sfErrorP0}))(`${(id)}`)
   return structuredClone(capability)
 }

@@ -55,7 +55,7 @@
     },
     {
       "path": "src/lib/open-world/creator-quality.ts",
-      "sha256": "8f0a73dbe609214131618bf16e90d1c9117ea80053a550f433ad3ccda4b2ed12"
+      "sha256": "1f462773449a8ad948086ae1fdf2ff42219ee90e68f8b73e40483e4d58738fa0"
     },
     {
       "path": "src/lib/product-production/capabilities.ts",
@@ -175,7 +175,7 @@
     },
     {
       "path": "src/lib/ttrpg/viewer-projection.ts",
-      "sha256": "310a290e58653739ff6b587aa56f07ef786dc15d34194ccddced7f92a8938681"
+      "sha256": "9cf539ca4f533282ea740b52d9b5bb6de8a3d34f2d08854bed0bc3f5db280518"
     },
     {
       "path": "src/lib/adventure/runtime-commands.ts",
@@ -303,7 +303,7 @@
     },
     {
       "path": "src/lib/open-world/runtime-package-production.ts",
-      "sha256": "5a35f292462ecb25dac52ef4004d2901921d80e4fa0b22c7a912c33e52681ea9"
+      "sha256": "1f1dfae30fb62495ed45603870590485a50c1c2146e9060985fe65c240ccfd31"
     },
     {
       "path": "src/lib/open-world/scene-scripts-production.ts",
@@ -541,7 +541,7 @@
     },
     {
       "path": "src/components/ttrpg/TtrpgCampaignGuide.tsx",
-      "sha256": "fa2349c481aba6dea8c4ed3db2fcdb5ba97e273882b9ec80519456bb8336c826"
+      "sha256": "1e9a3bcb67e7bf79d7f7e8d668e189e9df9259bb35bb7da43f20ee58360cb4ab"
     },
     {
       "path": "src/components/ttrpg/TtrpgOnlineRoomPanel.tsx",
@@ -681,7 +681,7 @@
     },
     {
       "path": "src/lib/open-world/creator-source.ts",
-      "sha256": "f400e3338efa994d751583c9dc59829b7e4772e0ba76ffe15b1915f345b7cff0"
+      "sha256": "961216b48a575ce22a4358346a1ff1ffe6ef51d4c9cee56a7c52bf3d2313e884"
     },
     {
       "path": "src/components/relations/RelationGraph.tsx",
@@ -1389,15 +1389,15 @@
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_9a72ab45b14fd650e3316d35",
-      "start": 21348,
-      "end": 21404
+      "start": 21418,
+      "end": 21474
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/capability-readiness-copy.ts",
       "key": "/source_63c12d29b8a3ca361019828e",
-      "start": 21439,
-      "end": 21486
+      "start": 21509,
+      "end": 21556
     },
     {
       "file": "src/lib/product-production/capabilities.ts",
@@ -3683,29 +3683,29 @@
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_64cf026d437dc7b16704b92b",
-      "start": 39042,
-      "end": 39063
+      "start": 40920,
+      "end": 40941
     },
     {
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_b44a5415bfa66223f4b56547",
-      "start": 39149,
-      "end": 39164
+      "start": 41027,
+      "end": 41042
     },
     {
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_41e4486c1b98a2b208cd070d",
-      "start": 39237,
-      "end": 39252
+      "start": 41115,
+      "end": 41130
     },
     {
       "file": "src/lib/ttrpg/viewer-projection.ts",
       "reader": "src/i18n/ttrpg-intent-receipt.ts",
       "key": "/source_b7657eef60717d63daf130a4",
-      "start": 39325,
-      "end": 39340
+      "start": 41203,
+      "end": 41218
     },
     {
       "file": "src/lib/adventure/runtime-commands.ts",
@@ -3858,57 +3858,57 @@
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 107688,
-      "end": 107698
+      "start": 108997,
+      "end": 109007
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 109350,
-      "end": 109360
+      "start": 110659,
+      "end": 110669
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 119731,
-      "end": 119741
+      "start": 121040,
+      "end": 121050
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 125130,
-      "end": 125140
+      "start": 126439,
+      "end": 126449
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 133713,
-      "end": 133723
+      "start": 135022,
+      "end": 135032
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 154240,
-      "end": 154250
+      "start": 155549,
+      "end": 155559
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 157613,
-      "end": 157623
+      "start": 158922,
+      "end": 158932
     },
     {
       "file": "src/lib/open-world/creator-quality.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_62d75321644b85a2cf4c1ba2",
-      "start": 174371,
-      "end": 174381
+      "start": 175680,
+      "end": 175690
     },
     {
       "file": "src/lib/open-world/creator-release.ts",
@@ -4103,15 +4103,15 @@
       "file": "src/lib/open-world/runtime-package-production.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b57e5dca8c15526d23fb387f",
-      "start": 92848,
-      "end": 92864
+      "start": 94544,
+      "end": 94560
     },
     {
       "file": "src/lib/open-world/runtime-package-production.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b57e5dca8c15526d23fb387f",
-      "start": 94246,
-      "end": 94262
+      "start": 95942,
+      "end": 95958
     },
     {
       "file": "src/lib/open-world/scene-scripts-production.ts",

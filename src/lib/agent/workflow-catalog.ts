@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AgentRunWorkflowKind } from '../types/agent-run'
 import { readInspirationPreparationModeV1, readInspirationReverseModeV1 } from '../inspiration/preparation-contract'
@@ -31,11 +33,12 @@ export interface MasterWorkflowDefinitionV1 {
   >
 }
 
-export const MASTER_WORKFLOWS = [
+export function masterWorkflows(locale?: LangCode) {
+  return [
   {
     version: 1,
     id: 'single-domain-direct',
-    label: '单领域直接执行',
+    label: formatProjectCopyText(locale, '/source_1727920a50790531cd494b50', '单领域直接执行'),
     strategy: 'direct',
     planner: 'skip',
     runContractWorkflowKind: 'direct-generation',
@@ -43,7 +46,7 @@ export const MASTER_WORKFLOWS = [
   {
     version: 1,
     id: 'multi-domain-sequential',
-    label: '多领域顺序执行',
+    label: formatProjectCopyText(locale, '/source_5096aac2b9e61d33e7e9c551', '多领域顺序执行'),
     strategy: 'sequential',
     planner: 'required',
     runContractWorkflowKind: 'multi-domain-sequential',
@@ -51,7 +54,7 @@ export const MASTER_WORKFLOWS = [
   {
     version: 1,
     id: 'staged-author-confirmed',
-    label: '作者确认分阶段执行',
+    label: formatProjectCopyText(locale, '/source_5b00d750598d401785bbda67', '作者确认分阶段执行'),
     strategy: 'sequential',
     planner: 'required',
     runContractWorkflowKind: 'multi-domain-sequential',
@@ -59,7 +62,7 @@ export const MASTER_WORKFLOWS = [
   {
     version: 1,
     id: 'multi-domain-fan-out',
-    label: '多领域有限并行',
+    label: formatProjectCopyText(locale, '/source_0879740f62e34a4d19de5cbd', '多领域有限并行'),
     strategy: 'fan-out',
     planner: 'required',
     runContractWorkflowKind: 'fan-out-synthesize',
@@ -67,12 +70,15 @@ export const MASTER_WORKFLOWS = [
   {
     version: 1,
     id: 'conservative-sequential',
-    label: '保守顺序执行',
+    label: formatProjectCopyText(locale, '/source_4f3afc32528292cbf91bb8f7', '保守顺序执行'),
     strategy: 'sequential',
     planner: 'required',
     runContractWorkflowKind: 'multi-domain-sequential',
   },
-] as const satisfies readonly MasterWorkflowDefinitionV1[]
+  ] as const satisfies readonly MasterWorkflowDefinitionV1[]
+}
+
+export const MASTER_WORKFLOWS = masterWorkflows()
 
 export type MasterWorkflowIdV1 = typeof MASTER_WORKFLOWS[number]['id']
 

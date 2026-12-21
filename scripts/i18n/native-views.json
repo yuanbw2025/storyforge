@@ -159,7 +159,7 @@
     },
     {
       "path": "src/lib/world-engine/domain.ts",
-      "sha256": "419de8c09f3b9a52af7865849e389ba06741c7ae8373f28b1a4d8f658be4c83d"
+      "sha256": "dad5c2dbd6505d1a76712c1a8a1e8dfa6a82ad9124185fb70a90a557c2b2fe7e"
     },
     {
       "path": "src/components/world-engine/world-engine-presentation.ts",
@@ -3088,8 +3088,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 1581,
-      "end": 1587,
+      "start": 1732,
+      "end": 1738,
       "sourceHash": "14bfa8541f40a08eaec041debbc75401ac55793b60c2a842a122ef4bc066740e",
       "view": "domainTitle",
       "id": "domain_foundation",
@@ -3100,8 +3100,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 1682,
-      "end": 1688,
+      "start": 1900,
+      "end": 1906,
       "sourceHash": "2226ddde1586016e511fac52517be3807ceb23054614c569932194ebfc8b7ba0",
       "view": "domainTitle",
       "id": "domain_story",
@@ -3112,8 +3112,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 1790,
-      "end": 1794,
+      "start": 2075,
+      "end": 2079,
       "sourceHash": "c47b54e84e79d77fcdfe73e00633b201671bffd0700ef8052faae4a19bfaae77",
       "view": "domainTitle",
       "id": "domain_characters",
@@ -3124,8 +3124,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 1889,
-      "end": 1896,
+      "start": 2241,
+      "end": 2248,
       "sourceHash": "fa95515c9c4ff12677b554ccdb1dcdbede4c05044c958886aee5a982e280ad03",
       "view": "domainTitle",
       "id": "domain_relations",
@@ -3136,8 +3136,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 1979,
-      "end": 1986,
+      "start": 2398,
+      "end": 2405,
       "sourceHash": "a13641f56f8c8f9040f3b73ec3f92d8d8f705bc9211d107cc7a64b496ae3e181",
       "view": "domainTitle",
       "id": "domain_entities",
@@ -3148,8 +3148,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 2074,
-      "end": 2081,
+      "start": 2560,
+      "end": 2567,
       "sourceHash": "55ff2b4a27f6a7b863df428f9e7c6aeb7525253316c63d039ffd5a61375cd18c",
       "view": "domainTitle",
       "id": "domain_storylines",
@@ -3160,8 +3160,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 2174,
-      "end": 2178,
+      "start": 2727,
+      "end": 2731,
       "sourceHash": "79fadbc2db147b5ad5713624abf622ea6336a463aca1704e1d7b23059e992687",
       "view": "domainTitle",
       "id": "domain_outline",
@@ -3172,8 +3172,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 2282,
-      "end": 2286,
+      "start": 2902,
+      "end": 2906,
       "sourceHash": "b13b98f38ccc134b44c1dc4a5ccaba1eed9657d9454d644edb3c7c3399df7fa7",
       "view": "domainTitle",
       "id": "domain_detailed_outline",
@@ -3184,8 +3184,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 2391,
-      "end": 2395,
+      "start": 3078,
+      "end": 3082,
       "sourceHash": "d661c3d96d53ebc0ca8a55aae24b5df4a4d1bf28d37337b982fe8ebf54846eeb",
       "view": "domainTitle",
       "id": "domain_manuscript",
@@ -3196,8 +3196,8 @@
     },
     {
       "file": "src/lib/world-engine/domain.ts",
-      "start": 2490,
-      "end": 2497,
+      "start": 3244,
+      "end": 3251,
       "sourceHash": "7525c8f2689b5f50e61540d59c447c7e43cad9ad49548dad9ad2978e28fdaf01",
       "view": "domainTitle",
       "id": "domain_multi_world",

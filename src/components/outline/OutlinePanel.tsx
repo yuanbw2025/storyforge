@@ -34,7 +34,7 @@ import { CInput } from '../shared/CompositionInput'
 import { useDialog } from '../shared/Dialog'
 import { useToast } from '../shared/Toast'
 import type { Project, StoryStructure } from '../../lib/types'
-import { STORY_STRUCTURES } from '../../lib/types/outline'
+import { storyStructures } from '../../lib/types/outline'
 import OutlineVolumeSidebar from './OutlineVolumeSidebar'
 import OutlineVolumeDetail from './OutlineVolumeDetail'
 import OutlineGenerationRequestPanel from './OutlineGenerationRequestPanel'
@@ -214,7 +214,7 @@ export default function OutlinePanel({ project, onOpenChapter, onOpenDetailedOut
   const handleReorderNodes = (ids: number[]) => runAuthorCommand(() => reorderNodes(ids, authorScope))
   const handleAddStructure = (structure: StoryStructure) => runAuthorCommand(async () => {
     if (!selectedVol) return
-    const def = STORY_STRUCTURES[structure]
+    const def = storyStructures(getLang())[structure]
     const currentBlocks = normalizedNodes.filter(node => node.parentId === selectedVol.id && node.type === 'storyBlock')
     const titles = structure === 'custom' ? [getSfDialogCopy().text("/source_0a38aa9349daca5d2b923058")] : def.blocks
     await addNodes(titles.map((title, index) => ({ projectId: project.id!, parentId: selectedVol.id!, type: 'storyBlock' as const, title, summary: '', order: currentBlocks.length + index })), authorScope)

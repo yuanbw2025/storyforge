@@ -1,3 +1,4 @@
+import { masterDomainLabels } from '../../i18n/master-ui'
 import {
   getMasterWorkflowV1,
   selectMasterWorkflowV1,
@@ -13,14 +14,6 @@ import {
   type CreativeQualityModeV1,
 } from './creative-reliability'
 import type { DomainAgentId } from './skill-registry'
-
-const DOMAIN_LABELS: Record<DomainAgentId, string> = {
-  'world-origin': '世界设定',
-  character: '角色',
-  inspiration: '灵感反推',
-  outline: '故事规划',
-  prose: '正文',
-}
 
 export interface CreativeRunPreviewV1 {
   version: 1
@@ -47,7 +40,7 @@ export function estimateCreativeRunPreviewV1(input: {
   request: string
   qualityMode: CreativeQualityModeV1
   teamBudgetProfile: AgentTeamBudgetProfile
-}, displayLabels: Readonly<Record<DomainAgentId, string>> = DOMAIN_LABELS): CreativeRunPreviewV1 {
+}, displayLabels: Readonly<Record<DomainAgentId, string>> = masterDomainLabels('zh-CN')): CreativeRunPreviewV1 {
   const requested = [...classifyRequestedDomainIdsV1(input.request)]
   const workflowSelection = selectMasterWorkflowV1(input.request)
   const workflow = getMasterWorkflowV1(workflowSelection)

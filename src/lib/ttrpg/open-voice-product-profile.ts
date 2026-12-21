@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -12,10 +13,10 @@ import * as p from './open-contract-parse'
 
 export type TtrpgOpenVoiceProductProfileV1 = typeof melo | typeof male | typeof female
 export function ttrpgOpenOriginalVoiceLabelV1(profileId: unknown): string {
-  if (profileId === male.profileId) return '沉稳男声 · Uncle_Fu'
-  if (profileId === female.profileId) return '柔和女声 · Serena'
-  if (profileId === melo.profileId) return '基础中文旁白 · Melo'
-  return '历史旁白声线'
+  if (profileId === male.profileId) return getProjectCopy().text('/source_05fd14a1a45d31e92023d951')
+  if (profileId === female.profileId) return getProjectCopy().text('/source_10d397893064a28d709b43ce')
+  if (profileId === melo.profileId) return getProjectCopy().text('/source_602ca4b59f60605b23476bfb')
+  return getProjectCopy().text('/source_fa4cf5ec0ed7e3c8416d357e')
 }
 export function currentTtrpgOpenVoiceProductProfileV1(voice?: TtrpgNarratorVoiceV1): TtrpgOpenVoiceProductProfileV1 {
   if (voice === undefined || voice === 'melo.zh') return structuredClone(melo)
