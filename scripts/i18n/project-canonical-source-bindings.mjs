@@ -1,3 +1,4 @@
+import { reconcileWorkflowOrigins } from './project-workflow-origins.mjs'
 import { reconcileIssueForms } from './project-issue-forms.mjs'
 import { reconcileRegisteredReaders } from './project-reader-bindings.mjs'
 import { reconcileApprovalTitleBindings } from './project-approval-title-bindings.mjs'
@@ -353,6 +354,7 @@ export function reconcileCanonicalSourceBindings(root,indexed) {
  }
  result.referencePlugins=reconcileReferenceSourceBindings(root,indexed)
  result.issueForms=reconcileIssueForms(root,indexed)
+ result.workflowOrigins=reconcileWorkflowOrigins(root,indexed)
  result.registeredReaders=reconcileRegisteredReaders(root,indexed)
  result.mcpApprovalTitles=reconcileApprovalTitleBindings(root,indexed)
  result.developerKit=reconcileKitSourceBindings(root,indexed)

@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { resolveBuiltinWorkflow } from '../../i18n/builtin-workflows'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useWorkflowStore, type WorkflowWriteAuthority } from '../../stores/workflow'
@@ -15,8 +17,14 @@ type Change = McpToolArguments['storyforge_device_workflow_change']
 
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_0222892faab9f93c6d52bba9', 'The prompt workflow changed. Inspect its current revision.'))
 
+// Only presentation reads use the localized view. Export, revisions and
+// authoring continue to use the exact stored record.
+export function workflowDisplayName(row: PromptWorkflow) {
+  return resolveBuiltinWorkflow(row, getLang()).name
+}
+
 function workflowSummary(row: PromptWorkflow) {
-  return { workflowId: row.id!, name: row.name, scope: row.scope, default: row.isDefault === true,
+  return { workflowId: row.id!, name: workflowDisplayName(row), scope: row.scope, default: row.isDefault === true,
     stepCount: row.steps.length, updatedAt: row.updatedAt }
 }
 
@@ -43,7 +51,7 @@ export async function previewMcpPromptWorkflowRead(auth: McpAuthorization, input
   assertPromptAuthority(auth)
   const row = await inspectPromptWorkflow(input.workflowId, input.expectedRevision)
   assertPromptAuthority(auth)
-  return { kind: 'read' as const, target: row.name, stepCount: row.steps.length }
+  return { kind: 'read' as const, target: workflowDisplayName(row), stepCount: row.steps.length }
 }
 
 export async function readMcpPromptWorkflow(auth: McpAuthorization, input: Read) {
@@ -80,7 +88,7 @@ async function planWorkflowChange(auth: McpAuthorization, input: Change) {
   if (change.kind === 'delete' && target?.scope !== 'user') throw mcpUnavailable()
   const content = 'content' in change ? workflowContent(change.content) : undefined
   assertPromptAuthority(auth)
-  return { target, content, review: { kind: change.kind, target: target?.name ?? content!.name,
+  return { target, content, review: { kind: change.kind, target: target ? workflowDisplayName(target) : content!.name,
     stepCount: content?.steps.length ?? target!.steps.length, content,
     ...(change.kind === 'clone' && { nextName: change.name }) } }
 }
