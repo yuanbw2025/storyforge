@@ -899081,6 +899081,166 @@
       "Diesen Vorschlag ablehnen",
       "Rifiuta questa proposta",
       "Rechazar esta propuesta"
+    ],
+    [
+      "domain:project-source",
+      "/source_e9fea51ec4b6ee2ea556a631",
+      "邀请回执",
+      "invitation receipt",
+      "accusé de réception de l’invitation",
+      "Einladungsbestätigung",
+      "ricevuta dell’invito",
+      "acuse de recibo de la invitación"
+    ],
+    [
+      "domain:project-source",
+      "/source_7f3a1079b68d5ef5da47233d",
+      "已审核的邀请",
+      "reviewed invitation",
+      "invitation vérifiée",
+      "geprüfte Einladung",
+      "invito verificato",
+      "invitación revisada"
+    ],
+    [
+      "domain:project-source",
+      "/source_014b1adb1149689a62952167",
+      "房间指令凭据",
+      "room command evidence",
+      "preuve de la commande de salle",
+      "Nachweis des Raumbefehls",
+      "prova del comando della stanza",
+      "comprobante del comando de la sala"
+    ],
+    [
+      "domain:project-source",
+      "/source_40b1b7981e3cd86226ed4758",
+      "指令回执",
+      "command receipt",
+      "accusé de réception de la commande",
+      "Befehlsbestätigung",
+      "ricevuta del comando",
+      "acuse de recibo del comando"
+    ],
+    [
+      "domain:project-source",
+      "/source_f153c67711e6f4134423c6b5",
+      "席位设置凭据",
+      "seat setup evidence",
+      "preuve de la configuration de la place",
+      "Nachweis der Platzkonfiguration",
+      "prova della configurazione del posto",
+      "comprobante de configuración del puesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_4a4444911101bac5bbefad35",
+      "席位设置回执",
+      "seat setup receipt",
+      "confirmation de la configuration de la place",
+      "Bestätigung der Platzkonfiguration",
+      "conferma della configurazione del posto",
+      "confirmación de la configuración del puesto"
+    ],
+    [
+      "domain:project-source",
+      "/source_87b74b1f1407d9ad77392a9d",
+      "创作者 · {p0}",
+      "Creator · {p0}",
+      "Créateur · {p0}",
+      "Ersteller · {p0}",
+      "Creatore · {p0}",
+      "Creador · {p0}"
+    ],
+    [
+      "domain:project-source",
+      "/source_173eaf6607dee1b7820c790f",
+      "创作者质量工作台",
+      "Creator quality workbench",
+      "Espace de contrôle qualité du créateur",
+      "Qualitätsprüfung für Ersteller",
+      "Area di controllo qualità del creatore",
+      "Panel de control de calidad del creador"
+    ],
+    [
+      "domain:project-source",
+      "/source_92cdd549fbfbd7d9d3692bd1",
+      "创作者质量检查",
+      "Creator quality",
+      "Contrôle qualité du créateur",
+      "Qualitätskontrolle für Ersteller",
+      "Controllo qualità del creatore",
+      "Control de calidad del creador"
+    ],
+    [
+      "domain:project-source",
+      "/source_d8e8f7e8df986f51cf9651f3",
+      "创作者校准",
+      "Creator calibration",
+      "Étalonnage du créateur",
+      "Kalibrierung für Ersteller",
+      "Calibrazione del creatore",
+      "Calibración del creador"
+    ],
+    [
+      "domain:project-source",
+      "/source_b0c3e24ccf88d30649aa821d",
+      "校准失败时的响应",
+      "Calibration failure response",
+      "Réponse en cas d’échec de l’étalonnage",
+      "Antwort bei fehlgeschlagener Kalibrierung",
+      "Risposta in caso di calibrazione non riuscita",
+      "Respuesta al fallo de calibración"
+    ],
+    [
+      "domain:project-source",
+      "/source_d1711690659b7ac87f2e489f",
+      "质量快照",
+      "Quality snapshot",
+      "Instantané de la qualité",
+      "Momentaufnahme der Qualität",
+      "Istantanea della qualità",
+      "Instantánea de calidad"
+    ],
+    [
+      "domain:project-source",
+      "/source_5c0d961684dc9347bd25663c",
+      "创作者视觉审核",
+      "Creator visual review",
+      "Vérification visuelle du créateur",
+      "Visuelle Prüfung für Ersteller",
+      "Revisione visiva del creatore",
+      "Revisión visual del creador"
+    ],
+    [
+      "domain:project-source",
+      "/source_358410835ea7aebb36a0802f",
+      "创作者媒资",
+      "Creator media",
+      "Médias du créateur",
+      "Medien des Erstellers",
+      "Contenuti multimediali del creatore",
+      "Contenido multimedia del creador"
+    ],
+    [
+      "domain:project-source",
+      "/source_40b397c00f9f039b4f85669e",
+      "可编辑字段的值",
+      "Editable field values",
+      "Valeurs des champs modifiables",
+      "Werte bearbeitbarer Felder",
+      "Valori dei campi modificabili",
+      "Valores de campos editables"
+    ],
+    [
+      "domain:project-source",
+      "/source_c5ab18f880d76f517da7d89c",
+      "创作者编辑",
+      "Creator edit",
+      "Modification du créateur",
+      "Bearbeitung durch den Ersteller",
+      "Modifica del creatore",
+      "Edición del creador"
     ]
   ]
 }

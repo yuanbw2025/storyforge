@@ -252,11 +252,11 @@ type OpenWorldPlayerConsent = { location: string; label: string; description: st
   subject?: string; price?: { amount: number; currency: string }; branchCount?: number;
   archiveCounts?: { events: number; checkpoints: number }
   media?: { mimeType: string; byteSize: number; assetHash: string } }
-type OpenWorldCreatorConsent = { label: string; worldName?: string; releaseHash?: string; license?: string; warnings?: string[];
+type OpenWorldCreatorConsent = { label: ConsentText; worldName?: string; releaseHash?: string; license?: string; warnings?: string[];
   draftHash?: string; sequence?: number; changes?: string[]; draft?: object; briefHash?: string;
   briefRevision?: number; productBoundary?: object; confirmBrief?: boolean; confirmPreflight?: boolean;
   preflight?: object; plan?: { rightsBasis: string; rightsNote: string; planHash: string; sourcePlanHash: string; taskCount: number };
-  buildNumber?: number; evidence?: { kind: string; hash: string }; run?: object;
+  buildNumber?: number; evidence?: { kind: ConsentText; hash: string }; run?: object;
   quality?: import('../open-world-creator-quality').McpCreatorQualityReview;
   visual?: Awaited<ReturnType<typeof import('../open-world-creator-visual').checkMcpCreatorVisualConfirmation>>['review'];
   media?: Awaited<ReturnType<typeof import('../open-world-creator-media').checkMcpCreatorMediaStart>>['summary'];

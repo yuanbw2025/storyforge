@@ -421,12 +421,14 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
   }
 
   async readReviewedInvite(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomReviewedInviteReceiptV1 | null> {
-    const response = record(await this.post('/v1/rooms/invites/receipt', { protocolVersion: 1, ...input }), 'invitation receipt');
-    exactKeys(response, ['receipt'], 'invitation receipt');
+    const responseLabel = new SfProjectCopyText('/source_e9fea51ec4b6ee2ea556a631', 'invitation receipt');
+    const response = record(await this.post('/v1/rooms/invites/receipt', { protocolVersion: 1, ...input }), responseLabel);
+    exactKeys(response, ['receipt'], responseLabel);
     if (response.receipt === null) return null;
-    const row = record(response.receipt, 'reviewed invitation');
-    exactKeys(row, ['inviteId', 'role', 'actorKey', 'expiresAt', 'inviteStatus', 'inviteToken'], 'reviewed invitation');
-    const id = string(row.inviteId, 'reviewed invitation.inviteId', 200);
+    const receiptLabel = new SfProjectCopyText('/source_7f3a1079b68d5ef5da47233d', 'reviewed invitation');
+    const row = record(response.receipt, receiptLabel);
+    exactKeys(row, ['inviteId', 'role', 'actorKey', 'expiresAt', 'inviteStatus', 'inviteToken'], receiptLabel);
+    const id = string(row.inviteId, sfCopyPath(['', '.inviteId'], [receiptLabel]), 200);
     const { role, inviteStatus } = row;
     if (!/^invite\.reviewed\.[0-9a-f]{64}$/.test(id) || (role !== 'player' && role !== 'spectator') ||
       (inviteStatus !== 'active' && inviteStatus !== 'used' && inviteStatus !== 'expired' && inviteStatus !== 'revoked') ||
@@ -434,37 +436,41 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
       fail('protocol', new SfProjectCopyText('/source_d3d89e2a78970f9fbf0e5c76', '审核邀请回执无效'));
     }
     return {
-      inviteId: id, role, actorKey: role === 'player' ? string(row.actorKey, 'reviewed invitation.actorKey', 200) : null,
-      expiresAt: integer(row.expiresAt, 'reviewed invitation.expiresAt', 1), inviteStatus,
-      inviteToken: inviteStatus === 'active' ? string(row.inviteToken, 'reviewed invitation.inviteToken', 500) : null,
+      inviteId: id, role, actorKey: role === 'player' ? string(row.actorKey, sfCopyPath(['', '.actorKey'], [receiptLabel]), 200) : null,
+      expiresAt: integer(row.expiresAt, sfCopyPath(['', '.expiresAt'], [receiptLabel]), 1), inviteStatus,
+      inviteToken: inviteStatus === 'active' ? string(row.inviteToken, sfCopyPath(['', '.inviteToken'], [receiptLabel]), 500) : null,
     };
   }
 
   async readCommandEvidence(input: OnlineRoomMemberLookupV1 & { requestId: string }): Promise<OnlineRoomCommandEvidenceV1 | null> {
-    const response = record(await this.post('/v1/rooms/commands/receipt', { protocolVersion: 1, ...input }), 'room command evidence');
-    exactKeys(response, ['receipt'], 'room command evidence');
+    const responseLabel = new SfProjectCopyText('/source_014b1adb1149689a62952167', 'room command evidence');
+    const response = record(await this.post('/v1/rooms/commands/receipt', { protocolVersion: 1, ...input }), responseLabel);
+    exactKeys(response, ['receipt'], responseLabel);
     if (response.receipt === null) return null;
-    const row = record(response.receipt, 'command receipt');
-    exactKeys(row, ['requestId', 'acceptedSequence', 'eventType', 'resultingStateHash'], 'command receipt');
-    const hash = string(row.resultingStateHash, 'command receipt.resultingStateHash', 64);
+    const receiptLabel = new SfProjectCopyText('/source_40b1b7981e3cd86226ed4758', 'command receipt');
+    const row = record(response.receipt, receiptLabel);
+    exactKeys(row, ['requestId', 'acceptedSequence', 'eventType', 'resultingStateHash'], receiptLabel);
+    const hash = string(row.resultingStateHash, sfCopyPath(['', '.resultingStateHash'], [receiptLabel]), 64);
     if (row.requestId !== input.requestId || !/^[0-9a-f]{64}$/.test(hash)) fail('protocol', new SfProjectCopyText('/source_b797095fa1c1e43cd5973cf9', '命令回执与原请求不一致'));
-    return { requestId: input.requestId, acceptedSequence: integer(row.acceptedSequence, 'command receipt.acceptedSequence', 1),
-      eventType: string(row.eventType, 'command receipt.eventType', 200), resultingStateHash: hash };
+    return { requestId: input.requestId, acceptedSequence: integer(row.acceptedSequence, sfCopyPath(['', '.acceptedSequence'], [receiptLabel]), 1),
+      eventType: string(row.eventType, sfCopyPath(['', '.eventType'], [receiptLabel]), 200), resultingStateHash: hash };
   }
 
   async readSeatSetupEvidence(input: OnlineRoomMemberLookupV1 & OnlineRoomSeatSetupRequestV1): Promise<OnlineRoomSeatSetupEvidenceV1 | null> {
     const { proof, ...request } = input;
-    const response = record(await this.post('/v1/rooms/session/receipt', { protocolVersion: 1, ...request, setupProof: proof }), 'seat setup evidence');
-    exactKeys(response, ['receipt'], 'seat setup evidence');
+    const responseLabel = new SfProjectCopyText('/source_f153c67711e6f4134423c6b5', 'seat setup evidence');
+    const response = record(await this.post('/v1/rooms/session/receipt', { protocolVersion: 1, ...request, setupProof: proof }), responseLabel);
+    exactKeys(response, ['receipt'], responseLabel);
     if (response.receipt === null) return null;
-    const row = record(response.receipt, 'seat setup receipt');
-    exactKeys(row, ['requestId', 'mode', 'outcome', 'memberId', 'acceptedCursor'], 'seat setup receipt');
+    const receiptLabel = new SfProjectCopyText('/source_4a4444911101bac5bbefad35', 'seat setup receipt');
+    const row = record(response.receipt, receiptLabel);
+    exactKeys(row, ['requestId', 'mode', 'outcome', 'memberId', 'acceptedCursor'], receiptLabel);
     const { mode, outcome } = row;
     const validOutcome = mode === 'create' ? outcome === 'created' : mode === 'join' ? outcome === 'joined' || outcome === 'resumed'
       : mode === 'resume' && outcome === 'resumed';
     if (row.requestId !== input.requestId || row.memberId !== input.memberId || !validOutcome) fail('protocol', new SfProjectCopyText('/source_1bed3983c9bb1d0ecccb2238', '回执与房间连接审核不一致'));
     return { requestId: input.requestId, mode: mode as OnlineRoomSeatSetupEvidenceV1['mode'], outcome: outcome as OnlineRoomSeatSetupEvidenceV1['outcome'],
-      memberId: input.memberId, acceptedCursor: integer(row.acceptedCursor, 'seat setup receipt.acceptedCursor') };
+      memberId: input.memberId, acceptedCursor: integer(row.acceptedCursor, sfCopyPath(['', '.acceptedCursor'], [receiptLabel])) };
   }
 
   async joinRoom(input: {
@@ -508,7 +514,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         protocolVersion: 1,
         ...input,
       }),
-      "account room join",
+      new SfProjectCopyText('/source_38df906baf24fb25d4662e0d', "account room join"),
     );
   }
 
@@ -524,7 +530,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         ...request,
         ...(seatSetup ? { requestId: seatSetup.requestId, setupProof: seatSetup.proof } : {}),
       }),
-      "account room session",
+      new SfProjectCopyText('/source_d0f51654e885dc7e87473736', "account room session"),
     );
   }
 
@@ -759,7 +765,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
 
   private parseCredentialBundle(
     value: unknown,
-    label: string,
+    label: string | SfProjectCopyFragment,
   ): OnlineRoomCredentialBundleV1 {
     const bundle = record(value, label);
     exactKeys(
@@ -825,7 +831,7 @@ export class HttpOnlineRoomTransportV1 implements HostedOnlineRoomTransportV1 {
         const message =
           typeof error.message === "string" && error.message
             ? error.message
-            : "在线房间请求失败";
+            : new SfProjectCopyText('/source_0db45c5b179dd719ecad8293', "在线房间请求失败");
         fail(
           code,
           message,

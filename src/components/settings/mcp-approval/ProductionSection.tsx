@@ -1,3 +1,4 @@
+import { ProjectCopyFragment } from '../../../i18n/project-copy-value'
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../../i18n/project-copy-react"
 import { useTranslation } from '../../../i18n'
 import { useProjectCopy as useConsentCopy } from '../../../i18n/project-copy-react'
@@ -11,6 +12,8 @@ export function ProductionSection({
   productionReview, approval, zh, creatorResume, creatorAcknowledgements, setCreatorAcknowledgements,
 }: ApprovalView['production']) {
   const { lang } = useTranslation()
+  const display = (text: string | ProjectCopyFragment) =>
+    text instanceof ProjectCopyFragment ? text.formatNative(lang) : text
   const consentCopy = useConsentCopy()
   return <>
     {productionReview && <div className="mt-2 max-h-72 space-y-2 overflow-auto whitespace-pre-wrap break-words text-sm">
@@ -147,7 +150,7 @@ export function ProductionSection({
       {approval.ttrpgSave.action === 'fork' && <p>{consentCopy.text('/source_76f621a1424b0514080f3789')}</p>}
     </div>}
     {approval.openWorldCreator && <div className="mt-2 max-h-72 space-y-1 overflow-auto whitespace-pre-wrap break-words text-sm">
-      <p>{approval.openWorldCreator.label}{approval.openWorldCreator.worldName && ` · ${approval.openWorldCreator.worldName}`}</p>
+      <p>{display(approval.openWorldCreator.label)}{approval.openWorldCreator.worldName && ` · ${approval.openWorldCreator.worldName}`}</p>
       {approval.openWorldCreator.buildNumber != null && <p><SfProjectMessage id="/source_6af06334a966e1e6e415cf55" params={{p0: (approval.openWorldCreator.buildNumber)}} /></p>}
       {approval.openWorldCreator.license && <p>{approval.openWorldCreator.license}</p>}
       {approval.openWorldCreator.releaseHash && <p className="break-all"><code>{approval.openWorldCreator.releaseHash}</code></p>}
@@ -158,7 +161,7 @@ export function ProductionSection({
       {approval.openWorldCreator.draft && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.draft, null, 2)}</pre>}
       {approval.openWorldCreator.productBoundary && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.productBoundary, null, 2)}</pre>}
       {approval.openWorldCreator.preflight && <pre className="whitespace-pre-wrap">{JSON.stringify(approval.openWorldCreator.preflight, null, 2)}</pre>}
-      {approval.openWorldCreator.evidence && <p className="break-all">{approval.openWorldCreator.evidence.kind} · <code>{approval.openWorldCreator.evidence.hash}</code></p>}
+      {approval.openWorldCreator.evidence && <p className="break-all">{display(approval.openWorldCreator.evidence.kind)} · <code>{approval.openWorldCreator.evidence.hash}</code></p>}
       {approval.openWorldCreator.editProposal && <>
         <p className="break-all">{approval.openWorldCreator.editProposal.target.entityIdentity} · {approval.openWorldCreator.editProposal.baseDraftHash}</p>
         {approval.openWorldCreator.editProposal.fields && <CreatorEditFields fields={approval.openWorldCreator.editProposal.fields} zh={zh} />}
