@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText as localText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Human F13 desk. Returns a recipient projection, never the internal plan or frozen GM source. */
 import type { TtrpgOpenDeskAuthorityV1 } from './open-request-cancellation'
@@ -25,7 +27,7 @@ function envelope(input: TtrpgOpenEntityDeskInputV1, loaded: Awaited<ReturnType<
   return { sessionId: input.sessionId, viewerKey: input.viewerKey, commandId, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash }
 }
 function saved(event: { sequence: number }) { return { sequence: event.sequence } }
-function projection(loaded: Awaited<ReturnType<typeof load>>, input: TtrpgOpenEntityDeskInputV1) {
+function projection(loaded: Awaited<ReturnType<typeof load>>, input: TtrpgOpenEntityDeskInputV1, locale?: LangCode) {
   const { runtime, content, state, authorization: auth, seat, humanHost } = loaded, run = runtime.openRun!, gm = seat?.role === 'gm'
   const visible = (audience: 'public' | 'party' | 'private' | 'gm-only', recipients: string[], dynamic = true) =>
     ttrpgOpenEntityReferenceVisibleV1(audience, recipients, seat?.actorKey ?? null, gm, dynamic)
@@ -55,25 +57,25 @@ function projection(loaded: Awaited<ReturnType<typeof load>>, input: TtrpgOpenEn
   const plan = pending?.plan
   const mechanicalImpact = (proposal: TtrpgOpenEntityProposalV1) => {
     const template = content.campaign.dynamicEntityTemplates.find(t => t.templateKey === proposal.templateKey)!
-    if (template.kind === 'location') return ['建立一个本局地点；不移动角色，不增加世界时间。']
-    if (template.kind === 'actor') return [`依冻结 NPC 规则初始化，含 ${countTtrpgOpenEntityInstancesV1(content, [proposal]) - 1} 件初始装备；不增加玩家席位。`]
+    if (template.kind === 'location') return [localText(locale, '/source_99049d8aebbe45bcd70de4f4', '建立一个本局地点；不移动角色，不增加世界时间。')]
+    if (template.kind === 'actor') return [((p0) => localText(locale, '/source_927322069b7130fbba50eec5', `依冻结 NPC 规则初始化，含 ${p0} 件初始装备；不增加玩家席位。`, { p0 }))(`${(countTtrpgOpenEntityInstancesV1(content, [proposal]) - 1)}`)]
     const definition = ttrpgItemDefinitionFromRuleV1(content.rulePack.content.items.find(i => i.key === template.itemDefinitionKey)!)
-    return [`冻结物品定义：${definition.title}；数量：1。`, definition.publicDescription,
-      `重量：${definition.weight ?? '未设定'}；初始充能：${definition.maximumCharges ?? '不适用'}；初始耐久：${definition.maximumDurability ?? '不适用'}。`,
-      '仅放入指定库存或地点；不会自动使用、装备、绑定或扣除角色资源。']
+    return [((p0) => localText(locale, '/source_b2a4f19d0007706663a54bf2', `冻结物品定义：${p0}；数量：1。`, { p0 }))(`${(definition.title)}`), definition.publicDescription,
+      ((p0, p1, p2) => localText(locale, '/source_c76ed13373f3de73dd1c830b', `重量：${p0}；初始充能：${p1}；初始耐久：${p2}。`, { p0, p1, p2 }))(`${(definition.weight ?? localText(locale, '/source_181f81e0a512a83165ebd051', '未设定'))}`, `${(definition.maximumCharges ?? localText(locale, '/source_2746d995801b1cc88d3b666d', '不适用'))}`, `${(definition.maximumDurability ?? localText(locale, '/source_2746d995801b1cc88d3b666d', '不适用'))}`),
+      localText(locale, '/source_b740135f1471400c6cea0582', '仅放入指定库存或地点；不会自动使用、装备、绑定或扣除角色资源。')]
   }
   const pendingView = pending && plan && mayReadPending ? {
     operationKey: plan.operationKey, planHash: plan.planHash, originalHost: plan.viewerKey === input.viewerKey,
     origin: plan.version === 2 ? 'model' as const : 'human' as const,
     items: plan.items.filter(i => plan.viewerKey === input.viewerKey || ownApproval.some(a => a.actorKey === i.proposal.ownerRef)).map(i => ({
       kind: i.kind, name: i.proposal.name, description: i.proposal.description,
-      placement: i.proposal.ownerRef ? '加入' + (placements.find(p => p.key === i.proposal.ownerRef)?.name ?? '本人') + '的库存'
-        : i.proposal.locationRef ? '位于' + (placements.find(p => p.key === i.proposal.locationRef)?.name ?? '已授权地点') : '建立独立地点',
+      placement: i.proposal.ownerRef ? ((p0) => localText(locale, '/source_75a71dcaff3d8d0800288268', `加入${p0}的库存`, { p0 }))(`${((placements.find(p => p.key === i.proposal.ownerRef)?.name ?? localText(locale, '/source_1b13f8bc82f90753a4994476', '本人')))}`)
+        : i.proposal.locationRef ? ((p0) => localText(locale, '/source_5f9d6b426ab9b76e12e3efdf', `位于${p0}`, { p0 }))(`${((placements.find(p => p.key === i.proposal.locationRef)?.name ?? localText(locale, '/source_6ac5f84422d6881c3f36d5a7', '已授权地点')))}`) : localText(locale, '/source_9984b1f37c7c44bd730aca4d', '建立独立地点'),
       instanceCost: countTtrpgOpenEntityInstancesV1(content, [i.proposal]),
       impact: mechanicalImpact(i.proposal),
       parameters: Object.entries(i.proposal.parameters).map(([name, value]) => ({ name, value })),
     })),
-    approvals: ownApproval.map(a => ({ actorKey: a.actorKey, name: a.actorKey === 'gm' ? '主持' : state.entities[a.actorKey]?.name ?? '本人角色',
+    approvals: ownApproval.map(a => ({ actorKey: a.actorKey, name: a.actorKey === 'gm' ? localText(locale, '/source_1561e3b8c8fd136785b0c1a3', '主持') : state.entities[a.actorKey]?.name ?? localText(locale, '/source_c98115ce5966af64df2098d6', '本人角色'),
       decision: pending.approvals.find(p => p.actorKey === a.actorKey)?.decision ?? null })),
     approved: pending.approvals.filter(a => a.decision === 'approve' && (plan.viewerKey === input.viewerKey || ownApproval.some(own => own.actorKey === a.actorKey))).length,
     required: plan.viewerKey === input.viewerKey ? plan.requiredApprovals.length : ownApproval.length,
@@ -87,7 +89,7 @@ function projection(loaded: Awaited<ReturnType<typeof load>>, input: TtrpgOpenEn
     const used = (run.entityOperations ?? []).filter(op => op.resolution?.kind === 'materialized' && op.plan.oracleSourceRef.sessionKey === o.sourceRef.sessionKey && op.plan.oracleSourceRef.sequence === o.sourceRef.sequence)
       .reduce((n, op) => n + countTtrpgOpenEntityInstancesV1(content, op.plan.items.map(i => i.proposal)), 0)
     return { sourceRef: o.sourceRef, question: o.resolution.outcome.question,
-      result: typeof result === 'string' ? ({ yes: '是', 'yes-but': '是，但是…', 'no-but': '否，但是…', no: '否' }[result]) : table.entries?.find(e => e.entryKey === result.entryKey)?.text ?? '原结果已保存',
+      result: typeof result === 'string' ? ({ yes: localText(locale, '/source_d808f124af1f005a2bb4b9a8', '是'), 'yes-but': localText(locale, '/source_c1f1b5a674a95786ef9e8d58', '是，但是…'), 'no-but': localText(locale, '/source_f88864339e4e271e6901d036', '否，但是…'), no: localText(locale, '/source_9186c19174b82230df4ed7c8', '否') }[result]) : table.entries?.find(e => e.entryKey === result.entryKey)?.text ?? localText(locale, '/source_70a634df855860f067c19863', '原结果已保存'),
       remaining: Math.max(0, table.interpretation.maxNewEntities - used), constraints: [...table.interpretation.mustRespect] }
   }) : []
   return { sequence: state.lastSequence, host: humanHost, paused: !active, ownWindow, hasUnadoptedEntityModelRequest,
@@ -102,8 +104,8 @@ function projection(loaded: Awaited<ReturnType<typeof load>>, input: TtrpgOpenEn
       name: state.entities[e.entityKey].name, active: state.entities[e.entityKey].lifecycleStatus === 'active' })),
   }
 }
-export async function readTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1) {
-  const loaded = await load(input), page = projection(loaded, input)
+export async function readTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1, locale?: LangCode) {
+  const loaded = await load(input), page = projection(loaded, input, locale)
   await loaded.assertCurrent()
   return page.templates.length || page.pending || page.entities.length ? page : null
 }
@@ -112,13 +114,13 @@ async function host(input: TtrpgOpenEntityDeskInputV1) {
   if (!loaded.humanHost) throw new SfProjectCopyError("/source_58c8e3e63f8f114af804be01", '本次咨询和创建提案需要当前真人主持。')
   return { loaded, page: projection(loaded, input) }
 }
-export async function startTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; decision: 'start-this-consultation' }, assertCurrentCommit?: CommitAuthority) {
+export async function startTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; decision: 'start-this-consultation' }, assertCurrentCommit?: CommitAuthority, locale?: LangCode) {
   if (input.decision !== 'start-this-consultation') throw new SfProjectCopyError("/source_7b9518ff3a17ef110047f3d9", '请明确开始本次咨询。')
   const { loaded, page } = await host(input)
   if (!page.canStart) throw new SfProjectCopyError("/source_35b4578c220bfd9cc80edf54", '请先完成并结束当前窗口，或恢复冒险。')
   await loaded.assertCurrent()
   return startTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(input, loaded, 'entity.desk.start.' + submission(input.submissionKey)),
-    triggerKind: loaded.seat!.role === 'gm' ? 'continue-host' : 'submit-action', rawInput: '真人明确开始模板内实体咨询与提案' }).then(saved)
+    triggerKind: loaded.seat!.role === 'gm' ? 'continue-host' : 'submit-action', rawInput: localText(locale, '/source_9629fe38876263e8700951c5', '真人明确开始模板内实体咨询与提案') }).then(saved)
 }
 export async function consultTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null }, assertCurrentCommit?: CommitAuthority) {
   const { loaded, page } = await host(input)
@@ -156,9 +158,9 @@ export async function disposeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInp
   if (!f.pending.canDispose) throw new SfProjectCopyError("/source_3a18d8cb537fd698ec06418a", '只有原主持或实际拒绝者可以放弃。')
   return disposeTtrpgOpenEntityOperationV1({ assertCurrentCommit, ...f.command, reason: input.reason }).then(saved)
 }
-export async function closeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string }, assertCurrentCommit?: CommitAuthority) {
+export async function closeTtrpgOpenEntityDeskV1(input: TtrpgOpenEntityDeskInputV1 & { submissionKey: string }, assertCurrentCommit?: CommitAuthority, locale?: LangCode) {
   const { loaded, page } = await host(input)
   if (!page.canClose || page.hasUnadoptedEntityModelRequest) throw new SfProjectCopyError("/source_fcc275b66fe5c224671d214b", '请先处置待确认计划、原 AI 请求与当前行动。')
   await loaded.assertCurrent()
-  return closeTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(input, loaded, 'entity.desk.close.' + submission(input.submissionKey)), epochKey: loaded.runtime.openRun!.coordination.activeEpochKey!, reason: '真人明确结束本次咨询与实体提案' }).then(saved)
+  return closeTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(input, loaded, 'entity.desk.close.' + submission(input.submissionKey)), epochKey: loaded.runtime.openRun!.coordination.activeEpochKey!, reason: localText(locale, '/source_cd0e64cb0e5121c6b1cb8b3d', '真人明确结束本次咨询与实体提案') }).then(saved)
 }

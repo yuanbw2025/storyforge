@@ -1,3 +1,4 @@
+import { useTranslation as useDeskLanguage } from '../../i18n'
 import { ProjectCopyText as SfFactMessageText } from '../../i18n/project-copy-value'
 import { preserveProjectUiMessage as preserveSfFactMessage, renderProjectUiMessage as renderSfFactMessage, type ProjectUiMessage as SfFactMessage } from '../../i18n/project-message-state'
 import { getTtrpgFactLabels, displayTtrpgFactScalar } from '../../i18n/ttrpg-fact-labels'
@@ -6,7 +7,7 @@ import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-
 import { ProjectCopyMessage as SfProjectMessage2 } from "../../i18n/project-copy-react"
 import { ProjectCopyMessage as SfProjectMessage, useProjectCopy as useSfProjectCopy } from "../../i18n/project-copy-react"
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { readTtrpgOpenFactDeskV1, prepareTtrpgOpenFactDeskAssertionV1, prepareTtrpgOpenFactDeskRetirementV1, confirmTtrpgOpenFactDeskV1,
+import { factReviewRows, readTtrpgOpenFactDeskV1, prepareTtrpgOpenFactDeskAssertionV1, prepareTtrpgOpenFactDeskRetirementV1, confirmTtrpgOpenFactDeskV1,
   startTtrpgOpenFactDeskConsultationV1, consultTtrpgOpenFactDeskV1, closeTtrpgOpenFactDeskV1, type TtrpgOpenFactDeskInputV1 } from '../../lib/ttrpg/open-fact-desk'
 import type { TtrpgOpenFactDeskReviewV1 } from '../../lib/ttrpg/open-fact-desk-contract'
 import type { TtrpgOpenAudience, TtrpgOpenFactKind } from '../../lib/ttrpg/open-contract'
@@ -16,6 +17,7 @@ const empty = () => ({ oracle: '', subject: '', predicate: '', object: '', kind:
   audience: 'gm-only' as TtrpgOpenAudience, recipients: [] as string[], sources: [] as string[], runtime: false, supersedes: '', supersedeReason: '' })
 export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInputV1; sequence: number; busy: boolean; perform: (job: () => Promise<void>) => Promise<void> }) {
   const sfProjectCopy = useSfProjectCopy()
+  const { lang: deskLocale } = useDeskLanguage()
   const { audiences, kinds, predicates } = getTtrpgFactLabels()
 
   const { sessionId, viewerKey, scope: { projectId, worldId, workId } } = props.input, owner = `${projectId}:${worldId}:${workId}:${sessionId}:${viewerKey}`
@@ -32,14 +34,14 @@ export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInpu
   const load = useCallback(async () => {
     const token = ++revision.current, own = owner
     try {
-      const next = await readTtrpgOpenFactDeskV1(input())
+      const next = await readTtrpgOpenFactDeskV1(input(), deskLocale)
       if (live.current && identity.current === own && token === revision.current) { setLoaded({ owner: own, page: next }); if (!next) { setReviewed(null); setAccepted(false) } }
     } catch (cause) {
       if (live.current && identity.current === own && token === revision.current) {
         setLoaded({ owner: own, page: null }); setMessage({ owner: own, error: cause instanceof Error ? preserveSfFactMessage(cause,cause.message) : new SfFactMessageText("/source_d3cc16fb8a4a98644cd1c31d",'事实进度暂时不可读取，请保留原记录。'), notice: '' })
       }
     }
-  }, [input, owner])
+  }, [input, owner, deskLocale])
   useEffect(() => {
     live.current = true; setForm(empty()); setReviewed(null); setAccepted(false); setRetry(false); setQuestion(''); setTableKey(''); setTier(''); setRetireKey(''); setRetireReason('')
     setMessage({ owner, error: '', notice: '' })
@@ -80,7 +82,7 @@ export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInpu
     <button disabled={props.busy} onClick={() => void load()}><SfProjectMessage id="/source_85443e05806ae71ae4ae729a" /></button>
     {page && <>
       {page.canStart && <button disabled={props.busy} onClick={() => void act(async () => {
-        await startTtrpgOpenFactDeskConsultationV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-fact-consultation' }); return new SfFactMessageText("/source_105c3996fab0b371698fa2bf",'本次咨询已开始。')
+        await startTtrpgOpenFactDeskConsultationV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-fact-consultation' }, undefined, deskLocale); return new SfFactMessageText("/source_105c3996fab0b371698fa2bf",'本次咨询已开始。')
       })}><SfProjectMessage id="/source_b8a92da26e596f4c36123e06" /></button>}
       {!page.canPrepare && <p>{page.unavailable}</p>}
       {page.canConsult && table && <fieldset disabled={props.busy}><legend><SfProjectMessage id="/source_3bd08b3797862c7d486e1d45" /></legend>
@@ -109,7 +111,7 @@ export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInpu
         {form.supersedes && <label><SfProjectMessage id="/source_2c6d93e8605a982bc44209d1" params={{p0: (<input aria-label={sfProjectCopy.text("/source_c7aadf96053724fcbdd77c22")} value={form.supersedeReason} maxLength={1000} onChange={e => edit({ supersedeReason: e.target.value })} />)}} /></label>}
         <button disabled={!form.subject || !form.detail.trim() || !form.value.trim() || predicate.cardinality === 'many' && !form.object || Boolean(form.supersedes && !form.supersedeReason.trim())} onClick={() => void prepare()}><SfProjectMessage id="/source_5e9d39fa4d4dedbd3d45ce55" /></button>
       </fieldset>}
-      {review && <section aria-label={sfProjectCopy.text("/source_acd0af4327f69eec81b1f1c3")}><h3><SfProjectMessage id="/source_acd0af4327f69eec81b1f1c3" /></h3><dl>{review.rows.map(row => <div key={row.label}><dt>{row.label}</dt><dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{row.value}</dd></div>)}</dl>
+      {review && <section aria-label={sfProjectCopy.text("/source_acd0af4327f69eec81b1f1c3")}><h3><SfProjectMessage id="/source_acd0af4327f69eec81b1f1c3" /></h3><dl>{factReviewRows(review, deskLocale).map(row => <div key={row.label}><dt>{row.label}</dt><dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{row.value}</dd></div>)}</dl>
         {!retry && review.envelope.baseSequence !== page.sequence && <p><SfProjectMessage id="/source_731c70f3afd8b0fe0a05a8e5" /></p>}
         {retry && <p><SfProjectMessage id="/source_6c75323abefb859dbd9fc2eb" /></p>}
         <label><SfProjectMessage id="/source_6ecb7905a5f597255bcd4cb3" params={{p0: (<input type="checkbox" checked={accepted} disabled={props.busy} onChange={e => setAccepted(e.target.checked)} />)}} /></label>
@@ -131,7 +133,7 @@ export default function TtrpgOpenFactPanel(props: { input: TtrpgOpenFactDeskInpu
         <label><SfProjectMessage id="/source_93c62b51906ea234ff81b95a" params={{p0: (<input aria-label={sfProjectCopy.text("/source_03f6034760a86b04256da1bc")} value={retireReason} maxLength={1000} onChange={e => { setRetireReason(e.target.value); setReviewed(null); setAccepted(false); setRetry(false) }} />)}} /></label>
         <button disabled={!retireReason.trim()} onClick={() => void act(async () => { const own = owner, value = await prepareTtrpgOpenFactDeskRetirementV1({ ...input(), factKey: retireKey, reason: retireReason, submissionKey: crypto.randomUUID() }); remember(value, own); return new SfFactMessageText("/source_f7c0897638156ac1b161ff4b",'退休版本已准备，请审阅并另行确认。') })}><SfProjectMessage id="/source_f6b5dc64ba280a51cd1d78b2" /></button>
       </fieldset>}
-      {page.canClose && <button disabled={props.busy} onClick={() => void act(async () => { await closeTtrpgOpenFactDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'close-this-fact-consultation' }); return new SfFactMessageText("/source_021c451c7e584c03c1389664",'本次咨询已结束，已确认的事实和原结果保留。') })}><SfProjectMessage id="/source_f267fbaf8a3d007bc8f2a78a" /></button>}
+      {page.canClose && <button disabled={props.busy} onClick={() => void act(async () => { await closeTtrpgOpenFactDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'close-this-fact-consultation' }, undefined, deskLocale); return new SfFactMessageText("/source_021c451c7e584c03c1389664",'本次咨询已结束，已确认的事实和原结果保留。') })}><SfProjectMessage id="/source_f267fbaf8a3d007bc8f2a78a" /></button>}
     </>}
   </details>
 }
