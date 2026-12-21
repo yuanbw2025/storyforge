@@ -410,20 +410,20 @@
     },
     {
       "file": "src/components/editor/RichEditorToolbar.tsx",
-      "sha256": "f6dadda2dd9586980f109e452d145f3ef764c545bf721ad6a3d277caadb94bc3",
+      "sha256": "50aa0ab55985faeefa82ce9895b2cb5ba813d456b7fb14eb89562c93ba05f400",
       "matches": [
         [
-          139,
-          4393,
-          4549,
+          91,
+          2403,
+          2559,
           "style",
           "ArrowFunction",
           "cde5db489db62f78c3cf4c382f26d930a87d39b81091464c074274804d4f3b96"
         ],
         [
-          141,
-          4488,
-          4547,
+          93,
+          2498,
+          2557,
           "style",
           "ConditionalExpression",
           "a4356ca3d0621e56745500c5eb4107fd4134daa6198c7b61be6c524d03cfe3f8"
