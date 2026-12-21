@@ -279,7 +279,7 @@
     },
     {
       "path": "src/lib/open-world/quest-finalize-production.ts",
-      "sha256": "2e6006fc1ec444ab74b3816909758ad067783a68df65f7fac107ebab2285a2ea"
+      "sha256": "79c944465092bf0e37329bea6afc3cd81e43a0366edfe742064949c03677a062"
     },
     {
       "path": "src/lib/open-world/quest-skeletons-production.ts",
@@ -3862,8 +3862,8 @@
       "file": "src/lib/open-world/quest-finalize-production.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b57e5dca8c15526d23fb387f",
-      "start": 244118,
-      "end": 244134
+      "start": 252319,
+      "end": 252335
     },
     {
       "file": "src/lib/open-world/quest-skeletons-production.ts",
