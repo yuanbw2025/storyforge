@@ -540,20 +540,20 @@
     },
     {
       "file": "src/components/project/AnalysisReportViewer.tsx",
-      "sha256": "8ba22538e9c80f10d4b9b1de362760cc73e1cea6f0115c752586e089465e84b2",
+      "sha256": "365ce20fa97dc51d66214e1af161dc528fe08235edd7ff2259ce2abf1721d34a",
       "matches": [
         [
-          230,
-          9823,
-          9832,
+          231,
+          9874,
+          9883,
           "reject",
           "derivedAI.reject",
           "761b7ad8ad439b2855fcbb611331c646ef0870b0631247bba3f3025cb6df5a53"
         ],
         [
-          238,
-          10169,
-          10181,
+          239,
+          10220,
+          10232,
           "reject",
           "derivedAI.reject",
           "25d939ffd0d79b7328ebafc63dd846048db94f1b7f2b2a21ddb77fc4cd54293a"

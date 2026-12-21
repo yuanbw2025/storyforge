@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { referenceDimensionLabel } from '../../i18n/reference-dimensions'
 import { useTranslation } from '../../i18n'
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
@@ -195,6 +196,7 @@ const STATUS_LABEL: Record<ReferenceAnalysisRun['status'], string> = {
       if (!rightsConfirmed) throw new SfProjectCopyError("/source_2796515e051e3d30399dd17e", '请先确认来源声明')
       setProgress(0)
       const plan = await planReferenceUploadSourceV1(file, {
+        locale: getLang(),
         signal: controller.signal,
         onProgress: (read, total) => {
           setProgress(total ? Math.round(read / total * 100) : 0)

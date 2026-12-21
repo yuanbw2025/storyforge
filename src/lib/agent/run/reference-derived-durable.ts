@@ -1,6 +1,8 @@
 import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { getLang, type LangCode } from '../../../i18n'
 import { isLangCode } from '../../../i18n/catalog'
+import { referenceDimensionLabel } from '../../../i18n/reference-dimensions'
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
 import { prepareProjectCopyLocale, projectCopyTranslator } from '../../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
@@ -274,7 +276,7 @@ export async function previewReferenceDerivedInputV1(scope: WorkspaceScope, requ
   const { baseline } = prepared
   return { inputHash: await reviewedInputHash(prepared), referenceId: baseline.reference.id, title: baseline.reference.title,
     version: baseline.run.version, field: baseline.output.field, active: baseline.run.status === 'active',
-    dimensions: baseline.input.kind === 'summary' ? baseline.input.dimensions.map(dimension => dimension.label) : ['人物塑造'],
+    dimensions: baseline.input.kind === 'summary' ? baseline.input.dimensions.map(dimension => referenceDimensionLabel(locale, dimension.dimension)) : [formatProjectCopyText(locale, '/source_75906787c4a52b5fa52d24ac', '人物塑造')],
     sampleCount: baseline.input.kind === 'summary' ? baseline.input.dimensions.reduce((sum, dimension) => sum + dimension.samples.length, 0)
       : baseline.input.craftTexts.length }
 }
