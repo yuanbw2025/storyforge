@@ -237,7 +237,7 @@ nodeCatalog:[{"path": "src/i18n/node-execution.ts", "sha256": "b43ddcdf04fcb1495
     },
     {
       "path": "src/lib/registry/context-sources.ts",
-      "sha256": "5d92ad4a2c245e27a977040b1421f3fd7b68df28e81e5792f11e2a3ca2f61c7a"
+      "sha256": "90937fb55bdfdd20787f86a1373c461dcf83bbcb60f66df564cf1aeffbfbd806"
     }
   ]
 }

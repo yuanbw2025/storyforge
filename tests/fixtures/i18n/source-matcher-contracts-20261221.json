@@ -3066,7 +3066,7 @@
     },
     {
       "file": "src/lib/open-world/player-combat.ts",
-      "sha256": "e23be5631064008bc8b1b2267c8bc3238ccfa5627c0de1fdc9b934029c477b7a",
+      "sha256": "87ecc620334b3fe1fdb01210f36bf4e247113e2c00d503f140204ba9b11b3e46",
       "matches": [
         {
           "line": 501,

@@ -315,7 +315,7 @@
     },
     {
       "path": "src/lib/open-world/source-curation.ts",
-      "sha256": "866e2d656671b393ac51642b607a3acf7ff47c967e7de8585e3f7542b107ddc6"
+      "sha256": "fe415923351e51dda726971659076ee2415a4812acfa9531fbb1418640234541"
     },
     {
       "path": "src/lib/open-world/story-architecture.ts",
@@ -4131,15 +4131,15 @@
       "file": "src/lib/open-world/source-curation.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_32ba0516684f92e4d2af2ed2",
-      "start": 79694,
-      "end": 79706
+      "start": 80611,
+      "end": 80623
     },
     {
       "file": "src/lib/open-world/source-curation.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b57e5dca8c15526d23fb387f",
-      "start": 86725,
-      "end": 86741
+      "start": 87736,
+      "end": 87752
     },
     {
       "file": "src/lib/open-world/story-architecture.ts",
