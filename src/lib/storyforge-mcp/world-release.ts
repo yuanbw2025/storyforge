@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { openWorldReleaseAuthorBrowserV1, openWorldReleaseV1, WORLD_RELEASE_RESOURCE_PROVIDER_V1 } from '../context-gateway/world-release-provider'
@@ -46,7 +47,7 @@ export async function prepareMcpWorldProductHandoff(owner: WorkspaceOwnershipRes
   input: McpToolArguments['storyforge_world_release_open_product'],
 ) {
   const publication = await requireMcpWorldPublication(owner, auth, input)
-  const destination = evaluateCurrentProductEntryV1(productCatalogIdForProductionV1(input.productType))
+  const destination = evaluateCurrentProductEntryV1(productCatalogIdForProductionV1(input.productType), getLang())
   if (!destination.enterable) throw mcpUnavailable()
   const handoff = parseProductProductionHandoffV1({ schema: 'storyforge.product-production-handoff', version: 1,
     productType: input.productType, worldReleaseId: input.releaseId, worldContentHash: input.releaseHash })
