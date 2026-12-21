@@ -1,3 +1,14 @@
+import { prepareAgentToolPresentationV1, agentToolPresentationV1 } from '../../src/i18n/agent-tool-presentation'
+import { constitutionSourceLabels } from '../../src/i18n/constitution-source-labels'
+import { worldFieldLabelV1 } from '../../src/i18n/world-field-labels'
+import { storyCoreFieldLabelV1 } from '../../src/i18n/story-core-presentation'
+import { detailSceneTaskPresentation } from '../../src/i18n/detail-ui'
+import { characterMoralLabel, characterOrderLabel, characterRoleLabel } from '../../src/i18n/character-ui'
+import { worldDomainLabel } from '../../src/components/world-engine/world-engine-presentation'
+import { worldFieldSavedExplanationV1 } from '../../src/i18n/world-field-ui'
+import { nodeOfficialTemplatePresentation } from '../../src/i18n/node-workspace-source'
+import { AUTHORING_OFFICIAL_TEMPLATES, buildOfficialAuthoringTemplate, type AuthoringOfficialTemplateId } from '../../src/lib/node-authoring/templates'
+import { buildAuthoringCreationChainGraph } from '../../src/lib/node-authoring/creation-chain'
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import type { LangCode } from '../../src/i18n/catalog'
@@ -19,6 +30,39 @@ import { EDITOR_TYPOGRAPHY_OPTIONS } from '../../src/lib/editor-typography'
 
 type Render = (lang: LangCode, id: string, source: string) => string
 const views: Record<string, Render> = {
+  constitution: (lang, id) => {
+    const [table, field] = id.split('.')
+    const labels = constitutionSourceLabels(lang)
+    const item = labels[table as keyof typeof labels]
+    return field ? item.fields[field] : item.label
+  },
+  storyField: (lang, id) => storyCoreFieldLabelV1(lang, id as Parameters<typeof storyCoreFieldLabelV1>[1]),
+  worldField: (lang, id) => worldFieldLabelV1(lang, id as Parameters<typeof worldFieldLabelV1>[1]),
+  gateway: (lang, id) => agentToolPresentationV1(lang, id).description,
+  sceneTask: (lang, id) => detailSceneTaskPresentation(lang).find(x => x.key === id.slice(5))!.label,
+  axis: (lang, id) => {
+    const [kind, value] = id.split('_')
+    return (kind === 'role' ? characterRoleLabel : kind === 'order' ? characterOrderLabel : characterMoralLabel)(lang, value)
+  },
+  domainTitle: (lang, id, label) => worldDomainLabel(lang, {
+    key: id.slice(7).replaceAll('_', '-') as Parameters<typeof worldDomainLabel>[1]['key'], label,
+  }),
+  savedReason: (lang, _id, reason) => worldFieldSavedExplanationV1(lang, {
+    skillId: 'world-origin.worldview-field.v2', worldviewFieldV2: { reason },
+  })!,
+  official: (lang, id) => {
+    const field = id.endsWith('_name') ? 'name' : 'description'
+    const template = AUTHORING_OFFICIAL_TEMPLATES.find(row => id === 'official_' + row.id.replaceAll('-', '__dash__') + '_' + field)!
+    return nodeOfficialTemplatePresentation(lang, template)[field]
+  },
+  nodeGraph: (locale, id) => {
+    const [template, part, key] = id.split('/')
+    const graph = template === 'chain' ? buildAuthoringCreationChainGraph({ locale }).graph
+      : buildOfficialAuthoringTemplate(template as AuthoringOfficialTemplateId, { locale })
+    if (part === 'group') return graph.groups!.find(x => x.id === key)!.title
+    const node = graph.nodes.find(row => (part === 'template' ? row.templateId : row.id) === key)!
+    return part === 'title' ? node.title : String(node.config.request)
+  },
   save: (lang, id, source) => {
     const failure = new AuthorSaveGuardErrorV1(id as ConstructorParameters<typeof AuthorSaveGuardErrorV1>[0])
     if (failure.message !== source) throw Error('I18N_SAVE_ORIGINAL_CHANGED')
@@ -78,22 +122,25 @@ interface Origin {
   catalog: string
 }
 
-it('checks every reviewed presentation against the native six-language catalog and the exact original', () => {
+it('checks every reviewed presentation against the native six-language catalog and the exact original', async () => {
   const { entries }: { entries: Origin[] } = JSON.parse(readFileSync('scripts/i18n/native-views.json', 'utf8'))
   const files = new Map<string, string>()
   const locales = ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const
+  for (const locale of locales) await prepareAgentToolPresentationV1(locale)
+  const table: { rows: string[][] } = JSON.parse(readFileSync('i18n/translations.json', 'utf8'))
+  const sources = new Map(table.rows.filter(r => r[0] === 'domain:project-source').map(r => [r[1], r.slice(2)]))
   const catalogs = new Map<string, Record<string, string>>()
   for (const { file, start, end, view, id, key, catalog } of entries) {
     if (!files.has(file)) files.set(file, readFileSync(file, 'utf8'))
     const text = files.get(file)!.slice(start + 1, end - 1)
     for (const locale of locales) {
       const path = 'src/i18n/domains/' + catalog.slice('domain:'.length) + '/' + locale + '.json'
-      if (!catalogs.has(path)) catalogs.set(path, JSON.parse(readFileSync(path, 'utf8')))
-      const expected = catalogs.get(path)![key.slice(1)]
+      if (catalog !== 'domain:project-source' && !catalogs.has(path)) catalogs.set(path, JSON.parse(readFileSync(path, 'utf8')))
+      const expected = catalog === 'domain:project-source' ? sources.get(key)![locales.indexOf(locale)] : catalogs.get(path)![key.slice(1)]
       expect(typeof expected, path + ' ' + key).toBe('string')
       const actual = views[view](locale, id, text)
       expect(actual, locale + ' ' + view + ' ' + id + ' ' + key).toBe(expected.replace('{id}', '17').replace('{codes}', 'BLOCK'))
     }
   }
-  expect(entries.length).toBe(158)
+  expect(entries.length).toBe(285)
 }, 30000)

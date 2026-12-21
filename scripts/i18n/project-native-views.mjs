@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const manifest = 'scripts/i18n/native-views.json'
-const manifestHash = 'd146b84c6c5f7d99af4d866d5829ebb90e0b4188c388ad66c40b41b8ca1b6a7e'
+const manifestHash = '46c5b4c66a08c2c05dee4fbf4f64fa3dcf9d98b5985cde4b288883606a186efd'
 const profile = 'nativeViews'
 const projection = 'bound-native-metadata-projection'
 const originals = 'domain:project-source'
