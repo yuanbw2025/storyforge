@@ -3,8 +3,8 @@ import type { AvgAuthorWorkspaceV1 } from './author-workspace-contract'
 import { parseAvgAuthorWorkspaceV1 } from './author-workspace-contract'
 
 export const AVG_AUTHORING_PRESETS_V1 = [
-  { key:'evidence',label:'选择、知识与物件' },
-  { key:'linear',label:'线性阅读与舞台' },
+  { key:'evidence' },
+  { key:'linear' },
 ] as const
 
 /** Original engineering text, openly labelled as a system calibration sample. */
