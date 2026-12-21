@@ -47,6 +47,7 @@ const proofs=[
   ['readiness-native-boundaries-20261213.json','211e4de5c647ec06fe5a6c29cd621655230cafa25eecf3a6f864d74c2d9b222e'],
   ['reference-flow-localization-20261215.json','08aa3b0baa85f25e48442febcbad9c946504bef601f75c1d9873388c57a24deb'],
   ['reference-plugin-main-991-20261215.json','8fcd058083ffaf6feaee5ad11a5c975fb1f96aef197c3fb437372db693d67cbe'],
+  ['reference-plugin-loading-error-20261220.json','5d2ad87ea833331cd56d25d75fa078d977e4c9ddf8ed2999e64e9350c828e415'],
 ]
 
 /** @param {string} root @param {(file: string) => Buffer} read */
