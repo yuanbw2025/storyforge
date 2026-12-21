@@ -1,3 +1,4 @@
+import { hostCatalogs } from './standalone-hosts.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
@@ -77,6 +78,7 @@ export function sourceArea(file) {
     || file === 'src/components/extensions/developer-prompt.generated.txt'
     || /^src\/i18n\/project-copy(?:-player)?\/(?:(?:zh-CN|en|fr|de|it|es)\/[a-f0-9]h?|catalog)\.json$/.test(file)
     || file === 'i18n/translations.json'
+    || hostCatalogs.has(file)
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json') return 'validated-language-resource'
   if (/^(?:src|public|android|packaging|showcase|ui-preview|services|tools|examples|website-docs)\//.test(file)
     || /\.(?:html|svg|xml)$/.test(file) || /^scripts\/(?:desktop|distribution)\//.test(file)) return 'product-source'
@@ -199,7 +201,7 @@ export function parseReviews(value) {
  * @param {string} root @param {string} base @param {{worktree?: boolean}} [options] */
 export async function checkChangedSource(root, base, { worktree = false } = {}) {
   /** @param {string[]} args */
-  const git = args => execFileSync('git', ['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024 })
+  const git = args => execFileSync('git', ['-C', root, ...args], { maxBuffer: 128 * 1024 * 1024 })
   const baseCommit = git(['rev-parse', '--verify', base + '^{commit}']).toString().trim()
   const headCommit = git(['rev-parse', 'HEAD']).toString().trim()
   const prior = new Set(git(['ls-tree', '-rz', '--name-only', baseCommit]).toString().split('\0').filter(Boolean))
@@ -233,6 +235,18 @@ export async function checkChangedSource(root, base, { worktree = false } = {}) 
   const reviewBytes = readCurrent(reviewFile)
   const reviews = reviewBytes ? parseReviews(JSON.parse(reviewBytes.toString('utf8'))) : []
   const paths = [...changed].sort()
+  // A standalone catalog is generated, never a free-form resource exemption.
+  if (paths.some(file => hostCatalogs.has(file))) {
+    const { projectStandaloneHosts } = await import('./project-standalone-hosts.mjs')
+    const outputs = projectStandaloneHosts(file => {
+      const blob = readCurrent(file)
+      if (!blob) throw Error('I18N_HOST_INPUT_MISSING ' + file)
+      return blob.toString('utf8')
+    })
+    for (const [file, bytes] of outputs) {
+      if (readCurrent(file)?.toString('utf8') !== bytes) throw Error('I18N_HOST_PROJECTION_STALE ' + file)
+    }
+  }
   /** @type {{file: string, line: number, hash: string, kind: string}[]} */
   const issues = []
   /** @type {{file: string, area: string, added: number, reviewed: number}[]} */

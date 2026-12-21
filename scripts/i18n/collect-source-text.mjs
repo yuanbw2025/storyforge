@@ -1,3 +1,4 @@
+import { hostCatalogs } from './standalone-hosts.mjs'
 import fs from 'node:fs'
 import process from 'node:process'
 import path from 'node:path'
@@ -567,6 +568,7 @@ export function sourceDisposition(file, status) {
     || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/(?:zh-CN|en|fr|de|it|es)\/(?:storyforge-plugin-author\.zip|developer-prompt\.txt|developer-kit\.json)(?:!\/.*)?$/.test(file)
     || /^(?:public\/workshop|website-docs\/public\/downloads\/workshop)\/storyforge-plugin-author\.zip!\/storyforge-plugin-author\/guides\/(?:en|fr|de|it|es)\//.test(file)
     || file === 'src/components/extensions/developer-prompt.generated.txt'
+    || hostCatalogs.has(file)
     || file === 'scripts/desktop/locales.json' || file === 'android/app/src/main/assets/storyforge-native-locales.json'
     || /^website-docs\/\.vitepress\/i18n\/(?:zh-CN|en|fr|de|it|es)\.json$/.test(file)) return 'registered-language-resource'
   if (status === 'archive-indexed') return 'archive-indexed-requires-binding-review'

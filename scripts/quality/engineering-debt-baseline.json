@@ -4334,36 +4334,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"scripts/distribution/server.mjs\",\"TS2339\",\"Property 'code' does not exist on type 'Error'.\",\"6827570d6e9a2c18f407f5dc8a98d4d000182131573b8504a5227d2bdc3de436\",83,4]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/distribution/server.mjs",
-        "code": "TS2339",
-        "message": "Property 'code' does not exist on type 'Error'.",
-        "anchor": "6827570d6e9a2c18f407f5dc8a98d4d000182131573b8504a5227d2bdc3de436",
-        "line": 121,
-        "column": 83,
-        "start": 8615,
-        "length": 4
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/distribution/server.mjs\",\"TS7005\",\"Variable 'codexMiddleware' implicitly has an 'any[]' type.\",\"40303800c99f3c74ed95fe19e898f1cde6d9c1a062e226084602e42768fa582f\",69,15]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/distribution/server.mjs",
-        "code": "TS7005",
-        "message": "Variable 'codexMiddleware' implicitly has an 'any[]' type.",
-        "anchor": "40303800c99f3c74ed95fe19e898f1cde6d9c1a062e226084602e42768fa582f",
-        "line": 67,
-        "column": 69,
-        "start": 4915,
-        "length": 15
-      }
-    },
-    {
       "identity": "[\"typescript\",\"scripts/distribution/server.mjs\",\"TS7005\",\"Variable 'middleware' implicitly has an 'any[]' type.\",\"855730ec2eb0d7de5a7f2fb77fe1b5b4cce06e1f49f1bd5af3b32d7bb068dd6e\",16,10]",
       "count": 1,
       "diagnostic": {
@@ -4541,21 +4511,6 @@
         "column": 30,
         "start": 1193,
         "length": 4
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"scripts/distribution/server.mjs\",\"TS7034\",\"Variable 'codexMiddleware' implicitly has type 'any[]' in some locations where its type cannot be determined.\",\"60454ee95982cad00505f3e1fb5c2e221ed17c7e52d723a6f70412aa9c75921f\",9,15]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "scripts/distribution/server.mjs",
-        "code": "TS7034",
-        "message": "Variable 'codexMiddleware' implicitly has type 'any[]' in some locations where its type cannot be determined.",
-        "anchor": "60454ee95982cad00505f3e1fb5c2e221ed17c7e52d723a6f70412aa9c75921f",
-        "line": 20,
-        "column": 9,
-        "start": 1661,
-        "length": 15
       }
     },
     {

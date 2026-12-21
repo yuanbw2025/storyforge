@@ -1,0 +1,50 @@
+{
+  "zh-CN": {
+    "/source_1fa3fd8accd3de3cdf9d6f6f": "桥接服务的源、令牌或服务器配置无效",
+    "/source_2686d6c332ea66b3dd257070": "服务器未配置",
+    "/source_5d61895fced8ccbec6b01c8e": "StoryForge MCP 桥接服务：http://127.0.0.1:{p0}\n允许的创作来源：{p1}\n请将此临时令牌粘贴到宿主工具的面板中（不要粘贴到插件文件中）：\n{p2}\n",
+    "/source_61f4d950ca812787169f554a": "用法：node tools/mcp-bridge/cli.mjs /absolute/path/bridge-config.json",
+    "/source_8eb6666849fd56be40f39b64": "本地服务器已关闭",
+    "/source_e2953069dfe6ac24cbda0327": "本地桥接服务拒绝了此请求，或未能完成此请求；不会自动重试。"
+  },
+  "en": {
+    "/source_1fa3fd8accd3de3cdf9d6f6f": "Bridge origin, token or server configuration is invalid",
+    "/source_2686d6c332ea66b3dd257070": "Unconfigured server",
+    "/source_5d61895fced8ccbec6b01c8e": "StoryForge MCP bridge: http://127.0.0.1:{p0}\nAllowed authoring origin: {p1}\nPaste this temporary token into the host tool panel (not a plugin file):\n{p2}\n",
+    "/source_61f4d950ca812787169f554a": "Usage: node tools/mcp-bridge/cli.mjs /absolute/path/bridge-config.json",
+    "/source_8eb6666849fd56be40f39b64": "Local server closed",
+    "/source_e2953069dfe6ac24cbda0327": "Local bridge rejected or could not finish this request; no automatic retry."
+  },
+  "fr": {
+    "/source_1fa3fd8accd3de3cdf9d6f6f": "L’origine, le jeton ou la configuration du serveur de la passerelle est invalide",
+    "/source_2686d6c332ea66b3dd257070": "Serveur non configuré",
+    "/source_5d61895fced8ccbec6b01c8e": "Passerelle MCP de StoryForge : http://127.0.0.1:{p0}\nOrigine de création autorisée : {p1}\nCollez ce jeton temporaire dans le panneau de l’outil hôte (et non dans un fichier de plugin) :\n{p2}\n",
+    "/source_61f4d950ca812787169f554a": "Utilisation : node tools/mcp-bridge/cli.mjs /absolute/path/bridge-config.json",
+    "/source_8eb6666849fd56be40f39b64": "Le serveur local s’est arrêté",
+    "/source_e2953069dfe6ac24cbda0327": "Le pont local a rejeté cette requête ou n’a pas pu la traiter jusqu’au bout. Aucune nouvelle tentative automatique."
+  },
+  "de": {
+    "/source_1fa3fd8accd3de3cdf9d6f6f": "Ursprung, Token oder Serverkonfiguration der Bridge ist ungültig",
+    "/source_2686d6c332ea66b3dd257070": "Server nicht konfiguriert",
+    "/source_5d61895fced8ccbec6b01c8e": "StoryForge-MCP-Brücke: http://127.0.0.1:{p0}\nZulässiger Ursprung für die Autorenerstellung: {p1}\nFüge dieses temporäre Token in das Bedienfeld des Host-Tools ein (nicht in eine Plug-in-Datei):\n{p2}\n",
+    "/source_61f4d950ca812787169f554a": "Aufruf: node tools/mcp-bridge/cli.mjs /absolute/path/bridge-config.json",
+    "/source_8eb6666849fd56be40f39b64": "Lokaler Server wurde beendet",
+    "/source_e2953069dfe6ac24cbda0327": "Die lokale Bridge hat diese Anfrage abgelehnt oder konnte sie nicht abschließen. Es erfolgt kein automatischer Wiederholungsversuch."
+  },
+  "it": {
+    "/source_1fa3fd8accd3de3cdf9d6f6f": "L’origine, il token o la configurazione del server del bridge non è valida",
+    "/source_2686d6c332ea66b3dd257070": "Server non configurato",
+    "/source_5d61895fced8ccbec6b01c8e": "Bridge MCP di StoryForge: http://127.0.0.1:{p0}\nOrigine autorizzata per la creazione: {p1}\nIncolla questo token temporaneo nel pannello dello strumento host (non in un file del plugin):\n{p2}\n",
+    "/source_61f4d950ca812787169f554a": "Utilizzo: node tools/mcp-bridge/cli.mjs /absolute/path/bridge-config.json",
+    "/source_8eb6666849fd56be40f39b64": "Il server locale si è arrestato",
+    "/source_e2953069dfe6ac24cbda0327": "Il bridge locale ha rifiutato questa richiesta o non è riuscito a completarla. Nessun nuovo tentativo automatico."
+  },
+  "es": {
+    "/source_1fa3fd8accd3de3cdf9d6f6f": "El origen, el token o la configuración del servidor del puente no es válido",
+    "/source_2686d6c332ea66b3dd257070": "Servidor sin configurar",
+    "/source_5d61895fced8ccbec6b01c8e": "Puente MCP de StoryForge: http://127.0.0.1:{p0}\nOrigen autorizado para la creación: {p1}\nPega este token temporal en el panel de la herramienta anfitriona (no en un archivo de complemento):\n{p2}\n",
+    "/source_61f4d950ca812787169f554a": "Uso: node tools/mcp-bridge/cli.mjs /absolute/path/bridge-config.json",
+    "/source_8eb6666849fd56be40f39b64": "El servidor local se ha cerrado",
+    "/source_e2953069dfe6ac24cbda0327": "El puente local rechazó esta solicitud o no pudo completarla. No se reintentará automáticamente."
+  }
+}

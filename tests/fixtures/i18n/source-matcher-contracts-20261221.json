@@ -376,10 +376,10 @@
     },
     {
       "file": "scripts/distribution/build-portable.py",
-      "sha256": "5323283dc0fe3722fb19b5e7f4535ef19990d5e79ad603eaa7922e4a1fc50c61",
+      "sha256": "8b4e7c24f9dac1120b3b43183ec84757dd8f38365f178a90bd2bf8b428f0807b",
       "matches": [
         {
-          "line": 62,
+          "line": 63,
           "owner": "build",
           "role": "target.startswith first operand",
           "group": "native",
@@ -400,7 +400,7 @@
           "digest": "fe3cb2dcf47032fc1e71ad60ac837b41eb008ee960b2be162d991c5369072000"
         },
         {
-          "line": 65,
+          "line": 66,
           "owner": "build",
           "role": "target.startswith first operand",
           "group": "native",
