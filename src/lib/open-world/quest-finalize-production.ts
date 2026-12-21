@@ -2356,15 +2356,15 @@ async function createArtifacts(input: {
     context: input.context, selections: input.draft.fulfillmentSelections,
     conditions, effects, actions, objectives: objectiveRows,
     interactions: interactionBindings, endings: endingRouteBindings, actors: actorBindings,
-  })
+  }, locale)
   if (input.draft.itemAcquisitionSelections) compileTextOpenWorldItemAcquisitionsV1({
     context: input.context, selections: input.draft.itemAcquisitionSelections,
     fulfillment: input.draft.fulfillmentSelections!, conditions, effects, actions, interactions: interactionBindings,
-  })
+  }, locale)
   if (input.draft.mainlineRecognitionSelections) compileTextOpenWorldMainlineRecognitionV1({
     context: input.context, selections: input.draft.mainlineRecognitionSelections,
     fulfillment: input.draft.fulfillmentSelections!, conditions, effects, actions, objectives: objectiveRows,
-  })
+  }, locale)
   assertTextOpenWorldItemSourceClosureV1({ catalog: input.context.itemRewardCatalog, economy: input.context.craftingEconomyCatalog,
     acquisitions: (input.draft.itemAcquisitionSelections ?? []).flatMap(selection => selection.items.map(item => ({
       itemKey: input.context.itemRewardCatalog.items[item.itemNumber - 1]!.key,
@@ -3359,7 +3359,7 @@ function prompts(context: TextOpenWorldQuestFinalizeInputContextV1, locale?: Lan
         ? sfProductionInstructionText(locale, "/source_fdfb77e4148c0e874979df7f", 'endings covers thread.endingKeys in order with all required interaction numbers across locations, or [] if none. Express alternative routes with objective action groups and ending eligibility. Preserve the accepted story.')
         : sfProductionInstructionText(locale, "/source_4fda61213ae1124ecc88db9b", 'endings逐thread.endingKeys声明实体结局所必需的交互序号；需要完成多个地点的操作时逐项绑定，替代路线通过不同目标操作组和结局条件表示。没有实体前置时填[]。不得为补齐结构改变已确认故事。'),
       ...(context.objectiveEvidenceContract ? [sfProductionInstructionText(locale, "/source_378779917962ca8425b4d5b5", 'objective-fulfillment-demands uses a lossless table: each rows entry follows objectiveFields; its candidates rows follow candidateFields. null means an absent optional field. All candidate numbers remain demand-local.')] : []),
-      `<objective-fulfillment-demands>${canonicalProductProductionJsonV2(context.objectiveEvidenceContract ? projectTextOpenWorldObjectiveFulfillmentTableV1(context) : buildTextOpenWorldObjectiveFulfillmentDemandsV1(context))}</objective-fulfillment-demands>`,
+      `<objective-fulfillment-demands>${canonicalProductProductionJsonV2(context.objectiveEvidenceContract ? projectTextOpenWorldObjectiveFulfillmentTableV1(context, locale) : buildTextOpenWorldObjectiveFulfillmentDemandsV1(context, locale))}</objective-fulfillment-demands>`,
     ] : []),
     ...(explicitAcquisitions ? [
       ...(context.objectiveEvidenceContract ? [((sfInstructionP09) => sfProductionInstructionText(locale, "/source_13f3408df1aebf23985890cf", `${sfInstructionP09} includes itemAcquisitionSelections:[{objectiveNumber,interactionNumber,items:[{itemNumber,quantity}],replacementPolicy}], [] if none. Unique ascending global interactionNumbers; only exclusive fixed collect/interact/investigate interactions and their declared quest/misc items, quantity 1..min(8,stack limit). No templates/shared/consumptive interactions or new assets.`, {p0:sfInstructionP09}))(`${(context.mainlineRecognitionContract ? 'v7' : 'v6')}`)] : [sfProductionInstructionText(locale, "/source_88355c08b660bee317f334f7", 'v4 requires itemAcquisitionSelections:[{objectiveNumber,interactionNumber,items:[{itemNumber,quantity}]}], [] if none. Sort global interactionNumbers ascending, unique. Only an exclusive fixed collect/interact/investigate interaction and its declared quest/misc items; quantity 1..min(8,stack limit). No templates, shared/consumptive interactions or new assets.')]),
