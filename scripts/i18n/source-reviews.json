@@ -98520,6 +98520,1686 @@
           "sha256": "a2a0503a5b4902397cb5fd0b07a2cd18ee89b28dcb0a6d944735823fdb5c26f6"
         }
       ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "c0566d348da68c043189d2e47b2c8989cacdf39fa9552663d9e70413ff6d5101",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "ead668629ee3c9cc6f0302af7b2c6f85de9c1db66cf45c7b7ceea95041307bef",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "b470cb2f2cca6b61bfceaeae97f17d393e61d3d72b30687e4ce034cb031b426a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "dfd7280b1d97b0267a2c7b4a2df7e7197445c73f3fe1fe7c5d56e6ca35251fcd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "da1c68faa780e0e85267e4a45f8b64e696277d2358ead8d4f58f9a56a854400c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "2874a567dfa7e1de420c34e5f47e76c18067285f6b844cb2c85a3860528d13b3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "4988afb71f27a980ca2dd2245875789e3e9ba2cd7cc15f1280c97a68da4351bd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ClientLanguage.java",
+      "contentHash": "e485b2b5e594205d38474c57bf2aa7db688515e9e3b5c787c289dbbbfbd84a0d",
+      "literalHash": "7b0db777396d66cf67bbcdb7589746a0afb7819377e53305ddc4809abcdf86b9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/main/java/com/storyforge/client/ReleasePolicy.java",
+      "contentHash": "ad943c3545f7cf2a08dbbc05f1b83e66c3846fb0c2b231e5efed07cd726b8aa0",
+      "literalHash": "b9fd15d9a0ed25437430303fc644553ce9e04ad47d74be8ef27592a4ad353800",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal Android format, resource or version exceptions. ClientUpdatePlugin sends native status messages for invalid locale or failed network verification. No notification, installation dialog, display resource or version rule is changed.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "electron-builder.config.cjs",
+      "contentHash": "a798c29caa5590a7423f0a60a56324e57c5dbd7b21bf0c5c72939589fa9be7da",
+      "literalHash": "7d670c53406a751bf2bc5d9b2c1757e67b9eced0c0c104ad69d3aa2a4a407399",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Package file pattern, standardized Office category, CSS token, version command or script tag insertion. No loading text, help, notices, titles or visible fallback HTML are included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "electron-builder.config.cjs",
+      "contentHash": "a798c29caa5590a7423f0a60a56324e57c5dbd7b21bf0c5c72939589fa9be7da",
+      "literalHash": "9e380d9991e6b74209424e3476f284b459effef9b0ccf6d9f3f8acdbde004c9d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Package file pattern, standardized Office category, CSS token, version command or script tag insertion. No loading text, help, notices, titles or visible fallback HTML are included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/adventure-player-template.mjs",
+      "contentHash": "d881436b91e5d9aea2ad31ec7bb742e0e3f128598262e6abd5eee7fe7c1a5844",
+      "literalHash": "381dd9cf6022aed3a79fec0a8f736495448324a1fbf871d2a654923f6a88a671",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Build-time staging, integrity and required-asset failures. This covers only exact raised exceptions before packaging. Both the shipped README and licensing notices remain separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "a523a2fcac0cc40e680a97d0d7987fe4dc1a5ea0610f71fb19e597d295c5c085",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "df9010fe6950f2fd09a90f23dd0f608e47a68cbdfa3b68149d8764ca304fdc7e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "651879240ecc8bdfc91f6688256a99571e93d22d60367b0ae359ad319588a183",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "8ce26a30de8661aa752c58977727e909d7ae46145066c3fe4bd0e48d0be4917d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "077c9ce2cc12799bdf3970b0287d8228200c9fc90c790b2da9a0248793f4adda",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "3f39b51958d11eeb96a5d10fe6bf97ba0878913238aa0102b2557302373e9e41",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "21068da8f30cf2a89fbdfea8e1e0004f196bbbea4e5afc0fe3ff1d768cd0018d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "c456b541fde0cc20b8ad4cfee46f6ec1e7119bc540da7076ede8efdb55f853c5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "6b2204bbc93db642c497a66667a76c91a598acbb660f8625d6431e065cf7c8e6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "b5f3b55e20ec729bfad1e7f225437b1d97b254d875ab22a819567f2310b0816d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/avg-audio-input-contract.mjs",
+      "contentHash": "33f19c77c3d14b6ed3317b136d3a7305a14a5bdb9c38df20661c48a0b1ab8805",
+      "literalHash": "53f8ace65fb5c400d27ecee5191413e73338e0e8be5a668a513279e339111b6b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Engineering validation of test WAV layout, size, entry registration and the evaluation record schema. The fixed model instruction is collected independently.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/build-portable.py",
+      "contentHash": "064682250fe6a69e666fd7e5dd5cbc05c9dfafcc871fe9fef4c4fe2f2511f30d",
+      "literalHash": "a34c225f61efc8199fa787b25ba969b74fe694d6c0da25b56a001100fa11a202",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Build-time staging, integrity and required-asset failures. This covers only exact raised exceptions before packaging. Both the shipped README and licensing notices remain separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/build-portable.py",
+      "contentHash": "064682250fe6a69e666fd7e5dd5cbc05c9dfafcc871fe9fef4c4fe2f2511f30d",
+      "literalHash": "8d64d86801a49f63a041aeffca4aab8a00ba435ee6c1f64b04606cdacb4e3119",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Build-time staging, integrity and required-asset failures. This covers only exact raised exceptions before packaging. Both the shipped README and licensing notices remain separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/build-portable.py",
+      "contentHash": "064682250fe6a69e666fd7e5dd5cbc05c9dfafcc871fe9fef4c4fe2f2511f30d",
+      "literalHash": "fc74adf9e173a35a646df87a4953921a0c223c5396b73125d39160c878e1ad77",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Build-time staging, integrity and required-asset failures. This covers only exact raised exceptions before packaging. Both the shipped README and licensing notices remain separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/distribution/build-portable.py",
+      "contentHash": "064682250fe6a69e666fd7e5dd5cbc05c9dfafcc871fe9fef4c4fe2f2511f30d",
+      "literalHash": "c9ff94a6d2c15e6eadca41efe755221e1c5403f9bfafabcdae919fb42e9e3470",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Build-time staging, integrity and required-asset failures. This covers only exact raised exceptions before packaging. Both the shipped README and licensing notices remain separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "a941303a1217a9306ac9bf14229e960b820eeaf9c4dd67c4bbfda7532654cf0d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "712c2291364ba366a86d5f91aa7b2bfb8a2a2d0792d022ea0e7e5c70a3a9128d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "6032730195e633fcf392eded4d45ab9277609a87a51767fcff53d1b7865a6686",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "fc75d6156f0bdc1a7ca9fca165b108d76f87558b3f153d1493011705fcd73f8b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "3321acfdfb2661d7534c4bb7d329c4472ecf534b86bd93135831a3c12315d3b9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "402c610982cd0c3f9be7d2a2b0fe71251f8e92cf10d9d67c8cf458f4fbccb0d6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "e1366c88de87743746e7d579078ff764c685547850b38bcbd7bc75359bd9e787",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "d3a5578e0fb4e9cee18efda0d77e134911755af0387b057c3aafe22b39438f18",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "30a807afc171aa712431e32ef510b44c1d5c1c12b55be26006f063f8d312d9da",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "45c454defa787a80bf69e272eaa67b06a756892626c04dfe3c389f5f91f8a7ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "05d78435e1a41939e48d6dfa60419072d3fbc5a547b7162e150542667e31ecbe",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "3eedbcff90ddecd47f419615227df87706561b27a0a04cf53c2222e94616a32e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "3f23a6652d2588f48a0f49bd0b99d48e6b66debbbdc2ad8f254955e424b0c08b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "1a2e299f691898f244ffb8e8c7dad31dc3a50e6b7fcac98bb37636c5798c1d9b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "e2f88b79e5876a5cf8367bb2e42d14cb86b2d7a3b58c89921f3ece24d154f5a8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "01bb528e21ec271cf63c0d23e3941ad64e1d15137e193930a9d20be9b99b7eaf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "af1e68b05ec1ebfa8a2fd6f2131120fc575551dd3da5d87120c54f5711933b29",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "5c3baedcaf095bb832407bde9e9d178826a08140e40a1d18cd6a8b8c4e580002",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "0a5199f2f207e2fd560c52e6dffaf1484f3517cd98b7d3e6d6a4f90daba970f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "a722d600ebc437a22761e68354768eed9aac43272a0c0f730ad6a1ea56b06034",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "9af95a350c60d75d428c8b6337b8f99bd5ebeedf3d9225bde7239b36b0e54a15",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "316f1f9b4a8d14818d04843c5d4f7763c4ed278b30c6d98290560adb0dd20f99",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "f8b61b968e16bb31414d708228f31041c709a44a80b168ea457ef99d7237e925",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "aa719e460cecfe8d3e0ce61815c87bbe2ed7bfcba956570b60b7f87d0f9d6eff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "f1a02b240383adbdf9ef95f7a1da7f767946cf212190bb8c62d9ccfd34389643",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "e619550a07b0502ef08baee2e610407384611b837f404699f180c8dcf2c890c9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "de684f5f7bdfc4c5787cd3033d2822f4dc20ddce72a5890f4a12d3d0a7d2ff10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "e648375d591fba9583e88acd6faa36e1db2b457261ce1653cc54a3c16ff196af",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "74d62bbdda9bf914a24a0cc1584a22ea732b711f4e8a963b903faac8180e0704",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "cec407ab8b975f64880ac9e03b37bc2825cc7abdfd77e76529fc56cfecc348f6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "37b637b237d00bc988192525087635f01a9cc192a114e8d25c9262d16b18b17e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "0f85987550564035bde52ca58068854d6db4e620b6b0ffebb58d3274f0425f81",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "7cd3df3487430363e526da3caae958946bd18607dcd116ff2df12afcabcd5881",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "e5853d6e4b81830b15ab6449e544526705fab69075904d465baf629bbdae5659",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "ee6116cff3e7103269c912e9a9ef0adaa52d1c9eab46b484cb34fbb5b5086408",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "d79ad940aa5d856344239de7d9c29f2f6cbe67a72e2a6cd1525d169e6752819e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "6086395e0bb049d86b11e7ad462bc4172d50ce6fdf1d3f7f01dcfd3276542799",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "098839db3cea92f07000d42afbf80940746841152201870f25c451455d5ec1ae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "b645c326ce3ecb939def753a1cd946ab968c7c5a88397995c5379ad7aba4abaa",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "831598e5c56eb65d4367f35ac2bd88303a1767f8c230d9120915a52de5dd5dcf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "250e6a04c004131eaf3b41b65cd6b64147ce7f9808f998b062d794ff3ec36d3e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "d063dc537e9989934c51857972f383aa33eacf3e57c967c7990edc3ef8838fa8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "bef0fd6685271459c954aee0a1ca2b39e1ae5b53ebd8ce0b7a2e64d9038dc7a2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "9dd5342fed777f0893ee0717d0ccee1575ad2df82e657c20f4af97c2732f54c1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "This authoring literal has its own localized output in the generated AI manual. Each header, interpolated count and fixed flag is verified inside an existing native source span. The standalone generator compares the actual registry and the five language editions are validated separately against the manual manifest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "1b95255d1a748b56e284098e46053e6adf185c3bd54f411ebfdb826d01d9473f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-ai-manual.mjs",
+      "contentHash": "e8f200b88974ff9f50334e02bf5371161f7c21a6a075cc3f13c02fa62abfffb7",
+      "literalHash": "e1cfa3279595447d3c80b4d1cf5b79cee8bad75802f7ba7320a41db1317451f2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Internal scanner assertions, a git command and revision normalizer used only to compare generated documentation to source. These are not manual paragraphs.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "API header and request, build-only assertions and numeric SVG tick or grid elements of the generated star history. The visible chart title and description are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "8360814f5ee7045336c9cec3d2df35911bf4d915eb93a19dd799080558857857",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "API header and request, build-only assertions and numeric SVG tick or grid elements of the generated star history. The visible chart title and description are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "42b447a61c6a32e7d92a8d3b04c646392cbe3ca5763b2a7d1c4d3521918fc363",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "API header and request, build-only assertions and numeric SVG tick or grid elements of the generated star history. The visible chart title and description are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "b36b15ab8da757fd8f338356fbfdabb86662fab1e4663ce36b89b58e471a909e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "API header and request, build-only assertions and numeric SVG tick or grid elements of the generated star history. The visible chart title and description are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "659e317c76bf6a79da01aa5efafc7ab42bf83b4cea497fc9ab5d4a96ec6e2a38",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "API header and request, build-only assertions and numeric SVG tick or grid elements of the generated star history. The visible chart title and description are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "2168c74e26c71af3ff5fe19eb2bb4f17018415a710e0850c39450158637b8525",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "API header and request, build-only assertions and numeric SVG tick or grid elements of the generated star history. The visible chart title and description are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate-star-history.mjs",
+      "contentHash": "1ec66893750025a7adc4b2f0e1e1747b1c5a56abccfe5deb8dd83f94310557fd",
+      "literalHash": "34e212ddc382b9ef5e5a18dff362c83122e095707c666473253e3cc026360002",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "API header and request, build-only assertions and numeric SVG tick or grid elements of the generated star history. The visible chart title and description are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/bridge.mjs",
+      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
+      "literalHash": "6090e7218930587205046eb3ec4d62d0c5d068406fb372fbff6c5fec42ccc7ab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Content types, cache directives and bootstrap module markup. These transport bytes are not login messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/bridge.mjs",
+      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
+      "literalHash": "8d76c00b8db66845e8e3a93bb1dc579aca7c7e9d96b8908a58f39298a61bbc07",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Content types, cache directives and bootstrap module markup. These transport bytes are not login messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/bridge.mjs",
+      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
+      "literalHash": "a7cce5e08dbba56b725caec434e9ec5804b8b82a9537dd5db1af18850426c79d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Content types, cache directives and bootstrap module markup. These transport bytes are not login messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/bridge.mjs",
+      "contentHash": "37eaca99c710ed43c7858c0d11f5858888383f986c894af4e3fd2513b1f144ff",
+      "literalHash": "e515dbae0a590fa9a838770b567944693b0bd73e3009e88b01014e325059cd3e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Content types, cache directives and bootstrap module markup. These transport bytes are not login messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "8c31e6e7223097e2e4847773c47a4efab6aaf79deeecc92a7759891c74976dde",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Operating system path components for the existing identity files. Changing them would change the installation storage location.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "dc20b3d5d2cddf82fad332821ca5e9a4efdcede4a273aa193d2b495bdcc92825",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Operating system path components for the existing identity files. Changing them would change the installation storage location.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "7ef6ff258c723081f2110891e33ccab26f74d9e8349802692c7745c49ae627d5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Operating system path components for the existing identity files. Changing them would change the installation storage location.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "80a3aecc340c6ac41de3f6d4ef6e5d4041ed4cc0ab6778ffab599a212583c67d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Private store validation failures are caught in the bridge, which emits the fixed LOCAL_ACCOUNT_STORAGE_UNAVAILABLE service code. Login, browser and restore diagnostics are checked separately.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "2ddcb705c85aae642f09a1d00f66cddfc89f046317b89cbc33d6910c271d444f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Private store validation failures are caught in the bridge, which emits the fixed LOCAL_ACCOUNT_STORAGE_UNAVAILABLE service code. Login, browser and restore diagnostics are checked separately.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "dc5988a56479c3bba2897ffba8b51a94865fa20846ebd033d6ccb3514f8ee0b5",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Private store validation failures are caught in the bridge, which emits the fixed LOCAL_ACCOUNT_STORAGE_UNAVAILABLE service code. Login, browser and restore diagnostics are checked separately.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "2303851f002475d8a2b1f7f36daa079c5793b130da4ea02d3068ab8b45e97f24",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Private store validation failures are caught in the bridge, which emits the fixed LOCAL_ACCOUNT_STORAGE_UNAVAILABLE service code. Login, browser and restore diagnostics are checked separately.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "scripts/local-account/store.mjs",
+      "contentHash": "b7f53ca97a4e5c90e3f098a015fae3db25564ce0e85835e5cc4448c7d4e8b4fc",
+      "literalHash": "aaffa81ccfa9bbccac155fa05a3a05ec0478c538e3f9f0a382d2d8c6613585e2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Private store validation failures are caught in the bridge, which emits the fixed LOCAL_ACCOUNT_STORAGE_UNAVAILABLE service code. Login, browser and restore diagnostics are checked separately.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/db/schema.ts",
+      "contentHash": "b6cab5f5770fb60d0a460235d7995debe4b9e999e88f6f6382536fcbe7602f56",
+      "literalHash": "08804ad5b927013b47497e885f0a7a79c45a1883b8a2721228eb6c4ffe7549d9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Dexie primary key declaration and expiry index on workNoteOperationReceipts. The literal is parsed as an index definition, not shown to authors.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tailwind.config.ts",
+      "contentHash": "bb45f2131b88a60a965f8523a8dcfd016ad70d9cee0af463c62e73c614a03bd4",
+      "literalHash": "b4dd76bfb05355407673ca241ff482252dd875a980510249a38852ce891b21ae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Package file pattern, standardized Office category, CSS token, version command or script tag insertion. No loading text, help, notices, titles or visible fallback HTML are included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tailwind.config.ts",
+      "contentHash": "bb45f2131b88a60a965f8523a8dcfd016ad70d9cee0af463c62e73c614a03bd4",
+      "literalHash": "b10874eb28e3a685ba0fd715dc6056d55fd5d8a88ad412807bab71b9682b9617",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Package file pattern, standardized Office category, CSS token, version command or script tag insertion. No loading text, help, notices, titles or visible fallback HTML are included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "69c9d7985d226603c27464a73892288b88b41d8b13808e4ecc502cee4c5b6891",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "3f2726f7dd33b7486c9f59ef48980ee3998a984bec3f84c9adc751389b1d04f8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "96eb511af4209a0f512ff87044221e988c35a7feb9e046879caef002d8245adc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "d3e1c5f8a6e240fc97f057908e6f99feebc73acb865b641a38e28d6ae9b1264c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "505fc6876a52338a7e761bee523ed7c155bd767b294095a4148a2e76ed28c3a0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "16f1efa415bfdd7abcf8fdd76cc05ae6fa66ffdfdc730368ecea89ecfe5c3a12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "e1b208b56a10b41c9f414be27a907c72cd3d10a8d75cd6370800d3720e3415eb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "391f5b4cdca30740f24e60de94c2d07f0cb6c8230d3d847356876e33b3400d9f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "8476c9211b3306918520b976d64f97e6b6384b21c3efceb24e6a3fe1d88515c1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "66228a295b6f6263415fc8ed7e89e605a32b450d5b0017f8dbe68e9e6d60a836",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "98f6ddbc657c2a061df8d1006d51cecd168a6e85d7e495bd9f812c9aacddfe15",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "c4c53da6635ab3eaafaaadd994f3a0b13823e2c1b19977c481cad01c85f247d8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "68a38a7b7509c054fd070732ea67717e807042f19a71b054656e4a0670b32296",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/mcp-bridge/bridge.mjs",
+      "contentHash": "95c3bcabbf57a07c76759a4e81b6dbecc88564329b5acf6c0f418210e6ea56ce",
+      "literalHash": "146835ea0bc8c877bfd661bc1bc8c12560f8e339253e5d51a0b16757641c5cf8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "HTTP headers, local status responses or internal request validation failures converted to the JSON-RPC error at the bridge boundary. This does not cover the actual error returned in JSON-RPC or any editor consent text.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/build-developer-kit.mjs",
+      "contentHash": "d68da54cd2dbe50d58cf17b4dcf16a566b2220485465beef3eaa0bac8b8d2984",
+      "literalHash": "68414525e3458ae0a616537507939d6c38d112c0f75b20a2a82a08b5d704e868",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/build-developer-kit.mjs",
+      "contentHash": "d68da54cd2dbe50d58cf17b4dcf16a566b2220485465beef3eaa0bac8b8d2984",
+      "literalHash": "1b455d2654e51195dc02030e8d56f90bd8863fc2bea338737380efb36c774ab1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/build-developer-kit.mjs",
+      "contentHash": "d68da54cd2dbe50d58cf17b4dcf16a566b2220485465beef3eaa0bac8b8d2984",
+      "literalHash": "aebd424fdf83c5b99a54ca8f48a703d938afe07455fcaa125ae64636660bd089",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/build-developer-kit.mjs",
+      "contentHash": "d68da54cd2dbe50d58cf17b4dcf16a566b2220485465beef3eaa0bac8b8d2984",
+      "literalHash": "97453f31772bbca649375e09a4b9e606bc9806b694a86e16cc37a40e7d3a05a5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/catalog-entries.mjs",
+      "contentHash": "8a662441e76c77f62f5bbee5e7d966c89954561d3914a03cb571ae7206f72a9d",
+      "literalHash": "0fc53f70239497989d1466c586fa5a9b494b2200d8d9c9f1f68a19a5a6468561",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/catalog-entries.mjs",
+      "contentHash": "8a662441e76c77f62f5bbee5e7d966c89954561d3914a03cb571ae7206f72a9d",
+      "literalHash": "a7a31322018ca01c3e07a7944d4640f0274e42e7dd04d62047d1c65dcf042ab8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/measure-baseline.mjs",
+      "contentHash": "5f3d81ef4e5dad76859c05c6a3b7edda438e0481db2c2fd3d0e633a3b7cf40c9",
+      "literalHash": "c3de90ae6ee903fc1fc9a45b31e9b3d318963f063ae6aa46877834769b4416b6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "tools/plugin-sdk/measure-baseline.mjs",
+      "contentHash": "5f3d81ef4e5dad76859c05c6a3b7edda438e0481db2c2fd3d0e633a3b7cf40c9",
+      "literalHash": "ebcac3cbb524e3258bb53437be88c69d488393a54cf314a395d5d2480bce6f33",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Only build assertions for file and duplicate catalog integrity and isolated measurement invocation or benchmark metadata. No packaged developer instructions or SDK runtime messages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "vite.config.ts",
+      "contentHash": "d820c6fd975c103c9425e80716d806218344e0c40cbdf4574b6fc0e50d00655b",
+      "literalHash": "2b65f799de13103cb06724af6ef52eb0b1f000a89f74595d8dbf1976380e23b7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Package file pattern, standardized Office category, CSS token, version command or script tag insertion. No loading text, help, notices, titles or visible fallback HTML are included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "vite.config.ts",
+      "contentHash": "d820c6fd975c103c9425e80716d806218344e0c40cbdf4574b6fc0e50d00655b",
+      "literalHash": "c1072ec26b75a0b505b6bd0ae7d1403776dabc5696e9dedff749c0dcc1e51974",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Package file pattern, standardized Office category, CSS token, version command or script tag insertion. No loading text, help, notices, titles or visible fallback HTML are included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
+    },
+    {
+      "file": "vite.config.ts",
+      "contentHash": "d820c6fd975c103c9425e80716d806218344e0c40cbdf4574b6fc0e50d00655b",
+      "literalHash": "d292ab1978e5139903377e469f9f5fbbc873424c2ec728c0f8dc3bebfde158a3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Package file pattern, standardized Office category, CSS token, version command or script tag insertion. No loading text, help, notices, titles or visible fallback HTML are included.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/build-provenance-20261221.json",
+          "sha256": "9ce83f3b2db70c6dc4ce6d96acbd80fc2b01e6fc118b617d2cfa3e157aa28d89"
+        }
+      ]
     }
   ]
 }
