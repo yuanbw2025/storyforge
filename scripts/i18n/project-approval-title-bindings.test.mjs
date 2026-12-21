@@ -58,7 +58,7 @@ test('only the exact native approval title can reuse a six-language key', () => 
   })
   assert.equal(keys.size, result.verifiedOrigins)
   assert.equal(result.verifiedOrigins, result.canonicalBindings)
-  assert(result.verifiedOrigins >= 882)
+  assert.equal(result.verifiedOrigins, requested.size)
 })
 
 test('rejects missing or altered approval evidence, including a swapped key on a second reconciliation', () => {
