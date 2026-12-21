@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { presentConsultationUnavailableV1 } from '../../lib/ttrpg/open-human-consultation'
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -57,7 +59,7 @@ function Consultation(props: Props) {
       <button disabled={props.busy} onClick={() => { setError(''); void refresh() }}><SfProjectMessage id="/source_028b005aa7856601e8ebe919" /></button>
       {!view && !error && <p role="status"><SfProjectMessage id="/source_dfad07577733c923c7f39345" /></p>}
       {view && <>
-        {view.unavailable && <p>{view.unavailable}</p>}
+        {view.unavailable && <p>{presentConsultationUnavailableV1(view.unavailable, getLang())}</p>}
         <button disabled={props.busy || !view.canStart} onClick={() => void act(async () => {
           await startTtrpgOpenConsultationDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation-and-sharing' })
         }, new SfFeedbackText("/source_a946ed5cf919a2f3b8fd5ba0", '本次咨询与交流已开始。'))}><SfProjectMessage id="/source_fb2da98752058948da634c97" /></button>

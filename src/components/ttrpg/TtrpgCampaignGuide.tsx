@@ -71,7 +71,7 @@ import {
   createTtrpgContinuationFromPlanV2,
   previewTtrpgContinuationV2,
 } from "../../lib/ttrpg/continuity";
-import type { TtrpgContinuationPlanV2 } from "../../lib/ttrpg/continuity-state";
+import { presentContinuationListV2, type TtrpgContinuationPlanV2 } from "../../lib/ttrpg/continuity-state";
 import {
   adoptTtrpgGmNarrationCandidateV1,
   generateTtrpgGmNarrationCandidateV1,
@@ -5301,9 +5301,9 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                     {continuationPlan && (
                       <div className="mt-2 rounded border border-border bg-bg-base p-2 text-[10px] text-text-secondary">
                         <div className="font-mono text-text-muted"><SfProjectMessage id="/source_031fd4054ce8a59d01d51467" params={{p0: (continuationPlan.planHash.slice(0, 16)), p1: (" "), p2: (continuationPlan.compatibility)}} /></div>
-                        <div className="mt-1"><SfProjectMessage id="/source_4b0af5df4d73a48ac05e7414" params={{p0: (continuationPlan.carried.join("；"))}} /></div>
-                        <div className="mt-1"><SfProjectMessage id="/source_8921d819e0db81e976881196" params={{p0: (continuationPlan.reset.join("；"))}} /></div>
-                        {continuationPlan.warnings.map((warning) => (
+                        <div className="mt-1"><SfProjectMessage id="/source_4b0af5df4d73a48ac05e7414" params={{p0: (presentContinuationListV2(continuationPlan, 'carried', getLang()).join("；"))}} /></div>
+                        <div className="mt-1"><SfProjectMessage id="/source_8921d819e0db81e976881196" params={{p0: (presentContinuationListV2(continuationPlan, 'reset', getLang()).join("；"))}} /></div>
+                        {presentContinuationListV2(continuationPlan, 'warnings', getLang()).map((warning) => (
                           <div key={warning} className="mt-1 text-warning">
                             {warning}
                           </div>

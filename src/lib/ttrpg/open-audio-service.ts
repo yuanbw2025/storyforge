@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -58,8 +60,36 @@ function active(loaded: Loaded, viewerKey: string) {
     return [{ cue, receipt }]
   })
 }
+// Keep labels separate from signed review data. A character named like a role
+// must keep its original name, including when the UI is switched mid-review.
+const audioRecipients = new WeakMap<string[], (string | ProjectCopyText)[]>()
+const fallbackPlayers = new WeakSet<{ name: string }>()
+const actorFallback = new ProjectCopyText('/source_acae74bd42b4e88a0af84292', '角色')
+const audioUnavailable = new ProjectCopyText('/source_d1eb902d1ae9f0dd3c5243ff', '本轮处理完成且未暂停时，可核对并切换音轨。')
+
+export function presentAudioRecipientsV1(recipients: string[], locale: LangCode): string[] {
+  const labels = audioRecipients.get(recipients)
+  return recipients.map((original, index) => {
+    const label = labels?.[index]
+    return label instanceof ProjectCopyText && label.original === original ? label.formatNative(locale) : original
+  })
+}
+
+export function presentAudioPlayerV1(row: { name: string }, locale: LangCode): string {
+  return fallbackPlayers.has(row) && row.name === actorFallback.original ? actorFallback.formatNative(locale) : row.name
+}
+
+export function presentAudioUnavailableV1(original: string, locale: LangCode): string {
+  return original === audioUnavailable.original ? audioUnavailable.formatNative(locale) : original
+}
+
 function receiverLabels(loaded: Loaded, receipt: TtrpgOpenAudioReceipt) {
-  return receipt.envelope.scope.recipients.map(row => row.role === 'gm' ? '主持' : loaded.state.entities[row.actorKey!]?.name ?? '原角色')
+  const labels = receipt.envelope.scope.recipients.map(row => row.role === 'gm'
+    ? new ProjectCopyText('/source_1561e3b8c8fd136785b0c1a3', '主持')
+    : loaded.state.entities[row.actorKey!]?.name ?? new ProjectCopyText('/source_cc382b95f0de4d8bc763f6c9', '原角色'))
+  const recipients = labels.map(label => typeof label === 'string' ? label : label.original)
+  audioRecipients.set(recipients, labels)
+  return recipients
 }
 function createReview(input: TtrpgOpenAudioDeskInputV1, loaded: Loaded, request: TtrpgOpenAudioRequest, asset: TtrpgOpenAudioAssetV1 | null,
   submissionKey: string, uploadTicket?: TtrpgOpenAudioUploadTicketV1, generated?: TtrpgOpenGeneratedAudioOriginV1, generatedTicket?: TtrpgOpenAudioGeneratedTicketV2) {
@@ -75,7 +105,7 @@ export async function readTtrpgOpenAudioDeskV1(request: TtrpgOpenAudioDeskInputV
   const loaded = await owner(input), runtime = loaded.runtime
   let canPlay = false, canStop = false, unavailable = ''
   if (loaded.humanHost) {
-    try { assertTtrpgOpenAudioWriteAllowedV1(runtime, input.viewerKey, 'play'); canPlay = true } catch { unavailable = '本轮处理完成且未暂停时，可核对并切换音轨。' }
+    try { assertTtrpgOpenAudioWriteAllowedV1(runtime, input.viewerKey, 'play'); canPlay = true } catch { unavailable = audioUnavailable.original }
     try { assertTtrpgOpenAudioWriteAllowedV1(runtime, input.viewerKey, 'stop'); canStop = true } catch { /* Local mute remains independent. */ }
   }
   const tracks = active(loaded, input.viewerKey).map(({ cue, receipt }) => ({ channel: cue.channel, slotKey: cue.slotKey, audience: cue.audience, fallbackText: cue.fallbackText,
@@ -92,7 +122,12 @@ export async function readTtrpgOpenAudioDeskV1(request: TtrpgOpenAudioDeskInputV
   await loaded.assertCurrent()
   const value = { sessionId: input.sessionId, viewerKey: input.viewerKey, sequence: loaded.state.lastSequence, authorizationRevision: loaded.authorization.revision,
     paused: runtime.product.safety.status !== 'active', humanHost: loaded.humanHost, privateControlAllowed: loaded.humanHost && loaded.seat?.role === 'gm', canPlay, canStop, unavailable, tracks, library, causes,
-    players: loaded.humanHost ? loaded.authorization.seats.filter(row => row.role === 'player').map(row => ({ actorKey: row.actorKey!, name: loaded.state.entities[row.actorKey!]?.name ?? '角色' })) : [] }
+    players: loaded.humanHost ? loaded.authorization.seats.filter(row => row.role === 'player').map(row => {
+      const name = loaded.state.entities[row.actorKey!]?.name
+      const player = { actorKey: row.actorKey!, name: name ?? actorFallback.original }
+      if (name == null) fallbackPlayers.add(player)
+      return player
+    }) : [] }
   readViews.set(value, { inputKey: inputKey(input), body: stable(value), sessionKey: runtime.sessionKey, runtimeSourceHash: loaded.session.runtimeSourceHash,
     authorizationRevision: loaded.authorization.revision, sequence: loaded.state.lastSequence, stateHash: loaded.stateHash, clipKeys: tracks.map(track => track.clipKey) })
   return value

@@ -1,3 +1,8 @@
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { presentTtrpgAudioFallbackV1 } from '../../src/lib/ttrpg/open-audio-contract'
+import { presentAudioPlayerV1, presentAudioRecipientsV1 } from '../../src/lib/ttrpg/open-audio-service'
+import { presentConsultationUnavailableV1 } from '../../src/lib/ttrpg/open-human-consultation'
 import { act, createElement, StrictMode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -87,4 +92,16 @@ describe('R-TTRPGOPEN10 local captions, bounded positions and explicit fade', ()
     expect(marks.size).toBe(8); expect(marks.get('clip.4')).toBe(42); expect(marks.has('bad')).toBe(false)
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
   })
+})
+
+it.each(SUPPORTED_LOCALES)('renders only system notices in %s, preserving names and the authorized transcript', async locale => {
+  await prepareProjectCopyLocale(locale)
+  const recorded = '背景音乐暂不可用。'
+  const unavailable = '请先完成当前行动、原请求或恢复。'
+  expect(presentTtrpgAudioFallbackV1(locale, 'music', recorded) === recorded).toBe(locale === 'zh-CN')
+  expect(presentConsultationUnavailableV1(unavailable, locale) === unavailable).toBe(locale === 'zh-CN')
+  expect(presentTtrpgAudioFallbackV1(locale, 'music', 'archived')).toBe('archived')
+  expect(presentTtrpgAudioFallbackV1(locale, 'voice', '语音暂不可用。')).toBe('语音暂不可用。')
+  expect(presentAudioRecipientsV1(['主持', '原角色'], locale)).toEqual(['主持', '原角色'])
+  expect(presentAudioPlayerV1({ name: '角色' }, locale)).toBe('角色')
 })

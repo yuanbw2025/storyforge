@@ -1,3 +1,5 @@
+import { getLang } from '../../i18n'
+import { presentTtrpgAudioFallbackV1 } from '../../lib/ttrpg/open-audio-contract'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
 import { useProjectCopy as useSfProjectCopy3 } from "../../i18n/project-copy-react"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -92,7 +94,7 @@ const labels = { music: sfDisplayCopy.text("/source_3c3638bb300c2032fec39135"), 
   }, [caption.active, url, props.failed])
   const mark = !generated && url && !props.failed && caption.active >= 0 ? marks[caption.active] : undefined
   const readingMark = generated && url && !props.failed && caption.active >= 0 ? generated.clock.segments[caption.active] : undefined
-  const text = track.channel === 'voice' || props.failed ? track.fallbackText : sfProjectCopy.text('/source_dd1a5a4dc7179ca824f1956a')
+  const text = track.channel === 'voice' || props.failed ? presentTtrpgAudioFallbackV1(getLang(), track.channel, track.fallbackText) : sfProjectCopy.text('/source_dd1a5a4dc7179ca824f1956a')
   const seek = (index: number) => {
     const node = element.current, segment = generated?.clock.segments[index], target = marks[index]
     const seconds = segment && generated ? segment.sampleOffset/generated.clock.sampleRate : target ? target.startMs/1000 : null

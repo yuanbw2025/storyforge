@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Shared human read/availability boundary; all writes remain existing runtime commands. */
 import type { WorkspaceScope } from '../types'
@@ -15,6 +17,17 @@ export async function loadTtrpgOpenConsultationStateV1(input: TtrpgOpenConsultat
   return { ...loaded, authorizationHash: await hashProductProductionValueV2(loaded.authorization) }
 }
 export type TtrpgOpenConsultationStateV1 = Awaited<ReturnType<typeof loadTtrpgOpenConsultationStateV1>>
+const consultationReasons = {
+  inactive: new ProjectCopyText('/source_3b1d4206539eb3317d1d9f7c', '请先恢复冒险并进入进行中的阶段。'),
+  busy: new ProjectCopyText('/source_16ac01bd42f5aafc68f42a7d', '请先完成当前行动、原请求或恢复。'),
+  unowned: new ProjectCopyText('/source_deeb6db8802f7438f85605d5', '请明确开始本人的咨询与交流；其他用途的窗口不能借用。'),
+}
+
+export function presentConsultationUnavailableV1(original: string, locale: LangCode): string {
+  const reason = Object.values(consultationReasons).find(text => text.original === original)
+  return reason ? reason.formatNative(locale) : original
+}
+
 export function ttrpgOpenConsultationAvailabilityV1(loaded: TtrpgOpenConsultationStateV1, viewerKey: string) {
   const { runtime } = loaded, run = runtime.openRun!
   const epoch = run.coordination.epochs.find(row => row.epochKey === run.coordination.activeEpochKey)
@@ -33,8 +46,8 @@ export function ttrpgOpenConsultationAvailabilityV1(loaded: TtrpgOpenConsultatio
     canShare: active && idle && own && allowed('ttrpg.open.knowledge.shared'),
     canClose: active && idle && own && !epoch?.manualAction && allowed('ttrpg.open.epoch.closed')
       && !run.coordination.calls.some(row => row.authorizationEpochKey === epoch?.epochKey),
-    unavailable: !active ? '请先恢复冒险并进入进行中的阶段。' : !idle ? '请先完成当前行动、原请求或恢复。'
-      : !own ? '请明确开始本人的咨询与交流；其他用途的窗口不能借用。' : '' }
+    unavailable: !active ? consultationReasons.inactive.original : !idle ? consultationReasons.busy.original
+      : !own ? consultationReasons.unowned.original : '' }
 }
 export async function ttrpgOpenConsultationEnvelopeV1(input: TtrpgOpenConsultationInputV1, loaded: TtrpgOpenConsultationStateV1, purpose: string, submissionKey: string) {
   return { sessionId: input.sessionId, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash,

@@ -396,28 +396,28 @@
     },
     {
       "file": "src/lib/ttrpg/continuity-state.ts",
-      "sha256": "b6975b24c5356956b1c1da1aceac8b9f386bf312145036bea24e43e3c8fc51e0",
+      "sha256": "a5f3198ff3496d621c28de732a714f5f244f795699cdd0ab9866feb29a5f0d42",
       "matches": [
         [
-          182,
-          6450,
-          6461,
+          197,
+          7245,
+          7256,
           "continuation-state",
           "parentRoster.reason",
           "5eaf8f1a1900ebc69085b59a06179f44e25b052e0ff46741e31867768b0ec7dd"
         ],
         [
-          219,
-          7823,
-          7835,
+          234,
+          8618,
+          8630,
           "continuation-state",
           "reason",
           "1251892bd0de3e34615fcc8e896b28e607267d610f250624ec8ada6900baa990"
         ],
         [
-          243,
-          8815,
-          8859,
+          258,
+          9667,
+          9711,
           "continuation-state",
           "notes",
           "d435a8fbba74e3c09f9d3fff8905389a69e4a38659a31baba2ccdc96651914ba"
