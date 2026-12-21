@@ -80,7 +80,9 @@ export function detectOutlineBeatConflicts(
 export function adaptOutlineToBeat(
   detailed: DetailedOutline,
   beatCard: EmotionBeatCard,
+  locale: LangCode,
 ): DetailedOutline {
+  const copy = readPreparedProjectCopy(locale)
   const newScenes = structuredClone(detailed.scenes)
   const beatCount = beatCard.beats.length
   const sceneCount = newScenes.length
@@ -90,11 +92,11 @@ export function adaptOutlineToBeat(
       const beat = beatCard.beats[i]
       newScenes.push({
         sceneId: `scene-${Date.now()}-${i}`,
-        title: beat.sceneGoal || `场景${i + 1}`,
-        summary: beat.sceneGoal || '根据情感节拍生成的场景',
+        title: beat.sceneGoal || copy.text('/source_0ec67b1e047f111202dd4f5a', { p0: i + 1 }),
+        summary: beat.sceneGoal || copy.text('/source_5256d69908cdb3ab7f57efe4'),
         location: '',
         conflict: '',
-        pace: beat.emotionTone.includes('紧张') || beat.emotionTone.includes('热血') ? 'fast' as ScenePace : 'medium',
+        pace: beat.emotionTone.includes('紧张') || beat.emotionTone.includes('热血') || beat.emotionTone === copy.text('/source_df4bd567af49b5e475d933d8') ? 'fast' as ScenePace : 'medium',
         characterIds: [],
         estimatedWords: 1500,
         notes: '',
@@ -108,9 +110,9 @@ export function adaptOutlineToBeat(
     if (idx < beatCard.beats.length) {
       const beat = beatCard.beats[idx]
       if (beat.emotionTone) {
-        if (beat.emotionTone.includes('紧张') || beat.emotionTone.includes('热血')) {
+        if (beat.emotionTone.includes('紧张') || beat.emotionTone.includes('热血') || beat.emotionTone === copy.text('/source_df4bd567af49b5e475d933d8')) {
           scene.pace = 'fast' as ScenePace
-        } else if (beat.emotionTone.includes('悲伤') || beat.emotionTone.includes('平静')) {
+        } else if (beat.emotionTone.includes('悲伤') || beat.emotionTone.includes('平静') || beat.emotionTone === copy.text('/source_1b6b6045743030debccd8ec0')) {
           scene.pace = 'slow' as ScenePace
         } else {
           scene.pace = 'medium' as ScenePace
@@ -125,7 +127,9 @@ export function adaptOutlineToBeat(
 export function adaptBeatToOutline(
   beatCard: EmotionBeatCard,
   detailed: DetailedOutline,
+  locale: LangCode,
 ): EmotionBeatCard {
+  const copy = readPreparedProjectCopy(locale)
   const newBeats = structuredClone(beatCard.beats)
   const sceneCount = detailed.scenes.length
   const beatCount = newBeats.length
@@ -133,23 +137,23 @@ export function adaptBeatToOutline(
   if (sceneCount > beatCount) {
     for (let i = beatCount; i < sceneCount; i++) {
       const scene = detailed.scenes[i]
-      let emotionTone = '平静'
-      let readerFeeling = '中性'
+      let emotionTone = copy.text('/source_1b6b6045743030debccd8ec0')
+      let readerFeeling = copy.text('/source_574ce385b86dddcc4d2d007d')
 
       if (scene.pace === 'fast') {
-        emotionTone = '紧张'
-        readerFeeling = '紧张'
+        emotionTone = copy.text('/source_df4bd567af49b5e475d933d8')
+        readerFeeling = copy.text('/source_df4bd567af49b5e475d933d8')
       } else if (scene.pace === 'slow') {
-        emotionTone = '平静'
-        readerFeeling = '平和'
+        emotionTone = copy.text('/source_1b6b6045743030debccd8ec0')
+        readerFeeling = copy.text('/source_82cee9739b2c84a9a3981d72')
       } else {
-        emotionTone = '期待'
-        readerFeeling = '期待'
+        emotionTone = copy.text('/source_068608ee2a87e6178d784e0a')
+        readerFeeling = copy.text('/source_068608ee2a87e6178d784e0a')
       }
 
       newBeats.push({
-        label: `节拍${i + 1}`,
-        sceneGoal: scene.title || '场景目标',
+        label: copy.text('/source_fc1b8b2bd3e755e120334c79', { p0: i + 1 }),
+        sceneGoal: scene.title || copy.text('/source_a288d452ea7ca1ce723f29a3'),
         emotionTone,
         readerFeeling,
         characterGrowth: '',
@@ -162,15 +166,15 @@ export function adaptBeatToOutline(
   newBeats.forEach((beat, idx) => {
     if (idx < detailed.scenes.length) {
       const scene = detailed.scenes[idx]
-      beat.label = `节拍${idx + 1}`
+      beat.label = copy.text('/source_fc1b8b2bd3e755e120334c79', { p0: idx + 1 })
       beat.sceneGoal = scene.title || beat.sceneGoal
 
       if (scene.pace === 'fast') {
-        beat.emotionTone = beat.emotionTone.includes('紧张') || beat.emotionTone.includes('热血') ? beat.emotionTone : '紧张'
-        beat.readerFeeling = '紧张'
+        beat.emotionTone = beat.emotionTone.includes('紧张') || beat.emotionTone.includes('热血') ? beat.emotionTone : copy.text('/source_df4bd567af49b5e475d933d8')
+        beat.readerFeeling = copy.text('/source_df4bd567af49b5e475d933d8')
       } else if (scene.pace === 'slow') {
-        beat.emotionTone = beat.emotionTone.includes('平静') || beat.emotionTone.includes('悲伤') ? beat.emotionTone : '平静'
-        beat.readerFeeling = '平和'
+        beat.emotionTone = beat.emotionTone.includes('平静') || beat.emotionTone.includes('悲伤') ? beat.emotionTone : copy.text('/source_1b6b6045743030debccd8ec0')
+        beat.readerFeeling = copy.text('/source_82cee9739b2c84a9a3981d72')
       }
     }
   })

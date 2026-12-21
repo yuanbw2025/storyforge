@@ -129,8 +129,8 @@ export function CoordinationView({
     setAdaptSuccess(null)
     setAdaptError(null)
     try {
-      if (mode === 'outline') await onApplyOutline!(adaptOutlineToBeat(detailedOutline, emotionBeatCard))
-      else await onApplyBeats!(adaptBeatToOutline(emotionBeatCard, detailedOutline).beats)
+      if (mode === 'outline') await onApplyOutline!(adaptOutlineToBeat(detailedOutline, emotionBeatCard, getLang()))
+      else await onApplyBeats!(adaptBeatToOutline(emotionBeatCard, detailedOutline, getLang()).beats)
       if (epoch === saveEpoch.current) {
         setAdaptSuccess(mode === 'outline' ? editorNoticeV1('CoordinationView_76025ac3') : editorNoticeV1('CoordinationView_3e1a6198'))
       }

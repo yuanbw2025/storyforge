@@ -2682,7 +2682,7 @@
     },
     {
       "file": "src/lib/editor/outline-beat-conflict.ts",
-      "sha256": "6f70db3bfc85c3f5734f1be77cbbc03b31893794610dcb3835a0c14a341ba56c",
+      "sha256": "f4763bec82287e1cb2de2b4f159d00252078ef8e6cb8b4c168e0524865245e8a",
       "matches": [
         {
           "line": 61,
@@ -2699,28 +2699,14 @@
           "digest": "ed2800104d16f404fdb4abdf6a3c1ee15a45d5dad3ea6c2bc8c6f2dff59c1fb2"
         },
         {
-          "line": 97,
+          "line": 99,
           "owner": "adaptOutlineToBeat",
           "role": "includes search",
           "group": "intent",
           "digest": "9f1856c5df361ad5cb13020a391f467d175e82734770f666da5048b9b4d21b22"
         },
         {
-          "line": 97,
-          "owner": "adaptOutlineToBeat",
-          "role": "includes search",
-          "group": "intent",
-          "digest": "38702d781e1756fe9767b4925f0d821f675176e9fa263cca983356cde378c7a9"
-        },
-        {
-          "line": 111,
-          "owner": "adaptOutlineToBeat",
-          "role": "includes search",
-          "group": "intent",
-          "digest": "9f1856c5df361ad5cb13020a391f467d175e82734770f666da5048b9b4d21b22"
-        },
-        {
-          "line": 111,
+          "line": 99,
           "owner": "adaptOutlineToBeat",
           "role": "includes search",
           "group": "intent",
@@ -2728,41 +2714,55 @@
         },
         {
           "line": 113,
+          "owner": "adaptOutlineToBeat",
+          "role": "includes search",
+          "group": "intent",
+          "digest": "9f1856c5df361ad5cb13020a391f467d175e82734770f666da5048b9b4d21b22"
+        },
+        {
+          "line": 113,
+          "owner": "adaptOutlineToBeat",
+          "role": "includes search",
+          "group": "intent",
+          "digest": "38702d781e1756fe9767b4925f0d821f675176e9fa263cca983356cde378c7a9"
+        },
+        {
+          "line": 115,
           "owner": "adaptOutlineToBeat",
           "role": "includes search",
           "group": "intent",
           "digest": "164b62126e57044a482e901670eed03de79ca6c361f9e46e070a7d4ad274c147"
         },
         {
-          "line": 113,
+          "line": 115,
           "owner": "adaptOutlineToBeat",
           "role": "includes search",
           "group": "intent",
           "digest": "dd758acd515107891ba94eedbb0bc8cfa3c739c68aebcf42ded3a521889bf236"
         },
         {
-          "line": 169,
+          "line": 173,
           "owner": "adaptBeatToOutline",
           "role": "includes search",
           "group": "intent",
           "digest": "9f1856c5df361ad5cb13020a391f467d175e82734770f666da5048b9b4d21b22"
         },
         {
-          "line": 169,
+          "line": 173,
           "owner": "adaptBeatToOutline",
           "role": "includes search",
           "group": "intent",
           "digest": "38702d781e1756fe9767b4925f0d821f675176e9fa263cca983356cde378c7a9"
         },
         {
-          "line": 172,
+          "line": 176,
           "owner": "adaptBeatToOutline",
           "role": "includes search",
           "group": "intent",
           "digest": "dd758acd515107891ba94eedbb0bc8cfa3c739c68aebcf42ded3a521889bf236"
         },
         {
-          "line": 172,
+          "line": 176,
           "owner": "adaptBeatToOutline",
           "role": "includes search",
           "group": "intent",

@@ -56,18 +56,19 @@ export function getMcpChapterCoordination(owner: Owner, chapterId: number) {
 }
 
 export async function prepareMcpChapterCoordination(owner: Owner, args: Apply) {
+  const locale = getLang()
   const { card, detail, summary, title } = await db.transaction('r', scopeTransactionTables(...sources), async () => readCoordination(owner, args.chapterId))
   if (summary.expectedRevision !== args.expectedRevision) throw conflict()
   if (card?.id == null || detail?.id == null || !summary.priorities.length) {
     throw new McpActionError('invalid_input', new ProjectCopyText('/source_939c2df38ec61c4a06fab91d', 'The native editor has no scene and beat adjustment available for this chapter.'))
   }
   const direction: Direction = args.priority === 'outline'
-    ? { priority: args.priority, before: card.beats, after: adaptBeatToOutline(card, detail).beats }
-    : { priority: args.priority, before: detail.scenes, after: adaptOutlineToBeat(detail, card).scenes }
+    ? { priority: args.priority, before: card.beats, after: adaptBeatToOutline(card, detail, locale).beats }
+    : { priority: args.priority, before: detail.scenes, after: adaptOutlineToBeat(detail, card, locale).scenes }
   if (canonicalStringify(direction.before) === canonicalStringify(direction.after)) {
     throw new McpActionError('invalid_input', new ProjectCopyText('/source_c73cf0fb3458af1c5d4b7221', 'The target already matches this adjustment.'))
   }
-  return { direction, detailId: detail.id, cardId: card.id, label: title + (args.priority === 'outline' ? getProjectCopy().text('/source_951398f85311f1e8c42ac389') : getProjectCopy().text('/source_a4c3e0d31e9fbee6cca04001')) }
+  return { direction, detailId: detail.id, cardId: card.id, label: title + (args.priority === 'outline' ? getProjectCopy(locale).text('/source_951398f85311f1e8c42ac389') : getProjectCopy(locale).text('/source_a4c3e0d31e9fbee6cca04001')) }
 }
 
 export type McpChapterCoordinationResult = Awaited<ReturnType<typeof getMcpChapterCoordination>> & {

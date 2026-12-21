@@ -1,0 +1,62 @@
+{
+  "schema": "storyforge.i18n.emotion-operands.v1",
+  "roles": {
+    "excerpt-operand": "Coordination checks literal substrings of the authored scene and beat and reports the matched words as quotations. The surrounding conflict message already uses its own translation key."
+  },
+  "files": [
+    {
+      "file": "src/lib/editor/outline-beat-conflict.ts",
+      "sha256": "f4763bec82287e1cb2de2b4f159d00252078ef8e6cb8b4c168e0524865245e8a",
+      "matches": [
+        [
+          13,
+          420,
+          424,
+          "excerpt-operand",
+          "ArrayLiteralExpression",
+          "648e6fb8bce1f993bc332c7d0d25288e7060871f287d65eae827f87511309e59"
+        ],
+        [
+          15,
+          476,
+          480,
+          "excerpt-operand",
+          "ArrayLiteralExpression",
+          "648e6fb8bce1f993bc332c7d0d25288e7060871f287d65eae827f87511309e59"
+        ],
+        [
+          16,
+          504,
+          508,
+          "excerpt-operand",
+          "ArrayLiteralExpression",
+          "648e6fb8bce1f993bc332c7d0d25288e7060871f287d65eae827f87511309e59"
+        ],
+        [
+          20,
+          616,
+          620,
+          "excerpt-operand",
+          "ArrayLiteralExpression",
+          "648e6fb8bce1f993bc332c7d0d25288e7060871f287d65eae827f87511309e59"
+        ],
+        [
+          22,
+          672,
+          676,
+          "excerpt-operand",
+          "ArrayLiteralExpression",
+          "648e6fb8bce1f993bc332c7d0d25288e7060871f287d65eae827f87511309e59"
+        ],
+        [
+          18,
+          560,
+          564,
+          "excerpt-operand",
+          "ArrayLiteralExpression",
+          "313c224671ff5c9e74635d86763791a1420ed76985ba37c3c270cd9a1c995a28"
+        ]
+      ]
+    }
+  ]
+}
