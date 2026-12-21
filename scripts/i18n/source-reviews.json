@@ -67724,12 +67724,8 @@
       "reason": "Exact canonical document line is covered by /source_f45d9167d05355790c5c2076 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/longform/planning.md",
@@ -67762,12 +67758,8 @@
       "reason": "Exact canonical document line is covered by /source_81e6ea4808ad8c9e8bfdb9f5 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/longform/planning.md",
@@ -67800,12 +67792,8 @@
       "reason": "Exact canonical document line is covered by /source_0a2ac295f243a0e242c48c2d in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/longform/writing.md",
@@ -67838,12 +67826,8 @@
       "reason": "Exact canonical document line is covered by /source_885ad1b6e054f26b983d4640 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/longform/writing.md",
@@ -67876,12 +67860,8 @@
       "reason": "Exact canonical document line is covered by /source_698ff4819082f0ecfc946ca4 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/longform/writing.md",
@@ -67914,12 +67894,8 @@
       "reason": "Exact canonical document line is covered by /source_34687fe8ad2e702e5019a93d in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/nodes.md",
@@ -67952,12 +67928,8 @@
       "reason": "Exact canonical document line is covered by /source_467c5cd250610b757dc8eea7 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/nodes.md",
@@ -67990,12 +67962,8 @@
       "reason": "Exact canonical document line is covered by /source_c6baa0a00f10a5a4dce64849 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/shortform.md",
@@ -68028,12 +67996,8 @@
       "reason": "Exact canonical document line is covered by /source_1220e1047f42a2b5dabb76f1 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/shortform.md",
@@ -68066,12 +68030,8 @@
       "reason": "Exact canonical document line is covered by /source_a34a39a630fec819e803d777 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/features/shortform.md",
@@ -68104,12 +68064,8 @@
       "reason": "Exact canonical document line is covered by /source_5f25f21d3faa03f8c86c71de in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/install.md",
@@ -68142,12 +68098,8 @@
       "reason": "Exact canonical document line is covered by /source_a085468b7f1b998bfd2f32b2 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/install.md",
@@ -68180,12 +68132,8 @@
       "reason": "Exact canonical document line is covered by /source_ec53b86967fbe5d077612388 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/install.md",
@@ -68218,12 +68166,8 @@
       "reason": "Exact canonical document line is covered by /source_1c47219a32bb3d0c9cc1f328 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/install.md",
@@ -68256,12 +68200,8 @@
       "reason": "Exact canonical document line is covered by /source_70d6fbc2a352321a4d355b9b in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/install.md",
@@ -68294,12 +68234,8 @@
       "reason": "Exact canonical document line is covered by /source_d6830166cafd998d4abac270 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/install.md",
@@ -68332,12 +68268,8 @@
       "reason": "Exact canonical document line is covered by /source_2469d0a55b310a478e3ac521 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/model-config.md",
@@ -68370,12 +68302,8 @@
       "reason": "Exact canonical document line is covered by /source_35a4019cc786cece1d5cee22 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/model-config.md",
@@ -68408,12 +68336,8 @@
       "reason": "Exact canonical document line is covered by /source_73413c23cb28963390582868 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/model-config.md",
@@ -68446,12 +68370,8 @@
       "reason": "Exact canonical document line is covered by /source_fd1dd0b66357fc7d0b4aea92 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/getting-started/model-config.md",
@@ -68484,12 +68404,8 @@
       "reason": "Exact canonical document line is covered by /source_5f90f7cf3ebc25341763af3e in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/guides/assistant.md",
@@ -68560,12 +68476,8 @@
       "reason": "Exact canonical document line is covered by /source_5648faa003dfaf94b072d2ce in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/changelog.md",
@@ -68598,12 +68510,8 @@
       "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/changelog.md",
@@ -68636,12 +68544,8 @@
       "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/changelog.md",
@@ -68674,12 +68578,8 @@
       "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/changelog.md",
@@ -68712,12 +68612,8 @@
       "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/changelog.md",
@@ -68750,12 +68646,8 @@
       "reason": "Exact canonical document line is covered by /source_59d4dd763e914a1486860dca in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/changelog.md",
@@ -68788,12 +68680,8 @@
       "reason": "Exact canonical document line is covered by /source_6ec870055379bc50f66a261e in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
@@ -68826,12 +68714,8 @@
       "reason": "Exact canonical document line is covered by /source_8f13041c7b1e7cd0d4265a48 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
@@ -68864,12 +68748,8 @@
       "reason": "Exact canonical document line is covered by /source_f7a03600e0176c0953e5339b in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/compatibility.md",
@@ -68902,12 +68782,8 @@
       "reason": "Exact canonical document line is covered by /source_e66b6c5676697e5509405980 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -68940,12 +68816,8 @@
       "reason": "Exact canonical document line is covered by /source_ada7e7c81293b02e7e791831 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -68978,12 +68850,8 @@
       "reason": "Exact canonical document line is covered by /source_dd1702123b2b453188971649 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -69016,12 +68884,8 @@
       "reason": "Exact canonical document line is covered by /source_dd1702123b2b453188971649 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -69054,12 +68918,8 @@
       "reason": "Exact canonical document line is covered by /source_dd1702123b2b453188971649 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -69092,12 +68952,8 @@
       "reason": "Exact canonical document line is covered by /source_dd1702123b2b453188971649 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
@@ -69130,12 +68986,8 @@
       "reason": "Exact canonical document line is covered by /source_dd1702123b2b453188971649 in the unified master. All five translated pages were generated and their current hashes verified. Only this exact source line and count are reviewed; new or changed copy requires renewed review.",
       "evidence": [
         {
-          "path": "i18n/translations.json",
-          "sha256": "6e5480be86635c05ec4ec03524c42acde302f528b7979d694c4b36bafee9b996"
-        },
-        {
-          "path": "website-docs/.vitepress/i18n-source-manifest.json",
-          "sha256": "bfd164f392df17039fff8f02f3d7e8887483b99b069244dadda1c610d983e1df"
+          "path": "scripts/i18n/project-documents.mjs",
+          "sha256": "19e60c7676bc4c3d2bd149a982613aa2540138971648dcd1c629f7d2195afa3b"
         },
         {
           "path": "website-docs/en/updates/development-status.md",
