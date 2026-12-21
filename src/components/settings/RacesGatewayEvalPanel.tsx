@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import { ProjectCopyText as SfFeedbackText } from "../../i18n/project-copy-value"
 import { renderProjectUiMessage as renderSfFeedback } from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -24,7 +25,7 @@ import {
   RacesGatewayBlindGraderFailureV1,
   RACES_GATEWAY_GRADER_PREFLIGHT_INPUT_V3,
 } from '../../lib/evals/races-gateway/protocol'
-import { parseRacesGatewayBlindGradeCompletionV2 } from '../../lib/evals/races-gateway/scoring'
+import { parseRacesGatewayBlindGradeCompletionV2, racesGatewayFailureText } from '../../lib/evals/races-gateway/scoring'
 import {
   clearRacesGatewayEvalCheckpointV1,
   exportRacesGatewayEvalCheckpointV1,
@@ -58,6 +59,7 @@ function defaultPresetId(presets: AIConfigPreset[], pattern: RegExp, exclude?: s
 }
 
 export default function RacesGatewayEvalPanel() {
+  const { lang } = useTranslation()
   const sfProjectCopy = useSfProjectCopy()
 
   const currentConfig = useAIConfigStore(state => state.config)
@@ -448,7 +450,7 @@ export default function RacesGatewayEvalPanel() {
           <span><SfProjectMessage id="/source_9ddf4178e8a8c4accb4026e5" params={{p0: (score.graderAttemptFailureCount)}} /></span>
           <span><SfProjectMessage id="/source_85ad5a1ae70cf3c941b2c66c" params={{p0: (score.nonProviderAttemptFailureCount)}} /></span>
           <span className={score.passed ? 'text-success' : 'text-error'}>
-            {score.passed ? <SfProjectMessage2 id="/source_4d80bee15797fb15f0e60db7" /> : <SfProjectMessage2 id="/source_7f0144d2de12ffc11833f246" params={{p0: (`${(score.failures.join('、'))}`)}} />}
+            {score.passed ? <SfProjectMessage2 id="/source_4d80bee15797fb15f0e60db7" /> : <SfProjectMessage2 id="/source_7f0144d2de12ffc11833f246" params={{p0: (`${(score.failures.map(failure => racesGatewayFailureText(lang, failure)).join(lang === 'zh-CN' ? '、' : ', '))}`)}} />}
           </span>
         </div>
       )}
