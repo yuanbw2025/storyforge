@@ -1,3 +1,6 @@
+import { ttrpgFactScalarCopy, ttrpgFactPredicateCopy } from '../../i18n/ttrpg-fact-copy'
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText as localText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
@@ -44,20 +47,28 @@ import { TtrpgOpenReadConflictV1 } from './open-read-conflict'
 import * as p from './open-contract-parse'
 
 type Transport = Pick<Parameters<typeof executeTtrpgOpenCommonOracleRequestV1>[0], 'aiConfig' | 'runAI' | 'signal'>
-const formatFact = (row: TtrpgOpenOracleFactProposalV1, index: number) => ({ index, subject: row.subjectRef, predicate: predicates[row.predicateKey],
-  object: row.objectRef, value: scalar(row.canonicalValue), detail: row.detail, audience: row.audience, recipients: row.knownByActorKeys,
+const formatFact = (row: TtrpgOpenOracleFactProposalV1, index: number, locale?: LangCode) => ({ index, subject: row.subjectRef,
+  predicate: locale ? ttrpgFactPredicateCopy(row.predicateKey).formatNative(locale) : predicates[row.predicateKey],
+  object: row.objectRef, value: locale && typeof row.canonicalValue === 'boolean' ? renderBoolean(row.canonicalValue, locale) : scalar(row.canonicalValue), detail: row.detail, audience: row.audience, recipients: row.knownByActorKeys,
   sources: row.sourceFactRefs, supersedes: row.supersedes, supersedeReason: row.supersedeReason })
-function projectCommonPacket(packet: Record<string, unknown>) {
+function renderBoolean(value: boolean, locale: LangCode) {
+  const text = ttrpgFactScalarCopy(value)
+  return typeof text === 'string' ? text : text.formatNative(locale)
+}
+
+function projectCommonPacket(packet: Record<string, unknown>, locale?: LangCode) {
   const describe = (fact: Record<string, unknown>) => {
     if (typeof fact.detail === 'string') return fact.detail
     const value = fact.canonicalValue
     if (typeof value !== 'boolean' && typeof value !== 'number' && typeof value !== 'string') throw new SfProjectCopyError("/source_504f1e2eb00c746dcbfb112c", '共同事实值无效')
-    const predicate = p.key(fact.predicateKey, new SfForwardedCopy3("/source_15776f078a5cabafd20a011e",'common fact predicate')), label = Object.entries(predicates).find(([key]) => key === predicate)?.[1] ?? predicate
-    return p.key(fact.subjectRef, new SfForwardedCopy3("/source_0ee0b4be5d4a4f0bf0ec261b",'common fact subject')) + ' · ' + label + '：' + scalar(value)
+    const predicate = p.key(fact.predicateKey, new SfForwardedCopy3("/source_15776f078a5cabafd20a011e",'common fact predicate')), label = locale && Object.prototype.hasOwnProperty.call(predicates, predicate)
+      ? ttrpgFactPredicateCopy(predicate as keyof typeof predicates).formatNative(locale)
+      : Object.entries(predicates).find(([key]) => key === predicate)?.[1] ?? predicate
+    return p.key(fact.subjectRef, new SfForwardedCopy3("/source_0ee0b4be5d4a4f0bf0ec261b",'common fact subject')) + ' · ' + label + '：' + (locale && typeof value === 'boolean' ? renderBoolean(value, locale) : scalar(value))
   }
   const facts = [
-    ...p.list(packet.permittedFrozenFacts, new SfForwardedCopy4("/source_d4a3652e2102bcc39d33b904",'common frozen facts'), value => '发行版本资料：' + describe(p.object(value, new SfForwardedCopy2("/source_7b489e8ca9e80377eb02193e",'common frozen fact'))), 10000, 0),
-    ...p.list(packet.permittedSessionFacts, new SfForwardedCopy4("/source_0464ea8b0f85504d26cf84cc",'common session facts'), value => '本局已确认记录：' + describe(p.object(value, new SfForwardedCopy2("/source_e8bf0d8cb097fc808907ec0c",'common session fact'))), 10000, 0),
+    ...p.list(packet.permittedFrozenFacts, new SfForwardedCopy4("/source_d4a3652e2102bcc39d33b904",'common frozen facts'), value => ((p0) => localText(locale, '/source_f48ab9d91b16558807be2758', `发行版本资料：${p0}`, { p0 }))(`${(describe(p.object(value, new SfForwardedCopy2("/source_7b489e8ca9e80377eb02193e",'common frozen fact'))))}`), 10000, 0),
+    ...p.list(packet.permittedSessionFacts, new SfForwardedCopy4("/source_0464ea8b0f85504d26cf84cc",'common session facts'), value => ((p0) => localText(locale, '/source_b065383ae3c2307f15d97538', `本局已确认记录：${p0}`, { p0 }))(`${(describe(p.object(value, new SfForwardedCopy2("/source_e8bf0d8cb097fc808907ec0c",'common session fact'))))}`), 10000, 0),
   ]
   return { facts, entities: p.list(packet.permittedEntityRefs, new SfForwardedCopy4("/source_0ba8b214f7b2ace4635d2c9d",'common identities'), value => {
     const identity = p.object(value, new SfForwardedCopy2("/source_967e6080a40338d0d1c24c8d",'common identity'))
@@ -87,13 +98,13 @@ async function owner(input: Input) {
   await loaded.assertCurrent()
   return loaded
 }
-export async function readTtrpgOpenCommonOracleDeskV1(input: Input & { requestKey?: string }) {
-  try { return await readDesk(input) } catch (error) {
+export async function readTtrpgOpenCommonOracleDeskV1(input: Input & { requestKey?: string }, locale?: LangCode) {
+  try { return await readDesk(input, locale) } catch (error) {
     if (error instanceof TtrpgOpenReadConflictV1) throw new TtrpgOpenReadConflictV1(new SfForwardedCopy("/source_01ac884a95e75e56dbd86b33",'共同事实进度在读取期间变化，请重新读取。'))
     throw new SfProjectCopyError("/source_a4fa3a970cb05d750cc71a21", '当前不能读取本人的共同事实进度，请核对身份与原记录。')
   }
 }
-async function readDesk(input: Input & { requestKey?: string }) {
+async function readDesk(input: Input & { requestKey?: string }, locale?: LangCode) {
   const loaded = await owner(input)
   if (!loaded) return null
   const { runtime } = loaded, run = runtime.openRun!
@@ -154,7 +165,7 @@ async function readDesk(input: Input & { requestKey?: string }) {
           return { sourceKey: ref.sourceKey, content: (JSON.parse(artifact.content) as { content: unknown }).content }
         })
         const delivered = await reviewTtrpgOpenCommonOracleDeliveryV1({ basis: grant.basis, content: loaded.content, snapshots })
-        originalSource = projectCommonPacket(delivered.packet)
+        originalSource = projectCommonPacket(delivered.packet, locale)
         if (imported && ['succeeded', 'dispatched'].includes(call.status)) {
           const refs = imported.origin.events.flatMap(event => event.type === 'evidence.artifact.recorded' && event.payload.artifactKind === 'raw-response'
             && event.payload.stepId === call.stepId && event.payload.attempt === call.attempt ? [event.payload] : [])
@@ -182,12 +193,12 @@ async function readDesk(input: Input & { requestKey?: string }) {
       const packet = p.object(source.resources.find(row => row.suffix === item.suffix)!.value, new SfForwardedCopy2("/source_42f04cd5a71137d6cb1c15f7",'common source packet'))
       const oracle = run.oracleReceipts!.find(row => stable(row.sourceRef) === stable(item.oracleSourceRef))!, outcome = oracle.resolution.outcome.rawResult
       const table = loaded.content.rulePack.content.oracles.find(row => row.oracleKey === oracle.resolution.outcome.oracleKey)!
-      const result = typeof outcome === 'string' ? ({ yes: '是', 'yes-but': '是，但是…', 'no-but': '否，但是…', no: '否' }[outcome]) : table.entries?.find(row => row.entryKey === outcome.entryKey)?.text ?? '原结果已保存'
+      const result = typeof outcome === 'string' ? ({ yes: localText(locale, '/source_d808f124af1f005a2bb4b9a8', '是'), 'yes-but': localText(locale, '/source_c1f1b5a674a95786ef9e8d58', '是，但是…'), 'no-but': localText(locale, '/source_f88864339e4e271e6901d036', '否，但是…'), no: localText(locale, '/source_9186c19174b82230df4ed7c8', '否') }[outcome]) : table.entries?.find(row => row.entryKey === outcome.entryKey)?.text ?? localText(locale, '/source_70a634df855860f067c19863', '原结果已保存')
       return { oracleSourceRef: item.oracleSourceRef, question: item.question, audience: p.oneOf(item.audience, ['public', 'party'], new SfForwardedCopy2("/source_fc53fdb69a7008e7246dadac",'common audience')), contentHash: item.contentHash,
-        snapshotHash: item.snapshotHash, result, ...projectCommonPacket(packet), recipients: item.recipientActorKeys }
+        snapshotHash: item.snapshotHash, result, ...projectCommonPacket(packet, locale), recipients: item.recipientActorKeys }
     })
-    if (!catalog.length) unavailable = '还没有全体当前角色共同可读的原咨询。'
-  } catch (error) { unavailable = error instanceof Error ? error.message : '当前不能请求共同事实。' }
+    if (!catalog.length) unavailable = localText(locale, '/source_89efa40cf00b5dd6f05c483f', '还没有全体当前角色共同可读的原咨询。')
+  } catch (error) { unavailable = error instanceof Error ? error.message : localText(locale, '/source_fd3fbc68a4e8e5d00905dca5', '当前不能请求共同事实。') }
   let canArchive = false
   if (grant && call && currentWindow && !local) {
     try { await prepareTtrpgOpenCommonOracleArchiveForKernelV1({ ...input, epochKey: epoch!.epochKey, requestKey: grant.requestKey, sequence: loaded.state.lastSequence + 1 }); canArchive = true } catch { /* Corrupt/ambiguous evidence must be checked separately. */ }
@@ -200,15 +211,15 @@ async function readDesk(input: Input & { requestKey?: string }) {
       status: run.coordination.calls.find(call => call.requestKey === row.commonOracle!.requestKey)?.status ?? 'authorized' as const, closed: row.status === 'closed' })),
     request: epoch && grant ? { requestKey: grant.requestKey, epochKey: epoch.epochKey, status: call?.status ?? 'authorized' as const, local, currentWindow,
       closed: epoch.status === 'closed', archived: Boolean(epoch.commonOracleArchive), modelIdentity: grant.basis.modelIdentity, audience: grant.basis.audience, recipients: grant.basis.recipientActorKeys,
-      oracle: run.oracleReceipts?.find(row => stable(row.sourceRef) === stable(grant.basis.oracleSourceRef))?.resolution.outcome.question ?? '原共同咨询',
-      failure: call?.status === 'failed' ? call.terminalReason === 'provider-denied-no-retry' ? '服务商拒绝本次调用，请核对权限、余额及模型配置；原请求不会自动重发。' : '原调用已失败或明确结束，记录保持；请核对回执后结束原窗口。' : null,
+      oracle: run.oracleReceipts?.find(row => stable(row.sourceRef) === stable(grant.basis.oracleSourceRef))?.resolution.outcome.question ?? localText(locale, '/source_437f4e61ca3adb7bc0797941', '原共同咨询'),
+      failure: call?.status === 'failed' ? call.terminalReason === 'provider-denied-no-retry' ? localText(locale, '/source_28d2a5bd5d9b74e949aafe4c', '服务商拒绝本次调用，请核对权限、余额及模型配置；原请求不会自动重发。') : localText(locale, '/source_8467ec3c5b3c2f6884cb735f', '原调用已失败或明确结束，记录保持；请核对回执后结束原窗口。') : null,
       source: originalSource, historicalResponse, observed, committed, committedHash, usage: call?.usage ? structuredClone(call.usage) : null, canResume,
       canReview, canRepairResponse: Boolean(read && live && !committed && call && (call.status === 'succeeded' && !candidate || call.status === 'dispatched' && observed)),
       canRepairReview: Boolean(read && committed && !reviewedTerminal), canRepairStop: Boolean(read && live && epoch.status === 'closed' && !committed),
       canFinish: Boolean(currentWindow && !committed && (local || !call)), canCloseReviewed: Boolean(read && currentWindow && committed), canArchive,
-      candidate: candidate ? { candidateHash: candidate.candidateHash, status: candidate.artifact.status, interpretation: candidate.interpretation, facts: candidate.facts?.map(formatFact) ?? null } : null,
+      candidate: candidate ? { candidateHash: candidate.candidateHash, status: candidate.artifact.status, interpretation: candidate.interpretation, facts: candidate.facts?.map((row, i) => formatFact(row, i, locale)) ?? null } : null,
       review: review ? { candidateHash: review.candidateHash, interpretation: review.interpretation, interpretationDecision: review.interpretationDecision,
-        interpretationReason: review.interpretationReason, choices: structuredClone(review.choices), facts: review.proposals.map(formatFact), adoptedCount: review.adoptedFactKeys.length } : null,
+        interpretationReason: review.interpretationReason, choices: structuredClone(review.choices), facts: review.proposals.map((row, i) => formatFact(row, i, locale)), adoptedCount: review.adoptedFactKeys.length } : null,
       confirmedFactDetails: adopted.map(row => row.fact.detail) } : null }
 }
 

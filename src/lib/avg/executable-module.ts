@@ -1,3 +1,4 @@
+import { joinIssues } from '../../i18n/validation-issues'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AnyProductRuntimePackage, FrozenNarrativeBeat } from '../types'
@@ -94,7 +95,7 @@ export function parseAvgRuntimeModuleV2(value: unknown): AvgRuntimeModuleV2 {
     if (content.cues.some(c => c.type === 'play-audio' && assets.some(a => a.assetKey === c.assetKey && a.kind === 'voice'))) throw new SfProjectCopyError("/source_da7fc91a056c1eb2d686599f", '[avg-reading] 逐句配音不能同时从旧 Cue 声道重复播放')
   }
   const report = validateAvgPresentation({ content, beats: avgModuleBeatsV2({ lines }), assets })
-  if (!report.valid) throw ((sfErrorP0) => new SfProjectCopyError("/source_bf4946b61b2200863f19a1ba", `[avg] stage 无效:${sfErrorP0}`, {p0: sfErrorP0}))(`${(report.errors.join('；'))}`)
+  if (!report.valid) throw ((sfErrorP0) => new SfProjectCopyError("/source_bf4946b61b2200863f19a1ba", `[avg] stage 无效:${sfErrorP0}`, {p0: sfErrorP0}))(joinIssues(report.errors))
   return { schema: 'storyforge.avg.runtime-module', version: 2, systemPlan, lines, choices,
     aspectRatio: avgEnum(row.aspectRatio, ['16:9','4:3'] as const, 'aspectRatio'), stage: { ...content, assets }, ...(reading ? { reading } : {}) }
 }

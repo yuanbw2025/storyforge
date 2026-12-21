@@ -1,3 +1,4 @@
+import { useTranslation as useDeskLanguage } from '../../i18n'
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -27,6 +28,7 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const { lang: deskLocale } = useDeskLanguage()
   const { audiences } = getTtrpgFactLabels()
 
   const { sessionId, viewerKey, scope: { projectId, worldId, workId } } = props.input
@@ -44,12 +46,12 @@ const statuses = { authorized: sfDisplayCopy.text("/source_e4423e7b75968f3c218d4
   const load = useCallback(async () => {
     const token = ++revision.current
     try {
-      const next = await readTtrpgOpenSettledViewV1(() => read({ ...input(), ...(requestKey ? { requestKey } : {}) }), () => live.current && currentOwner.current === owner && token === revision.current)
+      const next = await readTtrpgOpenSettledViewV1(() => read({ ...input(), ...(requestKey ? { requestKey } : {}) }, deskLocale), () => live.current && currentOwner.current === owner && token === revision.current)
       if (next !== undefined && live.current && currentOwner.current === owner && token === revision.current) { pageOwner.current = owner; setPage(next) }
     } catch (cause) {
       if (live.current && currentOwner.current === owner && token === revision.current) { pageOwner.current = owner; setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : new SfProjectCopyText("/source_8f2f61d6c228062aacc3d62c", '读取共同事实进度失败，请保留原记录。'))) }
     }
-  }, [input, owner, requestKey, setError])
+  }, [input, owner, requestKey, setError, deskLocale])
   useEffect(() => {
     live.current = true; lock.current = false; stopLock.current = false; stopped.current = false
     setPage(null); setRequestKey(''); setSelected(''); setCost('0.10'); setAllowed(false); setReviewed(false); setRetry(null); setError(''); setNotice(''); setSending(false); setStopping(false); setWorking(false)

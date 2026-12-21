@@ -1,3 +1,4 @@
+import { joinIssues } from '../../i18n/validation-issues'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { validateCultivationStages, type CultivationStage, type CultivationSystem } from '../types/cultivation'
@@ -129,7 +130,7 @@ export function decodePowerStagesStrictV1(raw: unknown): CultivationStage[] {
   assertNumericRoundTrip(raw)
   parsed.forEach(stage => assertStage(stage, true))
   const validation = validateCultivationStages(parsed)
-  if (!validation.valid) fail(validation.errors.join('; '))
+  if (!validation.valid) fail(joinIssues(validation.errors, '; '))
   return parsed
 }
 

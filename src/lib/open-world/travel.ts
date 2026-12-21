@@ -1,3 +1,4 @@
+import { cloneActionReason } from './action-reason'
 import type { TextOpenWorldActionUnavailableReasonV1, TextOpenWorldSessionProjectionV1 } from '../types'
 import { createTextOpenWorldActionRegistryV1 } from './action-registry'
 import { projectTextOpenWorldPlayerMapV1 } from './map-view'
@@ -67,7 +68,7 @@ function ordinaryOptions(dependencies: ReturnType<typeof projectionDependencies>
         travelMinutes: edge.travelMinutes,
         riskProfile: edge.riskProfile,
         available: entry.available,
-        unavailableReasons: structuredClone(entry.unavailableReasons),
+        unavailableReasons: entry.unavailableReasons.map(cloneActionReason),
       } satisfies TextOpenWorldTravelOptionV1]
     }).sort((left, right) => left.travelMinutes - right.travelMinutes
       || left.edgeKey.localeCompare(right.edgeKey)
@@ -102,7 +103,7 @@ function fastOptions(dependencies: ReturnType<typeof projectionDependencies>): T
       const unavailableReasons = available
         ? []
         : projectedAction.unavailableReasons.length
-          ? structuredClone(projectedAction.unavailableReasons)
+          ? projectedAction.unavailableReasons.map(cloneActionReason)
           : [{ code: 'route-closed' as const, message: '当前没有通往该地点的开放路线。', conditionKey: null }]
       return {
         actionKey: projectedAction.action.key,

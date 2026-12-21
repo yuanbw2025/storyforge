@@ -1,3 +1,4 @@
+import { actionReasonText } from '../../lib/open-world/action-reason'
 import { useTranslation as usePlayerViewLanguage } from "../../i18n"
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -513,7 +514,7 @@ const OBJECTIVE_STATUS_LABELS = {
               disabled={props.busy || !action.available}
               onClick={() => action.available && props.onExecute(action, selected.instanceKey)}
               className="max-w-full rounded border border-accent/40 px-2 py-1 text-xs text-accent disabled:border-border disabled:text-text-muted"
-              title={!action.available ? action.unavailableReasons.map(reason => reason.message).join('；') : undefined}
+              title={!action.available ? action.unavailableReasons.map(reason => actionReasonText(reason, playerViewLocale)).join('；') : undefined}
               data-action-category={action.action.category}
             >
               <span className="break-words">{action.action.label}</span>
@@ -521,7 +522,7 @@ const OBJECTIVE_STATUS_LABELS = {
           </div>
           {actions.some(action => !action.available) && <div className="mt-2 space-y-1 text-[10px] text-text-muted">
             {actions.filter(action => !action.available).map(action => <p key={action.action.key}>
-              {action.action.label}：{action.unavailableReasons.map(reason => reason.message).join('；')}
+              {action.action.label}：{action.unavailableReasons.map(reason => actionReasonText(reason, playerViewLocale)).join('；')}
             </p>)}
           </div>}
         </section>}

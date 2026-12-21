@@ -1,0 +1,112 @@
+{
+  "schema": "storyforge.i18n.ai-manual.v1",
+  "source": {
+    "path": "src/assets/ttrpg/README.md",
+    "sha256": "4058b7f093e65994b832f2cd8286b2637bb00fd82bc76f30c71f08bfde890f74"
+  },
+  "generator": {
+    "path": "scripts/i18n/project-ai-manual.mjs",
+    "sha256": "43a3decf2f73bfab995d4e1f92167d8332ecd44f878eca4aec61637c16a0d697"
+  },
+  "targets": [
+    {
+      "locale": "en",
+      "path": "src/assets/ttrpg/README.en.md",
+      "sha256": "f0f1a84ffe6e1cc878d103d7219a196d6a3a81822b8d8b2955ed70daec11ece1"
+    },
+    {
+      "locale": "fr",
+      "path": "src/assets/ttrpg/README.fr.md",
+      "sha256": "f2088fc052ed7c58f0cce2d866fb8318596c505ade9175a522d2d6552d1e8619"
+    },
+    {
+      "locale": "de",
+      "path": "src/assets/ttrpg/README.de.md",
+      "sha256": "fc1fca846fd3bf23607d37752fbefbd1c34fab4aea916494aafea3aacf165e78"
+    },
+    {
+      "locale": "it",
+      "path": "src/assets/ttrpg/README.it.md",
+      "sha256": "52ff5e295a69e496ed0bc34112a1c25ab20f5bf242a5dca97833c7cd93dd16a2"
+    },
+    {
+      "locale": "es",
+      "path": "src/assets/ttrpg/README.es.md",
+      "sha256": "c8f9b651f9a151d33a3ebc8a49ba59617f034b2491a19a53c0f83e19999fd89b"
+    }
+  ],
+  "bindings": [
+    {
+      "start": 0,
+      "end": 10,
+      "textHash": "2deab29b4fd791f8b226aa7118a4ca4917343f17dbf9351ecb8ddb90cd49ce5f",
+      "reference": [
+        "domain:project-source",
+        "/source_2deab29b4fd791f8b226aa71"
+      ]
+    },
+    {
+      "start": 12,
+      "end": 113,
+      "textHash": "524c72461cca288cf0e2e8aade063f365379667673583a185f8fc61570d11692",
+      "reference": [
+        "domain:project-source",
+        "/source_524c72461cca288cf0e2e8aa"
+      ]
+    },
+    {
+      "start": 115,
+      "end": 205,
+      "textHash": "a70b5482f1ca5e36bbfbc1926929a70921762c5edef691f46c54cb2665266e8f",
+      "reference": [
+        "domain:project-source",
+        "/source_a70b5482f1ca5e36bbfbc192"
+      ]
+    },
+    {
+      "start": 207,
+      "end": 352,
+      "textHash": "57769b3ed295a0faa319ac1042cef5af5ccc18713480f7dcde7eec0a73885e78",
+      "reference": [
+        "domain:project-source",
+        "/source_57769b3ed295a0faa319ac10"
+      ]
+    },
+    {
+      "start": 354,
+      "end": 817,
+      "textHash": "13c6b9738ac9b78fc58205b18181456a4068a268bd77d3411d1a52eae2488ff6",
+      "reference": [
+        "domain:project-source",
+        "/source_13c6b9738ac9b78fc58205b1"
+      ]
+    },
+    {
+      "start": 820,
+      "end": 1078,
+      "textHash": "4e1bcb0043ee523cf480f7ce1f817956cb86736cacef636fd796388a512a9cbe",
+      "reference": [
+        "domain:project-source",
+        "/source_4e1bcb0043ee523cf480f7ce"
+      ]
+    },
+    {
+      "start": 1080,
+      "end": 1555,
+      "textHash": "37b7ca7ff1dd08ece657a25937013501ecc5d9691a287fa3e9e22b62de506a30",
+      "reference": [
+        "domain:project-source",
+        "/source_37b7ca7ff1dd08ece657a259"
+      ]
+    },
+    {
+      "start": 1557,
+      "end": 1705,
+      "textHash": "29f42805ef31560523468bbad22ed2ca670420cba086a502b7109d06eb012197",
+      "reference": [
+        "domain:project-source",
+        "/source_29f42805ef31560523468bba"
+      ]
+    }
+  ]
+}

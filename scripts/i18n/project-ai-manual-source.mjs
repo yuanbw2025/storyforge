@@ -81,6 +81,22 @@ export const NATIVE_REFERENCE_GUIDES = [
     source: 'examples/world-map-atlas/ART.md',
     manifest: 'docs/roadmap/internationalization-atlas-art-guide-manifest.json',
   },
+  {
+    source: 'examples/ttrpg/README.md',
+    manifest: 'docs/roadmap/internationalization-ttrpg-originals-guide-manifest.json',
+  },
+  {
+    source: 'showcase/README.md',
+    manifest: 'docs/roadmap/internationalization-showcase-guide-manifest.json',
+  },
+  {
+    source: 'src/assets/ttrpg/README.md',
+    manifest: 'docs/roadmap/internationalization-narration-preview-guide-manifest.json',
+  },
+  {
+    source: 'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md',
+    manifest: 'docs/roadmap/internationalization-srd-attribution-guide-manifest.json',
+  },
 ]
 const generator = 'scripts/i18n/project-ai-manual.mjs'
 const languages = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']

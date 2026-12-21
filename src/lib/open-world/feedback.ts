@@ -1,3 +1,7 @@
+import type { LangCode } from '../../i18n/catalog'
+import { actionReasonContent } from './action-reason'
+import { applyTextOpenWorldEffectPlanForReplayV1, effectSummaryContent } from './effect-dsl'
+import { feedbackPresentation, transferFeedbackPresentation, renderFeedbackPresentation } from './feedback-presentation'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -39,36 +43,38 @@ function text(value: unknown, label: string | SfProjectCopyFragment, maximum = 2
 function eventPayload(event: ProductRuntimeEvent): unknown { try { return JSON.parse(event.payloadJson) } catch { fail(((sfDetailP06)=>new SfProjectCopyText("/source_e5a9a04f450afe52a8ed269a",`事件${sfDetailP06}不是合法JSON`,{p0:sfDetailP06}))(sfCopyParameter(event.sequence))) } }
 
 async function seal(value: Omit<TextOpenWorldFeedbackReceiptV1, 'receiptHash'>): Promise<TextOpenWorldFeedbackReceiptV1> {
-  return verifyTextOpenWorldFeedbackReceiptV1({ ...value, receiptHash: await hashProductProductionValueV2(value) })
+  const receipt = await verifyTextOpenWorldFeedbackReceiptV1({ ...value, receiptHash: await hashProductProductionValueV2(value) })
+  transferFeedbackPresentation(value.presentation, receipt.presentation)
+  return receipt
 }
 
-function presentation(status: TextOpenWorldFeedbackStatusV1, actionLabel: string, details: string[], reason: { code: string; message: string } | null, degradation: TextOpenWorldDegradationV1 | null) {
-  const headline = status === 'succeeded' ? `${actionLabel}已完成`
-    : status === 'failed' ? `${actionLabel}失败`
-      : status === 'degraded' ? `${actionLabel}已结算（降级表现）`
-        : status === 'pending' ? `${actionLabel}正在结算`
-          : reason?.message ?? `${actionLabel}当前不可执行`
-  const supplemental = degradation ? [`降级原因：${degradation.message}`, `替代表现：${degradation.fallback}`] : []
-  return { headline, details: [...details, ...supplemental], mayNarrateSuccess: status === 'succeeded' || status === 'degraded' }
+function presentation(status: TextOpenWorldFeedbackStatusV1, actionLabel: string, details: Array<string | SfProjectCopyFragment>, reason: { code: string; message: string | SfProjectCopyFragment } | null, degradation: TextOpenWorldDegradationV1 | null) {
+  const headline = status === 'succeeded' ? ((p0) => new SfProjectCopyText('/source_6a25e2975c4054d318ac4ca5', `${p0}已完成`, { p0 }))(sfCopyParameter(actionLabel))
+    : status === 'failed' ? ((p0) => new SfProjectCopyText('/source_942be111a05e69a9fd4e1716', `${p0}失败`, { p0 }))(sfCopyParameter(actionLabel))
+      : status === 'degraded' ? ((p0) => new SfProjectCopyText('/source_241d832da94ccbe9812b1e80', `${p0}已结算（降级表现）`, { p0 }))(sfCopyParameter(actionLabel))
+        : status === 'pending' ? ((p0) => new SfProjectCopyText('/source_23b1c4b8b0ef91eba7b3c41e', `${p0}正在结算`, { p0 }))(sfCopyParameter(actionLabel))
+          : reason?.message ?? ((p0) => new SfProjectCopyText('/source_5bb06ddb7fbcc9de0a2d57d0', `${p0}当前不可执行`, { p0 }))(sfCopyParameter(actionLabel))
+  const supplemental = degradation ? [((p0) => new SfProjectCopyText('/source_cbeb6e9b624e2dddda6cbfa6', `降级原因：${p0}`, { p0 }))(sfCopyParameter(degradation.message)), ((p0) => new SfProjectCopyText('/source_bc1cd14c98516ad618667002', `替代表现：${p0}`, { p0 }))(sfCopyParameter(degradation.fallback))] : []
+  return feedbackPresentation(headline, [...details, ...supplemental], status === 'succeeded' || status === 'degraded')
 }
 
 /** Creates a non-terminal UI/AI receipt only for an actual rejection or missing confirmation. */
 export async function createTextOpenWorldPreflightFeedbackV1(input: CreateTextOpenWorldPreflightFeedbackInputV1): Promise<TextOpenWorldFeedbackReceiptV1> {
   if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const actionKey = input.availability.action.key
-  let status: 'rejected' | 'confirmation-required'; let reason: { code: string; message: string }
+  let status: 'rejected' | 'confirmation-required'; let reason: { code: string; message: string | SfProjectCopyFragment }
   if (!input.availability.available) {
     const first = input.availability.unavailableReasons[0] ?? fail(new SfProjectCopyText("/source_4e533ed641d8fa0b155131a4",'不可用Action缺少公开原因'))
-    status = 'rejected'; reason = { code: first.code, message: first.message }
+    status = 'rejected'; reason = { code: first.code, message: actionReasonContent(first) }
   } else if (input.availability.confirmationRequired && !input.confirmed) {
-    status = 'confirmation-required'; reason = { code: 'confirmation-required', message: '此行动需要再次确认。' }
+    status = 'confirmation-required'; reason = { code: 'confirmation-required', message: new SfProjectCopyText('/source_afe39b036683270ea58fb00a', '此行动需要再次确认。') }
   } else fail(new SfProjectCopyText("/source_66107c76b6f98ddadb82e9a1",'可直接执行的Action不能生成preflight拒绝回执'))
   const result = {
     schema: 'storyforge.text-open-world.feedback-receipt' as const, version: 1 as const, phase: 'preflight' as const,
     status, sessionId: input.sessionId, commandId: null, actionKey, targetKey: input.targetKey,
     baseSequence: integer(input.baseSequence, 'baseSequence'), outcomeCommitted: false,
     commandSequence: null, resultingSequence: null, resultingStateHash: null, outcomeFingerprint: null,
-    gameplayStateChanged: false, changes: [], randomEvidence: [], reason, degradation: null,
+    gameplayStateChanged: false, changes: [], randomEvidence: [], reason: { code: reason.code, message: String(reason.message) }, degradation: null,
     presentation: presentation(status, input.availability.action.label, [], reason, null),
     evidenceEventIds: [], evidenceEventSequences: [],
   }
@@ -80,6 +86,18 @@ export async function createTextOpenWorldPreflightFeedbackV1(input: CreateTextOp
  * command without its terminal Effect event returns `pending`, never success.
  */
 export async function readTextOpenWorldFeedbackV1(input: { sessionId: number; commandId: string }): Promise<TextOpenWorldFeedbackReceiptV1> {
+  return readVerifiedFeedback(input, false)
+}
+
+export async function readFeedbackForContext(input: { sessionId: number; commandId: string }, locale?: LangCode) {
+  const receipt = await readVerifiedFeedback(input, !!locale)
+  return {
+    commandId: receipt.commandId, status: receipt.status,
+    presentation: renderFeedbackPresentation(receipt.presentation, locale),
+  }
+}
+
+async function readVerifiedFeedback(input: { sessionId: number; commandId: string }, includeSummaryText: boolean): Promise<TextOpenWorldFeedbackReceiptV1> {
   if (!Number.isSafeInteger(input.sessionId) || input.sessionId < 1) fail(new SfProjectCopyText("/source_613d8c43bffb3278fe49ea05",'sessionId无效'))
   const commandId = token(input.commandId, 'commandId')
   const session = await db.productRuntimeSessions.get(input.sessionId)
@@ -121,6 +139,17 @@ export async function readTextOpenWorldFeedbackV1(input: { sessionId: number; co
   const resultingStateHash = await hashProductRuntimeStateV1(finalState)
   const status: TextOpenWorldFeedbackStatusV1 = terminal.outcome === 'success' ? 'succeeded' : terminal.outcome === 'failure' ? 'failed' : 'degraded'
   const reason = terminal.reason
+  // Only a localized context needs the display forms. Regenerate them from
+  // the original command state and plan, never by parsing authored strings.
+  const changes = terminal.receipt.changes
+  const replay = includeSummaryText && changes.length
+    ? applyTextOpenWorldEffectPlanForReplayV1(projection.runtimePackage, projection.state, terminal.plan).changes
+    : undefined
+  const summaries = changes.map((change, i) => {
+    const expected = replay?.[i]
+    return expected && canonicalProductProductionJsonV2(expected) === canonicalProductProductionJsonV2(change)
+      ? effectSummaryContent(expected) : change.summary
+  })
   return seal({
     schema: 'storyforge.text-open-world.feedback-receipt', version: 1, phase: 'terminal', status,
     sessionId: input.sessionId, commandId, actionKey: action.key, targetKey, baseSequence: command.envelope.baseSequence,
@@ -128,7 +157,7 @@ export async function readTextOpenWorldFeedbackV1(input: { sessionId: number; co
     resultingStateHash, outcomeFingerprint: terminal.outcomeFingerprint,
     gameplayStateChanged: terminal.receipt.baseStateHash !== terminal.receipt.resultingStateHash,
     changes: structuredClone(terminal.receipt.changes), randomEvidence, reason, degradation: terminal.degradation,
-    presentation: presentation(status, action.label, terminal.receipt.changes.map(change => change.summary), reason, terminal.degradation),
+    presentation: presentation(status, action.label, summaries, reason, terminal.degradation),
     evidenceEventIds: [commandEvent.id, ...randomEvents.map(event => event.id!), terminalEvent.id],
     evidenceEventSequences: [commandEvent.sequence, ...terminal.randomEventSequences, terminalEvent.sequence],
   })

@@ -28,7 +28,7 @@ import {
   readReferenceDerivedPromptTemplateV1,
 } from '../../reference-analysis/derived-agent-plan'
 import { assembleContext } from '../../registry/assemble-context'
-import { adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
+import { adoptionSkipReason, adopt, hashAdoptFieldValueV1 } from '../../registry/adopt'
 import type { AgentRunRecord, AIConfig, ChatMessage, WorkspaceScope } from '../../types'
 import { db } from '../../db/schema'
 import { readOwnedRows } from '../../workspace/scope'
@@ -1024,7 +1024,7 @@ async function writeFieldWithCas(input: {
   })
   if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
     || result.fkErrors.length || result.skipped.length) {
-    throw new ProjectCopyDiagnosticError(result.skipped[0]?.reason ?? new SfProjectCopyText('/source_e56d8065c8109463f550292d', '字段校验未通过'))
+    throw new ProjectCopyDiagnosticError(adoptionSkipReason(result.skipped[0]) ?? new SfProjectCopyText('/source_e56d8065c8109463f550292d', '字段校验未通过'))
   }
 }
 

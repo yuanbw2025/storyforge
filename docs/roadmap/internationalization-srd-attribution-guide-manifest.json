@@ -1,0 +1,76 @@
+{
+  "schema": "storyforge.i18n.ai-manual.v1",
+  "source": {
+    "path": "docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md",
+    "sha256": "dbe9721cdf80dda3cdbc183f11d8a5ebd3d89807669bfdab5e168db991063641"
+  },
+  "generator": {
+    "path": "scripts/i18n/project-ai-manual.mjs",
+    "sha256": "43a3decf2f73bfab995d4e1f92167d8332ecd44f878eca4aec61637c16a0d697"
+  },
+  "targets": [
+    {
+      "locale": "en",
+      "path": "docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.en.md",
+      "sha256": "6c06caf2cfc8d756019be0505653ea8e2d8c82a34990bf354438b254ef5ed47f"
+    },
+    {
+      "locale": "fr",
+      "path": "docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.fr.md",
+      "sha256": "14b8966fbae9b25064c0de09fb98883fcd40c5e55ef0feb023193a0996d4d95f"
+    },
+    {
+      "locale": "de",
+      "path": "docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.de.md",
+      "sha256": "18907b741fedb07b32d8bbabb259d624f4586c7da7e4343cdc0591581d312639"
+    },
+    {
+      "locale": "it",
+      "path": "docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.it.md",
+      "sha256": "faa7edf59925246225da63e57ff6d9382d8046ba69d2ecc61e5630a8e2facb3a"
+    },
+    {
+      "locale": "es",
+      "path": "docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.es.md",
+      "sha256": "91a6a6210eb192d68ebc3675d7f36acfe2de207692fd534f9250e18203582315"
+    }
+  ],
+  "bindings": [
+    {
+      "start": 37,
+      "end": 139,
+      "textHash": "87b55e2d7b1f357840bab584c08b3ba486afc12f951cff3ea456155168e830f4",
+      "reference": [
+        "domain:project-source",
+        "/source_87b55e2d7b1f357840bab584"
+      ]
+    },
+    {
+      "start": 141,
+      "end": 466,
+      "textHash": "e2fce070a530088b0bfc4b10249918bf3e6880ca3391b3f8f8a92d6145d18d48",
+      "reference": [
+        "domain:project-source",
+        "/source_e2fce070a530088b0bfc4b10"
+      ]
+    },
+    {
+      "start": 468,
+      "end": 663,
+      "textHash": "3690655d95de8934b45bb8cf9791cfaec72986c3edca37618b045cda6780d1d5",
+      "reference": [
+        "domain:project-source",
+        "/source_3690655d95de8934b45bb8cf"
+      ]
+    },
+    {
+      "start": 665,
+      "end": 700,
+      "textHash": "4ec8ed990e6a7d71383f81085142f90e94d5caa25e083345098bb5d17a5f0431",
+      "reference": [
+        "domain:project-source",
+        "/source_4ec8ed990e6a7d71383f8108"
+      ]
+    }
+  ]
+}

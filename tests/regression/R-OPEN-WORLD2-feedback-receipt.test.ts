@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { db } from '../../src/lib/db/schema'
 import { createTextOpenWorldActionRegistryV1 } from '../../src/lib/open-world/action-registry'
 import { executeTextOpenWorldActionV1 } from '../../src/lib/open-world/action-executor'
@@ -7,6 +8,7 @@ import { createTextOpenWorldEffectCatalogV1 } from '../../src/lib/open-world/eff
 import { commitTextOpenWorldOutcomeBatchV1 } from '../../src/lib/open-world/events'
 import {
   createTextOpenWorldPreflightFeedbackV1,
+  readFeedbackForContext,
   readTextOpenWorldFeedbackV1,
   verifyTextOpenWorldFeedbackReceiptV1,
 } from '../../src/lib/open-world/feedback'
@@ -73,12 +75,18 @@ describe('Text Open World vNext · unified player feedback receipt', () => {
     const unavailableContext = { ...projection.action, actorKey: 'system' as const }
     const unavailable = createTextOpenWorldActionRegistryV1(runtimePackage).project(unavailableContext)[0]
     const rejected = await createTextOpenWorldPreflightFeedbackV1({ sessionId: 1, targetKey: null, baseSequence: 0, availability: unavailable, confirmed: false })
+    await prepareProjectCopyLocale('en')
+    const before = JSON.stringify(rejected)
+    expect(projectTextOpenWorldPlayerFeedbackV1(rejected, [], 'en').headline).toBe('The current operator cannot perform this action.')
+    expect(projectTextOpenWorldPlayerFeedbackV1(structuredClone(rejected), [], 'en')).toEqual(rejected.presentation)
+    expect(JSON.stringify(rejected)).toBe(before)
     expect(rejected).toMatchObject({ phase: 'preflight', status: 'rejected', outcomeCommitted: false, gameplayStateChanged: false, presentation: { mayNarrateSuccess: false }, evidenceEventIds: [] })
 
     const riskyPackage = createTextOpenWorldVNextFixture(); (riskyPackage.modules.actions.payload as any).actions[0].confirmationPolicy = 'high-risk'
     const riskyProjection = createInitialTextOpenWorldSessionProjectionV1(riskyPackage)
     const risky = createTextOpenWorldActionRegistryV1(riskyPackage).project(deriveTextOpenWorldContextsV1(riskyProjection).action)[0]
     const confirmation = await createTextOpenWorldPreflightFeedbackV1({ sessionId: 1, targetKey: 'location.salt-port', baseSequence: 0, availability: risky, confirmed: false })
+    expect(projectTextOpenWorldPlayerFeedbackV1(confirmation, [], 'en').headline).toBe('This action needs to be confirmed again.')
     expect(confirmation).toMatchObject({ status: 'confirmation-required', reason: { code: 'confirmation-required' }, presentation: { mayNarrateSuccess: false } })
     await expect(verifyTextOpenWorldFeedbackReceiptV1({ ...confirmation, presentation: { ...confirmation.presentation, headline: '伪造成功' } })).rejects.toThrow('receiptHash不匹配')
   })
@@ -86,11 +94,21 @@ describe('Text Open World vNext · unified player feedback receipt', () => {
   it('只有Effect终态提交后才从pending变成可叙述的成功回执', async () => {
     const created = await fixture('success'); const current = created.session; await command(current.id!, 'command.feedback.success')
     const pending = await readTextOpenWorldFeedbackV1({ sessionId: current.id!, commandId: 'command.feedback.success' })
+    await prepareProjectCopyLocale('en')
+    expect(projectTextOpenWorldPlayerFeedbackV1(pending, [], 'en').headline).toBe('检查盐渠 is settling')
     expect(pending).toMatchObject({ phase: 'pending', status: 'pending', outcomeCommitted: false, presentation: { mayNarrateSuccess: false }, evidenceEventSequences: [3] })
 
     await settle({ sessionId: current.id!, commandId: 'command.feedback.success', claimKey: 'claim.feedback.success', outcome: 'success', reason: null, degradation: null, effectKeys: ['effect.reward-currency', 'effect.investigate-time'] })
     const success = await readTextOpenWorldFeedbackV1({ sessionId: current.id!, commandId: 'command.feedback.success' })
     expect(success).toMatchObject({ phase: 'terminal', status: 'succeeded', outcomeCommitted: true, gameplayStateChanged: true, presentation: { headline: '检查盐渠已完成', mayNarrateSuccess: true }, evidenceEventSequences: [3, 4] })
+    const args = { sessionId: current.id!, commandId: 'command.feedback.success' }
+    expect((await readFeedbackForContext(args)).presentation).toEqual(success.presentation)
+    expect((await readFeedbackForContext(args, 'en')).presentation).toEqual({
+      headline: '检查盐渠 — Complete',
+      details: [expect.stringMatching(/^Currency change /), expect.stringMatching(/^Time advances by /)],
+      mayNarrateSuccess: true,
+    })
+    expect(await readTextOpenWorldFeedbackV1(args)).toEqual(success)
     expect(success.changes).toEqual([
       expect.objectContaining({ effectKey: 'effect.reward-currency', domain: 'inventory' }),
       expect.objectContaining({ effectKey: 'effect.investigate-time', domain: 'time' }),

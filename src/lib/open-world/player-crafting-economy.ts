@@ -1,3 +1,4 @@
+import { actionReasonText } from './action-reason'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -323,7 +324,7 @@ function actionReasons(
   if (!availability) return []
   const reasons = availability.unavailableReasons.flatMap(reason => {
     if (reason.code === 'no-valid-target' && hasSpecificReason) return []
-    return [{ code: reason.code, message: reason.message }]
+    return [{ code: reason.code, message: actionReasonText(reason, locale) }]
   })
   if (!availability.validTargetKeys.includes(targetKey) && !hasSpecificReason
     && !reasons.some(reason => reason.code === 'no-valid-target')) {

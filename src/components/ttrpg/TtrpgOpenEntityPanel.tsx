@@ -1,3 +1,4 @@
+import { useTranslation as useDeskLanguage } from '../../i18n'
 import {ProjectCopyText as SfFeedbackText} from "../../i18n/project-copy-value"
 import type {ProjectUiMessage as SfFeedbackMessage} from "../../i18n/project-message-state"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -22,6 +23,7 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
+  const { lang: deskLocale } = useDeskLanguage()
 
   const [page, setPage] = useState<Desk>(null), [error, setError] = useSfProjectMessageState(''), [notice, setNotice] = useSfProjectMessageState(''), [expanded, setExpanded] = useState(false)
   const [tableKey, setTableKey] = useState(''), [question, setQuestion] = useState(''), [tier, setTier] = useState(''), [oracleSequence, setOracleSequence] = useState('')
@@ -33,9 +35,9 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
   const input = useCallback(() => ({ scope: { projectId, worldId, workId }, sessionId, viewerKey }), [projectId, worldId, workId, sessionId, viewerKey])
   const refresh = useCallback(async () => {
     const token = ++revision.current
-    try { const next = await readTtrpgOpenEntityDeskV1(input()); if (live.current && token === revision.current) { setPage(next); setError('') } }
+    try { const next = await readTtrpgOpenEntityDeskV1(input(), deskLocale); if (live.current && token === revision.current) { setPage(next); setError('') } }
     catch (cause) { if (live.current && token === revision.current) { setPage(null); setError(preserveSfProjectMessage(cause, cause instanceof Error ? cause.message : String(cause))) } }
-  }, [input, setError])
+  }, [input, setError, deskLocale])
   useEffect(() => { live.current = true; setReviewed(false); void refresh(); return () => { live.current = false; revision.current += 1 } }, [refresh, props.sequence])
   const act = (job: () => Promise<unknown>, message: SfFeedbackMessage) => props.perform(async () => {
     if (locked.current) return
@@ -59,7 +61,7 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     <button disabled={props.busy} onClick={() => { setReviewed(false); void refresh() }}><SfProjectMessage id="/source_589564ae960cb43c680b6a86" /></button>
     {page?.host && <>
-      {page.canStart && <button disabled={disabled} onClick={() => void act(() => startTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation' }), new SfFeedbackText("/source_dcdec799af2fbcbf32ea364d", '本次咨询已开始，请选择咨询表和问题。'))}><SfProjectMessage id="/source_9321dd9130f90118660746e4" /></button>}
+      {page.canStart && <button disabled={disabled} onClick={() => void act(() => startTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID(), decision: 'start-this-consultation' }, undefined, deskLocale), new SfFeedbackText("/source_dcdec799af2fbcbf32ea364d", '本次咨询已开始，请选择咨询表和问题。'))}><SfProjectMessage id="/source_9321dd9130f90118660746e4" /></button>}
       {!page.canStart && !page.ownWindow && <p><SfProjectMessage id="/source_5fce239217202a3c12a65bbc" /></p>}
       {page.ownWindow && !pending && <fieldset disabled={disabled || !page.canConsult}><legend><SfProjectMessage id="/source_09ca4e68a3e72b80cfd13d38" /></legend>
         <label><SfProjectMessage id="/source_3f5d4f19043b6ba49698df07" params={{p0: (<select aria-label={sfProjectCopy.text("/source_59a18a6bf8e8603b1dc9e68e")} value={tableKey} onChange={e => { setTableKey(e.target.value); setTier('') }}><option value=""><SfProjectMessage id="/source_efa125581fb3a081e5269aa6" /></option>{page.tables.map(t => <option key={t.key} value={t.key}>{t.title}</option>)}</select>)}} /></label>
@@ -97,7 +99,7 @@ const kinds = { actor: 'NPC', location: sfDisplayCopy.text("/source_55b8aaed71d1
           if (live.current) { setBasket([]); changed() }
         }, new SfFeedbackText("/source_4983d3560b3d1a8c4bf1dc16", '提案已保存，请审阅本版本并分别确认。尚未创建对象。'))}><SfProjectMessage id="/source_b8046dd868e04bde76780992" /></button>
       </fieldset>}
-      {page.canClose && !page.hasUnadoptedEntityModelRequest && <button disabled={disabled} onClick={() => void act(() => closeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID() }), new SfFeedbackText("/source_a6f184a8ceb8273519beb1c0", '本次咨询窗口已结束，原结果与已创建对象保留。'))}><SfProjectMessage id="/source_db5243a2eaca70592f407e3f" /></button>}
+      {page.canClose && !page.hasUnadoptedEntityModelRequest && <button disabled={disabled} onClick={() => void act(() => closeTtrpgOpenEntityDeskV1({ ...input(), submissionKey: crypto.randomUUID() }, undefined, deskLocale), new SfFeedbackText("/source_a6f184a8ceb8273519beb1c0", '本次咨询窗口已结束，原结果与已创建对象保留。'))}><SfProjectMessage id="/source_db5243a2eaca70592f407e3f" /></button>}
       {page.canClose && page.hasUnadoptedEntityModelRequest && <p><SfProjectMessage id="/source_a90fbaed53533b0365affdfd" /></p>}
     </>}
     {pending && <section aria-label={sfProjectCopy.text("/source_d861efdd48833a1495eeedaa")}><h3>{pending.originalHost ? <SfProjectMessage2 id="/source_5f4d43aeb5c67af8952f8477" /> : <SfProjectMessage2 id="/source_a64b50adeb9f6a6893368bb9" />}</h3>

@@ -1,3 +1,8 @@
+import { ProjectCopyDiagnosticError as DeskError } from '../../i18n/project-copy-value'
+import { joinProjectCopyMessages, type ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { ttrpgFactAudienceCopy, ttrpgFactPredicateCopy, ttrpgFactReferenceCopy, ttrpgFactScalarCopy } from '../../i18n/ttrpg-fact-copy'
+import type { LangCode } from '../../i18n/catalog'
+import { ProjectCopyText as NativeText, captureProjectCopyParameter, formatProjectCopyText as localText } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -19,7 +24,7 @@ import { startTtrpgOpenEpochV1, consultTtrpgOracleV1, closeTtrpgOpenEpochV1, pre
   commitTtrpgOpenOracleFactV1, commitTtrpgOpenOracleRuntimeEntityFactV1, retireTtrpgOpenSessionFactV1 } from './runtime-commands'
 import { hashProductProductionValueV2 as hash } from '../product-production/hash'
 import { canonicalStringify as stable } from '../agent/run/hash'
-import { parseTtrpgOpenFactDeskReviewV1, ttrpgOpenFactScalarLabelV1, TTRPG_FACT_PREDICATE_LABELS_V1 as predicates, TTRPG_FACT_AUDIENCE_LABELS_V1 as audiences,
+import { parseTtrpgOpenFactDeskReviewV1,
   type TtrpgOpenFactDeskChangeV1, type TtrpgOpenFactDeskReviewV1 } from './open-fact-desk-contract'
 import * as p from './open-contract-parse'
 
@@ -40,16 +45,33 @@ export async function loadTtrpgOpenFactDeskOwnerV1(input: TtrpgOpenFactDeskInput
 }
 async function human(input: TtrpgOpenFactDeskInputV1) { return await loadTtrpgOpenFactDeskOwnerV1(input) ?? p.fail(new SfForwardedCopy("/source_c8388a2d75ca995918b8bb52",'事实确认面板仅允许当前本人真人 GM；兼任主持不取得私域资料')) }
 function envelope(loaded: Loaded, commandId: string) { return { sessionId: loaded.session.id!, commandId, baseSequence: loaded.state.lastSequence, baseStateHash: loaded.stateHash } }
+type DisplayText = string | ProjectCopyFragment
+type DisplayRow = { label: DisplayText; value: DisplayText }
+const reviewText = new WeakMap<TtrpgOpenFactDeskReviewV1, DisplayRow[]>()
+
+function display(text: DisplayText, locale?: LangCode) {
+  return typeof text !== 'string' && locale ? text.formatNative(locale) : String(text)
+}
+
+// The hash, exact change and original review rows are checked on confirmation.
+// Never derive display text by matching a name, quotation or user-supplied value.
+export function factReviewRows(review: TtrpgOpenFactDeskReviewV1, locale: LangCode) {
+  const messages = reviewText.get(review)
+  if (!messages || messages.length !== review.rows.length
+    || messages.some((m, i) => String(m.label) !== review.rows[i].label || String(m.value) !== review.rows[i].value)) return review.rows
+  return messages.map(m => ({ label: display(m.label, locale), value: display(m.value, locale) }))
+}
+
 function name(loaded: Loaded, ref: string) { return loaded.state.entities[ref]?.name ?? ref }
 function sourceLabel(loaded: Loaded, key: string) {
   const current = loaded.runtime.openRun!.factLedger?.entries.find(row => row.fact.factKey === key)
   if (current) return current.fact.detail
   const original = loaded.content.campaign.frozenWorldPredicateIndex.entries.find(row => row.factKey === key)
-  return original ? name(loaded, original.subjectRef) + ' · ' + predicates[original.predicateKey] + '：' + ttrpgOpenFactScalarLabelV1(original.canonicalValue) : key
+  return original ? ttrpgFactReferenceCopy(name(loaded, original.subjectRef), original.predicateKey, original.canonicalValue) : key
 }
 function oracleLabel(loaded: Loaded, oracle: TtrpgOpenOracleReceiptV1) {
   const result = oracle.resolution.outcome.rawResult, table = loaded.content.rulePack.content.oracles.find(row => row.oracleKey === oracle.resolution.outcome.oracleKey)!
-  return typeof result === 'string' ? ({ yes: '是', 'yes-but': '是，但是…', 'no-but': '否，但是…', no: '否' }[result]) : table.entries?.find(row => row.entryKey === result.entryKey)?.text ?? '原结果已保存'
+  return typeof result === 'string' ? ({ yes: new NativeText('/source_d808f124af1f005a2bb4b9a8', '是'), 'yes-but': new NativeText('/source_c1f1b5a674a95786ef9e8d58', '是，但是…'), 'no-but': new NativeText('/source_f88864339e4e271e6901d036', '否，但是…'), no: new NativeText('/source_9186c19174b82230df4ed7c8', '否') }[result]) : table.entries?.find(row => row.entryKey === result.entryKey)?.text ?? new NativeText('/source_70a634df855860f067c19863', '原结果已保存')
 }
 function available(loaded: Loaded, input: TtrpgOpenFactDeskInputV1) {
   const run = loaded.runtime.openRun!, epoch = run.coordination.epochs.find(row => row.epochKey === run.coordination.activeEpochKey)
@@ -62,10 +84,10 @@ function available(loaded: Loaded, input: TtrpgOpenFactDeskInputV1) {
   return { epoch, canPrepare, canStart: active && idle && !epoch,
     canConsult: canPrepare && run.consultedThisWorldTurn < 2,
     canClose: canPrepare && !epoch!.reservedCalls && !run.coordination.calls.some(row => row.authorizationEpochKey === epoch!.epochKey),
-    unavailable: !active ? '请先恢复冒险并进入进行中的阶段。' : !idle ? '请先处理当前实体、行动、原请求或继承恢复。'
-      : !own ? '请先明确开始本人的普通咨询；局势或复盘窗口不能确认事实。' : '' }
+    unavailable: !active ? new NativeText('/source_3b1d4206539eb3317d1d9f7c', '请先恢复冒险并进入进行中的阶段。') : !idle ? new NativeText('/source_a8fd4ec1337f2c6856a715ce', '请先处理当前实体、行动、原请求或继承恢复。')
+      : !own ? new NativeText('/source_1f21344b1b5ae03829de2ecb', '请先明确开始本人的普通咨询；局势或复盘窗口不能确认事实。') : '' }
 }
-export async function readTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1) {
+export async function readTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1, locale?: LangCode) {
   const loaded = await loadTtrpgOpenFactDeskOwnerV1(input)
   if (!loaded) return null
   const { runtime, content } = loaded, run = runtime.openRun!, flags = available(loaded, input)
@@ -78,48 +100,54 @@ export async function readTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1) {
   })
   await loaded.assertCurrent()
   return { sequence: loaded.state.lastSequence, canPrepare: flags.canPrepare, canStart: flags.canStart, canConsult: flags.canConsult,
-    canClose: flags.canClose, unavailable: flags.unavailable, epochKey: flags.epoch?.epochKey ?? null,
+    canClose: flags.canClose, unavailable: display(flags.unavailable, locale), epochKey: flags.epoch?.epochKey ?? null,
     entities: ttrpgOpenEntityIdentityCatalogV1(content, run.entityOperations ?? []).map(row => ({ key: row.entityKey, name: name(loaded, row.entityKey),
       kind: row.kind, dynamic: row.dynamic, audience: row.audience, recipientActorKeys: row.recipientActorKeys })),
-    predicates: content.rulePack.content.factPolicy.filter(row => row.authority.session === 'semantic-fact').map(row => ({ ...row, label: predicates[row.predicateKey] })),
+    predicates: content.rulePack.content.factPolicy.filter(row => row.authority.session === 'semantic-fact').map(row => ({ ...row, label: display(ttrpgFactPredicateCopy(row.predicateKey), locale) })),
     recipients: runtime.authorization!.selectedActorKeys.map(key => ({ key, name: name(loaded, key) })), facts,
-    sources: [...content.campaign.frozenWorldPredicateIndex.entries.map(row => ({ key: row.factKey, label: name(loaded, row.subjectRef) + ' · ' + predicates[row.predicateKey] + '：' + ttrpgOpenFactScalarLabelV1(row.canonicalValue) })),
+    sources: [...content.campaign.frozenWorldPredicateIndex.entries.map(row => ({ key: row.factKey, label: display(ttrpgFactReferenceCopy(name(loaded, row.subjectRef), row.predicateKey, row.canonicalValue), locale) })),
       ...facts.filter(row => !row.fact.retired).map(row => ({ key: row.fact.factKey, label: row.fact.detail }))],
     oracles: [...(run.oracleReceipts ?? [])].reverse().map(row => ({ sourceRef: row.sourceRef, question: row.resolution.outcome.question,
-      result: oracleLabel(loaded, row), audience: row.audience, worldTurn: row.worldTurn })),
+      result: display(oracleLabel(loaded, row), locale), audience: row.audience, worldTurn: row.worldTurn })),
     tables: content.rulePack.content.oracles.map(row => ({ key: row.oracleKey, title: row.title, tiers: row.likelihood?.tiers.map(tier => ({ key: tier.tierKey, label: tier.label })) ?? [] })) }
 }
 async function prepare(loaded: Loaded, input: TtrpgOpenFactDeskInputV1, commandId: string, change: TtrpgOpenFactDeskChangeV1): Promise<TtrpgOpenFactDeskReviewV1> {
   const flags = available(loaded, input)
-  if (!flags.canPrepare) throw new Error(flags.unavailable)
+  if (!flags.canPrepare) throw new DeskError(flags.unavailable)
   const original = envelope(loaded, commandId)
   assertTtrpgOpenSituationWindowEventV1(loaded.runtime, change.kind === 'assert' ? 'ttrpg.fact.asserted' : 'ttrpg.fact.retired')
   await previewTtrpgOpenHumanFactCommandV1({ state: loaded.state, session: loaded.session, sequence: loaded.state.lastSequence + 1,
     ttrpgContent: loaded.content, participants: await readTtrpgSessionParticipantsV2(input.sessionId) }, { viewerKey: input.viewerKey,
     action: change.kind === 'retire' ? change : { ...change, baseStateHash: original.baseStateHash, referencePolicy: change.referencePolicy === 'release-only-v1' ? undefined : change.referencePolicy } })
   const rows: TtrpgOpenFactDeskReviewV1['rows'] = []
-  const add = (label: string, value: string) => rows.push({ label, value })
+  const messages: DisplayRow[] = []
+  const add = (label: DisplayText, value: DisplayText) => {
+    messages.push({ label, value })
+    rows.push({ label: String(label), value: String(value) })
+  }
   if (change.kind === 'assert') {
     const fact = change.proposal, oracle = loaded.runtime.openRun!.oracleReceipts!.find(row => stable(row.sourceRef) === stable(change.oracleSourceRef))!
-    add('本次操作', fact.supersedes ? '以新记录替代旧事实，保留原历史' : '确认一条新的本局语义事实')
-    add('咨询依据', oracle.resolution.outcome.question + '；原结果：' + oracleLabel(loaded, oracle))
-    add('主体与含义', name(loaded, fact.subjectRef) + ' · ' + predicates[fact.predicateKey] + (fact.objectRef ? ' · ' + name(loaded, fact.objectRef) : ''))
-    add('准确取值', loaded.content.rulePack.content.factPolicy.find(row => row.predicateKey === fact.predicateKey)?.valueType === 'entity-ref' ? name(loaded, String(fact.canonicalValue)) : ttrpgOpenFactScalarLabelV1(fact.canonicalValue)); add('事实全文', fact.detail)
-    add('来源', fact.sourceFactRefs.map(key => sourceLabel(loaded, key)).join('；') || '仅原咨询依据')
-    add('受众', audiences[fact.audience]); add('实际接收者', fact.knownByActorKeys.map(key => name(loaded, key)).join('、') || (fact.audience === 'public' ? '公开' : '仅主持'))
-    add('对象引用', change.referencePolicy === 'release-only-v1' ? '仅原冻结对象' : '包含已实际创建的本局对象；保留原创建和接收者证据')
-    if (fact.supersedes) add('替代理由', fact.supersedeReason!)
+    add(new NativeText('/source_3ca7f17512ba29d232b7b85a', '本次操作'), fact.supersedes ? new NativeText('/source_d30636f038b89d2a8f6b18d1', '以新记录替代旧事实，保留原历史') : new NativeText('/source_f38f70f2795e3736dd3eaace', '确认一条新的本局语义事实'))
+    add(new NativeText('/source_5b5aec924ee26fbfaae131aa', '咨询依据'), ((p0, p1) => new NativeText('/source_2b1d6137f9a2debda5d1401e', `${p0}；原结果：${p1}`, { p0, p1 }))(captureProjectCopyParameter(oracle.resolution.outcome.question), captureProjectCopyParameter(oracleLabel(loaded, oracle))))
+    add(new NativeText('/source_1807afeb6f8ae44d04587aca', '主体与含义'), joinProjectCopyMessages([name(loaded, fact.subjectRef), ttrpgFactPredicateCopy(fact.predicateKey), ...(fact.objectRef ? [name(loaded, fact.objectRef)] : [])], ' · '))
+    add(new NativeText('/source_5b6b29815d69b92ff05b4642', '准确取值'), loaded.content.rulePack.content.factPolicy.find(row => row.predicateKey === fact.predicateKey)?.valueType === 'entity-ref' ? name(loaded, String(fact.canonicalValue)) : ttrpgFactScalarCopy(fact.canonicalValue)); add(new NativeText('/source_d0fc9285355ae11452041f01', '事实全文'), fact.detail)
+    add(new NativeText('/source_bdef2fb796f2e8cc7663f120', '来源'), joinProjectCopyMessages(fact.sourceFactRefs.map(key => sourceLabel(loaded, key)), '；') || new NativeText('/source_a20a7221bfef90bb5bec5d6a', '仅原咨询依据'))
+    add(new NativeText('/source_89c28df7140f8ea3c209d999', '受众'), ttrpgFactAudienceCopy(fact.audience)); add(new NativeText('/source_9b41b72c4e0161d0cf8982d0', '实际接收者'), fact.knownByActorKeys.map(key => name(loaded, key)).join('、') || (fact.audience === 'public' ? new NativeText('/source_7a73baf0ce9abe54e3b5011d', '公开') : new NativeText('/source_9ab8b5dd3c9df866756d2b86', '仅主持')))
+    add(new NativeText('/source_2f8b003c7961d7064fe0c415', '对象引用'), change.referencePolicy === 'release-only-v1' ? new NativeText('/source_2f6ec60cbe2eea356d8de75d', '仅原冻结对象') : new NativeText('/source_7e7e8cfb5a12e3d52d6a4e5c', '包含已实际创建的本局对象；保留原创建和接收者证据'))
+    if (fact.supersedes) add(new NativeText('/source_7df71a13d01d9c5743cd33a7', '替代理由'), fact.supersedeReason!)
   } else {
     const fact = ttrpgOpenSessionFactsV1(loaded.runtime.openRun!.factLedger).find(row => row.factKey === change.factKey)!
-    add('本次操作', '退休本条事实，保留原记录和依据'); add('原事实全文', fact.detail); add('退休理由', change.reason)
-    add('原受众', audiences[fact.audience]); add('原接收者', fact.knownBy.map(key => name(loaded, key)).join('、') || '按原公开或主持范围')
+    add(new NativeText('/source_3ca7f17512ba29d232b7b85a', '本次操作'), new NativeText('/source_f578f24dec0efc4aa33f9585', '退休本条事实，保留原记录和依据')); add(new NativeText('/source_9408f8f18e348360f8741ddc', '原事实全文'), fact.detail); add(new NativeText('/source_b03fb4cc51ba870f9115dbd7', '退休理由'), change.reason)
+    add(new NativeText('/source_0a701d1635032bc4f714f71e', '原受众'), ttrpgFactAudienceCopy(fact.audience)); add(new NativeText('/source_19ceb94270ab8f6763239485', '原接收者'), fact.knownBy.map(key => name(loaded, key)).join('、') || new NativeText('/source_80ec3baef8859631a82daaf7', '按原公开或主持范围'))
   }
   // Only the canonical original validator above determines validity; no domain payload is exposed by this desk.
   const body = { schema: 'storyforge.ttrpg-open-human-fact-review' as const, version: 1 as const, scope: { ...input.scope }, sessionId: input.sessionId,
     sessionKey: loaded.runtime.sessionKey, viewerKey: input.viewerKey, runtimeSourceHash: loaded.source.runtimeSourceHash,
     envelope: { commandId: original.commandId, baseSequence: original.baseSequence, baseStateHash: original.baseStateHash }, change, rows }
   await loaded.assertCurrent()
-  return parseTtrpgOpenFactDeskReviewV1({ ...body, reviewHash: await hash(body) })
+  const verified = parseTtrpgOpenFactDeskReviewV1({ ...body, reviewHash: await hash(body) })
+  reviewText.set(verified, messages)
+  return verified
 }
 export async function prepareTtrpgOpenFactDeskAssertionV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; proposal: TtrpgOpenOracleFactProposalV1;
   oracleSourceRef: TtrpgOpenSourceRefV1; includeRuntimeEntities: boolean }) {
@@ -151,11 +179,11 @@ export async function confirmTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1
       : await commitTtrpgOpenOracleRuntimeEntityFactV1({ ...command, ...change, referencePolicy: change.referencePolicy })
   return { sequence: event.sequence }
 }
-export async function startTtrpgOpenFactDeskConsultationV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'start-this-fact-consultation' }, assertCurrentCommit?: CommitAuthority) {
+export async function startTtrpgOpenFactDeskConsultationV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'start-this-fact-consultation' }, assertCurrentCommit?: CommitAuthority, locale?: LangCode) {
   const loaded = await human(input)
   if (input.decision !== 'start-this-fact-consultation' || !available(loaded, input).canStart) p.fail(new SfForwardedCopy("/source_5983660cd0d8c66b2fd631ca",'请在空闲且未暂停时明确开始本次事实咨询'))
   const event = await startTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(loaded, 'fact.desk.start.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
-    triggerKind: 'continue-host', rawInput: '真人 GM 明确开始本次 Oracle 咨询与事实审阅' })
+    triggerKind: 'continue-host', rawInput: localText(locale, '/source_2d8256652935d4fcc41a966e', '真人 GM 明确开始本次 Oracle 咨询与事实审阅') })
   return { sequence: event.sequence }
 }
 export async function consultTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; oracleKey: string; question: string; likelihoodTierKey: string | null; decision: 'consult-this-once' }, assertCurrentCommit?: CommitAuthority) {
@@ -165,10 +193,10 @@ export async function consultTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1
     oracleKey: input.oracleKey, question: input.question, likelihoodTierKey: input.likelihoodTierKey, askedBy: 'gm' })
   return { sequence: event.sequence }
 }
-export async function closeTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'close-this-fact-consultation' }, assertCurrentCommit?: CommitAuthority) {
+export async function closeTtrpgOpenFactDeskV1(input: TtrpgOpenFactDeskInputV1 & { submissionKey: string; decision: 'close-this-fact-consultation' }, assertCurrentCommit?: CommitAuthority, locale?: LangCode) {
   const loaded = await human(input), flags = available(loaded, input)
   if (input.decision !== 'close-this-fact-consultation' || !flags.canClose) p.fail(new SfForwardedCopy("/source_489ee750c2b029c97bbdee83",'请先处理原行动或模型请求，并在原请求面板完成收尾'))
   const event = await closeTtrpgOpenEpochV1({ assertCurrentCommit, ...envelope(loaded, 'fact.desk.close.' + submission(input.submissionKey)), viewerKey: input.viewerKey,
-    epochKey: flags.epoch!.epochKey, reason: '真人 GM 明确结束本次事实咨询与审阅，保留已确认记录' })
+    epochKey: flags.epoch!.epochKey, reason: localText(locale, '/source_5f74d5520ac20ff398c6ddcd', '真人 GM 明确结束本次事实咨询与审阅，保留已确认记录') })
   return { sequence: event.sequence }
 }

@@ -1,3 +1,4 @@
+import { renderFeedbackPresentation } from './feedback-presentation'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfNotificationText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -563,7 +564,7 @@ export function projectTextOpenWorldPlayerFeedbackV1(
   locale?: LangCode,
 ): TextOpenWorldFeedbackReceiptV1['presentation'] {
   if (!feedback.outcomeCommitted || !feedback.presentation.mayNarrateSuccess
-    || !['succeeded', 'degraded'].includes(feedback.status)) return feedback.presentation
+    || !['succeeded', 'degraded'].includes(feedback.status)) return renderFeedbackPresentation(feedback.presentation, locale)
   const notification = notifications.find(item => item.sessionId === feedback.sessionId
     && item.effectsEventSequence === feedback.resultingSequence
     && feedback.evidenceEventSequences.includes(item.effectsEventSequence))

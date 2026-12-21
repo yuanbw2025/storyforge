@@ -9,7 +9,7 @@ import { chat, resolveRequestConfig } from '../../ai/client'
 import { getAIConfigRequiredError, isAIConfigReady } from '../../ai/config-readiness'
 import { db } from '../../db/schema'
 import { assembleContext } from '../../registry/assemble-context'
-import { adopt } from '../../registry/adopt'
+import { adoptionSkipReason, adopt } from '../../registry/adopt'
 import {
   buildStyleLearningAgentMessagesV1,
   formatStyleLearningBaselineV1,
@@ -712,7 +712,7 @@ async function writeFormalFieldsAtomic(
       })
       if (result.written.length !== 1 || result.unknown.length || result.typeErrors.length
         || result.fkErrors.length || result.skipped.length) {
-        throw ((sfErrorP02: ReturnType<typeof captureProjectCopyParameter>) => new SfProjectCopyError("/source_a0b13a75cf499f67df06a27e", `文风画像未完整通过注册表校验：${sfErrorP02}。`, {p0: sfErrorP02}))(captureProjectCopyParameter(result.skipped[0]?.reason ?? new ProjectCopyText('/source_c828a5b6e19d78017fb94724', '字段校验失败')))
+        throw ((sfErrorP02: ReturnType<typeof captureProjectCopyParameter>) => new SfProjectCopyError("/source_a0b13a75cf499f67df06a27e", `文风画像未完整通过注册表校验：${sfErrorP02}。`, {p0: sfErrorP02}))(captureProjectCopyParameter(adoptionSkipReason(result.skipped[0]) ?? new ProjectCopyText('/source_c828a5b6e19d78017fb94724', '字段校验失败')))
       }
       await authority?.assertCurrent()
     } finally {

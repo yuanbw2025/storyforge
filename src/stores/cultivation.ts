@@ -1,3 +1,5 @@
+import { joinIssues } from '../i18n/validation-issues'
+import { ProjectCopyDiagnosticError } from '../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../i18n/project-copy-value"
 import { create } from 'zustand'
 import Dexie from 'dexie'
@@ -80,7 +82,7 @@ export const useCultivationStore = create<CultivationStore>((set, get) => ({
   addSystem: async (input, explicitScope, authority) => {
     const system = structuredClone(input), frozenScope = explicitScope ? { ...explicitScope } : undefined
     const validation = validateCultivationStages(decodePowerStagesStrictV1(system.stages))
-    if (!validation.valid) throw new Error(validation.errors.join('；'))
+    if (!validation.valid) throw new ProjectCopyDiagnosticError(joinIssues(validation.errors))
     const timestamp = now(), scope = await resolveScopeLike(frozenScope ?? system.projectId)
     if (scope.projectId !== system.projectId) throw new SfProjectCopyError("/source_ce51251babd33350ab727dae", '修炼体系工作区不匹配。')
     const row = stampNewRecord(

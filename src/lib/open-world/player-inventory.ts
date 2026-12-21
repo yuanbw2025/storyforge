@@ -1,3 +1,4 @@
+import { actionReasonText } from './action-reason'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfPlayerText } from "../../i18n/project-copy-value"
 import type {
@@ -205,7 +206,7 @@ function actionForItem(
 ): TextOpenWorldPlayerInventoryActionV1 | null {
   if (!availability) return null
   const rawReasons = [
-    ...availability.unavailableReasons.map(reason => ({ code: reason.code, message: reason.message })),
+    ...availability.unavailableReasons.map(reason => ({ code: reason.code, message: actionReasonText(reason, locale) })),
     ...extraReasons,
   ]
   const preferredCodes = new Set(extraReasons.map(reason => reason.code))

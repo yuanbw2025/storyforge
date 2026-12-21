@@ -1,0 +1,166 @@
+{
+  "schema": "storyforge.i18n.ai-manual.v1",
+  "source": {
+    "path": "examples/ttrpg/README.md",
+    "sha256": "5dbcb74dee50198861c1708492744f106693b36ba302dd38bbc974ad5b424233"
+  },
+  "generator": {
+    "path": "scripts/i18n/project-ai-manual.mjs",
+    "sha256": "43a3decf2f73bfab995d4e1f92167d8332ecd44f878eca4aec61637c16a0d697"
+  },
+  "targets": [
+    {
+      "locale": "en",
+      "path": "examples/ttrpg/README.en.md",
+      "sha256": "6096ae6f4cbaf24d83e62637de9bf9d57e16671aa9a0e854c419ba01378b8b7e"
+    },
+    {
+      "locale": "fr",
+      "path": "examples/ttrpg/README.fr.md",
+      "sha256": "02423145f403a1c1b254c578311d790dcd9866ed47f0d543216b0505b2228401"
+    },
+    {
+      "locale": "de",
+      "path": "examples/ttrpg/README.de.md",
+      "sha256": "5977c41b2a37f213e05c7b7ffad765e2cfda54b4518be4cb6a047a5d563f2160"
+    },
+    {
+      "locale": "it",
+      "path": "examples/ttrpg/README.it.md",
+      "sha256": "8b6570115f6ee59a41e8005a6d506eea0ea1f5652a0c73930ab8e5cc5c6c7743"
+    },
+    {
+      "locale": "es",
+      "path": "examples/ttrpg/README.es.md",
+      "sha256": "af6779b6b0b6675d55cc8ed6b0f1d927b9642ac2c3d377bce50a1e163c64d1ac"
+    }
+  ],
+  "bindings": [
+    {
+      "start": 0,
+      "end": 19,
+      "textHash": "c6e40bff4ec98e937ce020318d736a2e91106991fa009a9d38b00481af213915",
+      "reference": [
+        "domain:project-source",
+        "/source_c6e40bff4ec98e937ce02031"
+      ]
+    },
+    {
+      "start": 21,
+      "end": 236,
+      "textHash": "7551656b8162468cc9a399d4151f785206729aedc0c03cbca802d7e014072037",
+      "reference": [
+        "domain:project-source",
+        "/source_7551656b8162468cc9a399d4"
+      ]
+    },
+    {
+      "start": 238,
+      "end": 303,
+      "textHash": "05ee990c699b8be4482ab03b80b046d72cbf400f01722af9bc0db0c2a4ada987",
+      "reference": [
+        "domain:project-source",
+        "/source_05ee990c699b8be4482ab03b"
+      ]
+    },
+    {
+      "start": 305,
+      "end": 314,
+      "textHash": "5a996d36cc9a886b427404613db7833aa358c68be0c5a4f83fcf672eef57e031",
+      "reference": [
+        "domain:project-source",
+        "/source_5a996d36cc9a886b42740461"
+      ]
+    },
+    {
+      "start": 316,
+      "end": 338,
+      "textHash": "b8ca13e14cbf796eafe278a0c8e44a33b1e51d4d26ed122d6b9ac5c507980684",
+      "reference": [
+        "domain:project-source",
+        "/source_b8ca13e14cbf796eafe278a0"
+      ]
+    },
+    {
+      "start": 390,
+      "end": 514,
+      "textHash": "4584b183a1a44b358a724efecf504ce808c373e79eb3ec2618ca1fd6f666b237",
+      "reference": [
+        "domain:project-source",
+        "/source_4584b183a1a44b358a724efe"
+      ]
+    },
+    {
+      "start": 516,
+      "end": 610,
+      "textHash": "fb133fdb76cff013625d1d69d5a84781a4ee0a8a2f69c324f9448489a4d47d3a",
+      "reference": [
+        "domain:project-source",
+        "/source_fb133fdb76cff013625d1d69"
+      ]
+    },
+    {
+      "start": 612,
+      "end": 745,
+      "textHash": "653745f493cec25b18443957d0b6c5a16f9d231cf9d384826ea8e8a09c918603",
+      "reference": [
+        "domain:project-source",
+        "/source_653745f493cec25b18443957"
+      ]
+    },
+    {
+      "start": 747,
+      "end": 754,
+      "textHash": "8801c2b750b97f75b3966df8aaf568b312f98d84d95afadf093f03bb64aff288",
+      "reference": [
+        "domain:project-source",
+        "/source_8801c2b750b97f75b3966df8"
+      ]
+    },
+    {
+      "start": 756,
+      "end": 958,
+      "textHash": "0f34973adfb2a7c0b626d52978e45bbf79809bc227772aab2e9c0f96bff00cc3",
+      "reference": [
+        "domain:project-source",
+        "/source_0f34973adfb2a7c0b626d529"
+      ]
+    },
+    {
+      "start": 960,
+      "end": 970,
+      "textHash": "01783c6f084cbfe2547e91518bb94cc9a98e19cf0114609cbaa8702d9ff969e6",
+      "reference": [
+        "domain:project-source",
+        "/source_01783c6f084cbfe2547e9151"
+      ]
+    },
+    {
+      "start": 972,
+      "end": 1096,
+      "textHash": "e1801fbf1165808baf1a3431ff014047109a738b20886134010c360cdaa36df3",
+      "reference": [
+        "domain:project-source",
+        "/source_e1801fbf1165808baf1a3431"
+      ]
+    },
+    {
+      "start": 1098,
+      "end": 1228,
+      "textHash": "0ada5ec7149c9a1f569749c699be1f2467e0e92f29723ee02186733a7ffc687d",
+      "reference": [
+        "domain:project-source",
+        "/source_0ada5ec7149c9a1f569749c6"
+      ]
+    },
+    {
+      "start": 1230,
+      "end": 1360,
+      "textHash": "068872789125fbcc72c8e9106ddec8dba544a25c06ec26e7408a6e1d96056228",
+      "reference": [
+        "domain:project-source",
+        "/source_068872789125fbcc72c8e910"
+      ]
+    }
+  ]
+}

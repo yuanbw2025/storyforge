@@ -111,6 +111,11 @@
 - `docs/roadmap/internationalization-ai-manual-manifest.json`
 - `docs/roadmap/internationalization-ai-semantic-guide-manifest.json`
 - `docs/roadmap/internationalization-client-distribution-guide-manifest.json`
+- `docs/roadmap/internationalization-narration-preview-guide-manifest.json`
+- `docs/roadmap/internationalization-showcase-guide-manifest.json`
+- `docs/roadmap/internationalization-srd-attribution-guide-manifest.json`
+- `docs/roadmap/internationalization-ttrpg-originals-guide-manifest.json`
+- `docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.de.md`、`docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.en.md`、`docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.es.md`、`docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.fr.md`、`docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.it.md`
 - `docs/MEMORY-WORKSPACE-GUIDE.de.md`、`docs/MEMORY-WORKSPACE-GUIDE.en.md`、`docs/MEMORY-WORKSPACE-GUIDE.es.md`、`docs/MEMORY-WORKSPACE-GUIDE.fr.md`、`docs/MEMORY-WORKSPACE-GUIDE.it.md`
 - `SECURITY.de.md`、`SECURITY.es.md`、`SECURITY.fr.md`、`SECURITY.it.md`、`SECURITY.zh-CN.md`
 - `docs/roadmap/internationalization-atlas-art-guide-manifest.json`

@@ -1,3 +1,4 @@
+import { joinIssues } from '../../i18n/validation-issues'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256 } from '@noble/hashes/sha2.js'
@@ -23,7 +24,7 @@ function readBody(value: Record<string, unknown>): DeclarationBody {
   if (packageVersion !== 3 && packageVersion !== 4 && packageVersion !== 5) fail(new SfProjectCopyText("/source_38eed49d0d418d92aeef49d5",'原包版本无效'))
   if (typeof packageDigest !== 'string' || !HASH.test(packageDigest)) fail(new SfProjectCopyText("/source_78feb5226d7d39e8bc4f14e9",'原包 wire 摘要无效'))
   const report = inspectWorldPackageMetadata(manifest, packageVersion)
-  if (!report.manifest || report.errors.length) fail(report.errors.join('；'))
+  if (!report.manifest || report.errors.length) fail(joinIssues(report.errors))
   return { ...structuredClone(report.manifest), schema: SCHEMA, version: 1, packageVersion, packageDigest }
 }
 
@@ -35,7 +36,7 @@ export function encodeWorldSourceDeclarationV1(input: {
   packageDigest: string
 }): WorldSourceDeclarationV1 {
   const metadata = inspectWorldPackageMetadata(input.manifest, input.packageVersion)
-  if (!metadata.manifest || metadata.errors.length) fail(metadata.errors.join('；'))
+  if (!metadata.manifest || metadata.errors.length) fail(joinIssues(metadata.errors))
   const body = readBody({ ...metadata.manifest, schema: SCHEMA, version: 1,
     packageVersion: input.packageVersion, packageDigest: input.packageDigest })
   return { ...body, declarationHash: hashBody(body) }

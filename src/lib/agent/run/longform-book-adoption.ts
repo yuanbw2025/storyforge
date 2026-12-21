@@ -1,3 +1,4 @@
+import { projectCopyParts } from '../../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfMainConcatError } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
@@ -6,7 +7,7 @@ import { contentRevisionTableSpecsV1 } from '../../authoring/content-revision'
 import { flushPendingEditsV1 } from '../../authoring/pending-edit-coordinator'
 import { db } from '../../db/schema'
 import { BOOK_DESIGN_TARGETS } from '../../longform/book-draft-fields'
-import { adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
+import { adoptionSkipReason, adoptionTypeFailure, adopt, adoptionTransactionTablesV1 } from '../../registry/adopt'
 import type { AdoptInput } from '../../registry/types'
 import { readStoryCoreIntentSnapshotV1, storyArcIntentProjectionMetadataV1 } from '../../storyline/intent-projection'
 import type { Chapter, Character, OutlineNode, StoryArc } from '../../types'
@@ -28,8 +29,8 @@ async function writeBookRow(target: LongformDraftTarget, input: Pick<AdoptInput,
   }))
   const id = result.written[0]?.id
   if (id == null || result.written.length !== 1 || result.unknown.length || result.skipped.length || result.fkErrors.length || result.typeErrors.length) {
-    const detail = result.skipped[0]?.reason ?? result.typeErrors[0]?.got ?? result.unknown.join('、')
-    throw ((sfMainDiagP0,sfMainDiagP1)=>new SfMainConcatError("/source_a3115e364a9b77243c2a1694", `全书采纳未能保存 ${sfMainDiagP0}，已回滚。${sfMainDiagP1}`, {p0:sfMainDiagP0,p1:sfMainDiagP1}))(`${(input.target)}`,`${((detail ? ' ' + detail : ''))}`)
+    const detail = adoptionSkipReason(result.skipped[0]) ?? adoptionTypeFailure(result.typeErrors[0]) ?? result.unknown.join('、')
+    throw ((sfMainDiagP0,sfMainDiagP1)=>new SfMainConcatError("/source_a3115e364a9b77243c2a1694", `全书采纳未能保存 ${sfMainDiagP0}，已回滚。${sfMainDiagP1}`, {p0:sfMainDiagP0,p1:sfMainDiagP1}))(`${(input.target)}`,detail ? projectCopyParts([' ', detail]) : '')
   }
   return id
 }
