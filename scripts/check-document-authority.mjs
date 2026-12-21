@@ -61,6 +61,10 @@ const activeDocs = [
   'docs/roadmap/internationalization-ai-manual-manifest.json',
   'docs/roadmap/internationalization-ai-semantic-guide-manifest.json',
   'docs/roadmap/internationalization-client-distribution-guide-manifest.json',
+  'docs/roadmap/internationalization-narration-preview-guide-manifest.json',
+  'docs/roadmap/internationalization-showcase-guide-manifest.json',
+  'docs/roadmap/internationalization-srd-attribution-guide-manifest.json',
+  'docs/roadmap/internationalization-ttrpg-originals-guide-manifest.json',
   'docs/MEMORY-WORKSPACE-GUIDE.de.md',
   'docs/MEMORY-WORKSPACE-GUIDE.en.md',
   'docs/MEMORY-WORKSPACE-GUIDE.es.md',
@@ -200,6 +204,11 @@ const activeDocs = [
   'docs/audits/AVG-SYSTEMS-AND-MEDIA-RESEARCH-20261013.md',
   'docs/audits/evidence/avg-systems-media-20261013/official-manual-observation.json',
   'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md',
+  'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.de.md',
+  'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.en.md',
+  'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.es.md',
+  'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.fr.md',
+  'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.it.md',
 ]
 
 const failures = []

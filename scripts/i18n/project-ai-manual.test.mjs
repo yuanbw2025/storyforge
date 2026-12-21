@@ -47,7 +47,7 @@ test('the real six-language manual binds every source position and rejects a sta
   assert.throws(() => reconcileNativeReferenceSources(root, [...files.slice(0, -1), { ...files[files.length - 1], sha256: sha('changed') }]), /WITNESS_CHANGED/)
   assert.ok(occurrences.every(item => item.binding === 'requires-owner-review'))
   const results = reconcileNativeReferenceSources(root, files)
-  assert.equal(results.length, 18)
+  assert.equal(results.length, 22)
   assert.ok(results.every(result => result.editions === 5))
   assert.ok(isNativeReferenceEdition('scripts/avg-local-foreground/README.zh-CN.md'))
   assert.ok(!isNativeReferenceEdition('scripts/avg-local-foreground/README.en.md'))
@@ -65,4 +65,15 @@ test('the real six-language manual binds every source position and rejects a sta
   }
   assert.equal(results.reduce((total, result) => total + result.bindings, 0), occurrences.length)
   assert.ok(occurrences.every(item => item.binding === 'bound-document-projection' && item.references?.length === 1))
+})
+
+test('the SRD attribution is reproduced verbatim in every translated guide', () => {
+  const name = 'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0'
+  const notice = fs.readFileSync(name + '.md', 'utf8').split('\n\n').find(block => block.startsWith('> This work includes'))
+  assert.ok(notice)
+  for (const locale of ['en', 'fr', 'de', 'it', 'es']) {
+    const text = fs.readFileSync(name + '.' + locale + '.md', 'utf8')
+    assert.equal(text.split(notice).length, 2)
+    assert.deepEqual(text.split('\n').filter(line => line.startsWith('>')), notice.split('\n'))
+  }
 })

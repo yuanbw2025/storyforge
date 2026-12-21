@@ -111,6 +111,12 @@ function contextReference(entry, lines) {
 // The source references identify only those three exact rows.
 /** @param {string} file @param {string} key @param {string} source @param {string} text */
 function preserveGuideExamples(file, key, source, text) {
+  // This is the verbatim SRD notice. Localize the surrounding instructions,
+  // while reproducing the complete original quote in each edition.
+  if (file === 'docs/ttrpg/licenses/SRD-5.2.1-CC-BY-4.0.md' && key === '/source_e2fce070a530088b0bfc4b10') {
+    if (sha(source).slice(0, 24) !== key.slice(8)) fail('ATTRIBUTION_SOURCE_CHANGED')
+    return source
+  }
   if (file === 'docs/MEMORY-WORKSPACE-GUIDE.md' && key === '/source_3839c30070a3625c9a0f3235') {
     const lines = source.split('\n')
     const localized = text.split('\n')
