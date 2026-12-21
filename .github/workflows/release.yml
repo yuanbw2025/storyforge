@@ -18,6 +18,7 @@ permissions:
   contents: read
 
 env:
+  NODE_OPTIONS: --max-old-space-size=6500
   # These are public client coordinates, never the backend secret key.
   VITE_STORYFORGE_COMMUNITY_SHARING: ${{ vars.STORYFORGE_COMMUNITY_SHARING }}
   VITE_STORYFORGE_COMMUNITY_API_URL: ${{ vars.STORYFORGE_COMMUNITY_API_URL }}
