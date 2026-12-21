@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { db } from '../db/schema'
@@ -19,7 +21,7 @@ import { avgAudioProcessingTaskKeyV1 } from './audio-production-contract'
 /** The complete canonical rules/scripts are used only to verify freshness.
  * Default model input contains the explicitly declared sound purposes and
  * catalogue, never whole dialogue, rules/secrets, binary media or local paths. */
-export async function projectAvgSoundPlanningInputsV1(declaration: unknown, source: AvgMediaSourceInputV1) {
+export async function projectAvgSoundPlanningInputsV1(declaration: unknown, source: AvgMediaSourceInputV1, locale?: LangCode) {
   const sound = parseAvgSoundPlanningBriefV1(declaration)
   if (source.presentation.aspectRatio !== sound.aspectRatio) throw new SfProjectCopyError("/source_b855a5e40416b17807f0e4e7", '[avg-sound-context] 画幅不属于准确冻结声音来源')
   const scope = await validateAvgSoundPlanningSourcesV1(sound.scope, source)
@@ -27,7 +29,7 @@ export async function projectAvgSoundPlanningInputsV1(declaration: unknown, sour
     sourceInputHash: scope.sourceInputHash, scopeHash: await hashProductProductionValueV2(scope),
     requirements: scope.templates.map(t => ({ requirementKey: t.requirementKey, channel: t.channel,
       purpose: t.purpose, constraints: t.constraints, cue: t.cue, source: t.source })),
-    librarySources: scope.librarySources.map(s => ({ ...s, observation: 'metadata-only; original audio not delivered or heard' })) }
+    librarySources: scope.librarySources.map(s => ({ ...s, observation: formatProjectCopyText(locale, '/source_2fdbdc6cd4aeaae2e2864b68', 'metadata-only; original audio not delivered or heard') })) }
 }
 
 /** A registered Context reader, with actual frozen author/start authority.
@@ -124,7 +126,7 @@ export async function readAvgSoundPlanningContextV1(input: AssembleContextInput)
   }
   if (refs.length !== task.inputArtifactKeys.length || refs.some(r => !task.inputArtifactKeys.includes(r.artifactKey))) throw new SfProjectCopyError("/source_90b9c628923012d9971e4ec3", '[avg-sound-context] 已采用规则/脚本未覆盖准确任务输入')
   const projected = await projectAvgSoundPlanningInputsV1(brief.avgSoundPlanning, { systemPlan: source.plan,
-    scripts: source.scripts.map(s => s.payload), presentation: { aspectRatio: brief.avgSoundPlanning.aspectRatio } })
+    scripts: source.scripts.map(s => s.payload), presentation: { aspectRatio: brief.avgSoundPlanning.aspectRatio } }, input.locale)
   const packet = assembly ? { schema: projected.schema, version: projected.version, sourceInputHash: projected.sourceInputHash,
     scopeHash: projected.scopeHash, operation: task.kind === 'avg-assembly-integrate' ? 'integrate-adopted-sound-stage' : 'verify-adopted-sound-stage',
     soundPlan: { artifact: adopted!.artifact, authorReceiptHash: adopted!.authorReceiptHash },

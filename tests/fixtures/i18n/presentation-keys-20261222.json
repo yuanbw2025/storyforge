@@ -654,20 +654,20 @@
     },
     {
       "file": "src/lib/world-engine/releases.ts",
-      "sha256": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498",
+      "sha256": "07d3b8da07d6723834225411bc36225766a133f259c42f6716a674d51bb3c3da",
       "matches": [
         [
-          44,
-          2399,
-          2405,
+          45,
+          2464,
+          2470,
           "world-section-identity",
           "WORLD_RELEASE_SECTIONS.label",
           "14bfa8541f40a08eaec041debbc75401ac55793b60c2a842a122ef4bc066740e"
         ],
         [
-          46,
-          2549,
-          2555,
+          47,
+          2614,
+          2620,
           "world-section-identity",
           "WORLD_RELEASE_SECTIONS.label",
           "8e5b85f98e5f08ff89df643de1c0962ee7aca763eba7c07d1a516cb321a60c9d"

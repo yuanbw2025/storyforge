@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -8,7 +9,7 @@ import { getOrCreateAgentConversation, MASTER_AUTHOR_CONVERSATION_PURPOSE, readA
   WORLD_HISTORY_MASTER_PURPOSE_V1 } from '../agent/conversation-channel'
 import { appendAgentEvent, updateAgentEventCandidate } from '../agent/conversations'
 import { assertHistoryEventCandidateReadyV1, historyEventModelCategoryV1 } from '../agent/history-events-copilot'
-import { assertHistoryTextCandidateReadyV1, HISTORY_TEXT_LABELS_V1, HISTORY_TEXT_MODEL_CATEGORY_V1, historyTextCandidateMatchesBusinessV1,
+import { assertHistoryTextCandidateReadyV1, historyTextLabelsV1, HISTORY_TEXT_MODEL_CATEGORY_V1, historyTextCandidateMatchesBusinessV1,
   historyTextPromptModuleV1, parseHistoryTextOutputV1, parseHistoryTextSnapshotV1, type HistoryTextRequestV1 } from '../agent/history-text-copilot'
 import { masterConversationPendingCandidatesV1, prepareMasterConversationExecutionV1, recordMasterConversationRequestV1 } from '../agent/master-conversation-workflow'
 import { bindMasterCopilotStopV1, claimMasterCopilotScope, isMasterCopilotScopeBusy, masterCopilotAuthorScopeKeyV1,
@@ -229,7 +230,7 @@ async function readSource(owner: Owner, input: Start) {
 }
 
 function prepareTextTask(input: TextStart) {
-  const fieldLabel = HISTORY_TEXT_LABELS_V1[input.field]
+  const fieldLabel = historyTextLabelsV1(getLang())[input.field]
   const instruction = input.instruction?.trim() || getProjectCopy().text('/source_a3153f253127085bf63aa2b3')
   const task: PinnedMasterAgentTaskV1 = { id: `history-${crypto.randomUUID()}`, agentId: 'world-origin', skillId: textSkill,
     instruction: getProjectCopy().text('/source_954e49707d7a4348fd823330', { p0: fieldLabel, p1: instruction }), historyTextRequest: { field: input.field, mode: input.mode },
@@ -323,7 +324,7 @@ async function runReview(run: NativeRun, action: McpWorldOriginRunReview['action
   const { selection, candidate } = run
   const review = { action, kind: selection.kind, group: run.channel.groupName, runId: run.snapshot.run.id, text }
   switch (selection.kind) {
-    case 'text': return { ...review, label: HISTORY_TEXT_LABELS_V1[selection.request.field], mode: selection.request.mode }
+    case 'text': return { ...review, label: historyTextLabelsV1(getLang())[selection.request.field], mode: selection.request.mode }
     case 'event': {
       const snapshot = candidate ? parseHistoryEventCreationSnapshotV1(candidate.payload.baseSnapshot) : undefined
       return { ...review, label: selection.request.mode === 'refine' ? getProjectCopy().text('/source_3c3bc8201b969de3827ca583') : getProjectCopy().text('/source_df1b89e9a0663185766d5b39'), mode: selection.request.mode,

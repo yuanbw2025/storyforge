@@ -1,5 +1,5 @@
 import type { LangCode } from '../../i18n/catalog'
-import { readPreparedProjectCopy } from '../../i18n/project-copy-value'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { codexFieldPresentation } from '../../i18n/codex-fields'
 import { codexCategoryDisplayName } from '../../i18n/codex-ui'
 import Dexie, { type Table, type Transaction } from 'dexie'
@@ -137,7 +137,7 @@ export function formatCodexImportCatalog(options: readonly Pick<CodexImportCateg
           : ''
         return `${field.key}${choices}`
       })
-    const none = () => locale ? readPreparedProjectCopy(locale).text('/source_0193b9e6f777d7fa3d073be9') : '无'
+    const none = () => formatProjectCopyText(locale, '/source_0193b9e6f777d7fa3d073be9', '无')
     return `- ${option.ref}｜${option.label}｜fields:${fields.join(',') || none()}`
   }).join('\n')
 }
@@ -284,6 +284,7 @@ function parseStringArray(value: string | undefined): string[] {
  * 作者确认后的唯一落库入口。候选仍需重新按当前目录解析、裁剪字段和校验世界作用域。
  */
 export async function applyCodexImportCandidates(args: {
+  locale?: LangCode
   projectId: number
   scope?: WorkspaceScope
   worldGroupId: number | null
@@ -309,13 +310,13 @@ export async function applyCodexImportCandidates(args: {
       const option = byRef.get(candidate.categoryRef)
       if (!option) {
         result.skipped++
-        result.errors.push(`「${candidate.name}」的分类已不存在`)
+        result.errors.push(((p0) => formatProjectCopyText(args.locale, '/source_c5072d3a3f336c1a8360b4fe', `「${p0}」的分类已不存在`, { p0 }))(`${(candidate.name)}`))
         continue
       }
       const name = candidate.name.trim()
       if (!name || candidate.evidence.length === 0) {
         result.skipped++
-        result.errors.push('存在空名称或无证据候选')
+        result.errors.push(formatProjectCopyText(args.locale, '/source_9f175a778c84105a96f2892d', '存在空名称或无证据候选'))
         continue
       }
       const fields = normalizeCandidateFields(candidate.fields, option)
@@ -360,7 +361,7 @@ export async function applyCodexImportCandidates(args: {
         }
         else {
           result.skipped++
-          result.errors.push(`「${name}」未通过写回校验`)
+          result.errors.push(((p0) => formatProjectCopyText(args.locale, '/source_bb139394dac25f3fbbd0e106', `「${p0}」未通过写回校验`, { p0 }))(`${(name)}`))
         }
         continue
       }
@@ -414,7 +415,7 @@ export async function applyCodexImportCandidates(args: {
       }
       else {
         result.skipped++
-        result.errors.push(`「${name}」未通过写回校验`)
+        result.errors.push(((p0) => formatProjectCopyText(args.locale, '/source_bb139394dac25f3fbbd0e106', `「${p0}」未通过写回校验`, { p0 }))(`${(name)}`))
       }
     }
     if (commit) await Dexie.waitFor(commit.record(result, writtenIds, transaction))

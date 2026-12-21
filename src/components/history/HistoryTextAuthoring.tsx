@@ -3,7 +3,7 @@ import PromptRunPanel from '../shared/PromptRunPanel'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { Sparkles, X } from 'lucide-react'
 import type { Project } from '../../lib/types'
-import { HISTORY_TEXT_LABELS_V1, historyTextPromptModuleV1, parseHistoryTextCandidateV1, parseHistoryJointTextCandidateV1, parseHistoryTextSnapshotV1, type HistoryJointTextCandidateV1, type HistoryTextFieldV1, type HistoryTextRequestV1 } from '../../lib/agent/history-text-copilot'
+import { historyTextLabelsV1, historyTextPromptModuleV1, parseHistoryTextCandidateV1, parseHistoryJointTextCandidateV1, parseHistoryTextSnapshotV1, type HistoryJointTextCandidateV1, type HistoryTextFieldV1, type HistoryTextRequestV1 } from '../../lib/agent/history-text-copilot'
 import { useMasterCopilot } from '../agent/useMasterCopilot'
 import CandidateSaveFeedback from '../agent/CandidateSaveFeedback'
 import WorldviewTextDiff from '../worldview/WorldviewTextDiff'
@@ -81,13 +81,13 @@ export default function HistoryTextAuthoring({ project, worldGroupId, onAdopted,
             <label className="text-xs"><input type="checkbox" aria-label={t('adoptJointField', { label: historyTextLabel(lang, target) })} checked={!!joint.selectedFields?.includes(target)} onChange={event => { const checked = event.target.checked; editJoint(current => ({ ...current, selectedFields: checked ? [...current.selectedFields ?? [], target] : (current.selectedFields ?? []).filter(field => field !== target) })) }}/>{t('fieldPending', { label: historyTextLabel(lang, target) })}</label>
             <CTextarea aria-label={t('jointFieldCandidate', { label: historyTextLabel(lang, target) })} value={joint.values[target]} rows={6} className="mt-1 w-full" onChange={event => { const text = event.target.value; editJoint(current => ({ ...current, values: { ...current.values, [target]: text } })) }}/>
             <details className="mt-2 text-xs"><summary>{t('compareChanges')}</summary><WorldviewTextDiff left={snapshot!.baseline[target]} right={joint.values[target]} identityKey={`history:${candidate.event.id}:${target}`} baselineHash={snapshot!.baselineHash} rightRevision={candidate.event.createdAt} sourceKind="field-value"
-              comparison={{ scope: candidate.payload.workspaceScope, eventId: candidate.event.id, kind: 'history-text', label: HISTORY_TEXT_LABELS_V1[target] }}/></details>
+              comparison={{ scope: candidate.payload.workspaceScope, eventId: candidate.event.id, kind: 'history-text', label: historyTextLabelsV1(lang)[target] }}/></details>
           </fieldset>)}</div> : <>
           <CTextarea aria-label={t(parsed ? 'historyFieldCandidate' : 'historyRawCandidate')} value={parsed ? parsed.value : candidate.event.content} disabled={copilot.busy} rows={8} className="w-full" onChange={event => { const raw = parsed ? JSON.stringify({ version: 1, value: event.target.value }) : event.target.value; void copilot.updateCandidate(candidate.event.id!, raw).catch(report) }}/>
           </>}
         </CandidateSaveFeedback>
         {field !== 'joint' && parsed && <details className="mt-3 text-xs"><summary>{t('compareChanges')}</summary><WorldviewTextDiff left={parsed.snapshot.baseline[field]} right={parsed.value} identityKey={`history:${candidate.event.id}:${field}`} baselineHash={parsed.snapshot.baselineHash} rightRevision={candidate.event.createdAt} sourceKind="field-value"
-          comparison={{ scope: candidate.payload.workspaceScope, eventId: candidate.event.id, kind: 'history-text', label: HISTORY_TEXT_LABELS_V1[field] }}/></details>}
+          comparison={{ scope: candidate.payload.workspaceScope, eventId: candidate.event.id, kind: 'history-text', label: historyTextLabelsV1(lang)[field] }}/></details>}
         <div className="mt-4 flex justify-end gap-3"><button disabled={copilot.busy} className="text-xs" onClick={() => { void guarded(() => copilot.rejectCandidate(candidate)) }}>{t('rejectCandidate')}</button><button disabled={copilot.busy || (field === 'joint' ? !joint?.selectedFields?.length : !parsed)} className="rounded bg-accent px-4 py-2 text-sm text-white disabled:opacity-40" onClick={() => { void guarded(async () => { if (await copilot.adoptCandidate(candidate)) { await onAdopted(); setField(null) } }) }}>{t('confirmAdopt')}</button></div>
       </>}
     </HistoryCandidateDialog>}

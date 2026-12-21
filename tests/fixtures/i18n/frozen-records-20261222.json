@@ -14,76 +14,76 @@
   "files": [
     {
       "file": "src/lib/ai/chapter-memory/plan-reconciliation.ts",
-      "sha256": "d0b0eb7c76b5eb936a9293d4c4499c58a3bd77372279b5f6d38266ad74ec50e6",
+      "sha256": "eeca4ef250e9fbd30e9e78205f467501560a3d10fd5f8cb00c0c3561af06f8d2",
       "matches": [
         [
-          24,
-          1236,
-          1264,
+          25,
+          1304,
+          1332,
           "plan-digest",
           "BinaryExpression",
           "50c61ad82c14b7dfc20c73c1862bff1325e1edaa95f6249e42a9e314d3486a62"
         ],
         [
-          25,
-          1294,
-          1322,
+          26,
+          1362,
+          1390,
           "plan-digest",
           "BinaryExpression",
           "f442530d2cebb41885d1007d0ef300a9b209475b968119185641e55e3b140fd6"
         ],
         [
-          26,
-          1375,
-          1416,
+          27,
+          1443,
+          1484,
           "plan-digest",
           "ArrowFunction",
           "f3388904bca3f37486ba8492b0ed2a5fdecb2371f766a4da47b39c65af651f0b"
         ],
         [
-          27,
-          1451,
-          1485,
+          28,
+          1519,
+          1553,
           "plan-digest",
           "BinaryExpression",
           "4cf95e59b52ae574077095c1c9ec76c507b05f5d7d8be25e8f5d6d9953e827cc"
         ],
         [
-          51,
-          2524,
-          2557,
+          52,
+          2592,
+          2625,
           "plan-digest",
           "ArrayLiteralExpression",
           "15f09835fecfd2c0a7ca3a3d2181ad545ab7952df9076030bc595b8b834be0a6"
         ],
         [
-          52,
-          2567,
-          2611,
+          53,
+          2635,
+          2679,
           "plan-digest",
           "ArrayLiteralExpression",
           "666036996c8bfd3dee11db1b1646d8b406df978ae46c2719037e2799741a8ed5"
         ],
         [
-          52,
-          2604,
-          2609,
+          53,
+          2672,
+          2677,
           "plan-digest",
           "BinaryExpression",
           "fa8bc5e925f9f76116d7792daddf8681c027c8b1987a9709ada7ec70d7fc689b"
         ],
         [
-          57,
-          2845,
-          2850,
+          58,
+          2913,
+          2918,
           "plan-digest",
           "BinaryExpression",
           "fa8bc5e925f9f76116d7792daddf8681c027c8b1987a9709ada7ec70d7fc689b"
         ],
         [
-          57,
-          2781,
-          2852,
+          58,
+          2849,
+          2920,
           "plan-digest",
           "ConditionalExpression",
           "7ac138615e4ed764064e8c69d42ac3e38d2045c9056044271ad523e8616fbc60"

@@ -1,0 +1,67 @@
+{
+  "schema": "storyforge.i18n.source-basis-records.v1",
+  "roles": {
+    "default-world-identity": "Without a concrete character or named world, the original subject name is the fallback identity used to compare TemporalFacts. Changing it with the active locale would split existing records and conflict checks.",
+    "calibration-record": "Original protected quest explanation in the default V1 calibration, copied into frozen packages and the bundled demo. It is part of serialized game content with the same validation as custom author explanations.",
+    "track-label": "The V1 progress contract carries a stable source label. TextOpenWorldResponsibilityOverview renders the active language using trackLabels keyed by responsibilityTrack.",
+    "director-basis": "The captured director view hashes the original set of eligible reveals alongside the GM and action basis. These include the successful consequence or original fail-forward rule. Changing that basis after capture invalidates the decision."
+  },
+  "files": [
+    {
+      "file": "src/lib/fact-ledger/setting-assertions.ts",
+      "sha256": "3c193aaf97b04863a1f52426850f4538164554cb9697d9f3710f957d3b60b7b2",
+      "matches": [
+        [
+          459,
+          21242,
+          21248,
+          "default-world-identity",
+          "BinaryExpression",
+          "138a64fff6113115db089d012020b2605aa6241385061f4c2996723e4ba2ad4e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/open-world/product-config.ts",
+      "sha256": "0d570975327e7c2ce3edc0af926ee8918ba49105c83ff73184524a8d20bd8a41",
+      "matches": [
+        [
+          101,
+          3618,
+          3649,
+          "calibration-record",
+          "DEFAULT_TEXT_OPEN_WORLD_CALIBRATION_V1.protectedQuestUi.explanation",
+          "1ab11f051d3327c6df56dd9ff62df6cea75398a719f79eeb18ee9bf14878c08d"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/open-world/responsibility-contract.ts",
+      "sha256": "c7da5b61f561bfece226d26652b73309f3ac60535658f33f869d47c86fe2ac9c",
+      "matches": [
+        [
+          20,
+          1091,
+          1099,
+          "track-label",
+          "'product-system'",
+          "817a4bdbf3d7224a88417269ac418d8b6597833c76c566ea478cf98cdf0865be"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/director-context.ts",
+      "sha256": "73ffc9c64aeabb4561256f5052a593ac6e37fa692c5d091682096f02ad016302",
+      "matches": [
+        [
+          26,
+          2210,
+          2225,
+          "director-basis",
+          "ConditionalExpression",
+          "10aa0c7c54e65ed20051c05abdbd2f002ee2adef9a517a7291f600994a2e2e1b"
+        ]
+      ]
+    }
+  ]
+}

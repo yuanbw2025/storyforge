@@ -87,12 +87,12 @@
     },
     {
       "file": "src/lib/agent/story-arc-copilot.ts",
-      "sha256": "9ac3073a87917f74e534306ac26fda5ee5c2d0a87977be58ea0857a1a27e6688",
+      "sha256": "85fed92eaee86b016df0c19cb50183ccb05ff9b43d74e04309fee17542dde456",
       "matches": [
         [
           546,
-          27554,
-          27572,
+          27636,
+          27654,
           "schema-evidence",
           "contract.unknownRootFieldMessage",
           "b29dcc771ad82c849e4d22c855c75dc42052990c9591f976c676303308b9ed56"

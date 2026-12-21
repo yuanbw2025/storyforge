@@ -60,12 +60,12 @@
     },
     {
       "file": "src/lib/agent/orchestrator.ts",
-      "sha256": "3e375c10dde2b23947711368999628eefd1c72d0ab4b48c25dac0e198603b357",
+      "sha256": "ad2ec5f407cc3cf90ece4f72b93ef904a0a68f0bad11c213bffc7edb3e51317c",
       "matches": [
         [
           1233,
-          68595,
-          68632,
+          68702,
+          68739,
           "plan-lineage",
           "ConditionalExpression",
           "1c846e3f3b49efc8e2e10ad0e6a478f482df05ba1e8c79908cedb60adc79bed6"
@@ -230,12 +230,12 @@
     },
     {
       "file": "src/lib/avg/revision-production.ts",
-      "sha256": "1621a081d80707310436e595ad5bfbda6369ba61d9d39f66d8a60f3077a8b136",
+      "sha256": "0d120a2e53d9184880a28d4dd54cd5653f130c3614fc723b00c59e3bcb3e92f3",
       "matches": [
         [
-          122,
-          5266,
-          5294,
+          123,
+          5336,
+          5364,
           "assembly-intent",
           "evolved.userText",
           "bf6e3086b5516cd755877f24318d0ffb5994eabbd057962f6bc01666339443a4"
@@ -286,12 +286,12 @@
     },
     {
       "file": "src/lib/evals/long-consistency/h4-runner.ts",
-      "sha256": "00911ef762ec3b8d026d6632ada627d8321809af4b1e5b472ebfbf940f067ff8",
+      "sha256": "05d54864ac313305b70b27ecfdae0af4c647cab85f951bb346d67c666a651d8c",
       "matches": [
         [
-          570,
-          24515,
-          24539,
+          571,
+          24777,
+          24801,
           "eval-failure-kind",
           "BinaryExpression",
           "c278cbf34abba3a0bf05e14a7b46bfa77ef9f9806d7df8eae58b598484b3679f"
@@ -344,20 +344,20 @@
     },
     {
       "file": "src/lib/export/registry-import.ts",
-      "sha256": "58035a2b67f50ba73e9a40954e42e97f7cd28617918e54efa5302c362507172d",
+      "sha256": "8dcaaba4c0392152669ce08fd74313b60add84526025d04669e3d612ff294d23",
       "matches": [
         [
-          2006,
-          142839,
-          142906,
+          2007,
+          143059,
+          143126,
           "portable-record",
           "ArrayLiteralExpression",
           "e4b30a2ba667db5e100e9bbb1f7fa6ad30dadaee85910970483cb0af3aa59b68"
         ],
         [
-          2007,
-          142916,
-          142943,
+          2008,
+          143136,
+          143163,
           "portable-record",
           "ArrayLiteralExpression",
           "2d5d4997fab95861e189123d71dd3b8f599f73309997310c14029f91fff7aa39"
@@ -522,28 +522,28 @@
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "sha256": "b2e233707d9bccc2a78f89619178f3cd33b3f494009b7172c5d45202f514a517",
+      "sha256": "e45799823accf8ab238cfb743dd7e85bbc6dd446c03354d9ac847f0d4f55dff0",
       "matches": [
         [
-          1971,
-          96629,
-          96682,
+          1973,
+          96988,
+          97041,
           "retained-build-reuse",
           "reuse.reason",
           "321464edebe03501da191fcff0428b2e9311504c006f4d36cff61437c6de2d0e"
         ],
         [
-          2058,
-          101215,
-          101276,
+          2060,
+          101574,
+          101635,
           "retained-build-reuse",
           "reuse.reason",
           "2ddf5d298c82305a0d1bd9be8399a2c2cc1e584bd45b7c1817af5c70b6a6aa28"
         ],
         [
-          2093,
-          103032,
-          103069,
+          2095,
+          103391,
+          103428,
           "retained-build-reuse",
           "reuse.reason",
           "cb94c1a05f80ea3b6e2a0abf12e41efb523de46e89c6ee49040ce57a91cd5741"
@@ -552,12 +552,12 @@
     },
     {
       "file": "src/lib/product-production/service.ts",
-      "sha256": "e6cecea763bfdcee28ffc719b3e36beee2503116166111ec551e7064d7201f1e",
+      "sha256": "fa392ad7e4afcb8c2bca279f6a5f01d0530f0b810bceb172fc69820d7bbff72e",
       "matches": [
         [
           2325,
-          118636,
-          118745,
+          118687,
+          118796,
           "build-upgrade-command",
           "userText",
           "3d5bec302c1219cc3a216174eff3f89764ff4bd024dbc3bfcbf76b81344bdaa4"
@@ -706,12 +706,12 @@
     },
     {
       "file": "src/lib/ttrpg/community-games.ts",
-      "sha256": "ea1509a34464e40d041a811719689b760bd1c2be3b3e2adf1c5036a07166db1d",
+      "sha256": "7ee9d2715ab4d7d066697ddee46de9956751c8acd9449c35ed96b585ccb0ab6f",
       "matches": [
         [
-          61,
-          4938,
-          4957,
+          62,
+          5108,
+          5127,
           "community-attribution",
           "ArrayLiteralExpression",
           "7f4bb46adc064a43ca4bdca864a63782ba4417a88df4823b8b269ba56d37ecd7"

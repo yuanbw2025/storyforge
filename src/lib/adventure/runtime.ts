@@ -1,3 +1,5 @@
+import type { LangCode } from '../../i18n/catalog'
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { projectCopyParts } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -563,8 +565,8 @@ export function parseAdventureContent(value: string | AdventureContent): Adventu
 
 /** Frozen content structure validation. New execution admission also requires
  * assertAdventureRuntimeDiceSupportV1; historical readability is not a playability claim. */
-export function validateAdventureContent(value: AdventureContent): AdventureContentReport {
-  const report = inspectAdventureContent(value)
+export function validateAdventureContent(value: AdventureContent, locale?: LangCode): AdventureContentReport {
+  const report = inspectAdventureContent(value, locale)
   return { ...report, errors: report.errors.map(String) }
 }
 
@@ -575,7 +577,7 @@ function assertContentForAuthoring(value: AdventureContent): void {
   if (errors.length) fail(joinProjectCopyMessages(errors, new SfProjectCopyText('/source_a1ca30adcc8772803d4eeba8', '；')))
 }
 
-function inspectAdventureContent(value: AdventureContent) {
+function inspectAdventureContent(value: AdventureContent, locale?: LangCode) {
   const errors: (string | SfProjectCopyFragment)[] = []
   const warnings: string[] = []
   const error = (message: string | SfProjectCopyFragment) => errors.push(message)
@@ -798,7 +800,7 @@ function inspectAdventureContent(value: AdventureContent) {
   const unavailableQuestKeys = value.quests.filter(item => item.initialStatus === 'locked' && !effects.some(effect => effect.op === 'accept-quest' && effect.questKey === item.key)).map(item => item.key)
   if (unavailableQuestKeys.length) error(new SfProjectCopyText('/source_bc970a74418b6d6cafffd6c1', `无法接受任务:${unavailableQuestKeys.join(',')}`, { p0: unavailableQuestKeys.join(',') }))
   const sourceLessItemKeys = value.items.filter(item => !value.initialInventory.some(seed => seed.itemKey === item.key) && !effects.some(effect => effect.op === 'gain-item' && effect.itemKey === item.key)).map(item => item.key)
-  if (sourceLessItemKeys.length) warnings.push(`无来源物品:${sourceLessItemKeys.join(',')}`)
+  if (sourceLessItemKeys.length) warnings.push(((p0) => formatProjectCopyText(locale, '/source_19e91c7e73e6b438f27d5a80', `无来源物品:${p0}`, { p0 }))(`${(sourceLessItemKeys.join(','))}`))
   return { valid: errors.length === 0, errors, warnings, unreachableLocationKeys, unavailableQuestKeys, sourceLessItemKeys }
 }
 

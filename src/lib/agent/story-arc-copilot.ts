@@ -405,9 +405,9 @@ function parseRetainedOrNewStringV1(value: unknown, label: string | SfProjectCop
 }
 
 function parseStage(value: unknown, arcIndex: number, stageIndex: number, retained?: StoryStage): StoryArcCopilotStageCandidate {
-  const label = `故事线候选第 ${arcIndex + 1} 项的第 ${stageIndex + 1} 个阶段`
+  const label = new SfProjectCopyText('/source_dfa5a3887cbd1dcc8c38e376', `故事线候选第 ${arcIndex + 1} 项的第 ${stageIndex + 1} 个阶段`, { p0: String(arcIndex + 1), p1: String(stageIndex + 1) })
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw ((sfErrorP012) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP012} 必须是对象。`, {p0: sfErrorP012}))(`${(label)}`)
+    throw ((sfErrorP012) => new SfProjectCopyError("/source_4a747097b1adff315666fc8a", `${sfErrorP012} 必须是对象。`, {p0: sfErrorP012}))(label)
   }
   const source = value as Record<string, unknown>
   assertExactKeys(
@@ -424,7 +424,7 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
     || source.keyEvents.length < (retained ? 0 : 1)
     || source.keyEvents.length > MAX_KEY_EVENTS + (retained?.keyEvents.length ?? 0)
   ) {
-    throw ((sfErrorP011, sfErrorP12, sfErrorP2) => new SfProjectCopyError("/source_6cf9b433d798bea57b7c48ba", `${sfErrorP011}.keyEvents 超出范围；新阶段须有1-${sfErrorP12}项，既有阶段可保留原事件并最多新增${sfErrorP2}项。`, {p0: sfErrorP011, p1: sfErrorP12, p2: sfErrorP2}))(`${(label)}`, `${(MAX_KEY_EVENTS)}`, `${(MAX_KEY_EVENTS)}`)
+    throw ((sfErrorP011, sfErrorP12, sfErrorP2) => new SfProjectCopyError("/source_6cf9b433d798bea57b7c48ba", `${sfErrorP011}.keyEvents 超出范围；新阶段须有1-${sfErrorP12}项，既有阶段可保留原事件并最多新增${sfErrorP2}项。`, {p0: sfErrorP011, p1: sfErrorP12, p2: sfErrorP2}))(label, `${(MAX_KEY_EVENTS)}`, `${(MAX_KEY_EVENTS)}`)
   }
   const keyEvents = source.keyEvents.map((event, eventIndex) => parseRetainedOrNewStringV1(
     event,
@@ -438,17 +438,17 @@ function parseStage(value: unknown, arcIndex: number, stageIndex: number, retain
   for (const event of keyEvents) {
     if ((counts.get(normalizeIdentity(event)) ?? 0) < 2) continue
     const index = remaining.indexOf(event)
-    if (index < 0) throw ((sfErrorP010) => new SfProjectCopyError("/source_4026a432b09061caf5b08754", `${sfErrorP010}.keyEvents 不得新增重复事件。`, {p0: sfErrorP010}))(`${(label)}`)
+    if (index < 0) throw ((sfErrorP010) => new SfProjectCopyError("/source_4026a432b09061caf5b08754", `${sfErrorP010}.keyEvents 不得新增重复事件。`, {p0: sfErrorP010}))(label)
     remaining.splice(index, 1)
   }
   const startVolume = parseVolumeNumber(source.startVolume, sfCopyPath(["",".startVolume"],[sfCopyParameter(label)]))
   const endVolume = parseVolumeNumber(source.endVolume, sfCopyPath(["",".endVolume"],[sfCopyParameter(label)]))
   const retainedRange = !!retained && startVolume === retained.startVolume && endVolume === retained.endVolume
   if (!retainedRange && (startVolume === undefined) !== (endVolume === undefined)) {
-    throw ((sfErrorP09) => new SfProjectCopyError("/source_a77a7df42d172d282c1a4871", `${sfErrorP09} 的卷范围必须同时提供 startVolume 和 endVolume。`, {p0: sfErrorP09}))(`${(label)}`)
+    throw ((sfErrorP09) => new SfProjectCopyError("/source_a77a7df42d172d282c1a4871", `${sfErrorP09} 的卷范围必须同时提供 startVolume 和 endVolume。`, {p0: sfErrorP09}))(label)
   }
   if (startVolume !== undefined && endVolume !== undefined && startVolume > endVolume) {
-    throw ((sfErrorP08) => new SfProjectCopyError("/source_45359cf9e005bb938ca64866", `${sfErrorP08} 的卷范围起点不能晚于终点。`, {p0: sfErrorP08}))(`${(label)}`)
+    throw ((sfErrorP08) => new SfProjectCopyError("/source_45359cf9e005bb938ca64866", `${sfErrorP08} 的卷范围起点不能晚于终点。`, {p0: sfErrorP08}))(label)
   }
   const turningPoint = retained && source.turningPoint === retained.turningPoint
     ? retained.turningPoint : parseOptionalString(source.turningPoint, sfCopyPath(["",".turningPoint"],[sfCopyParameter(label)]), MAX_EVENT_CHARS)

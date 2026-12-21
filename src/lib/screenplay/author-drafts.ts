@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { Transaction } from 'dexie'
 import { candidateDraftItemKeysV1 } from '../agent/candidate-draft-coordinator'
 import { readWorkAuthorDraftEventsV1, writeWorkAuthorDraftEventV1 } from '../authoring/work-author-drafts'
@@ -43,7 +44,7 @@ export function encodeScreenplayCandidateDraftV1(text: string, keys: readonly st
 }
 
 export function screenplayAuthorDraftChannelV1(key: string) {
-  return { purpose: 'screenplay-author-draft:' + key, title: '剧本编辑草稿' }
+  return { purpose: 'screenplay-author-draft:' + key, title: getProjectCopy().text('/source_a26174217d3614ae8caf974d') }
 }
 
 /** Author working text, never confirmed Canon; reuses registered Work-owned event lifecycle. */

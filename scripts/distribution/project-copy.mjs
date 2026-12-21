@@ -1,6 +1,7 @@
 // Shared implementation copied verbatim by the checked standalone host projection.
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
+import { URL } from 'node:url'
 
 /** @type {Record<string, Record<string, string>>} */
 const catalog = JSON.parse(readFileSync(new URL('./project-copy.json', import.meta.url), 'utf8'))

@@ -284,20 +284,20 @@
     },
     {
       "file": "src/lib/evals/races-gateway/runner.ts",
-      "sha256": "e6329c19d6a60922eb2bf79b5335e157adf42ebacce06a79dbc39ecbbc670a3f",
+      "sha256": "39b36ed3ac0c7cf86e3d11e8ae1040213a488988cbb0f6daf28f3149fdba8e61",
       "matches": [
         [
-          53,
-          2725,
-          2777,
+          54,
+          2831,
+          2883,
           "workspace-fixture",
           "PROJECT_MARKER",
           "114e911301f97953970b095693549dc38caa127f321dd7a220864c74b5fea39e"
         ],
         [
-          239,
-          10939,
-          10967,
+          243,
+          11232,
+          11260,
           "workspace-fixture",
           "conversation.title",
           "9cb0302889f98f0ba7eb405fdb2cc9ef29aa1fc15be5e58290ef6aba12829799"
@@ -440,12 +440,12 @@
     },
     {
       "file": "src/lib/product-production/capabilities.ts",
-      "sha256": "659a89ca039348eaeca28f831457048167ffc1d1e877dcf1223cc406a5c194fc",
+      "sha256": "5835d3f8bc94e60222daecb698498e3e3d32414b59bbfbd7674197d2b65778fd",
       "matches": [
         [
           396,
-          15719,
-          15771,
+          15842,
+          15894,
           "image-proof",
           "output.label",
           "4d668c7f44a290cd5d91d5407fffef77ca0255eb2f8caa0b73bff8802b6204f0"

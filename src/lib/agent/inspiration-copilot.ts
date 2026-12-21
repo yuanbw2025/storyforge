@@ -1,4 +1,4 @@
-import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { formatProjectCopyText, ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { prepareMasterGenerationLocale, masterGenerationTranslator } from '../../i18n/master-generation'
@@ -474,13 +474,13 @@ export function createInspirationCopilotNode(
       try {
         JSON.stringify(output)
       } catch {
-        issues.push({ code: 'inspiration-not-serializable', message: '候选无法序列化为 JSON。' })
+        issues.push({ code: 'inspiration-not-serializable', message: formatProjectCopyText(input.instructionLocale, '/source_f2dbeb4765994cc4a3643a49', '候选无法序列化为 JSON。') })
       }
       if (!hasInspirationCandidateMaterialV1(output, input.mode)) {
-        issues.push({ code: 'inspiration-empty-shell', message: '候选没有可用的世界、故事或角色内容。' })
+        issues.push({ code: 'inspiration-empty-shell', message: formatProjectCopyText(input.instructionLocale, '/source_34fac4b5b7cfa5c43bcfedc2', '候选没有可用的世界、故事或角色内容。') })
       }
       if (input.mode === 'multiworld' && (output as ReverseMultiWorldResult).worlds.length === 0) {
-        issues.push({ code: 'inspiration-no-world', message: '多世界候选至少需要一个世界。' })
+        issues.push({ code: 'inspiration-no-world', message: formatProjectCopyText(input.instructionLocale, '/source_24eb2e2e51a7c2194eded7bd', '多世界候选至少需要一个世界。') })
       }
       return { status: issues.length ? 'blocked' : 'pass', issues }
     },

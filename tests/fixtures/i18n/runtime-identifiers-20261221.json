@@ -547,12 +547,12 @@
     },
     {
       "file": "src/lib/agent/story-arc-copilot.ts",
-      "sha256": "9ac3073a87917f74e534306ac26fda5ee5c2d0a87977be58ea0857a1a27e6688",
+      "sha256": "85fed92eaee86b016df0c19cb50183ccb05ff9b43d74e04309fee17542dde456",
       "matches": [
         [
           1562,
-          71749,
-          71818,
+          71831,
+          71900,
           "trace-identity",
           "ArrowFunction",
           "9702a0c23263c5cd22325b75ee99bf469752fed6f0f11ff4d549ba8311cb62dc"
@@ -971,52 +971,52 @@
     },
     {
       "file": "src/lib/export/registry-import.ts",
-      "sha256": "58035a2b67f50ba73e9a40954e42e97f7cd28617918e54efa5302c362507172d",
+      "sha256": "8dcaaba4c0392152669ce08fd74313b60add84526025d04669e3d612ff294d23",
       "matches": [
         [
-          290,
-          15872,
-          15878,
+          291,
+          15937,
+          15943,
           "schema-literal",
           "field",
           "f5387f9bb6ed70315a77fdcb9335facc27a9bf241f35955bd2755c55e0c016c7"
         ],
         [
-          300,
-          16707,
-          16713,
-          "schema-literal",
-          "shadow",
-          "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
-        ],
-        [
-          316,
-          17736,
-          17742,
+          301,
+          16772,
+          16778,
           "schema-literal",
           "shadow",
           "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
         ],
         [
           317,
-          17843,
-          17849,
+          17801,
+          17807,
           "schema-literal",
           "shadow",
           "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
         ],
         [
-          302,
-          16887,
-          16896,
+          318,
+          17908,
+          17914,
+          "schema-literal",
+          "shadow",
+          "104ab9213e28e4ff5ba0b4086457503e8a4656815cfec7bcf2799d76a3db081d"
+        ],
+        [
+          303,
+          16952,
+          16961,
           "schema-literal",
           "shadowList",
           "548c31f731ec2c86146a5170a2f394b0e0975a74ad035e1fd73fae9c369e18c5"
         ],
         [
-          324,
-          18246,
-          18255,
+          325,
+          18311,
+          18320,
           "schema-literal",
           "shadowList",
           "548c31f731ec2c86146a5170a2f394b0e0975a74ad035e1fd73fae9c369e18c5"
@@ -1255,7 +1255,7 @@
     },
     {
       "file": "src/lib/node-authoring/field-producer.ts",
-      "sha256": "1e496471125e31852d1679302d1ddd6cd5ac984ba01da48e262a5cdcce9235d0",
+      "sha256": "3338c9b3c09ef3e4a0180140fd8e8218ca63ffcc774287cbc1878f59a704b363",
       "matches": [
         [
           140,
@@ -1267,8 +1267,8 @@
         ],
         [
           502,
-          32465,
-          32486,
+          32549,
+          32570,
           "trace-identity",
           "stepId",
           "8cd50ffdca14cabe3252839f760c72c58170d36b014359c72829d9888f06b720"

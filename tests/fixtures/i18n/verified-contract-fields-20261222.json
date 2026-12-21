@@ -1,0 +1,195 @@
+{
+  "schema": "storyforge.i18n.verified-contract-fields.v1",
+  "roles": {
+    "target-identity": "The normalized target union carries a deterministic reason when a create intent must become an unknown target. It is part of the canonical write footprint, including in repeated overlap comparisons, not a generated author instruction.",
+    "held-issue": "Original held-item gate issue combining a finding and the verbatim quote. gateFindings retains the structured finding for the localized outline rules reader separately from this legacy issue.",
+    "author-edit-marker": "Prose task evidence validates this exact author-edited discriminator together with the measured count. The edit command and verification must agree for a historical revision.",
+    "reading-wire": "The narrator fallback is stored in the original V1 line record. Initial reading lines are recreated from the package and compared in full during validation of release, preview and branch states.",
+    "speech-provider-contract": "This V1 speech protocol only admits zh-CN voices. The literal precedes the exact performance and pronunciation JSON in the provider request. Assembly hashes requestBodyJson and rejects any change in the stored speech identity, independently of UI language.",
+    "advisory-category": "Original category fallback in parsed advisory data. withWorkshopDefaultCategoryV1 separately marks generated defaults, so workshopAdvisoryCategoryV1 localizes only defaults and never substitutes an author category.",
+    "workshop-receipt": "Original finding, quote or author-confirmed fact in the gate issue. The attached structured presentation drives workshopIssuePresentationV1. The original message remains available as a diagnostic.",
+    "build-manifest": "The sorted media fallback entries are in the versioned build manifest alongside artifact receipts and the package hash. Recompilation of the same build must recover the same manifest and preview identity.",
+    "gate-recovery": "Original unavailable recovery reason in the settled TTRPG receipt. The reducer recomputes settlement and rejects any difference against the entire stored receipt.",
+    "private-choice": "Versioned private choice body committed with the frozen plan and authorization epoch. The current-body comparison includes ordinal titles and must remain equal when another participant reads the decision.",
+    "rule-default": "Exact RulePack sentinel accepted by productionStartingProgression for both numeric and tier progression. Replacing the token would change the selected starting level or invalidate the tier."
+  },
+  "files": [
+    {
+      "file": "src/lib/agent/candidate-target-scope.ts",
+      "sha256": "c06a979ff1d5bdd0d9ff62df876200e703c18a125394920d9f589ea830f5562d",
+      "matches": [
+        [
+          194,
+          10442,
+          10485,
+          "target-identity",
+          "reason",
+          "20e851575fe2cec96e3f2f01b956c6d81b22dc08e0768636accb66800b02a256"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/canon-validator.ts",
+      "sha256": "8116751b75622c67a7d119745dab1b9acb3757670c6ca616f680adfd28ec6ae3",
+      "matches": [
+        [
+          35,
+          1257,
+          1298,
+          "held-issue",
+          "issue.message",
+          "1b2ebb794e7ab7cb21e88fd15a2a20a7df5edb4c928a8e85f3acb788007661d6"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-length-task-v2.ts",
+      "sha256": "342f9c28cabd78c0d0f11dc376a9345da8e69016380249d6c4df143d113f023c",
+      "matches": [
+        [
+          688,
+          63279,
+          63304,
+          "author-edit-marker",
+          "reason",
+          "cb419b76a921b65be03eca147c20982050cfe2ca457e196f63dbf5cd4c359815"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/reading-runtime.ts",
+      "sha256": "f73be312d844a8edfbbf4bb3c9db1a7f8b755f939901c716669d66d4bfd5ecad",
+      "matches": [
+        [
+          90,
+          7934,
+          7938,
+          "reading-wire",
+          "BinaryExpression",
+          "101f6e6d6095ef5e9c57dc2f71e38d0f4d62423cc5fa4d0b069ac78434020272"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/voice-request-contract.ts",
+      "sha256": "25a4bc75dbd665cb21f345c00f6f67d843720c81e0bb95eb2b359a80384f98d5",
+      "matches": [
+        [
+          139,
+          9343,
+          9525,
+          "speech-provider-contract",
+          "BinaryExpression",
+          "e85b444df1b4d091bc37a6ebd23c26513ab6ea37351d65298ddde4791e85d730"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/outline/workshop.ts",
+      "sha256": "b6a6b570f7c105d9e2899d41f6c3b06d28baaf582ce334c2f0bae52f9f97955a",
+      "matches": [
+        [
+          241,
+          8880,
+          8884,
+          "advisory-category",
+          "BinaryExpression",
+          "5e756f7184f37e1bf48f43f6cbe79c291d370a8f94f6c086b0391183cb42badd"
+        ],
+        [
+          241,
+          8896,
+          8900,
+          "advisory-category",
+          "BinaryExpression",
+          "5e756f7184f37e1bf48f43f6cbe79c291d370a8f94f6c086b0391183cb42badd"
+        ],
+        [
+          266,
+          9603,
+          9644,
+          "workshop-receipt",
+          "message",
+          "1b2ebb794e7ab7cb21e88fd15a2a20a7df5edb4c928a8e85f3acb788007661d6"
+        ],
+        [
+          280,
+          10049,
+          10090,
+          "workshop-receipt",
+          "message",
+          "1b2ebb794e7ab7cb21e88fd15a2a20a7df5edb4c928a8e85f3acb788007661d6"
+        ],
+        [
+          296,
+          10668,
+          10780,
+          "workshop-receipt",
+          "message",
+          "ce5b87f5a42ad820674ec2cceb1dab5694645b24692398fe61479cc9ef172da6"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "sha256": "e45799823accf8ab238cfb743dd7e85bbc6dd446c03354d9ac847f0d4f55dff0",
+      "matches": [
+        [
+          6569,
+          347447,
+          347483,
+          "build-manifest",
+          "ArrowFunction",
+          "76238f65dfe1d206c1dc15e1d96d8b91c7b82f811ee34a33383b932e3aa6f1d6"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/registry/field-registry.ts",
+      "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c",
+      "matches": []
+    },
+    {
+      "file": "src/lib/ttrpg/open-gate-recovery.ts",
+      "sha256": "4f4f30cd9d5276d06ed55ceb1e33497aa34c13e1a0e604ac9b46f3eae5161179",
+      "matches": [
+        [
+          99,
+          12087,
+          12104,
+          "gate-recovery",
+          "reason",
+          "2f179dda8d0ca65adafce7f6a83b5e2b0aac3e2cb1f779ac8bcb69a618c25884"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-private-choice.ts",
+      "sha256": "80a163a767a303d0d3d59ccf5e065bf3d5950ce7e8db352d3df9c2004578370b",
+      "matches": [
+        [
+          46,
+          3986,
+          4003,
+          "private-choice",
+          "alternatives.title",
+          "a70c9140a315e1ba639e94eb678858e93d4bd2aa624945f361aff785d3336874"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/production-compiler.ts",
+      "sha256": "dd3b40af5bc1b5f70d7c6d7cbf2556e79e3f49d52997b2146befed0cc68c0668",
+      "matches": [
+        [
+          204,
+          12394,
+          12400,
+          "rule-default",
+          "ConditionalExpression",
+          "396363381c7092757ccf783e9f6b1299b48af52517408aeb7f2300217de86c70"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { CHARACTER_NAME_INPUT_ALIAS, CHARACTER_PROFILE_RACE_INPUT_ALIAS } from './character-input-aliases'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** FIELD_REGISTRY · 当前 AI/结构化采纳允许写入字段的单一事实源。 */
 import type { FieldSpec } from './types'
@@ -426,7 +427,7 @@ export const FIELD_REGISTRY: FieldSpec[] = [
   ...STORY_CORE_GENERATABLE_FIELD_SPECS,
 
   // characters
-  text('characters', 'name', ['姓名', '角色名']),
+  text('characters', 'name', ['姓名', CHARACTER_NAME_INPUT_ALIAS]),
   enumeration(
     'characters',
     'roleWeight',
@@ -455,7 +456,7 @@ export const FIELD_REGISTRY: FieldSpec[] = [
   longtext('characters', 'arc', ['角色弧光', '成长线']),
   // 扩展角色维度（CHARACTER_DIMENSIONS 描述符的写权威；AI 输出经 adopt() 写回）
   longtext('characters', 'identity', ['身份', '职业', '势力', '势力归属']),
-  text('characters', 'profile', ['年龄性别', '基础信息', '年龄', '性别', '种族']),
+  text('characters', 'profile', ['年龄性别', '基础信息', '年龄', '性别', CHARACTER_PROFILE_RACE_INPUT_ALIAS]),
   longtext('characters', 'values', ['价值观', '信念']),
   longtext('characters', 'strengths', ['优点', '长处']),
   longtext('characters', 'weaknesses', ['缺点', '弱点', '性格弱点']),

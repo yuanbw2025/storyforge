@@ -23,13 +23,14 @@ export async function readAvgSoundPlanningExecutionSourcesV1(input: ProductProdu
   await (await import('./visual-planning-restart')).assertAvgSoundOtherRequestsKnownV1(input.scope, build)
   if (claim.child.contract.runtimeBindingHash !== await hashAvgTaskRuntimeBindingV1(input)) throw new SfProjectCopyError("/source_ba4b791b5c19f84f14da09d2", '[avg-sound-plan] 本次路由不是实际Harness claim')
   const normal = await assembleContext({ projectId: input.scope.projectId, scope: input.scope,
+    locale: brief.instructionLocale ?? 'zh-CN',
     productProductionId: input.productionId, productBuildId: input.buildId, productProductionTaskKey: input.task.taskKey,
     productArtifactKeys: input.task.inputArtifactKeys, sourceKeys: [AVG_SOUND_CONTEXT_V1],
     inputBudgetTokens: input.task.budgetReservation.inputTokens, sourceTransformer: preserveProductProductionContextV1 })
   let assembled = normal
   if (productProductionTaskUsesWorldGatewayV1(input.task)) {
     const original = await readRunningContextGatewayRequestV1({ scope: input.scope, runId: input.taskRunId!, stepId: input.task.taskKey, attempt: input.attempt })
-    assembled = combineProductProductionContextV1({ assembled: normal, worldContent: original.contextPacket.content,
+    assembled = combineProductProductionContextV1({ assembled: normal, instructionLocale: brief.instructionLocale, worldContent: original.contextPacket.content,
       worldContentHash: original.contextPacket.contentHash, worldTokens: original.contextPacket.tokenCount, inputBudget: input.task.budgetReservation.inputTokens })
     if (original.renderedRequestJson !== canonicalStringify({ schema: 'storyforge.product-production-task-request', version: 1,
       taskKey: input.task.taskKey, planHash: input.planHash, executionMode: input.task.executionMode, contextText: assembled.text,

@@ -1,6 +1,6 @@
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
-import {readPreparedProjectCopy} from '../../i18n/project-copy-value'
+import {formatProjectCopyText, readPreparedProjectCopy} from '../../i18n/project-copy-value'
 import {isLangCode, type LangCode} from '../../i18n/catalog'
 import type { ProductMediaKind } from '../types'
 import { AIError } from '../types'
@@ -133,7 +133,7 @@ function providerSafetyRefused(response: MediaTransportResponseV1): boolean {
   return /safety|content[_ -]?policy|moderation|unsafe|blocked[_ -]?prompt/.test(summary)
 }
 
-function assertProviderResponse(response: MediaTransportResponseV1, label: string, requiresBody = false): void {
+function assertProviderResponse(response: MediaTransportResponseV1, label: string, locale?: LangCode, requiresBody = false): void {
   if (providerSafetyRefused(response)) fail('provider-safety-refusal')
   if (response.status < 200 || response.status >= 300) {
     const root = response.json && typeof response.json === 'object' ? response.json as Record<string, unknown> : {}
@@ -145,8 +145,8 @@ function assertProviderResponse(response: MediaTransportResponseV1, label: strin
       .replace(/\b(?:sk|ak)-[A-Za-z0-9_-]{8,}\b/g, '[redacted]')
       .replace(/(?:authorization|api[-_ ]?key)\s*[:=]\s*\S+/gi, 'credential=[redacted]')
     try { assertExactRunArtifactBodySafeV1({ artifactKind: 'tool-result', body: detail }) }
-    catch { detail = '服务端错误详情包含不适合保存的内容' }
-    throw new AIError(response.status, `${label} 响应无效:${response.status}${detail ? ` · ${detail}` : ''}`)
+    catch { detail = formatProjectCopyText(locale, '/source_c4c977b43ee4afdb635428c4', '服务端错误详情包含不适合保存的内容') }
+    throw new AIError(response.status, ((p0, p1, p2) => formatProjectCopyText(locale, '/source_78a5ab6700b03bfa8207084d', `${p0} 响应无效:${p1}${p2}`, { p0, p1, p2 }))(`${(label)}`, `${(response.status)}`, `${(detail ? ` · ${detail}` : '')}`))
   }
   if (requiresBody && !response.body) fail(((sfDetailP0)=>new SfProjectCopyText("/source_5da9ed4c87e95585f7496478",`${sfDetailP0} 响应缺少媒体载荷`,{p0:sfDetailP0}))(sfCopyParameter(label)))
 }
@@ -405,7 +405,7 @@ function createAgnesImageAdapterV1(model:'agnes-image-2.1-flash'|'agnes-image-2.
           extra_body: { response_format: 'b64_json' },
         },
       }, signal)
-      assertProviderResponse(response, 'Agnes 图片')
+      assertProviderResponse(response, formatProjectCopyText(request.instructionLocale, '/source_d4e64a727115a107dfeb8627', 'Agnes 图片'), request.instructionLocale)
       const root = row(response.json, new SfProjectCopyText("/source_a9b06a3c54c262f01e55f889",'Agnes image response'))
       allowedKeys(root, [
         'created', 'data', 'usage',
@@ -491,7 +491,7 @@ export const authoredImagePackAdapterV1: ProductMediaProviderAdapterV1 = {
       allowedDataClasses: [...request.allowedDataClasses],
       body: { artifactKey: request.artifactKey, mediaKind: request.mediaKind },
     }, signal)
-    assertProviderResponse(response, '作者媒资包', true)
+    assertProviderResponse(response, formatProjectCopyText(request.instructionLocale, '/source_f1e53ea4e87fc77ef24b2ab0', '作者媒资包'), request.instructionLocale, true)
     const metadata = row(response.json, new SfProjectCopyText("/source_e80893c83ec7a8bc59a9279d",'作者媒资包记录'))
     allowedKeys(metadata, [
       'packId', 'packVersion', 'artifactKey', 'fileName', 'declaredContentHash',
@@ -553,7 +553,7 @@ export const openAIGptImage2AdapterV1: ProductMediaProviderAdapterV1 = {
         output_format: 'png', quality: request.qualityProfile === 'prototype' ? 'low' : 'high',
       },
     }, signal)
-    assertProviderResponse(response, 'OpenAI 图片')
+    assertProviderResponse(response, formatProjectCopyText(request.instructionLocale, '/source_dca6ade4a78e889f22df6dee', 'OpenAI 图片'), request.instructionLocale)
     const root = row(response.json, new SfProjectCopyText("/source_4a8b6bfe4d87cba2e2dea0bf",'OpenAI image response'))
     allowedKeys(root, ['created', 'data', 'usage'], new SfProjectCopyText("/source_4a8b6bfe4d87cba2e2dea0bf",'OpenAI image response'))
     if (!Array.isArray(root.data) || root.data.length !== request.count) fail(new SfProjectCopyText("/source_4395056ef0d705c1c465c7ac",'OpenAI 图片数量不一致'))
@@ -601,7 +601,7 @@ function elevenAdapter(input: {
           ? { prompt: request.prompt, music_length_ms: request.durationMs, instrumental: true, output_format: 'mp3_44100_128' }
           : { text: request.prompt, duration_seconds: request.durationMs == null ? null : request.durationMs / 1000, prompt_influence: 0.3 },
       }, signal)
-      assertProviderResponse(response, 'ElevenLabs', true)
+      assertProviderResponse(response, 'ElevenLabs', request.instructionLocale, true)
       return [await candidate({
         adapterId: capability.adapterId, request, candidateIndex: 0, data: response.body!,
         expectedMimeTypes: ['audio/mpeg'], origin: 'generated', commercialUse: true,

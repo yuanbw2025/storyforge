@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError, ProjectCopyText } from "../../i18n/project-copy-value"
 import { requireFixedBudgetValueV1 } from '../agent/finite-budget'
 import { readTtrpgOpenModelCallRunsV1 } from './open-model-call-evidence'
@@ -170,8 +171,10 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
         maximumCostUsd: epoch!.hostingDelegation!.maximumCostUsdPerCall })
       await authority?.assertDispatch(purpose)
       if (input.signal?.aborted) return handoff('stopped')
-      const request = { ...await envelope(input.sessionId, purpose), scope: input.scope, viewerKey: input.viewerKey,
-        rawInput: '只依据自己本轮实际已知资料，提出一次协作行动。', maximumOutputTokens: Math.min(frozenContent.campaign.runtimePolicy.maximumOutputTokens,
+      const basis = await envelope(input.sessionId, purpose)
+      const instructions = getProjectCopy()
+      const request = { ...basis, scope: input.scope, viewerKey: input.viewerKey,
+        rawInput: instructions.text('/source_e85a3ddeb172c91820d4575a'), maximumOutputTokens: Math.min(frozenContent.campaign.runtimePolicy.maximumOutputTokens,
           requireFixedBudgetValueV1(getAgentSkillV1(TTRPG_OPEN_MODEL_PURPOSES_V1[purpose === 'kp' ? 'kp-narration' : purpose].skillId).maxOutputTokens)),
         maximumCostUsd: epoch!.hostingDelegation!.maximumCostUsdPerCall, hostingDelegationRef: input.hostingDelegationRef,
         aiConfig: input.aiConfig, runAI: input.runAI, signal: input.signal, ...dispatchAuthority(purpose) }
@@ -180,7 +183,7 @@ export async function resumeTtrpgOpenHostingV1(input: TtrpgOpenHostingInputV1): 
       return null
     }
   }
-  return handoff('yield', { detail: '本次已到有限推进上限，进度已保存；请明确继续。' })
+  return handoff('yield', { detail: getProjectCopy().text('/source_d48d3ed1c7727f80e3fdde0b') })
   } catch (error) {
     const latest = parseTtrpgRuntimeStateV2((await readProductRuntimeState(input.sessionId)).ttrpg)
     const original = latest?.openRun?.coordination.epochs.find(e => e.epochKey === input.epochKey)

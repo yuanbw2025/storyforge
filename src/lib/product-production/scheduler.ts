@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
@@ -283,12 +284,12 @@ export class ProductProductionRetryableExecutionErrorV1 extends SfNativeDiagnost
 }
 
 /** The provider request crossed dispatch without a definitive response. */
-export class ProductProductionResultUnknownErrorV1 extends Error {
+export class ProductProductionResultUnknownErrorV1 extends SfNativeDiagnosticError {
   readonly requestDispatched = true
   readonly reservationDisposition = 'retain' as const
 
   constructor() {
-    super('[product-production-model] 请求结果未知；为避免重复生成或计费，必须由作者确认后再处理。')
+    super(new SfProjectCopyText('/source_d2222943e809ca5193713592', '[product-production-model] 请求结果未知；为避免重复生成或计费，必须由作者确认后再处理。'))
     this.name = 'ProductProductionResultUnknownErrorV1'
   }
 }
@@ -470,7 +471,7 @@ export async function prepareLegacyPausedProductBuildV1<T extends ProductBuildRe
     failureJson: reservations.length ? canonicalProductProductionJsonV2({
       ...failure,
       code: 'pause-provider-result-unknown',
-      detail: '旧版暂停遗留未结算请求；恢复前必须按原 Run 和冻结预算逐项封账。',
+      detail: getProjectCopy().text('/source_033fae851185b6bc4231ea1f'),
       pausedProviderReservations: reservations,
       legacyPauseReceipt: failure,
     }) : build.failureJson,
@@ -923,7 +924,7 @@ function safeExecutorError(error: unknown): string {
     assertExactRunArtifactBodySafeV1({ artifactKind: 'tool-result', body: bounded })
     return bounded
   } catch {
-    return '任务执行失败；错误详情包含不适合保存的内容。'
+    return getProjectCopy().text('/source_c1d81effa75d9fabdb39799e')
   }
 }
 
@@ -1103,7 +1104,7 @@ async function assertBuildLifetimeBudgetCapacity(input: {
           // while the over-budget callback is still writing its Run events.
           ...(over ? { status: failedStatus, failureJson: canonicalProductProductionJsonV2(taskFailureEnvelope(build.failureJson, {
             taskKey: task.taskKey, attempt: input.executingAttempt.attempt, code: 'task-budget-exceeded',
-            detail: `[product-production-scheduler] Build lifetime budget 不足:${checked.exceeded.join(',')}`,
+            detail: getProjectCopy().text('/source_1c7be8e0cd83698599b0d783', { p0: String(checked.exceeded.join(',')) }),
             failureProvenance: { runId: input.executingAttempt.runId, rootRunId: checked.ledger.rootRunId,
               planHash: build.planHash, controlEpoch: input.controlEpoch, attempt: input.executingAttempt.attempt },
           })) } : {}),
@@ -1282,6 +1283,7 @@ function combineRegisteredContextAssembliesV1(input: {
 }
 
 export function combineProductProductionContextV1(input: {
+  instructionLocale?: import('../../i18n/catalog').LangCode
   assembled: AssembleContextResult
   worldContent: string
   worldContentHash: string
@@ -1298,7 +1300,7 @@ export function combineProductProductionContextV1(input: {
     segments: [
       ...input.assembled.segments,
       {
-        label: '冻结世界版本按需读取', layer: 'L0', content: input.worldContent,
+        label: formatProjectCopyText(input.instructionLocale, '/source_751121e4cd0311014915e05d', '冻结世界版本按需读取'), layer: 'L0', content: input.worldContent,
         tokens: input.worldTokens, trimmable: false,
       },
     ],
@@ -5504,7 +5506,7 @@ async function runClaimedTaskCore(input: {
         const worldContentHash = openSystem
           ? await sha256Text(worldContent) : gatewayExecution.contextPacket.contentHash
         assembled = combineProductProductionContextV1({
-          assembled: normalAssembled, worldContent, worldContentHash,
+          assembled: normalAssembled, worldContent, worldContentHash, instructionLocale: input.instructionLocale,
           worldTokens: openSystem ? estimateTokens(worldContent) : gatewayExecution.contextPacket.tokenCount,
           inputBudget: contextInputBudget,
         })
@@ -7680,7 +7682,7 @@ async function pauseBeforeMediaForFailedTextAdventureReviewV1(input: {
     taskKey: 'integration.package',
     code: 'task-executor-failed',
     attempt: 1,
-    detail: '[product-production-executor] 文字冒险叙事质量审查未通过，必须先修复阻塞问题并重新生产',
+    detail: getProjectCopy().text('/source_c61ffd8533fb4b93c8153b07'),
   }
   await db.transaction('rw', db.productBuilds, async () => {
     const current = await db.productBuilds.get(input.buildId)
@@ -8122,7 +8124,7 @@ export function inspectProductProductionOriginalBookingBudgetV1(input: {
   blockers.push(...buildLifetimeBudgetExceededFieldsV1({ ledger, plan: input.plan, brief: input.brief,
     controlEpoch: input.controlEpoch }).map(detail => 'Build:' + detail))
   if (ledger.attempts.some(row => row.taskKey === input.taskKey && row.controlEpoch === input.controlEpoch && !row.usageKnown)) {
-    blockers.push('原任务仍有其他未明确结算的尝试；不能忽略历史占用继续')
+    blockers.push(getProjectCopy().text('/source_e9bd9f304ebb3dfb60b06d20'))
   }
   return { blocked: blockers.length > 0, blockers }
 }

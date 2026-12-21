@@ -915,7 +915,7 @@ export async function reviseTextAdventureMediaAssetV1(input: {
       mimeType, byteSize: blob.byteSize, width, height,
       altText: input.upload.altText.trim(), license: input.upload.license.trim(),
       commercialUse: input.upload.commercialUse, redistribution: input.upload.redistribution,
-      declaration: input.upload.declaration.trim(), attribution: input.upload.attribution.trim() || '无需署名',
+      declaration: input.upload.declaration.trim(), attribution: input.upload.attribution.trim() || getProjectCopy().text('/source_83deb82fa843953f0aaffbaa'),
     }
   } else if (input.upload) {
     throw new SfProjectCopyError("/source_f7869f4ecbae214bd6f5e460", '[product-production-service] 非上传操作不能携带图片')
