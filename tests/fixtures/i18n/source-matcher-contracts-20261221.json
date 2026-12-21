@@ -1970,262 +1970,262 @@
     },
     {
       "file": "src/lib/agent/workflow-catalog.ts",
-      "sha256": "b00bf8f7265b50385515ff8669114cfdec876540ccbb1a8732c051a30e388880",
+      "sha256": "dbf57da0ecdb589296356b3d8354170694d62f3607cb5885764f526deed3546a",
       "matches": [
         {
-          "line": 150,
+          "line": 156,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "fc2e92445139cfaeb927104155cd2fb8968ab0774689517f0f31bcd27bc0cde7"
         },
         {
-          "line": 151,
+          "line": 157,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "4572740041f9eac9dfdcbbb8f4914e8cd7519619e0baea20f7dd14a542674be5"
         },
         {
-          "line": 152,
+          "line": 158,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "1cdd6244d69a11259113de728fdbac1d17b2c8c07b48352125814d571a817c59"
         },
         {
-          "line": 153,
+          "line": 159,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "1e742c3038e5cd531df38202da515c121a504f2a99a0e109b0ace53270521e79"
         },
         {
-          "line": 155,
+          "line": 161,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "370070fd8f98a41ea0fa533362bfb7d70cc35435828c7c24c3b970171c5bd903"
         },
         {
-          "line": 156,
+          "line": 162,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "0c80f82f74e32e6b1c29096bcf68014c298c0a64e1f70e9bc7ec65cb88f29799"
         },
         {
-          "line": 158,
+          "line": 164,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "6039cc4bc985056b15d1f79684a2f2bb78daf72b16fb47769d6b4d6cad3351d9"
         },
         {
-          "line": 159,
+          "line": 165,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "45021e8aa354a6740abcf774a0cfcf73edae18c870c9f481960a16616edafaa7"
         },
         {
-          "line": 160,
+          "line": 166,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "5097372f7fc207f418cce15a0bb1df9ba25ab592791fea86d31ec6adcc2efaf2"
         },
         {
-          "line": 161,
+          "line": 167,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "12ade14148247517ce2f85f99c8ea09a793e3dabe07ae2e46f3aedb811831754"
         },
         {
-          "line": 171,
+          "line": 177,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "d99f32019bd8898969076cdae6db371c146c4330bb71e8788b43937a56ec46fe"
         },
         {
-          "line": 172,
+          "line": 178,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "worldObject regexp segment",
           "group": "intent",
           "digest": "dbde5e2031d0d0e26027910b44c6514197e120f170a830cd8f2fba9b3d2116dc"
         },
         {
-          "line": 173,
+          "line": 179,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "40ba8db4e6ba1ffb529859e0fb37d5e4a6dcf3a3daec21a42d2b07c2b706f289"
         },
         {
-          "line": 174,
+          "line": 180,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "dbaf6546d8f74cffafbbe00d40f1f7cb79815830617678acf9d189ea6387355d"
         },
         {
-          "line": 178,
+          "line": 184,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "46fd91f145cf7731acb2c664ea38ed7d1c67b64786da3b60ee6dc4f71c82b242"
         },
         {
-          "line": 179,
+          "line": 185,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "80e6fc6c7b6e60669dffb0498029ec80e1dc6e71d38fc003d378c6ae60730c8f"
         },
         {
-          "line": 180,
+          "line": 186,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "a8e7d3e1891e1a9e5c73e3b647f91b18c84a7cbf3fe3ad94441448fe269352d8"
         },
         {
-          "line": 181,
+          "line": 187,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "0f7b0eda97e340daa3466cb5343a3abab36f64b786cb22e4340040f90a4606b6"
         },
         {
-          "line": 184,
+          "line": 190,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "e113ead5e5bc775c5c0895b350d56d30eea7cdc84e3dd0301ead62b54f6dc2de"
         },
         {
-          "line": 187,
+          "line": 193,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "3586a1d4779ae8b08b65dfefe7e241b2f3dfc0ac16020e0758f217394c0917aa"
         },
         {
-          "line": 193,
+          "line": 199,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp argument",
           "group": "intent",
           "digest": "005309f204fbfc1a5601e2c9323076bfe255dd5a696dbc8a1230f6794061bd52"
         },
         {
-          "line": 195,
+          "line": 201,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "f6d51e55c2c1c3d0d40e841632735203b663550ecea86860062ade2e3ad688a1"
         },
         {
-          "line": 196,
+          "line": 202,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp argument",
           "group": "intent",
           "digest": "0737dce76a8e6d806521b62a306035b91b5471640bb15d417184d6356e046e3d"
         },
         {
-          "line": 200,
+          "line": 206,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "2101ffd34bbc381c795613ebcc76ae049360ded6e2429d9f6a7150a4352798b4"
         },
         {
-          "line": 203,
+          "line": 209,
           "owner": "classifyRequestedDomainIdsV1",
           "role": "regexp",
           "group": "intent",
           "digest": "8f09868e06127e9dd419a6f35bd60c3d3f70a282ad0ac747438980477945e93c"
         },
         {
-          "line": 224,
+          "line": 230,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "72086a3dada861e36fcb705849a94ecddc614c308889ce475ac60b4f2127aaf4"
         },
         {
-          "line": 225,
+          "line": 231,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "fccd9dd291bce67f3c0d9546e594e5b8dec7b60e1f78d1803497ec4e79ce3852"
         },
         {
-          "line": 228,
+          "line": 234,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "e8f07e3d3de26511e56dfc77d255841e88e21035916da4eb564733d925687ee7"
         },
         {
-          "line": 231,
+          "line": 237,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "207488c60a4617074040cf3918358528613f146a7831f4716ba8837f935c5a4c"
         },
         {
-          "line": 234,
+          "line": 240,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "b9b69af65796c6adbfc4339294d149405edc9f6af75a5d8f5e602933e30e76aa"
         },
         {
-          "line": 240,
+          "line": 246,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "0dcf9d85ab398bd219e9b5628396df464e428bb9063b4eb376394ad68e4c085a"
         },
         {
-          "line": 245,
+          "line": 251,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "5097372f7fc207f418cce15a0bb1df9ba25ab592791fea86d31ec6adcc2efaf2"
         },
         {
-          "line": 248,
+          "line": 254,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "6039cc4bc985056b15d1f79684a2f2bb78daf72b16fb47769d6b4d6cad3351d9"
         },
         {
-          "line": 252,
+          "line": 258,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "cb7a8d0993ff713e6be7a2f02433944bc93bc153e1e15ad34b0958d4ee0a7763"
         },
         {
-          "line": 252,
+          "line": 258,
           "owner": "selectAgentSkillIdV1",
           "role": "regexp",
           "group": "intent",
           "digest": "3cfa97d7973bae9a77c13b402e8d8ac57377eeb102340c46240d86e39a151e59"
         },
         {
-          "line": 271,
+          "line": 277,
           "owner": "classifyMasterWorkflowV1",
           "role": "regexp",
           "group": "intent",
           "digest": "8a253dc7ee6b41aff398e3614e86fb6688bb886cc3e0c5af49ba8c017aa5fbc6"
         },
         {
-          "line": 279,
+          "line": 285,
           "owner": "classifyMasterWorkflowV1",
           "role": "regexp",
           "group": "intent",

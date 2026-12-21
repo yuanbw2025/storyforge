@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../../i18n/project-copy-value'
+import type { LangCode } from '../../../i18n/catalog'
 /**
  * 去AI味增强适配器 — Phase F2
  *
@@ -18,18 +20,22 @@ export interface AntiAIResult {
   rewriteSuggestions: string[]
 }
 
-export const ANTI_AI_DIMENSION_LABELS: Record<string, string> = {
-  vocabulary: '词汇多样性',
-  syntax: '句式变化',
-  narrative: '展示vs告知',
-  emotion: '情感真实感',
-  dialogue: '对话自然度',
+export function antiAiDimensionLabels(locale?: LangCode): Record<string, string> {
+  return {
+  vocabulary: formatProjectCopyText(locale, '/source_587cc1910402e43931915abf', '词汇多样性'),
+  syntax: formatProjectCopyText(locale, '/source_e3d3391cb58cd771c8e5944e', '句式变化'),
+  narrative: formatProjectCopyText(locale, '/source_7f5918e3296d9fdc71d1a4a7', '展示vs告知'),
+  emotion: formatProjectCopyText(locale, '/source_d59c8cb5c2ae0071b6b51000', '情感真实感'),
+  dialogue: formatProjectCopyText(locale, '/source_5557bd181adc989a929804d2', '对话自然度'),
+  }
 }
+
+export const ANTI_AI_DIMENSION_LABELS = antiAiDimensionLabels()
 
 /**
  * 统计正文中的高频词（辅助 AI 检测）
  */
-export function extractHighFreqWords(text: string, threshold = 5): string[] {
+export function extractHighFreqWords(text: string, threshold = 5, locale?: LangCode): string[] {
   // 常见的 AI 高频词列表
   const suspects = [
     '不禁', '缓缓', '竟然', '顿时', '微微', '淡淡', '一丝', '不由得',
@@ -49,5 +55,5 @@ export function extractHighFreqWords(text: string, threshold = 5): string[] {
 
   return Object.entries(counts)
     .sort((a, b) => b[1] - a[1])
-    .map(([word, count]) => `${word}(${count}次)`)
+    .map(([word, count]) => ((p0, p1) => formatProjectCopyText(locale, '/source_f1f0acec3e0e68502e323d34', `${p0}(${p1}次)`, { p0, p1 }))(`${(word)}`, `${(count)}`))
 }

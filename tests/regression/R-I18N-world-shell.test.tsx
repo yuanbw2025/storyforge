@@ -18,7 +18,7 @@ import { WORLD_PAGES, worldModulePath } from '../../src/components/world-engine/
 import { assertWorldNavigationSources, getWorldNavigation, worldDomainLabel } from '../../src/components/world-engine/world-engine-presentation'
 import { loadWorldProjection } from '../../src/lib/world-engine/domain'
 import { updateWorldDraftMetadata } from '../../src/lib/world-engine/draft'
-import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { listWorldWorks, switchActiveWork, buildWorkRecord, updateWorkTitle } from '../../src/lib/workspace/works'
 import Manager from '../../src/components/world-engine/WorldWorkManager'
 import Summary from '../../src/components/world-engine/WorldDraftSummary'
@@ -61,6 +61,10 @@ it.each(SUPPORTED_LOCALES)('%s translates actual draft domain metadata without m
  const f = await fixture(), p = await loadWorldProjection(f.project), original = structuredClone(p)
  for (const d of Object.values(p.domains)) expect(worldDomainLabel(l, d)).toBe(t(l, `domain_${d.key.split('-').join('_')}` as keyof typeof WORLD_ENGINE_CATALOGS['zh-CN']))
  expect(p).toEqual(original); expect(Object.keys(p.domains)).toHaveLength(10)
+ await prepareProjectCopyLocale(l)
+ const localized = await loadWorldProjection(f.project, l)
+ expect(localized.domains.foundation).toEqual({ ...original.domains.foundation,
+   description: projectCopyTranslator(l).text('/source_1cc664498a1cbeedea243f71') })
  await locale(l); const node = await mount(<Summary project={f.project}/>); await until(() => expect(node.querySelectorAll('dt')).toHaveLength(10))
  expect(node.textContent).toContain(t(l, 'summaryCounts', { count: 0, active: 0, total: p.domains.foundation.tableCount }))
  await locale(next(l)); expect(node.textContent).toContain(t(next(l), 'summaryHeading')); expect(await loadWorldProjection(f.project)).toEqual(original)
@@ -198,7 +202,15 @@ it('prevents new inline owned text in the World/Work services while retaining ex
     if (/\p{Script=Han}/u.test(text)) { const count = (seen.get(text) ?? 0) + 1; seen.set(text, count); expect(count, file + ': ' + text).toBeLessThanOrEqual(old.get(text) ?? 0); if (ts.isTemplateExpression(n)) return }
     else if (!ts.isTemplateExpression(n) && text.trim()) {
      const inWorks = file === 'src/lib/workspace/works.ts'
-     if (inWorks && ts.isNewExpression(n.parent) && n.parent.expression.getText(ast) === 'SfProjectCopyError' && n.parent.arguments?.[0] === n) {
+     if (file === 'src/lib/world-engine/domain.ts' && ts.isCallExpression(n.parent)
+       && n.parent.expression.getText(ast) === 'formatProjectCopyText' && n.parent.arguments[1] === n) {
+      expect(n.parent.arguments[0].getText(ast)).toBe('locale')
+      expect(text).toMatch(/^\/source_[\da-f]{24}$/)
+      const legacy = n.parent.arguments[2]
+      if (!ts.isStringLiteral(legacy)) throw Error('Expected a literal source description')
+      const catalog = JSON.parse(readFileSync(resolve('src/i18n/project-copy/zh-CN/' + projectCopyBucket(text) + '.json'), 'utf8'))
+      expect(catalog[text]).toBe(legacy.text)
+     } else if (inWorks && ts.isNewExpression(n.parent) && n.parent.expression.getText(ast) === 'SfProjectCopyError' && n.parent.arguments?.[0] === n) {
       // A project-copy key must resolve to the exact legacy message. The legacy
       // expression is still counted against the independent source capture above.
       const original = n.parent.arguments[1]
