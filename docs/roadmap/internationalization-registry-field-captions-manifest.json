@@ -2,7 +2,7 @@
   "schema": "storyforge.i18n.registry-field-captions.v1",
   "source": {
     "path": "src/lib/registry/field-registry.ts",
-    "sha256": "2aa2644bae1fb303d6054a96b4b602e859e21d1ed00832db206d1306cacfc77c"
+    "sha256": "684aef2acb2cc0e73b20caaa75d5fa394280afc0ff2f4d52d5b3af22fd84f56d"
   },
   "runtime": {
     "path": "src/i18n/registered-field-captions.ts",
@@ -27,9 +27,9 @@
         "/field_worldviews_worldOrigin"
       ],
       "origin": {
-        "start": 2656,
-        "end": 2662,
-        "line": 65,
+        "start": 2763,
+        "end": 2769,
+        "line": 66,
         "textHash": "7c2de9530df8b5e698ad9d6ccbed98c8e7010c583d8e60650a847d6e0d081060"
       }
     },
@@ -42,9 +42,9 @@
         "/field_worldviews_powerHierarchy"
       ],
       "origin": {
-        "start": 3029,
-        "end": 3035,
-        "line": 69,
+        "start": 3136,
+        "end": 3142,
+        "line": 70,
         "textHash": "079ea7b7d2299e698a9e5c0555c2ebfdb69b4889629fbc7eff8a9c68cae5f8a2"
       }
     },
@@ -57,9 +57,9 @@
         "/field_worldviews_divineDesign"
       ],
       "origin": {
-        "start": 3403,
-        "end": 3409,
-        "line": 73,
+        "start": 3510,
+        "end": 3516,
+        "line": 74,
         "textHash": "23aa2ca13c8dd792858376bcda589b2d978a427a110f38ae33d7c2c99ca7dbe4"
       }
     },
@@ -72,9 +72,9 @@
         "/field_worldviews_worldStructure"
       ],
       "origin": {
-        "start": 3796,
-        "end": 3802,
-        "line": 77,
+        "start": 3903,
+        "end": 3909,
+        "line": 78,
         "textHash": "0a4e4147fddac7d006fdf1948a47dcdcfce1a93022baef45bfdecfc489aaa8b8"
       }
     },
@@ -87,9 +87,9 @@
         "/field_worldviews_worldDimensions"
       ],
       "origin": {
-        "start": 4175,
-        "end": 4181,
-        "line": 81,
+        "start": 4282,
+        "end": 4288,
+        "line": 82,
         "textHash": "d8357aeec97fdecb093c16826f483f71e81f22f86bda70845eeb579689b42ce0"
       }
     },
@@ -102,9 +102,9 @@
         "/field_worldviews_continentLayout"
       ],
       "origin": {
-        "start": 4557,
-        "end": 4563,
-        "line": 85,
+        "start": 4664,
+        "end": 4670,
+        "line": 86,
         "textHash": "e57ef6488728691a92cfad15aee7b37bd140048f919ee4d2be9e93c1be2a03ad"
       }
     },
@@ -117,9 +117,9 @@
         "/field_worldviews_regionDimensions"
       ],
       "origin": {
-        "start": 4967,
-        "end": 4973,
-        "line": 89,
+        "start": 5074,
+        "end": 5080,
+        "line": 90,
         "textHash": "9cf8e8c2ac7466f9fd9b19c66e981189d1003ed8edc10cd91dc9c139e5f371d4"
       }
     },
@@ -132,9 +132,9 @@
         "/field_worldviews_mountainsRivers"
       ],
       "origin": {
-        "start": 5369,
-        "end": 5375,
-        "line": 93,
+        "start": 5476,
+        "end": 5482,
+        "line": 94,
         "textHash": "a6650497f4041f043ef8965e39473f0ae9dbf24392f35a9f6052c3eaebc5584b"
       }
     },
@@ -147,9 +147,9 @@
         "/field_worldviews_climateByRegion"
       ],
       "origin": {
-        "start": 5771,
-        "end": 5775,
-        "line": 97,
+        "start": 5878,
+        "end": 5882,
+        "line": 98,
         "textHash": "b30795261d7115315356f282c32ac83d343a859b7fe21a7c502055b4e1e92438"
       }
     },
@@ -162,9 +162,9 @@
         "/field_worldviews_naturalResourceOverview"
       ],
       "origin": {
-        "start": 6179,
-        "end": 6187,
-        "line": 101,
+        "start": 6286,
+        "end": 6294,
+        "line": 102,
         "textHash": "5e0aa6b9269203538eb4ede86f5b4aab5590c4e9df702623d0cc64c73cb7d881"
       }
     },
@@ -177,9 +177,9 @@
         "/field_worldviews_naturalResources"
       ],
       "origin": {
-        "start": 6613,
-        "end": 6619,
-        "line": 105,
+        "start": 6720,
+        "end": 6726,
+        "line": 106,
         "textHash": "7f7395991f4031dd4453e209ba034fa03704d44fc89ad8703ef91ec09ac33b07"
       }
     },
@@ -192,9 +192,9 @@
         "/field_worldviews_races"
       ],
       "origin": {
-        "start": 7038,
-        "end": 7042,
-        "line": 109,
+        "start": 7145,
+        "end": 7149,
+        "line": 110,
         "textHash": "b49377b38c6c0abfeb9109568d8b7b7e8d58b20b027fd6c3ea5849d96625a6e7"
       }
     },
@@ -207,9 +207,9 @@
         "/field_worldviews_factionLayout"
       ],
       "origin": {
-        "start": 7479,
-        "end": 7485,
-        "line": 113,
+        "start": 7586,
+        "end": 7592,
+        "line": 114,
         "textHash": "076d9c4d3e3829e33e16028f3a01488bdbae313fae5b12aa8e40018aae913ab0"
       }
     },
@@ -222,9 +222,9 @@
         "/field_worldviews_politicsOverview"
       ],
       "origin": {
-        "start": 7891,
-        "end": 7897,
-        "line": 117,
+        "start": 7998,
+        "end": 8004,
+        "line": 118,
         "textHash": "ce0821bd21732abe75c03d1373764c2d2c2eae2aacfa0b9b09da20256950235f"
       }
     },
@@ -237,9 +237,9 @@
         "/field_worldviews_economyOverview"
       ],
       "origin": {
-        "start": 8311,
-        "end": 8317,
-        "line": 121,
+        "start": 8418,
+        "end": 8424,
+        "line": 122,
         "textHash": "2062a6b3a70839ce834d65e9415566961e723f10fab88bfd56edaa6fc6b631b8"
       }
     },
@@ -252,9 +252,9 @@
         "/field_worldviews_cultureOverview"
       ],
       "origin": {
-        "start": 8749,
-        "end": 8755,
-        "line": 125,
+        "start": 8856,
+        "end": 8862,
+        "line": 126,
         "textHash": "801d1a164c7cd758b47eda0028efefd77b66b830f98fb3efe4819dfa72bbdc05"
       }
     },
@@ -267,9 +267,9 @@
         "/field_worldviews_internalConflicts"
       ],
       "origin": {
-        "start": 9189,
-        "end": 9195,
-        "line": 129,
+        "start": 9296,
+        "end": 9302,
+        "line": 130,
         "textHash": "6206347406a8617a559d7abc1776bd7b517f8ed4cbe95e5d6faadc727ad7b2b7"
       }
     },
@@ -282,9 +282,9 @@
         "/field_worldviews_itemDesign"
       ],
       "origin": {
-        "start": 9632,
-        "end": 9638,
-        "line": 133,
+        "start": 9739,
+        "end": 9745,
+        "line": 134,
         "textHash": "b15db0f53017ac5a8f7f4ca8923ffd58f7fcffe96c82e5fd3db1a29407694e1e"
       }
     },
@@ -297,9 +297,9 @@
         "/field_storyCores_logline"
       ],
       "origin": {
-        "start": 10331,
-        "end": 10338,
-        "line": 143,
+        "start": 10438,
+        "end": 10445,
+        "line": 144,
         "textHash": "2220060bb9489651e249cb8b28181be356e00fc1330ac626f07228195e46013f"
       }
     },
@@ -312,9 +312,9 @@
         "/field_storyCores_concept"
       ],
       "origin": {
-        "start": 10728,
-        "end": 10734,
-        "line": 147,
+        "start": 10835,
+        "end": 10841,
+        "line": 148,
         "textHash": "ad74296244652b230490b2339e7d2e140c8519ef3d338f29832ed93b358e5a94"
       }
     },
@@ -327,9 +327,9 @@
         "/field_storyCores_theme"
       ],
       "origin": {
-        "start": 11081,
-        "end": 11085,
-        "line": 151,
+        "start": 11188,
+        "end": 11192,
+        "line": 152,
         "textHash": "788db1cfec2a3db586e72037c22ed21d09b3a370adc6212f896956a729e59cd3"
       }
     },
@@ -342,9 +342,9 @@
         "/field_storyCores_centralConflict"
       ],
       "origin": {
-        "start": 11451,
-        "end": 11457,
-        "line": 155,
+        "start": 11558,
+        "end": 11564,
+        "line": 156,
         "textHash": "7d3dd37eb4e4ca9e9fa23b7b0bf5d16fc62aa1075d458da48d81aa76d7e2b3ab"
       }
     },
@@ -357,9 +357,9 @@
         "/field_storyCores_plotPattern"
       ],
       "origin": {
-        "start": 11828,
-        "end": 11834,
-        "line": 159,
+        "start": 11935,
+        "end": 11941,
+        "line": 160,
         "textHash": "cda94dafa7f233d6a87073f0fd70dec8f113e0a062ff100dbb05dc6fbf926d0c"
       }
     },
@@ -372,9 +372,9 @@
         "/mainPlot"
       ],
       "origin": {
-        "start": 12201,
-        "end": 12205,
-        "line": 163,
+        "start": 12308,
+        "end": 12312,
+        "line": 164,
         "textHash": "1818ae38b92e6bda66ee0d7207254bc5ced4133a54a259cba1aa5ed7114bfffc"
       }
     },
@@ -387,9 +387,9 @@
         "/field_storyCores_subPlots"
       ],
       "origin": {
-        "start": 12597,
-        "end": 12601,
-        "line": 167,
+        "start": 12704,
+        "end": 12708,
+        "line": 168,
         "textHash": "9af6880508eff840971d7e4c5f223932cc12c00c02dc235a6f13999d17d25ae8"
       }
     },
@@ -402,9 +402,9 @@
         "/field_worldGroups_name"
       ],
       "origin": {
-        "start": 24109,
-        "end": 24115,
-        "line": 391,
+        "start": 24216,
+        "end": 24222,
+        "line": 392,
         "textHash": "6a65ef8988bc13722f89b6b33a9f0d1c7732c0120b7eddd23a94b7d4c73a6651"
       }
     },
@@ -417,9 +417,9 @@
         "/field_worldGroups_description"
       ],
       "origin": {
-        "start": 24261,
-        "end": 24267,
-        "line": 393,
+        "start": 24368,
+        "end": 24374,
+        "line": 394,
         "textHash": "b65eec7557548367ede09dbc0cc53603196a1bdfd909ecf2c159c720cccde630"
       }
     },
@@ -432,9 +432,9 @@
         "/field_worldGroups_icon"
       ],
       "origin": {
-        "start": 24302,
-        "end": 24308,
-        "line": 394,
+        "start": 24409,
+        "end": 24415,
+        "line": 395,
         "textHash": "683cee34c935c6ee757edc98285bc257cfdf78b0c4c32df7e34bdf822d7a2146"
       }
     },
@@ -447,9 +447,9 @@
         "/field_worldGroups_order"
       ],
       "origin": {
-        "start": 24343,
-        "end": 24349,
-        "line": 395,
+        "start": 24450,
+        "end": 24456,
+        "line": 396,
         "textHash": "5682c67994bfefbc8627f140536630dae0047c7e514c94f26736b3deaf0d8352"
       }
     },
@@ -462,9 +462,9 @@
         "/field_worldGroups_entryCondition"
       ],
       "origin": {
-        "start": 24398,
-        "end": 24404,
-        "line": 396,
+        "start": 24505,
+        "end": 24511,
+        "line": 397,
         "textHash": "0af55d00e6b413f2c6ad3f4d49c9dfdb0fab2a18ce391ec000d83a9adbbae74d"
       }
     },
@@ -477,9 +477,9 @@
         "/field_worldGroups_exitCondition"
       ],
       "origin": {
-        "start": 24452,
-        "end": 24458,
-        "line": 397,
+        "start": 24559,
+        "end": 24565,
+        "line": 398,
         "textHash": "471b1f29e9079a5969100fbab2ed309128b41947c6033b7f0ba9d3b2b7d804ea"
       }
     },
@@ -492,9 +492,9 @@
         "/field_worldGroups_powerRestriction"
       ],
       "origin": {
-        "start": 24509,
-        "end": 24515,
-        "line": 398,
+        "start": 24616,
+        "end": 24622,
+        "line": 399,
         "textHash": "2222bde73771b5a5f119ddb8609a59e0a84a55133561a90071c4db9e46e50101"
       }
     },
@@ -507,9 +507,9 @@
         "/field_worldGroups_takeawayRules"
       ],
       "origin": {
-        "start": 24563,
-        "end": 24569,
-        "line": 399,
+        "start": 24670,
+        "end": 24676,
+        "line": 400,
         "textHash": "c3dc8a5ec55e49866bd65530c2091a1e585ca168af7ebf0d42409cc0896e82b8"
       }
     },
@@ -522,9 +522,9 @@
         "/field_worldGroups_plannedChapterCount"
       ],
       "origin": {
-        "start": 24618,
-        "end": 24625,
-        "line": 400,
+        "start": 24725,
+        "end": 24732,
+        "line": 401,
         "textHash": "b5408e5192ad72b43a19643502381172fd2fc5ff039bfe7021de60396626505b"
       }
     },
@@ -537,9 +537,9 @@
         "/field_worldRulesProfiles_entries"
       ],
       "origin": {
-        "start": 24865,
-        "end": 24873,
-        "line": 408,
+        "start": 24972,
+        "end": 24980,
+        "line": 409,
         "textHash": "fb670775438d871289148f0128981e4cfcb4d7b72d2f95d0850c2f89737938ab"
       }
     },
@@ -552,9 +552,9 @@
         "/field_worldRulesProfiles_customNodes"
       ],
       "origin": {
-        "start": 24921,
-        "end": 24932,
-        "line": 409,
+        "start": 25028,
+        "end": 25039,
+        "line": 410,
         "textHash": "040b34d395b7d3cec0f14bfa2b012d24b526b7d32a1437bf39b9b74a1ac00bd0"
       }
     },
@@ -567,9 +567,9 @@
         "/field_worldRulesProfiles_globalNote"
       ],
       "origin": {
-        "start": 24984,
-        "end": 24992,
-        "line": 410,
+        "start": 25091,
+        "end": 25099,
+        "line": 411,
         "textHash": "923638e42263b8ea5f587ddcd48cea73e3ee9f0f72f014f364b23e442b2e9b19"
       }
     },
@@ -582,9 +582,9 @@
         "/field_geographies_overview"
       ],
       "origin": {
-        "start": 25036,
-        "end": 25042,
-        "line": 412,
+        "start": 25143,
+        "end": 25149,
+        "line": 413,
         "textHash": "74d2d8023c1272e931783032841282eb783bd61f217a533be21588dad77e7677"
       }
     },
@@ -597,9 +597,9 @@
         "/field_geographies_locations"
       ],
       "origin": {
-        "start": 25082,
-        "end": 25088,
-        "line": 413,
+        "start": 25189,
+        "end": 25195,
+        "line": 414,
         "textHash": "2649432aba0e598c710a36ad99d702f95a22d2efea073b8c4e9baf945d8d1d44"
       }
     },
@@ -612,9 +612,9 @@
         "/field_geographies_worldMapData"
       ],
       "origin": {
-        "start": 25131,
-        "end": 25139,
-        "line": 414,
+        "start": 25238,
+        "end": 25246,
+        "line": 415,
         "textHash": "e6c6f0beec96f61241ab09d23775a5e72024afae1d5ee51257ba402fff9942d7"
       }
     },
@@ -627,9 +627,9 @@
         "/field_histories_overview"
       ],
       "origin": {
-        "start": 25181,
-        "end": 25187,
-        "line": 416,
+        "start": 25288,
+        "end": 25294,
+        "line": 417,
         "textHash": "2ae572e2dc09bf59fa0eda15fe7585dc2f9adb3cd3ac1c82a4b9fa84738b2d2b"
       }
     },
@@ -642,9 +642,9 @@
         "/field_histories_eraSystem"
       ],
       "origin": {
-        "start": 25229,
-        "end": 25235,
-        "line": 417,
+        "start": 25336,
+        "end": 25342,
+        "line": 418,
         "textHash": "fd32d8e53ab1125bc06c86933b452c3613243dceefba0834fc78b063e34ac970"
       }
     },
@@ -657,9 +657,9 @@
         "/field_histories_events"
       ],
       "origin": {
-        "start": 25270,
-        "end": 25276,
-        "line": 418,
+        "start": 25377,
+        "end": 25383,
+        "line": 419,
         "textHash": "067f23de7f39ce3a020f5ccd00b51bafdee8df4d5e8041e346accd7be9d3fbba"
       }
     },
@@ -672,9 +672,9 @@
         "/field_powerSystems_name"
       ],
       "origin": {
-        "start": 25313,
-        "end": 25321,
-        "line": 420,
+        "start": 25420,
+        "end": 25428,
+        "line": 421,
         "textHash": "4ab865502b15f1c0669e4dae33bb211e20d060cc33c3fd8edb82f3b1deb7769c"
       }
     },
@@ -687,9 +687,9 @@
         "/field_powerSystems_description"
       ],
       "origin": {
-        "start": 25368,
-        "end": 25376,
-        "line": 421,
+        "start": 25475,
+        "end": 25483,
+        "line": 422,
         "textHash": "63e2db12572dcdb0b7df1910e0d5ae98438b0b1849778f93a9fcb5676a8fb7ae"
       }
     },
@@ -702,9 +702,9 @@
         "/field_powerSystems_levels"
       ],
       "origin": {
-        "start": 25414,
-        "end": 25420,
-        "line": 422,
+        "start": 25521,
+        "end": 25527,
+        "line": 423,
         "textHash": "bf273453e952aec825316109fc6107188b9e043a9217359d1bfd57d11898d1cd"
       }
     },
@@ -717,9 +717,9 @@
         "/field_powerSystems_rules"
       ],
       "origin": {
-        "start": 25461,
-        "end": 25469,
-        "line": 423,
+        "start": 25568,
+        "end": 25576,
+        "line": 424,
         "textHash": "e320cfbcde59af9e256a6678e93f5e92332351f99c31fc0611d70b9b9c58923f"
       }
     },
@@ -732,9 +732,9 @@
         "/field_characters_name"
       ],
       "origin": {
-        "start": 25600,
-        "end": 25604,
-        "line": 429,
+        "start": 25707,
+        "end": 25711,
+        "line": 430,
         "textHash": "50b5b1d2abefbca67243017fe7ccbc794bdc226218465c24e3d7a1793fb76965"
       }
     },
@@ -747,9 +747,9 @@
         "/field_characters_roleWeight"
       ],
       "origin": {
-        "start": 25714,
-        "end": 25718,
-        "line": 434,
+        "start": 25842,
+        "end": 25846,
+        "line": 435,
         "textHash": "d10b36309d7783c29815535192d23f217ffa2a3963629e3abbc8684a21e48f29"
       }
     },
@@ -762,9 +762,9 @@
         "/field_characters_moralAxis"
       ],
       "origin": {
-        "start": 25830,
-        "end": 25835,
-        "line": 440,
+        "start": 25958,
+        "end": 25963,
+        "line": 441,
         "textHash": "6521699c26f5725281f8c7b401ce41282f604ec733251682474ab4d1f0ad7f21"
       }
     },
@@ -777,9 +777,9 @@
         "/field_characters_orderAxis"
       ],
       "origin": {
-        "start": 25943,
-        "end": 25948,
-        "line": 446,
+        "start": 26071,
+        "end": 26076,
+        "line": 447,
         "textHash": "0a32ab23a4d347bad6ae3c065cc6b82b83ee0918289b918c093486dd7b404e0d"
       }
     },
@@ -792,9 +792,9 @@
         "/field_characters_shortDescription"
       ],
       "origin": {
-        "start": 26011,
-        "end": 26015,
-        "line": 448,
+        "start": 26139,
+        "end": 26143,
+        "line": 449,
         "textHash": "8131eafd02396e6a2482d37b443ac68fb23c198062ed4d7e46c3ec5b5a61928c"
       }
     },
@@ -807,9 +807,9 @@
         "/field_characters_appearance"
       ],
       "origin": {
-        "start": 26068,
-        "end": 26072,
-        "line": 449,
+        "start": 26196,
+        "end": 26200,
+        "line": 450,
         "textHash": "c1508818118e1b0e32db0e7323c01bbe302ff52a99fddfcb46daf6856fd718aa"
       }
     },
@@ -822,9 +822,9 @@
         "/field_characters_personality"
       ],
       "origin": {
-        "start": 26117,
-        "end": 26121,
-        "line": 450,
+        "start": 26245,
+        "end": 26249,
+        "line": 451,
         "textHash": "eac170cddbc4dccad418bfa144a6c5ede5a8c9551ed7555949c1e7b651da0f5d"
       }
     },
@@ -837,9 +837,9 @@
         "/field_characters_background"
       ],
       "origin": {
-        "start": 26165,
-        "end": 26169,
-        "line": 451,
+        "start": 26293,
+        "end": 26297,
+        "line": 452,
         "textHash": "f4b669c55756180ee9457b358a5132c298359a5dd46896e00a2aab9cb86b74e2"
       }
     },
@@ -852,9 +852,9 @@
         "/field_characters_motivation"
       ],
       "origin": {
-        "start": 26213,
-        "end": 26217,
-        "line": 452,
+        "start": 26341,
+        "end": 26345,
+        "line": 453,
         "textHash": "2ba2ba095d3a801005bebcc8a3f652237c3984b19caa139e7b216c9bec928784"
       }
     },
@@ -867,9 +867,9 @@
         "/field_characters_abilities"
       ],
       "origin": {
-        "start": 26260,
-        "end": 26264,
-        "line": 453,
+        "start": 26388,
+        "end": 26392,
+        "line": 454,
         "textHash": "5c5374dd958bcb79c1fe83a1b7a6c25df36603eec36f15f180a916af2022cee1"
       }
     },
@@ -882,9 +882,9 @@
         "/field_characters_relationships"
       ],
       "origin": {
-        "start": 26311,
-        "end": 26315,
-        "line": 454,
+        "start": 26439,
+        "end": 26443,
+        "line": 455,
         "textHash": "253aaff19a3946210734a03d3915257033c5760ccfbfd54d0d6d639aca83d81c"
       }
     },
@@ -897,9 +897,9 @@
         "/field_characters_arc"
       ],
       "origin": {
-        "start": 26352,
-        "end": 26358,
-        "line": 455,
+        "start": 26480,
+        "end": 26486,
+        "line": 456,
         "textHash": "5e8b2a5a81fda65bf03d3e06833369020345f84037fcd50cdd838f6aaa9cf623"
       }
     },
@@ -912,9 +912,9 @@
         "/field_characters_identity"
       ],
       "origin": {
-        "start": 26467,
-        "end": 26471,
-        "line": 457,
+        "start": 26595,
+        "end": 26599,
+        "line": 458,
         "textHash": "2a9c9e9976421a9d9726f1a073ac37adf9b384a1294f1673064072734bb36fae"
       }
     },
@@ -927,9 +927,9 @@
         "/field_characters_profile"
       ],
       "origin": {
-        "start": 26528,
-        "end": 26534,
-        "line": 458,
+        "start": 26656,
+        "end": 26662,
+        "line": 459,
         "textHash": "19608df2b81c59934ff77a65d4d4b12694b215842fe0498540055f32e70a5476"
       }
     },
@@ -942,9 +942,9 @@
         "/field_characters_values"
       ],
       "origin": {
-        "start": 26600,
-        "end": 26605,
-        "line": 459,
+        "start": 26758,
+        "end": 26763,
+        "line": 460,
         "textHash": "be61c8092b39635d25c994bac028ee46328280124eeca99326786c01965fd14e"
       }
     },
@@ -957,9 +957,9 @@
         "/field_characters_strengths"
       ],
       "origin": {
-        "start": 26654,
-        "end": 26658,
-        "line": 460,
+        "start": 26812,
+        "end": 26816,
+        "line": 461,
         "textHash": "99d257a99add7d53fe304ec200833b8b6824aa500c480b84e21a32cab1095825"
       }
     },
@@ -972,9 +972,9 @@
         "/field_characters_weaknesses"
       ],
       "origin": {
-        "start": 26708,
-        "end": 26712,
-        "line": 461,
+        "start": 26866,
+        "end": 26870,
+        "line": 462,
         "textHash": "99c9f1671687b332cc57c2abb8dd80fee6d39222a033fd9978521a18029c29ec"
       }
     },
@@ -987,9 +987,9 @@
         "/field_characters_fears"
       ],
       "origin": {
-        "start": 26765,
-        "end": 26769,
-        "line": 462,
+        "start": 26923,
+        "end": 26927,
+        "line": 463,
         "textHash": "aa23878467ce0d30be7987ea0019848f28280434dda6d84c0bbb0999e6aadda9"
       }
     },
@@ -1002,9 +1002,9 @@
         "/field_characters_goals"
       ],
       "origin": {
-        "start": 26820,
-        "end": 26824,
-        "line": 463,
+        "start": 26978,
+        "end": 26982,
+        "line": 464,
         "textHash": "57060c88a36bf3d073db72f91153d060b56ca2ee56d1b0291c8e2794cc998865"
       }
     },
@@ -1017,9 +1017,9 @@
         "/field_characters_innerConflict"
       ],
       "origin": {
-        "start": 26887,
-        "end": 26893,
-        "line": 464,
+        "start": 27045,
+        "end": 27051,
+        "line": 465,
         "textHash": "3530551e4d823e4b659c58e07e58e2ca5bfeafc2f63fa561bc70d1fd1c6bea82"
       }
     },
@@ -1032,9 +1032,9 @@
         "/field_characters_keyEvents"
       ],
       "origin": {
-        "start": 26944,
-        "end": 26950,
-        "line": 465,
+        "start": 27102,
+        "end": 27108,
+        "line": 466,
         "textHash": "aca0a1f9c861638e09f8fb802b46fbd8e41e6842c5c01683a80befc5cba88b10"
       }
     },
@@ -1047,9 +1047,9 @@
         "/field_characters_powerLevel"
       ],
       "origin": {
-        "start": 27006,
-        "end": 27012,
-        "line": 466,
+        "start": 27164,
+        "end": 27170,
+        "line": 467,
         "textHash": "9b48f6d2d07542b5b62fa0cda4e1375c33c53671af600c56479af4ee0638ac33"
       }
     },
@@ -1062,9 +1062,9 @@
         "/field_characters_speechStyle"
       ],
       "origin": {
-        "start": 27075,
-        "end": 27081,
-        "line": 467,
+        "start": 27233,
+        "end": 27239,
+        "line": 468,
         "textHash": "b2bb24480db4c1e80db8ab77ca4d510c006fc9154ec6c2f223715e25b214c278"
       }
     },
@@ -1077,9 +1077,9 @@
         "/field_characters_habits"
       ],
       "origin": {
-        "start": 27136,
-        "end": 27140,
-        "line": 468,
+        "start": 27294,
+        "end": 27298,
+        "line": 469,
         "textHash": "9c6f7c9b854ab80236383be046802c2f7d8c261995d0b7425e3fecb64ebaafc6"
       }
     },
@@ -1092,9 +1092,9 @@
         "/field_characters_signatureItem"
       ],
       "origin": {
-        "start": 27196,
-        "end": 27203,
-        "line": 469,
+        "start": 27354,
+        "end": 27361,
+        "line": 470,
         "textHash": "f76fb97d4a8373abc6be1af2076badc0f012049f02a45d1dd7e039aa0f1322f9"
       }
     },
@@ -1107,9 +1107,9 @@
         "/field_characters_location"
       ],
       "origin": {
-        "start": 27256,
-        "end": 27262,
-        "line": 470,
+        "start": 27414,
+        "end": 27420,
+        "line": 471,
         "textHash": "1e302bb60d3c7eb7964102c380d9f95cbbe9e465cceb5836ac5a8a27f8079362"
       }
     },
@@ -1122,9 +1122,9 @@
         "/field_characters_firstAppearance"
       ],
       "origin": {
-        "start": 27307,
-        "end": 27313,
-        "line": 471,
+        "start": 27465,
+        "end": 27471,
+        "line": 472,
         "textHash": "8d0532535c4e6824d6fd3c70929489b76900b7b0e9bd08a8dc51a09b72f677a4"
       }
     },
@@ -1137,9 +1137,9 @@
         "/field_characters_storyRole"
       ],
       "origin": {
-        "start": 27356,
-        "end": 27360,
-        "line": 472,
+        "start": 27514,
+        "end": 27518,
+        "line": 473,
         "textHash": "40f6d6bab7e54cc462bb504e333949b1c44fa11d19b4492d386d660135de43ee"
       }
     },
@@ -1152,9 +1152,9 @@
         "/field_characters_ending"
       ],
       "origin": {
-        "start": 27408,
-        "end": 27412,
-        "line": 473,
+        "start": 27566,
+        "end": 27570,
+        "line": 474,
         "textHash": "7fc75ed74b81af81a983b948b2f5b5ca1d77929a54cef56d413f6f7af95cbc38"
       }
     },
@@ -1167,9 +1167,9 @@
         "/source_d7f51d31113c046fcf61aa99"
       ],
       "origin": {
-        "start": 27934,
-        "end": 27942,
-        "line": 483,
+        "start": 28092,
+        "end": 28100,
+        "line": 484,
         "textHash": "d7f51d31113c046fcf61aa998ca23a4fa5f4053b6e751e47e6c265f098945372"
       }
     },
@@ -1182,9 +1182,9 @@
         "/source_117b93453bbe6276be4a0375"
       ],
       "origin": {
-        "start": 28020,
-        "end": 28028,
-        "line": 485,
+        "start": 28178,
+        "end": 28186,
+        "line": 486,
         "textHash": "117b93453bbe6276be4a0375998bab30f54ceca66391c084267b859059fd65e7"
       }
     },
@@ -1197,9 +1197,9 @@
         "/source_9ed4b793836e447ae84011ba"
       ],
       "origin": {
-        "start": 28076,
-        "end": 28084,
-        "line": 486,
+        "start": 28234,
+        "end": 28242,
+        "line": 487,
         "textHash": "9ed4b793836e447ae84011ba30b62adb136594603fcbbf8e57ff1039c366101d"
       }
     },
@@ -1212,9 +1212,9 @@
         "/source_9ea0eecb6f14c86e1a31aafe"
       ],
       "origin": {
-        "start": 28136,
-        "end": 28144,
-        "line": 487,
+        "start": 28294,
+        "end": 28302,
+        "line": 488,
         "textHash": "9ea0eecb6f14c86e1a31aafe3209e4029c1c2af9a5eb57b220f929ae1aa2c03e"
       }
     },
@@ -1227,9 +1227,9 @@
         "/source_09c8553505718c105727f015"
       ],
       "origin": {
-        "start": 28192,
-        "end": 28198,
-        "line": 488,
+        "start": 28350,
+        "end": 28356,
+        "line": 489,
         "textHash": "09c8553505718c105727f0152080e8815000664e7c0ae6b9173b1f5a21fb1429"
       }
     },
@@ -1242,9 +1242,9 @@
         "/source_7b8d999a06664d617f7bd3b4"
       ],
       "origin": {
-        "start": 28256,
-        "end": 28264,
-        "line": 489,
+        "start": 28414,
+        "end": 28422,
+        "line": 490,
         "textHash": "7b8d999a06664d617f7bd3b4f7d2e4091012682ca5e5da3a1fe4c68adaaa7ec5"
       }
     },
@@ -1257,9 +1257,9 @@
         "/source_30aada25c1cc3795e16c6a17"
       ],
       "origin": {
-        "start": 28378,
-        "end": 28386,
-        "line": 492,
+        "start": 28536,
+        "end": 28544,
+        "line": 493,
         "textHash": "30aada25c1cc3795e16c6a172142182c7b823575a409ac751e443e786a86b102"
       }
     },
@@ -1272,9 +1272,9 @@
         "/source_63e50c041df80b9d92c0e54d"
       ],
       "origin": {
-        "start": 28436,
-        "end": 28444,
-        "line": 493,
+        "start": 28594,
+        "end": 28602,
+        "line": 494,
         "textHash": "63e50c041df80b9d92c0e54daafc2dc5a14282e1a0b6af723cd06b7be6faac7d"
       }
     },
@@ -1287,9 +1287,9 @@
         "/field_characterRelations_label"
       ],
       "origin": {
-        "start": 28659,
-        "end": 28664,
-        "line": 499,
+        "start": 28817,
+        "end": 28822,
+        "line": 500,
         "textHash": "0e3eac392c057fcf23d3ff5abe3b0f25e389137c3b370a5f5553f94e1396f358"
       }
     },
@@ -1302,9 +1302,9 @@
         "/field_characterRelations_description"
       ],
       "origin": {
-        "start": 28717,
-        "end": 28723,
-        "line": 500,
+        "start": 28875,
+        "end": 28881,
+        "line": 501,
         "textHash": "3f379e38f98b9c6865c4c38c1b2d9942c2664863d6b3e09ae7afd67a172e9bf2"
       }
     },
@@ -1317,9 +1317,9 @@
         "/field_characterRelations_isBidirectional"
       ],
       "origin": {
-        "start": 28776,
-        "end": 28782,
-        "line": 501,
+        "start": 28934,
+        "end": 28940,
+        "line": 502,
         "textHash": "e3fda290c854aebe0b74a61d147f0cffe09673deaffce6837267357138d71f46"
       }
     },
@@ -1332,9 +1332,9 @@
         "/field_creativeRules_writingStyle"
       ],
       "origin": {
-        "start": 28851,
-        "end": 28855,
-        "line": 504,
+        "start": 29009,
+        "end": 29013,
+        "line": 505,
         "textHash": "03ef836589dac38863d7dc6f591211996f5773f4ae00a43d38312307cb8c2d4c"
       }
     },
@@ -1347,9 +1347,9 @@
         "/field_creativeRules_atmosphere"
       ],
       "origin": {
-        "start": 29056,
-        "end": 29060,
-        "line": 511,
+        "start": 29214,
+        "end": 29218,
+        "line": 512,
         "textHash": "d443c8fcab04c74df7ca152c9a91796d42bffbc91ff9e8d98b14b8a0f5f6d815"
       }
     },
@@ -1362,9 +1362,9 @@
         "/field_creativeRules_prohibitions"
       ],
       "origin": {
-        "start": 29111,
-        "end": 29117,
-        "line": 512,
+        "start": 29269,
+        "end": 29275,
+        "line": 513,
         "textHash": "a1873fdbcbdaa338803bbbd749b31efe29bf3e904a75f3601f36823cba5c2d0f"
       }
     },
@@ -1377,9 +1377,9 @@
         "/field_creativeRules_consistencyRules"
       ],
       "origin": {
-        "start": 29166,
-        "end": 29173,
-        "line": 513,
+        "start": 29324,
+        "end": 29331,
+        "line": 514,
         "textHash": "3e1b9afd89f0b8baf5e3461d7fa9f74c80267674e92c29e028617eb8d6ddfa83"
       }
     },
@@ -1392,9 +1392,9 @@
         "/field_creativeRules_specialRequirements"
       ],
       "origin": {
-        "start": 29229,
-        "end": 29235,
-        "line": 514,
+        "start": 29387,
+        "end": 29393,
+        "line": 515,
         "textHash": "6d06b6f139c11e1b7ee0e0538f8550ab4bb7221ecbb1eb7991aefe86c4d454f4"
       }
     },
@@ -1407,9 +1407,9 @@
         "/field_creativeRules_systemFictionElements"
       ],
       "origin": {
-        "start": 29296,
-        "end": 29303,
-        "line": 515,
+        "start": 29454,
+        "end": 29461,
+        "line": 516,
         "textHash": "7b80f8f179ca13a61fdb96a1c25cc4e3ecafb7ef11da8b7ff4fc00ec37f5d3bc"
       }
     },
@@ -1422,9 +1422,9 @@
         "/field_outlineNodes_title"
       ],
       "origin": {
-        "start": 29590,
-        "end": 29594,
-        "line": 521,
+        "start": 29748,
+        "end": 29752,
+        "line": 522,
         "textHash": "c3405f8c7d9d392aa3e2d073d5793bce795353c5f7ef0d27f3d6c1c8d2832681"
       }
     },
@@ -1437,9 +1437,9 @@
         "/field_outlineNodes_summary"
       ],
       "origin": {
-        "start": 29637,
-        "end": 29641,
-        "line": 522,
+        "start": 29795,
+        "end": 29799,
+        "line": 523,
         "textHash": "21c04b2eeeb431f7722c4c144f95567e3bae94de9c743472072c84745d24367a"
       }
     },
@@ -1452,9 +1452,9 @@
         "/field_outlineNodes_type"
       ],
       "origin": {
-        "start": 29728,
-        "end": 29734,
-        "line": 523,
+        "start": 29886,
+        "end": 29892,
+        "line": 524,
         "textHash": "ed80c95c8bcd5151b04924e5d127978cd3ef9c9c7bfda2e20b8c170c2275bac8"
       }
     },
@@ -1467,9 +1467,9 @@
         "/field_chapters_title"
       ],
       "origin": {
-        "start": 29874,
-        "end": 29878,
-        "line": 528,
+        "start": 30032,
+        "end": 30036,
+        "line": 529,
         "textHash": "c3405f8c7d9d392aa3e2d073d5793bce795353c5f7ef0d27f3d6c1c8d2832681"
       }
     },
@@ -1482,9 +1482,9 @@
         "/field_chapters_content"
       ],
       "origin": {
-        "start": 29922,
-        "end": 29926,
-        "line": 529,
+        "start": 30080,
+        "end": 30084,
+        "line": 530,
         "textHash": "d661c3d96d53ebc0ca8a55aae24b5df4a4d1bf28d37337b982fe8ebf54846eeb"
       }
     },
@@ -1497,9 +1497,9 @@
         "/field_chapters_summary"
       ],
       "origin": {
-        "start": 30001,
-        "end": 30007,
-        "line": 530,
+        "start": 30159,
+        "end": 30165,
+        "line": 531,
         "textHash": "edb0ff72d26a74d0e7a3eacf83f0bd2b90ba3b6783e34866b8a664b959891eeb"
       }
     },
@@ -1512,9 +1512,9 @@
         "/field_chapters_continuityHandoff"
       ],
       "origin": {
-        "start": 30054,
-        "end": 30062,
-        "line": 531,
+        "start": 30212,
+        "end": 30220,
+        "line": 532,
         "textHash": "7514a88d2aa9dcfac8c823afe1dcd73018aee91c31564eb63b8cc486c14b0ecb"
       }
     },
@@ -1527,9 +1527,9 @@
         "/field_chapters_planReconciliation"
       ],
       "origin": {
-        "start": 30119,
-        "end": 30127,
-        "line": 532,
+        "start": 30277,
+        "end": 30285,
+        "line": 533,
         "textHash": "4f0f4fa857c23ee93edb9df8e61ba9cc7694d8fce381f24b251c2952b3645814"
       }
     },
@@ -1542,9 +1542,9 @@
         "/field_chapters_status"
       ],
       "origin": {
-        "start": 30400,
-        "end": 30404,
-        "line": 537,
+        "start": 30558,
+        "end": 30562,
+        "line": 538,
         "textHash": "6320b4a8722a851fb99566e4eac1cfd4b93bc684b3a33d9f5cae37a116b8c734"
       }
     },
@@ -1557,9 +1557,9 @@
         "/ChapterEditorToolbar_09495367"
       ],
       "origin": {
-        "start": 30481,
-        "end": 30489,
-        "line": 539,
+        "start": 30639,
+        "end": 30647,
+        "line": 540,
         "textHash": "09495367511fe868c2b28e3753a418dfaaa43bab2b2deed185a623298329f400"
       }
     },
@@ -1572,9 +1572,9 @@
         "/field_chapters_notes"
       ],
       "origin": {
-        "start": 30526,
-        "end": 30530,
-        "line": 540,
+        "start": 30684,
+        "end": 30688,
+        "line": 541,
         "textHash": "b778e307964fb978f7deb01a76dcfb63f3c97b8ee695d9804e278dfc1dd4f016"
       }
     },
@@ -1587,9 +1587,9 @@
         "/field_detailedOutlines_scenes"
       ],
       "origin": {
-        "start": 30708,
-        "end": 30712,
-        "line": 544,
+        "start": 30866,
+        "end": 30870,
+        "line": 545,
         "textHash": "7f72f06a88779b5a006749b25767cd11395e7e3ae869db274637b7f051ca7774"
       }
     },
@@ -1602,9 +1602,9 @@
         "/field_foreshadows_name"
       ],
       "origin": {
-        "start": 31517,
-        "end": 31522,
-        "line": 562,
+        "start": 31675,
+        "end": 31680,
+        "line": 563,
         "textHash": "90cdab9c59246fbe61303114ef006c093fac8dc483028fa1bd01a8dbcddcd584"
       }
     },
@@ -1617,9 +1617,9 @@
         "/field_foreshadows_description"
       ],
       "origin": {
-        "start": 31818,
-        "end": 31822,
-        "line": 565,
+        "start": 31976,
+        "end": 31980,
+        "line": 566,
         "textHash": "dc2ba467fc7ac96247845dffd59b5ee8c479e039e398c07e39b293f81a21c040"
       }
     },
@@ -1632,9 +1632,9 @@
         "/field_foreshadows_notes"
       ],
       "origin": {
-        "start": 31985,
-        "end": 31989,
-        "line": 569,
+        "start": 32143,
+        "end": 32147,
+        "line": 570,
         "textHash": "daede9881787abe74c94e686be78a4eabc85a09688433027ea55ac583919bc1e"
       }
     },
@@ -1647,9 +1647,9 @@
         "/field_storyArcs_name"
       ],
       "origin": {
-        "start": 32231,
-        "end": 32237,
-        "line": 575,
+        "start": 32389,
+        "end": 32395,
+        "line": 576,
         "textHash": "b19f1f21ed6ef98026aa21b0beb91b5566f08ccbd9d5f46a39537f49c63d4cb7"
       }
     },
@@ -1662,9 +1662,9 @@
         "/field_storyArcs_stages"
       ],
       "origin": {
-        "start": 32325,
-        "end": 32329,
-        "line": 577,
+        "start": 32483,
+        "end": 32487,
+        "line": 578,
         "textHash": "59eb8d03efea005720fdae40892c6af870d97447c154cea57be5dc99a5e69f0a"
       }
     },
@@ -1677,9 +1677,9 @@
         "/field_storyArcs_description"
       ],
       "origin": {
-        "start": 32373,
-        "end": 32377,
-        "line": 578,
+        "start": 32531,
+        "end": 32535,
+        "line": 579,
         "textHash": "dc2ba467fc7ac96247845dffd59b5ee8c479e039e398c07e39b293f81a21c040"
       }
     },
@@ -1692,9 +1692,9 @@
         "/source_fdca5895b680dc01d68bb3e9"
       ],
       "origin": {
-        "start": 32834,
-        "end": 32841,
-        "line": 589,
+        "start": 32992,
+        "end": 32999,
+        "line": 590,
         "textHash": "fdca5895b680dc01d68bb3e9c7b7d257e160b2c414158d831764cd79be3707a7"
       }
     },
@@ -1707,9 +1707,9 @@
         "/source_1f8afebfcc863c2e991544c8"
       ],
       "origin": {
-        "start": 32892,
-        "end": 32900,
-        "line": 590,
+        "start": 33050,
+        "end": 33058,
+        "line": 591,
         "textHash": "1f8afebfcc863c2e991544c86c3e8fbdacbc695a0131c628d0674397c381f5ac"
       }
     },
@@ -1722,9 +1722,9 @@
         "/field_storylineProgress_progressNote"
       ],
       "origin": {
-        "start": 33057,
-        "end": 33063,
-        "line": 592,
+        "start": 33215,
+        "end": 33221,
+        "line": 593,
         "textHash": "5ab90679d33dcbd69c30d4453ebb8cdf2850a557b422136cb0fb57b4bded1d49"
       }
     },
@@ -1737,9 +1737,9 @@
         "/source_7a12a2d34ca58ea841b6836e"
       ],
       "origin": {
-        "start": 33118,
-        "end": 33128,
-        "line": 593,
+        "start": 33276,
+        "end": 33286,
+        "line": 594,
         "textHash": "7a12a2d34ca58ea841b6836e6ff017f34ce84de7b783fa303ce200649fe32f33"
       }
     },
@@ -1752,9 +1752,9 @@
         "/field_storylineProgress_lastActiveChapterTitle"
       ],
       "origin": {
-        "start": 33187,
-        "end": 33195,
-        "line": 594,
+        "start": 33345,
+        "end": 33353,
+        "line": 595,
         "textHash": "c8cb3e9ff7ebd447dc9d6618856d8c1bab92a1b10a7496db59652bc0b72375d3"
       }
     },
@@ -1767,9 +1767,9 @@
         "/field_storylineProgress_involvedEntities"
       ],
       "origin": {
-        "start": 33248,
-        "end": 33254,
-        "line": 595,
+        "start": 33406,
+        "end": 33412,
+        "line": 596,
         "textHash": "438d417d6750d9ff6bccd6cd5c1baeba21e15cc6daae597861c6d644a59e0020"
       }
     },
@@ -1782,9 +1782,9 @@
         "/field_storylineProgress_evidenceQuote"
       ],
       "origin": {
-        "start": 33308,
-        "end": 33314,
-        "line": 596,
+        "start": 33466,
+        "end": 33472,
+        "line": 597,
         "textHash": "54f0595baf465f60f64fb8792c12705c9fb7c87e346719a382eb0ed760bf583a"
       }
     },
@@ -1797,9 +1797,9 @@
         "/field_storylineCrossings_arcIdA"
       ],
       "origin": {
-        "start": 33358,
-        "end": 33364,
-        "line": 598,
+        "start": 33516,
+        "end": 33522,
+        "line": 599,
         "textHash": "f256b4de98e06c496cdd02cacf979b6ed36c47770a018a9b5a25ee295638412f"
       }
     },
@@ -1812,9 +1812,9 @@
         "/field_storylineCrossings_arcIdB"
       ],
       "origin": {
-        "start": 33407,
-        "end": 33413,
-        "line": 599,
+        "start": 33565,
+        "end": 33571,
+        "line": 600,
         "textHash": "4061b55c3f9367e525c2532e2de6d7a6769e926eb42089628647d0236f2d6aa3"
       }
     },
@@ -1827,9 +1827,9 @@
         "/source_7d129b2bf00c5beb9bbb0250"
       ],
       "origin": {
-        "start": 33459,
-        "end": 33465,
-        "line": 600,
+        "start": 33617,
+        "end": 33623,
+        "line": 601,
         "textHash": "7d129b2bf00c5beb9bbb02500f5143924b08bcd204683e22a7dc1521cdc586d3"
       }
     },
@@ -1842,9 +1842,9 @@
         "/field_storylineCrossings_chapterTitle"
       ],
       "origin": {
-        "start": 33515,
-        "end": 33521,
-        "line": 601,
+        "start": 33673,
+        "end": 33679,
+        "line": 602,
         "textHash": "b260439872218651f3e76b6d8d2cb3f31d2f02a6b03dc9195fcebcfd87183730"
       }
     },
@@ -1857,9 +1857,9 @@
         "/field_storylineCrossings_note"
       ],
       "origin": {
-        "start": 33567,
-        "end": 33573,
-        "line": 602,
+        "start": 33725,
+        "end": 33731,
+        "line": 603,
         "textHash": "cfa5845f13ab2e6f3e085a6ca525e5edb7c0515379c3c67402bf466917a83fd0"
       }
     },
@@ -1872,9 +1872,9 @@
         "/field_storylineCrossings_evidenceQuote"
       ],
       "origin": {
-        "start": 33628,
-        "end": 33634,
-        "line": 603,
+        "start": 33786,
+        "end": 33792,
+        "line": 604,
         "textHash": "54f0595baf465f60f64fb8792c12705c9fb7c87e346719a382eb0ed760bf583a"
       }
     },
@@ -1887,9 +1887,9 @@
         "/field_codexCategories_name"
       ],
       "origin": {
-        "start": 33685,
-        "end": 33690,
-        "line": 606,
+        "start": 33843,
+        "end": 33848,
+        "line": 607,
         "textHash": "faa78217d529b94b864444e782e2dc43717141a719d4c19c6d2bca1e01336dfd"
       }
     },
@@ -1902,9 +1902,9 @@
         "/field_codexEntries_name"
       ],
       "origin": {
-        "start": 34034,
-        "end": 34039,
-        "line": 615,
+        "start": 34192,
+        "end": 34197,
+        "line": 616,
         "textHash": "4b0e6715598394df7078353897efdc5e5cef7f736834610ee46ea39a26a4c33b"
       }
     },
@@ -1917,9 +1917,9 @@
         "/field_codexEntries_summary"
       ],
       "origin": {
-        "start": 34151,
-        "end": 34155,
-        "line": 618,
+        "start": 34309,
+        "end": 34313,
+        "line": 619,
         "textHash": "8131eafd02396e6a2482d37b443ac68fb23c198062ed4d7e46c3ec5b5a61928c"
       }
     },
@@ -1932,9 +1932,9 @@
         "/field_codexEntries_description"
       ],
       "origin": {
-        "start": 34202,
-        "end": 34206,
-        "line": 619,
+        "start": 34360,
+        "end": 34364,
+        "line": 620,
         "textHash": "dc2ba467fc7ac96247845dffd59b5ee8c479e039e398c07e39b293f81a21c040"
       }
     },
@@ -1947,9 +1947,9 @@
         "/field_codexEntries_fields"
       ],
       "origin": {
-        "start": 34244,
-        "end": 34248,
-        "line": 620,
+        "start": 34402,
+        "end": 34406,
+        "line": 621,
         "textHash": "49ecd0e342d6d23bd00d67094e2ad0e9859dd17d7337b809300a7c912ccea764"
       }
     },
@@ -1962,9 +1962,9 @@
         "/field_codexEntries_refs"
       ],
       "origin": {
-        "start": 34284,
-        "end": 34288,
-        "line": 621,
+        "start": 34442,
+        "end": 34446,
+        "line": 622,
         "textHash": "e0ec651f0dae7cf3bdab45774422aa806f2d5ac54462e6f4e44c9899cf878436"
       }
     },
@@ -1977,9 +1977,9 @@
         "/field_codexEntries_tags"
       ],
       "origin": {
-        "start": 34324,
-        "end": 34328,
-        "line": 622,
+        "start": 34482,
+        "end": 34486,
+        "line": 623,
         "textHash": "1d0fd5f9336d9103b3ed62c663b44b847af5d14203b2259ddf35507659de5908"
       }
     },
@@ -1992,9 +1992,9 @@
         "/field_codexEntries_importance"
       ],
       "origin": {
-        "start": 34369,
-        "end": 34374,
-        "line": 623,
+        "start": 34527,
+        "end": 34532,
+        "line": 624,
         "textHash": "86bd937524c6ec990b33bfead962467662818e4848ad4ab8db6c53cb4e96d910"
       }
     },
@@ -2007,9 +2007,9 @@
         "/source_9ed4b793836e447ae84011ba"
       ],
       "origin": {
-        "start": 34424,
-        "end": 34432,
-        "line": 624,
+        "start": 34582,
+        "end": 34590,
+        "line": 625,
         "textHash": "9ed4b793836e447ae84011ba30b62adb136594603fcbbf8e57ff1039c366101d"
       }
     },
@@ -2022,9 +2022,9 @@
         "/source_09c8553505718c105727f015"
       ],
       "origin": {
-        "start": 34482,
-        "end": 34488,
-        "line": 625,
+        "start": 34640,
+        "end": 34646,
+        "line": 626,
         "textHash": "09c8553505718c105727f0152080e8815000664e7c0ae6b9173b1f5a21fb1429"
       }
     },
@@ -2037,9 +2037,9 @@
         "/source_7b8d999a06664d617f7bd3b4"
       ],
       "origin": {
-        "start": 34548,
-        "end": 34556,
-        "line": 626,
+        "start": 34706,
+        "end": 34714,
+        "line": 627,
         "textHash": "7b8d999a06664d617f7bd3b4f7d2e4091012682ca5e5da3a1fe4c68adaaa7ec5"
       }
     },
@@ -2052,9 +2052,9 @@
         "/field_codexEntries_sourceEvidenceQuotes"
       ],
       "origin": {
-        "start": 34729,
-        "end": 34737,
-        "line": 628,
+        "start": 34887,
+        "end": 34895,
+        "line": 629,
         "textHash": "06a3544c38f3a89a56614cef051beef5d49a556c7178de52d5024870499da869"
       }
     },
@@ -2067,9 +2067,9 @@
         "/source_a0282103b6685383304ead1b"
       ],
       "origin": {
-        "start": 34786,
-        "end": 34794,
-        "line": 629,
+        "start": 34944,
+        "end": 34952,
+        "line": 630,
         "textHash": "a0282103b6685383304ead1bb3ead82a045827afd7c01b5ec1016ed08bda926b"
       }
     },
@@ -2082,9 +2082,9 @@
         "/source_2f064d87770e59f8feef1f9d"
       ],
       "origin": {
-        "start": 34838,
-        "end": 34846,
-        "line": 630,
+        "start": 34996,
+        "end": 35004,
+        "line": 631,
         "textHash": "2f064d87770e59f8feef1f9d3ca0773a1dd7d692e42f60ba7ea75d9d9b6f767b"
       }
     },
@@ -2097,9 +2097,9 @@
         "/source_68b9ef73726f8014d31f9d27"
       ],
       "origin": {
-        "start": 34899,
-        "end": 34907,
-        "line": 631,
+        "start": 35057,
+        "end": 35065,
+        "line": 632,
         "textHash": "68b9ef73726f8014d31f9d27e6554328e758d82d22e9f8fe74cd8cb46fd12053"
       }
     },
@@ -2112,9 +2112,9 @@
         "/field_cultivationSystems_name"
       ],
       "origin": {
-        "start": 35064,
-        "end": 35069,
-        "line": 636,
+        "start": 35222,
+        "end": 35227,
+        "line": 637,
         "textHash": "be4ec47e2019656db0c7732c78998e71ba3eeedaa1f2a53dd2dc2a94c4196191"
       }
     },
@@ -2127,9 +2127,9 @@
         "/field_cultivationSystems_description"
       ],
       "origin": {
-        "start": 35130,
-        "end": 35136,
-        "line": 637,
+        "start": 35288,
+        "end": 35294,
+        "line": 638,
         "textHash": "449dac9d9570ab010c6e201cf3fefc8113a7399b7a852344919ffd015a54adb0"
       }
     },
@@ -2142,9 +2142,9 @@
         "/field_cultivationSystems_stages"
       ],
       "origin": {
-        "start": 35180,
-        "end": 35186,
-        "line": 638,
+        "start": 35338,
+        "end": 35344,
+        "line": 639,
         "textHash": "94c53e6e92673b76a660f8e3a730e1a0e3cd946b60a06c558767765063516e6d"
       }
     },
@@ -2157,9 +2157,9 @@
         "/source_74008251cbf6fefe3c186b62"
       ],
       "origin": {
-        "start": 35379,
-        "end": 35385,
-        "line": 643,
+        "start": 35537,
+        "end": 35543,
+        "line": 644,
         "textHash": "74008251cbf6fefe3c186b6297e557c1da7ed490086087f7ce610ec091e8537a"
       }
     },
@@ -2172,9 +2172,9 @@
         "/field_cultivationProgress_characterName"
       ],
       "origin": {
-        "start": 35437,
-        "end": 35442,
-        "line": 644,
+        "start": 35595,
+        "end": 35600,
+        "line": 645,
         "textHash": "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c"
       }
     },
@@ -2187,9 +2187,9 @@
         "/source_9ed4b793836e447ae84011ba"
       ],
       "origin": {
-        "start": 35499,
-        "end": 35507,
-        "line": 645,
+        "start": 35657,
+        "end": 35665,
+        "line": 646,
         "textHash": "9ed4b793836e447ae84011ba30b62adb136594603fcbbf8e57ff1039c366101d"
       }
     },
@@ -2202,9 +2202,9 @@
         "/field_cultivationProgress_cultivationSystemName"
       ],
       "origin": {
-        "start": 35567,
-        "end": 35574,
-        "line": 646,
+        "start": 35725,
+        "end": 35732,
+        "line": 647,
         "textHash": "50a2095348227f2d08aa49484d9369558abd6e9a540ea7dc2f0b6509d93ad5ad"
       }
     },
@@ -2217,9 +2217,9 @@
         "/source_09c8553505718c105727f015"
       ],
       "origin": {
-        "start": 35620,
-        "end": 35626,
-        "line": 647,
+        "start": 35778,
+        "end": 35784,
+        "line": 648,
         "textHash": "09c8553505718c105727f0152080e8815000664e7c0ae6b9173b1f5a21fb1429"
       }
     },
@@ -2232,9 +2232,9 @@
         "/field_cultivationProgress_stageName"
       ],
       "origin": {
-        "start": 35674,
-        "end": 35679,
-        "line": 648,
+        "start": 35832,
+        "end": 35837,
+        "line": 649,
         "textHash": "a912e90a8e0c05bf9cd10455687a8945371eb4952e5fb7d22ced14d4873f9c3a"
       }
     },
@@ -2247,9 +2247,9 @@
         "/source_e0fa4fd0923e7f2869b9d536"
       ],
       "origin": {
-        "start": 35827,
-        "end": 35835,
-        "line": 650,
+        "start": 35985,
+        "end": 35993,
+        "line": 651,
         "textHash": "e0fa4fd0923e7f2869b9d536001573a1011b28998b0a48f5890187a6890e9227"
       }
     },
@@ -2262,9 +2262,9 @@
         "/field_cultivationProgress_sourceChapterTitle"
       ],
       "origin": {
-        "start": 35892,
-        "end": 35898,
-        "line": 651,
+        "start": 36050,
+        "end": 36056,
+        "line": 652,
         "textHash": "edb5b4f852fdc5c189b23531c74b96f1c1cc6be9b8993a2c76b8d753acbf3f7b"
       }
     },
@@ -2277,9 +2277,9 @@
         "/field_cultivationProgress_sourceQuote"
       ],
       "origin": {
-        "start": 35952,
-        "end": 35958,
-        "line": 652,
+        "start": 36110,
+        "end": 36116,
+        "line": 653,
         "textHash": "54f0595baf465f60f64fb8792c12705c9fb7c87e346719a382eb0ed760bf583a"
       }
     },
@@ -2292,9 +2292,9 @@
         "/field_cultivationProgress_sourceOffset"
       ],
       "origin": {
-        "start": 36016,
-        "end": 36022,
-        "line": 653,
+        "start": 36174,
+        "end": 36180,
+        "line": 654,
         "textHash": "15139b6950b8be4356fbfda6019ca585a404cd491c80acb89456ef8bdd2a0bed"
       }
     },
@@ -2307,9 +2307,9 @@
         "/field_cultivationProgress_trigger"
       ],
       "origin": {
-        "start": 36072,
-        "end": 36078,
-        "line": 654,
+        "start": 36230,
+        "end": 36236,
+        "line": 655,
         "textHash": "ad790a7c13c9641308f640e0a751f614b6054b66e0cab7cda1233e1bd9f5942e"
       }
     },
@@ -2322,9 +2322,9 @@
         "/field_importantLocations_name"
       ],
       "origin": {
-        "start": 36276,
-        "end": 36281,
-        "line": 658,
+        "start": 36434,
+        "end": 36439,
+        "line": 659,
         "textHash": "3e1cc0c5cc4a29f5392b2320d7303a814467d473458430e008f3f432db29e2da"
       }
     },
@@ -2337,9 +2337,9 @@
         "/field_importantLocations_tags"
       ],
       "origin": {
-        "start": 36328,
-        "end": 36334,
-        "line": 659,
+        "start": 36486,
+        "end": 36492,
+        "line": 660,
         "textHash": "312a135ef39a133de8023e0d3853e36ca2dd76794b70640aae8c8bbcc6f9bc80"
       }
     },
@@ -2352,9 +2352,9 @@
         "/field_importantLocations_description"
       ],
       "origin": {
-        "start": 36512,
-        "end": 36518,
-        "line": 663,
+        "start": 36670,
+        "end": 36676,
+        "line": 664,
         "textHash": "4e3a614b089e65fcd658c5ec6b065d2cbadc45717070daadabcbda5ad6c1ae33"
       }
     },
@@ -2367,9 +2367,9 @@
         "/field_importantLocations_significance"
       ],
       "origin": {
-        "start": 36572,
-        "end": 36579,
-        "line": 664,
+        "start": 36730,
+        "end": 36737,
+        "line": 665,
         "textHash": "f26f54dbf91ab4a7466e5a983885fa4879d73a08b0dc37eb989d20b235b93dd1"
       }
     },
@@ -2382,9 +2382,9 @@
         "/field_worldNodes_mapConfigJSON"
       ],
       "origin": {
-        "start": 36786,
-        "end": 36792,
-        "line": 669,
+        "start": 36944,
+        "end": 36950,
+        "line": 670,
         "textHash": "2a0faa5834f818e0700a39ff1e9a6454e76c6844e32b1a4bd577af048ecff4f6"
       }
     },
@@ -2397,9 +2397,9 @@
         "/field_itemLedger_itemName"
       ],
       "origin": {
-        "start": 36831,
-        "end": 36836,
-        "line": 671,
+        "start": 36989,
+        "end": 36994,
+        "line": 672,
         "textHash": "e58ba0818a8c6739e62e62dce507cb08dace9834b243667cf55c4fdabf08c301"
       }
     },
@@ -2412,9 +2412,9 @@
         "/field_itemLedger_quantity"
       ],
       "origin": {
-        "start": 36933,
-        "end": 36937,
-        "line": 673,
+        "start": 37091,
+        "end": 37095,
+        "line": 674,
         "textHash": "5e29d121dda011c50d1a2d539dde959645ab8f53aa813d3864d957100329f39e"
       }
     },
@@ -2427,9 +2427,9 @@
         "/field_itemLedger_heldByName"
       ],
       "origin": {
-        "start": 36977,
-        "end": 36982,
-        "line": 674,
+        "start": 37135,
+        "end": 37140,
+        "line": 675,
         "textHash": "b2bd2ee5fb35bd135eaa053e12cbfe22a024be180c12dfdd300cf072a845281c"
       }
     },
@@ -2442,9 +2442,9 @@
         "/source_74008251cbf6fefe3c186b62"
       ],
       "origin": {
-        "start": 37043,
-        "end": 37049,
-        "line": 675,
+        "start": 37201,
+        "end": 37207,
+        "line": 676,
         "textHash": "74008251cbf6fefe3c186b6297e557c1da7ed490086087f7ce610ec091e8537a"
       }
     },
@@ -2457,9 +2457,9 @@
         "/field_itemLedger_chapterTitle"
       ],
       "origin": {
-        "start": 37133,
-        "end": 37139,
-        "line": 677,
+        "start": 37291,
+        "end": 37297,
+        "line": 678,
         "textHash": "b260439872218651f3e76b6d8d2cb3f31d2f02a6b03dc9195fcebcfd87183730"
       }
     },
@@ -2472,9 +2472,9 @@
         "/field_itemLedger_note"
       ],
       "origin": {
-        "start": 37177,
-        "end": 37181,
-        "line": 678,
+        "start": 37335,
+        "end": 37339,
+        "line": 679,
         "textHash": "daede9881787abe74c94e686be78a4eabc85a09688433027ea55ac583919bc1e"
       }
     },
@@ -2487,9 +2487,9 @@
         "/source_74008251cbf6fefe3c186b62"
       ],
       "origin": {
-        "start": 37297,
-        "end": 37303,
-        "line": 682,
+        "start": 37455,
+        "end": 37461,
+        "line": 683,
         "textHash": "74008251cbf6fefe3c186b6297e557c1da7ed490086087f7ce610ec091e8537a"
       }
     },
@@ -2502,9 +2502,9 @@
         "/field_knowledgeLedger_characterName"
       ],
       "origin": {
-        "start": 37351,
-        "end": 37356,
-        "line": 683,
+        "start": 37509,
+        "end": 37514,
+        "line": 684,
         "textHash": "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c"
       }
     },
@@ -2517,9 +2517,9 @@
         "/field_knowledgeLedger_knowledgeKey"
       ],
       "origin": {
-        "start": 37403,
-        "end": 37410,
-        "line": 684,
+        "start": 37561,
+        "end": 37568,
+        "line": 685,
         "textHash": "381c0241d03dda6791b5b9b3b6bea7304d04b95556dbb32e624dce90d96afa2f"
       }
     },
@@ -2532,9 +2532,9 @@
         "/field_knowledgeLedger_statement"
       ],
       "origin": {
-        "start": 37465,
-        "end": 37471,
-        "line": 685,
+        "start": 37623,
+        "end": 37629,
+        "line": 686,
         "textHash": "cbb098afbb798821bddc9d2d1d08f044e2ee36ae79d66ee256290ff6e741a21e"
       }
     },
@@ -2547,9 +2547,9 @@
         "/source_f73ca590721a329a1422a484"
       ],
       "origin": {
-        "start": 37519,
-        "end": 37527,
-        "line": 686,
+        "start": 37677,
+        "end": 37685,
+        "line": 687,
         "textHash": "f73ca590721a329a1422a4846a8ae69671fcfa0a3c33d9ce8cdfc9ddd83b75e4"
       }
     },
@@ -2562,9 +2562,9 @@
         "/field_knowledgeLedger_belief"
       ],
       "origin": {
-        "start": 37660,
-        "end": 37666,
-        "line": 688,
+        "start": 37818,
+        "end": 37824,
+        "line": 689,
         "textHash": "929e923564f2f5e26d6414f6dbc36582a5f9b328c0ac91d8f76d8437fbc941f7"
       }
     },
@@ -2577,9 +2577,9 @@
         "/source_e0fa4fd0923e7f2869b9d536"
       ],
       "origin": {
-        "start": 37804,
-        "end": 37812,
-        "line": 690,
+        "start": 37962,
+        "end": 37970,
+        "line": 691,
         "textHash": "e0fa4fd0923e7f2869b9d536001573a1011b28998b0a48f5890187a6890e9227"
       }
     },
@@ -2592,9 +2592,9 @@
         "/field_knowledgeLedger_sourceQuote"
       ],
       "origin": {
-        "start": 37862,
-        "end": 37868,
-        "line": 691,
+        "start": 38020,
+        "end": 38026,
+        "line": 692,
         "textHash": "102964bb87612884613e765d8b55a9e742769ae1381196e5a22bd9215255fa26"
       }
     },
@@ -2607,9 +2607,9 @@
         "/field_storyTimelineEvents_title"
       ],
       "origin": {
-        "start": 38038,
-        "end": 38044,
-        "line": 694,
+        "start": 38196,
+        "end": 38202,
+        "line": 695,
         "textHash": "ee1099ddf29ba33c3230ba6ccf8032f7a53f5ad519b2ee14301122aad4bf73d8"
       }
     },
@@ -2622,9 +2622,9 @@
         "/field_storyTimelineEvents_storyTime"
       ],
       "origin": {
-        "start": 38092,
-        "end": 38098,
-        "line": 695,
+        "start": 38250,
+        "end": 38256,
+        "line": 696,
         "textHash": "788e7ac6dc84f8f0f69bd6eb7a7a46984d42399b352843a1d4606f22208874d4"
       }
     },
@@ -2637,9 +2637,9 @@
         "/field_storyTimelineEvents_importance"
       ],
       "origin": {
-        "start": 38146,
-        "end": 38151,
-        "line": 696,
+        "start": 38304,
+        "end": 38309,
+        "line": 697,
         "textHash": "86bd937524c6ec990b33bfead962467662818e4848ad4ab8db6c53cb4e96d910"
       }
     },
@@ -2652,9 +2652,9 @@
         "/field_storyTimelineEvents_description"
       ],
       "origin": {
-        "start": 38205,
-        "end": 38211,
-        "line": 697,
+        "start": 38363,
+        "end": 38369,
+        "line": 698,
         "textHash": "8b2faf49614fd16538c34d8b8013efded4d3fb6cac4d4c00e1ede0e992304440"
       }
     },
@@ -2667,9 +2667,9 @@
         "/field_storyTimelineEvents_chapterTitle"
       ],
       "origin": {
-        "start": 38305,
-        "end": 38311,
-        "line": 699,
+        "start": 38463,
+        "end": 38469,
+        "line": 700,
         "textHash": "b260439872218651f3e76b6d8d2cb3f31d2f02a6b03dc9195fcebcfd87183730"
       }
     },
@@ -2682,9 +2682,9 @@
         "/field_historicalTimelineEvents_title"
       ],
       "origin": {
-        "start": 42320,
-        "end": 42328,
-        "line": 775,
+        "start": 42478,
+        "end": 42486,
+        "line": 776,
         "textHash": "9ca1d5669625ca862c0ab9f45ad3c6b0dbba094be096f6d3db03c54726a18b27"
       }
     },
@@ -2697,9 +2697,9 @@
         "/field_historicalTimelineEvents_era"
       ],
       "origin": {
-        "start": 42375,
-        "end": 42383,
-        "line": 776,
+        "start": 42533,
+        "end": 42541,
+        "line": 777,
         "textHash": "cd09249c21a39af81002fba349ad178fedbdf7a89f0290679d930f30102e2feb"
       }
     },
@@ -2712,9 +2712,9 @@
         "/field_historicalTimelineEvents_date"
       ],
       "origin": {
-        "start": 42431,
-        "end": 42441,
-        "line": 777,
+        "start": 42589,
+        "end": 42599,
+        "line": 778,
         "textHash": "a9a2ba9c61db643fa2438c6780c03169712e7fcc98659ca3d65b8eb640655eb1"
       }
     },
@@ -2727,9 +2727,9 @@
         "/field_historicalTimelineEvents_description"
       ],
       "origin": {
-        "start": 42500,
-        "end": 42508,
-        "line": 778,
+        "start": 42658,
+        "end": 42666,
+        "line": 779,
         "textHash": "bd7d0c76f1d7516d9c61f2c396946858481ad6a9f4a9cf0abb4104a8af066b3b"
       }
     },
@@ -2742,9 +2742,9 @@
         "/field_historicalTimelineEvents_impact"
       ],
       "origin": {
-        "start": 42562,
-        "end": 42570,
-        "line": 779,
+        "start": 42720,
+        "end": 42728,
+        "line": 780,
         "textHash": "5eaf43e40c6b04138ce3078065fa0bb5fd06feb05845c5d0cba5cd8652767373"
       }
     },
@@ -2757,9 +2757,9 @@
         "/field_stateCards_entityName"
       ],
       "origin": {
-        "start": 46134,
-        "end": 46139,
-        "line": 832,
+        "start": 46292,
+        "end": 46297,
+        "line": 833,
         "textHash": "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c"
       }
     },
@@ -2772,9 +2772,9 @@
         "/field_stateCards_fields"
       ],
       "origin": {
-        "start": 46187,
-        "end": 46193,
-        "line": 833,
+        "start": 46345,
+        "end": 46351,
+        "line": 834,
         "textHash": "b811c764409c858354672bf75cc64495f36ab854d8a007b56743508d849b5e68"
       }
     }

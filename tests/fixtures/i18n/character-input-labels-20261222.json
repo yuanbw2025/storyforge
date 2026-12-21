@@ -1,0 +1,30 @@
+{
+  "schema": "storyforge.i18n.character-input-labels.v1",
+  "roles": {
+    "compatibility-alias": "Historical secondary lookup aliases at characters.name[1] and characters.profile[4]. FIELD_REGISTRY retains identical arrays, in the same order. Registered captions render index zero through registered-field-captions.ts for all six languages."
+  },
+  "files": [
+    {
+      "file": "src/lib/registry/character-input-aliases.ts",
+      "sha256": "608be14aca961e0b8b45f5d3273ead91400e0e510e3e3d0e2f6c124ccae8b1a3",
+      "matches": [
+        [
+          3,
+          197,
+          202,
+          "compatibility-alias",
+          "CHARACTER_NAME_INPUT_ALIAS",
+          "c0362bdb5965af3f089b8b58176f57323b49df8473fce270a0f9ca1ac128a05c"
+        ],
+        [
+          4,
+          253,
+          257,
+          "compatibility-alias",
+          "CHARACTER_PROFILE_RACE_INPUT_ALIAS",
+          "b49377b38c6c0abfeb9109568d8b7b7e8d58b20b027fd6c3ea5849d96625a6e7"
+        ]
+      ]
+    }
+  ]
+}
