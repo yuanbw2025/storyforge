@@ -115,45 +115,51 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.worldOriginRun.prompt, null, 2)}</pre></details>}
     </div>}
     {approval.worldRules && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p className="font-medium">{(zh ? {
-        profile: '披露已保存规则', manifest: '披露给 AI 的规则清单', draft: '导出未保存的原草稿',
-        'set-entry': '编辑规则维度', 'set-note': '保存全局补充说明', 'add-node': '新建自定义维度', 'edit-node': '编辑自定义维度',
-        'clear-entry': '清空规则维度', 'remove-node': '删除自定义维度及子维度', 'retry-draft': '重试保存原草稿', 'discard-draft': '放弃原草稿',
-      } : {
-        profile: 'Disclose the saved rules', manifest: 'Disclose the AI rules manifest', draft: 'Export the unsaved draft',
-        'set-entry': 'Edit a rule dimension', 'set-note': 'Save the global note', 'add-node': 'Create a custom dimension', 'edit-node': 'Edit a custom dimension',
-        'clear-entry': 'Clear the rule dimension', 'remove-node': 'Remove the custom dimension and its children', 'retry-draft': 'Retry saving the draft', 'discard-draft': 'Discard the draft',
+      <p className="font-medium">{({
+        profile: sfDisplayCopy.text("/source_e614843806245015639a69a1"),
+        manifest: sfDisplayCopy.text("/source_fc4dc18aa31cb09e2e0fb016"),
+        draft: sfDisplayCopy.text("/source_3c5d89454337a9f6cfa8bf0e"),
+        "set-entry": sfDisplayCopy.text("/source_094b597df0f9354aec86034b"),
+        "set-note": sfDisplayCopy.text("/source_1b568bc4cf29735a551dc7f6"),
+        "add-node": sfDisplayCopy.text("/source_6046d8a612ffedfefada83c9"),
+        "edit-node": sfDisplayCopy.text("/source_d7d7a5a1a4597535aacd86e8"),
+        "clear-entry": sfDisplayCopy.text("/source_47573a1c981204fb54642f67"),
+        "remove-node": sfDisplayCopy.text("/source_a2456907f19d077325f26579"),
+        "retry-draft": sfDisplayCopy.text("/source_b42d51e04d309f263cdff610"),
+        "discard-draft": sfDisplayCopy.text("/source_1619b96fa8ce432286c957fb"),
       })[approval.worldRules.action]}{approval.worldRules.title && ' · ' + approval.worldRules.title}
         {approval.worldRules.group && ' · ' + approval.worldRules.group}
         {approval.worldRules.recordId !== undefined && ' · #' + approval.worldRules.recordId}</p>
-      {approval.worldRules.affected && <ul aria-label={zh ? '受影响的规则维度' : 'Affected rule dimensions'}>
+      {approval.worldRules.affected && <ul aria-label={sfDisplayCopy.text("/source_a7004ff639882b6194058f3c")}>
         {approval.worldRules.affected.map(node => <li key={node.id}>{node.label}</li>)}
       </ul>}
       {approval.worldRules.before !== undefined && <div><p>{['draft', 'discard-draft'].includes(approval.worldRules.action)
-        ? (zh ? '未保存草稿' : 'Unsaved draft') : (<SfProjectMessage id="/source_9f1e759cb8f453d184af2fe3" />)}</p>
+        ? (sfDisplayCopy.text("/source_5d22d3bcb03c9fe81cd57228")) : (<SfProjectMessage id="/source_9f1e759cb8f453d184af2fe3" />)}</p>
         <pre className="whitespace-pre-wrap">{typeof approval.worldRules.before === 'string' ? approval.worldRules.before : JSON.stringify(approval.worldRules.before, null, 2)}</pre>
       </div>}
-      {approval.worldRules.after !== undefined && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+      {approval.worldRules.after !== undefined && <div><p>{sfDisplayCopy.text("/source_118026f0d89543424d6072e6")}</p>
         <pre className="whitespace-pre-wrap">{typeof approval.worldRules.after === 'string' ? approval.worldRules.after : JSON.stringify(approval.worldRules.after, null, 2)}</pre>
       </div>}
     </div>}
     {approval.powerManual && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
-      <p className="font-medium">{(zh ? {
-        'save-overview': '保存力量概览', 'save-rules': '保存力量规则', 'create-path': '新建修炼路径', 'edit-path': '编辑修炼路径',
-        'add-stage': '新增境界', 'edit-stage': '编辑境界', 'remove-stage': '删除境界', 'remove-path': '删除修炼路径',
-      } : {
-        'save-overview': 'Save the power overview', 'save-rules': 'Save power rules', 'create-path': 'Create a cultivation path',
-        'edit-path': 'Edit the cultivation path', 'add-stage': 'Add a stage', 'edit-stage': 'Edit the stage',
-        'remove-stage': 'Remove the stage', 'remove-path': 'Remove the cultivation path',
+      <p className="font-medium">{({
+        "save-overview": sfDisplayCopy.text("/source_e76afa00eb813eb4e70403fc"),
+        "save-rules": sfDisplayCopy.text("/source_9fdd76106f4d654a7670d0a1"),
+        "create-path": sfDisplayCopy.text("/source_c56a480bdab7222602ad98d6"),
+        "edit-path": sfDisplayCopy.text("/source_0479b5b9e7514f2088dc07d9"),
+        "add-stage": sfDisplayCopy.text("/source_8a02072059575c79cb9aef31"),
+        "edit-stage": sfDisplayCopy.text("/source_c341686ef941bc1750723e28"),
+        "remove-stage": sfDisplayCopy.text("/source_213302f92dbb42bc971eb2ba"),
+        "remove-path": sfDisplayCopy.text("/source_a53c22e68623c23ba23c3805"),
       })[approval.powerManual.action]} · {approval.powerManual.title}
         {approval.powerManual.group && ' · ' + approval.powerManual.group}
         {approval.powerManual.recordId !== undefined && ' · #' + approval.powerManual.recordId}
         {approval.powerManual.stageId && ' · ' + approval.powerManual.stageId}</p>
       {approval.powerManual.before && <div><p>{zh ? <SfProjectMessage2 id="/source_d5c91ead0b22cd5aad6314a0" /> : 'Saved content'}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.powerManual.before, null, 2)}</pre></div>}
-      {approval.powerManual.after && <div><p>{zh ? '拟保存内容' : 'Proposed content'}</p>
+      {approval.powerManual.after && <div><p>{sfDisplayCopy.text("/source_118026f0d89543424d6072e6")}</p>
         <pre className="whitespace-pre-wrap">{JSON.stringify(approval.powerManual.after, null, 2)}</pre></div>}
-      {!!approval.powerManual.affected.length && <ul aria-label={zh ? '修炼引用影响' : 'Affected power and cultivation references'}>
+      {!!approval.powerManual.affected.length && <ul aria-label={sfDisplayCopy.text("/source_137bdf264495714c11eb0e6f")}>
         {approval.powerManual.affected.map(ref => <li key={`${ref.table}:${ref.id}`}>
           {ref.title || ref.table} · #{ref.id} · {ref.fields.join(' · ')}</li>)}
       </ul>}
@@ -161,15 +167,19 @@ export function NarrativeReviewDetails({ approval, zh }: { approval: McpApproval
     {approval.historyAnalysis && <HistoryAnalysisReview analysis={approval.historyAnalysis} zh={zh} />}
     {approval.historyDraft && <div className="mt-2 max-h-72 space-y-2 overflow-auto break-words text-sm">
       <p className="font-medium">{({
-        read: zh ? '披露原草稿' : 'Disclose saved drafts', add: zh ? '添加草稿' : 'Add a draft', edit: zh ? '保存草稿' : 'Save draft',
-        select: zh ? '变更草稿选择' : 'Change draft selection', delete: zh ? '删除草稿' : 'Remove draft',
-        restore: zh ? '恢复草稿' : 'Restore draft', 'clear-selection': zh ? '取消全部选择' : 'Clear all selections',
-        'create-keywords': zh ? '从所选草稿新建正式关键词' : 'Create formal keywords from selected drafts',
+        read: sfDisplayCopy.text("/source_518bfe111218a77a26d4b8e5"),
+        add: sfDisplayCopy.text("/source_157a97c4e134d399ceb69f88"),
+        edit: sfDisplayCopy.text("/source_5329e3f0ee463df52ef9d8aa"),
+        select: sfDisplayCopy.text("/source_0e16180c75eb3d299d7ca6a8"),
+        delete: sfDisplayCopy.text("/source_1dfe58237bbf0c469916a53e"),
+        restore: sfDisplayCopy.text("/source_d20d05c1b09eb32b8de14faa"),
+        "clear-selection": sfDisplayCopy.text("/source_6dd5d86fd3b197d42fa29947"),
+        "create-keywords": sfDisplayCopy.text("/source_2ca5a9e3a72625b55b32b810"),
       })[approval.historyDraft.action]}{approval.historyDraft.group && ' · ' + approval.historyDraft.group}</p>
-      {!!approval.historyDraft.existingNames?.length && <p>{zh ? '已有同名关键词' : 'Existing keywords with the same name'} · {approval.historyDraft.existingNames.join('、')}</p>}
-      {approval.historyDraft.allowSameNames && <p>{zh ? '同名时保留独立的正式条目' : 'Keep separate entries with the same name'}</p>}
+      {!!approval.historyDraft.existingNames?.length && <p>{sfDisplayCopy.text("/source_63af43d57fd1bba997fde2a6")} · {approval.historyDraft.existingNames.join('、')}</p>}
+      {approval.historyDraft.allowSameNames && <p>{sfDisplayCopy.text("/source_07690e0e35f1442abf7738ab")}</p>}
       {approval.historyDraft.rows.map((row, index) => <details key={row.draftId ?? index} className="rounded border border-[var(--color-line)] p-2">
-        <summary>{row.keyword || (zh ? '未命名草稿' : 'Untitled draft')}</summary>
+        <summary>{row.keyword || (sfDisplayCopy.text("/source_865f0a03ab3d5e9ef9b16500"))}</summary>
         <pre className="whitespace-pre-wrap break-words">{JSON.stringify(row, null, 2)}</pre>
       </details>)}
     </div>}
