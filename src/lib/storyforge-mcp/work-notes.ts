@@ -1,4 +1,4 @@
-import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyText, joinProjectCopyMessages, projectCopyParts, type ProjectCopyFragment } from '../../i18n/project-copy-value'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
 import { useChapterStore } from '../../stores/chapter'
 import { sortWorkNotesV1, useNoteStore } from '../../stores/note'
@@ -6,7 +6,7 @@ import { hashCanonicalValueInTransactionV1 as hash } from '../agent/run/hash'
 import type { AuthorRecordTransactionV1 } from '../authoring/author-record-transaction'
 import { db } from '../db/schema'
 import type { Chapter, Note, WorkspaceScope } from '../types'
-import { NOTE_COLORS, type WorkNoteDetailV1 } from '../types/note'
+import { NOTE_COLOR_COPY, type WorkNoteDetailV1 } from '../types/note'
 import type { WorkspaceOwnershipResolution } from '../workspace/ownership'
 import { assertRecordInScope, readOwnedRows, scopeTransactionTables } from '../workspace/scope'
 import { assertWorkspaceCommitAuthority, guardMcpTransaction, McpActionError, mcpUnavailable, type McpAuthorization } from './authorization'
@@ -41,12 +41,13 @@ function stickyDetail(note: Note): Extract<WorkNoteDetailV1, { kind: 'sticky' }>
 async function captureWorkNote(owner: Owner, target: NoteTarget) {
   if (target.kind === 'chapter-author') {
     const chapter = await requireWorkChapter(owner.scope, target.chapterId)
-    return { detail: chapterDetail(chapter), label: `${chapter.title} · 作者笔记`, text: chapter.notes ?? '' }
+    return { detail: chapterDetail(chapter), label: ((p0) => new ProjectCopyText('/source_0d2e4c26863987fd03a31e25', `${p0} · 作者笔记`, { p0 }))(chapter.title), text: chapter.notes ?? '' }
   }
   const note = await db.notes.get(target.noteId)
   if (!note || !await assertRecordInScope(owner.scope, 'notes', note, { owner: 'work' })) throw mcpUnavailable()
   const chapter = note.chapterId == null ? undefined : await requireWorkChapter(owner.scope, note.chapterId)
-  return { detail: stickyDetail(note), label: chapter ? `${chapter.title} · 章节便签 #${note.id}` : `作品便签 #${note.id}`,
+  const detail = stickyDetail(note)
+  return { detail, label: chapter ? ((p0, p1) => new ProjectCopyText('/source_dba61b78bf55c6000dc58a9c', `${p0} · 章节便签 #${p1}`, { p0, p1 }))(chapter.title, detail.noteId) : ((p0) => new ProjectCopyText('/source_f8271c3de5bb32b7397f5c54', `作品便签 #${p0}`, { p0 }))(detail.noteId),
     binding: chapter && { id: chapter.id, title: chapter.title, createdAt: chapter.createdAt, uid: chapter.ragDocumentId }, text: note.content }
 }
 
@@ -97,8 +98,8 @@ async function captureNoteChange(owner: Owner, change: NoteChange) {
     const chapter = change.chapterId === undefined ? undefined : await requireWorkChapter(owner.scope, change.chapterId)
     const revision = hash({ scope: owner.scope, chapter: chapter && { id: chapter.id, createdAt: chapter.createdAt,
       title: chapter.title, uid: chapter.ragDocumentId } })
-    const color = NOTE_COLORS[change.color ?? 'yellow'].label
-    return { revision, review: { label: `${chapter ? `${chapter.title} · 新建章节便签` : '新建作品便签'} · ${color}`, proposed: change.text } }
+    const color = NOTE_COLOR_COPY[change.color ?? 'yellow']
+    return { revision, review: { label: projectCopyParts([chapter ? ((p0) => new ProjectCopyText('/source_8a6ca7a8145122de2eabcc59', `${p0} · 新建章节便签`, { p0 }))(chapter.title) : new ProjectCopyText('/source_b6a970d7be62bca3060f6eb0', '新建作品便签'), ' · ', color]), proposed: change.text } }
   }
   const target: NoteTarget = change.kind === 'save-chapter-author'
     ? { kind: 'chapter-author', chapterId: change.chapterId } : { kind: 'sticky', noteId: change.noteId }
@@ -108,15 +109,15 @@ async function captureNoteChange(owner: Owner, change: NoteChange) {
   if (change.kind === 'delete-sticky') {
     return { revision, review: { label: note.label, value: note.text, remove: true as const } }
   }
-  const label = [note.label]
+  const label: ProjectCopyFragment[] = [note.label]
   if (change.kind === 'update-sticky') {
     if (change.text === undefined && change.color === undefined && change.pinned === undefined) {
       throw new McpActionError('invalid_input', new ProjectCopyText('/source_31abb4d3ad193e1b5511b873', 'Choose text, color or pin status to change.'))
     }
-    if (change.color !== undefined) label.push(NOTE_COLORS[change.color].label)
-    if (change.pinned !== undefined) label.push(change.pinned ? '置顶' : '取消置顶')
+    if (change.color !== undefined) label.push(NOTE_COLOR_COPY[change.color])
+    if (change.pinned !== undefined) label.push(change.pinned ? new ProjectCopyText('/source_671352062c8f71dfeb56f62a', '置顶') : new ProjectCopyText('/source_5de176e6cfa687b4ddb767a5', '取消置顶'))
   }
-  return { revision, review: { label: label.join(' · '), value: note.text, proposed: change.text } }
+  return { revision, review: { label: joinProjectCopyMessages(label, ' · '), value: note.text, proposed: change.text } }
 }
 
 export async function prepareMcpWorkNoteChange(auth: McpAuthorization, owner: Owner, change: NoteChange) {

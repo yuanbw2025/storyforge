@@ -122,11 +122,11 @@ export async function runMcpOutlineWorkshop(owner: Owner, auth: McpAuthorization
   return { state, result }
 }
 
-const labels: Record<Change['change']['kind'], string> = {
-  open: '打开五阶段章纲工坊', close: '关闭工坊并丢弃本次会话的临时产物',
-  'retry-source': '按当前章节重新读取工坊证据', 'preview-prompt': '预览本步最终消息', 'dismiss-prompt': '返回当前步骤',
-  'confirm-step': '确认本步并进入下一步', stop: '停止本步', adopt: '采纳最终场景卡与不可写约束',
-  'set-transparent': '逐步预览最终消息', 'edit-draft': '编辑本步草稿', 'restore-attempt': '采用原尝试继续编辑', rewind: '回到之前的步骤',
+const labels: Record<Change['change']['kind'], ProjectCopyText> = {
+  open: new ProjectCopyText('/source_b13968cf9e8dd717f25173b7', '打开五阶段章纲工坊'), close: new ProjectCopyText('/source_8bc670883edcabd01eeba9c3', '关闭工坊并丢弃本次会话的临时产物'),
+  'retry-source': new ProjectCopyText('/source_b30135f6f529dbb4db44ad3b', '按当前章节重新读取工坊证据'), 'preview-prompt': new ProjectCopyText('/source_47d933d0c94c8a5691689ec0', '预览本步最终消息'), 'dismiss-prompt': new ProjectCopyText('/source_fbe7fa2954487d278229c2c0', '返回当前步骤'),
+  'confirm-step': new ProjectCopyText('/source_c9d788e13059f51569c3ec90', '确认本步并进入下一步'), stop: new ProjectCopyText('/source_dedd17bacecb4b772bc24003', '停止本步'), adopt: new ProjectCopyText('/source_048e6a23cebedaa3a1489f1a', '采纳最终场景卡与不可写约束'),
+  'set-transparent': new ProjectCopyText('/source_d6e9d2f650dd4a387d9b9e02', '逐步预览最终消息'), 'edit-draft': new ProjectCopyText('/source_e34021829a4d89dbe2d16fb0', '编辑本步草稿'), 'restore-attempt': new ProjectCopyText('/source_c4025de7111f93d345c2cd11', '采用原尝试继续编辑'), rewind: new ProjectCopyText('/source_dfba442212dbb0e07504f650', '回到之前的步骤'),
 }
 
 export async function prepareMcpOutlineWorkshopChange(owner: Owner, input: Change) {
@@ -144,7 +144,7 @@ export async function prepareMcpOutlineWorkshopChange(owner: Owner, input: Chang
   }
   const showDraft = kind === 'confirm-step' || kind === 'edit-draft' || kind === 'restore-attempt'
   const proposed = kind === 'edit-draft' ? change.text : kind === 'restore-attempt' ? snapshot?.attempts[snapshot.stage]?.[change.index]
-    : kind === 'rewind' ? OUTLINE_WORKSHOP_STAGE_META[change.stage].title : kind === 'set-transparent' ? change.enabled ? '开启' : '关闭' : undefined
+    : kind === 'rewind' ? OUTLINE_WORKSHOP_STAGE_META[change.stage].title : kind === 'set-transparent' ? change.enabled ? new ProjectCopyText('/source_8da97ddda990e7c4a3388944', '开启') : new ProjectCopyText('/source_49d87c0ac9f440b68c6d14f1', '关闭') : undefined
   return { current, field: { label, value: showDraft ? snapshot?.draft : summary.chapterTitle, proposed, currentView: true as const } }
 }
 

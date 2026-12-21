@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { getLang } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 
@@ -116,7 +118,7 @@ export function createNativeFetch(native: NativeHttp, browserFetch: typeof fetch
     const cancel = () => { void native.cancel({ id }).catch(() => {}) }
     const abort = () => {
       if (finished) return
-      const error = new DOMException('请求已取消；已发送的生成请求不会自动重发。', 'AbortError')
+      const error = new ProjectCopyAbortError(new ProjectCopyText('/source_92acfe48041bd4df22674111', '请求已取消；已发送的生成请求不会自动重发。'))
       controller?.error(error)
       rejectAbort(error)
       cancel()

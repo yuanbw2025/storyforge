@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import type { LangCode } from '../../i18n/catalog'
 import { prepareAvgImageInstructionsV1 } from './media-instructions'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
@@ -87,7 +89,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
     },
     async generate(request, transport, signal) {
       assertRequest(request)
-      if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+      if (signal.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
       // Resolve all inputs before dispatch. One missing/changed/cross-owner
       // reference rejects the whole request, never a reduced text-only fallback.
       const images: string[] = []
@@ -95,7 +97,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
         const bytes = await verifyAvgReferenceBytesV1(reference, await readReference(structuredClone(reference)))
         images.push(dataUri(reference.mimeType, bytes))
       }
-      if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+      if (signal.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
       let dispatched = false
       const governed: MediaProviderTransportV1 = {
         executionLocation: transport.executionLocation,
@@ -105,7 +107,7 @@ function createReferenceAdapter<R extends AvgMediaReferenceV1 | AvgMediaReferenc
             || call.endpoint !== '/v1/images/generations' || call.method !== 'POST') {
             throw new SfProjectCopyError("/source_b9aeee4d7eab3a147219afd1", '[avg-media] 请求超出本次单次 dispatch 能力')
           }
-          if (abort.aborted) throw new DOMException('Aborted', 'AbortError')
+          if (abort.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
           const referenceUses = frozen.references.map((r, i) => ({ image: i + 1, purpose: r.purpose, preserveAndChange: r.allowedChange,
             ...(frozen.version === 2 ? (r as AvgMediaReferenceV2).contentPolicy : {}) }))
           const locale = frozen.request.instructionLocale

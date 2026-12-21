@@ -2,37 +2,37 @@
   "schema": "storyforge.i18n.ai-manual.v1",
   "source": {
     "path": "docs/AI-FUNCTIONS-MANUAL.generated.md",
-    "sha256": "6c7618ae51a1825866242c2d62bc1af55422e1fc5260c5136ca6f16c2139f0c4"
+    "sha256": "fc7388a13329f7813b246826b2bf4b57fbcd54f1d52a9213ba95a676772e75e4"
   },
   "generator": {
     "path": "scripts/i18n/project-ai-manual.mjs",
-    "sha256": "9e0bb6e9a8decd7d9d4b17306a5e3874c1a70a5117d03cac4e4d7e724681b9e8"
+    "sha256": "24fa71db26e19b205f7e8e52f04475d6b320e7f0914d9f759a681716cd296a50"
   },
   "targets": [
     {
       "locale": "en",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.en.md",
-      "sha256": "deb3a99ab0d038593ad2b8d01e1a68bff20ef60410c5e7167bfb44ffc1346c6d"
+      "sha256": "b75e8d69d848b2a4bba16b30581fb0d82a92764248581c171969a73b62619f7d"
     },
     {
       "locale": "fr",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.fr.md",
-      "sha256": "897e4f8fbe76aeb35443cd4de206d17cab985061ebd01d3062f6a4cd7db7e4fd"
+      "sha256": "ff7de5fa031c825dd7dac5bfd2b95352c1ca1ba254cceefcbceacec4d3b2ecfb"
     },
     {
       "locale": "de",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.de.md",
-      "sha256": "5de79ab35a628ca71491c90f35acd798fcb38b33673e577a2324e9644dbcc14c"
+      "sha256": "bf19879492995bca64484980ce86915b7217e1e121a8646a8e75ba79d989e22f"
     },
     {
       "locale": "it",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.it.md",
-      "sha256": "a030c790f1720b50e96efff890bab27a7bc0b1f31d2b3560f7a6beb707889620"
+      "sha256": "be5d41b1314306b3cbbc1710b81646712760e172822b5d5f01a690312441171d"
     },
     {
       "locale": "es",
       "path": "docs/AI-FUNCTIONS-MANUAL.generated.es.md",
-      "sha256": "166d9f92670885234bd50556201ecd1f4ae299fe27cf949aa0e12c2f72adc66a"
+      "sha256": "f13337169a1cd3d66f4abd06548da0a8af72443b4465c7771d8f1387efcd614a"
     }
   ],
   "bindings": [
@@ -1902,7 +1902,7 @@
     {
       "start": 57467,
       "end": 59621,
-      "textHash": "4fe403a1c79437bd34624c22605c6ae62d5c0cef331f6881ed8f50ff9842245c",
+      "textHash": "26cf7468c779b71a231cf10d4cf28703ab8ca4ec472b267fcbe3f8df44a61e53",
       "reference": [
         "domain:project-source",
         "/source_7cd3df3487430363e526da3c"
@@ -2460,7 +2460,7 @@
     {
       "start": 83498,
       "end": 83524,
-      "textHash": "cfb66d203775fab75c0ee66a9f9b923a53dbb9caf2669d13af33890b7b75001a",
+      "textHash": "59861d2843e34183e1f27f6e163ad06ec611dee24de7750dd9637f313c7dcdd7",
       "reference": [
         "domain:project-source",
         "/source_af404e9fdf9d11e8de99a047"

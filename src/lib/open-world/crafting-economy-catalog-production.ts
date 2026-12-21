@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -656,7 +657,7 @@ export function createTextOpenWorldCraftingEconomyCatalogExecutorV1(options: {
     execution = captureTextOpenWorldTaskExecutionInputV1(execution)
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (execution.task.taskKey !== 'p8.catalog.crafting-economy' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_f183cb31dabe2b744667214c",'executor只接受P8 Crafting/Economy任务'))
     if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.crafting-economy-catalog'])) fail(new SfProjectCopyText("/source_54d189a25b5e938718d38914",'Crafting/Economy输出Artifact集合不精确'))
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_b4c7fb0fd5ba39ae5f106395",'Crafting/Economy需要唯一文本capability binding'))

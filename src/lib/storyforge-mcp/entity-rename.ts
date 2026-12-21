@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import type { Transaction } from 'dexie'
 import type { McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -132,7 +133,7 @@ export async function applyMcpEntityRename(
   await assertRenameAuthority(owner, auth)
   const applied = await executeEntityRename({
     projectId: owner.scope.projectId, scope: owner.scope, entity: input.entity, newName: input.newName,
-    expectedBaseline: approved.baseline, label: '实体改名前自动快照',
+    expectedBaseline: approved.baseline, label: getProjectCopy().text('/source_baf63413b2b399e9399950f4'),
     createSnapshot: (projectId, label, type) => useBackupStore.getState().createSnapshot(
       projectId, label, type, owner.project.workspaceUid, { assertCommitAuthority: () => assertWorkspaceCommitAuthority(auth) }),
     boundary: {

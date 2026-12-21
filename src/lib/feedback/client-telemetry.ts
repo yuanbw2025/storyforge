@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyDomError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { CLIENT_AGREEMENT_KEY, clientAgreementRequired, clientAgreementAccepted } from './client-legal'
 import { parseFailureEvent, type FailureEvent } from '../diagnostics/failure-summary'
@@ -98,7 +100,7 @@ export async function flushClientTelemetry(): Promise<void> {
   let batch = state.queue.filter(row => row.attempts < 5).slice(0, 10)
   if (!batch.length) { state.queue = []; write(state); return }
   const controller = new AbortController(); inflight = controller
-  const timer = setTimeout(() => controller.abort(new DOMException('Telemetry timeout', 'TimeoutError')), 10_000)
+  const timer = setTimeout(() => controller.abort(new ProjectCopyDomError(new ProjectCopyText('/source_30017b9e79ec6ded359994ce', 'Telemetry timeout'), 'TimeoutError')), 10_000)
   try {
     const extended = batch.some(row => row.error?.details) ? await diagnosticDetailsSupported(CLIENT_SUPPORT_URL) : false
     if (controller.signal.aborted) return

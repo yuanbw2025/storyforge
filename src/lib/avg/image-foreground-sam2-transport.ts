@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { sha256MediaData } from '../product-production/media-blob-store'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -21,10 +23,10 @@ export interface AvgSam2DecodedObservation {
 interface Sam2ByteClaims { alphaPlaneHash: string; resultPngSha256: string; serviceCutoutPixelHash: string; promptSha256: string }
 
 function interrupted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
-  if (signal.aborted) return Promise.reject(signal.reason ?? new DOMException('SAM 2 request aborted', 'AbortError'))
+  if (signal.aborted) return Promise.reject(signal.reason ?? new ProjectCopyAbortError(new ProjectCopyText('/source_1c67aecf77a1b43cc49a8093', 'SAM 2 request aborted')))
   return new Promise<T>((resolve, reject) => {
     const cleanup = () => signal.removeEventListener('abort', abort)
-    const abort = () => { cleanup(); reject(signal.reason ?? new DOMException('SAM 2 request aborted', 'AbortError')) }
+    const abort = () => { cleanup(); reject(signal.reason ?? new ProjectCopyAbortError(new ProjectCopyText('/source_1c67aecf77a1b43cc49a8093', 'SAM 2 request aborted'))) }
     signal.addEventListener('abort', abort, { once: true })
     promise.then(value => { cleanup(); resolve(value) }, error => { cleanup(); reject(error) })
   })
@@ -95,11 +97,11 @@ export async function assertAvgSam2ServiceReady(input: {
 export async function runAvgSam2Transport<C extends Sam2ByteClaims>(input: AvgSam2TransportInput, profile: {
   api: 'v1' | 'v2' | 'v3'; prompts: readonly unknown[]; parseClaims: (headers: Headers) => C
 }): Promise<{ rgba: Uint8ClampedArray; observation: C & AvgSam2DecodedObservation; thresholdCoverage: number }> {
-  if (input.signal?.aborted) throw new DOMException('AVG SAM 2 processing aborted', 'AbortError')
+  if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_df22cc45f579adf5d2f61ca3', 'AVG SAM 2 processing aborted'))
   if (input.data.byteLength < 1 || input.data.byteLength > 32 * 1024 * 1024) throw new SfProjectCopyError("/source_1595f82b1971d56b23897064", '[avg-foreground-sam2] 原图字节超出上限')
   const data = input.data.slice(0)
   if (await sha256MediaData(data) !== input.source.contentHash) throw new SfProjectCopyError("/source_35454b75115122a69f682f66", '[avg-foreground-sam2] 原图字节 hash 与冻结来源不一致')
-  if (input.signal?.aborted) throw new DOMException('AVG SAM 2 processing aborted', 'AbortError')
+  if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_df22cc45f579adf5d2f61ca3', 'AVG SAM 2 processing aborted'))
   const controller = new AbortController(), abort = () => controller.abort(input.signal?.reason)
   input.signal?.addEventListener('abort', abort, { once: true })
   const timer = setTimeout(() => controller.abort(new SfProjectCopyError("/source_edc5b1b06091d546a68afab3", '本机 SAM 2 处理超时；不自动重发')), AVG_SAM2_TIMEOUT_MS)
@@ -148,7 +150,7 @@ export async function runAvgSam2Transport<C extends Sam2ByteClaims>(input: AvgSa
         cutoutPixelHash, policyHash } }
     } finally { bitmap.close(); canvas.width = 0; canvas.height = 0 }
   } catch (error) {
-    if (input.signal?.aborted) throw new DOMException('AVG SAM 2 processing aborted', 'AbortError')
+    if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_df22cc45f579adf5d2f61ca3', 'AVG SAM 2 processing aborted'))
     if (controller.signal.aborted) throw new SfProjectCopyError("/source_42a83c803b3c0e6bacaa47f2", '[avg-foreground-sam2] 本机处理超时或中止；没有自动重发')
     throw error
   } finally { clearTimeout(timer); input.signal?.removeEventListener('abort', abort) }

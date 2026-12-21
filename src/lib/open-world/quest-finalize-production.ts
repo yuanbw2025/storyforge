@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -3403,7 +3404,7 @@ export function createTextOpenWorldQuestFinalizeExecutorV1(options: {
     execution = captureTextOpenWorldTaskExecutionInputV1(execution)
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (execution.task.taskKey !== 'p8f.quest-finalize' || execution.task.skillId !== SKILL_ID || execution.task.executionMode !== 'model') fail(new SfProjectCopyText("/source_afe0d2c72bc5929cb5356241",'执行器收到错误任务'))
     if (canonicalProductProductionJsonV2(execution.task.outputArtifactKeys) !== canonicalProductProductionJsonV2(['text-open-world.quest-design-documents', 'text-open-world.director-decks'])) fail(new SfProjectCopyText("/source_87fe2fe6036597c46dbf8685",'P8F输出Artifact集合不精确'))
     if (execution.task.capabilityRequirementKeys.length !== 1) fail(new SfProjectCopyText("/source_106ffafeec60d3b3cf8717b4",'P8F需要唯一文本capability binding'))

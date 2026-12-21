@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import type { LangCode } from "../../i18n/catalog"
 import { formatProjectCopyText as sfProductionInstructionText } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -691,7 +692,7 @@ function createReviewExecutor(kind: 'balance' | 'semantic', options: { runModel?
     execution = captureTextOpenWorldTaskExecutionInputV1(execution)
     await assertTextOpenWorldBuildNewWorkV1({ scope: execution.scope, productionId: execution.productionId,
       buildId: execution.buildId, operation: '执行新的文字开放世界制作任务' })
-    if (execution.signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    if (execution.signal.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
     if (execution.task.taskKey !== taskKey || execution.task.skillId !== skillId || execution.task.executionMode !== 'model') fail(((sfDetailP021)=>new SfProjectCopyText("/source_5730abd57e45026e52e37ab5",`${sfDetailP021}评审执行器收到错误任务`,{p0:sfDetailP021}))(sfCopyParameter(kind)))
     if (!same(execution.task.outputArtifactKeys, [outputKey]) || execution.task.capabilityRequirementKeys.length !== 1) fail(((sfDetailP022)=>new SfProjectCopyText("/source_22458f5127906d529313dc27",`${sfDetailP022}评审输出或capability不精确`,{p0:sfDetailP022}))(sfCopyParameter(kind)))
     const requirementKey = execution.task.capabilityRequirementKeys[0]!

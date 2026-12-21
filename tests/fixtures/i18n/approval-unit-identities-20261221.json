@@ -364,11 +364,11 @@
     },
     {
       "file": "src/components/settings/mcp-approval/ProductionSection.tsx",
-      "contentHash": "1efec209b5f1d563c004764342abd7b0ada2b2551ae60849aeb01a8df9bea16d",
+      "contentHash": "2b29965f9ac4d10c0cf7d73f07103f9fea7e75872afd635b254774df665c01ff",
       "literalHash": "46643ce09821cba71a7fa4567c57b270d7bfd4ee6b47c19f97cab0ada89027eb",
       "text": "{p0} · v{p1}{p2}{p3}",
       "identity": "v",
-      "line": 34
+      "line": 37
     },
     {
       "file": "src/components/settings/prompt/WorkflowExecutionGraph.tsx",

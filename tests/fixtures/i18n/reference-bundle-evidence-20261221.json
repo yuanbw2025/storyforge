@@ -1,0 +1,291 @@
+{
+  "scope": "SDK strict markers and the retired rule-pack version only",
+  "members": [
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.0.sfplugin",
+      "digest": "b1c593204d61536f42ab15f4a6f5c21124de3847bc67914856fcf555dc74cfc5",
+      "member": "main.js",
+      "memberHash": "707a7415908b9d087f347e204aa019d43492b2cee4339894d523a0506822ceec",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.calendar-1.0.1.sfplugin",
+      "digest": "4d2c2938383119c048aec5039a6727a12c7e365e4ac287247833ff9c6255c56b",
+      "member": "main.js",
+      "memberHash": "1942358127bd8db4d0a6b02c2d9452477d483d40552ede5d125469077b0f7c26",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.0.sfplugin",
+      "digest": "4863c0bc14f8d158902629b2f298fef61007ea889ce09e8ca12c7f9d5ebae885",
+      "member": "main.js",
+      "memberHash": "759e3e35dcdef3ad9403e0b9bad212d5e6d7cb420d85970512b98a8879a9a49a",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin",
+      "digest": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "member": "main.js",
+      "memberHash": "492639e4cd9e2c55c9e2c35a4ef250a21b3ff38529f4ebb77c1634f5daa8a242",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.1.sfplugin",
+      "digest": "27bf02196f14a160c04b8c62fe73c7ad9f507a1b0501ea916448709f5da19440",
+      "member": "assets/rules.json",
+      "memberHash": "572572304bf0450fe1020cab9779ad8f32d8c639a425a266bae842753b75fb0e",
+      "correctedPackage": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "fields": {
+        "/title": "/source_740f2cb6b7203d275b5febbf",
+        "/description": "/source_132b67180020ddfe9c180a62",
+        "/license/name": "/source_ade827f7e9e0c5b564a5906d",
+        "/license/attribution": "/source_16be9451d6124192ce29aec0",
+        "/attributes/0/name": "/source_5f9727eea22a2d18134581e7",
+        "/attributes/0/description": "/source_67710d32d590a121c97d89d0",
+        "/attributes/1/name": "/source_ac498cfc20c760683c0663f8",
+        "/attributes/1/description": "/source_4e326f220111f07fd1eaf7e6",
+        "/attributes/2/name": "/source_9e39f8203630f7204f9ea7e7",
+        "/attributes/2/description": "/source_ff9479e775a76a427cea7d45",
+        "/derivedStats/0/name": "/source_75ba7a572706c98eaf57aab1",
+        "/derivedStats/0/description": "/source_3fa9e355f96351a884075649",
+        "/derivedStats/1/name": "/source_26594e5a6385e10997bbd82b",
+        "/derivedStats/1/description": "/source_a7dc7aa99881f437341ab363",
+        "/diceModels/0/name": "/source_31436cb4b034f168fb6ba233",
+        "/diceModels/1/name": "/source_da9ca39b6780040d6e8c939d",
+        "/checks/0/name": "/source_9eb3f961a70512510d26856e",
+        "/resources/0/name": "/source_59dde6608d1a47174c65a6f3",
+        "/resources/0/description": "/source_085b20fe3071e30e85fa51bf",
+        "/resources/1/name": "/source_41d42ade41e87ef578050949",
+        "/resources/1/description": "/source_52f1e7d3699516479b5bae18",
+        "/conditions/0/name": "/source_973ea026221e6205651a333b",
+        "/conditions/0/description": "/source_cb204ac5f98d595caf31bee8",
+        "/conditions/1/name": "/source_7012d74bb768ba0fbea3392a",
+        "/conditions/1/description": "/source_8664524f8fd2355bfa126e6f",
+        "/conditions/2/name": "/source_67cbf2377909f865ee97e443",
+        "/conditions/2/description": "/source_4db50e4c96593db5aa0b4a09",
+        "/actions/0/name": "/source_cd69d24f7b529097dc1a1d19",
+        "/actions/0/description": "/source_191c44ed154b1c5acabf6fd5",
+        "/actions/1/name": "/source_dfdcd4e5e7bb21697af2dd78",
+        "/actions/1/description": "/source_c0eaf653a35b14a6e1539ea9",
+        "/actions/2/name": "/source_f5e0a3147eb5bb4aa26912bf",
+        "/actions/2/description": "/source_bd62e5a93e0a4020630ce4f6",
+        "/actions/3/name": "/source_8226ca02ff365b0793dc16f8",
+        "/actions/3/description": "/source_32f96983ddd6ffdbc189cf58",
+        "/actions/4/name": "/source_25cf6ae88a4ec8886e4ef3a9",
+        "/actions/4/description": "/source_fabc500a3000736a0e94e9f2",
+        "/actions/5/name": "/source_96b6a8445aaf713c7761ddf6",
+        "/actions/5/description": "/source_31749906b77af8e1d10bda56",
+        "/actions/6/name": "/source_e08574120d3b42a0ce54472f",
+        "/actions/6/description": "/source_e258d08cc4cec808dcbecb83",
+        "/items/0/name": "/source_ab75e3b9c6db62f88ec894a5",
+        "/items/0/description": "/source_919926a3e8cfd9d6cd79ea6c",
+        "/items/1/name": "/source_c9c58623e1a73c873309323a",
+        "/items/1/description": "/source_122435c2c864470c53c576cc",
+        "/advancement/currencyName": "/source_00a2cc61b72e2e73ec7383c9",
+        "/characterSheetUi/sections/0/title": "/source_86de52d178203799951d818b",
+        "/characterSheetUi/sections/1/title": "/source_0193949ff79c32482f531446",
+        "/characterSheetUi/sections/2/title": "/source_daa6d02a55bc3de909f27179",
+        "/compendium/0/title": "/source_c32cc81bb69bee6ee98901c8",
+        "/compendium/0/body": "/source_f7ec876ac95f6f54a28fa7c9",
+        "/compendium/1/title": "/source_dea000a03396a67cd6e21aa5",
+        "/compendium/1/body": "/source_e7f1a46d0f8ad1da406fc3c4",
+        "/compendium/2/title": "/source_0976843617f6f776556e613a",
+        "/compendium/2/body": "/source_eb082d10c344d38c404e5e4d",
+        "/compendium/3/title": "/source_edc919b4fbc920659c199874",
+        "/compendium/3/body": "/source_3aa71153cb3d0ca83117f559"
+      }
+    },
+    {
+      "path": "public/workshop/packages/storyforge.harbor-rules-1.0.2.sfplugin",
+      "digest": "1c47bab851d5ddca853f5134d14ac99decf0968255407c8d365ea055f18dabe1",
+      "member": "main.js",
+      "memberHash": "492639e4cd9e2c55c9e2c35a4ef250a21b3ff38529f4ebb77c1634f5daa8a242",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.0.sfplugin",
+      "digest": "cc486fffcf8b714f4315eea9a859512d58cf6ce4d9801984810b4fe919aa953e",
+      "member": "main.js",
+      "memberHash": "f00fa3794cdd9d84fc4455b93245fae94ff8e6638ce1a298e9c2177a8b9d4ca2",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.idea-cards-1.0.1.sfplugin",
+      "digest": "5f37499dfb1eb88d58010d057a66da98ecd7d6590bc34ed1a5e56f529d043737",
+      "member": "main.js",
+      "memberHash": "f486313d82a2874d0e399a2a38d6848fe96dc23e994fcd550b3a2e50da316094",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.0.sfplugin",
+      "digest": "d862984aac3b1488b5e1f4d7649134715a6a98c94ba910ea41afd75475833ee7",
+      "member": "main.js",
+      "memberHash": "4e71cc3fd5b2bf360539aeb7ba37d419f9030f7ba6a4acf95d6e8489a2fdda5a",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.plot-flow-1.0.1.sfplugin",
+      "digest": "d9551c38faf043d706bf82be4b972d4334bb0a370d6870486644c19c0864788d",
+      "member": "main.js",
+      "memberHash": "543393863f2557dc0f95d2b18ca6f33790357d0fc7a0000ba37b16691a398797",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.0.sfplugin",
+      "digest": "51f379fdccfb7bf7098f36d51b1ac4a95ecf5def90cff70a2f16ee4748638796",
+      "member": "main.js",
+      "memberHash": "34cc507006b5a7a359c6be661b6b42d08d63cb7f912a5cec35288059e12d4988",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.research-desk-1.0.1.sfplugin",
+      "digest": "e0e6354b6ddf490633abab1827ef1e63bfe8e56d16760cb13c226984af133fe4",
+      "member": "main.js",
+      "memberHash": "38c0aea01dc38b640918e0d985baa897f6fe53e9390a4add72b6937b4207c85b",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.0.sfplugin",
+      "digest": "51f438670a44df73c170b1d7dba0cde3765c974c814b0ff4501f59113a8460b4",
+      "member": "main.js",
+      "memberHash": "34097902b142749bc6c200238de2d9e59e259f0971e3f64f327b4d2d85bbb8a8",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.story-board-1.0.1.sfplugin",
+      "digest": "86a4d9df6f1a27184efbe4b8ece9544ceea080e82823d9962d4ec4c4094a5800",
+      "member": "main.js",
+      "memberHash": "aabe7b955792b56f84419650fc4115c4b60a7ed6ae626df16fe6054c6c64a438",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.0.sfplugin",
+      "digest": "103a2aea97157c30183b5e94f6dbff3b0134b4f3026f34b9c585172789367a52",
+      "member": "main.js",
+      "memberHash": "9aabde24b3be1100cba4bdad885adf5a84eaab4d8398e257e201c812972da998",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.tool-desk-1.0.1.sfplugin",
+      "digest": "572711a8f346bdc40cd03cdc3c34782cc55999e932a9ffa1f112a2012eafe2e2",
+      "member": "main.js",
+      "memberHash": "d5c2d88c823cfadf6a1bee82cea6eb36a707122c21c4d45de8e062c5e72474d5",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.0.sfplugin",
+      "digest": "2e2348eedd50e8cc6ecd17d3d5f5e6e2bffb33af1a64aeedb2eae28419c56315",
+      "member": "main.js",
+      "memberHash": "d4c41fa0dddc5f9e92c3ead7996add4076086e0ec042b2c8e59073872dc63f11",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-festivals-1.0.1.sfplugin",
+      "digest": "9460e8f37c68935d75759b67028e2d102253f9e0d8fb61e213966186c6a210bd",
+      "member": "main.js",
+      "memberHash": "1f31c438fdb726612d4f0517930771cfb6693849de38489d1f9ad2d700fc7e59",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.0.sfplugin",
+      "digest": "d7d061c53796d737e11322646bb1003db8d9382c0418d8a1415bd168f44187cb",
+      "member": "main.js",
+      "memberHash": "5db1e3082436646864059c669a49caf0b01bec3b1f5a9c0c1291c6d7e1a55e02",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.1.sfplugin",
+      "digest": "3b631af5b107cca914eebfde50cbe14b236dd39deb5d1cc6dacc00d400af1cf7",
+      "member": "main.js",
+      "memberHash": "6ada069e880e23c822be8f045dd0e0a83d99be1c03637547968fe236992634e3",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.world-timeline-1.0.2.sfplugin",
+      "digest": "48cc14628077b6a1879ee918eb53cc5f9d51fed0a12c38d1e68387b51f900e1e",
+      "member": "main.js",
+      "memberHash": "beac5d22b789a061bb18c960dbfff7aff28f15432cb73825878005a0d68738ba",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.0.sfplugin",
+      "digest": "2d479fbf79be0fc75a6034cdc591df67b3260da1f15a3595de266b66bb12946c",
+      "member": "main.js",
+      "memberHash": "527e26fd8a5423006f35c63a284a0a74595d5a3f7546eaf01393ae833d9adc3e",
+      "directive": [
+        104,
+        116
+      ]
+    },
+    {
+      "path": "public/workshop/packages/storyforge.writing-notes-1.0.1.sfplugin",
+      "digest": "dafbbad4917012e722795541086df06918f3929d6313beb8f80008ebc44f1e15",
+      "member": "main.js",
+      "memberHash": "4f8b39ac01f092486c9ea174e44604ff95d76b8ba1e51e76cf0255144fb69841",
+      "directive": [
+        104,
+        116
+      ]
+    }
+  ]
+}

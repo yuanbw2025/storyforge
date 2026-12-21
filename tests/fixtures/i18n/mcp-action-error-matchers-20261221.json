@@ -93,17 +93,17 @@
     },
     {
       "file": "src/lib/storyforge-mcp/manuscript-replace.ts",
-      "sha256": "cb7c767c1314535c5dd8a0014dd6f08934e394389bbb6633c0e2378b352b2d57",
+      "sha256": "8b44b2cc0b077cbd35a9385c34aa210af77842d57a0bd702d71ff2a2ba3b13a7",
       "matches": [
         {
-          "line": 88,
+          "line": 89,
           "owner": "previewMcpManuscriptReplacement",
           "role": "startsWith search",
           "group": "errors",
           "digest": "5a2dd6a786a30500ace3e0a72045a3aeb20f44be5449a1a1d4df4b2974522f4d"
         },
         {
-          "line": 129,
+          "line": 130,
           "owner": "applyMcpManuscriptReplacement",
           "role": "startsWith search",
           "group": "errors",

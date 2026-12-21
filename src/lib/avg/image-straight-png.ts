@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { assertAvgRegionCompositeRasterV1 } from './image-region-composite-contract'
 
@@ -18,7 +20,7 @@ function crc32(data: Uint8Array): number {
   for (const byte of data) c = crcTable[(c ^ byte) & 255] ^ (c >>> 8)
   return (c ^ 0xffffffff) >>> 0
 }
-function aborted() { return new DOMException('AVG straight PNG aborted', 'AbortError') }
+function aborted() { return new ProjectCopyAbortError(new ProjectCopyText('/source_087ba9a87096bd856e2f0122', 'AVG straight PNG aborted')) }
 function checkAbort(signal?: AbortSignal) { if (signal?.aborted) throw aborted() }
 function concat(chunks: readonly Uint8Array[], length = chunks.reduce((sum, p) => sum + p.length, 0)): Uint8Array<ArrayBuffer> {
   const result = new Uint8Array(length)

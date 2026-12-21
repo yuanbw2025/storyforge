@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { projectCopyErrorMessage } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -19,7 +20,7 @@ export async function executeAvgAudioProcessingTaskV1(input: ProductProductionTa
   const brief = structuredClone(value)
   try {
     if (!avgAudioProcessingExecutionReadyV1()) throw new SfProjectCopyError("/source_5182c0fdc585527321d46f2d", '[avg-audio-process] 正式加工的准入、独立试听/采用与消费闭环尚未就绪')
-    if (request.signal.aborted) throw new DOMException('Audio processing aborted', 'AbortError')
+    if (request.signal.aborted) throw new ProjectCopyAbortError(new SfForwardedCopy('/source_aff4db860f143be717ca3768', 'Audio processing aborted'))
     const [{ readAvgAudioProcessingSourcesV1 }, { executeAvgBoundedAudioProcessingV1 }] = await Promise.all([
       import('./audio-processing-task-source'), import('./audio-processing-execution-kernel')])
     const source = () => readAvgAudioProcessingSourcesV1(request, brief)

@@ -9,9 +9,8 @@ import { parseReviews } from './check-changed-source.mjs'
 import { findHan } from './inventory.mjs'
 import { DOCUMENT_LOCALES, resolveDocumentMessage } from './project-documents.mjs'
 import { documentControls } from './project-readmes.mjs'
-import { GENERATED_AI_MANUAL, NATIVE_REFERENCE_GUIDES, referenceEditionPath } from './project-ai-manual-source.mjs'
+import { GENERATED_AI_MANUAL, NATIVE_REFERENCE_GUIDES, referenceEditionPath, referenceLocales } from './project-ai-manual-source.mjs'
 
-const locales = DOCUMENT_LOCALES.slice(1)
 const sourceCatalog = 'domain:project-source'
 const parameterizedBlocks = [
   {
@@ -107,6 +106,33 @@ function contextReference(entry, lines) {
   return entry.references.find(ref => ref[0] === 'domain:node-workspace' && ref[1] === key)
 }
 
+// An illustrative Windows path, a directory tree and two spoken readings
+// are data inside translated paragraphs. Keep their bytes in every edition.
+// The source references identify only those three exact rows.
+/** @param {string} file @param {string} key @param {string} source @param {string} text */
+function preserveGuideExamples(file, key, source, text) {
+  if (file === 'docs/MEMORY-WORKSPACE-GUIDE.md' && key === '/source_3839c30070a3625c9a0f3235') {
+    const lines = source.split('\n')
+    const localized = text.split('\n')
+    if (lines.length !== localized.length || !localized[1].endsWith('/') || localized.slice(2).join('\n') !== lines.slice(2).join('\n')) fail('DIRECTORY_TREE_CHANGED')
+    localized[1] = lines[1]
+    return localized.join('\n')
+  }
+  const pathExample = file === 'docs/MEMORY-WORKSPACE-GUIDE.md' && key === '/source_63a74adf6b75a6d174659401'
+  const readings = file === 'scripts/ttrpg-local-tts/README.md' && key === '/source_caba4ac5aa02821b17ab2da6'
+  if (!pathExample && !readings) return text
+  const examples = pathExample ? /\x60D:\\StoryForge\\[^\x60\n]+\\\x60/g : /\x60(?:001|2d6\+3) → [^\x60\n]+\x60/g
+  const originals = source.match(examples) ?? []
+  const translated = text.match(examples) ?? []
+  if (originals.length !== (readings ? 2 : 1) || translated.length !== originals.length) fail('EXAMPLE_COUNT_CHANGED')
+  let index = 0
+  return text.replace(examples, part => {
+    const original = originals[index++]
+    if (readings && original.split(' → ')[0] !== part.split(' → ')[0]) fail('READING_INPUT_CHANGED')
+    return original
+  })
+}
+
 /** @param {string} source @param {TranslationTable} table @param {Occurrence[]} occurrences @param {string} [file] */
 export function buildAiManualEditions(source, table, occurrences, file = GENERATED_AI_MANUAL.source) {
   const rows = new Map(table.rows.map(row => [row[0] + '\0' + row[1], row]))
@@ -130,15 +156,17 @@ export function buildAiManualEditions(source, table, occurrences, file = GENERAT
     const translations = DOCUMENT_LOCALES.map(locale => resolveDocumentMessage(rows, selected, original, locale))
     const originalIndex = DOCUMENT_LOCALES.indexOf(entry.sourceLanguage ?? 'zh-CN')
     if (translations[originalIndex]?.text !== original || translations.some(message => message.reference.join('\0') !== translations[0].reference.join('\0'))) fail('SOURCE_RESOURCE_CHANGED')
-    bindings.push({ start, end, textHash, reference: translations[0].reference, translations: translations.map(message => message.text) })
+    bindings.push({ start, end, textHash, reference: translations[0].reference, translations: translations.map(message => preserveGuideExamples(file, message.reference[1], original, message.text)) })
   }
   return {
     bindings,
-    editions: locales.map((locale, i) => {
+    editions: referenceLocales(file).map(locale => {
+      const column = DOCUMENT_LOCALES.indexOf(locale)
+      if (column < 0) fail('UNKNOWN_LOCALE')
       const chunks = []
       let offset = 0
       for (const binding of bindings) {
-        chunks.push(source.slice(offset, binding.start), binding.translations[i + 1])
+        chunks.push(source.slice(offset, binding.start), binding.translations[column])
         offset = binding.end
       }
       chunks.push(source.slice(offset))
@@ -169,7 +197,7 @@ async function projectReferenceDocument(root, table, { source: sourceFile, manif
     return JSON.stringify({ links, code: [...code].sort(), fences, headings: tokens.filter(token => token.type === 'heading_open').map(token => token.tag) })
   }
   const originalControls = controls(source)
-  for (const edition of editions) if (controls(edition.text) !== originalControls) fail('CODE_OR_MARKUP_CHANGED:' + edition.locale)
+  for (const edition of editions) if (controls(edition.text) !== originalControls) fail('CODE_OR_MARKUP_CHANGED:' + sourceFile + ':' + edition.locale)
   // Code labels can move for native word order inside a translated paragraph.
   // Require the byte-identical literals to remain in that same paragraph.
   if (sourceFile !== GENERATED_AI_MANUAL.source) {

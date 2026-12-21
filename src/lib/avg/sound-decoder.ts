@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { verifyProductMediaRuntimeUrlsV1 } from '../product-production/media-runtime-verifier'
@@ -25,7 +26,7 @@ export function parseAvgSoundByteMeasurementV1(value: unknown) {
  * conversion, intelligibility, listening or author approval follows decode. */
 export async function inspectAvgSoundBytesV1(input: { data: ArrayBuffer; contentHash: string; assetKey: string;
   mimeType: 'audio/wav' | 'audio/ogg'; signal?: AbortSignal }) {
-  const aborted = () => new DOMException('Sound decode aborted', 'AbortError')
+  const aborted = () => new ProjectCopyAbortError(new SfForwardedCopy('/source_4605bcf1881dbc0c1b493776', 'Sound decode aborted'))
   if (input.signal?.aborted) throw aborted()
   const assetKey = avgKey(input.assetKey, new SfForwardedCopy("/source_e78f4540713e3a43a1d3efed",'sound asset')), expectedHash = avgHash(input.contentHash, new SfForwardedCopy("/source_72e6c0cde4a5482854ee6f29",'sound content'))
   if (input.data.byteLength < 27 || input.data.byteLength > 8 * 1024 * 1024) throw new SfProjectCopyError("/source_0addf5e5e7b4bf5f2a48a10e", '[avg-sound] 原声音字节无效或越界')

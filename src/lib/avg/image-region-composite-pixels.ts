@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { hashProductProductionValueV2 } from '../product-production/hash'
 import { parseAvgImageRegionCompositeRecipeV3, deriveAvgRegionCompositeGeometryV1, type AvgImageRegionCompositeRecipeV3 } from './image-region-composite-contract'
@@ -12,7 +14,7 @@ export interface AvgRegionCompositeByteInputV1 {
   base: AvgRegionImagePhysicalV1 & { assetKey: string; assetVersion: number }; baseData: ArrayBuffer
   inputProof: AvgRegionInputProofV1
 }
-function abortIfNeeded(signal?: AbortSignal) { if (signal?.aborted) throw new DOMException('AVG region bytes aborted', 'AbortError') }
+function abortIfNeeded(signal?: AbortSignal) { if (signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_3d65db45a07c043087f04e57', 'AVG region bytes aborted')) }
 export async function hashAvgRegionBytesV1(data: ArrayBuffer): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', data)
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')

@@ -33,6 +33,7 @@ import { canonicalStringify, hashCanonicalValue, hashCanonicalValueInTransaction
 import {
   hashAgentRunProjectionBodyV1,
   replayAgentRunEventsV1,
+  replayFailureMessage,
   toAgentRunProjectionBodyV1,
 } from './projection'
 import {
@@ -471,7 +472,7 @@ async function verifyMaterializedProjection(
 ): Promise<AgentRunProjectionV1> {
   const projection = replayAgentRunEventsV1(events)
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail('event_replay', projection.errors.join('；') || new SfForwardedCopy("/source_dd255e5840ed0a6ce51d9333",'事件流需要恢复'))
+    fail('event_replay', replayFailureMessage(projection) || new SfForwardedCopy("/source_dd255e5840ed0a6ce51d9333",'事件流需要恢复'))
   }
   let storedBody: unknown
   try {
@@ -620,7 +621,7 @@ export async function appendPrivilegedAgentRunEventInTransactionV1(
   }
   const projection = replayAgentRunEventsV1([...snapshot.events, event])
   if (projection.errors.length > 0 || projection.state === 'recovery_required') {
-    fail('invalid_transition', projection.errors.join('；') || ((sfForwardedP0) => new SfForwardedCopy("/source_62cb83c9a98e1c36c7370440",`无法追加 ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(event.type)))
+    fail('invalid_transition', replayFailureMessage(projection) || ((sfForwardedP0) => new SfForwardedCopy("/source_62cb83c9a98e1c36c7370440",`无法追加 ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfForwardedParameter(event.type)))
   }
   if (transaction && (!transaction.active || transaction.db !== db || transaction.mode !== 'readwrite'
     || ['agentRuns', 'agentRunEvents'].some(name => !transaction.storeNames.includes(name)))) {

@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { detectProductImageDimensionsV1 } from '../product-production/media-adapters'
 import { hashProductProductionValueV2 } from '../product-production/hash'
@@ -17,7 +19,7 @@ import { assertAvgSam2OpaqueSourceV5, runAvgForegroundSam2V5, type AvgForeground
 import { runAvgForegroundSam2V6, type AvgForegroundSam2ProcessingObservationV6 } from './image-foreground-sam2-v6'
 export { runAvgForegroundWorkerV1, runAvgForegroundWorker } from './image-foreground-worker-client'
 
-const aborted = () => new DOMException('AVG image processing aborted', 'AbortError')
+const aborted = () => new ProjectCopyAbortError(new ProjectCopyText('/source_91e6cb85b6f0ed5268416af1', 'AVG image processing aborted'))
 /** One bounded native operation. Timeout/abort disposes late results too. */
 async function bounded<T>(start: () => Promise<T>, signal?: AbortSignal, dispose?: (value: T) => void): Promise<T> {
   if (signal?.aborted) throw aborted()

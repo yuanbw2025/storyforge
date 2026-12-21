@@ -1,4 +1,4 @@
-import { ProjectCopyFragment, readPreparedProjectCopy } from './project-copy-value'
+import { ProjectCopyText, ProjectCopyFragment, readPreparedProjectCopy } from './project-copy-value'
 import type { LangCode } from './catalog'
 import type { MessageParams } from './types'
 import { LocalizedDomainError } from './domain-error'
@@ -12,7 +12,7 @@ import es from './domains/screenplay-diagnostics/es.json'
 
 export const SCREENPLAY_DIAGNOSTICS = { 'zh-CN': zh, en, fr, de, it, es }
 export type ScreenplayDiagnosticKeyV1 = keyof typeof zh
-export type ScreenplayDiagnosticParamV1 = string | number | ((locale: LangCode) => string)
+export type ScreenplayDiagnosticParamV1 = string | number | ProjectCopyText | ((locale: LangCode) => string)
 export type ScreenplayDiagnosticParamsV1 = Readonly<Record<string, ScreenplayDiagnosticParamV1>>
 const diagnosticSources = Object.entries(zh).map(([key, text]) => [key as ScreenplayDiagnosticKeyV1, text.replace(/\{\{/g, '{').replace(/\}\}/g, '}')] as const)
 const sourceKeys = new Map(diagnosticSources.map(([key, text]) => [text, key]))
@@ -29,16 +29,21 @@ export const screenplayDiagnosticLabelV1 = (source: string) => (locale: LangCode
   }
   return source
 }
+// Keep original field identities in persisted errors. Only the display path
+// needs a prepared catalog, including for a Chinese UI and an English field.
+export function screenplayValidatorLabelV1(source: string | ProjectCopyText) {
+  return source instanceof ProjectCopyText ? source : screenplayDiagnosticLabelV1(source)
+}
 export class ScreenplayMessageErrorV1 extends LocalizedDomainError {
   declare readonly key: ScreenplayDiagnosticKeyV1
   declare readonly params: ScreenplayDiagnosticParamsV1 | undefined
   constructor(key: ScreenplayDiagnosticKeyV1, params?: ScreenplayDiagnosticParamsV1) {
-    const resolve = (locale: LangCode) => Object.fromEntries(Object.entries(params ?? {}).map(([key, value]) => [key, typeof value === 'function' ? value(locale) : value]))
+    const resolve = (locale: LangCode) => Object.fromEntries(Object.entries(params ?? {}).map(([key, value]) => [key, value instanceof ProjectCopyText ? value.original : typeof value === 'function' ? value(locale) : value]))
     super(screenplayDiagnosticTextV1('zh-CN', key, resolve('zh-CN')))
     Object.defineProperties(this, { key: { value: key }, params: { value: params } })
   }
   formatNative(locale: LangCode): string {
-    return screenplayDiagnosticTextV1(locale, this.key, Object.fromEntries(Object.entries(this.params ?? {}).map(([key, value]) => [key, typeof value === 'function' ? value(locale) : value])))
+    return screenplayDiagnosticTextV1(locale, this.key, Object.fromEntries(Object.entries(this.params ?? {}).map(([key, value]) => [key, value instanceof ProjectCopyText ? value.formatNative(locale) : typeof value === 'function' ? value(locale) : value])))
   }
 }
 /** A deterministic validation report owns these messages. Captured values are

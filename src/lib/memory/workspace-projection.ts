@@ -1,3 +1,4 @@
+import { ProjectCopyDomError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -2423,14 +2424,14 @@ function packageDirectoryHandleV1(pkg: WorkspacePackageV1): FileSystemDirectoryH
     async getDirectoryHandle(name: string) {
       const nextPrefix = `${prefix}${name}/`
       if (![...files.keys()].some(path => path.startsWith(nextPrefix))) {
-        throw new DOMException('not found', 'NotFoundError')
+        throw new ProjectCopyDomError(new SfProjectCopyText('/source_907ba78b4545338d3539683e', 'not found'), 'NotFoundError')
       }
       return makeDirectory(nextPrefix)
     },
     async getFileHandle(name: string) {
       const path = `${prefix}${name}`
       const text = files.get(path)
-      if (text == null) throw new DOMException('not found', 'NotFoundError')
+      if (text == null) throw new ProjectCopyDomError(new SfProjectCopyText('/source_907ba78b4545338d3539683e', 'not found'), 'NotFoundError')
       return {
         kind: 'file', name,
         async getFile() { return new File([text], name) },

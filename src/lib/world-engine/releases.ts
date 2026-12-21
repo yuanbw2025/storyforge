@@ -1,3 +1,4 @@
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyText as SfProjectCopyText, ProjectCopyDiagnosticError as LocalizedConflictError } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
@@ -527,7 +528,7 @@ async function commitNarrativeWorldRevisionV4(input: {
 }, inputJson: string, compiled: WorldReleaseCompiledV4, authority?: NarrativeWorldRevisionAuthorityV4): Promise<WorldRevision> {
   const label = input.label.trim() || '叙事世界修订'
   return db.transaction('rw', [...narrativeReleaseCaptureTablesV4(), db.worldRevisions, ...(authority?.tables ?? [])], async transaction => {
-    if (input.signal?.aborted) throw new DOMException('编译已取消', 'AbortError')
+    if (input.signal?.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_95b857fa264e69707d494218', '编译已取消'))
     if (authority) await authority.before(transaction)
     const current = await Dexie.Promise.resolve(captureWorldReleaseInputInTransactionV4(input))
     if (canonicalNarrativeJsonV1(current) !== inputJson) throw new WorldReleaseConflictError(new SfProjectCopyText('/source_8e2eb5347e34cdb8c93b104b', '[release] 封存期间来源或审核状态已变化，请重新捕获'))
@@ -540,7 +541,7 @@ async function commitNarrativeWorldRevisionV4(input: {
     const existing = revisions.find(row => row.projectId === input.scope.projectId && row.publicationOrigin?.kind === 'author-seal'
       && row.contentHash === compiled.contentHash && row.manifestJson === compiled.manifestJson
       && row.parentRevisionId === parentRevisionId && row.label === label)
-    if (input.signal?.aborted) throw new DOMException('编译已取消', 'AbortError')
+    if (input.signal?.aborted) throw new ProjectCopyAbortError(new SfProjectCopyText('/source_95b857fa264e69707d494218', '编译已取消'))
     if (existing) {
       if (authority) await authority.record(existing, transaction)
       return existing

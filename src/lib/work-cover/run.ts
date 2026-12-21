@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyDomError } from '../../i18n/project-copy-abort'
 import { getLang } from '../../i18n'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -182,7 +184,7 @@ export async function submitCoverImageOnceV1(authorization: CoverRunAuthorizatio
   const timeout = new AbortController()
   const abort = () => timeout.abort(signal?.reason)
   signal?.addEventListener('abort', abort, { once: true })
-  const timer = setTimeout(() => timeout.abort(new DOMException('图片响应等待超时', 'TimeoutError')), WORK_COVER_RESPONSE_WAIT_MS_V1)
+  const timer = setTimeout(() => timeout.abort(new ProjectCopyDomError(new ProjectCopyText('/source_f072e5c94d382194e731b7f5', '图片响应等待超时'), 'TimeoutError')), WORK_COVER_RESPONSE_WAIT_MS_V1)
   try {
     signal?.throwIfAborted()
     const current = permit.currentConnection(), route = await resolveWorkCoverImageRouteV1(current)

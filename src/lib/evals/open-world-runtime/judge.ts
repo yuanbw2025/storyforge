@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../../i18n/project-copy-value'
+import { ProjectCopyDomError } from '../../../i18n/project-copy-abort'
 import { type ChatResult } from '../../ai/client'
 import { supportsVerifiedJsonObjectResponseV1 } from '../../ai/provider-capabilities'
 import { executeRegisteredAIEntryV1 } from '../../agent/formal-ai-entry'
@@ -31,7 +33,7 @@ export function createTextOpenWorldRuntimeAIEvalJudgeV1(input: {
     if (input.signal?.aborted) forwardAbort()
     else input.signal?.addEventListener('abort', forwardAbort, { once: true })
     const timeout = globalThis.setTimeout(() => {
-      controller.abort(new DOMException('G6-10 grader超时', 'TimeoutError'))
+      controller.abort(new ProjectCopyDomError(new ProjectCopyText('/source_7a9eb6428f2d224ba5b37e21', 'G6-10 grader超时'), 'TimeoutError'))
     }, TEXT_OPEN_WORLD_RUNTIME_AI_EVAL_GRADER_TIMEOUT_MS_V1)
     const startedAt = Date.now()
     try {

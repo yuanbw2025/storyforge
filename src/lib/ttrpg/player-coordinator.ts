@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -119,7 +121,7 @@ export async function runTtrpgAiPlayerCycleV1(input: {
   const decisions: TtrpgAiPlayerCoordinatorResultV1[] = []
   let committedActions = 0
   while (committedActions < maximum) {
-    if (input.signal?.aborted) throw new DOMException('AI 玩家循环已取消', 'AbortError')
+    if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_fd1971dc23b84372c5ded06c', 'AI 玩家循环已取消'))
     const decision = await coordinateTtrpgAiPlayerEpochV1(input)
     decisions.push(decision)
     if (decision.status !== 'action-committed') break

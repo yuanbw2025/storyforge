@@ -2338,12 +2338,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/chapter-organization.ts",
-      "sha256": "1b3307b4f20ca02ec9f7811490992a5d73980bc7c7ba6ab909ddc4518516360e",
+      "sha256": "004327376c3ca46c91e700fda71e45a922567d16e97a2d44a30ed82b22162cfd",
       "matches": [
         [
           224,
-          15122,
-          15148,
+          15737,
+          15763,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
@@ -2408,12 +2408,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/chat-source-authoring.ts",
-      "sha256": "91a85e979f524d75c5611b57968cd21593b23bf9672a46d9cb54c2f98c1e1a95",
+      "sha256": "3591f684d0028bedbe5bbd53c79dfa937b75360e6c6c42fb716a86c12e96cea3",
       "matches": [
         [
           196,
-          14088,
-          14114,
+          14373,
+          14399,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
@@ -2744,12 +2744,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/world-group-generation.ts",
-      "sha256": "2c8e22a3d6ddad6f1fcbb574eca9c498b35d1cb642288e94f46b82e4e02a643e",
+      "sha256": "d7797888b1cf6c7a3d2212a1a8efb7ca2d3af99a2c6dc08055ab701049d12af7",
       "matches": [
         [
           201,
-          11909,
-          11935,
+          12137,
+          12163,
           "mime",
           "ConditionalExpression",
           "f9210f333a3c515aa0e1add65524d822f6050db0108e1c007bae4cf576a65e85"
@@ -2824,92 +2824,92 @@
     },
     {
       "file": "src/lib/types/note.ts",
-      "sha256": "d99249af8873f3687e6b014d9c3c2ec7ba066a214d34e6ac65157b4c8c18778b",
+      "sha256": "f10332df88650dc85446771f3a8f712187d61259110b6f271006d33a84c0bffd",
       "matches": [
         [
-          33,
-          931,
-          968,
+          44,
+          1501,
+          1538,
           "style",
           "NOTE_COLORS.yellow.bg",
           "c109101b148c8163493ee5bcef20cfbca34fbf1dbcf0fff5ef10172fedadfb4a"
         ],
         [
-          33,
-          976,
-          1014,
+          44,
+          1546,
+          1584,
           "style",
           "NOTE_COLORS.yellow.text",
           "8370315b629e9288bba2cd8bcb5516a34a66e49a9f33d68831c98a0f931c998c"
         ],
         [
-          34,
-          1047,
-          1080,
+          45,
+          1644,
+          1677,
           "style",
           "NOTE_COLORS.blue.bg",
           "7efa7294d9ab81cb59bfa0af4eda05d3901806d104871206ef67e40d0c00927d"
         ],
         [
-          34,
-          1092,
-          1126,
+          45,
+          1689,
+          1723,
           "style",
           "NOTE_COLORS.blue.text",
           "a9523e43786e0ca086a665c99874b106fe3a7be5072c239f2f8940b0965d4ca0"
         ],
         [
-          35,
-          1163,
-          1198,
+          46,
+          1785,
+          1820,
           "style",
           "NOTE_COLORS.green.bg",
           "72ffbb3c7eb4864f3ce1a95a4b6b3cbe30f372850d3120f10f0e692629209df5"
         ],
         [
-          35,
-          1208,
-          1244,
+          46,
+          1830,
+          1866,
           "style",
           "NOTE_COLORS.green.text",
           "dd9549be8c260258f83f8fd20d773632898da9bf0711293616a93492465f502e"
         ],
         [
-          36,
-          1279,
-          1312,
+          47,
+          1927,
+          1960,
           "style",
           "NOTE_COLORS.pink.bg",
           "4eeb830bd06b697064c9274d40eaf8bd95f8d6632010bd32fd4ab933af2af0d0"
         ],
         [
-          37,
-          1395,
-          1432,
+          48,
+          2068,
+          2105,
           "style",
           "NOTE_COLORS.purple.bg",
           "a9426d292e76887fb80c868a8689c567f220c918f53b2e101057fb384b6f3694"
         ],
         [
-          37,
-          1440,
-          1478,
+          48,
+          2113,
+          2151,
           "style",
           "NOTE_COLORS.purple.text",
           "23d6f6ee123e0b09e6b65772c1147a321ea6fe186e5c03454cce7bbd45187ad3"
         ],
         [
-          38,
-          1511,
-          1548,
+          49,
+          2211,
+          2248,
           "style",
           "NOTE_COLORS.orange.bg",
           "40a08974e185386ef9641cbf1d26dce374985f08af00e73ca01ce7255142e1f7"
         ],
         [
-          38,
-          1556,
-          1594,
+          49,
+          2256,
+          2294,
           "style",
           "NOTE_COLORS.orange.text",
           "bf0efde5f71e9d608fd087f18dcc0f1dce39d9a9dfa6a0a9e81f3ab2e3e771fa"

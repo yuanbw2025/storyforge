@@ -26,7 +26,7 @@ type Read = McpToolArguments['storyforge_world_structure_generation_read']
 type Decide = McpToolArguments['storyforge_world_structure_generation_change']
 const changed = () => new McpActionError('conflict', new ProjectCopyText('/source_11e597798b24916ef8541d21', 'The native world source, candidate or run sequence changed.'))
 const fingerprint = (operationId: string) => hash({ worldGroupDecision: operationId })
-const targetLabel = (target: Target) => target.kind === 'suggest' ? '世界建议' : '六字段扩写'
+const targetLabel = (target: Target) => target.kind === 'suggest' ? new ProjectCopyText('/source_57024cca04e09217b21ccc69', '世界建议') : new ProjectCopyText('/source_1028ffc923e73b4f81eb0577', '六字段扩写')
 
 export const worldGroupModelCategory = (target: Target) => target.kind === 'suggest' ? 'world-group.suggest' : 'world-group.expand'
 
@@ -54,8 +54,8 @@ export async function previewMcpWorldGroupGenerationStart(owner: Owner, input: S
       label: targetLabel(input.target),
       value: source.title,
       proposed: input.target.kind === 'suggest'
-        ? input.target.concept?.trim() || '沿用作品简介和已有世界建议新世界'
-        : '以所选世界组的原生资料生成六字段候选',
+        ? input.target.concept?.trim() || new ProjectCopyText('/source_5756850bd2cc4a8d1602420b', '沿用作品简介和已有世界建议新世界')
+        : new ProjectCopyText('/source_1e75e2ae91d0fabf06f03a42', '以所选世界组的原生资料生成六字段候选'),
     },
   }
 }
@@ -210,8 +210,8 @@ function checkedWorldIndexes(run: Extract<Run, { kind: 'suggest' }>, selection: 
 }
 
 const fieldLabels = {
-  worldOrigin: '世界起源', powerHierarchy: '力量层级', continentLayout: '大陆格局',
-  climateByRegion: '气候分布', races: '种族分布', factionLayout: '势力格局',
+  worldOrigin: new ProjectCopyText('/source_1317d9a20b9e2fa32417e5dc', '世界起源'), powerHierarchy: new ProjectCopyText('/source_f71f5cf9fae80b67e219ff4d', '力量层级'), continentLayout: new ProjectCopyText('/source_65dd588991a2d79cc951f5f4', '大陆格局'),
+  climateByRegion: new ProjectCopyText('/source_f8dcbeb064821d8dabaac07f', '气候分布'), races: new ProjectCopyText('/source_26897d36707a74bb47b684c2', '种族分布'), factionLayout: new ProjectCopyText('/source_b5f22012a67be85aaebc091c', '势力格局'),
 }
 
 export async function previewMcpWorldGroupGenerationDecision(owner: Owner, input: Decide) {
@@ -222,17 +222,17 @@ export async function previewMcpWorldGroupGenerationDecision(owner: Owner, input
   const label = targetLabel(target)
   if (change.kind === 'abandon') {
     if (run.candidate || run.intent || !['planned', 'running', 'paused'].includes(summary.state)) throw changed()
-    return { run, target, title, fields: [{ label, value: `原任务 #${summary.runId} · ${summary.state}`, proposed: '结束原任务及本次等待' }] }
+    return { run, target, title, fields: [{ label, value: ((p0, p1) => new ProjectCopyText('/source_5d9f3bdac221c121bd96fabe', `原任务 #${p0} · ${p1}`, { p0, p1 }))(summary.runId, summary.state), proposed: new ProjectCopyText('/source_6d0a36e126d722b29e1cff40', '结束原任务及本次等待') }] }
   }
   if (!run.candidate || summary.candidateHash !== change.candidateHash) throw changed()
   if (change.kind === 'recover') {
     if (summary.state !== 'running' || summary.candidateRecorded || run.intent) throw changed()
-    return { run, target, title, fields: [{ label, value: `原候选 · ${change.candidateHash}`, proposed: '恢复原候选至待作者审阅' }] }
+    return { run, target, title, fields: [{ label, value: ((p0) => new ProjectCopyText('/source_c49817257ea65e6d52efdf64', `原候选 · ${p0}`, { p0 }))(change.candidateHash), proposed: new ProjectCopyText('/source_a340435dfeb881cc46c69749', '恢复原候选至待作者审阅') }] }
   }
   if (change.kind === 'resume-adoption') {
     if (!run.intent || !['awaiting_confirmation', 'running', 'verifying'].includes(summary.state)) throw changed()
   } else if (summary.stepState !== 'awaiting_confirmation' || run.intent) throw changed()
-  if (change.kind === 'reject') return { run, target, title, fields: [{ label, value: `原候选 · ${change.candidateHash}`, proposed: '拒绝本次候选' }] }
+  if (change.kind === 'reject') return { run, target, title, fields: [{ label, value: ((p0) => new ProjectCopyText('/source_c49817257ea65e6d52efdf64', `原候选 · ${p0}`, { p0 }))(change.candidateHash), proposed: new ProjectCopyText('/source_05b2721ff4c8770fc1c3f969', '拒绝本次候选') }] }
   if (!owner.project.enableMultiWorld) throw changed()
   if (run.kind === 'suggest') {
     const indexes = checkedWorldIndexes(run, change.kind === 'adopt' ? change.selectedIndexes : run.intent?.selectedIndexes)

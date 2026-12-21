@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Transaction } from 'dexie'
 import { hashCanonicalValue } from '../agent/run/hash'
@@ -114,10 +115,10 @@ export async function runMcpWorkspaceDeletion(auth: McpAuthorization, review: Mc
   const actorKey = await deletionActorKey(auth)
   let downloaded: Extract<WorkspaceDeletionBackupV1, { decision: 'downloaded' }> | undefined
   const decision = await decideBackupBefore({
-    operation: review.deleted === 'workspace' ? '删除项目' : '删除作品', projectId: bound.projectId,
-    details: review.deleted === 'workspace'
-      ? `「${review.title}」的整个工作区将被永久删除，包括作品、世界、本机快照和地图增强缓存。需要保留底图包时，请先另行导出。`
-      : `将永久删除「${review.title}」及其正文、制作版本、媒资和存档。工作区和世界保留，引用此作品的改编可能失去原作来源。`,
+    operation: () => review.deleted === 'workspace' ? getProjectCopy().text('/source_d966ca09291e7e7280e4b108') : getProjectCopy().text('/source_f2c7c8a2c6b628df67dd5713'), projectId: bound.projectId,
+    details: () => review.deleted === 'workspace'
+      ? getProjectCopy().text('/source_442a9453d7cf11883672b4eb', { p0: review.title })
+      : getProjectCopy().text('/source_0c7e98be6ca7643eb10b7abf', { p0: review.title }),
     allowWithoutBackup: !review.backupRequired,
   }, async blob => {
     downloaded = { decision: 'downloaded', size: blob.size, sourceSha256: await hashMcpFile(blob, auth.signal) }

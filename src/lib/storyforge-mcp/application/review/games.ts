@@ -84,7 +84,7 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
     const { readMcpCreatorTracks } = await import('../../open-world-creator-build')
     const { title, summary } = await readMcpCreatorTracks(await readAuthorizedWorkspace(app.auth), command.args, app.auth.signal)
     pending.openWorldCreator = { label: title, buildNumber: summary.buildNumber,
-      evidence: { kind: 'Creator · ' + summary.tracks.map(track => track.label).join(' / '), hash: summary.reportHash }, run: summary.tracks }
+      evidence: { kind: ((p0) => new ProjectCopyText('/source_87b74b1f1407d9ad77392a9d', `Creator · ${p0}`, { p0 }))(summary.tracks.map(track => track.label).join(' / ')), hash: summary.reportHash }, run: summary.tracks }
   }
   if (command.name === 'storyforge_open_world_creator_build_evidence') {
     const { readMcpOpenWorldCreatorBuildEvidence } = await import('../../open-world-creator-build')
@@ -99,7 +99,7 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
   if (command.name === 'storyforge_open_world_creator_artifact_read') {
     const { previewMcpOpenWorldCreatorArtifact } = await import('../../open-world-creator-artifacts')
     const { title, buildNumber, artifact } = await previewMcpOpenWorldCreatorArtifact(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.openWorldCreator = { label: title, buildNumber, evidence: { kind: `${artifact.label} · v${artifact.version}`, hash: artifact.contentHash } }
+    pending.openWorldCreator = { label: title, buildNumber, evidence: { kind: ((p0, p1) => new ProjectCopyText('/source_fe985ae40a56044f9712d862', `${p0} · v${p1}`, { p0, p1 }))(artifact.label, artifact.version), hash: artifact.contentHash } }
   }
   if (command.name === 'storyforge_open_world_creator_task_evidence_read') {
     const { readMcpOpenWorldCreatorTaskEvidence } = await import('../../open-world-creator-artifacts')
@@ -140,8 +140,8 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
   if (command.name === 'storyforge_open_world_creator_quality_read') {
     const { readMcpOpenWorldCreatorQuality } = await import('../../open-world-creator-release')
     const { summary } = await readMcpOpenWorldCreatorQuality(await readAuthorizedWorkspace(app.auth), command.args, app.auth.signal)
-    pending.openWorldCreator = { label: 'Creator quality workbench', buildNumber: summary.buildNumber,
-      evidence: { kind: 'Creator quality', hash: summary.snapshotHash } }
+    pending.openWorldCreator = { label: new ProjectCopyText('/source_173eaf6607dee1b7820c790f', 'Creator quality workbench'), buildNumber: summary.buildNumber,
+      evidence: { kind: new ProjectCopyText('/source_92cdd549fbfbd7d9d3692bd1', 'Creator quality'), hash: summary.snapshotHash } }
   }
   if (command.name === 'storyforge_open_world_creator_issue_export') {
     const { readMcpCreatorIssueExport } = await import('../../open-world-creator-quality')
@@ -150,15 +150,15 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
   }
   if (command.name === 'storyforge_open_world_creator_calibration_failure_read') {
     const { buildNumber, contentHash } = await app.readCreatorCalibrationFailure(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.openWorldCreator = { label: 'Creator calibration', buildNumber,
-      evidence: { kind: 'Calibration failure response', hash: contentHash } }
+    pending.openWorldCreator = { label: new ProjectCopyText('/source_d8e8f7e8df986f51cf9651f3', 'Creator calibration'), buildNumber,
+      evidence: { kind: new ProjectCopyText('/source_b0c3e24ccf88d30649aa821d', 'Calibration failure response'), hash: contentHash } }
   }
   if (command.name === 'storyforge_open_world_creator_quality_change') {
     const { checkMcpCreatorQualityChange } = await import('../../open-world-creator-quality')
     const owner = await readAuthorizedWorkspace(app.auth)
     const { review, summary } = await checkMcpCreatorQualityChange(owner, command.args, app.auth.signal)
-    pending.openWorldCreator = { label: 'Creator quality', buildNumber: summary.buildNumber, quality: review,
-      evidence: { kind: 'Quality snapshot', hash: summary.snapshotHash } }
+    pending.openWorldCreator = { label: new ProjectCopyText('/source_92cdd549fbfbd7d9d3692bd1', 'Creator quality'), buildNumber: summary.buildNumber, quality: review,
+      evidence: { kind: new ProjectCopyText('/source_d1711690659b7ac87f2e489f', 'Quality snapshot'), hash: summary.snapshotHash } }
     if (review.kind === 'calibrate' && !review.reuseReceiptHash) {
       const { TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1 } = await import('../../../open-world/creator-quality-calibration')
       pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_CALIBRATION_CATEGORY_V1, owner.scope.projectId)
@@ -183,7 +183,7 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
   if (command.name === 'storyforge_open_world_creator_visual_confirm') {
     const { checkMcpCreatorVisualConfirmation } = await import('../../open-world-creator-visual')
     const { review, originals } = await checkMcpCreatorVisualConfirmation(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.openWorldCreator = { label: 'Creator visual review', buildNumber: review.buildNumber, visual: review }
+    pending.openWorldCreator = { label: new ProjectCopyText('/source_5c0d961684dc9347bd25663c', 'Creator visual review'), buildNumber: review.buildNumber, visual: review }
     pending.openWorldCreatorImages = originals
     pending.visualImages = { opened: new Set(), viewed: new Set() }
   }
@@ -196,12 +196,12 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
   if (command.name === 'storyforge_open_world_creator_media_start') {
     const { checkMcpCreatorMediaStart } = await import('../../open-world-creator-media')
     const { summary } = await checkMcpCreatorMediaStart(await readAuthorizedWorkspace(app.auth), app.auth, command.args)
-    pending.openWorldCreator = { label: 'Creator media', buildNumber: summary.buildNumber, media: summary }
+    pending.openWorldCreator = { label: new ProjectCopyText('/source_358410835ea7aebb36a0802f', 'Creator media'), buildNumber: summary.buildNumber, media: summary }
   }
   if (command.name === 'storyforge_open_world_creator_rebuild') {
     const { checkMcpCreatorRebuild } = await import('../../open-world-creator-recovery')
     const { summary } = await checkMcpCreatorRebuild(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.openWorldCreator = { label: 'Creator', buildNumber: summary.baseBuildNumber, rebuild: summary }
+    pending.openWorldCreator = { label: new ProjectCopyText('/source_88447b83090cded58b10214c', 'Creator'), buildNumber: summary.baseBuildNumber, rebuild: summary }
   }
   if (command.name === 'storyforge_open_world_creator_resume') {
     const { checkMcpCreatorResume } = await import('../../open-world-creator-pause')
@@ -212,12 +212,12 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
     const { readMcpCreatorEditBasis } = await import('../../open-world-creator-edit')
     const { summary } = await readMcpCreatorEditBasis(await readAuthorizedWorkspace(app.auth), command.args)
     pending.openWorldCreator = { label: summary.target.artifactKey, buildNumber: summary.buildNumber,
-      evidence: { kind: 'Editable field values', hash: summary.baseDraftHash } }
+      evidence: { kind: new ProjectCopyText('/source_40b397c00f9f039b4f85669e', 'Editable field values'), hash: summary.baseDraftHash } }
   }
   if (command.name === 'storyforge_open_world_creator_edit_evidence') {
     const { checkMcpCreatorEditEvidence } = await import('../../open-world-creator-edit')
     const { summary } = await checkMcpCreatorEditEvidence(await readAuthorizedWorkspace(app.auth), command.args)
-    pending.openWorldCreator = { label: summary.target?.artifactKey ?? 'Creator edit',
+    pending.openWorldCreator = { label: summary.target?.artifactKey ?? new ProjectCopyText('/source_c5ab18f880d76f517da7d89c', 'Creator edit'),
       evidence: { kind: command.args.kind, hash: command.args.evidenceHash } }
   }
   if (command.name === 'storyforge_open_world_creator_edit_generate') {
@@ -234,7 +234,7 @@ export async function prepareGamesReview(app: McpSession, command: RequestedComm
     const owner = await readAuthorizedWorkspace(app.auth)
     const { checkMcpCreatorEditControl } = await import('../../open-world-creator-edit')
     const { review } = await checkMcpCreatorEditControl(owner, command.args)
-    pending.openWorldCreator = { label: review.target?.artifactKey ?? 'Creator edit', editControl: review }
+    pending.openWorldCreator = { label: review.target?.artifactKey ?? new ProjectCopyText('/source_c5ab18f880d76f517da7d89c', 'Creator edit'), editControl: review }
     if (review.sendsModel) {
       const { TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1 } = await import('../../../open-world/creator-artifact-edit')
       pending.model = await captureMcpModel(TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_CATEGORY_V1, owner.scope.projectId)

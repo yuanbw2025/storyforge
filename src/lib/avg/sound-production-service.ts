@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { db } from '../db/schema'
 import type { WorkspaceScope } from '../types'
@@ -25,7 +27,7 @@ export async function runAvgSoundProductionV1(input: {
   const details = await readProductProductionDetailsV1(scope, input.productionId, ['avg'])
   const build = details.build, brief = details.executionBrief
   if (!build?.id || !brief?.avgSoundPlanning || input.expectedBuildId !== undefined && input.expectedBuildId !== build.id) throw new SfProjectCopyError("/source_79b94961c0ff1b734501b7ef", '[avg-sound] 当前制作缺少准确原声音Build')
-  if (input.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+  if (input.signal?.aborted) throw new ProjectCopyAbortError(new ProjectCopyText('/source_f88bf92acd09db4947fe5041', 'Aborted'))
   let result: ProductProductionSchedulerProjectionV1
   if (['preview-ready', 'release-ready', 'released'].includes(build.status)) {
     // The closed public factory does not revoke immutable proof reads. The

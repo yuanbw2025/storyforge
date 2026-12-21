@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { parseMcpTool } from '../../scripts/storyforge-mcp/catalog.mjs'
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { ProjectCopyFragment } from '../../src/i18n/project-copy-value'
 import { db } from '../../src/lib/db/schema'
 import { createTextOpenWorldPlayerPreferencesStoreV1 } from '../../src/lib/open-world/player-preferences'
 import { createTextOpenWorldRuntimeAIPreferencesStoreV1 } from '../../src/lib/open-world/runtime-ai-preferences'
@@ -43,7 +45,16 @@ it('checks the session and authorization, then applies local native settings wit
   expect(parse({ ...request, change: { setting: 'fontSizePx', value: 33 } }).ok).toBe(false)
   expect(parse({ ...request, change: { setting: 'volume', value: 0.36 } }).ok).toBe(false)
   expect(parse({ ...request, change: { setting: 'directionEnabled', value: true } }).ok).toBe(false)
-  expect((await previewMcpOpenWorldPreferences(owner, request)).field.proposed).toContain('2.15')
+  const { proposed } = (await previewMcpOpenWorldPreferences(owner, request)).field
+  expect(String(proposed)).toContain('行距 2.15')
+  if (!(proposed instanceof ProjectCopyFragment)) throw Error('Missing preferences review text')
+  for (const lang of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+    await prepareProjectCopyLocale(lang)
+    const text = proposed.formatNative(lang)
+    expect(text).toContain('2.15')
+    if (lang === 'en') expect(text).toContain('Line spacing 2.15')
+    if (lang !== 'zh-CN') expect(text).not.toMatch(/\p{Script=Han}|\/source_/u)
+  }
   expect(store().getSnapshot()).toEqual(initial.settings)
   const saved = await saveMcpOpenWorldPreferences(owner, auth, request)
   expect(saved).toMatchObject({ state: 'committed', result: { settings: { lineHeight: 2.15 } } })

@@ -1,3 +1,5 @@
+import { ProjectCopyText } from '../../i18n/project-copy-value'
+import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { avgWorkerErrorV1 } from './worker-diagnostics'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgForegroundPolicy, type AvgForegroundPolicyV2, type AvgForegroundPolicyV3 } from './image-foreground-contract'
@@ -12,7 +14,7 @@ export interface AvgForegroundWorkerResultV2 {
     width: number; height: number; sourcePixelHash: string; cutoutPixelHash: string; alphaPlaneHash: string
   }
 }
-const aborted = () => new DOMException('AVG foreground boundary processing aborted', 'AbortError')
+const aborted = () => new ProjectCopyAbortError(new ProjectCopyText('/source_29c68a20c9520ff5edea4c3e', 'AVG foreground boundary processing aborted'))
 const timedOut = () => new SfProjectCopyError("/source_a552e8abc004262490f9e65b", '[avg-foreground] 边缘计算或独立核验超时，原图保留且不自动重试')
 const yieldHost = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 

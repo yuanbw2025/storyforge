@@ -16,13 +16,84 @@ export const NATIVE_REFERENCE_GUIDES = [
     source: 'docs/guides/CLIENT-DISTRIBUTION.md',
     manifest: 'docs/roadmap/internationalization-client-distribution-guide-manifest.json',
   },
+  {
+    source: 'docs/MEMORY-WORKSPACE-GUIDE.md',
+    manifest: 'docs/roadmap/internationalization-memory-workspace-guide-manifest.json',
+  },
+  {
+    source: 'scripts/avg-local-audio/README.md',
+    manifest: 'docs/roadmap/internationalization-avg-local-audio-guide-manifest.json',
+  },
+  {
+    source: 'scripts/avg-local-foreground/README.md',
+    manifest: 'docs/roadmap/internationalization-avg-local-foreground-guide-manifest.json',
+    sourceLocale: 'en',
+  },
+  {
+    source: 'scripts/avg-local-music/README.md',
+    manifest: 'docs/roadmap/internationalization-avg-local-music-guide-manifest.json',
+  },
+  {
+    source: 'scripts/avg-local-voice/README.md',
+    manifest: 'docs/roadmap/internationalization-avg-local-voice-guide-manifest.json',
+  },
+  {
+    source: 'scripts/local-account/README.md',
+    manifest: 'docs/roadmap/internationalization-local-account-guide-manifest.json',
+    sourceLocale: 'en',
+  },
+  {
+    source: 'scripts/ttrpg-local-tts/README.md',
+    manifest: 'docs/roadmap/internationalization-ttrpg-local-tts-guide-manifest.json',
+  },
+  {
+    source: 'services/feedback/README.md',
+    manifest: 'docs/roadmap/internationalization-feedback-service-guide-manifest.json',
+    sourceLocale: 'en',
+  },
+  {
+    source: 'public/companion/README.md',
+    manifest: 'docs/roadmap/internationalization-companion-guide-manifest.json',
+  },
+  {
+    source: 'public/prototypes/COMMUNITY-PROTOTYPE-LICENSE.md',
+    manifest: 'docs/roadmap/internationalization-prototype-license-guide-manifest.json',
+  },
+  {
+    source: 'src/assets/fonts/README.md',
+    manifest: 'docs/roadmap/internationalization-paper-fonts-guide-manifest.json',
+    sourceLocale: 'en',
+  },
+  {
+    source: 'ui-preview/README.md',
+    manifest: 'docs/roadmap/internationalization-ui-preview-guide-manifest.json',
+  },
+  {
+    source: 'SECURITY.md',
+    manifest: 'docs/roadmap/internationalization-security-policy-guide-manifest.json',
+    sourceLocale: 'en',
+  },
+  {
+    source: 'examples/world-map-atlas/RESEARCH.md',
+    manifest: 'docs/roadmap/internationalization-atlas-study-guide-manifest.json',
+  },
+  {
+    source: 'examples/world-map-atlas/ART.md',
+    manifest: 'docs/roadmap/internationalization-atlas-art-guide-manifest.json',
+  },
 ]
 const generator = 'scripts/i18n/project-ai-manual.mjs'
-const locales = ['en', 'fr', 'de', 'it', 'es']
+const languages = ['zh-CN', 'en', 'fr', 'de', 'it', 'es']
+/** The unqualified source file is already the native edition for its language.
+ * @param {string} source */
+export function referenceLocales(source) {
+  const original = NATIVE_REFERENCE_GUIDES.find(profile => profile.source === source)?.sourceLocale ?? 'zh-CN'
+  return languages.filter(locale => locale !== original)
+}
 /** @param {string} source @param {string} locale */
 export const referenceEditionPath = (source, locale) => source.replace(/\.md$/, '.' + locale + '.md')
 const profiles = [GENERATED_AI_MANUAL, ...NATIVE_REFERENCE_GUIDES]
-const generatedEditions = new Set(profiles.flatMap(profile => locales.map(locale => referenceEditionPath(profile.source, locale))))
+const generatedEditions = new Set(profiles.flatMap(profile => referenceLocales(profile.source).map(locale => referenceEditionPath(profile.source, locale))))
 /** @typedef {typeof GENERATED_AI_MANUAL} ReferenceProfile */
 /** @typedef {{path: string; sha256: string}} Witness */
 /** @typedef {{start: number; end: number; textHash: string; reference: [string,string]}} Binding */
@@ -62,6 +133,7 @@ function verifyReferenceSource(root, files, { source, manifest }) {
   const bytes = fs.readFileSync(path.join(root, manifest))
   /** @type {ManualManifest} */
   const plan = JSON.parse(bytes.toString('utf8'))
+  const locales = referenceLocales(source)
   const file = files.get(source)
   if (plan.schema !== 'storyforge.i18n.ai-manual.v1' || plan.source.path !== source
     || plan.generator.path !== generator || !file || file.sha256 !== plan.source.sha256
