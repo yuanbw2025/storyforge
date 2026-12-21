@@ -127,19 +127,19 @@ it('localizes world sharing, place deletion and geography review without rewriti
 it('localizes map approval titles while retaining the active English operation and existing fallbacks', async () => {
   const generation = { name: 'storyforge_world_map_generate', title: 'Generate the map for the selected world' } as const
   const removal = { name: 'storyforge_world_map_paint_remove', title: 'Remove artwork from the active atlas' } as const
-  const unrelated = { name: 'storyforge_workspace_open', title: 'Open the chosen workspace' } as const
-  for (const [locale, generate, remove] of [
-    ['zh-CN', '生成世界地图候选', '移除已保存的本机地图底图'],
-    ['en', generation.title, removal.title],
-    ['fr', 'Générer une proposition de carte du monde', 'Supprimer le fond de carte enregistré localement'],
-    ['de', 'Einen Entwurf für die Weltkarte erzeugen', 'Die lokal gespeicherte Basiskarte entfernen'],
-    ['it', 'Genera una proposta di mappa del mondo', 'Rimuovi la mappa di base salvata in locale'],
-    ['es', 'Generar una propuesta de mapa del mundo', 'Eliminar el mapa base guardado localmente'],
+  const workspace = { name: 'storyforge_workspace_open', title: 'Open the chosen workspace' } as const
+  for (const [locale, generate, remove, openWorkspace] of [
+    ['zh-CN', '生成世界地图候选', '移除已保存的本机地图底图', '打开工作区页面'],
+    ['en', generation.title, removal.title, workspace.title],
+    ['fr', 'Générer une proposition de carte du monde', 'Supprimer le fond de carte enregistré localement', 'Ouvrir la page de l’espace de travail'],
+    ['de', 'Einen Entwurf für die Weltkarte erzeugen', 'Die lokal gespeicherte Basiskarte entfernen', 'Arbeitsbereich öffnen'],
+    ['it', 'Genera una proposta di mappa del mondo', 'Rimuovi la mappa di base salvata in locale', 'Apri la pagina dell’area di lavoro'],
+    ['es', 'Generar una propuesta de mapa del mundo', 'Eliminar el mapa base guardado localmente', 'Abrir la página del espacio de trabajo'],
   ] as const) {
     await prepareLocale(locale)
     expect(approvalTitle(generation, locale)).toBe(generate)
     expect(approvalTitle(removal, locale)).toBe(remove)
-    expect(approvalTitle(unrelated, locale)).toBe(locale === 'zh-CN' ? '打开工作区页面' : unrelated.title)
+    expect(approvalTitle(workspace, locale)).toBe(openWorkspace)
   }
 })
 
