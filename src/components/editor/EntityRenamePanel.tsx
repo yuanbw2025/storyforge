@@ -336,7 +336,7 @@ export default function EntityRenamePanel({ projectId, onSelectOutlineNode }: Pr
           <div className="max-h-80 space-y-3 overflow-y-auto pr-1 text-[11px]">
             <section>
               <p className="font-medium text-text-secondary">{editorUiTextV1(lang, 'ChapterEditor_d661c3d9')}</p>
-              <p className="text-text-muted">{preview.chapterReplacementCount} {editorUiTextV1(lang, 'FindReplacePanel_ec8ba123')}{preview.chapterMatches.length} {editorUiTextV1(lang, 'ChapterEditorToolbar_7b5a5d75')}</p>
+              <p className="text-text-muted">{preview.chapterReplacementCount} {editorUiTextV1(lang, 'FindReplacePanel_ec8ba123')} {preview.chapterMatches.length} {editorUiTextV1(lang, 'ChapterEditorToolbar_7b5a5d75')}</p>
               {preview.chapterMatches.map(match => (
                 <button
                   key={match.chapterId}

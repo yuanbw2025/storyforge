@@ -937,7 +937,7 @@ test('智能实体改名先预览，再原子同步正文与角色主档并可�
   await page.getByRole('button', { name: '查找替换', exact: true }).click()
   await page.getByRole('button', { name: '智能实体改名', exact: true }).click()
   await page.getByRole('combobox', { name: '选择稳定实体' }).selectOption({
-    label: '角色 · 顾临川（角色 · 主世界/未分组）',
+    label: '角色 · 顾临川 (角色 · 主世界/未分组)',
   })
   await page.getByRole('textbox', { name: '新名称' }).fill('沈照野')
   await page.getByRole('button', { name: '预览影响范围', exact: true }).click()
@@ -953,7 +953,7 @@ test('智能实体改名先预览，再原子同步正文与角色主档并可�
   await expect(page.locator('.tiptap-editor')).toContainText('沈照野踏入山门。沈照野望见远处灯火。')
   await expect(page.getByRole('combobox', { name: '选择稳定实体' }).locator('option')).toContainText([
     '选择角色、地点或词条',
-    '角色 · 沈照野（角色 · 主世界/未分组）',
+    '角色 · 沈照野 (角色 · 主世界/未分组)',
   ])
 
   await page.getByRole('button', { name: '撤销上次实体改名', exact: true }).click()
@@ -962,7 +962,7 @@ test('智能实体改名先预览，再原子同步正文与角色主档并可�
   await expect(page.locator('.tiptap-editor')).toContainText('顾临川踏入山门。顾临川望见远处灯火。')
   await expect(page.getByRole('combobox', { name: '选择稳定实体' }).locator('option')).toContainText([
     '选择角色、地点或词条',
-    '角色 · 顾临川（角色 · 主世界/未分组）',
+    '角色 · 顾临川 (角色 · 主世界/未分组)',
   ])
 })
 
@@ -1072,7 +1072,7 @@ test('对照润色沉淀有界样本，并完成文风画像与互动校准闭�
     return count
   })
 
-  await page.getByPlaceholder('粘贴一段待校准短文（最多 1600 字符）')
+  await page.getByRole('textbox', { name: '粘贴待校准的文字', exact: true })
     .fill('他很快地跑过长街，身后是连绵的雨。')
   await page.getByRole('button', { name: '生成校准稿', exact: true }).click()
   const result = page.locator('#style-calibration-result')

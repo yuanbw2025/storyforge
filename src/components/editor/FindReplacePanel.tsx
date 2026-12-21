@@ -372,7 +372,7 @@ export default function FindReplacePanel({
               >
                 <ChevronRight className="h-3 w-3" />
               </button>
-              <span className="text-[11px] text-text-muted">{totalMatches} {editorUiTextV1(getLang(), 'FindReplacePanel_ec8ba123')}{affectedChapters} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
+              <span className="text-[11px] text-text-muted">{totalMatches} {editorUiTextV1(getLang(), 'FindReplacePanel_ec8ba123')} {affectedChapters} {editorUiTextV1(getLang(), 'ChapterEditorToolbar_7b5a5d75')}</span>
             </div>
           </div>
           <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
