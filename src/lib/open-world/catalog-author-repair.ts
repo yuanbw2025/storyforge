@@ -13,11 +13,11 @@ interface CatalogRepairSelectorsV1 {
   page: number
   expectedContextSelectionHash?: string
 }
-export async function readTextOpenWorldCraftingEconomyRepairCandidatesV1(input: CatalogRepairSelectorsV1 & { section: CraftingEconomyRepairSectionV1 }) {
+export async function readTextOpenWorldCraftingEconomyRepairCandidatesV1(input: CatalogRepairSelectorsV1 & { section: CraftingEconomyRepairSectionV1; locale?: LangCode }) {
   return readTextOpenWorldAuthorRepairPageV1({ ...input, taskKey: 'p8.catalog.crafting-economy' },
     contextText => projectTextOpenWorldCraftingEconomyRepairCandidatesV1({ ...input, contextText }))
 }
-export async function readTextOpenWorldNpcRuntimeRepairCandidatesV1(input: CatalogRepairSelectorsV1 & { section: NpcRuntimeRepairSectionV1 }) {
+export async function readTextOpenWorldNpcRuntimeRepairCandidatesV1(input: CatalogRepairSelectorsV1 & { section: NpcRuntimeRepairSectionV1; locale?: LangCode }) {
   return readTextOpenWorldAuthorRepairPageV1({ ...input, taskKey: 'p8.catalog.npc-runtime' },
     contextText => projectTextOpenWorldNpcRuntimeRepairCandidatesV1({ ...input, contextText }))
 }

@@ -1,3 +1,4 @@
+import { joinProjectCopyMessages } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -234,10 +235,10 @@ function assertExactCandidateRecord(
   const unknown = keys.filter(key => !allowed.includes(key))
   const missing = allowed.filter(key => !(key in value))
   if (unknown.length || missing.length) {
-    throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_379542de1d96ba5f42430b94", `${sfErrorP05} 字段不符合当前契约：${sfErrorP13}。`, {p0: sfErrorP05, p1: sfErrorP13}))(sfCopyParameter(label), `${([
-      unknown.length ? `未知 ${unknown.join('、')}` : '',
-      missing.length ? `缺少 ${missing.join('、')}` : '',
-    ].filter(Boolean).join('；'))}`)
+    throw ((sfErrorP05, sfErrorP13) => new SfProjectCopyError("/source_379542de1d96ba5f42430b94", `${sfErrorP05} 字段不符合当前契约：${sfErrorP13}。`, {p0: sfErrorP05, p1: sfErrorP13}))(sfCopyParameter(label), joinProjectCopyMessages([
+      ...(unknown.length ? [new SfProjectCopyText('/source_e42191d6a474ba39f490c9c6', `未知 ${unknown.join('、')}`, { p0: String(unknown.join('、')) })] : []),
+      ...(missing.length ? [new SfProjectCopyText('/source_a1d4ffd0d018d779e11123d1', `缺少 ${missing.join('、')}`, { p0: String(missing.join('、')) })] : []),
+    ], '；'))
   }
 }
 
@@ -579,8 +580,8 @@ function requireWrittenId(result: Awaited<ReturnType<typeof adopt>>, label: stri
   if (id == null) {
     const reason = result.skipped[0]?.reason
       || result.fkErrors.map(item => `${item.field}=${String(item.refValue)}`).join(', ')
-      || '未知原因'
-    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_69524c1b3179749f62f78c1a", `${sfErrorP02}采纳失败：${sfErrorP12}`, {p0: sfErrorP02, p1: sfErrorP12}))(sfCopyParameter(label), `${(reason)}`)
+      || new SfProjectCopyText('/source_a1a9da9ee6ed040160b2b2f4', '未知原因')
+    throw ((sfErrorP02, sfErrorP12) => new SfProjectCopyError("/source_69524c1b3179749f62f78c1a", `${sfErrorP02}采纳失败：${sfErrorP12}`, {p0: sfErrorP02, p1: sfErrorP12}))(sfCopyParameter(label), reason)
   }
   return id
 }

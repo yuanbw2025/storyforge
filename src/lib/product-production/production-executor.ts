@@ -8947,7 +8947,7 @@ export function parseTextAdventureMediaAuditArtifactV1(
       : (item.assetKey !== null || item.mimeType !== null || item.width !== null || item.height !== null
         || item.source !== null || item.license !== null
         || typeof item.fallbackReason !== 'string' || !item.fallbackReason.trim())) {
-      fail(((sfDetailP080,sfDetailP110)=>new SfProjectCopyText("/source_5080e9fb82b7a04ce234ba27",`mediaAudit.assets[${sfDetailP080}] ${sfDetailP110}合同无效`,{p0:sfDetailP080,p1:sfDetailP110}))(sfCopyParameter(index),sfCopyParameter(fulfilled ? '图片' : '纯文字降级')))
+      fail(((sfDetailP080,sfDetailP110)=>new SfProjectCopyText("/source_5080e9fb82b7a04ce234ba27",`mediaAudit.assets[${sfDetailP080}] ${sfDetailP110}合同无效`,{p0:sfDetailP080,p1:sfDetailP110}))(sfCopyParameter(index),sfCopyParameter(fulfilled ? new SfProjectCopyText('/source_a1d81c26fbe314ea724c9dd9', '图片') : new SfProjectCopyText('/source_07c3a7995fcfb3de239f3f9c', '纯文字降级'))))
     }
     return {
       artifactKey: key(item.artifactKey, `mediaAudit.assets[${index}].artifactKey`),

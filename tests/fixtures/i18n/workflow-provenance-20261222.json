@@ -1,0 +1,752 @@
+{
+  "schema": "storyforge.i18n.workflow-provenance.v1",
+  "roles": {
+    "plan-lineage": "The plan split, continuation event and bounded replan carry the original plan summary and task boundary as historical plan content. The message presenter preserves plan and candidate records verbatim during replay.",
+    "trace-record": "Stored conversation names and candidate trace entries in durable runs. These identify the exact original chapter, version, adoption candidate or author revision. Never retranslate previously recorded event history on resume.",
+    "prose-operation": "The frozen workflow objective and the associated trace title use the exact original operation token. homeRunTitle checks objective equality and a complete typed operation and chapter number before using the localized operation label.",
+    "read-only-image-check": "Review-only declaration recorded on the retained image query. It limits the historical review to the original image and does not authorize a new model request, adoption, or version.",
+    "assembly-intent": "Fixed original command and Brief intent persisted for deterministic AVG assembly or revision. The entered action, opening situation and author confirmation belong to the build lineage, not a new creative request.",
+    "validation-fixture": "Internal package title for the isolated AVG author assembly validation. It does not replace the product name in any saved build or runtime package.",
+    "cue-replay": "The channel replacement event reducer records the reason for interrupting the previous cue. This state is reproduced from the same event log after the language changes.",
+    "historical-catalog-heading": "Legacy no-heading form of a deterministic audit catalog. Live consistency generation and outline workshop readers provide the translated heading explicitly from the active request language.",
+    "eval-failure-kind": "Canonical provider and adjudicator failure identifiers in model usage and evaluation result evidence. They distinguish a missing usage receipt from an unclassified verdict.",
+    "backup-placeholders": "Detached chapter recovery creates an explicit unconfirmed outline record with a provenance reason. Title and reason are saved together as recovery data, never attributed to the original author.",
+    "portable-record": "Heading and provenance inside the serialized export and import review record. The backup version, digest and original coordinates are retained verbatim for manual verification and must not be recomputed by a locale switch.",
+    "extension-era": "Canonical era value of a timeline record authored through the extension interface. It preserves the original numeric year and the custom-era identity.",
+    "parser-source": "Exact no-context source constant retained for the document parser compatibility contract. The active request takes knownContext or the prepared locale-specific message.",
+    "paste-filename": "Stable pasted-file name used by legacy source-input reconciliation and file matching. Reconstructing an import must select the same filename under every locale.",
+    "provider-slots": "Named LTX interface and the exact Image and Audio reference slot syntax used by the external provider. These literals identify the accepted interface and media references and are not prose to localize.",
+    "retained-build-reuse": "Immutable evidence for reusing an earlier build or retaining completed text, visual contracts or sources. The reasons identify the original dependency closure, actor decision and impact lanes on the new revision.",
+    "response-recovery-contract": "Frozen local recovery run objective binds the prior run and task to its existing raw response. It is not a prompt or permission to initiate an additional call.",
+    "build-upgrade-command": "Recorded upgrade command derived from a failed build receipt for upgrading the plan contract. Preserve its exact original request as the upgrade lineage.",
+    "compression-witness": "Canonical compression instruction for the explicit zh-CN request path. Other request languages resolve their existing prepared translation using the same control flow.",
+    "reference-canon": "Exact application skill source in the canonical reference resource. The catalog verifies the source identity and creates the prepared referenceApplication body for localized context.",
+    "synthesis-witness": "Explicit zh-CN cross-range task source. Other language requests call the registered reader within the same task builder.",
+    "relation-lines": "Idempotence contract of the relationship field synchronization. Serialized lines and the prefix identify prior records during exact duplicate checks and stale adoption verification. A second locale must not append a second version of the same line to a character.",
+    "style-source": "Original style-learning baseline label and legacy protocol heading parser. The registered baseline uses the context catalog and explicit request locales obtain their prepared style-learning protocol before heading parsing.",
+    "community-attribution": "Exact attribution attached to the licensed community game copy, preserved as authored credit together with the license URL.",
+    "derivation-review-snapshot": "Original review note for restored narrative derivation. Its title, old release digest and manual review text accompany the unchanged original confirmation in backup evidence."
+  },
+  "files": [
+    {
+      "file": "src/lib/agent/longform-stage-queue.ts",
+      "sha256": "59ef698438a5cb867a240c99c3b9aa81ad82e457a3c54285554ed5d036bf556d",
+      "matches": [
+        [
+          24,
+          1484,
+          1525,
+          "plan-lineage",
+          "current.summary",
+          "2755d755373bfe6084b5c07142ffecbdfbc8bb0a8386b10abbad372b510f975c"
+        ],
+        [
+          25,
+          1676,
+          1693,
+          "plan-lineage",
+          "remaining.summary",
+          "f297d4c28a4245de63b249f7e06126ee124776d04b3630999b9028336a46b7bc"
+        ],
+        [
+          31,
+          2094,
+          2145,
+          "plan-lineage",
+          "content",
+          "6ac1ffb78e13b0403525430354dc0f9f7b0ad2d6a1886b40eb83b98ee75580b8"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/orchestrator.ts",
+      "sha256": "3e375c10dde2b23947711368999628eefd1c72d0ab4b48c25dac0e198603b357",
+      "matches": [
+        [
+          1233,
+          68595,
+          68632,
+          "plan-lineage",
+          "ConditionalExpression",
+          "1c846e3f3b49efc8e2e10ad0e6a478f482df05ba1e8c79908cedb60adc79bed6"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/chapter-transition-durable.ts",
+      "sha256": "fd423118621fc5cedcac9c7e779afb04c1de669df0c75f6b490e34787fdf3c0f",
+      "matches": [
+        [
+          344,
+          11398,
+          11439,
+          "trace-record",
+          "conversation.title",
+          "dbb3562fc6a8600a13efdff481ce87e4bde52fa939b847793e89844c4369f694"
+        ],
+        [
+          360,
+          12004,
+          12054,
+          "trace-record",
+          "event.content",
+          "b3695f5ccc445a0fb73995e357983f291756f10560c54333e487243ae59715be"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/detailed-outline-generation-durable.ts",
+      "sha256": "5ebf818fcefa853cec190c08bcd9f93d202c99621aac6f131ff21a81c33738df",
+      "matches": [
+        [
+          595,
+          24731,
+          24739,
+          "trace-record",
+          "conversation.title",
+          "8e871973b6e5af42ed5044a0fb569468a3d5bfeab8f4f7ff8e6669ab0d982665"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-generation-durable.ts",
+      "sha256": "5f724166f741570e815367b3423b3d88d54eb4c5488c27142eb4fe564bf32e43",
+      "matches": [
+        [
+          217,
+          10639,
+          10643,
+          "prose-operation",
+          "ConditionalExpression",
+          "df6f87a88e953cef6858da4a81505e9a42bbcb3de1bbfee63dc86765e2e489f7"
+        ],
+        [
+          1172,
+          62402,
+          62406,
+          "prose-operation",
+          "ConditionalExpression",
+          "df6f87a88e953cef6858da4a81505e9a42bbcb3de1bbfee63dc86765e2e489f7"
+        ],
+        [
+          1172,
+          62409,
+          62415,
+          "prose-operation",
+          "ConditionalExpression",
+          "e5de5cef76ddb67cf64f85f5f306d22852dc4691b4aa60c96dd6e99aa6118b66"
+        ],
+        [
+          1192,
+          63596,
+          63643,
+          "trace-record",
+          "event.content",
+          "aea34662c5c5443408501eaeb3a116e9adab02380df5b0c9bf87552c2aeda5d4"
+        ],
+        [
+          1427,
+          77195,
+          77228,
+          "trace-record",
+          "content",
+          "b9fc59f52a4b75bee001f7ba5b96bc6268802ae108f36a7e264b9728bffb17ee"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/assembly-service.ts",
+      "sha256": "d517c5d8c0f15ad98afba2796f15b87d0cacd1cda61671adef08b76c22ca8325",
+      "matches": [
+        [
+          384,
+          36545,
+          36566,
+          "read-only-image-check",
+          "query.declaration",
+          "c9d8ac513b5dcda36abec47df364a32c8c605ba800e97ac455dd037f0b86f149"
+        ],
+        [
+          1077,
+          101831,
+          101868,
+          "assembly-intent",
+          "userText",
+          "7d5cd962957abdcbee3f51fb4fc04a87c5dbfe60b082881090dffc1bf39e201b"
+        ],
+        [
+          1090,
+          102953,
+          102969,
+          "assembly-intent",
+          "created.command.userText",
+          "faaf5e22df6e171a76dca733b511700a18d1d99692ffb0cac829f23085f1c230"
+        ],
+        [
+          1128,
+          107168,
+          107191,
+          "assembly-intent",
+          "brief.intent.openingSituation",
+          "f979e1cadc3fcaebb4cda260567cb0b59b19bdf5dd060ccfd56e81785092b65d"
+        ],
+        [
+          1128,
+          107208,
+          107228,
+          "assembly-intent",
+          "ArrayLiteralExpression",
+          "8873512b31dd91c963939e6d3f26b991339b989bac85ed78aee1a4d4799586c4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/author-stage-validation.ts",
+      "sha256": "63ef81ff3365b30a8b6d8225c47b128b3e4a5a28368187d7a257c0dda398c57a",
+      "matches": [
+        [
+          78,
+          6217,
+          6225,
+          "validation-fixture",
+          "pkg.product.title",
+          "02cdb0f25c2d0775c0cb20c0f12188e20a12b2f45de1790a22b7f2c19bc4133a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/once-audio-runtime.ts",
+      "sha256": "723e26447584d5a9fba88fd2fd6156b10252cc5a4d2e62ab3cc1c4d50c80ca26",
+      "matches": [
+        [
+          91,
+          7695,
+          7710,
+          "cue-replay",
+          "reason",
+          "b01a6bc10fb7d84dd581797aa4e84f031da2676aed3c84a7627f2d95beb26654"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/avg/revision-production.ts",
+      "sha256": "1621a081d80707310436e595ad5bfbda6369ba61d9d39f66d8a60f3077a8b136",
+      "matches": [
+        [
+          122,
+          5266,
+          5294,
+          "assembly-intent",
+          "evolved.userText",
+          "bf6e3086b5516cd755877f24318d0ffb5994eabbd057962f6bc01666339443a4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/consistency/lifecycle-boundary.ts",
+      "sha256": "dda1fa971a9fc3fd5fb302c59223e668f338fdc2791b9ce8a5cd46e5931c460c",
+      "matches": [
+        [
+          161,
+          5961,
+          5981,
+          "historical-catalog-heading",
+          "BinaryExpression",
+          "9221ff6046c098ccd6966d40c30b7b213cb7e7c8c8f933d59af5bcc943d586f5"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/evals/agent-harness/story-arc-main-path-browser.ts",
+      "sha256": "abd0d9f7ce5f76ee8bcad776396eb26e6bed7f78182b2c410cc7863b6ab2c7c7",
+      "matches": [
+        [
+          123,
+          5014,
+          5041,
+          "eval-failure-kind",
+          "call.failureMessage",
+          "c68bf58d5186c9134b3c1861080f60b07c901a41cf8b3c9af8734a9881abb380"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-adjudication.ts",
+      "sha256": "0f981691b48a05620340065fb937b7d58bb868a41c52ea7e242ace68250128fb",
+      "matches": [
+        [
+          937,
+          40024,
+          40051,
+          "eval-failure-kind",
+          "BinaryExpression",
+          "202fb165d2784d94d35ad342872bfab31251be419588035fde7ca1da5a760e7c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/evals/long-consistency/h4-runner.ts",
+      "sha256": "00911ef762ec3b8d026d6632ada627d8321809af4b1e5b472ebfbf940f067ff8",
+      "matches": [
+        [
+          570,
+          24515,
+          24539,
+          "eval-failure-kind",
+          "BinaryExpression",
+          "c278cbf34abba3a0bf05e14a7b46bfa77ef9f9806d7df8eae58b598484b3679f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "sha256": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "matches": [
+        [
+          81,
+          3800,
+          3827,
+          "backup-placeholders",
+          "title",
+          "78b0c894718df8cb94ded7d1f7307e976083fbc1e77fb747c2794c89ec87692d"
+        ],
+        [
+          88,
+          4207,
+          4251,
+          "backup-placeholders",
+          "reason",
+          "bf60fa362c895daf8e0b2deb76567d1e4f506cc7962520fe8c914e9d44b8fdbe"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "sha256": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "matches": [
+        [
+          685,
+          39025,
+          39071,
+          "portable-record",
+          "ArrayLiteralExpression",
+          "aaf3a457c022e6f2d75770db1a7f3bafde78256b778d409a19fe6141f68ace69"
+        ],
+        [
+          686,
+          39079,
+          39106,
+          "portable-record",
+          "ArrayLiteralExpression",
+          "82d0230f95fa14dcdc9b8f8cfb53707d2969eca2568ea3c6c447d35835be97ed"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-import.ts",
+      "sha256": "58035a2b67f50ba73e9a40954e42e97f7cd28617918e54efa5302c362507172d",
+      "matches": [
+        [
+          2006,
+          142839,
+          142906,
+          "portable-record",
+          "ArrayLiteralExpression",
+          "e4b30a2ba667db5e100e9bbb1f7fa6ad30dadaee85910970483cb0af3aa59b68"
+        ],
+        [
+          2007,
+          142916,
+          142943,
+          "portable-record",
+          "ArrayLiteralExpression",
+          "2d5d4997fab95861e189123d71dd3b8f599f73309997310c14029f91fff7aa39"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/extensions/domain.ts",
+      "sha256": "ff4c091a6ada30db2cd3d01dff259166585b52f645de3b9e0a570444040b9393",
+      "matches": [
+        [
+          40,
+          3300,
+          3305,
+          "extension-era",
+          "era",
+          "4eafa9e925b30bcdc99faefeb4a833b47194b0d4f6d7753cecfebea31a61d01a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/import/document-parse-request.ts",
+      "sha256": "9c87a03855fb9354d92eda58660e852245c300e046869c001041f8d1a03f55d3",
+      "matches": [
+        [
+          10,
+          620,
+          635,
+          "parser-source",
+          "DOCUMENT_PARSE_KNOWN_CONTEXT_V1",
+          "adb780ad4c92500dfb56434586cdf20868a75ad2e00dfc7efb0f47a81aee23b4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/import/pasted-text-source.ts",
+      "sha256": "968047b429649d14612400a6010c748ab27f4758e851769ab91f9458d96ae5c4",
+      "matches": [
+        [
+          2,
+          106,
+          116,
+          "paste-filename",
+          "PASTED_IMPORT_FILENAME_V1",
+          "d7a28295461440ae8443cebb5ab129c51a62e20df2bc1fdb8123c9bd5eb20f6a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/knowledge-ledger/knowledge-ledger.ts",
+      "sha256": "d04260e47dd74a6d53efe3e302ef5fbedc27d77fb6a28690be89f85148e86cdf",
+      "matches": [
+        [
+          333,
+          14334,
+          14346,
+          "historical-catalog-heading",
+          "BinaryExpression",
+          "575c21df4774a288b801a4ea9a50dcc095b5bff966c1baac67b1e24f55e5b087"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/motion-drama/durable-production.ts",
+      "sha256": "36d2fd7fcb105ed1d78eb1d6eb66d9efbe872a50fc959ed09857c9e0d025ac49",
+      "matches": [
+        [
+          860,
+          70358,
+          70368,
+          "trace-record",
+          "conversation.title",
+          "9ef528cde858c6d939d35d6533357a49735b6a5adc5910b0952c83a84cda6116"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/motion-drama/prompt-pack.ts",
+      "sha256": "a8efbd367f1208bd920d5e80191ad6280e4f2498dd9da3499fb09595577e4d0a",
+      "matches": [
+        [
+          65,
+          3031,
+          3058,
+          "provider-slots",
+          "PROVIDER_PROFILES.ltx.label",
+          "6ed0d4809735b0110139276da8ea007ee2ef4bf2fe5ee8314f848a0ce9d61384"
+        ],
+        [
+          184,
+          10888,
+          10896,
+          "provider-slots",
+          "ConditionalExpression",
+          "0413980726f154a2fe7c320e2a76ffd823922bfbf19f340efb65517b7d0a5485"
+        ],
+        [
+          184,
+          10897,
+          10905,
+          "provider-slots",
+          "ConditionalExpression",
+          "e2accbdfaef36649d71a77dd3311685a9b8308c237fbdfb1316be25946f713e3"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/outline/harness.ts",
+      "sha256": "dde30a4cb93e3e5b4fd2b36b5242462b00bd4c78389bdb16a1d12119c8b238f2",
+      "matches": [
+        [
+          465,
+          18507,
+          18515,
+          "trace-record",
+          "conversation.title",
+          "3b56ed3db96b8f06ceac37cae70798230803b67594cfa8f173e38aab518db54c"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/outline/workshop.ts",
+      "sha256": "b6a6b570f7c105d9e2899d41f6c3b06d28baaf582ce334c2f0bae52f9f97955a",
+      "matches": [
+        [
+          203,
+          7197,
+          7207,
+          "historical-catalog-heading",
+          "Parameter",
+          "1115347d22e503a6f57923d6f395e128abb56b160508f4bb67238b68ed4eedeb"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/commands.ts",
+      "sha256": "54da3821167fd94b736df4fe2f3a421ed84bc505cb422fd5851e6a6b7af1209c",
+      "matches": [
+        [
+          966,
+          45501,
+          45554,
+          "retained-build-reuse",
+          "reuse.reason",
+          "7cf9b9ac5f1224c031ff06bf743aaff234d626c1b856c8250939992270506431"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/local-response-capture.ts",
+      "sha256": "b609b34ff54aad6459a6dffee3d97fdc628b19a600cfc1d456624d08eee972d6",
+      "matches": [
+        [
+          39,
+          2957,
+          3030,
+          "response-recovery-contract",
+          "objective",
+          "9c395a99ead4ba65936c8bbc646f5ab083721d0dead44f730bb54256f7d9b950"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "sha256": "b2e233707d9bccc2a78f89619178f3cd33b3f494009b7172c5d45202f514a517",
+      "matches": [
+        [
+          1971,
+          96629,
+          96682,
+          "retained-build-reuse",
+          "reuse.reason",
+          "321464edebe03501da191fcff0428b2e9311504c006f4d36cff61437c6de2d0e"
+        ],
+        [
+          2058,
+          101215,
+          101276,
+          "retained-build-reuse",
+          "reuse.reason",
+          "2ddf5d298c82305a0d1bd9be8399a2c2cc1e584bd45b7c1817af5c70b6a6aa28"
+        ],
+        [
+          2093,
+          103032,
+          103069,
+          "retained-build-reuse",
+          "reuse.reason",
+          "cb94c1a05f80ea3b6e2a0abf12e41efb523de46e89c6ee49040ce57a91cd5741"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/service.ts",
+      "sha256": "e6cecea763bfdcee28ffc719b3e36beee2503116166111ec551e7064d7201f1e",
+      "matches": [
+        [
+          2325,
+          118636,
+          118745,
+          "build-upgrade-command",
+          "userText",
+          "3d5bec302c1219cc3a216174eff3f89764ff4bd024dbc3bfcbf76b81344bdaa4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/text-content-revision.ts",
+      "sha256": "9d2894280431f29445f3f65674d1abe2f1ba599e28a4ed0c1d3b9686a7765694",
+      "matches": [
+        [
+          125,
+          8080,
+          8107,
+          "retained-build-reuse",
+          "revision.note",
+          "03b74c19d282a73683824ab78728440bbcb6a70c06849581898cf48ae496924c"
+        ],
+        [
+          152,
+          9686,
+          9721,
+          "retained-build-reuse",
+          "ConditionalExpression",
+          "89c51d366e9c74c2077b539cc30556cf14d0180a46f6b6b8f5c6c41d3b2d5e0f"
+        ],
+        [
+          153,
+          9732,
+          9757,
+          "retained-build-reuse",
+          "ConditionalExpression",
+          "a87198214dafd2d30ad4bd2c71d1c6d21e96a086d580eeb62a8c5219f226df31"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/reference-analysis/adaptive-requests.ts",
+      "sha256": "32036012439e42e93fddb4cb025228bf31461d567fc8bcb346d82eebf54e6f71",
+      "matches": [
+        [
+          99,
+          5510,
+          5738,
+          "compression-witness",
+          "REFERENCE_COMPRESSION_INDEX_INSTRUCTION_V1",
+          "94fc15d3c571be924964c36970c800081ae9870babf9c5e2b772b7a5a693ff5a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/reference-analysis/content-skill.ts",
+      "sha256": "dba069442e75a45a9cba5ef87a78347fb3d4bba4b67b8b345ccf463de78ace54",
+      "matches": [
+        [
+          23,
+          1639,
+          2154,
+          "reference-canon",
+          "REFERENCE_APPLICATION_SKILL",
+          "9c14c69d5ceb5950c4e196a6033beb5f1fbe0ea5300f4974742d221e9945ba56"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/reference-analysis/derived-agent-plan.ts",
+      "sha256": "f81dd5b659a286515279d2315b53e996975cc71f7b04a11d43131c3c97b8ad2d",
+      "matches": [
+        [
+          28,
+          1162,
+          1354,
+          "synthesis-witness",
+          "REFERENCE_CROSS_RANGE_TASK_V1",
+          "7fa3ab4bc02d7cc6b0221f9da2d9c603168a6bcd4d485dbd7b8c56da13095a31"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/relations/relationship-summary.ts",
+      "sha256": "432a40a2f201f3af5f03492424198d7e3f47b3e3165de0580dbb840c8b4658af",
+      "matches": [
+        [
+          8,
+          413,
+          419,
+          "relation-lines",
+          "RELATION_FIELD_PREFIX",
+          "4f0ecdff8a938c58977671f8f66b0ecfcb9dd1f7675b91305ff708bc33d6dd65"
+        ],
+        [
+          23,
+          855,
+          859,
+          "relation-lines",
+          "BinaryExpression",
+          "253aaff19a3946210734a03d3915257033c5760ccfbfd54d0d6d639aca83d81c"
+        ],
+        [
+          26,
+          957,
+          985,
+          "relation-lines",
+          "ConditionalExpression",
+          "b35d08adfe98cd802e1a36af0d4c8e0b5aebe9a3626f5b918cb801e3e4459478"
+        ],
+        [
+          28,
+          1025,
+          1053,
+          "relation-lines",
+          "ConditionalExpression",
+          "b35d08adfe98cd802e1a36af0d4c8e0b5aebe9a3626f5b918cb801e3e4459478"
+        ],
+        [
+          29,
+          1062,
+          1092,
+          "relation-lines",
+          "ConditionalExpression",
+          "364d9a6fa64d2cf8fd60f76c44d0f6d5ff6dde2568cd096ff07dd125c15baa2f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/style/learning-agent.ts",
+      "sha256": "967fa056d6a9276d89c21552a608e7d7e57ed4336dfe8b21dee435bb4a7a5d0e",
+      "matches": [
+        [
+          24,
+          1212,
+          1224,
+          "style-source",
+          "STYLE_LEARNING_CONTEXT_LABEL_V1",
+          "5712c21141b9a167306cc37936b2c6632443f039629bb57780f97a7f95d7958f"
+        ],
+        [
+          218,
+          8707,
+          8910,
+          "style-source",
+          "STYLE_LEARNING_STRICT_PROTOCOL_V1",
+          "ab9333de486b747b8cd7fe0cf2e3f59b78390050f85ab330d66b64ccb5e3d168"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/community-games.ts",
+      "sha256": "ea1509a34464e40d041a811719689b760bd1c2be3b3e2adf1c5036a07166db1d",
+      "matches": [
+        [
+          61,
+          4938,
+          4957,
+          "community-attribution",
+          "ArrayLiteralExpression",
+          "7f4bb46adc064a43ca4bdca864a63782ba4417a88df4823b8b269ba56d37ecd7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/narrative-derivation-portability.ts",
+      "sha256": "a92cded7e31ec4fb99765bc1a5222a24c3fe634e96ced9bd4c1d194fdfc2f508",
+      "matches": [
+        [
+          21,
+          1290,
+          1304,
+          "derivation-review-snapshot",
+          "DERIVATION_CONFIRMATION_REVIEW_TITLE",
+          "5010a609e1131e767767ea7b5d7f3172ba448e0a758c9b1f55b9d312d4ce5763"
+        ],
+        [
+          153,
+          8817,
+          8857,
+          "derivation-review-snapshot",
+          "ArrayLiteralExpression",
+          "b505025063d18ac2c7898c5135a10435b597052309ad1e0b6df7ab090caa2671"
+        ],
+        [
+          154,
+          8867,
+          8904,
+          "derivation-review-snapshot",
+          "ArrayLiteralExpression",
+          "134406fa7399f0c418420d29692465e61d55a67c859fd849a8bff539a3355019"
+        ]
+      ]
+    }
+  ]
+}

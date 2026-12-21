@@ -195,7 +195,7 @@
     },
     {
       "path": "src/lib/open-world/crafting-economy-catalog-production.ts",
-      "sha256": "2cb809ed7c6707e64253bb42cf50beff7471fd79ff1830834338f1b4b8fffa58"
+      "sha256": "6902635b4f3bcd976ac9f460373fb8812384afff917ad835cf5e0649fd2740d1"
     },
     {
       "path": "src/lib/open-world/creator-artifact-edit.ts",
@@ -247,7 +247,7 @@
     },
     {
       "path": "src/lib/open-world/npc-runtime-catalog-production.ts",
-      "sha256": "1b3693162dc7b5d643dd4e8cf4102e26feb2e5107362ea144de53f17d0779f90"
+      "sha256": "9eb66ecdfce070295a5c04287fb5fbe78d50ae91502cfc8a0a9bac171c0c2b65"
     },
     {
       "path": "src/lib/open-world/player-build.ts",
@@ -335,7 +335,7 @@
     },
     {
       "path": "src/lib/product-production/scheduler.ts",
-      "sha256": "81aba82c9e25a7e5fc870f2c0dd96019024071efff2704ec5973f8a5933a2412"
+      "sha256": "b2e233707d9bccc2a78f89619178f3cd33b3f494009b7172c5d45202f514a517"
     },
     {
       "path": "src/lib/product/runtime-media-library.ts",
@@ -3753,8 +3753,8 @@
       "file": "src/lib/open-world/crafting-economy-catalog-production.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b57e5dca8c15526d23fb387f",
-      "start": 49800,
-      "end": 49816
+      "start": 49899,
+      "end": 49915
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
@@ -3970,8 +3970,8 @@
       "file": "src/lib/open-world/npc-runtime-catalog-production.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b57e5dca8c15526d23fb387f",
-      "start": 58735,
-      "end": 58751
+      "start": 58834,
+      "end": 58850
     },
     {
       "file": "src/lib/open-world/player-build.ts",
@@ -4229,43 +4229,43 @@
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_996d07ee04098291ff756d01",
-      "start": 232237,
-      "end": 232252
+      "start": 232334,
+      "end": 232349
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_b59adf3823ce742d304b334a",
-      "start": 245154,
-      "end": 245170
+      "start": 245251,
+      "end": 245267
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_5c8e44071d4631acb2988729",
-      "start": 268893,
-      "end": 268907
+      "start": 268990,
+      "end": 269004
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_bc64869bff16dbaf8ce54c9f",
-      "start": 415626,
-      "end": 415634
+      "start": 415723,
+      "end": 415731
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_32aeb7449751c713c7fcfc83",
-      "start": 415822,
-      "end": 415830
+      "start": 415919,
+      "end": 415927
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
       "reader": "src/i18n/open-world-source-admission.ts",
       "key": "/source_d1d58eaf9610714d9701af36",
-      "start": 424497,
-      "end": 424506
+      "start": 424594,
+      "end": 424603
     },
     {
       "file": "src/lib/product-production/service.ts",
