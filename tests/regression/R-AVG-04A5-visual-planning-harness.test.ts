@@ -1,5 +1,5 @@
 import { avgVisualPlanningBudgetV4,avgVisualPlanningGateIdsV4 } from '../../src/lib/avg/visual-planning-policy'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { scopeTransactionTables } from '../../src/lib/workspace/scope'
 import { useAIConfigStore } from '../../src/stores/ai-config'
@@ -257,12 +257,24 @@ async function newFamilyDraft(stem:string){
   const selected=await selectAvgWorldV1(owner.scope,0,world.worldReleaseId),draft=await saveAvgAuthorWorkspaceV1(owner.scope,selected.revision,input.workspace)
   return {owner,input,draft}
 }
-function failNextConsumerDraftWrite(stem:string){
-  const put=db.avgAuthoringDrafts.put.bind(db.avgAuthoringDrafts);let failed=false
-  return vi.spyOn(db.avgAuthoringDrafts,'put').mockImplementation((row,...args)=>{
-    if(!failed&&row.editorJson.includes(`planned.${stem}.letter.icon`)){failed=true;throw new Error('controlled consumer draft persistence failure')}
-    return put(row,...args)
-  })
+// saveAvgDraftV1 writes through transaction.table(). Inject at the Dexie
+// update boundary shared by transaction and database table handles.
+function failNextDraftUpdate(message: string, match: (editor: unknown) => boolean) {
+  const table = db.avgAuthoringDrafts
+  let armed = true
+  const reject = (changes: { editorJson?: unknown }) => {
+    if (!armed || !match(changes.editorJson)) return
+    armed = false
+    throw new Error(message)
+  }
+  table.hook('updating', reject)
+  const restore = () => table.hook('updating').unsubscribe(reject)
+  onTestFinished(restore)
+  return { mockRestore: restore }
+}
+function failNextConsumerDraftWrite(stem: string) {
+  return failNextDraftUpdate('controlled consumer draft persistence failure',
+    editor => typeof editor === 'string' && editor.includes(`planned.${stem}.letter.icon`))
 }
 
 describe('AVG V4 actual visual planning Harness and explicit author boundary', () => {
@@ -1135,7 +1147,7 @@ describe('AVG V4 actual visual planning Harness and explicit author boundary', (
     it.each(['draft-save','brief-save','brief-save-remap'] as const)('preserves evidence after %s failure and explicitly completes the same offline continuation on retry',async failure=>{
       const {s,raw}=generated,input=await continuation(true),before=await readAvgDraftV1(s.scope),original=await current(s)
       const add=db.productProductionBriefs.add.bind(db.productProductionBriefs)
-      const spy=failure==='draft-save'?vi.spyOn(db.avgAuthoringDrafts,'put').mockImplementationOnce(()=>{throw new Error('controlled-retention-draft-save')})
+      const spy=failure==='draft-save'?failNextDraftUpdate('controlled-retention-draft-save', () => true)
         :vi.spyOn(db.productProductionBriefs,'add').mockImplementation((row,...args)=>{if(JSON.parse(row.briefJson).avgAssembly?.version===1)throw new Error('controlled-retention-brief-save');return add(row,...args)})
       await expect(prepareAvgAssemblyBriefV1(input)).rejects.toThrow(/controlled-retention/);spy.mockRestore()
       if(failure==='draft-save')expect(await readAvgDraftV1(s.scope)).toEqual(before)
