@@ -25,7 +25,27 @@ test('portable MCP uses the packaged standalone Node entry and authorized browse
   const root = mkdtempSync(join(tmpdir(), 'StoryForge portable 工程 '))
   const runtime = join(root, 'scripts', 'storyforge-mcp')
   const webRoot = join(root, 'web')
-  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const client = new Client({ name: 'storyforge-portable-node', version: '1.0.0' })
+  /** @type {ReturnType<typeof createPortableServer> | undefined} */
+  let server
+  // Windows holds the child's working directory until the stdio process exits.
+  // Keep teardown in one hook so a failed assertion cannot strand either handle.
+  t.after(async () => {
+    try {
+      await client.close()
+    } finally {
+      try {
+        if (server?.listening) {
+          const closed = once(server, 'close')
+          server.close()
+          server.closeAllConnections()
+          await closed
+        }
+      } finally {
+        rmSync(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 })
+      }
+    }
+  })
   mkdirSync(webRoot)
   writeFileSync(join(webRoot, 'index.html'), '<script type="module" src="/storyforge/assets/entry.js"></script>')
   const builder = fileURLToPath(new URL('../storyforge-mcp/build-portable.mjs', import.meta.url))
@@ -34,9 +54,8 @@ test('portable MCP uses the packaged standalone Node entry and authorized browse
   const launch = { command: process.execPath, args: [join(runtime, 'stdio.mjs')], env: {} }
   const { installStoryForgeBrowserMcp } = await import(pathToFileURL(join(runtime, 'browser-host.mjs')).href)
   const serviceOrigin = 'https://storyforge-accounts.fixture.invalid'
-  const server = createPortableServer({ webRoot, accountOptions: { directory: join(root, 'account'), serviceOrigin },
+  server = createPortableServer({ webRoot, accountOptions: { directory: join(root, 'account'), serviceOrigin },
     browserMcp: httpServer => installStoryForgeBrowserMcp(httpServer, launch) })
-  t.after(() => { server.closeAllConnections(); server.close() })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const address = server.address()
@@ -64,8 +83,6 @@ test('portable MCP uses the packaged standalone Node entry and authorized browse
   assert.equal(response.status, 200)
   const grant = await response.json()
   assert.deepEqual(grant.launch, launch)
-  const client = new Client({ name: 'storyforge-portable-node', version: '1.0.0' })
-  t.after(() => client.close())
   await client.connect(new StdioClientTransport({ ...launch, cwd: root, env: {
     STORYFORGE_MCP_ENDPOINT: grant.endpoint, STORYFORGE_MCP_TOKEN: grant.accessToken,
   } }))
