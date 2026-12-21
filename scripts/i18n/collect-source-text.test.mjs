@@ -817,6 +817,12 @@ test('build and evaluation diagnostics stay internal without hiding instructions
   for (const file of [
     'scripts/ai-manual-context-sources.mjs', 'scripts/distribution/verify-android-source.py',
     'scripts/distribution/native-nsis.cjs', 'scripts/narrative-reader-judge-coverage.mjs',
+    'scripts/deploy/publish-protected-docs.py',
+    'scripts/narrative-author-quality-contract.mjs',
+    'scripts/preparation-world-entry-evaluation.mjs',
+    'scripts/preparation-worldview-contract.mjs',
+    'scripts/reference-capacity-contract.mjs',
+    'scripts/reference-quality-contract.mjs',
     'scripts/narrative-world-baseline-contract.mjs', 'scripts/run-coverage-shard.mjs',
   ]) assert.equal(sourceDisposition(file, 'text-scanned'), 'engineering-evidence-retained', file)
   for (const file of [
@@ -826,4 +832,30 @@ test('build and evaluation diagnostics stay internal without hiding instructions
     '.github/workflows/mcp-native-folder.yml', 'scripts/storyforge-mcp/catalog.mjs',
     'src/lib/narrative-world-baseline-contract.mjs',
   ]) assert.equal(sourceDisposition(file, 'text-scanned'), 'project-source', file)
+})
+
+test('registry notes are metadata only at the exact typed declaration and never cover display defaults', () => {
+  const file = 'src/lib/registry/project-tables.ts'
+  const source = "const PROJECT_TABLE_REGISTRATIONS: ProjectTableRegistration[] = [{ name: 'projects', note: '工程维护说明', memoryClassification: { reason: '内部投影协议' }, defaults: { name: '作品标题', note: '默认注释' }, label: '显示标题' }]"
+  const texts = (/** @type {string} */ path, /** @type {string} */ text) =>
+    collectCodeText(path, text, { includeEnglish: true }).records.map(entry => entry.text)
+  assert.deepEqual(texts(file, source), ['作品标题', '默认注释', '显示标题'])
+  for (const changed of [source.replace('ProjectTableRegistration', 'OtherRegistration'),
+    source.replace('PROJECT_TABLE_REGISTRATIONS','other'), 'function f() { ' + source + ' }']) {
+    assert.ok(texts(file, changed).includes('工程维护说明'))
+  }
+  assert.ok(texts('src/components/Card.tsx', source).includes('工程维护说明'))
+  const spec = "const ADOPTION_EXTENSIONS: readonly AdoptionExtensionSpec[] = Object.freeze([{ policyRegistry: 'FIELD_REGISTRY + protected source', reason: '策略复审记录', title: '供作者查看' }])"
+  assert.deepEqual(texts('src/lib/registry/adoption-schema.ts', spec), ['供作者查看'])
+  assert.ok(texts(file, spec).includes('策略复审记录'))
+  const mapped = "const ADOPTION_EXTENSION_REGISTRATIONS: readonly AdoptionExtensionSpec[] = [...tables.map((t): AdoptionExtensionSpec => ({ reason: '策略说明', caption: '审查' }))]"
+  assert.deepEqual(texts('src/lib/registry/adoption-schema.ts', mapped), ['审查'])
+  assert.ok(texts('src/lib/registry/adoption-schema.ts', mapped.replace('AdoptionExtensionSpec =>', 'Other =>')).includes('策略说明'))
+})
+
+test('only the precise picker filter syntax is machine data, never the button or its explanation', () => {
+  const source = "const FILE_CHOOSERS = { cover: { accept: '.png,image/png', label: '上传封面', nested: { accept: '.storyforge-adventure.json,application/json' } }, other: { accept: '允许此操作' } }"
+  const scan = collectCodeText('src/components/settings/mcp-approval/labels.ts', source, { includeEnglish: true })
+  assert.deepEqual(scan.records.map(entry => entry.text), ['上传封面', '允许此操作'])
+  assert.ok(collectCodeText('src/Card.tsx', source, { includeEnglish: true }).records.some(entry => entry.text === '.png,image/png'))
 })

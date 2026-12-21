@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgBoolean, avgEnum, avgHash, avgKey, avgList, avgNumber, avgRecord, avgText, avgUnique } from './protocol-validation'
@@ -40,7 +41,7 @@ export function parseAvgAuthorVoiceEvidenceV1(value: unknown): AvgAuthorVoiceEvi
   if (audition && (!audition.generation.startsWith('audition.') || audition.playedMs > audition.durationMs + 1)) {
     throw new SfProjectCopyError("/source_5b3a6c09ce64c6cbfa0110e3", '[avg-voice] 审听播放身份或实际位置无效')
   }
-  const checks = avgUnique(avgList(r.checks, 'voice checks', value => {
+  const checks = avgUnique(avgList(r.checks, new SfForwardedCopy2("/source_5b20730981659ed83721115b",'voice checks'), value => {
     const c = avgRecord(value, ['criterion', 'result', 'note'], new SfForwardedCopy("/source_5c52e0375e0d977adfd5c3bd",'voice check'))
     return { criterion: avgEnum(c.criterion, AVG_VOICE_REVIEW_CRITERIA_V1, new SfForwardedCopy("/source_b005d4e65e23731b2a6dd42e",'voice criterion')),
       result: avgEnum(c.result, ['pass', 'fail', 'unknown'] as const, new SfForwardedCopy("/source_7879caade9d23d9a5ad6b4dd",'voice result')), note: avgText(c.note, new SfForwardedCopy("/source_17745ff5a83cb0339cd0bd09",'voice check note'), 2000, true) }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -44,12 +45,12 @@ export function parseTtrpgOpenVoiceRequestV1(value: unknown): TtrpgOpenVoiceRequ
   const script = parseTtrpgOpenVoiceScriptV1(r.script), sourceRef = parseTtrpgOpenSourceRefV1(r.sourceRef)
   const e = p.record(r.readEvidence, ['sequence', 'stateHash'], new SfForwardedCopy2("/source_7bad679a00ffbb1cd836afe4",'voice read evidence'))
   const readEvidence = { sequence: p.integer(e.sequence, new SfForwardedCopy2("/source_1eafcfcca7bacd798fb1832b",'voice read sequence'), 0), stateHash: p.hash(e.stateHash, new SfForwardedCopy2("/source_5eb54327b7e0d5df2ba8cabd",'voice read hash')) }
-  const artifactRefs = p.list(r.artifactRefs, 'voice input roots', value => {
+  const artifactRefs = p.list(r.artifactRefs, new SfForwardedCopy4("/source_b60c2f968be96d82a09dc302",'voice input roots'), value => {
     const a = p.record(value, ['artifactKind', 'contentHash'], new SfForwardedCopy2("/source_9e85903177887fa11a3dbeff",'voice input root'))
     return { artifactKind: p.literal(a.artifactKind, 'source-snapshot', new SfForwardedCopy2("/source_9588a7346b7ca60f4ac1ee49",'voice input kind')), contentHash: p.hash(a.contentHash, new SfForwardedCopy2("/source_b1b4aae5854081c9b68a7d8c",'voice input root hash')) }
   }, 1, 1)
   if (artifactRefs[0].contentHash !== r.inputArtifactHash) p.fail(new SfForwardedCopy("/source_436acf991e9482e0124993d5",'配音输入工件与保留引用不一致'))
-  const cancelledRef = p.nullable(r.cancelledRef, parseTtrpgOpenSourceRefV1, 'voice cancellation ref')
+  const cancelledRef = p.nullable(r.cancelledRef, parseTtrpgOpenSourceRefV1, new SfForwardedCopy4("/source_01a6d10418caa3b895e33c02",'voice cancellation ref'))
   if (sourceRef.sessionKey !== script.sessionKey || sourceRef.sequence !== readEvidence.sequence + 1
     || cancelledRef && (cancelledRef.sessionKey !== sourceRef.sessionKey || cancelledRef.sequence <= sourceRef.sequence)) p.fail(new SfForwardedCopy("/source_7e0bfcb98c972ae96d4f75fe",'配音请求或取消缺少原准确事件位置'))
   const part = parseTtrpgOpenVoicePartV1(r.part, script.text)

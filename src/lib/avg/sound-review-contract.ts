@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { parseAvgReviewFieldsV1, type AvgReviewIssuesV1 } from './artifact-contract'
@@ -39,7 +40,7 @@ export function parseAvgAuthorSoundReviewV3(value: unknown): AvgSoundReviewIssue
   }
   if (audition && (!audition.generation.startsWith('audition.') || audition.continuousLoops > audition.completedCycles
     || audition.playedMs > audition.durationMs * Math.min(8, audition.completedCycles + 1) + 1)) throw new SfProjectCopyError("/source_9ffb4d68311db4acf7414caf", '[avg-sound-review] 播放代际、循环或实际播放时长无效')
-  const checks = avgUnique(avgList(e.checks, 'sound checks', value => {
+  const checks = avgUnique(avgList(e.checks, new SfForwardedCopy2("/source_02ac0e0892d59289dac5aacc",'sound checks'), value => {
     const c = avgRecord(value, ['criterion', 'result', 'note'], new SfForwardedCopy("/source_0c886d4fc97c611115def31b",'sound check'))
     return { criterion: avgEnum(c.criterion, AVG_SOUND_REVIEW_CRITERIA_V1, new SfForwardedCopy("/source_328c1f2ef61f5e52cecb4833",'sound criterion')),
       result: avgEnum(c.result, ['pass', 'fail', 'unknown'] as const, new SfForwardedCopy("/source_a1918c5fe67c3271d7d0a17f",'sound check result')), note: avgText(c.note, new SfForwardedCopy("/source_6c9b16f0273495188617c59b",'sound check note'), 2000, true) }

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { AvgAuthorWorkspaceV1 } from './author-workspace-contract'
@@ -67,7 +68,7 @@ export async function prepareAvgVoiceDraftV1(input: {
   workspace: AvgAuthorWorkspaceV1; protocol: AvgSpeechProtocolV1; presets: AvgVoicePresetV1[]; lines: AvgVoiceDraftLineV1[]
 }) {
   const protocol = parseAvgSpeechProtocolV1(input.protocol), capabilityHash = await hashAvgSpeechProtocolV1(protocol)
-  const selections = avgList(input.lines, 'voice draft lines', value => {
+  const selections = avgList(input.lines, new SfForwardedCopy2("/source_f539c5805d15141c7b819852",'voice draft lines'), value => {
     const row = avgRecord(avgProtocolBody(value), ['requirementKey', 'assetKey', 'sceneKey', 'lineKey', 'presetKey', 'maximumDurationMs', 'performance'], new SfForwardedCopy("/source_1d3b498b533130008463b925",'voice draft line'))
     return { ...row, requirementKey: avgKey(row.requirementKey, new SfForwardedCopy("/source_23deebf4ecb593038033a3fe",'voice requirement')), assetKey: avgKey(row.assetKey, new SfForwardedCopy("/source_e00fefaf2a0c6258c14b2ce0",'voice asset')),
       sceneKey: avgKey(row.sceneKey, new SfForwardedCopy("/source_fadce2c7500b9118f273ee5f",'voice scene')), lineKey: avgKey(row.lineKey, new SfForwardedCopy("/source_2cb2eb14359ac75fda989296",'voice line')), presetKey: avgKey(row.presetKey, new SfForwardedCopy("/source_a9cab5297417e795079a91ee",'voice preset')) }

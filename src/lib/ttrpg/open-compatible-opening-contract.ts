@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -30,7 +31,7 @@ export function isTtrpgCompatibleOpeningTextFreeProfileV1(brief: Partial<Pick<Pr
 }
 export function parseTtrpgCompatibleOpeningRevisionV1(value: unknown): TtrpgCompatibleOpeningRevisionV1 {
   const r = p.record(value, ['schema', 'version', 'baseReleaseHash', 'baseRuntimeSourceHash', 'baseContentHash', 'appendedTemplateKeys'], new SfForwardedCopy2("/source_649700011d7ec669260a7cf8",'compatible opening revision'))
-  const keys = p.keys(r.appendedTemplateKeys, 'new opening templates', 1000, 1); p.unique(keys, new SfForwardedCopy2("/source_481dde401273c2de9d7f7ac0",'new opening templates'))
+  const keys = p.keys(r.appendedTemplateKeys, new SfForwardedCopy4("/source_481dde401273c2de9d7f7ac0",'new opening templates'), 1000, 1); p.unique(keys, new SfForwardedCopy2("/source_481dde401273c2de9d7f7ac0",'new opening templates'))
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-compatible-opening-revision', new SfForwardedCopy2("/source_5e47ba2326e7b7686a675577",'opening revision schema')),
     version: p.literal(r.version, 1, new SfForwardedCopy2("/source_55f00b251ee087bac24cff04",'opening revision version')), baseReleaseHash: p.hash(r.baseReleaseHash, new SfForwardedCopy2("/source_82d58d57cee277dd82827a7f",'opening base release')),
     baseRuntimeSourceHash: p.hash(r.baseRuntimeSourceHash, new SfForwardedCopy2("/source_87283aa0983dcf63d8e0d169",'opening base source')), baseContentHash: p.hash(r.baseContentHash, new SfForwardedCopy2("/source_3a073492f07610fe265a1ad5",'opening base content')), appendedTemplateKeys: keys }
@@ -42,7 +43,7 @@ export function parseTtrpgCompatibleOpeningRevision(value: unknown): TtrpgCompat
   p.literal(r.version, 2, new SfForwardedCopy2("/source_55f00b251ee087bac24cff04",'opening revision version'))
   const { appendedEffectPlanKeys: effects, ...base } = r
   return { ...parseTtrpgCompatibleOpeningRevisionV1({ ...base, version: 1 }), version: 2,
-    appendedEffectPlanKeys: p.unique(p.keys(effects, 'new opening effect plans', 1000, 1), new SfForwardedCopy2("/source_03b7be8e277cebd66a00ffe9",'new opening effect plans')) }
+    appendedEffectPlanKeys: p.unique(p.keys(effects, new SfForwardedCopy4("/source_03b7be8e277cebd66a00ffe9",'new opening effect plans'), 1000, 1), new SfForwardedCopy2("/source_03b7be8e277cebd66a00ffe9",'new opening effect plans')) }
 }
 /** Use the published definitions rather than assuming the old S2 proposal equals its adopted output. */
 export function ttrpgCompatibleOpeningAuthoringBaseV1(campaign: TtrpgCampaignContentV2,

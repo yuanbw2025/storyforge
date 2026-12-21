@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -26,7 +27,7 @@ export interface TtrpgOpenKnowledgeShareReceiptV1 {
 export function parseTtrpgOpenKnowledgeShareRequestV1(value: unknown): TtrpgOpenKnowledgeShareRequestV1 {
   const r = p.record(value, ['actorKey', 'sourceKnowledgeKey', 'audience', 'recipientActorKeys', 'publicFieldsHash'], new SfForwardedCopy2("/source_6d60f0ea287dda4180ff0754",'knowledge share request'))
   const audience = p.oneOf(r.audience, ['private', 'party', 'public'], new SfForwardedCopy2("/source_40cfcf6253c902b27e25b708",'share audience'))
-  const recipientActorKeys = p.keys(r.recipientActorKeys, 'share recipients', 1000, audience === 'public' ? 0 : 1)
+  const recipientActorKeys = p.keys(r.recipientActorKeys, new SfForwardedCopy4("/source_0012fcf43d7bcb5d24c1cd2d",'share recipients'), 1000, audience === 'public' ? 0 : 1)
   if (audience === 'public' && recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_951cf38c02a5096b5c796564",'公开分享不伪装为私密接收者列表'))
   return { actorKey: p.key(r.actorKey, new SfForwardedCopy3("/source_0326c8504b34940c36214e2f",'share actor')), sourceKnowledgeKey: p.key(r.sourceKnowledgeKey, new SfForwardedCopy3("/source_9404be19bfe496bcf2f5f6c9",'shared source knowledge')),
     audience, recipientActorKeys, publicFieldsHash: p.hash(r.publicFieldsHash, new SfForwardedCopy2("/source_0ec9bed8bf30f981d30c234d",'share public fields')) }

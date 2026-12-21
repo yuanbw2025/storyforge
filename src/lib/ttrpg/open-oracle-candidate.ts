@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -44,15 +45,15 @@ export function parseTtrpgOpenOracleSemanticFieldsV1(root: Record<string, unknow
   const { contract, packet, runtimePolicy } = input
   const sourceRef = parseTtrpgOpenSourceRefV1(packet.sourceRef)
   const audience = p.oneOf(packet.audience, ['public', 'party', 'gm-only'], new SfForwardedCopy2("/source_39c7857f5de20fc0fb50a970",'Oracle input audience'))
-  const policies: TtrpgOpenFactPolicyV1[] = p.list(contract.factPolicy, 'Oracle fact policy', parseTtrpgOpenFactPolicyV1, 12, 12)
-  const selectedActors = p.keys(contract.selectedActorKeys, 'Oracle selected actors', 1000)
-  const entities = p.list(packet.permittedEntityRefs, 'Oracle input entities', value => p.object(value, new SfForwardedCopy2("/source_281205f941cae4a8b99a8efd",'Oracle permitted entity')), 10000)
-  const sourceFacts = [...p.list(packet.permittedFrozenFacts, 'Oracle frozen facts', value => p.object(value, new SfForwardedCopy2("/source_54ade5a68b3aaffaf2a84983",'Oracle frozen fact')), 10000),
-    ...p.list(packet.permittedSessionFacts, 'Oracle session facts', value => p.object(value, new SfForwardedCopy2("/source_3d5d9ae054ecfb27604b16c2",'Oracle session fact')), 100000)]
+  const policies: TtrpgOpenFactPolicyV1[] = p.list(contract.factPolicy, new SfForwardedCopy4("/source_048207e0f61e3f9b47b43f14",'Oracle fact policy'), parseTtrpgOpenFactPolicyV1, 12, 12)
+  const selectedActors = p.keys(contract.selectedActorKeys, new SfForwardedCopy4("/source_6f677f3992435f3597099cb9",'Oracle selected actors'), 1000)
+  const entities = p.list(packet.permittedEntityRefs, new SfForwardedCopy4("/source_f0daa694d5b54c57b29d54b7",'Oracle input entities'), value => p.object(value, new SfForwardedCopy2("/source_281205f941cae4a8b99a8efd",'Oracle permitted entity')), 10000)
+  const sourceFacts = [...p.list(packet.permittedFrozenFacts, new SfForwardedCopy4("/source_b39c8d8704e234c224b59c40",'Oracle frozen facts'), value => p.object(value, new SfForwardedCopy2("/source_54ade5a68b3aaffaf2a84983",'Oracle frozen fact')), 10000),
+    ...p.list(packet.permittedSessionFacts, new SfForwardedCopy4("/source_0ef4db17cd7f8345e6c4889b",'Oracle session facts'), value => p.object(value, new SfForwardedCopy2("/source_3d5d9ae054ecfb27604b16c2",'Oracle session fact')), 100000)]
   const sourceKeys = new Set(sourceFacts.map(fact => p.key(fact.factKey, new SfForwardedCopy3("/source_45f60996cafa9efbd12f53a5",'Oracle source fact'))))
   const entityKeys = new Set([...entities.map(entity => p.key(entity.entityRef, new SfForwardedCopy3("/source_f2eff1669e2c77a1361e19a1",'Oracle entity'))),
     ...(runtimePolicy ? [] : sourceFacts.flatMap(fact => [fact.subjectRef, fact.objectRef].filter((ref): ref is string => typeof ref === 'string')))])
-  const facts = p.list(root.facts, 'Oracle proposed facts', parseTtrpgOpenOracleFactProposalV1, 3)
+  const facts = p.list(root.facts, new SfForwardedCopy4("/source_338ac54a32d96affe663afaa",'Oracle proposed facts'), parseTtrpgOpenOracleFactProposalV1, 3)
   for (const fact of facts) {
     for (const key of [fact.subjectRef, fact.objectRef]) {
       const origin = runtimePolicy?.references.find(row => row.entityRef === key)
@@ -73,7 +74,7 @@ export function parseTtrpgOpenOracleSemanticFieldsV1(root: Record<string, unknow
       const source = sourceFacts.find(source => source.factKey === ref)!
       if (rank[fact.audience] < rank[p.oneOf(source.audience, p.AUDIENCES, new SfForwardedCopy2("/source_2906f6d7570dd5afbde904a5",'Oracle fact source audience'))]) p.fail(new SfForwardedCopy("/source_7bb7c170b4037a1e5dee6228",'Oracle 事实不能降低实际来源密级'))
       if (source.audience === 'private' && fact.audience === 'private') {
-        const allowed = p.keys(source.knownByActorKeys ?? source.knownBy, 'Oracle private fact recipients', 1000)
+        const allowed = p.keys(source.knownByActorKeys ?? source.knownBy, new SfForwardedCopy4("/source_d2c804590b61c773fda8322c",'Oracle private fact recipients'), 1000)
         if (fact.knownByActorKeys.some(actor => !allowed.includes(actor))) p.fail(new SfForwardedCopy("/source_091ee5425f24954ab9ee6342",'Oracle 事实不能扩大私人来源接收者'))
       }
     }
@@ -94,7 +95,7 @@ export function parseTtrpgOpenFactNormalizationCandidateV1(output: string,input:
   }
   const candidate = parseTtrpgOpenOracleSemanticCandidateV1(JSON.stringify({ interpretation: review.interpretation,facts: fields.facts }),input)
   if (JSON.stringify(candidate.oracleSourceRef) !== JSON.stringify(parseTtrpgOpenSourceRefV1(review.oracleSourceRef))) p.fail(new SfForwardedCopy("/source_d04f76414a4727fc829c3dcc",'归一输入没有同一 Oracle 来源'))
-  const discarded = p.list(review.discardedProposals,'discarded source proposals',parseTtrpgOpenOracleFactProposalV1,3)
+  const discarded = p.list(review.discardedProposals,new SfForwardedCopy4("/source_22c383d80f070e2d10688595",'discarded source proposals'),parseTtrpgOpenOracleFactProposalV1,3)
   const semanticTuple = (fact: TtrpgOpenOracleFactProposalV1) => JSON.stringify([fact.subjectRef,fact.predicateKey,fact.objectRef,fact.canonicalValue])
   if (candidate.facts.some(fact => discarded.some(rejected => semanticTuple(rejected) === semanticTuple(fact)))) p.fail(new SfForwardedCopy("/source_14d141448d24dfb27b6dfad6",'事实归一不能复活真人已弃用的同一事实'))
   return { ...candidate,normalizationOf: { sourceRef: parseTtrpgOpenSourceRefV1(review.sourceRef),reviewHash: p.hash(review.reviewHash,new SfForwardedCopy2("/source_66bc360b6e69f236fd79fb48",'accepted interpretation hash')) } }

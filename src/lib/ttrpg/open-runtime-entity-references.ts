@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -37,14 +38,14 @@ export function parseTtrpgOpenSituationRuntimeReferencePolicyV1(value: unknown):
 }
 export function parseTtrpgOpenRuntimeEntityReferencesV1(value: unknown): TtrpgOpenRuntimeEntityReferencesV1 {
   const r = p.record(value, ['schema', 'version', 'runtimeSourceHash', 'rulePackContentHash', 'references', 'snapshotHash'], new SfForwardedCopy2("/source_b96314f8377939a8700b7d38",'runtime entity references'))
-  const references = p.list(r.references, 'runtime entity reference rows', value => {
+  const references = p.list(r.references, new SfForwardedCopy4("/source_c3abacceeba40b0dbc6f4eb3",'runtime entity reference rows'), value => {
     const row = p.record(value, ['entityRef', 'kind', 'templateKey', 'dynamicTemplateKey', 'audience', 'recipientActorKeys', 'sourceRef', 'operationKey', 'planHash'], new SfForwardedCopy2("/source_9e7b8f85e490cb3ec396446c",'runtime entity reference'))
     const entityRef = p.key(row.entityRef, new SfForwardedCopy3("/source_6ece6415e78bc9edf44ec4d8",'committed instance identity')), audience = p.oneOf(row.audience, p.AUDIENCES, new SfForwardedCopy2("/source_761c28d872453167a7309b5e",'committed instance audience'))
-    const recipientActorKeys = p.keys(row.recipientActorKeys, 'committed instance recipients', 1000)
+    const recipientActorKeys = p.keys(row.recipientActorKeys, new SfForwardedCopy4("/source_5ff67d299545e8b99ed25c4e",'committed instance recipients'), 1000)
     if (!/^entity\.[a-f0-9]{48}(?:\.equipment\.(?:0|[1-9][0-9]*))?$/.test(entityRef)
       || audience === 'gm-only' && recipientActorKeys.length || audience === 'private' && !recipientActorKeys.length) p.fail(new SfForwardedCopy("/source_3e9e4b11f4b09e1afc1b70ea",'运行实例引用身份或准确接收者不闭合'))
     return { entityRef, kind: p.oneOf(row.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_f762caefbfa6c0b990d27207",'committed instance kind')), templateKey: p.key(row.templateKey, new SfForwardedCopy3("/source_657cfc95ff4305f35377e9e6",'original instance definition')),
-      dynamicTemplateKey: p.nullable(row.dynamicTemplateKey, p.key, 'original dynamic instance template'), audience, recipientActorKeys,
+      dynamicTemplateKey: p.nullable(row.dynamicTemplateKey, p.key, new SfForwardedCopy4("/source_27429e0673f3bbed89962d95",'original dynamic instance template')), audience, recipientActorKeys,
       sourceRef: parseTtrpgOpenSourceRefV1(row.sourceRef), operationKey: p.key(row.operationKey, new SfForwardedCopy3("/source_819b12d43d05f02dc3dbf26c",'original instance operation')), planHash: p.hash(row.planHash, new SfForwardedCopy2("/source_b3684a17fd5976176099933b",'original instance plan')) }
   }, 10000)
   const keys = references.map(row => row.entityRef)
@@ -133,7 +134,7 @@ export function parseTtrpgOpenOracleRuntimeReferencePolicyV1(value: unknown): Tt
   return { schema: p.literal(r.schema, 'storyforge.ttrpg-open-oracle-runtime-reference-policy', new SfForwardedCopy2("/source_95d6d251b06b98777cbd9e7d",'Oracle reference schema')),
     version: p.literal(r.version, 1, new SfForwardedCopy2("/source_ca8062602aa26c56cf00ca48",'Oracle reference version')), oracleSourceRef: parseTtrpgOpenSourceRefV1(r.oracleSourceRef),
     audience: p.oneOf(r.audience, ['public', 'party', 'gm-only'], new SfForwardedCopy2("/source_4150c0ca912b4dfeb4072935",'Oracle reference audience')),
-    recipientActorKeys: p.keys(r.recipientActorKeys, 'Oracle reference original recipients', 1000),
+    recipientActorKeys: p.keys(r.recipientActorKeys, new SfForwardedCopy4("/source_653b1e8249daf57b7872107b",'Oracle reference original recipients'), 1000),
     references: parseTtrpgOpenRuntimeEntityReferencesV1(r.references) }
 }
 /** A party scope is the actual current intersection, including late seats; knowing an NPC never includes its equipment. */
@@ -198,7 +199,7 @@ export function parseTtrpgOpenNormalizationRuntimeReferencePolicyV1(value: unkno
   const row = p.record(value, ['schema', 'version', 'reviewSourceRef', 'reviewHash', 'recipientActorKeys', 'oraclePolicy'], new SfForwardedCopy2("/source_85987a97c3bbef27db6ab5d4",'normalization runtime reference policy'))
   return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-normalization-runtime-reference-policy', new SfForwardedCopy2("/source_b03af29063387ee3c17490cc",'normalization reference schema')),
     version: p.literal(row.version, 1, new SfForwardedCopy2("/source_e61e0bd3afecddc03791703b",'normalization reference version')), reviewSourceRef: parseTtrpgOpenSourceRefV1(row.reviewSourceRef),
-    reviewHash: p.hash(row.reviewHash, new SfForwardedCopy2("/source_66bc360b6e69f236fd79fb48",'accepted interpretation hash')), recipientActorKeys: p.keys(row.recipientActorKeys, 'current normalization recipients', 1000, 1),
+    reviewHash: p.hash(row.reviewHash, new SfForwardedCopy2("/source_66bc360b6e69f236fd79fb48",'accepted interpretation hash')), recipientActorKeys: p.keys(row.recipientActorKeys, new SfForwardedCopy4("/source_68b584bb0b764a003fc1a9ec",'current normalization recipients'), 1000, 1),
     oraclePolicy: parseTtrpgOpenOracleRuntimeReferencePolicyV1(row.oraclePolicy) }
 }
 type NormalizationSource = Pick<Journal, 'content' | 'runtimeSourceHash'> & { runtime: Pick<TtrpgRuntimeStateV2, 'sessionKey' | 'authorization' | 'openRun' | 'branchLineage'>;

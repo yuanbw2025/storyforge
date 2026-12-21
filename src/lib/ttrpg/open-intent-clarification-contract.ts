@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -23,9 +24,9 @@ export type TtrpgOpenIntentClarificationV2 = Omit<TtrpgOpenIntentClarificationV1
 export type TtrpgOpenIntentClarification = TtrpgOpenIntentClarificationV1 | TtrpgOpenIntentClarificationV2
 export function parseTtrpgOpenIntentSelectionV1(value: unknown): TtrpgOpenIntentSelectionV1 {
   const r = p.record(value, ['goal', 'method', 'targetRefs', 'requestedOutcome'], new SfForwardedCopy2("/source_7762a33c7203a7c76506edfd",'human intent selection'))
-  return { goal: p.contentText(r.goal, new SfForwardedCopy2("/source_e64510ec3b5fb41819d84b67",'clarified goal')), method: p.nullable(r.method, p.key, 'clarified method'),
-    targetRefs: p.list(r.targetRefs, 'clarified targets', p.key, 1, 0),
-    requestedOutcome: p.nullable(r.requestedOutcome, p.contentText, 'clarified outcome') }
+  return { goal: p.contentText(r.goal, new SfForwardedCopy2("/source_e64510ec3b5fb41819d84b67",'clarified goal')), method: p.nullable(r.method, p.key, new SfForwardedCopy4("/source_2561823872ddf1e84ec91350",'clarified method')),
+    targetRefs: p.list(r.targetRefs, new SfForwardedCopy4("/source_b33909c0f31a936f21e70057",'clarified targets'), p.key, 1, 0),
+    requestedOutcome: p.nullable(r.requestedOutcome, p.contentText, new SfForwardedCopy4("/source_7f0c6f6a836793c47a2605b4",'clarified outcome')) }
 }
 export function parseTtrpgOpenIntentClarification(value: unknown): TtrpgOpenIntentClarification {
   const hasSceneScope = Object.prototype.hasOwnProperty.call(p.object(value,new SfForwardedCopy2("/source_f80adf5d71f6fbfb08040bd4",'intent clarification')),'sceneScope')

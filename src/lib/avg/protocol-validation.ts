@@ -1,4 +1,4 @@
-import { captureProjectCopyParameter as sfAvgParameter, type ProjectCopyFragment as SfAvgFragment } from "../../i18n/project-copy-value"
+import { projectCopyPath, captureProjectCopyParameter as sfAvgParameter, type ProjectCopyFragment as SfAvgFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2, isSha256Hash } from '../product-production/hash'
 
@@ -40,18 +40,20 @@ export function avgBoolean(value: unknown, label: string | SfAvgFragment): boole
   if (typeof value !== 'boolean') throw ((sfErrorP04) => new SfProjectCopyError("/source_ceacece75dd55d9cdfe35fa6", `[avg] ${sfErrorP04} 必须为 boolean`, {p0: sfErrorP04}))(sfAvgParameter(label))
   return value
 }
-export function avgList<T>(value: unknown, label: string, parse: (value: unknown, label: string) => T, max = 1000): T[] {
-  if (!Array.isArray(value) || value.length > max) throw ((sfErrorP03) => new SfProjectCopyError("/source_b06eb8e2f5b5f0aca7b3c69c", `[avg] ${sfErrorP03} 必须为有界数组`, {p0: sfErrorP03}))(`${(label)}`)
+export function avgList<T>(value: unknown, label: string | SfAvgFragment, parse: (value: unknown, label: string | SfAvgFragment) => T, max = 1000): T[] {
+  if (!Array.isArray(value) || value.length > max) throw ((sfErrorP03) => new SfProjectCopyError("/source_b06eb8e2f5b5f0aca7b3c69c", `[avg] ${sfErrorP03} 必须为有界数组`, {p0: sfErrorP03}))(sfAvgParameter(label))
   for (let index = 0; index < value.length; index++) {
-    if (!Object.prototype.hasOwnProperty.call(value, index)) throw ((sfErrorP02) => new SfProjectCopyError("/source_34776e1e4eab3733eb504a07", `[avg] ${sfErrorP02} 不接受稀疏数组`, {p0: sfErrorP02}))(`${(label)}`)
+    if (!Object.prototype.hasOwnProperty.call(value, index)) throw ((sfErrorP02) => new SfProjectCopyError("/source_34776e1e4eab3733eb504a07", `[avg] ${sfErrorP02} 不接受稀疏数组`, {p0: sfErrorP02}))(sfAvgParameter(label))
   }
-  return value.map((entry, index) => parse(entry, `${label}[${index}]`))
+  return value.map((entry, index) => parse(entry, typeof label === 'string'
+    ? `${label}[${index}]`
+    : projectCopyPath(['', '[', ']'], [label, String(index)])))
 }
 export function avgUnique<T>(rows: T[], key: (row: T) => string, label: string | SfAvgFragment): T[] {
   if (new Set(rows.map(key)).size !== rows.length) throw ((sfErrorP0) => new SfProjectCopyError("/source_22d09d3e9caf3c7d3ee3f72d", `[avg] ${sfErrorP0} key 重复`, {p0: sfErrorP0}))(sfAvgParameter(label))
   return rows
 }
-export function avgKeys(value: unknown, label: string): string[] {
+export function avgKeys(value: unknown, label: string | SfAvgFragment): string[] {
   return avgUnique(avgList(value, label, avgKey), row => row, label)
 }
 export function avgProtocolBody(value: unknown): unknown {

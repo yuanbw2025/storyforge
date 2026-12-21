@@ -1,3 +1,4 @@
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { avgBoolean, avgEnum, avgHash, avgKey, avgKeys, avgList, avgNumber, avgProtocolBody, avgRecord, avgText, avgUnique } from './protocol-validation'
@@ -68,7 +69,7 @@ function empty(value: unknown, label: string): never[] {
 function nullableKey(value: unknown, label: string): string | null {
   return value === null ? null : avgKey(value, label)
 }
-export function parseAvgConsumerV1(value: unknown, label = 'consumer'): AvgConsumerV1 {
+export function parseAvgConsumerV1(value: unknown, label: string | ProjectCopyFragment = 'consumer'): AvgConsumerV1 {
   const row = avgRecord(value, ['consumerKey','domain','slot','subjectKey','sceneKey','lineKey','required','fallback'], label)
   const domain = avgEnum(row.domain, Object.keys(AVG_CONSUMER_SLOTS_V1) as AvgConsumerDomainV1[], 'domain')
   const slot = avgEnum(row.slot, AVG_CONSUMER_SLOTS_V1[domain], 'slot')

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -35,7 +36,7 @@ export function applyTtrpgOpenEntityEventV1(state: ProductRuntimeState, event: P
     } else {
       const intent = p.record(payload.intent, ['origin', 'viewerKey', 'oracleSourceRef', 'proposals'], new SfForwardedCopy2("/source_0065b9aaad9656b1de910872",'human entity proposal intent'))
       p.literal(intent.origin, 'human-oracle-proposal', new SfForwardedCopy2("/source_b8ad6a7db11ea7511bc4c295",'entity proposal author'))
-      if (plan.version !== 1 || stable(p.list(intent.proposals, 'entity original proposals', parseTtrpgOpenEntityProposalV1, 3, 1)) !== stable(plan.items.map(row => row.proposal))
+      if (plan.version !== 1 || stable(p.list(intent.proposals, new SfForwardedCopy4("/source_41e7d015f26a22f3d5615f58",'entity original proposals'), parseTtrpgOpenEntityProposalV1, 3, 1)) !== stable(plan.items.map(row => row.proposal))
         || stable(intent.oracleSourceRef) !== stable(plan.oracleSourceRef)) p.fail(new SfForwardedCopy("/source_1d63d499c10d57fd706c0f7a",'人工实体计划不是原明确提出的 V1 候选'))
       viewerKey = p.key(intent.viewerKey, new SfForwardedCopy3("/source_6cfa7a9d2ea5f9d8c554e42f",'entity author'))
     }

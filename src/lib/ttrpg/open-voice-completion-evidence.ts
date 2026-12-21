@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Exact history of a completed read-only generator. Callers of the archive
@@ -42,7 +43,7 @@ export async function readTtrpgOpenVoiceCompletionForKernelV1(input: {
     evidenceArtifactHash: completion.sourceEvidenceArtifactHash, candidateHash: completion.candidateHash })
   const capsuleContent = await readAgentRunArtifactExactV1({ projectId: expected.projectId, artifactKind: 'source-snapshot', contentHash: completion.sourceEvidenceArtifactHash })
   const capsule = p.object(p.json(capsuleContent), new SfForwardedCopy2("/source_0a23258410f478c483f240d8",'completed original source capsule')), prefix = await log(capsule.execution), intent = await log(capsule.intent)
-  const tail = p.list(p.json(completion.completionEventsJson), 'completed original tail', e => e, 128, 1)
+  const tail = p.list(p.json(completion.completionEventsJson), new SfForwardedCopy3("/source_a6079fd06ed0b52ffc1f6b61",'completed original tail'), e => e, 128, 1)
   const execution = await log({ ...p.object(capsule.execution, new SfForwardedCopy2("/source_3b9002839431f777d94766c4",'original execution prefix')), events: [...prefix.events, ...tail] })
   if (intent.events.length + execution.events.length > 4096) p.fail(new SfForwardedCopy("/source_f22bb8111af357aac0e65d88",'完整原父子语音历史超限，不截断证据'))
   const events = execution.events.slice(prefix.events.length), end = events[events.length - 2], settlement = events[events.length - 1]

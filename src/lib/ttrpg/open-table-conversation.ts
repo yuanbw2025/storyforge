@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -28,12 +29,12 @@ export function parseTtrpgOpenTableMessageRequestV1(value: unknown): TtrpgOpenTa
 }
 export function parseTtrpgOpenTableMessageV1(value: unknown): TtrpgOpenTableMessageV1 {
   const r = p.record(value,['messageKey','kind','text','audience','recipientViewerKeys','authorSeatKey','authorViewerKey','authorActorKey','questionKey','authorizationRevision','sourceRef'],new SfForwardedCopy2("/source_022fe3f486b65ffbcc7fb1d6",'table message'))
-  const kind = p.oneOf(r.kind,['out-of-character','rules-question','rules-answer'],new SfForwardedCopy2("/source_f3c09111c284cf96d4540006",'message kind')),questionKey = p.nullable(r.questionKey,p.key,'message question')
-  const authorViewerKey = p.key(r.authorViewerKey,new SfForwardedCopy3("/source_e3d57ed29ade1ee73312bbcc",'message author viewer')),recipientViewerKeys = p.keys(r.recipientViewerKeys,'message recipients',1000,1)
+  const kind = p.oneOf(r.kind,['out-of-character','rules-question','rules-answer'],new SfForwardedCopy2("/source_f3c09111c284cf96d4540006",'message kind')),questionKey = p.nullable(r.questionKey,p.key,new SfForwardedCopy4("/source_3ab4573627ecafb9abd19aa5",'message question'))
+  const authorViewerKey = p.key(r.authorViewerKey,new SfForwardedCopy3("/source_e3d57ed29ade1ee73312bbcc",'message author viewer')),recipientViewerKeys = p.keys(r.recipientViewerKeys,new SfForwardedCopy4("/source_b2fdfcae94d3a518bdadcb17",'message recipients'),1000,1)
   if ((kind === 'rules-answer') !== (questionKey !== null) || !recipientViewerKeys.includes(authorViewerKey)) p.fail(new SfForwardedCopy("/source_e7f4e29c8d2d728309f48a0c",'讨论回复或作者收件人不闭合'))
   return { messageKey: p.key(r.messageKey,new SfForwardedCopy3("/source_98751086269be85381d2ed3c",'message key')),kind,text: p.text(r.text,new SfForwardedCopy2("/source_b2a69e9bb167b609bc2af1ba",'message text'),10000),questionKey,
     audience: p.oneOf(r.audience,['party','host-private'],new SfForwardedCopy2("/source_d636d4318a631725b60baaed",'message audience')),recipientViewerKeys,authorViewerKey,
-    authorSeatKey: p.key(r.authorSeatKey,new SfForwardedCopy3("/source_79a5a95b9b260cea525939db",'message author seat')),authorActorKey: p.nullable(r.authorActorKey,p.key,'message author actor'),
+    authorSeatKey: p.key(r.authorSeatKey,new SfForwardedCopy3("/source_79a5a95b9b260cea525939db",'message author seat')),authorActorKey: p.nullable(r.authorActorKey,p.key,new SfForwardedCopy4("/source_3a1a06fa3b6c708c05f7f724",'message author actor')),
     authorizationRevision: p.integer(r.authorizationRevision,new SfForwardedCopy2("/source_31c089775089bd59ace0251c",'message authorization revision'),1),sourceRef: parseTtrpgOpenSourceRefV1(r.sourceRef) }
 }
 export function createTtrpgOpenTableMessageV1(input: {

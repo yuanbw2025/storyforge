@@ -1,16 +1,18 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { OPEN_FACT_PREDICATES } from './open-contract'
 import type { TtrpgPredicateV1, TtrpgOpenFrozenFactV1, TtrpgOpenSourceFieldRef } from './open-contract'
 import * as p from './open-contract-parse'
 
-export function parsePredicate(value: unknown, label: string, depth = 1): TtrpgPredicateV1 {
+export function parsePredicate(value: unknown, label: string | ProjectCopyFragment, depth = 1): TtrpgPredicateV1 {
   if (depth > 8) return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_c544d44cb3141a007756a2a5",`${sfForwardedP0}: 谓词深度超过8`,{p0:sfForwardedP0}))(sfForwardedParameter(label)))
   const r = p.object(value, label)
   const op = r.op
   if (op === 'all' || op === 'any' || op === 'not') {
     p.exact(r, ['op', 'of'], label)
-    if (op === 'not') return { op, of: parsePredicate(r.of, `${label}.of`, depth + 1) }
-    return { op, of: p.list(r.of, `${label}.of`, (v, l) => parsePredicate(v, l, depth + 1), 32, 1) }
+    if (op === 'not') return { op, of: parsePredicate(r.of, diagnosticParts([label, '.of']), depth + 1) }
+    return { op, of: p.list(r.of, diagnosticParts([label, '.of']), (v, l) => parsePredicate(v, l, depth + 1), 32, 1) }
   }
   if (op === 'world-fact' || op === 'session-fact') {
     const hasValue = Object.prototype.hasOwnProperty.call(r, 'value')
@@ -56,13 +58,13 @@ export function parsePredicate(value: unknown, label: string, depth = 1): TtrpgP
     default: return p.fail(((sfForwardedP02) => new SfForwardedCopy("/source_5add16342d8f8c4aeb005c79",`${sfForwardedP02}: predicate-unresolvable`,{p0:sfForwardedP02}))(sfForwardedParameter(label)))
   }
 }
-export function sourceField(value: unknown, label: string): TtrpgOpenSourceFieldRef {
+export function sourceField(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenSourceFieldRef {
   const r = p.record(value, ['resourceKey', 'fieldPath', 'contentHash'], label)
   const fieldPath = p.text(r.fieldPath, label, 500)
   if (!/^[A-Za-z][A-Za-z0-9_.[\]-]*$/.test(fieldPath)) p.fail(((sfForwardedP03) => new SfForwardedCopy("/source_bfb31c563eda3615e74a2d96",`${sfForwardedP03}: 字段路径无效`,{p0:sfForwardedP03}))(sfForwardedParameter(label)))
   return { resourceKey: p.key(r.resourceKey, label), fieldPath, contentHash: p.hash(r.contentHash, label) }
 }
-export function frozenFact(value: unknown, label: string): TtrpgOpenFrozenFactV1 {
+export function frozenFact(value: unknown, label: string | ProjectCopyFragment): TtrpgOpenFrozenFactV1 {
   const r = p.record(value, ['factKey', 'subjectRef', 'predicateKey', 'objectRef', 'canonicalValue', 'authority', 'owner', 'audience', 'knownByActorKeys', 'sourceResourceRefs', 'sourceFieldRefs'], label)
   const result: TtrpgOpenFrozenFactV1 = {
     factKey: p.key(r.factKey, label), subjectRef: p.key(r.subjectRef, label),
@@ -73,7 +75,7 @@ export function frozenFact(value: unknown, label: string): TtrpgOpenFrozenFactV1
     sourceResourceRefs: p.keys(r.sourceResourceRefs, label), sourceFieldRefs: p.list(r.sourceFieldRefs, label, sourceField),
   }
   p.recipients(result.audience, result.knownByActorKeys, label)
-  for (const field of result.sourceFieldRefs) p.known(field.resourceKey, result.sourceResourceRefs, `${label}.sourceFieldRefs`)
+  for (const field of result.sourceFieldRefs) p.known(field.resourceKey, result.sourceResourceRefs, diagnosticParts([label, '.sourceFieldRefs']))
   if (result.sourceResourceRefs.some(k => !result.sourceFieldRefs.some(f => f.resourceKey === k))) p.fail(((sfForwardedP04) => new SfForwardedCopy("/source_e0eb23731ba9d27539e1abaf",`${sfForwardedP04}: 缺具体字段来源`,{p0:sfForwardedP04}))(sfForwardedParameter(label)))
   if (result.authority === 'invariant' && result.owner !== 'semantic-fact') p.fail(((sfForwardedP05) => new SfForwardedCopy("/source_bb887aab02a723b31860eea8",`${sfForwardedP05}: 机械初值不能成为不变量`,{p0:sfForwardedP05}))(sfForwardedParameter(label)))
   return result

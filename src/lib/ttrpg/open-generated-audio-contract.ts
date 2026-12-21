@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -44,7 +45,7 @@ export function ttrpgOpenGeneratedAudioIdentityV1(origin: TtrpgOpenGeneratedAudi
 export function parseTtrpgOpenGeneratedAudioOriginV1(value: unknown): TtrpgOpenGeneratedAudioOriginV1 {
   const r = p.record(value, ['schema','version','originSessionKey','requestKey','originScope','choiceKey','rightsDeclaration','completion','timeline','artifactRefs'], new SfForwardedCopy2("/source_ca96d7b6ef61b73def3e050b",'generated audio origin'))
   const originScope = parseTtrpgOpenAudioScopeV1(r.originScope), completion = parseTtrpgOpenVoiceCompletionV1(r.completion)
-  const artifactRefs = p.list(r.artifactRefs, 'generated audio exact roots', value => {
+  const artifactRefs = p.list(r.artifactRefs, new SfForwardedCopy4("/source_2058f417b04822d0bfdd7f04",'generated audio exact roots'), value => {
     const ref = p.record(value, ['artifactKind','contentHash'], new SfForwardedCopy2("/source_bc835ad2d848bba56b5d4f86",'generated audio exact root'))
     return {artifactKind: p.oneOf(ref.artifactKind, ['source-snapshot','context-manifest','raw-response'], new SfForwardedCopy2("/source_b7b994fe1aeaa99639ff5429",'generated root kind')), contentHash: p.hash(ref.contentHash, new SfForwardedCopy2("/source_26d30c9310c9b1a243999e15",'generated root hash'))}
   }, 64, 1)
@@ -61,7 +62,7 @@ export function parseTtrpgOpenAudioRequestV2(value: unknown): TtrpgOpenAudioRequ
   const r = p.record(value, ['version','action','channel','audience','privateActorKey','narrationSourceRef','fade','voiceTimeline','media'], new SfForwardedCopy2("/source_0d8fec2f2550439e31c9de36",'generated audio request'))
   const m = p.object(r.media, new SfForwardedCopy2("/source_2895ecf8d05fbac44eaacdd2",'generated audio media')), kind = p.oneOf(m.kind, ['generated','retained'], new SfForwardedCopy2("/source_a69280b01e5102ab7235d02d",'generated audio media kind'))
   p.exact(m, kind === 'generated' ? ['kind','requestKey','candidateHash','choiceKey'] : ['kind','sourceRef'], new SfForwardedCopy2("/source_2895ecf8d05fbac44eaacdd2",'generated audio media'))
-  const audience = p.oneOf(r.audience, ['gm-only','party','private'], new SfForwardedCopy2("/source_8b335d80147b7c4959e44243",'generated audio audience')), privateActorKey = p.nullable(r.privateActorKey, p.key, 'generated private actor')
+  const audience = p.oneOf(r.audience, ['gm-only','party','private'], new SfForwardedCopy2("/source_8b335d80147b7c4959e44243",'generated audio audience')), privateActorKey = p.nullable(r.privateActorKey, p.key, new SfForwardedCopy4("/source_321097e9e014eb3df53920b9",'generated private actor'))
   if ((audience === 'private') !== (privateActorKey !== null)) p.fail(new SfForwardedCopy("/source_361f3933cb659c3921552a60",'生成配音的私密目标不一致'))
   return {version: p.literal(r.version, 2, new SfForwardedCopy2("/source_126571543977124c5c8da5c9",'generated audio request version')), action: p.literal(r.action, 'play', new SfForwardedCopy2("/source_04c7a52c3bd945d6ed89d7aa",'generated audio action')), channel: p.literal(r.channel, 'voice', new SfForwardedCopy2("/source_dae00ce5abd9f9d332bd50a0",'generated audio channel')),
     audience, privateActorKey, narrationSourceRef: parseTtrpgOpenSourceRefV1(r.narrationSourceRef), fade: p.integer(r.fade, new SfForwardedCopy2("/source_2257eeb72621d8992e07feb9",'generated audio fade'), 0, 60000),

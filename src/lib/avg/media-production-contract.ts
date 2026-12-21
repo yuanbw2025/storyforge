@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { FrozenRuntimeMediaAssetV2, ProductMediaKind } from '../types'
@@ -169,5 +170,5 @@ export function parseAvgAuthorMediaChoice(value:unknown):AvgAuthorMediaChoice{
 
 /** Frozen Plan outputs include each raw candidate and its explicit author choice. */
 export function avgVisualBatchArtifactKeysV1(batch: AvgVisualProductionBatchV1): string[] {
-  return avgKeys(batch.requirements.flatMap(r => [avgRawMediaArtifactKeyV1(r.requirementKey),...(batch.visualReviewPolicy?[avgVisualReviewArtifactKeyV1(r.requirementKey)]:[]), avgMediaChoiceArtifactKeyV1(r.requirementKey)]), 'media outputs')
+  return avgKeys(batch.requirements.flatMap(r => [avgRawMediaArtifactKeyV1(r.requirementKey),...(batch.visualReviewPolicy?[avgVisualReviewArtifactKeyV1(r.requirementKey)]:[]), avgMediaChoiceArtifactKeyV1(r.requirementKey)]), new SfForwardedCopy2("/source_b4c391c53a7da07e2f8a6def",'media outputs'))
 }

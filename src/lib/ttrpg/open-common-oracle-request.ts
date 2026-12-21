@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -29,7 +30,7 @@ export function parseTtrpgOpenCommonOracleRequestBasisV1(value: unknown) {
   const model = p.record(r.modelIdentity, ['provider', 'model'], new SfForwardedCopy2("/source_d09a1abba538286713e8486e",'common Oracle model'))
   const budget = p.record(r.budget, ['maximumInputTokens', 'maximumOutputTokens', 'maximumCostUsd', 'maximumCalls', 'maximumAiActions', 'perFactHumanReviewRequired'], new SfForwardedCopy2("/source_8850e752185657a9b5738902",'common Oracle budget'))
   const version = p.integer(r.version,new SfForwardedCopy2("/source_3684df530d0c4163532ac2a6",'common Oracle request version'),1,2) as 1 | 2
-  const recipientActorKeys = p.keys(r.recipientActorKeys, 'common Oracle actual recipients', 1000, 1)
+  const recipientActorKeys = p.keys(r.recipientActorKeys, new SfForwardedCopy4("/source_b2e31dfd0b3fa2d27a2697e7",'common Oracle actual recipients'), 1000, 1)
   if (stable(recipientActorKeys) !== stable([...recipientActorKeys].sort())) p.fail(new SfForwardedCopy("/source_843b3063ab94f20fade69cc5",'共同事实接收者须按实际角色排序'))
   const sessionKey = p.key(r.sessionKey, new SfForwardedCopy3("/source_c7c2b26737a179f1abb993fe",'common Oracle session')), oracleSourceRef = parseTtrpgOpenSourceRefV1(r.oracleSourceRef)
   const sequence = p.integer(read.sequence, new SfForwardedCopy2("/source_95656a30ad8fa7ed471eeba5",'common Oracle source sequence'), 1), audience = p.oneOf(r.audience, ['public', 'party'], new SfForwardedCopy2("/source_ede7713de987544ecc1b7dc4",'common Oracle audience'))
