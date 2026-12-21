@@ -1,3 +1,4 @@
+import type { LangCode } from '../../i18n/catalog'
 import { useNullableProjectMessageState, projectUiMessageParameter, preserveProjectUiMessage } from '../../i18n/project-message-state'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import { useProjectCopy as useSfDisplayCopy } from "../../i18n/project-copy-react"
@@ -46,7 +47,8 @@ export function mapStyleLabels(copy: ReturnType<typeof useSfProjectCopy>): Recor
   }
 }
 
-export function mapBiomeLabels(copy: ReturnType<typeof useSfProjectCopy>): Record<number, string> {
+export function mapBiomeLabels(locale: LangCode): Record<number, string> {
+  const copy = getSfHelperCopy(locale)
   return {
     '0': copy.text('/source_eb2374358ee99f6d8bac0e0f'),
     '1': copy.text('/source_f8d32dd401bb36d7e0955e79'),
@@ -683,7 +685,8 @@ function MapLegend() {
   const sfProjectCopy2 = useSfProjectCopy2()
 
   const sfProjectCopy = useSfProjectCopy()
-  const biomeLabels = mapBiomeLabels(sfProjectCopy)
+  const { lang } = useSfHelperLocale()
+  const biomeLabels = mapBiomeLabels(lang)
 
   return (
     <div className="absolute bottom-14 left-3 bg-[#1e2230] rounded-lg shadow-xl border border-gray-700/50 p-3 max-h-[60vh] overflow-y-auto w-40 z-20">
