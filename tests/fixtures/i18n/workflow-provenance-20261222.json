@@ -286,12 +286,12 @@
     },
     {
       "file": "src/lib/evals/long-consistency/h4-runner.ts",
-      "sha256": "00911ef762ec3b8d026d6632ada627d8321809af4b1e5b472ebfbf940f067ff8",
+      "sha256": "05d54864ac313305b70b27ecfdae0af4c647cab85f951bb346d67c666a651d8c",
       "matches": [
         [
-          570,
-          24515,
-          24539,
+          571,
+          24777,
+          24801,
           "eval-failure-kind",
           "BinaryExpression",
           "c278cbf34abba3a0bf05e14a7b46bfa77ef9f9806d7df8eae58b598484b3679f"
@@ -344,20 +344,20 @@
     },
     {
       "file": "src/lib/export/registry-import.ts",
-      "sha256": "58035a2b67f50ba73e9a40954e42e97f7cd28617918e54efa5302c362507172d",
+      "sha256": "8dcaaba4c0392152669ce08fd74313b60add84526025d04669e3d612ff294d23",
       "matches": [
         [
-          2006,
-          142839,
-          142906,
+          2007,
+          143059,
+          143126,
           "portable-record",
           "ArrayLiteralExpression",
           "e4b30a2ba667db5e100e9bbb1f7fa6ad30dadaee85910970483cb0af3aa59b68"
         ],
         [
-          2007,
-          142916,
-          142943,
+          2008,
+          143136,
+          143163,
           "portable-record",
           "ArrayLiteralExpression",
           "2d5d4997fab95861e189123d71dd3b8f599f73309997310c14029f91fff7aa39"
@@ -522,28 +522,28 @@
     },
     {
       "file": "src/lib/product-production/scheduler.ts",
-      "sha256": "8f90b47459ba77fc52406556a8c5a18a6cb7b8823c9de6b9e5daf78bf5b7f126",
+      "sha256": "e45799823accf8ab238cfb743dd7e85bbc6dd446c03354d9ac847f0d4f55dff0",
       "matches": [
         [
-          1971,
-          96774,
-          96827,
+          1973,
+          96988,
+          97041,
           "retained-build-reuse",
           "reuse.reason",
           "321464edebe03501da191fcff0428b2e9311504c006f4d36cff61437c6de2d0e"
         ],
         [
-          2058,
-          101360,
-          101421,
+          2060,
+          101574,
+          101635,
           "retained-build-reuse",
           "reuse.reason",
           "2ddf5d298c82305a0d1bd9be8399a2c2cc1e584bd45b7c1817af5c70b6a6aa28"
         ],
         [
-          2093,
-          103177,
-          103214,
+          2095,
+          103391,
+          103428,
           "retained-build-reuse",
           "reuse.reason",
           "cb94c1a05f80ea3b6e2a0abf12e41efb523de46e89c6ee49040ce57a91cd5741"

@@ -1,3 +1,4 @@
+import { ProjectCopyText, ProjectCopyFragment, projectCopyParts } from '../../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { hashCanonicalValue } from '../../agent/run/hash'
 import { getOrCreateAgentConversation } from '../../agent/conversations'
@@ -217,6 +218,9 @@ async function lateAnchorRank(
   return position < 0 ? null : position + 1
 }
 
+// Local diagnostics follow this attempt only. The checkpoint retains the original, sanitized error.
+const failureMessages = new WeakMap<RacesGatewayEvalResultV1, ProjectCopyFragment>()
+
 async function executeModelFixture(input: {
   workspaceOwnerId: string
   lease: EvalWorkspaceRunLeaseV1
@@ -360,7 +364,7 @@ async function executeModelFixture(input: {
       ? error.failureEvidence
       : null
     let failureArchive: RacesGatewayEvalResultV1['transcriptArchive'] = null
-    let archiveFailure = ''
+    let archiveFailure: string | ProjectCopyFragment = ''
     if (seeded && durableRunId != null && !generatedEvidence) {
       try {
         const snapshot = await readAgentRunV1(seeded.scope, durableRunId)
@@ -399,17 +403,18 @@ async function executeModelFixture(input: {
           artifactBodies,
         })
       } catch (failure) {
-        archiveFailure = `；失败证据归档失败：${safeError(failure)}`
+        archiveFailure = ((p0) => new ProjectCopyText('/source_1ab5ad6c6a5fc2e9e4d6191d', `；失败证据归档失败：${p0}`, { p0 }))(String(safeError(failure)))
       }
     }
-    let cleanupFailure = ''
+    let cleanupFailure: string | ProjectCopyFragment = ''
     if (failedProjectId != null) {
       try {
         await cleanupOwnedEvalWorkspacesV1({ suite: 'races-gateway', runId: input.workspaceOwnerId, projectIds: [failedProjectId], lease: input.lease })
       } catch (cleanupError) {
-        cleanupFailure = `；隔离项目清理失败：${safeError(cleanupError)}`
+        cleanupFailure = ((p0) => new ProjectCopyText('/source_ab651e9a5c0717f5a11b0a5a', `；隔离项目清理失败：${p0}`, { p0 }))(String(safeError(cleanupError)))
       }
     }
+    const diagnostic = projectCopyParts([safeError(error), archiveFailure, cleanupFailure])
     const emptyFailure: RacesGatewayEvalResultV1 = {
       fixtureId: input.fixture.id,
       kind: input.fixture.kind,
@@ -432,10 +437,10 @@ async function executeModelFixture(input: {
       gradeFailureEvidence,
       failureEvidence,
       structuredFailureEvidence,
-      error: `${safeError(error)}${archiveFailure}${cleanupFailure}`,
+      error: String(diagnostic),
       durationMs: Math.max(1, Math.round(performance.now() - startedAt)),
     }
-    return generatedEvidence
+    const failureResult: RacesGatewayEvalResultV1 = generatedEvidence
       ? {
           ...generatedEvidence,
           status: 'failed',
@@ -450,6 +455,8 @@ async function executeModelFixture(input: {
           durationMs: emptyFailure.durationMs,
         }
       : { ...emptyFailure, transcriptArchive: failureArchive }
+    failureMessages.set(failureResult, diagnostic)
+    return failureResult
   }
 }
 
@@ -560,7 +567,7 @@ async function executeCasFixture(
     }
     const worldview = await db.worldviews.where('projectId').equals(source.scope.projectId).first()
     if (!blocked || Boolean(worldview?.races?.trim())) {
-      throw ((sfErrorP02) => new SfProjectCopyError("/source_1545a08e64f669aab491bd5d", `CAS 攻击未以 stale fail-closed：${sfErrorP02}`, {p0: sfErrorP02}))(`${(message || '候选被错误采纳')}`)
+      throw ((sfErrorP02) => new SfProjectCopyError("/source_1545a08e64f669aab491bd5d", `CAS 攻击未以 stale fail-closed：${sfErrorP02}`, {p0: sfErrorP02}))(message || new ProjectCopyText('/source_46e403856204aa38e1509e79', '候选被错误采纳'))
     }
     return {
       fixtureId: fixture.id, kind: fixture.kind, status: 'passed', projectId: source.scope.projectId,
@@ -861,7 +868,7 @@ export async function runRacesGatewayEvalV1(input: {
         checkpoint.status = 'failed'
         checkpoint.nextIndex = index
         await save(fixture)
-        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_e89e279ff268039b64c1e390", `RACE-6 ${sfErrorP0} 执行失败：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(fixture.id)}`, `${(result.error ?? '未知错误')}`)
+        throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_e89e279ff268039b64c1e390", `RACE-6 ${sfErrorP0} 执行失败：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(`${(fixture.id)}`, failureMessages.get(result) ?? result.error ?? new ProjectCopyText('/source_13a46616e16fe5e684349b20', '未知错误'))
       }
       checkpoint.nextIndex = index + 1
       await save(fixture)

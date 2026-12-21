@@ -1,3 +1,4 @@
+import { ProjectCopyDiagnosticError, ProjectCopyText, joinProjectCopyMessages } from '../../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy2, captureProjectCopyParameter as sfForwardedParameter } from "../../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
@@ -55,9 +56,9 @@ export const H4_LONG_CONSISTENCY_CHECKPOINT_TYPE_V1 = 'storyforge-h4-verifier-ch
 
 export type EvalTransportOutcomeV1 = 'unknown' | 'rejected' | 'retryable' | 'not-sent'
 
-export class EvalTransportErrorV1 extends Error {
+export class EvalTransportErrorV1 extends ProjectCopyDiagnosticError {
   constructor(readonly outcome: EvalTransportOutcomeV1, readonly status: number | null, cause: unknown) {
-    super(cause instanceof Error ? cause.message : String(cause))
+    super(cause instanceof ProjectCopyText ? cause : cause instanceof Error ? cause.message : String(cause))
     this.name = 'EvalTransportError'
   }
 }
@@ -149,9 +150,9 @@ export interface H4LongConsistencyRunCheckpointV1 {
   checkpointHash: string
 }
 
-export class H4CheckpointWriteErrorV1 extends Error {
+export class H4CheckpointWriteErrorV1 extends ProjectCopyDiagnosticError {
   constructor(readonly checkpoint: H4LongConsistencyRunCheckpointV1) {
-    super('H4 证据保存失败。请继续保存已观测结果，系统不会重新发送这次请求。')
+    super(new ProjectCopyText('/source_86deb6f13bb11eeac313ab01', 'H4 证据保存失败。请继续保存已观测结果，系统不会重新发送这次请求。'))
     this.name = 'H4CheckpointWriteError'
   }
 }
@@ -787,7 +788,7 @@ async function initialCheckpoint(input: RunH4LongConsistencyVerifierInputV1) {
     && execution.generator.model === execution.verifier.model
   ) throw new SfProjectCopyError("/source_03e386a05a56c59e9f124ad2", 'H4 发布评测要求 generator 与 verifier 使用不同 provider/model 身份')
   if (!isSupportedJudgePromptVersion(execution.verifier.promptVersion)) {
-    throw ((sfErrorP0) => new SfProjectCopyError("/source_0290a0493f7fb38065707065", `H4 verifier promptVersion 必须是 ${sfErrorP0}`, {p0: sfErrorP0}))(`${(SUPPORTED_JUDGE_PROMPT_VERSIONS.join(' 或 '))}`)
+    throw ((sfErrorP0) => new SfProjectCopyError("/source_0290a0493f7fb38065707065", `H4 verifier promptVersion 必须是 ${sfErrorP0}`, {p0: sfErrorP0}))(joinProjectCopyMessages(SUPPORTED_JUDGE_PROMPT_VERSIONS, new ProjectCopyText('/source_60ab743988bb19f740c3e32c', ' 或 ')))
   }
   const timestamp = new Date(input.now?.() ?? Date.now()).toISOString()
   const bindings = await fixtureBindings(fixtures)
@@ -917,7 +918,7 @@ export async function runH4LongConsistencyVerifierV1(
         const traceHash = await traceFor(checkpoint, fixture.id, attempt)
         const pending = checkpoint.pendingAttempt
         if (pending && !pending.response) {
-          throw new EvalTransportErrorV1('unknown', null, '原请求结果未知；没有再次发送。')
+          throw new EvalTransportErrorV1('unknown', null, new ProjectCopyText('/source_051cbb5badc861213c97a7c2', '原请求结果未知；没有再次发送。'))
         }
         artifact = await runLongConsistencySemanticAuditV1({
           runId: `${checkpoint.runId}:${fixture.id}`,

@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
@@ -1282,6 +1283,7 @@ function combineRegisteredContextAssembliesV1(input: {
 }
 
 export function combineProductProductionContextV1(input: {
+  instructionLocale?: import('../../i18n/catalog').LangCode
   assembled: AssembleContextResult
   worldContent: string
   worldContentHash: string
@@ -1298,7 +1300,7 @@ export function combineProductProductionContextV1(input: {
     segments: [
       ...input.assembled.segments,
       {
-        label: '冻结世界版本按需读取', layer: 'L0', content: input.worldContent,
+        label: formatProjectCopyText(input.instructionLocale, '/source_751121e4cd0311014915e05d', '冻结世界版本按需读取'), layer: 'L0', content: input.worldContent,
         tokens: input.worldTokens, trimmable: false,
       },
     ],
@@ -5504,7 +5506,7 @@ async function runClaimedTaskCore(input: {
         const worldContentHash = openSystem
           ? await sha256Text(worldContent) : gatewayExecution.contextPacket.contentHash
         assembled = combineProductProductionContextV1({
-          assembled: normalAssembled, worldContent, worldContentHash,
+          assembled: normalAssembled, worldContent, worldContentHash, instructionLocale: input.instructionLocale,
           worldTokens: openSystem ? estimateTokens(worldContent) : gatewayExecution.contextPacket.tokenCount,
           inputBudget: contextInputBudget,
         })
