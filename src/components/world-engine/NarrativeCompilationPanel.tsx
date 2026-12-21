@@ -1,8 +1,6 @@
 import { useTranslation } from '../../i18n'
 import { useMemo } from 'react'
-import { worldImpactDisplayLabelsV1 } from '../../lib/consistency/world-impact'
-import { WORLD_SEMANTIC_REGISTRY_V4 } from '../../lib/world-engine/semantic-registry-v4'
-import type { WorldReleaseManifestV4 } from '../../lib/types/narrative-release'
+import { narrativeImpactPreviewLabelsV1 } from '../../lib/world-engine/narrative-incremental'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -89,9 +87,7 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
     const baseline = task?.checkpoint.baseline
     const next = task?.checkpoint.result?.manifest
     if (!update || !baseline || !next || task?.historicalOnly) return saved
-    const before: WorldReleaseManifestV4 = JSON.parse(baseline.manifestJson)
-    return worldImpactDisplayLabelsV1(update.impact, before.narrative.bundle.records, next.narrative.bundle.records,
-      WORLD_SEMANTIC_REGISTRY_V4.predicates, lang)
+    return narrativeImpactPreviewLabelsV1(update, baseline, next, lang)
   }, [task, update, lang])
   const fieldLabel = (pointer: string) => pointer.startsWith('/payload') ? getSfNativeCaptionCopy().text("/source_90a8875ae34f694f2bc2c77f") : pointer.startsWith('/time') ? getSfNativeCaptionCopy().text("/source_7f5c7c7d5b069c562e15a488")
     : pointer.startsWith('/visibility') ? getSfNativeCaptionCopy().text("/source_9a5ac310e42f2354091b05e9") : pointer.startsWith('/dependencies') ? getSfNativeCaptionCopy().text("/source_339ea8b6d5ec99854f197d41")
