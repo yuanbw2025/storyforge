@@ -30,7 +30,9 @@ test('host copy requires a real import in an approved executable and exact scala
 
 test('each executable receives exactly the indexed keys from all six columns and the same offline reader', () => {
   const outputs = projectStandaloneHosts(file => fs.readFileSync(file, 'utf8'))
-  assert.equal(outputs.size, 6)
+  assert.equal(outputs.size, 8)
+  assert(outputs.has('tools/plugin-sdk/project-copy.json'))
+  assert(outputs.has('tools/plugin-sdk/project-copy.mjs'))
   for (const [path, content] of outputs) {
     assert.equal(fs.readFileSync(path, 'utf8'), content)
     if (!path.endsWith('.json')) continue
@@ -63,5 +65,29 @@ test('portable packages include the same commands and upgrade guidance in each l
     }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('SDK reads exactly the five CLI diagnostics from each command locale with English fallback', async () => {
+  const { hostCopy: sdkCopy, commandLanguage } = await import('../../tools/plugin-sdk/project-copy.mjs')
+  const table = JSON.parse(fs.readFileSync('i18n/translations.json', 'utf8'))
+  const cli = fs.readFileSync('tools/plugin-sdk/cli.mjs', 'utf8')
+  const keys = [...cli.matchAll(/hostCopy\(commandLanguage\(\), 'en'\)\.text\('([^']+)'\)/g)].map(m => m[1])
+  assert.equal(new Set(keys).size, 5)
+  const previous = process.env.LC_ALL
+  try {
+    for (const tag of ['zh-CN', 'en', 'fr', 'de', 'it', 'es', 'unknown']) {
+      process.env.LC_ALL = tag + '.UTF-8'
+      const copy = sdkCopy(commandLanguage(), 'en')
+      const column = table.columns.indexOf(tag === 'unknown' ? 'en' : tag)
+      for (const id of keys) {
+        const matches = table.rows.filter(/** @param {string[]} row */ row => row[1] === id)
+        assert.equal(matches.length, 1)
+        assert.equal(copy.text(id), matches[0][column])
+      }
+    }
+  } finally {
+    if (previous === undefined) delete process.env.LC_ALL
+    else process.env.LC_ALL = previous
   }
 })

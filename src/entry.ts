@@ -24,6 +24,10 @@ async function start() {
     import('./i18n/project-copy'), import('./i18n/canon-context'),
   ])
   await Promise.all([prepareProjectCopyLocale(locale), prepareCanonContextLocale(locale)])
+  if (IS_SHOWCASE) {
+    const { localizeShowcaseStartup } = await import('./lib/showcase/startup')
+    localizeShowcaseStartup(locale)
+  }
   await import('./main')
 }
 void start().then(() => {

@@ -72209,51 +72209,6 @@
       }
     },
     {
-      "identity": "[\"typescript\",\"tools/plugin-sdk/cli.mjs\",\"TS18046\",\"'error' is of type 'unknown'.\",\"22a8048a8a8ef54166f3fa1ffff16b35bd1242ba7fa1f64f915651e06573d39a\",23,5]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "tools/plugin-sdk/cli.mjs",
-        "code": "TS18046",
-        "message": "'error' is of type 'unknown'.",
-        "anchor": "22a8048a8a8ef54166f3fa1ffff16b35bd1242ba7fa1f64f915651e06573d39a",
-        "line": 76,
-        "column": 23,
-        "start": 5886,
-        "length": 5
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"tools/plugin-sdk/cli.mjs\",\"TS2345\",\"Argument of type '(args: OnResolveArgs) => void' is not assignable to parameter of type '(args: OnResolveArgs) => OnResolveResult | Promise<OnResolveResult | null | undefined> | null | undefined'.\\n  Type 'void' is not assignable to type 'OnResolveResult | Promise<OnResolveResult | null | undefined> | null | undefined'.\",\"939ed93fbed8ba12085524542910d8ad92ae81afa4154a3e7c10bf7cc2927414\",43,9]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "tools/plugin-sdk/cli.mjs",
-        "code": "TS2345",
-        "message": "Argument of type '(args: OnResolveArgs) => void' is not assignable to parameter of type '(args: OnResolveArgs) => OnResolveResult | Promise<OnResolveResult | null | undefined> | null | undefined'.\n  Type 'void' is not assignable to type 'OnResolveResult | Promise<OnResolveResult | null | undefined> | null | undefined'.",
-        "anchor": "939ed93fbed8ba12085524542910d8ad92ae81afa4154a3e7c10bf7cc2927414",
-        "line": 53,
-        "column": 43,
-        "start": 4057,
-        "length": 9
-      }
-    },
-    {
-      "identity": "[\"typescript\",\"tools/plugin-sdk/cli.mjs\",\"TS7006\",\"Parameter 'dir' implicitly has an 'any' type.\",\"d48015f628e521270c3315aef9a490592d561895e9935aa60c19f26bd1c0949d\",27,3]",
-      "count": 1,
-      "diagnostic": {
-        "kind": "typescript",
-        "file": "tools/plugin-sdk/cli.mjs",
-        "code": "TS7006",
-        "message": "Parameter 'dir' implicitly has an 'any' type.",
-        "anchor": "d48015f628e521270c3315aef9a490592d561895e9935aa60c19f26bd1c0949d",
-        "line": 74,
-        "column": 27,
-        "start": 5441,
-        "length": 3
-      }
-    },
-    {
       "identity": "[\"typescript\",\"tools/plugin-sdk/measure-baseline.mjs\",\"TS2339\",\"Property '__sfReady' does not exist on type 'Window & typeof globalThis'.\",\"4f6c73af755149e7a6a693398e30ad33f3e2207dd3813bf3f664fa02d8c2d8d1\",47,9]",
       "count": 1,
       "diagnostic": {
