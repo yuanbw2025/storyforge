@@ -37,20 +37,12 @@ function mergeIssues(
   return [...new Map(issues.map(issue => [`${issue.code}:${issue.message}`, issue])).values()]
 }
 
-function correctionMessage(issues: readonly GenerationGateIssue[], instructions?: StructuredOutputRepairSnapshotV1, issueMessage?: (issue: GenerationGateIssue) => string | undefined): ChatMessage {
-  if (instructions) return { role: 'user', content: [
+function correctionMessage(issues: readonly GenerationGateIssue[], instructions: StructuredOutputRepairSnapshotV1, issueMessage?: (issue: GenerationGateIssue) => string | undefined): ChatMessage {
+  return { role: 'user', content: [
     structuredOutputRepairTextV1(instructions, 'canonRejected'),
     ...issues.map(issue => `- ${issue.code}: ${instructions.locale === 'zh-CN' ? issue.message : issueMessage?.(issue) ?? structuredOutputRepairIssueTextV1(instructions, issue)}`),
     structuredOutputRepairTextV1(instructions, 'canonFix'),
   ].join('\n') }
-  return {
-    role: 'user',
-    content: [
-      '【确定性 Canon 校验打回】上一版不会进入候选，也没有写入项目。',
-      ...issues.map(issue => `- ${issue.code}: ${issue.message}`),
-      '只修复这些明确问题，继续遵守原任务、原输出格式和所有已提供的项目事实；不要解释。',
-    ].join('\n'),
-  }
 }
 
 type RunOnceOutcome<TOutput, TAdoption> =
@@ -171,7 +163,7 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
   instructionLocale?: LangCode
   repairIssueMessage?: (issue: GenerationGateIssue, error?: StructuredOutputPipelineErrorV1) => string | undefined
 }): Promise<BudgetedGenerationNodeResultV1<TOutput, TAdoption>> {
-  const instructions = input.instructionLocale === undefined ? undefined : captureStructuredOutputRepairV1(input.instructionLocale)
+  const instructions = captureStructuredOutputRepairV1(input.instructionLocale ?? 'zh-CN')
   const first = await runOnce({ ...input, messages: input.prepared.messages })
   if (first.kind === 'success' && first.issues.length === 0) {
     return addEvidence(
@@ -210,7 +202,7 @@ export async function runBudgetedGenerationNode<TInput, TOutput, TAdoption>(inpu
   input.budget.claimCanonRetry(retryIssues, firstEvidence?.contractShape.root)
   const retry = await runOnce({
     ...input,
-    callLabel: input.callLabel + (instructions ? structuredOutputRepairTextV1(instructions, 'repairCallSuffix') : '（定向修复）'),
+    callLabel: input.callLabel + structuredOutputRepairTextV1(instructions, 'repairCallSuffix'),
     messages: repairMessages,
   })
   if (retry.kind === 'structured-error') {

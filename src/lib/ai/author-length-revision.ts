@@ -1,3 +1,4 @@
+import { proseAuthoringTranslatorV1 } from '../../i18n/prose-authoring-source'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { TaskLengthPlanV1 } from '../types/agent-run'
 import { countWords, htmlToPlainText } from '../utils/html'
@@ -115,5 +116,10 @@ export function planAuthorLengthRevisionV1(input: {
 }
 export function authorLengthRevisionInstructionV1(plan: TaskLengthPlanV1, observation: AuthorLengthObservationV1): string {
   if (plan.mode !== 'explicit' || observation.distance === null || observation.distance === 0) throw new SfProjectCopyError("/source_c75f294226304a4989fd854d", '没有待校正的明确字数偏差。')
-  return `${describeTaskLengthPlanV1(plan)}当前计入${observation.measuredWords}字，${observation.status === 'short' ? '请补齐必要细节' : '请精炼重复表述'}，保留全部已确认事实、人物与任务边界。交付完整目标候选；程序不会截稿或填充凑字。`
+  // Unversioned length requests predate a captured instruction language.
+  const t = proseAuthoringTranslatorV1('zh-CN')
+  return t('lengthRevision', {
+    plan: describeTaskLengthPlanV1(plan), measured: observation.measuredWords,
+    action: t(observation.status === 'short' ? 'lengthRevisionShort' : 'lengthRevisionLong'),
+  })
 }

@@ -1268,7 +1268,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "sha256": "2feddce6baaba8307873aec1873121ed8e8345b7e597940447ee0775c6c8dfd9",
+      "sha256": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
       "matches": [
         {
           "line": 162,
@@ -1306,21 +1306,21 @@
           "digest": "fbc1e0996f766f2cff6ed0167290b17f5496d46735ad24bb30636483090b4da7"
         },
         {
-          "line": 518,
+          "line": 506,
           "owner": "exactRealizedMatch",
           "role": "regexp",
           "group": "intent",
           "digest": "28705f993e9dd1de9501b1a02166f7701dd69028bbfe76073afe32de13bc9788"
         },
         {
-          "line": 522,
+          "line": 510,
           "owner": "exactRealizedMatch",
           "role": "regexp",
           "group": "intent",
           "digest": "28705f993e9dd1de9501b1a02166f7701dd69028bbfe76073afe32de13bc9788"
         },
         {
-          "line": 556,
+          "line": 537,
           "owner": "multilingualRealizedMatch",
           "role": "regexp",
           "group": "intent",
@@ -1887,7 +1887,7 @@
     },
     {
       "file": "src/lib/agent/structured-output-pipeline.ts",
-      "sha256": "0e16a928e3ba6ec5351c398c85e66d8645a9bd04def7427962e9311bc9d12ad3",
+      "sha256": "5b89eaf420fb53a494fbef84ab2dffa34f14fbe9c7762cd2c95824bc5c9c6ec3",
       "matches": [
         {
           "line": 534,
@@ -1946,21 +1946,21 @@
           "digest": "21d6c470d3e95abb3114a3cc6c881aee0bf5cfcb0a21b8c54ec9d3aaf7a09861"
         },
         {
-          "line": 836,
+          "line": 808,
           "owner": "classifyStructuredGateIssueV1",
           "role": "regexp",
           "group": "errors",
           "digest": "9bf405210dcc9f5451a96d7ba6d312bf88cf1242ccc14398d43d055a8976d359"
         },
         {
-          "line": 838,
+          "line": 810,
           "owner": "classifyStructuredGateIssueV1",
           "role": "regexp",
           "group": "errors",
           "digest": "20778d9c3df3e3112240b67fe70907fcc8227a8b3604e9bc9e756dfe78ebc6b1"
         },
         {
-          "line": 840,
+          "line": 812,
           "owner": "classifyStructuredGateIssueV1",
           "role": "regexp",
           "group": "errors",
@@ -5087,10 +5087,10 @@
     },
     {
       "file": "src/lib/prose/provider-frame-observation.ts",
-      "sha256": "d6303116f3cb47974b8fbe7832a79abf72526205c992196a5ff1d4acc48bec84",
+      "sha256": "bb2e5d26508d3b3627202229e7f86929b2140d36af3c4fa17a553e903053023a",
       "matches": [
         {
-          "line": 25,
+          "line": 26,
           "owner": "frameBody",
           "role": "regexp",
           "group": "input",
