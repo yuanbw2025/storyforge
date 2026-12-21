@@ -7,7 +7,7 @@
     },
     {
       "path": "src/components/longform/navigation.ts",
-      "sha256": "aad8c4390c756700b73a665a07fef49f8ce5225f46f1233edf1563a22e3403d5"
+      "sha256": "d893c3c789353d69a95e36235474fc4d621ade705ed196c054dc21289f15bf93"
     },
     {
       "path": "src/components/comic/navigation.ts",
@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "b4c9d863845290757b2aef94a76757e1a6318205939b943ec23179c072e8a96c",
+  "generatorHash": "5b5b60a71d29bdd141817840e14139a97730a5aa530be0b845055ce381331f2a",
   "locales": [
     "zh-CN",
     "en",
@@ -1852,7 +1852,7 @@
         "textHash": "d81b77fb48cbca6784817fef985a6e15ee5076c84765625b8c09567aba3d623f"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "sections",
@@ -1876,7 +1876,7 @@
         "textHash": "0d4158e80870ccf6d0f90ef8d1721909b6b2ab2289b9bf4ba8ab47c47c2550f0"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "sections",
@@ -1900,7 +1900,7 @@
         "textHash": "3083a595368322b22560ee211bb9c73b3bbdbb30f4de2f217ed935d4dbc84011"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "sections",
@@ -1924,7 +1924,7 @@
         "textHash": "920719b1e92d403488eb68cbabec0554b9587b170358d4c61111e3a924092fc7"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "sections",
@@ -1948,7 +1948,7 @@
         "textHash": "43be08358be3e6b78b4bae6cb86cb64215a75cfe931bdd23ccb867b44af150a3"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "sections",
@@ -1972,7 +1972,7 @@
         "textHash": "aea9a6cf00806bd134ef4d0d460c639283e6932a9ae201cefb15094c08bbc351"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "sections",
@@ -1996,7 +1996,7 @@
         "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "sections",
@@ -2014,13 +2014,13 @@
         "/source_workStatus"
       ],
       "origin": {
-        "start": 788,
-        "end": 794,
+        "start": 756,
+        "end": 762,
         "line": 13,
         "textHash": "b5adc4d5e2852095d4aec3a63ced4e3e01daef04df6b5b3e2cbc5fc86aff4677"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2038,13 +2038,13 @@
         "/heading"
       ],
       "origin": {
-        "start": 815,
-        "end": 821,
+        "start": 783,
+        "end": 789,
         "line": 13,
         "textHash": "e8df058725699a17c279f209cc6b37487f5e0a96e81b1ea3710e45cba354bf90"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2064,13 +2064,13 @@
         "/source_b73d2fc065dce7eb715ecc13"
       ],
       "origin": {
-        "start": 843,
-        "end": 850,
+        "start": 811,
+        "end": 818,
         "line": 13,
         "textHash": "b73d2fc065dce7eb715ecc13efdc12a85f90446e46c4b61e8cbba71aa4f2dbbc"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2090,13 +2090,13 @@
         "/source_7e6c98ae066c149bd0b98846"
       ],
       "origin": {
-        "start": 867,
-        "end": 874,
+        "start": 835,
+        "end": 842,
         "line": 14,
         "textHash": "7e6c98ae066c149bd0b98846b9a673cdd14ce08fa81af169bc2f003701386755"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2114,13 +2114,13 @@
         "/source_865917509150b1b12cbb8627"
       ],
       "origin": {
-        "start": 902,
-        "end": 909,
+        "start": 870,
+        "end": 877,
         "line": 14,
         "textHash": "865917509150b1b12cbb8627d4dc0d68ec38a234dd7017234914ee584bf17661"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2140,13 +2140,13 @@
         "/source_b9d8f8ba008ec0fd2e390617"
       ],
       "origin": {
-        "start": 927,
-        "end": 936,
+        "start": 895,
+        "end": 904,
         "line": 14,
         "textHash": "b9d8f8ba008ec0fd2e3906176a4fde36dd0c0a4395bb26a04646c4a6bc4fffd5"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2166,13 +2166,13 @@
         "/source_eb8014cbd66e92b7a4f85179"
       ],
       "origin": {
-        "start": 953,
-        "end": 960,
+        "start": 921,
+        "end": 928,
         "line": 15,
         "textHash": "eb8014cbd66e92b7a4f8517913b38b6f16081cbfb244bbbb351457ffe8fd44e2"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2190,13 +2190,13 @@
         "/influenceWorldRules"
       ],
       "origin": {
-        "start": 988,
-        "end": 995,
+        "start": 956,
+        "end": 963,
         "line": 15,
         "textHash": "7f728f7e38848eccb6b029f5afc695ab9897dfbe4375032350710e139b6d17ce"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2216,13 +2216,13 @@
         "/module_worldview_origin"
       ],
       "origin": {
-        "start": 1019,
-        "end": 1025,
+        "start": 987,
+        "end": 993,
         "line": 15,
         "textHash": "ed5efef86b347d4def67eadefc608f5d13ab22ced53cdebdbbd9c2c0cbdc516b"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2242,13 +2242,13 @@
         "/domain_natural"
       ],
       "origin": {
-        "start": 1050,
-        "end": 1056,
+        "start": 1018,
+        "end": 1024,
         "line": 15,
         "textHash": "554c4ffc1560924c6459380d81f685e98c1e2e083a6af2372a89d8b6bf047884"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2268,13 +2268,13 @@
         "/domain_humanity"
       ],
       "origin": {
-        "start": 1082,
-        "end": 1088,
+        "start": 1050,
+        "end": 1056,
         "line": 15,
         "textHash": "84edaa331cde5a377a2864bfabc757bce83cd756d37c6f1c3fea9b8d12282766"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2294,13 +2294,13 @@
         "/module_history"
       ],
       "origin": {
-        "start": 1103,
-        "end": 1109,
+        "start": 1071,
+        "end": 1077,
         "line": 15,
         "textHash": "9363088751f73b25a1f5e69e59932f513b3aaa59166a9ec624aa4e7ebad1fe79"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2320,13 +2320,13 @@
         "/storyDesign"
       ],
       "origin": {
-        "start": 1126,
-        "end": 1132,
+        "start": 1094,
+        "end": 1100,
         "line": 16,
         "textHash": "8e5b85f98e5f08ff89df643de1c0962ee7aca763eba7c07d1a516cb321a60c9d"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2344,13 +2344,13 @@
         "/referenceStoryCore"
       ],
       "origin": {
-        "start": 1161,
-        "end": 1167,
+        "start": 1129,
+        "end": 1135,
         "line": 16,
         "textHash": "957e90891e5db711160f572b3a00281b7d159f94f77590224ee701014669ee96"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2370,13 +2370,13 @@
         "/module_rules"
       ],
       "origin": {
-        "start": 1180,
-        "end": 1186,
+        "start": 1148,
+        "end": 1154,
         "line": 16,
         "textHash": "5b85b669808a9a24fb09902975fe75e5f8b136b93f8ad607ab050aa85461dc37"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2396,13 +2396,13 @@
         "/page_characters"
       ],
       "origin": {
-        "start": 1203,
-        "end": 1210,
+        "start": 1171,
+        "end": 1178,
         "line": 17,
         "textHash": "31f5716b8c540fad63f655bb403adef2c5430979ed6e536e4f6f0ae443e77207"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2420,13 +2420,13 @@
         "/module_characters"
       ],
       "origin": {
-        "start": 1237,
-        "end": 1243,
+        "start": 1205,
+        "end": 1211,
         "line": 17,
         "textHash": "a80d0095b34b0daa1edc06988d5e1f31d7b40bef58361cf2b610538ae4821843"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2446,13 +2446,13 @@
         "/module_characters_main"
       ],
       "origin": {
-        "start": 1266,
-        "end": 1272,
+        "start": 1234,
+        "end": 1240,
         "line": 17,
         "textHash": "1e7c69f250f5174f850cbca4a1afd632a2444007f7567f5eceb5daf78f7fc4d8"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2472,13 +2472,13 @@
         "/module_characters_minor"
       ],
       "origin": {
-        "start": 1296,
-        "end": 1302,
+        "start": 1264,
+        "end": 1270,
         "line": 17,
         "textHash": "811f9785b49c827b68277e13cbb62df1549971d443400e06698d0ac14639cc53"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2498,13 +2498,13 @@
         "/enum_roleWeight_extra"
       ],
       "origin": {
-        "start": 1353,
-        "end": 1357,
+        "start": 1321,
+        "end": 1325,
         "line": 17,
         "textHash": "50e716572f3a1075bf1f0858cd5d3d344bd53a5c58120c10e8672e8adedb0c6d"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2524,13 +2524,13 @@
         "/module_relations"
       ],
       "origin": {
-        "start": 1374,
-        "end": 1380,
+        "start": 1342,
+        "end": 1348,
         "line": 18,
         "textHash": "801118f8f2550e413db8255a99633b55a76b1794c2b03297cb951aafb4fb6419"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2548,13 +2548,13 @@
         "/source_0fab15eda769bf1852396036"
       ],
       "origin": {
-        "start": 1406,
-        "end": 1411,
+        "start": 1374,
+        "end": 1379,
         "line": 18,
         "textHash": "0fab15eda769bf1852396036e29efbcfc917d64f50b507828471184fe81f5163"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2574,13 +2574,13 @@
         "/module_outline"
       ],
       "origin": {
-        "start": 1428,
-        "end": 1435,
+        "start": 1396,
+        "end": 1403,
         "line": 19,
         "textHash": "b8140555d4d97d03e21aa1fd47562287d1a2ab633f22a163790af43a5fee926e"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2598,13 +2598,13 @@
         "/source_b18d3e788ec423238f64ba3d"
       ],
       "origin": {
-        "start": 1459,
-        "end": 1466,
+        "start": 1427,
+        "end": 1434,
         "line": 19,
         "textHash": "b18d3e788ec423238f64ba3d10b250522fc04fc781e5326b09795ea21201c22b"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2624,13 +2624,13 @@
         "/module_detailed_outline"
       ],
       "origin": {
-        "start": 1483,
-        "end": 1489,
+        "start": 1451,
+        "end": 1457,
         "line": 20,
         "textHash": "b79b7a452a6bb9733beee0cdd8660c5217e5c13625dd8fcae5f590ee2a052224"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2648,13 +2648,13 @@
         "/domain_detailed_outline"
       ],
       "origin": {
-        "start": 1522,
-        "end": 1526,
+        "start": 1490,
+        "end": 1494,
         "line": 20,
         "textHash": "b13b98f38ccc134b44c1dc4a5ccaba1eed9657d9454d644edb3c7c3399df7fa7"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2674,13 +2674,13 @@
         "/prose"
       ],
       "origin": {
-        "start": 1543,
-        "end": 1547,
+        "start": 1511,
+        "end": 1515,
         "line": 21,
         "textHash": "d661c3d96d53ebc0ca8a55aae24b5df4a4d1bf28d37337b982fe8ebf54846eeb"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2698,13 +2698,13 @@
         "/module_chapters_list"
       ],
       "origin": {
-        "start": 1577,
-        "end": 1584,
+        "start": 1545,
+        "end": 1552,
         "line": 21,
         "textHash": "cb4662ff69d647863bd13c60f990f6edf503c28ce397955d599966d710432bdb"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2724,13 +2724,13 @@
         "/source_7440f72812a56473ee9640c9"
       ],
       "origin": {
-        "start": 1601,
-        "end": 1607,
+        "start": 1569,
+        "end": 1575,
         "line": 22,
         "textHash": "7440f72812a56473ee9640c908b6e6e26f02d4f9b687c647568060798d285599"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2748,13 +2748,13 @@
         "/source_866ad20e9dee78c53bab3b09"
       ],
       "origin": {
-        "start": 1630,
-        "end": 1641,
+        "start": 1598,
+        "end": 1609,
         "line": 22,
         "textHash": "866ad20e9dee78c53bab3b09b693fca89f3f506d6d452c7b51d7429b8119f6c6"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2774,13 +2774,13 @@
         "/table_storyArcs"
       ],
       "origin": {
-        "start": 1675,
-        "end": 1680,
+        "start": 1643,
+        "end": 1648,
         "line": 23,
         "textHash": "51c2247145c16c1033f8305cc26d15b8eb13804f1ee78bc5ecde7f01992ded15"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2798,13 +2798,13 @@
         "/module_story_arc"
       ],
       "origin": {
-        "start": 1706,
-        "end": 1714,
+        "start": 1674,
+        "end": 1682,
         "line": 23,
         "textHash": "35751989b95b3cfdb7ecdb37d5ce162a654547c0dd36bcafcd993e5623057b23"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2824,13 +2824,13 @@
         "/module_character_driven_plot"
       ],
       "origin": {
-        "start": 1748,
-        "end": 1754,
+        "start": 1716,
+        "end": 1722,
         "line": 24,
         "textHash": "76f5c59c6c0d87cf4391d89e68f2fa3265e517032d0bd2ff713a7bcdc4c131a2"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2848,13 +2848,13 @@
         "/title"
       ],
       "origin": {
-        "start": 1792,
-        "end": 1800,
+        "start": 1760,
+        "end": 1768,
         "line": 24,
         "textHash": "3586240fa9e47eb7f2f58e4ee86296b39f9acf61d207cd58409233b9d0d5d178"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2874,13 +2874,13 @@
         "/source_4b06aeb888e789dc2f254a3f"
       ],
       "origin": {
-        "start": 1834,
-        "end": 1840,
+        "start": 1802,
+        "end": 1808,
         "line": 25,
         "textHash": "4b06aeb888e789dc2f254a3f65836430f0040515f7d97e6354d9376f8a85b42f"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2898,13 +2898,13 @@
         "/module_foreshadow"
       ],
       "origin": {
-        "start": 1867,
-        "end": 1871,
+        "start": 1835,
+        "end": 1839,
         "line": 25,
         "textHash": "0d643c550acab13c716ca9cb61204c1ac742f3fc707b7ffbcc5419e577bb5ea4"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2924,13 +2924,13 @@
         "/module_fact_library"
       ],
       "origin": {
-        "start": 1905,
-        "end": 1912,
+        "start": 1873,
+        "end": 1880,
         "line": 26,
         "textHash": "b51a35b3df4a5e04965ea52d119f38ef5b34beb5aefe26c04186a672536ea709"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2948,13 +2948,13 @@
         "/source_8c95b60a21272ea7735a8348"
       ],
       "origin": {
-        "start": 1941,
-        "end": 1946,
+        "start": 1909,
+        "end": 1914,
         "line": 26,
         "textHash": "8c95b60a21272ea7735a83485123d47dc4bbc772ba836263d92e61fe0558ccb7"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2974,13 +2974,13 @@
         "/source_a4a1ed7c317a1f6a113e2fb7"
       ],
       "origin": {
-        "start": 1980,
-        "end": 1987,
+        "start": 1948,
+        "end": 1955,
         "line": 27,
         "textHash": "a4a1ed7c317a1f6a113e2fb79ebf25ceea179d8a1e6550406bd3db8a98b75f1d"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -2998,13 +2998,13 @@
         "/source_71365c42b05b63e5ab86c4a8"
       ],
       "origin": {
-        "start": 2015,
-        "end": 2020,
+        "start": 1983,
+        "end": 1988,
         "line": 27,
         "textHash": "71365c42b05b63e5ab86c4a8c94989eceb34336f3b537c9f5a490072251444d6"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3024,13 +3024,13 @@
         "/source_f479357e2e04f546c2b97439"
       ],
       "origin": {
-        "start": 2037,
-        "end": 2042,
+        "start": 2005,
+        "end": 2010,
         "line": 27,
         "textHash": "f479357e2e04f546c2b974399f18c50c0987f72e56a5e62824094a101443bdf7"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3050,13 +3050,13 @@
         "/module_story_timeline"
       ],
       "origin": {
-        "start": 2076,
-        "end": 2082,
+        "start": 2044,
+        "end": 2050,
         "line": 28,
         "textHash": "3b2c3e4a3fd3cd4347dd18a4da61e63ec59de731656c62d30083105a85dadbeb"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3074,13 +3074,13 @@
         "/module_story_timeline"
       ],
       "origin": {
-        "start": 2113,
-        "end": 2119,
+        "start": 2081,
+        "end": 2087,
         "line": 28,
         "textHash": "3b2c3e4a3fd3cd4347dd18a4da61e63ec59de731656c62d30083105a85dadbeb"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3100,13 +3100,13 @@
         "/source_91aaf06885b8006009139da3"
       ],
       "origin": {
-        "start": 2153,
-        "end": 2160,
+        "start": 2121,
+        "end": 2128,
         "line": 29,
         "textHash": "91aaf06885b8006009139da3e575de843b85adbb62ce4acfb8578a4b1f0f5906"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3124,13 +3124,13 @@
         "/source_91aaf06885b8006009139da3"
       ],
       "origin": {
-        "start": 2186,
-        "end": 2193,
+        "start": 2154,
+        "end": 2161,
         "line": 29,
         "textHash": "91aaf06885b8006009139da3e575de843b85adbb62ce4acfb8578a4b1f0f5906"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3150,13 +3150,13 @@
         "/module_cultivation_progress"
       ],
       "origin": {
-        "start": 2227,
-        "end": 2233,
+        "start": 2195,
+        "end": 2201,
         "line": 30,
         "textHash": "b36f215acbd72339a6e3646c30fbe9a97ae8fb6ae154f97a1abcc110a428487c"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3174,13 +3174,13 @@
         "/module_cultivation_progress"
       ],
       "origin": {
-        "start": 2270,
-        "end": 2276,
+        "start": 2238,
+        "end": 2244,
         "line": 30,
         "textHash": "b36f215acbd72339a6e3646c30fbe9a97ae8fb6ae154f97a1abcc110a428487c"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3200,13 +3200,13 @@
         "/module_scene_verify"
       ],
       "origin": {
-        "start": 2310,
-        "end": 2316,
+        "start": 2278,
+        "end": 2284,
         "line": 31,
         "textHash": "7aced8e364dae149da48babef28130e0910e41e1e0727b5c000f171c47cb7b2e"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3224,13 +3224,13 @@
         "/module_scene_verify"
       ],
       "origin": {
-        "start": 2345,
-        "end": 2351,
+        "start": 2313,
+        "end": 2319,
         "line": 31,
         "textHash": "7aced8e364dae149da48babef28130e0910e41e1e0727b5c000f171c47cb7b2e"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3250,13 +3250,13 @@
         "/module_style_learning"
       ],
       "origin": {
-        "start": 2385,
-        "end": 2391,
+        "start": 2353,
+        "end": 2359,
         "line": 32,
         "textHash": "9a7250574e10bd5076723a1dcef93a70ba567600e7c1ec7ee65ab1ab12cc4a52"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3274,13 +3274,13 @@
         "/module_style_learning"
       ],
       "origin": {
-        "start": 2422,
-        "end": 2428,
+        "start": 2390,
+        "end": 2396,
         "line": 32,
         "textHash": "9a7250574e10bd5076723a1dcef93a70ba567600e7c1ec7ee65ab1ab12cc4a52"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3300,13 +3300,13 @@
         "/module_rag_library"
       ],
       "origin": {
-        "start": 2462,
-        "end": 2469,
+        "start": 2430,
+        "end": 2437,
         "line": 33,
         "textHash": "94c9cfc0b95cc68e8e59f2721196e6c13f19447e4086763eff982fb15da55dcd"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3324,13 +3324,13 @@
         "/module_rag_library"
       ],
       "origin": {
-        "start": 2497,
-        "end": 2504,
+        "start": 2465,
+        "end": 2472,
         "line": 33,
         "textHash": "94c9cfc0b95cc68e8e59f2721196e6c13f19447e4086763eff982fb15da55dcd"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3350,13 +3350,13 @@
         "/enum_prompt"
       ],
       "origin": {
-        "start": 2538,
-        "end": 2543,
+        "start": 2506,
+        "end": 2511,
         "line": 34,
         "textHash": "4b47dbae97ba938af9d1a765215e380ed96933b3002fd32a920051c2dc6a6519"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3374,13 +3374,13 @@
         "/msg_254eb32b14"
       ],
       "origin": {
-        "start": 2567,
-        "end": 2573,
+        "start": 2535,
+        "end": 2541,
         "line": 34,
         "textHash": "254eb32b14c9c5a2a8e8ed1436f8cc2d452507efa623dba99fe5c94e16b8dbda"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3400,13 +3400,13 @@
         "/module_global_replace"
       ],
       "origin": {
-        "start": 2607,
-        "end": 2614,
+        "start": 2575,
+        "end": 2582,
         "line": 35,
         "textHash": "7ca4c374809418015961e3dd259afb8bc144372083025558adacdc73d3209429"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -3424,13 +3424,13 @@
         "/source_68b3f040ce6eded8228a4044"
       ],
       "origin": {
-        "start": 2645,
-        "end": 2651,
+        "start": 2613,
+        "end": 2619,
         "line": 35,
         "textHash": "68b3f040ce6eded8228a4044060f08832aee1b2171ce9ce41ab4ca9eabc2fd54"
       },
       "reader": "src/i18n/longform-navigation.ts",
-      "readerHash": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
       "slot": {
         "path": [
           "steps",
@@ -8686,7 +8686,7 @@
     },
     {
       "path": "src/components/longform/navigation.ts",
-      "sha256": "aad8c4390c756700b73a665a07fef49f8ce5225f46f1233edf1563a22e3403d5"
+      "sha256": "d893c3c789353d69a95e36235474fc4d621ade705ed196c054dc21289f15bf93"
     },
     {
       "path": "src/components/comic/navigation.ts",
@@ -8718,7 +8718,7 @@
     },
     {
       "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a"
+      "sha256": "56997d4c728ccf8915c19bad90db9392d57b88b2acd0d6face38e6b976470e6e"
     },
     {
       "path": "src/components/world-engine/world-engine-presentation.ts",
@@ -8730,7 +8730,7 @@
     },
     {
       "path": "src/i18n/longform-navigation.ts",
-      "sha256": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b"
+      "sha256": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6"
     },
     {
       "path": "src/components/longform/LongformLayout.tsx",
@@ -8816,7 +8816,7 @@
   "consumers": [
     {
       "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a"
+      "sha256": "56997d4c728ccf8915c19bad90db9392d57b88b2acd0d6face38e6b976470e6e"
     },
     {
       "path": "src/components/world-engine/world-engine-presentation.ts",
@@ -8828,7 +8828,7 @@
     },
     {
       "path": "src/i18n/longform-navigation.ts",
-      "sha256": "a659b604eacb59130eccf611398070744d1e0eb15de60f858ac8988e4c63a82b"
+      "sha256": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6"
     },
     {
       "path": "src/components/longform/LongformLayout.tsx",
@@ -8938,7 +8938,9 @@
       "source": "src/components/longform/navigation.ts",
       "names": [
         "LONGFORM_SECTIONS",
-        "LONGFORM_STEPS"
+        "LONGFORM_STEPS",
+        "LONGFORM_VERSIONS",
+        "LONGFORM_SETTINGS"
       ],
       "reexport": false
     },
@@ -8984,42 +8986,9 @@
     },
     {
       "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "source": "src/components/comic/navigation.ts",
-      "names": [
-        "COMIC_PAGES"
-      ],
-      "reexport": false
-    },
-    {
-      "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "source": "src/components/longform/navigation.ts",
-      "names": [
-        "LONGFORM_SECTIONS",
-        "LONGFORM_STEPS"
-      ],
-      "reexport": false
-    },
-    {
-      "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "source": "src/components/motion-drama/navigation.ts",
-      "names": [
-        "MOTION_PAGES"
-      ],
-      "reexport": false
-    },
-    {
-      "path": "src/lib/storyforge-mcp/project-sections.ts",
       "source": "src/components/ttrpg/author-navigation.ts",
       "names": [
         "TTRPG_PAGES"
-      ],
-      "reexport": false
-    },
-    {
-      "path": "src/lib/storyforge-mcp/project-sections.ts",
-      "source": "src/components/world-engine/navigation.ts",
-      "names": [
-        "WORLD_PAGES"
       ],
       "reexport": false
     },
@@ -9068,7 +9037,9 @@
       "path": "src/pages/WorkspacePage.tsx",
       "source": "src/components/longform/navigation.ts",
       "names": [
-        "LONGFORM_SECTIONS"
+        "LONGFORM_SECTIONS",
+        "LONGFORM_SETTINGS",
+        "LONGFORM_VERSIONS"
       ],
       "reexport": false
     }

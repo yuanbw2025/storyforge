@@ -8,7 +8,7 @@ export type LongformSection = typeof LONGFORM_SECTIONS[number][0]
 export type LongformMode = 'steps' | 'nodes' | 'agent'
 export const LONGFORM_VERSIONS = [['version-history', '版本历史'], ['export', '导出与备份']] as const
 export const LONGFORM_SETTINGS = [['settings', '通用设置'], ['usage-stats', '用量统计']] as const
-export const LONGFORM_MODES = [['steps', '分步骤模式'], ['nodes', '节点创作'], ['agent', 'Agent']] as const
+export const LONGFORM_MODES = ['steps', 'nodes', 'agent'] as const
 export const LONGFORM_STEPS: { label: string; modules: [SidebarModule, string][]; auxiliary?: boolean }[] = [
   { label: '作品概况', modules: [['info', '基本信息'], ['world-overview', '多世界设置']] },
   { label: '灵感与参考', modules: [['inspiration', '灵感与定位'], ['references', '项目参考与分析']] },

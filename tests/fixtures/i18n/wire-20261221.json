@@ -975,12 +975,12 @@
     },
     {
       "file": "src/lib/storyforge-mcp/project-sections.ts",
-      "sha256": "db9ddd307686a32825a11466eb22f4bf6b83dc3d3dd89b7f62840574bd8a723a",
+      "sha256": "56997d4c728ccf8915c19bad90db9392d57b88b2acd0d6face38e6b976470e6e",
       "matches": [
         [
-          113,
-          6818,
-          6893,
+          118,
+          7363,
+          7438,
           "operation-reply",
           "message",
           "ae2b7e10aa6a7a3d78da279749e30292ad8f16081046300d68f9008298794b2e"

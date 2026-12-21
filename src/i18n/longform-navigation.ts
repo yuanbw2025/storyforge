@@ -1,5 +1,5 @@
 import { getProjectCopy } from './project-copy-browser'
-import { LONGFORM_SECTIONS, LONGFORM_STEPS } from '../components/longform/navigation'
+import { LONGFORM_SECTIONS, LONGFORM_STEPS, LONGFORM_VERSIONS, LONGFORM_SETTINGS, LONGFORM_MODES } from '../components/longform/navigation'
 
 /** Project navigation labels only; canonical IDs, order and author values stay outside translation. */
 export function getLongformNavigation() {
@@ -75,9 +75,29 @@ export function getLongformNavigation() {
     "prompts": copy.text("/source_f1d93955af498527aac0aaaa"),
     "global-replace": copy.text("/source_68b3f040ce6eded8228a4044"),
   }
+  const versions: Record<string, string> = {
+    'version-history': copy.text('/source_bb58d709f19dedbfee7df2da'),
+    'export': copy.text('/source_e5627a760b0f1da180375ba2'),
+  }
+  const settings: Record<string, string> = {
+    'settings': copy.text('/source_6f0841bfad97cb0b2b72b8ba'),
+    'usage-stats': copy.text('/source_baa3fd6cfa2e66de2206a6d0'),
+  }
   return {
+    versions: LONGFORM_VERSIONS.map(([id]) => [id, versions[id]] as const),
+    settings: LONGFORM_SETTINGS.map(([id]) => [id, settings[id]] as const),
     sections: LONGFORM_SECTIONS.map(([id]) => [id, sections[id]] as const),
     steps: LONGFORM_STEPS.map(step => ({ ...step, label: steps[step.modules[0][0]],
       modules: step.modules.map(([id]) => [id, modules[id]] as [typeof id, string]) })),
   }
+}
+
+export function getLongformModes() {
+  const copy = getProjectCopy()
+  const modes: Record<string, string> = {
+    'steps': copy.text('/source_71279214a302006b6b43006e'),
+    'nodes': copy.text('/source_e8f2182c37586a27802ea44b'),
+    'agent': copy.text('/source_11b39c93777e8f1f3983bdba'),
+  }
+  return LONGFORM_MODES.map(id => [id, modes[id]] as const)
 }
