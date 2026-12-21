@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -31,7 +32,7 @@ export async function ttrpgOpenDeliveredBriefAttributionsV1(reads: readonly Cont
     || memoryContracts[0].value.noMechanicalAuthority !== true || memoryContracts[0].value.noKnowledgeGrant !== true
     || contracts[0].value.citationsOnlyFromDeliveredResources !== true || contracts[0].value.keepOriginalReliabilityAndObserver !== true
     || memoryContracts[0].value.consumer !== 'party-narrator') p.fail(new SfForwardedCopy("/source_21fd957f64b87437c77d3742",'复盘缺少唯一准确交付合同与阶段视图'))
-  const recipients = p.keys(frames[0].value.recipientActorKeys, 'actual recap recipients', 1000, 1)
+  const recipients = p.keys(frames[0].value.recipientActorKeys, new SfForwardedCopy4("/source_dd6694bdeb4e0755f26b1305",'actual recap recipients'), 1000, 1)
   const commonReads = bodies.filter(({ read }) => read.sourceKey === TTRPG_OPEN_COMMON_IDENTITY_SOURCE_V1)
   const common = ttrpgOpenDeliveredCommonIdentitiesV1(commonReads.map(row => row.value), recipients)
   const result: TtrpgOpenBriefAttributionV1[] = []
@@ -52,7 +53,7 @@ export async function ttrpgOpenDeliveredBriefAttributionsV1(reads: readonly Cont
       const kind = p.oneOf(entry.kind, TTRPG_OPEN_BRIEF_ENTRY_KINDS_V1, new SfForwardedCopy2("/source_f4d58121234ee0836789f3eb",'recap entry kind'))
       const reliability = p.oneOf(entry.reliability, TTRPG_OPEN_BRIEF_RELIABILITY_V1, new SfForwardedCopy2("/source_1a2dc994359425dad11f129f",'recap source reliability'))
       const body = p.object(entry.value, new SfForwardedCopy2("/source_4c6d27e7304c448d061014e5",'recap entry body'))
-      source = { citationKey, kind, reliability, observerKey: p.nullable(entry.observerKey, p.key, 'actual recap observer'),
+      source = { citationKey, kind, reliability, observerKey: p.nullable(entry.observerKey, p.key, new SfForwardedCopy4("/source_80e879c2ce2a694414e424ae",'actual recap observer')),
         origin: body.origin === undefined ? null : p.oneOf(body.origin, ['human-authored', 'model-reviewed'], new SfForwardedCopy2("/source_4fd1033598bfb04b7beea652",'retained source origin')),
         sourceRef: body.sourceRef === undefined ? null : parseTtrpgOpenSourceRefV1(body.sourceRef) }
     } else if (read.sourceKey === TTRPG_OPEN_COMMON_IDENTITY_SOURCE_V1 && schema === 'storyforge.ttrpg-open-common-identity') {
@@ -61,14 +62,14 @@ export async function ttrpgOpenDeliveredBriefAttributionsV1(reads: readonly Cont
       source = { citationKey: row.citationKey, kind: 'known-identity', reliability: row.reliability, observerKey: null, origin: null, sourceRef: null }
     } else if (read.sourceKey === 'ttrpgOpenPartyMemory' && schema === 'storyforge.ttrpg-open-memory-context') {
       const revisionKey = p.key(value.revisionKey, new SfForwardedCopy3("/source_345909afa7a715b8ebcf0c5c",'actual memory revision')), audience = p.oneOf(value.audience, ['public', 'party', 'private'], new SfForwardedCopy2("/source_7c2768dd7b437d4ece3e080a",'party recap memory audience'))
-      const knownBy = p.keys(value.knownBy, 'memory frozen recipients', 1000, 0)
+      const knownBy = p.keys(value.knownBy, new SfForwardedCopy4("/source_56929c156d6a118fe661f2a7",'memory frozen recipients'), 1000, 0)
       if (audience !== 'public' && !recipients.every(key => knownBy.includes(key)) || value.noMechanicalAuthority !== true || value.noKnowledgeGrant !== true) p.fail(new SfForwardedCopy("/source_0b80e48a7076b1e9ef8fe164",'复盘记忆不属于每名实际接收者或声称额外权威'))
       source = { citationKey: `memory.${revisionKey}`, kind: 'memory', reliability: p.oneOf(value.reliability, ['observed', 'hearsay', 'belief'], new SfForwardedCopy2("/source_3ff222cb90723a178346216d",'memory original reliability')),
-        observerKey: p.nullable(value.observerKey, p.key, 'memory original observer'), origin: p.oneOf(value.origin, ['human-authored', 'model-reviewed'], new SfForwardedCopy2("/source_64b15c875e534235571f841b",'memory original origin')),
+        observerKey: p.nullable(value.observerKey, p.key, new SfForwardedCopy4("/source_62e723f2bbfac32d5883610d",'memory original observer')), origin: p.oneOf(value.origin, ['human-authored', 'model-reviewed'], new SfForwardedCopy2("/source_64b15c875e534235571f841b",'memory original origin')),
         sourceRef: parseTtrpgOpenSourceRefV1(value.sourceRef) }
       if (value.version === 2) {
         if (source.origin !== 'model-reviewed') p.fail(new SfForwardedCopy("/source_a619c1593ba769bef490145e",'模型记忆来源代际不一致'))
-        const previous = p.list(value.sourceAttributions, 'actual model memory original sources', parseTtrpgOpenBriefAttributionV1, 256, 1)
+        const previous = p.list(value.sourceAttributions, new SfForwardedCopy4("/source_e74795749d39f14ab101a777",'actual model memory original sources'), parseTtrpgOpenBriefAttributionV1, 256, 1)
         const flattened = previous.flatMap(attribution => attribution.originalSources ?? [attribution])
         const unique = new Map<string, typeof flattened[number]>()
         for (const attribution of flattened) {

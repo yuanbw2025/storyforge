@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
@@ -79,7 +80,7 @@ function choices(input: TtrpgOpenDesignAdoptionInputV1, keys: string[]) {
   if (input.confirmation !== 'confirm-design-selection-v1') fail(new SfProjectCopyText("/source_f5dae7da2524162bb68973c8",'请明确确认所选设计'))
   const row = p.record(input.selection, keys, new SfForwardedCopy("/source_c71dd4140f478f36e3c2b8c2",'design adoption selection'))
   const selection = Object.fromEntries(keys.map(key => [key, p.key(row[key], key)]))
-  const confirmedFactKeys = p.unique(p.keys(input.confirmedFactKeys, 'explicitly confirmed new facts', 20_000), new SfForwardedCopy("/source_bc48e1586e3673729a1f77c5",'confirmed facts')).sort()
+  const confirmedFactKeys = p.unique(p.keys(input.confirmedFactKeys, new SfForwardedCopy2("/source_38f4628f62312cb6891c24dc",'explicitly confirmed new facts'), 20_000), new SfForwardedCopy("/source_bc48e1586e3673729a1f77c5",'confirmed facts')).sort()
   return { selection, confirmedFactKeys }
 }
 async function intentHash(candidateHash: string, value: { selection: Record<string, string>; confirmedFactKeys: string[] }) {

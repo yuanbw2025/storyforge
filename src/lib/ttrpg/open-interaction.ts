@@ -1,3 +1,4 @@
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 /** Explicit no-roll bindings reuse actual granted actions and existing effect owners. */
 import type { ProductRuntimeState,RulePackV1 } from '../types'
@@ -9,7 +10,7 @@ import { parseTtrpgEffectPlanV2 } from './effect-plan'
 import { applyTtrpgEffectPlanToRuntimeV2 } from './effect-runtime'
 import { resolveTtrpgRuleActionMechanicalV1,applyTtrpgMechanicalResultV1 } from './rule-action-mechanical'
 import * as p from './open-contract-parse'
-export function parseTtrpgOpenInteractionBindingV1(value: unknown,label = 'interaction binding'): TtrpgOpenInteractionBindingV1 {
+export function parseTtrpgOpenInteractionBindingV1(value: unknown,label: string | ProjectCopyFragment = 'interaction binding'): TtrpgOpenInteractionBindingV1 {
   const r = p.record(value,['interactionKey','kind','title','actionKey','effectPlanRef','preconditions','timeCostWorldTurns'],label)
   return { interactionKey: p.key(r.interactionKey,label),kind: p.oneOf(r.kind,['dialogue','observe','move','assist','retreat'],label),
     title: p.text(r.title,label,200),actionKey: p.key(r.actionKey,label),effectPlanRef: p.nullable(r.effectPlanRef,p.key,label),

@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 /** S2 design proposals are drafts, never a production start or a runtime plan.
@@ -67,7 +68,7 @@ export function ttrpgOpenDesignNeedsInitialFactsV1(base: TtrpgOpenAuthoringV1): 
 
 export function parseTtrpgOpenAuthoringDesignRequestV1(input: unknown): TtrpgOpenAuthoringDesignRequestV1 {
   const row = p.record(p.json(input), ['schema', 'version', 'instruction', 'sections'], new SfForwardedCopy2("/source_d1c93f136be958ba8ba62b56",'authoring design request'))
-  const selected = p.unique(p.list(row.sections, 'design sections', (v, l) =>
+  const selected = p.unique(p.list(row.sections, new SfForwardedCopy3("/source_125e6271a4fc7787215ecffa",'design sections'), (v, l) =>
     p.oneOf(v, TTRPG_OPEN_AUTHORING_DESIGN_SECTIONS_V1, l), 6, 1), new SfForwardedCopy2("/source_125e6271a4fc7787215ecffa",'design sections'))
   return { schema: p.literal(row.schema, 'storyforge.ttrpg-open-authoring-design-request', new SfForwardedCopy2("/source_917637dec8e44c53a205821a",'design request schema')),
     version: p.literal(row.version, 1, new SfForwardedCopy2("/source_29ad5977ea7fc55f24846cb6",'design request version')), instruction: p.text(row.instruction, new SfForwardedCopy2("/source_2e0338b034c06b34c272e8d2",'author instruction'), 5000),
@@ -81,7 +82,7 @@ function draftFromPatch(value: unknown, context: TtrpgOpenAuthoringDesignContext
   const row = p.record(value, request.sections, new SfForwardedCopy2("/source_9f369b887b8c30f15803207c",'requested design patch'))
   const read = new Set(context.readWorldResourceKeys)
   const facts = request.sections.includes('factProposals')
-    ? p.list(row.factProposals, 'new fact proposals', frozenFact, 20_000) : []
+    ? p.list(row.factProposals, new SfForwardedCopy3("/source_2ff6fc774a08c45997023dcf",'new fact proposals'), frozenFact, 20_000) : []
   p.unique(facts.map(fact => fact.factKey), new SfForwardedCopy2("/source_9a552a603d709fa83c4bf2ce",'new fact keys'))
   const retained = new Set(base.factPolicy.map(item => item.fact.factKey))
   for (const fact of facts) {
@@ -124,7 +125,7 @@ function designSignature(value: unknown): string {
 
 export function parseTtrpgOpenAuthoringDesignProposalsV1(input: unknown, context: TtrpgOpenAuthoringDesignContextV1): TtrpgOpenAuthoringDesignProposalsV1 {
   const row = p.record(p.json(input), ['schema', 'version', 'proposals'], new SfForwardedCopy2("/source_170dd3837613e85838e43f96",'authoring design proposals'))
-  const proposals = p.list(row.proposals, 'design proposals', (v, label) => {
+  const proposals = p.list(row.proposals, new SfForwardedCopy3("/source_a088b41e3c69801139132b07",'design proposals'), (v, label) => {
     const item = p.record(v, ['proposalKey', 'title', 'pitch', 'patch'], label)
     return { proposalKey: p.key(item.proposalKey, label), title: p.text(item.title, label, 200), pitch: p.text(item.pitch, label, 1200),
       patch: draftFromPatch(item.patch, context).patch }

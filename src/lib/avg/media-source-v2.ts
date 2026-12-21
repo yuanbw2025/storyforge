@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { canonicalProductProductionJsonV2,hashProductProductionValueV2 } from '../product-production/hash'
@@ -52,7 +53,7 @@ export async function freezeAvgVisualPlanningScopeV2(value:Omit<AvgVisualPlannin
 export async function compileAvgVisualPlanningProposalV2(input:{scope:unknown;visualBible:unknown;mediaBriefs:unknown;source:AvgMediaSourceInputV1}){
   const selected=structuredClone(input),source=selected.source,scope=parseAvgVisualPlanningScopeV2(selected.scope)
   const bible=parseAvgVisualBibleV1(selected.visualBible)
-  const briefs=avgUnique(avgList(selected.mediaBriefs,'media briefs',parseAvgMediaBriefV1,8),b=>b.subjectKey,new SfForwardedCopy("/source_8036166fadbf7e6199c2d9f0",'media briefs'))
+  const briefs=avgUnique(avgList(selected.mediaBriefs,new SfForwardedCopy2("/source_8036166fadbf7e6199c2d9f0",'media briefs'),parseAvgMediaBriefV1,8),b=>b.subjectKey,new SfForwardedCopy("/source_8036166fadbf7e6199c2d9f0",'media briefs'))
   await validatePlanningScopeSourceV2(scope,source)
   const requirements=composeAvgVisualPlanningRequirementsV1(scope,bible,briefs,source.systemPlan)
   const batch=await validateAvgVisualProductionBatchSourceV2({schema:'storyforge.avg.visual-production-batch',version:2,

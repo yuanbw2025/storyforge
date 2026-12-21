@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -1021,7 +1022,7 @@ async function reviewTtrpgOpenSemanticCandidateV1(input: FormalTtrpgCommandEnvel
   interpretationDecision: 'accept' | 'reject'; interpretationReason: string | null; choices: TtrpgOpenOracleReviewChoiceV1[];
 }, common: boolean): Promise<ProductRuntimeEvent> {
   const viewerKey = openKey(input.viewerKey, new SfForwardedCopy2("/source_b91daf4d52c4b9cb53aa3df6",'review viewer')), requestKey = openKey(input.requestKey, new SfForwardedCopy2("/source_4f7477c96025f8e1a7b40046",'review request')), candidateHash = openHash(input.candidateHash, new SfForwardedCopy("/source_9b0e4f8fd51b06889ca7ab0c",'review candidate'));
-  const choices = openList(input.choices,'Oracle review choices',parseTtrpgOpenOracleReviewChoiceV1,3).sort((a,b) => a.proposalIndex - b.proposalIndex);
+  const choices = openList(input.choices,new SfForwardedCopy4("/source_1949870f24bd867227c51035",'Oracle review choices'),parseTtrpgOpenOracleReviewChoiceV1,3).sort((a,b) => a.proposalIndex - b.proposalIndex);
   const interpretationReason = input.interpretationReason === null ? null : openText(input.interpretationReason, new SfForwardedCopy("/source_9bfa004a8211a9d3c2f38603",'interpretation reason'), 2000);
   if (!['accept','reject'].includes(input.interpretationDecision)) throw new SfProjectCopyError("/source_b4e8947ca99c26f950077376", '[ttrpg-open-oracle] 必须明确审阅解释');
   const session = await db.productRuntimeSessions.get(input.sessionId);
@@ -6726,7 +6727,7 @@ export async function cancelTtrpgOpenVoiceRequestForKernelV1(request: FormalTtrp
 /** Exact preview approval; deterministic start, no model request or budget renewal. */
 export async function openTtrpgNextStageV1(input: FormalTtrpgCommandEnvelope & { viewerKey: string; templateKeys: readonly string[]; expectedPlanHash: string }): Promise<ProductRuntimeEvent> {
   const viewerKey = pressureParse.key(input.viewerKey, new SfForwardedCopy2("/source_f616d8441fa44350b5447062",'stage opening viewer'));
-  const templateKeys = pressureParse.keys(input.templateKeys, 'stage opening choices', 20, 1);
+  const templateKeys = pressureParse.keys(input.templateKeys, new SfForwardedCopy4("/source_177965c9da575b495ca64e5d",'stage opening choices'), 20, 1);
   const expectedPlanHash = pressureParse.hash(input.expectedPlanHash, new SfForwardedCopy("/source_b8e0433decc15e9a49cc3fd7",'stage opening approval'));
   return appendFormalTtrpgCommand({ ...input, type: 'ttrpg.open.stage.opened', intent: { viewerKey, templateKeys, expectedPlanHash },
     build: async context => {

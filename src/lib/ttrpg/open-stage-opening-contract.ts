@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -24,7 +25,7 @@ export function parseTtrpgOpenStageOpeningReceiptV1(value: unknown): TtrpgOpenSt
   const plannedSourceRef = parseTtrpgOpenSourceRefV1(r.plannedSourceRef)
   if (plannedSourceRef.sessionKey !== sessionKey || plannedSourceRef.sequence !== basisSequence + 1
     || r.stageRevision !== `stage.opening.${openingKey}`) p.fail(new SfForwardedCopy("/source_7791e4093499600e0638c519",'新阶段必须绑定当前团局的唯一真实事件'))
-  const selected = p.list(r.selected, 'selected opening situations', value => {
+  const selected = p.list(r.selected, new SfForwardedCopy4("/source_673a21d969face7bd21baa92",'selected opening situations'), value => {
     const s = p.record(value, ['templateKey', 'definitionHash', 'instanceKey', 'transition', 'origin'], new SfForwardedCopy2("/source_ad1a159a88bc105eb328103b",'selected opening'))
     const o = p.record(s.origin, ['kind', 'proofHash', 'sourceRef'], new SfForwardedCopy2("/source_50799b3f7675e0a80d5df4b6",'opening origin'))
     const kind = p.oneOf(o.kind, ['frozen-campaign', 'adopted-session'], new SfForwardedCopy2("/source_615b1fe2b300e68c34d480a9",'opening origin kind'))
@@ -35,9 +36,9 @@ export function parseTtrpgOpenStageOpeningReceiptV1(value: unknown): TtrpgOpenSt
       origin: { kind, sourceRef, proofHash: p.hash(o.proofHash, new SfForwardedCopy2("/source_a6290973f78a8a90f0ec2c84",'opening proof')) } }
   }, 20, 1)
   if (new Set(selected.map(s => s.templateKey)).size !== selected.length || new Set(selected.map(s => s.instanceKey)).size !== selected.length) p.fail(new SfForwardedCopy("/source_e1199c6218e1bd12d3f436eb",'开局局势不能重复'))
-  const humanChecks = p.list(r.humanChecks, 'opening human checks', value => {
+  const humanChecks = p.list(r.humanChecks, new SfForwardedCopy4("/source_09bb915ffc7278b7702f4ebd",'opening human checks'), value => {
     const h = p.record(value, ['actorKey', 'viewerKey', 'evaluationHash', 'allApplicablePassed', 'checks'], new SfForwardedCopy2("/source_ace802ff0b001c8cac3982d9",'opening human check'))
-    const checks = p.list(h.checks, 'opening gate verdicts', value => {
+    const checks = p.list(h.checks, new SfForwardedCopy4("/source_0c5eae11a6bc62f1b1318d83",'opening gate verdicts'), value => {
       const c = p.record(value, ['gateKey', 'applicable', 'passed'], new SfForwardedCopy2("/source_41dcb11f11fbda034ca3b7a7",'opening gate verdict'))
       const applicable = p.bool(c.applicable, new SfForwardedCopy2("/source_34e3ec7ab3906e1f8b4a5dfe",'gate applicability')), passed = c.passed === null ? null : p.bool(c.passed, new SfForwardedCopy2("/source_45338dca45b1a75b7b94aec3",'gate passed'))
       if (applicable ? passed !== true : passed !== null) p.fail(new SfForwardedCopy("/source_764dacb68aeca1598d9f25f1",'已确认新阶段不得保留失败或伪造的四门结果'))

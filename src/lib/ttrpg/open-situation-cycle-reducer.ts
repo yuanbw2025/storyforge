@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ttrpgOpenSituationCatalogSnapshotV1 } from './open-session-situation-catalog'
@@ -50,7 +51,7 @@ export function applyTtrpgOpenSituationCycleEventV1(state: ProductRuntimeState, 
   }
   p.exact(payload, ['operationKey', 'frozenPlanHash', 'causeRef', 'cycleKey', 'action', 'instanceKey', 'result', 'intent'], new SfForwardedCopy2("/source_df03fc5f5f29d383736e2e71",'situation changed'))
   if (!action || stable(action) !== stable(payload.action)) p.fail(new SfForwardedCopy("/source_33b03a7156da47e784b797f5",'局势动作没有实际依据'))
-  const instanceKey = p.nullable(payload.instanceKey, p.key, 'consequence instance')
+  const instanceKey = p.nullable(payload.instanceKey, p.key, new SfForwardedCopy3("/source_da75ca5ebeac5afcfda92f61",'consequence instance'))
   const activation = action.kind === 'work' && cycle.work.find(w => w.workKey === action.workKey)?.kind === 'activate'
   if (activation ? instanceKey === null : instanceKey !== null) p.fail(new SfForwardedCopy("/source_a480eabb948a904474b24d52",'只有真实后果准入可以携带新实例身份'))
   const settled = settleTtrpgOpenSituationCycleActionV1({ state, cycle, operation, action, sequence: event.sequence, instanceKey })

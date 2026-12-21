@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -91,7 +92,7 @@ export async function parseTtrpgOpenRunOriginV1(json: string): Promise<TtrpgOpen
   const sourceSessionId = p.integer(row.sourceSessionId, new SfForwardedCopy("/source_c8ed131c233faaeceacfe262",'origin session'), 1, Number.MAX_SAFE_INTEGER)
   const contractJson = p.text(row.contractJson, new SfForwardedCopy("/source_727c12d5b2b67be574ccb1b9",'origin contract'), 2_000_000), contract = parseAgentRunContract(JSON.parse(contractJson))
   semanticContract(contract)
-  const events = p.list(row.events, 'origin events', value => parseAgentRunEventV1(value), 10000, 1)
+  const events = p.list(row.events, new SfForwardedCopy3("/source_63ebf9f0709baeb838043f95",'origin events'), value => parseAgentRunEventV1(value), 10000, 1)
   const contractHash = p.hash(row.contractHash, new SfForwardedCopy("/source_1536072d16ff68a25584e502",'origin contract hash'))
   if (await hash(contract) !== contractHash || contract.scope.projectId !== sourceProjectId
     || contract.scope.runtime!.productRuntimeSessionId !== sourceSessionId

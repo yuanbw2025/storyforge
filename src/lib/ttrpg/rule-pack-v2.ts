@@ -1,3 +1,6 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
+import type { ProjectCopyFragment } from '../../i18n/project-copy-value'
+import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy, captureProjectCopyParameter as sfForwardedParameter } from "../../i18n/project-copy-value"
 import { parseTtrpgOpenInteractionBindingV1,assertTtrpgOpenInteractionActionV1 } from './open-interaction'
@@ -16,10 +19,10 @@ const OPEN_FIELDS = ['runFormat', 'oracles', 'factPolicy', 'genericChecks', 'soc
 function mechanicalInput(root: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(MECHANICAL_FIELDS.map(k => [k, k === 'version' ? 1 : root[k]]))
 }
-export function parseTtrpgOpenFactPolicyV1(value: unknown, label = 'factPolicy'): TtrpgOpenFactPolicyV1 {
+export function parseTtrpgOpenFactPolicyV1(value: unknown, label: string | ProjectCopyFragment = 'factPolicy'): TtrpgOpenFactPolicyV1 {
   const r = p.record(value, ['predicateKey', 'valueType', 'cardinality', 'allowedKinds', 'mutuallyExclusiveWith', 'authority', 'allowNewSubjects'], label)
-  const a = p.record(r.authority, ['invariant', 'initialState', 'session'], `${label}.authority`)
-  const owner = (v: unknown, l: string) => p.oneOf(v, ['semantic-fact', 'entity', 'inventory', 'social-ledger'], l)
+  const a = p.record(r.authority, ['invariant', 'initialState', 'session'], diagnosticParts([label, '.authority']))
+  const owner = (v: unknown, l: string | ProjectCopyFragment) => p.oneOf(v, ['semantic-fact', 'entity', 'inventory', 'social-ledger'], l)
   const result: TtrpgOpenFactPolicyV1 = {
     predicateKey: p.oneOf(r.predicateKey, OPEN_FACT_PREDICATES, label),
     valueType: p.oneOf(r.valueType, ['boolean', 'number', 'string', 'entity-ref'], label),
@@ -49,7 +52,7 @@ export function parseTtrpgOpenFactPolicyV1(value: unknown, label = 'factPolicy')
   if (result.mutuallyExclusiveWith.some(k => !allowedExclusions.includes(k))) p.fail(((sfForwardedP06) => new SfForwardedCopy("/source_d847452faf86e6baf0581164",`${sfForwardedP06}: 不允许跨 owner 互斥`,{p0:sfForwardedP06}))(sfForwardedParameter(label)))
   return result
 }
-function oracle(value: unknown, label: string, rule: RulePackV1): TtrpgOracleTableV1 {
+function oracle(value: unknown, label: string | ProjectCopyFragment, rule: RulePackV1): TtrpgOracleTableV1 {
   const r = p.record(value, ['oracleKey', 'title', 'kind', 'diceModelKey', 'audience', 'chaosCoupled', 'likelihood', 'entries', 'interpretation', 'tests', 'sourceRefs'], label)
   const diceModelKey = p.key(r.diceModelKey, label)
   const dice = rule.diceModels.find(d => d.key === diceModelKey)
@@ -104,7 +107,7 @@ function oracle(value: unknown, label: string, rule: RulePackV1): TtrpgOracleTab
     interpretation: { mustRespect: p.texts(i.mustRespect, label, 100, 1), forbiddenScopes, maxNewEntities: p.integer(i.maxNewEntities, label, 0, 3) },
     tests, sourceRefs: p.keys(r.sourceRefs, label, 100, 1) }
 }
-export function parseTtrpgOpenGenericCheckV1(value: unknown, label: string, rule: RulePackV1): TtrpgOpenGenericCheckV1 {
+export function parseTtrpgOpenGenericCheckV1(value: unknown, label: string | ProjectCopyFragment, rule: RulePackV1): TtrpgOpenGenericCheckV1 {
   const r = p.record(value, ['checkKey', 'title', 'actorAttributeKey', 'diceModelKey', 'difficulty', 'preconditions', 'targetKinds', 'effectPlanByDegree', 'riskFactRefs', 'resourceCosts', 'timeCostWorldTurns', 'audience', 'sourceRefs'], label)
   const checkKey = p.key(r.checkKey, label)
   const actorAttributeKey = p.key(r.actorAttributeKey, label)
@@ -120,8 +123,8 @@ export function parseTtrpgOpenGenericCheckV1(value: unknown, label: string, rule
     if (check.resolver.mode === 'roll-under') p.integer(difficulty, label, 1, 100)
     if (check.resolver.mode === 'success-pool') p.integer(difficulty, label, 1, 100)
   }
-  const d = p.record(r.effectPlanByDegree, p.DEGREES, `${label}.effectPlanByDegree`)
-  const degree = (k: string) => p.nullable(d[k], p.key, `${label}.${k}`)
+  const d = p.record(r.effectPlanByDegree, p.DEGREES, diagnosticParts([label, '.effectPlanByDegree']))
+  const degree = (k: string) => p.nullable(d[k], p.key, diagnosticParts([label, '.', k]))
   const resourceCosts = p.list(r.resourceCosts, label, (v, l) => {
     const c = p.record(v, ['resourceKey', 'amount'], l); const resourceKey = p.key(c.resourceKey, l)
     p.known(resourceKey, rule.resources.map(r => r.key), l)
@@ -153,7 +156,7 @@ export function parseRulePackV2(input: unknown): RulePackV2 {
   p.literal(root.version, 2, 'rulePackV2.version'); p.literal(root.runFormat, 'open', 'rulePackV2.runFormat')
   const core = parseRulePackV1(mechanicalInput(root))
   createTtrpgOpenUsagePoolsV1(core.actions)
-  const interactionBindings = hasInteractions ? p.list(root.interactionBindings,'interaction bindings',parseTtrpgOpenInteractionBindingV1,100) : undefined
+  const interactionBindings = hasInteractions ? p.list(root.interactionBindings,new SfForwardedCopy3("/source_62e783d816dc96a71068efd1",'interaction bindings'),parseTtrpgOpenInteractionBindingV1,100) : undefined
   if (interactionBindings) { p.unique(interactionBindings.map(b => b.interactionKey),new SfForwardedCopy2("/source_668294cbdbb8cdb7baa8f01f",'interaction keys'));for (const binding of interactionBindings) assertTtrpgOpenInteractionActionV1(binding,core) }
   const oracles = p.list(root.oracles, 'oracles', (v, l) => oracle(v, l, core), 100, 1)
   const policies = p.list(root.factPolicy, 'factPolicy', parseTtrpgOpenFactPolicyV1, 12, 12)

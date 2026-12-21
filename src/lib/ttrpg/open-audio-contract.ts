@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -39,7 +40,7 @@ export function parseTtrpgOpenAudioAssetV1(value: unknown): TtrpgOpenAudioAssetV
   return { originSessionKey: p.key(a.originSessionKey, new SfForwardedCopy3("/source_466f3ebece3dd55ad6157b71",'audio original session')), assetKey: p.key(a.assetKey, new SfForwardedCopy3("/source_cc9baaf565726f68da0f9c6d",'audio asset key')), version: p.integer(a.version, new SfForwardedCopy2("/source_f59e67f3d167cae2f94536b1",'audio asset version'), 1),
     kind: p.oneOf(a.kind, ['bgm', 'ambience', 'sfx', 'voice'], new SfForwardedCopy2("/source_7bf4ffde9a1c155f2ef84237",'audio media kind')), name: p.text(a.name, new SfForwardedCopy2("/source_99f81bc3f75c42fe9ef14bec",'audio asset name'), 500),
     mimeType: p.oneOf(a.mimeType, ['audio/wav', 'audio/mpeg', 'audio/ogg'], new SfForwardedCopy2("/source_c76aa7c3a409eb9dee735412",'audio MIME')), byteSize: p.integer(a.byteSize, new SfForwardedCopy2("/source_ef71589075ccf9332917b0d8",'audio bytes'), 1, 100 * 1024 * 1024),
-    durationMs: p.nullable(a.durationMs, (v, l) => p.integer(v, l, 1, 86400000), 'audio duration'), contentHash: p.hash(a.contentHash, new SfForwardedCopy2("/source_3de6dbd7c4d9af63770d3194",'audio content hash')),
+    durationMs: p.nullable(a.durationMs, (v, l) => p.integer(v, l, 1, 86400000), new SfForwardedCopy4("/source_ff82c050f315644e6a2ef098",'audio duration')), contentHash: p.hash(a.contentHash, new SfForwardedCopy2("/source_3de6dbd7c4d9af63770d3194",'audio content hash')),
     source: p.text(a.source, new SfForwardedCopy2("/source_9e53af2a103b778051c93ebf",'audio source declaration'), 5000), license: p.text(a.license, new SfForwardedCopy2("/source_70dce96dd0efe9bef84a75ff",'audio license declaration'), 5000) }
 }
 export function parseTtrpgOpenAudioRequestV1(value: unknown): TtrpgOpenAudioRequestV1 {
@@ -51,22 +52,22 @@ export function parseTtrpgOpenAudioRequestV1(value: unknown): TtrpgOpenAudioRequ
   let voiceTimeline: TtrpgVoiceTimelineV1 | null = null
   if (r.voiceTimeline !== null) {
     const t = p.record(r.voiceTimeline, ['granularity', 'marks', 'speakerVoiceId', 'styleKey', 'styleDegree'], new SfForwardedCopy2("/source_3a407302744957b29fad5fcc",'audio voice timeline'))
-    const marks = p.list(t.marks, 'voice marks', value => {
+    const marks = p.list(t.marks, new SfForwardedCopy4("/source_b68cce93e177df45d1beaa77",'voice marks'), value => {
       const m = p.record(value, ['textOffset', 'textLength', 'startMs', 'durationMs'], new SfForwardedCopy2("/source_e2cb46024dc576c59a8e0f4a",'voice mark'))
       return { textOffset: p.integer(m.textOffset, new SfForwardedCopy2("/source_73eeb984c64775b993587a85",'voice text offset'), 0, 16000), textLength: p.integer(m.textLength, new SfForwardedCopy2("/source_6982fb92a7213109fba47610",'voice text length'), 1, 16000),
         startMs: p.integer(m.startMs, new SfForwardedCopy2("/source_2b4e71faee006323eff12aae",'voice start'), 0, 86400000), durationMs: p.integer(m.durationMs, new SfForwardedCopy2("/source_7c390a6d2ac245c59f189cc6",'voice duration'), 1, 86400000) }
     }, 16000, 1)
     voiceTimeline = { granularity: p.oneOf(t.granularity, ['char', 'word'], new SfForwardedCopy2("/source_87a781e5b86bb1c34dbdfc97",'voice granularity')), marks, speakerVoiceId: p.key(t.speakerVoiceId, new SfForwardedCopy3("/source_1d1876c38a9bf75c1fed4eda",'speaker voice')),
-      styleKey: p.nullable(t.styleKey, p.key, 'voice style'), styleDegree: p.nullable(t.styleDegree, (v, l) => p.number(v, l, 0, 1), 'voice style degree') }
+      styleKey: p.nullable(t.styleKey, p.key, new SfForwardedCopy4("/source_aefacbc08e409507da7650a5",'voice style')), styleDegree: p.nullable(t.styleDegree, (v, l) => p.number(v, l, 0, 1), new SfForwardedCopy4("/source_d54c8dd9d14dd96cbb3e1cb2",'voice style degree')) }
   }
-  const audience = p.oneOf(r.audience, TTRPG_AUDIO_AUDIENCES_V1, new SfForwardedCopy2("/source_8aef580c41686e36b6a3ac9c",'audio audience')), privateActorKey = p.nullable(r.privateActorKey, p.key, 'private audio actor')
+  const audience = p.oneOf(r.audience, TTRPG_AUDIO_AUDIENCES_V1, new SfForwardedCopy2("/source_8aef580c41686e36b6a3ac9c",'audio audience')), privateActorKey = p.nullable(r.privateActorKey, p.key, new SfForwardedCopy4("/source_35240cc02dfb0db63cf7b8fe",'private audio actor'))
   if ((audience === 'private') !== (privateActorKey !== null)) p.fail(new SfForwardedCopy("/source_5672dbc3acc2bcb38f0a69c3",'私密音频须指定一个准确角色'))
   return { action, channel, audience, privateActorKey, narrationSourceRef: parseTtrpgOpenSourceRefV1(r.narrationSourceRef), fade: p.integer(r.fade, new SfForwardedCopy2("/source_98c71120ac5359590f952e7f",'audio fade'), 0, 60000), voiceTimeline,
     media: kind === 'upload' ? { kind, submissionKey: p.key(m.submissionKey, new SfForwardedCopy3("/source_1f847de2ca06c8e778803ccc",'audio upload submission')) } : { kind, sourceRef: parseTtrpgOpenSourceRefV1(m.sourceRef) } }
 }
 export function parseTtrpgOpenAudioReceiptV1(value: unknown): TtrpgOpenAudioReceiptV1 {
   const r = p.record(value, ['schema', 'version', 'runtimeSourceHash', 'submissionKey', 'envelope', 'request', 'asset'], new SfForwardedCopy2("/source_cb5dbf5a97eb964fbcc1632f",'audio receipt'))
-  const envelope = parseTtrpgOpenScopedAudioEventV1(r.envelope), request = parseTtrpgOpenAudioRequestV1(r.request), asset = p.nullable(r.asset, parseTtrpgOpenAudioAssetV1, 'audio asset')
+  const envelope = parseTtrpgOpenScopedAudioEventV1(r.envelope), request = parseTtrpgOpenAudioRequestV1(r.request), asset = p.nullable(r.asset, parseTtrpgOpenAudioAssetV1, new SfForwardedCopy4("/source_e81fd6bc052c3e7efeb5510c",'audio asset'))
   const event = envelope.event
   if (request.action !== event.action || request.channel !== event.channel || request.audience !== event.audience || request.fade !== event.fade
     || stable(request.voiceTimeline) !== stable(event.voiceTimeline) || request.privateActorKey !== envelope.scope.privateActorKey

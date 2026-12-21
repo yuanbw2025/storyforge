@@ -1,3 +1,4 @@
+import { ProjectCopyText as SfForwardedCopy4 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy3 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -26,7 +27,7 @@ export interface TtrpgOpenOracleReviewV1 {
 export function parseTtrpgOpenOracleReviewChoiceV1(value: unknown): TtrpgOpenOracleReviewChoiceV1 {
   const r = p.record(value, ['proposalIndex', 'decision', 'reason'], new SfForwardedCopy2("/source_0d113df63d10cb61db6b4e8b",'Oracle fact review choice'))
   const decision = p.oneOf(r.decision, ['adopt', 'discard'], new SfForwardedCopy2("/source_591d540405760c320d0f602d",'Oracle fact decision'))
-  const reason = p.nullable(r.reason, (v,l) => p.text(v,l,2000), 'Oracle fact reason')
+  const reason = p.nullable(r.reason, (v,l) => p.text(v,l,2000), new SfForwardedCopy4("/source_2808cd095e60cdb972a95902",'Oracle fact reason'))
   if ((decision === 'discard') !== (reason !== null)) p.fail(new SfForwardedCopy("/source_336dff1a19ab8e75914d42fb",'弃用必须有原因，采用不能夹带另一份提案'))
   return { proposalIndex: p.integer(r.proposalIndex, new SfForwardedCopy2("/source_ba76f59d87f016344e9da0be",'Oracle proposal index'), 0, 2), decision, reason }
 }
@@ -36,11 +37,11 @@ export function parseTtrpgOpenOracleReviewV1(value: unknown): TtrpgOpenOracleRev
     'interpretation','audience','interpretationDecision','interpretationReason','proposals','choices','adoptedFactKeys','reviewHash',
     ...(Object.prototype.hasOwnProperty.call(value,'normalizationOf') ? ['normalizationOf'] : [])], new SfForwardedCopy2("/source_22d71af349996d61dc919b2f",'Oracle review'))
   const origin = Object.prototype.hasOwnProperty.call(r,'normalizationOf') ? p.record(r.normalizationOf,['sourceRef','reviewHash'],new SfForwardedCopy2("/source_3ad57be24ce82052eb1dca7a",'review normalization origin')) : null
-  const proposals = p.list(r.proposals, 'review proposals', parseTtrpgOpenOracleFactProposalV1, 3)
-  const choices = p.list(r.choices, 'review choices', parseTtrpgOpenOracleReviewChoiceV1, 3)
+  const proposals = p.list(r.proposals, new SfForwardedCopy4("/source_54bfecc3a98fd44001078406",'review proposals'), parseTtrpgOpenOracleFactProposalV1, 3)
+  const choices = p.list(r.choices, new SfForwardedCopy4("/source_084ebf32856e63f3d1e782f7",'review choices'), parseTtrpgOpenOracleReviewChoiceV1, 3)
   const interpretationDecision = p.oneOf(r.interpretationDecision, ['accept','reject'], new SfForwardedCopy2("/source_4a28a0742ee3164cfe40b97d",'interpretation decision'))
-  const interpretationReason = p.nullable(r.interpretationReason, (v,l) => p.text(v,l,2000), 'interpretation reason')
-  const adoptedFactKeys = p.keys(r.adoptedFactKeys, 'review adopted fact keys', 3)
+  const interpretationReason = p.nullable(r.interpretationReason, (v,l) => p.text(v,l,2000), new SfForwardedCopy4("/source_9bfa004a8211a9d3c2f38603",'interpretation reason'))
+  const adoptedFactKeys = p.keys(r.adoptedFactKeys, new SfForwardedCopy4("/source_70917b2cedebd71238fbd6de",'review adopted fact keys'), 3)
   if (choices.length !== proposals.length || new Set(choices.map(choice => choice.proposalIndex)).size !== choices.length
     || choices.some((choice,index) => choice.proposalIndex !== index)
     || choices.filter(choice => choice.decision === 'adopt').length !== adoptedFactKeys.length
@@ -57,10 +58,10 @@ export function parseTtrpgOpenOracleReviewV1(value: unknown): TtrpgOpenOracleRev
     ...(origin ? { normalizationOf: { sourceRef: parseTtrpgOpenSourceRefV1(origin.sourceRef),reviewHash: p.hash(origin.reviewHash,new SfForwardedCopy2("/source_b5259e4c8aafa8e7b32d0a50",'review normalization hash')) } } : {}), reviewHash: p.hash(r.reviewHash, new SfForwardedCopy2("/source_0eef45853fe708d6a0d061bf",'review hash')) }
 }
 export function parseTtrpgOpenOracleReviewedEntriesV1(value: unknown): TtrpgOpenFactEntryV1[] {
-  return p.list(value, 'review entries', parseTtrpgOpenFactEntryV1, 3)
+  return p.list(value, new SfForwardedCopy4("/source_8b1ec1b357b49a6d16a2e33c",'review entries'), parseTtrpgOpenFactEntryV1, 3)
 }
 export function parseTtrpgOpenOracleReviewedRetirementsV1(value: unknown): TtrpgOpenFactRetirementV1[] {
-  return p.list(value, 'review retirements', parseTtrpgOpenFactRetirementV1, 3)
+  return p.list(value, new SfForwardedCopy4("/source_d24cbe77b50fd23ae18be456",'review retirements'), parseTtrpgOpenFactRetirementV1, 3)
 }
 export function assertTtrpgOpenOracleReviewJournalV1(runtime: Pick<TtrpgRuntimeStateV2, 'sessionKey' | 'authorization' | 'openRun' | 'branchLineage'>): void {
   const run = runtime.openRun

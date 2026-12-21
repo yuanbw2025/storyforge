@@ -1,3 +1,4 @@
+import { projectCopyParts as diagnosticParts } from '../../i18n/project-copy-value'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type {
@@ -103,7 +104,7 @@ function fail(message: string | SfProjectCopyFragment): never {
   return p.fail(((sfForwardedP0) => new SfForwardedCopy("/source_14a56f2125099b09d1a374b6",`[ttrpg-session-facts] ${sfForwardedP0}`,{p0:sfForwardedP0}))(sfCopyParameter(message)))
 }
 
-function assertNonEmptyRef(value: unknown, label: string): string {
+function assertNonEmptyRef(value: unknown, label: string | SfProjectCopyFragment): string {
   return p.key(value, label)
 }
 
@@ -113,34 +114,34 @@ function parseCanonicalValue(value: unknown, label: string | SfProjectCopyFragme
   return p.text(value, label, 2_000)
 }
 
-function parseFact(value: unknown, label: string): TtrpgSessionFactV1 {
+function parseFact(value: unknown, label: string | SfProjectCopyFragment): TtrpgSessionFactV1 {
   const row = p.record(value, FACT_FIELDS, label)
-  const predicateKey = p.oneOf(row.predicateKey, OPEN_FACT_PREDICATES, `${label}.predicateKey`)
-  const knownBy = p.keys(row.knownBy, `${label}.knownBy`, 100, 0)
-  const audience = p.oneOf(row.audience, ['gm-only', 'party', 'private', 'public'], `${label}.audience`)
+  const predicateKey = p.oneOf(row.predicateKey, OPEN_FACT_PREDICATES, diagnosticParts([label, '.predicateKey']))
+  const knownBy = p.keys(row.knownBy, diagnosticParts([label, '.knownBy']), 100, 0)
+  const audience = p.oneOf(row.audience, ['gm-only', 'party', 'private', 'public'], diagnosticParts([label, '.audience']))
   if (audience === 'private' && knownBy.length === 0) fail(((sfDetailP0)=>new SfProjectCopyText("/source_9dc5aa685f0162ec9e5238fa",`${sfDetailP0}.private 事实必须有knownBy`,{p0:sfDetailP0}))(sfCopyParameter(label)))
-  const retired = p.bool(row.retired, `${label}.retired`)
+  const retired = p.bool(row.retired, diagnosticParts([label, '.retired']))
   const retiredAtSequence = p.nullable(row.retiredAtSequence, (candidate, nestedLabel) =>
-    p.integer(candidate, nestedLabel, 0), `${label}.retiredAtSequence`)
+    p.integer(candidate, nestedLabel, 0), diagnosticParts([label, '.retiredAtSequence']))
   if (retired !== (retiredAtSequence !== null)) fail(((sfDetailP02)=>new SfProjectCopyText("/source_01521f24dcf143c2155512ef",`${sfDetailP02}.retired 与 retiredAtSequence 不一致`,{p0:sfDetailP02}))(sfCopyParameter(label)))
-  const supersedes = p.nullable(row.supersedes, p.key, `${label}.supersedes`)
+  const supersedes = p.nullable(row.supersedes, p.key, diagnosticParts([label, '.supersedes']))
   const supersedeReason = p.nullable(row.supersedeReason, (candidate, nestedLabel) =>
-    p.text(candidate, nestedLabel, 1_000), `${label}.supersedeReason`)
+    p.text(candidate, nestedLabel, 1_000), diagnosticParts([label, '.supersedeReason']))
   if ((supersedes === null) !== (supersedeReason === null)) fail(((sfDetailP03)=>new SfProjectCopyText("/source_b99ec6af1992e9f21223a982",`${sfDetailP03}.supersedes 必须配套 supersedeReason`,{p0:sfDetailP03}))(sfCopyParameter(label)))
   return {
-    factKey: assertNonEmptyRef(row.factKey, `${label}.factKey`),
-    layer: p.literal(row.layer, 'session', `${label}.layer`),
-    kind: p.oneOf(row.kind, ['entity', 'relation', 'state', 'event-truth', 'location', 'item'], `${label}.kind`),
-    subjectRef: assertNonEmptyRef(row.subjectRef, `${label}.subjectRef`),
+    factKey: assertNonEmptyRef(row.factKey, diagnosticParts([label, '.factKey'])),
+    layer: p.literal(row.layer, 'session', diagnosticParts([label, '.layer'])),
+    kind: p.oneOf(row.kind, ['entity', 'relation', 'state', 'event-truth', 'location', 'item'], diagnosticParts([label, '.kind'])),
+    subjectRef: assertNonEmptyRef(row.subjectRef, diagnosticParts([label, '.subjectRef'])),
     predicateKey,
-    objectRef: p.nullable(row.objectRef, assertNonEmptyRef, `${label}.objectRef`),
+    objectRef: p.nullable(row.objectRef, assertNonEmptyRef, diagnosticParts([label, '.objectRef'])),
     canonicalValue: parseCanonicalValue(row.canonicalValue, sfCopyPath(["",".canonicalValue"],[sfCopyParameter(label)])),
-    detail: p.text(row.detail, `${label}.detail`, 4_000),
-    origin: p.oneOf(row.origin, ['oracle', 'ai-improv', 'player-declared', 'rule-outcome'], `${label}.origin`),
-    originEventSequence: p.integer(row.originEventSequence, `${label}.originEventSequence`),
-    originRef: p.nullable(row.originRef, p.key, `${label}.originRef`),
-    sourceFactRefs: p.keys(row.sourceFactRefs, `${label}.sourceFactRefs`, 100, 0),
-    sourceEventRefs: p.keys(row.sourceEventRefs, `${label}.sourceEventRefs`, 100, 0),
+    detail: p.text(row.detail, diagnosticParts([label, '.detail']), 4_000),
+    origin: p.oneOf(row.origin, ['oracle', 'ai-improv', 'player-declared', 'rule-outcome'], diagnosticParts([label, '.origin'])),
+    originEventSequence: p.integer(row.originEventSequence, diagnosticParts([label, '.originEventSequence'])),
+    originRef: p.nullable(row.originRef, p.key, diagnosticParts([label, '.originRef'])),
+    sourceFactRefs: p.keys(row.sourceFactRefs, diagnosticParts([label, '.sourceFactRefs']), 100, 0),
+    sourceEventRefs: p.keys(row.sourceEventRefs, diagnosticParts([label, '.sourceEventRefs']), 100, 0),
     audience,
     knownBy,
     supersedes,
