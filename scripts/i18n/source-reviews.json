@@ -25055,7 +25055,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25063,7 +25063,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25081,7 +25081,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25089,7 +25089,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25107,7 +25107,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25115,7 +25115,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25133,7 +25133,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25141,7 +25141,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25159,7 +25159,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25167,7 +25167,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25185,7 +25185,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25193,7 +25193,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25211,7 +25211,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25219,7 +25219,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25237,7 +25237,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25245,7 +25245,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25263,7 +25263,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25271,7 +25271,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25289,7 +25289,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25297,7 +25297,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25315,7 +25315,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25323,7 +25323,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25341,7 +25341,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25349,7 +25349,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25367,7 +25367,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25375,7 +25375,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25393,7 +25393,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25401,7 +25401,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25419,7 +25419,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25427,7 +25427,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25445,7 +25445,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25453,7 +25453,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25471,7 +25471,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25479,7 +25479,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25497,7 +25497,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25505,7 +25505,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
@@ -25523,7 +25523,7 @@
         },
         {
           "path": "src/lib/ttrpg/action-feedback.ts",
-          "sha256": "34b07bc7af3ee22e350e39f7d8354f8aec6a9069a4333f8ec8d723dc53a41a4e"
+          "sha256": "014bad5f9740a6120bd446dd59a77658ddda88e9eb1887d0f28e2ed3f3e7cbd9"
         },
         {
           "path": "src/lib/ttrpg/action-requirement.ts",
@@ -25531,7 +25531,7 @@
         },
         {
           "path": "src/lib/ttrpg/runtime-commands.ts",
-          "sha256": "3a0b85b6eaad4929203065cfd0095907ebfe402fb105bb17b285d62e9014065e"
+          "sha256": "2c9d70c99ab16e896456186904c8546780906cc4413ea4c351109240b377e0b9"
         }
       ]
     },
