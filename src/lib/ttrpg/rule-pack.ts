@@ -1,19 +1,20 @@
-import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
-import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
+import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value.js"
+import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value.js"
 import type {
   RuleActionEffectV1,
   RuleCheckDefinitionV1,
   RuleCheckResolverV2,
+  RuleItemDefinitionV1,
   RuleNumberExpressionV1,
   RulePackV1,
   TtrpgDegreeV2,
+  TtrpgDiceRollTraceV2,
   TtrpgResolutionRequestV2,
-} from "../types";
-import { hashProductProductionValueV2 } from "../product-production/hash";
-import { assertTtrpgDieSidesV2, sampleTtrpgDiceWithSha256V2 } from "./dice";
-import type { TtrpgDiceRollTraceV2 } from "../types";
-import { resolveTtrpgResolutionV2 } from "./resolution";
-import { parseTtrpgAbilityDefinitionV2 } from "./ability-ledger";
+} from "../types/ttrpg-product.js";
+import { hashProductProductionValueV2 } from "../product-production/hash.js";
+import { assertTtrpgDieSidesV2, sampleTtrpgDiceWithSha256V2 } from "./dice.js";
+import { resolveTtrpgResolutionV2 } from "./resolution.js";
+import { parseTtrpgAbilityDefinitionV2 } from "./ability-ledger.js";
 
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
@@ -1369,7 +1370,7 @@ export function parseRulePackV1(value: string | unknown): RulePackV1 {
           : finite(raw.weight, `items[${index}].mechanics.weight`, 0, 1_000_000);
       if (typeof raw.requiresAttunement !== "boolean")
         fail(((sfDetailP032)=>new SfProjectCopyText("/source_6c4fe5b6387cb44dbb193a11",`items[${sfDetailP032}].mechanics.requiresAttunement 无效`,{p0:sfDetailP032}))(sfCopyParameter(index)));
-    const mechanics: import("../types").RuleItemDefinitionV1["mechanics"] = {
+    const mechanics: RuleItemDefinitionV1["mechanics"] = {
         category: key(raw.category, `items[${index}].mechanics.category`),
         stackPolicy,
         maxStack,
