@@ -33,6 +33,36 @@ const reportDirectory = 'docs/roadmap/internationalization-source-index'
 const protectedPaths = /(?:^|\/)(?:\.env[^/]*$|(?:credentials?|secrets?|private[-_]config)(?:\/|\.|$))/i
 const historicalEvidence = /(?:^|\/)(?:release-evidence|acceptance-receipt|original-task-plan)\.json$/
 const engineering = /^(?:tests\/|docs\/(?:audits|roadmap|products|research|architecture|decisions)\/|product-planning\/|\.claude\/)/
+// Only build diagnostics, test orchestration and evaluation evidence. Keep the
+// portable README generator, product servers, published guides, action labels
+// and the manual generator in discovery, even when they share this directory.
+const engineeringTools = new Set([
+  'scripts/ai-manual-context-sources.mjs',
+  'scripts/archive-release-downloads.py',
+  'scripts/archive-traffic.py',
+  'scripts/coverage-shards.mjs',
+  'scripts/run-coverage-shard.mjs',
+  'scripts/run-isolated-coverage.mjs',
+  'scripts/deploy/verify-docs-ssh-host-key.mjs',
+  'scripts/deploy/verify-protected-docs.mjs',
+  'scripts/distribution/android-build-source.mjs',
+  'scripts/distribution/build-android.mjs',
+  'scripts/distribution/desktop-runtime.cjs',
+  'scripts/distribution/electron-runtime-notices.cjs',
+  'scripts/distribution/local-tts-files.cjs',
+  'scripts/distribution/native-nsis.cjs',
+  'scripts/distribution/smoke-package.py',
+  'scripts/distribution/verify-android-source.py',
+  'scripts/narrative-candidate-story-contract.mjs',
+  'scripts/narrative-reader-continuation.mjs',
+  'scripts/narrative-reader-judge-continuation.mjs',
+  'scripts/narrative-reader-judge-coverage.mjs',
+  'scripts/narrative-reader-preflight.mjs',
+  'scripts/narrative-reader-quarantine.mjs',
+  'scripts/narrative-reader-report.mjs',
+  'scripts/narrative-reader-storage.mjs',
+  'scripts/narrative-world-baseline-contract.mjs',
+])
 // The repository's development authority and collaboration instructions are
 // inventoried as engineering material. Public help and generated product copy
 // keep their ordinary source classification.
@@ -411,7 +441,7 @@ export function sourceDisposition(file, status) {
   if (file === 'android/gradle/wrapper/gradle-wrapper.jar') return 'third-party-build-artifact-retained'
   if (file === 'public/licenses/ttrpg-qwen-Apache-2.0.txt' || /^src\/assets\/fonts\/[^/]+-OFL\.txt$/.test(file)) return 'third-party-license-retained'
   if (/(?:\.storyforge-product\.json$|\/author-reviewed-module\.json$)/.test(file)) return 'authored-work-retained'
-  if (historicalEvidence.test(file) || engineering.test(file)
+  if (historicalEvidence.test(file) || engineering.test(file) || engineeringTools.has(file)
     || /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|\/(?:__tests__|__fixtures__)\/|(?:^|\/)test_[^/]+\.py$|\/src\/(?:androidTest|test)\/)/.test(file)
     || /^src\/lib\/evals\/.+\/fixtures\.[jt]s$/.test(file)
     || /^website-docs\/\.vitepress\/check-[^/]+\.mjs$/.test(file)

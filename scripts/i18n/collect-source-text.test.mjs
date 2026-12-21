@@ -812,3 +812,18 @@ test('locale rule reviews require exact source bytes and duplicate counts and ca
     assert.equal(applyLocaleRuleReviews(source,result.retained,[altered],sha(source)).filter(token => token.kind === 'reviewed-locale-rule').length, 0)
   }
 })
+
+test('build and evaluation diagnostics stay internal without hiding instructions shipped from scripts', () => {
+  for (const file of [
+    'scripts/ai-manual-context-sources.mjs', 'scripts/distribution/verify-android-source.py',
+    'scripts/distribution/native-nsis.cjs', 'scripts/narrative-reader-judge-coverage.mjs',
+    'scripts/narrative-world-baseline-contract.mjs', 'scripts/run-coverage-shard.mjs',
+  ]) assert.equal(sourceDisposition(file, 'text-scanned'), 'engineering-evidence-retained', file)
+  for (const file of [
+    'scripts/distribution/build-portable.py', 'scripts/distribution/server.mjs',
+    'scripts/generate-ai-manual.mjs', 'scripts/distribution/notices.mjs',
+    'scripts/narrative-reader-instructions.mjs', 'scripts/ttrpg-local-tts/reading_frontend.py',
+    '.github/workflows/mcp-native-folder.yml', 'scripts/storyforge-mcp/catalog.mjs',
+    'src/lib/narrative-world-baseline-contract.mjs',
+  ]) assert.equal(sourceDisposition(file, 'text-scanned'), 'project-source', file)
+})
