@@ -7,6 +7,11 @@ labels:
 body:
   - type: markdown
     attributes:
+      value: >-
+        [EN](https://github.com/yuanbw2025/storyforge/blob/main/.github/locales/en/issues.md#documentation) · [FR](https://github.com/yuanbw2025/storyforge/blob/main/.github/locales/fr/issues.md#documentation) · [DE](https://github.com/yuanbw2025/storyforge/blob/main/.github/locales/de/issues.md#documentation) · [IT](https://github.com/yuanbw2025/storyforge/blob/main/.github/locales/it/issues.md#documentation) · [ES](https://github.com/yuanbw2025/storyforge/blob/main/.github/locales/es/issues.md#documentation)
+
+  - type: markdown
+    attributes:
       value: |
         感谢你帮助改进 StoryForge 官方文档。
 
