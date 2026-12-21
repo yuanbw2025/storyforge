@@ -127662,6 +127662,384 @@
           "sha256": "61bef22c4009c68f5bd2b01d6eefcea59a8a6062a3b338039c11f1400d64f3e7"
         }
       ]
+    },
+    {
+      "file": "src/lib/context-gateway/world-release-query-provider.ts",
+      "contentHash": "0ad24c97ca787a7dd6f84d1bf4279bd1cd222634ed5cc3f7ad9f624097d024fb",
+      "literalHash": "51ddc80ba905983ffd8ab19cc859782e5643b783cd4372118733e91f40711e1e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original V1 index and summary envelope with canonical serialized authorSource. The descriptor and reader must agree on these bytes for token estimates, selected ranges, content hash and subsequent manifest verification.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/extensions/mcp-run.ts",
+      "contentHash": "6018e441067b6c6c3ad6a91e025ece7bce5309da51856df2f5d5d0f6de6774ea",
+      "literalHash": "828c0dd5e4b83ab53f0d7b4a4c0346a7847ccc7f92e6e94567c88113b9a8ed81",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original extension tool contract objective used in the durable run identity. The extension tool receipt is bound to the original contractHash and the submitted plugin and tool identifiers.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/consistency-dossier.ts",
+      "contentHash": "2501ce0c5dd11e8ed7d2f3d5262f05a650c3119ade7ac33bfe69572fcb835048",
+      "literalHash": "ca3ffd9641ec2582e78e46f3f7c50fca1267abd842d88c4dacc5bc4d647ca270",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical evidence, findings and retrieval policy in the consistency dossier. The exact original strings enter the token selection and dossierHash. capturePresentation exports the selected structured inputs separately for locale rendering without reselecting evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/consistency-dossier.ts",
+      "contentHash": "2501ce0c5dd11e8ed7d2f3d5262f05a650c3119ade7ac33bfe69572fcb835048",
+      "literalHash": "a32a51c7851eeb1c1590d2b99a871634c8585e117e52f04430ca5ba9ce62caef",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical evidence, findings and retrieval policy in the consistency dossier. The exact original strings enter the token selection and dossierHash. capturePresentation exports the selected structured inputs separately for locale rendering without reselecting evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/consistency-dossier.ts",
+      "contentHash": "2501ce0c5dd11e8ed7d2f3d5262f05a650c3119ade7ac33bfe69572fcb835048",
+      "literalHash": "966dedd1c4f688a665ca6ed280b8d6cdbcde20c528030bc2885f04acaf75b3cc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical evidence, findings and retrieval policy in the consistency dossier. The exact original strings enter the token selection and dossierHash. capturePresentation exports the selected structured inputs separately for locale rendering without reselecting evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/consistency-dossier.ts",
+      "contentHash": "2501ce0c5dd11e8ed7d2f3d5262f05a650c3119ade7ac33bfe69572fcb835048",
+      "literalHash": "055e32eb697357910353980f5d9c862afaffe48d67611323c3abe9579cafcdb6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical evidence, findings and retrieval policy in the consistency dossier. The exact original strings enter the token selection and dossierHash. capturePresentation exports the selected structured inputs separately for locale rendering without reselecting evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/consistency-dossier.ts",
+      "contentHash": "2501ce0c5dd11e8ed7d2f3d5262f05a650c3119ade7ac33bfe69572fcb835048",
+      "literalHash": "ef34e2680d6422addd430bee68610e3c837edab3b2bdc0a55bc347ae817fb6a1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical evidence, findings and retrieval policy in the consistency dossier. The exact original strings enter the token selection and dossierHash. capturePresentation exports the selected structured inputs separately for locale rendering without reselecting evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/consistency-dossier.ts",
+      "contentHash": "2501ce0c5dd11e8ed7d2f3d5262f05a650c3119ade7ac33bfe69572fcb835048",
+      "literalHash": "f72bc91f4c69241b7dc844970002df8ff1fcd0c1520c53e9df7466f34b654609",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical evidence, findings and retrieval policy in the consistency dossier. The exact original strings enter the token selection and dossierHash. capturePresentation exports the selected structured inputs separately for locale rendering without reselecting evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/consistency-dossier.ts",
+      "contentHash": "2501ce0c5dd11e8ed7d2f3d5262f05a650c3119ade7ac33bfe69572fcb835048",
+      "literalHash": "50df37cae35f7f990c4d1bfb54c82a8979dc7008f372457e2f8589046c7182ab",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical evidence, findings and retrieval policy in the consistency dossier. The exact original strings enter the token selection and dossierHash. capturePresentation exports the selected structured inputs separately for locale rendering without reselecting evidence.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-impact.ts",
+      "contentHash": "84955905e56726786af3a2f3a96a7f5f6272d289dc90ddce735298d57febb167",
+      "literalHash": "34e91ba71700a3323cfe517c38ec494d193f1cff9d62d6a48582c30bb598d1ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These exact impact reasons are contained in body before planHash is computed. Re-reading the workspace and approving or adopting an existing impact plan require the same expectedPlanHash, even across viewer locale changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-impact.ts",
+      "contentHash": "84955905e56726786af3a2f3a96a7f5f6272d289dc90ddce735298d57febb167",
+      "literalHash": "8e158f587605546697e2936eaed75d5a74d35bce15d799ace3a4fc01de5ad4ed",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These exact impact reasons are contained in body before planHash is computed. Re-reading the workspace and approving or adopting an existing impact plan require the same expectedPlanHash, even across viewer locale changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-impact.ts",
+      "contentHash": "84955905e56726786af3a2f3a96a7f5f6272d289dc90ddce735298d57febb167",
+      "literalHash": "cdb009a892b62878b399c3400143cd567ab354ae419d858015b56fd7c7c33ef9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "These exact impact reasons are contained in body before planHash is computed. Re-reading the workspace and approving or adopting an existing impact plan require the same expectedPlanHash, even across viewer locale changes.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/memory/workspace-projection.ts",
+      "contentHash": "fb203bb36477add5ee34b14bd0d374a4dd7f3d16198917a8745a7a835315710b",
+      "literalHash": "548c31f731ec2c86146a5170a2f394b0e0975a74ad035e1fd73fae9c369e18c5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The Chapter schema name in the key-set validator for the portable on-disk projection identifies the expected closed schema, alongside the exact missing and unknown field keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/node-authoring/templates.ts",
+      "contentHash": "0902f2f71a9bad30904cbfc144e75bbfeb5163c9067f5d00ce190c8f8e423713",
+      "literalHash": "6368b20c1e15cdd2e73588cd0a29c64017253986f9ef794db67458e976c7a683",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The three multiline nodes share a legacy seed request. New graphs replace it through withNewOfficialGraphDefaultsV1 and per-node request keys. An authored or historical graph retains its own saved request.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/open-world/creator-artifact-edit.ts",
+      "contentHash": "322f8c90724539a7eade188e50a8a9e444b3e1837cc56959a19739075bcd48bf",
+      "literalHash": "4a53e43bcd3207cbde0422590dcf8d85496707216c6b987cbef56d018922b129",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Creator edit contract objective includes the precise original artifact and optional entity identity. Reconstructing this run contract must agree with the projection contract hash on resume and cannot read an ambient language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/harness.ts",
+      "contentHash": "dde30a4cb93e3e5b4fd2b36b5242462b00bd4c78389bdb16a1d12119c8b238f2",
+      "literalHash": "5a724ca658f9e3a3f76b0be5dd01709ccbf2418d9f5643cbe37717046a3d9036",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Volume and chapter objectives in the original outline run contract bind the recorded module identity and step id. Historical runs retain those original objective bytes independently of the currently rendered labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/harness.ts",
+      "contentHash": "dde30a4cb93e3e5b4fd2b36b5242462b00bd4c78389bdb16a1d12119c8b238f2",
+      "literalHash": "c238e4cb0dc50421f701a65daf77c833d8f00cfa8e1bb775c10ca3ba35498bc5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Volume and chapter objectives in the original outline run contract bind the recorded module identity and step id. Historical runs retain those original objective bytes independently of the currently rendered labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/outline/harness.ts",
+      "contentHash": "dde30a4cb93e3e5b4fd2b36b5242462b00bd4c78389bdb16a1d12119c8b238f2",
+      "literalHash": "28f55b4b28b4776cd4e9aae14434d3bf51f647c8646c860ea1306070882e5d94",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Volume and chapter objectives in the original outline run contract bind the recorded module identity and step id. Historical runs retain those original objective bytes independently of the currently rendered labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-canon.ts",
+      "contentHash": "d1c73bb2abc7c620e0332f2c13a60dbc01eb4fdc90d8d9b96937f318a8ba583a",
+      "literalHash": "4f24aba03297d50d719acb2b88eb28b70f7b9e2d046c3f8fa24465938d580e60",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "V1 world source bundle verification recomputes hashes over the canon snapshot and diagnostic array. Original diagnostic messages also break ties in diagnosticOrder. Replaying the same source must reconstruct the same bundle irrespective of display locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-canon.ts",
+      "contentHash": "d1c73bb2abc7c620e0332f2c13a60dbc01eb4fdc90d8d9b96937f318a8ba583a",
+      "literalHash": "219a548dfde98fc47ca5c21f74a638878de06a4e8b3d59c172b195a303b56fed",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "V1 world source bundle verification recomputes hashes over the canon snapshot and diagnostic array. Original diagnostic messages also break ties in diagnosticOrder. Replaying the same source must reconstruct the same bundle irrespective of display locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-canon.ts",
+      "contentHash": "d1c73bb2abc7c620e0332f2c13a60dbc01eb4fdc90d8d9b96937f318a8ba583a",
+      "literalHash": "115967314e45a40ccb327a20fb08826731e6bfa37f24e350a3c36da0bc7b3327",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "V1 world source bundle verification recomputes hashes over the canon snapshot and diagnostic array. Original diagnostic messages also break ties in diagnosticOrder. Replaying the same source must reconstruct the same bundle irrespective of display locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-canon.ts",
+      "contentHash": "d1c73bb2abc7c620e0332f2c13a60dbc01eb4fdc90d8d9b96937f318a8ba583a",
+      "literalHash": "75b5eefda32e21c060d89ac4d9f9ba3046b85e965756c55d10db95fe10d4e8db",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "V1 world source bundle verification recomputes hashes over the canon snapshot and diagnostic array. Original diagnostic messages also break ties in diagnosticOrder. Replaying the same source must reconstruct the same bundle irrespective of display locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-canon.ts",
+      "contentHash": "d1c73bb2abc7c620e0332f2c13a60dbc01eb4fdc90d8d9b96937f318a8ba583a",
+      "literalHash": "65e99743ba9703aaad237e4740d427f7b4de04d32e310dee09a843d29ba477cc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "V1 world source bundle verification recomputes hashes over the canon snapshot and diagnostic array. Original diagnostic messages also break ties in diagnosticOrder. Replaying the same source must reconstruct the same bundle irrespective of display locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-canon.ts",
+      "contentHash": "d1c73bb2abc7c620e0332f2c13a60dbc01eb4fdc90d8d9b96937f318a8ba583a",
+      "literalHash": "7e2b8e4d908931dafaa1422d3bc80a0f0aaee3a27c15961b6e900fed2d486df2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "V1 world source bundle verification recomputes hashes over the canon snapshot and diagnostic array. Original diagnostic messages also break ties in diagnosticOrder. Replaying the same source must reconstruct the same bundle irrespective of display locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/runtime-canon.ts",
+      "contentHash": "d1c73bb2abc7c620e0332f2c13a60dbc01eb4fdc90d8d9b96937f318a8ba583a",
+      "literalHash": "87555498289033d15b049f8e6db6c04e30d95e019859a296645d139af3bb2cde",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "V1 world source bundle verification recomputes hashes over the canon snapshot and diagnostic array. Original diagnostic messages also break ties in diagnosticOrder. Replaying the same source must reconstruct the same bundle irrespective of display locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/registry/project-tables.ts",
+      "contentHash": "594bc7529ff0711b38e56f8c26b075ebfe5255e9a1aecfc1cfd3087ec4f69f8d",
+      "literalHash": "199a0dbda6dd07453efc5591d7e5f965cde08b2846a58852d2f95f88b2a4008f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Persisted compatibility default for an imported productRuntimeCheckpoint missing the original name. Registry defaults rebuild missing legacy data alongside throughSequence and purpose and cannot vary by viewer language.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/relations/relationship-graph.ts",
+      "contentHash": "7b84820d47a7e53b78d275bab1d50d6cb2e3e5de8d3688f3d899d7ffe9ab7922",
+      "literalHash": "d2909f1647e7c891a8282759b2eaa961e84620ff04cda7b8b5478cb540d74fa4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original graph projection fallback for the other relation type. RelationGraph supplies the localized dictionary explicitly and preserves user-authored relation labels.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/frozen-identity-20261222.json",
+          "sha256": "89b8b03b7271e52c592dc50132b8d60fbec97fe584e13f49498849b5adb6d6af"
+        }
+      ]
     }
   ]
 }
