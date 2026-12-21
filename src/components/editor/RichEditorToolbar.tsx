@@ -1,6 +1,6 @@
 
 import { editorUiTextV1 } from '../../i18n/editor-ui'
-import type { LangCode } from '../../i18n/catalog'
+import { BACKGROUND_COLOR_PRESETS_LABELS, TEXT_COLOR_PRESETS_LABELS, editorTypographyOptions } from '../../i18n/editor-option-labels'
 import { getLang, useTranslation } from '../../i18n'
 import type { MouseEventHandler } from 'react'
 import {
@@ -18,59 +18,8 @@ import {
   Strikethrough,
   Undo2,
 } from 'lucide-react'
-import { EDITOR_TYPOGRAPHY_OPTIONS, type EditorTypography } from '../../lib/editor-typography'
+import type { EditorTypography } from '../../lib/editor-typography'
 import { BACKGROUND_COLOR_PRESETS, TEXT_COLOR_PRESETS } from '../../lib/editor/rich-editor-format'
-
-const FONT_FAMILY_OPTIONS_LABELS = (ownedLocale: LangCode) => [
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_8953927c'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_bcce34b0'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_4e7617fd'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_0e8f1514'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_bba1d780'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_f18e498d')
-]
-
-const LINE_HEIGHT_OPTIONS_LABELS = (ownedLocale: LangCode) => [
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_1074c015'),
-  '1.0',
-  '1.15',
-  '1.5',
-  '2.0',
-  '2.5',
-  '3.0'
-]
-
-const PARAGRAPH_SPACING_OPTIONS_LABELS = (ownedLocale: LangCode) => [
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_08d7621d'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_2bae1397'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_e1725e9c'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_c375f6c2'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_40406d09'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_6879e75f')
-]
-
-const TEXT_COLOR_PRESETS_LABELS = (ownedLocale: LangCode) => [
-  editorUiTextV1(ownedLocale, 'ChapterEditor_d661c3d9'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_5887640f'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_cee22052'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_e6da54c1'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_db3d0389'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_52f354ec'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_84b34ffb'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_72d6fb12'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_3d0158cb')
-]
-
-const BACKGROUND_COLOR_PRESETS_LABELS = (ownedLocale: LangCode) => [
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_982f5fed'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_7370c4e2'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_40b931e4'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_cc0d3631'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_8ea1fcb0'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_696e9dca'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_dbe8bb74'),
-  editorUiTextV1(ownedLocale, 'RichEditorToolbar_764ba6f6')
-]
 
 interface Props {
   typography: EditorTypography
@@ -133,6 +82,9 @@ export default function RichEditorToolbar({
   onRedo,
 }: Props) {
   useTranslation()
+  const options = editorTypographyOptions(getLang())
+  const foreground = TEXT_COLOR_PRESETS_LABELS(getLang())
+  const background = BACKGROUND_COLOR_PRESETS_LABELS(getLang())
 
   const selectCls = 'h-8 rounded-md border border-border bg-bg-surface px-2 text-xs text-text-secondary outline-none transition-colors hover:text-text-primary focus:border-accent'
   const buttonClass = (isActive: boolean) =>
@@ -148,24 +100,24 @@ export default function RichEditorToolbar({
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_078838da')} value={typography.fontFamily}
         onChange={event => onTypographyChange({ fontFamily: event.target.value })}
         className={`${selectCls} w-32`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_6a7e2a0d')}>
-        {EDITOR_TYPOGRAPHY_OPTIONS.fontFamily.map((option, index) => ({ ...option, label: FONT_FAMILY_OPTIONS_LABELS(getLang())[index] })).map(option => (
+        {options.fontFamily.map(option => (
           <option key={option.label} value={option.value} style={{ fontFamily: option.preview }}>{option.label}</option>
         ))}
       </select>
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_f71561b5')} value={typography.fontSize}
         onChange={event => onTypographyChange({ fontSize: event.target.value })}
         className={`${selectCls} w-20`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_a607f10b')}>
-        {EDITOR_TYPOGRAPHY_OPTIONS.fontSize.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        {options.fontSize.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_40026aad')} value={typography.lineHeight}
         onChange={event => onTypographyChange({ lineHeight: event.target.value })}
         className={`${selectCls} w-24`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_394cf7c0')}>
-        {EDITOR_TYPOGRAPHY_OPTIONS.lineHeight.map((option, index) => ({ ...option, label: LINE_HEIGHT_OPTIONS_LABELS(getLang())[index] })).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        {options.lineHeight.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <select aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_84cf04d6')} value={typography.paragraphSpacing}
         onChange={event => onTypographyChange({ paragraphSpacing: event.target.value })}
         className={`${selectCls} w-24`} title={editorUiTextV1(getLang(), 'RichEditorToolbar_3bf544ab')}>
-        {EDITOR_TYPOGRAPHY_OPTIONS.paragraphSpacing.map((option, index) => ({ ...option, label: PARAGRAPH_SPACING_OPTIONS_LABELS(getLang())[index] })).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+        {options.paragraphSpacing.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
       <div className="flex items-center gap-1 rounded-md border border-border bg-bg-surface px-1.5 py-1" title={editorUiTextV1(getLang(), 'RichEditorToolbar_02c08bf9')}>
         <Palette className="h-3.5 w-3.5 text-text-muted" />
@@ -173,7 +125,7 @@ export default function RichEditorToolbar({
           onChange={event => onTextColorChange(event.target.value)}
           className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0" />
         <div className="hidden items-center gap-0.5 md:flex">
-          {TEXT_COLOR_PRESETS.map((option, index) => ({ ...option, label: TEXT_COLOR_PRESETS_LABELS(getLang())[index] })).map(color => (
+          {TEXT_COLOR_PRESETS.map((option, index) => ({ ...option, label: foreground[index] })).map(color => (
             <button key={color.label} type="button" aria-label={editorUiTextV1(getLang(), 'RichEditorToolbar_5010383f', { p0: String(color.label) })}
               onClick={() => onTextColorChange(color.value)}
               className="h-4 w-4 rounded border border-border hover:border-accent"
@@ -189,7 +141,7 @@ export default function RichEditorToolbar({
           onChange={event => onBackgroundColorChange(event.target.value)}
           className="h-5 w-6 cursor-pointer border-0 bg-transparent p-0" />
         <div className="hidden items-center gap-0.5 md:flex">
-          {BACKGROUND_COLOR_PRESETS.map((option, index) => ({ ...option, label: BACKGROUND_COLOR_PRESETS_LABELS(getLang())[index] })).map(color => (
+          {BACKGROUND_COLOR_PRESETS.map((option, index) => ({ ...option, label: background[index] })).map(color => (
             <button key={color.label} type="button" aria-label={color.label}
               onClick={() => onBackgroundColorChange(color.value)}
               className="h-4 w-4 rounded border border-border hover:border-accent"

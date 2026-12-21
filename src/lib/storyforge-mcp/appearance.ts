@@ -1,3 +1,4 @@
+import { editorTypographyOptions } from '../../i18n/editor-option-labels'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import directory from '../../i18n/catalog.json'
 import type { McpAppearanceChange, McpToolArguments } from '../../../scripts/storyforge-mcp/catalog.mjs'
@@ -36,7 +37,7 @@ export async function describeMcpAppearance() {
     languages: Object.entries(labels).map(([id, name]) => ({ id, name })),
     themes: THEME_OPTIONS.map(({ id, name, group }) => ({ id, name, group, workspaceOpacity: supportsThemeWorkspaceOpacity(id) })),
     narratorVoices: TTRPG_NARRATOR_VOICES_V1, narrationRates: TTRPG_NARRATION_RATES_V1,
-    editorTypographyOptions: EDITOR_TYPOGRAPHY_OPTIONS,
+    editorTypographyOptions: editorTypographyOptions(state.language),
   }
 }
 
