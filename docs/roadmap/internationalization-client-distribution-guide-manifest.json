@@ -6,7 +6,7 @@
   },
   "generator": {
     "path": "scripts/i18n/project-ai-manual.mjs",
-    "sha256": "9e0bb6e9a8decd7d9d4b17306a5e3874c1a70a5117d03cac4e4d7e724681b9e8"
+    "sha256": "24fa71db26e19b205f7e8e52f04475d6b320e7f0914d9f759a681716cd296a50"
   },
   "targets": [
     {

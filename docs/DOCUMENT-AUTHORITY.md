@@ -111,6 +111,23 @@
 - `docs/roadmap/internationalization-ai-manual-manifest.json`
 - `docs/roadmap/internationalization-ai-semantic-guide-manifest.json`
 - `docs/roadmap/internationalization-client-distribution-guide-manifest.json`
+- `docs/MEMORY-WORKSPACE-GUIDE.de.md`、`docs/MEMORY-WORKSPACE-GUIDE.en.md`、`docs/MEMORY-WORKSPACE-GUIDE.es.md`、`docs/MEMORY-WORKSPACE-GUIDE.fr.md`、`docs/MEMORY-WORKSPACE-GUIDE.it.md`
+- `SECURITY.de.md`、`SECURITY.es.md`、`SECURITY.fr.md`、`SECURITY.it.md`、`SECURITY.zh-CN.md`
+- `docs/roadmap/internationalization-atlas-art-guide-manifest.json`
+- `docs/roadmap/internationalization-atlas-study-guide-manifest.json`
+- `docs/roadmap/internationalization-avg-local-audio-guide-manifest.json`
+- `docs/roadmap/internationalization-avg-local-foreground-guide-manifest.json`
+- `docs/roadmap/internationalization-avg-local-music-guide-manifest.json`
+- `docs/roadmap/internationalization-avg-local-voice-guide-manifest.json`
+- `docs/roadmap/internationalization-companion-guide-manifest.json`
+- `docs/roadmap/internationalization-feedback-service-guide-manifest.json`
+- `docs/roadmap/internationalization-local-account-guide-manifest.json`
+- `docs/roadmap/internationalization-memory-workspace-guide-manifest.json`
+- `docs/roadmap/internationalization-paper-fonts-guide-manifest.json`
+- `docs/roadmap/internationalization-prototype-license-guide-manifest.json`
+- `docs/roadmap/internationalization-security-policy-guide-manifest.json`
+- `docs/roadmap/internationalization-ttrpg-local-tts-guide-manifest.json`
+- `docs/roadmap/internationalization-ui-preview-guide-manifest.json`
 - `docs/roadmap/internationalization-map-study-media-manifest.json`
 
 国际化生成清单从现行源码、唯一翻译总表和实际读取器派生，只提供来源、语言与资源检查证据，不创造产品契约，也不代表全项目国际化、发布或用户验收完成。原文或总表修改后由对应生成器更新：
