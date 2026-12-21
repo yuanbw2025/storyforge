@@ -797,12 +797,12 @@
     },
     {
       "file": "src/lib/product-production/capabilities.ts",
-      "sha256": "659a89ca039348eaeca28f831457048167ffc1d1e877dcf1223cc406a5c194fc",
+      "sha256": "5835d3f8bc94e60222daecb698498e3e3d32414b59bbfbd7674197d2b65778fd",
       "matches": [
         [
           359,
-          14127,
-          14183,
+          14250,
+          14306,
           "data-url",
           "ReturnStatement",
           "e4adae49cc02c39c74d6e26e5b7a9e8d418fff5265c4a9bdb091284f60bd0c05"

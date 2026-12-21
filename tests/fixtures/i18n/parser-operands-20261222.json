@@ -440,12 +440,12 @@
     },
     {
       "file": "src/lib/product-production/capabilities.ts",
-      "sha256": "659a89ca039348eaeca28f831457048167ffc1d1e877dcf1223cc406a5c194fc",
+      "sha256": "5835d3f8bc94e60222daecb698498e3e3d32414b59bbfbd7674197d2b65778fd",
       "matches": [
         [
           396,
-          15719,
-          15771,
+          15842,
+          15894,
           "image-proof",
           "output.label",
           "4d668c7f44a290cd5d91d5407fffef77ca0255eb2f8caa0b73bff8802b6204f0"
