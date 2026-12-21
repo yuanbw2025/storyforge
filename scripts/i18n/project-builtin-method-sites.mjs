@@ -9,8 +9,8 @@ export const METHOD_SITES = {
     description: [1283], user: [1630, 3775],
   },
   'src/lib/creation/preparation-content-skill.ts': {
-    hash: '78931198d563eb426a278565041b197026beb5d968fdbca8172e0043b7ce0740',
-    system: [92, 692, 963, 1261, 2162, 2353, 2561, 2613, 2681, 2710],
+    hash: '1e21aefbde4a048e0f3aa117a57a589855ab147d3a4ab48f6b9e6d6be8550a98',
+    system: [47, 647, 918, 1216, 1761, 1952, 2160, 2212, 2280, 2309],
   },
   'src/lib/creation/story-core-content-skill.ts': {
     hash: '5775f6ba9c75d32ba3bf518ef902f084707f2cf87a87bdf00d120e452f0d51f8',

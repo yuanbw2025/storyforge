@@ -1,3 +1,4 @@
+import { getLang } from '../../i18n'
 import { ProjectCopyError, ProjectCopyText } from '../../i18n/project-copy-value'
 import Dexie, { type Table, type Transaction } from 'dexie'
 import {
@@ -54,6 +55,7 @@ export async function applyDocumentCodexReviewV1(input: ReviewInput, candidates:
     transaction => readDocumentCodexReviewV1(input, transaction))
   const { session, worldGroupId } = planned
   const result = await applyCodexImportCandidates({
+    locale: getLang(),
     projectId: input.projectId, scope: session.targetScope, worldGroupId, candidates,
   }, {
     tables: documentCodexReviewTablesV1(...(approval?.tables ?? [])),
