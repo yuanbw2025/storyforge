@@ -24,6 +24,7 @@ const fixture = () => ({
 test('only the exact native approval title can reuse a six-language key', () => {
   const file = fixture()
   const result = bind(process.cwd(), [file])
+  assert.equal(result.manifestHash, sha(fs.readFileSync(result.manifest, 'utf8')))
   const requested = new Set()
   const tools = new Set()
   for (const scope of MCP_GRANT_SCOPES) {
@@ -45,6 +46,8 @@ test('only the exact native approval title can reuse a six-language key', () => 
       assert.equal(occurrence.binding, record.binding)
       return
     }
+    assert.equal(occurrence.canonicalProjection?.manifest, result.manifest)
+    assert.equal(occurrence.canonicalProjection?.manifestHash, result.manifestHash)
     assert.equal(record.context, 'tool')
     assert.equal(record.argument, 1)
     assert(requested.has(record.text))

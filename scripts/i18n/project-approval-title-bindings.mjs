@@ -125,5 +125,5 @@ export function reconcileApprovalTitleBindings(root, indexed) {
     }
     if (bound.size !== origins.size) fail()
   }
-  return { verifiedOrigins: origins.size, canonicalBindings: bound.size, reviewedConsumers }
+  return { manifest: reader, manifestHash, verifiedOrigins: origins.size, canonicalBindings: bound.size, reviewedConsumers }
 }
