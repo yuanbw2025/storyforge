@@ -9608,32 +9608,6 @@
       ]
     },
     {
-      "file": "src/lib/agent/worldview-field-v2-contract.ts",
-      "contentHash": "ac1afe69a4574ca9656a37d2017694cc58fce6037d071bf57633bd26bb831dfc",
-      "literalHash": "98b62d9aa0776efe41b34c4e88bfd741f3ab1e7af56d1867347cb654967e078c",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "The English worldview instruction language phrase identifies a strict-schema diagnostic path. The frozen locale/version/resourceVersion keys and failure-before-dispatch contract are not display labels.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-world-field-instructions.test.ts",
-          "sha256": "3b66d52e610eed27ca4384a8e870cdc751cc95c68e46230c2b819fdf5e1befab"
-        },
-        {
-          "path": "tests/regression/R-I18N-world-field-runtime.test.ts",
-          "sha256": "09922f874b7e9910d383b220a64789cfb85c89b9cd02968f5b4fd0c86b12c3c7"
-        },
-        {
-          "path": "tests/fixtures/i18n/project-error-bulk-retained-review-v1.json",
-          "sha256": "5601b4c1e76e048e7c3b376e1e63e3e76ffac3818309201b8059a5b16fd8fc7b"
-        }
-      ]
-    },
-    {
       "file": "src/lib/outline/workshop-presentation.ts",
       "contentHash": "0114e526702161e80431c77180c0ab1c6af559228fa545dffd5a782587f2de47",
       "literalHash": "5e756f7184f37e1bf48f43f6cbe79c291d370a8f94f6c086b0391183cb42badd",
@@ -14278,20 +14252,6 @@
         {
           "path": "tests/fixtures/i18n/player-library-dialog-copy-integration-20261211.json",
           "sha256": "06680660d89e2dd5fbeec07b55ea78981992b0bfcf6ae8682b0ab39b8d1b2e2c"
-        }
-      ]
-    },
-    {
-      "file": "src/components/system/import/ImportConfirmModal.tsx",
-      "contentHash": "f1c68ad80536366bed6e595e59fb528afa495df8e0e549f368c8fb40dd4791f3",
-      "literalHash": "7be83ffa64de2260a705e4d73f4ad435b26a44a86992ceaf26d502be21a787ba",
-      "count": 1,
-      "category": "machine-contract",
-      "reason": "Existing numeric estimate display contract: Math.round(token count /1000) plus the K suffix. The complete {p0}K frame has identical six-column values;no prose,author input or language-dependent unit conversion is exempt.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/native-network-integration-20261211.json",
-          "sha256": "6f0d8b817bcef04ddc9727e616211ab8c01b450505fe6b92fc0246ea951d28a0"
         }
       ]
     },
@@ -37523,7 +37483,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37541,7 +37501,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37559,7 +37519,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37577,7 +37537,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37595,7 +37555,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37613,7 +37573,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37631,7 +37591,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37649,7 +37609,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37667,7 +37627,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",
@@ -37685,7 +37645,7 @@
       "evidence": [
         {
           "path": "src/components/community/CommunityPrototypeGallery.tsx",
-          "sha256": "f247a740e938229270c6c39be20a4c4154a44e517c213a400a0cb7ee6a5151c2"
+          "sha256": "bbfa31eedc37e114e61f93823f9d934ca3c758d4da009cf1823ba99a4832fdad"
         },
         {
           "path": "public/prototypes/tidewake-town/media/manifest.json",

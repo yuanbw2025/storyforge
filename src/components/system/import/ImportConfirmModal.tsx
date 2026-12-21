@@ -196,7 +196,7 @@ export default function ImportConfirmModal({
             />
             <EstCard
               icon={Gauge} label={sfProjectCopy.text("/source_11de4cd93e67497125e0d8d1")}
-              value={`${Math.round((stats.estInputTokens + stats.estOutputTokens) / 1000)}K`}
+              value={sfProjectCopy.text('/source_7be83ffa64de2260a705e4d7', { p0: Math.round((stats.estInputTokens + stats.estOutputTokens) / 1000) })}
               hint={sfProjectCopy.text("/source_ad4ba0138847e9fad0c0b9c3", { p0: `${(Math.round(stats.estInputTokens / 1000))}`, p1: `${(Math.round(stats.estOutputTokens / 1000))}` })}
             />
             <EstCard

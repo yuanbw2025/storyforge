@@ -84,7 +84,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
     if (flatNodes.length === 0) return null
 
     const allNodes: FlatNode[] = [
-      { id: -1, parentId: null, name: '世界', tags: [] },
+      { id: -1, parentId: null, name: sfProjectCopy.text('/source_924a5634fba4c68fd3077293'), tags: [] },
       ...flatNodes.map(n => ({
         ...n,
         parentId: n.parentId ?? -1,
@@ -106,7 +106,7 @@ export default function LocationTreeView({ tree: treeData, onSelect }: Props) {
     } catch {
       return null
     }
-  }, [flatNodes, svgSize])
+  }, [flatNodes, svgSize, sfProjectCopy])
 
   if (flatNodes.length === 0) {
     return (

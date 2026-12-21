@@ -76,7 +76,7 @@ const blockers: Record<ChatReleaseUpgradePlanV1['blockers'][number], string> = {
         <p><SfProjectMessage id="/source_223689c22b4f468ae019fec8" /></p>
         <p><SfProjectMessage id="/source_65ea70c52d71923e6e207b08" /></p>
         <button type="button" className="lf-action lf-action-primary" disabled={disabled || busy} onClick={() => void act(async id => {
-          const child = await copyChatSaveToReleaseV1({scope, title: `${preview.plan.sourceTitle.slice(0, 180)} · 新版本副本`,
+          const child = await copyChatSaveToReleaseV1({scope, title: sfDisplayCopy.text('/source_92e58dddf6212ee25c1ab9d6', { p0: preview.plan.sourceTitle.slice(0, 180) }),
             request: {parentSessionId: sessionId, targetReleaseId: preview.plan.targetReleaseId, expectedPlanHash: preview.plan.planHash, commandId: preview.commandId}})
           if (generation.current === id) await onCopied(child.id!)
         })}><SfProjectMessage id="/source_2eb31f3f152675216f1627f0" /></button>
