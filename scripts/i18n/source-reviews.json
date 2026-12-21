@@ -8310,116 +8310,6 @@
     {
       "file": "src/lib/history/ui-errors.ts",
       "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
-      "literalHash": "1ad1463fe16fc2a6464a3a801f2ec7896a94198bf296b3eb3d8b6620419414a4",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "Original non-enumerable Error messages and legacy callback strings are retained for old callers. The current UI receives finite causes and translates their identities, with original unknown diagnostics separately disclosed.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-ui.test.tsx",
-          "sha256": "1bd085dd81bb1f441ab31d967e8d8d133ab011c481db1c9582af59f0fb74ab45"
-        },
-        {
-          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
-          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
-        }
-      ]
-    },
-    {
-      "file": "src/lib/history/ui-errors.ts",
-      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
-      "literalHash": "36f33adaf0942634a8ece1eec4a6f30d44dec73e1ef8704b29d983a57f2e09ae",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "Original non-enumerable Error messages and legacy callback strings are retained for old callers. The current UI receives finite causes and translates their identities, with original unknown diagnostics separately disclosed.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-ui.test.tsx",
-          "sha256": "1bd085dd81bb1f441ab31d967e8d8d133ab011c481db1c9582af59f0fb74ab45"
-        },
-        {
-          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
-          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
-        }
-      ]
-    },
-    {
-      "file": "src/lib/history/ui-errors.ts",
-      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
-      "literalHash": "136de7a8c46fc8031b2243ef930866dba2e3bb42984596cb4e31824a0d050371",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "Original non-enumerable Error messages and legacy callback strings are retained for old callers. The current UI receives finite causes and translates their identities, with original unknown diagnostics separately disclosed.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-ui.test.tsx",
-          "sha256": "1bd085dd81bb1f441ab31d967e8d8d133ab011c481db1c9582af59f0fb74ab45"
-        },
-        {
-          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
-          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
-        }
-      ]
-    },
-    {
-      "file": "src/lib/history/ui-errors.ts",
-      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
-      "literalHash": "b8784c8dd5636ff231b121892144e4a3977d5b874f21934c53f850cde7bac0ea",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "Original non-enumerable Error messages and legacy callback strings are retained for old callers. The current UI receives finite causes and translates their identities, with original unknown diagnostics separately disclosed.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-ui.test.tsx",
-          "sha256": "1bd085dd81bb1f441ab31d967e8d8d133ab011c481db1c9582af59f0fb74ab45"
-        },
-        {
-          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
-          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
-        }
-      ]
-    },
-    {
-      "file": "src/lib/history/ui-errors.ts",
-      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
-      "literalHash": "e7f51b070effdbe91ef57e73bf05796afd5d6ab5c2b9b5bd0a02d3523dd9982a",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "Original non-enumerable Error messages and legacy callback strings are retained for old callers. The current UI receives finite causes and translates their identities, with original unknown diagnostics separately disclosed.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-ui.test.tsx",
-          "sha256": "1bd085dd81bb1f441ab31d967e8d8d133ab011c481db1c9582af59f0fb74ab45"
-        },
-        {
-          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
-          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
-        }
-      ]
-    },
-    {
-      "file": "src/lib/history/ui-errors.ts",
-      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
       "literalHash": "088158467a1923c26dc1d4c446ab0d8022975df34edbb8fe4fe215e0ab7058f8",
       "count": 1,
       "category": "canonical-source",
@@ -8896,50 +8786,6 @@
         {
           "path": "tests/regression/R-I18N-master-runtime.test.tsx",
           "sha256": "d208beafabaf3ff514f66915a438f89b63d1b17786de2a6591128ad807559eee"
-        }
-      ]
-    },
-    {
-      "file": "src/lib/history/year-format.ts",
-      "contentHash": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
-      "literalHash": "a3bc7a7f147c9dfd6b4107a246236dfe5f6bb8b868797b4c59976f9a708445d5",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "Legacy year formatting API stays byte-compatible, including null, zero and BCE. New native display and instruction packets use explicit locale renderers, tested against the original API and all language packets.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
-          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-ui.test.tsx",
-          "sha256": "1bd085dd81bb1f441ab31d967e8d8d133ab011c481db1c9582af59f0fb74ab45"
-        }
-      ]
-    },
-    {
-      "file": "src/lib/history/year-format.ts",
-      "contentHash": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
-      "literalHash": "f017f1b2564b2868425e76a7b4165068058e70534af06f365863ee720e4617b3",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "Legacy year formatting API stays byte-compatible, including null, zero and BCE. New native display and instruction packets use explicit locale renderers, tested against the original API and all language packets.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
-          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
-        },
-        {
-          "path": "tests/regression/R-I18N-history-ui.test.tsx",
-          "sha256": "1bd085dd81bb1f441ab31d967e8d8d133ab011c481db1c9582af59f0fb74ab45"
         }
       ]
     },
@@ -9586,24 +9432,6 @@
         {
           "path": "tests/regression/R-I18N-power-ui.test.tsx",
           "sha256": "1a0fb384a89209a856ded8aa34ce37440b36f5a58b3506231f93ef01d213ab8e"
-        }
-      ]
-    },
-    {
-      "file": "src/i18n/prompt-evidence.ts",
-      "contentHash": "117240fc9836db3544b10f391af0ec306bf53d5fa8b27a9c4b11a98c9a42fb20",
-      "literalHash": "5e8e6bcb6bbfbc8afea9e02ba506967a7ae0de8cd8d354f62e27aba2ddd39d56",
-      "count": 1,
-      "category": "canonical-source",
-      "reason": "The unchanged exact legacy author-priority prefix remains a read-only witness for saved requests. Native author-priority detection additionally checks the actual full instruction messages in all six languages; independent original prose captures and current native producers are verified without rewriting historical messages.",
-      "evidence": [
-        {
-          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
-          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
-        },
-        {
-          "path": "tests/regression/R-I18N-master-evidence.test.tsx",
-          "sha256": "1e0cc7055c1caa884b2ce75db1a0b9018c96dcf8f6f6dba3d4af29c8eb47ff48"
         }
       ]
     },
@@ -123960,6 +123788,1106 @@
         {
           "path": "tests/fixtures/i18n/chat-wire-provenance-20261222.json",
           "sha256": "b9c86362b20e302c92f2ca5e420274d69766c284d0d2e14e1f9cc76f05b51855"
+        }
+      ]
+    },
+    {
+      "file": "src/i18n/prompt-evidence.ts",
+      "contentHash": "117240fc9836db3544b10f391af0ec306bf53d5fa8b27a9c4b11a98c9a42fb20",
+      "literalHash": "5e8e6bcb6bbfbc8afea9e02ba506967a7ae0de8cd8d354f62e27aba2ddd39d56",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Legacy author priority witness. The detector checks saved instructions for this exact substring alongside the full localized author-priority witnesses. Original request text and the legacy detector must remain stable.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-master-evidence.test.tsx",
+          "sha256": "1e0cc7055c1caa884b2ce75db1a0b9018c96dcf8f6f6dba3d4af29c8eb47ff48"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/account/client-account.ts",
+      "contentHash": "3ce81f0ecb939112ed64b7c40fc303d14988cad7530f0947628110ccc88f74ba",
+      "literalHash": "9701d15959aa857df412e8d298290e583c7d14d24c4be42895a66ae4955800e6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Exception identifier derived from the account error kind. The sign-in view uses the typed kind and retry seconds with the corresponding account translations.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adaptation/analysis.ts",
+      "contentHash": "d9e60c634a80021694fef3d73bab20d996653677859c5ff3288b7ae68613e77d",
+      "literalHash": "9539934afcd7fc613d85ff1117a99aaf9ed291285644222be65e394959f34ad8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup labels and dynamic stable-key frames passed through screenplayDiagnosticLabelV1. The consumer matches the exact source or a registered field pattern, then renders the field inside the localized validation diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adaptation/analysis.ts",
+      "contentHash": "d9e60c634a80021694fef3d73bab20d996653677859c5ff3288b7ae68613e77d",
+      "literalHash": "6bda5c106b57d1cc888e88aea07804dbd707c8659f30dc2762c9edda11b403cf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup labels and dynamic stable-key frames passed through screenplayDiagnosticLabelV1. The consumer matches the exact source or a registered field pattern, then renders the field inside the localized validation diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adaptation/analysis.ts",
+      "contentHash": "d9e60c634a80021694fef3d73bab20d996653677859c5ff3288b7ae68613e77d",
+      "literalHash": "6e06f66abbceae699b77278e7c850b6ade1fee01d90dd55a7d926cfbc4e3930a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup labels and dynamic stable-key frames passed through screenplayDiagnosticLabelV1. The consumer matches the exact source or a registered field pattern, then renders the field inside the localized validation diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adaptation/analysis.ts",
+      "contentHash": "d9e60c634a80021694fef3d73bab20d996653677859c5ff3288b7ae68613e77d",
+      "literalHash": "447b85fbdaf72366f948e009eaa88cd7742706c33e1a0b82016e359c32426a8b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup labels and dynamic stable-key frames passed through screenplayDiagnosticLabelV1. The consumer matches the exact source or a registered field pattern, then renders the field inside the localized validation diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/adaptation/analysis.ts",
+      "contentHash": "d9e60c634a80021694fef3d73bab20d996653677859c5ff3288b7ae68613e77d",
+      "literalHash": "02a7cdf2bde9419b4bb7c4484af61938219a7a3e98fdc77a004d06f9d72c9cd3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Lookup labels and dynamic stable-key frames passed through screenplayDiagnosticLabelV1. The consumer matches the exact source or a registered field pattern, then renders the field inside the localized validation diagnostic.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/chapter-memory/canonical-chapter-sequence.ts",
+      "contentHash": "5ea21d661eaa30a645747e2c05d9f8c8f866819ca417d882c20528ce2138d81a",
+      "literalHash": "c634f157df67afe82ede25eef91b21aaf7b44945ef2fb29e6c66fbaa645af48d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-readable chapter and outline identity detail accompanying a structural sequence conflict. The stable detail records keys and cardinalities for reconciliation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/chapter-memory/canonical-chapter-sequence.ts",
+      "contentHash": "5ea21d661eaa30a645747e2c05d9f8c8f866819ca417d882c20528ce2138d81a",
+      "literalHash": "577e30d343a0377078de7451675469463ac7b07d5cad5090f49eb6f921102c69",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-readable chapter and outline identity detail accompanying a structural sequence conflict. The stable detail records keys and cardinalities for reconciliation.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/context-builder.ts",
+      "contentHash": "ec4676eada54cef99a5a996790b1d9498d24bfac523319c3e8f3e89c1c9e2705",
+      "literalHash": "32339cfe97fc725467be037a7054a5bebd0e5f6ec0f4aa7ed15dd2f5296ed488",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical perspective names for the explicit zh-CN context. Other requests use outlineRulesPovLabel with the captured instruction locale. No author supplied perspective value is rewritten.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/context-builder.ts",
+      "contentHash": "ec4676eada54cef99a5a996790b1d9498d24bfac523319c3e8f3e89c1c9e2705",
+      "literalHash": "cb283e2e1216798cc1d3b4cdd1604dfa474ea05217d3dfa9a1f6b10c528e1904",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical perspective names for the explicit zh-CN context. Other requests use outlineRulesPovLabel with the captured instruction locale. No author supplied perspective value is rewritten.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/context-builder.ts",
+      "contentHash": "ec4676eada54cef99a5a996790b1d9498d24bfac523319c3e8f3e89c1c9e2705",
+      "literalHash": "ecd366df7461a79beb46fa6c01fcdf00346c0cc0efebffcbc80037f91d92a760",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical perspective names for the explicit zh-CN context. Other requests use outlineRulesPovLabel with the captured instruction locale. No author supplied perspective value is rewritten.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ai/context-builder.ts",
+      "contentHash": "ec4676eada54cef99a5a996790b1d9498d24bfac523319c3e8f3e89c1c9e2705",
+      "literalHash": "2f926e34705bd6be902ad45e0d6e418730d12c7bf64e6a9840d48e087db92773",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Canonical perspective names for the explicit zh-CN context. Other requests use outlineRulesPovLabel with the captured instruction locale. No author supplied perspective value is rewritten.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/runtime-commands.ts",
+      "contentHash": "1b89920a6fff05f9d55573cdab278f4e3a74f9f9eb03e432e6a4a1485283f54f",
+      "literalHash": "e6880fc9213248f59adbe8be59138220fae024d5b14dfa8cdaf00c4c29ab53f4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The command and replay reducer use the same empty-reason default in a recorded AVG media failure. The replay fallback must agree with historical events even if the player switched languages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/avg/runtime.ts",
+      "contentHash": "54af7cd7dfbca8c6f40b1c9f942e983a92b5df4baf815a5d588ed893a292e766",
+      "literalHash": "e6880fc9213248f59adbe8be59138220fae024d5b14dfa8cdaf00c4c29ab53f4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "The command and replay reducer use the same empty-reason default in a recorded AVG media failure. The replay fallback must agree with historical events even if the player switched languages.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "contentHash": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "literalHash": "2b8df9e05eabb9fbbc2a30e345af588fe763d620643762a39948555e509d7c21",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "contentHash": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "literalHash": "0dab0a7775df0f9db6c398080c8c4871758ddca4c677725cdfb22ee1affe74c2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "contentHash": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "literalHash": "c615efb1af776592f37db1c10d90cf7df84217332ec2f3a82f244530f541ddb0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "contentHash": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "literalHash": "18eb89bb244efe2ea79de9a34b800b5ac7caf87693409c26e21fcbff62df4f0d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "contentHash": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "literalHash": "f4045fd52677008fcccbc8d5e735137a6bd88945320d812ae2162ba701abc3d9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/backup-trust.ts",
+      "contentHash": "2d9f6dceaa22be6c2ee4c6b750d657b08032836949c50641b3c97541ebaf7ac4",
+      "literalHash": "8c8c1f68b2457c4a940720ab79bb1463255e6dbb6ec60a1659d9ca97dbab0a10",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "contentHash": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "literalHash": "553be9507b280d72a4b80b1ad005d6afc3cef6ebc2fc7a1fbf495a7d84b02911",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "contentHash": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "literalHash": "602b7b55139dc8acec475f80f548b22cb57d50e5e9319332b5c9732f4c18c394",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "contentHash": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "literalHash": "444b74d6d76387c1cf0d248ed565e0ba7d7689d853899e65ad9ba916bc9f1fe3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "contentHash": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "literalHash": "325558a463291acab25a2cf6f02a118ebc4d52e12387b8d34ebd8f8a0fbd5f26",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/export/registry-export.ts",
+      "contentHash": "b39b676ed0d74b001d562fbc90c67b144f410df8987f9427d76a956c961de512",
+      "literalHash": "0ebfa15000d3a045d117a8d5c76c84cc69ac875ffda98da23bf6e997a5d458df",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Reasons in the preserved portable-reference record. The export or recovery path records the old coordinate, field path and original value together for author review. This historical backup evidence does not drive a translated lookup or a new link.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/feedback/followup-contract.ts",
+      "contentHash": "08aa85f215570e11d9f6e955c27e98dcc11f2e34dcee365aa3ad76aad8759bd2",
+      "literalHash": "704e52f3e1affc9bdad54a582fd4aedf33ed5c128ce73c7e13574c328429447e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Zod refinement failure identifiers for the release URL suffix and release-stage invariant. Only validated feedback state is passed to the publication-progress renderer.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/feedback/followup-contract.ts",
+      "contentHash": "08aa85f215570e11d9f6e955c27e98dcc11f2e34dcee365aa3ad76aad8759bd2",
+      "literalHash": "e89b799d10f3e1c6b8080a2139015db12c734816d614fcf4b343f6e1068c93e5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Zod refinement failure identifiers for the release URL suffix and release-stage invariant. Only validated feedback state is passed to the publication-progress renderer.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "literalHash": "c95f25aad3482684c275d41b9108047da01b53843bde719af62721c8ad3779b2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility callback bytes for older history clients. The current screen carries the typed cause and HISTORY_AGENT_FAILURE_KEYS into the recovery renderer instead of presenting this legacy string.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "literalHash": "52673ce1780fd223edba3f56ccbd727ff3be50f79f2e975d39f0946b252c9594",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Compatibility callback bytes for older history clients. The current screen carries the typed cause and HISTORY_AGENT_FAILURE_KEYS into the recovery renderer instead of presenting this legacy string.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/year-format.ts",
+      "contentHash": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
+      "literalHash": "bc5e5dbc127d452215219604538d0b583d5fd092af9951f85c3d4db9c1474b42",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Historical date serialization used for compatibility. Current timeline rendering uses historyYearLabel and current generation has its own locale-specific frames. This function has no UI locale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/year-format.ts",
+      "contentHash": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
+      "literalHash": "436fbe63a4d935879ba50825431e420fc3cb768a09436f15bd30a7b36d1d6aa5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Historical date serialization used for compatibility. Current timeline rendering uses historyYearLabel and current generation has its own locale-specific frames. This function has no UI locale input.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "contentHash": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "literalHash": "a7b2ee9cf8075bb54049ea95597cf630b2bd1a479e920f355f2ee3fda07af467",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original preparation seed label by mode and the compatibility receipt label. This exact vocabulary identifies the stock prompt. The localized request and result presentation use the registered mode.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "contentHash": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "literalHash": "8716a6beef9305836f5f72a5ff459a08203936363d39da561bc7614427682c95",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original preparation seed label by mode and the compatibility receipt label. This exact vocabulary identifies the stock prompt. The localized request and result presentation use the registered mode.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "contentHash": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "literalHash": "16808d690514eced9ce9a95298bc4957244cd5444896e7811cfcd178e279f1ac",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original preparation seed label by mode and the compatibility receipt label. This exact vocabulary identifies the stock prompt. The localized request and result presentation use the registered mode.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "contentHash": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "literalHash": "f84b74f752551498ab6720010cc184c0668afd486b4fb9a7ef005293fc137aef",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original preparation seed label by mode and the compatibility receipt label. This exact vocabulary identifies the stock prompt. The localized request and result presentation use the registered mode.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/inspiration/preparation-contract.ts",
+      "contentHash": "67497fd2f5807afb84d79e55350b9376f7ec8077fef7df5b79ec0a1ea5628d24",
+      "literalHash": "cf7e398028270e11ea26f791e1518f026d2071eb266285f652d51c11cf9afcc2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original preparation seed label by mode and the compatibility receipt label. This exact vocabulary identifies the stock prompt. The localized request and result presentation use the registered mode.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/exact-source-contracts.ts",
+      "contentHash": "669519a080dce1f522ea932e54bc3cf7722c8be8e7f0747c295b1cfc776d0952",
+      "literalHash": "2358fb696915ff291e8e6608fae3f7229172f7de0bc5cc36b272c37cf74355bc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned purpose values inside the frozen exact-source plan slices. These bind the selected resources to adaptation, product content or deterministic integration. Existing frozen plans retain their source-plan digest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/exact-source-contracts.ts",
+      "contentHash": "669519a080dce1f522ea932e54bc3cf7722c8be8e7f0747c295b1cfc776d0952",
+      "literalHash": "c6bbe98a49fbcab4495e3fbda4670a50717b1cd0291bb04a2671b7d9f7953f84",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned purpose values inside the frozen exact-source plan slices. These bind the selected resources to adaptation, product content or deterministic integration. Existing frozen plans retain their source-plan digest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/product/exact-source-contracts.ts",
+      "contentHash": "669519a080dce1f522ea932e54bc3cf7722c8be8e7f0747c295b1cfc776d0952",
+      "literalHash": "faa3426a5c4177237355a5da986f3484374d3df1494d5d887b87fb03e89df019",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned purpose values inside the frozen exact-source plan slices. These bind the selected resources to adaptation, product content or deterministic integration. Existing frozen plans retain their source-plan digest.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "8abba0379a60d1217b36eab9db12609f80c4ad820fe21058791f0ba4d97998b1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "b2fd32e70b88cb2e265ae0b176157b4d9df7a1aac1582db293c68250bbdf64a0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "cf70af7f82a88b59756ef09946b3ba52c80207d1b27f39186ffdd93733854832",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "2b082e1459b8a6f25fa1f3dbc9c2c6f2011b0df8636eceba3a6bef949a5654b3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "31eb0e9acf6b32dddc52c0351c7c75a50f31acd97e22ea7aebf74f737cbf00f0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "ebc379482cc47c1d65fb2e3c67499e115ac2599223220082d6ea9f87399ed69b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "45617676592fecffb5bf25c731b8a7c179c60b8259fe25f295823051f168730e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "f9a21be3a44363a35825ba5fea80af0c738a694da6f7f7d5c51408b0629e2bdc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "c07c185c7e33fa94d82124dcb032f6f826c5750c183b521185b4bdbd31a06d47",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/prose/system-fiction-contract.ts",
+      "contentHash": "e8e6f26e3bccfde7218e5fca5f33239fd62d18a4469298daf4abf1cfc4c93232",
+      "literalHash": "48bf9070b3d104a6303b2d6a23decf2bbe9c8c27a5efd3402ad2e621bd5154b9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Chinese source labels and placeholders used as the exact vocabulary contract for systemFictionFieldsPresentation. Field keys map to the generation and UI catalogs and the UI validates both original values before rendering.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/ai.ts",
+      "contentHash": "7135672ce5a2c785aee02c9945e3b1844c1e8882b7ad995de1e601a22171eaa1",
+      "literalHash": "d9b47b8b51664904fbeb72de34e36a1a419461f36854e0bdd71ae8cf3d2a50b3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Low-level provider exception carries the exact status and original API body. The error name, status, body and wire string belong to the same diagnostic and are never a new translated provider response.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/item-ledger.ts",
+      "contentHash": "1f872ad1e911e26a5b5611166f1f1066d99ec4b4f3f2fd2d761db5a42f73bb15",
+      "literalHash": "614b43059f310b31d06de5baea61a2ba411a2ab7fea16e62842dda62527bb4c1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Typed item-ledger vocabulary keyed by stored actions. The inventory list and selector read their own locale-bound actionLabels and use the same stable action keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/item-ledger.ts",
+      "contentHash": "1f872ad1e911e26a5b5611166f1f1066d99ec4b4f3f2fd2d761db5a42f73bb15",
+      "literalHash": "0214e71438a47cd0d459b3a050c238fb335608a7b11d71f09126dd1d3f6485c7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Typed item-ledger vocabulary keyed by stored actions. The inventory list and selector read their own locale-bound actionLabels and use the same stable action keys.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "contentHash": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "literalHash": "c47b54e84e79d77fcdfe73e00633b201671bffd0700ef8052faae4a19bfaae77",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "contentHash": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "literalHash": "253ac66fb8e1032b4270f243c922faecd98a1cbe5e3c772707586f94e1a3e09e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "contentHash": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "literalHash": "7c89d6ebe1f9c88d2311dfd23e5757aa5d3c1eee1090c7ad3806788cbb1ccf91",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "contentHash": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "literalHash": "289ae58790a76428e4441010bf9f078c5b93274e6738efd77aa1669198cc1fc5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "contentHash": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "literalHash": "c560201b331c54435b445baebe03b8922d6ef6a80065411ed3f379eb8bef9848",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "contentHash": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "literalHash": "ba49c0a2cb21e10a2105d2575c79b21ed827615c7d8e0fdcee91ab2b5bc41d39",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/state-card.ts",
+      "contentHash": "0db5b29790f07e1156b2b6c5979fc8b69714e8a8d90904a2a7ac4631f81a5f18",
+      "literalHash": "44e76d492109b381dab68400d9c55c5b90e169d15f1dbcfe62856c4ee9997c2b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "State category source and two historical context headers. The current state-context reader supplies title, selectiveTitle and translated category labels. Omitted presentation preserves earlier recorded contexts.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/story-timeline.ts",
+      "contentHash": "c114e259288e49c0512303410ce8746b88832d69aac76ea269048ab572a36d35",
+      "literalHash": "9bbf579ed2e0d1d5f4dc5db067c1aaafa597f1df4de4ce2899ca3368ceba42f2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Numeric timeline importance vocabulary. The live list, edit choices and detail view render the selected language through importanceLabels, keyed by stored importance.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/story-timeline.ts",
+      "contentHash": "c114e259288e49c0512303410ce8746b88832d69aac76ea269048ab572a36d35",
+      "literalHash": "a8cd9642aa48cd9f9b9a577aad43561b97ebbed185d85f332a4fa6cb9e517ad4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Numeric timeline importance vocabulary. The live list, edit choices and detail view render the selected language through importanceLabels, keyed by stored importance.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/types/story-timeline.ts",
+      "contentHash": "c114e259288e49c0512303410ce8746b88832d69aac76ea269048ab572a36d35",
+      "literalHash": "6dbda89fdbd123b26aad4c07347c0c581e435ba69fb2a5b5885a62ecaa775651",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Numeric timeline importance vocabulary. The live list, edit choices and detail view render the selected language through importanceLabels, keyed by stored importance.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "contentHash": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498",
+      "literalHash": "14bfa8541f40a08eaec041debbc75401ac55793b60c2a842a122ef4bc066740e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned section vocabulary. The release panel selects by section.key and renders sectionCaptions for both label and description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/world-engine/releases.ts",
+      "contentHash": "7cc437be39edb945a818605166e759d8edaca2fe9ee65f3e35d5cb70f32b9498",
+      "literalHash": "8e5b85f98e5f08ff89df643de1c0962ee7aca763eba7c07d1a516cb321a60c9d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned section vocabulary. The release panel selects by section.key and renders sectionCaptions for both label and description.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/presentation-keys-20261222.json",
+          "sha256": "d9c46f1b9951913b4dc8ffdceb13bb010193ea58d127aa4900af93ed12bec47b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "literalHash": "1ad1463fe16fc2a6464a3a801f2ec7896a94198bf296b3eb3d8b6620419414a4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retained action tags inside the legacy callback. The native history consumer receives the typed cause and a HISTORY_AGENT_FAILURE_KEYS identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/history-sentinels-20261222.json",
+          "sha256": "5c6108429d84004be817ef8d69d44b17acea997cd14e87bf81cff5b2606c99aa"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-ui.test.tsx",
+          "sha256": "b46e5110b70eecc2b66adfa3e3031cd76faa5014f695a16ca7565124c6d4637b"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
+          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "literalHash": "36f33adaf0942634a8ece1eec4a6f30d44dec73e1ef8704b29d983a57f2e09ae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retained action tags inside the legacy callback. The native history consumer receives the typed cause and a HISTORY_AGENT_FAILURE_KEYS identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/history-sentinels-20261222.json",
+          "sha256": "5c6108429d84004be817ef8d69d44b17acea997cd14e87bf81cff5b2606c99aa"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-ui.test.tsx",
+          "sha256": "b46e5110b70eecc2b66adfa3e3031cd76faa5014f695a16ca7565124c6d4637b"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
+          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "literalHash": "136de7a8c46fc8031b2243ef930866dba2e3bb42984596cb4e31824a0d050371",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retained action tags inside the legacy callback. The native history consumer receives the typed cause and a HISTORY_AGENT_FAILURE_KEYS identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/history-sentinels-20261222.json",
+          "sha256": "5c6108429d84004be817ef8d69d44b17acea997cd14e87bf81cff5b2606c99aa"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-ui.test.tsx",
+          "sha256": "b46e5110b70eecc2b66adfa3e3031cd76faa5014f695a16ca7565124c6d4637b"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
+          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "literalHash": "b8784c8dd5636ff231b121892144e4a3977d5b874f21934c53f850cde7bac0ea",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retained action tags inside the legacy callback. The native history consumer receives the typed cause and a HISTORY_AGENT_FAILURE_KEYS identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/history-sentinels-20261222.json",
+          "sha256": "5c6108429d84004be817ef8d69d44b17acea997cd14e87bf81cff5b2606c99aa"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-ui.test.tsx",
+          "sha256": "b46e5110b70eecc2b66adfa3e3031cd76faa5014f695a16ca7565124c6d4637b"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
+          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/ui-errors.ts",
+      "contentHash": "0b2c98a50a8be55de2cade177dc5523037f035e9f3cadf4eb78e4bbfcbcfefa7",
+      "literalHash": "e7f51b070effdbe91ef57e73bf05796afd5d6ab5c2b9b5bd0a02d3523dd9982a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Retained action tags inside the legacy callback. The native history consumer receives the typed cause and a HISTORY_AGENT_FAILURE_KEYS identity.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/history-sentinels-20261222.json",
+          "sha256": "5c6108429d84004be817ef8d69d44b17acea997cd14e87bf81cff5b2606c99aa"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-ui.test.tsx",
+          "sha256": "b46e5110b70eecc2b66adfa3e3031cd76faa5014f695a16ca7565124c6d4637b"
+        },
+        {
+          "path": "tests/regression/R-I18N-author-save-ui.test.tsx",
+          "sha256": "dc3362c55e6beea326ea7dcd8b380e50d83f3e528d29a800990e1f1494c6d9b6"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/year-format.ts",
+      "contentHash": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
+      "literalHash": "a3bc7a7f147c9dfd6b4107a246236dfe5f6bb8b868797b4c59976f9a708445d5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original finite date sentinels for callers of formatHistoricalYear. The timeline uses historyYearLabel and the generation path supplies its own locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/history-sentinels-20261222.json",
+          "sha256": "5c6108429d84004be817ef8d69d44b17acea997cd14e87bf81cff5b2606c99aa"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
+          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-ui.test.tsx",
+          "sha256": "b46e5110b70eecc2b66adfa3e3031cd76faa5014f695a16ca7565124c6d4637b"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/history/year-format.ts",
+      "contentHash": "4ce2404730fbc8a1b35b956e57a1150a393312dbeb271eb8ccdb828862d9bf35",
+      "literalHash": "f017f1b2564b2868425e76a7b4165068058e70534af06f365863ee720e4617b3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original finite date sentinels for callers of formatHistoricalYear. The timeline uses historyYearLabel and the generation path supplies its own locale.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/history-sentinels-20261222.json",
+          "sha256": "5c6108429d84004be817ef8d69d44b17acea997cd14e87bf81cff5b2606c99aa"
+        },
+        {
+          "path": "tests/fixtures/i18n/source-copy-dispositions-v1.json",
+          "sha256": "91c1e0891e1cfb1d7871d4c79910f510da6a1a0ead864cf826ebce4b215bda47"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-analysis-instructions.test.ts",
+          "sha256": "9ea679c1955aa411ea47475fe6973cbc393bffdbda622a0f5e10b7f68256e8c4"
+        },
+        {
+          "path": "tests/regression/R-I18N-history-ui.test.tsx",
+          "sha256": "b46e5110b70eecc2b66adfa3e3031cd76faa5014f695a16ca7565124c6d4637b"
         }
       ]
     }

@@ -378,6 +378,8 @@ export function navigationOriginSlot(tree, node, family) {
       const last = parts.at(-1)
       const allowed = section === 'descriptions' || last === 'label' || last === 'description'
         || last === 1 && (section === 'sections' || section === 'pages' || parts.includes('modules'))
+        || family === 'longform' && (section === 'versions' || section === 'settings')
+          && parts.length === 2 && typeof parts[0] === 'number' && last === 1
       return allowed ? { path: [section, ...parts] } : undefined
     } else return undefined
   }

@@ -18,6 +18,15 @@ function selected(source, family) {
   return values
 }
 
+test('longform versions and settings bind the tuple caption only', () => {
+  const source = `export const LONGFORM_VERSIONS = [['history', 'History'], ['export', 'Backup']] as const
+    export const LONGFORM_SETTINGS = [['settings', 'General'], ['usage', 'Usage']] as const
+    const OTHER = [['history', 'History']]
+    function shadow() { const LONGFORM_SETTINGS = [['settings', 'General']]; return LONGFORM_SETTINGS }`
+  assert.deepEqual(selected(source, 'longform'), ['History', 'Backup', 'General', 'Usage'])
+  assert.deepEqual(selected("const LONGFORM_VERSIONS = [[['nested', 'Nested']]]", 'longform'), [])
+})
+
 test('origin selection excludes IDs, unrelated same-text definitions and local shadows', () => {
   const source = `export const WORLD_PAGES=[{id:'worlds',label:'我的世界',description:'说明',modules:[['characters','人物']]}];
     const other=[{id:'worlds',label:'我的世界'}];
@@ -79,8 +88,8 @@ test('native projection requires an approved reader and exact source positions w
 test('native factories still match the current master, canonical identities and checked manifest', async () => {
   const result = await generateNativeNavigation()
   assert.equal(result.sources, 9)
-  assert.equal(result.origins, 374)
-  assert.equal(result.keys, 279)
+  assert.equal(result.origins, 378)
+  assert.equal(result.keys, 281)
   assert.equal(result.changed, false)
   assert.equal(result.wholeProjectAccepted, false)
 })

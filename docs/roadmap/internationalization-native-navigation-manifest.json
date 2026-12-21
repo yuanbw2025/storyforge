@@ -42,7 +42,7 @@
     "path": "src/i18n/message-contract.mjs",
     "sha256": "bb5e83f87a3035f13a79d0f265d3d3dd23cb35fba4966c5031ea9f078044e253"
   },
-  "generatorHash": "5b5b60a71d29bdd141817840e14139a97730a5aa530be0b845055ce381331f2a",
+  "generatorHash": "badccf5a8648047a6371313c19bb861b7eb10f9e29b9e6bcee8b0aae2b3553ca",
   "locales": [
     "zh-CN",
     "en",
@@ -2005,6 +2005,102 @@
         ]
       },
       "valuesHash": "68fc5d006e075b45550a20e64f96f6964991e4a7549b856c12f7370cb9c4e9ec"
+    },
+    {
+      "path": "src/components/longform/navigation.ts",
+      "key": "/source_bb58d709f19dedbfee7df2da",
+      "reference": [
+        "domain:project-source",
+        "/source_bb58d709f19dedbfee7df2da"
+      ],
+      "origin": {
+        "start": 439,
+        "end": 445,
+        "line": 9,
+        "textHash": "bb58d709f19dedbfee7df2daac0722e4cac43ba4c8c19186e232f020b0de7042"
+      },
+      "reader": "src/i18n/longform-navigation.ts",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
+      "slot": {
+        "path": [
+          "versions",
+          0,
+          1
+        ]
+      },
+      "valuesHash": "7f950f0005e655e374353394f7093bd2e1f502e8c96081f55f9a6def0ba2f366"
+    },
+    {
+      "path": "src/components/longform/navigation.ts",
+      "key": "/source_e5627a760b0f1da180375ba2",
+      "reference": [
+        "domain:project-source",
+        "/source_e5627a760b0f1da180375ba2"
+      ],
+      "origin": {
+        "start": 459,
+        "end": 466,
+        "line": 9,
+        "textHash": "e5627a760b0f1da180375ba21c340d7c0af76a166a6feac6c46bcfce3556737c"
+      },
+      "reader": "src/i18n/longform-navigation.ts",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
+      "slot": {
+        "path": [
+          "versions",
+          1,
+          1
+        ]
+      },
+      "valuesHash": "90c314bc8fa249f48d9009b7f4e41af459f881a78abb5a1dd660e4ca3db48c15"
+    },
+    {
+      "path": "src/components/longform/navigation.ts",
+      "key": "/source_6f0841bfad97cb0b2b72b8ba",
+      "reference": [
+        "domain:character-interaction",
+        "/chatPage9"
+      ],
+      "origin": {
+        "start": 525,
+        "end": 531,
+        "line": 10,
+        "textHash": "18a9d61deeb3373d063d25bdf914eaa975e319be8262b61f24dd39849f566ca7"
+      },
+      "reader": "src/i18n/longform-navigation.ts",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
+      "slot": {
+        "path": [
+          "settings",
+          0,
+          1
+        ]
+      },
+      "valuesHash": "68fc5d006e075b45550a20e64f96f6964991e4a7549b856c12f7370cb9c4e9ec"
+    },
+    {
+      "path": "src/components/longform/navigation.ts",
+      "key": "/source_baa3fd6cfa2e66de2206a6d0",
+      "reference": [
+        "domain:world-engine",
+        "/module_usage_stats"
+      ],
+      "origin": {
+        "start": 550,
+        "end": 556,
+        "line": 10,
+        "textHash": "3ce933a38226d14c5fdbafbc86dd09bc9503d72be9fa09bfa9b6807ac0f00390"
+      },
+      "reader": "src/i18n/longform-navigation.ts",
+      "readerHash": "8a651eddcb96dd908b0f78c691d1215c96f613907b6edfb56d7e519962bf7aa6",
+      "slot": {
+        "path": [
+          "settings",
+          1,
+          1
+        ]
+      },
+      "valuesHash": "172802d63f9e718f50d625df371a42724abbe2b3ab3832974c25aa7ddec2401a"
     },
     {
       "path": "src/components/longform/navigation.ts",
