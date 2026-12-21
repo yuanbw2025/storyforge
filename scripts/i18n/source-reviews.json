@@ -95650,6 +95650,2540 @@
           "sha256": "6abfe3a6283c3907ee4091390332fc956532a5203c21413a20536d967559b973"
         }
       ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/runner.ts",
+      "contentHash": "59a3908d873d6b6f33e65e3bc90666321dff1820b9f37e3c6ca481cfbb692eba",
+      "literalHash": "f5f7f7aed3ef0815eaefe6654ea501a3dd97836bdc23663dc7f94d77b6da1f7d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/runner.ts",
+      "contentHash": "59a3908d873d6b6f33e65e3bc90666321dff1820b9f37e3c6ca481cfbb692eba",
+      "literalHash": "c9137ef1f73149810969e297d43c151bc4ddd98b7f0e2a9d031c30fca2857a8d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "d0742c19540f7a8516e8f74defc761cae9644988e3bf9f4a1b20636b81cdf8e2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "a8001c735728f4e6c3d580b4b27cd0e2eab639fc26348f02efd1365478ced958",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "572129ea0c9e816d50cff65963832c1590448ed459a0b1bf42fe2d8cd051e3c6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "4bff5fe4cd40580b519b886bc12ca46178e478f84d342842cc28d5c185f8990c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "a779b5a1c6385714a0e802da2edd068245f8f2e5e998603836a8143f4b33a691",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "fe8c3009eeaeebecccc43f1076c6ba182b9c1511899024b0743aefc23a7955cc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "f08994fe6e391328341cfba3b2eae6ac95273ffb08f26b6fd3908cdbc2182441",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "f32965d024f77ef69427cca396a78ce1284b60efc5954373bf869292b137a98d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "cea1ce49920ff334ad4d6732f896296ba8e5c4129465066b1ab7a9c8874f4d04",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "2a2fb93e20fd4da88cd35e55ae03b62dd34f04920e1b51f5d426b2bf5a69ef1e",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "46db2e173ccbb8f367f5da7e8eb647700ea04ca95de751a69d8efb7bfff2ad33",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "9d102bbaf7727925451efbb53059d21d45289604ee3407e51b7fe0bdaa82a2b0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "a1578f8d13470c0649587e01677eddf7df9b7d583d1d727ae0628d36286832ff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "5a95c1fc3938ff6b2249bae1ec110ab79bdba46463a1033ad30dfdbd5aab31ad",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "8038fb388d7dd1a98583cb9cc165557a6fbd3ceb7af2f6c90ddb87f35003c4ae",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "d23e0a8a671290f26c6b2ee6f2c8387ca51dfc844cbb72d53b610fe26fd5b2fb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "8099e5e881666b7134e4df950198d6547d26927d3d5cb8ea864bea9a1abe4732",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "57c325e027e41e5d45326d35aa455ea555fdec77a5f41ba4342489264f6ab3ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "6e7c256174f65a7c25e84a6730e2fd02bba4b761eda1fd9d3e1a8fa52bd3dbdd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "133ad6c875799dbc5c605aa309d10922d16d879e27f26c9aeb3e8fbb6eb7969f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "a28770caa97decb4ba0b7c24dc4d3289f4315d1756a2e237c3b045e21ea0b212",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "63be58e284fb5fcc8e824f3406a0e791fed4c4468a11f634a2821a6d1f9d7d98",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "3d88aa325d95c67c5be62c6e62476e62699cf3e637e073b405352393aa2f1ef6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "30bd9bbd736aa537e6b965a8ea98d1f30da727d7cdbd72a4dbf058e4206560cf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "6a310f13f346c07c48570c8f596d764a569fd493dfe062aec5659ecd6d167fd3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "7728fd9ed8aa93aa68f58716d576150dc354e72f7673c0e545f1795ad48ea315",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "225e992ecebe2e30ab745a1795c65db07d0090b5a1dd07dbccc246070aa31cc0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "4951dd71191369a13a3f2d8691eb27a5e870a2886569d4868d2570344da84612",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "e3e1b40a1db9f24e7c604ceab4807d1f7cfdde7f0ce640456727871d5330892c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/open-world-runtime/scoring.ts",
+      "contentHash": "db6927eee7971df755e948379762d8a7812642bedd8b69b7c905aada39792a08",
+      "literalHash": "9b9032a7087339807b86f29da3f75369fc1b7862ed01f2b5b794f420603a8f4d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Machine-only results and failure ledger of the runtime AI evaluation. The result and recomputed score must match the exported v1 report hash in verifyTextOpenWorldRuntimeAIEvalReportV1. This rule does not cover the judge prompts, product failures or author-facing controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/evals/workspace-ownership.ts",
+      "contentHash": "2b0b2ce919c073248784267961133bf0a3b7e85aad8e3d52f57c9f39c4489e52",
+      "literalHash": "32fd6f051ca87f40409deece5e7f82ffa967e07de5d071abe16c2caf3bcc4b12",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Web Crypto algorithm identifier in the evaluation workspace ownership API. The platform requires this literal identifier.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "67875d09e7f63988a8441cc8bdbfb4e447938fa1a4f8ff0ebdf43cf168defb7b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9ca9d97f897f8af4d389e1117f960999fcb1ed0c912511f0dac45ddaa42578a3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "8d651a454d660e6364fb8426331f492df22663b101f91881a0ee6078bf298fe1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "8724ce20b555e6a7e6a8b1f35d8dff5422243e224c77ab4bccfaa0c14ac39c0f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "25f282609ae0e0879c37289ad06cc679dfbf4dea390f00b037c3345056d5f259",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "b8c0b1460d2fcb364919bc9ecda70c28d2a8912809a001e5ed483051ad4bea00",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "499f5b48086ffaf16897fcc79ed4b4a2318fc5e3316eb6059d3e6b0a955f57d2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "2da7468d189a12cb9b608107451816186147bf52763d0eb03895bdcd640d8bc3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "13d78b082c4eba23e36834e99c78a837bf140433afa2ce378c0da8e6aa6f1622",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "5ed0fd5ea8f78ebdd9be5bfed923de4f7684e05cf77e796283a23c2773c2dbd9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "dde4a934836013ee0ca7073506d881da97c424b6df816e22042d4cfa7e474cbd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "ee0a376ce6498f6dfce94120e7028a323e24a6f9669e31400604609aa7f1fc8b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "daaae271dae748e33e1d7eee65f4c6ba2678680992665471e22abb3b7b0296a8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "68025cd6dda07543d6bebc90a2877968aab1ce622fce7bf8f3f3aa0dc8c37495",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "03169cedb0b9c52a00032e64e3059785038553cbde16a604d26a8207115ffc90",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "176c8f976fcea226b5682d55292b581f49eab4b20259b2de1f96dee2c901e545",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "4a46fe8d39629c3079624b82cc01259622b45699378afc20583c3af4f92fee2d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "5b6e5d9a0341e1cbe3ea8d1b56cf9564bd26d8bc195a5641bcbc89462d079050",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "85d6af51dbbabdf54ef0189cad565b2def5199ca2f5782c7225ba2844db8c009",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "de084bd7bef01abda4a7d17b09c12562889e0734e9ba9570316b2921b9c7ab57",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "b7c1394d095152dcb7bdf139f976fac44a421f627bdf1a3a83dfbd3d56eacd6c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "17321eea8c31f5c26b8c0995523ff7226db52fa1c09041947c8156461d23e1ff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "67e8229d27d8303dc6aac20923ee40743cd0c4a93836c0ec99d1843da99aad92",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "c40742c361cfe10ec64241a338073a4994ca13b12e48fd5aca0284c2e3ca4ab7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9e0a8918d9dd5fca8483d368fb3e7fb3e3700347b2e4ca6f11dc049d99812f4a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "dffc6d55d35b83cc717da05d6e44c4fa3c90f41310e7a3260495a69b10affc97",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9c3632d2fea58020870348b65aa73460c7d0941d444f0b2f3f3350ebe59ef761",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "d5a99f7341272d2f44ba79ecfdb7ab8b8532d87ba69843adffffa2db4455024a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9a6dd60c1699804e505d8da03cac3113bc8f9f51a3ba552b02563e71497d9360",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "d8c13318c5c52e30aab13bada5ad945f40c78573148b9260fbac6f73f44c05ce",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "1aac8b956f808df562f05234659cc92336ebf4c3805ddd7d27f11edde067b4d2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "51695ad45a11d6030e6efb4964c00d23312e41ad15fcc78dec206f4c067cfe34",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "5377c64e54d1622149b1ca9a29a46cc5bea71a787c002881b0a7def33aa1f427",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "59966a63e895484e0f5246479d6ed03a1eace443546b04a1f990b9e880f21ee3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "109e0df7530e01c941a40b885641bfbc56a6cc7f151858ecdfd01c9640b27059",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "5956623b9acc197b9940c11eded233f83ad5aee6ae67fa4002a323dbb555c222",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "16d6f2f19b8ae35d395a4350d1f80ad08075c67af75fb8398c0457ccaa9e8fa4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "24837836e155036b1d7a7823704f1d80ada3b42a58de19ae25b022c9d711887c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "ff3fd99a5d62b94a03761b71e6d330c01a7c7de5177daa467c172ea65ab67b11",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "5a38a7891b5d3677655b2b8c902ec42ac2db3d8c1f36975eaca6ca35815a3f25",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9f7f88f1e7de73cbd5b55c4d413d08527be39905ae716f7c6fcee6dac33db8cb",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "e22f54c249b07666c4b80c2e1751ba6fdd52d426fa273eec343fef7571e836cc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "d224173ad2b704eabf51d6cd75a893c99d4b70fe4a220bea77d9296d7f1c82fd",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "afec36d709ba2bc63a5be0f6d41c4bec33be820699681be9b4f2f446ab94b6a2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "b1a65a748b6b71fcbebf08f20015f3af2ae45906fbe0a5e0a07cf4feb6148a4b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "a70ba29b8c243205b7b53e9945359a5dd1a9ecb091ee45aa235cdff2e5e1690d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "7024792e32960381294b0a4a727fe2387510bbefe6ff83cc5ba0ed43f4e07286",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "306d5d324be3e0ee5c690a7fa0d7b506972605a665d91a22609084e0e24fa6d7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "961d132a6c04cc49b887cebe0d97dfa789d14a940345da08f27e4d2eeae95627",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "804f6b1ddbe3178fa010af413d8cdef0baec02af44b11e501d6ef394f65e6071",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "12de06bb64c54f671331bd59cb2266cf89ccc28150772a79f14bcf2b21ccaca3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9b3ba79a5c0f768f45b2f20079426ca842832b8947f7def8bc565bd5c74adbd0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "aee77a5716ae3161598b2c048f67f0ecc1050c5571f0b798fff552a3ec8d59ec",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "6fb091537070075d80b90b6f9996d4254237a34734f0b692dbc8fca1f8c2aeba",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "2d331f1260b8f7ee9d54cb029a19c0d085e0df93a27c5edf49df1ac8c5198280",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "62509dee585de6cd9fda3095a71137bf26778b56a5ace5549a9fb0426f756d8f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "40b2242a7a9c3e3ea56de35611c83971d4a4c10e180596afd4a46e8f94031faf",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "ba8f49796b5be32881d9c1018bd1824de8575289ef0fb038984b5a8cf543037c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "21640be988e4565bd48cb8f6a427d22254c8d326270b0dd4905cccb66ee64a26",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "08174b4a7dc54ad05cfdd6dd8dfaf05bfc7f73b00e7531011b73ae9b497726d9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "c72a86be40f67f8e292d93dab1d91d83f27158c76f3cc5805854d358bae53525",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "48712c79752e942d9725ae3d136e47f2aaf2cb65e3e4240fa5e3b0a4946ab527",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "6e6aac956e289611ed87b155a489330f3c15f202f0bd5b2e881a61155b038f0a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "6772b9c60ba889948aacfc32eebc3954479fd41c9ae2cdb5fa4c32fd77622697",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "912103bd0222d7fd0b7692d8d9e30b8de312ba7b81c987dba762a6d27d292dd0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "8d12fc0d4eb26021d93db693a076e474b8fc6e01f8808666744816c8ba72b746",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "d46c219c0e8b396a19f466f275fa84d60e4f3f3b874c0ed8f7af2656f233313f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "6ddfc76676dc323756d39dd633edac0df3ace43a91c648d36e6c4ddafc96c216",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "6070165b296fd0671fb75b47a74292a82ca387fb59a01568bd9ff9eff7e733b6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "ed251a9af5d9a4cddec6d9fab03410894a3eb3a3eeb8971e68e091548f697544",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9c0b6abfbdb045be45420009085abaf7a1709dc07b17a8273fc1004e437e4c5f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "dc77448e930c0d39dc9e6af12649f58d0d3aaaa7529c566c422f81eb6b9b48b9",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "e075bb16bc205a143cfbee78b3491abef517b1bdea15ceef1d060527a055acff",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "212da2c1ca75ef2a384d833eeb9f003a01f8dcfecc8f0d07610056a6de4c5e9b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "3843a8bd1444f1359c37107d639eff92a6af5e5ac6b9e42bd521fe54a0885354",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "a80a41bf9d233705b02f738c09ff9546ddde70df26f7d54b5ad869d028de59c3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "5c95ecb7f358af14d768d21d00def65f549ff0a314dd1a246f96fb43d8c65822",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "2106fd05104fa510784846811496f30c0ac09f64aef332ce2f00a0fa78ef4269",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "10d13224161d63d4b42ce6a92a11edc809fd4df0e1ab7bb75a17cf6a18481748",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "98df66d633a76d781ca6022f50d8a7dc95aed709f263f4957d65a88cd66e3340",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "abbcc9869f74a8a60a7704f85e5bad4dcb04ff47ae6d582bad83a29af5b2e171",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "1158ecf8aa1ff3797b367f20a87237e83bcf96145c7dc9b370fe956f27869727",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "89c39806bbd254eb2866e14e4e85932385c4d4cb2b59a600e8e084524ef85ea5",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "555c4fc0227f6141eee445bc94abfe700477fec9217c4ef21e885fc98a7e081d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "3d8805b89e372ce95f310b8e3c22aabb91564ad54405a0dc475e28b7ae2907e6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "4bfef8af9ea770685a3fcc2898449333cef5263ad1256bbf47be8622d858f136",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "eec07db38d4b44db1491131efeb54d5072a369b7143f5a1c0279c0203a8318ad",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "6ebec90cec93d8127bf1fad8f2bd0c9cc6e4310b392fd78b89e8ac778e72bc83",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "8e23633af962a23368054b83c9c3ad8368a0b62e020f39c821be16e1126f8547",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "ac765ed31e9c0b99cff561ed4356f077fa016fa07345257128faa5719abb5208",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "abc30e2952f6627d08362c6e729ad5ce0c3a8ea36b6e3004a0b527b2c5df26a4",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "d410e1348a15f5b05a2460246d1ae7815223d46289312c88abc1949a3bae5873",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "cfaa388bfaac029b16c5840767c3767f74bcb9f5a5242da3d419b38ed43bbfc2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "ae41446e10c10fd1ae610ca79808493ad5cefce421c78380b2ba26873387bc68",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "256c02be1394eed2088d91da6845989dea12f362143760a8c144e9ebdfcb003d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9fb582063d105dd45aacf8c48b9862cd7a1a66b03d4d1afe2b937208b61efbd2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "fff6cc3b138663454cdac64b36ab977d754f43649ab46a8431f65cc2edaeafad",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "ca6185f20931c2e2c23453f71687a9788014846598d66ee6e9b7946229f10559",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "d5c2b07b75eabbf94162fb0447fd5068d8355f6cdb1fa49a17ace8f314805704",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "72a2e6f8553f5557d92e45bcde21580391cacb3e8f044d9b59d8d71e74dd805f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "01cc73bd223ff01c073e544094f72acae3de71217497b5f7ba8b7adcf0b923f3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "88d1edcd35a73d3ec0bc638ec0f3a7ad29c1240afa3d98e39538baeda786cdb3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "6c01b7be0b0631a3fe7dc722e5344515006bb3ef2cffc63429e6b3b890207d1f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "9517a39b7c83c9262d47ebb7d55ed6cbb09793533d92b779e2c029f2ae72a94a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "43a1f7c83387c5533ab819d3c750d03086542729942d07bde55ffd28dd09bb65",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "7f17aebbe05629b12bc8e1fd3817576d5825374ba145813997e5f04076870339",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "01dba4169dead75a3dfbb4aff16fd0db9faf0850becf20d138136962ebd00fa6",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/campaign.ts",
+      "contentHash": "d4de23204b517e46a8f8ed1a80c9ea6e28e404915e35255a7ce32f1e2a4a0f10",
+      "literalHash": "a45401c500c75cad2b9866d318e7480e2712ba04cdef0217a128fe8bc955d725",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Original test campaign and hero fixture content. compileTtrpgCampaignDraftV1 rejects all non-test runtimes and non-fixture calls. Its local defaultCharacter is only called within that guard. The reviewed campaign production and native validation messages are separate.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "f48d2f0876079870a6f71e2c84f81fa3a8f442357a0e9f2ef5901070662dae37",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "c7ac24f96eb6cbdb206ec275293fbc1e5e338cbd888c4bb6d70fceb39a3a2f8f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "dbeee0fd7defe7f45363d9406ca00cbd6881198bb76d0207df711a93139984b2",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "7428d0e534c1e1ce10badd599d85dd093778db09b8f3066797bc9be330db529d",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "f5169729cfb73752459288f919eaee29edc2848416065c1940157911a9661980",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "641fa0bb6c03a88825313f57cd752b27f9e7eea1798e042ed3d71d5010d2488f",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "cb91696e1918dd5863a8314a3fcb9a11d3f3782355e12e3185fe724f0e878c87",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "e3ca18d01a0a1ce22b65c422a380252c20354688f9eb7711d3b1e7311196a014",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Versioned GM gate evidence. sealTtrpgGmOperationalGateReportV1 includes gate.failures in the sealed aggregate, verified byte-for-byte by the headless promotion check. Not displayed by product controls.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "a9ec65a61a490a3d20c790a31df2916b4e1a72e44164f77693dde31ea0582d2a",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "d1cbc2b9aab003c39e08c314c2ffa289b7ffe7fc405101176d0ede30ff11b889",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "21640be988e4565bd48cb8f6a427d22254c8d326270b0dd4905cccb66ee64a26",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "2a759e92c84ae9000405ada3e4cb56f0292fab62bc490c83883a8a555d0b8af8",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "8d12fc0d4eb26021d93db693a076e474b8fc6e01f8808666744816c8ba72b746",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "5b43582243edc5cb222ebca19f602f71a632e77e2b4d8ba282c2aa21fb46b59a",
+      "count": 3,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "c7cc61262f6f1513865f5b7c99a2865bf6017532f333204a89721b33be5f171a",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "fbb42ae4fa7bef725657285af8461e0a46b542da2023d5e3ec91504ed6bf3425",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "4d26aed42f27676b6c7c4bdb98fb8cc37c30d998c0225c196135139df789745e",
+      "count": 4,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "cd69d24f7b529097dc1a1d19feed4807fdbca0847b29bc0439bef7ae876be0ec",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "9db6e56491a9d5a973bbcc78b35d1f5ccf35710436cadd105e6e0b671e5b983b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "0023c7b9c7662d03bdcb4dc10821a747b4a83d9d4efbc0372b937807a86e5e10",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "445989249afb3cf4ee5febc55b2d38ab64c078a6633a5259e18e52e01feb6da6",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "ce88bdcbb392fc8107a93b10ccc55bccef53799ef65a96bce8e94bf5b8ae293f",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "6dc380bc44102c2471a4c8e69ff2d8fe969892aa3e7212284f9d8ebba4e7ff45",
+      "count": 2,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "475fe7b6fbd3ec67f16c535eb23fb4630efa5a8958a041408682f88e9685d4f1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "e6a759a449db21412c9d986378ad31331fa7ccaff4131887aba5eeac0c07c296",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "f428f0f51647b1ba5d60e390f35b6d2ff67f8d164708d742ba332ed710e85f58",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "1a6fb839f7f286b972eb7c3d1d5808cc3689bc5db2cf31624896b3b73fb44579",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "8928cf94de5342efcaa3a7a362d864e8ee91032b24474c66136f7ee3487e51b3",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "79b1254cd58322f560fdd5d03bdae7d53a9f51e318899f43f3ae9f711668839b",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "d25def3e4691bc4bef8063a868af51afc6f5b504541b5ce7e8325a73b0359f21",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "d2941a4bf50c843d0ed831bb9e3aad4ba52fa7c7b327d1f9d71c3f4b949ed8d0",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "664c431da2c8885c8ed99600e5c12834ad9132b4f567a92fece51c2848bce9c7",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "00a2cc61b72e2e73ec7383c98efef57c63d2cdfda76402570b184bdab9b9f42c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "0ca1910adf824ac7c406c4d812d604beb3288f0fdcb876bf8580c3bf9b11833c",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "dd974641e21c022ece5b5dd4ee32a4b87822aea68e6b28649a68ff57a59d6b39",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "f56293e44ec89d3181675f6ac832c0f225c406ae7fff1dd49c7c0eee7c0fcc45",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "897c20114263c03c69bc9650f97dcbc6671413d587e9a92827daffbcd8c70252",
+      "count": 4,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "464ed2716a73c616d019effd7143775b85808f9da14e0947633ac1fc37ad95e1",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "5cd3b0e5699fa9d9ed5c250660f8c19555207d69e64b952e1a9e8761c3ecd170",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/gm-eval.ts",
+      "contentHash": "5bd24839d6d10eb0f2a8a2e1689a885a0308b982bd985f746d55471edcce7f32",
+      "literalHash": "2e896eea5e98b7e6b171db20e76ac1dbb53237bc15a060ed6a2eec05a70378cc",
+      "count": 1,
+      "category": "machine-contract",
+      "reason": "Immutable input and response samples for the sealed GM protocol evaluator. The private and public suffixes, action and contradiction examples must stay literal for leakage and consistency comparisons. No story, campaign or model request is created.",
+      "evidence": [
+        {
+          "path": "tests/fixtures/i18n/sealed-samples-20261221.json",
+          "sha256": "7a014669ff29ea4019d328deeeb55acc355c3b7d034e55b350548db6652ceff3"
+        }
+      ]
     }
   ]
 }
