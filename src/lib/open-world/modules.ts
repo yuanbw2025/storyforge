@@ -647,7 +647,7 @@ function parseTextOpenWorldModulesUncachedV1(value: TextOpenWorldRuntimePackageV
     // effect makes large frozen maps repeatedly block the player main thread.
     const travelEffectOwnerCounts = new Map<string, number>()
     const routeKeys = travelActions.map(action => {
-      const label = `travel action ${String(action.key)}`
+      const label = ((p0) => new SfProjectCopyText('/source_30bfeffa7f8c38aa12ecd8dd', `travel action ${p0}`, { p0 }))(String(action.key))
       const origins = strings(action.locationKeys, sfCopyPath(["",".locationKeys"],[sfCopyParameter(label)]))
       const successEffectKeys = strings(action.successEffectKeys, sfCopyPath(["",".successEffectKeys"],[sfCopyParameter(label)]))
       for (const effectKey of successEffectKeys) {
@@ -1020,7 +1020,7 @@ function parseTextOpenWorldModulesUncachedV1(value: TextOpenWorldRuntimePackageV
     })
   }
   actionRows.filter(action => ['accept-quest', 'restart-quest', 'abandon-quest'].includes(String(action.category))).forEach(action => {
-    const label = `quest action ${String(action.key)}`
+    const label = ((p0) => new SfProjectCopyText('/source_4cf7ed042bcd559f05148874', `quest action ${p0}`, { p0 }))(String(action.key))
     if (action.actorScope !== 'player' || action.targetScope !== 'quest' || strings(action.costEffectKeys, sfCopyPath(["",".costEffectKeys"],[sfCopyParameter(label)])).length || strings(action.failureEffectKeys, sfCopyPath(["",".failureEffectKeys"],[sfCopyParameter(label)])).length) fail(((sfDetailP0163)=>new SfProjectCopyText("/source_a99185bddd0cca18fe5350fd",`${sfDetailP0163}必须是无cost/failure的玩家任务实例Action`,{p0:sfDetailP0163}))(sfCopyParameter(label)))
     const successEffects = strings(action.successEffectKeys, sfCopyPath(["",".successEffectKeys"],[sfCopyParameter(label)])).map(effectKey => effects.find(effect => effect.key === effectKey)!)
     const transitions = successEffects.filter(effect => effect.operation === 'transition-quest')
@@ -1091,7 +1091,7 @@ function parseTextOpenWorldModulesUncachedV1(value: TextOpenWorldRuntimePackageV
     const category = String(action.category)
     if (!['accept-quest', 'restart-quest', 'abandon-quest', 'quest-action'].includes(category)) fail(((sfDetailP0171)=>new SfProjectCopyText("/source_c22b63434ae35e1a9d589e76",`任务迁移Effect只能由任务生命周期Action引用:${sfDetailP0171}`,{p0:sfDetailP0171}))(sfCopyParameter(String(action.key))))
     if (category !== 'quest-action') return
-    const label = `system quest action ${String(action.key)}`
+    const label = ((p0) => new SfProjectCopyText('/source_c11fb6918255dfade186fb1c', `system quest action ${p0}`, { p0 }))(String(action.key))
     const successEffects = strings(action.successEffectKeys, sfCopyPath(["",".successEffectKeys"],[sfCopyParameter(label)]))
       .map(effectKey => effects.find(effect => effect.key === effectKey)!)
     const storyOutcomeEffects = successEffects.filter(effect => effect.operation !== 'transition-quest')
@@ -1119,7 +1119,7 @@ function parseTextOpenWorldModulesUncachedV1(value: TextOpenWorldRuntimePackageV
   })
   const trackingActions = actionRows.filter(action => action.category === 'track' || action.category === 'untrack')
   trackingActions.forEach(action => {
-    const label = `quest tracking action ${String(action.key)}`
+    const label = ((p0) => new SfProjectCopyText('/source_7b1204cdc77004c8b8d6027b', `quest tracking action ${p0}`, { p0 }))(String(action.key))
     const successEffects = strings(action.successEffectKeys, sfCopyPath(["",".successEffectKeys"],[sfCopyParameter(label)])).map(effectKey => effects.find(effect => effect.key === effectKey)!)
     const expectedOperation = action.category === 'track' ? 'track-quest' : 'untrack-quest'
     if (action.actorScope !== 'player' || action.targetScope !== 'quest'
@@ -1462,7 +1462,7 @@ function parseTextOpenWorldModulesUncachedV1(value: TextOpenWorldRuntimePackageV
   slots.forEach((item, index) => text(item.label, `items.equipmentSlots[${index}].label`, 100)); const itemKeys = keysOf(itemRows, 'items.items'); const rewardContractKeys = keysOf(rewardContracts, 'items.rewardContracts'); const dropTableKeys = keysOf(dropTables, 'items.dropTables')
   effects.filter(effect => effect.operation === 'grant-item' && String(effect.key).startsWith('effect.story-outcome.'))
     .forEach(effect => {
-      const label = `story evidence ${String(effect.key)}`
+      const label = ((p0) => new SfProjectCopyText('/source_6161df7f7dacf1890b9f3121', `story evidence ${p0}`, { p0 }))(String(effect.key))
       const payload = row(effect.payload, sfCopyPath(["",".payload"],[sfCopyParameter(label)]))
       exact(payload, ['itemKey', 'quantity', 'ifAbsent'], sfCopyPath(["",".payload"],[sfCopyParameter(label)]))
       requireRef(key(payload.itemKey, sfCopyPath(["",".itemKey"],[sfCopyParameter(label)])), itemKeys, new SfProjectCopyText("/source_9ef47d7544b96c3f0ea3d844",'story evidence item'))
@@ -2117,7 +2117,7 @@ function parseTextOpenWorldModulesUncachedV1(value: TextOpenWorldRuntimePackageV
     const craftActions = actionRows.filter(action => action.category === 'craft')
     if (craftActions.length !== normalizedRecipes.length) fail(new SfProjectCopyText("/source_110c3768229444b448efb935",'Crafting v2必须为每个配方定义唯一制作Action'))
     const ownedRecipeKeys = craftActions.map(action => {
-      const label = `craft action ${String(action.key)}`
+      const label = ((p0) => new SfProjectCopyText('/source_a24fe82a94be9753e471a62e', `craft action ${p0}`, { p0 }))(String(action.key))
       const successEffectKeys = strings(action.successEffectKeys, sfCopyPath(["",".successEffectKeys"],[sfCopyParameter(label)]))
       const markers = successEffectKeys.map(effectKey => effects.find(effect => effect.key === effectKey)!)
         .filter(effect => effect.operation === 'perform-crafting')
@@ -2884,7 +2884,7 @@ function parseTextOpenWorldModulesUncachedV1(value: TextOpenWorldRuntimePackageV
     const witnessedEffectOwners = new Map<string, string>()
     crimeActions.forEach(crime => {
       const action = actionRows.find(item => item.key === crime.actionKey)!
-      const label = `crime action ${String(crime.key)}`
+      const label = ((p0) => new SfProjectCopyText('/source_7bb51bab1f5786f04807ae9b', `crime action ${p0}`, { p0 }))(String(crime.key))
       const locationKeys = strings(action.locationKeys, sfCopyPath(["",".locationKeys"],[sfCopyParameter(label)]))
       const costEffectKeys = strings(action.costEffectKeys, sfCopyPath(["",".costEffectKeys"],[sfCopyParameter(label)]))
       const successEffectKeys = strings(action.successEffectKeys, sfCopyPath(["",".successEffectKeys"],[sfCopyParameter(label)]))

@@ -1,0 +1,467 @@
+{
+  "schema": "storyforge.i18n.request-identities.v1",
+  "roles": {
+    "objective-hash": "Persisted AgentRun contract objective, hashed by the event store in run.created. Used to match the same plan, chapter, build, command or recovery target across retries and imports. Legacy runs parse these exact markers and objective labels. Do not alter the identifier on language switch.",
+    "historical-skill": "Legacy chapter-organization-v1 validator reconstructs the historical skill signature from the original label and prompt version to verify an existing run.",
+    "capture-header": "Exact historical system-message boundary. The reader compares the complete prefix and raw draft against the prior sent messages to prove the contained names, without generating a new instruction.",
+    "history-guard": "Original diagnostic payload passed to the history guard. Localized text uses runtimeSourceMissing and runtimeWriteRejected, preserving the original service error string for diagnostic transfer.",
+    "typed-error-payload": "Exact original diagnostic argument of the domain-specific SfProjectCopyError subclass. The constructor already receives the project copy key as its first argument. Preserve the error instance type and raw diagnostic for backward-compatible recovery.",
+    "recovery-slice": "Length of the exact delimiter used with indexOf to recover a legacy artifact key from a recorded failure. It is an offset calculation.",
+    "epoch-marker": "Original epoch rawInput constants reproduced by open-context-selection-evidence for the common oracle and entity proposal contracts. Used for authorization replay and compared to the stored input, not interpolated as a new localized user instruction.",
+    "legacy-packet": "Historical input frame matched to recover raw user input and packet boundaries. The localized path reconstructs the boundaries from the corresponding translated message parts."
+  },
+  "files": [
+    {
+      "file": "src/lib/agent/run/chapter-organization-durable.ts",
+      "sha256": "e9d4485aeb527c9e3cdefceb2cc5d6ed5483ce653fbd4029c078e2971599cc3d",
+      "matches": [
+        [
+          110,
+          4680,
+          4731,
+          "objective-hash",
+          "objective",
+          "8c82de46b2aa8c9f10e0b191312a0975db793a536357cb4a9e1c8564d9dcc1af"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/chapter-post-adoption-durable.ts",
+      "sha256": "eae1a5fe71352cb35f7197bca4a070641f606b1e33ec09cac6862e043687237a",
+      "matches": [
+        [
+          215,
+          9845,
+          9855,
+          "historical-skill",
+          "organizationSkill.label",
+          "1c594822580f57f88ab7be4e620f7bc461f25de1a59376b57745b0614e78d74b"
+        ],
+        [
+          267,
+          13032,
+          13086,
+          "objective-hash",
+          "objective",
+          "8274fc899a65703aef9a5e3247dc2263eb5767b5a63218dd41dbde12690d456a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/chapter-transition-durable.ts",
+      "sha256": "fd423118621fc5cedcac9c7e779afb04c1de669df0c75f6b490e34787fdf3c0f",
+      "matches": [
+        [
+          90,
+          2479,
+          2528,
+          "objective-hash",
+          "objective",
+          "fcc528f226f819df5102466112fe3ebe222f853dbc17d896f3078ce619b440be"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/character-relationship-durable.ts",
+      "sha256": "f7cd0b74b389a35bfdd517d3116f91cc6bd6bfb8b8202ce1ddecdc0fe48798c5",
+      "matches": [
+        [
+          269,
+          13764,
+          13790,
+          "objective-hash",
+          "objective",
+          "ff1e15bd0c6b52b480ca4193d9bc46d4f52f8f06220365e3fe6acee155cdd7e2"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/codex-extraction-v2-source-units.ts",
+      "sha256": "1d574967f31b07d879136806555013835bc0c31b48e39600382fe9d43ac3b018",
+      "matches": [
+        [
+          142,
+          10196,
+          10244,
+          "capture-header",
+          "sentProgress",
+          "3653e816b316539f7a626a8589ef22edcd7db6bd813fa2e21bc660add24c7ede"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/consistency-audit-durable.ts",
+      "sha256": "3e68b1828e68ff6c7aba0b9668c4e3766bd8cd51d29c92d144bcb214e90d26c7",
+      "matches": [
+        [
+          109,
+          4140,
+          4212,
+          "objective-hash",
+          "ReturnStatement",
+          "155206e7d55033a7ad1a9e4cd4ef5d3a9347253930f74392202223f06406e099"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/history-agent-durable.ts",
+      "sha256": "acfbd688379560c6efcc7ce33c859a29db134808e74167a6438e67d7f8a28aaf",
+      "matches": [
+        [
+          264,
+          10345,
+          10393,
+          "history-guard",
+          "historyGuardWithLegacyMessageV1",
+          "f0d2672499bdb46ffa9e26af8ed766a0d344f137db0bc1d2c6114202eab61bc0"
+        ],
+        [
+          948,
+          45822,
+          45882,
+          "history-guard",
+          "historyGuardWithLegacyMessageV1",
+          "415e67928f81046c06320019f17e6d280b31a8bc5dcd339097a324617f1cfb4f"
+        ],
+        [
+          948,
+          45870,
+          45879,
+          "history-guard",
+          "BinaryExpression",
+          "e56d8065c8109463f550292dcf01b346b847979b7809549a8699252a001e3a7f"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/impact-manual-correction-durable.ts",
+      "sha256": "752677f02ab0d247b72f8fc1db73c02fa95785b7d0316a0b671ed71e08ca5b4d",
+      "matches": [
+        [
+          101,
+          3578,
+          3610,
+          "objective-hash",
+          "objective",
+          "e62b6f14236fe456eb747aa49b927d5f611f886bf36f3b5b7055cf35957ccf2e"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/impact-patch-durable.ts",
+      "sha256": "6f9d58f8c28a099ff581337a37a5b8f9227e645e51c5b048fdf477dcc4c69d68",
+      "matches": [
+        [
+          156,
+          6566,
+          6621,
+          "objective-hash",
+          "objective",
+          "b46a8dfa280592368cf8d7aab85edf1b321fbcb257efec3f1b3dad3e9d3ab87a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/impact-post-correction-replan-durable.ts",
+      "sha256": "dedb77f23dd2da5a4baa40f03fadee46ec5b71108f4953ca03c9115fdcc0e8d0",
+      "matches": [
+        [
+          126,
+          5153,
+          5191,
+          "objective-hash",
+          "objective",
+          "57e9294f920bfc67ba77777563d7a3c304d71bd18109ab1b63ab44ce0e81cc41"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/impact-remediation-durable.ts",
+      "sha256": "89049ae5e5253d2240b9c9aa57fb14996f03170568ad4bbe9853696fef096894",
+      "matches": [
+        [
+          167,
+          6382,
+          6423,
+          "objective-hash",
+          "objective",
+          "aa74e659001f6296aad0ed04e9b46db4e1ce81c96cea71e905ba2230e8dc27df"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/impact-review-durable.ts",
+      "sha256": "5eacad473c338e71b0574f43df5a9cf33652362543e2ea4be7ed88b0db0095eb",
+      "matches": [
+        [
+          52,
+          1677,
+          1745,
+          "objective-hash",
+          "ReturnStatement",
+          "bc8914fc63493db831d3a2456f49c2ff8103376c7e258e7dee58074cfb450ef7"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/longform-book-durable.ts",
+      "sha256": "d131e65c343850c28b18221ac4672b9827d2c6e6cd5887d88cb4dd8f3ff416ad",
+      "matches": [
+        [
+          36,
+          2486,
+          2500,
+          "objective-hash",
+          "BOOK_OBJECTIVE",
+          "803fb219f900661451a81b4d74d512cff06fe6a7c5632f3090fd1283fd5e4196"
+        ],
+        [
+          113,
+          6083,
+          6162,
+          "objective-hash",
+          "ConditionalExpression",
+          "f1e0ae02bbec853fc1ead6d9973f153c67ebc562f935d1627d332820faeae684"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/longform-draft-durable.ts",
+      "sha256": "7974b424c853fecbdda5c55e1d77737c506036f7891eb27a24bedd056e94940a",
+      "matches": [
+        [
+          35,
+          2301,
+          2312,
+          "objective-hash",
+          "OBJECTIVE",
+          "e84a100298abbf1037a70e015cfc676c24d07fc26d03995b7ba68c1b3104f62b"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/prose-generation-durable.ts",
+      "sha256": "5f724166f741570e815367b3423b3d88d54eb4c5488c27142eb4fe564bf32e43",
+      "matches": [
+        [
+          217,
+          10555,
+          10690,
+          "objective-hash",
+          "objective",
+          "3ec1e5dd52b691bd98bcb595af111d37633a2aa735ac19ead5bf86e75366e4a5"
+        ],
+        [
+          217,
+          10597,
+          10603,
+          "objective-hash",
+          "ConditionalExpression",
+          "a632565e0b5f75729993bff026ba0a2ebcc27a21f068b095f776c18cc8c80924"
+        ],
+        [
+          217,
+          10646,
+          10650,
+          "objective-hash",
+          "ConditionalExpression",
+          "1ad1463fe16fc2a6464a3a801f2ec7896a94198bf296b3eb3d8b6620419414a4"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/quality-review-durable.ts",
+      "sha256": "e384b1583ffd64525b5d6df3948d83482d3a1328b1cea57ef7f32e29f1d51538",
+      "matches": [
+        [
+          95,
+          7944,
+          7986,
+          "objective-hash",
+          "contract.objective",
+          "fd46cfb27530748511772a056d7bdf12b4781c162ed8ef27bf58e2846d89e917"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/quality-revision-durable.ts",
+      "sha256": "9dfe5547fb344a41e47a354f1381490573d1d6748115568f29d0740eb689f251",
+      "matches": [
+        [
+          142,
+          12150,
+          12216,
+          "objective-hash",
+          "contract.objective",
+          "0355ac06b87d662e5e55880df6b05853da42a31f862ffb0e21f14e063cb2ec82"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/agent/run/short-novel-durable.ts",
+      "sha256": "1e69f4557aaf5aba1d8a25bf8330809405b0fa5159b3a0f03d308f58be06faa5",
+      "matches": [
+        [
+          186,
+          8799,
+          8830,
+          "objective-hash",
+          "objective",
+          "5134f798e5e7271d14dc0996a63b0011e3aebb4f9fdc0634db658ca8f649a131"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/db/ensure-schema.ts",
+      "sha256": "c3cbdd1bf5ab326cab7cc482638de3c3e2ff434dd440f516e29a417ce5179949",
+      "matches": [
+        [
+          171,
+          4166,
+          4219,
+          "typed-error-payload",
+          "SchemaVersionMismatchError",
+          "7fdd7d9333c7be805de5b6abe660db116d075ecbb7d6ad8c73e1b600b63ea83a"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/longform/completion.ts",
+      "sha256": "f9fff4742ccceaf1019d20e32625e8087c5f8bea99bc17837b46897df5e1c3e0",
+      "matches": [
+        [
+          70,
+          4447,
+          4469,
+          "typed-error-payload",
+          "LongformCompletionConflict",
+          "98e5354ff94b7fbac232fa2a7e776477ba3df1f59d59410af04ac00dddf8a0c2"
+        ],
+        [
+          105,
+          6266,
+          6281,
+          "typed-error-payload",
+          "LongformCompletionConflict",
+          "1f235ac283563dd649b76bd63e73f37684a2ab819ec8435ec61c5077019c61bb"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/product-production/scheduler.ts",
+      "sha256": "81aba82c9e25a7e5fc870f2c0dd96019024071efff2704ec5973f8a5933a2412",
+      "matches": [
+        [
+          1335,
+          66275,
+          66343,
+          "objective-hash",
+          "objective",
+          "52daa30ff1ea62470da5beeef66738838e0da7ccc0d5e902acae46bff5b598f2"
+        ],
+        [
+          1403,
+          68888,
+          68958,
+          "objective-hash",
+          "objective",
+          "45cc4444d870e97dbbb5a5b122774e899c880fd7c1d42c07f78bdc580234b39c"
+        ],
+        [
+          4028,
+          205544,
+          205566,
+          "recovery-slice",
+          "PropertyAccessExpression",
+          "3c250d62adc5d096d8876fda0533b3fa914f4f822cd26c289019564b769f9fa9"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-common-oracle-request.ts",
+      "sha256": "8d05e1f500e137d0dd96f873e84ba1cee2ee291cbcdb6b1c9f6959bab7dcae5f",
+      "matches": [
+        [
+          18,
+          1514,
+          1568,
+          "epoch-marker",
+          "TTRPG_OPEN_COMMON_ORACLE_INPUT_V1",
+          "4d581944d3469c6a75ac93ad8cdeb1b8667056e5669af8e018a41c29d6f1f481"
+        ],
+        [
+          126,
+          16718,
+          16931,
+          "objective-hash",
+          "ReturnStatement",
+          "8cf6b851a4ce40203a2af65e2d96b427191d435fdcde150bde4d041bfc68c034"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-context-selection-evidence.ts",
+      "sha256": "0a1fb7289f72ad61b0a1d551c6e835b2a0ed2571cc8753b3df2ff0c316d0e4ce",
+      "matches": [
+        [
+          30,
+          2366,
+          2376,
+          "legacy-packet",
+          "prefix",
+          "7d2b94b582249b3d3a4e9a0f4e33451ff4d7b8294b078601e30907d50e62d35e"
+        ],
+        [
+          30,
+          2387,
+          2413,
+          "legacy-packet",
+          "suffix",
+          "e688893c4ec75fdd492bf54e9dabd39f85ea62c00545c9bc29019f3050c426fe"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-entity-model-contract.ts",
+      "sha256": "968e9b0f2ae34ad09417cdceab813eb68ef5cdadf40871c4aa290c0a8f20bf0a",
+      "matches": [
+        [
+          38,
+          3501,
+          3531,
+          "epoch-marker",
+          "TTRPG_OPEN_ENTITY_MODEL_INPUT_V1",
+          "5974d977faac77ea5582c8302b0da2fb50d04ec77061e5848109bde417386ec3"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/ttrpg/open-public-situation-authorization-contract.ts",
+      "sha256": "aad1c10b37caa570fffba8b88516aec71619ba9c5fdb5c190e0c6cdfe35e40c7",
+      "matches": [
+        [
+          13,
+          952,
+          1169,
+          "objective-hash",
+          "ReturnStatement",
+          "ce215721492baf66564eac8f3ff380c5d79d97adcc91d32ac883ef3abeb95210"
+        ]
+      ]
+    },
+    {
+      "file": "src/lib/work-cover/repair-proof.ts",
+      "sha256": "3701cec6f56b51cb2b44cb2b09fc51293bf55a1d65688691c7b1366144d3975d",
+      "matches": [
+        [
+          78,
+          3232,
+          3265,
+          "objective-hash",
+          "objective",
+          "0242e1487b36f50f3019f63e36416ac4eef8a5409602c32105cca55fb18f04af"
+        ]
+      ]
+    }
+  ]
+}

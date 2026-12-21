@@ -124,10 +124,7 @@ export function sanitizeProseGenerationContext(text: string): string {
 
 function trimPart(text: string, maxChars: number, keepTail = false, locale?: LangCode): string {
   if (!text || text.length <= maxChars) return text
-  if (locale !== undefined) return proseAuthoringTranslatorV1(locale)(keepTail ? 'compressedFront' : 'compressedBack', { text: keepTail ? text.slice(-maxChars) : text.slice(0, maxChars) })
-  return keepTail
-    ? `…（前部压缩）\n${text.slice(-maxChars)}`
-    : `${text.slice(0, maxChars)}\n…（后部压缩）`
+  return proseAuthoringTranslatorV1(locale ?? 'zh-CN')(keepTail ? 'compressedFront' : 'compressedBack', { text: keepTail ? text.slice(-maxChars) : text.slice(0, maxChars) })
 }
 
 function buildContinuityEnvelope(args: {

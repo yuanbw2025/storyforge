@@ -1,3 +1,5 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { worldImpactDisplayLabelsV1 } from '../../src/lib/consistency/world-impact'
 import { describe, expect, it } from 'vitest'
 import { narrativeIRFixture, irSourceIdentity } from '../helpers/narrative-ir-fixture'
 import type { NarrativeDomainProjectionV1 } from '../../src/lib/types/narrative-projection'
@@ -31,6 +33,26 @@ async function rewriteSource(fixture: Fixture, position: number, text: string) {
 }
 
 describe('NW-2D · 硬依赖影响和增量编译，不代替作者语义判断', () => {
+  it('uses frozen records for translated impact labels and preserves verified history', async () => {
+    const base = await snapshot(await projection(await narrativeIRFixture()))
+    const records = base.projection.bundle.records
+    const plan = await buildWorldImpactPlanV1({ base, next: base })
+    const raw = json(plan)
+    const entity = records.find(r => r.kind === 'entity')!
+    const time = plan.items.find(r => r.kind === 'time-context')!
+    for (const lang of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(lang)
+      const labels = worldImpactDisplayLabelsV1(plan, records, records, [], lang)
+      expect(labels.get(entity.semanticId)).toEqual(entity.payload.canonicalLabel)
+      if (lang === 'zh-CN') expect(labels.get(time.key)).toBe(time.label)
+      else expect(labels.get(time.key)).not.toBe(time.label)
+      expect(json(plan)).toBe(raw)
+    }
+    expect(await verifyWorldImpactPlanV1(plan, { base, next: base })).toEqual(plan)
+    time.label = 'Historical title'
+    expect(worldImpactDisplayLabelsV1(plan, records, records, [], 'en').get(time.key)).toBe(time.label)
+  })
+
   it('改地点值命中全部实际依赖与远处承诺，保留锁定约束和无关实体', async () => {
     const fixture = await narrativeIRFixture(), base = await snapshot(await projection(fixture), [fixture.ids[7]])
     const assertion = fixture.input.records[3]

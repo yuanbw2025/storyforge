@@ -161,7 +161,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "sha256": "2feddce6baaba8307873aec1873121ed8e8345b7e597940447ee0775c6c8dfd9",
+      "sha256": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
       "matches": [
         [
           332,
@@ -561,12 +561,12 @@
     },
     {
       "file": "src/lib/agent/story-core-copilot.ts",
-      "sha256": "0f30d504a2f4bd55f174916175e013d40142c7885bc61e7702f657cc5f5102d0",
+      "sha256": "5839ede080e1b471b9c73747d7c2e3bd3275e5b69389168b8dfda67222bb59b0",
       "matches": [
         [
-          458,
-          18865,
-          18928,
+          461,
+          19383,
+          19446,
           "trace-identity",
           "ConditionalExpression",
           "9702a0c23263c5cd22325b75ee99bf469752fed6f0f11ff4d549ba8311cb62dc"
@@ -589,12 +589,12 @@
     },
     {
       "file": "src/lib/agent/worldview-field-copilot.ts",
-      "sha256": "7f79e2d8df7ea4ff0a0b043ccb64fc774c4ad74a21d87cb6da4753153f2dd5f7",
+      "sha256": "75d5138d716fb47b89c2369e784864d777ef83cc27755b0a944d76632889a20c",
       "matches": [
         [
-          830,
-          39153,
-          39215,
+          833,
+          39671,
+          39733,
           "trace-identity",
           "ConditionalExpression",
           "831c16ad1414f92811f9e61dd5390874eb5093de92893a78f9f1426fde4b03a3"
@@ -1709,7 +1709,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "sha256": "c5c71e5239c6cda993fa70e25e6acac1f64c346d5ed6eff57e4b2aeaea1d2354",
+      "sha256": "2aab52d4eddd50c9523876fb6410b80acc881acfcb3c370ef55eb02a799857e5",
       "matches": [
         [
           1969,
@@ -1721,72 +1721,72 @@
         ],
         [
           7909,
-          413607,
-          414248,
+          415047,
+          415688,
           "image-probe",
           "ConditionalExpression",
           "ba38ac6ef304f88f4136b459a8a50c571d96294f0dad592354e2e9bf7b79fdfe"
         ],
         [
           7910,
-          414263,
-          415428,
+          415703,
+          416868,
           "image-probe",
           "svg",
           "4e0e966c39686be939a410ab87d0d9d6776e560666afc95bfa95a87570cf58e1"
         ],
         [
           9113,
-          495987,
-          495994,
+          497427,
+          497434,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c006c7e3ab14d686f63524136f1ec7c5e553d839bc01c851e4dc9de2bdbfc589"
         ],
         [
           9114,
-          496034,
-          496040,
+          497474,
+          497480,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "16477688c0e00699c6cfa4497a3612d7e83c532062b64b250fed8908128ed548"
         ],
         [
           9115,
-          496082,
-          496088,
+          497522,
+          497528,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "3057b5dce305011309f070ea0f96c33525b10e0f4b0ddbfca2ae13bc6c386703"
         ],
         [
           9116,
-          496132,
-          496139,
+          497572,
+          497579,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "ba4788b226aa8dc2e6dc74248bb9f618cfa8c959e0c26c147be48f6839a0b088"
         ],
         [
           9117,
-          496181,
-          496190,
+          497621,
+          497630,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c7941b6920e2ed43e6bb1a2b450a801a9e3e4e7ab3c018b128b104c9ce24df6a"
         ],
         [
           9118,
-          496234,
-          496239,
+          497674,
+          497679,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "b1f51a511f1da0cd348b8f8598db32e61cb963e5fc69e2b41485bf99590ed75a"
         ],
         [
           9120,
-          496334,
-          496342,
+          497774,
+          497782,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c685a2c9bab235ccdd2ab0ea92281a521c8aaf37895493d080070ea00fc7f5d7"

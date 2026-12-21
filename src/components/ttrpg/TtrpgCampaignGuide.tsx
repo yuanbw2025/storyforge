@@ -4842,6 +4842,7 @@ const CHARACTER_IDENTITY_LIST_FIELDS = [
                             props.session.id!,
                           );
                           const recap = planTtrpgSessionRecapCommitV2({
+                            locale: lang,
                             formatSupplement: (summary, supplement) => sfDisplayCopy3.text("/source_ec5619df9f363ddef4ceae89", { p0: summary, p1: supplement }),
                             state: props.state,
                             campaign,

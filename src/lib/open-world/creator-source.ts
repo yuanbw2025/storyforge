@@ -295,34 +295,35 @@ export async function assertTextOpenWorldCreatorProtagonistSelectionV1(input: {
 function novelGaps(
   snapshot: TextOpenWorldNovelSourceSnapshotPreviewV1,
   outlineOnlyUnitCount = 0,
+  locale?: LangCode,
 ): TextOpenWorldCreatorSourceGapV1[] {
   const gaps: TextOpenWorldCreatorSourceGapV1[] = []
   if (snapshot.storyCoreCount === 0) gaps.push({
     code: 'novel-story-core-missing',
     severity: 'recommendation',
-    title: '建议补充故事核心',
-    detail: '来源仍可使用，但缺少主题、核心冲突和主支线等稳定叙事锚点。',
+    title: formatProjectCopyText(locale, '/source_ce2d776280451360e2bb2c7a', '建议补充故事核心'),
+    detail: formatProjectCopyText(locale, '/source_6e9124078e7710d8a373f9ee', '来源仍可使用，但缺少主题、核心冲突和主支线等稳定叙事锚点。'),
     requirementKey: null,
   })
   if (snapshot.outlines.length === 0) gaps.push({
     code: 'novel-outline-missing',
     severity: 'warning',
-    title: '来源没有选中章纲',
-    detail: '模型只能从正文推断结构，后续主支线拆解的稳定性会降低。',
+    title: formatProjectCopyText(locale, '/source_7cfb3d8d51738f07413c5dc3', '来源没有选中章纲'),
+    detail: formatProjectCopyText(locale, '/source_5e1ea79fd7878f4426507d4e', '模型只能从正文推断结构，后续主支线拆解的稳定性会降低。'),
     requirementKey: null,
   })
   if (snapshot.writtenChapterCount === 0) gaps.push({
     code: 'novel-full-text-missing',
     severity: 'warning',
-    title: '当前范围只有大纲',
-    detail: '可以继续规划，但人物语气、场景细节和任务素材需要后续补充。',
+    title: formatProjectCopyText(locale, '/source_298340e7f196eb6716d4cf67', '当前范围只有大纲'),
+    detail: formatProjectCopyText(locale, '/source_17b11072d3f9b463a93cc00a', '可以继续规划，但人物语气、场景细节和任务素材需要后续补充。'),
     requirementKey: null,
   })
   if (outlineOnlyUnitCount > 0 && snapshot.writtenChapterCount > 0) gaps.push({
     code: 'novel-range-partial-text',
     severity: 'recommendation',
-    title: '部分章纲没有正文',
-    detail: `当前范围有 ${outlineOnlyUnitCount} 个章纲单元尚无对应正文。`,
+    title: formatProjectCopyText(locale, '/source_6fd8e7183c6c905a916d0aff', '部分章纲没有正文'),
+    detail: ((p0) => formatProjectCopyText(locale, '/source_2bac99267fc2f55d056d1d8f', `当前范围有 ${p0} 个章纲单元尚无对应正文。`, { p0 }))(`${(outlineOnlyUnitCount)}`),
     requirementKey: null,
   })
   return gaps
@@ -344,6 +345,7 @@ function assertCatalogMatchesSnapshot(input: {
 
 export async function listTextOpenWorldCreatorNovelSourceCatalogV1(
   sourceScope: WorkspaceScope,
+  locale?: LangCode,
 ): Promise<TextOpenWorldCreatorNovelSourceCatalogV1> {
   const [catalog, snapshot] = await Promise.all([
     listAdaptationSourceOptions(sourceScope),
@@ -355,7 +357,7 @@ export async function listTextOpenWorldCreatorNovelSourceCatalogV1(
     chapterWords: catalog.chapters.map(chapter => ({ id: chapter.id, wordCount: chapter.wordCount })),
     snapshot,
   })
-  const gaps = novelGaps(snapshot)
+  const gaps = novelGaps(snapshot, 0, locale)
   return {
     schema: 'storyforge.text-open-world-creator-novel-source-catalog',
     version: 1,
@@ -379,6 +381,7 @@ export async function listTextOpenWorldCreatorNovelSourceCatalogV1(
 }
 
 export async function inspectTextOpenWorldCreatorNovelSourceV1(input: {
+  locale?: LangCode
   sourceScope: WorkspaceScope
   selection: AdaptationSourceSelectionV1
 }): Promise<TextOpenWorldCreatorNovelSourcePreviewV1> {
@@ -393,7 +396,7 @@ export async function inspectTextOpenWorldCreatorNovelSourceV1(input: {
     || adaptationPreview.totalWordCount !== snapshot.totalWordCount) {
     fail('novel-source-drift', new SfProjectCopyText("/source_13ef693a33a6301f20bb5b23",'小说选择目录与快照准备结果不一致，请重新预检'))
   }
-  const gaps = novelGaps(snapshot, adaptationPreview.outlineOnlyUnitCount)
+  const gaps = novelGaps(snapshot, adaptationPreview.outlineOnlyUnitCount, input.locale)
   return {
     ...snapshot,
     readiness: readinessFromGaps(gaps),
@@ -410,6 +413,7 @@ export async function inspectTextOpenWorldCreatorSourceV1(input:
     }
   | {
       sourceKind: 'novel'
+      locale?: LangCode
       sourceScope: WorkspaceScope
       selection: AdaptationSourceSelectionV1
     }

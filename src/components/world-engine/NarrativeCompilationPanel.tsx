@@ -1,3 +1,6 @@
+import { useTranslation } from '../../i18n'
+import { useMemo } from 'react'
+import { narrativeImpactPreviewLabelsV1 } from '../../lib/world-engine/narrative-incremental'
 import { getProjectCopy as getSfNativeCaptionCopy } from "../../i18n/project-copy-browser"
 import {ProjectCopyText as SfFeedbackText, captureProjectCopyParameter as captureSfFeedbackParameter} from "../../i18n/project-copy-value"
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
@@ -78,7 +81,14 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
   const unavailable = !task || task.historicalOnly || Boolean(task.staleReason)
   const sealed = task?.checkpoint.result && revisions.find(row => row.contentHash === task.checkpoint.result!.contentHash)
   const update = task?.checkpoint.result?.update
-  const impactNames = new Map(update?.impact.items.map(item => [item.key, item.label]) ?? [])
+  const { lang } = useTranslation()
+  const impactNames = useMemo(() => {
+    const saved = new Map(update?.impact.items.map(item => [item.key, item.label]) ?? [])
+    const baseline = task?.checkpoint.baseline
+    const next = task?.checkpoint.result?.manifest
+    if (!update || !baseline || !next || task?.historicalOnly) return saved
+    return narrativeImpactPreviewLabelsV1(update, baseline, next, lang)
+  }, [task, update, lang])
   const fieldLabel = (pointer: string) => pointer.startsWith('/payload') ? getSfNativeCaptionCopy().text("/source_90a8875ae34f694f2bc2c77f") : pointer.startsWith('/time') ? getSfNativeCaptionCopy().text("/source_7f5c7c7d5b069c562e15a488")
     : pointer.startsWith('/visibility') ? getSfNativeCaptionCopy().text("/source_9a5ac310e42f2354091b05e9") : pointer.startsWith('/dependencies') ? getSfNativeCaptionCopy().text("/source_339ea8b6d5ec99854f197d41")
       : pointer.startsWith('/provenance') || pointer.startsWith('/evidence') ? getSfNativeCaptionCopy().text("/source_3536b8d17f4836cab1088e79") : pointer.startsWith('/author') ? getSfNativeCaptionCopy().text("/source_d5ef13a7442793bfb9bcd6b7") : getSfNativeCaptionCopy().text("/source_cf6517e8dfd9805afe38ee99")
@@ -116,7 +126,7 @@ const labels: Record<string, string> = { completed: sfDisplayCopy2.text("/source
         <details><summary><SfProjectMessage id="/source_dda9d29c6f4d18e0947341f6" /></summary><ul className="max-h-72 overflow-auto text-sm">
           {update.impact.items.filter(item => item.disposition !== 'unaffected').map(item => <li key={item.key}>
             <strong>{({ rebuild: sfDisplayCopy.text("/source_4b8d9d4f385005f58a684397"), stale: sfDisplayCopy.text("/source_a93f80e0fcd3e13ae96f3c30"), review: sfDisplayCopy.text("/source_6c42f72d9f67b4a75c18d6b2") } as Record<string, string>)[item.disposition]}</strong>
-            {item.locked && <SfProjectMessage2 id="/source_a44766f5f756d94979f67934" />} · {item.label}
+            {item.locked && <SfProjectMessage2 id="/source_a44766f5f756d94979f67934" />} · {impactNames.get(item.key) ?? item.label}
             {item.fieldDiffs.length > 0 && <div><SfProjectMessage id="/source_bdf94365fe93c49a8fc5d25f" params={{p0: ([...new Set(item.fieldDiffs.map(field => fieldLabel(field.pointer)))].join(sfDisplayCopy.text('/source_855440075fd36db52ef358c3')))}} /></div>}
             {item.path.length > 0 && <div><SfProjectMessage id="/source_ba8f5785cc94404231282025" params={{p0: (!item.pathComplete && `${impactNames.get(item.pathRootKey!) ?? getSfHelperCopy().text("/source_8b869e1c57ede8b1ec799ef3")} → … → `), p1: ([impactNames.get(item.path[0].from) ?? sfDisplayCopy.text('/source_158c43caf2b511fdf1c63b77'), ...item.path.map(edge => impactNames.get(edge.to) ?? sfDisplayCopy.text('/source_3c1917e1c662c19146207ce4'))].join(' → ')), p2: (!item.pathComplete && getSfHelperCopy().text("/source_4cfa0a2294aa7d3e7b2d4f12"))}} /></div>}
             {item.unknownEdges.length > 0 && <div><SfProjectMessage id="/source_3cf338195e96ca51b4388dbd" /></div>}

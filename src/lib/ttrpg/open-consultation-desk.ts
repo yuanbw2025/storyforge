@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** General Oracle entry independent of dynamic entity templates. No AI or new domain owner. */
 import type { FormalTtrpgCommandEnvelope } from './runtime-commands'
@@ -19,7 +20,7 @@ export async function readTtrpgOpenConsultationDeskV1(input: TtrpgOpenConsultati
       const outcome = receipt.resolution.outcome, result = outcome.rawResult
       const table = receipt.frozenRulePack.oracles.find(row => row.oracleKey === outcome.oracleKey)!
       return { sourceRef: receipt.sourceRef, question: outcome.question, worldTurn: receipt.worldTurn, audience: receipt.audience,
-        result: typeof result === 'string' ? ({ yes: '是', 'yes-but': '是，但是…', 'no-but': '否，但是…', no: '否' }[result]) : table.entries?.find(row => row.entryKey === result.entryKey)?.text ?? '原结果已保存' }
+        result: typeof result === 'string' ? ({ yes: getProjectCopy().text('/source_d808f124af1f005a2bb4b9a8'), 'yes-but': getProjectCopy().text('/source_c1f1b5a674a95786ef9e8d58'), 'no-but': getProjectCopy().text('/source_f88864339e4e271e6901d036'), no: getProjectCopy().text('/source_9186c19174b82230df4ed7c8') }[result]) : table.entries?.find(row => row.entryKey === result.entryKey)?.text ?? getProjectCopy().text('/source_70a634df855860f067c19863') }
     })
   const sharing = await projectTtrpgOpenClueSharingV1(loaded, input.viewerKey)
   await loaded.assertCurrent()

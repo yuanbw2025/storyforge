@@ -579,7 +579,7 @@ async function sealedBuildProofContextV1(input: {
   const blobProofs = await verifiedBlobProofsV1({
     scope: input.scope,
     artifacts: activeRows,
-    label: 'cross-build sealed source',
+    label: new SfProjectCopyText('/source_52b3ef76e8b152ea5caf29d3', 'cross-build sealed source'),
   })
   const portableRootSealHash = await hashProductProductionPortableRootSealV1({
     planHash: build.planHash,
@@ -941,7 +941,7 @@ function sameCarriedArtifactEnvelopeV1(
 async function verifiedBlobProofsV1(input: {
   scope: WorkspaceScope
   artifacts: ProductBuildArtifactRecordV1[]
-  label: string
+  label: string | SfProjectCopyFragment
 }): Promise<Map<number, MediaBlobObjectRecordV1 & { id: number }>> {
   const proofs = new Map<number, MediaBlobObjectRecordV1 & { id: number }>()
   for (const artifact of input.artifacts) {
@@ -950,7 +950,7 @@ async function verifiedBlobProofsV1(input: {
     if (prior) {
       if (prior.contentHash !== artifact.contentHash || prior.mimeType !== artifact.mimeType
         || prior.byteSize !== artifact.byteSize) {
-        throw ((sfErrorP062, sfErrorP15) => new SfProjectCopyError("/source_35d20f138a20f7300cda778c", `[product-production-artifact] ${sfErrorP062} 媒资引用冲突:${sfErrorP15}`, {p0: sfErrorP062, p1: sfErrorP15}))(`${(input.label)}`, `${(artifact.artifactKey)}`)
+        throw ((sfErrorP062, sfErrorP15) => new SfProjectCopyError("/source_35d20f138a20f7300cda778c", `[product-production-artifact] ${sfErrorP062} 媒资引用冲突:${sfErrorP15}`, {p0: sfErrorP062, p1: sfErrorP15}))(sfCopyParameter(input.label), `${(artifact.artifactKey)}`)
       }
       continue
     }
@@ -959,7 +959,7 @@ async function verifiedBlobProofsV1(input: {
       || !await assertRecordInScope(input.scope, 'mediaBlobObjects', blob, { owner: 'work' })
       || blob.storageState !== 'ready' || blob.contentHash !== artifact.contentHash
       || blob.mimeType !== artifact.mimeType || blob.byteSize !== artifact.byteSize) {
-      throw ((sfErrorP061, sfErrorP14) => new SfProjectCopyError("/source_00e466ec7ca6b7b77b5ef413", `[product-production-artifact] ${sfErrorP061} 媒资对象损坏:${sfErrorP14}`, {p0: sfErrorP061, p1: sfErrorP14}))(`${(input.label)}`, `${(artifact.artifactKey)}`)
+      throw ((sfErrorP061, sfErrorP14) => new SfProjectCopyError("/source_00e466ec7ca6b7b77b5ef413", `[product-production-artifact] ${sfErrorP061} 媒资对象损坏:${sfErrorP14}`, {p0: sfErrorP061, p1: sfErrorP14}))(sfCopyParameter(input.label), `${(artifact.artifactKey)}`)
     }
     // OPFS reads use native filesystem promises. Keep the caller's transaction
     // alive while verifying only this already scope-checked physical object.
@@ -976,7 +976,7 @@ async function verifiedBlobProofsV1(input: {
 async function refreshVerifiedBlobProofsV1(input: {
   scope: WorkspaceScope
   expected: Map<number, MediaBlobObjectRecordV1 & { id: number }>
-  label: string
+  label: string | SfProjectCopyFragment
 }): Promise<Map<number, MediaBlobObjectRecordV1 & { id: number }>> {
   const refreshed = new Map<number, MediaBlobObjectRecordV1 & { id: number }>()
   for (const [blobId, prior] of input.expected) {
@@ -985,7 +985,7 @@ async function refreshVerifiedBlobProofsV1(input: {
       || !await assertRecordInScope(input.scope, 'mediaBlobObjects', current, { owner: 'work' })
       || !sameBlobProofMetadataV1(prior, current as MediaBlobObjectRecordV1 & { id: number })
       || prior.backend === 'indexeddb' && !sameArrayBufferV1(prior.data, current.data)) {
-      throw ((sfErrorP060) => new SfProjectCopyError("/source_cb930b4e7d6c24a17a4479d3", `[product-production-artifact] ${sfErrorP060} 媒资证明读取后已变化`, {p0: sfErrorP060}))(`${(input.label)}`)
+      throw ((sfErrorP060) => new SfProjectCopyError("/source_cb930b4e7d6c24a17a4479d3", `[product-production-artifact] ${sfErrorP060} 媒资证明读取后已变化`, {p0: sfErrorP060}))(sfCopyParameter(input.label))
     }
     await readVerifiedMediaBlobObjectData(current)
     refreshed.set(blobId, cloneBlobProofRowV1(
@@ -998,13 +998,13 @@ async function refreshVerifiedBlobProofsV1(input: {
 function mergeBlobProofRowsV1(input: {
   target: Map<number, MediaBlobObjectRecordV1 & { id: number }>
   source: ReadonlyMap<number, MediaBlobObjectRecordV1 & { id: number }>
-  label: string
+  label: string | SfProjectCopyFragment
 }): void {
   for (const [blobId, source] of input.source) {
     const prior = input.target.get(blobId)
     if ((prior && !sameBlobProofMetadataV1(prior, source))
       || (prior?.backend === 'indexeddb' && !sameArrayBufferV1(prior.data, source.data))) {
-      throw ((sfErrorP059, sfErrorP13) => new SfProjectCopyError("/source_38e37e7ff59c720126e497af", `[product-production-artifact] ${sfErrorP059} 媒资证明集合冲突:${sfErrorP13}`, {p0: sfErrorP059, p1: sfErrorP13}))(`${(input.label)}`, `${(blobId)}`)
+      throw ((sfErrorP059, sfErrorP13) => new SfProjectCopyError("/source_38e37e7ff59c720126e497af", `[product-production-artifact] ${sfErrorP059} 媒资证明集合冲突:${sfErrorP13}`, {p0: sfErrorP059, p1: sfErrorP13}))(sfCopyParameter(input.label), `${(blobId)}`)
     }
     if (!prior) input.target.set(blobId, cloneBlobProofRowV1(source))
   }
@@ -1999,7 +1999,7 @@ async function verifyHistoricalAcceptedTaskV1(input: {
     })) {
     throw ((sfErrorP036) => new SfProjectCopyError("/source_e7e4c3644a54caaf39a0a0d4", `[product-production-artifact] terminal historical accepted payload 不闭合:${sfErrorP036}`, {p0: sfErrorP036}))(`${(input.task.taskKey)}`)
   }
-  await verifiedBlobProofsV1({ scope: input.scope, artifacts: input.siblings, label: 'terminal historical accepted' })
+  await verifiedBlobProofsV1({ scope: input.scope, artifacts: input.siblings, label: new SfProjectCopyText('/source_da45e31aa32a994ef325aee0', 'terminal historical accepted') })
   return {runId: snapshot.run.id, attempt: Number(candidate.attempt), inputHash: anchor.inputHash,
     usage: result.usage, receiptHash}
 }
@@ -2096,7 +2096,7 @@ async function verifyHistoricalCarriedTaskV1(input: {
     || rootBoundary.controlEpoch !== anchor.controlEpoch || rootBoundary.planHash !== boundary.planHash) {
     throw ((sfErrorP031) => new SfProjectCopyError("/source_1744e44ec318a046de749a8c", `[product-production-artifact] terminal historical carried root 不闭合:${sfErrorP031}`, {p0: sfErrorP031}))(`${(input.task.taskKey)}`)
   }
-  await verifiedBlobProofsV1({ scope: input.scope, artifacts: input.siblings, label: 'terminal historical carried' })
+  await verifiedBlobProofsV1({ scope: input.scope, artifacts: input.siblings, label: new SfProjectCopyText('/source_8572465baed2b2a34f1a01bd', 'terminal historical carried') })
 }
 
 async function verifySameBuildCarriedLineageV1(input: {
@@ -2363,7 +2363,7 @@ export async function* verifyImportedTextOpenWorldHistoricalTasksV1(input: {
       })
     }
     await refreshVerifiedBlobProofsV1({ scope: input.scope,
-      expected: parentProof.physicalBlobProofRows, label: 'imported historical budget parent' })
+      expected: parentProof.physicalBlobProofRows, label: new SfProjectCopyText('/source_3495902634e383fcd1f3e118', 'imported historical budget parent') })
     await db.transaction('r', scopeTransactionTables(
       db.productProductions, db.productProductionBriefs, db.productBuilds,
       db.productBuildArtifacts, db.mediaBlobObjects, db.productProductionCommands,
@@ -2867,7 +2867,7 @@ async function verifyProductBuildArtifactSetV1(
     || casReadSet.checkpointRows.some(row => row.runId === rootRunId)) {
     throw new SfProjectCopyError("/source_6b7f6066ed8f296afc4d4fdd", '[product-production-artifact] terminal root Run 边界或 checkpoint 不合法')
   }
-  const physicalBlobProofRows = await verifiedBlobProofsV1({ scope, artifacts, label: 'terminal' })
+  const physicalBlobProofRows = await verifiedBlobProofsV1({ scope, artifacts, label: new SfProjectCopyText('/source_4e686af7bdcc5ae005a24762', 'terminal') })
   const briefRow = casReadSet.briefRows.find(row => row.revision === build.briefRevision && row.briefHash === build.briefHash)
   const nativeAuthorReceipts = new Map<string, string>()
   const avgNativeBrief=production.productType==='avg'&&briefRow?parseProductProductionBriefV3(briefRow.briefJson):null
@@ -3119,7 +3119,7 @@ async function verifyProductBuildArtifactSetV1(
     mergeBlobProofRowsV1({
       target: physicalBlobProofRows,
       source: context.blobProofs,
-      label: `terminal parent Build #${sourceBuildNumber}`,
+      label: ((p0) => new SfProjectCopyText('/source_9d61c565d2430167474083a1', `terminal parent Build #${p0}`, { p0 }))(String(sourceBuildNumber)),
     })
     for (let index = 0; index < targetRows.length; index += 1) {
       const target = targetRows[index]
@@ -3155,7 +3155,7 @@ async function verifyProductBuildArtifactSetV1(
     const parentProof = await verifyHistoricalCreatorParentReferencesV1({ scope, buildId: build.id, targets: historicalCrossBuildParents })
     ;(casReadSet.recoveryParents ??= []).push(parentProof.readSet)
     mergeBlobProofRowsV1({ target: physicalBlobProofRows, source: parentProof.physicalBlobProofRows,
-      label: `terminal historical Creator parent #${parentProof.sourceBuildNumber}` })
+      label: ((p0) => new SfProjectCopyText('/source_fc1f66b06d8d9f4c458713ec', `terminal historical Creator parent #${p0}`, { p0 }))(String(parentProof.sourceBuildNumber)) })
   }
   if (carried.some(row => !row.carriedFrom
     || (production.productType !== 'text-adventure'
@@ -3647,7 +3647,7 @@ export async function verifyAcceptedProductBuildArtifactV1(input: {
   if (!samePreparedProducerArtifactV1({ expected: prepared, actual: proof.artifacts.get(row.artifactKey), importedScopeRebound: proof.importedScopeRebound })) {
     throw new SfProjectCopyError("/source_b65667571565d186980b9205", '[product-production-artifact] 已采用输入与真实 producer candidate 不一致')
   }
-  await verifiedBlobProofsV1({ scope, artifacts: [row], label: 'accepted input' })
+  await verifiedBlobProofsV1({ scope, artifacts: [row], label: new SfProjectCopyText('/source_ca18c55a7f6f654788cb3e6e', 'accepted input') })
   const currentBuild = await db.productBuilds.get(build.id), current = await db.productBuildArtifacts.get(row.id!)
   // Parallel siblings can settle their own entries without changing this
   // producer. Fence the complete input task settlement, not the unrelated
@@ -3788,7 +3788,7 @@ async function readHistoricalAvgProducerEvidenceV1(input:AvgHistoricalMediaEvide
     || canonicalProductProductionJsonV2(ledger.usage) !== canonicalProductProductionJsonV2(proof.usage)
     || ledger.candidateHash !== proof.candidateHash || ledger.terminalReceiptHash !== row.producerReceiptHash
     || !samePreparedProducerArtifactV1({ expected: await preparedStoredArtifactV1(row), actual: proof.artifacts.get(row.artifactKey), importedScopeRebound: proof.importedScopeRebound })) throw new SfProjectCopyError("/source_6294090ac8d4d2fadfda2aaf", '[avg-visual-plan] 历史方案 checkpoint/ledger 不闭合')
-  const blobs=rawImage||rawSound?await verifiedBlobProofsV1({scope,artifacts:[row],label:sound?'historical sound':audio?'historical local audio':'historical V4 image'}):null
+  const blobs=rawImage||rawSound?await verifiedBlobProofsV1({scope,artifacts:[row],label:sound?new SfProjectCopyText('/source_f9810f990c2e2799ffe8a50b', 'historical sound'):audio?new SfProjectCopyText('/source_bcd693fc723d80ccf14a9a87', 'historical local audio'):'historical V4 image'}):null
   let responseEvidenceHash:string|null=null
   if (sound) {
     const reuse = brief.avgSoundPlanning!.version === 2
@@ -3966,7 +3966,7 @@ async function verifyAvgMediaEvidenceV1(input: AvgHistoricalMediaEvidenceInputV1
     const { assertAvgRawImageArtifactV1 } = Dexie.currentTransaction ? await Dexie.waitFor(rawContract) : await rawContract
     await assertAvgRawImageArtifactV1(brief, row)
   }
-  const blobs = await verifiedBlobProofsV1({ scope, artifacts: [row], label: 'retained input' })
+  const blobs = await verifiedBlobProofsV1({ scope, artifacts: [row], label: new SfProjectCopyText('/source_4ffb00b4c902b8503d4febd4', 'retained input') })
   const currentBuild = await db.productBuilds.get(build.id), current = await db.productBuildArtifacts.get(row.id), currentBrief = await db.productProductionBriefs.get(briefRow.id)
   const currentProduction = await db.productProductions.get(build.productionId)
   const same = (a: unknown, b: unknown) => canonicalProductProductionJsonV2(a) === canonicalProductProductionJsonV2(b)

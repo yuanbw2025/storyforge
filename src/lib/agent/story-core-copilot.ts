@@ -1,4 +1,4 @@
-import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage } from '../../i18n/project-copy-value'
+import { ProjectCopyDiagnosticError as LocalizedFailure, ProjectCopyText as FailureMessage, joinProjectCopyMessages } from '../../i18n/project-copy-value'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
 import { workAuthoringIntentResourceKeyV1 } from '../context-gateway/work-intent-provider'
@@ -261,27 +261,31 @@ export function parseStoryCoreCandidateDraft(draft: string): StoryCoreCopilotCan
 function candidateIssues(
   candidate: StoryCoreCopilotCandidate,
   input: Pick<StoryCoreCopilotInput, 'targetField' | 'snapshot'>,
+  rejectInvalid = false,
 ): GenerationGateIssue[] {
   let parsed: StoryCoreCopilotCandidate
   try {
     parsed = parseStoryCoreCandidateDraft(JSON.stringify(candidate))
   } catch (error) {
+    const fallback = new FailureMessage('/source_62809ef76ea4348d80ef1919', '故事核心候选结构无效。')
+    if (rejectInvalid) throw error instanceof Error ? error : new LocalizedFailure(fallback)
     return [{
       code: 'story-core-invalid-structure',
-      message: error instanceof Error ? error.message : '故事核心候选结构无效。',
+      message: error instanceof Error ? error.message : fallback.original,
     }]
   }
-  const issues: GenerationGateIssue[] = []
+  const issues: { code: string; message: FailureMessage }[] = []
   if (parsed.field !== input.targetField) {
     issues.push({
       code: 'story-core-field-mismatch',
-      message: `本轮只允许修改 ${input.targetField}，候选却请求修改 ${parsed.field}。`,
+      message: new FailureMessage('/source_0fe5e3c49e4f4b4c0c571541', `本轮只允许修改 ${input.targetField}，候选却请求修改 ${parsed.field}。`, { p0: input.targetField, p1: parsed.field }),
     })
   }
   if (parsed.value === input.snapshot.values[input.targetField].trim()) {
-    issues.push({ code: 'story-core-unchanged', message: '候选与目标字段当前内容完全相同。' })
+    issues.push({ code: 'story-core-unchanged', message: new FailureMessage('/source_bd922c61181261f8a02a2bc1', '候选与目标字段当前内容完全相同。') })
   }
-  return issues
+  if (rejectInvalid && issues.length) throw new LocalizedFailure(joinProjectCopyMessages(issues.map(issue => issue.message), '；'))
+  return issues.map(({ code, message }) => ({ code, message: message.original }))
 }
 
 function storyCoreHardSystem(input: StoryCoreCopilotInput): string {
@@ -327,11 +331,10 @@ async function adoptCandidate(input: {
       await input.assertCommitAuthority?.()
       const current = await readSnapshot(input.projectId, scope)
       if (current.serialized !== input.snapshot.serialized) throw new StoryCoreCopilotStaleError()
-      const issues = candidateIssues(input.candidate, {
+      candidateIssues(input.candidate, {
         targetField: input.targetField,
         snapshot: current,
-      })
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      }, true)
       const request = {
         projectId: input.projectId,
         scope,
@@ -647,8 +650,7 @@ export function createStoryCoreCopilotNode(
       const current = await readCurrent()
       if (current.serialized !== input.snapshot.serialized) throw new StoryCoreCopilotStaleError()
       const candidate = parseStoryCoreCandidateDraft(JSON.stringify(output))
-      const issues = candidateIssues(candidate, input)
-      if (issues.length) throw new Error(issues.map(issue => issue.message).join('；'))
+      candidateIssues(candidate, input, true)
       return adoptOutput(candidate)
     },
   }

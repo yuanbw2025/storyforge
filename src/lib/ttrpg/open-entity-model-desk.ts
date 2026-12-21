@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText } from '../../i18n/project-copy-value'
@@ -84,7 +85,7 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
   }
   const catalog = context?.directory.map(d => ({ oracleSourceRef: d.sourceRef, scope: d.scope,
     epochInputRevision: context!.epochInputRevision,
-    recipientNames: d.scope.recipientActorKeys.map(key => loaded.state.entities[key]?.name ?? '已授权角色'),
+    recipientNames: d.scope.recipientActorKeys.map(key => loaded.state.entities[key]?.name ?? getProjectCopy().text('/source_12573b8ea99d35dd5b397ba0')),
     templates: d.templates.map(t => {
       const value = p.object(context!.resources.find(r => r.suffix === t.suffix)!.value, new SfForwardedCopy2("/source_783e2327a91ba2fa2f495ebc",'entity desk template'))
       return { key: t.templateKey, kind: p.oneOf(value.kind, ['actor', 'location', 'item'], new SfForwardedCopy2("/source_7e0eb8f4dabc6a615344aff8",'entity desk kind')),
@@ -112,6 +113,11 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
   }
   if (!catalog.length && !unavailable) setUnavailable(new ProjectCopyText("/source_94b2324bfe5d7dd64c6bdad0",'原咨询目前没有可用的实体模板或创建名额。'))
   await loaded.assertCurrent()
+  const placements = (candidate?.proposals ?? []).map(proposal => {
+    const target = proposal.ownerRef ?? proposal.locationRef
+    const name = target ? loaded.state.entities[target]?.name ?? new ProjectCopyText("/source_3423fd54aebe768c61583c8e","原已授权对象") : ''
+    return proposal.ownerRef ? new ProjectCopyText("/source_75a71dcaff3d8d0800288268",`加入${name}的库存`,{ p0: name }) : proposal.locationRef ? new ProjectCopyText("/source_5f9d6b426ab9b76e12e3efdf",`位于${name}`,{ p0: name }) : new ProjectCopyText("/source_9984b1f37c7c44bd730aca4d",'建立独立地点')
+  })
   const view = { sequence: loaded.state.lastSequence, requests, catalog, canRequest: Boolean(context && !unavailable && catalog.length), unavailable,
     closeWindowEpochKey: canCloseWindow ? epoch!.epochKey : null,
     budget: budget && epoch ? { remainingCalls: Math.max(0, epoch.budget.maximumCalls - budget.countedRequests),
@@ -124,20 +130,14 @@ export async function readTtrpgOpenEntityModelDeskV1(input: Input & { requestKey
       canRepairStop: Boolean(read && stopRepairCount),
       canRepairAdoption: Boolean(read && adopted && snapshot?.projection.state !== 'completed'),
       candidate: candidate ? { candidateHash: candidate.candidateHash, status: candidate.artifact.status,
-        items: (candidate.proposals ?? []).map(proposal => {
+        items: (candidate.proposals ?? []).map((proposal, index) => {
           const template = loaded.content.campaign.dynamicEntityTemplates.find(t => t.templateKey === proposal.templateKey)
           if (!template) throw new SfProjectCopyError("/source_031e16bfa0729daebd4ac648", '原实体候选的冻结模板不可读取，请保留原记录。')
-          const target = proposal.ownerRef ?? proposal.locationRef
-          const name = target ? loaded.state.entities[target]?.name ?? '原已授权对象' : ''
           return { kind: template.kind, name: proposal.name, description: proposal.description, parameterValues: Object.values(proposal.parameters),
-            placement: proposal.ownerRef ? `加入${name}的库存` : proposal.locationRef ? `位于${name}` : '建立独立地点' }
+            placement: placements[index].original }
         }),
-        audience: candidate.selection.scope.audience, recipients: candidate.selection.scope.recipientActorKeys.map(key => loaded.state.entities[key]?.name ?? '原接收者') } : null } : null }
-  return attachTtrpgFactDeskPresentation(view, { ...presentation, placements: (candidate?.proposals ?? []).map(proposal => {
-    const target = proposal.ownerRef ?? proposal.locationRef
-    const name = target ? loaded.state.entities[target]?.name ?? new ProjectCopyText("/source_3423fd54aebe768c61583c8e","原已授权对象") : ''
-    return proposal.ownerRef ? new ProjectCopyText("/source_75a71dcaff3d8d0800288268",`加入${name}的库存`,{ p0: name }) : proposal.locationRef ? new ProjectCopyText("/source_5f9d6b426ab9b76e12e3efdf",`位于${name}`,{ p0: name }) : new ProjectCopyText("/source_9984b1f37c7c44bd730aca4d",'建立独立地点')
-  }) })
+        audience: candidate.selection.scope.audience, recipients: candidate.selection.scope.recipientActorKeys.map(key => loaded.state.entities[key]?.name ?? getProjectCopy().text('/source_19ceb94270ab8f6763239485')) } : null } : null }
+  return attachTtrpgFactDeskPresentation(view, { ...presentation, placements })
 }
 async function original(input: Input & { requestKey: string }) {
   const page = await readTtrpgOpenEntityModelDeskV1(input), request = page?.request

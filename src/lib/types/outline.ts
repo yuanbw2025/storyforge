@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { NarrativeDomainMetadataV1, NarrativeDomainFieldsV1 } from './narrative-domain'
 import type { RagDocumentMetadata } from './rag-library'
@@ -13,12 +15,16 @@ export type OutlineNodeType =
 export type StoryStructure = 'three-act' | 'kishotenketsu' | 'jo-ha-kyu' | 'custom'
 
 /** 内置故事结构定义 */
-export const STORY_STRUCTURES: Record<StoryStructure, { label: string; blocks: string[] }> = {
-  'three-act':      { label: '三幕式',     blocks: ['第一幕：铺垫', '第二幕：对抗', '第三幕：解决'] },
-  'kishotenketsu':  { label: '起承转合',   blocks: ['起：引入', '承：发展', '转：转折', '合：收束'] },
-  'jo-ha-kyu':      { label: '序破急',     blocks: ['序：缓起', '破：展开', '急：高潮'] },
-  'custom':         { label: '自定义',     blocks: [] },
+export function storyStructures(locale?: LangCode): Record<StoryStructure, { label: string; blocks: string[] }> {
+  return {
+  'three-act':      { label: formatProjectCopyText(locale, '/source_4f5ccb58e2ecee012a2b99db', '三幕式'),     blocks: [formatProjectCopyText(locale, '/source_582aceb16a135ff2daa2fffb', '第一幕：铺垫'), formatProjectCopyText(locale, '/source_087df849169bed54d4431b3f', '第二幕：对抗'), formatProjectCopyText(locale, '/source_6b702a6c309460798f998868', '第三幕：解决')] },
+  'kishotenketsu':  { label: formatProjectCopyText(locale, '/source_c3a245640ce7917491e21147', '起承转合'),   blocks: [formatProjectCopyText(locale, '/source_b739bc23c1c4ab3a0a0ca8ad', '起：引入'), formatProjectCopyText(locale, '/source_0708eeab9361c63fa6b98039', '承：发展'), formatProjectCopyText(locale, '/source_254c6533a19ddbc11a214ec7', '转：转折'), formatProjectCopyText(locale, '/source_9738159769e6b26ded5ce361', '合：收束')] },
+  'jo-ha-kyu':      { label: formatProjectCopyText(locale, '/source_87979a22d9bd9c86122b9efc', '序破急'),     blocks: [formatProjectCopyText(locale, '/source_dacb47215d5279d250eb934c', '序：缓起'), formatProjectCopyText(locale, '/source_f417844563b226b4609f7e45', '破：展开'), formatProjectCopyText(locale, '/source_a0824b551fa6ec8a24a3a3df', '急：高潮')] },
+  'custom':         { label: formatProjectCopyText(locale, '/source_a76fea1004d9bf5d92ceba67', '自定义'),     blocks: [] },
+  }
 }
+
+export const STORY_STRUCTURES = storyStructures()
 
 /** 大纲节点 */
 export interface OutlineNode extends RagDocumentMetadata {

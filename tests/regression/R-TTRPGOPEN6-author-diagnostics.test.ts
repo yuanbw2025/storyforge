@@ -1,3 +1,4 @@
+import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
 import { beforeEach, afterEach, describe, it, expect } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { listTtrpgOpenAuthorPlaytestsV1, readTtrpgOpenAuthorDiagnosticsV1, exportTtrpgOpenAuthorDiagnosticsV1, draftTtrpgOpenAuthorRevisionV1 } from '../../src/lib/ttrpg/open-author-diagnostics'
@@ -33,6 +34,15 @@ describe('R-TTRPGOPEN6 actual author playtest diagnostics and explicit revision 
     expect(exported.content).not.toMatch(/evaluationBasisJson|rawInput|publicFieldsJson|RECOVERY-PRIVATE-OBSERVATION|open.foundation.seed|initialStateJson|providerConfig|apiKey/)
     const draft = await draftTtrpgOpenAuthorRevisionV1({ ...input,expectedReceipt: result.receipt })
     expect(draft).toContain('线索能够形成假设未通过');expect(draft).toContain(result.report.source.packageHash)
+    for (const locale of ['zh-CN', 'en', 'fr', 'de', 'it', 'es'] as const) {
+      await prepareProjectCopyLocale(locale)
+      const localized = await draftTtrpgOpenAuthorRevisionV1({ ...input, expectedReceipt: result.receipt, locale })
+      expect(localized).toContain(result.report.source.packageHash)
+      expect(localized.length).toBeLessThanOrEqual(10000)
+      if (locale === 'zh-CN') expect(localized).toBe(draft)
+      else expect(localized).not.toMatch(/线索能够形成假设|试玩诊断修订依据|\{p\d+\}/u)
+      expect(await exportTtrpgOpenAuthorDiagnosticsV1({ ...input, expectedReceipt: result.receipt })).toEqual(exported)
+    }
     expect(draft.length).toBeLessThanOrEqual(10000)
     expect(await readProductRuntimeState(f.command.sessionId)).toEqual(before)
     expect(await db.productRuntimeEvents.count()).toBe(eventCount);expect(await db.productBuilds.get(f.f.buildId)).toEqual(build)

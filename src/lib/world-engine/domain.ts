@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { WorkspaceSafetyError } from '../../i18n/workspace-safety'
 import { db } from '../db/schema'
 import { isShareableWorld } from './world-identity'
@@ -51,23 +53,25 @@ export interface WorldTableSummary {
   rowCount: number
 }
 
-const DOMAIN_DEFINITIONS: ReadonlyArray<{
+function domainDefinitions(locale?: LangCode): ReadonlyArray<{
   key: WorldCapabilityArea
   label: string
   description: string
   requiredTables: readonly string[]
-}> = [
-  { key: 'foundation', label: '世界基础', description: '自然、人文、历史、规则和力量体系。', requiredTables: ['worldviews'] },
-  { key: 'story', label: '故事语义', description: '故事核心、年表、事实、伏笔与演化证据。', requiredTables: ['storyCores'] },
-  { key: 'characters', label: '角色', description: '角色身份、状态和人物设定。', requiredTables: ['characters'] },
-  { key: 'relations', label: '关系与认知', description: '角色关系及已确认的角色认知。', requiredTables: [] },
-  { key: 'entities', label: '实体与地点', description: '地点、物品、组织、词条和空间节点。', requiredTables: [] },
-  { key: 'storylines', label: '主线与支线', description: '故事线、推进状态和交汇关系。', requiredTables: ['storyArcs'] },
-  { key: 'outline', label: '大纲', description: '卷纲、章纲和稳定叙事结构。', requiredTables: ['outlineNodes'] },
-  { key: 'detailed-outline', label: '细纲', description: '场景级细纲、人物出场与伏笔绑定。', requiredTables: ['detailedOutlines'] },
-  { key: 'manuscript', label: '正文', description: '作者确认的章节与正文原文。', requiredTables: ['chapters'] },
-  { key: 'multi-world', label: '多世界关系', description: '子世界、位面和显式通道规则。', requiredTables: [] },
-]
+}> {
+  return [
+  { key: 'foundation', label: '世界基础', description: formatProjectCopyText(locale, '/source_1cc664498a1cbeedea243f71', '自然、人文、历史、规则和力量体系。'), requiredTables: ['worldviews'] },
+  { key: 'story', label: '故事语义', description: formatProjectCopyText(locale, '/source_c2a6ac88e43bb13b695adf19', '故事核心、年表、事实、伏笔与演化证据。'), requiredTables: ['storyCores'] },
+  { key: 'characters', label: '角色', description: formatProjectCopyText(locale, '/source_276acf98901b03cc7c93edee', '角色身份、状态和人物设定。'), requiredTables: ['characters'] },
+  { key: 'relations', label: '关系与认知', description: formatProjectCopyText(locale, '/source_6f7c7b3b44c2cb3ca83d204f', '角色关系及已确认的角色认知。'), requiredTables: [] },
+  { key: 'entities', label: '实体与地点', description: formatProjectCopyText(locale, '/source_b4d4f34a1c680201991a076d', '地点、物品、组织、词条和空间节点。'), requiredTables: [] },
+  { key: 'storylines', label: '主线与支线', description: formatProjectCopyText(locale, '/source_aa9a6c0c4057159cac34e925', '故事线、推进状态和交汇关系。'), requiredTables: ['storyArcs'] },
+  { key: 'outline', label: '大纲', description: formatProjectCopyText(locale, '/source_2caa35720ec499c0c231294d', '卷纲、章纲和稳定叙事结构。'), requiredTables: ['outlineNodes'] },
+  { key: 'detailed-outline', label: '细纲', description: formatProjectCopyText(locale, '/source_d089ca0adfb6510f98a33246', '场景级细纲、人物出场与伏笔绑定。'), requiredTables: ['detailedOutlines'] },
+  { key: 'manuscript', label: '正文', description: formatProjectCopyText(locale, '/source_7814b56cb52e12db1dde6000', '作者确认的章节与正文原文。'), requiredTables: ['chapters'] },
+  { key: 'multi-world', label: '多世界关系', description: formatProjectCopyText(locale, '/source_9eab039e06340d6df7cd3a81', '子世界、位面和显式通道规则。'), requiredTables: [] },
+  ]
+}
 
 const COMPLETENESS_WEIGHTS: Readonly<Record<WorldCapabilityArea, number>> = {
   foundation: 0.2,
@@ -98,7 +102,7 @@ function scopeKey(scope: WorkspaceScope): string {
 
 function summarizeDomain(
   scope: WorkspaceScope,
-  definition: (typeof DOMAIN_DEFINITIONS)[number],
+  definition: ReturnType<typeof domainDefinitions>[number],
   countsByScope: ReadonlyMap<string, ReadonlyMap<string, number>>,
 ): WorldDomainSummary {
   const specs = PROJECT_TABLES.filter(spec => spec.worldSemantic?.area === definition.key)
@@ -172,9 +176,10 @@ function createWorldProjection(
   world: World & { id: number },
   work: Work & { id: number },
   countsByScope: ReadonlyMap<string, ReadonlyMap<string, number>>,
+  locale?: LangCode,
 ): WorldProjection {
   const scope = { projectId: project.id, worldId: world.id, workId: work.id }
-  const summaries = DOMAIN_DEFINITIONS.map(definition => summarizeDomain(scope, definition, countsByScope))
+  const summaries = domainDefinitions(locale).map(definition => summarizeDomain(scope, definition, countsByScope))
   const domains = Object.fromEntries(summaries.map(summary => [summary.key, summary])) as Record<WorldCapabilityArea, WorldDomainSummary>
   return {
     kind: 'world',
@@ -184,7 +189,7 @@ function createWorldProjection(
     code: world.code,
     version: world.currentVersion,
     name: world.name,
-    description: world.description || '这个世界还没有写下简介。',
+    description: world.description || formatProjectCopyText(locale, '/source_c5adfb0c9a45e4f8639fcf41', '这个世界还没有写下简介。'),
     communityOrigin: world.communityOrigin,
     completeness: calculateCompleteness(domains),
     readiness: calculateReadiness(domains),
@@ -203,7 +208,7 @@ function createWorldProjection(
 }
 
 /** Only explicitly classified world-draft roots enter the catalog. */
-export async function loadWorldProjections(projects: readonly Project[]): Promise<WorldProjection[]> {
+export async function loadWorldProjections(projects: readonly Project[], locale?: LangCode): Promise<WorldProjection[]> {
   const persisted = projects.map(project => {
     if (!project.id) throw new WorkspaceSafetyError('errorProjectionProject')
     return project as Project & { id: number }
@@ -232,11 +237,11 @@ export async function loadWorldProjections(projects: readonly Project[]): Promis
     worldId: world.id,
     workId: work.id,
   })))
-  return visible.map(({ project, world, work }) => createWorldProjection(project, world, work, counts))
+  return visible.map(({ project, world, work }) => createWorldProjection(project, world, work, counts, locale))
 }
 
-export async function loadWorldProjection(project: Project): Promise<WorldProjection> {
-  const projection = (await loadWorldProjections([project]))[0]
+export async function loadWorldProjection(project: Project, locale?: LangCode): Promise<WorldProjection> {
+  const projection = (await loadWorldProjections([project], locale))[0]
   if (!projection) throw new WorkspaceSafetyError('errorConfirmedWorld')
   return projection
 }

@@ -1,3 +1,6 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
+import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import { captureTextOpenWorldTaskExecutionInputV1, assertTextOpenWorldBuildNewWorkV1 } from './source-admission'
@@ -435,6 +438,7 @@ async function generatedMediaBindings(
 function compileModulePayloads(
   artifacts: V3Artifacts,
   assetKeyBySlot: ReadonlyMap<string, string>,
+  locale?: LangCode,
 ): TextOpenWorldParsedModulesV1 {
   const qdd = artifacts.quests
   validateTextOpenWorldKnowledgeProductionClosureV1({
@@ -528,7 +532,7 @@ function compileModulePayloads(
         || runtime.replacement.sellActionKey !== `action.sell.${expectedKey}`) fail(((sfDetailP026)=>new SfProjectCopyText("/source_d0023f40e7da2cf469ae9f62",`商店接替未在P8F完整绑定:${sfDetailP026}`,{p0:sfDetailP026}))(sfCopyParameter(vendor.key)))
       return [
         { catalog: vendor, binding: runtime, title: vendor.title },
-        { catalog: vendor, title: `${vendor.title}接替服务`, binding: {
+        { catalog: vendor, title: ((p0) => formatProjectCopyText(locale, '/source_3e257d1aa52e06c64547998c', `${p0}接替服务`, { p0 }))(`${(vendor.title)}`), binding: {
           ...runtime.replacement, factionKey: runtime.factionKey, availabilityConditionKeys: runtime.availabilityConditionKeys,
         } },
       ]
@@ -572,7 +576,7 @@ function compileModulePayloads(
       const rumorKnowledge = artifacts.scenes.randomEventPresentations.flatMap(item => item.rumorKey && item.rumorText ? [{
         key: `knowledge.${item.rumorKey}`,
         kind: 'quest-clue' as const,
-        title: `传闻：${item.rumorKey}`,
+        title: ((p0) => formatProjectCopyText(locale, '/source_948a09684b149d84a913d61d', `传闻：${p0}`, { p0 }))(`${(item.rumorKey)}`),
         content: item.rumorText,
         sourceRefs: item.sourceClaimKeys,
         initialPlayerVisibility: 'hidden' as const,
@@ -1013,15 +1017,15 @@ function compileModulePayloads(
     'time-weather': {
       version: 2, initialWorldMinute: 360, minutesPerDay: 1_440, weatherUpdateIntervalMinutes: 360,
       timePeriods: [
-        { key: 'period.dawn', label: '清晨', startMinute: 0, endMinute: 360 },
-        { key: 'period.day', label: '白天', startMinute: 360, endMinute: 900 },
-        { key: 'period.evening', label: '傍晚', startMinute: 900, endMinute: 1_080 },
-        { key: 'period.night', label: '夜晚', startMinute: 1_080, endMinute: 1_440 },
+        { key: 'period.dawn', label: formatProjectCopyText(locale, '/source_68e55c0aa933a9ccab9305b3', '清晨'), startMinute: 0, endMinute: 360 },
+        { key: 'period.day', label: formatProjectCopyText(locale, '/source_6fa7e15a01ab0bcf9102ba12', '白天'), startMinute: 360, endMinute: 900 },
+        { key: 'period.evening', label: formatProjectCopyText(locale, '/source_1bd701b2643956b19633eb32', '傍晚'), startMinute: 900, endMinute: 1_080 },
+        { key: 'period.night', label: formatProjectCopyText(locale, '/source_b77ea2b347b83247158034e9', '夜晚'), startMinute: 1_080, endMinute: 1_440 },
       ],
       weather: [
-        { key: 'weather.clear', label: '晴朗', description: '天空清明，旅途与视野保持稳定。' },
-        { key: 'weather.overcast', label: '阴云', description: '云层压低，地区气氛显得凝重。' },
-        { key: 'weather.rain', label: '降雨', description: '雨水覆盖道路与屋瓦，环境声变得明显。' },
+        { key: 'weather.clear', label: formatProjectCopyText(locale, '/source_749c359ed036678928cbb772', '晴朗'), description: formatProjectCopyText(locale, '/source_ca614bc936ea7ecd32aa8ae7', '天空清明，旅途与视野保持稳定。') },
+        { key: 'weather.overcast', label: formatProjectCopyText(locale, '/source_8420458db89c4505207c0bd3', '阴云'), description: formatProjectCopyText(locale, '/source_d3ba18578db985afcc6b0c6a', '云层压低，地区气氛显得凝重。') },
+        { key: 'weather.rain', label: formatProjectCopyText(locale, '/source_3536a9be0fef298789af59d7', '降雨'), description: formatProjectCopyText(locale, '/source_bc04620b8c96e19f966fd285', '雨水覆盖道路与屋瓦，环境声变得明显。') },
       ],
       regionWeatherTables: artifacts.map.regions.map(region => ({
         regionKey: region.key,
@@ -1068,9 +1072,9 @@ function compileModulePayloads(
       version: 3,
       sourceVersion: 3,
       textStyle: {
-        narrationTone: artifacts.experience.toneGuide.join('、') || '沉浸而克制',
-        dialogueStyle: '符合角色小传、当前态度与已知信息边界',
-        systemReceiptStyle: '清楚说明确定性结果、数值变化与不可执行原因',
+        narrationTone: artifacts.experience.toneGuide.join('、') || formatProjectCopyText(locale, '/source_e7c460735c1a09eb593f7a49', '沉浸而克制'),
+        dialogueStyle: formatProjectCopyText(locale, '/source_971304397d13875b03ecfa1f', '符合角色小传、当前态度与已知信息边界'),
+        systemReceiptStyle: formatProjectCopyText(locale, '/source_e393421d1f4900a81782562e', '清楚说明确定性结果、数值变化与不可执行原因'),
       },
       mapLayout: { ...artifacts.map.mapLayout, source: 'authored' },
       mediaSlots: artifacts.media.slots.map(slot => ({
@@ -1086,8 +1090,8 @@ function compileModulePayloads(
       tutorials: firstTutorialAction ? [{
         key: 'tutorial.first-action',
         triggerActionKey: firstTutorialAction.key,
-        targetUiKey: 'play.fixed-choices', title: '固定选项与行动规则',
-        body: '这个固定选项引用已经发布的行动；系统行动和其他受支持的输入入口也会进入同一规则校验。',
+        targetUiKey: 'play.fixed-choices', title: formatProjectCopyText(locale, '/source_f1a6ecbee54e7b9095b4123e', '固定选项与行动规则'),
+        body: formatProjectCopyText(locale, '/source_d34c4bf71dca93a69424c754', '这个固定选项引用已经发布的行动；系统行动和其他受支持的输入入口也会进入同一规则校验。'),
       }] : [],
     },
   }
@@ -1217,7 +1221,10 @@ export async function compileTextOpenWorldRuntimePackageV1(input: {
   const mediaBindings = await generatedMediaBindings(
     input.execution, artifacts.media, sharedBrief, importAuthorizations,
   )
-  const modulePayloads = compileModulePayloads(artifacts, mediaBindings.assetKeyBySlot)
+  // Bind generated defaults to the verified Brief. Historical briefs omit the
+  // locale and must reproduce exactly their previous module and package hashes.
+  if (sharedBrief.instructionLocale) await prepareProjectCopyLocale(sharedBrief.instructionLocale)
+  const modulePayloads = compileModulePayloads(artifacts, mediaBindings.assetKeyBySlot, sharedBrief.instructionLocale)
   const innerCandidate: TextOpenWorldRuntimePackageV1 = {
     schema: 'storyforge.text-open-world.runtime-package', version: 1,
     metadata: {
@@ -1605,10 +1612,10 @@ export function createTextOpenWorldReleaseQaExecutorV1(): ProductProductionTaskE
     }
     const warnings = [
       ...(report.generatedBindings.fallbackMediaSlotKeys.length
-        ? ['部分媒资槽使用文字或程序化fallback。原型/内部档仍可玩，但不计入商业真实资产覆盖。'] : []),
+        ? [formatProjectCopyText(execution.instructionLocale, '/source_4330bd0c08643e31814ce851', '部分媒资槽使用文字或程序化fallback。原型/内部档仍可玩，但不计入商业真实资产覆盖。')] : []),
       ...(!report.media.releaseReady
-        ? [`媒资覆盖 ${report.media.evaluatedCoverage.toFixed(2)} 低于当前质量档要求 ${report.media.minimumCoverage.toFixed(2)}。`] : []),
-      '任务时长为生产估算；正式发布后的真人游玩数据用于后续版本校准。',
+        ? [((p0, p1) => formatProjectCopyText(execution.instructionLocale, '/source_c6a2e214410aeeebfc567385', `媒资覆盖 ${p0} 低于当前质量档要求 ${p1}。`, { p0, p1 }))(`${(report.media.evaluatedCoverage.toFixed(2))}`, `${(report.media.minimumCoverage.toFixed(2))}`)] : []),
+      formatProjectCopyText(execution.instructionLocale, '/source_63f660a03eff4c7e08be0508', '任务时长为生产估算；正式发布后的真人游玩数据用于后续版本校准。'),
     ]
     const quality: ProductBuildQualityReportV1 = {
       schema: 'storyforge.product-build-quality-report', version: 1,
@@ -1620,7 +1627,7 @@ export function createTextOpenWorldReleaseQaExecutorV1(): ProductProductionTaskE
           `coverage=${report.media.evaluatedCoverage}`, `required=${report.media.minimumCoverage}`],
       }, {
         gateId: 'human.playtime-calibration', passed: false,
-        evidence: ['发布后由真人游玩数据校准，不阻断直接发布。'],
+        evidence: [formatProjectCopyText(execution.instructionLocale, '/source_cd81583e18c845f4e2b9abf8', '发布后由真人游玩数据校准，不阻断直接发布。')],
       }],
       mediaCoverage: report.media.evaluatedCoverage,
       playable: report.media.playableCoverage >= 1,

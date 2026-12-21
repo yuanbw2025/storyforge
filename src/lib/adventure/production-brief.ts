@@ -197,8 +197,12 @@ export interface TextAdventureProductionBriefDraftV1 {
   confirmAll?: boolean
 }
 
+function defaultEmotionalTarget(locale?: LangCode) {
+  return formatProjectCopyText(locale, '/source_cdd5d3fa915eca4f4d7e8665', '在完整起承转合中形成至少一次明确的情绪转折，并让结局回应玩家行动。')
+}
+
 export function createDefaultTextAdventureProductionBriefDraftV1(
-  scope: ProductProductionScaleV1['scope'] = 'short-arc',
+  scope: ProductProductionScaleV1['scope'] = 'short-arc', locale?: LangCode,
 ): TextAdventureProductionBriefDraftV1 {
   const preset = SIZE_PRESETS[scope]
   return {
@@ -207,7 +211,7 @@ export function createDefaultTextAdventureProductionBriefDraftV1(
     ...preset,
     minimumDistinctRoutes: 2,
     choiceDensity: 'balanced',
-    emotionalTarget: '在完整起承转合中形成至少一次明确的情绪转折，并让结局回应玩家行动。',
+    emotionalTarget: defaultEmotionalTarget(locale),
     consequenceVisibility: 'explicit',
     perspective: 'second-person',
     confirmAll: false,
@@ -273,8 +277,7 @@ export function compileTextAdventureProductionBriefV1(input: {
       perspective: input.draft?.perspective ?? 'second-person',
       consequenceVisibility: input.draft?.consequenceVisibility ?? 'explicit',
       contentExpansion: input.draft?.sourceTreatment === 'adapt-rich' ? 'preserve-source-depth' : 'required',
-      emotionalTarget: input.draft?.emotionalTarget?.trim() || formatProjectCopyText(input.locale,
-        '/source_cdd5d3fa915eca4f4d7e8665', '在完整起承转合中形成至少一次明确的情绪转折，并让结局回应玩家行动。'),
+      emotionalTarget: input.draft?.emotionalTarget?.trim() || defaultEmotionalTarget(input.locale),
       endingCauseRecap: true,
     },
     media: {

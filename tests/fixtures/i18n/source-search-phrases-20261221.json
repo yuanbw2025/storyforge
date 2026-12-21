@@ -3,7 +3,7 @@
   "files": [
     {
       "file": "src/lib/adventure/player-experience.ts",
-      "sha256": "57189c1a37abf427886ffbb965824ee83a110ae3ac32910ce046bcfa6e772bd7",
+      "sha256": "151b428efa5f628cd8b404c1985f87ce4394817b51618c687edbb68bddb8b18d",
       "role": "Parses commands and player verbs by normalizing the original input. The action caption and response stay in the native message scan.",
       "matches": [
         [
@@ -633,195 +633,195 @@
     },
     {
       "file": "src/lib/ai/adapters/anti-ai-adapter.ts",
-      "sha256": "e61e53d4a070afd4ae8683b9a50b5cdb984954aa285c8c0e37f2b5d3a825e56c",
+      "sha256": "5b445e638c71c44de35e5d38404a5f94d1c944b62db84aa2b70984e91e7346f7",
       "role": "The original word is a regular expression used to count repetitions in authored text. Search results quote the word actually found.",
       "matches": [
         [
-          35,
-          751,
-          755,
+          41,
+          1329,
+          1333,
           "extractHighFreqWords",
           "0941a43b705ae6afe1f960b1f84ff9be38fb0280a75990b442de644cee327b50"
         ],
         [
-          35,
-          757,
-          761,
+          41,
+          1335,
+          1339,
           "extractHighFreqWords",
           "416a090afc6e2e253c105dcddff015bffb60b48b195702da833120274543017b"
         ],
         [
-          35,
-          763,
-          767,
+          41,
+          1341,
+          1345,
           "extractHighFreqWords",
           "46aa7d60145ef5ab12ef7dd5a5ecba8bc9c52fdb03f96ec177ec8c56f0c6a931"
         ],
         [
-          35,
-          769,
-          773,
+          41,
+          1347,
+          1351,
           "extractHighFreqWords",
           "262d444cabb1111f3920e420b3e87f639fc3a1ed37727f4e1253677006fa295c"
         ],
         [
-          35,
-          775,
-          779,
+          41,
+          1353,
+          1357,
           "extractHighFreqWords",
           "5f94a576399fc9624dc02b2f073a9f7fb48436f10a1e72d1efd4f082a3c37aa4"
         ],
         [
-          35,
-          781,
-          785,
+          41,
+          1359,
+          1363,
           "extractHighFreqWords",
           "103f41922203ba546bce565feefa19ea71d409c350ed5a4e10e532e75c2cc01f"
         ],
         [
-          35,
-          787,
-          791,
+          41,
+          1365,
+          1369,
           "extractHighFreqWords",
           "72808a8ff5d2dacd4e64ff45a92d50c434ea044cf0dd8503fc6157da3e3caf79"
         ],
         [
-          35,
-          793,
-          798,
+          41,
+          1371,
+          1376,
           "extractHighFreqWords",
           "c6bba9c1840cf12b2a3e1a45727681dcccff78a355519c64831c7cee44581b2a"
         ],
         [
-          36,
-          804,
-          808,
+          42,
+          1382,
+          1386,
           "extractHighFreqWords",
           "4d10caf2ae5635c64c2653c27a8ed24d64837c0fd75038189827c1d93f81a3a6"
         ],
         [
-          36,
-          810,
-          814,
+          42,
+          1388,
+          1392,
           "extractHighFreqWords",
           "864bf1aa86550915a9b4c1fa3a1351c7b04f4ab607b221973742c93369a618fb"
         ],
         [
-          36,
-          816,
-          820,
+          42,
+          1394,
+          1398,
           "extractHighFreqWords",
           "f5e88e660749b584e5c393b6352de3b5a53d1b5390f698c093713cd676e647bf"
         ],
         [
-          36,
-          822,
-          826,
+          42,
+          1400,
+          1404,
           "extractHighFreqWords",
           "7d2a341cbc08cb6e63eeb890071fda7dc727175cca8b36bfc34dbe1a752dc89c"
         ],
         [
-          36,
-          828,
-          832,
+          42,
+          1406,
+          1410,
           "extractHighFreqWords",
           "41413bd3c792d6fbc067bccf6b1194410397b600d102a4f311525d9bed6aae53"
         ],
         [
-          36,
-          834,
-          838,
+          42,
+          1412,
+          1416,
           "extractHighFreqWords",
           "9159c0a692f253d9e87bed28bb323fcfa2c9678a12933939b988021b0844e2c0"
         ],
         [
-          36,
-          840,
-          844,
+          42,
+          1418,
+          1422,
           "extractHighFreqWords",
           "4878dc4d9544e56accdc3c07065ccaa10a2f96c2dc149508b963b06c4ffc8ca5"
         ],
         [
-          36,
-          846,
-          851,
+          42,
+          1424,
+          1429,
           "extractHighFreqWords",
           "c31e63f83762976e5dc9d419fa6136bda422abb40c21e01d1410a32e75b42db8"
         ],
         [
-          37,
-          857,
-          861,
+          43,
+          1435,
+          1439,
           "extractHighFreqWords",
           "f722ad933d10c22e44b83040eb57de1dc5c241489e60664b221705052343cd7f"
         ],
         [
-          37,
-          863,
-          867,
+          43,
+          1441,
+          1445,
           "extractHighFreqWords",
           "e400be181a8d850dd701d6376f5661fca03be67c9fa9ddc90d11fdd8a28365b3"
         ],
         [
-          37,
-          869,
-          873,
+          43,
+          1447,
+          1451,
           "extractHighFreqWords",
           "38589d41f0411a801a9da71dae105cb64dd92b822591f8f969fd85e3b66ccb4d"
         ],
         [
-          37,
-          875,
-          879,
+          43,
+          1453,
+          1457,
           "extractHighFreqWords",
           "92c3ed2b897dbaa33efb9bfc8726097232e42947173a8f62d4936a569ddcc6c5"
         ],
         [
-          37,
-          881,
-          885,
+          43,
+          1459,
+          1463,
           "extractHighFreqWords",
           "a209843902a86cd922d19006d298fd74d84fc258c15db10b7c959129e9409094"
         ],
         [
-          37,
-          887,
-          891,
+          43,
+          1465,
+          1469,
           "extractHighFreqWords",
           "417973a5cc25d05ce0c638f46a1de3deb8990aa24f5acf1d1f5f5421a4a1476b"
         ],
         [
-          38,
-          897,
-          901,
+          44,
+          1475,
+          1479,
           "extractHighFreqWords",
           "3a60b4463606f7240386461eed4873be520bfee9db84b676d7f7537585b85560"
         ],
         [
-          38,
-          903,
-          908,
+          44,
+          1481,
+          1486,
           "extractHighFreqWords",
           "21ccf019b33ea10d06ba1b6d4d2de5e899f9745e073f69404c2e72ce8da7c996"
         ],
         [
-          38,
-          910,
-          916,
+          44,
+          1488,
+          1494,
           "extractHighFreqWords",
           "074f99b4d08037dbce878d803ad118159be479ddbb14e6f028859a6f21920ab0"
         ],
         [
-          38,
-          918,
-          924,
+          44,
+          1496,
+          1502,
           "extractHighFreqWords",
           "6301d6683a77efb774ffc3e999d4da629f2203d01b218e1382fae3fb58c20c26"
         ],
         [
-          38,
-          926,
-          932,
+          44,
+          1504,
+          1510,
           "extractHighFreqWords",
           "08fe75e7897337573f0cda70887e92face7e6ffb8483d6c1ba548cee1440d992"
         ]
@@ -1354,636 +1354,636 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "sha256": "c5c71e5239c6cda993fa70e25e6acac1f64c346d5ed6eff57e4b2aeaea1d2354",
+      "sha256": "2aab52d4eddd50c9523876fb6410b80acc881acfcb3c370ef55eb02a799857e5",
       "role": "Literal keywords score existing narrative beats against the authored text. The function selects a beat and never inserts these words into a prompt.",
       "matches": [
         [
           3008,
-          157432,
-          157435,
+          158556,
+          158559,
           "textAdventureNarrativeBeatForVisualV1",
           "0ac6d5192ec21d34f7d6e0b0246b06d5cbaa2600cfcbd48f2363d1e3d22e76a2"
         ],
         [
           3008,
-          157437,
-          157440,
+          158561,
+          158564,
           "textAdventureNarrativeBeatForVisualV1",
           "853385be3d5a76e00c9b14bb01ff5e152ae7a213774c8290a2138d9969978737"
         ],
         [
           3008,
-          157442,
-          157445,
+          158566,
+          158569,
           "textAdventureNarrativeBeatForVisualV1",
           "ce1b85070022a3fd8dba2e0fa5ac94e640464b2fed9ccf16bb468f1948d6d318"
         ],
         [
           3008,
-          157447,
-          157450,
+          158571,
+          158574,
           "textAdventureNarrativeBeatForVisualV1",
           "d4cfe8c82c9c3045cd06a6c6985b7c95d209797331a366547028aa8281a27e35"
         ],
         [
           3008,
-          157452,
-          157455,
+          158576,
+          158579,
           "textAdventureNarrativeBeatForVisualV1",
           "bf728630db0bf67cd361183d90aa3aba0cbb793961244f2127fe3054a5e2cede"
         ],
         [
           3008,
-          157457,
-          157460,
+          158581,
+          158584,
           "textAdventureNarrativeBeatForVisualV1",
           "1cc19d290f3c72bcee13abfc435ed87d3db60a891cac1c189fd34d82b3193389"
         ],
         [
           3008,
-          157462,
-          157465,
+          158586,
+          158589,
           "textAdventureNarrativeBeatForVisualV1",
           "13d02782bb6a4598133aa257da01f0c441cad7778b440f963d09ff00bb7065ad"
         ],
         [
           3008,
-          157467,
-          157470,
+          158591,
+          158594,
           "textAdventureNarrativeBeatForVisualV1",
           "b3b1dcfda3a44b01739d1173bb959c9a76567db1ec70b2d515716c3130a7c92f"
         ],
         [
           3008,
-          157472,
-          157475,
+          158596,
+          158599,
           "textAdventureNarrativeBeatForVisualV1",
           "a407325e0081cb7db7869427e4faf30e0fc8dcf53c03c7c9f9b92e118ec05a6d"
         ],
         [
           3008,
-          157477,
-          157480,
+          158601,
+          158604,
           "textAdventureNarrativeBeatForVisualV1",
           "a10722c9c1f05e9eab303f9d060673918b4271ae2a543087992d82919398b370"
         ],
         [
           3008,
-          157482,
-          157485,
+          158606,
+          158609,
           "textAdventureNarrativeBeatForVisualV1",
           "ef5661b69307b5ec60b06802a056719ebc652dec52f86a04b87d412ca1599a42"
         ],
         [
           3008,
-          157487,
-          157490,
+          158611,
+          158614,
           "textAdventureNarrativeBeatForVisualV1",
           "fa0f0461a14bf7fd81c94c5de69afd8883a86beddd1ed9564bb8ea58a517b112"
         ],
         [
           3008,
-          157492,
-          157495,
+          158616,
+          158619,
           "textAdventureNarrativeBeatForVisualV1",
           "a1e218ec8e11995a65f11a42558a9c7001f25e1a93d0cf9ba2f9ed58eaf272b2"
         ],
         [
           3008,
-          157497,
-          157500,
+          158621,
+          158624,
           "textAdventureNarrativeBeatForVisualV1",
           "15b7f7a95c1ccdcb5ba8bbff0800d2f57c7325758e591d02fd433dffccdd208c"
         ],
         [
           3008,
-          157502,
-          157505,
+          158626,
+          158629,
           "textAdventureNarrativeBeatForVisualV1",
           "5eb6f9b6aaed8019961121516bd195b09d643803a82b45f011a2902d34470808"
         ],
         [
           3008,
-          157507,
-          157510,
+          158631,
+          158634,
           "textAdventureNarrativeBeatForVisualV1",
           "15ffc4b2c85406b9e02b1201911c3fdd6b8b79947fc9a97db227c247bd565235"
         ],
         [
           3009,
-          157516,
-          157520,
+          158640,
+          158644,
           "textAdventureNarrativeBeatForVisualV1",
           "c08773a966573ba656ac88332e0f4eda80635fc3196afa49a0ab8b2be11f3b9a"
         ],
         [
           3009,
-          157522,
-          157526,
+          158646,
+          158650,
           "textAdventureNarrativeBeatForVisualV1",
           "f264354ea12d8ecdaf3a9c7c8533ba5739f69a15b6609a28e78970f2f6a3b20f"
         ],
         [
           3042,
-          159260,
-          159264,
+          160384,
+          160388,
           "textAdventureNarrativeBeatForVisualV1",
           "f264354ea12d8ecdaf3a9c7c8533ba5739f69a15b6609a28e78970f2f6a3b20f"
         ],
         [
           3009,
-          157528,
-          157532,
+          158652,
+          158656,
           "textAdventureNarrativeBeatForVisualV1",
           "a8a88ddbea1594b7a9d2b0199b127c1ff78189f8ffa7347c031023734f75b772"
         ],
         [
           3042,
-          159266,
-          159270,
+          160390,
+          160394,
           "textAdventureNarrativeBeatForVisualV1",
           "a8a88ddbea1594b7a9d2b0199b127c1ff78189f8ffa7347c031023734f75b772"
         ],
         [
           3009,
-          157547,
-          157551,
+          158671,
+          158675,
           "textAdventureNarrativeBeatForVisualV1",
           "16084bda152dea0f375c10b67bf3b9f8333d90558d195a4a87a9de9874230f79"
         ],
         [
           3009,
-          157553,
-          157557,
+          158677,
+          158681,
           "textAdventureNarrativeBeatForVisualV1",
           "7f004b0366ab59bc80e03e173937ca778303f3846e525922c7b7c53076d542d0"
         ],
         [
           3009,
-          157559,
-          157563,
+          158683,
+          158687,
           "textAdventureNarrativeBeatForVisualV1",
           "c499ec83c91d203a288b63f3d95c5f830d244a1fe358e0ea1641ea5bc47ef300"
         ],
         [
           3009,
-          157565,
-          157569,
+          158689,
+          158693,
           "textAdventureNarrativeBeatForVisualV1",
           "c647c592b70e557d3d96d737af26747aa3bbfa5c6b539557b68988bdbfbfe551"
         ],
         [
           3009,
-          157571,
-          157575,
+          158695,
+          158699,
           "textAdventureNarrativeBeatForVisualV1",
           "cd201cb444f5f0f9dfd270e8b2485621be9a20b42a846ee689c7bb7c1ae992ba"
         ],
         [
           3009,
-          157577,
-          157581,
+          158701,
+          158705,
           "textAdventureNarrativeBeatForVisualV1",
           "4f93a3154656e5dafea6792ce4f46a5905565ac803badab588f6ba5c3d6da11f"
         ],
         [
           3010,
-          157587,
-          157590,
+          158711,
+          158714,
           "textAdventureNarrativeBeatForVisualV1",
           "2978ed85cb04ac1b0bf16e373084a7042dfa1fe60d195b55992769a0fb1055fa"
         ],
         [
           3010,
-          157592,
-          157595,
+          158716,
+          158719,
           "textAdventureNarrativeBeatForVisualV1",
           "f66de6c4cd41cdff6c5d8ba092129d5c3f6d3c0418b1b084518163f6ea1738d1"
         ],
         [
           3010,
-          157597,
-          157600,
+          158721,
+          158724,
           "textAdventureNarrativeBeatForVisualV1",
           "d674691cdfbcd9baa0b54888158aa716f3287768437eafe39f7245ec74fd1516"
         ],
         [
           3010,
-          157602,
-          157605,
+          158726,
+          158729,
           "textAdventureNarrativeBeatForVisualV1",
           "70fc1eb27bc497add54b98032ad9a821ee371d696670d94c2d7545e6bbb42331"
         ],
         [
           3010,
-          157607,
-          157610,
+          158731,
+          158734,
           "textAdventureNarrativeBeatForVisualV1",
           "00e7584045e961938e0940148d5cc0491cd70004c573262e0ab51399f270d761"
         ],
         [
           3010,
-          157612,
-          157615,
+          158736,
+          158739,
           "textAdventureNarrativeBeatForVisualV1",
           "a7522d4b32f39ea3c4a268de57ba7ffe8e6ba5652757b26c8b2c87e8688e170b"
         ],
         [
           3010,
-          157617,
-          157620,
+          158741,
+          158744,
           "textAdventureNarrativeBeatForVisualV1",
           "c91ded4602b7e35e81f33fda934a980ea2c741f55025c4f2293afa89a7ee064d"
         ],
         [
           3010,
-          157622,
-          157626,
+          158746,
+          158750,
           "textAdventureNarrativeBeatForVisualV1",
           "901d1623fc1eded93c9fd003b94e0e4b7bb6bb4a3900bd4d965892d8ce648971"
         ],
         [
           3041,
-          159188,
-          159192,
+          160312,
+          160316,
           "textAdventureNarrativeBeatForVisualV1",
           "901d1623fc1eded93c9fd003b94e0e4b7bb6bb4a3900bd4d965892d8ce648971"
         ],
         [
           3010,
-          157628,
-          157632,
+          158752,
+          158756,
           "textAdventureNarrativeBeatForVisualV1",
           "be965bd5812076c0b0aa7da8e05ccb791b5ad97b5102389bdb680e83c21db385"
         ],
         [
           3041,
-          159194,
-          159198,
+          160318,
+          160322,
           "textAdventureNarrativeBeatForVisualV1",
           "be965bd5812076c0b0aa7da8e05ccb791b5ad97b5102389bdb680e83c21db385"
         ],
         [
           3010,
-          157634,
-          157638,
+          158758,
+          158762,
           "textAdventureNarrativeBeatForVisualV1",
           "4268493cd34f6f480df93fbb89a81c92c32d71c7747ab3e6a6696fbc560cc5c9"
         ],
         [
           3041,
-          159206,
-          159210,
+          160330,
+          160334,
           "textAdventureNarrativeBeatForVisualV1",
           "4268493cd34f6f480df93fbb89a81c92c32d71c7747ab3e6a6696fbc560cc5c9"
         ],
         [
           3010,
-          157640,
-          157644,
+          158764,
+          158768,
           "textAdventureNarrativeBeatForVisualV1",
           "0cf81e4c2481d01b51ec0218e83e0053c4955273bfa804f6bad60831d0d6d436"
         ],
         [
           3041,
-          159248,
-          159252,
+          160372,
+          160376,
           "textAdventureNarrativeBeatForVisualV1",
           "0cf81e4c2481d01b51ec0218e83e0053c4955273bfa804f6bad60831d0d6d436"
         ],
         [
           3010,
-          157646,
-          157650,
+          158770,
+          158774,
           "textAdventureNarrativeBeatForVisualV1",
           "624fadf855c8dbe8d9c10f851305996873ef2a708d0bbc561fc453902ffa9f0b"
         ],
         [
           3041,
-          159242,
-          159246,
+          160366,
+          160370,
           "textAdventureNarrativeBeatForVisualV1",
           "624fadf855c8dbe8d9c10f851305996873ef2a708d0bbc561fc453902ffa9f0b"
         ],
         [
           3010,
-          157652,
-          157656,
+          158776,
+          158780,
           "textAdventureNarrativeBeatForVisualV1",
           "cc3d94550a8cafd5c47ba644fa57224501f8158bab901436080a64c184ab8f30"
         ],
         [
           3041,
-          159236,
-          159240,
+          160360,
+          160364,
           "textAdventureNarrativeBeatForVisualV1",
           "cc3d94550a8cafd5c47ba644fa57224501f8158bab901436080a64c184ab8f30"
         ],
         [
           3010,
-          157658,
-          157662,
+          158782,
+          158786,
           "textAdventureNarrativeBeatForVisualV1",
           "d3dc559c485e9268bf69f555ac48f786300f3ef91842c48f0f267c650ff56a96"
         ],
         [
           3041,
-          159224,
-          159228,
+          160348,
+          160352,
           "textAdventureNarrativeBeatForVisualV1",
           "d3dc559c485e9268bf69f555ac48f786300f3ef91842c48f0f267c650ff56a96"
         ],
         [
           3028,
-          158513,
-          158517,
+          159637,
+          159641,
           "textAdventureNarrativeBeatForVisualV1",
           "10493d06b90f6b186f60556f8a597819b8e4ba9dcaf18b97f7d467a2e948fc50"
         ],
         [
           3031,
-          158646,
-          158650,
+          159770,
+          159774,
           "textAdventureNarrativeBeatForVisualV1",
           "10493d06b90f6b186f60556f8a597819b8e4ba9dcaf18b97f7d467a2e948fc50"
         ],
         [
           3028,
-          158519,
-          158523,
+          159643,
+          159647,
           "textAdventureNarrativeBeatForVisualV1",
           "588da2e5bb71fe3778787075fa50cba7887e86f76b6608b878ae747ed9b9f79c"
         ],
         [
           3031,
-          158652,
-          158656,
+          159776,
+          159780,
           "textAdventureNarrativeBeatForVisualV1",
           "588da2e5bb71fe3778787075fa50cba7887e86f76b6608b878ae747ed9b9f79c"
         ],
         [
           3028,
-          158525,
-          158529,
+          159649,
+          159653,
           "textAdventureNarrativeBeatForVisualV1",
           "20cfb027827a43998f97d4a062b618dbfb21663a7e924fe5bbfb62421a863e89"
         ],
         [
           3031,
-          158676,
-          158680,
+          159800,
+          159804,
           "textAdventureNarrativeBeatForVisualV1",
           "20cfb027827a43998f97d4a062b618dbfb21663a7e924fe5bbfb62421a863e89"
         ],
         [
           3054,
-          159935,
-          159939,
+          161059,
+          161063,
           "textAdventureNarrativeBeatForVisualV1",
           "20cfb027827a43998f97d4a062b618dbfb21663a7e924fe5bbfb62421a863e89"
         ],
         [
           3028,
-          158531,
-          158535,
+          159655,
+          159659,
           "textAdventureNarrativeBeatForVisualV1",
           "7dbac1c20f237bd4490846c4bf2f7643d77e24b53ec5f058c811933e19d8970e"
         ],
         [
           3028,
-          158537,
-          158541,
+          159661,
+          159665,
           "textAdventureNarrativeBeatForVisualV1",
           "67a532217bd0252c5a846b4537c58746fc0ac18aa93d1c2c4d899c06a23f3f82"
         ],
         [
           3031,
-          158688,
-          158692,
+          159812,
+          159816,
           "textAdventureNarrativeBeatForVisualV1",
           "67a532217bd0252c5a846b4537c58746fc0ac18aa93d1c2c4d899c06a23f3f82"
         ],
         [
           3028,
-          158543,
-          158547,
+          159667,
+          159671,
           "textAdventureNarrativeBeatForVisualV1",
           "d84f1a010f1e19f4909dee0677a8dc1a09b466cd2e893d9504766d675d84c7dd"
         ],
         [
           3028,
-          158549,
-          158553,
+          159673,
+          159677,
           "textAdventureNarrativeBeatForVisualV1",
           "dd50ae7dd91703e3e6191cff3870a900c357047c98d3b1809a78e93263930256"
         ],
         [
           3053,
-          159869,
-          159873,
+          160993,
+          160997,
           "textAdventureNarrativeBeatForVisualV1",
           "dd50ae7dd91703e3e6191cff3870a900c357047c98d3b1809a78e93263930256"
         ],
         [
           3028,
-          158555,
-          158559,
+          159679,
+          159683,
           "textAdventureNarrativeBeatForVisualV1",
           "6a972acd63634f383b5cd510ffd7faef26ffcfdf68e154575453b3dafbb2cb47"
         ],
         [
           3031,
-          158658,
-          158662,
+          159782,
+          159786,
           "textAdventureNarrativeBeatForVisualV1",
           "e4e9b2affe0a83b980a43ab9c9ea2c2dc9e94610f4c5c8f8da8a1319958d5145"
         ],
         [
           3031,
-          158664,
-          158668,
+          159788,
+          159792,
           "textAdventureNarrativeBeatForVisualV1",
           "7a6335b379b9a161a819877479740b9bee8b8d870f674a80523e319315c51df7"
         ],
         [
           3053,
-          159893,
-          159897,
+          161017,
+          161021,
           "textAdventureNarrativeBeatForVisualV1",
           "7a6335b379b9a161a819877479740b9bee8b8d870f674a80523e319315c51df7"
         ],
         [
           3031,
-          158670,
-          158674,
+          159794,
+          159798,
           "textAdventureNarrativeBeatForVisualV1",
           "193c786cfce5cb6fdc77e485e7567954edcfb755199e6c17d7b59cc931702d72"
         ],
         [
           3031,
-          158682,
-          158686,
+          159806,
+          159810,
           "textAdventureNarrativeBeatForVisualV1",
           "5a42cc75b2da1ca4b9b9b6c9bb42a848853daa580af699f33056edb2a49db253"
         ],
         [
           3041,
-          159200,
-          159204,
+          160324,
+          160328,
           "textAdventureNarrativeBeatForVisualV1",
           "56410fc65314dfb59c33f8736cd275adf93ddcb134268f7e6de3ddd075aea033"
         ],
         [
           3041,
-          159212,
-          159216,
+          160336,
+          160340,
           "textAdventureNarrativeBeatForVisualV1",
           "16f0e116497cef1c703573782feb90f2bd53b173387281a8cd12f8f077135944"
         ],
         [
           3041,
-          159218,
-          159222,
+          160342,
+          160346,
           "textAdventureNarrativeBeatForVisualV1",
           "f3b39245976133a703797d8610431a26d146777ab2f16bdff27736ce1183b664"
         ],
         [
           3041,
-          159230,
-          159234,
+          160354,
+          160358,
           "textAdventureNarrativeBeatForVisualV1",
           "7a73baf0ce9abe54e3b5011d479da6736e7668cd61cd07c086b9ec34a97dd604"
         ],
         [
           3054,
-          159911,
-          159915,
+          161035,
+          161039,
           "textAdventureNarrativeBeatForVisualV1",
           "7a73baf0ce9abe54e3b5011d479da6736e7668cd61cd07c086b9ec34a97dd604"
         ],
         [
           3042,
-          159272,
-          159276,
+          160396,
+          160400,
           "textAdventureNarrativeBeatForVisualV1",
           "0cde1d0445b15beeb659172f3b27d6c0da7706aaa2cd30a63bf5360b9f7588a3"
         ],
         [
           3042,
-          159278,
-          159282,
+          160402,
+          160406,
           "textAdventureNarrativeBeatForVisualV1",
           "5a8cfd08020d7c01fc9bc3938bc68f0c935bf897b1809e828b0e45f3b9ea5b43"
         ],
         [
           3042,
-          159284,
-          159288,
+          160408,
+          160412,
           "textAdventureNarrativeBeatForVisualV1",
           "9b0ff9cfec47666e49bacbf4eaf5a13a7f16f9834376266a0a8f8fb20946b146"
         ],
         [
           3042,
-          159290,
-          159294,
+          160414,
+          160418,
           "textAdventureNarrativeBeatForVisualV1",
           "004a9ac13946ce294b7122de64dca1d6e52d78a2f31f46a089d521a0cd29a014"
         ],
         [
           3053,
-          159839,
-          159843,
+          160963,
+          160967,
           "textAdventureNarrativeBeatForVisualV1",
           "7fc75ed74b81af81a983b948b2f5b5ca1d77929a54cef56d413f6f7af95cbc38"
         ],
         [
           3053,
-          159845,
-          159849,
+          160969,
+          160973,
           "textAdventureNarrativeBeatForVisualV1",
           "00d94e443a5fb4372ea7ff2d19c15c88b6edae6c5bef87d76ad612ac2fad2216"
         ],
         [
           3053,
-          159851,
-          159855,
+          160975,
+          160979,
           "textAdventureNarrativeBeatForVisualV1",
           "6e57b8b83c8841e7dab50c1a55aa2e7d69e09f11d9cffe3f9f8e07e437bb74ec"
         ],
         [
           3053,
-          159857,
-          159861,
+          160981,
+          160985,
           "textAdventureNarrativeBeatForVisualV1",
           "2957915693a4ff27c2ad9b8d73abee769cab41abf0b19dc9dc18e17e87a9657a"
         ],
         [
           3053,
-          159863,
-          159867,
+          160987,
+          160991,
           "textAdventureNarrativeBeatForVisualV1",
           "e4120dc29c0f255ed71411af8ac18de08db3d80ed82cdb9022e87b7895e9c568"
         ],
         [
           3053,
-          159875,
-          159879,
+          160999,
+          161003,
           "textAdventureNarrativeBeatForVisualV1",
           "6ebdfb798f35e2a555bdec8ee459017350eb0e508f7a9c6fa9f9ba1bfa40fce2"
         ],
         [
           3053,
-          159881,
-          159885,
+          161005,
+          161009,
           "textAdventureNarrativeBeatForVisualV1",
           "4611bdb6bd65d530bc6ceacbda184d95fc96d1eb323266985ce3ae5227fa5399"
         ],
         [
           3053,
-          159887,
-          159891,
+          161011,
+          161015,
           "textAdventureNarrativeBeatForVisualV1",
           "6773310492a96fcf96035a33dc957b7f552d26dd6630bc2c14189d2e6aa723ee"
         ],
         [
           3053,
-          159899,
-          159903,
+          161023,
+          161027,
           "textAdventureNarrativeBeatForVisualV1",
           "d94f1d858c940e66b740f9259b68cddf8068b7254377692ba00a5ed4044332ed"
         ],
         [
           3054,
-          159917,
-          159921,
+          161041,
+          161045,
           "textAdventureNarrativeBeatForVisualV1",
           "af24ce03a0b7f04179b6c2e4fa78197030c25e4d7d10ca6f283db0fcb75a8506"
         ],
         [
           3054,
-          159923,
-          159927,
+          161047,
+          161051,
           "textAdventureNarrativeBeatForVisualV1",
           "4b8d9d4f385005f58a684397a4609067528ec9cc04e6568ea8f6115e8c1f3529"
         ],
         [
           3054,
-          159929,
-          159933,
+          161053,
+          161057,
           "textAdventureNarrativeBeatForVisualV1",
           "1da16551ff9f1dda9e8c5500841c4b4a8f83c44b604e715b61cc62bb694c2f90"
         ],
         [
           3054,
-          159941,
-          159945,
+          161065,
+          161069,
           "textAdventureNarrativeBeatForVisualV1",
           "ff2951800630dd8e6758401871444d0141276a8cee2ab6c892f59ebf2478fbdd"
         ],
         [
           3054,
-          159947,
-          159951,
+          161071,
+          161075,
           "textAdventureNarrativeBeatForVisualV1",
           "e7a9170807e926349d44f1a783562bee6a8a09fe9307c0249d7c8164a0b4b5f2"
         ]
