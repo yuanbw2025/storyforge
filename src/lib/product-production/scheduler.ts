@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyAbortError } from '../../i18n/project-copy-abort'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -6314,7 +6315,7 @@ async function reconcileAbandonedTaskRunsV1(input: {
       blockers.push({ ...(previous ?? {}), failureProvenance: taskFailureProvenanceV1(snapshot, task.taskKey), taskKey: task.taskKey,
         code: failedStep.failureCode, attempt: failedStep.attempt,
         detail: typeof previous?.detail === 'string' ? previous.detail
-          : '原任务已失败且不能自动重试；请核对原请求与实际用量后明确处理。' })
+          : getProjectCopy().text('/source_1d4564af65dcde3b7ba0fa3b') })
       continue
     }
     const lastDurableEventAt = snapshot.events[snapshot.events.length - 1]?.createdAt
@@ -6407,7 +6408,7 @@ async function reconcileAbandonedTaskRunsV1(input: {
       })
       if (!retryable) blockers.push({
         taskKey: task.taskKey, code, attempt, failureProvenance,
-        detail: '调度进程在 provider 调用前中断，且本任务的冻结重试次数已经耗尽。',
+        detail: getProjectCopy().text('/source_ec6478c8a50bcd4fe56145cb'),
       })
       continue
     }
@@ -6415,8 +6416,8 @@ async function reconcileAbandonedTaskRunsV1(input: {
     const code = measured == null && pendingProviderRequest
       ? 'provider-result-unknown' : 'task-finalization-failed'
     const detail = code === 'provider-result-unknown'
-      ? '调度进程在 provider 请求后中断；结果与实际用量均未知，禁止自动重复调用，必须由作者显式确认重试。'
-      : 'provider 已返回或候选 hash 已记录，但缺少可验证的候选检查点 payload；禁止自动重复调用，必须由作者显式确认重试。'
+      ? getProjectCopy().text('/source_28c6c8e6cb0f71678e4e5ac2')
+      : getProjectCopy().text('/source_824644200945eb06009884f3')
     await settleLedger({
       buildId: input.build.id, controlEpoch: input.build.controlEpoch, taskKey: task.taskKey,
       unknownUsageHold: measured == null && costBearing(task) ? reservationUsage(task.budgetReservation) : null,
@@ -6788,7 +6789,7 @@ export async function projectProductProductionSchedulerV1(input: {
       else if (child.projection.state === 'completed') status = 'completed'
       else if (importedScopeReboundReceiptV1(child)) {
         status = 'verification-required'
-        blocker = '导入的已完成步骤待核对，尚未重新执行。'
+        blocker = getProjectCopy().text('/source_dda329f0097d0e493dd2e0a4')
       }
       else if (['failed', 'cancelled', 'recovery_required', 'paused'].includes(child.projection.state)) {
         status = 'blocked'

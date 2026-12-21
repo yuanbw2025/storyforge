@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError } from '../../i18n/project-copy-value'
 import { db } from '../db/schema'
 import type { OnlineRoomJoinHandoffV1 } from '../online/http-transport'
@@ -34,7 +35,7 @@ export async function prepareCommunityRoomEntry(input: {
     const sessions = await db.productRuntimeSessions.where('projectId').equals(scope.projectId).toArray()
     const session = sessions.find(row => row.kind === 'ttrpg' && row.status !== 'archived' && row.productReleaseId === release.id
       && row.projectId === scope.projectId && row.workId === scope.workId && row.worldId === scope.worldId && (row.worldGroupId ?? null) === worldGroupId)
-      ?? await createProductRuntimeInstance({ scope, kind: 'ttrpg', title: `${release.label} · 在线战役`,
+      ?? await createProductRuntimeInstance({ scope, kind: 'ttrpg', title: getProjectCopy().text('/source_9fe91a56b1423774431ee3aa', { p0: `${(release.label)}` }),
         productSource: { kind: 'release', productReleaseId: release.id! }, worldGroupId }, assertAuthorized)
     if (!session.id) throw new ProjectCopyError('/source_2c34bcf532193bd48b49af42', '无法读回在线跑团的本地存档。')
     return session.id

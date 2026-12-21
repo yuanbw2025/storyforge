@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { HistoryGuardErrorV1 } from './guard-errors'
 import Dexie, { type Transaction } from 'dexie'
 import { db } from '../db/schema'
@@ -142,7 +143,7 @@ export async function saveHistoryKeywordDraftsV1(input: HistoryKeywordDraftScope
     const previous = lastState(conversation ? await readAgentEvents(conversation.id!, origin.scope) : [])
     if (previous.revision !== expected) throw new HistoryKeywordDraftConflictV1('revision', 'draftConcurrentUpdate')
     if (JSON.stringify(previous.value) === JSON.stringify(value)) return previous
-    conversation ??= await getOrCreateAgentConversation({ projectId: origin.scope.projectId, scope: origin.scope, worldGroupId: origin.worldGroupId, purpose: PURPOSE, title: '历史关键词待处理草稿' })
+    conversation ??= await getOrCreateAgentConversation({ projectId: origin.scope.projectId, scope: origin.scope, worldGroupId: origin.worldGroupId, purpose: PURPOSE, title: getProjectCopy().text('/source_b90096e1e807fdbb57aa690e') })
     const event = await appendAgentEvent({ projectId: origin.scope.projectId, scope: origin.scope, conversationId: conversation.id!, kind: 'message', role: 'user',
       content: JSON.stringify(value), payload: { type: PURPOSE, version: 1,
         ...(input.authority ? { operationFingerprint: input.authority.operationFingerprint, created: input.createdKeywordIds ?? [] } : {}) } })

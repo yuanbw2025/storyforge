@@ -1,3 +1,4 @@
+import { proseAuthoringTranslatorV1 } from '../../i18n/prose-authoring-source'
 type FrameRange = { separatorStart: number; afterSeparator: number }
 type ProseFrameObservationV1 = FrameRange & { version: 1; kind: 'duplicated-answer-frame' | 'separated-answer-frame'; message: string }
 
@@ -32,7 +33,7 @@ export function observeDuplicatedProseFrameV1(text: string): ProseFrameObservati
     const before = frameBody(text.slice(0, range.separatorStart)), after = frameBody(text.slice(range.afterSeparator))
     if (before.length < 300 || after.length < 300 || Math.min(before.length, after.length) / Math.max(before.length, after.length) < .35) continue
     if (before.slice(0, 48) !== after.slice(0, 48)) continue
-    return { version: 1, kind: 'duplicated-answer-frame', ...range, message: '回复在推理分隔符前后重复了正文，疑似混入草稿。原响应保留；请核对并编辑候选后再采纳，没有自动重发。' }
+    return { version: 1, kind: 'duplicated-answer-frame', ...range, message: proseAuthoringTranslatorV1('zh-CN')('frameDuplicate') }
   }
   return null
 }
@@ -45,5 +46,5 @@ export function observeSeparatedProseFrameV1(text: string): ProseFrameObservatio
   if (!range) return null
   const duplicate = observeDuplicatedProseFrameV1(text)
   if (duplicate) return { ...duplicate, ...range }
-  return { version: 1, kind: 'separated-answer-frame', ...range, message: '回复中出现独立分隔符，可能包含多份草稿。请核对并编辑候选；原响应保留，没有自动重发。可以保留全文，或选择最后一个分隔符后的内容再核对。' }
+  return { version: 1, kind: 'separated-answer-frame', ...range, message: proseAuthoringTranslatorV1('zh-CN')('frameSeparate') }
 }

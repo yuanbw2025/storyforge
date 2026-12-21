@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { formatProjectCopyText as sfInstructionText } from "../../i18n/project-copy-value"
@@ -661,7 +662,7 @@ function assertCommittedAdoptResult(
       ?? (result.fkErrors[0]
         ? `${result.fkErrors[0].field}=${String(result.fkErrors[0].refValue)}`
         : undefined)
-      ?? '未知原因'
+      ?? getProjectCopy().text('/source_a1a9da9ee6ed040160b2b2f4')
     throw ((sfErrorP0, sfErrorP1) => new SfProjectCopyError("/source_dd54e8ffb7d9e0ce27efb93f", `${sfErrorP0}采纳未完整写入：${sfErrorP1}`, {p0: sfErrorP0, p1: sfErrorP1}))(sfCopyParameter(label), `${(reason)}`)
   }
   return result

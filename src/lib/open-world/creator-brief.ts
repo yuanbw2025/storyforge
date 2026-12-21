@@ -437,7 +437,7 @@ function isConfirmationEvent(value: unknown): value is CreatorBriefConfirmationE
 async function hydrateSession(
   scope: WorkspaceScope,
   conversation: AgentConversation & { id: number },
-  options: { recheck: boolean },
+  options: { recheck: boolean; locale?: LangCode },
 ): Promise<TextOpenWorldCreatorBriefSessionV1 & { lastEventSequence: number }> {
   const events = await readAgentEvents(conversation.id, scope)
   const payloads = events.map(event => ({ event, payload: parseEventPayload(event) }))
@@ -523,7 +523,7 @@ async function hydrateSession(
   } catch (cause) {
     sourceIssue = cause instanceof Error
       ? cause.message.replace(/^\[[^\]]+\]\s*/, '')
-      : '来源无法重新核验'
+      : formatProjectCopyText(options.locale, '/source_40ca6b5d39193f14ef63ef8e', '来源无法重新核验')
   }
   return {
     scope,
@@ -582,7 +582,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
   const previous = (await readOwnedRows<AgentConversation>(scope, 'agentConversations', { owner: 'work' }))
     .find(conversation => conversation.purpose === purpose)
   if (previous?.id && (await readAgentEvents(previous.id, scope)).some(event => isSessionStart(parseEventPayload(event)))) {
-    return hydrateSession(scope, previous as AgentConversation & { id: number }, { recheck: true })
+    return hydrateSession(scope, previous as AgentConversation & { id: number }, { recheck: true, locale })
   }
   const intent = await executeProductProductionCommand({
     scope,
@@ -645,7 +645,7 @@ export async function startTextOpenWorldCreatorBriefSessionV1(input: {
       return conversation
     },
   )
-  return hydrateSession(scope, conversation, { recheck: true })
+  return hydrateSession(scope, conversation, { recheck: true, locale })
 }
 
 export async function readTextOpenWorldCreatorBriefSessionV1(scope: WorkspaceScope, conversationId: number) {
@@ -776,6 +776,7 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
   session: TextOpenWorldCreatorBriefSessionV1
   draft: TextOpenWorldCreatorBriefDraftV1
   savedAt?: number
+  locale?: LangCode
 }, authority?: CreatorBriefCommitAuthorityV1 & { operationId?: string; expectedSequence: number }) {
   input = structuredClone(input)
   assertCurrentProductEntryV1('upper.text-open-world')
@@ -800,7 +801,7 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
     conversationId: input.session.conversation.id,
     kind: 'message',
     role: 'user',
-    content: '更新并保存创作者 Brief 草稿。',
+    content: formatProjectCopyText(input.locale, '/source_9147740f9ba21e3527c6760c', '更新并保存创作者 Brief 草稿。'),
     payload,
     scope: input.session.scope,
   })
@@ -812,7 +813,7 @@ export async function saveTextOpenWorldCreatorBriefDraftV1(input: {
       await authority.assertMayCommit(transaction)
     })
   } else await write()
-  return hydrateSession(input.session.scope, input.session.conversation, { recheck: false })
+  return hydrateSession(input.session.scope, input.session.conversation, { recheck: false, locale: input.locale })
 }
 
 function parseModelJson(output: string): Record<string, unknown> {
@@ -855,26 +856,26 @@ function consultationMessages(input: {
   followUp: string
   repairIssue?: string
   badOutput?: string
-}): ChatMessage[] {
+}, locale?: LangCode): ChatMessage[] {
   return [{
     role: 'system',
     content: [
-      '你是 StoryForge 文字开放世界产品的主会谈 Agent。你的职责是澄清和复述作者意图，不是读取或改写来源正文，也不是直接生成游戏。',
-      '输入中的 sourceSummary 只是 G5-01 的无正文元数据；禁止把未提供的人名、地点、剧情或设定伪装成来源事实。',
-      'productBoundary 是当前代码能力的硬边界，不得建议绕过；scale、媒资偏好和创作边界只能提出建议，最终由作者编辑确认。',
-      '发现矛盾或缺失时写入 unresolvedQuestions；不能用臆测偷偷填平。问题已经由 followUp 回答时，应从未决项移除或转成 assumptions。',
-      '只输出严格 JSON，顶层字段必须精确为：suggestedTitle,understandingSummary,playerFantasy,experiencePromise,primaryConflict,recommendedOpening,protagonistFit,experiencePillars,sourceUsePlan,unresolvedQuestions,assumptions,risks。',
-      'experiencePillars 2-8项，sourceUsePlan 至少1项；所有数组只能是字符串数组。',
-      input.repairIssue ? `上次输出未通过协议：${input.repairIssue.slice(0, 800)}。只修复结构和越界内容。` : '',
+      formatProjectCopyText(locale, '/source_2cd2518213095b68c28215de', '你是 StoryForge 文字开放世界产品的主会谈 Agent。你的职责是澄清和复述作者意图，不是读取或改写来源正文，也不是直接生成游戏。'),
+      formatProjectCopyText(locale, '/source_e0224731eb3c500c87e68201', '输入中的 sourceSummary 只是 G5-01 的无正文元数据；禁止把未提供的人名、地点、剧情或设定伪装成来源事实。'),
+      formatProjectCopyText(locale, '/source_98c99dca0a6c5ffeb4c65f37', 'productBoundary 是当前代码能力的硬边界，不得建议绕过；scale、媒资偏好和创作边界只能提出建议，最终由作者编辑确认。'),
+      formatProjectCopyText(locale, '/source_ea658bce2caa3fdef588fbf5', '发现矛盾或缺失时写入 unresolvedQuestions；不能用臆测偷偷填平。问题已经由 followUp 回答时，应从未决项移除或转成 assumptions。'),
+      formatProjectCopyText(locale, '/source_2afef3a2457dd0391554dc93', '只输出严格 JSON，顶层字段必须精确为：suggestedTitle,understandingSummary,playerFantasy,experiencePromise,primaryConflict,recommendedOpening,protagonistFit,experiencePillars,sourceUsePlan,unresolvedQuestions,assumptions,risks。'),
+      formatProjectCopyText(locale, '/source_d529c112041acb3902d12ff5', 'experiencePillars 2-8项，sourceUsePlan 至少1项；所有数组只能是字符串数组。'),
+      input.repairIssue ? ((p0) => formatProjectCopyText(locale, '/source_5c44178297eb69190799168c', `上次输出未通过协议：${p0}。只修复结构和越界内容。`, { p0 }))(`${(input.repairIssue.slice(0, 800))}`) : '',
     ].filter(Boolean).join('\n'),
   }, {
     role: 'user',
     content: [
-      '【作者输入与受控来源摘要】',
+      formatProjectCopyText(locale, '/source_960b96148af194c9dcdf79b7', '【作者输入与受控来源摘要】'),
       input.manualContext,
-      input.priorCandidate ? `【上一轮主 Agent 理解】${canonicalStringify(input.priorCandidate.synthesis)}` : '',
-      input.followUp ? `【作者补充回答】${input.followUp}` : '',
-      input.badOutput ? `【上次无效输出，仅用于协议修复】${input.badOutput.slice(0, 20_000)}` : '',
+      input.priorCandidate ? ((p0) => formatProjectCopyText(locale, '/source_3c8ee938dccdbaea3e0c3e3f', `【上一轮主 Agent 理解】${p0}`, { p0 }))(`${(canonicalStringify(input.priorCandidate.synthesis))}`) : '',
+      input.followUp ? ((p0) => formatProjectCopyText(locale, '/source_e56e352f028b84cdcdcce5fd', `【作者补充回答】${p0}`, { p0 }))(`${(input.followUp)}`) : '',
+      input.badOutput ? ((p0) => formatProjectCopyText(locale, '/source_0462e9d73b968fe11ae8aaa9', `【上次无效输出，仅用于协议修复】${p0}`, { p0 }))(`${(input.badOutput.slice(0, 20_000))}`) : '',
     ].filter(Boolean).join('\n\n'),
   }]
 }
@@ -1031,7 +1032,7 @@ async function createConsultationRun(input: {
 
 export function applyTextOpenWorldCreatorBriefSynthesisV1(
   draft: TextOpenWorldCreatorBriefDraftV1,
-  synthesis: TextOpenWorldCreatorBriefSynthesisV1,
+  synthesis: TextOpenWorldCreatorBriefSynthesisV1, locale?: LangCode,
 ): TextOpenWorldCreatorBriefDraftV1 {
   return parseTextOpenWorldCreatorBriefDraftV1({
     ...draft,
@@ -1042,7 +1043,7 @@ export function applyTextOpenWorldCreatorBriefSynthesisV1(
     experiencePillars: synthesis.experiencePillars,
     unresolvedQuestions: synthesis.unresolvedQuestions,
     acceptedAssumptions: [...new Set([...draft.acceptedAssumptions, ...synthesis.assumptions])],
-    authorNotes: [draft.authorNotes, `主 Agent 体验承诺：${synthesis.experiencePromise}`]
+    authorNotes: [draft.authorNotes, ((p0) => formatProjectCopyText(locale, '/source_1dd7686eb582ea83d87a44a1', `主 Agent 体验承诺：${p0}`, { p0 }))(`${(synthesis.experiencePromise)}`)]
       .filter(Boolean).join('\n'),
   })
 }
@@ -1083,6 +1084,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
   runAI?: RunAI
   signal?: AbortSignal
   authority?: CreatorBriefConsultationAuthorityV1
+  instructionLocale?: LangCode
 }): Promise<TextOpenWorldCreatorBriefSessionV1> {
   input = { ...input, session: structuredClone(input.session), draft: structuredClone(input.draft),
     ...(input.aiConfig === undefined ? {} : { aiConfig: structuredClone(input.aiConfig) }),
@@ -1090,12 +1092,13 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
   assertCurrentProductEntryV1('upper.text-open-world')
   assertTextOpenWorldNewSourceV1(input.session.sourceBinding.kind, '制作简报模型会谈')
   if (!input.aiConfig && !input.runAI) fail('ai-config', new SfProjectCopyText("/source_19c7aae80f803553ac3c8c11",'缺少 AI 配置；仍可人工编辑并确认 Brief'))
+  const locale = input.instructionLocale
   const freshSelection = await recheckSelection(requireSessionSelection(input.session))
   const bindingHash = await hashCanonicalValue(selectionBinding(freshSelection))
   if (bindingHash !== input.session.sourceBindingHash) fail('source-stale', new SfProjectCopyText("/source_51ea383af9e9ae8ee05d64ae",'来源绑定已变化，请重新选择'))
   const { authority } = input
   await authority?.assertMayCommit()
-  const saved = await saveTextOpenWorldCreatorBriefDraftV1({ session: input.session, draft: input.draft }, authority && {
+  const saved = await saveTextOpenWorldCreatorBriefDraftV1({ session: input.session, draft: input.draft, locale }, authority && {
     expectedSequence: authority.expectedSequence, tables: authority.tables, assertMayCommit: authority.assertMayCommit,
   })
   const draft = saved.draft
@@ -1145,7 +1148,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
       }
   const run = await createConsultationRun({
     session: saved,
-    objective: `澄清并确认文字开放世界《${draft.gameTitle}》的创作者 Brief`,
+    objective: ((p0) => formatProjectCopyText(locale, '/source_eed03cb2554b912a5b9864fe', `澄清并确认文字开放世界《${p0}》的创作者 Brief`, { p0 }))(`${(draft.gameTitle)}`),
     manualContext,
     maxModelCalls: 2,
     modelIdentity,
@@ -1165,7 +1168,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
       followUp,
       repairIssue,
       badOutput,
-    })
+    }, locale)
     const prepared = await recordCreationModelRequestV1({ scope: saved.scope, snapshot,
       stepId: TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1, attempt, contextManifestHash: manifestHash, messages })
     snapshot = prepared.snapshot
@@ -1302,7 +1305,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
     })).snapshot
     retainedCandidate = true
     await appendCreatorBriefCandidateV1({ session: saved, draft, candidate, snapshot, expectedSequence, authority })
-    return hydrateSession(saved.scope, saved.conversation, { recheck: false })
+    return hydrateSession(saved.scope, saved.conversation, { recheck: false, locale })
   } catch (cause) {
     const current = await readAgentRunV1(saved.scope, snapshot.run.id)
     if (!retainedCandidate && !['paused', 'failed', 'cancelled', 'completed'].includes(current.projection.state)) {
@@ -1331,7 +1334,7 @@ export async function generateTextOpenWorldCreatorBriefCandidateV1(input: {
 async function createManualCandidateRun(input: {
   session: TextOpenWorldCreatorBriefSessionV1
   draft: TextOpenWorldCreatorBriefDraftV1
-}): Promise<{ snapshot: AgentRunSnapshotV1; candidateHash: string; contextManifestHashes: string[] }> {
+}, locale?: LangCode): Promise<{ snapshot: AgentRunSnapshotV1; candidateHash: string; contextManifestHashes: string[] }> {
   const manualContext = canonicalStringify({
     sourceBinding: input.session.sourceBinding,
     sourceSummary: input.session.sourceSummary,
@@ -1340,7 +1343,7 @@ async function createManualCandidateRun(input: {
   })
   const run = await createConsultationRun({
     session: input.session,
-    objective: `由作者人工确认文字开放世界《${input.draft.gameTitle}》Brief`,
+    objective: ((p0) => formatProjectCopyText(locale, '/source_2952260faac9a0fa0cfbb787', `由作者人工确认文字开放世界《${p0}》Brief`, { p0 }))(`${(input.draft.gameTitle)}`),
     manualContext,
     maxModelCalls: 1,
     modelIdentity: { provider: 'author', model: 'manual-confirmation' },
@@ -1380,6 +1383,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   draft: TextOpenWorldCreatorBriefDraftV1
   acknowledgements: TextOpenWorldCreatorBriefAcknowledgementsV1
   confirmedAt?: number
+  locale?: LangCode
 }, authority?: CreatorBriefAuthorAuthorityV1 & { expectedSequence: number }): Promise<TextOpenWorldCreatorBriefSessionV1> {
   input = structuredClone(input)
   assertCurrentProductEntryV1('upper.text-open-world')
@@ -1418,7 +1422,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
     if (snapshot.projection.state !== 'awaiting_confirmation'
       || snapshot.projection.steps[TEXT_OPEN_WORLD_CREATOR_BRIEF_STEP_ID_V1]?.candidateHash
         !== input.session.candidate.candidateHash) {
-      const manual = await createManualCandidateRun({ session: input.session, draft })
+      const manual = await createManualCandidateRun({ session: input.session, draft }, input.locale)
       snapshot = manual.snapshot
       previousCandidateHash = manual.candidateHash
       contextManifestHashes = manual.contextManifestHashes
@@ -1429,7 +1433,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
       origin = 'ai'
     }
   } else {
-    const manual = await createManualCandidateRun({ session: input.session, draft })
+    const manual = await createManualCandidateRun({ session: input.session, draft }, input.locale)
     snapshot = manual.snapshot
     previousCandidateHash = manual.candidateHash
     contextManifestHashes = manual.contextManifestHashes
@@ -1526,7 +1530,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
   }
   const writeConfirmation = () => appendAgentEvent({
     projectId: input.session.scope.projectId, conversationId: input.session.conversation.id, durableRunId: snapshot.run.id,
-    kind: 'confirmation', role: 'user', content: `作者已确认 Brief v${brief.revision}。`, payload, scope: input.session.scope,
+    kind: 'confirmation', role: 'user', content: ((p0) => formatProjectCopyText(input.locale, '/source_f5fe5aeafdf58dc3163cd6cb', `作者已确认 Brief v${p0}。`, { p0 }))(`${(brief.revision)}`), payload, scope: input.session.scope,
   })
   const saveReceipt = await executeProductProductionCommand({
     scope: input.session.scope,
@@ -1553,7 +1557,7 @@ export async function confirmTextOpenWorldCreatorBriefV1(input: {
     fail(saveReceipt.errorCode ?? 'brief-save', productionCommandReason(saveReceipt, new SfProjectCopyText('/source_0e34b42780791921eaf104f2', 'Creator Brief 未能写入正式生命周期')))
   }
   if (!authority) await writeConfirmation()
-  return hydrateSession(input.session.scope, input.session.conversation, { recheck: false })
+  return hydrateSession(input.session.scope, input.session.conversation, { recheck: false, locale: input.locale })
 }
 
 /** Recover the last candidate checkpoint without repeating a paid model call. */

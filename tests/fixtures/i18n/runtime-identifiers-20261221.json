@@ -161,7 +161,7 @@
     },
     {
       "file": "src/lib/agent/information-boundary.ts",
-      "sha256": "2feddce6baaba8307873aec1873121ed8e8345b7e597940447ee0775c6c8dfd9",
+      "sha256": "ebe77687637c5724cdc6119a0d6b23b7c2ece2b7595e5fba4edd56e61b727324",
       "matches": [
         [
           332,
@@ -203,44 +203,44 @@
     },
     {
       "file": "src/lib/agent/run/chapter-post-adoption-durable.ts",
-      "sha256": "d8d1939512922b1f37a7e3bc284a3527332567e6892246042705e163472f1dba",
+      "sha256": "eae1a5fe71352cb35f7197bca4a070641f606b1e33ec09cac6862e043687237a",
       "matches": [
         [
-          64,
-          2757,
-          2794,
+          65,
+          2825,
+          2862,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.authorization",
           "b2f6e14f21e26cf1bfea0af646361b36ee2f0b173bc50e38e86545c80e8f9c05"
         ],
         [
-          65,
-          2809,
-          2842,
+          66,
+          2877,
+          2910,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.retrieval",
           "0dc264e150cde5635088be10cf38c97fc7f7b5ba55e7b422a84b2fc4af27b753"
         ],
         [
-          66,
-          2860,
-          2896,
+          67,
+          2928,
+          2964,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.organization",
           "de8bb8e5ba43c6591a4a9ab166af1ed72681831471c96f6898da9952e17d2327"
         ],
         [
-          67,
-          2908,
-          2938,
+          68,
+          2976,
+          3006,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.memory",
           "3a63f0524d943829f0285ff3321850ddeeba29306e816bee40cc29bda1d16dfe"
         ],
         [
-          68,
-          2955,
-          2990,
+          69,
+          3023,
+          3058,
           "trace-identity",
           "CHAPTER_POST_ADOPTION_STEP_IDS_V1.consistency",
           "f13694596f7d204b7f4227cc26b7128c45075abe45271b6bdd579ccff485d35b"
@@ -249,28 +249,28 @@
     },
     {
       "file": "src/lib/agent/run/chapter-transition-durable.ts",
-      "sha256": "caa9573e88b5e38fe06cb6a3a49138eb62f47d6529e62b4d3c6eaf9571c49ab1",
+      "sha256": "fd423118621fc5cedcac9c7e779afb04c1de669df0c75f6b490e34787fdf3c0f",
       "matches": [
         [
-          31,
-          849,
-          879,
+          32,
+          917,
+          947,
           "trace-identity",
           "CHAPTER_TRANSITION_STEP_IDS_V1.retrieval",
           "678345bc39c6de2ea7e87523c6ea42fe9b0ec7b70892c162c9f90e236e31a901"
         ],
         [
-          32,
-          890,
-          927,
+          33,
+          958,
+          995,
           "trace-identity",
           "CHAPTER_TRANSITION_STEP_IDS_V1.state",
           "2fb4809f590719247e901dbb5d7202d2f2da39552aa9b07e5e9b38321e6179b4"
         ],
         [
-          33,
-          939,
-          966,
+          34,
+          1007,
+          1034,
           "trace-identity",
           "CHAPTER_TRANSITION_STEP_IDS_V1.memory",
           "42c6d8cbcb261edf02245cf0f1f0eedcea3f83e5b35aa75f65ead40a1f5fa887"
@@ -385,12 +385,12 @@
     },
     {
       "file": "src/lib/agent/run/impact-patch-durable.ts",
-      "sha256": "017aedf6b5506aab23dc15d5430cd0bcaf557560482cf27834ceb7cdfac52c49",
+      "sha256": "6f9d58f8c28a099ff581337a37a5b8f9227e645e51c5b048fdf477dcc4c69d68",
       "matches": [
         [
-          24,
-          1524,
-          1544,
+          25,
+          1592,
+          1612,
           "trace-identity",
           "IMPACT_PATCH_STEP_ID_V1",
           "b24a10ae7202c9e9a3b591343bbb19526fd73c34902ba5c7a77975c6630c55a6"
@@ -1313,12 +1313,12 @@
     },
     {
       "file": "src/lib/open-world/creator-artifact-edit.ts",
-      "sha256": "61357bbd3d6c970cd313c041a29af692ba256cab172fa250fbe61daf7f5f4d03",
+      "sha256": "322f8c90724539a7eade188e50a8a9e444b3e1837cc56959a19739075bcd48bf",
       "matches": [
         [
-          125,
-          5198,
-          5237,
+          126,
+          5263,
+          5302,
           "trace-identity",
           "TEXT_OPEN_WORLD_CREATOR_ARTIFACT_EDIT_STEP_ID_V1",
           "61d41ed168d9bee24e4dd097fe14b8089d356764187e2490a3ab87cce836ffe7"
@@ -1709,7 +1709,7 @@
     },
     {
       "file": "src/lib/product-production/production-executor.ts",
-      "sha256": "c5c71e5239c6cda993fa70e25e6acac1f64c346d5ed6eff57e4b2aeaea1d2354",
+      "sha256": "2aab52d4eddd50c9523876fb6410b80acc881acfcb3c370ef55eb02a799857e5",
       "matches": [
         [
           1969,
@@ -1721,72 +1721,72 @@
         ],
         [
           7909,
-          413607,
-          414248,
+          415047,
+          415688,
           "image-probe",
           "ConditionalExpression",
           "ba38ac6ef304f88f4136b459a8a50c571d96294f0dad592354e2e9bf7b79fdfe"
         ],
         [
           7910,
-          414263,
-          415428,
+          415703,
+          416868,
           "image-probe",
           "svg",
           "4e0e966c39686be939a410ab87d0d9d6776e560666afc95bfa95a87570cf58e1"
         ],
         [
           9113,
-          495987,
-          495994,
+          497427,
+          497434,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c006c7e3ab14d686f63524136f1ec7c5e553d839bc01c851e4dc9de2bdbfc589"
         ],
         [
           9114,
-          496034,
-          496040,
+          497474,
+          497480,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "16477688c0e00699c6cfa4497a3612d7e83c532062b64b250fed8908128ed548"
         ],
         [
           9115,
-          496082,
-          496088,
+          497522,
+          497528,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "3057b5dce305011309f070ea0f96c33525b10e0f4b0ddbfca2ae13bc6c386703"
         ],
         [
           9116,
-          496132,
-          496139,
+          497572,
+          497579,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "ba4788b226aa8dc2e6dc74248bb9f618cfa8c959e0c26c147be48f6839a0b088"
         ],
         [
           9117,
-          496181,
-          496190,
+          497621,
+          497630,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c7941b6920e2ed43e6bb1a2b450a801a9e3e4e7ab3c018b128b104c9ce24df6a"
         ],
         [
           9118,
-          496234,
-          496239,
+          497674,
+          497679,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "b1f51a511f1da0cd348b8f8598db32e61cb963e5fc69e2b41485bf99590ed75a"
         ],
         [
           9120,
-          496334,
-          496342,
+          497774,
+          497782,
           "image-probe",
           "TEXT_ADVENTURE_VISION_PREFLIGHT_COLORS_V1.label",
           "c685a2c9bab235ccdd2ab0ea92281a521c8aaf37895493d080070ea00fc7f5d7"
@@ -1809,12 +1809,12 @@
     },
     {
       "file": "src/lib/retrieval/rag-library.ts",
-      "sha256": "200181bc0c6150f458e039b1f956852564e215869d5c9071073f1962f72b624f",
+      "sha256": "d5325bbc2fe7ab4d489a8006387f3c51f033b0756364c80ccb4b20a1454a60e4",
       "matches": [
         [
-          64,
-          2609,
-          2623,
+          65,
+          2674,
+          2688,
           "error-kind",
           "ContextResourceIdentityError",
           "d72aa3403ef75857e709398ea03819b34d66619113f6c21958ef7865da7dd8dd"

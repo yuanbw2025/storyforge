@@ -458,24 +458,12 @@ export function buildInformationBoundaryInstructionV1(
   locale?: LangCode,
 ): string {
   assertBoundaryProtocol(manifest.analysisProtocol)
-  if (locale !== undefined) {
-    const t = proseAuthoringTranslatorV1(locale)
-    const perspective = manifest.perspectiveCharacterName
-      ? t('boundaryNamedPerspective', { name: manifest.perspectiveCharacterName, id: manifest.perspectiveCharacterId ?? '' })
-      : t('boundaryUnknownPerspective')
-    return [t('boundaryHeader'), t('boundaryChapter', { ordinal: manifest.chapterOrdinal, perspective }),
-      t('boundaryPlans'), t('boundaryAcquisition'), t('boundaryOther')].join('\n')
-  }
+  const t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
   const perspective = manifest.perspectiveCharacterName
-    ? `${manifest.perspectiveCharacterName}（characterId=${manifest.perspectiveCharacterId}）`
-    : '未指定视角角色；不得擅自代入任何角色的私人认知'
-  return [
-    '【正文信息边界】',
-    `当前为规范序位第 ${manifest.chapterOrdinal} 章；叙事视角：${perspective}。`,
-    '角色档案中的结局/弧光、后续章纲和故事线未来阶段只是作者规划，不是当前已发生事实，也不是角色已知信息。',
-    '角色可以在本章通过可见行动、对话或证据新获得信息，但必须先写出获得过程，再让角色据此行动；不得无来源地提前知情。',
-    '不得把其他世界、其他角色私人认知或后续章节结果直接写成当前视角已经知道、已经经历或已经确认的事实。',
-  ].join('\n')
+    ? t('boundaryNamedPerspective', { name: manifest.perspectiveCharacterName, id: locale === undefined ? String(manifest.perspectiveCharacterId) : manifest.perspectiveCharacterId ?? '' })
+    : t('boundaryUnknownPerspective')
+  return [t('boundaryHeader'), t('boundaryChapter', { ordinal: manifest.chapterOrdinal, perspective }),
+    t('boundaryPlans'), t('boundaryAcquisition'), t('boundaryOther')].join('\n')
 }
 
 function sentenceAround(text: string, needle: string): string {
@@ -522,13 +510,6 @@ function exactRealizedMatch(
     || /(?:他|她|主角|视角人物).{0,12}(?:知道|知晓|明白|意识到|记得|认出|确信|确定|察觉)/u.test(sentence)
 }
 
-const ISSUE_LABELS: Record<InformationBoundaryClaimKindV1, string> = {
-  'future-outline': '后续章节事件',
-  'private-knowledge': '越权角色认知',
-  'character-future': '角色未来规划',
-  'storyline-future': '故事线未来阶段',
-}
-
 /** Comparison text carries raw offsets, so punctuation, accents and supplementary
  * characters never change what is inspected or what the author receives. This
  * bounded lexical gate is evidence of literal leakage, not semantic omniscience. */
@@ -571,7 +552,7 @@ export function validateProseInformationBoundaryV1(
 ): GenerationGateIssue[] {
   assertBoundaryProtocol(manifest.analysisProtocol)
   const indexed = manifest.analysisProtocol ? indexProseBoundaryTextV1(output, normalizeForMatch) : undefined
-  const t = locale === undefined ? undefined : proseAuthoringTranslatorV1(locale)
+  const t = proseAuthoringTranslatorV1(locale ?? 'zh-CN')
   return manifest.forbiddenClaims.flatMap(claim => {
     const realized = indexed ? multilingualRealizedMatch(output, indexed, claim, manifest.perspectiveCharacterName, locale ?? 'zh-CN')
       : exactRealizedMatch(output, claim, manifest.perspectiveCharacterName)
@@ -579,8 +560,7 @@ export function validateProseInformationBoundaryV1(
     const excerpt = claim.text.length > 48 ? `${claim.text.slice(0, 48)}...` : claim.text
     return [{
       code: `prose-information-boundary:${claim.kind}:${claim.sourceId}`,
-      message: t ? t('issueBoundary', { kind: t(ISSUE_KEYS[claim.kind]), excerpt })
-        : `${ISSUE_LABELS[claim.kind]}被逐字写成当前事实：“${excerpt}”。请补出本章内的获知/发生过程，或删除提前泄漏。`,
+      message: t('issueBoundary', { kind: t(ISSUE_KEYS[claim.kind]), excerpt }),
     }]
   })
 }

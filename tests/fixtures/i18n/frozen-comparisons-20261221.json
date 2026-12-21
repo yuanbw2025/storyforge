@@ -9,7 +9,7 @@
   "files": [
     {
       "file": "src/lib/ai/adapters/chapter-adapter.ts",
-      "sha256": "aaac5a4d99d7bf58959f86f2627722b300268ce48c405e2871dfcfc8beb9a29c",
+      "sha256": "e9616833aaa625d6b2bbeb881d2dbd8c6c782128b33730f6672df144925c6e0a",
       "matches": [
         [
           110,
@@ -44,140 +44,140 @@
     },
     {
       "file": "src/lib/memory/workspace-projection.ts",
-      "sha256": "6758e99f743f327bb3ffcb0406d0ff2dae492c8184cf866bb5f5a239f74832dc",
+      "sha256": "ec6f44165ef0c7709119be1934be23046cd4c07e360ca54750aa436933bdb815",
       "matches": [
         [
-          408,
-          16060,
-          16067,
+          409,
+          16125,
+          16132,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "2220060bb9489651e249cb8b28181be356e00fc1330ac626f07228195e46013f"
         ],
         [
-          408,
-          16069,
-          16075,
+          409,
+          16134,
+          16140,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "ad74296244652b230490b2339e7d2e140c8519ef3d338f29832ed93b358e5a94"
         ],
         [
-          408,
-          16077,
-          16081,
+          409,
+          16142,
+          16146,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "788db1cfec2a3db586e72037c22ed21d09b3a370adc6212f896956a729e59cd3"
         ],
         [
-          408,
-          16083,
-          16089,
+          409,
+          16148,
+          16154,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "7d3dd37eb4e4ca9e9fa23b7b0bf5d16fc62aa1075d458da48d81aa76d7e2b3ab"
         ],
         [
-          408,
-          16091,
-          16097,
+          409,
+          16156,
+          16162,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "cda94dafa7f233d6a87073f0fd70dec8f113e0a062ff100dbb05dc6fbf926d0c"
         ],
         [
-          408,
-          16099,
-          16105,
+          409,
+          16164,
+          16170,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "74e13e1514cad6ab59e122c606ebdb0ed8b11a4a6755abf3b473f7856e1e775b"
         ],
         [
-          408,
-          16107,
-          16113,
+          409,
+          16172,
+          16178,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "a2604de13df7c6d5b2702256ca3b2c3d8943ab700ee07bfe22ed0e41fa335f3a"
         ],
         [
-          420,
-          16351,
-          16357,
+          421,
+          16416,
+          16422,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "baf17c21dcdad10e936725a81fa142e1d3b1cec6d4dcfe0f4da7323f6fa221e3"
         ],
         [
-          420,
-          16359,
-          16365,
+          421,
+          16424,
+          16430,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "49d70e0c85a05a29abe3a5680e15b5812c20367e2d386ae580d478e8ba5559e3"
         ],
         [
-          420,
-          16367,
-          16374,
+          421,
+          16432,
+          16439,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "29dbcf0a29ebccdb8aa4bfe9d342dd7928eb84b61f80b2385cf68aef21ca98c0"
         ],
         [
-          420,
-          16376,
-          16382,
+          421,
+          16441,
+          16447,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "a1873fdbcbdaa338803bbbd749b31efe29bf3e904a75f3601f36823cba5c2d0f"
         ],
         [
-          420,
-          16384,
-          16391,
+          421,
+          16449,
+          16456,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "3e1b9afd89f0b8baf5e3461d7fa9f74c80267674e92c29e028617eb8d6ddfa83"
         ],
         [
-          420,
-          16393,
-          16399,
+          421,
+          16458,
+          16464,
           "memory-disk-contract",
           "ArrayLiteralExpression",
           "6d06b6f139c11e1b7ee0e0538f8550ab4bb7221ecbb1eb7991aefe86c4d454f4"
         ],
         [
-          437,
-          16894,
-          16900,
+          438,
+          16959,
+          16965,
           "memory-disk-contract",
           "'first-person'",
           "32339cfe97fc725467be037a7054a5bebd0e5f6ec0f4aa7ed15dd2f5296ed488"
         ],
         [
-          438,
-          16921,
-          16929,
+          439,
+          16986,
+          16994,
           "memory-disk-contract",
           "'third-limited'",
           "f0a3427772860c66e2cf7404571c03689b44bd30a04bba090186b255ceb3b96c"
         ],
         [
-          439,
-          16953,
-          16961,
+          440,
+          17018,
+          17026,
           "memory-disk-contract",
           "'third-omniscient'",
           "ecd366df7461a79beb46fa6c01fcdf00346c0cc0efebffcbc80037f91d92a760"
         ],
         [
-          440,
-          16978,
-          16983,
+          441,
+          17043,
+          17048,
           "memory-disk-contract",
           "'multi-pov'",
           "41300ef5ec6d179f0b26a7b0d8962aa4e4a462966fd6c84e37efbbefeede16c8"

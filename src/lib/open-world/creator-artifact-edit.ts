@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { getLang, type LangCode } from '../../i18n'
 import { prepareProjectCopyLocale } from '../../i18n/project-copy'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
@@ -4803,7 +4804,7 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
                 artifactKey: recovered.candidate.target.artifactKey,
                 entityIdentity: recovered.candidate.target.entityIdentity,
               },
-              message: '同一 sibling 内容组已有作者确认的修改，必须先由影响分析与修复 Build 承接。',
+              message: getProjectCopy().text('/source_d1c30070d6ca766651a0899a'),
               snapshot: recovered.snapshot,
             }
           }
@@ -4824,7 +4825,7 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
               artifactKey: repaired.candidate.target.artifactKey,
               entityIdentity: repaired.candidate.target.entityIdentity,
             },
-            message: '同一 sibling 内容组已有作者确认的修改，必须先由影响分析与修复 Build 承接。',
+            message: getProjectCopy().text('/source_d1c30070d6ca766651a0899a'),
             snapshot: repaired.snapshot,
           }
         }
@@ -4853,7 +4854,7 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
               runState: snapshot.projection.state as 'planned' | 'running',
               mode: intakeState.checkpoint.intake.mode,
               ownerTaskKey: workspace.targetContext.ownerSiblingGroup.ownerTaskKey,
-              message: '修改请求已安全保存，尚未形成候选；请由作者明确继续。',
+              message: getProjectCopy().text('/source_9b49ad17d733f8db194c1ba8'),
               snapshot,
             }
           }
@@ -4878,7 +4879,7 @@ export async function readLatestTextOpenWorldCreatorArtifactEditStateV1(
             runId: snapshot.run.id,
             runState: snapshot.projection.state as 'running' | 'paused',
             ownerTaskKey: workspace.targetContext.ownerSiblingGroup.ownerTaskKey,
-            message: '同一 sibling 内容组存在结果未知的模型请求；系统不会自动重发或再次计费。',
+            message: getProjectCopy().text('/source_f5db1dc2987d341c80a92dc9'),
             snapshot,
           }
         }

@@ -15,7 +15,7 @@ it('requires finite error identities in every maintained history candidate sourc
     visit(source); expect(bare, file).toEqual([])
   }
 })
-it('retains only explicitly classified legacy metadata Han; editable field labels already have all-six-language native projections', () => {
+it('requires native editable labels and rejects every unbound Han literal in maintained candidate sources', () => {
   const retained: Array<{ file: string; text: string }> = []
   for (const file of files) {
     const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
@@ -34,10 +34,7 @@ it('retains only explicitly classified legacy metadata Han; editable field label
     }
     visit(source)
   }
-  // Existing private-channel storage label is preserved with its old record
-  // bytes. Persisted/system titles are an explicit remaining project surface;
-  // this exception does not authorize displaying or adding owned Chinese UI.
-  expect(retained).toEqual([{ file: 'src/lib/history/keyword-drafts.ts', text: '历史关键词待处理草稿' }])
+  expect(retained).toEqual([])
 })
 it('keeps error identity and diagnostic projection passive, independent of stores, UI language state and database work', () => {
   const file = 'src/lib/history/guard-errors.ts', source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)

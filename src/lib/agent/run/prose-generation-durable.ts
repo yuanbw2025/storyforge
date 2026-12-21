@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { captureProjectCopyParameter as copyArgument } from '../../../i18n/project-copy-value'
 import { ProjectCopyDiagnosticError, ProjectCopyText, ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
@@ -1699,7 +1700,7 @@ export async function commitProseGenerationAdoptionV1(input: {
     await markProseGenerationStaleV1({
       scope: input.scope,
       runId: input.runId,
-      reason: '正文 hash 已变化；旧正文候选不可提交。',
+      reason: getProjectCopy().text('/source_dab9b5efe136256214831320'),
     })
     throw new SfProjectCopyError("/source_4546eb594ae37798b99f0794", '章节正文已变化，这批正文候选已过期；请重新生成。')
   }

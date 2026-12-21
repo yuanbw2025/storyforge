@@ -1,3 +1,4 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
 import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { LangCode } from '../../i18n/catalog'
 import { captureOutlineRequestInstructionsV1 } from '../outline/prompt-instructions'
@@ -126,15 +127,15 @@ function priorCandidateContext(input: {
   volume: OutlineNode
   chapters: ParsedChapter[]
   candidate: OutlineGenerationCandidateV1
-}): string {
+}, locale?: LangCode): string {
   return [
-    '【同批次上一卷章纲候选（尚未采纳）】',
-    `卷：${input.volume.title}`,
-    `候选哈希：${input.candidate.candidateHash}`,
+    formatProjectCopyText(locale, '/source_5346e81f69df524283fee4e0', '【同批次上一卷章纲候选（尚未采纳）】'),
+    ((p0) => formatProjectCopyText(locale, '/source_b3072c0d3232b068fbb68e31', `卷：${p0}`, { p0 }))(`${(input.volume.title)}`),
+    ((p0) => formatProjectCopyText(locale, '/source_5f6d42087433ea0801bccb51', `候选哈希：${p0}`, { p0 }))(`${(input.candidate.candidateHash)}`),
     ...input.chapters.map((chapter, index) => (
       `${index + 1}. ${chapter.title}${chapter.summary ? `：${chapter.summary}` : ''}`
     )),
-    '仅用于保持后续卷的承接关系；它不是已采纳 Canon，不得覆盖用户正式设定。',
+    formatProjectCopyText(locale, '/source_7ac3f66d5964581f7d56e78c', '仅用于保持后续卷的承接关系；它不是已采纳 Canon，不得覆盖用户正式设定。'),
   ].join('\n')
 }
 
@@ -256,7 +257,7 @@ async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, sc
       const assembled = await assembleContext({
         volume,
         instructionLocale: instructions?.locale,
-        priorOutlineCandidateText: scopedPrevious ? priorCandidateContext(scopedPrevious) : undefined,
+        priorOutlineCandidateText: scopedPrevious ? priorCandidateContext(scopedPrevious, instructions?.locale) : undefined,
         signal,
       })
       await assertWorkspaceContentRevisionFreshV1(contentRevision, {
@@ -293,7 +294,7 @@ async function runOutlineBatch(options: BatchOutlineOptions & { work: Work }, sc
         request,
         assembled,
         parserLocale: instructions?.locale,
-        priorOutlineCandidateText: scopedPrevious ? priorCandidateContext(scopedPrevious) : undefined,
+        priorOutlineCandidateText: scopedPrevious ? priorCandidateContext(scopedPrevious, instructions?.locale) : undefined,
         durable: true,
         batch: {
           batchGroupId,

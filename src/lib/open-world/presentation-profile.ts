@@ -61,26 +61,27 @@ interface PresentationDraftV1 {
   fallbackTexts: Array<{ slotNumber: number; text: string }>
 }
 
-const CONSUMER_DEFINITIONS = [
-  ['creation.overview', 'creation', '显示来源、设定、预算与生产状态'],
-  ['play.scene', 'play', '显示当前场景叙述、事件反馈与对话'],
-  ['play.system-actions', 'play', '显示当前可执行系统行动'],
-  ['play.fixed-choices', 'play', '显示场景固定选项'],
-  ['play.natural-language', 'play', '接收自然语言并展示映射或引导'],
-  ['overlay.map', 'overlay', '显示SVG地图、地点、路径与快速旅行点'],
-  ['overlay.quest-log', 'overlay', '显示主线、重要故事线、普通任务和追踪'],
-  ['overlay.character', 'overlay', '显示等级、三属性、状态和成长'],
-  ['overlay.skills', 'overlay', '显示技能、资源和解锁来源'],
-  ['overlay.inventory', 'overlay', '显示背包、物品、材料与货币'],
-  ['overlay.equipment', 'overlay', '显示武器、防具、饰品三装备位'],
-  ['overlay.crafting', 'overlay', '显示已学配方、材料和制作结果'],
-  ['overlay.shop', 'overlay', '显示商店库存、价格和关系影响'],
-  ['overlay.combat', 'overlay', '显示回合战斗、技能、道具与逃跑'],
-  ['overlay.relationships', 'overlay', '显示道德、阵营亲合度和三档态度'],
-  ['overlay.world-status', 'overlay', '显示日期、时段、天气、传闻与近期事件'],
-  ['system.save-branches', 'system', '显示有限手动存档、读档与分支'],
-  ['system.settings-help', 'system', '显示设置、逐步提示和降级说明'],
+const consumerDefinitions = (locale?: LangCode) => [
+  ['creation.overview', 'creation', sfProductionInstructionText(locale, '/source_be6fd903b6b9bc679ea7cbda', '显示来源、设定、预算与生产状态')],
+  ['play.scene', 'play', sfProductionInstructionText(locale, '/source_baa84f79287d7a8660f65b46', '显示当前场景叙述、事件反馈与对话')],
+  ['play.system-actions', 'play', sfProductionInstructionText(locale, '/source_28f84505b41cc2eb6e8bf423', '显示当前可执行系统行动')],
+  ['play.fixed-choices', 'play', sfProductionInstructionText(locale, '/source_4d4a2317cb202a8592fa8d1f', '显示场景固定选项')],
+  ['play.natural-language', 'play', sfProductionInstructionText(locale, '/source_a8fda395bf06150aa3d78887', '接收自然语言并展示映射或引导')],
+  ['overlay.map', 'overlay', sfProductionInstructionText(locale, '/source_c10675e97f30a3e0cac6ace8', '显示SVG地图、地点、路径与快速旅行点')],
+  ['overlay.quest-log', 'overlay', sfProductionInstructionText(locale, '/source_d5544daa6bfcf29831761c82', '显示主线、重要故事线、普通任务和追踪')],
+  ['overlay.character', 'overlay', sfProductionInstructionText(locale, '/source_efb47c9036b553c9ed91b7d2', '显示等级、三属性、状态和成长')],
+  ['overlay.skills', 'overlay', sfProductionInstructionText(locale, '/source_47440547a91a52d1690317cb', '显示技能、资源和解锁来源')],
+  ['overlay.inventory', 'overlay', sfProductionInstructionText(locale, '/source_0da8142f00f1af755ab7486a', '显示背包、物品、材料与货币')],
+  ['overlay.equipment', 'overlay', sfProductionInstructionText(locale, '/source_000b6a88d48754f0fb58a9be', '显示武器、防具、饰品三装备位')],
+  ['overlay.crafting', 'overlay', sfProductionInstructionText(locale, '/source_bbeed9f29b39f7b3a5ebc350', '显示已学配方、材料和制作结果')],
+  ['overlay.shop', 'overlay', sfProductionInstructionText(locale, '/source_a24231dd91aa2ae3d69ad98c', '显示商店库存、价格和关系影响')],
+  ['overlay.combat', 'overlay', sfProductionInstructionText(locale, '/source_f3d4248ce8ae85ca6c908633', '显示回合战斗、技能、道具与逃跑')],
+  ['overlay.relationships', 'overlay', sfProductionInstructionText(locale, '/source_830cff63fd820ff049db061f', '显示道德、阵营亲合度和三档态度')],
+  ['overlay.world-status', 'overlay', sfProductionInstructionText(locale, '/source_9ab001c443de04b77bbda9e0', '显示日期、时段、天气、传闻与近期事件')],
+  ['system.save-branches', 'system', sfProductionInstructionText(locale, '/source_ceaa48f24d4815f46a4314eb', '显示有限手动存档、读档与分支')],
+  ['system.settings-help', 'system', sfProductionInstructionText(locale, '/source_8bdc7c21bdc5ed88e100303c', '显示设置、逐步提示和降级说明')],
 ] as const
+const CONSUMER_DEFINITIONS = consumerDefinitions()
 
 function fail(message: string | SfProjectCopyFragment): never { throw ((sfErrorP0) => new SfProjectCopyError("/source_f500d2751fdbe6d68a467a82", `[text-open-world-presentation-profile] ${sfErrorP0}`, {p0: sfErrorP0}))(sfCopyParameter(message)) }
 function record(value: unknown, label: string | SfProjectCopyFragment): Record<string, unknown> {
@@ -293,7 +294,7 @@ function prompts(context: TextOpenWorldPresentationProfileInputContextV1, locale
     ].join('\n'),
     user: [
       ((sfInstructionP0) => sfProductionInstructionText(locale, "/source_d4a77e6481aab54dbbc59a02", `为${sfInstructionP0}个消费槽按slotNumber顺序各写一条简短text，说明媒资/模型失败时如何以文字继续。`, {p0:sfInstructionP0}))(`${(CONSUMER_DEFINITIONS.length)}`),
-      ((sfInstructionP02) => sfProductionInstructionText(locale, "/source_13dd33f6f873b321b8796dcb", `消费槽编号与用途：${sfInstructionP02}`, {p0:sfInstructionP02}))(`${(JSON.stringify(CONSUMER_DEFINITIONS.map(([key, surface, purpose], index) => ({ slotNumber: index + 1, key, surface, purpose }))))}`),
+      ((sfInstructionP02) => sfProductionInstructionText(locale, "/source_13dd33f6f873b321b8796dcb", `消费槽编号与用途：${sfInstructionP02}`, {p0:sfInstructionP02}))(`${(JSON.stringify(consumerDefinitions(locale).map(([key, surface, purpose], index) => ({ slotNumber: index + 1, key, surface, purpose }))))}`),
       sfProductionInstructionText(locale, "/source_3bb4c4bc7812aeede6067292", '每条text只描述对应槽位的通用文字降级方式；不得虚构当前人物、地点、数值、奖励、任务进度或已发生的剧情，实际状态和选项由运行包提供。'),
       sfProductionInstructionText(locale, "/source_eb4baef02655182b878a6667", '给出title/designIntent/colorMood/typographyTone和一个BCP47 contentLanguage。'),
       sfProductionInstructionText(locale, "/source_94e2bc9c2aaca919067181b7", '返回：{"schema":"storyforge.text-open-world-presentation-profile-draft","version":1,"title":"...","designIntent":"...","colorMood":"...","typographyTone":"...","contentLanguage":"zh-CN","fallbackTexts":[{"slotNumber":1,"text":"..."}]}'),

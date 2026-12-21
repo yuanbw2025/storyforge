@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import type { RagDocumentMetadata } from './rag-library'
 
 /**
@@ -42,8 +43,8 @@ export interface ItemLedgerEntry extends RagDocumentMetadata {
 }
 
 export function manualItemMovement(projectId: number, holder: { id?: number; name: string }, fields?: { itemName?: string; note?: string }): Omit<ItemLedgerEntry, 'id' | 'createdAt'> {
-  return { projectId, itemName: fields?.itemName ?? '新物品', heldByName: holder.name, characterId: holder.id ?? null,
-    action: 'gain', quantity: 1, note: fields?.note ?? '手动添加' }
+  return { projectId, itemName: fields?.itemName ?? getProjectCopy().text('/source_b66f478587fb63a6029d3873'), heldByName: holder.name, characterId: holder.id ?? null,
+    action: 'gain', quantity: 1, note: fields?.note ?? getProjectCopy().text('/source_ddfe2c796c7eb71b8ac250d3') }
 }
 
 /** 聚合后的单个物品（用于物品栏展示） */

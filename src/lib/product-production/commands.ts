@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, projectCopyPath as sfCopyPath, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyDiagnosticError as SfNativeDiagnosticError, type ProjectCopyFragment as SfNativeDiagnosticFragment } from "../../i18n/project-copy-value"
@@ -1608,7 +1609,7 @@ async function applyCommand(input: {
       budgetLedgerJson,
       failureJson: safeJson(providerReservations.length ? {
         code: 'pause-provider-result-unknown',
-        detail: '暂停时仍有供应商请求未返回；恢复前必须逐项封账。',
+        detail: getProjectCopy().text('/source_cecb7123929488e5af322ba4'),
         reason: command.reason,
         pausedProviderReservations: providerReservations,
         ...(Object.keys(previousFailure).length > 0 ? { previousFailure } : {}),

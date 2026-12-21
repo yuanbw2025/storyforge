@@ -1,0 +1,22 @@
+{
+  "schema": "storyforge.i18n.handoff-stage.v1",
+  "roles": {
+    "progress-stage": "Typed LongformBookProgress.stage discriminant passed to report. LongformDraftPanel maps it through stageLabels to the separate six-language message /source_7514a88d2aa9dcfac8c823af. It is not the field-registry caption with the same original."
+  },
+  "files": [
+    {
+      "file": "src/lib/agent/run/longform-book-runner.ts",
+      "sha256": "a3cde8efb52342bf7559c3818415147c514cbbcd307cd419c61831b5eccd0b41",
+      "matches": [
+        [
+          331,
+          22291,
+          22299,
+          "progress-stage",
+          "report",
+          "7514a88d2aa9dcfac8c823afe1dcd73018aee91c31564eb63b8cc486c14b0ecb"
+        ]
+      ]
+    }
+  ]
+}

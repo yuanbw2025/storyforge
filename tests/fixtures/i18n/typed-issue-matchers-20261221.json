@@ -155,17 +155,17 @@
     },
     {
       "file": "src/lib/agent/run/master-adoption.ts",
-      "sha256": "ba083e5f1087272b54218459ef9a9d4a45685be7e1448f0a766a9f16f163746b",
+      "sha256": "99fbdcd6d017ab1f25f74fc716b2861e513405d1538313833b7d7c3a3652928b",
       "matches": [
         {
-          "line": 518,
+          "line": 519,
           "owner": "commitMasterCandidate",
           "role": "includes search",
           "group": "errors",
           "digest": "63980cd94fa29b99ba14e7cfb5540d60c31929ee5b599bdbc9686f707a72af6f"
         },
         {
-          "line": 518,
+          "line": 519,
           "owner": "commitMasterCandidate",
           "role": "includes search",
           "group": "errors",
@@ -175,17 +175,17 @@
     },
     {
       "file": "src/lib/agent/run/prose-generation-durable.ts",
-      "sha256": "952e68cf0b938d3c212e4bdd12205d97e23ab9957b345a260d3d1fc0db121112",
+      "sha256": "5f724166f741570e815367b3423b3d88d54eb4c5488c27142eb4fe564bf32e43",
       "matches": [
         {
-          "line": 432,
+          "line": 433,
           "owner": "assertProseGenerationExecutionBindingsV1",
           "role": "startsWith search",
           "group": "legacy",
           "digest": "dd3f651056583f28c5554144c3afea3564d6712e9c1ba8c8a34029948a9c2b12"
         },
         {
-          "line": 1352,
+          "line": 1353,
           "owner": "readLatestInterruptedProseGenerationV1",
           "role": "startsWith search",
           "group": "legacy",
@@ -195,10 +195,10 @@
     },
     {
       "file": "src/lib/agent/run/quality-revision-durable.ts",
-      "sha256": "407741a6f4daaba2da45bbff740a2d5ac7d6a20eecf4d7c6be8d8720d73864df",
+      "sha256": "9dfe5547fb344a41e47a354f1381490573d1d6748115568f29d0740eb689f251",
       "matches": [
         {
-          "line": 117,
+          "line": 118,
           "owner": "prepareQualityRevisionPlanV1",
           "role": "includes search",
           "group": "legacy",
@@ -288,108 +288,108 @@
     },
     {
       "file": "src/lib/product-production/commands.ts",
-      "sha256": "72811f9bc41bbcdc24d9ca6dfe1fff640ab4873c8085fe088aaf72bcd44fa091",
+      "sha256": "54da3821167fd94b736df4fe2f3a421ed84bc505cb422fd5851e6a6b7af1209c",
       "matches": [
         {
-          "line": 449,
+          "line": 450,
           "owner": "compactRecoveryFailure",
           "role": "includes search",
           "group": "recovery",
           "digest": "4f36ae2863c2fce3b5f89593ca35cdea50f4d723c9fdc9a99f8a4b3b94e0896f"
         },
         {
-          "line": 487,
+          "line": 488,
           "owner": "isTextAdventureBuildLifetimeBudgetExhaustedV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "90011a419d3cf603778406943e395e2f0dee70ccf7bd501b2b5021cfd0c19e9d"
         },
         {
-          "line": 525,
+          "line": 526,
           "owner": "isLegacyOversizedTextAdventureQualityReviewPlanV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "d3fa5f648029acea89f768f76e189d3e6e3bdab62d8c0508985ff0d963b39adc"
         },
         {
-          "line": 528,
+          "line": 529,
           "owner": "isLegacyOversizedTextAdventureQualityReviewPlanV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "e3e0aacecd6b66d64508c0934ecf3bf450dc156618349adac61cbff888753cc3"
         },
         {
-          "line": 568,
+          "line": 569,
           "owner": "canUpgradeTextAdventureExecutionPlanV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "500fa3fab76b80bb20286843394e694e1326b740126e2fc079e7263de78c4f3c"
         },
         {
-          "line": 576,
+          "line": 577,
           "owner": "canUpgradeTextAdventureExecutionPlanV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "753418b7bccc4f8e2290b79c21e9894c5b63eac94cd6d3c52983a3cfb54f31b5"
         },
         {
-          "line": 581,
+          "line": 582,
           "owner": "canUpgradeTextAdventureExecutionPlanV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "6dbc44124290ce1f55866fae00e31dce12c97a57f1c2376f1c41da3da199748e"
         },
         {
-          "line": 582,
+          "line": 583,
           "owner": "canUpgradeTextAdventureExecutionPlanV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "e6869e9276db8427506974f2067352a4e295caac9f08e7d394c9987b02a3fc21"
         },
         {
-          "line": 583,
+          "line": 584,
           "owner": "canUpgradeTextAdventureExecutionPlanV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "b883f8021a69456224d31391c86921dc9809d03a5aa9b287b43efacf5b8e6b0f"
         },
         {
-          "line": 588,
+          "line": 589,
           "owner": "canUpgradeTextAdventureExecutionPlanV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "4130f85fc1f2ecbfdf55abd32da29a7f0fbbda01530279c6084978619ec18fac"
         },
         {
-          "line": 601,
+          "line": 602,
           "owner": "canUpgradeTextAdventureExecutionPlanV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "c079b6a6df21ffd5dcf2589ff6f18cbcdd077b35a2d34c05515ebff14f90ce08"
         },
         {
-          "line": 686,
+          "line": 687,
           "owner": "canReviseTextAdventureVisualContractFromRecoveryV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "d344268d8caee2880d9ea8a472dd384ea498d99da6504bb3650ae71c6c9121ef"
         },
         {
-          "line": 701,
+          "line": 702,
           "owner": "canReviseTextAdventureVisualContractFromRecoveryV1",
           "role": "regexp",
           "group": "recovery",
           "digest": "7213f01450508836a974685d54f45327062dccbed2630047e27dbdbedf14b429"
         },
         {
-          "line": 724,
+          "line": 725,
           "owner": "canReviseTextAdventureContentBeforeMediaV1",
           "role": "includes search",
           "group": "recovery",
           "digest": "9b98a66b62f0129fa331aee91cdf4705fabfe8653fc4840cbc662c8ff8015aae"
         },
         {
-          "line": 822,
+          "line": 823,
           "owner": "isTextAdventureVisualQaMediaRecoveryV1",
           "role": "includes search",
           "group": "recovery",

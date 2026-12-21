@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyDomError } from '../../i18n/project-copy-abort'
 import { ProjectCopyError as SfProjectCopyError2 } from "../../i18n/project-copy-value"
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
@@ -1058,7 +1059,7 @@ async function buildWorkspaceSelfCheckWithChapterSourcesV1(
     if (document.binding.editPolicy === 'machine-readonly'
       && !['clean', 'project-changed', 'same-change', 'file-missing'].includes(changeKind)) {
       changeKind = 'invalid'
-      issues.push('只读恢复证据已在硬盘变化；拒绝反向采纳，可由项目重新生成')
+      issues.push(getProjectCopy().text('/source_4d3d00134b65c8057d9e43ec'))
     }
     items.push({
       identity: document.identity,
@@ -1095,7 +1096,7 @@ async function buildWorkspaceSelfCheckWithChapterSourcesV1(
       fileCanonicalHash: entry.canonicalHash,
       changeKind: 'file-extra',
       proposedAction: 'review-extra-file',
-      issues: ['manifest 中的文档在当前 IndexedDB 不存在'],
+      issues: [getProjectCopy().text('/source_be82ff640c0bb7a6a739be6a')],
     })
   }
 

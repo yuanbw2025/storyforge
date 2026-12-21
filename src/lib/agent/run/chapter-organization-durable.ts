@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../../i18n/project-copy-value"
 import { db } from '../../db/schema'
 import { hashChapterText } from '../../ai/chapter-memory/text-normalization'
@@ -366,7 +367,7 @@ export async function commitChapterOrganizationDurableAdoptionV1(input: {
     await markChapterOrganizationStaleV1({
       scope: input.scope,
       runId: input.runId,
-      reason: '正文 hash 已变化；旧整理候选不可提交。',
+      reason: getProjectCopy().text('/source_beddde46c08d8077002419a7'),
       assertCommitAuthority: input.assertCommitAuthority,
     })
     throw new SfProjectCopyError("/source_1c626f360e4f6a84003e1f12", '章节正文已变化，这批整理候选已过期；请重新运行“整理本章”。')

@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { prepareProseGenerationLocale, translateProseGeneration } from '../../i18n/prose-generation'
@@ -385,7 +386,7 @@ export async function runConsistencyAgent(input: {
   await input.trace?.contextAssembled?.({ assembled: evidence, messages, sourceTextHash, citationIndex, citationIndexHash })
   await input.trace?.modelRequested?.({ messages })
   const reservation = input.budget.reserveCall({
-    label: input.mode === 'fast' ? '一致性 Fast Guard' : '一致性 Deep Audit',
+    label: input.mode === 'fast' ? getProjectCopy().text('/source_cc7f8a33320a9dc90d1b82e1') : getProjectCopy().text('/source_ad8608c6f810c8cbe1f0f1ae'),
     messages,
     maxOutputTokens: CONSISTENCY_AGENT_OUTPUT_BUDGET_V1[input.mode],
   })
@@ -477,7 +478,7 @@ export function isConsistencyAgentCandidateV1(value: unknown): value is Consiste
 export function summarizeConsistencyAgentCandidate(candidate: ConsistencyAgentCandidate): string {
   const hard = candidate.findings.filter(finding => finding.severity === 'hard').length
   const risk = candidate.findings.filter(finding => finding.severity === 'risk').length
-  return `${candidate.mode} · 硬冲突 ${hard} · 风险 ${risk} · 共 ${candidate.findings.length}`
+  return getProjectCopy().text('/source_0a60e1914b7bcdca47fad2d7', { p0: `${(candidate.mode)}`, p1: `${(hard)}`, p2: `${(risk)}`, p3: `${(candidate.findings.length)}` })
 }
 
 /**
@@ -534,7 +535,7 @@ export async function persistConsistencyAgentCandidate(
     projectId: candidate.projectId,
     worldGroupId: candidate.worldGroupId,
     purpose: 'consistency.audit',
-    title: `一致性 Agent · ${candidate.chapterTitle}`,
+    title: getProjectCopy().text('/source_ce40515089434531ab2b6f6f', { p0: `${(candidate.chapterTitle)}` }),
     status: 'archived',
     createdAt: now,
     updatedAt: now,

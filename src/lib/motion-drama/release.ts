@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import type { LangCode } from '../../i18n/catalog'
 import { motionOwnedDiagnosticTextV1 } from '../../i18n/motion-diagnostics'
@@ -89,7 +90,7 @@ async function prepareMotionDramaReleaseV1(input: MotionDramaReleaseRequest) {
   const manifestJson = canonicalStringify(manifest); const contentHash = await hashCanonicalValue(manifest)
   const guard = canonicalStringify({ productionRevision: roots.production.revision, episodes: episodes.map(row => [row.stableKey, row.revision]), scenes: scenes.map(row => [row.stableKey, row.revision]), shots: shots.map(row => [row.stableKey, row.revision]), packs: latestPacks.map(row => [row.id, row.contentHash]), versions: selectedVersions.map(row => [row.id, row.contentHash]), refs: selectedReferences.map(row => [row.id, row.blobObjectId]) })
   const version = (latest?.version ?? 0) + 1
-  const label = input.label?.trim() || `${roots.work.title} 漫剧前期包 v${version}`
+  const label = input.label?.trim() || getProjectCopy().text('/source_78e250fb771662c2ab604c63', { p0: `${(roots.work.title)}`, p1: `${(version)}` })
   const previewHash = await hashCanonicalValue({ version, label, guard, parentReleaseId: latest?.id ?? null,
     manifest: { ...manifest, createdAt: 0, verification: { ...manifest.verification, reviewedAt: 0 } } })
   return { roots, version, label, previewHash, manifest, guard, episodeNumbers, latestPacks, selectedVersions, selectedReferences,

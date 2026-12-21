@@ -1,8 +1,9 @@
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyText as SfForwardedCopy } from "../../i18n/project-copy-value"
 import type { WorldReleaseCompiledV4, WorldReleaseSemanticContentV4, WorldReleaseManifestV4 } from '../types/narrative-release'
 import type { WorldImpactPlanV1 } from '../types/world-impact'
 import type { NarrativeIndexReuseReceiptV1 } from './narrative-index'
-import { buildWorldImpactPlanV1 } from '../consistency/world-impact'
+import { buildWorldImpactPlanV1, worldImpactDisplayLabelsV1 } from '../consistency/world-impact'
 import { prepareNarrativeReleaseContentV4, verifyWorldReleaseContentV4 } from './narrative-release-v4'
 import { compileNarrativeIndexIncrementalV1 } from './narrative-index'
 import { WORLD_SEMANTIC_REGISTRY_V4 } from './semantic-registry-v4'
@@ -34,6 +35,15 @@ function impactSnapshot(content: WorldReleaseSemanticContentV4, semanticRootHash
   }
   return { projection: content.narrative, semanticRootHash, originals,
     lockedSemanticIds: content.narrative.bundle.records.filter(record => lockedSources.has(record.provenance.sourceResourceKey)).map(record => record.semanticId) }
+}
+
+// Read only the two frozen versions already held by a verified compilation
+// checkpoint. Never feed a translated label into a plan or a release hash.
+export function narrativeImpactPreviewLabelsV1(update: NarrativeUpdateReceiptV1, baseline: NarrativeIncrementalBaseV1,
+  next: WorldReleaseManifestV4, locale: LangCode) {
+  const before: WorldReleaseManifestV4 = JSON.parse(baseline.manifestJson)
+  return worldImpactDisplayLabelsV1(update.impact, before.narrative.bundle.records, next.narrative.bundle.records,
+    WORLD_SEMANTIC_REGISTRY_V4.predicates, locale)
 }
 
 export async function planNarrativeReleaseUpdateV1(base: WorldReleaseManifestV4, next: WorldReleaseSemanticContentV4, nextRootHash: string) {

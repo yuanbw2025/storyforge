@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyText as SfProjectCopyText, captureProjectCopyParameter as sfCopyParameter, type ProjectCopyFragment as SfProjectCopyFragment } from "../../i18n/project-copy-value"
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie from 'dexie'
@@ -393,7 +394,7 @@ export async function prepareTextOpenWorldCreatorMediaV1(input: {
     } }),
   }
   const scope = await resolveScope({ scope: input.scope })
-  const derived = await readTextOpenWorldCreatorBuildNewWorkAuthorityV1({ scope, buildId: input.buildId, operation: '规划新媒资制作' })
+  const derived = await readTextOpenWorldCreatorBuildNewWorkAuthorityV1({ scope, buildId: input.buildId, operation: getProjectCopy().text('/source_236ef09871eda05400a7de4e') })
   const { production, build: baseBuild, briefRow } = derived
   if (production.id !== input.productionId
     || production.status !== 'preview-ready'

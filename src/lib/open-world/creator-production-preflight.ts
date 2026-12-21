@@ -651,7 +651,7 @@ export async function createTextOpenWorldCreatorProductionPreflightV1(input: {
     blockers.push(PREFLIGHT_FIXED_MESSAGES[17].original)
   }
   if (estimatedTextCostUsd != null && estimatedTextCostUsd > budget.maximumEstimatedCostUsd) {
-    blockers.push(`当前文本模型预估上限 $${estimatedTextCostUsd.toFixed(2)} 超过单 Build $${budget.maximumEstimatedCostUsd.toFixed(2)} 硬保护。`)
+    blockers.push(getProjectCopy().text('/source_c2ac6335de68ecdd7b4eea78', { p0: `${(estimatedTextCostUsd.toFixed(2))}`, p1: `${(budget.maximumEstimatedCostUsd.toFixed(2))}` }))
   }
   if (priceQuote?.source === 'storyforge-catalog') {
     warnings.push(PREFLIGHT_FIXED_MESSAGES[18].original)

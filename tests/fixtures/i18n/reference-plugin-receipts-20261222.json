@@ -1,0 +1,26 @@
+{
+  "scope": "Six-language operation details and world publication preview.",
+  "baseCommit": "c9d0fcc57498939a7f910b471033920289634585",
+  "change": "Translate the disable, upgrade and restore descriptions and the preview label for extensionSource. Preserve generations, stored package digests, field keys, source metadata and consent checks.",
+  "checks": [
+    "tests/extensions/reference-defaults-language.test.tsx",
+    "tests/extensions/reference-manifests-language.test.tsx",
+    "tests/extensions/reference-rules-language.test.tsx",
+    "tests/extensions/reference-views-language.test.tsx",
+    "tests/extensions/language.test.tsx",
+    "tests/extensions/plugin-lifecycle.test.ts",
+    "tests/extensions/publication.test.ts",
+    "tests/regression/R-EXTENSION1-durable-ai.test.ts",
+    "tests/regression/R-I18N-workshop-page.test.tsx"
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/lib/extensions/store.ts",
+      "sha256": "0eb0fd5a43fb3bd2271df291cbc325610e97bd3803e634402733ce773ffb2f6a"
+    },
+    {
+      "path": "src/lib/extensions/publication.ts",
+      "sha256": "24870993a5618085b69318ec6337e0467ec3b7de66ee899bb48a593d9d8eb4be"
+    }
+  ]
+}

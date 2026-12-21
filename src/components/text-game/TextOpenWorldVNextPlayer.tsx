@@ -338,6 +338,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
         '../../lib/open-world/runtime-ai-observability'
       )
       const value = await projectTextOpenWorldRuntimeAIObservabilityV1({
+        locale: notificationLocale,
         scope: liveStore.scope,
         productRuntimeSessionId: liveSessionId,
       })
@@ -349,7 +350,7 @@ const NOTIFICATION_CATEGORY_LABELS: Record<TextOpenWorldPlayerNotificationCatego
       const currentSessionId = current.selectedSession?.id ?? current.selectedSessionId
       if (currentSessionId === liveSessionId) setRuntimeAIObservabilityLoading(false)
     }
-  }, [])
+  }, [notificationLocale])
   const handleSceneTutorialAvailability = useCallback((
     value: TextOpenWorldSceneTutorialAvailabilityV1,
   ) => {

@@ -1,3 +1,6 @@
+import * as language from '../../src/i18n'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { db } from '../../src/lib/db/schema'
 import { seedCurrentWorkspace } from '../helpers/current-workspace'
@@ -14,6 +17,24 @@ async function fixture() {
   const second = { ...createHistoryKeywordDraftV1('灰潮钱'), description: '同名不同义的另一份内容', category: 'economy' as const }
   return { ...f, origin: { scope: f.scope, worldGroupId: null }, value: { version: 1 as const, drafts: [first, second] } }
 }
+it.each(SUPPORTED_LOCALES)('uses %s only to name a new private channel, preserving its title and author content on reopen', async locale => {
+  const f = await fixture()
+  await prepareProjectCopyLocale(locale)
+  const lang = vi.spyOn(language, 'getLang').mockReturnValue(locale)
+  const title = projectCopyTranslator(locale).text('/source_b90096e1e807fdbb57aa690e')
+  if (locale === 'zh-CN') expect(title).toBe('历史关键词待处理草稿')
+  else expect(title).not.toMatch(/\p{Script=Han}/u)
+  const saved = await saveHistoryKeywordDraftsV1({ ...f.origin, expectedRevision: null, value: f.value })
+  const [channel] = await db.agentConversations.toArray()
+  expect(channel.title).toBe(title)
+  const nextLocale = locale === 'zh-CN' ? 'en' : 'zh-CN'
+  await prepareProjectCopyLocale(nextLocale)
+  lang.mockReturnValue(nextLocale)
+  const value = selectHistoryKeywordDraftV1(saved.value, saved.value.drafts[0].draftId, true)
+  await saveHistoryKeywordDraftsV1({ ...f.origin, expectedRevision: saved.revision, value })
+  expect((await readHistoryKeywordDraftsV1(f.origin)).value).toEqual(value)
+  expect((await db.agentConversations.toArray()).map(row => [row.id, row.title])).toEqual([[channel.id, title]])
+})
 it('keeps independent author drafts and cancellation/deletion undo never clears prose or creates a formal keyword', async () => {
   const f = await fixture()
   expect(await readHistoryKeywordDraftsV1(f.origin)).toEqual({ revision: null, value: { version: 1, drafts: [] } })

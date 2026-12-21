@@ -236,7 +236,7 @@ export function isAdventureActionPlayerVisible(
 
 function narrativeBlockForBeat(
   manifest: AdventureProductRuntimePackageV1,
-  beat: AdventureProductRuntimePackageV1['narrative']['beats'][number],
+  beat: AdventureProductRuntimePackageV1['narrative']['beats'][number], locale?: LangCode,
 ): AdventureNarrativeBlock {
   const embedded = parseAdventureNarrativeBlocks(beat.text)
   if (embedded.length === 1 && embedded[0].kind !== 'narration') return embedded[0]
@@ -245,9 +245,9 @@ function narrativeBlockForBeat(
   const entrySpeakerKey = entryDialogueSpeakerKey(manifest)
   const profile = beat.speakerKey ? profileForSpeaker(manifest, beat.speakerKey) : null
   const speaker = profile?.name
-    ?? (beat.speakerKey === 'character.player' && manifest.adventure.playerIdentity ? '你' : null)
+    ?? (beat.speakerKey === 'character.player' && manifest.adventure.playerIdentity ? formatProjectCopyText(locale, '/source_b759182aa16e08708bd19acb', '你') : null)
     ?? (beat.speakerKey === entrySpeakerKey ? player?.name : null)
-    ?? '人物'
+    ?? formatProjectCopyText(locale, '/source_6f91bb13f450f9ef99dbdc02', '人物')
   return { kind: 'dialogue', speaker, text: beat.text }
 }
 
@@ -271,7 +271,7 @@ function actionStoryNodeKey(
 
 function projectActionNarrativeBlocks(
   manifest: AdventureProductRuntimePackageV1,
-  action: AdventureActionHistoryEntry,
+  action: AdventureActionHistoryEntry, locale?: LangCode,
 ): AdventureNarrativeBlock[] {
   const base = parseAdventureNarrativeBlocks(action.narrative)
   if (action.outcome !== 'success' && action.outcome !== 'costly-success') return base
@@ -293,7 +293,7 @@ function projectActionNarrativeBlocks(
       && profileForSpeaker(manifest, beat.speakerKey)?.participantKey === definition.interaction?.participantKey)
     : 0
   const start = focus > 1 ? focus - 1 : 0
-  const story = beats.slice(start, start + 8).map(beat => narrativeBlockForBeat(manifest, beat))
+  const story = beats.slice(start, start + 8).map(beat => narrativeBlockForBeat(manifest, beat, locale))
   return [...base, ...story.filter(block => !base.some(item => item.kind === block.kind && item.text === block.text))]
 }
 
@@ -329,11 +329,10 @@ function eventChange(event: ProductRuntimeEvent, manifest: AdventureProductRunti
     const item = adventure.items.find(value => value.key === body.itemKey)
     const title = item?.title ?? String(body.itemKey ?? '')
     const equipped = body.state === 'equipped'
-    if (locale === undefined) return `${equipped ? '装备' : '收起'}：${title}`
-    const copy = readPreparedProjectCopy(locale)
+    if (equipped && locale !== undefined) return readPreparedProjectCopy(locale).text('/source_f6654b692bdd70c61caaa3d4', { p0: title })
     return equipped
-      ? copy.text('/source_f6654b692bdd70c61caaa3d4', { p0: title })
-      : copy.text('/source_dcab81575d770ddfd2cccc77', { p0: title })
+      ? formatProjectCopyText(locale, '/source_415243b2f8d2a0c0cbea7f1b', `装备：${title}`, { p0: title })
+      : formatProjectCopyText(locale, '/source_dcab81575d770ddfd2cccc77', `收起：${title}`, { p0: title })
   }
   if (event.type === 'adventure.resource.changed') {
     const definition = adventure.resources.find(item => item.key === body.resourceKey)
@@ -347,23 +346,16 @@ function eventChange(event: ProductRuntimeEvent, manifest: AdventureProductRunti
     const definition = adventure.conditions.find(item => item.key === body.conditionKey)
     const title = definition?.title ?? String(body.conditionKey ?? '')
     const applied = event.type === 'adventure.condition.applied'
-    if (locale === undefined) return `${applied ? '获得状态' : '解除状态'}：${title}`
-    const copy = readPreparedProjectCopy(locale)
     return applied
-      ? copy.text('/source_748be870000a11442e3a4867', { p0: title })
-      : copy.text('/source_022b9d6e97a39be55daab24e', { p0: title })
+      ? formatProjectCopyText(locale, '/source_748be870000a11442e3a4867', `获得状态：${title}`, { p0: title })
+      : formatProjectCopyText(locale, '/source_022b9d6e97a39be55daab24e', `解除状态：${title}`, { p0: title })
   }
   if (event.type === 'adventure.quest.accepted' || event.type === 'adventure.quest.completed' || event.type === 'adventure.quest.failed') {
     const quest = adventure.quests.find(item => item.key === body.questKey)
     const title = quest?.title ?? String(body.questKey ?? '')
-    if (locale === undefined) {
-      const verb = event.type.endsWith('accepted') ? '接受任务' : event.type.endsWith('completed') ? '完成任务' : '任务失败'
-      return `${verb}：${title}`
-    }
-    const copy = readPreparedProjectCopy(locale)
-    if (event.type === 'adventure.quest.accepted') return copy.text('/source_a33193cd055b0be8ab21adba', { p0: title })
-    if (event.type === 'adventure.quest.completed') return copy.text('/source_19e5d7c8d7185d4e0aed00f1', { p0: title })
-    return copy.text('/source_6d4a3259908c20778098145b', { p0: title })
+    if (event.type === 'adventure.quest.accepted') return formatProjectCopyText(locale, '/source_a33193cd055b0be8ab21adba', `接受任务：${title}`, { p0: title })
+    if (event.type === 'adventure.quest.completed') return formatProjectCopyText(locale, '/source_19e5d7c8d7185d4e0aed00f1', `完成任务：${title}`, { p0: title })
+    return formatProjectCopyText(locale, '/source_6d4a3259908c20778098145b', `任务失败：${title}`, { p0: title })
   }
   if (event.type === 'adventure.quest.objective-updated') {
     const quest = adventure.quests.find(item => item.key === body.questKey)
@@ -427,7 +419,7 @@ export function projectAdventureTranscript(
       actionLabel: manifest.adventure.actions.find(item => item.key === action.actionKey)?.label ?? action.actionKey,
       outcome: action.outcome,
       narrative: action.narrative,
-      blocks: projectActionNarrativeBlocks(manifest, action),
+      blocks: projectActionNarrativeBlocks(manifest, action, locale),
       changes,
     }
   })

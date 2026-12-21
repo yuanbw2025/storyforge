@@ -10,7 +10,8 @@ import {
   saveTextOpenWorldCreatorBriefDraftV1,
   createDefaultTextOpenWorldCreatorBriefDraftV1,
 } from '../../src/lib/open-world/creator-brief'
-import { prepareProjectCopyLocale } from '../../src/i18n/project-copy'
+import { SUPPORTED_LOCALES } from '../../src/i18n/catalog'
+import { prepareProjectCopyLocale, projectCopyTranslator } from '../../src/i18n/project-copy'
 import {
   parseTextOpenWorldCreatorSourceLocatorV1,
   textOpenWorldCreatorLocatorFromBriefRowV1,
@@ -290,7 +291,8 @@ describe('R-OPEN-WORLD5 · Creator Brief 会谈、确认与持久化', () => {
     expect((await db.productProductions.get(started.production.id))?.status).toBe('consulting')
   }, 30_000)
 
-  it('模型协议错误只进行一次有界修复，并把第二次合法结果停在待作者确认候选', async () => {
+  it.each([undefined, ...SUPPORTED_LOCALES])('模型协议错误只进行一次有界修复，并把第二次合法结果停在待作者确认候选 (%s)', async locale => {
+    if (locale) await prepareProjectCopyLocale(locale)
     const owned = await seedCurrentProductWorld(`TOW G5 Brief 修复 ${crypto.randomUUID()}`)
     const started = await startTextOpenWorldCreatorBriefSessionV1({
       selection: await worldSelection(owned),
@@ -317,7 +319,18 @@ describe('R-OPEN-WORLD5 · Creator Brief 会谈、确认与持久化', () => {
     const candidateSession = await generateTextOpenWorldCreatorBriefCandidateV1({
       session: started,
       draft: started.draft,
-      runAI: async () => outputs[calls++]!,
+      instructionLocale: locale,
+      followUp: '保留作者原文 / scénario / {keep}',
+      runAI: async messages => {
+        if (locale) {
+          const copy = projectCopyTranslator(locale)
+          expect(messages[0]?.content).toContain(copy.text('/source_2cd2518213095b68c28215de'))
+          expect(messages[1]?.content).toContain(copy.text('/source_e56e352f028b84cdcdcce5fd', { p0: '保留作者原文 / scénario / {keep}' }))
+          const rejected = copy.text('/source_0462e9d73b968fe11ae8aaa9', { p0: outputs[0]! })
+          expect(String(messages[1]?.content).includes(rejected)).toBe(calls === 1)
+        }
+        return outputs[calls++]!
+      },
     })
 
     expect(calls).toBe(2)

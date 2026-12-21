@@ -1,3 +1,4 @@
+import { getProjectCopy } from '../../i18n/project-copy-browser'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 import Dexie, { type Table, type Transaction } from 'dexie'
 import { db } from '../db/schema'
@@ -384,7 +385,7 @@ async function installProductDistributionV2(input: {
     scope,
     verified,
     productionKeyPrefix: input.source === 'marketplace' ? 'marketplace' : 'community',
-    labelSuffix: input.source === 'marketplace' ? '市场副本' : '社区游戏',
+    labelSuffix: input.source === 'marketplace' ? getProjectCopy().text('/source_3eb34adc9aac8df9fe9d2509') : getProjectCopy().text('/source_58ded585e3b69fe7dc91e551'),
     distributionProvenance: {
       source: input.source,
       ...provenance,
@@ -415,7 +416,7 @@ export async function importLocalProductDistributionV2(input: {
     scope,
     verified,
     productionKeyPrefix: 'local-file',
-    labelSuffix: '本地导入副本',
+    labelSuffix: getProjectCopy().text('/source_732dce19e38f9f2b8cb64df9'),
     assertCommitAuthority: input.assertCommitAuthority,
     distributionProvenance: {
       source: 'local-file',
@@ -456,7 +457,7 @@ export async function importLocalProductBundleV1(input: {
     scope,
     verified,
     productionKeyPrefix: 'local-bundle',
-    labelSuffix: '本地体验包',
+    labelSuffix: getProjectCopy().text('/source_fba18bab55f09a5af33a9475'),
     assertCommitAuthority: input.authority?.assertCommitAuthority,
     recordInstall: input.authority,
     distributionProvenance: {
