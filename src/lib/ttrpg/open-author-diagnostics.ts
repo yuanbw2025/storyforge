@@ -1,3 +1,5 @@
+import { formatProjectCopyText } from '../../i18n/project-copy-value'
+import type { LangCode } from '../../i18n/catalog'
 import { ProjectCopyError as SfProjectCopyError } from "../../i18n/project-copy-value"
 /** Author-only read model. GM seats and installed copies do not establish production ownership. */
 import { db } from '../db/schema'
@@ -13,10 +15,14 @@ import { nextTtrpgOpenOperationStepV1 } from './open-operation'
 import { TTRPG_OPEN_GATE_KEYS } from './open-gates'
 import type { TtrpgOpenGateKeyV1 } from './open-gates'
 
-export const TTRPG_OPEN_AUTHOR_GATE_LABELS: Record<TtrpgOpenGateKeyV1, string> = {
-  'exit-exists': '存在可行动出口', 'hypothesis-formable': '线索能够形成假设',
-  'telegraph-complete': '威胁预警完整', 'facts-consistent': '事实一致',
+export function ttrpgAuthorGateLabelsV1(locale?: LangCode): Record<TtrpgOpenGateKeyV1, string> {
+  return {
+  'exit-exists': formatProjectCopyText(locale, '/source_8ba9610aec1fff23cfad2107', '存在可行动出口'), 'hypothesis-formable': formatProjectCopyText(locale, '/source_6b26cd1380e861e9de6c26d9', '线索能够形成假设'),
+  'telegraph-complete': formatProjectCopyText(locale, '/source_e03dcf194364e1f08b383165', '威胁预警完整'), 'facts-consistent': formatProjectCopyText(locale, '/source_9abfcc8748f8ff0d1b4d4e61', '事实一致'),
+  }
 }
+// Receipt validation and JSON export keep the original evidence, including labels.
+export const TTRPG_OPEN_AUTHOR_GATE_LABELS = ttrpgAuthorGateLabelsV1()
 type Locator = { scope: WorkspaceScope; productionId: number }
 type SessionLocator = Locator & { sessionId: number }
 async function readAuthorProduction(input: Locator) {
@@ -120,20 +126,22 @@ export async function exportTtrpgOpenAuthorDiagnosticsV1(input: SessionLocator &
   const report = await fresh(input)
   return { filename: `ttrpg-author-diagnostics-build-${report.source.buildNumber}.json`, content: JSON.stringify(report,null,2) }
 }
-export async function draftTtrpgOpenAuthorRevisionV1(input: SessionLocator & { expectedReceipt: string }) {
+export async function draftTtrpgOpenAuthorRevisionV1(input: SessionLocator & { expectedReceipt: string; locale?: LangCode }) {
+  const locale = input.locale
+  const labels = ttrpgAuthorGateLabelsV1(locale)
   const report = await fresh(input)
-  const lines = [`试玩诊断修订依据（不会修改已有发布或存档）`,
-    `作品 ${report.source.productionKey}，制作第 ${report.source.buildNumber} 版（${report.source.sourceKind}）。`,
-    `内容 ${report.source.packageHash}；Brief ${report.source.briefHash}；世界 ${report.source.worldReleaseHash}；规则 ${report.source.rulePackHash}。`,
-    `试玩 ${report.sessionKey}，记录 ${report.head.sequence}，状态 ${report.head.stateHash}，世界回合 ${report.worldTurn}。`]
+  const lines = [formatProjectCopyText(locale, '/source_88e6a3d70c8c812e33b34189', `试玩诊断修订依据（不会修改已有发布或存档）`),
+    ((p0, p1, p2) => formatProjectCopyText(locale, '/source_e01be8c5402989ed5d48dd9f', `作品 ${p0}，制作第 ${p1} 版（${p2}）。`, { p0, p1, p2 }))(`${(report.source.productionKey)}`, `${(report.source.buildNumber)}`, `${(report.source.sourceKind)}`),
+    ((p0, p1, p2, p3) => formatProjectCopyText(locale, '/source_cfeaccc85902631d430e3953', `内容 ${p0}；Brief ${p1}；世界 ${p2}；规则 ${p3}。`, { p0, p1, p2, p3 }))(`${(report.source.packageHash)}`, `${(report.source.briefHash)}`, `${(report.source.worldReleaseHash)}`, `${(report.source.rulePackHash)}`),
+    ((p0, p1, p2, p3) => formatProjectCopyText(locale, '/source_228a8d956b89c97acdb88888', `试玩 ${p0}，记录 ${p1}，状态 ${p2}，世界回合 ${p3}。`, { p0, p1, p2, p3 }))(`${(report.sessionKey)}`, `${(report.head.sequence)}`, `${(report.head.stateHash)}`, `${(report.worldTurn)}`)]
   let failures = 0
   for (const evaluation of report.latestEvaluations) for (const gate of evaluation.gates) if (gate.applicability === 'applicable' && gate.passed === false) {
     failures++
-    lines.push(`角色 ${evaluation.actorKey}：${gate.label}未通过；连续失败 ${gate.consecutiveFailures} 次；来源 ${evaluation.sourceRef.sessionKey}:${evaluation.sourceRef.sequence}；依据 ${evaluation.evaluationBasisHash}。`,...gate.evidence.map(e => `依据：${e}`))
+    lines.push(((p0, p1, p2, p3, p4, p5) => formatProjectCopyText(locale, '/source_774c9d75d95e0aae9c1817d8', `角色 ${p0}：${p1}未通过；连续失败 ${p2} 次；来源 ${p3}:${p4}；依据 ${p5}。`, { p0, p1, p2, p3, p4, p5 }))(`${(evaluation.actorKey)}`, `${(labels[gate.key])}`, `${(gate.consecutiveFailures)}`, `${(evaluation.sourceRef.sessionKey)}`, `${(evaluation.sourceRef.sequence)}`, `${(evaluation.evaluationBasisHash)}`),...gate.evidence.map(e => ((p0) => formatProjectCopyText(locale, '/source_417e033cbbb71574f24a28d8', `依据：${p0}`, { p0 }))(`${(e)}`)))
   }
-  if (!failures) lines.push('当前最新检查没有失败质量门；不得据此声称真实玩家或长局验收完成。请补充需要修改的问题。')
-  for (const recovery of report.recoveries) if (recovery.stoppedRef) lines.push(`已停止的恢复 ${recovery.recoveryKey}：${recovery.result}；${recovery.stopReason}；来源 ${recovery.stoppedRef.sessionKey}:${recovery.stoppedRef.sequence}。`)
-  lines.push('请依据上述实际版本修订内容，保留原设计和决策记录；不要改写已提交的运行事实或用提示词强行宣告质量门通过。')
-  const text = lines.join('\n'), suffix = '\n[修订摘录已截短；完整来源、检查历史和恢复记录请使用导出的诊断 JSON。]'
+  if (!failures) lines.push(formatProjectCopyText(locale, '/source_4624acdcc2e1b4c4d72ba18f', '当前最新检查没有失败质量门；不得据此声称真实玩家或长局验收完成。请补充需要修改的问题。'))
+  for (const recovery of report.recoveries) if (recovery.stoppedRef) lines.push(((p0, p1, p2, p3, p4) => formatProjectCopyText(locale, '/source_64fcff228abcbe38fb4ac9b2', `已停止的恢复 ${p0}：${p1}；${p2}；来源 ${p3}:${p4}。`, { p0, p1, p2, p3, p4 }))(`${(recovery.recoveryKey)}`, `${(recovery.result)}`, `${(recovery.stopReason)}`, `${(recovery.stoppedRef.sessionKey)}`, `${(recovery.stoppedRef.sequence)}`))
+  lines.push(formatProjectCopyText(locale, '/source_40d148c1e2540e5159dfefff', '请依据上述实际版本修订内容，保留原设计和决策记录；不要改写已提交的运行事实或用提示词强行宣告质量门通过。'))
+  const text = lines.join('\n'), suffix = formatProjectCopyText(locale, '/source_e790fdaee473958464f46643', '\n[修订摘录已截短；完整来源、检查历史和恢复记录请使用导出的诊断 JSON。]')
   return text.length <= 10000 ? text : text.slice(0,10000 - suffix.length) + suffix
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from '../../i18n'
 import {getProjectCopy as getSfHelperCopy} from "../../i18n/project-copy-browser"
 import { useProjectMessageState as useSfProjectMessageState, preserveProjectUiMessage as preserveSfProjectMessage } from "../../i18n/project-message-state"
 import { ProjectCopyText as SfProjectCopyText } from "../../i18n/project-copy-value"
@@ -8,12 +9,14 @@ import { useEffect, useRef, useState } from 'react'
 import type { WorkspaceScope } from '../../lib/types'
 import { downloadTextFile } from '../../lib/export/text-export'
 import { listTtrpgOpenAuthorPlaytestsV1, readTtrpgOpenAuthorDiagnosticsV1,
-  exportTtrpgOpenAuthorDiagnosticsV1, draftTtrpgOpenAuthorRevisionV1,
+  exportTtrpgOpenAuthorDiagnosticsV1, draftTtrpgOpenAuthorRevisionV1, ttrpgAuthorGateLabelsV1,
   type TtrpgOpenAuthorDiagnosticsV1 } from '../../lib/ttrpg/open-author-diagnostics'
 
 export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevisionDraft }: {
   scope: WorkspaceScope; productionId: number; onRevisionDraft: (text: string) => boolean
 }) {
+  const { lang } = useTranslation()
+  const labels = ttrpgAuthorGateLabelsV1(lang)
   const sfProjectCopy = useSfProjectCopy()
 
   const [sessions,setSessions] = useState<Awaited<ReturnType<typeof listTtrpgOpenAuthorPlaytestsV1>> | null>(null)
@@ -62,7 +65,7 @@ export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevi
       {diagnostics.report.latestEvaluations.map(e => <article key={e.actorKey}>
         <h4><SfProjectMessage id="/source_548035380d7f941cc6621691" params={{p0: (e.actorKey)}} /></h4>
         <p><SfProjectMessage id="/source_f26ddf3efb131f3b99d2e739" params={{p0: (e.sourceRef.sessionKey), p1: (e.sourceRef.sequence), p2: (e.inherited ? getSfHelperCopy().text("/source_b1b71198226961e6abb156cc") : '')}} /></p>
-        <ul>{e.gates.map(g => <li key={g.key}><SfProjectMessage id="/source_81abe4f8f25a346677045d51" params={{p0: (<strong>{g.label}：{g.applicability === 'not-applicable' ? <SfProjectMessage2 id="/source_2746d995801b1cc88d3b666d" /> : g.passed ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : <SfProjectMessage3 id="/source_18c9e97fd010fbaf74c504c2" />}</strong>), p1: (g.consecutiveFailures)}} /><details><summary><SfProjectMessage id="/source_c8f2ec247b6dd269d0cc67f3" /></summary><ul>{g.evidence.map((text,i) => <li key={i}>{text}</li>)}</ul><p><SfProjectMessage id="/source_c14303e0c3f8f4e636437a31" params={{p0: (e.evaluationBasisHash)}} /></p></details>
+        <ul>{e.gates.map(g => <li key={g.key}><SfProjectMessage id="/source_81abe4f8f25a346677045d51" params={{p0: (<strong>{labels[g.key]}：{g.applicability === 'not-applicable' ? <SfProjectMessage2 id="/source_2746d995801b1cc88d3b666d" /> : g.passed ? <SfProjectMessage3 id="/source_636e01e0493f5a9244c19d01" /> : <SfProjectMessage3 id="/source_18c9e97fd010fbaf74c504c2" />}</strong>), p1: (g.consecutiveFailures)}} /><details><summary><SfProjectMessage id="/source_c8f2ec247b6dd269d0cc67f3" /></summary><ul>{g.evidence.map((text,i) => <li key={i}>{text}</li>)}</ul><p><SfProjectMessage id="/source_c14303e0c3f8f4e636437a31" params={{p0: (e.evaluationBasisHash)}} /></p></details>
         </li>)}</ul>
         {e.requestAuthorReview.length > 0 && <p><SfProjectMessage id="/source_1105c535dc2bd2f91ed26594" /></p>}
       </article>)}
@@ -75,7 +78,7 @@ export default function TtrpgOpenAuthorDiagnostics({ scope, productionId, onRevi
       })}><SfProjectMessage id="/source_2155ff58d68abafc56e9668a" /></button>
       <button className="lf-action" disabled={busy} onClick={() => void run(async current => {
         if (!locator) return
-        const text = await draftTtrpgOpenAuthorRevisionV1({ ...locator,expectedReceipt: diagnostics.receipt })
+        const text = await draftTtrpgOpenAuthorRevisionV1({ ...locator, locale: lang, expectedReceipt: diagnostics.receipt })
         if (current()) {
           if (onRevisionDraft(text)) setNotice(new SfProjectCopyText("/source_4a2909be90619c6c949efc03", '已加入下方修订要求；检查并明确创建修订轮次后才开始新的制作。'))
           else setError(new SfProjectCopyText("/source_ef50395e77cbf7d2a36251b8", '现有修订要求加上诊断超过一万字。已保留原文，请导出诊断并整理修订要求。'))
